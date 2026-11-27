@@ -12,4 +12,3 @@ Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
 Launcher JVM:  21.0.13 (Eclipse Adoptium 21.0.13+9-LTS)
 Daemon JVM:    /opt/jdk/jdk-21.0.13+9 (no Daemon JVM specified, using current Java home)
 OS:            Linux 7.0.0-1018-gcp amd64
-
