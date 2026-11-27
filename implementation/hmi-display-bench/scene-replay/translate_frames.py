@@ -256,5 +256,9 @@ def message(frame_id: int, entities: dict, m: list[list[float]], capture_time: f
 
 # ---------------------------------------------------------------- the capture time join (L8 corrected)
 
+def interface_lines(text):
+    return []
+
+
 def capture_times(frame_ids, lines):
     return {}
