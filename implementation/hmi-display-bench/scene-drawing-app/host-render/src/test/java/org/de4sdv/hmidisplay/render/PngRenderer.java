@@ -69,13 +69,21 @@ public final class PngRenderer {
     return p;
   }
 
-  /** Splits text at spaces into rows that each fit the width less the band's padding on both sides. */
+  /** The separator of the fields of a caption line such as line 2: two spaces. */
+  public static final String FIELD_SEPARATOR = "  ";
+
+  /**
+   * Splits text into rows that each fit the width less the band's padding on both sides. A text of fields joined by
+   * FIELD_SEPARATOR, as caption line 2, is split only between its fields, never inside one; any other text at its
+   * spaces. A row holds at least one field or word, even one wider than the limit.
+   */
   public static List<String> wrap(String text, Paint paint, int widthPx) {
     float limit = widthPx - 2f * CAPTION_PADDING;
+    String separator = text.contains(FIELD_SEPARATOR) ? FIELD_SEPARATOR : " ";
     List<String> rows = new ArrayList<>();
     StringBuilder row = new StringBuilder();
-    for (String word : text.split(" ")) {
-      String candidate = row.length() == 0 ? word : row + " " + word;
+    for (String word : text.split(separator)) {
+      String candidate = row.length() == 0 ? word : row + separator + word;
       if (row.length() > 0 && paint.measureText(candidate) > limit) {
         rows.add(row.toString());
         row = new StringBuilder(word);
