@@ -158,8 +158,24 @@ the log or from any simulator record.
 - score_calib_steer (session `incoming_20261119T174606Z`): replayed, 541
   recorded frames; the same simulated camera's `H.yaml`. Its recording
   (4.5 GB) was read on the test host only, and only its extracted values
-  are kept. Its frames file is too large for a fixture, so its scene file
-  is checked for its sources and form here, not regenerated.
+  are kept. Its scene file is regenerated from a reduced real sample of
+  its frames file, `tests/fixtures/score-calib-steer-frames.json`: frames
+  2 and 275 only, the frames that the rule below picks, and of each only
+  the values that the translation reads, with the capture times that the
+  join over the whole interface log gave them.
+  - The frames file of all 541 frames, `calib_steer-frames-f26ad29b.json`
+    (2,904,355 bytes, sha256
+    `4619638d6d72446e8ce0ee88b95eb5c16438738fc2425831ecd058e290cfdd42`),
+    is the evidence of the selection. It is kept outside the repository;
+    the sample's header names it.
+  - This run places no object. Its only label, `cls3`, lies on boxes
+    beyond the candidate's placing range of 158 m (`kXMax` of 150 m at
+    `occupancy_view.cpp:373` plus the 8 m of `:529`), so the panel places
+    none of them.
+  - Frame 275 still has an object that the system acts on, at
+    33.06671905517578 m. The acted-on pair comes from the fused value
+    (`/fusion/cipo/*`), while the object marks come from the placed boxes,
+    so a bar can stand without a mark.
 
 ## Frame selection
 
@@ -179,7 +195,12 @@ tiny recording that the same SDK makes
 time join, the selection and the scene file run in CI. The scene file is
 regenerated from real samples in `tests/fixtures/`: score_run1's extracted
 frame values (its recording's SHA-256 and frame ids in the header
-fields), its `H.yaml` and its interface log, each under 50 KB.
+fields), its `H.yaml` and its interface log, each under 50 KB. The
+score_calib_steer scene file is regenerated from its reduced sample
+(under 50 KB; its recording's and its frames file's SHA-256 and its frame
+ids in the header fields) and the same `H.yaml`. That test does not run
+the selection over the whole run; the frames file named above is its
+evidence.
 
 ## What it is not
 
