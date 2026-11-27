@@ -460,6 +460,118 @@ public class SceneLayoutTest {
         assertEquals(ScenePalette.LEVEL_2, marks.get(1).color());
     }
 
+    // ----- STRIP: a lane strip with a distance scale; ahead along the strip from 5 % to 95 % of the width, left
+    // compressed linearly to the strip, +12 m on its top edge (30 % of the height) to -12 m on its bottom edge (70 %)
+
+    @Test
+    public void stripDrawsOneLanePointPerLanePoint() {
+        checkLanePoints(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripDrawsThePathAsOnePolylineInItsOrder() {
+        checkPath(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripDrawsOneObjectMarkPerObjectAtItsPosition() {
+        checkObjects(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripGivesEachLevelItsStyle() {
+        checkLevels(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripLabelsTheActedOnElementWithItsRoundedValues() {
+        checkActedOnLabel(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripDrawsNoActedOnElementForASceneWithoutOne() {
+        checkNoActedOnElement(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripDrawsTheObjectsLast() {
+        checkObjectsLast(SceneLook.STRIP);
+    }
+
+    @Test
+    public void stripDrawsNoPrimitiveOfAnotherKind() {
+        assertEquals(EnumSet.of(PrimitiveKind.LANE_POINT, PrimitiveKind.PATH, PrimitiveKind.OBJECT,
+                PrimitiveKind.ACTED_ON_BAR, PrimitiveKind.ACTED_ON_LABEL, PrimitiveKind.SCALE_TICK,
+                PrimitiveKind.SCALE_LABEL), kinds(SceneLayout.layout(full(), SceneLook.STRIP, 800, 720)));
+    }
+
+    @Test
+    public void stripDrawsItsDistanceScaleAt0And50And100And150Metres() {
+        // x = 40 + ahead x 720 / 160 at 800 px: 40, 265, 490, 715; the ticks hang below the strip's bottom edge
+        final DrawList list = SceneLayout.layout(withoutActedOn(), SceneLook.STRIP, 800, 720);
+        final List<Primitive> ticks = list.ofKind(PrimitiveKind.SCALE_TICK);
+        final List<Primitive> labels = list.ofKind(PrimitiveKind.SCALE_LABEL);
+        assertEquals("four ticks", 4, ticks.size());
+        assertEquals("four labels", 4, labels.size());
+        final double[] xs = {40.0, 265.0, 490.0, 715.0};
+        final String[] texts = {"0 m", "50 m", "100 m", "150 m"};
+        for (int i = 0; i < 4; i++) {
+            assertEquals(2, ticks.get(i).pointCount());
+            assertAt("tick " + texts[i], xs[i], 504.0, ticks.get(i), 0);
+            assertEquals("tick " + texts[i] + " end x", xs[i], ticks.get(i).x(1), EPS);
+            assertTrue("tick " + texts[i] + " below the strip", ticks.get(i).y(1) > 504.0);
+            assertEquals(texts[i], labels.get(i).text());
+            assertEquals("label " + texts[i] + " x", xs[i], labels.get(i).x(0), EPS);
+            assertTrue("label " + texts[i] + " below its tick", labels.get(i).y(0) > ticks.get(i).y(1));
+            assertEquals(ScenePalette.SCALE, ticks.get(i).color());
+            assertEquals(ScenePalette.SCALE, labels.get(i).color());
+        }
+    }
+
+    @Test
+    public void stripPutsItsRangeOnTheStrip() {
+        final SceneMapping mapping = SceneMapping.of(SceneLook.STRIP, 800, 720);
+        assertPixel("ahead 0 at 5 % of the width, left 0 on the strip's centre line", 40.0, 360.0,
+                mapping.toPixel(p(0, 0)));
+        assertPixel("ahead 160 at 95 %, left 12 on the strip's top edge", 760.0, 216.0, mapping.toPixel(p(160, 12)));
+        assertPixel("ahead 30, left -12 on the strip's bottom edge", 175.0, 504.0, mapping.toPixel(p(30, -12)));
+        final SceneMapping small = SceneMapping.of(SceneLook.STRIP, 800, 480);
+        assertPixel("ahead 100, left 1.75 at 800 x 480", 490.0, 240.0 - 1.75 * 192.0 / 24.0,
+                small.toPixel(p(100, 1.75)));
+    }
+
+    @Test
+    public void stripMapsEveryPointOfItsRangeBackWithin1e6Metres() {
+        checkInverse(SceneLook.STRIP, 0.0, 5.0, 0.0);
+    }
+
+    @Test
+    public void stripDrawsTheActedOnBarAcrossTheStripAtItsDistance() {
+        final Primitive bar = only(SceneLayout.layout(full(), SceneLook.STRIP, 800, 720),
+                PrimitiveKind.ACTED_ON_BAR);
+        assertAt("bar on the strip's top edge at 30 m", 175.0, 216.0, bar, 0);
+        assertAt("bar on the strip's bottom edge at 30 m", 175.0, 504.0, bar, 1);
+        final Primitive small = only(SceneLayout.layout(full(), SceneLook.STRIP, 800, 480),
+                PrimitiveKind.ACTED_ON_BAR);
+        assertAt("bar at 800 x 480", 175.0, 144.0, small, 0);
+        assertAt("bar end at 800 x 480", 175.0, 336.0, small, 1);
+    }
+
+    @Test
+    public void stripMarksAnObjectOutsideItsRangeWithAnOpenMarkAtTheEdge() {
+        final List<SceneObject> outside = Arrays.asList(o(-1.0, 0.0, 1), o(170.0, 2.0, 2), o(50.0, 20.0, 3),
+                o(50.0, -20.0, 1));
+        final DrawList list = SceneLayout.layout(scene(LANES, PATH, outside, null, null), SceneLook.STRIP, 800, 720);
+        assertEquals("every object outside the range has its mark", 4, list.outsideRange());
+        assertEquals(0, list.count(PrimitiveKind.OBJECT));
+        final List<Primitive> marks = list.ofKind(PrimitiveKind.OBJECT_OUTSIDE_RANGE);
+        assertAt("behind: at the strip's start", 40.0, 360.0, marks.get(0), 0);
+        assertAt("beyond 160 m: at the strip's end", 760.0, 360.0 - 2.0 * 12.0, marks.get(1), 0);
+        assertAt("left of 12 m: on the top edge", 265.0, 216.0, marks.get(2), 0);
+        assertAt("right of 12 m: on the bottom edge", 265.0, 504.0, marks.get(3), 0);
+        assertEquals("3", marks.get(2).text());
+    }
+
     private static void assertPixel(String what, double x, double y, PixelPoint actual) {
         assertEquals(what + " x", x, actual.x(), EPS);
         assertEquals(what + " y", y, actual.y(), EPS);

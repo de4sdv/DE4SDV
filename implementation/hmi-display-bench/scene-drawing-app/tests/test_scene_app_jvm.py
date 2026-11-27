@@ -45,7 +45,7 @@ ANDROID_CLASSES: list[str] = []
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
     "DisplaySceneTest": 4,
-    "SceneLayoutTest": 27,
+    "SceneLayoutTest": 40,
 }
 
 
