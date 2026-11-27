@@ -155,8 +155,11 @@ the log or from any simulator record.
 - p10_1-full (session `incoming_20261119T134840Z`): out of the replay. Its
   `H.yaml` is the candidate's upstream calibration, not the simulated
   camera's, which gapHmiSceneContent requires (FRM:317-319).
-- score_calib_steer (session `incoming_20261119T174606Z`): not replayed;
-  its 4.5 GB recording has not been read.
+- score_calib_steer (session `incoming_20261119T174606Z`): replayed, 541
+  recorded frames; the same simulated camera's `H.yaml`. Its recording
+  (4.5 GB) was read on the test host only, and only its extracted values
+  are kept. Its frames file is too large for a fixture, so its scene file
+  is checked for its sources and form here, not regenerated.
 
 ## Frame selection
 
