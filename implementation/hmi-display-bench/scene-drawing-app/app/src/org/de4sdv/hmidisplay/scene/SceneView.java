@@ -25,15 +25,21 @@ public final class SceneView extends View {
     private static final float DASH_GAP = 2f;
 
     private final SceneLook look;
+    private final ChasePalette palette;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private DisplayScene scene;
 
     public SceneView(Context context, SceneLook look) {
+        this(context, look, null);
+    }
+
+    public SceneView(Context context, SceneLook look, ChasePalette palette) {
         super(context);
         if (look == null) {
             throw new IllegalArgumentException("no look");
         }
         this.look = look;
+        this.palette = palette;
         setBackgroundColor(ScenePalette.BACKGROUND);
     }
 
@@ -48,7 +54,7 @@ public final class SceneView extends View {
         if (shown == null || getWidth() <= 0 || getHeight() <= 0) {
             return;
         }
-        for (Primitive primitive : SceneLayout.layout(shown, look, getWidth(), getHeight()).primitives()) {
+        for (Primitive primitive : SceneLayout.layout(shown, look, palette, getWidth(), getHeight()).primitives()) {
             draw(canvas, primitive);
         }
     }

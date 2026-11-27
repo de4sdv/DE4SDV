@@ -13,11 +13,14 @@ public class Paint {
 
     public enum Align { LEFT, CENTER, RIGHT }
 
+    public enum Cap { BUTT, ROUND, SQUARE }
+
     private int color;
     private Style style = Style.FILL;
     private float strokeWidth;
     private float textSize = 12f;
     private Align textAlign = Align.LEFT;
+    private Cap strokeCap = Cap.BUTT;
 
     public Paint(int flags) {}
 
@@ -59,5 +62,13 @@ public class Paint {
 
     public Align getTextAlign() {
         return textAlign;
+    }
+
+    public void setStrokeCap(Cap cap) {
+        this.strokeCap = cap;
+    }
+
+    public Cap getStrokeCap() {
+        return strokeCap;
     }
 }
