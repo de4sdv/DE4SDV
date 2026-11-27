@@ -83,4 +83,19 @@ public class CaptionBandTest {
     }
     assertEquals(FixtureRenderCases.CAPTION_LINE_1, String.join(" ", rows));
   }
+
+  @Test
+  public void captionLineTwoWrapsOnlyBetweenItsFields() {
+    // As long as the longest line 2 of the case set replay: its longest scene id and file name, in the look strip.
+    String line2 = "scene score-calib-steer-frame275  look strip  code 0a5c29a5  input "
+        + "replay-20261119-score-calib-steer.json sha256 eed70d17";
+    List<String> rows = PngRenderer.wrap(line2, PngRenderer.captionPaint(), 800);
+    assertTrue("line two fits one row of 800 px: " + rows, rows.size() > 1);
+    assertEquals("rows of whole fields, joined by the fields' two spaces: " + rows, line2, String.join("  ", rows));
+    for (String row : rows) {
+      assertEquals("a row that starts or ends with a space: [" + row + "]", row.strip(), row);
+      assertTrue("row wider than the band: " + row,
+          PngRenderer.captionPaint().measureText(row) <= 800 - 2 * PngRenderer.CAPTION_PADDING);
+    }
+  }
 }
