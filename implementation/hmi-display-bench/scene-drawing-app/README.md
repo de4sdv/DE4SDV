@@ -58,7 +58,8 @@ look follows the owner decision of 2026-11-27.
 `SceneLayout.layout(scene, look, widthPx, heightPx)` gives a `DrawList`:
 ordered primitives whose kind comes from a closed list, `PrimitiveKind`:
 `LANE_POINT`, `PATH`, `OBJECT`, `ACTED_ON_BAR`, `ACTED_ON_LABEL`,
-`SCALE_TICK`, `SCALE_LABEL` and `OBJECT_OUTSIDE_RANGE`. There is no kind
+`SCALE_TICK`, `SCALE_LABEL`, `OBJECT_OUTSIDE_RANGE` and
+`ACTED_ON_BAR_OUTSIDE_RANGE`. There is no kind
 for a vehicle speed, a warning, a symbol, an own-vehicle mark or a time,
 so the view cannot draw one. Nothing reads a file.
 
@@ -78,6 +79,14 @@ so the view cannot draw one. Nothing reads a file.
   is put on no object's mark, around none and in no object's colour: the
   scene names no object as that one, and choosing one would be an estimate
   of the display's own (`hmi_display_needs_requirements.sysml:446`).
+- An acted-on distance outside a look's range (the `ROAD` look below its
+  5 m near limit; a look whose far edge lay below the 150 m limit, beyond
+  it) gets one `ACTED_ON_BAR_OUTSIDE_RANGE` at the range's nearest edge,
+  with the label as usual, and no plain `ACTED_ON_BAR` at a distance its
+  scene does not give. The view draws it dashed in `ScenePalette.ACTED_ON`:
+  one line per dash, dashes 3 bar widths long with gaps of 2 widths. So in
+  every look the acted-on element is present exactly when the scene has
+  one.
 - Order: lane points, path, scale, bar and label, then the objects, so no
   other primitive covers an object's mark.
 - An object outside a look's range is never dropped and never drawn as a
@@ -140,8 +149,8 @@ In detail:
   edge and is left out; the path is cut where it crosses 5 m, on the
   segment between two of its points, so a path that leaves the ground
   plane and comes back is drawn in parts. An acted-on distance below 5 m
-  gets its label and no bar, since the bar would lie below the area. The
-  bar is the ground line across the whole width at its distance.
+  gets its label and an outside-range bar on the bottom edge, the row of
+  5 m. The bar is the ground line across the whole width at its distance.
 - `STRIP`: a lane strip from 30 % to 70 % of the height, +12 m on its top
   edge; ahead along it from 5 % (0 m) to 95 % (160 m) of the width; a
   `SCALE_TICK` and a `SCALE_LABEL` ("0 m", "50 m", "100 m", "150 m") below
@@ -192,8 +201,9 @@ with the host's JDK, and no Android, no JUnit jar and no network, it
   stand-ins of the Android classes it calls (`tests/jvm/stubs/`);
 - runs `SceneView` in a harness (`tests/jvm/harness/`) against recording
   stand-ins of `View`, `Canvas`, `Paint` and `Path`: for each look, both
-  sizes and three scenes, its draw calls equal those of the draw list, and
-  nothing is drawn before the first scene is shown.
+  sizes and three scenes, its draw calls equal those of the draw list,
+  the outside-range bar is drawn dashed, and nothing is drawn before the
+  first scene is shown.
 
 The JUnit stand-in, the runner and the call recorder are copied from the
 driver-assistance bench's warning app; the JUnit stand-in adds the delta

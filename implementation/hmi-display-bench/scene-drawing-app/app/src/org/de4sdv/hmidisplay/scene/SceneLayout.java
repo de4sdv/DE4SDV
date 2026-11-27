@@ -8,7 +8,9 @@
 // label with its distance and the speed of the closest object. No mark is put on, around or in the colour of an
 // object's mark for it: the scene names no object as that one. The objects come last, so no other primitive
 // covers a mark. An object outside the look's range keeps its place in the list as an open mark at the range's
-// edge (OBJECT_OUTSIDE_RANGE), never as a plain mark at a position its scene does not give.
+// edge (OBJECT_OUTSIDE_RANGE), never as a plain mark at a position its scene does not give. An acted-on distance
+// outside the look's range, as below the road look's near limit, is treated the same way: one bar of its own kind
+// (ACTED_ON_BAR_OUTSIDE_RANGE) at the range's nearest edge, with the label as usual, and no plain bar.
 //
 // Sizes are fractions of the shorter side of the area; a mark's size is a fixed symbol size that carries no
 // meaning (no vehicle size, no box).
@@ -72,20 +74,24 @@ public final class SceneLayout {
             final double distance = scene.actedOnObjectDistance();
             final String text = ActedOnLabel.distanceText(distance) + "  "
                     + ActedOnLabel.speedText(scene.actedOnObjectSpeed());
+            // A distance outside the look's range (the road look below its near limit) gets an outside-range bar
+            // at the range's nearest edge, never a plain bar at a distance its scene does not give.
+            final ScenePoint given = new ScenePoint(distance, 0.0);
+            final boolean barInRange = mapping.inRange(given);
+            final ScenePoint barAt = barInRange ? given : mapping.clampToRange(given);
+            final PrimitiveKind barKind = barInRange ? PrimitiveKind.ACTED_ON_BAR
+                    : PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE;
             final double[] label;
             if (strip) {
-                final double x = mapping.toPixel(new ScenePoint(distance, 0.0)).x();
-                out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
-                        new double[] {x, stripTop, x, stripBottom}, 0, "", BAR_WIDTH * unit));
+                final double x = mapping.toPixel(barAt).x();
+                out.add(new Primitive(barKind, ScenePalette.ACTED_ON, new double[] {x, stripTop, x, stripBottom}, 0,
+                        "", BAR_WIDTH * unit));
                 label = new double[] {Math.max(0.2 * widthPx, Math.min(0.8 * widthPx, x)),
                     stripTop - LABEL_GAP * unit};
             } else {
-                double barY = heightPx;
-                if (!road || distance >= SceneMapping.ROAD_NEAR_M) {
-                    barY = mapping.toPixel(new ScenePoint(distance, 0.0)).y();
-                    out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
-                            new double[] {0.0, barY, widthPx, barY}, 0, "", BAR_WIDTH * unit));
-                }
+                final double barY = mapping.toPixel(barAt).y();
+                out.add(new Primitive(barKind, ScenePalette.ACTED_ON, new double[] {0.0, barY, widthPx, barY}, 0, "",
+                        BAR_WIDTH * unit));
                 label = new double[] {LABEL_X * widthPx, Math.min(barY, heightPx) - LABEL_GAP * unit};
             }
             out.add(new Primitive(PrimitiveKind.ACTED_ON_LABEL, ScenePalette.ACTED_ON, label, 0, text,
