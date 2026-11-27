@@ -338,6 +338,128 @@ public class SceneLayoutTest {
         assertFalse(list.count(PrimitiveKind.ACTED_ON_BAR) > 0);
     }
 
+    // ----- ROAD: the ground plane in perspective; its near limit, 5 m, lies on the bottom edge
+
+    @Test
+    public void roadDrawsOneLanePointPerLanePointFromItsNearLimitOn() {
+        checkLanePoints(SceneLook.ROAD);
+        final List<ScenePoint> lanes = new ArrayList<>(LANES);
+        lanes.add(p(3.0, 1.75));
+        lanes.add(p(-2.0, -1.75));
+        final DrawList list = SceneLayout.layout(scene(lanes, PATH, OBJECTS, null, null), SceneLook.ROAD, 800, 720);
+        assertEquals("a lane point nearer than 5 m lies below the bottom edge and is left out", LANES.size(),
+                list.count(PrimitiveKind.LANE_POINT));
+    }
+
+    @Test
+    public void roadDrawsThePathInItsOrderCutAtItsNearLimit() {
+        checkPath(SceneLook.ROAD);
+        final SceneMapping mapping = SceneMapping.of(SceneLook.ROAD, 800, 720);
+        final DrawList entering = SceneLayout.layout(scene(LANES, Arrays.asList(p(2.0, 0.0), p(8.0, 0.6),
+                p(20.0, 0.0)), OBJECTS, null, null), SceneLook.ROAD, 800, 720);
+        final Primitive cut = only(entering, PrimitiveKind.PATH);
+        assertEquals("the path starts where it crosses 5 m", 3, cut.pointCount());
+        assertAt("the crossing on the segment", mapping.toPixel(p(5.0, 0.5 * 0.6)), cut, 0);
+        assertAt("then the path's own points", mapping.toPixel(p(8.0, 0.6)), cut, 1);
+        assertAt("in their order", mapping.toPixel(p(20.0, 0.0)), cut, 2);
+        final DrawList leaving = SceneLayout.layout(scene(LANES, Arrays.asList(p(20.0, 0.0), p(3.0, 0.0),
+                p(10.0, 0.5)), OBJECTS, null, null), SceneLook.ROAD, 800, 720);
+        final List<Primitive> parts = leaving.ofKind(PrimitiveKind.PATH);
+        assertEquals("a path that leaves the ground plane and comes back is drawn in two parts", 2, parts.size());
+        assertEquals(2, parts.get(0).pointCount());
+        assertAt("first part", mapping.toPixel(p(20.0, 0.0)), parts.get(0), 0);
+        assertAt("first part ends at 5 m", mapping.toPixel(p(5.0, 0.0)), parts.get(0), 1);
+        assertEquals(2, parts.get(1).pointCount());
+        assertAt("second part starts at 5 m", mapping.toPixel(p(5.0, 0.0 + (2.0 / 7.0) * 0.5)), parts.get(1), 0);
+        assertAt("second part", mapping.toPixel(p(10.0, 0.5)), parts.get(1), 1);
+    }
+
+    @Test
+    public void roadDrawsOneObjectMarkPerObjectAtItsPosition() {
+        checkObjects(SceneLook.ROAD);
+    }
+
+    @Test
+    public void roadGivesEachLevelItsStyle() {
+        checkLevels(SceneLook.ROAD);
+    }
+
+    @Test
+    public void roadLabelsTheActedOnElementWithItsRoundedValues() {
+        checkActedOnLabel(SceneLook.ROAD);
+    }
+
+    @Test
+    public void roadDrawsNoActedOnElementForASceneWithoutOne() {
+        checkNoActedOnElement(SceneLook.ROAD);
+    }
+
+    @Test
+    public void roadDrawsTheObjectsLast() {
+        checkObjectsLast(SceneLook.ROAD);
+    }
+
+    @Test
+    public void roadDrawsNoPrimitiveOfAnotherKind() {
+        assertEquals(EnumSet.of(PrimitiveKind.LANE_POINT, PrimitiveKind.PATH, PrimitiveKind.OBJECT,
+                PrimitiveKind.ACTED_ON_BAR, PrimitiveKind.ACTED_ON_LABEL),
+                kinds(SceneLayout.layout(full(), SceneLook.ROAD, 800, 720)));
+    }
+
+    @Test
+    public void roadPutsItsNearLimitOnTheBottomEdgeBelowItsHorizonRow() {
+        // horizon row 0.25 x 720 = 180 px; focal length 0.75 x 720 x 5 / 3 = 900 px; eye height 3 m
+        final SceneMapping mapping = SceneMapping.of(SceneLook.ROAD, 800, 720);
+        assertPixel("5 m ahead on the bottom edge", 400.0, 720.0, mapping.toPixel(p(5, 0)));
+        assertPixel("160 m ahead: 180 + 900 x 3 / 160", 400.0, 196.875, mapping.toPixel(p(160, 0)));
+        assertPixel("10 m ahead, 2 m left: 400 - 900 x 2 / 10, 180 + 900 x 3 / 10", 220.0, 450.0,
+                mapping.toPixel(p(10, 2)));
+        // 800 x 480: horizon row 120 px, focal length 600 px
+        final SceneMapping small = SceneMapping.of(SceneLook.ROAD, 800, 480);
+        assertPixel("5 m ahead on the bottom edge at 800 x 480", 400.0, 480.0, small.toPixel(p(5, 0)));
+        assertPixel("20 m ahead, 4 m right at 800 x 480", 520.0, 210.0, small.toPixel(p(20, -4)));
+    }
+
+    @Test
+    public void roadMapsEveryPointOfItsRangeBackWithin1e6Metres() {
+        checkInverse(SceneLook.ROAD, 5.0, 5.0, 0.4);
+    }
+
+    @Test
+    public void roadDrawsTheActedOnBarAcrossTheGroundAtItsDistance() {
+        // 30 m: 180 + 900 x 3 / 30 = 270 px; at 800 x 480: 120 + 600 x 3 / 30 = 180 px
+        final Primitive bar = only(SceneLayout.layout(full(), SceneLook.ROAD, 800, 720), PrimitiveKind.ACTED_ON_BAR);
+        assertAt("bar start", 0.0, 270.0, bar, 0);
+        assertAt("bar end", 800.0, 270.0, bar, 1);
+        final Primitive small = only(SceneLayout.layout(full(), SceneLook.ROAD, 800, 480),
+                PrimitiveKind.ACTED_ON_BAR);
+        assertAt("bar start at 800 x 480", 0.0, 180.0, small, 0);
+        // nearer than the near limit the bar would lie below the area: the label alone shows the element
+        final DrawList near = SceneLayout.layout(scene(LANES, PATH, OBJECTS, 3.0, -2.6), SceneLook.ROAD, 800, 720);
+        assertEquals("no bar below the bottom edge", 0, near.count(PrimitiveKind.ACTED_ON_BAR));
+        final Primitive label = only(near, PrimitiveKind.ACTED_ON_LABEL);
+        assertEquals("3 m  -9 km/h", label.text());
+        assertTrue("the label inside the area", label.y(0) > 0.0 && label.y(0) < 720.0);
+    }
+
+    @Test
+    public void roadMarksAnObjectOutsideItsRangeWithAnOpenMarkAtTheEdge() {
+        // the lateral range at 50 m: 400 x 50 / 900 = 22.2 m to either side; at 5 m: 2.2 m
+        final List<SceneObject> objects = Arrays.asList(o(3.0, 0.0, 1), o(170.0, 1.0, 2), o(50.0, 30.0, 3),
+                o(-4.0, -1.0, 1), o(20.0, 8.0, 2));
+        final DrawList list = SceneLayout.layout(scene(LANES, PATH, objects, null, null), SceneLook.ROAD, 800, 720);
+        assertEquals("nearer than 5 m, beyond 160 m, beside the area, behind: outside", 4, list.outsideRange());
+        assertEquals("20 m ahead, 8 m left: inside", 1, list.count(PrimitiveKind.OBJECT));
+        final List<Primitive> marks = list.ofKind(PrimitiveKind.OBJECT_OUTSIDE_RANGE);
+        assertAt("at the near limit", 400.0, 720.0, marks.get(0), 0);
+        assertAt("at 160 m", 400.0 - 900.0 / 160.0, 196.875, marks.get(1), 0);
+        assertAt("on the left edge at 50 m", 0.0, 234.0, marks.get(2), 0);
+        assertAt("behind, at the near limit, 1 m right", 580.0, 720.0, marks.get(3), 0);
+        assertEquals(ScenePalette.LEVEL_OTHER, marks.get(2).color());
+        assertEquals("3", marks.get(2).text());
+        assertEquals(ScenePalette.LEVEL_2, marks.get(1).color());
+    }
+
     private static void assertPixel(String what, double x, double y, PixelPoint actual) {
         assertEquals(what + " x", x, actual.x(), EPS);
         assertEquals(what + " y", y, actual.y(), EPS);
