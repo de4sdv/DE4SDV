@@ -7,8 +7,11 @@
 // circle for level 1, a diamond for level 2 and a triangle for any other level, with that level's number to its
 // right; an object outside the look's range an open circle, with the number for a level other than 1 and 2; a bar
 // or a scale tick a line; an outside-range bar a dashed line, one line per dash, the dashes 3 widths long with
-// gaps of 2 widths from its first point on, the last dash cut at its last point; a label a centred text. Before
-// the first scene, it draws nothing. Final, so no subclass
+// gaps of 2 widths from its first point on, the last dash cut at its last point; a label a centred text. The chase
+// look, made with its palette (the start setting scenePalette) and refused without one, has rules of its own
+// (drawChase): background rows as rectangles, the path band as a filled path, lane marks and the bar as
+// round-capped lines, blocks as rounded rectangles with a darker upper band (open outside the range), the own
+// vehicle's mark and the label in a pill. Before the first scene, it draws nothing. Final, so no subclass
 // can draw more than the draw list. UI thread only.
 package org.de4sdv.hmidisplay.scene;
 
@@ -38,9 +41,12 @@ public final class SceneView extends View {
         if (look == null) {
             throw new IllegalArgumentException("no look");
         }
+        if (look == SceneLook.CHASE && palette == null) {
+            throw new IllegalArgumentException("the chase look draws in a palette (scenePalette): none given");
+        }
         this.look = look;
         this.palette = palette;
-        setBackgroundColor(ScenePalette.BACKGROUND);
+        setBackgroundColor(look == SceneLook.CHASE ? palette.backgroundTop() : ScenePalette.BACKGROUND);
     }
 
     public void showScene(DisplayScene newScene) {
@@ -55,7 +61,103 @@ public final class SceneView extends View {
             return;
         }
         for (Primitive primitive : SceneLayout.layout(shown, look, palette, getWidth(), getHeight()).primitives()) {
-            draw(canvas, primitive);
+            if (look == SceneLook.CHASE) {
+                drawChase(canvas, primitive);
+            } else {
+                draw(canvas, primitive);
+            }
+        }
+    }
+
+    // The chase look's rules; the proportions of the marks are the look's own (README).
+    private void drawChase(Canvas canvas, Primitive primitive) {
+        final PrimitiveKind kind = primitive.kind();
+        final float size = (float) primitive.size();
+        paint.setColor(primitive.color());
+        if (kind == PrimitiveKind.BACKGROUND) {
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawRect((float) primitive.x(0), (float) primitive.y(0), (float) primitive.x(1),
+                    (float) primitive.y(1), paint);
+        } else if (kind == PrimitiveKind.PATH) {
+            final Path band = new Path();
+            band.moveTo((float) primitive.x(0), (float) primitive.y(0));
+            for (int i = 1; i < primitive.pointCount(); i++) {
+                band.lineTo((float) primitive.x(i), (float) primitive.y(i));
+            }
+            band.close();
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawPath(band, paint);
+        } else if (kind == PrimitiveKind.LANE_POINT || kind == PrimitiveKind.ACTED_ON_BAR) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(size);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine((float) primitive.x(0), (float) primitive.y(0), (float) primitive.x(1),
+                    (float) primitive.y(1), paint);
+            paint.setStrokeCap(Paint.Cap.BUTT);
+        } else if (kind == PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(size);
+            drawDashed(canvas, (float) primitive.x(0), (float) primitive.y(0), (float) primitive.x(1),
+                    (float) primitive.y(1), size);
+        } else if (kind == PrimitiveKind.OBJECT || kind == PrimitiveKind.OBJECT_OUTSIDE_RANGE) {
+            drawBlock(canvas, primitive, size);
+        } else if (kind == PrimitiveKind.OWN_VEHICLE) {
+            final float x = (float) primitive.x(0);
+            final float left = (float) primitive.x(1);
+            final float top = (float) primitive.y(1);
+            final float right = (float) primitive.x(2);
+            final float bottom = (float) primitive.y(2);
+            final float height = bottom - top;
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawRoundRect(left, top + 0.42f * height, right, bottom, 0.2f * height, 0.2f * height, paint);
+            canvas.drawRoundRect(x - 0.74f * size, top, x + 0.74f * size, top + 0.62f * height, 0.22f * height,
+                    0.22f * height, paint);
+            paint.setColor(primitive.accent());
+            canvas.drawRoundRect(x - 0.6f * size, top + 0.09f * height, x + 0.6f * size, top + 0.40f * height,
+                    0.12f * height, 0.12f * height, paint);
+        } else {
+            // ACTED_ON_LABEL: a pill in the acted-on colour, its text centred in the accent colour
+            final float top = (float) primitive.y(1);
+            final float bottom = (float) primitive.y(2);
+            final float radius = (bottom - top) / 2f;
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawRoundRect((float) primitive.x(1), top, (float) primitive.x(2), bottom, radius, radius, paint);
+            paint.setColor(primitive.accent());
+            paint.setTextSize(size);
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(primitive.text(), (float) primitive.x(0), (float) primitive.y(0), paint);
+        }
+    }
+
+    // One block of the chase look: filled with a darker upper band, or open when outside the range, then the number
+    // of a level other than 1 and 2 to its right.
+    private void drawBlock(Canvas canvas, Primitive block, float size) {
+        final float x = (float) block.x(0);
+        final float y = (float) block.y(0);
+        final float left = (float) block.x(1);
+        final float top = (float) block.y(1);
+        final float right = (float) block.x(2);
+        final float bottom = (float) block.y(2);
+        final float corner = 0.3f * size;
+        if (block.kind() == PrimitiveKind.OBJECT) {
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawRoundRect(left, top, right, bottom, corner, corner, paint);
+            final float height = bottom - top;
+            paint.setColor(block.accent());
+            canvas.drawRoundRect(x - 0.78f * size, top + 0.08f * height, x + 0.78f * size, top + 0.32f * height,
+                    0.15f * size, 0.15f * size, paint);
+            paint.setColor(block.color());
+        } else {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1.5f, size / 4f));
+            canvas.drawRoundRect(left, top, right, bottom, corner, corner, paint);
+        }
+        if (!block.text().isEmpty()) {
+            final float textSize = Math.max(11f, 1.1f * size);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextSize(textSize);
+            paint.setTextAlign(Paint.Align.LEFT);
+            canvas.drawText(block.text(), right + 0.25f * size + 2f, y + 0.35f * textSize, paint);
         }
     }
 
