@@ -17,6 +17,11 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 FRAMES_FILES = sorted(FIXTURES.glob("*-frames.json"))
 
 
+def test_replay_fixture_form_the_glob_finds_both_frames_fixtures():
+    # An empty or partial glob would leave the parametrized test below with a skip or fewer cases and rc 0.
+    assert [path.name for path in FRAMES_FILES] == ["score-calib-steer-frames.json", "score-run1-frames.json"]
+
+
 @pytest.mark.parametrize("path", FRAMES_FILES, ids=[path.name for path in FRAMES_FILES])
 def test_replay_fixture_form_frames_files_are_in_their_writers_exact_form(path: Path):
     text = path.read_text(encoding="utf-8")
