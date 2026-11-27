@@ -1,0 +1,68 @@
+"""Tests of the six scripted stand-in scenes of the HMI display's first look (INC-HMI-001 slice 10b).
+
+The scenes are scripted: no perception of the driving candidate, not the simulator's record of a scene and not
+representative of a run. The expected values are the table of ../README.md, written here as literals, so that a
+change of the generator's table shows. Each test reads the scene file with the plain json module, except the one
+that loads it through the form, so that a fault fails the test named for it.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import scene_form
+
+FOLDER = Path(__file__).resolve().parents[1]
+SCENE_FILE = FOLDER / "scenes" / "first-look-stand-in.json"
+SCENE_IDS = ["own-lane-near", "own-lane-mid", "own-lane-far", "cut-in-adjacent-lane", "closest-at-the-limit",
+             "no-object"]
+#: One scene per 0.1 s of simulation time; the times are scripted and have no timing meaning.
+CAPTURE_TIMES = [100.0, 100.1, 100.2, 100.3, 100.4, 100.5]
+SOURCE_DETAIL = {
+    "what": "scripted stand-in scenes for the first look",
+    "not": "not a perception of the driving candidate and not the simulator's record of a scene",
+    "times": "scripted simulation seconds; no timing meaning",
+}
+
+
+def _text() -> str:
+    assert SCENE_FILE.is_file(), f"the stand-in scene file is missing: {SCENE_FILE}"
+    return SCENE_FILE.read_text(encoding="utf-8")
+
+
+def _document() -> dict:
+    return json.loads(_text())
+
+
+# ----- the file, its ids, its times and its source -----
+
+
+def test_stand_in_file_loads_through_the_scene_form() -> None:
+    assert SCENE_FILE.is_file(), f"the stand-in scene file is missing: {SCENE_FILE}"
+    document = scene_form.load(SCENE_FILE)
+    assert len(document["scenes"]) == 6
+
+
+def test_stand_in_file_holds_the_six_scene_ids_in_order() -> None:
+    assert [scene["sceneId"] for scene in _document()["scenes"]] == SCENE_IDS
+
+
+def test_stand_in_capture_times_step_by_a_tenth_of_a_second_from_100_s() -> None:
+    times = [scene["message"]["captureTime"] for scene in _document()["scenes"]]
+    assert len(times) == 6, f"six capture times expected, got {times}"
+    for index, capture_time in enumerate(times):
+        assert abs(capture_time - (100.0 + 0.1 * index)) < 1e-9, f"scene {index}: captureTime {capture_time!r}"
+    assert times == CAPTURE_TIMES
+
+
+def test_stand_in_file_writes_each_capture_time_as_its_decimal() -> None:
+    text = _text()
+    for capture_time in ("100.0", "100.1", "100.2", "100.3", "100.4", "100.5"):
+        assert text.count(f'"captureTime": {capture_time},\n') == 1, f"captureTime {capture_time} not written once"
+
+
+def test_stand_in_source_is_a_scripted_stand_in_and_says_so() -> None:
+    source = _document()["source"]
+    assert source["kind"] == "scripted-stand-in"
+    assert source["detail"] == SOURCE_DETAIL
