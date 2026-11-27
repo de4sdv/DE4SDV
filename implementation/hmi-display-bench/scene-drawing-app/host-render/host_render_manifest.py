@@ -1,7 +1,8 @@
 """Write one manifest JSON per rendered PNG and an index.json, from the facts of one render run.
 
 The render tests write, beside each PNG, a render record `<caseId>.render.json` (case id, image, scene area and its
-rectangle in the PNG, caption lines, input file, scene id and look, SDK level, graphics mode, render time). This tool
+rectangle in the PNG, caption lines, input file, scene id, look and palette, SDK level, graphics mode, render
+time). This tool
 adds what only the run knows: the code commit and whether the tree was clean, the SHA-256 of the image and of the
 input file's bytes at that commit, the tool versions read from the tools' own output, and the host. It refuses a dirty
 tree unless --allow-dirty names why. Standard library only.
@@ -102,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
             "inputFileSha256": input_sha,
             "sceneId": record["sceneId"],
             "sceneLook": record["sceneLook"],
+            "scenePalette": record.get("scenePalette"),
             "sceneArea": {**record["sceneArea"], "sizeSource": args.size_source},
             "caption": record["caption"],
             "tools": {**tools, "sdkLevel": record["sdkLevel"], "graphicsMode": record["graphicsMode"]},

@@ -23,10 +23,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The render cases of one scene file (the scene file form, ../../scene-form/README.md): one case per scene and look,
- * in the file's scene order and the looks' order. Each case draws its scene with the scene drawing app's SceneView.
- * The file is read with the org.json classes of the Android runtime that Robolectric loads. The form's validator is
- * scene_form.py; this reader does not repeat it, and refuses only a source kind it has no caption for.
+ * The render cases of one scene file (the scene file form, ../../scene-form/README.md): five cases per scene, in the
+ * file's scene order: the plan, road and strip looks, then the chase look in the palettes dark and light. Each case
+ * draws its scene with the scene drawing app's SceneView. The file is read with the org.json classes of the Android
+ * runtime that Robolectric loads. The form's validator is scene_form.py; this reader does not repeat it, and refuses
+ * only a source kind it has no caption for.
  */
 public final class SceneFileCases {
   /** The stand-in scene file of the first look, the input of the case set stand-in. */
@@ -77,7 +78,11 @@ public final class SceneFileCases {
         JSONObject entry = scenes.getJSONObject(i);
         DisplayScene scene = scene(entry.getJSONObject("message"));
         for (SceneLook look : new SceneLook[] {SceneLook.PLAN, SceneLook.ROAD, SceneLook.STRIP}) {
-          cases.add(new SceneCase(repoPath, entry.getString("sceneId"), look, scene, line1, input));
+          cases.add(new SceneCase(repoPath, entry.getString("sceneId"), look, null, scene, line1, input));
+        }
+        for (ChasePalette palette : ChasePalette.values()) {
+          cases.add(new SceneCase(repoPath, entry.getString("sceneId"), SceneLook.CHASE, palette, scene, line1,
+              input));
         }
       }
       return cases;
@@ -133,19 +138,22 @@ public final class SceneFileCases {
     }
   }
 
-  /** One scene of the file in one look. */
+  /** One scene of the file in one look (and, for the chase look, one palette). */
   public static final class SceneCase implements RenderCase {
     private final String repoPath;
     private final String sceneId;
     private final SceneLook look;
+    private final ChasePalette palette;
     private final DisplayScene scene;
     private final String line1;
     private final String input;
 
-    SceneCase(String repoPath, String sceneId, SceneLook look, DisplayScene scene, String line1, String input) {
+    SceneCase(String repoPath, String sceneId, SceneLook look, ChasePalette palette, DisplayScene scene, String line1,
+        String input) {
       this.repoPath = repoPath;
       this.sceneId = sceneId;
       this.look = look;
+      this.palette = palette;
       this.scene = scene;
       this.line1 = line1;
       this.input = input;
@@ -159,9 +167,9 @@ public final class SceneFileCases {
       return look;
     }
 
-    /** Placeholder: the chase cases come with the case sets' chase look. */
+    /** The palette of the chase look (the start setting scenePalette), or null for the other looks. */
     public ChasePalette palette() {
-      return null;
+      return palette;
     }
 
     private String lookSetting() {
@@ -170,7 +178,7 @@ public final class SceneFileCases {
 
     @Override
     public String caseId() {
-      return sceneId + "-" + lookSetting();
+      return sceneId + "-" + lookSetting() + (palette == null ? "" : "-" + scenePalette());
     }
 
     @Override
@@ -189,8 +197,13 @@ public final class SceneFileCases {
     }
 
     @Override
+    public String scenePalette() {
+      return palette == null ? null : palette.name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
     public View makeView(Context context) {
-      SceneView view = new SceneView(context, look);
+      SceneView view = palette == null ? new SceneView(context, look) : new SceneView(context, look, palette);
       view.showScene(scene);
       return view;
     }
@@ -204,7 +217,8 @@ public final class SceneFileCases {
     public String captionLine2() {
       String commit = System.getProperty("de4sdv.render.codeCommit", "uncommitted");
       String commit8 = commit.length() >= 8 ? commit.substring(0, 8) : commit;
-      return "scene " + sceneId + "  look " + lookSetting() + "  code " + commit8 + "  input " + input;
+      return "scene " + sceneId + "  look " + lookSetting() + (palette == null ? "" : "  palette " + scenePalette())
+          + "  code " + commit8 + "  input " + input;
     }
   }
 }
