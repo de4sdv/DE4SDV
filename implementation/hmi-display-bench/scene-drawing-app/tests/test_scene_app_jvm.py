@@ -27,6 +27,7 @@ SRC = ROOT / "app" / "src" / Path(*PACKAGE.split("."))
 TESTS = ROOT / "app" / "tests" / Path(*PACKAGE.split("."))
 JVM = HERE / "jvm"
 MODEL_CLASSES = [
+    "ActedOnLabel.java",
     "DisplayScene.java",
     "SceneObject.java",
     "ScenePoint.java",
@@ -34,6 +35,7 @@ MODEL_CLASSES = [
 ANDROID_CLASSES: list[str] = []
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
+    "ActedOnLabelTest": 4,
     "DisplaySceneTest": 1,
 }
 
