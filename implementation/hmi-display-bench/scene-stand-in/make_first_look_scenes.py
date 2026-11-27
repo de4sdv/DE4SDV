@@ -27,23 +27,27 @@ SOURCE_DETAIL = {
 #: One row per scene, in scene order:
 #: - sceneId;
 #: - captureTime in scripted simulation seconds, one scene per 0.1 s, with no timing meaning;
+#: - sceneObjects as (ahead in m, left in m, level), level 1 for the same lane and 2 for the adjacent lane;
 #: - the object that the system acts on, as (actedOnObjectDistance in m, actedOnObjectSpeed in m/s, negative while
-#:   it approaches), or None for a scene that has none.
+#:   it approaches), or None for a scene that has none. The distance equals an object's ahead here for readability
+#:   only: the form does not tie the two.
 SCENES = (
-    ("own-lane-near", 100.0, (18.4, -2.6)),
-    ("own-lane-mid", 100.1, (46.7, 1.3)),
-    ("own-lane-far", 100.2, (97.2, -0.08)),
-    ("cut-in-adjacent-lane", 100.3, (22.3, -4.1)),
-    ("closest-at-the-limit", 100.4, None),
-    ("no-object", 100.5, None),
+    ("own-lane-near", 100.0, [(18.4, 0.2, 1), (35.0, 3.5, 2)], (18.4, -2.6)),
+    ("own-lane-mid", 100.1, [(46.7, -0.3, 1), (70.0, -3.4, 2), (60.0, -7.0, 3)], (46.7, 1.3)),
+    ("own-lane-far", 100.2, [(97.2, 0.4, 1), (120.0, 3.6, 2)], (97.2, -0.08)),
+    ("cut-in-adjacent-lane", 100.3, [(55.0, 0.0, 1), (22.3, 2.1, 2)], (22.3, -4.1)),
+    ("closest-at-the-limit", 100.4, [(150.0, 0.0, 1)], None),
+    ("no-object", 100.5, [], None),
 )
 
 
 def document() -> dict:
     """The scene file's document, built from the table."""
     scenes = []
-    for scene_id, capture_time, acted_on in SCENES:
-        message = {"captureTime": capture_time, "lanePoints": [], "pathPoints": [], "sceneObjects": []}
+    for scene_id, capture_time, objects, acted_on in SCENES:
+        scene_objects = [{"objectPosition": {"ahead": ahead, "left": left}, "level": level}
+                         for ahead, left, level in objects]
+        message = {"captureTime": capture_time, "lanePoints": [], "pathPoints": [], "sceneObjects": scene_objects}
         if acted_on is not None:
             message["actedOnObjectDistance"], message["actedOnObjectSpeed"] = acted_on
         scenes.append({"sceneId": scene_id, "message": message})
