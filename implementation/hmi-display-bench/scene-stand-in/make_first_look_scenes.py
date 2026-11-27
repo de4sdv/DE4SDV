@@ -4,11 +4,13 @@ The scenes are scripted for the first look: they are no perception of the drivin
 record of a scene and not representative of a run. The table below is the data, and scene_form.dump, the form's
 one canonical writer, writes it to scenes/first-look-stand-in.json. ../scene-form/README.md describes the form.
 
-    python make_first_look_scenes.py
+    python make_first_look_scenes.py            # write the scene file
+    python make_first_look_scenes.py --check    # exit 1 when the committed file differs from what it would write
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -69,9 +71,21 @@ def document() -> dict:
     }
 
 
-def main() -> int:
-    SCENE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    SCENE_FILE.write_bytes(scene_form.dump(document()).encode("ascii"))
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true",
+                        help="write nothing; exit 1 when the file differs from what the generator would write")
+    parser.add_argument("--out", type=Path, default=SCENE_FILE, help="the scene file (default: %(default)s)")
+    args = parser.parse_args(argv)
+    text = scene_form.dump(document()).encode("ascii")
+    if args.check:
+        if not args.out.is_file() or args.out.read_bytes() != text:
+            print(f"{args.out}: differs from what {Path(__file__).name} writes; run it to write the file again")
+            return 1
+        print(f"{args.out}: up to date")
+        return 0
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_bytes(text)
     return 0
 
 
