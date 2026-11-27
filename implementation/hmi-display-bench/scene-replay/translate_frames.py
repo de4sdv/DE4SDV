@@ -283,9 +283,79 @@ def capture_times(frame_ids: list[int], lines: list[dict]) -> dict[int, float]:
 
 # ---------------------------------------------------------------- the scene file
 
-def scene_id(run, frame_id):
-    return ""
+NOT_GIVEN = [
+    "a capture time: the recording's frame is a pass counter and log_time a wall clock; captureTime is joined from "
+    "the candidate-side interface log by count and code order",
+    "the path's validity flag: a strip is taken only when it is not the logger's zero fallback",
+    "box corners: they are taken back from the logged centers and half sizes in float",
+    "detection scores, and a validity flag of the fused closest object",
+]
 
 
-def translate(frames, homography, interface, revision, session, run, files):
-    return {}
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def scene_id(run: str, frame_id: int) -> str:
+    return f"{run.lower().replace('_', '-')}-frame{frame_id}"
+
+
+def translate(frames: dict, homography: str, interface: str, revision: str, session: str, run: str,
+              files: dict) -> dict:
+    """The scene file document of one run."""
+    frame_ids = [frame["frame"] for frame in frames["frames"]]
+    times = capture_times(frame_ids, interface_lines(interface))
+    h = load_homography(homography)
+    sizes = {(frame["entities"][RAW]["Image:format"]["width"], frame["entities"][RAW]["Image:format"]["height"])
+             for frame in frames["frames"] if RAW in frame["entities"]}
+    if len(sizes) != 1:
+        raise TranslationError(f"the raw frame size must be one size for set_H_resized, got {sorted(sizes)}")
+    m = homography_px_to_world(h, *sizes.pop())
+    candidates, decisions = [], {}
+    for frame in frames["frames"]:
+        result = message(frame["frame"], frame["entities"], m, times[frame["frame"]])
+        if result is None:
+            continue
+        candidates.append((frame["frame"], result[0]))
+        decisions[str(frame["frame"])] = result[1]
+    import select_frames
+
+    chosen = select_frames.select(candidates)
+    detail = {
+        "recording": frames["recording"], "session": session, "run": run, "frameIds": [f for f, _ in chosen],
+        "recordingFrames": len(frame_ids), "reader": frames["extractor"], "candidateRevision": revision.strip(),
+        "homography": files["homography"], "framesFile": files["frames"],
+        "captureTimeJoin": {**files["interface"], "rule": "camera lines = commands + 1 with a camera line first; "
+                            "command k's issueTime_sim_s = camera line k+1's sim_s; frame f takes camera line f's "
+                            "sim_s; an assumption of order, never a source of scene content"},
+        "pathDecisions": {str(f): decisions[str(f)] for f, _ in chosen}, "selectionRule": select_frames.RULE,
+        "notGiven": NOT_GIVEN,
+    }
+    return {"carrier": scene_form.CARRIER, "carrierVersion": scene_form.CARRIER_VERSION,
+            "source": {"kind": "recorded-run-replay", "detail": detail},
+            "scenes": [{"sceneId": scene_id(run, f), "message": m_} for f, m_ in chosen]}
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    for name in ("frames", "homography", "interface", "revision", "session", "run", "out"):
+        parser.add_argument(f"--{name}", required=True)
+    args = parser.parse_args(argv)
+    paths = {name: Path(getattr(args, name)) for name in ("frames", "homography", "interface", "revision")}
+    files = {name: {"file": paths[name].name, "sha256": _sha256(paths[name])}
+             for name in ("frames", "homography", "interface")}
+    try:
+        document = translate(json.loads(paths["frames"].read_text(encoding="utf-8")),
+                             paths["homography"].read_text(encoding="utf-8"),
+                             paths["interface"].read_text(encoding="utf-8"),
+                             paths["revision"].read_text(encoding="utf-8"), args.session, args.run, files)
+        text = scene_form.dump(document)
+    except (TranslationError, scene_form.SceneFormError) as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 1
+    Path(args.out).write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
