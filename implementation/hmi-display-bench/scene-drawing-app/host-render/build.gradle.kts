@@ -70,6 +70,31 @@ val writeRobolectricDeps by tasks.registering {
     }
 }
 
+// The tool facts a render run's manifests need: the resolved Robolectric version and the SDK jar it renders with.
+val writeRenderTools by tasks.registering {
+    val root = configurations.named("testRuntimeClasspath").flatMap { it.incoming.resolutionResult.rootComponent }
+    val runtime: FileCollection = androidRuntime
+    val out = layout.buildDirectory.file("render-tools.json")
+    inputs.files(runtime)
+    outputs.file(out)
+    outputs.upToDateWhen { false }
+    doLast {
+        val seen = mutableSetOf<ResolvedComponentResult>()
+        val queue = ArrayDeque(listOf(root.get()))
+        while (queue.isNotEmpty()) {
+            val c = queue.removeFirst()
+            if (seen.add(c)) {
+                c.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+            }
+        }
+        val robolectric = seen.mapNotNull { it.moduleVersion }
+            .single { it.group == "org.robolectric" && it.name == "robolectric" }.version
+        val file = runtime.singleFile.absolutePath
+        out.get().asFile.writeText("{\"robolectric\": \"$robolectric\", \"androidRuntimeArtifact\": " +
+            "{\"coordinates\": \"$androidAll\", \"file\": \"$file\"}}\n")
+    }
+}
+
 tasks.test {
     dependsOn(writeRobolectricDeps)
     useJUnit()

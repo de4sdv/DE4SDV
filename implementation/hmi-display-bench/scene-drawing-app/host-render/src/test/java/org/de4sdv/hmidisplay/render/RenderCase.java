@@ -16,4 +16,19 @@ public interface RenderCase {
 
   /** Where it comes from (case, look, code commit, input). */
   String captionLine2();
+
+  /** The input file's repo path, or null (a fixture case has none). */
+  default String inputFile() {
+    return null;
+  }
+
+  /** The scene's id in its input file, or null. */
+  default String sceneId() {
+    return null;
+  }
+
+  /** The start setting sceneLook the view was drawn with, or null. */
+  default String sceneLook() {
+    return null;
+  }
 }
