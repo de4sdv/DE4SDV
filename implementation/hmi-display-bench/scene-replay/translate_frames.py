@@ -305,6 +305,31 @@ def translate(frames: dict, homography: str, interface: str, revision: str, sess
     """The scene file document of one run."""
     frame_ids = [frame["frame"] for frame in frames["frames"]]
     times = capture_times(frame_ids, interface_lines(interface))
+    return _document(frames, homography, times, len(frame_ids), revision, session, run, files)
+
+
+def translate_sample(sample: dict, homography: str, revision: str, session: str, run: str,
+                     homography_file: dict) -> dict:
+    """The scene file document of one run from a reduced real sample of its frames file (the lead's ruling L23).
+
+    The sample holds the selected frames only, in the frames file's form. Its header names the frames file it is cut
+    from, with the run's frame count, and the interface log with the capture times that the join over the whole log
+    gave these frames. The selection runs again on the sample's frames only."""
+    frame_ids = [frame["frame"] for frame in sample["frames"]]
+    if sample["frameIds"] != frame_ids:
+        raise TranslationError(f"the sample's frameIds {sample['frameIds']} are not its frames {frame_ids}")
+    join = sample["captureTimeJoin"]
+    times = {int(frame): time for frame, time in join["captureTimes"].items()}
+    if sorted(times) != sorted(frame_ids):
+        raise TranslationError(f"the sample's capture times are for frames {sorted(times)}, not {frame_ids}")
+    reduced = sample["reducedFrom"]
+    files = {"frames": {"file": reduced["file"], "sha256": reduced["sha256"]}, "homography": homography_file,
+             "interface": {"file": join["file"], "sha256": join["sha256"]}}
+    return _document(sample, homography, times, reduced["frames"], revision, session, run, files)
+
+
+def _document(frames: dict, homography: str, times: dict[int, float], recording_frames: int, revision: str,
+              session: str, run: str, files: dict) -> dict:
     h = load_homography(homography)
     sizes = {(frame["entities"][RAW]["Image:format"]["width"], frame["entities"][RAW]["Image:format"]["height"])
              for frame in frames["frames"] if RAW in frame["entities"]}
@@ -323,7 +348,7 @@ def translate(frames: dict, homography: str, interface: str, revision: str, sess
     chosen = select_frames.select(candidates)
     detail = {
         "recording": frames["recording"], "session": session, "run": run, "frameIds": [f for f, _ in chosen],
-        "recordingFrames": len(frame_ids), "reader": frames["extractor"], "candidateRevision": revision.strip(),
+        "recordingFrames": recording_frames, "reader": frames["extractor"], "candidateRevision": revision.strip(),
         "homography": files["homography"], "framesFile": files["frames"],
         "captureTimeJoin": {**files["interface"], "rule": "camera lines = commands + 1 with a camera line first; "
                             "command k's issueTime_sim_s = camera line k+1's sim_s; frame f takes camera line f's "
