@@ -39,6 +39,11 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(manifest = Config.NONE, sdk = 35)
 public class SceneRenderTest {
   static final String STAND_IN = "implementation/hmi-display-bench/scene-stand-in/scenes/first-look-stand-in.json";
+  /** The replay scene files, in the order of the case set replay. */
+  static final String REPLAY_RUN1 =
+      "implementation/hmi-display-bench/scene-replay/scenes/replay-20261119-score-run1.json";
+  static final String REPLAY_CALIB_STEER =
+      "implementation/hmi-display-bench/scene-replay/scenes/replay-20261119-score-calib-steer.json";
   static final int W = 800;
   static final int H = 720;
   /** The caption texts of the lane plan, verbatim. */
@@ -62,6 +67,29 @@ public class SceneRenderTest {
     File file = new File(repoRoot(), STAND_IN);
     assertTrue("the stand-in scene file is missing: " + file, file.isFile());
     return SceneFileCases.fromRepoFile(STAND_IN);
+  }
+
+  /** The cases of one replay file, read here directly. */
+  private static List<SceneFileCases.SceneCase> replayFileCases(String repoPath) {
+    File file = new File(repoRoot(), repoPath);
+    assertTrue("the replay scene file is missing: " + file, file.isFile());
+    return SceneFileCases.fromRepoFile(repoPath);
+  }
+
+  /** The cases of the case set replay, as a render run asks for them. */
+  private static List<SceneFileCases.SceneCase> replayCases() {
+    List<RenderCase> set = null;
+    try {
+      set = RenderCaseSets.named("replay");
+    } catch (IllegalArgumentException e) {
+      fail("no render case set replay: " + e.getMessage());
+    }
+    List<SceneFileCases.SceneCase> cases = new ArrayList<>();
+    for (RenderCase c : set) {
+      assertTrue(c.caseId() + ": not a scene case", c instanceof SceneFileCases.SceneCase);
+      cases.add((SceneFileCases.SceneCase) c);
+    }
+    return cases;
   }
 
   private static int[] pixels(Bitmap b, int w, int h) {
@@ -126,7 +154,16 @@ public class SceneRenderTest {
 
   @Test
   public void eachObjectMarkHasItsLevelColourAtItsCentre() {
-    for (SceneFileCases.SceneCase c : standInCases()) {
+    checkObjectMarks(standInCases());
+  }
+
+  @Test
+  public void eachReplayObjectMarkHasItsLevelColourAtItsCentre() {
+    checkObjectMarks(replayCases());
+  }
+
+  private static void checkObjectMarks(List<SceneFileCases.SceneCase> cases) {
+    for (SceneFileCases.SceneCase c : cases) {
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       List<Primitive> objects = drawList(c).ofKind(PrimitiveKind.OBJECT);
       assertEquals(c.caseId() + ": object marks", c.scene().sceneObjects().size(), objects.size());
@@ -142,7 +179,16 @@ public class SceneRenderTest {
 
   @Test
   public void theActedOnColourShowsAtTheBarExactlyWhenTheSceneHasThePair() {
-    for (SceneFileCases.SceneCase c : standInCases()) {
+    checkActedOn(standInCases());
+  }
+
+  @Test
+  public void theActedOnColourShowsAtTheReplayBarExactlyWhenTheSceneHasThePair() {
+    checkActedOn(replayCases());
+  }
+
+  private static void checkActedOn(List<SceneFileCases.SceneCase> cases) {
+    for (SceneFileCases.SceneCase c : cases) {
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       DrawList list = drawList(c);
       int bars = list.count(PrimitiveKind.ACTED_ON_BAR) + list.count(PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE);
@@ -203,8 +249,17 @@ public class SceneRenderTest {
 
   @Test
   public void theFourCornersAreTheBackgroundUnlessAPrimitiveIsNearThem() {
+    checkCorners(standInCases());
+  }
+
+  @Test
+  public void theFourReplayCornersAreTheBackgroundUnlessAPrimitiveIsNearThem() {
+    checkCorners(replayCases());
+  }
+
+  private static void checkCorners(List<SceneFileCases.SceneCase> cases) {
     int[][] corners = {{2, 2}, {W - 3, 2}, {2, H - 3}, {W - 3, H - 3}};
-    for (SceneFileCases.SceneCase c : standInCases()) {
+    for (SceneFileCases.SceneCase c : cases) {
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       List<Primitive> all = drawList(c).primitives();
       int checked = 0;
@@ -222,7 +277,16 @@ public class SceneRenderTest {
 
   @Test
   public void theCaptionBandLiesBelowTheSceneAreaAndHoldsGlyphPixels() {
-    for (SceneFileCases.SceneCase c : standInCases()) {
+    checkBand(standInCases());
+  }
+
+  @Test
+  public void theReplayCaptionBandLiesBelowTheSceneAreaAndHoldsGlyphPixels() {
+    checkBand(replayCases());
+  }
+
+  private static void checkBand(List<SceneFileCases.SceneCase> cases) {
+    for (SceneFileCases.SceneCase c : cases) {
       PngRenderer.Image image = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H);
       assertEquals(c.caseId() + ": band top", H, image.captionBand.top);
       assertTrue(c.caseId() + ": the band has no height", image.captionBand.height() > 0);
@@ -244,7 +308,16 @@ public class SceneRenderTest {
 
   @Test
   public void theSceneAreaPixelsEqualTheViewDrawnWithoutTheBand() {
-    for (SceneFileCases.SceneCase c : standInCases()) {
+    checkArea(standInCases());
+  }
+
+  @Test
+  public void theReplaySceneAreaPixelsEqualTheViewDrawnWithoutTheBand() {
+    checkArea(replayCases());
+  }
+
+  private static void checkArea(List<SceneFileCases.SceneCase> cases) {
+    for (SceneFileCases.SceneCase c : cases) {
       PngRenderer.Image image = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H);
       int[] withBand = pixels(image.bitmap, W, H);
       int[] alone = pixels(PngRenderer.drawScene(c.makeView(RuntimeEnvironment.getApplication()), W, H), W, H);
@@ -324,6 +397,41 @@ public class SceneRenderTest {
       expected.add(c.caseId() + " " + STAND_IN);
     }
     assertEquals(expected, ids);
+  }
+
+  @Test
+  public void theCaseSetReplayIsBothReplayFilesScenesInEachLook() {
+    List<String> expected = new ArrayList<>();
+    for (String file : List.of(REPLAY_RUN1, REPLAY_CALIB_STEER)) {
+      for (SceneFileCases.SceneCase c : replayFileCases(file)) {
+        expected.add(c.caseId() + " " + file);
+      }
+    }
+    List<String> ids = new ArrayList<>();
+    List<String> scenes = new ArrayList<>();
+    for (SceneFileCases.SceneCase c : replayCases()) {
+      ids.add(c.caseId() + " " + c.inputFile());
+      if (!scenes.contains(c.sceneId())) {
+        scenes.add(c.sceneId());
+      }
+      assertEquals(c.caseId(), c.sceneId() + "-" + c.sceneLook());
+    }
+    assertEquals("cases of the case set replay", expected, ids);
+    assertEquals("cases of the case set replay", 9, ids.size());
+    assertEquals(List.of("score-run1-frame2", "score-calib-steer-frame2", "score-calib-steer-frame275"), scenes);
+  }
+
+  @Test
+  public void theCaptionOfEachReplayCaseSaysItIsAReplayAndNamesItsOwnFile() throws Exception {
+    String commit = System.getProperty("de4sdv.render.codeCommit", "uncommitted");
+    String commit8 = commit.length() >= 8 ? commit.substring(0, 8) : commit;
+    for (SceneFileCases.SceneCase c : replayCases()) {
+      String name = new File(c.inputFile()).getName();
+      String sha8 = sha256(Files.readAllBytes(new File(repoRoot(), c.inputFile()).toPath())).substring(0, 8);
+      assertEquals(c.caseId(), REPLAY_LINE_1, c.captionLine1());
+      assertEquals("scene " + c.sceneId() + "  look " + c.sceneLook() + "  code " + commit8 + "  input " + name
+          + " sha256 " + sha8, c.captionLine2());
+    }
   }
 
   static String sha256(byte[] bytes) throws Exception {
