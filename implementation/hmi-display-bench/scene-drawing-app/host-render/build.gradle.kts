@@ -44,6 +44,9 @@ dependencies {
         to.attribute(artifactType, "jar")
     }
     compileOnly(androidAll)
+    // The instrumented SDK jar's View implements Robolectric's bytecode interfaces: a View of ../app/src compiles
+    // only with them on the class path, as the test sources' views do.
+    compileOnly("org.robolectric:robolectric:$robolectricVersion")
     testCompileOnly(androidAll)
     testRuntimeOnly(androidAll)
     androidRuntime(androidAll)
