@@ -489,7 +489,8 @@ public class SceneRenderTest {
   @Test
   public void theCaptionOfAReplaySceneSaysItIsAReplay() {
     String doc = "{\"carrier\": \"de4sdv-hmi-display-scene-file\", \"carrierVersion\": 1, \"source\": {\"kind\": "
-        + "\"recorded-run-replay\", \"detail\": {}}, \"scenes\": [{\"sceneId\": \"frame-two\", \"message\": "
+        + "\"recorded-run-replay\", \"detail\": {\"session\": \"incoming_20261119T174606Z\"}}, \"scenes\": "
+        + "[{\"sceneId\": \"frame-two\", \"message\": "
         + "{\"captureTime\": 1.0, \"lanePoints\": [], \"pathPoints\": [], \"sceneObjects\": []}}]}";
     List<SceneFileCases.SceneCase> cases =
         SceneFileCases.fromBytes("scenes/replay.json", doc.getBytes(StandardCharsets.UTF_8));
