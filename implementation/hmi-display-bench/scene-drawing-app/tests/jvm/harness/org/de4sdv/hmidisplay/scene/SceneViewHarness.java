@@ -159,7 +159,7 @@ public final class SceneViewHarness {
         int drawnBeforeShow = 0;
         List<String> show = null;
         List<String> background = null;
-        for (SceneLook look : SceneLook.values()) {
+        for (SceneLook look : new SceneLook[] {SceneLook.PLAN, SceneLook.ROAD, SceneLook.STRIP}) {
             for (int[] size : sizes) {
                 int index = 0;
                 for (DisplayScene scene : scenes()) {

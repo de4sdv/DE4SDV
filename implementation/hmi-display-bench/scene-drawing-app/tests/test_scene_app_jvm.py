@@ -32,6 +32,8 @@ TESTS = ROOT / "app" / "tests" / Path(*PACKAGE.split("."))
 JVM = HERE / "jvm"
 MODEL_CLASSES = [
     "ActedOnLabel.java",
+    "ChaseLayout.java",
+    "ChasePalette.java",
     "DisplayScene.java",
     "DrawList.java",
     "PixelPoint.java",
@@ -51,6 +53,7 @@ VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.g
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
+    "ChaseLayoutTest": 16,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
     "SceneLookTest": 2,

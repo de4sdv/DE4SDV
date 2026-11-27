@@ -75,7 +75,7 @@ public final class SceneFileCases {
       for (int i = 0; i < scenes.length(); i++) {
         JSONObject entry = scenes.getJSONObject(i);
         DisplayScene scene = scene(entry.getJSONObject("message"));
-        for (SceneLook look : SceneLook.values()) {
+        for (SceneLook look : new SceneLook[] {SceneLook.PLAN, SceneLook.ROAD, SceneLook.STRIP}) {
           cases.add(new SceneCase(repoPath, entry.getString("sceneId"), look, scene, line1, input));
         }
       }

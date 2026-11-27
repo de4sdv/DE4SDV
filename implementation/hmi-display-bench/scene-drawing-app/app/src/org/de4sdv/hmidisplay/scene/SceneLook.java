@@ -8,7 +8,8 @@ package org.de4sdv.hmidisplay.scene;
 public enum SceneLook {
     PLAN,
     ROAD,
-    STRIP;
+    STRIP,
+    CHASE;
 
     /** The look of the start setting sceneLook: "plan", "road" or "strip", verbatim. */
     public static SceneLook fromSetting(String value) {

@@ -208,7 +208,8 @@ public class SceneLayoutTest {
             names.add(kind.name());
         }
         assertEquals(Arrays.asList("LANE_POINT", "PATH", "OBJECT", "ACTED_ON_BAR", "ACTED_ON_LABEL", "SCALE_TICK",
-                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE", "ACTED_ON_BAR_OUTSIDE_RANGE"), names);
+                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE", "ACTED_ON_BAR_OUTSIDE_RANGE", "OWN_VEHICLE", "BACKGROUND"),
+                names);
     }
 
     @Test
@@ -248,9 +249,10 @@ public class SceneLayoutTest {
     public void theActedOnElementIsPresentExactlyWhenTheSceneHasThePair() {
         // In every look, a scene with the pair gives one bar, plain at its distance when the distance lies in the
         // look's range, else outside-range at the range's nearest edge, and one label; a scene without it gives
-        // neither. The distances run from 0 m to below the 150 m limit; the road look's near limit is 5 m.
+        // neither. The distances run from 0 m to below the 150 m limit; the road look's near limit is 5 m. The chase
+        // look has its own test (ChaseLayoutTest).
         final double[] distances = {0.0, 3.0, 4.99, 5.0, 75.0, 149.9};
-        for (SceneLook look : SceneLook.values()) {
+        for (SceneLook look : new SceneLook[] {SceneLook.PLAN, SceneLook.ROAD, SceneLook.STRIP}) {
             for (int[] size : SIZES) {
                 final SceneMapping mapping = SceneMapping.of(look, size[0], size[1]);
                 for (double distance : distances) {

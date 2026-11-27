@@ -56,4 +56,8 @@ public final class Primitive {
     public double size() {
         return size;
     }
+
+    public int accent() {
+        return 0;
+    }
 }

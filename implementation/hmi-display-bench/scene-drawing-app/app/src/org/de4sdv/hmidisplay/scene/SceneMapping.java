@@ -103,6 +103,14 @@ public final class SceneMapping {
         return (1.0 - ROAD_HORIZON_ROW) * height * ROAD_NEAR_M / ROAD_EYE_HEIGHT_M;
     }
 
+    public double chaseHorizonRow() {
+        return 0.0;
+    }
+
+    public double chasePxPerMetre(double ahead) {
+        return 0.0;
+    }
+
     public boolean inRange(ScenePoint point) {
         if (look == SceneLook.ROAD) {
             final double halfWidth = roadHalfWidthM(point.ahead());

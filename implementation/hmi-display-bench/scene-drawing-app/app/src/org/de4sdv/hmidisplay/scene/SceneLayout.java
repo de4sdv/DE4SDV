@@ -35,6 +35,11 @@ public final class SceneLayout {
 
     private SceneLayout() {}
 
+    public static DrawList layout(DisplayScene scene, SceneLook look, ChasePalette palette, int widthPx,
+            int heightPx) {
+        return layout(scene, look, widthPx, heightPx);
+    }
+
     public static DrawList layout(DisplayScene scene, SceneLook look, int widthPx, int heightPx) {
         final SceneMapping mapping = SceneMapping.of(look, widthPx, heightPx);
         final double unit = Math.min(widthPx, heightPx);
