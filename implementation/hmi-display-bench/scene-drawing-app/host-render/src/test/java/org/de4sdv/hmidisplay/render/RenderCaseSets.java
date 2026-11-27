@@ -14,6 +14,13 @@ public final class RenderCaseSets {
     if ("stand-in".equals(name)) {
       return new ArrayList<RenderCase>(SceneFileCases.fromRepoFile(SceneFileCases.STAND_IN_FILE));
     }
+    if ("replay".equals(name)) {
+      List<RenderCase> cases = new ArrayList<>();
+      for (String file : SceneFileCases.REPLAY_FILES) {
+        cases.addAll(SceneFileCases.fromRepoFile(file));
+      }
+      return cases;
+    }
     throw new IllegalArgumentException("no render case set named " + name);
   }
 }

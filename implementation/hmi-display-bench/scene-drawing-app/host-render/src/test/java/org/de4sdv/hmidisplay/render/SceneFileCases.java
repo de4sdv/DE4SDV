@@ -31,6 +31,10 @@ public final class SceneFileCases {
   /** The stand-in scene file of the first look, the input of the case set stand-in. */
   public static final String STAND_IN_FILE =
       "implementation/hmi-display-bench/scene-stand-in/scenes/first-look-stand-in.json";
+  /** The replay scene files of the first look, in this order the input of the case set replay. */
+  public static final List<String> REPLAY_FILES = List.of(
+      "implementation/hmi-display-bench/scene-replay/scenes/replay-20261119-score-run1.json",
+      "implementation/hmi-display-bench/scene-replay/scenes/replay-20261119-score-calib-steer.json");
   static final String STAND_IN_KIND = "scripted-stand-in";
   static final String REPLAY_KIND = "recorded-run-replay";
   static final String STAND_IN_LINE_1 = "Stand-in scene, not the car's display. A scripted scene in the display's own "
