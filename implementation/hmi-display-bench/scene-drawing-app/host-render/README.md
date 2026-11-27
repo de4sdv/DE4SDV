@@ -75,7 +75,14 @@ scenes): 15 cases, each naming its own file.
 Caption line 1 follows the file's `source.kind`: a stand-in scene
 (`scripted-stand-in`) or a replay of a recorded run
 (`recorded-run-replay`), not the car's display, with no vehicle speed, no
-warning and no timing meaning. Any other kind is refused. Line 2 reads
+warning and no timing meaning. Any other kind is refused. A replay's
+line 1 names the bench run's date: the calendar date, UTC, of the file's
+own `source.detail.session`, an optional prefix and a UTC stamp such as
+`incoming_20261119T174606Z` or `20261128T081500Z`. A missing session, a
+value that is no such stamp or text after its `Z`, and a stamp of no real
+date or time refuse the whole file. The first look's replay files, of
+2026-11-19, keep their line 1 byte for byte. A stand-in needs no session.
+Line 2 reads
 `scene <id>  look <look>  code <8 hex>  input <file> sha256 <8 hex>`, with
 `  palette <palette>` after the look for the chase look. The manifest
 names the file's repo path, the SHA-256 of its bytes at the code commit,

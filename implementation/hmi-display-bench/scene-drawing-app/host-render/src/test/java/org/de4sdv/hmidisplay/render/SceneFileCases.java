@@ -9,9 +9,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.de4sdv.hmidisplay.scene.ChasePalette;
 import org.de4sdv.hmidisplay.scene.DisplayScene;
 import org.de4sdv.hmidisplay.scene.SceneLook;
@@ -27,7 +34,8 @@ import org.json.JSONObject;
  * file's scene order: the plan, road and strip looks, then the chase look in the palettes dark and light. Each case
  * draws its scene with the scene drawing app's SceneView. The file is read with the org.json classes of the Android
  * runtime that Robolectric loads. The form's validator is scene_form.py; this reader does not repeat it, and refuses
- * only a source kind it has no caption for.
+ * only a source kind it has no caption for and a replay whose source.detail.session is no session stamp: line 1 of a
+ * replay names the calendar date, UTC, of that stamp.
  */
 public final class SceneFileCases {
   /** The stand-in scene file of the first look, the input of the case set stand-in. */
@@ -44,6 +52,13 @@ public final class SceneFileCases {
   static final String REPLAY_LINE_1 = "Replay of a recorded run, not the car's display. A scene made from the driving "
       + "candidate's own recording of a bench run of 2026-11-19, drawn by the scene drawing app's view on a test host. "
       + "No vehicle speed, no warning, no timing meaning.";
+  /** The date that REPLAY_LINE_1 names: the session date of the first look's replay files. */
+  static final String FIRST_LOOK_DATE = "2026-11-19";
+  /** A session stamp: an optional prefix, then a UTC date and time (incoming_20261119T174606Z, 20261128T081500Z). */
+  static final Pattern SESSION_STAMP = Pattern.compile("^(?:[A-Za-z][A-Za-z0-9-]*_)?([0-9]{8})T([0-9]{6})Z$");
+  private static final DateTimeFormatter STAMP_DATE = DateTimeFormatter.BASIC_ISO_DATE; // strict, as every ISO form
+  private static final DateTimeFormatter STAMP_TIME =
+      DateTimeFormatter.ofPattern("HHmmss", Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);
 
   private SceneFileCases() {}
 
@@ -61,12 +76,13 @@ public final class SceneFileCases {
   public static List<SceneCase> fromBytes(String repoPath, byte[] bytes) {
     try {
       JSONObject doc = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
-      String kind = doc.getJSONObject("source").getString("kind");
+      JSONObject source = doc.getJSONObject("source");
+      String kind = source.getString("kind");
       String line1;
       if (STAND_IN_KIND.equals(kind)) {
         line1 = STAND_IN_LINE_1;
       } else if (REPLAY_KIND.equals(kind)) {
-        line1 = REPLAY_LINE_1;
+        line1 = replayLine1(sessionDate(repoPath, source));
       } else {
         throw new IllegalArgumentException("source.kind must be " + STAND_IN_KIND + " or " + REPLAY_KIND + ", got "
             + kind);
@@ -89,6 +105,39 @@ public final class SceneFileCases {
     } catch (JSONException e) {
       throw new IllegalArgumentException("not a scene file: " + repoPath + ": " + e.getMessage(), e);
     }
+  }
+
+  /** Line 1 of a replay scene of a bench run of the date, YYYY-MM-DD: REPLAY_LINE_1 with only its date changed. */
+  static String replayLine1(String date) {
+    return REPLAY_LINE_1.replace("bench run of " + FIRST_LOOK_DATE + ",", "bench run of " + date + ",");
+  }
+
+  /**
+   * The calendar date, UTC, YYYY-MM-DD, of the session stamp in source.detail.session. Anything else refuses the file:
+   * a missing key, a value that is no string, no stamp or text after its Z, and a stamp of no real date or time.
+   */
+  static String sessionDate(String repoPath, JSONObject source) {
+    JSONObject detail = source.optJSONObject("detail");
+    Object value = detail == null ? null : detail.opt("session");
+    Matcher stamp = value instanceof String ? SESSION_STAMP.matcher((String) value) : null;
+    if (stamp == null || !stamp.matches()) {
+      throw refusal(repoPath, value);
+    }
+    try {
+      LocalDate date = LocalDate.parse(stamp.group(1), STAMP_DATE);
+      LocalTime.parse(stamp.group(2), STAMP_TIME);
+      return date.toString();
+    } catch (DateTimeParseException e) {
+      throw refusal(repoPath, value);
+    }
+  }
+
+  private static IllegalArgumentException refusal(String repoPath, Object value) {
+    String got = value == null ? "no value" : value instanceof String ? JSONObject.quote((String) value)
+        : value + " (" + value.getClass().getSimpleName() + ")";
+    return new IllegalArgumentException("source.detail.session of " + repoPath + " must be a session stamp such as "
+        + "incoming_20261119T174606Z or 20261128T081500Z (an optional prefix, then a UTC date and time, "
+        + "yyyyMMdd'T'HHmmss'Z', of a real date and time), got " + got);
   }
 
   private static DisplayScene scene(JSONObject m) throws JSONException {
