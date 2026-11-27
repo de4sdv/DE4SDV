@@ -57,7 +57,7 @@ dependencies {
 configurations.matching { it.name in setOf("compileClasspath", "testCompileClasspath", "testRuntimeClasspath") }
     .configureEach { attributes { attribute(artifactType, "jar") } }
 
-// The main source set is the scene app's own sources; until they exist it is empty.
+// The main source set is the scene app's own sources, ../app/src, compiled whole.
 sourceSets { main { java.setSrcDirs(listOf("../app/src")) } }
 
 layout.buildDirectory.set(file(providers.environmentVariable("DE4SDV_RENDER_BUILD_DIR")
