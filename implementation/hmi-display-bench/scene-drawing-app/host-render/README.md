@@ -61,8 +61,11 @@ size of the scene area. Each manifest records where its size came from.
 | SDK level | 35 (`android-all-instrumented` 15-robolectric-14663667-2-i7) |
 | Graphics mode | NATIVE (`nativeruntime-dist-compat` 1.0.20) |
 
-Robolectric's own `androidx.test` artifacts come from Google's Maven
-repository and are AARs; the build hands the JVM their `classes.jar`.
+Robolectric's own two `androidx.test` modules, `androidx.test:monitor` and
+`androidx.test.espresso:espresso-idling-resource`, come from Google's Maven
+repository and are AARs; the build hands the JVM their `classes.jar`. The
+build declares that repository in an `exclusiveContent` block with exactly
+these two modules: it serves nothing else, and they come from nowhere else.
 Robolectric's Conscrypt provider is off (`@ConscryptMode(OFF)`): it would
 initialise the SDK's build class outside the sandbox. The render tests need
 no TLS.

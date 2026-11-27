@@ -8,8 +8,15 @@ plugins { java }
 
 repositories {
     mavenCentral()
-    // Robolectric's own androidx.test artifacts are published on Google's Maven repository only.
-    google { content { includeGroupByRegex("androidx\\..*") } }
+    // Robolectric's own two androidx.test modules are published on Google's Maven repository only. That repository
+    // serves these two and nothing else, and these two come from nowhere else.
+    exclusiveContent {
+        forRepository { google() }
+        filter {
+            includeModule("androidx.test", "monitor")
+            includeModule("androidx.test.espresso", "espresso-idling-resource")
+        }
+    }
 }
 
 val robolectricVersion = "4.18.1"
