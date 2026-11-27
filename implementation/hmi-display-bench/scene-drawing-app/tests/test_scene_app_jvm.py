@@ -54,6 +54,7 @@ VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.g
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
     "ChaseLayoutTest": 16,
+    "ChasePaletteTest": 6,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
     "SceneLookTest": 2,

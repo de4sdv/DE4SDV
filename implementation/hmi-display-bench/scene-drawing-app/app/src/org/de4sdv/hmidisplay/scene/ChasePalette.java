@@ -42,6 +42,11 @@ public enum ChasePalette {
         this.ownVehicleAccent = ownVehicleAccent;
     }
 
+    /** Placeholder of the start setting scenePalette: the tests name it. */
+    public static ChasePalette fromSetting(String value) {
+        return null;
+    }
+
     public int backgroundTop() {
         return backgroundTop;
     }
