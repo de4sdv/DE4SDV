@@ -9,6 +9,9 @@
 # DE4SDV_GRADLE_OFFLINE=1 (adds --offline), DE4SDV_RENDER_WORK (build and cache folder; default a new folder under
 # TMPDIR), DE4SDV_RENDER_SIZE_SOURCE (where the area size comes from; required for any size but the placeholder
 # 800x720), DE4SDV_PYTHON (default python3).
+# An input outside the repository, for previews only (case set scene-file): DE4SDV_RENDER_SCENE_FILE (its absolute
+# path), DE4SDV_RENDER_INPUT_PRODUCER (what made it; required with it). DE4SDV_RENDER_LOOKS (a comma list of
+# sceneLook settings) keeps only those looks, for any case set.
 set -uo pipefail
 RC=2
 trap 'echo "RENDER_DONE rc=$RC"' EXIT
@@ -24,6 +27,17 @@ WIDTH=${BASH_REMATCH[1]}; HEIGHT=${BASH_REMATCH[2]}
 DIRTY=$(git -C "$WT" status --porcelain --untracked-files=all) || die "not a git worktree: $WT"
 [ -z "$DIRTY" ] || die "the worktree is not clean; commit first:
 $DIRTY"
+
+INPUT_PROPS=(); PRODUCER_ARGS=()
+if [ -n "${DE4SDV_RENDER_SCENE_FILE:-}" ]; then
+  [[ $DE4SDV_RENDER_SCENE_FILE == /* ]] && [ -f "$DE4SDV_RENDER_SCENE_FILE" ] \
+    || die "DE4SDV_RENDER_SCENE_FILE must be the absolute path of a file: $DE4SDV_RENDER_SCENE_FILE"
+  [ -n "${DE4SDV_RENDER_INPUT_PRODUCER:-}" ] \
+    || die "DE4SDV_RENDER_SCENE_FILE needs DE4SDV_RENDER_INPUT_PRODUCER: what made the scene file"
+  INPUT_PROPS+=("-Dde4sdv.render.sceneFile=$DE4SDV_RENDER_SCENE_FILE")
+fi
+[ -n "${DE4SDV_RENDER_INPUT_PRODUCER:-}" ] && PRODUCER_ARGS=(--input-producer "$DE4SDV_RENDER_INPUT_PRODUCER")
+[ -n "${DE4SDV_RENDER_LOOKS+set}" ] && INPUT_PROPS+=("-Dde4sdv.render.looks=$DE4SDV_RENDER_LOOKS")
 
 PLACEHOLDER="placeholder: the middle of the renderer's demo plane in the probe session's grab (1920 x 720), not a \
 scene area that the model sets"
@@ -50,7 +64,7 @@ echo "render $CASES at $COMMIT, ${WIDTH}x${HEIGHT}, into $OUT"
 DE4SDV_RENDER_BUILD_DIR=$WORK/build "$DE4SDV_GRADLE" --no-daemon --console=plain \
   --project-cache-dir "$WORK/project-cache" -p "$PROJECT" "${OFFLINE[@]}" \
   "-Dde4sdv.render.out=$OUT" "-Dde4sdv.render.cases=$CASES" "-Dde4sdv.render.widthPx=$WIDTH" \
-  "-Dde4sdv.render.heightPx=$HEIGHT" "-Dde4sdv.render.codeCommit=$COMMIT" \
+  "-Dde4sdv.render.heightPx=$HEIGHT" "-Dde4sdv.render.codeCommit=$COMMIT" "${INPUT_PROPS[@]}" \
   writeRenderTools test --tests org.de4sdv.hmidisplay.render.RenderRunTest > "$OUT/tools/gradle-render.log" 2>&1
 G=$?
 tail -n 20 "$OUT/tools/gradle-render.log"
@@ -65,6 +79,6 @@ cp "$WORK/build/render-tools.json" "$OUT/tools/render-tools.json"
 "${DE4SDV_PYTHON:-python3}" "$PROJECT/host_render_manifest.py" --repo "$WT" --commit "$COMMIT" --render-dir "$OUT" \
   --tools-json "$OUT/tools/render-tools.json" --java-version "$OUT/tools/java-version.txt" \
   --gradle-version "$OUT/tools/gradle-version.txt" --os-release "$OUT/tools/os-release.txt" \
-  --kernel "$(cat "$OUT/tools/uname.txt")" --host "$(hostname)" --size-source "$SIZE_SOURCE"
+  --kernel "$(cat "$OUT/tools/uname.txt")" --host "$(hostname)" --size-source "$SIZE_SOURCE" "${PRODUCER_ARGS[@]}"
 RC=$?
 exit $RC
