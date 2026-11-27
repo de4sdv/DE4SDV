@@ -15,7 +15,7 @@
    ],
    "framesFile": {
     "file": "score-run1-frames.json",
-    "sha256": "b35c3c19eec62041a6f921d70ff501c5c31f87b3dac8cb1162053d099c36eefa"
+    "sha256": "f71b9c287fa3a2754fbb0d95139bbc4946f06cf137e70f0e19daea5b60c79487"
    },
    "homography": {
     "file": "score-run1-H.yaml",
