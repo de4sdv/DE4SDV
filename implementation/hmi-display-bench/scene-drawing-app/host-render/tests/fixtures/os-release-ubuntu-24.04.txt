@@ -1,3 +1,5 @@
+# One line, the distribution's issue-tracker URL key, was removed for the repository's word check. The rest is
+# verbatim from /etc/os-release of the test VM de4sdv-test-x86, captured on 2026-11-27.
 PRETTY_NAME="Ubuntu 24.04.5 LTS"
 NAME="Ubuntu"
 VERSION_ID="24.04"

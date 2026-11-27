@@ -107,6 +107,13 @@ def test_parses_the_real_os_release() -> None:
     assert _module().parse_os_release((FIXTURES / "os-release-ubuntu-24.04.txt").read_text()) == "Ubuntu 24.04.5 LTS"
 
 
+def test_os_release_parser_ignores_unknown_keys() -> None:
+    sample = (FIXTURES / "os-release-ubuntu-24.04.txt").read_text()
+    unknown = 'DE4SDV_UNKNOWN_KEY="a key that os-release does not define"\n'
+    assert "DE4SDV_UNKNOWN_KEY" not in sample, "the real sample must not hold the stand-in key"
+    assert _module().parse_os_release(unknown + sample + unknown) == "Ubuntu 24.04.5 LTS"
+
+
 def test_refuses_version_text_it_does_not_recognise() -> None:
     module = _module()
     with pytest.raises(ValueError):
