@@ -82,6 +82,15 @@ def test_reads_a_real_gradle_junit_report() -> None:
     assert outcomes == {"spike.SpikeRenderTest.rendersShapesAndText": "passed"}
 
 
+def test_reads_a_real_gradle_junit_report_with_failures() -> None:
+    # A report that Gradle 9.9.2 wrote on the test host at the caption band's RED commit: three tests failed.
+    outcomes = read_junit_report(FIXTURES / "gradle-junit-report-fail.xml")
+    prefix = "org.de4sdv.hmidisplay.render.CaptionBandTest."
+    assert outcomes == {prefix + "bandHoldsGlyphPixels": "failed", prefix + "bandLiesBelowTheSceneArea": "failed",
+                        prefix + "captionLinesWrapInsideTheBandWidth": "failed",
+                        prefix + "sceneAreaPixelsEqualTheViewDrawnWithoutTheBand": "passed"}
+
+
 def test_finds_the_java_tests_of_the_harness() -> None:
     assert expected_java_tests(), "no @Test method found under src/test/java"
 
