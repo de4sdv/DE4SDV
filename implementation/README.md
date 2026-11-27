@@ -35,3 +35,7 @@ configuration or model validation as runtime proof.
   actuation adapter, state publisher, navigation, typed IVI observer and the
   verification-case evaluators. Bench tooling, stand-ins and evaluators, not
   evidence of record.
+- [`hmi-display-bench`](hmi-display-bench/README.md)
+  — INC-HMI-001 slice 10b, the HMI display: draft, not yet validated; the
+  first look's scene form, scene app, host render harness and stand-in
+  scenes; not evidence of record.
