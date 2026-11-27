@@ -1,43 +1,59 @@
 // Copyright (C) 2026 DE4SDV contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// One element of a draw list.
+// One element of a draw list: its kind, its colour (ARGB), its points in px, and, by kind, the level of its
+// object, its text and its size in px (the radius of a point or a mark, the width of a line, the size of a text).
+// The level is that of the object for OBJECT and OBJECT_OUTSIDE_RANGE and 0 for the other kinds; the text is
+// the level's number for a level other than 1 and 2, the label's text for a label, and empty otherwise.
 package org.de4sdv.hmidisplay.scene;
 
 public final class Primitive {
 
+    private final PrimitiveKind kind;
+    private final int color;
+    private final double[] xy;
+    private final int level;
+    private final String text;
+    private final double size;
+
     Primitive(PrimitiveKind kind, int color, double[] xy, int level, String text, double size) {
+        this.kind = kind;
+        this.color = color;
+        this.xy = xy.clone();
+        this.level = level;
+        this.text = text;
+        this.size = size;
     }
 
     public PrimitiveKind kind() {
-        return null;
+        return kind;
     }
 
     public int color() {
-        return 0;
+        return color;
     }
 
     public int pointCount() {
-        return 0;
+        return xy.length / 2;
     }
 
     public double x(int index) {
-        return 0.0;
+        return xy[2 * index];
     }
 
     public double y(int index) {
-        return 0.0;
+        return xy[2 * index + 1];
     }
 
     public int level() {
-        return 0;
+        return level;
     }
 
     public String text() {
-        return "";
+        return text;
     }
 
     public double size() {
-        return 0.0;
+        return size;
     }
 }

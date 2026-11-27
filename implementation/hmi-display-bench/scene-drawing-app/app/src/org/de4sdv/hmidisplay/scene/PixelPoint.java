@@ -6,14 +6,19 @@ package org.de4sdv.hmidisplay.scene;
 
 public final class PixelPoint {
 
+    private final double x;
+    private final double y;
+
     public PixelPoint(double x, double y) {
+        this.x = x;
+        this.y = y;
     }
 
     public double x() {
-        return 0.0;
+        return x;
     }
 
     public double y() {
-        return 0.0;
+        return y;
     }
 }
