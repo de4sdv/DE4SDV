@@ -1,4 +1,4 @@
-"""Tests of render_manifest.py: one manifest JSON per rendered PNG and an index.json, from the run's facts.
+"""Tests of host_render_manifest.py: one manifest JSON per rendered PNG and an index.json, from the run's facts.
 
 The tool versions are read from real outputs captured on the test host (tests/fixtures): `java -version` of Temurin
 21.0.13+9, `gradle --version` of Gradle 9.9.2 (its first run, with the welcome text, and a later one), and
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-TOOL = HERE.parent / "render_manifest.py"
+TOOL = HERE.parent / "host_render_manifest.py"
 FIXTURES = HERE / "fixtures"
 SIZE_SOURCE = "placeholder: a size source for the test"
 GIT_ENV = {"GIT_AUTHOR_NAME": "probe", "GIT_AUTHOR_EMAIL": "probe@invalid", "GIT_COMMITTER_NAME": "probe",
@@ -27,7 +27,7 @@ GIT_ENV = {"GIT_AUTHOR_NAME": "probe", "GIT_AUTHOR_EMAIL": "probe@invalid", "GIT
 
 def _module():
     assert TOOL.is_file(), f"the manifest tool is missing: {TOOL}"
-    spec = importlib.util.spec_from_file_location("render_manifest_under_test", TOOL)
+    spec = importlib.util.spec_from_file_location("host_render_manifest_under_test", TOOL)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
