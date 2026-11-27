@@ -6,9 +6,13 @@ adds what only the run knows: the code commit and whether the tree was clean, th
 input file's bytes at that commit, the tool versions read from the tools' own output, and the host. It refuses a dirty
 tree unless --allow-dirty names why. Standard library only.
 
+An input that a render record names by an absolute path outside the repository (the case set scene-file) is for
+previews only: its SHA-256 is that of its bytes, and its manifest and index entry say inputCommitted false, name its
+producer (--input-producer, required for such an input) and carry the preview note.
+
     python host_render_manifest.py --repo <worktree> --commit <40 hex> --render-dir <dir> --tools-json <json>
         --java-version <file> --gradle-version <file> --os-release <file> --kernel <text> --host <name>
-        --size-source <text> [--allow-dirty <why>]
+        --size-source <text> [--allow-dirty <why>] [--input-producer <text>]
 """
 
 from __future__ import annotations
@@ -46,6 +50,9 @@ def parse_os_release(text: str) -> str:
     return match.group(1)
 
 
+PREVIEW_NOTE = "an input outside the repository: for previews only, never a render of record"
+
+
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -60,8 +67,23 @@ def main(argv: list[str] | None = None) -> int:
                  "--os-release", "--kernel", "--host", "--size-source"):
         parser.add_argument(name, required=True)
     parser.add_argument("--allow-dirty", default=None, help="write manifests for a dirty tree; says why")
+    parser.add_argument("--input-producer", default=None,
+                        help="what made an input outside the repository; required for such an input")
     args = parser.parse_args(argv)
     repo, out = Path(args.repo), Path(args.render_dir)
+    records = [(path, json.loads(path.read_text())) for path in sorted(out.glob("*.render.json"))]
+    top = Path(_git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    for path, record in records:
+        input_file = record["inputFile"]
+        if input_file and Path(input_file).is_absolute():
+            if Path(input_file).resolve().is_relative_to(top):
+                print(f"ERROR: {path.name}: the input {input_file} is an absolute path inside the repository; "
+                      f"name a committed input by its repo path", file=sys.stderr)
+                return 2
+            if not args.input_producer:
+                print(f"ERROR: {path.name}: the input {input_file} lies outside the repository; "
+                      f"--input-producer must name what made it", file=sys.stderr)
+                return 2
 
     head = _git(repo, "rev-parse", "HEAD").decode().strip()
     if args.commit != head:
@@ -87,11 +109,14 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     entries = []
-    for record_path in sorted(out.glob("*.render.json")):
-        record = json.loads(record_path.read_text())
+    for record_path, record in records:
         image = out / record["image"]
         input_file = record["inputFile"]
-        input_sha = _sha256(_git(repo, "show", f"{args.commit}:{input_file}")) if input_file else None
+        outside = bool(input_file) and Path(input_file).is_absolute()
+        if outside:
+            input_sha = _sha256(Path(input_file).read_bytes())
+        else:
+            input_sha = _sha256(_git(repo, "show", f"{args.commit}:{input_file}")) if input_file else None
         manifest = {
             "image": record["image"],
             "imageSha256": _sha256(image.read_bytes()),
@@ -110,10 +135,15 @@ def main(argv: list[str] | None = None) -> int:
         }
         if not tree_clean:
             manifest["dirtyReason"] = args.allow_dirty
+        outside_fields = {}
+        if outside:
+            outside_fields = {"inputFile": input_file, "inputFileSha256": input_sha, "inputCommitted": False,
+                              "inputProducer": args.input_producer, "inputNote": PREVIEW_NOTE}
+            manifest.update(outside_fields)
         name = f"{record['caseId']}.manifest.json"
         (out / name).write_text(json.dumps(manifest, indent=2) + "\n")
         entries.append({"caseId": record["caseId"], "image": record["image"],
-                        "imageSha256": manifest["imageSha256"], "manifest": name})
+                        "imageSha256": manifest["imageSha256"], "manifest": name, **outside_fields})
     index = {"codeCommit": args.commit, "treeClean": tree_clean, "images": entries}
     (out / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     print(f"MANIFESTS {len(entries)} {out}")
