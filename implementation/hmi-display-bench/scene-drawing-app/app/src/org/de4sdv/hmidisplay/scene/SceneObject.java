@@ -7,14 +7,19 @@ package org.de4sdv.hmidisplay.scene;
 
 public final class SceneObject {
 
+    private final ScenePoint objectPosition;
+    private final int level;
+
     public SceneObject(ScenePoint objectPosition, int level) {
+        this.objectPosition = objectPosition;
+        this.level = level;
     }
 
     public ScenePoint objectPosition() {
-        return null;
+        return objectPosition;
     }
 
     public int level() {
-        return 0;
+        return level;
     }
 }

@@ -7,40 +7,54 @@
 // closest object.
 package org.de4sdv.hmidisplay.scene;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public final class DisplayScene {
 
+    private final double captureTime;
+    private final List<ScenePoint> lanePoints;
+    private final List<ScenePoint> pathPoints;
+    private final List<SceneObject> sceneObjects;
+    private final Double actedOnObjectDistance;
+    private final Double actedOnObjectSpeed;
+
     public DisplayScene(double captureTime, List<ScenePoint> lanePoints, List<ScenePoint> pathPoints,
             List<SceneObject> sceneObjects, Double actedOnObjectDistance, Double actedOnObjectSpeed) {
+        this.captureTime = captureTime;
+        this.lanePoints = Collections.unmodifiableList(new ArrayList<>(lanePoints));
+        this.pathPoints = Collections.unmodifiableList(new ArrayList<>(pathPoints));
+        this.sceneObjects = Collections.unmodifiableList(new ArrayList<>(sceneObjects));
+        this.actedOnObjectDistance = actedOnObjectDistance;
+        this.actedOnObjectSpeed = actedOnObjectSpeed;
     }
 
     public double captureTime() {
-        return 0.0;
+        return captureTime;
     }
 
     public List<ScenePoint> lanePoints() {
-        return Collections.emptyList();
+        return lanePoints;
     }
 
     public List<ScenePoint> pathPoints() {
-        return Collections.emptyList();
+        return pathPoints;
     }
 
     public List<SceneObject> sceneObjects() {
-        return Collections.emptyList();
+        return sceneObjects;
     }
 
     public Double actedOnObjectDistance() {
-        return null;
+        return actedOnObjectDistance;
     }
 
     public Double actedOnObjectSpeed() {
-        return null;
+        return actedOnObjectSpeed;
     }
 
     public boolean hasActedOnObject() {
-        return false;
+        return actedOnObjectDistance != null;
     }
 }

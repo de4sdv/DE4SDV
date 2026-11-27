@@ -7,14 +7,19 @@ package org.de4sdv.hmidisplay.scene;
 
 public final class ScenePoint {
 
+    private final double ahead;
+    private final double left;
+
     public ScenePoint(double ahead, double left) {
+        this.ahead = ahead;
+        this.left = left;
     }
 
     public double ahead() {
-        return 0.0;
+        return ahead;
     }
 
     public double left() {
-        return 0.0;
+        return left;
     }
 }
