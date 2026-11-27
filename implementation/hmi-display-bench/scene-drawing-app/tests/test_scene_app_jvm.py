@@ -29,7 +29,15 @@ JVM = HERE / "jvm"
 MODEL_CLASSES = [
     "ActedOnLabel.java",
     "DisplayScene.java",
+    "DrawList.java",
+    "PixelPoint.java",
+    "Primitive.java",
+    "PrimitiveKind.java",
+    "SceneLayout.java",
+    "SceneLook.java",
+    "SceneMapping.java",
     "SceneObject.java",
+    "ScenePalette.java",
     "ScenePoint.java",
 ]
 ANDROID_CLASSES: list[str] = []
@@ -37,6 +45,7 @@ ANDROID_CLASSES: list[str] = []
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
     "DisplaySceneTest": 4,
+    "SceneLayoutTest": 15,
 }
 
 
