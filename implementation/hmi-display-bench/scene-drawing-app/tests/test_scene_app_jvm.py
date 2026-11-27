@@ -51,8 +51,8 @@ VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.g
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
-    "DisplaySceneTest": 4,
-    "SceneLayoutTest": 42,
+    "DisplaySceneTest": 5,
+    "SceneLayoutTest": 43,
     "SceneLookTest": 2,
 }
 
@@ -171,3 +171,4 @@ def test_the_scene_view_draws_exactly_the_draw_list_and_nothing_before_a_scene(t
     # the scene at 3 m in the road look at both sizes: below the near limit, one outside-range bar each
     assert out.get("OUTSIDE_BARS") == "2", "the outside-range bar reaches the view"
     assert int(out["DASHES"]) > 2 * 2, "the outside-range bar is drawn dashed, in more than one dash"
+    assert out.get("NULL_LOOK") == "refused", "the view's constructor refuses a null look"

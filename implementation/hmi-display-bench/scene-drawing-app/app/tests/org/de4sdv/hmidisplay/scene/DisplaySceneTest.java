@@ -95,4 +95,11 @@ public class DisplaySceneTest {
         assertRefused("-1 m", -1.0, -2.6);
         assertTrue(scene(0.0, -2.6).hasActedOnObject());
     }
+
+    @Test
+    public void aNaNActedOnDistanceIsRefusedByTheScenesConstructor() {
+        // The point of refusal is DisplayScene's constructor: its range check, at least 0 m and below 150 m, holds
+        // for no NaN. The scene form refuses a NaN before a scene reaches the app; this pins the app's own check.
+        assertRefused("a NaN distance", Double.NaN, -2.6);
+    }
 }

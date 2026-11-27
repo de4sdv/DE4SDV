@@ -285,6 +285,22 @@ public class SceneLayoutTest {
         }
     }
 
+    @Test
+    public void aMappingAndALayoutRefuseANullLook() {
+        try {
+            SceneMapping.of(null, 800, 720);
+            fail("expected SceneMapping.of to refuse a null look");
+        } catch (IllegalArgumentException expected) {
+            // refused
+        }
+        try {
+            SceneLayout.layout(full(), null, 800, 720);
+            fail("expected SceneLayout.layout to refuse a null look");
+        } catch (IllegalArgumentException expected) {
+            // refused, by SceneMapping.of
+        }
+    }
+
     // ----- PLAN: top-down, ahead upwards from the bottom edge, left to the left of the centre line
 
     @Test

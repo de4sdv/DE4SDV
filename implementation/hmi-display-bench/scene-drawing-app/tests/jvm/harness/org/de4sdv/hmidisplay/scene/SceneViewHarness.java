@@ -12,6 +12,7 @@
 //   HARNESS BACKGROUND <calls>              what the constructor does to the view
 //   HARNESS OUTSIDE_BARS <n>                the outside-range bars of all cases' draw lists
 //   HARNESS DASHES <n>                      the dashes those bars ask for, all cases
+//   HARNESS NULL_LOOK <refused|accepted>    what the constructor does with a null look
 //
 // The drawing rule per kind (sizes in px from the primitive): LANE_POINT a filled circle of its size; PATH one
 // stroked path through its points in order, of its width; OBJECT a filled mark of its size, a circle for level 1,
@@ -203,5 +204,12 @@ public final class SceneViewHarness {
         System.out.println("HARNESS BACKGROUND " + background);
         System.out.println("HARNESS OUTSIDE_BARS " + outsideBars);
         System.out.println("HARNESS DASHES " + dashes);
+        String nullLook = "accepted";
+        try {
+            new SceneView(context, null);
+        } catch (IllegalArgumentException expected) {
+            nullLook = "refused";
+        }
+        System.out.println("HARNESS NULL_LOOK " + nullLook);
     }
 }

@@ -116,7 +116,11 @@ reads "18 m", 18.5 m "19 m"; -2.6 m/s reads "-9 km/h", 1.3 m/s "+5 km/h",
 `DisplayScene` refuses (IllegalArgumentException) an acted-on distance
 without a speed or a speed without a distance, and a distance outside
 0 m to below 150 m (`hmi_display_needs_requirements.sysml:353-356`), as
-the scene form does.
+the scene form does. Its constructor refuses a NaN distance too, since
+the range check holds for none. `SceneMapping.of`, and so
+`SceneLayout.layout`, refuses a null look and an area without pixels;
+the `SceneView` constructor refuses a null look. The tests pin each
+refusal.
 
 ## The looks
 
