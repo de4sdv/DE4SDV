@@ -42,9 +42,16 @@ public enum ChasePalette {
         this.ownVehicleAccent = ownVehicleAccent;
     }
 
-    /** Placeholder of the start setting scenePalette: the tests name it. */
+    /** The palette of the start setting scenePalette: "dark" or "light", verbatim; any other value is refused. */
     public static ChasePalette fromSetting(String value) {
-        return null;
+        if ("dark".equals(value)) {
+            return DARK;
+        }
+        if ("light".equals(value)) {
+            return LIGHT;
+        }
+        throw new IllegalArgumentException("scenePalette must be dark or light, got "
+                + (value == null ? "none" : "\"" + value + "\""));
     }
 
     public int backgroundTop() {
