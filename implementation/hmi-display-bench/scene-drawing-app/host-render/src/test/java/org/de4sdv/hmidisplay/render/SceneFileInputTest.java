@@ -88,8 +88,9 @@ public class SceneFileInputTest {
     System.setProperty(SCENE_FILE, file.getAbsolutePath());
     List<RenderCase> cases = casesOf("scene-file");
     assertEquals(List.of("score-calib-steer-frame2-plan", "score-calib-steer-frame2-road",
-        "score-calib-steer-frame2-strip", "score-calib-steer-frame275-plan", "score-calib-steer-frame275-road",
-        "score-calib-steer-frame275-strip"), ids(cases));
+        "score-calib-steer-frame2-strip", "score-calib-steer-frame2-chase-dark", "score-calib-steer-frame2-chase-light",
+        "score-calib-steer-frame275-plan", "score-calib-steer-frame275-road", "score-calib-steer-frame275-strip",
+        "score-calib-steer-frame275-chase-dark", "score-calib-steer-frame275-chase-light"), ids(cases));
     for (RenderCase c : cases) {
       assertEquals(c.caseId(), file.getAbsolutePath(), c.inputFile());
       assertEquals(c.caseId(), SceneRenderTest.REPLAY_LINE_1, c.captionLine1());
@@ -102,7 +103,7 @@ public class SceneFileInputTest {
     File file = outsideCopy(SceneRenderTest.STAND_IN, "stand-in-copy.json");
     System.setProperty(SCENE_FILE, file.getAbsolutePath());
     List<RenderCase> cases = casesOf("scene-file");
-    assertEquals(18, cases.size());
+    assertEquals(30, cases.size());
     for (RenderCase c : cases) {
       assertEquals(c.caseId(), SceneRenderTest.STAND_IN_LINE_1, c.captionLine1());
     }
@@ -150,6 +151,17 @@ public class SceneFileInputTest {
   }
 
   @Test
+  public void theLookFilterChaseKeepsBothPalettesOfEachScene() throws Exception {
+    // A declared guard: the drive video renders the chase look with no palette filter, both palettes.
+    File file = outsideCopy(SceneRenderTest.REPLAY_CALIB_STEER, "drive-sample.json");
+    System.setProperty(SCENE_FILE, file.getAbsolutePath());
+    System.setProperty(LOOKS, "chase");
+    assertEquals(List.of("score-calib-steer-frame2-chase-dark", "score-calib-steer-frame2-chase-light",
+        "score-calib-steer-frame275-chase-dark", "score-calib-steer-frame275-chase-light"),
+        ids(casesOf("scene-file")));
+  }
+
+  @Test
   public void theLookFilterRefusesAValueThatIsNoLookSettingVerbatim() {
     for (String value : new String[] {"Road", " road", "road,", "no-such-look", ""}) {
       System.setProperty(LOOKS, value);
@@ -160,8 +172,8 @@ public class SceneFileInputTest {
 
   @Test
   public void withoutTheLookFilterEveryLookRendersAsBefore() {
-    // A declared guard: the behaviour of every case set without the filter, unchanged.
-    assertEquals(9, casesOf("replay").size());
-    assertEquals(18, casesOf("stand-in").size());
+    // A declared guard: without the filter every case set keeps every look, the chase look in both palettes.
+    assertEquals(15, casesOf("replay").size());
+    assertEquals(30, casesOf("stand-in").size());
   }
 }
