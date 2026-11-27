@@ -5,6 +5,9 @@ real samples (the lead's ruling L23: numeric values extracted from the recording
 frames file's header fields; the run's homography and interface log, copied unchanged) and check that it loads in
 the scene form. The values pinned by hand come from the recording as the format check read it: the fused pair, the
 labels, the path strip's first point, and the capture time of camera line 2 of the interface log.
+
+The score_calib_steer scene file is regenerated from a reduced real sample of the run's frames file: its two selected
+frames only, of each the values that the translation reads, with the capture times that the join gave them.
 """
 
 from __future__ import annotations
@@ -98,3 +101,42 @@ def test_replay_scene_files_carry_the_calib_steer_run_by_the_declared_rule():
     assert [scene["sceneId"] for scene in scenes] == [f"score-calib-steer-frame{f}" for f in detail["frameIds"]]
     assert all(2 <= f <= 542 for f in detail["frameIds"])
     assert all(CALIB_FIRST_TIME <= scene["message"]["captureTime"] <= CALIB_LAST_TIME for scene in scenes)
+
+
+CALIB_SAMPLE = FIXTURES / "score-calib-steer-frames.json"
+#: The frames file of all 541 extracted frames that the sample is cut from. It is kept outside the repository, as the
+#: evidence of the frame selection.
+CALIB_FRAMES_FILE = ("calib_steer-frames-f26ad29b.json",
+                     "4619638d6d72446e8ce0ee88b95eb5c16438738fc2425831ecd058e290cfdd42")
+#: Of each entity, the values that the translation reads; of the raw image, its size only.
+CALIB_READ = {"/bev/filtered_path": {"LineStrips2D:strips"}, "/fusion/cipo/distance_m": {"Scalars:scalars"},
+              "/fusion/cipo/velocity_ms": {"Scalars:scalars"}, "/fusion/lateral/cte_m": {"Scalars:scalars"},
+              "/images/cropped/auto_speed_detections": {"Boxes2D:centers", "Boxes2D:half_sizes", "Boxes2D:labels"},
+              "/images/cropped/auto_steer_waypoints": {"Points2D:positions"}, "/images/raw": {"Image:format"},
+              "/inference/auto_steer/num_waypoints": {"Scalars:scalars"}}
+
+
+def _calib_sample() -> dict:
+    assert CALIB_SAMPLE.is_file(), f"the reduced real sample is missing: {CALIB_SAMPLE}"
+    return json.loads(CALIB_SAMPLE.read_text(encoding="utf-8"))
+
+
+def test_replay_scene_files_calib_steer_sample_names_its_sources():
+    sample = _calib_sample()
+    assert CALIB_SAMPLE.stat().st_size < 50_000
+    assert sample["recording"]["sha256"] == CALIB_RECORDING_SHA256
+    assert (sample["reducedFrom"]["file"], sample["reducedFrom"]["sha256"]) == CALIB_FRAMES_FILE
+    assert sample["reducedFrom"]["frames"] == 541
+    assert sample["frameIds"] == [frame["frame"] for frame in sample["frames"]] == [2, 275]
+    assert sample["captureTimeJoin"]["sha256"] == CALIB_INTERFACE_SHA256
+    for frame in sample["frames"]:
+        assert all(set(values) <= CALIB_READ[path] for path, values in frame["entities"].items())
+        assert set(frame["entities"]["/images/raw"]["Image:format"]) == {"height", "width"}
+
+
+def test_replay_scene_files_regenerate_the_calib_steer_file_from_its_sample():
+    sample = _calib_sample()
+    homography = {"file": HOMOGRAPHY.name, "sha256": _sha256(HOMOGRAPHY)}
+    document = tf.translate_sample(sample, HOMOGRAPHY.read_text(encoding="utf-8"), REVISION,
+                                   "incoming_20261119T174606Z", "score_calib_steer", homography)
+    assert scene_form.dump(document) == CALIB_FILE.read_text(encoding="utf-8")
