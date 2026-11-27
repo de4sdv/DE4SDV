@@ -13,6 +13,9 @@ import java.util.List;
 
 public final class DisplayScene {
 
+    /** The object that the system acts on lies below 150 m; a scene whose closest object lies at 150 m has none. */
+    public static final double ACTED_ON_DISTANCE_LIMIT_M = 150.0;
+
     private final double captureTime;
     private final List<ScenePoint> lanePoints;
     private final List<ScenePoint> pathPoints;
@@ -22,6 +25,14 @@ public final class DisplayScene {
 
     public DisplayScene(double captureTime, List<ScenePoint> lanePoints, List<ScenePoint> pathPoints,
             List<SceneObject> sceneObjects, Double actedOnObjectDistance, Double actedOnObjectSpeed) {
+        if ((actedOnObjectDistance == null) != (actedOnObjectSpeed == null)) {
+            throw new IllegalArgumentException("the acted-on distance and speed come together or not at all");
+        }
+        if (actedOnObjectDistance != null
+                && !(actedOnObjectDistance >= 0.0 && actedOnObjectDistance < ACTED_ON_DISTANCE_LIMIT_M)) {
+            throw new IllegalArgumentException("the acted-on distance must be at least 0 m and below 150 m, got "
+                    + actedOnObjectDistance);
+        }
         this.captureTime = captureTime;
         this.lanePoints = Collections.unmodifiableList(new ArrayList<>(lanePoints));
         this.pathPoints = Collections.unmodifiableList(new ArrayList<>(pathPoints));
