@@ -35,13 +35,27 @@ public final class SceneLayout {
 
     private SceneLayout() {}
 
+    /**
+     * The draw list in a look with the palette of the start setting scenePalette: the chase look draws in it (and
+     * refuses none); the plan, road and strip looks draw in ScenePalette's colours whatever it says.
+     */
     public static DrawList layout(DisplayScene scene, SceneLook look, ChasePalette palette, int widthPx,
             int heightPx) {
-        return layout(scene, look, widthPx, heightPx);
+        final SceneMapping mapping = SceneMapping.of(look, widthPx, heightPx);
+        if (look != SceneLook.CHASE) {
+            return layout(scene, look, widthPx, heightPx);
+        }
+        if (palette == null) {
+            throw new IllegalArgumentException("the chase look draws in a palette (scenePalette): none given");
+        }
+        return ChaseLayout.layout(scene, palette, mapping, widthPx, heightPx);
     }
 
     public static DrawList layout(DisplayScene scene, SceneLook look, int widthPx, int heightPx) {
         final SceneMapping mapping = SceneMapping.of(look, widthPx, heightPx);
+        if (look == SceneLook.CHASE) {
+            throw new IllegalArgumentException("the chase look draws in a palette (scenePalette): none given");
+        }
         final double unit = Math.min(widthPx, heightPx);
         final List<Primitive> out = new ArrayList<>();
         final boolean road = look == SceneLook.ROAD;

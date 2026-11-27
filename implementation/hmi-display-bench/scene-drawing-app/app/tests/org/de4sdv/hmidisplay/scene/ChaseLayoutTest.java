@@ -400,11 +400,14 @@ public class ChaseLayoutTest {
         assertEquals("no plain block", 0, list.count(PrimitiveKind.OBJECT));
         assertEquals("each outside the range", 3, list.outsideRange());
         for (Primitive block : list.ofKind(PrimitiveKind.OBJECT_OUTSIDE_RANGE)) {
+            assertEquals("an open block: a centre and two corners", 3, block.pointCount());
             final ScenePoint foot = m.toScene((block.x(1) + block.x(2)) / 2.0, block.y(2));
             assertTrue("at the range's edge: " + foot.ahead() + ", " + foot.left(), Math.abs(foot.ahead()) < EPS
                     || Math.abs(foot.ahead() - 160.0) < EPS
                     || Math.abs(Math.abs(m.toPixel(foot).x() - 400.0) - 400.0) < EPS);
-            assertTrue(m.inRange(new ScenePoint(foot.ahead(), foot.left() * (1 - 1e-9))));
+            assertTrue("within the range's distances", foot.ahead() > -EPS && foot.ahead() < 160.0 + EPS);
+            final double x = m.toPixel(foot).x();
+            assertTrue("within the area's width", x > -EPS && x < 800.0 + EPS);
         }
         assertFalse(m.inRange(p(-3.0, 0.0)));
         assertFalse(m.inRange(p(170.0, 0.0)));

@@ -14,6 +14,12 @@
 //
 // STRIP: a lane strip across the area; ahead along it from 5 % (0 m) to 95 % (160 m) of the width, left compressed
 // linearly to the strip, +12 m on its top edge at 30 % of the height to -12 m on its bottom edge at 70 %.
+//
+// CHASE: the ground plane seen from a camera CHASE_BEHIND_M behind the vehicle's front (ahead 0) and CHASE_HEIGHT_M
+// above the ground, pitched down by t = tan(pitch) = CHASE_PITCH_TAN, focal length f = CHASE_FOCAL x height px,
+// its axis through the area's centre. With D = ahead + 8 m: y = H / 2 + f (5 - t D) / (D + 5 t) and
+// x = W / 2 - f sqrt(1 + t^2) left / (D + 5 t). Its range runs from 0 m to 160 m ahead, and to either side as far as
+// the area's edges reach at that distance.
 package org.de4sdv.hmidisplay.scene;
 
 public final class SceneMapping {
@@ -34,6 +40,13 @@ public final class SceneMapping {
     /** The strip look's top edge (+12 m) and bottom edge (-12 m), as fractions of the area's height. */
     public static final double STRIP_TOP = 0.3;
     public static final double STRIP_BOTTOM = 0.7;
+    /** The chase look's camera: its distance behind the vehicle's front (ahead 0) and its height, in m. */
+    public static final double CHASE_BEHIND_M = 8.0;
+    public static final double CHASE_HEIGHT_M = 5.0;
+    /** The tangent of the chase camera's pitch down from the horizontal. */
+    public static final double CHASE_PITCH_TAN = 0.28;
+    /** The chase camera's focal length, as a fraction of the area's height. */
+    public static final double CHASE_FOCAL = 1.08;
 
     private final SceneLook look;
     private final double width;
@@ -69,6 +82,12 @@ public final class SceneMapping {
             return new PixelPoint(width / 2.0 - focal * point.left() / point.ahead(),
                     ROAD_HORIZON_ROW * height + focal * ROAD_EYE_HEIGHT_M / point.ahead());
         }
+        if (look == SceneLook.CHASE) {
+            final double depth = chaseDepth(point.ahead());
+            return new PixelPoint(width / 2.0 - chaseFocalPx() * chaseSecant() * point.left() / depth,
+                    height / 2.0 + chaseFocalPx() * (CHASE_HEIGHT_M - (point.ahead() + CHASE_BEHIND_M)
+                            * CHASE_PITCH_TAN) / depth);
+        }
         return new PixelPoint(STRIP_START * width + point.ahead() * stripPxPerMetreAhead(),
                 stripCentreRow() - point.left() * stripPxPerMetreLeft());
     }
@@ -81,6 +100,12 @@ public final class SceneMapping {
             final double focal = roadFocalLengthPx();
             final double ahead = focal * ROAD_EYE_HEIGHT_M / (y - ROAD_HORIZON_ROW * height);
             return new ScenePoint(ahead, (width / 2.0 - x) * ahead / focal);
+        }
+        if (look == SceneLook.CHASE) {
+            final double u = (y - height / 2.0) / chaseFocalPx();
+            final double behind = CHASE_HEIGHT_M * (1.0 - u * CHASE_PITCH_TAN) / (u + CHASE_PITCH_TAN);
+            final double ahead = behind - CHASE_BEHIND_M;
+            return new ScenePoint(ahead, (width / 2.0 - x) / chasePxPerMetre(ahead));
         }
         return new ScenePoint((x - STRIP_START * width) / stripPxPerMetreAhead(),
                 (stripCentreRow() - y) / stripPxPerMetreLeft());
@@ -103,15 +128,38 @@ public final class SceneMapping {
         return (1.0 - ROAD_HORIZON_ROW) * height * ROAD_NEAR_M / ROAD_EYE_HEIGHT_M;
     }
 
-    public double chaseHorizonRow() {
-        return 0.0;
+    private double chaseFocalPx() {
+        return CHASE_FOCAL * height;
     }
 
+    // 1 / cos(pitch)
+    private static double chaseSecant() {
+        return Math.sqrt(1.0 + CHASE_PITCH_TAN * CHASE_PITCH_TAN);
+    }
+
+    // The depth of a ground point ahead, along the camera's axis, times 1 / cos(pitch): D + h x tan(pitch)
+    private static double chaseDepth(double ahead) {
+        return ahead + CHASE_BEHIND_M + CHASE_HEIGHT_M * CHASE_PITCH_TAN;
+    }
+
+    /** The chase look's horizon row: H / 2 - f x tan(pitch). */
+    public double chaseHorizonRow() {
+        return height / 2.0 - chaseFocalPx() * CHASE_PITCH_TAN;
+    }
+
+    /** The chase look's scale across at a distance ahead, in px per m: f / cos(pitch) / (D + h x tan(pitch)). */
     public double chasePxPerMetre(double ahead) {
-        return 0.0;
+        return chaseFocalPx() * chaseSecant() / chaseDepth(ahead);
     }
 
     public boolean inRange(ScenePoint point) {
+        if (look == SceneLook.CHASE) {
+            if (!(point.ahead() >= 0.0 && point.ahead() <= AHEAD_MAX_M)) {
+                return false;
+            }
+            final double halfWidth = width / 2.0 / chasePxPerMetre(point.ahead());
+            return point.left() >= -halfWidth && point.left() <= halfWidth;
+        }
         if (look == SceneLook.ROAD) {
             final double halfWidth = roadHalfWidthM(point.ahead());
             return point.ahead() >= ROAD_NEAR_M && point.ahead() <= AHEAD_MAX_M
@@ -123,6 +171,11 @@ public final class SceneMapping {
 
     /** The point of the range nearest to the point, for the open mark of an object outside the range. */
     public ScenePoint clampToRange(ScenePoint point) {
+        if (look == SceneLook.CHASE) {
+            final double ahead = clamp(point.ahead(), 0.0, AHEAD_MAX_M);
+            final double halfWidth = width / 2.0 / chasePxPerMetre(ahead);
+            return new ScenePoint(ahead, clamp(point.left(), -halfWidth, halfWidth));
+        }
         if (look == SceneLook.ROAD) {
             final double ahead = clamp(point.ahead(), ROAD_NEAR_M, AHEAD_MAX_M);
             final double halfWidth = roadHalfWidthM(ahead);
