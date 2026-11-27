@@ -231,7 +231,7 @@ def test_an_outside_input_takes_the_sha256_of_its_bytes_and_names_its_producer(o
     m = _manifest(outside, "case-c")
     assert m["inputFile"] == str(outside["scene_file"])
     assert m["inputFileSha256"] == hashlib.sha256(outside["scene_file"].read_bytes()).hexdigest()
-    assert (m["inputCommitted"], m["inputProducer"], m["inputNote"]) == (False, PRODUCER, PREVIEW_NOTE)
+    assert (m.get("inputCommitted"), m.get("inputProducer"), m.get("inputNote")) == (False, PRODUCER, PREVIEW_NOTE)
 
 
 def test_the_index_carries_the_outside_input_fields(outside: dict) -> None:
