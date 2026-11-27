@@ -1,0 +1,36 @@
+// Copyright (C) 2026 DE4SDV contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+// Stand-in (tests/test_scene_app_jvm.py): the signatures the app calls, with the platform's types. Its only
+// behavior is what the view harness checks: the calls it records in de4sdv.teststubs.Calls. Never on the guest:
+// the AOSP tree compiles the app against the real classes.
+package android.graphics;
+
+import de4sdv.teststubs.Calls;
+
+public class Canvas {
+
+    private static String style(Paint paint) {
+        return String.format("c=%08x %s", paint.getColor(), paint.getStyle())
+                + (paint.getStyle() == Paint.Style.STROKE ? " w=" + paint.getStrokeWidth() : "");
+    }
+
+    public void drawCircle(float cx, float cy, float radius, Paint paint) {
+        Calls.add("circle " + cx + " " + cy + " " + radius + " | " + style(paint));
+    }
+
+    public void drawLine(float startX, float startY, float stopX, float stopY, Paint paint) {
+        Calls.add("line " + startX + " " + startY + " " + stopX + " " + stopY + " | "
+                + String.format("c=%08x w=", paint.getColor()) + paint.getStrokeWidth());
+    }
+
+    public void drawPath(Path path, Paint paint) {
+        Calls.add("path " + path.recordedOps() + " | " + style(paint));
+    }
+
+    public void drawText(String text, float x, float y, Paint paint) {
+        Calls.add("text '" + text + "' " + x + " " + y + " | "
+                + String.format("c=%08x %s size=", paint.getColor(), paint.getStyle()) + paint.getTextSize()
+                + " " + paint.getTextAlign());
+    }
+}

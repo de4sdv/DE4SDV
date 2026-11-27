@@ -6,6 +6,10 @@ Android, no JUnit jar and no network:
 1. The Android-free classes under app/src/ and their tests under app/tests/ are compiled together with a stand-in
    for the part of JUnit 4 they use (tests/jvm/junit/) and run by tests/jvm/runner/TestMain.java. Every @Test
    method must run and pass; the count is taken from the test sources, so a test that silently stops running fails.
+2. Every source of the app, SceneView included, compiles against compile-only stand-ins of the Android classes it
+   calls (tests/jvm/stubs/). The AOSP tree compiles it against the real classes.
+3. A harness (tests/jvm/harness/) runs SceneView against recording stand-ins of View and Canvas: its onDraw makes
+   exactly the draw calls of the scene's draw list, and nothing before the first scene is shown.
 
 The JDK is found from DE4SDV_JDK, then JAVA_HOME, then PATH. Without one the JVM tests skip and say so.
 """
@@ -40,7 +44,10 @@ MODEL_CLASSES = [
     "ScenePalette.java",
     "ScenePoint.java",
 ]
-ANDROID_CLASSES: list[str] = []
+ANDROID_CLASSES = ["SceneView.java"]
+# What SceneView may import: the platform classes it draws with, nothing else (no androidx, no JSON reader).
+VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.graphics.Paint",
+                "android.graphics.Path", "android.view.View"}
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
@@ -114,3 +121,50 @@ def test_the_jvm_tests_run_and_pass(tmp_path):
     print(ran.stdout)
     assert ran.returncode == 0, ran.stdout + ran.stderr
     assert f"RESULT run={expected} failed=0" in ran.stdout
+
+
+def test_the_view_imports_only_the_platform_classes_it_draws_with():
+    for name in ANDROID_CLASSES:
+        imports = set(_imports(SRC / name))
+        assert imports <= VIEW_IMPORTS | {i for i in imports if i.startswith("java.util.")}, (name, imports)
+
+
+def test_the_stand_ins_are_not_part_of_the_app():
+    # The stand-ins must never reach the app's tree: they would shadow the platform's classes.
+    assert not list((ROOT / "app").rglob("stubs"))
+    assert not list((ROOT / "app").rglob("teststubs"))
+
+
+@needs_jdk
+def test_every_app_source_compiles_against_the_platform_stand_ins(tmp_path):
+    stubs = sorted((JVM / "stubs").rglob("*.java"))
+    sources = [*stubs, *(SRC / n for n in MODEL_CLASSES + ANDROID_CLASSES)]
+    compiled = _javac(tmp_path, sources)
+    assert compiled.returncode == 0, compiled.stdout + compiled.stderr
+    for name in ANDROID_CLASSES:
+        assert (tmp_path / Path(*PACKAGE.split(".")) / name.replace(".java", ".class")).is_file()
+
+
+@needs_jdk
+def test_the_scene_view_draws_exactly_the_draw_list_and_nothing_before_a_scene(tmp_path):
+    harness = JVM / "harness" / Path(*PACKAGE.split(".")) / "SceneViewHarness.java"
+    assert harness.is_file(), "the view harness is missing"
+    sources = [*sorted((JVM / "stubs").rglob("*.java")), *(SRC / n for n in MODEL_CLASSES + ANDROID_CLASSES),
+               harness]
+    compiled = _javac(tmp_path, sources)
+    assert compiled.returncode == 0, compiled.stdout + compiled.stderr
+    ran = subprocess.run([str(JDK / "java"), "-cp", str(tmp_path), f"{PACKAGE}.SceneViewHarness"],
+                         capture_output=True, text=True, timeout=120)
+    print(ran.stdout)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    out = {}
+    for line in ran.stdout.splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) == 3 and parts[0] == "HARNESS" and parts[1].isupper():
+            out[parts[1]] = parts[2]
+    # 3 looks x 2 sizes x 3 scenes; each case's calls equal its draw list's, in order
+    assert out.get("CASES") == "18 MISMATCHES 0", ran.stdout
+    assert int(out["CALLS"]) > 18 * 10, "every case draws its scene"
+    assert out["DRAWN_BEFORE_SHOW"] == "0", "nothing is drawn before the first scene is shown"
+    assert out["SHOW"] == "[view:invalidate]", "showing a scene asks for a new frame and does nothing else"
+    assert out["BACKGROUND"] == "[view:setBackgroundColor ff101418]", "the view's background is the palette's"
