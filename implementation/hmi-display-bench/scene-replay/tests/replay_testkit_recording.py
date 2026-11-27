@@ -2,7 +2,9 @@
 
 Run with the interpreter of the lane's Rerun venv (DE4SDV_RERUN_PYTHON), never with the CI venv:
 
-    <rerun python> replay_testkit_recording.py <out.rrd>
+    <rerun python> replay_testkit_recording.py <out.rrd> [--repeat-distance]
+
+With --repeat-distance, frame 3 logs its fused distance twice, a frame that the extraction refuses.
 
 The entity paths, archetypes and the one `frame` sequence per frame follow
 VisionPilot/modules/logging/src/logger.cpp at 014e0e7a (lines 52-57 images, 59-147 inference, fusion and path,
@@ -26,7 +28,7 @@ FRAMES = {
 }
 
 
-def make(path: str) -> None:
+def make(path: str, repeat_distance: bool = False) -> None:
     import numpy as np
     import rerun as rr
 
@@ -48,7 +50,10 @@ def make(path: str) -> None:
                     rr.Boxes2D(mins=mins, sizes=sizes, labels=labels))
         rec.log("inference/auto_speed/num_detections", rr.Scalars(float(len(labels))))
         rec.log("fusion/cipo/distance_m", rr.Scalars(distance))
+        if repeat_distance and frame_id == 3:
+            rec.log("fusion/cipo/distance_m", rr.Scalars(distance))
         rec.log("fusion/cipo/velocity_ms", rr.Scalars(speed))
+        rec.log("fusion/lateral/cte_m", rr.Scalars(-0.0625 * frame_id))
         rec.log("bev/filtered_path", rr.LineStrips2D([[[-0.1, -2.0], [-0.2, -21.0], [-0.4, -40.0]]]))
         rec.log("bev/ego", rr.Points2D([[0.0, 0.0]]))
         rec.log("planner/acceleration", rr.Scalars(0.0))
@@ -57,6 +62,6 @@ def make(path: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: replay_testkit_recording.py <out.rrd>")
-    make(sys.argv[1])
+    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--repeat-distance"]):
+        sys.exit("usage: replay_testkit_recording.py <out.rrd> [--repeat-distance]")
+    make(sys.argv[1], sys.argv[2:] == ["--repeat-distance"])
