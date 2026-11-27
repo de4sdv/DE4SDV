@@ -83,16 +83,16 @@ public class ChaseLayoutTest {
 
     @Test
     public void chaseProjectsTheGroundToTheHandComputedPixels() {
-        // f = 1.08 x 720 = 777.6 px, tan(pitch) = 0.28, camera 8 m behind and 5 m above the vehicle's front:
-        // y = 360 + 777.6 (5 - 0.28 D) / (D + 1.4) and x = 400 - 777.6 x 1.0384603 x left / (D + 1.4), D = ahead + 8.
+        // f = 1.5 x 720 = 1080 px, tan(pitch) = 0.2, camera 12 m behind and 5 m above the vehicle's front:
+        // y = 360 + 1080 (5 - 0.2 D) / (D + 1) and x = 400 - 1080 x 1.0198039 x left / (D + 1), D = ahead + 12.
         final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
         final double[][] expected = {
             // ahead, left, x, y
-            {0.0, 0.0, 400.0, 588.3165957},   // 360 + 777.6 x 2.76 / 9.4
-            {50.0, 0.0, 400.0, 212.8581818},  // 360 - 777.6 x 11.24 / 59.4
-            {150.0, 0.0, 400.0, 168.5757591}, // 360 - 777.6 x 39.24 / 159.4
-            {10.0, 6.0, 150.2556270, 358.3967010},   // 400 - 777.6 x 1.0384603 x 6 / 19.4; 360 - 777.6 x 0.04 / 19.4
-            {10.0, -6.0, 649.7443730, 358.3967010},
+            {0.0, 0.0, 400.0, 576.0},         // 360 + 1080 x 2.6 / 13
+            {50.0, 0.0, 400.0, 233.1428571},  // 360 - 1080 x 7.4 / 63
+            {150.0, 0.0, 400.0, 178.4539877}, // 360 - 1080 x 27.4 / 163
+            {10.0, 6.0, 112.6813352, 388.1739130},   // 400 - 1080 x 1.0198039 x 6 / 23; 360 + 1080 x 0.6 / 23
+            {10.0, -6.0, 687.3186648, 388.1739130},
         };
         for (double[] e : expected) {
             final PixelPoint pixel = m.toPixel(p(e[0], e[1]));
@@ -100,8 +100,8 @@ public class ChaseLayoutTest {
             assertEquals("y of " + e[0] + " m ahead, " + e[1] + " m left", e[3], pixel.y(), EPS);
         }
         final PixelPoint small = SceneMapping.of(SceneLook.CHASE, 800, 480).toPixel(p(0.0, 0.0));
-        assertEquals("800 x 480: y of 0 m", 392.2110638, small.y(), EPS); // 240 + 518.4 x 2.76 / 9.4
-        assertEquals("the horizon row, 360 - 777.6 x 0.28", 142.272, m.chaseHorizonRow(), EPS);
+        assertEquals("800 x 480: y of 0 m", 384.0, small.y(), EPS); // 240 + 720 x 2.6 / 13
+        assertEquals("the horizon row, 360 - 1080 x 0.2", 144.0, m.chaseHorizonRow(), EPS);
     }
 
     @Test
@@ -203,12 +203,13 @@ public class ChaseLayoutTest {
                 assertEquals("a mark is one short stroke, never a line through two points", 2, mark.pointCount());
                 final ScenePoint near = m.toScene(mark.x(0), mark.y(0));
                 final ScenePoint far = m.toScene(mark.x(1), mark.y(1));
-                assertEquals("its near end 0.25 m before its point", lane.ahead() - 0.25, near.ahead(), EPS);
-                assertEquals("its far end 0.25 m beyond its point", lane.ahead() + 0.25, far.ahead(), EPS);
+                // A small elongated dot, finer than a painted marking, so that dense lane points stay apart.
+                assertEquals("its near end 0.03 m before its point", lane.ahead() - 0.03, near.ahead(), EPS);
+                assertEquals("its far end 0.03 m beyond its point", lane.ahead() + 0.03, far.ahead(), EPS);
                 assertEquals("along the ahead direction", lane.left(), near.left(), EPS);
                 assertEquals("along the ahead direction", lane.left(), far.left(), EPS);
-                assertTrue("finer than a painted marking: at most 0.12 m wide or 2 px",
-                        mark.size() <= Math.max(2.0, 0.12 * m.chasePxPerMetre(lane.ahead())) + 1e-9);
+                assertEquals("0.05 m wide, from 1.2 px to 1.6 px", Math.max(1.2, Math.min(1.6,
+                        0.05 * m.chasePxPerMetre(lane.ahead()))), mark.size(), EPS);
                 assertEquals(ChasePalette.DARK.lanePoint(), mark.color());
             }
         }
@@ -317,6 +318,9 @@ public class ChaseLayoutTest {
                     assertEquals("across the band, from 1.5 m left", m.toPixel(p(distance, 1.5)).x(), bar.x(0), EPS);
                     assertEquals("to 1.5 m right", m.toPixel(p(distance, -1.5)).x(), bar.x(1), EPS);
                     assertEquals(palette.actedOn(), bar.color());
+                    assertEquals("0.25 m wide in perspective, from 2.5 px to 0.008 of the shorter side",
+                            Math.max(2.5, Math.min(0.008 * Math.min(size[0], size[1]),
+                                    0.25 * m.chasePxPerMetre(distance))), bar.size(), EPS);
                     final Primitive label = only(list, PrimitiveKind.ACTED_ON_LABEL);
                     assertEquals(ActedOnLabel.distanceText(distance) + "  -9 km/h", label.text());
                     assertEquals(palette.actedOn(), label.color());
