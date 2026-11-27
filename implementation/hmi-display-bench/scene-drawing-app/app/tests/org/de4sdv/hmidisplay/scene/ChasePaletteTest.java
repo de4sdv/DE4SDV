@@ -62,7 +62,7 @@ public class ChasePaletteTest {
         final ChasePalette p = ChasePalette.LIGHT;
         assertEquals("background top", "FFF3F4F6", hex(p.backgroundTop()));
         assertEquals("background bottom", "FFCDD1D7", hex(p.backgroundBottom()));
-        assertEquals("lane points", "FF7E8692", hex(p.lanePoint()));
+        assertEquals("lane points, dark enough to show on the band", "FF4A525E", hex(p.lanePoint()));
         assertEquals("path band, 30 % opaque", "4D1F6FE0", hex(p.pathBand()));
         assertEquals("level 1", "FF3B4250", hex(p.level1()));
         assertEquals("level 2", "FFD9800F", hex(p.level2()));
