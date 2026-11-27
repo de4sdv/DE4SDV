@@ -94,7 +94,11 @@ All code lines are of the candidate at `014e0e7a`, under `VisionPilot/`.
   (`modules/core/src/matmul.dispatch.cpp:556-567` and
   `matmul.simd.hpp:1832-1842` of OpenCV). The bridge's filters follow
   (`occupancy_bridge.cpp:64-65`). World x is ahead and y is left
-  (`lateral_fusion.hpp:14-16`).
+  (`lateral_fusion.hpp:14-16`). The panel takes lane points only from a
+  valid AutoSteer output (`occupancy_bridge.cpp:48`). An invalid output
+  keeps all-zero confidences (`modules/models/src/auto_steer.cpp:63-73`,
+  `modules/models/include/models/auto_steer.hpp:21`), so the logger
+  writes no point (`logger.cpp:80`, `:85`).
 - `sceneObjects` from `/images/cropped/auto_speed_detections`: one object
   per box that the panel places
   (`modules/visualization/src/occupancy_view.cpp:522-554`), at the world
@@ -111,9 +115,12 @@ All code lines are of the candidate at `014e0e7a`, under `VisionPilot/`.
 - `actedOnObjectDistance` and `actedOnObjectSpeed` from
   `/fusion/cipo/distance_m` and `/fusion/cipo/velocity_ms`
   (`logger.cpp:115-116`), verbatim, present exactly when the distance is
-  below 150 m. The fused estimate is valid on every path that returns a
-  value (`modules/safety_guardian/fusion/src/longitudinal_fusion.cpp`,
-  lines 63-73 and 138).
+  below 150 m. The fused estimate is valid on every reachable return
+  (`modules/safety_guardian/fusion/src/longitudinal_fusion.cpp`, lines
+  63-73 and 138). The return at `:94` keeps the default `valid = false`
+  (`modules/safety_guardian/fusion/include/fusion/longitudinal_fusion.hpp`,
+  line 14), but it cannot be reached: it needs both measurements invalid
+  (`:61`, `:77-83`, `:89-93`), and then `:65` has already returned.
 - `captureTime`: see below.
 
 Unused: `/vehicle/ego_speed_ms` (the scene carries no vehicle speed),
@@ -168,14 +175,21 @@ the log or from any simulator record.
     `4619638d6d72446e8ce0ee88b95eb5c16438738fc2425831ecd058e290cfdd42`),
     is the evidence of the selection. It is kept outside the repository;
     the sample's header names it.
-  - This run places no object. Its only label, `cls3`, lies on boxes
-    beyond the candidate's placing range of 158 m (`kXMax` of 150 m at
-    `occupancy_view.cpp:373` plus the 8 m of `:529`), so the panel places
-    none of them.
+  - This run places no object. Its only label, `cls3`, lies on 44 boxes,
+    all outside the panel's placing range of -2 m to 158 m
+    (`occupancy_view.cpp:529`; `kXMax` of 150 m at `:373` plus 8 m): 34
+    of them project beyond 158 m, and 10 have their bottom edge, in whole
+    or in part, at or above the camera's horizon, where the projection
+    gives a point behind the camera. The panel places none of them.
   - Frame 275 still has an object that the system acts on, at
     33.06671905517578 m. The acted-on pair comes from the fused value
     (`/fusion/cipo/*`), while the object marks come from the placed boxes,
     so a bar can stand without a mark.
+
+The `file` fields of `homography` in both scene files and of
+`captureTimeJoin` in score_run1's name the committed copies in
+`tests/fixtures/`, byte-equal to the run's `H.yaml` and
+`score_interface.jsonl` (the same SHA-256).
 
 ## Frame selection
 
@@ -185,6 +199,11 @@ most scene objects, the first frame with a level-2 object, the first
 frame without an object that the system acts on, and the first frame
 without a scene object; ties to the lowest frame id; each frame once, at
 most six, in frame order. A frame without a fused value is skipped.
+
+The rule counts scene objects, the boxes that the panel places (see
+`sceneObjects` above), not every logged box: the display shows placed
+objects only, so this is the rule's reading of the candidate's
+"detections" (FRM:312-327).
 
 ## Tests
 
