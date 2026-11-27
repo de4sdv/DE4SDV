@@ -279,3 +279,13 @@ def capture_times(frame_ids: list[int], lines: list[dict]) -> dict[int, float]:
         raise TranslationError(f"the recording's frames must be {expected[:1]} to {expected[-1:]}, got "
                                f"{list(frame_ids)[:3]} ...")
     return {frame_id: cameras[frame_id - 1]["sim_s"] for frame_id in frame_ids}
+
+
+# ---------------------------------------------------------------- the scene file
+
+def scene_id(run, frame_id):
+    return ""
+
+
+def translate(frames, homography, interface, revision, session, run, files):
+    return {}
