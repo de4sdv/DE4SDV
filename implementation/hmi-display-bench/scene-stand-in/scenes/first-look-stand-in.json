@@ -16,7 +16,9 @@
     "captureTime": 100.0,
     "lanePoints": [],
     "pathPoints": [],
-    "sceneObjects": []
+    "sceneObjects": [],
+    "actedOnObjectDistance": 18.4,
+    "actedOnObjectSpeed": -2.6
    }
   },
   {
@@ -25,7 +27,9 @@
     "captureTime": 100.1,
     "lanePoints": [],
     "pathPoints": [],
-    "sceneObjects": []
+    "sceneObjects": [],
+    "actedOnObjectDistance": 46.7,
+    "actedOnObjectSpeed": 1.3
    }
   },
   {
@@ -34,7 +38,9 @@
     "captureTime": 100.2,
     "lanePoints": [],
     "pathPoints": [],
-    "sceneObjects": []
+    "sceneObjects": [],
+    "actedOnObjectDistance": 97.2,
+    "actedOnObjectSpeed": -0.08
    }
   },
   {
@@ -43,7 +49,9 @@
     "captureTime": 100.3,
     "lanePoints": [],
     "pathPoints": [],
-    "sceneObjects": []
+    "sceneObjects": [],
+    "actedOnObjectDistance": 22.3,
+    "actedOnObjectSpeed": -4.1
    }
   },
   {
