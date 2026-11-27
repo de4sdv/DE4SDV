@@ -1,0 +1,95 @@
+// Host render harness of the scene drawing app: Robolectric in its native graphics mode on a plain JVM, with no
+// Android Gradle Plugin and no Android SDK. Every artifact is pinned by SHA-256 in gradle/verification-metadata.xml.
+// The build and cache directories live outside the source tree (DE4SDV_RENDER_BUILD_DIR, --project-cache-dir).
+import java.util.Properties
+import java.util.zip.ZipFile
+
+plugins { java }
+
+repositories {
+    mavenCentral()
+    // Robolectric's own androidx.test artifacts are published on Google's Maven repository only.
+    google { content { includeGroupByRegex("androidx\\..*") } }
+}
+
+val robolectricVersion = "4.18.1"
+val androidAllVersion = "15-robolectric-14663667-2-i7" // SDK level 35, as Robolectric 4.18.1 maps it
+val androidAll = "org.robolectric:android-all-instrumented:$androidAllVersion"
+
+// Robolectric's androidx artifacts are AARs: hand the JVM their classes.jar.
+abstract class AarClassesJar : TransformAction<TransformParameters.None> {
+    @get:InputArtifact abstract val inputArtifact: Provider<FileSystemLocation>
+    override fun transform(outputs: TransformOutputs) {
+        val aar = inputArtifact.get().asFile
+        val out = outputs.file(aar.nameWithoutExtension + ".jar")
+        ZipFile(aar).use { z ->
+            z.getInputStream(z.getEntry("classes.jar")).use { i -> out.outputStream().use { o -> i.copyTo(o) } }
+        }
+    }
+}
+val artifactType = Attribute.of("artifactType", String::class.java)
+
+val androidRuntime: Configuration by configurations.creating { isTransitive = false }
+
+dependencies {
+    registerTransform(AarClassesJar::class) {
+        from.attribute(artifactType, "aar")
+        to.attribute(artifactType, "jar")
+    }
+    compileOnly(androidAll)
+    testCompileOnly(androidAll)
+    testRuntimeOnly(androidAll)
+    androidRuntime(androidAll)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:$robolectricVersion")
+}
+
+configurations.matching { it.name in setOf("compileClasspath", "testCompileClasspath", "testRuntimeClasspath") }
+    .configureEach { attributes { attribute(artifactType, "jar") } }
+
+// The main source set is the scene app's own sources; until they exist it is empty.
+sourceSets { main { java.setSrcDirs(listOf("../app/src")) } }
+
+layout.buildDirectory.set(file(providers.environmentVariable("DE4SDV_RENDER_BUILD_DIR")
+    .getOrElse(System.getProperty("java.io.tmpdir") + "/de4sdv-host-render-build")))
+
+val depsFile = layout.buildDirectory.file("robolectric-deps.properties")
+val testTmp = layout.buildDirectory.dir("tmp/test-jvm")
+
+// Robolectric reads the SDK jar from the verified Gradle artifact, never from its own download.
+val writeRobolectricDeps by tasks.registering {
+    val runtime: FileCollection = androidRuntime
+    val out = depsFile
+    val key = "org.robolectric:android-all-instrumented:$androidAllVersion"
+    inputs.files(runtime)
+    outputs.file(out)
+    doLast {
+        val props = Properties()
+        props.setProperty(key, runtime.singleFile.absolutePath)
+        out.get().asFile.outputStream().use { props.store(it, null) }
+    }
+}
+
+tasks.test {
+    dependsOn(writeRobolectricDeps)
+    useJUnit()
+    outputs.upToDateWhen { false }
+    val tmp = testTmp
+    doFirst { tmp.get().asFile.mkdirs() }
+    systemProperty("robolectric-deps.properties", depsFile.get().asFile.absolutePath)
+    systemProperty("java.io.tmpdir", testTmp.get().asFile.absolutePath)
+    systemProperty("java.awt.headless", "true")
+    // No download at test time: any HTTP or HTTPS request of the test JVM goes to a closed port.
+    systemProperty("http.proxyHost", "127.0.0.1")
+    systemProperty("http.proxyPort", "9")
+    systemProperty("https.proxyHost", "127.0.0.1")
+    systemProperty("https.proxyPort", "9")
+    for (key in listOf("de4sdv.render.out", "de4sdv.render.cases", "de4sdv.render.widthPx", "de4sdv.render.heightPx",
+            "de4sdv.render.codeCommit")) {
+        providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
