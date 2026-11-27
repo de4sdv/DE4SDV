@@ -29,13 +29,18 @@ Now:
 - [`scene-form/`](scene-form/README.md): the scene file form, the file in
   which the first look's scenes travel from a scene source to the render
   harness. A validator, a loader and one canonical writer, with tests.
+- [`scene-drawing-app/`](scene-drawing-app/README.md): the scene drawing
+  app's drawing core, its scene model, layout and view, with JVM tests.
+- [`scene-drawing-app/host-render/`](scene-drawing-app/host-render/README.md):
+  the harness that renders the app's view on a test host into images, each
+  with a caption band and a manifest.
+- [`scene-stand-in/`](scene-stand-in/README.md): the scripted stand-in
+  scenes of the first look, one file in the scene file form.
 
-To follow, each in a folder of its own with its own README: the scene
-drawing app's scene model and view, with a harness that renders the view
-on a test host; the scripted stand-in scenes; and a replay of a recorded
-run of the candidate in the same form. The bench's integration parts (the
-subscription through the SDV Gateway, the heartbeat to the renderer, the
-build in the IVI image) come after the first look.
+To follow, in a folder of its own with its own README: a replay of a
+recorded run of the candidate in the same form. The bench's integration
+parts (the subscription through the SDV Gateway, the heartbeat to the
+renderer, the build in the IVI image) come after the first look.
 
 The suite `hmi-display-bench (INC-HMI-001)` in
 `tools/run_bench_unit_tests.py` lists the test folders of all these parts;
