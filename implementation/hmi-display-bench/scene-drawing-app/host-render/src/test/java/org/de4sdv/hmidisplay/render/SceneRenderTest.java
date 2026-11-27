@@ -9,6 +9,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -295,6 +296,34 @@ public class SceneRenderTest {
     } catch (IllegalArgumentException expected) {
       assertTrue(expected.getMessage(), expected.getMessage().contains("other"));
     }
+  }
+
+  @Test
+  public void eachStandInCaseNamesItsInputFileSceneAndLook() {
+    for (SceneFileCases.SceneCase c : standInCases()) {
+      assertEquals(c.caseId() + ": input file", STAND_IN, c.inputFile());
+      assertEquals(c.caseId() + ": scene look", c.look().name().toLowerCase(Locale.ROOT), c.sceneLook());
+      assertEquals(c.caseId(), c.sceneId() + "-" + c.sceneLook());
+    }
+  }
+
+  @Test
+  public void theCaseSetStandInIsTheStandInFilesCases() {
+    List<RenderCase> set = null;
+    try {
+      set = RenderCaseSets.named("stand-in");
+    } catch (IllegalArgumentException e) {
+      fail("no render case set stand-in: " + e.getMessage());
+    }
+    List<String> ids = new ArrayList<>();
+    for (RenderCase c : set) {
+      ids.add(c.caseId() + " " + c.inputFile());
+    }
+    List<String> expected = new ArrayList<>();
+    for (SceneFileCases.SceneCase c : standInCases()) {
+      expected.add(c.caseId() + " " + STAND_IN);
+    }
+    assertEquals(expected, ids);
   }
 
   static String sha256(byte[] bytes) throws Exception {
