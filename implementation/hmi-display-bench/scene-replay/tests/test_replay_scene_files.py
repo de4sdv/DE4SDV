@@ -48,8 +48,10 @@ def test_replay_scene_files_samples_name_their_sources():
     assert all(path.stat().st_size < 50_000 for path in (FRAMES, HOMOGRAPHY, INTERFACE))
 
 
-def test_replay_scene_files_hold_only_the_score_run1_replay():
-    assert sorted(path.name for path in (FOLDER / "scenes").glob("*.json")) == ["replay-20261119-score-run1.json"]
+def test_replay_scene_files_hold_the_two_runs_of_the_simulated_camera_only():
+    # p10_1-full is out of the replay: its homography is not the simulated camera's (the lead's ruling L22).
+    assert sorted(path.name for path in (FOLDER / "scenes").glob("*.json")) == [
+        "replay-20261119-score-calib-steer.json", "replay-20261119-score-run1.json"]
 
 
 def test_replay_scene_files_regenerate_from_the_samples():
@@ -74,3 +76,25 @@ def test_replay_scene_files_carry_the_recorded_frame_as_given():
     assert len(message["pathPoints"]) == 30
     assert {item["level"] for item in message["sceneObjects"]} <= {1, 3}
     assert document["source"]["detail"]["recording"]["sha256"] == RECORDING_SHA256
+
+
+CALIB_FILE = FOLDER / "scenes" / "replay-20261119-score-calib-steer.json"
+#: score_calib_steer's recording and interface log (session incoming_20261119T174606Z), and the issue times of its
+#: first and last command as the log gives them.
+CALIB_RECORDING_SHA256 = "48dc9312331d5cdeab6557c669fb675735bfde5a3d02779c9f95877384a078b7"
+CALIB_INTERFACE_SHA256 = "8eb6af3755c215573ec41a43321355870b9677f6e61dbe881d058e8ebd4fc27c"
+CALIB_FIRST_TIME, CALIB_LAST_TIME = 373.3673430266863, 428.26734384476003
+
+
+def test_replay_scene_files_carry_the_calib_steer_run_by_the_declared_rule():
+    assert CALIB_FILE.is_file(), f"the replay scene file is missing: {CALIB_FILE}"
+    document = scene_form.load(CALIB_FILE)
+    detail = document["source"]["detail"]
+    assert (detail["recording"]["sha256"], detail["captureTimeJoin"]["sha256"], detail["recordingFrames"]) == (
+        CALIB_RECORDING_SHA256, CALIB_INTERFACE_SHA256, 541)
+    assert detail["homography"]["sha256"] == HOMOGRAPHY_SHA256
+    scenes = document["scenes"]
+    assert 1 <= len(scenes) <= 6
+    assert [scene["sceneId"] for scene in scenes] == [f"score-calib-steer-frame{f}" for f in detail["frameIds"]]
+    assert all(2 <= f <= 542 for f in detail["frameIds"])
+    assert all(CALIB_FIRST_TIME <= scene["message"]["captureTime"] <= CALIB_LAST_TIME for scene in scenes)
