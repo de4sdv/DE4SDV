@@ -256,9 +256,26 @@ def message(frame_id: int, entities: dict, m: list[list[float]], capture_time: f
 
 # ---------------------------------------------------------------- the capture time join (L8 corrected)
 
-def interface_lines(text):
-    return []
+def interface_lines(text: str) -> list[dict]:
+    """The complete lines of the candidate-side interface log (each ended by a newline)."""
+    return [json.loads(line) for line in text.split("\n")[:-1] if line.strip()]
 
 
-def capture_times(frame_ids, lines):
-    return {}
+def capture_times(frame_ids: list[int], lines: list[dict]) -> dict[int, float]:
+    """The capture time of each frame by L8: a time join only, by count and code order, refused as a whole on any
+    break. Camera lines are `pass.camera_image`, commands `out.driving_command`."""
+    events = [line for line in lines if line.get("kind") in ("pass.camera_image", "out.driving_command")]
+    cameras = [line for line in events if line["kind"] == "pass.camera_image"]
+    commands = [line for line in events if line["kind"] == "out.driving_command"]
+    if not events or events[0]["kind"] != "pass.camera_image" or len(cameras) != len(commands) + 1:
+        raise TranslationError(f"the join needs camera lines = commands + 1 with a camera line first; got "
+                               f"{len(cameras)} camera lines and {len(commands)} commands")
+    for k, command in enumerate(commands, start=1):
+        if command["issueTime_sim_s"] != cameras[k]["sim_s"]:
+            raise TranslationError(f"command {k}'s issueTime_sim_s {command['issueTime_sim_s']!r} is not camera "
+                                   f"line {k + 1}'s sim_s {cameras[k]['sim_s']!r}")
+    expected = list(range(FIRST_RESULT_FRAME, len(commands) + FIRST_RESULT_FRAME))
+    if list(frame_ids) != expected:
+        raise TranslationError(f"the recording's frames must be {expected[:1]} to {expected[-1:]}, got "
+                               f"{list(frame_ids)[:3]} ...")
+    return {frame_id: cameras[frame_id - 1]["sim_s"] for frame_id in frame_ids}
