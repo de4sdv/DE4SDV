@@ -8,6 +8,7 @@ package org.de4sdv.hmidisplay.scene;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,5 +57,42 @@ public class DisplaySceneTest {
         assertEquals(null, none.actedOnObjectDistance());
         assertEquals(null, none.actedOnObjectSpeed());
         assertEquals(0, none.sceneObjects().size());
+    }
+
+    private static DisplayScene scene(Double distance, Double speed) {
+        return new DisplayScene(100.0, Collections.<ScenePoint>emptyList(), Collections.<ScenePoint>emptyList(),
+                Collections.singletonList(new SceneObject(new ScenePoint(18.4, 0.2), 1)), distance, speed);
+    }
+
+    private static void assertRefused(String what, Double distance, Double speed) {
+        try {
+            scene(distance, speed);
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        fail("expected a refusal of " + what);
+    }
+
+    @Test
+    public void aHalfPresentActedOnPairIsRefused() {
+        // DisplaySceneInput: when the scene has an object that the system acts on, it carries its distance and
+        // the speed of the closest object, so the two come together or not at all.
+        assertRefused("a distance without a speed", 18.4, null);
+        assertRefused("a speed without a distance", null, -2.6);
+    }
+
+    @Test
+    public void anActedOnDistanceOf150MetresOrMoreIsRefused() {
+        // The object that the system acts on lies at a distance below 150 m; 150 m itself has none
+        // (hmi_display_needs_requirements.sysml:353-356).
+        assertRefused("150.0 m", 150.0, -2.6);
+        assertRefused("151 m", 151.0, -2.6);
+        assertTrue(scene(149.9, -2.6).hasActedOnObject());
+    }
+
+    @Test
+    public void aNegativeActedOnDistanceIsRefused() {
+        assertRefused("-1 m", -1.0, -2.6);
+        assertTrue(scene(0.0, -2.6).hasActedOnObject());
     }
 }

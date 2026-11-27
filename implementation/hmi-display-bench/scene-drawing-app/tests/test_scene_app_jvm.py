@@ -36,7 +36,7 @@ ANDROID_CLASSES: list[str] = []
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
-    "DisplaySceneTest": 1,
+    "DisplaySceneTest": 4,
 }
 
 
