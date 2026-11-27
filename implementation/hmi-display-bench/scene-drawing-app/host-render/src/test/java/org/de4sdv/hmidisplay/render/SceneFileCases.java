@@ -28,6 +28,9 @@ import org.json.JSONObject;
  * scene_form.py; this reader does not repeat it, and refuses only a source kind it has no caption for.
  */
 public final class SceneFileCases {
+  /** The stand-in scene file of the first look, the input of the case set stand-in. */
+  public static final String STAND_IN_FILE =
+      "implementation/hmi-display-bench/scene-stand-in/scenes/first-look-stand-in.json";
   static final String STAND_IN_KIND = "scripted-stand-in";
   static final String REPLAY_KIND = "recorded-run-replay";
   static final String STAND_IN_LINE_1 = "Stand-in scene, not the car's display. A scripted scene in the display's own "
@@ -69,7 +72,7 @@ public final class SceneFileCases {
         JSONObject entry = scenes.getJSONObject(i);
         DisplayScene scene = scene(entry.getJSONObject("message"));
         for (SceneLook look : SceneLook.values()) {
-          cases.add(new SceneCase(entry.getString("sceneId"), look, scene, line1, input));
+          cases.add(new SceneCase(repoPath, entry.getString("sceneId"), look, scene, line1, input));
         }
       }
       return cases;
@@ -127,13 +130,15 @@ public final class SceneFileCases {
 
   /** One scene of the file in one look. */
   public static final class SceneCase implements RenderCase {
+    private final String repoPath;
     private final String sceneId;
     private final SceneLook look;
     private final DisplayScene scene;
     private final String line1;
     private final String input;
 
-    SceneCase(String sceneId, SceneLook look, DisplayScene scene, String line1, String input) {
+    SceneCase(String repoPath, String sceneId, SceneLook look, DisplayScene scene, String line1, String input) {
+      this.repoPath = repoPath;
       this.sceneId = sceneId;
       this.look = look;
       this.scene = scene;
@@ -161,6 +166,16 @@ public final class SceneFileCases {
     @Override
     public String sceneId() {
       return sceneId;
+    }
+
+    @Override
+    public String inputFile() {
+      return repoPath;
+    }
+
+    @Override
+    public String sceneLook() {
+      return lookSetting();
     }
 
     @Override
