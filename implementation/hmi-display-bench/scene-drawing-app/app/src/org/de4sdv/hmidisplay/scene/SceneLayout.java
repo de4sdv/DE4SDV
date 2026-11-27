@@ -33,14 +33,18 @@ public final class SceneLayout {
         final SceneMapping mapping = SceneMapping.of(look, widthPx, heightPx);
         final double unit = Math.min(widthPx, heightPx);
         final List<Primitive> out = new ArrayList<>();
+        final boolean road = look == SceneLook.ROAD;
         for (ScenePoint point : scene.lanePoints()) {
+            if (road && point.ahead() < SceneMapping.ROAD_NEAR_M) {
+                continue; // below the bottom edge of the road look
+            }
             out.add(new Primitive(PrimitiveKind.LANE_POINT, ScenePalette.LANE_POINT, xy(mapping.toPixel(point)), 0, "",
                     LANE_POINT_RADIUS * unit));
         }
-        if (!scene.pathPoints().isEmpty()) {
-            final double[] path = new double[2 * scene.pathPoints().size()];
+        for (List<ScenePoint> part : pathParts(scene.pathPoints(), road)) {
+            final double[] path = new double[2 * part.size()];
             int i = 0;
-            for (ScenePoint point : scene.pathPoints()) {
+            for (ScenePoint point : part) {
                 final PixelPoint pixel = mapping.toPixel(point);
                 path[i++] = pixel.x();
                 path[i++] = pixel.y();
@@ -49,9 +53,12 @@ public final class SceneLayout {
         }
         if (scene.hasActedOnObject()) {
             final double distance = scene.actedOnObjectDistance();
-            final double barY = mapping.toPixel(new ScenePoint(distance, 0.0)).y();
-            out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
-                    new double[] {0.0, barY, widthPx, barY}, 0, "", BAR_WIDTH * unit));
+            double barY = heightPx;
+            if (!road || distance >= SceneMapping.ROAD_NEAR_M) {
+                barY = mapping.toPixel(new ScenePoint(distance, 0.0)).y();
+                out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
+                        new double[] {0.0, barY, widthPx, barY}, 0, "", BAR_WIDTH * unit));
+            }
             final String text = ActedOnLabel.distanceText(distance) + "  "
                     + ActedOnLabel.speedText(scene.actedOnObjectSpeed());
             out.add(new Primitive(PrimitiveKind.ACTED_ON_LABEL, ScenePalette.ACTED_ON,
@@ -68,6 +75,46 @@ public final class SceneLayout {
                     level == 1 || level == 2 ? "" : Integer.toString(level), MARK_RADIUS * unit));
         }
         return new DrawList(out);
+    }
+
+    // The path in its order. The road look draws it from its near limit on: a part that crosses the near limit is
+    // cut there, on the segment between two points of the path, so a path that leaves the ground plane and comes
+    // back is drawn in parts.
+    private static List<List<ScenePoint>> pathParts(List<ScenePoint> points, boolean road) {
+        final List<List<ScenePoint>> parts = new ArrayList<>();
+        if (!road) {
+            if (!points.isEmpty()) {
+                parts.add(points);
+            }
+            return parts;
+        }
+        List<ScenePoint> part = null;
+        ScenePoint previous = null;
+        for (ScenePoint point : points) {
+            if (point.ahead() >= SceneMapping.ROAD_NEAR_M) {
+                if (part == null) {
+                    part = new ArrayList<>();
+                    if (previous != null) {
+                        part.add(atNearLimit(previous, point));
+                    }
+                }
+                part.add(point);
+            } else if (part != null) {
+                part.add(atNearLimit(previous, point));
+                parts.add(part);
+                part = null;
+            }
+            previous = point;
+        }
+        if (part != null) {
+            parts.add(part);
+        }
+        return parts;
+    }
+
+    private static ScenePoint atNearLimit(ScenePoint from, ScenePoint to) {
+        final double share = (SceneMapping.ROAD_NEAR_M - from.ahead()) / (to.ahead() - from.ahead());
+        return new ScenePoint(SceneMapping.ROAD_NEAR_M, from.left() + share * (to.left() - from.left()));
     }
 
     private static double[] xy(PixelPoint point) {
