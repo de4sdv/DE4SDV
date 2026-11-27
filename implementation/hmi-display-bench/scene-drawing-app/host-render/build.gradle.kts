@@ -120,7 +120,7 @@ tasks.test {
     systemProperty("https.proxyHost", "127.0.0.1")
     systemProperty("https.proxyPort", "9")
     for (key in listOf("de4sdv.render.out", "de4sdv.render.cases", "de4sdv.render.widthPx", "de4sdv.render.heightPx",
-            "de4sdv.render.codeCommit")) {
+            "de4sdv.render.codeCommit", "de4sdv.render.sceneFile", "de4sdv.render.looks")) {
         providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
     }
     testLogging {

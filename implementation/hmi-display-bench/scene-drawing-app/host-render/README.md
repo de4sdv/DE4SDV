@@ -115,6 +115,42 @@ drawing tolerance, which is not set
 a verification case. `tests/test_host_render_scene_cases.py` renders the
 sets `stand-in` and `replay` end to end and checks each manifest.
 
+## An input outside the repository (previews only)
+
+A preview can draw a scene file that is not committed, such as the scene
+file of a whole recorded run, which is too large to commit. Such a render
+is never a render of record: its input has no commit that holds it.
+
+- The case set `scene-file` reads the file at the absolute path in
+  `-Dde4sdv.render.sceneFile` through `SceneFileCases.fromBytes`, so the
+  caption follows its `source.kind` as for the committed files. A missing
+  property, a relative path or an unreadable file is refused.
+- `-Dde4sdv.render.looks` takes a comma list of `sceneLook` settings,
+  verbatim, and keeps the cases of those looks in any case set. A value
+  that `SceneLook.fromSetting` does not take is refused. Without it, every
+  look renders, as before.
+- `render_scenes.sh` passes `DE4SDV_RENDER_SCENE_FILE`,
+  `DE4SDV_RENDER_LOOKS` and `DE4SDV_RENDER_INPUT_PRODUCER` through. A scene
+  file must be the absolute path of a file, and it needs a producer. The
+  clean-tree check stays.
+- `host_render_manifest.py` takes the SHA-256 of such a file from its
+  bytes. The manifest and the index entry say `inputCommitted: false`, and
+  they name the path and the `inputProducer` (`--input-producer`, required
+  for such an input). Their `inputNote` reads: "an input outside the
+  repository: for previews only, never a render of record". An absolute
+  path inside the repository is refused. Committed inputs keep the
+  manifest of before.
+
+```bash
+DE4SDV_RENDER_SCENE_FILE=/abs/path/scenes.json \
+DE4SDV_RENDER_INPUT_PRODUCER="what made the file" DE4SDV_RENDER_LOOKS=road \
+  bash scripts/render_scenes.sh <worktree> <out dir> 800x720 scene-file
+```
+
+`tests/test_host_render_scene_file_input.py` renders a copy of a committed
+replay file this way, end to end, and `SceneFileInputTest` holds the case
+set and the filter.
+
 ## Pinned versions
 
 | Item | Version |

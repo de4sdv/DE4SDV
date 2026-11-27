@@ -213,3 +213,73 @@ def test_refuses_a_commit_that_is_not_the_checked_out_head(run: dict, capsys: py
     argv[argv.index("--commit") + 1] = "0" * 40
     assert _module().main(argv) == 2
     assert "HEAD" in capsys.readouterr().err
+
+
+# An input outside the repository (the case set scene-file): for previews only, never a render of record.
+PRODUCER = "a test producer of the outside scene file"
+PREVIEW_NOTE = "an input outside the repository: for previews only, never a render of record"
+
+
+@pytest.fixture
+def outside(run: dict, tmp_path: Path) -> dict:
+    """The run, plus case-c whose render record names a scene file outside the repository by its absolute path."""
+    scene_file = tmp_path / "elsewhere" / "drive-sample.json"
+    scene_file.parent.mkdir()
+    scene_file.write_text('{"outside": true}\n')
+    (run["out"] / "case-c.png").write_bytes(b"\x89PNG\r\n\x1a\ncase-c")
+    (run["out"] / "case-c.render.json").write_text(json.dumps(_record("case-c", str(scene_file))))
+    return {**run, "scene_file": scene_file}
+
+
+def _main(argv: list[str]) -> object:
+    """main()'s return code, or the exception it raised, so that a test fails at its own assertion."""
+    try:
+        return _module().main(argv)
+    except SystemExit as error:  # argparse refuses an option it does not know
+        return error.code
+    except Exception as error:  # noqa: BLE001 - reported by the assertion that follows
+        return f"raised {type(error).__name__}: {error}"
+
+
+def test_an_outside_input_takes_the_sha256_of_its_bytes_and_names_its_producer(outside: dict) -> None:
+    assert _main(_argv(outside, "--input-producer", PRODUCER)) == 0
+    m = _manifest(outside, "case-c")
+    assert m["inputFile"] == str(outside["scene_file"])
+    assert m["inputFileSha256"] == hashlib.sha256(outside["scene_file"].read_bytes()).hexdigest()
+    assert (m.get("inputCommitted"), m.get("inputProducer"), m.get("inputNote")) == (False, PRODUCER, PREVIEW_NOTE)
+
+
+def test_the_index_carries_the_outside_input_fields(outside: dict) -> None:
+    assert _main(_argv(outside, "--input-producer", PRODUCER)) == 0
+    index = json.loads((outside["out"] / "index.json").read_text())
+    [entry] = [e for e in index["images"] if e["caseId"] == "case-c"]
+    sha = hashlib.sha256(outside["scene_file"].read_bytes()).hexdigest()
+    assert {k: entry.get(k) for k in ("inputFile", "inputFileSha256", "inputCommitted", "inputProducer",
+                                      "inputNote")} == {
+        "inputFile": str(outside["scene_file"]), "inputFileSha256": sha, "inputCommitted": False,
+        "inputProducer": PRODUCER, "inputNote": PREVIEW_NOTE}
+
+
+def test_refuses_an_outside_input_without_a_producer(outside: dict, capsys: pytest.CaptureFixture[str]) -> None:
+    assert _main(_argv(outside)) == 2
+    assert "--input-producer" in capsys.readouterr().err
+    assert not list(outside["out"].glob("*.manifest.json")), "a manifest was written without a producer"
+    assert not (outside["out"] / "index.json").exists()
+
+
+def test_refuses_an_absolute_input_path_inside_the_repository(run: dict,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+    inside = run["repo"] / "scenes" / "input.json"
+    (run["out"] / "case-c.png").write_bytes(b"\x89PNG\r\n\x1a\ncase-c")
+    (run["out"] / "case-c.render.json").write_text(json.dumps(_record("case-c", str(inside))))
+    assert _main(_argv(run, "--input-producer", PRODUCER)) == 2
+    assert "inside the repository" in capsys.readouterr().err
+    assert not list(run["out"].glob("*.manifest.json"))
+
+
+def test_committed_inputs_are_unchanged_when_a_producer_is_given(run: dict) -> None:
+    # A declared guard: a committed input keeps the manifest of before, with no outside-input field.
+    assert _main(_argv(run, "--input-producer", PRODUCER)) == 0
+    m = _manifest(run, "case-a")
+    assert not {"inputCommitted", "inputProducer", "inputNote"} & set(m)
+    assert m["inputFileSha256"] == hashlib.sha256((run["repo"] / "scenes" / "input.json").read_bytes()).hexdigest()
