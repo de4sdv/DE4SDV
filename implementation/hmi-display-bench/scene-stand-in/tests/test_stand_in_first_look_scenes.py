@@ -9,12 +9,15 @@ that loads it through the form, so that a fault fails the test named for it.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import scene_form
 
 FOLDER = Path(__file__).resolve().parents[1]
 SCENE_FILE = FOLDER / "scenes" / "first-look-stand-in.json"
+GENERATOR = FOLDER / "make_first_look_scenes.py"
 SCENE_IDS = ["own-lane-near", "own-lane-mid", "own-lane-far", "cut-in-adjacent-lane", "closest-at-the-limit",
              "no-object"]
 #: One scene per 0.1 s of simulation time; the times are scripted and have no timing meaning.
@@ -196,3 +199,31 @@ def test_stand_in_file_writes_the_points_as_decimals() -> None:
     text = _text()
     assert text.count('"ahead": 155.0,\n') == 2 * 6, "the farthest lane points are not written as 155.0"
     assert text.count('"ahead": 100.0,\n') == 6, "the farthest path point is not written as 100.0"
+
+
+# ----- the generator's check of the committed file -----
+
+
+def _generator(*args: str) -> subprocess.CompletedProcess:
+    assert GENERATOR.is_file(), f"the generator is missing: {GENERATOR}"
+    return subprocess.run([sys.executable, "-B", str(GENERATOR), *args], capture_output=True, text=True, timeout=120)
+
+
+def test_stand_in_generator_check_passes_on_the_committed_file() -> None:
+    before = _text().encode("utf-8")
+    proc = _generator("--check")
+    assert proc.returncode == 0, f"--check refused the committed file: {proc.stdout}{proc.stderr}"
+    assert SCENE_FILE.read_bytes() == before, "--check changed the committed file"
+
+
+def test_stand_in_generator_check_fails_on_a_copy_with_one_byte_changed(tmp_path: Path) -> None:
+    original = _text().encode("utf-8")
+    marker = b'"captureTime": 100.3,'
+    assert original.count(marker) == 1, "the marker of the changed byte is not in the file once"
+    changed = original.replace(marker, b'"captureTime": 100.4,')
+    assert len(changed) == len(original) and sum(x != y for x, y in zip(original, changed)) == 1
+    copy = tmp_path / "first-look-stand-in.json"
+    copy.write_bytes(changed)
+    proc = _generator("--check", "--out", str(copy))
+    assert proc.returncode == 1, f"--check gave rc {proc.returncode} on a changed copy: {proc.stdout}{proc.stderr}"
+    assert copy.read_bytes() == changed, "--check wrote the copy"
