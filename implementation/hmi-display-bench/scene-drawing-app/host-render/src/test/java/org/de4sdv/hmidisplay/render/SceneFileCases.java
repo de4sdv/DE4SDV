@@ -12,6 +12,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.de4sdv.hmidisplay.scene.ChasePalette;
 import org.de4sdv.hmidisplay.scene.DisplayScene;
 import org.de4sdv.hmidisplay.scene.SceneLook;
 import org.de4sdv.hmidisplay.scene.SceneObject;
@@ -156,6 +157,11 @@ public final class SceneFileCases {
 
     public SceneLook look() {
       return look;
+    }
+
+    /** Placeholder: the chase cases come with the case sets' chase look. */
+    public ChasePalette palette() {
+      return null;
     }
 
     private String lookSetting() {

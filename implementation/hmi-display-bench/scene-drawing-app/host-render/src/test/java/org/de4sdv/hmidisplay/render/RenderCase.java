@@ -31,4 +31,9 @@ public interface RenderCase {
   default String sceneLook() {
     return null;
   }
+
+  /** The start setting scenePalette the view was drawn with (the chase look only), or null. */
+  default String scenePalette() {
+    return null;
+  }
 }
