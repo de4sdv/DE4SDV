@@ -9,6 +9,7 @@ import android.view.View;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Draws a view into a bitmap at the scene area's size and writes bitmaps as PNG files. */
@@ -16,6 +17,7 @@ public final class PngRenderer {
   /** The caption text colour and the band's padding in px. */
   public static final int CAPTION_TEXT = 0xFFFFFFFF;
   public static final int CAPTION_PADDING = 12;
+  public static final int CAPTION_BACKGROUND = 0xFF000000;
 
   private PngRenderer() {}
 
@@ -32,10 +34,30 @@ public final class PngRenderer {
     }
   }
 
-  /** Renders a case: its view in the scene area. Skeleton: no caption band yet. */
+  /**
+   * Renders a case: its view fills the scene area (0, 0, widthPx, heightPx); the caption band, drawn here and not by
+   * the view, lies below it at the full width and holds both caption lines, wrapped to the width.
+   */
   public static Image render(RenderCase renderCase, Context context, int widthPx, int heightPx) {
     Bitmap scene = drawScene(renderCase.makeView(context), widthPx, heightPx);
-    return new Image(scene, new Rect(0, 0, widthPx, heightPx), new Rect(0, heightPx, widthPx, heightPx));
+    Paint paint = captionPaint();
+    List<String> rows = new ArrayList<>(wrap(renderCase.captionLine1(), paint, widthPx));
+    rows.addAll(wrap(renderCase.captionLine2(), paint, widthPx));
+    int rowHeight = (int) Math.ceil(paint.getFontSpacing());
+    int bandHeight = 2 * CAPTION_PADDING + rows.size() * rowHeight;
+    Bitmap bitmap = Bitmap.createBitmap(widthPx, heightPx + bandHeight, Bitmap.Config.ARGB_8888);
+    Canvas canvas = new Canvas(bitmap);
+    canvas.drawBitmap(scene, 0f, 0f, null);
+    Rect band = new Rect(0, heightPx, widthPx, heightPx + bandHeight);
+    Paint background = new Paint();
+    background.setColor(CAPTION_BACKGROUND);
+    canvas.drawRect(band, background);
+    float baseline = heightPx + CAPTION_PADDING - paint.ascent();
+    for (String row : rows) {
+      canvas.drawText(row, CAPTION_PADDING, baseline, paint);
+      baseline += rowHeight;
+    }
+    return new Image(bitmap, new Rect(0, 0, widthPx, heightPx), band);
   }
 
   /** The caption's paint. */
@@ -47,9 +69,22 @@ public final class PngRenderer {
     return p;
   }
 
-  /** Skeleton: one row, unwrapped. */
+  /** Splits text at spaces into rows that each fit the width less the band's padding on both sides. */
   public static List<String> wrap(String text, Paint paint, int widthPx) {
-    return List.of(text);
+    float limit = widthPx - 2f * CAPTION_PADDING;
+    List<String> rows = new ArrayList<>();
+    StringBuilder row = new StringBuilder();
+    for (String word : text.split(" ")) {
+      String candidate = row.length() == 0 ? word : row + " " + word;
+      if (row.length() > 0 && paint.measureText(candidate) > limit) {
+        rows.add(row.toString());
+        row = new StringBuilder(word);
+      } else {
+        row = new StringBuilder(candidate);
+      }
+    }
+    rows.add(row.toString());
+    return rows;
   }
 
   /** Measures and lays out the view at exactly widthPx x heightPx and draws it into a new ARGB_8888 bitmap. */
