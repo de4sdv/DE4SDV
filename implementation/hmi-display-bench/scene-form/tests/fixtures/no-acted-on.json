@@ -1,0 +1,57 @@
+{
+ "carrier": "de4sdv-hmi-display-scene-file",
+ "carrierVersion": 1,
+ "source": {
+  "kind": "scripted-stand-in",
+  "detail": {
+   "fixture": "no-acted-on",
+   "note": "scenes without an object that the system acts on"
+  }
+ },
+ "scenes": [
+  {
+   "sceneId": "closest-at-the-limit",
+   "message": {
+    "captureTime": 200.0,
+    "lanePoints": [
+     {
+      "ahead": 10.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 10.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 0.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     }
+    ],
+    "sceneObjects": [
+     {
+      "objectPosition": {
+       "ahead": 150.0,
+       "left": 0.0
+      },
+      "level": 1
+     }
+    ]
+   }
+  },
+  {
+   "sceneId": "no-object",
+   "message": {
+    "captureTime": 200.1,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  }
+ ]
+}
