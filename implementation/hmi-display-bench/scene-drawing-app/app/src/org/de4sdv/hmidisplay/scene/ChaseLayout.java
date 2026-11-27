@@ -7,16 +7,18 @@
 // - the background, a vertical gradient, as one BACKGROUND band per run of rows of one colour;
 // - the path as one translucent band of one nominal width (PATH_WIDTH_M) through its points in their order, cut
 //   where it crosses 0 m ahead; its points are the band's left edge forward, then its right edge back;
-// - each lane point as a mark of its own, never joined: a short stroke along the ahead direction, from
-//   LANE_MARK_HALF_M before the point to LANE_MARK_HALF_M beyond it, finer than a painted marking, drawn above the
-//   path band so that a lane point that lies on the path stays visible; a lane point behind 0 m is left out;
+// - each lane point as a mark of its own, never joined: a small elongated dot along the ahead direction, from
+//   LANE_MARK_HALF_M before the point to LANE_MARK_HALF_M beyond it, finer than a painted marking so that dense
+//   lane points stay apart, drawn above the path band so that a lane point that lies on the path stays visible; a
+//   lane point behind 0 m is left out;
 // - the objects and the acted-on bar, far to near, so that a nearer block covers a farther one; the bar comes
 //   before the blocks at its own distance. Each object is one block of one nominal size (BLOCK_WIDTH_M x
 //   BLOCK_HEIGHT_M), sized only by perspective, standing on its position: the scene gives no type and no size of an
 //   object. Its points are its centre, its top left and its bottom right corner; its colour is its level's, with a
 //   darker upper band. An object outside the range is an OBJECT_OUTSIDE_RANGE block at the range's nearest point.
 //   The bar lies across the path band at ahead = the scene's distance, BAR_HALF_LENGTH_M to either side of the own
-//   vehicle's line ahead, apart from every block: the scene names no object as the one the system acts on;
+//   vehicle's line ahead, BAR_WIDTH_M wide in perspective within its px bounds, apart from every block: the scene
+//   names no object as the one the system acts on;
 // - the own vehicle's mark at the bottom centre, just below 0 m ahead; its points are a probe point inside its body
 //   and its top left and bottom right corners;
 // - last, the label of the acted-on bar in a pill beside the bar's right end, kept inside the area; its points are
@@ -29,15 +31,18 @@ import java.util.List;
 final class ChaseLayout {
 
     static final double PATH_WIDTH_M = 2.0;
-    static final double LANE_MARK_HALF_M = 0.25;
-    static final double LANE_MARK_WIDTH_M = 0.10;
-    static final double LANE_MARK_MIN_PX = 1.5;
+    static final double LANE_MARK_HALF_M = 0.03;
+    static final double LANE_MARK_WIDTH_M = 0.05;
+    static final double LANE_MARK_MIN_PX = 1.2;
+    static final double LANE_MARK_MAX_PX = 1.6;
     static final double BLOCK_WIDTH_M = 1.8;
     static final double BLOCK_HEIGHT_M = 1.5;
     static final double BAR_HALF_LENGTH_M = 1.5;
+    static final double BAR_WIDTH_M = 0.25;
+    static final double BAR_MIN_PX = 2.5;
     static final double BAR_WIDTH = 0.008;
     static final double OWN_HALF_WIDTH = 0.11;
-    static final double OWN_HEIGHT = 0.15;
+    static final double OWN_HEIGHT = 0.16;
     static final double OWN_BOTTOM_GAP = 0.015;
     static final double OWN_PROBE = 0.15;
     static final double LABEL_TEXT = 0.032;
@@ -74,8 +79,8 @@ final class ChaseLayout {
             }
             final PixelPoint near = mapping.toPixel(new ScenePoint(point.ahead() - LANE_MARK_HALF_M, point.left()));
             final PixelPoint far = mapping.toPixel(new ScenePoint(point.ahead() + LANE_MARK_HALF_M, point.left()));
-            final double width = Math.max(LANE_MARK_MIN_PX,
-                    LANE_MARK_WIDTH_M * mapping.chasePxPerMetre(point.ahead()));
+            final double width = Math.max(LANE_MARK_MIN_PX, Math.min(LANE_MARK_MAX_PX,
+                    LANE_MARK_WIDTH_M * mapping.chasePxPerMetre(point.ahead())));
             out.add(new Primitive(PrimitiveKind.LANE_POINT, palette.lanePoint(),
                     new double[] {near.x(), near.y(), far.x(), far.y()}, 0, "", width, 0));
         }
@@ -90,7 +95,8 @@ final class ChaseLayout {
             final PixelPoint from = mapping.toPixel(new ScenePoint(at.ahead(), BAR_HALF_LENGTH_M));
             final PixelPoint to = mapping.toPixel(new ScenePoint(at.ahead(), -BAR_HALF_LENGTH_M));
             bar = new Primitive(inRange ? PrimitiveKind.ACTED_ON_BAR : PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE,
-                    palette.actedOn(), new double[] {from.x(), from.y(), to.x(), to.y()}, 0, "", BAR_WIDTH * unit, 0);
+                    palette.actedOn(), new double[] {from.x(), from.y(), to.x(), to.y()}, 0, "", Math.max(BAR_MIN_PX,
+                            Math.min(BAR_WIDTH * unit, BAR_WIDTH_M * mapping.chasePxPerMetre(at.ahead()))), 0);
             keys.add(new double[] {at.ahead(), 0, items.size()});
             items.add(bar);
         }

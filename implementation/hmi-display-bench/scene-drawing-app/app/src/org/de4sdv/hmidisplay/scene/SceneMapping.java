@@ -17,7 +17,7 @@
 //
 // CHASE: the ground plane seen from a camera CHASE_BEHIND_M behind the vehicle's front (ahead 0) and CHASE_HEIGHT_M
 // above the ground, pitched down by t = tan(pitch) = CHASE_PITCH_TAN, focal length f = CHASE_FOCAL x height px,
-// its axis through the area's centre. With D = ahead + 8 m: y = H / 2 + f (5 - t D) / (D + 5 t) and
+// its axis through the area's centre. With D = ahead + 12 m: y = H / 2 + f (5 - t D) / (D + 5 t) and
 // x = W / 2 - f sqrt(1 + t^2) left / (D + 5 t). Its range runs from 0 m to 160 m ahead, and to either side as far as
 // the area's edges reach at that distance.
 package org.de4sdv.hmidisplay.scene;
@@ -41,12 +41,12 @@ public final class SceneMapping {
     public static final double STRIP_TOP = 0.3;
     public static final double STRIP_BOTTOM = 0.7;
     /** The chase look's camera: its distance behind the vehicle's front (ahead 0) and its height, in m. */
-    public static final double CHASE_BEHIND_M = 8.0;
+    public static final double CHASE_BEHIND_M = 12.0;
     public static final double CHASE_HEIGHT_M = 5.0;
     /** The tangent of the chase camera's pitch down from the horizontal. */
-    public static final double CHASE_PITCH_TAN = 0.28;
+    public static final double CHASE_PITCH_TAN = 0.2;
     /** The chase camera's focal length, as a fraction of the area's height. */
-    public static final double CHASE_FOCAL = 1.08;
+    public static final double CHASE_FOCAL = 1.5;
 
     private final SceneLook look;
     private final double width;
