@@ -11,6 +11,9 @@
 // quarter of the height and a focal length that puts 5 m ahead, the near limit, on the bottom edge:
 // f = 0.75 x height x 5 / 3 px; y = horizon row + f x 3 / ahead; x = width / 2 - f x left / ahead. Its range runs
 // from the near limit to 160 m ahead, and to either side as far as the area's edges reach at that distance.
+//
+// STRIP: a lane strip across the area; ahead along it from 5 % (0 m) to 95 % (160 m) of the width, left compressed
+// linearly to the strip, +12 m on its top edge at 30 % of the height to -12 m on its bottom edge at 70 %.
 package org.de4sdv.hmidisplay.scene;
 
 public final class SceneMapping {
@@ -25,6 +28,12 @@ public final class SceneMapping {
     public static final double ROAD_EYE_HEIGHT_M = 3.0;
     /** The road look's horizon row, as a fraction of the area's height from its top edge. */
     public static final double ROAD_HORIZON_ROW = 0.25;
+    /** The strip look's start (0 m) and end (160 m), as fractions of the area's width. */
+    public static final double STRIP_START = 0.05;
+    public static final double STRIP_END = 0.95;
+    /** The strip look's top edge (+12 m) and bottom edge (-12 m), as fractions of the area's height. */
+    public static final double STRIP_TOP = 0.3;
+    public static final double STRIP_BOTTOM = 0.7;
 
     private final SceneLook look;
     private final double width;
@@ -60,7 +69,8 @@ public final class SceneMapping {
             return new PixelPoint(width / 2.0 - focal * point.left() / point.ahead(),
                     ROAD_HORIZON_ROW * height + focal * ROAD_EYE_HEIGHT_M / point.ahead());
         }
-        return new PixelPoint(0.0, 0.0);
+        return new PixelPoint(STRIP_START * width + point.ahead() * stripPxPerMetreAhead(),
+                stripCentreRow() - point.left() * stripPxPerMetreLeft());
     }
 
     public ScenePoint toScene(double x, double y) {
@@ -72,7 +82,20 @@ public final class SceneMapping {
             final double ahead = focal * ROAD_EYE_HEIGHT_M / (y - ROAD_HORIZON_ROW * height);
             return new ScenePoint(ahead, (width / 2.0 - x) * ahead / focal);
         }
-        return new ScenePoint(0.0, 0.0);
+        return new ScenePoint((x - STRIP_START * width) / stripPxPerMetreAhead(),
+                (stripCentreRow() - y) / stripPxPerMetreLeft());
+    }
+
+    private double stripPxPerMetreAhead() {
+        return (STRIP_END - STRIP_START) * width / AHEAD_MAX_M;
+    }
+
+    private double stripPxPerMetreLeft() {
+        return (STRIP_BOTTOM - STRIP_TOP) * height / (2.0 * LEFT_MAX_M);
+    }
+
+    private double stripCentreRow() {
+        return (STRIP_TOP + STRIP_BOTTOM) / 2.0 * height;
     }
 
     /** The road look's focal length in px: 5 m ahead lies on the bottom edge. */

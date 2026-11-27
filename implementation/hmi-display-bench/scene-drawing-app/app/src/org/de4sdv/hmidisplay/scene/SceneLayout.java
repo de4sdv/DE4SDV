@@ -26,6 +26,10 @@ public final class SceneLayout {
     static final double TEXT_SIZE = 0.04;
     static final double LABEL_GAP = 0.02;
     static final double LABEL_X = 0.8;
+    static final double TICK_LENGTH = 0.03;
+    static final double TICK_WIDTH = 0.003;
+    /** The distances of the strip look's scale, in m. */
+    static final double[] SCALE_M = {0.0, 50.0, 100.0, 150.0};
 
     private SceneLayout() {}
 
@@ -51,18 +55,40 @@ public final class SceneLayout {
             }
             out.add(new Primitive(PrimitiveKind.PATH, ScenePalette.PATH, path, 0, "", PATH_WIDTH * unit));
         }
+        final boolean strip = look == SceneLook.STRIP;
+        final double stripTop = SceneMapping.STRIP_TOP * heightPx;
+        final double stripBottom = SceneMapping.STRIP_BOTTOM * heightPx;
+        if (strip) {
+            for (double metres : SCALE_M) {
+                final double x = mapping.toPixel(new ScenePoint(metres, 0.0)).x();
+                final double tickEnd = stripBottom + TICK_LENGTH * unit;
+                out.add(new Primitive(PrimitiveKind.SCALE_TICK, ScenePalette.SCALE,
+                        new double[] {x, stripBottom, x, tickEnd}, 0, "", TICK_WIDTH * unit));
+                out.add(new Primitive(PrimitiveKind.SCALE_LABEL, ScenePalette.SCALE,
+                        new double[] {x, tickEnd + TEXT_SIZE * unit}, 0, (long) metres + " m", TEXT_SIZE * unit));
+            }
+        }
         if (scene.hasActedOnObject()) {
             final double distance = scene.actedOnObjectDistance();
-            double barY = heightPx;
-            if (!road || distance >= SceneMapping.ROAD_NEAR_M) {
-                barY = mapping.toPixel(new ScenePoint(distance, 0.0)).y();
-                out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
-                        new double[] {0.0, barY, widthPx, barY}, 0, "", BAR_WIDTH * unit));
-            }
             final String text = ActedOnLabel.distanceText(distance) + "  "
                     + ActedOnLabel.speedText(scene.actedOnObjectSpeed());
-            out.add(new Primitive(PrimitiveKind.ACTED_ON_LABEL, ScenePalette.ACTED_ON,
-                    new double[] {LABEL_X * widthPx, Math.min(barY, heightPx) - LABEL_GAP * unit}, 0, text,
+            final double[] label;
+            if (strip) {
+                final double x = mapping.toPixel(new ScenePoint(distance, 0.0)).x();
+                out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
+                        new double[] {x, stripTop, x, stripBottom}, 0, "", BAR_WIDTH * unit));
+                label = new double[] {Math.max(0.2 * widthPx, Math.min(0.8 * widthPx, x)),
+                    stripTop - LABEL_GAP * unit};
+            } else {
+                double barY = heightPx;
+                if (!road || distance >= SceneMapping.ROAD_NEAR_M) {
+                    barY = mapping.toPixel(new ScenePoint(distance, 0.0)).y();
+                    out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, ScenePalette.ACTED_ON,
+                            new double[] {0.0, barY, widthPx, barY}, 0, "", BAR_WIDTH * unit));
+                }
+                label = new double[] {LABEL_X * widthPx, Math.min(barY, heightPx) - LABEL_GAP * unit};
+            }
+            out.add(new Primitive(PrimitiveKind.ACTED_ON_LABEL, ScenePalette.ACTED_ON, label, 0, text,
                     TEXT_SIZE * unit));
         }
         for (SceneObject object : scene.sceneObjects()) {
