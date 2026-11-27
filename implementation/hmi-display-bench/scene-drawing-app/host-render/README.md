@@ -63,7 +63,11 @@ file's order, each drawn by the app's `SceneView`. It reads the file with
 the `org.json` classes of the Android runtime that Robolectric loads; no
 JSON library is added. The case set `stand-in` (`RenderCaseSets`) is the
 stand-in file `../../scene-stand-in/scenes/first-look-stand-in.json`: six
-scenes, 18 cases, each named `<sceneId>-<look>`.
+scenes, 18 cases, each named `<sceneId>-<look>`. The case set `replay` is
+the two replay files of `../../scene-replay/scenes/`, score_run1's
+(`replay-20261119-score-run1.json`, one scene) and then
+score_calib_steer's (`replay-20261119-score-calib-steer.json`, two
+scenes): 9 cases, each naming its own file.
 
 Caption line 1 follows the file's `source.kind`: a stand-in scene
 (`scripted-stand-in`) or a replay of a recorded run
@@ -72,6 +76,11 @@ warning and no timing meaning. Any other kind is refused. Line 2 reads
 `scene <id>  look <look>  code <8 hex>  input <file> sha256 <8 hex>`. The
 manifest names the file's repo path and the SHA-256 of its bytes at the
 code commit.
+
+`PngRenderer.wrap` wraps each line to the band's width. Line 2 is a line of
+fields joined by two spaces: it wraps only between its fields, never inside
+one, so `<file> sha256 <8 hex>` stays on one row. Line 1 wraps at its
+spaces.
 
 `SceneRenderTest` checks each case's pixels against the draw list that
 `SceneLayout` gives for the same scene, look and size:
@@ -92,7 +101,7 @@ Each check reads pixels where the draw list leaves no doubt. None sets a
 drawing tolerance, which is not set
 (`hmi_display_physical_software_realization.sysml:977-986`), and none runs
 a verification case. `tests/test_host_render_scene_cases.py` renders the
-set `stand-in` end to end and checks each manifest.
+sets `stand-in` and `replay` end to end and checks each manifest.
 
 ## Pinned versions
 
@@ -139,6 +148,7 @@ export DE4SDV_JDK=/opt/jdk/jdk-21.0.13+9
 python -m pytest -q tests
 bash scripts/render_scenes.sh <worktree> <out dir> 800x720 fixture
 bash scripts/render_scenes.sh <worktree> <out dir> 800x720 stand-in
+bash scripts/render_scenes.sh <worktree> <out dir> 800x720 replay
 ```
 
 `render_scenes.sh` refuses a dirty worktree. It writes the PNG files, their
