@@ -1,0 +1,68 @@
+{
+ "carrier": "de4sdv-hmi-display-scene-file",
+ "carrierVersion": 1,
+ "source": {
+  "kind": "scripted-stand-in",
+  "detail": {
+   "not": "not a perception of the driving candidate and not the simulator's record of a scene",
+   "times": "scripted simulation seconds; no timing meaning",
+   "what": "scripted stand-in scenes for the first look"
+  }
+ },
+ "scenes": [
+  {
+   "sceneId": "own-lane-near",
+   "message": {
+    "captureTime": 100.0,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  },
+  {
+   "sceneId": "own-lane-mid",
+   "message": {
+    "captureTime": 100.1,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  },
+  {
+   "sceneId": "own-lane-far",
+   "message": {
+    "captureTime": 100.2,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  },
+  {
+   "sceneId": "cut-in-adjacent-lane",
+   "message": {
+    "captureTime": 100.3,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  },
+  {
+   "sceneId": "closest-at-the-limit",
+   "message": {
+    "captureTime": 100.4,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  },
+  {
+   "sceneId": "no-object",
+   "message": {
+    "captureTime": 100.5,
+    "lanePoints": [],
+    "pathPoints": [],
+    "sceneObjects": []
+   }
+  }
+ ]
+}
