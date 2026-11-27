@@ -157,6 +157,8 @@ public class SceneLayoutTest {
         final DrawList list = SceneLayout.layout(withoutActedOn(), look, 800, 720);
         assertEquals(look + ": the scene's objects are drawn", OBJECTS.size(), list.count(PrimitiveKind.OBJECT));
         assertEquals(look + ": no bar without the pair", 0, list.count(PrimitiveKind.ACTED_ON_BAR));
+        assertEquals(look + ": no outside-range bar without the pair", 0,
+                list.count(PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE));
         assertEquals(look + ": no label without the pair", 0, list.count(PrimitiveKind.ACTED_ON_LABEL));
         for (Primitive primitive : list.primitives()) {
             assertTrue(look + ": no primitive in the acted-on colour", primitive.color() != ScenePalette.ACTED_ON);
@@ -206,7 +208,7 @@ public class SceneLayoutTest {
             names.add(kind.name());
         }
         assertEquals(Arrays.asList("LANE_POINT", "PATH", "OBJECT", "ACTED_ON_BAR", "ACTED_ON_LABEL", "SCALE_TICK",
-                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE"), names);
+                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE", "ACTED_ON_BAR_OUTSIDE_RANGE"), names);
     }
 
     @Test
@@ -236,6 +238,49 @@ public class SceneLayoutTest {
                 fail("expected a refusal of " + size[0] + " x " + size[1]);
             } catch (IllegalArgumentException expected) {
                 // refused
+            }
+        }
+    }
+
+    // ----- the acted-on element in every look
+
+    @Test
+    public void theActedOnElementIsPresentExactlyWhenTheSceneHasThePair() {
+        // In every look, a scene with the pair gives one bar, plain at its distance when the distance lies in the
+        // look's range, else outside-range at the range's nearest edge, and one label; a scene without it gives
+        // neither. The distances run from 0 m to below the 150 m limit; the road look's near limit is 5 m.
+        final double[] distances = {0.0, 3.0, 4.99, 5.0, 75.0, 149.9};
+        for (SceneLook look : SceneLook.values()) {
+            for (int[] size : SIZES) {
+                final SceneMapping mapping = SceneMapping.of(look, size[0], size[1]);
+                for (double distance : distances) {
+                    final String what = look + " " + size[0] + "x" + size[1] + " at " + distance + " m: ";
+                    final DrawList list = SceneLayout.layout(scene(LANES, PATH, OBJECTS, distance, -2.6), look,
+                            size[0], size[1]);
+                    final int plain = list.count(PrimitiveKind.ACTED_ON_BAR);
+                    final int outside = list.count(PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE);
+                    assertEquals(what + "one acted-on bar, plain or outside-range", 1, plain + outside);
+                    assertEquals(what + "one label", 1, list.count(PrimitiveKind.ACTED_ON_LABEL));
+                    final boolean below = look == SceneLook.ROAD && distance < SceneMapping.ROAD_NEAR_M;
+                    assertEquals(what + "outside-range exactly below the road look's near limit", below ? 1 : 0,
+                            outside);
+                    final Primitive bar = list.ofKind(outside == 1 ? PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE
+                            : PrimitiveKind.ACTED_ON_BAR).get(0);
+                    final PixelPoint at = mapping.toPixel(below ? p(SceneMapping.ROAD_NEAR_M, 0.0)
+                            : p(distance, 0.0));
+                    if (look == SceneLook.STRIP) {
+                        assertEquals(what + "across the strip at its place", at.x(), bar.x(0), EPS);
+                        assertEquals(what + "across the strip at its place", at.x(), bar.x(1), EPS);
+                    } else {
+                        assertEquals(what + "across the area at its row", at.y(), bar.y(0), EPS);
+                        assertEquals(what + "across the area at its row", at.y(), bar.y(1), EPS);
+                    }
+                    assertEquals(what + "in the acted-on colour", ScenePalette.ACTED_ON, bar.color());
+                }
+                final DrawList none = SceneLayout.layout(withoutActedOn(), look, size[0], size[1]);
+                assertEquals(look + ": no bar without the pair", 0, none.count(PrimitiveKind.ACTED_ON_BAR)
+                        + none.count(PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE));
+                assertEquals(look + ": no label without the pair", 0, none.count(PrimitiveKind.ACTED_ON_LABEL));
             }
         }
     }
@@ -434,12 +479,30 @@ public class SceneLayoutTest {
         final Primitive small = only(SceneLayout.layout(full(), SceneLook.ROAD, 800, 480),
                 PrimitiveKind.ACTED_ON_BAR);
         assertAt("bar start at 800 x 480", 0.0, 180.0, small, 0);
-        // nearer than the near limit the bar would lie below the area: the label alone shows the element
-        final DrawList near = SceneLayout.layout(scene(LANES, PATH, OBJECTS, 3.0, -2.6), SceneLook.ROAD, 800, 720);
-        assertEquals("no bar below the bottom edge", 0, near.count(PrimitiveKind.ACTED_ON_BAR));
-        final Primitive label = only(near, PrimitiveKind.ACTED_ON_LABEL);
+    }
+
+    @Test
+    public void roadDrawsAnActedOnDistanceBelowItsNearLimitAsAnOutsideRangeBarOnItsBottomEdge() {
+        // 3 m lies below the near limit of 5 m, whose row is the bottom edge: 720 px, and 480 px at 800 x 480.
+        // The bar is never drawn plain at a distance its scene does not give.
+        final DisplayScene near = scene(LANES, PATH, OBJECTS, 3.0, -2.6);
+        final DrawList list = SceneLayout.layout(near, SceneLook.ROAD, 800, 720);
+        assertEquals("no plain bar at a distance the scene does not give", 0, list.count(PrimitiveKind.ACTED_ON_BAR));
+        final Primitive bar = only(list, PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE);
+        assertEquals(2, bar.pointCount());
+        assertAt("outside-range bar start on the near edge's row", 0.0, 720.0, bar, 0);
+        assertAt("outside-range bar end on the near edge's row", 800.0, 720.0, bar, 1);
+        assertEquals(ScenePalette.ACTED_ON, bar.color());
+        assertEquals("the bar's width", SceneLayout.BAR_WIDTH * 720.0, bar.size(), EPS);
+        final Primitive label = only(list, PrimitiveKind.ACTED_ON_LABEL);
         assertEquals("3 m  -9 km/h", label.text());
         assertTrue("the label inside the area", label.y(0) > 0.0 && label.y(0) < 720.0);
+        assertEquals(EnumSet.of(PrimitiveKind.LANE_POINT, PrimitiveKind.PATH, PrimitiveKind.OBJECT,
+                PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE, PrimitiveKind.ACTED_ON_LABEL), kinds(list));
+        final Primitive small = only(SceneLayout.layout(near, SceneLook.ROAD, 800, 480),
+                PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE);
+        assertAt("outside-range bar start at 800 x 480", 0.0, 480.0, small, 0);
+        assertAt("outside-range bar end at 800 x 480", 800.0, 480.0, small, 1);
     }
 
     @Test

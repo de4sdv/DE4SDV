@@ -10,12 +10,16 @@
 //   HARNESS DRAWN_BEFORE_SHOW <n>           draw calls of an onDraw before the first showScene, all cases
 //   HARNESS SHOW <calls>                    what showScene does to the view
 //   HARNESS BACKGROUND <calls>              what the constructor does to the view
+//   HARNESS OUTSIDE_BARS <n>                the outside-range bars of all cases' draw lists
+//   HARNESS DASHES <n>                      the dashes those bars ask for, all cases
 //
 // The drawing rule per kind (sizes in px from the primitive): LANE_POINT a filled circle of its size; PATH one
 // stroked path through its points in order, of its width; OBJECT a filled mark of its size, a circle for level 1,
 // a diamond for level 2 and a triangle for any other level, then its number to its right; OBJECT_OUTSIDE_RANGE an
 // open circle (stroke a third of its size), then the number for a level other than 1 and 2; ACTED_ON_BAR and
-// SCALE_TICK a line of its width; ACTED_ON_LABEL and SCALE_LABEL a centred text of its size.
+// SCALE_TICK a line of its width; ACTED_ON_BAR_OUTSIDE_RANGE a dashed line of its width, one line per dash, the
+// dashes 3 widths long with gaps of 2 widths from its first point on, the last dash cut at its last point;
+// ACTED_ON_LABEL and SCALE_LABEL a centred text of its size.
 package org.de4sdv.hmidisplay.scene;
 
 import android.content.Context;
@@ -29,6 +33,11 @@ import java.util.List;
 public final class SceneViewHarness {
 
     private static final float TRIANGLE_HALF_WIDTH = 0.8660254f;
+    private static final float DASH_LENGTH = 3f;
+    private static final float DASH_GAP = 2f;
+
+    private static int outsideBars;
+    private static int dashes;
 
     private SceneViewHarness() {}
 
@@ -67,6 +76,10 @@ public final class SceneViewHarness {
         if (!mark.text().isEmpty()) {
             out.add(text(mark.text(), x + 1.5f * r, y + 0.7f * r, mark.color(), 2f * r, "LEFT"));
         }
+    }
+
+    private static String line(float x0, float y0, float x1, float y1, int color, float width) {
+        return "line " + x0 + " " + y0 + " " + x1 + " " + y1 + " | " + String.format("c=%08x w=", color) + width;
     }
 
     static List<String> expectedCalls(DrawList list) {
@@ -110,6 +123,21 @@ public final class SceneViewHarness {
                     out.add("line " + x + " " + y + " " + (float) primitive.x(1) + " " + (float) primitive.y(1)
                             + " | " + String.format("c=%08x w=", color) + size);
                     break;
+                case ACTED_ON_BAR_OUTSIDE_RANGE: {
+                    outsideBars++;
+                    final float x1 = (float) primitive.x(1);
+                    final float y1 = (float) primitive.y(1);
+                    final float length = (float) Math.hypot(x1 - x, y1 - y);
+                    final float period = (DASH_LENGTH + DASH_GAP) * size;
+                    for (int i = 0; i * period < length; i++) {
+                        final float from = i * period / length;
+                        final float to = Math.min(i * period + DASH_LENGTH * size, length) / length;
+                        out.add(line(x + from * (x1 - x), y + from * (y1 - y), x + to * (x1 - x), y + to * (y1 - y),
+                                color, size));
+                        dashes++;
+                    }
+                    break;
+                }
                 case ACTED_ON_LABEL:
                 case SCALE_LABEL:
                     out.add(text(primitive.text(), x, y, color, size, "CENTER"));
@@ -173,5 +201,7 @@ public final class SceneViewHarness {
         System.out.println("HARNESS DRAWN_BEFORE_SHOW " + drawnBeforeShow);
         System.out.println("HARNESS SHOW " + show);
         System.out.println("HARNESS BACKGROUND " + background);
+        System.out.println("HARNESS OUTSIDE_BARS " + outsideBars);
+        System.out.println("HARNESS DASHES " + dashes);
     }
 }
