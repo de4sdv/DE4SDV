@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import struct
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -147,6 +148,33 @@ def test_replay_translate_drops_an_object_that_the_panel_cannot_place():
     objects = tf.scene_objects(_boxes([[512.0, 40.0], [512.0, 240.0], [512.0, 100.0]],
                                       [[8.0, 20.0], [8.0, 15.0], [8.0, 20.0]], ["cls1", "cls2", "cls7"]), M)
     assert objects == [{"objectPosition": {"ahead": 130.0, "left": 0.0}, "level": 7}]
+
+
+# The panel's placing range is -2 m to 158 m, kXMax 150 m plus 8 m (occupancy_view.cpp:373 and :529). Each case is a
+# box at center (512, row - 20) with half size (8, 20), so its bottom row is `row` and ahead = 250 - row. Every row,
+# center and ahead below is a float32 value and 250 - row is exact in binary64, so the code's float arithmetic
+# (f32(center + half), then f32((250 - row) * 1.0)) rounds nothing and the bounds see exactly these values; the next
+# test shows it with fractions. 252 + 2 ** -16 is the next float32 row after 252, the nearest the code can come below
+# -2 m with this matrix.
+BOUND_CASES = [
+    pytest.param(95.0, 155.0, True, id="ahead-155-kept"),
+    pytest.param(92.0, 158.0, True, id="ahead-158-kept"),
+    pytest.param(91.5, 158.5, False, id="ahead-158.5-dropped"),
+    pytest.param(252.0, -2.0, True, id="ahead-minus-2-kept"),
+    pytest.param(252.0000152587890625, -2.0000152587890625, False, id="ahead-just-below-minus-2-dropped"),
+]
+
+
+@pytest.mark.parametrize(("row", "ahead", "kept"), BOUND_CASES)
+def test_replay_translate_bound_cases_are_exact_in_float32(row, ahead, kept):
+    assert (_f32(row), _f32(row - 20.0), _f32(ahead)) == (row, row - 20.0, ahead)
+    assert Fraction(250) - Fraction(row) == Fraction(ahead)
+
+
+@pytest.mark.parametrize(("row", "ahead", "kept"), BOUND_CASES)
+def test_replay_translate_places_an_object_inside_the_panels_bounds_only(row, ahead, kept):
+    objects = tf.scene_objects(_boxes([[512.0, row - 20.0]], [[8.0, 20.0]], ["cls1"]), M)
+    assert objects == ([{"objectPosition": {"ahead": ahead, "left": 0.0}, "level": 1}] if kept else [])
 
 
 def test_replay_translate_passes_the_label_number_through_as_level():
