@@ -6,7 +6,7 @@ adds what only the run knows: the code commit and whether the tree was clean, th
 input file's bytes at that commit, the tool versions read from the tools' own output, and the host. It refuses a dirty
 tree unless --allow-dirty names why. Standard library only.
 
-    python render_manifest.py --repo <worktree> --commit <40 hex> --render-dir <dir> --tools-json <json>
+    python host_render_manifest.py --repo <worktree> --commit <40 hex> --render-dir <dir> --tools-json <json>
         --java-version <file> --gradle-version <file> --os-release <file> --kernel <text> --host <name>
         --size-source <text> [--allow-dirty <why>]
 """

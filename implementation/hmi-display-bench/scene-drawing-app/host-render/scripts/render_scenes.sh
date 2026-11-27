@@ -3,7 +3,7 @@
 #
 # Checks that the worktree is clean, renders every case of the set through Gradle and Robolectric (RenderRunTest)
 # into <out dir>, collects the tool versions there (tools/) and writes one manifest per image and index.json
-# (render_manifest.py). The last line is always "RENDER_DONE rc=<n>".
+# (host_render_manifest.py). The last line is always "RENDER_DONE rc=<n>".
 #
 # Environment: DE4SDV_GRADLE (the Gradle launcher, required), DE4SDV_JDK (the JDK; else JAVA_HOME),
 # DE4SDV_GRADLE_OFFLINE=1 (adds --offline), DE4SDV_RENDER_WORK (build and cache folder; default a new folder under
@@ -62,7 +62,7 @@ cp /etc/os-release "$OUT/tools/os-release.txt"
 uname -sr > "$OUT/tools/uname.txt"
 cp "$WORK/build/render-tools.json" "$OUT/tools/render-tools.json"
 
-"${DE4SDV_PYTHON:-python3}" "$PROJECT/render_manifest.py" --repo "$WT" --commit "$COMMIT" --render-dir "$OUT" \
+"${DE4SDV_PYTHON:-python3}" "$PROJECT/host_render_manifest.py" --repo "$WT" --commit "$COMMIT" --render-dir "$OUT" \
   --tools-json "$OUT/tools/render-tools.json" --java-version "$OUT/tools/java-version.txt" \
   --gradle-version "$OUT/tools/gradle-version.txt" --os-release "$OUT/tools/os-release.txt" \
   --kernel "$(cat "$OUT/tools/uname.txt")" --host "$(hostname)" --size-source "$SIZE_SOURCE"

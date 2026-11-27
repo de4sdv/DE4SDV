@@ -74,7 +74,7 @@ no TLS.
 | `build.gradle.kts`, `settings.gradle.kts` | the JVM project |
 | `gradle/verification-metadata.xml` | SHA-256 of every artifact |
 | `src/test/java/.../render/` | `RenderCase`, `PngRenderer`, cases, tests |
-| `render_manifest.py` | manifests and `index.json` of a render run |
+| `host_render_manifest.py` | manifests and `index.json` of a render run |
 | `scripts/install_gradle.sh` | pinned Gradle, checked by its SHA-256 |
 | `scripts/render_scenes.sh` | one render run on the test host |
 | `tests/` | pytest: installer, manifests, Gradle driver, end to end |

@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode;
 /**
  * The render run: renders every case of the set named by de4sdv.render.cases (default "fixture") at
  * de4sdv.render.widthPx x de4sdv.render.heightPx (default 800 x 720) into de4sdv.render.out, as one PNG and one render
- * record (caseId.render.json) per case. render_manifest.py turns the records into manifests.
+ * record (caseId.render.json) per case. host_render_manifest.py turns the records into manifests.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
