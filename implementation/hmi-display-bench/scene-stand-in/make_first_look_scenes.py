@@ -24,6 +24,11 @@ SOURCE_DETAIL = {
     "not": "not a perception of the driving candidate and not the simulator's record of a scene",
     "times": "scripted simulation seconds; no timing meaning",
 }
+#: Common to all six scenes: lane points at left +1.75 m and then at left -1.75 m, each for ahead 5 m, 15 m, ...,
+#: 155 m in increasing order; path points at left 0 m for ahead 2 m, 4 m, ..., 100 m. Points are (ahead m, left m).
+LANE_POINTS = ([(float(ahead), 1.75) for ahead in range(5, 156, 10)]
+               + [(float(ahead), -1.75) for ahead in range(5, 156, 10)])
+PATH_POINTS = [(float(ahead), 0.0) for ahead in range(2, 101, 2)]
 #: One row per scene, in scene order:
 #: - sceneId;
 #: - captureTime in scripted simulation seconds, one scene per 0.1 s, with no timing meaning;
@@ -47,7 +52,12 @@ def document() -> dict:
     for scene_id, capture_time, objects, acted_on in SCENES:
         scene_objects = [{"objectPosition": {"ahead": ahead, "left": left}, "level": level}
                          for ahead, left, level in objects]
-        message = {"captureTime": capture_time, "lanePoints": [], "pathPoints": [], "sceneObjects": scene_objects}
+        message = {
+            "captureTime": capture_time,
+            "lanePoints": [{"ahead": ahead, "left": left} for ahead, left in LANE_POINTS],
+            "pathPoints": [{"ahead": ahead, "left": left} for ahead, left in PATH_POINTS],
+            "sceneObjects": scene_objects,
+        }
         if acted_on is not None:
             message["actedOnObjectDistance"], message["actedOnObjectSpeed"] = acted_on
         scenes.append({"sceneId": scene_id, "message": message})

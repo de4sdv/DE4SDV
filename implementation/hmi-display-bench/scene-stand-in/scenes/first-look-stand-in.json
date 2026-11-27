@@ -14,8 +14,338 @@
    "sceneId": "own-lane-near",
    "message": {
     "captureTime": 100.0,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": [
      {
       "objectPosition": {
@@ -40,8 +370,338 @@
    "sceneId": "own-lane-mid",
    "message": {
     "captureTime": 100.1,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": [
      {
       "objectPosition": {
@@ -73,8 +733,338 @@
    "sceneId": "own-lane-far",
    "message": {
     "captureTime": 100.2,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": [
      {
       "objectPosition": {
@@ -99,8 +1089,338 @@
    "sceneId": "cut-in-adjacent-lane",
    "message": {
     "captureTime": 100.3,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": [
      {
       "objectPosition": {
@@ -125,8 +1445,338 @@
    "sceneId": "closest-at-the-limit",
    "message": {
     "captureTime": 100.4,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": [
      {
       "objectPosition": {
@@ -142,8 +1792,338 @@
    "sceneId": "no-object",
    "message": {
     "captureTime": 100.5,
-    "lanePoints": [],
-    "pathPoints": [],
+    "lanePoints": [
+     {
+      "ahead": 5.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": 1.75
+     },
+     {
+      "ahead": 5.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 15.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 25.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 35.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 45.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 55.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 65.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 75.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 85.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 95.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 105.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 115.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 125.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 135.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 145.0,
+      "left": -1.75
+     },
+     {
+      "ahead": 155.0,
+      "left": -1.75
+     }
+    ],
+    "pathPoints": [
+     {
+      "ahead": 2.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 4.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 6.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 8.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 10.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 12.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 14.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 16.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 18.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 20.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 22.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 24.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 26.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 28.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 30.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 32.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 34.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 36.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 38.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 40.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 42.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 44.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 46.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 48.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 50.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 52.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 54.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 56.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 58.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 60.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 62.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 64.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 66.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 68.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 70.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 72.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 74.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 76.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 78.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 80.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 82.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 84.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 86.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 88.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 90.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 92.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 94.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 96.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 98.0,
+      "left": 0.0
+     },
+     {
+      "ahead": 100.0,
+      "left": 0.0
+     }
+    ],
     "sceneObjects": []
    }
   }
