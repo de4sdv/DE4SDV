@@ -10,7 +10,18 @@ public enum SceneLook {
     ROAD,
     STRIP;
 
+    /** The look of the start setting sceneLook: "plan", "road" or "strip", verbatim. */
     public static SceneLook fromSetting(String value) {
-        return PLAN;
+        if ("plan".equals(value)) {
+            return PLAN;
+        }
+        if ("road".equals(value)) {
+            return ROAD;
+        }
+        if ("strip".equals(value)) {
+            return STRIP;
+        }
+        throw new IllegalArgumentException("sceneLook must be plan, road or strip, got "
+                + (value == null ? "none" : "\"" + value + "\""));
     }
 }
