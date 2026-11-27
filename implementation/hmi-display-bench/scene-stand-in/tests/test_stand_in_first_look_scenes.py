@@ -93,3 +93,73 @@ def _acted_on(message: dict) -> tuple[float, float] | None:
 
 def test_stand_in_acted_on_pair_is_the_tables_in_the_first_four_scenes_and_absent_in_the_last_two() -> None:
     assert {scene_id: _acted_on(message) for scene_id, message in _scenes().items()} == ACTED_ON
+
+
+# ----- the scene objects -----
+
+#: Each scene's objects as (ahead in m, left in m, level): level 1 the same lane, 2 the adjacent lane.
+SCENE_OBJECTS = {
+    "own-lane-near": [(18.4, 0.2, 1), (35.0, 3.5, 2)],
+    "own-lane-mid": [(46.7, -0.3, 1), (70.0, -3.4, 2), (60.0, -7.0, 3)],
+    "own-lane-far": [(97.2, 0.4, 1), (120.0, 3.6, 2)],
+    "cut-in-adjacent-lane": [(55.0, 0.0, 1), (22.3, 2.1, 2)],
+    "closest-at-the-limit": [(150.0, 0.0, 1)],
+    "no-object": [],
+}
+#: The scene view's default ranges (lane A): ahead 0 m to 160 m, left -12 m to +12 m.
+AHEAD_RANGE_M = (0.0, 160.0)
+LEFT_RANGE_M = (-12.0, 12.0)
+
+
+def _objects(message: dict) -> list[tuple[float, float, int]]:
+    return [(item["objectPosition"]["ahead"], item["objectPosition"]["left"], item["level"])
+            for item in message["sceneObjects"]]
+
+
+def _aheads(message: dict, level: int) -> list[float]:
+    return [ahead for ahead, _, item_level in _objects(message) if item_level == level]
+
+
+def test_stand_in_scene_objects_are_the_tables() -> None:
+    assert {scene_id: _objects(message) for scene_id, message in _scenes().items()} == SCENE_OBJECTS
+
+
+def test_stand_in_closest_at_the_limit_holds_one_level_1_object_at_150_m_and_no_acted_on_pair() -> None:
+    message = _scenes()["closest-at-the-limit"]
+    assert "actedOnObjectDistance" not in message and "actedOnObjectSpeed" not in message
+    objects = _objects(message)
+    assert len(objects) == 1, f"one object expected, got {objects}"
+    ahead, left, level = objects[0]
+    # hmi_display_needs_requirements.sysml:353-356: a scene whose closest object lies at 150 m or more, the fixed
+    # distance of 150 m included, has no object that the system acts on.
+    assert ahead >= 150.0, f"the closest object lies at {ahead} m, below 150 m: the system would act on it"
+    assert (ahead, left, level) == (150.0, 0.0, 1)
+
+
+def test_stand_in_no_object_scene_holds_no_object() -> None:
+    assert _objects(_scenes()["no-object"]) == []
+
+
+def test_stand_in_cut_in_acted_on_distance_is_its_level_2_object_nearer_than_its_level_1_object() -> None:
+    message = _scenes()["cut-in-adjacent-lane"]
+    level_1, level_2 = _aheads(message, 1), _aheads(message, 2)
+    assert len(level_1) == 1 and len(level_2) == 1, f"one object of each level expected: {_objects(message)}"
+    # hmi_display_needs_requirements.sysml:446: the nearest detection of the first level, or of the second when
+    # that one is nearer, a cut-in.
+    assert level_2[0] < level_1[0], f"the level-2 object at {level_2[0]} m is not nearer than {level_1[0]} m"
+    assert message.get("actedOnObjectDistance") == level_2[0]
+
+
+def test_stand_in_level_2_objects_lie_farther_than_the_level_1_object_in_the_other_acted_on_scenes() -> None:
+    scenes = _scenes()
+    for scene_id in ("own-lane-near", "own-lane-mid", "own-lane-far"):
+        level_1, level_2 = _aheads(scenes[scene_id], 1), _aheads(scenes[scene_id], 2)
+        assert len(level_1) == 1 and level_2, f"{scene_id}: one level-1 and a level-2 object expected"
+        assert min(level_2) > level_1[0], f"{scene_id}: a level-2 object lies nearer than the level-1 object"
+
+
+def test_stand_in_objects_lie_inside_the_scene_views_default_ranges() -> None:
+    for scene_id, message in _scenes().items():
+        for ahead, left, _ in _objects(message):
+            assert AHEAD_RANGE_M[0] <= ahead <= AHEAD_RANGE_M[1], f"{scene_id}: ahead {ahead} m outside the range"
+            assert LEFT_RANGE_M[0] <= left <= LEFT_RANGE_M[1], f"{scene_id}: left {left} m outside the range"
