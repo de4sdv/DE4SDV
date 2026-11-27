@@ -46,6 +46,7 @@ EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
     "DisplaySceneTest": 4,
     "SceneLayoutTest": 40,
+    "SceneLookTest": 2,
 }
 
 

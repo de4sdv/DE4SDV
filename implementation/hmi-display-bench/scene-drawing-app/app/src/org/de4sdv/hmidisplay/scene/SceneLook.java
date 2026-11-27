@@ -8,5 +8,9 @@ package org.de4sdv.hmidisplay.scene;
 public enum SceneLook {
     PLAN,
     ROAD,
-    STRIP
+    STRIP;
+
+    public static SceneLook fromSetting(String value) {
+        return PLAN;
+    }
 }
