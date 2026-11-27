@@ -163,3 +163,36 @@ def test_stand_in_objects_lie_inside_the_scene_views_default_ranges() -> None:
         for ahead, left, _ in _objects(message):
             assert AHEAD_RANGE_M[0] <= ahead <= AHEAD_RANGE_M[1], f"{scene_id}: ahead {ahead} m outside the range"
             assert LEFT_RANGE_M[0] <= left <= LEFT_RANGE_M[1], f"{scene_id}: left {left} m outside the range"
+
+
+# ----- the lane points and the path points -----
+
+#: Lane points at left +1.75 m, then at left -1.75 m, each for ahead 5 m, 15 m, ..., 155 m (16 per side).
+LANE_POINTS = ([(5.0 + 10.0 * index, 1.75) for index in range(16)]
+               + [(5.0 + 10.0 * index, -1.75) for index in range(16)])
+#: Path points at left 0 m for ahead 2 m, 4 m, ..., 100 m (50 points).
+PATH_POINTS = [(2.0 * (index + 1), 0.0) for index in range(50)]
+
+
+def _points(message: dict, key: str) -> list[tuple[float, float]]:
+    return [(point["ahead"], point["left"]) for point in message[key]]
+
+
+def test_stand_in_every_scene_has_the_32_lane_points_in_their_order() -> None:
+    for scene_id, message in _scenes().items():
+        points = _points(message, "lanePoints")
+        assert len(points) == 32, f"{scene_id}: {len(points)} lane points, not 32"
+        assert points == LANE_POINTS, f"{scene_id}: the lane points differ from the table"
+
+
+def test_stand_in_every_scene_has_the_50_path_points_in_their_order() -> None:
+    for scene_id, message in _scenes().items():
+        points = _points(message, "pathPoints")
+        assert len(points) == 50, f"{scene_id}: {len(points)} path points, not 50"
+        assert points == PATH_POINTS, f"{scene_id}: the path points differ from the table"
+
+
+def test_stand_in_file_writes_the_points_as_decimals() -> None:
+    text = _text()
+    assert text.count('"ahead": 155.0,\n') == 2 * 6, "the farthest lane points are not written as 155.0"
+    assert text.count('"ahead": 100.0,\n') == 6, "the farthest path point is not written as 100.0"
