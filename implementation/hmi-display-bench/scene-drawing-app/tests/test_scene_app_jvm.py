@@ -32,6 +32,8 @@ TESTS = ROOT / "app" / "tests" / Path(*PACKAGE.split("."))
 JVM = HERE / "jvm"
 MODEL_CLASSES = [
     "ActedOnLabel.java",
+    "ChaseLayout.java",
+    "ChasePalette.java",
     "DisplayScene.java",
     "DrawList.java",
     "PixelPoint.java",
@@ -51,6 +53,8 @@ VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.g
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
+    "ChaseLayoutTest": 16,
+    "ChasePaletteTest": 6,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
     "SceneLookTest": 2,
@@ -172,3 +176,10 @@ def test_the_scene_view_draws_exactly_the_draw_list_and_nothing_before_a_scene(t
     assert out.get("OUTSIDE_BARS") == "2", "the outside-range bar reaches the view"
     assert int(out["DASHES"]) > 2 * 2, "the outside-range bar is drawn dashed, in more than one dash"
     assert out.get("NULL_LOOK") == "refused", "the view's constructor refuses a null look"
+    # the chase look: 2 palettes x 2 sizes x 3 scenes, by its own drawing rules
+    assert out.get("CHASE_CASES") == "12 MISMATCHES 0", ran.stdout
+    assert int(out["CHASE_CALLS"]) > 12 * 40, "every chase case draws its background rows and its scene"
+    assert out["CHASE_DRAWN_BEFORE_SHOW"] == "0", "the chase look draws nothing before the first scene"
+    assert out["CHASE_BACKGROUND_DARK"] == "[view:setBackgroundColor ff14161a]", "the dark palette's top colour"
+    assert out["CHASE_BACKGROUND_LIGHT"] == "[view:setBackgroundColor fff3f4f6]", "the light palette's top colour"
+    assert out.get("CHASE_WITHOUT_PALETTE") == "refused", "the chase look needs a palette"

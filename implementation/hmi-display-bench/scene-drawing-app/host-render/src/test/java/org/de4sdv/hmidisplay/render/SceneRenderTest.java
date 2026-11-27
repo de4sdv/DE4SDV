@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.de4sdv.hmidisplay.scene.ChasePalette;
 import org.de4sdv.hmidisplay.scene.DrawList;
 import org.de4sdv.hmidisplay.scene.Primitive;
 import org.de4sdv.hmidisplay.scene.PrimitiveKind;
@@ -29,9 +30,10 @@ import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * The scene render cases: each scene of a scene file in each look, drawn by the scene drawing app's SceneView, with
- * the harness's caption band below it. The pixels are checked against the scene's own draw list (SceneLayout).
- * No drawing tolerance is set (GAP-HMI-003): a probe reads one pixel where the draw list leaves no doubt.
+ * The scene render cases: each scene of a scene file in each look, the chase look in both palettes, drawn by the
+ * scene drawing app's SceneView, with the harness's caption band below it. The pixels are checked against the
+ * scene's own draw list (SceneLayout). No drawing tolerance is set (GAP-HMI-003): a probe reads one pixel where the
+ * draw list leaves no doubt.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -99,7 +101,79 @@ public class SceneRenderTest {
   }
 
   private static DrawList drawList(SceneFileCases.SceneCase c) {
-    return SceneLayout.layout(c.scene(), c.look(), W, H);
+    return SceneLayout.layout(c.scene(), c.look(), c.palette(), W, H);
+  }
+
+  private static boolean chase(SceneFileCases.SceneCase c) {
+    return c.look() == SceneLook.CHASE;
+  }
+
+  /** A level's colour in the case's look: the chase palette's roles (never its forLevel), else ScenePalette's. */
+  static int levelColour(SceneFileCases.SceneCase c, int level) {
+    if (!chase(c)) {
+      return ScenePalette.forLevel(level);
+    }
+    ChasePalette p = c.palette();
+    return level == 1 ? p.level1() : level == 2 ? p.level2() : p.levelOther();
+  }
+
+  static int actedOnColour(SceneFileCases.SceneCase c) {
+    return chase(c) ? c.palette().actedOn() : ScenePalette.ACTED_ON;
+  }
+
+  static int backgroundAt(SceneFileCases.SceneCase c, int row) {
+    return chase(c) ? c.palette().backgroundAt(row, H) : ScenePalette.BACKGROUND;
+  }
+
+  /**
+   * True when the point lies within 2 px of what a chase primitive covers: the box between the corners of a block
+   * (with its level number to its right), of the own vehicle's mark and of the label; the box around the path band's
+   * points; a line's width for a lane mark and a bar. The background rows cover nothing here.
+   */
+  static boolean nearChase(double px, double py, Primitive p) {
+    switch (p.kind()) {
+      case BACKGROUND:
+        return false;
+      case OBJECT:
+      case OBJECT_OUTSIDE_RANGE:
+      case OWN_VEHICLE:
+      case ACTED_ON_LABEL: {
+        double right = p.x(2);
+        if ((p.kind() == PrimitiveKind.OBJECT || p.kind() == PrimitiveKind.OBJECT_OUTSIDE_RANGE)
+            && !p.text().isEmpty()) {
+          right += 0.25 * p.size() + 2 + 2 * Math.max(11, 1.1 * p.size()) * p.text().length();
+        }
+        return px >= p.x(1) - 2 && px <= right + 2 && py >= p.y(1) - 2 && py <= p.y(2) + 2;
+      }
+      case PATH: {
+        double minX = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double minY = Double.MAX_VALUE;
+        double maxY = -Double.MAX_VALUE;
+        for (int i = 0; i < p.pointCount(); i++) {
+          minX = Math.min(minX, p.x(i));
+          maxX = Math.max(maxX, p.x(i));
+          minY = Math.min(minY, p.y(i));
+          maxY = Math.max(maxY, p.y(i));
+        }
+        return px >= minX - 2 && px <= maxX + 2 && py >= minY - 2 && py <= maxY + 2;
+      }
+      default:
+        return distance(px, py, p) <= p.size() + 2;
+    }
+  }
+
+  /** covered() for the case's look. */
+  static boolean covered(SceneFileCases.SceneCase c, double px, double py, List<Primitive> primitives) {
+    if (!chase(c)) {
+      return covered(px, py, primitives);
+    }
+    for (Primitive p : primitives) {
+      if (nearChase(px, py, p)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static double distanceToSegment(double px, double py, double x0, double y0, double x1, double y1) {
@@ -136,18 +210,38 @@ public class SceneRenderTest {
     return String.format("%08x", colour);
   }
 
+  /** The case ids of one scene, in their order: the plan, road and strip looks, then chase in dark and light. */
+  static List<String> idsOf(String sceneId) {
+    return List.of(sceneId + "-plan", sceneId + "-road", sceneId + "-strip", sceneId + "-chase-dark",
+        sceneId + "-chase-light");
+  }
+
+  /** The case's start settings as its id names them: the look, and the palette of the chase look. */
+  static String settingsOf(SceneFileCases.SceneCase c) {
+    return c.sceneLook() + (c.scenePalette() == null ? "" : "-" + c.scenePalette());
+  }
+
   @Test
-  public void theStandInFileGivesEighteenCasesOneForEachSceneAndLook() {
+  public void theStandInFileGivesThirtyCasesFiveForEachScene() {
     List<SceneFileCases.SceneCase> cases = standInCases();
-    assertEquals("cases of the stand-in file", 18, cases.size());
+    assertEquals("cases of the stand-in file", 30, cases.size());
     Set<String> ids = new HashSet<>();
     Set<String> scenes = new HashSet<>();
+    List<String> order = new ArrayList<>();
+    List<String> expected = new ArrayList<>();
     for (SceneFileCases.SceneCase c : cases) {
       String look = c.look().name().toLowerCase(Locale.ROOT);
-      assertEquals(c.sceneId() + "-" + look, c.caseId());
+      assertEquals(look, c.sceneLook());
+      assertEquals(c.sceneId() + "-" + settingsOf(c), c.caseId());
+      assertEquals(c.caseId() + ": a palette exactly for the chase look", c.look() == SceneLook.CHASE,
+          c.palette() != null);
       assertTrue("case id twice: " + c.caseId(), ids.add(c.caseId()));
-      scenes.add(c.sceneId());
+      if (scenes.add(c.sceneId())) {
+        expected.addAll(idsOf(c.sceneId()));
+      }
+      order.add(c.caseId());
     }
+    assertEquals("five cases per scene, in their order", expected, order);
     assertEquals(Set.of("own-lane-near", "own-lane-mid", "own-lane-far", "cut-in-adjacent-lane",
         "closest-at-the-limit", "no-object"), scenes);
   }
@@ -165,15 +259,24 @@ public class SceneRenderTest {
   private static void checkObjectMarks(List<SceneFileCases.SceneCase> cases) {
     for (SceneFileCases.SceneCase c : cases) {
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
-      List<Primitive> objects = drawList(c).ofKind(PrimitiveKind.OBJECT);
+      DrawList list = drawList(c);
+      List<Primitive> objects = list.ofKind(PrimitiveKind.OBJECT);
       assertEquals(c.caseId() + ": object marks", c.scene().sceneObjects().size(), objects.size());
+      int covered = 0;
       for (Primitive o : objects) {
         int x = (int) Math.floor(o.x(0));
         int y = (int) Math.floor(o.y(0));
+        // In the chase look a nearer block or the label may cover a block's centre: that centre is not probed.
+        int index = list.primitives().indexOf(o);
+        if (chase(c) && covered(c, x + 0.5, y + 0.5, list.primitives().subList(index + 1, list.size()))) {
+          covered++;
+          continue;
+        }
         assertEquals(c.caseId() + ": centre (" + x + ", " + y + ") of a level " + o.level() + " mark",
-            hex(ScenePalette.forLevel(o.level())), hex(b.getPixel(x, y)));
+            hex(levelColour(c, o.level())), hex(b.getPixel(x, y)));
       }
-      System.out.println("PIXELCHECK objects " + c.caseId() + " marks=" + objects.size() + " all at their colour");
+      System.out.println("PIXELCHECK objects " + c.caseId() + " marks=" + objects.size() + " all at their colour"
+          + (chase(c) ? ", " + covered + " centres covered" : ""));
     }
   }
 
@@ -196,7 +299,7 @@ public class SceneRenderTest {
         assertEquals(c.caseId() + ": bars of a scene without the pair", 0, bars);
         int n = 0;
         for (int pixel : pixels(b, W, H)) {
-          if (pixel == ScenePalette.ACTED_ON) {
+          if (pixel == actedOnColour(c)) {
             n++;
           }
         }
@@ -212,7 +315,8 @@ public class SceneRenderTest {
       }
       Primitive bar = list.get(index);
       if (bar.kind() == PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE) {
-        assertTrue(c.caseId() + ": no acted-on pixel near the outside-range bar", actedOnNear(b, bar));
+        assertTrue(c.caseId() + ": no acted-on pixel near the outside-range bar", actedOnNear(b, bar,
+            actedOnColour(c)));
         System.out.println("PIXELCHECK acted-on " + c.caseId() + " outside-range bar: acted-on pixels near it");
         continue;
       }
@@ -222,24 +326,24 @@ public class SceneRenderTest {
       for (int step = 0; step <= (int) Math.floor(length) && probe == null; step++) {
         double px = bar.x(0) + (bar.x(1) - bar.x(0)) * step / length;
         double py = bar.y(0) + (bar.y(1) - bar.y(0)) * step / length;
-        if (!covered(px, py, after)) {
+        if (!covered(c, px, py, after)) {
           probe = new int[] {(int) Math.floor(px), (int) Math.floor(py)};
         }
       }
       if (probe == null) {
         fail(c.caseId() + ": bar probe covered");
       }
-      assertEquals(c.caseId() + ": bar probe (" + probe[0] + ", " + probe[1] + ")", hex(ScenePalette.ACTED_ON),
+      assertEquals(c.caseId() + ": bar probe (" + probe[0] + ", " + probe[1] + ")", hex(actedOnColour(c)),
           hex(b.getPixel(probe[0], probe[1])));
       System.out.println("PIXELCHECK acted-on " + c.caseId() + " bar probe (" + probe[0] + ", " + probe[1]
           + ") has the acted-on colour");
     }
   }
 
-  private static boolean actedOnNear(Bitmap b, Primitive bar) {
+  private static boolean actedOnNear(Bitmap b, Primitive bar, int actedOn) {
     for (int y = 0; y < H; y++) {
       for (int x = 0; x < W; x++) {
-        if (distance(x + 0.5, y + 0.5, bar) <= bar.size() && b.getPixel(x, y) == ScenePalette.ACTED_ON) {
+        if (distance(x + 0.5, y + 0.5, bar) <= bar.size() && b.getPixel(x, y) == actedOn) {
           return true;
         }
       }
@@ -264,15 +368,50 @@ public class SceneRenderTest {
       List<Primitive> all = drawList(c).primitives();
       int checked = 0;
       for (int[] corner : corners) {
-        if (covered(corner[0], corner[1], all)) {
+        if (covered(c, corner[0], corner[1], all)) {
           continue;
         }
         checked++;
-        assertEquals(c.caseId() + ": corner (" + corner[0] + ", " + corner[1] + ")", hex(ScenePalette.BACKGROUND),
-            hex(b.getPixel(corner[0], corner[1])));
+        // the chase look's background is a gradient: the colour of the corner's row
+        assertEquals(c.caseId() + ": corner (" + corner[0] + ", " + corner[1] + ")",
+            hex(backgroundAt(c, corner[1])), hex(b.getPixel(corner[0], corner[1])));
       }
       System.out.println("PIXELCHECK corners " + c.caseId() + " " + checked + " of 4 checked, all the background");
     }
+  }
+
+  @Test
+  public void theOwnVehicleMarkHasItsColourAtTheBottomCentreInTheChaseLookOnly() {
+    checkOwnVehicle(standInCases(), 12);
+  }
+
+  @Test
+  public void theReplayOwnVehicleMarkHasItsColourAtTheBottomCentreInTheChaseLookOnly() {
+    checkOwnVehicle(replayCases(), 6);
+  }
+
+  private static void checkOwnVehicle(List<SceneFileCases.SceneCase> cases, int chaseCases) {
+    int seen = 0;
+    for (SceneFileCases.SceneCase c : cases) {
+      DrawList list = drawList(c);
+      if (!chase(c)) {
+        assertEquals(c.caseId() + ": no own-vehicle mark outside the chase look", 0,
+            list.count(PrimitiveKind.OWN_VEHICLE));
+        continue;
+      }
+      seen++;
+      assertEquals(c.caseId() + ": one own-vehicle mark", 1, list.count(PrimitiveKind.OWN_VEHICLE));
+      Primitive mark = list.ofKind(PrimitiveKind.OWN_VEHICLE).get(0);
+      int x = (int) Math.floor(mark.x(0));
+      int y = (int) Math.floor(mark.y(0));
+      assertEquals(c.caseId() + ": the mark's probe at the bottom centre", W / 2, x);
+      assertTrue(c.caseId() + ": the mark's probe in the bottom fifth", y > 0.8 * H && y < H);
+      Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
+      assertEquals(c.caseId() + ": own-vehicle mark (" + x + ", " + y + ")", hex(c.palette().ownVehicle()),
+          hex(b.getPixel(x, y)));
+      System.out.println("PIXELCHECK own-vehicle " + c.caseId() + " (" + x + ", " + y + ") has its colour");
+    }
+    assertEquals("chase cases of the set, in both palettes", chaseCases, seen);
   }
 
   @Test
@@ -341,7 +480,8 @@ public class SceneRenderTest {
     for (SceneFileCases.SceneCase c : standInCases()) {
       assertEquals(c.caseId(), STAND_IN_LINE_1, c.captionLine1());
       String look = c.look().name().toLowerCase(Locale.ROOT);
-      assertEquals("scene " + c.sceneId() + "  look " + look + "  code " + commit8
+      String palette = c.scenePalette() == null ? "" : "  palette " + c.scenePalette();
+      assertEquals("scene " + c.sceneId() + "  look " + look + palette + "  code " + commit8
           + "  input first-look-stand-in.json sha256 " + sha8, c.captionLine2());
     }
   }
@@ -353,7 +493,7 @@ public class SceneRenderTest {
         + "{\"captureTime\": 1.0, \"lanePoints\": [], \"pathPoints\": [], \"sceneObjects\": []}}]}";
     List<SceneFileCases.SceneCase> cases =
         SceneFileCases.fromBytes("scenes/replay.json", doc.getBytes(StandardCharsets.UTF_8));
-    assertEquals(3, cases.size());
+    assertEquals(5, cases.size());
     for (SceneFileCases.SceneCase c : cases) {
       assertEquals(c.caseId(), REPLAY_LINE_1, c.captionLine1());
     }
@@ -376,7 +516,9 @@ public class SceneRenderTest {
     for (SceneFileCases.SceneCase c : standInCases()) {
       assertEquals(c.caseId() + ": input file", STAND_IN, c.inputFile());
       assertEquals(c.caseId() + ": scene look", c.look().name().toLowerCase(Locale.ROOT), c.sceneLook());
-      assertEquals(c.caseId(), c.sceneId() + "-" + c.sceneLook());
+      assertEquals(c.caseId() + ": scene palette", c.palette() == null ? null
+          : c.palette().name().toLowerCase(Locale.ROOT), c.scenePalette());
+      assertEquals(c.caseId(), c.sceneId() + "-" + settingsOf(c));
     }
   }
 
@@ -414,10 +556,10 @@ public class SceneRenderTest {
       if (!scenes.contains(c.sceneId())) {
         scenes.add(c.sceneId());
       }
-      assertEquals(c.caseId(), c.sceneId() + "-" + c.sceneLook());
+      assertEquals(c.caseId(), c.sceneId() + "-" + settingsOf(c));
     }
     assertEquals("cases of the case set replay", expected, ids);
-    assertEquals("cases of the case set replay", 9, ids.size());
+    assertEquals("cases of the case set replay", 15, ids.size());
     assertEquals(List.of("score-run1-frame2", "score-calib-steer-frame2", "score-calib-steer-frame275"), scenes);
   }
 
@@ -429,8 +571,9 @@ public class SceneRenderTest {
       String name = new File(c.inputFile()).getName();
       String sha8 = sha256(Files.readAllBytes(new File(repoRoot(), c.inputFile()).toPath())).substring(0, 8);
       assertEquals(c.caseId(), REPLAY_LINE_1, c.captionLine1());
-      assertEquals("scene " + c.sceneId() + "  look " + c.sceneLook() + "  code " + commit8 + "  input " + name
-          + " sha256 " + sha8, c.captionLine2());
+      String palette = c.scenePalette() == null ? "" : "  palette " + c.scenePalette();
+      assertEquals("scene " + c.sceneId() + "  look " + c.sceneLook() + palette + "  code " + commit8 + "  input "
+          + name + " sha256 " + sha8, c.captionLine2());
     }
   }
 

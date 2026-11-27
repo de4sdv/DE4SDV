@@ -1,6 +1,7 @@
 """End-to-end test of the scene render cases: render_scenes.sh renders the case set `stand-in`, every scene of the
-stand-in scene file in each look, and the case set `replay`, every scene of both replay scene files in each look. Each
-manifest names its own scene file, that file's SHA-256 at the commit, the scene id and the look. The render needs
+stand-in scene file in each look (the chase look in both palettes), and the case set `replay`, every scene of both
+replay scene files in the same way. Each manifest names its own scene file, that file's SHA-256 at the commit, the
+scene id, the look and the chase look's palette. The render needs
 DE4SDV_GRADLE and runs on the test host only; without it the tests skip and say so.
 """
 
@@ -19,7 +20,8 @@ ROOT = HERE.parent
 SCRIPT = ROOT / "scripts" / "render_scenes.sh"
 GRADLE = os.environ.get("DE4SDV_GRADLE")
 STAND_IN = "implementation/hmi-display-bench/scene-stand-in/scenes/first-look-stand-in.json"
-LOOKS = ["plan", "road", "strip"]
+# The start settings of each scene's cases, as the case ids name them: the look, and the chase look's palette.
+SETTINGS = ["plan", "road", "strip", "chase-dark", "chase-light"]
 # The stand-in caption of the lane plan, verbatim.
 STAND_IN_LINE_1 = ("Stand-in scene, not the car's display. A scripted scene in the display's own form, drawn by the "
                    "scene drawing app's view on a test host. No vehicle speed, no warning, no timing meaning.")
@@ -29,6 +31,20 @@ REPLAY_FILES = ["implementation/hmi-display-bench/scene-replay/scenes/replay-202
 REPLAY_LINE_1 = ("Replay of a recorded run, not the car's display. A scene made from the driving candidate's own "
                  "recording of a bench run of 2026-11-19, drawn by the scene drawing app's view on a test host. No "
                  "vehicle speed, no warning, no timing meaning.")
+
+
+def _split(case_id: str) -> tuple[str, str, str | None]:
+    """The scene id, the look and the palette (or None) of a case id."""
+    for settings in SETTINGS:
+        if case_id.endswith("-" + settings):
+            look, _, palette = settings.partition("-")
+            return case_id[:-len(settings) - 1], look, palette or None
+    raise AssertionError(f"a case id with no known settings: {case_id}")
+
+
+def _line2(scene: str, look: str, palette: str | None, head: str, file: str, sha: str) -> str:
+    shown = f"  palette {palette}" if palette else ""
+    return f"scene {scene}  look {look}{shown}  code {head[:8]}  input {file} sha256 {sha[:8]}"
 
 
 def _git(*args: str) -> bytes:
@@ -70,7 +86,7 @@ def test_each_scene_manifest_names_the_scene_file_its_hash_at_the_commit_the_sce
     committed = _git("show", f"{head}:{STAND_IN}")
     file_sha = hashlib.sha256(committed).hexdigest()
     scenes = [s["sceneId"] for s in json.loads(committed)["scenes"]]
-    expected = sorted(f"{scene}-{look}" for scene in scenes for look in LOOKS)
+    expected = sorted(f"{scene}-{settings}" for scene in scenes for settings in SETTINGS)
     assert [e["caseId"] for e in index["images"]] == expected
     assert index["codeCommit"] == head and index["treeClean"] is True
     hashes = {}
@@ -78,14 +94,15 @@ def test_each_scene_manifest_names_the_scene_file_its_hash_at_the_commit_the_sce
         png = out / entry["image"]
         assert png.is_file(), f"no image: {png}"
         manifest = json.loads((out / entry["manifest"]).read_text())
-        scene, look = entry["caseId"].rsplit("-", 1)
+        scene, look, palette = _split(entry["caseId"])
         assert manifest["inputFile"] == STAND_IN, entry["caseId"]
         assert manifest["inputFileSha256"] == file_sha, entry["caseId"]
-        assert (manifest["sceneId"], manifest["sceneLook"]) == (scene, look)
+        assert "scenePalette" in manifest, f"{entry['caseId']}: the manifest names no scenePalette"
+        assert (manifest["sceneId"], manifest["sceneLook"], manifest["scenePalette"]) == (scene, look, palette)
         assert manifest["imageSha256"] == hashlib.sha256(png.read_bytes()).hexdigest()
         assert manifest["caption"]["line1"] == STAND_IN_LINE_1
-        assert manifest["caption"]["line2"] == (f"scene {scene}  look {look}  code {head[:8]}  input "
-                                                f"first-look-stand-in.json sha256 {file_sha[:8]}")
+        assert manifest["caption"]["line2"] == _line2(scene, look, palette, head, "first-look-stand-in.json",
+                                                      file_sha)
         assert manifest["sceneArea"]["rectInPng"] == [0, 0, 800, 720]
         hashes[entry["image"]] = manifest["imageSha256"]
     print("SCENE_E2E", json.dumps(hashes, sort_keys=True))
@@ -109,7 +126,7 @@ def test_each_replay_manifest_names_its_own_scene_file_its_hash_at_the_commit_th
             assert scene["sceneId"] not in file_of, f"scene id in both replay files: {scene['sceneId']}"
             file_of[scene["sceneId"]] = path
     assert sorted(file_of) == ["score-calib-steer-frame2", "score-calib-steer-frame275", "score-run1-frame2"]
-    expected = sorted(f"{scene}-{look}" for scene in file_of for look in LOOKS)
+    expected = sorted(f"{scene}-{settings}" for scene in file_of for settings in SETTINGS)
     assert [e["caseId"] for e in index["images"]] == expected
     assert index["codeCommit"] == head and index["treeClean"] is True
     hashes = {}
@@ -117,15 +134,15 @@ def test_each_replay_manifest_names_its_own_scene_file_its_hash_at_the_commit_th
         png = out / entry["image"]
         assert png.is_file(), f"no image: {png}"
         manifest = json.loads((out / entry["manifest"]).read_text())
-        scene, look = entry["caseId"].rsplit("-", 1)
+        scene, look, palette = _split(entry["caseId"])
         path = file_of[scene]
         assert manifest["inputFile"] == path, entry["caseId"]
         assert manifest["inputFileSha256"] == sha_of[path], entry["caseId"]
-        assert (manifest["sceneId"], manifest["sceneLook"]) == (scene, look)
+        assert "scenePalette" in manifest, f"{entry['caseId']}: the manifest names no scenePalette"
+        assert (manifest["sceneId"], manifest["sceneLook"], manifest["scenePalette"]) == (scene, look, palette)
         assert manifest["imageSha256"] == hashlib.sha256(png.read_bytes()).hexdigest()
         assert manifest["caption"]["line1"] == REPLAY_LINE_1
-        assert manifest["caption"]["line2"] == (f"scene {scene}  look {look}  code {head[:8]}  input "
-                                                f"{Path(path).name} sha256 {sha_of[path][:8]}")
+        assert manifest["caption"]["line2"] == _line2(scene, look, palette, head, Path(path).name, sha_of[path])
         assert manifest["sceneArea"]["rectInPng"] == [0, 0, 800, 720]
         hashes[entry["image"]] = manifest["imageSha256"]
     print("REPLAY_E2E", json.dumps(hashes, sort_keys=True))

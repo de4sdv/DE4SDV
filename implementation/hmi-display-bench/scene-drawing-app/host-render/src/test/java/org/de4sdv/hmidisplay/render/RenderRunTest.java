@@ -50,6 +50,7 @@ public class RenderRunTest {
           + "  \"inputFile\": " + json(renderCase.inputFile()) + ",\n"
           + "  \"sceneId\": " + json(renderCase.sceneId()) + ",\n"
           + "  \"sceneLook\": " + json(renderCase.sceneLook()) + ",\n"
+          + "  \"scenePalette\": " + json(renderCase.scenePalette()) + ",\n"
           + "  \"sdkLevel\": " + Build.VERSION.SDK_INT + ",\n"
           + "  \"graphicsMode\": " + json(graphicsMode) + ",\n"
           + "  \"renderedAtUtc\": " + json(Instant.now().truncatedTo(ChronoUnit.SECONDS).toString()) + "\n"

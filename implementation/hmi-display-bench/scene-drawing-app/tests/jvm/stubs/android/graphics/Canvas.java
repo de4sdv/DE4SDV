@@ -21,7 +21,17 @@ public class Canvas {
 
     public void drawLine(float startX, float startY, float stopX, float stopY, Paint paint) {
         Calls.add("line " + startX + " " + startY + " " + stopX + " " + stopY + " | "
-                + String.format("c=%08x w=", paint.getColor()) + paint.getStrokeWidth());
+                + String.format("c=%08x w=", paint.getColor()) + paint.getStrokeWidth()
+                + (paint.getStrokeCap() == Paint.Cap.BUTT ? "" : " cap=" + paint.getStrokeCap()));
+    }
+
+    public void drawRect(float left, float top, float right, float bottom, Paint paint) {
+        Calls.add("rect " + left + " " + top + " " + right + " " + bottom + " | " + style(paint));
+    }
+
+    public void drawRoundRect(float left, float top, float right, float bottom, float rx, float ry, Paint paint) {
+        Calls.add("roundrect " + left + " " + top + " " + right + " " + bottom + " " + rx + " " + ry + " | "
+                + style(paint));
     }
 
     public void drawPath(Path path, Paint paint) {

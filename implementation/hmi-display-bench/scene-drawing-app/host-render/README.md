@@ -58,24 +58,28 @@ size of the scene area. Each manifest records where its size came from.
 ## Scene render cases
 
 `SceneFileCases` turns a scene file (`../../scene-form/README.md`) into
-render cases: one per scene and look (`plan`, `road`, `strip`), in the
-file's order, each drawn by the app's `SceneView`. It reads the file with
+render cases: five per scene, in the file's order, each drawn by the
+app's `SceneView`: the looks `plan`, `road` and `strip`, then the look
+`chase` in the palettes `dark` and `light` (the start setting
+`scenePalette`). It reads the file with
 the `org.json` classes of the Android runtime that Robolectric loads; no
 JSON library is added. The case set `stand-in` (`RenderCaseSets`) is the
 stand-in file `../../scene-stand-in/scenes/first-look-stand-in.json`: six
-scenes, 18 cases, each named `<sceneId>-<look>`. The case set `replay` is
+scenes, 30 cases, each named `<sceneId>-<look>` or, for the chase look,
+`<sceneId>-chase-<palette>`. The case set `replay` is
 the two replay files of `../../scene-replay/scenes/`, score_run1's
 (`replay-20261119-score-run1.json`, one scene) and then
 score_calib_steer's (`replay-20261119-score-calib-steer.json`, two
-scenes): 9 cases, each naming its own file.
+scenes): 15 cases, each naming its own file.
 
 Caption line 1 follows the file's `source.kind`: a stand-in scene
 (`scripted-stand-in`) or a replay of a recorded run
 (`recorded-run-replay`), not the car's display, with no vehicle speed, no
 warning and no timing meaning. Any other kind is refused. Line 2 reads
-`scene <id>  look <look>  code <8 hex>  input <file> sha256 <8 hex>`. The
-manifest names the file's repo path and the SHA-256 of its bytes at the
-code commit.
+`scene <id>  look <look>  code <8 hex>  input <file> sha256 <8 hex>`, with
+`  palette <palette>` after the look for the chase look. The manifest
+names the file's repo path, the SHA-256 of its bytes at the code commit,
+the look and the palette (`scenePalette`, null for the other looks).
 
 `PngRenderer.wrap` wraps each line to the band's width. Line 2 is a line of
 fields joined by two spaces: it wraps only between its fields, never inside
@@ -83,9 +87,13 @@ one, so `<file> sha256 <8 hex>` stays on one row. Line 1 wraps at its
 spaces.
 
 `SceneRenderTest` checks each case's pixels against the draw list that
-`SceneLayout` gives for the same scene, look and size:
+`SceneLayout` gives for the same scene, look, palette and size, in the
+colours of that look's palette:
 
-- the centre pixel of each object mark has its level's colour;
+- the centre pixel of each object mark has its level's colour; in the
+  chase look a block's centre that a later primitive covers (a nearer
+  block, the bar, the label) is not probed, and the expected colour is
+  read from the palette's roles;
 - with an acted-on pair, a probe on the bar has the acted-on colour. The
   probe is the first point along the bar, from its first end, that lies
   more than its `size()` + 2 px from every primitive drawn after the bar.
@@ -93,7 +101,11 @@ spaces.
   within the bar's width suffices; no first-look scene has such a bar;
 - without the pair, no pixel of the scene area has the acted-on colour;
 - the four corners, inset 2 px, have the background colour, unless a
-  primitive lies within its `size()` + 2 px of the corner;
+  primitive lies within its `size()` + 2 px of the corner; the chase
+  look's background is a gradient, so a corner has its row's colour, and
+  its background rows cover no corner;
+- in the chase look only, the own vehicle's mark has its colour at its
+  probe point at the bottom centre;
 - the caption band lies below the scene area and holds glyph pixels, and
   the scene area equals the view drawn without the band.
 

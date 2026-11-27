@@ -48,6 +48,7 @@ def _record(case_id: str, input_file: str | None) -> dict:
         "inputFile": input_file,
         "sceneId": None,
         "sceneLook": None,
+        "scenePalette": None,
         "sdkLevel": 35,
         "graphicsMode": "NATIVE",
         "renderedAtUtc": "2026-11-27T18:00:00Z",
@@ -126,7 +127,8 @@ def test_writes_every_field_of_the_manifest(run: dict) -> None:
     assert _module().main(_argv(run)) == 0
     m = _manifest(run, "case-a")
     assert set(m) == {"image", "imageSha256", "caseId", "codeCommit", "treeClean", "inputFile", "inputFileSha256",
-                      "sceneId", "sceneLook", "sceneArea", "caption", "tools", "renderedAtUtc", "host"}
+                      "sceneId", "sceneLook", "scenePalette", "sceneArea", "caption", "tools", "renderedAtUtc",
+                      "host"}
     assert set(m["sceneArea"]) == {"widthPx", "heightPx", "rectInPng", "sizeSource"}
     assert set(m["caption"]) == {"line1", "line2"}
     assert set(m["tools"]) == {"jdk", "gradle", "robolectric", "androidRuntimeArtifact", "sdkLevel", "graphicsMode",
@@ -150,6 +152,19 @@ def test_fixture_cases_have_no_input_file(run: dict) -> None:
     assert _module().main(_argv(run)) == 0
     m = _manifest(run, "case-b")
     assert (m["inputFile"], m["inputFileSha256"], m["sceneId"], m["sceneLook"]) == (None, None, None, None)
+    assert "scenePalette" in m, "the manifest names no scenePalette"
+    assert m["scenePalette"] is None
+
+
+def test_the_manifest_names_the_scene_palette_of_its_render_record(run: dict) -> None:
+    record_path = run["out"] / "case-a.render.json"
+    record = json.loads(record_path.read_text())
+    record.update(sceneId="own-lane-near", sceneLook="chase", scenePalette="light")
+    record_path.write_text(json.dumps(record))
+    assert _module().main(_argv(run)) == 0
+    m = _manifest(run, "case-a")
+    assert "scenePalette" in m, "the manifest names no scenePalette"
+    assert (m["sceneLook"], m["scenePalette"]) == ("chase", "light")
 
 
 def test_caption_lines_equal_the_render_record(run: dict) -> None:

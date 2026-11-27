@@ -14,7 +14,7 @@ drops anything shows another scene than the one the candidate gave.
 This folder holds the drawing core of that app: an Android-free scene
 model and layout that turn one scene into an ordered list of drawable
 primitives, with the rounding rules of the label, and a view that draws
-exactly that list in one of three looks. The first look of slice 10b
+exactly that list in one of four looks. The first look of slice 10b
 renders this view on a test host; this folder makes no image.
 
 ## Model elements it realizes
@@ -47,7 +47,8 @@ The model files named here lie in
   nothing here runs them.
 
 The look of the scene is out of the model's scope
-(`hmi_display_framing.sysml:228-233`). The three looks are a start setting
+(`hmi_display_framing.sysml:228-233`). The four looks, and the chase
+look's two palettes, are start settings
 of the app, one of "the settings of its start, verbatim" that the display
 identity records (`hmi_display_needs_requirements.sysml:425`); no model
 element is added for them. Rendering them on a test host for the first
@@ -58,10 +59,15 @@ look follows the owner decision of 2026-11-27.
 `SceneLayout.layout(scene, look, widthPx, heightPx)` gives a `DrawList`:
 ordered primitives whose kind comes from a closed list, `PrimitiveKind`:
 `LANE_POINT`, `PATH`, `OBJECT`, `ACTED_ON_BAR`, `ACTED_ON_LABEL`,
-`SCALE_TICK`, `SCALE_LABEL`, `OBJECT_OUTSIDE_RANGE` and
-`ACTED_ON_BAR_OUTSIDE_RANGE`. There is no kind
-for a vehicle speed, a warning, a symbol, an own-vehicle mark or a time,
-so the view cannot draw one. Nothing reads a file.
+`SCALE_TICK`, `SCALE_LABEL`, `OBJECT_OUTSIDE_RANGE`,
+`ACTED_ON_BAR_OUTSIDE_RANGE`, `OWN_VEHICLE` and `BACKGROUND`. There is no
+kind for a vehicle speed, a warning, a symbol or a time, so the view
+cannot draw one. The chase look draws one look mark of the own vehicle
+(`OWN_VEHICLE`) and its background rows (`BACKGROUND`), never a value;
+the other looks draw neither. The chase look is laid out with its
+palette, `SceneLayout.layout(scene, look, palette, widthPx, heightPx)`
+(below). Nothing reads a file. The rules in this list are those of the
+plan, road and strip looks; the chase look's are in its own section.
 
 - Lane points: one `LANE_POINT` per point, never joined. The scene gives
   one ordered list with no line index
@@ -124,7 +130,8 @@ refusal.
 
 ## The looks
 
-The start setting `sceneLook` takes `plan`, `road` or `strip`, verbatim
+The start setting `sceneLook` takes `plan`, `road`, `strip` or `chase`,
+verbatim
 (`SceneLook.fromSetting`); any other value is refused. The drawing
 constants are the view's own: they say nothing of a camera, the
 candidate's or the simulator's. `SceneMapping` maps each look both ways
@@ -139,6 +146,11 @@ down from its top left corner.
   far as the area's edges reach at that distance.
 - `STRIP`: x = 0.05 W + ahead x 0.9 W/160, y = H/2 - left x 0.4 H/24.
   Range: ahead 0 to 160 m, left -12 to +12 m.
+- `CHASE`: with D = ahead + 12 m, f = 1.5 H and t = 0.2,
+  x = W/2 - f x sqrt(1 + t^2) x left/(D + 5 t),
+  y = H/2 + f x (5 - t D)/(D + 5 t). Range: ahead 0 to 160 m, and to
+  either side as far as the area's edges reach at that distance. Its
+  section below gives the rest.
 
 In detail:
 
@@ -175,13 +187,137 @@ second size. The 800 x 720 px is a placeholder: the middle of the
 renderer's demo plane in the probe session's grab (1920 x 720), not a
 scene area that the model sets.
 
+## The chase look
+
+The chase look shows the scene seen from behind and above the own
+vehicle, in perspective, as a calm and minimal view. It draws what the
+scene gives, right or wrong, and two marks of its own that are never
+values. Its rules, each pinned by `ChaseLayoutTest` and the render
+cases:
+
+1. Only what the scene gives: its lane points, its path, its objects
+   with their levels, and the distance and the speed of the object that
+   the system acts on. The look's own marks are the background, one mark
+   of the own vehicle as the view's anchor, and the caption band of the
+   render harness. It draws no vehicle speed, no warning symbol, no time
+   and no road edge.
+2. Every object is one block of one shape and one nominal size,
+   1.8 m wide and 1.5 m high, sized only by perspective. The scene gives
+   no type and no size of an object; its level is the system's class
+   relative to its path. The block suggests a vehicle seen from behind
+   (rounded body, darker upper band), because the candidate's targets
+   are vehicles (pedestrian and bicycle targets are out of scope,
+   `driver_assistance_framing.sysml:168`), and it looks the same for
+   every object. The block's size is the look's, not the object's.
+3. The level shows in the block's colour: one for level 1, one for
+   level 2, and a third for any other level, with its number drawn small
+   to the right of the block.
+4. Lane points are drawn one by one, never joined, where the scene puts
+   them: each is a small dot elongated along the ahead direction,
+   0.06 m long and 0.05 m wide in perspective (1.2 px to 1.6 px wide),
+   finer than a painted marking. They are drawn above the path band, so
+   that a lane point that lies on the path stays visible. The look styles
+   no lane boundary and fills no lane surface. The scene gives one list
+   with no line index; the stand-in scenes script the points at the lane
+   edges, while the candidate's own lane points lie along its path, down
+   the middle of its lane, so in the replay scenes they lie on the band.
+5. The path is joined in its order: one translucent band 2 m wide
+   through its points, cut where it crosses 0 m ahead.
+6. The object that the system acts on is an element of its own: a bar
+   across the path band at ahead = `actedOnObjectDistance`, 1.5 m to
+   either side of the own vehicle's line ahead, 0.25 m wide in
+   perspective (2.5 px to 0.008 of the shorter side), and a label pill
+   beside its right end, kept inside the area, that reads
+   "18 m  -9 km/h" by the rounding rules above. No block is highlighted:
+   the bar stands at the scene's distance, and a block keeps its level's
+   colour (`hmi_display_needs_requirements.sysml:446`). Without the pair
+   there is no bar and no acted-on colour.
+7. An object outside the range is an open block at the range's nearest
+   point (`OBJECT_OUTSIDE_RANGE`); an acted-on distance outside it would
+   be an `ACTED_ON_BAR_OUTSIDE_RANGE`, which no scene can give, since
+   the range covers 0 m to 160 m and the distance lies below 150 m.
+8. Draw order: the background rows, the path band, the lane points,
+   then the blocks and the bar far to near, so a nearer block covers a
+   farther one (the bar comes before the blocks at its own distance),
+   the own vehicle's mark, and the label last. Everything is drawn
+   anti-aliased.
+
+What the look adds that the scene does not give: the own vehicle's mark
+and the one nominal size of the blocks. Neither carries a value.
+
+### The camera
+
+A pinhole camera 12 m behind the vehicle's front (ahead 0) and 5 m
+above the ground, pitched down by t = tan(pitch) = 0.2, with its focal
+length f = 1.5 H and its axis through the area's centre. With
+D = ahead + 12 m:
+
+```text
+y = H/2 + f (5 - t D) / (D + 5 t)
+x = W/2 - f sqrt(1 + t^2) left / (D + 5 t)
+horizon row = H/2 - f t
+inverse: u = (y - H/2) / f, D = 5 (1 - t u) / (u + t),
+         left = (W/2 - x) (D + 5 t) / (f sqrt(1 + t^2))
+```
+
+At 800 x 720 px (f = 1080 px, sqrt(1.04) = 1.0198039), the values the
+tests pin, computed by hand:
+
+| Point | Arithmetic | Pixel (x, y) |
+| --- | --- | --- |
+| horizon | 360 - 1080 x 0.2 | row 144 (H/5) |
+| 0 m ahead | 360 + 1080 x 2.6 / 13 | (400, 576) |
+| 50 m ahead | 360 - 1080 x 7.4 / 63 | (400, 233.143) |
+| 150 m ahead | 360 - 1080 x 27.4 / 163 | (400, 178.454) |
+| 10 m, 6 m left | 400 - 1080 x 1.0198039 x 6 / 23 | (112.681, 388.174) |
+| 10 m, 6 m right | 400 + 1080 x 1.0198039 x 6 / 23 | (687.319, 388.174) |
+
+At 800 x 480 px, 0 m lies on row 384 (240 + 720 x 2.6 / 13). So
+150 m lies 34 px below the horizon, inside the area; 0 m lies on four
+fifths of the height, just above the own vehicle's mark; 6 m to either
+side at 10 m stays inside the area. The first renders used a camera 8 m
+behind with tan(pitch) 0.28 and f = 1.08 H: the scene filled a narrow
+band and far blocks were small, so the camera moved back and the focal
+length grew.
+
+The own vehicle's mark is a flat stylised car seen from behind and
+above, at the bottom centre: 0.22 of the shorter side wide, 0.16 high,
+its bottom 0.015 above the area's bottom edge (at 800 x 720 px, rows
+594 to 709.2, 18 px below 0 m). A body, a cabin and a window, no wheels
+and no lights. The label's text is 0.032 of the shorter side.
+
+### The palettes
+
+The start setting `scenePalette` takes `dark` or `light`, verbatim
+(`ChasePalette.fromSetting`); any other value is refused. It sets the
+chase look's colours; the plan, road and strip looks keep
+`ScenePalette`'s colours whatever it says. The background is a vertical
+gradient: each row's channel is the top's plus the difference to the
+bottom times (row + 0.5)/H, rounded. ARGB values:
+
+| Role | `dark` | `light` |
+| --- | --- | --- |
+| background, top to bottom | FF14161A to FF2A2E34 | FFF3F4F6 to FFCDD1D7 |
+| lane points | FFA9B0BA | FF4A525E |
+| path band (translucent) | 593D8BFD | 4D1F6FE0 |
+| level 1 (upper band) | FFE4E7EB (FFA9AFB8) | FF3B4250 (FF20252E) |
+| level 2 (upper band) | FFF2A23A (FFB87420) | FFD9800F (FF9A5600) |
+| other levels (upper band) | FF868D97 (FF5C626B) | FF6F7784 (FF4A515C) |
+| acted-on bar and pill | FF4AA3FF | FF0A6FE8 |
+| label text | FFFFFFFF | FFFFFFFF |
+| own vehicle (window) | FFF4F6F8 (FF3A4048) | FF2E333A (FF9BA2AC) |
+
+The owner picks the start value from the renders. The colours carry no
+meaning of a warning.
+
 ## What it does not do
 
 The drawing core has no subscription to the scene topic through the SDV
 Gateway, sends no heartbeat to the renderer, writes no frame record, and
 has no `Android.bp` and no manifest yet: these are the app's integration,
 built after the first look. It draws no vehicle speed, no warning, no
-time, no own-vehicle mark and no value that the scene does not give.
+time and no value that the scene does not give. The chase look's
+own-vehicle mark is one look mark, never a value.
 
 It verifies nothing. It meets no requirement and runs no verification
 case; no evidence record exists, and every claim of the slice is a claim
@@ -204,8 +340,9 @@ with the host's JDK, and no Android, no JUnit jar and no network, it
 - compiles every source, `SceneView` included, against compile-only
   stand-ins of the Android classes it calls (`tests/jvm/stubs/`);
 - runs `SceneView` in a harness (`tests/jvm/harness/`) against recording
-  stand-ins of `View`, `Canvas`, `Paint` and `Path`: for each look, both
-  sizes and three scenes, its draw calls equal those of the draw list,
+  stand-ins of `View`, `Canvas`, `Paint` and `Path`: for each look (the
+  chase look in both palettes), both sizes and three scenes, its draw
+  calls equal those of the draw list by each look's rules,
   the outside-range bar is drawn dashed, and nothing is drawn before the
   first scene is shown.
 
