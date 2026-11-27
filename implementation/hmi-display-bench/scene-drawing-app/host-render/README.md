@@ -25,9 +25,13 @@ It renders Android view code into PNG files on a plain Linux x86_64 host:
 - one manifest JSON per image and an `index.json` tie each image to its code
   commit, its input file's bytes at that commit and the tool versions.
 
-The main source set compiles `../app/src`, the scene app's sources; until
-they exist the harness proves itself on a fixture view of its own
-(`FixtureRenderCases`: shapes, a polyline and text in known colours).
+The main source set compiles `../app/src`, the scene app's sources, whole:
+no class is excluded. It compiles against the SDK jar and, compile only,
+the Robolectric artifact: the instrumented SDK jar's `View` implements
+Robolectric's bytecode interfaces, so `SceneView`, a `View`, compiles only
+with them on the class path. The harness also proves itself on a fixture
+view of its own (`FixtureRenderCases`: shapes, a polyline and text in
+known colours).
 
 ## What an image is and is not
 
@@ -50,6 +54,45 @@ states one. The model files are under
 
 The scene area is 800 x 720 px, a placeholder: the model sets no place or
 size of the scene area. Each manifest records where its size came from.
+
+## Scene render cases
+
+`SceneFileCases` turns a scene file (`../../scene-form/README.md`) into
+render cases: one per scene and look (`plan`, `road`, `strip`), in the
+file's order, each drawn by the app's `SceneView`. It reads the file with
+the `org.json` classes of the Android runtime that Robolectric loads; no
+JSON library is added. The case set `stand-in` (`RenderCaseSets`) is the
+stand-in file `../../scene-stand-in/scenes/first-look-stand-in.json`: six
+scenes, 18 cases, each named `<sceneId>-<look>`.
+
+Caption line 1 follows the file's `source.kind`: a stand-in scene
+(`scripted-stand-in`) or a replay of a recorded run
+(`recorded-run-replay`), not the car's display, with no vehicle speed, no
+warning and no timing meaning. Any other kind is refused. Line 2 reads
+`scene <id>  look <look>  code <8 hex>  input <file> sha256 <8 hex>`. The
+manifest names the file's repo path and the SHA-256 of its bytes at the
+code commit.
+
+`SceneRenderTest` checks each case's pixels against the draw list that
+`SceneLayout` gives for the same scene, look and size:
+
+- the centre pixel of each object mark has its level's colour;
+- with an acted-on pair, a probe on the bar has the acted-on colour. The
+  probe is the first point along the bar, from its first end, that lies
+  more than its `size()` + 2 px from every primitive drawn after the bar.
+  For a bar outside the look's range, one pixel of the acted-on colour
+  within the bar's width suffices; no first-look scene has such a bar;
+- without the pair, no pixel of the scene area has the acted-on colour;
+- the four corners, inset 2 px, have the background colour, unless a
+  primitive lies within its `size()` + 2 px of the corner;
+- the caption band lies below the scene area and holds glyph pixels, and
+  the scene area equals the view drawn without the band.
+
+Each check reads pixels where the draw list leaves no doubt. None sets a
+drawing tolerance, which is not set
+(`hmi_display_physical_software_realization.sysml:977-986`), and none runs
+a verification case. `tests/test_host_render_scene_cases.py` renders the
+set `stand-in` end to end and checks each manifest.
 
 ## Pinned versions
 
@@ -95,6 +138,7 @@ export DE4SDV_GRADLE=$HOME/tools/gradle-9.9.2/bin/gradle
 export DE4SDV_JDK=/opt/jdk/jdk-21.0.13+9
 python -m pytest -q tests
 bash scripts/render_scenes.sh <worktree> <out dir> 800x720 fixture
+bash scripts/render_scenes.sh <worktree> <out dir> 800x720 stand-in
 ```
 
 `render_scenes.sh` refuses a dirty worktree. It writes the PNG files, their
