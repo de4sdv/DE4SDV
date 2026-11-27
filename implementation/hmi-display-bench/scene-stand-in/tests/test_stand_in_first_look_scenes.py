@@ -66,3 +66,30 @@ def test_stand_in_source_is_a_scripted_stand_in_and_says_so() -> None:
     source = _document()["source"]
     assert source["kind"] == "scripted-stand-in"
     assert source["detail"] == SOURCE_DETAIL
+
+
+# ----- the object that the system acts on -----
+
+#: (actedOnObjectDistance in m, actedOnObjectSpeed in m/s, negative while it approaches), or None for no pair.
+ACTED_ON = {
+    "own-lane-near": (18.4, -2.6),
+    "own-lane-mid": (46.7, 1.3),
+    "own-lane-far": (97.2, -0.08),
+    "cut-in-adjacent-lane": (22.3, -4.1),
+    "closest-at-the-limit": None,
+    "no-object": None,
+}
+
+
+def _scenes() -> dict[str, dict]:
+    return {scene["sceneId"]: scene["message"] for scene in _document()["scenes"]}
+
+
+def _acted_on(message: dict) -> tuple[float, float] | None:
+    if "actedOnObjectDistance" not in message and "actedOnObjectSpeed" not in message:
+        return None
+    return message.get("actedOnObjectDistance"), message.get("actedOnObjectSpeed")
+
+
+def test_stand_in_acted_on_pair_is_the_tables_in_the_first_four_scenes_and_absent_in_the_last_two() -> None:
+    assert {scene_id: _acted_on(message) for scene_id, message in _scenes().items()} == ACTED_ON
