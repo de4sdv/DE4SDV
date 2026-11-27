@@ -25,7 +25,7 @@ GIT_ENV = {"GIT_AUTHOR_NAME": "probe", "GIT_AUTHOR_EMAIL": "probe@invalid", "GIT
            "GIT_COMMITTER_EMAIL": "probe@invalid", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 # The SHA-256 that Maven Central publishes for android-all-instrumented-15-robolectric-14663667-2-i7.jar.
 ANDROID_ALL_SHA256 = "725bfeef52877008fda3ee2ab764577f50d4195ac8954ee54b937f1266bf48bb"
-FIXTURE_CASES = ["fixture-shapes-and-text", "fixture-plain"]
+FIXTURE_CASES = ["fixture-plain", "fixture-shapes-and-text"]  # index.json lists case ids in sorted order
 CAPTION_WORDS = ["Stand-in", "not the car's display", "No vehicle speed, no warning, no timing meaning."]
 
 
