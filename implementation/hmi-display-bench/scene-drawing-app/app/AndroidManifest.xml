@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DE4SDV INC-HMI-001: SceneDrawingApplication on the AAOS IVI VM.
+     Draft, bench-only, not yet validated.
+     Subject package `org.de4sdv.hmidisplay` matches
+     ../../scene-contract/interop/acl/ivi_scene_subscriber.textproto.
+     configChanges prevents AAOS uiMode/display updates from recreating the Activity and opening
+     a second SDV Gateway client while the first is closing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.de4sdv.hmidisplay">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="DE4SDV HMI Scene"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:usesCleartextTraffic="true">
+
+        <uses-library
+            android:name="libsdvgatewayclient-java-sdk"
+            android:required="true" />
+
+        <activity
+            android:name="org.de4sdv.hmidisplay.ivi.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

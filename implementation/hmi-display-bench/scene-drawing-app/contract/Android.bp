@@ -1,0 +1,22 @@
+// DE4SDV INC-HMI-001, the HMI display bench: typed DisplaySceneMessage Java lite library.
+// Draft, bench-only, not yet validated.
+//
+// The canonical proto lives in ../../scene-contract/contract/de4sdv_hmi_display_scene.proto.
+// ../scripts/stage_scene_drawing_app.sh copies it beside this Android.bp in the AOSP tree.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "de4sdv_hmi_display_scene_proto_java",
+    srcs: ["de4sdv_hmi_display_scene.proto"],
+    proto: {
+        type: "lite",
+        include_dirs: [
+            "system/software_defined_vehicle/vsidl/language/src/protos",
+            "external/protobuf/src",
+        ],
+    },
+    sdk_version: "system_current",
+    owner: "de4sdv",
+}
