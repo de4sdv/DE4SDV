@@ -170,9 +170,9 @@ def test_stand_in_objects_lie_inside_the_scene_views_default_ranges() -> None:
 
 # ----- the lane points and the path points -----
 
-#: Lane points at left +1.75 m, then at left -1.75 m, each for ahead 5 m, 15 m, ..., 155 m (16 per side).
-LANE_POINTS = ([(5.0 + 10.0 * index, 1.75) for index in range(16)]
-               + [(5.0 + 10.0 * index, -1.75) for index in range(16)])
+#: Lane points along the lane centre, at left 0 m, for ahead 5 m, 15 m, ..., 155 m (16 points), as the driving
+#: candidate's lane points are its lane waypoints down the middle of its lane (LEAD-REVIEW L78, L100).
+LANE_POINTS = [(5.0 + 10.0 * index, 0.0) for index in range(16)]
 #: Path points at left 0 m for ahead 2 m, 4 m, ..., 100 m (50 points).
 PATH_POINTS = [(2.0 * (index + 1), 0.0) for index in range(50)]
 
@@ -181,11 +181,19 @@ def _points(message: dict, key: str) -> list[tuple[float, float]]:
     return [(point["ahead"], point["left"]) for point in message[key]]
 
 
-def test_stand_in_every_scene_has_the_32_lane_points_in_their_order() -> None:
+def test_stand_in_every_scene_has_the_16_lane_centre_points_in_their_order() -> None:
     for scene_id, message in _scenes().items():
         points = _points(message, "lanePoints")
-        assert len(points) == 32, f"{scene_id}: {len(points)} lane points, not 32"
+        assert len(points) == 16, f"{scene_id}: {len(points)} lane points, not 16"
         assert points == LANE_POINTS, f"{scene_id}: the lane points differ from the table"
+
+
+def test_stand_in_lane_points_run_along_the_lane_centre_at_the_path_points_left() -> None:
+    for scene_id, message in _scenes().items():
+        lefts = {left for _, left in _points(message, "lanePoints")}
+        assert lefts == {0.0}, f"{scene_id}: lane points off the lane centre: {sorted(lefts)}"
+        aheads = [ahead for ahead, _ in _points(message, "lanePoints")]
+        assert aheads == sorted(set(aheads)), f"{scene_id}: lane points not one per distance, in increasing order"
 
 
 def test_stand_in_every_scene_has_the_50_path_points_in_their_order() -> None:
@@ -197,7 +205,7 @@ def test_stand_in_every_scene_has_the_50_path_points_in_their_order() -> None:
 
 def test_stand_in_file_writes_the_points_as_decimals() -> None:
     text = _text()
-    assert text.count('"ahead": 155.0,\n') == 2 * 6, "the farthest lane points are not written as 155.0"
+    assert text.count('"ahead": 155.0,\n') == 6, "the farthest lane point is not written as 155.0"
     assert text.count('"ahead": 100.0,\n') == 6, "the farthest path point is not written as 100.0"
 
 
