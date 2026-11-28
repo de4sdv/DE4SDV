@@ -1,0 +1,13 @@
+{
+  "_comment": "DE4SDV INC-HMI-001 OEM localization overrides for HAR (display_safety @ 951af0fd). Applied on top of upstream default.protobuf when HAR starts with Locale::Default.",
+  "overrides": {
+    "label_mph": "km/h",
+    "label_mi_hr": "KM/H",
+    "label_high_voltage_alert": "COLLISION WARNING",
+    "desc_charge_now_to_avoid_malfunction": "BRAKE NOW",
+    "desc_charge_now_to_avoid_malfunction_1": "BRAKE NOW",
+    "desc_notification_text": "COLLISION WARNING - BRAKE NOW",
+    "label_low_tire_pressure": "WARNING UNAVAILABLE",
+    "label_please_check_tire_pressure": "Collision warning offline"
+  }
+}

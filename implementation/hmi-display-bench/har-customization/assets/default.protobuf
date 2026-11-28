@@ -1,0 +1,108 @@
+
+
+app_nameDriverUI
+‡
+navigation_component_namejcom.google.android.apps.maps/com.google.android.apps.gmm.car.embedded.auxiliarymap.EmbeddedClusterActivity
+
+
+span_image[Image]
+$
+phone_caller_name_unknownUnknown
+
+celsiusC
+
+
+fahrenheitF
+)
+appcard_app_icon_content_descApp Icon
+#
+appcard_image_content_descImage
+
+	label_mphkm/h
+
+label_miMI
+.
+label_low_tire_pressureWARNING UNAVAILABLE
+=
+ label_please_check_tire_pressureCollision warning offline
+!
+label_loadingLoading...\u0020
+*
+label_no_media_playingNo media playing
+
+
+label_mapsmaps
+
+label_battery_kw
+BATTERY kW
+#
+label_f_motor_kwF\u002dMOTOR kW
+#
+label_r_motor_kwR\u002dMOTOR kW
+
+	label_avgAVG
+
+label_whWh
+
+label_mi_hrKM/H
+
+label_voltsVOLTS
+
+
+label_ampsAMPS
+
+label_hours_left
+HOURS LEFT
+
+label_wh_miWH/MI
+
+label_hi_margot
+Hi, Margot
+0
+label_20_deliveries_today20 deliveries today
+ 
+label_est_3_hoursEst 3 hours
+"
+label_rain_at_4_pmRain at 4 pm
+
+
+label_mi_1mi
+ 
+label_1_30_pm_eta1:30 PM ETA
+
+label_15_min15 min
+
+
+label_6_mi6 mi
+
+label_starbucks	Starbucks
+'
+label_good_morningGood\u2028Morning
+>
+ label_windshield_wiper_fluid_lowWindshield wiper fluid low
+7
+desc_notification_textCOLLISION WARNING - BRAKE NOW
+,
+label_autopilot_engagedAutopilot engaged
+
+label_parkedPARKED
+
+label_chargeCHARGE
+
+label_powerPOWER
+ 
+label_speed_limitSPEED LIMIT
+
+label_pausepause
+,
+label_no_media_playing_1No Media Playing
+0
+label_start_playing_mediaStart playing media
+
+label_dismissDismiss
+-
+label_high_voltage_alertCOLLISION WARNING
+1
+$desc_charge_now_to_avoid_malfunction	BRAKE NOW
+3
+&desc_charge_now_to_avoid_malfunction_1	BRAKE NOW
