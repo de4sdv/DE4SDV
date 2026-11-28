@@ -91,7 +91,7 @@ public final class SceneViewHarness {
     static final ChasePainter.TextWidth STUB_WIDTH = (text, size, bold) -> (double) (0.6f * (float) size
             * text.length());
 
-    // The chase look's rule: ChasePainter turns the draw list into paint operations, and the view issues exactly one
+    // The chase look's rule: ChasePainter turns the draw list into paint operations, and the view makes exactly one
     // platform call per operation. The calls built here from the operations' fields, in this harness's own words:
     // FILL and STROKE a drawPath of the operation's path with its colour, its stroke width, round cap and join, its
     // linear or radial gradient and its blur; TEXT a drawText at its baseline, left-aligned, bold or not; CLIP a save

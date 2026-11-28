@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The paint operations of the chase look: ChaseLayout's draw list turned into the drawing of the lead's chase2
-// mockups (render.js, renderChase2), operation by operation, so that SceneView only issues them. Ported from
+// mockups (render.js, renderChase2), operation by operation, so that SceneView only hands them on. Ported from
 // render.js: the sky and ground gradients; the ticks' faded lines and labels; ribbon() for the lane (variant road's
 // arguments) and the path, with the fade-in at the near end; car() for every car and the own car, with its shadow,
 // the ring of the acted-on car, its body, flank shading, glass, roof, light bar and bumper; the bar's glow; pill();
@@ -156,9 +156,12 @@ public final class ChasePainter {
             final double rx = w * 0.78;
             final double ry = h * 0.2 + w * 0.08;
             final double width = Math.max(2.0 * s, w * 0.03);
+            // the canvas draws each shape's shadow before it: the fill's, the fill, the stroke's, the stroke
+            out.add(PaintOp.of(PaintOp.Type.FILL, "ring-fill-glow").oval(cx, b.y(0.9), rx, ry)
+                    .color(ChaseLayout.withAlpha(palette.accent(), (RING_FILL >>> 24) / 255.0)).blur(10.0 * s).build());
+            out.add(PaintOp.of(PaintOp.Type.FILL, "ring-fill").oval(cx, b.y(0.9), rx, ry).color(RING_FILL).build());
             out.add(PaintOp.of(PaintOp.Type.STROKE, "ring-glow").oval(cx, b.y(0.9), rx, ry).stroke(width, false,
                     false).color(palette.accent()).blur(10.0 * s).build());
-            out.add(PaintOp.of(PaintOp.Type.FILL, "ring-fill").oval(cx, b.y(0.9), rx, ry).color(RING_FILL).build());
             out.add(PaintOp.of(PaintOp.Type.STROKE, "ring").oval(cx, b.y(0.9), rx, ry).stroke(width, false, false)
                     .color(palette.accent()).build());
         }

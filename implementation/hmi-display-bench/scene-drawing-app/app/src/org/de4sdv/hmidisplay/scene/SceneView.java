@@ -8,7 +8,7 @@
 // right; an object outside the look's range an open circle, with the number for a level other than 1 and 2; a bar
 // or a scale tick a line; an outside-range bar a dashed line, one line per dash, the dashes 3 widths long with
 // gaps of 2 widths from its first point on, the last dash cut at its last point; a label a centred text. The chase
-// look, made with its palette (the start setting scenePalette) and refused without one, issues exactly the paint
+// look, made with its palette (the start setting scenePalette) and refused without one, draws exactly the paint
 // operations ChasePainter makes of the draw list, one platform call each (drawChase): paths filled or stroked in a
 // colour or a gradient, blurred with a BlurMaskFilter where the mockup blurs, texts, and a clip with its restore.
 // Before the first scene, it draws nothing. Final, so no subclass can draw more than the draw list. UI thread only.

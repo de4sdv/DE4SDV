@@ -280,7 +280,7 @@ the model sets.
 
 `ChaseLayout` gives the draw list; `ChasePainter`, Android-free, turns it
 into paint operations (`PaintOp`), as `render.js` paints: gradients,
-curves, a clip and blurs. `SceneView` issues one platform call per
+curves, a clip and blurs. `SceneView` makes one platform call per
 operation. A blur of the mockup's canvas becomes a `BlurMaskFilter` of
 the same standard deviation; a canvas shadow (the ring's, the bar's, the
 light bars' glows and the pill's shadow) becomes a blurred copy of the

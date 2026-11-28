@@ -1,7 +1,7 @@
 // Copyright (C) 2026 DE4SDV contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// One paint operation of the chase look, as ChasePainter gives it and as SceneView issues it, one platform call per
+// One paint operation of the chase look, as ChasePainter gives it and as SceneView draws it, one platform call per
 // operation: FILL or STROKE a path, with a colour or a linear or radial gradient and an optional Gaussian blur; TEXT
 // at its baseline, left-aligned; CLIP to a path until the next RESTORE. A path is a list of segments: move, line,
 // quadratic and cubic curves, close, an oval and a rounded rectangle, all in px of the scene area. Its role names
