@@ -104,6 +104,18 @@ SUITES: list[dict[str, object]] = [
         ],
         "pythonpath": [],
     },
+    {
+        "name": "hmi-display-bench (INC-HMI-001)",
+        "tests": [
+            "implementation/hmi-display-bench/scene-form/tests",
+            "implementation/hmi-display-bench/scene-drawing-app/tests",
+            "implementation/hmi-display-bench/scene-drawing-app/host-render/tests",
+            "implementation/hmi-display-bench/scene-stand-in/tests",
+            "implementation/hmi-display-bench/scene-replay/tests",
+        ],
+        # The stand-in and the replay import scene_form as a bare module.
+        "pythonpath": ["implementation/hmi-display-bench/scene-form"],
+    },
 ]
 
 
