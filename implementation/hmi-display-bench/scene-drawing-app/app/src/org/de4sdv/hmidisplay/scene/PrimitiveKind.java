@@ -17,5 +17,7 @@ public enum PrimitiveKind {
     OBJECT_OUTSIDE_RANGE,
     ACTED_ON_BAR_OUTSIDE_RANGE,
     OWN_VEHICLE,
-    BACKGROUND
+    BACKGROUND,
+    LANE,
+    VIGNETTE
 }

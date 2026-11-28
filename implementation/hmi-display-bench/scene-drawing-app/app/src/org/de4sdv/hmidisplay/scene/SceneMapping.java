@@ -128,8 +128,14 @@ public final class SceneMapping {
         return (1.0 - ROAD_HORIZON_ROW) * height * ROAD_NEAR_M / ROAD_EYE_HEIGHT_M;
     }
 
-    private double chaseFocalPx() {
+    public double chaseFocalPx() {
         return CHASE_FOCAL * height;
+    }
+
+    /** Skeleton: the ground projection of the current camera, {x, y, depth}; the height above ground is ignored. */
+    public double[] chaseProject(double ahead, double left, double up) {
+        final PixelPoint pixel = toPixel(new ScenePoint(ahead, left));
+        return new double[] {pixel.x(), pixel.y(), chaseDepth(ahead)};
     }
 
     // 1 / cos(pitch)

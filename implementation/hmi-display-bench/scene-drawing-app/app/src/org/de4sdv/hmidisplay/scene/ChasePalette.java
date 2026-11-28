@@ -129,4 +129,85 @@ public enum ChasePalette {
     public int ownVehicleAccent() {
         return ownVehicleAccent;
     }
+
+    // Skeleton of the chase2 roles (the tests compile against them; the colours are not yet render.js's).
+    public int skyTop() {
+        return backgroundTop;
+    }
+
+    public int horizon() {
+        return 0;
+    }
+
+    public int groundMid() {
+        return 0;
+    }
+
+    public int groundNear() {
+        return backgroundBottom;
+    }
+
+    public int fog() {
+        return 0;
+    }
+
+    public int road() {
+        return 0;
+    }
+
+    public int roadEdge() {
+        return 0;
+    }
+
+    public int grid() {
+        return 0;
+    }
+
+    public int center() {
+        return 0;
+    }
+
+    public int path() {
+        return pathBand;
+    }
+
+    public int pathEdge() {
+        return 0;
+    }
+
+    public double pathAlpha() {
+        return 0.0;
+    }
+
+    public int accent() {
+        return actedOn;
+    }
+
+    public int pillText() {
+        return labelText;
+    }
+
+    public int ego() {
+        return ownVehicle;
+    }
+
+    public int egoGlass() {
+        return ownVehicleAccent;
+    }
+
+    public int tail() {
+        return 0;
+    }
+
+    public int glass() {
+        return 0;
+    }
+
+    public int shadow() {
+        return 0;
+    }
+
+    public int vignette() {
+        return 0;
+    }
 }

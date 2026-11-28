@@ -69,4 +69,13 @@ public final class Primitive {
     public int accent() {
         return accent;
     }
+
+    /** Skeleton: the numbers of a chase look primitive (none yet). */
+    public double aux(int index) {
+        return 0.0;
+    }
+
+    public int auxCount() {
+        return 0;
+    }
 }
