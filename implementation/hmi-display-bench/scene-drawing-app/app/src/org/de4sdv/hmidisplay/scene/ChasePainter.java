@@ -29,12 +29,17 @@ public final class ChasePainter {
     static final int PILL_SHADOW = 0x59000000;
     /** The offset of the middle of a text's em box below which its baseline lies, as a share of its size. */
     static final double MIDDLE_TO_BASELINE = 0.35;
+    /** Clearance in px at H = 720 between the distance pill and any drawn car box, and from the area edges. */
+    static final double PILL_GAP = 4.0;
+    static final double PILL_EDGE = 8.0;
+    private static final double PILL_EPS = 1e-9;
 
     private ChasePainter() {}
 
     public static List<PaintOp> ops(DrawList list, ChasePalette palette, int widthPx, int heightPx,
             TextWidth measure) {
         final double s = heightPx / 720.0;
+        final List<double[]> carBoxes = collectCarBoxes(list);
         final List<PaintOp> out = new ArrayList<>();
         for (Primitive p : list.primitives()) {
             switch (p.kind()) {
@@ -74,7 +79,7 @@ public final class ChasePainter {
                             .stroke(p.size(), true, false).color(p.color()).build());
                     break;
                 case ACTED_ON_LABEL:
-                    pill(out, p, widthPx, heightPx, measure);
+                    pill(out, p, widthPx, heightPx, measure, carBoxes);
                     break;
                 case VIGNETTE: {
                     final int outer = p.color();
@@ -209,9 +214,27 @@ public final class ChasePainter {
                 .lineTo(b.x(w1 / 2), b.y(v1)).lineTo(b.x(-w1 / 2), b.y(v1)).close();
     }
 
+    // Every drawn car's screen box {left, top, right, bottom}, collected before the loop so OWN_VEHICLE is included.
+    private static List<double[]> collectCarBoxes(DrawList list) {
+        final List<double[]> boxes = new ArrayList<>();
+        for (Primitive p : list.primitives()) {
+            final PrimitiveKind k = p.kind();
+            if (k == PrimitiveKind.OBJECT || k == PrimitiveKind.OBJECT_OUTSIDE_RANGE
+                    || k == PrimitiveKind.OWN_VEHICLE) {
+                final double w = p.size();
+                final double h = p.y(0) - p.y(1);
+                if (w >= 2.0 && h >= 2.0) {
+                    boxes.add(new double[] {p.x(1), p.y(1), p.x(2), p.y(2)});
+                }
+            }
+        }
+        return boxes;
+    }
+
     // render.js pill(): the distance in bold, then the speed, on a rounded pill in the accent colour with a soft
-    // shadow, centred on the anchor and kept inside the area.
-    private static void pill(List<PaintOp> out, Primitive p, int w, int h, TextWidth measure) {
+    // shadow, centred on the anchor, kept inside the area, and shifted only when needed to stay clear of drawn cars.
+    private static void pill(List<PaintOp> out, Primitive p, int w, int h, TextWidth measure,
+            List<double[]> carBoxes) {
         final double s = p.size();
         final String text = p.text();
         final int split = text.indexOf("  ");
@@ -223,8 +246,16 @@ public final class ChasePainter {
         final double ws = measure.width(small, smallSize, false);
         final double pw = 16.0 * s + wb + 10.0 * s + ws + 16.0 * s;
         final double ph = 32.0 * s;
-        final double px = Math.max(8.0 * s, Math.min(w - pw - 8.0 * s, p.x(0) - pw / 2.0));
-        final double py = Math.max(8.0 * s, Math.min(h - ph - 8.0 * s, p.y(0) - ph));
+        final double edge = PILL_EDGE * s;
+        final double minX = edge;
+        final double maxX = Math.max(edge, w - pw - edge);
+        final double minY = edge;
+        final double maxY = Math.max(edge, h - ph - edge);
+        final double px0 = clamp(p.x(0) - pw / 2.0, minX, maxX);
+        final double py0 = clamp(p.y(0) - ph, minY, maxY);
+        final double[] pos = placePill(px0, py0, pw, ph, minX, maxX, minY, maxY, PILL_GAP * s, carBoxes);
+        final double px = pos[0];
+        final double py = pos[1];
         out.add(PaintOp.of(PaintOp.Type.FILL, "pill-shadow").roundRect(px, py + 2.0 * s, pw, ph, 16.0 * s)
                 .color(PILL_SHADOW).blur(5.0 * s).build());
         out.add(PaintOp.of(PaintOp.Type.FILL, "pill").roundRect(px, py, pw, ph, 16.0 * s).color(p.color()).build());
@@ -234,6 +265,101 @@ public final class ChasePainter {
         out.add(PaintOp.of(PaintOp.Type.TEXT, "label-speed").color(ChaseLayout.withAlpha(p.accent(), 0.85))
                 .text(small, px + 16.0 * s + wb + 10.0 * s, middle + MIDDLE_TO_BASELINE * smallSize, smallSize, false)
                 .build());
+    }
+
+    private static double clamp(double value, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, value));
+    }
+
+    private static boolean collidesAny(double x, double y, double pw, double ph, double gap, List<double[]> boxes) {
+        final double ax1 = x + pw;
+        final double ay1 = y + ph;
+        for (double[] b : boxes) {
+            if (ax1 > b[0] - gap + PILL_EPS && x < b[2] + gap - PILL_EPS
+                    && ay1 > b[1] - gap + PILL_EPS && y < b[3] + gap - PILL_EPS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double overlapArea(double x, double y, double pw, double ph, List<double[]> boxes) {
+        double area = 0.0;
+        final double ax1 = x + pw;
+        final double ay1 = y + ph;
+        for (double[] b : boxes) {
+            final double ox = Math.min(ax1, b[2]) - Math.max(x, b[0]);
+            final double oy = Math.min(ay1, b[3]) - Math.max(y, b[1]);
+            if (ox > 0.0 && oy > 0.0) {
+                area += ox * oy;
+            }
+        }
+        return area;
+    }
+
+    private static double[] placePill(double px0, double py0, double pw, double ph, double minX, double maxX,
+            double minY, double maxY, double gap, List<double[]> boxes) {
+        if (!collidesAny(px0, py0, pw, ph, gap, boxes)) {
+            return new double[] {px0, py0};
+        }
+        final int n = boxes.size();
+        final double[] xs = new double[1 + 2 * n];
+        final double[] ys = new double[1 + 2 * n];
+        xs[0] = px0;
+        ys[0] = py0;
+        for (int i = 0; i < n; i++) {
+            final double[] b = boxes.get(i);
+            xs[1 + 2 * i] = clamp(b[0] - gap - pw, minX, maxX);
+            xs[2 + 2 * i] = clamp(b[2] + gap, minX, maxX);
+            ys[1 + 2 * i] = clamp(b[1] - gap - ph, minY, maxY);
+            ys[2 + 2 * i] = clamp(b[3] + gap, minY, maxY);
+        }
+        boolean foundClear = false;
+        double bestX = px0;
+        double bestY = py0;
+        double bestDist = Double.POSITIVE_INFINITY;
+        double fallbackX = px0;
+        double fallbackY = py0;
+        double fallbackArea = Double.POSITIVE_INFINITY;
+        double fallbackDist = Double.POSITIVE_INFINITY;
+        for (double cx : xs) {
+            for (double cy : ys) {
+                final double dist = Math.hypot(cx - px0, cy - py0);
+                if (!collidesAny(cx, cy, pw, ph, gap, boxes)) {
+                    if (!foundClear || isCloser(cx, cy, dist, bestX, bestY, bestDist, px0)) {
+                        foundClear = true;
+                        bestX = cx;
+                        bestY = cy;
+                        bestDist = dist;
+                    }
+                } else if (!foundClear) {
+                    final double area = overlapArea(cx, cy, pw, ph, boxes);
+                    if (area < fallbackArea - PILL_EPS
+                            || (Math.abs(area - fallbackArea) <= PILL_EPS
+                                    && isCloser(cx, cy, dist, fallbackX, fallbackY, fallbackDist, px0))) {
+                        fallbackArea = area;
+                        fallbackX = cx;
+                        fallbackY = cy;
+                        fallbackDist = dist;
+                    }
+                }
+            }
+        }
+        return foundClear ? new double[] {bestX, bestY} : new double[] {fallbackX, fallbackY};
+    }
+
+    private static boolean isCloser(double cx, double cy, double dist, double bx, double by, double bdist, double px0) {
+        if (Math.abs(dist - bdist) > PILL_EPS) {
+            return dist < bdist;
+        }
+        final double ddx = Math.abs(cx - px0) - Math.abs(bx - px0);
+        if (Math.abs(ddx) > PILL_EPS) {
+            return ddx < 0.0;
+        }
+        if (Math.abs(cy - by) > PILL_EPS) {
+            return cy < by;
+        }
+        return cx > bx;
     }
 
     /** render.js C(k, add): each channel of the base times k plus add, clamped, mixed with the fog by t, truncated. */

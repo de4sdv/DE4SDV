@@ -25,8 +25,8 @@ It renders Android view code into PNG files on a plain Linux x86_64 host:
 - one manifest JSON per image and an `index.json` tie each image to its code
   commit, its input file's bytes at that commit and the tool versions.
 
-The main source set compiles `../app/src`, the scene app's sources, whole:
-no class is excluded. It compiles against the SDK jar and, compile only,
+The main source set compiles `../app/src` and bundles `../app/resources`
+whole: no class or bundled font resource is excluded. It compiles against the SDK jar and, compile only,
 the Robolectric artifact: the instrumented SDK jar's `View` implements
 Robolectric's bytecode interfaces, so `SceneView`, a `View`, compiles only
 with them on the class path. The harness also proves itself on a fixture
@@ -144,8 +144,13 @@ is never a render of record: its input has no commit that holds it.
   verbatim, and keeps the cases of those looks in any case set. A value
   that `SceneLook.fromSetting` does not take is refused. Without it, every
   look renders, as before.
+- `-Dde4sdv.render.palettes` takes a comma list of `scenePalette` settings,
+  verbatim, and filters looks that carry a palette (`chase`) to those
+  palettes while leaving other looks untouched. Invalid values are refused
+  by `ChasePalette.fromSetting`. Without it, both palettes render.
 - `render_scenes.sh` passes `DE4SDV_RENDER_SCENE_FILE`,
-  `DE4SDV_RENDER_LOOKS` and `DE4SDV_RENDER_INPUT_PRODUCER` through. A scene
+  `DE4SDV_RENDER_LOOKS`, `DE4SDV_RENDER_PALETTES` and
+  `DE4SDV_RENDER_INPUT_PRODUCER` through. A scene
   file must be the absolute path of a file, and it needs a producer. The
   clean-tree check stays.
 - `host_render_manifest.py` takes the SHA-256 of such a file from its

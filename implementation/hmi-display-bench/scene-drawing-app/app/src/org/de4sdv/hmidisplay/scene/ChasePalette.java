@@ -23,7 +23,7 @@ public enum ChasePalette {
         0xFFAAB2BE, 0xFF3C4654, 0x59283240, 0x1F3C4655}, 0.34);
 
     /** The default chase palette for first-look renders and previews. */
-    public static final ChasePalette DEFAULT = LIGHT;
+    public static final ChasePalette DEFAULT = DARK;
 
     private static final int SKY_TOP = 0;
     private static final int HORIZON = 1;

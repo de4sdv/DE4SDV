@@ -236,8 +236,11 @@ pinned by `ChaseLayoutTest`, `ChasePaletteTest` and the render test
    pill in the accent colour that reads the distance in bold, then the
    speed of the closest object: "22 m  −15 km/h", by the rounding rules
    above, the minus sign U+2212, "+" for a positive speed and none for 0.
-   It is kept inside the area. Without the pair there is no ring, no bar
-   and no label. The ring follows the lead's ruling of 2026-11-28, made
+   It is kept inside the area; when its default spot above the anchor would
+   come within 4 px (scaled by H/720) of any drawn car box, `ChasePainter`
+   moves it to the nearest non-overlapping spot inside the 8 px area
+   margins, leaving non-colliding scenes unchanged. Without the pair there
+   is no ring, no bar and no label. The ring follows the lead's ruling of 2026-11-28, made
    when the owner approved the mockups' direction; it revises the earlier
    rule that no car be marked. The ring stands on a car only when the
    scene's distance matches its position within 0.6 m.
@@ -285,8 +288,12 @@ operation. A blur of the mockup's canvas becomes a `BlurMaskFilter` of
 the same standard deviation; a canvas shadow (the ring's, the bar's, the
 light bars' glows and the pill's shadow) becomes a blurred copy of the
 shape drawn before it. The text widths come from the platform's
-`Paint.measureText`; the text's baseline lies 0.35 of its size below the
-middle that the mockup's canvas centres it on.
+`Paint.measureText` using the bundled DejaVu Sans typefaces
+(`ChaseTypefaces`, unpacking `DejaVuSans.ttf` SHA-256 `690243ad` and
+`DejaVuSans-Bold.ttf` SHA-256 `d1c3ff99` from
+`app/resources/org/de4sdv/hmidisplay/scene/fonts/`, with `LICENSE-DejaVu.txt`
+under the Bitstream Vera and public-domain terms); the text's baseline lies
+0.35 of its size below the middle that the mockup's canvas centres it on.
 
 ### The palettes
 
@@ -322,8 +329,10 @@ colour's alpha is round(alpha x 255).
 | shadow | 8C000000 | 59283240 |
 | vignette, outer | 73000000 | 1F3C4655 |
 
-The ring's fill is 1F3B8BFF in both. The owner picks the start value
-from the renders. The colours carry no meaning of a warning.
+The ring's fill is 1F3B8BFF in both. `ChasePalette.DEFAULT` is `DARK`
+(`dark`, owner decision of 2026-11-28), while `ChasePalette.fromSetting`
+and `SceneView` still require an explicit verbatim `scenePalette` start
+setting. The colours carry no meaning of a warning.
 
 ## What it does not do
 

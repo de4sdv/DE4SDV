@@ -76,9 +76,11 @@ public final class SceneView extends View {
 
     // The chase look: one platform call per paint operation of ChasePainter, each with a fresh paint (README).
     private void drawChase(Canvas canvas, DrawList list) {
+        final Typeface regularFont = ChaseTypefaces.regular(getContext());
+        final Typeface boldFont = ChaseTypefaces.bold(getContext());
         final Paint measure = new Paint(Paint.ANTI_ALIAS_FLAG);
         final ChasePainter.TextWidth width = (text, size, bold) -> {
-            measure.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            measure.setTypeface(bold ? boldFont : regularFont);
             measure.setTextSize((float) size);
             return measure.measureText(text);
         };
@@ -98,9 +100,7 @@ public final class SceneView extends View {
                 paint.setStyle(Paint.Style.FILL);
                 paint.setTextSize((float) op.textSize());
                 paint.setTextAlign(Paint.Align.LEFT);
-                if (op.bold()) {
-                    paint.setTypeface(Typeface.DEFAULT_BOLD);
-                }
+                paint.setTypeface(op.bold() ? boldFont : regularFont);
                 canvas.drawText(op.text(), (float) op.x(), (float) op.y(), paint);
                 continue;
             }

@@ -57,8 +57,13 @@ dependencies {
 configurations.matching { it.name in setOf("compileClasspath", "testCompileClasspath", "testRuntimeClasspath") }
     .configureEach { attributes { attribute(artifactType, "jar") } }
 
-// The main source set is the scene app's own sources, ../app/src, compiled whole.
-sourceSets { main { java.setSrcDirs(listOf("../app/src")) } }
+// The main source set is the scene app's own sources and bundled resources, compiled whole.
+sourceSets {
+    main {
+        java.setSrcDirs(listOf("../app/src"))
+        resources.setSrcDirs(listOf("../app/resources"))
+    }
+}
 
 layout.buildDirectory.set(file(providers.environmentVariable("DE4SDV_RENDER_BUILD_DIR")
     .getOrElse(System.getProperty("java.io.tmpdir") + "/de4sdv-host-render-build")))
@@ -120,7 +125,7 @@ tasks.test {
     systemProperty("https.proxyHost", "127.0.0.1")
     systemProperty("https.proxyPort", "9")
     for (key in listOf("de4sdv.render.out", "de4sdv.render.cases", "de4sdv.render.widthPx", "de4sdv.render.heightPx",
-            "de4sdv.render.codeCommit", "de4sdv.render.sceneFile", "de4sdv.render.looks")) {
+            "de4sdv.render.codeCommit", "de4sdv.render.sceneFile", "de4sdv.render.looks", "de4sdv.render.palettes")) {
         providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
     }
     testLogging {

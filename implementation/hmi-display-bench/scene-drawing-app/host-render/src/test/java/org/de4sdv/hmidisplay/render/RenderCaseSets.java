@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.de4sdv.hmidisplay.scene.ChasePalette;
 import org.de4sdv.hmidisplay.scene.SceneLook;
 
 /** The named sets of render cases a render run can be asked for (de4sdv.render.cases). */
@@ -19,9 +20,10 @@ public final class RenderCaseSets {
 
   private RenderCaseSets() {}
 
-  /** The cases of the set, kept to the looks of de4sdv.render.looks when it is set. */
+  /** The cases of the set, filtered by de4sdv.render.looks and de4sdv.render.palettes when set. */
   public static List<RenderCase> named(String name) {
-    return withLooks(all(name), System.getProperty(LOOKS_PROPERTY));
+    return withPalettes(withLooks(all(name), System.getProperty(LOOKS_PROPERTY)),
+        System.getProperty(PALETTES_PROPERTY));
   }
 
   private static List<RenderCase> all(String name) {
@@ -79,6 +81,28 @@ public final class RenderCaseSets {
     List<RenderCase> kept = new ArrayList<>();
     for (RenderCase c : cases) {
       if (wanted.contains(c.sceneLook())) {
+        kept.add(c);
+      }
+    }
+    return kept;
+  }
+
+  /** Cases with a scenePalette kept to the comma list's settings; cases without a palette stay; all when null. */
+  static List<RenderCase> withPalettes(List<RenderCase> cases, String palettes) {
+    if (palettes == null) {
+      return cases;
+    }
+    List<String> wanted = Arrays.asList(palettes.split(",", -1));
+    for (String value : wanted) {
+      try {
+        ChasePalette.fromSetting(value);
+      } catch (IllegalArgumentException e) {
+        throw new IllegalArgumentException(PALETTES_PROPERTY + ": " + e.getMessage(), e);
+      }
+    }
+    List<RenderCase> kept = new ArrayList<>();
+    for (RenderCase c : cases) {
+      if (c.scenePalette() == null || wanted.contains(c.scenePalette())) {
         kept.add(c);
       }
     }

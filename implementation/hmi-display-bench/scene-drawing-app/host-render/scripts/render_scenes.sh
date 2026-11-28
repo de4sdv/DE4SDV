@@ -11,7 +11,7 @@
 # 800x720), DE4SDV_PYTHON (default python3).
 # An input outside the repository, for previews only (case set scene-file): DE4SDV_RENDER_SCENE_FILE (its absolute
 # path), DE4SDV_RENDER_INPUT_PRODUCER (what made it; required with it). DE4SDV_RENDER_LOOKS (a comma list of
-# sceneLook settings) keeps only those looks, for any case set.
+# sceneLook settings) and DE4SDV_RENDER_PALETTES (a comma list of scenePalette settings) filter any case set.
 set -uo pipefail
 RC=2
 trap 'echo "RENDER_DONE rc=$RC"' EXIT
@@ -38,6 +38,7 @@ if [ -n "${DE4SDV_RENDER_SCENE_FILE:-}" ]; then
 fi
 [ -n "${DE4SDV_RENDER_INPUT_PRODUCER:-}" ] && PRODUCER_ARGS=(--input-producer "$DE4SDV_RENDER_INPUT_PRODUCER")
 [ -n "${DE4SDV_RENDER_LOOKS+set}" ] && INPUT_PROPS+=("-Dde4sdv.render.looks=$DE4SDV_RENDER_LOOKS")
+[ -n "${DE4SDV_RENDER_PALETTES+set}" ] && INPUT_PROPS+=("-Dde4sdv.render.palettes=$DE4SDV_RENDER_PALETTES")
 
 PLACEHOLDER="placeholder: the middle of the renderer's demo plane in the probe session's grab (1920 x 720), not a \
 scene area that the model sets"
