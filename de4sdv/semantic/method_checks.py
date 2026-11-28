@@ -72,16 +72,21 @@ from .increment_scope import (
     ModelView,
     applicable_phase_literals,
     declared_artifacts,
+    declares_no_element,
     own_increment_definitions,
     scope_closure,
 )
 from .relation_checks import (
+    COMPUTE_NODE,
+    EE_REALIZATION_SUFFIX,
     EVALUATION_INPUT_PREFIX,
     MODEL_WITNESS_PREFIX,
     SIGNAL_CARRIERS,
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
+    SOFTWARE_REALIZATION_SUFFIX,
+    SOFTWARE_TO_NODE_ASSIGNMENT,
     MethodSideInput,
     allocation_classes,
     allocation_end_chains,
@@ -91,6 +96,9 @@ from .relation_checks import (
     chained_feature,
     check_relation,
     class_declaration,
+    compute_node_assignments,
+    compute_node_imports,
+    compute_node_near_misses,
     connection_ends,
     element_name,
     in_class,
@@ -104,6 +112,7 @@ from .relation_checks import (
     relation_checks,
     saf_domains,
     signal_mappings,
+    software_to_node_assignments,
     stated_texts,
     type_lineage,
     ungrounded_allocations,
@@ -582,6 +591,13 @@ VERIFIED_BY = "verifiedBy"
 #: The named checks that read native allocations (besides the relation they carry).
 ALLOCATION_CHECKS = frozenset({"receivesAllocation", "carriedByArchitecture", "signalMappingRecorded",
                                "semanticSourceNamed"})
+#: The phase-8 checks that read ComputeNodeAllocationElement and SoftwareToNodeAssignment bindings.
+COMPUTE_NODE_CHECKS = frozenset({
+    "computeNodeDeclaredInEERealization",
+    "computeNodeDeclaredOnce",
+    "softwareToNodeAssignmentValid",
+    "computeNodeSoftwareAssignment",
+})
 
 
 def _carried_by_architecture(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
@@ -822,6 +838,218 @@ def _population_member(view: ModelView, increment: IncrementScope, subject_id: s
     """Every subject the step parameter counts satisfies this check, so a gate with it states only the
     parameter's multiplicity: an empty population below its lower bound fails, as for any gate."""
     return satisfied([subject_id])
+
+
+# ---------------------------------------------------------------------------
+# Phase-8 compute-node placement and software-to-node assignment (#554)
+# ---------------------------------------------------------------------------
+
+
+def _package_declared_name(view: ModelView, package_id: str | None) -> str:
+    return str(view.element(package_id).get("declaredName") or "") if package_id else ""
+
+
+def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
+    """Every ``PartUsage`` in the bound revision typed by ``ComputeNodeAllocationElement`` lineage
+    (excluding parameters, ends, and ReferenceSubsetting references), once per corpus."""
+    lineage = kernel_lineage(view, COMPUTE_NODE)
+
+    def build() -> tuple[str, ...]:
+        return tuple(sorted(
+            usage for usage in view.index.elements_of_type("PartUsage")
+            if not declares_no_element(view, usage) and view.index.typed_by(usage) & lineage
+        ))
+
+    return view.index.memo(("all-compute-node-usages", lineage), build)
+
+
+def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
+    """Whether ``first`` and ``second`` sit in the same ``PhysicalEERealization`` package and one
+    redefines the other (authored ``:>>`` refinement of an inherited ECU part, not a duplicate)."""
+    top_a, top_b = view.top_package(first), view.top_package(second)
+    if top_a is None or top_a != top_b or not _package_declared_name(view, top_a).endswith(EE_REALIZATION_SUFFIX):
+        return False
+    return second in _redefined_features(view, first) or first in _redefined_features(view, second)
+
+
+def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_id: str) -> list[tuple[str, str]]:
+    """``(other_element, reason)`` for every other compute-node declaration in the bound revision that
+    duplicates ``subject_id``.
+
+    Two declarations collide when they are not linked by an authored ``Redefinition`` in the same
+    ``PhysicalEERealization`` package and any of the following holds:
+    - both usages are typed by the same non-kernel ``ComputeNodeAllocationElement`` specialization;
+    - both share the same non-empty ``declaredShortName``;
+    - both share the same ``declaredName`` within the same increment's scope closure;
+    - both share the same ``declaredName`` and one's top-level package imports the other's node/package.
+    """
+    lineage = kernel_lineage(view, COMPUTE_NODE)
+    kernel_root = view.kernel_element(COMPUTE_NODE)
+    subject_kind = str(view.element(subject_id).get("@type") or "")
+    if subject_kind == "PartDefinition":
+        return []
+    subject_specific_types = (set(view.index.typed_by(subject_id)) & set(lineage)) - {kernel_root}
+    subject_name = str(view.element(subject_id).get("declaredName") or "")
+    subject_short = str(view.element(subject_id).get("declaredShortName") or "")
+    scope_set = set(scope_closure(view, increment))
+    subject_top = view.top_package(subject_id)
+    importers_of_subject = {pkg for pkg, _imp, _kind in compute_node_imports(view, subject_id)}
+
+    duplicates: list[tuple[str, str]] = []
+    for other in _all_compute_node_usages(view):
+        if other == subject_id or _same_ee_redefinition(view, subject_id, other):
+            continue
+        other_specific_types = (set(view.index.typed_by(other)) & set(lineage)) - {kernel_root}
+        shared_types = sorted(subject_specific_types & other_specific_types)
+        if shared_types:
+            type_names = ", ".join(_name(view, t) for t in shared_types)
+            duplicates.append((other, f"both declare a compute node typed by {type_names}"))
+            continue
+        other_short = str(view.element(other).get("declaredShortName") or "")
+        if subject_short and subject_short == other_short:
+            duplicates.append((other, f"both carry declared short name {subject_short!r}"))
+            continue
+        other_name = str(view.element(other).get("declaredName") or "")
+        if subject_name and subject_name == other_name:
+            if subject_id in scope_set and other in scope_set:
+                duplicates.append((other, f"both declare compute node {subject_name!r} in the increment's scope"))
+                continue
+            other_top = view.top_package(other)
+            if other_top in importers_of_subject or (
+                subject_top is not None and subject_top in {pkg for pkg, _imp, _kind in compute_node_imports(view, other)}
+            ):
+                duplicates.append((other, f"both declare compute node {subject_name!r} across importing packages"))
+                continue
+    return duplicates
+
+
+def _compute_node_declared_in_ee_realization(view: ModelView, increment: IncrementScope,
+                                             subject_id: str) -> me.PredicateOutcome:
+    """Each compute node (ECU or controller) is declared in an E/E realization package (whose declared
+    name ends in ``PhysicalEERealization``), never in a software realization
+    (``PhysicalSoftwareRealization``)."""
+    name = _name(view, subject_id)
+    top = view.top_package(subject_id)
+    pkg_name = _package_declared_name(view, top)
+    if top is not None and pkg_name.endswith(EE_REALIZATION_SUFFIX):
+        # Also verify that if a usage is typed by a non-kernel ECU definition declared in a software
+        # realization, that definition does not live in PhysicalSoftwareRealization.
+        lineage = kernel_lineage(view, COMPUTE_NODE)
+        kernel_root = view.kernel_element(COMPUTE_NODE)
+        bad_defs = [
+            defn for defn in sorted(view.index.typed_by(subject_id))
+            if defn in lineage and defn != kernel_root
+            and _package_declared_name(view, view.top_package(defn)).endswith(SOFTWARE_REALIZATION_SUFFIX)
+        ]
+        if bad_defs:
+            bad_pkg = _package_declared_name(view, view.top_package(bad_defs[0]))
+            return violated(
+                f"{name} is typed by {_name(view, bad_defs[0])}, which is declared in software realization "
+                f"{bad_pkg} instead of a {EE_REALIZATION_SUFFIX} package",
+                witnesses=[bad_defs[0]],
+            )
+        return satisfied([top], witnesses=[subject_id])
+    if pkg_name.endswith(SOFTWARE_REALIZATION_SUFFIX):
+        return violated(
+            f"{name} is declared in software realization {pkg_name} ({SOFTWARE_REALIZATION_SUFFIX}); "
+            f"compute nodes must be declared in an E/E realization ({EE_REALIZATION_SUFFIX}) and imported "
+            "by the software realization",
+            witnesses=[subject_id],
+        )
+    where = pkg_name or "no top-level package"
+    return violated(
+        f"{name} is declared in {where}, whose name does not end in {EE_REALIZATION_SUFFIX}; "
+        f"compute nodes must be declared in an E/E realization ({EE_REALIZATION_SUFFIX})",
+        witnesses=[subject_id],
+    )
+
+
+def _compute_node_declared_once(view: ModelView, increment: IncrementScope,
+                                subject_id: str) -> me.PredicateOutcome:
+    """Each compute node is declared once; a second declaration of the same node is refused."""
+    name = _name(view, subject_id)
+    duplicates = duplicate_compute_nodes(view, increment, subject_id)
+    if duplicates:
+        details = [f"{_name(view, other)}: {why}" for other, why in duplicates]
+        return violated(
+            f"{name} is declared more than once ({len(duplicates)} duplicate declaration(s) found); "
+            "declare each compute node once in an E/E realization and import it elsewhere",
+            details,
+            witnesses=[other for other, _why in duplicates],
+        )
+    return satisfied([subject_id])
+
+
+def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScope,
+                                       subject_id: str) -> me.PredicateOutcome:
+    """Each ``SoftwareToNodeAssignment`` allocation has readable binary ends assigning a
+    ``PhysicalAllocationElement`` (source) to a distinct ``ComputeNodeAllocationElement`` (target)
+    declared in a ``PhysicalEERealization`` package."""
+    name = _name(view, subject_id)
+    ends, problem = software_to_node_assignments(view).get(subject_id, ((), "not a SoftwareToNodeAssignment"))
+    if problem or len(ends) != 2:
+        return indeterminate(
+            MODEL_WITNESS_PREFIX + SOFTWARE_TO_NODE_ASSIGNMENT,
+            f"the ends of {name} cannot be read: {problem or f'{len(ends)} ends'}",
+        )
+    source, target = ends
+    if source == target:
+        return violated(f"{name} assigns {_name(view, source)} to itself; source must be a physical/software "
+                        "element and target a distinct compute node")
+    problems: list[str] = []
+    if not in_class(view, source, "PhysicalElement"):
+        problems.append(f"source {_name(view, source)} is not in the PhysicalAllocationElement lineage")
+    if not in_class(view, target, COMPUTE_NODE):
+        problems.append(f"target {_name(view, target)} is not in the {COMPUTE_NODE} lineage")
+    else:
+        target_top = view.top_package(target)
+        target_pkg = _package_declared_name(view, target_top)
+        if not target_pkg.endswith(EE_REALIZATION_SUFFIX):
+            problems.append(f"target {_name(view, target)} is declared in {target_pkg or 'no package'}, not in a "
+                            f"{EE_REALIZATION_SUFFIX} package")
+    if problems:
+        return violated(f"{name} is not a valid {SOFTWARE_TO_NODE_ASSIGNMENT}", problems, witnesses=[subject_id])
+    return satisfied([target], witnesses=[subject_id])
+
+
+def _compute_node_software_assignment(view: ModelView, increment: IncrementScope,
+                                      subject_id: str) -> me.PredicateOutcome:
+    """Advisory: distinguishes import visibility ("can refer to") from explicit software-to-node
+    assignment ("is assigned to"). Only a valid ``SoftwareToNodeAssignment`` allocation counts as
+    software assignment; an import alone shows "can refer to" only."""
+    name = _name(view, subject_id)
+    assigned, problems = compute_node_assignments(view, subject_id)
+    if assigned:
+        return satisfied([source for source, _alloc in assigned], [alloc for _source, alloc in assigned])
+    if problems:
+        return indeterminate(MODEL_WITNESS_PREFIX + SOFTWARE_TO_NODE_ASSIGNMENT, unreadable_allocations(problems))
+    imports = compute_node_imports(view, subject_id)
+    sw_importers = sorted({
+        _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
+        if _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX)
+    })
+    other_importers = sorted({
+        _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
+        if not _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX)
+    })
+    near_misses = compute_node_near_misses(view, subject_id)
+    if sw_importers:
+        return violated(
+            f"{name} is visible to {', '.join(sw_importers)} through import(s) only (can refer to), with no "
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT} assigning software to it (not assigned to)",
+            near_misses,
+        )
+    if other_importers:
+        return violated(
+            f"{name} is visible to {', '.join(other_importers)} through import(s) only (can refer to), with no "
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT} assigning software to it (not assigned to)",
+            near_misses,
+        )
+    return violated(
+        f"{name} has no {SOFTWARE_TO_NODE_ASSIGNMENT} assigning software to it (neither imported by a software "
+        "realization nor assigned software)",
+        near_misses,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1735,6 +1963,10 @@ NAMED_CHECKS: Mapping[str, CheckFunction] = MappingProxyType({
     "populationMember": _population_member,
     "signalMappingRecorded": _signal_mapping_recorded,
     "semanticSourceNamed": _semantic_source_named,
+    "computeNodeDeclaredInEERealization": _compute_node_declared_in_ee_realization,
+    "computeNodeDeclaredOnce": _compute_node_declared_once,
+    "softwareToNodeAssignmentValid": _software_to_node_assignment_valid,
+    "computeNodeSoftwareAssignment": _compute_node_software_assignment,
     "framedByViewpoint": _framed_by_viewpoint,
     "contextSystemOfInterest": _context_system_of_interest,
     "storySubjectBound": _story_subject_bound,
@@ -1753,7 +1985,8 @@ CHECK_MAXIMUM: Mapping[str, int] = MappingProxyType({
     check: 1 for check in ("incrementShortName", "charterReferencesIncrement", "ownedByIncrementPackage",
                            "charterOwner", "sourceAttribute", "rationaleAttribute", "oneNativeSubject",
                            "oneVerificationMethodKind", "successCriteriaAttribute", "configuredByOneConfiguration",
-                           "dispositionStated")
+                           "dispositionStated", "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
+                           "softwareToNodeAssignmentValid")
 })
 
 

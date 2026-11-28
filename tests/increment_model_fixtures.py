@@ -393,6 +393,21 @@ class ModelBuilder:
         self.reference_subsetting(holder, target)
         return holder
 
+    def namespace_import(self, owner: dict[str, Any], target_namespace: dict[str, Any], *,
+                         recursive: bool = False) -> dict[str, Any]:
+        """``private import <target_namespace>::*;`` (or ``::**`` when ``recursive``), in export shape."""
+        extra: dict[str, Any] = {"importedNamespace": ref(target_namespace)}
+        if recursive:
+            extra["isRecursive"] = True
+        return self.relationship("NamespaceImport", owner, **extra)
+
+    def membership_import(self, owner: dict[str, Any], target_member: dict[str, Any]) -> dict[str, Any]:
+        """``private import <owner>::<target_member>;`` in export shape (references target's owningRelationship)."""
+        membership = target_member.get("owningRelationship")
+        assert isinstance(membership, dict) and membership.get("@id"), (
+            f"target {target_member.get('declaredName') or target_member.get('@id')} has no owningRelationship")
+        return self.relationship("MembershipImport", owner, importedMembership=dict(membership))
+
     # -- verification -------------------------------------------------------
 
     def objective(self, owner: dict[str, Any], name: str, verifies: Iterable[dict[str, Any]]) -> dict[str, Any]:

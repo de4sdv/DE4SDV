@@ -290,6 +290,7 @@ TOP_LEVEL_FORMS = [
     rf"(?:part|viewpoint) def {_NAME}(?: :> {_REF})?(?:;| \{{ {_DOC} \}})",
     rf"connection {_NAME} : {_REF} connect {_REF} to {_REF};",  # DerivesFromNeed, ValidationPlanningAssociation
     rf"allocation {_NAME} allocate {_REF} to {_REF};",  # the AEBS requirement allocations
+    rf"allocation {_NAME} : {_REF} allocate {_REF} to (?:{_CHAIN}|{_REF});",  # SoftwareToNodeAssignment
     # a system-to-software signal mapping owning its record (INC-MW-011's phase-8 slice); its target a port,
     # by qualified name or as a chain through the element (the AEBS allocations' chained ends)
     rf"allocation {_NAME} : {_REF} allocate {_REF} to (?:{_CHAIN}|{_REF}) \{{ {_MEMBER_FORMS['record']} \}}",

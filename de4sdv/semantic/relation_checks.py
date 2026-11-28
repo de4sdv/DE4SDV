@@ -468,6 +468,13 @@ SIGNAL_MAPPING = "SystemToSoftwareSignalMappingCandidate"
 SIGNAL_MAPPING_RECORD = "LogicalToSoftwareSignalMappingRecord"
 #: The kernel's disposition of a mapping record.
 SIGNAL_MAPPING_DISPOSITION = "SignalMappingDisposition"
+#: The kernel's phase-8 compute node (ECU/controller) allocation-end class.
+COMPUTE_NODE = "ComputeNodeAllocationElement"
+#: The kernel's phase-8 typed allocation assigning a physical/software element to a compute node.
+SOFTWARE_TO_NODE_ASSIGNMENT = "SoftwareToNodeAssignment"
+#: Package-name suffixes telling phase-8 realization kinds apart (owner decisions of 2026-11-19 and 2026-11-28).
+EE_REALIZATION_SUFFIX = "PhysicalEERealization"
+SOFTWARE_REALIZATION_SUFFIX = "PhysicalSoftwareRealization"
 #: The VSS signal metadata of COVESA_VSS, read by identity: the loader of an export binds it by ADR 0011's
 #: file-mapped rule (metatype, declared name, serializer-recorded source document), never a check by name.
 VSS_SIGNAL_METADATA = "COVESA_VSS::MetadataDefinitions::VssSignalMetadata"
@@ -715,6 +722,133 @@ def mapping_records(view: ModelView, mapping: str) -> list[str]:
     """The kernel mapping records a signal mapping owns, in model order."""
     lineage = kernel_lineage(view, SIGNAL_MAPPING_RECORD)
     return [member for member in view.index.owned_members(mapping) if view.index.typed_by(member) & lineage]
+
+
+def software_to_node_assignments(view: ModelView) -> Mapping[str, tuple[tuple[str, ...], str]]:
+    """Software-to-node assignment allocation -> (its ends, problem): every allocation typed in the
+    lineage of the kernel's ``SoftwareToNodeAssignment``, read like any allocation (a chain end as
+    its last feature), once per corpus. Raises :class:`MethodSideInput` when that class has no
+    validated kernel binding."""
+    lineage = kernel_lineage(view, SOFTWARE_TO_NODE_ASSIGNMENT)
+
+    def build() -> Mapping[str, tuple[tuple[str, ...], str]]:
+        return MappingProxyType({allocation: found for allocation, found in sorted(allocation_ends(view).items())
+                                 if view.index.typed_by(allocation) & lineage})
+
+    return view.index.memo(("software-to-node-assignments", lineage), build)
+
+
+def _import_records(view: ModelView) -> tuple[tuple[str, str, str, str], ...]:
+    """``(importing_top_package, import_id, import_kind, imported_target_id)`` for every
+    ``NamespaceImport`` and ``MembershipImport`` in the corpus, once per corpus."""
+
+    def build() -> tuple[tuple[str, str, str, str], ...]:
+        index = view.index
+        records: list[tuple[str, str, str, str]] = []
+        for imp_id in index.elements_of_type("NamespaceImport"):
+            element = index.element(imp_id)
+            importer = (reference_ids(element.get("owningRelatedElement"))
+                        or reference_ids(element.get("importOwningNamespace"))
+                        or reference_ids(element.get("owner")) or [None])[0]
+            importer_top = view.top_package(importer) if importer else None
+            if importer_top is None:
+                continue
+            for target_ns in reference_ids(element.get("importedNamespace")):
+                records.append((importer_top, imp_id, "NamespaceImport", target_ns))
+        for imp_id in index.elements_of_type("MembershipImport"):
+            element = index.element(imp_id)
+            importer = (reference_ids(element.get("owningRelatedElement"))
+                        or reference_ids(element.get("importOwningNamespace"))
+                        or reference_ids(element.get("owner")) or [None])[0]
+            importer_top = view.top_package(importer) if importer else None
+            if importer_top is None:
+                continue
+            for membership in reference_ids(element.get("importedMembership")):
+                for member in reference_ids(index.element(membership).get("memberElement")):
+                    records.append((importer_top, imp_id, "MembershipImport", member))
+        return tuple(records)
+
+    return view.index.memo("package-import-records", build)
+
+
+def compute_node_imports(view: ModelView, node_id: str) -> list[tuple[str, str, str]]:
+    """``(importing_top_package, import_element_id, import_kind)`` for imports from another top-level
+    package that make ``node_id`` visible ("can refer to"): a ``NamespaceImport`` of any enclosing
+    namespace of ``node_id``, or a ``MembershipImport`` of ``node_id``, an enclosing namespace, or
+    one of its defining types. Visibility only; never software assignment."""
+    node_top = view.top_package(node_id)
+    ancestors: set[str] = set()
+    current, seen = view.index.owner_of(node_id), {node_id}
+    while current and current not in seen:
+        ancestors.add(current)
+        seen.add(current)
+        current = view.index.owner_of(current)
+    node_types = set(view.index.typed_by(node_id))
+    found: list[tuple[str, str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for importer_top, imp_id, kind, target in _import_records(view):
+        if importer_top == node_top:
+            continue
+        matched = (target in ancestors) if kind == "NamespaceImport" else (
+            target == node_id or target in ancestors or target in node_types)
+        if matched and (importer_top, imp_id) not in seen_pairs:
+            seen_pairs.add((importer_top, imp_id))
+            found.append((importer_top, imp_id, kind))
+    return sorted(found, key=lambda item: (element_name(view, item[0]), item[1]))
+
+
+def compute_node_assignments(view: ModelView, node_id: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """``((source_physical_element, assignment_allocation), ...)`` of valid ``SoftwareToNodeAssignment``
+    allocations targeting ``node_id`` ("is assigned to"), and unreadable assignment problems. Raises
+    :class:`MethodSideInput` when a required kernel class has no validated binding."""
+    assignments = software_to_node_assignments(view)
+    hops: list[tuple[str, str]] = []
+    problems: list[str] = []
+    for allocation, (ends, problem) in sorted(assignments.items()):
+        if problem:
+            problems.append(f"{element_name(view, allocation)}: {problem}")
+            continue
+        if len(ends) != 2:
+            if node_id in ends:
+                problems.append(f"{element_name(view, allocation)}: {len(ends)} ends, a binary assignment has 2")
+            continue
+        source, target = ends
+        if target != node_id or source == target:
+            continue
+        if in_class(view, source, "PhysicalElement") and in_class(view, target, COMPUTE_NODE):
+            if source not in (s for s, _a in hops):
+                hops.append((source, allocation))
+    return hops, problems
+
+
+def compute_node_near_misses(view: ModelView, node_id: str) -> tuple[str, ...]:
+    """Allocations without ``SoftwareToNodeAssignment`` typing and plain dependencies between a
+    ``PhysicalElement`` and ``node_id`` that do not count as software-to-node assignment."""
+    typed_assignments = set(software_to_node_assignments(view))
+    untyped_allocs = 0
+    for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
+        if problem or len(ends) != 2 or allocation in typed_assignments:
+            continue
+        source, target = ends
+        if target == node_id and source != target and in_class(view, source, "PhysicalElement"):
+            untyped_allocs += 1
+    deps = 0
+    for dependency in view.index.elements_of_type("Dependency"):
+        element = view.index.by_id[dependency]
+        sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
+        targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
+        if node_id in targets and any(s != node_id and in_class(view, s, "PhysicalElement") for s in sources):
+            deps += 1
+        elif node_id in sources and any(t != node_id and in_class(view, t, "PhysicalElement") for t in targets):
+            deps += 1
+    notes: list[str] = []
+    if untyped_allocs:
+        notes.append(f"{untyped_allocs} untyped or differently typed allocation(s) to it do not count; "
+                     f"only a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation does")
+    if deps:
+        notes.append(f"{deps} plain dependency(ies) with it do not count; "
+                     f"only a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation does")
+    return tuple(notes)
 
 
 def vss_signal_paths(view: ModelView) -> Mapping[str, tuple[str, ...]]:

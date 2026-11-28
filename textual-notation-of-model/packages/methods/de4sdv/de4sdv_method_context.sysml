@@ -95,8 +95,9 @@ package DE4SDV_MethodContext {
    * conceptual elements or functions. */
   comment about PhysicalElementOntologyDefinition /* Native SysML kinds: PartDefinition/PartUsage in physical/software realization slices,
    * describing concrete software, hardware, deployment or platform roles. No additional
-   * PhysicalElement specialization taxonomy is introduced; typing does not prove deployment
-   * or execution. */
+   * PhysicalElement specialization taxonomy is introduced beyond the method's allocation-end
+   * bases (PhysicalAllocationElement and ComputeNodeAllocationElement, owner decision of
+   * 2026-11-28); typing does not prove deployment or execution. */
 
 
   doc LogicalElementOntologyDefinition /* A logical service, component, or responsibility grouping that realizes functions. */
