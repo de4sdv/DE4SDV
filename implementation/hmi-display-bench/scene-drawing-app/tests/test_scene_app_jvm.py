@@ -33,9 +33,11 @@ JVM = HERE / "jvm"
 MODEL_CLASSES = [
     "ActedOnLabel.java",
     "ChaseLayout.java",
+    "ChasePainter.java",
     "ChasePalette.java",
     "DisplayScene.java",
     "DrawList.java",
+    "PaintOp.java",
     "PixelPoint.java",
     "Primitive.java",
     "PrimitiveKind.java",
@@ -48,12 +50,14 @@ MODEL_CLASSES = [
 ]
 ANDROID_CLASSES = ["SceneView.java"]
 # What SceneView may import: the platform classes it draws with, nothing else (no androidx, no JSON reader).
-VIEW_IMPORTS = {"android.content.Context", "android.graphics.Canvas", "android.graphics.Paint",
-                "android.graphics.Path", "android.view.View"}
+VIEW_IMPORTS = {"android.content.Context", "android.graphics.BlurMaskFilter", "android.graphics.Canvas",
+                "android.graphics.LinearGradient", "android.graphics.Paint", "android.graphics.Path",
+                "android.graphics.RadialGradient", "android.graphics.Shader", "android.graphics.Typeface",
+                "android.view.View"}
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
-    "ChaseLayoutTest": 16,
+    "ChaseLayoutTest": 21,
     "ChasePaletteTest": 6,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
@@ -180,6 +184,6 @@ def test_the_scene_view_draws_exactly_the_draw_list_and_nothing_before_a_scene(t
     assert out.get("CHASE_CASES") == "12 MISMATCHES 0", ran.stdout
     assert int(out["CHASE_CALLS"]) > 12 * 40, "every chase case draws its background rows and its scene"
     assert out["CHASE_DRAWN_BEFORE_SHOW"] == "0", "the chase look draws nothing before the first scene"
-    assert out["CHASE_BACKGROUND_DARK"] == "[view:setBackgroundColor ff14161a]", "the dark palette's top colour"
-    assert out["CHASE_BACKGROUND_LIGHT"] == "[view:setBackgroundColor fff3f4f6]", "the light palette's top colour"
+    assert out["CHASE_BACKGROUND_DARK"] == "[view:setBackgroundColor ff05070b]", "the dark palette's sky top"
+    assert out["CHASE_BACKGROUND_LIGHT"] == "[view:setBackgroundColor fff4f6f9]", "the light palette's sky top"
     assert out.get("CHASE_WITHOUT_PALETTE") == "refused", "the chase look needs a palette"

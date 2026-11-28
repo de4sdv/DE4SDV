@@ -12,7 +12,18 @@ public class Canvas {
 
     private static String style(Paint paint) {
         return String.format("c=%08x %s", paint.getColor(), paint.getStyle())
-                + (paint.getStyle() == Paint.Style.STROKE ? " w=" + paint.getStrokeWidth() : "");
+                + (paint.getStyle() == Paint.Style.STROKE ? " w=" + paint.getStrokeWidth() : "")
+                + extras(paint);
+    }
+
+    // What the chase look sets beyond the colour, style and width; nothing for a paint that keeps the defaults.
+    private static String extras(Paint paint) {
+        return (paint.getStyle() == Paint.Style.STROKE && paint.getStrokeCap() != Paint.Cap.BUTT
+                ? " cap=" + paint.getStrokeCap() : "")
+                + (paint.getStyle() == Paint.Style.STROKE && paint.getStrokeJoin() != Paint.Join.MITER
+                ? " join=" + paint.getStrokeJoin() : "")
+                + (paint.getShader() == null ? "" : " shader=" + paint.getShader().describe())
+                + (paint.getMaskFilter() == null ? "" : " mask=" + paint.getMaskFilter().describe());
     }
 
     public void drawCircle(float cx, float cy, float radius, Paint paint) {
@@ -41,6 +52,20 @@ public class Canvas {
     public void drawText(String text, float x, float y, Paint paint) {
         Calls.add("text '" + text + "' " + x + " " + y + " | "
                 + String.format("c=%08x %s size=", paint.getColor(), paint.getStyle()) + paint.getTextSize()
-                + " " + paint.getTextAlign());
+                + " " + paint.getTextAlign() + (paint.getTypeface() == Typeface.DEFAULT_BOLD ? " bold" : ""));
+    }
+
+    public int save() {
+        Calls.add("save");
+        return 1;
+    }
+
+    public boolean clipPath(Path path) {
+        Calls.add("clip " + path.recordedOps());
+        return true;
+    }
+
+    public void restore() {
+        Calls.add("restore");
     }
 }

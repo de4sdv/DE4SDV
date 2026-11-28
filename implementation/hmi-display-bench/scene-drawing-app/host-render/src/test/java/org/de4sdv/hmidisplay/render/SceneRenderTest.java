@@ -118,11 +118,12 @@ public class SceneRenderTest {
   }
 
   static int actedOnColour(SceneFileCases.SceneCase c) {
-    return chase(c) ? c.palette().actedOn() : ScenePalette.ACTED_ON;
+    return chase(c) ? c.palette().accent() : ScenePalette.ACTED_ON;
   }
 
+  /** The background of the plan, road and strip looks; the chase look's is checked in ChaseRenderTest. */
   static int backgroundAt(SceneFileCases.SceneCase c, int row) {
-    return chase(c) ? c.palette().backgroundAt(row, H) : ScenePalette.BACKGROUND;
+    return ScenePalette.BACKGROUND;
   }
 
   /**
@@ -258,10 +259,14 @@ public class SceneRenderTest {
 
   private static void checkObjectMarks(List<SceneFileCases.SceneCase> cases) {
     for (SceneFileCases.SceneCase c : cases) {
-      Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       DrawList list = drawList(c);
       List<Primitive> objects = list.ofKind(PrimitiveKind.OBJECT);
       assertEquals(c.caseId() + ": object marks", c.scene().sceneObjects().size(), objects.size());
+      if (chase(c)) {
+        // The chase look draws each object as a shaded car: ChaseRenderTest probes its roof against render.js.
+        continue;
+      }
+      Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       int covered = 0;
       for (Primitive o : objects) {
         int x = (int) Math.floor(o.x(0));
@@ -292,6 +297,11 @@ public class SceneRenderTest {
 
   private static void checkActedOn(List<SceneFileCases.SceneCase> cases) {
     for (SceneFileCases.SceneCase c : cases) {
+      if (chase(c)) {
+        // The chase look rings the acted-on car or glows a bar, under the vignette: ChaseLayoutTest and
+        // ChaseRenderTest check its mark.
+        continue;
+      }
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       DrawList list = drawList(c);
       int bars = list.count(PrimitiveKind.ACTED_ON_BAR) + list.count(PrimitiveKind.ACTED_ON_BAR_OUTSIDE_RANGE);
@@ -364,6 +374,10 @@ public class SceneRenderTest {
   private static void checkCorners(List<SceneFileCases.SceneCase> cases) {
     int[][] corners = {{2, 2}, {W - 3, 2}, {2, H - 3}, {W - 3, H - 3}};
     for (SceneFileCases.SceneCase c : cases) {
+      if (chase(c)) {
+        // The chase look's corners lie under its vignette: ChaseRenderTest checks its ground and sky.
+        continue;
+      }
       Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
       List<Primitive> all = drawList(c).primitives();
       int checked = 0;
@@ -404,12 +418,11 @@ public class SceneRenderTest {
       Primitive mark = list.ofKind(PrimitiveKind.OWN_VEHICLE).get(0);
       int x = (int) Math.floor(mark.x(0));
       int y = (int) Math.floor(mark.y(0));
-      assertEquals(c.caseId() + ": the mark's probe at the bottom centre", W / 2, x);
-      assertTrue(c.caseId() + ": the mark's probe in the bottom fifth", y > 0.8 * H && y < H);
-      Bitmap b = PngRenderer.render(c, RuntimeEnvironment.getApplication(), W, H).bitmap;
-      assertEquals(c.caseId() + ": own-vehicle mark (" + x + ", " + y + ")", hex(c.palette().ownVehicle()),
-          hex(b.getPixel(x, y)));
-      System.out.println("PIXELCHECK own-vehicle " + c.caseId() + " (" + x + ", " + y + ") has its colour");
+      assertEquals(c.caseId() + ": the own car's rear centre at the bottom centre", W / 2, x);
+      assertTrue(c.caseId() + ": the own car's rear in the bottom fifth", y > 0.8 * H && y < H);
+      assertEquals(c.caseId() + ": the own car's colour", hex(c.palette().ego()), hex(mark.color()));
+      // Its light bar's pixels: ChaseRenderTest.theOwnCarsLightBarHasTheTailColourInItsRowBand.
+      System.out.println("PIXELCHECK own-vehicle " + c.caseId() + " (" + x + ", " + y + ") rear centre");
     }
     assertEquals("chase cases of the set, in both palettes", chaseCases, seen);
   }

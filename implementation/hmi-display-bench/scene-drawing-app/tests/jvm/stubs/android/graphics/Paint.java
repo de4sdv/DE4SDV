@@ -15,12 +15,18 @@ public class Paint {
 
     public enum Cap { BUTT, ROUND, SQUARE }
 
+    public enum Join { MITER, ROUND, BEVEL }
+
     private int color;
     private Style style = Style.FILL;
     private float strokeWidth;
     private float textSize = 12f;
     private Align textAlign = Align.LEFT;
     private Cap strokeCap = Cap.BUTT;
+    private Join strokeJoin = Join.MITER;
+    private Shader shader;
+    private MaskFilter maskFilter;
+    private Typeface typeface;
 
     public Paint(int flags) {}
 
@@ -70,5 +76,45 @@ public class Paint {
 
     public Cap getStrokeCap() {
         return strokeCap;
+    }
+
+    public void setStrokeJoin(Join join) {
+        this.strokeJoin = join;
+    }
+
+    public Join getStrokeJoin() {
+        return strokeJoin;
+    }
+
+    public Shader setShader(Shader shader) {
+        this.shader = shader;
+        return shader;
+    }
+
+    public Shader getShader() {
+        return shader;
+    }
+
+    public MaskFilter setMaskFilter(MaskFilter maskFilter) {
+        this.maskFilter = maskFilter;
+        return maskFilter;
+    }
+
+    public MaskFilter getMaskFilter() {
+        return maskFilter;
+    }
+
+    public Typeface setTypeface(Typeface typeface) {
+        this.typeface = typeface;
+        return typeface;
+    }
+
+    public Typeface getTypeface() {
+        return typeface;
+    }
+
+    /** The stand-in's text width: 0.6 x the text size per character. */
+    public float measureText(String text) {
+        return 0.6f * textSize * text.length();
     }
 }

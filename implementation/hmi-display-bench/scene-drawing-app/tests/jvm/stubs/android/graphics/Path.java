@@ -7,6 +7,8 @@
 package android.graphics;
 
 public class Path {
+    public enum Direction { CW, CCW }
+
     private final StringBuilder ops = new StringBuilder();
 
     public void moveTo(float x, float y) {
@@ -15,6 +17,26 @@ public class Path {
 
     public void lineTo(float x, float y) {
         ops.append(" L ").append(x).append(' ').append(y);
+    }
+
+    public void quadTo(float x1, float y1, float x2, float y2) {
+        ops.append(" Q ").append(x1).append(' ').append(y1).append(' ').append(x2).append(' ').append(y2);
+    }
+
+    public void cubicTo(float x1, float y1, float x2, float y2, float x3, float y3) {
+        ops.append(" C ").append(x1).append(' ').append(y1).append(' ').append(x2).append(' ').append(y2)
+                .append(' ').append(x3).append(' ').append(y3);
+    }
+
+    public void addOval(float left, float top, float right, float bottom, Direction dir) {
+        ops.append(ops.length() == 0 ? "" : " ").append("O ").append(left).append(' ').append(top).append(' ')
+                .append(right).append(' ').append(bottom).append(' ').append(dir);
+    }
+
+    public void addRoundRect(float left, float top, float right, float bottom, float rx, float ry, Direction dir) {
+        ops.append(ops.length() == 0 ? "" : " ").append("R ").append(left).append(' ').append(top).append(' ')
+                .append(right).append(' ').append(bottom).append(' ').append(rx).append(' ').append(ry).append(' ')
+                .append(dir);
     }
 
     public void close() {

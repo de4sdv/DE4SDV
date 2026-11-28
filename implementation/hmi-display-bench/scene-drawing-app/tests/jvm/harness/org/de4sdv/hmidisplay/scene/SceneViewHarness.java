@@ -13,7 +13,8 @@
 //   HARNESS OUTSIDE_BARS <n>                the outside-range bars of all cases' draw lists
 //   HARNESS DASHES <n>                      the dashes those bars ask for, all cases
 //   HARNESS NULL_LOOK <refused|accepted>    what the constructor does with a null look
-//   HARNESS CHASE_CASES <n> MISMATCHES <m>  the same for the chase look in both palettes
+//   HARNESS CHASE_CASES <n> MISMATCHES <m>  the chase look in both palettes: the view's calls against the paint
+//                                           operations of ChasePainter, one call per operation
 //   HARNESS CHASE_CALLS <n>, CHASE_DRAWN_BEFORE_SHOW <n>, CHASE_BACKGROUND_<palette> <calls>
 //   HARNESS CHASE_WITHOUT_PALETTE <refused|accepted>  the chase look without a palette, by either constructor
 //
@@ -86,111 +87,112 @@ public final class SceneViewHarness {
         return "line " + x0 + " " + y0 + " " + x1 + " " + y1 + " | " + String.format("c=%08x w=", color) + width;
     }
 
-    private static String roundRect(float l, float t, float r, float b, float radius, String style) {
-        return "roundrect " + l + " " + t + " " + r + " " + b + " " + radius + " " + radius + " | " + style;
-    }
+    /** The stand-in's text width (Paint.measureText of the stubs): 0.6 x the text size per character, in float. */
+    static final ChasePainter.TextWidth STUB_WIDTH = (text, size, bold) -> (double) (0.6f * (float) size
+            * text.length());
 
-    // The chase look's drawing rule per kind (sizes in px from the primitive): BACKGROUND a filled rectangle between
-    // its two points; PATH a filled closed path through its points; LANE_POINT and ACTED_ON_BAR a line of its width
-    // with round caps; ACTED_ON_BAR_OUTSIDE_RANGE dashed as in the other looks; OBJECT a filled rounded rectangle
-    // between its corners (radius 0.3 x its size), then its upper band in its accent colour (0.78 x its size to
-    // either side, from 0.08 to 0.32 of its height, radius 0.15 x its size), then its number to its right;
-    // OBJECT_OUTSIDE_RANGE the same rounded rectangle open (stroke a quarter of its size, at least 1.5 px), then the
-    // number; OWN_VEHICLE a body (from 0.42 of its height down, radius 0.2 of its height) and a cabin (0.74 x its
-    // size to either side, down to 0.62 of its height, radius 0.22 of its height) in its colour and a window (0.6 x
-    // its size to either side, from 0.09 to 0.40 of its height, radius 0.12 of its height) in its accent colour;
-    // ACTED_ON_LABEL a filled pill between its corners, then its text centred at its anchor in its accent colour.
-    static List<String> expectedChaseCalls(DrawList list) {
+    // The chase look's rule: ChasePainter turns the draw list into paint operations, and the view issues exactly one
+    // platform call per operation. The calls built here from the operations' fields, in this harness's own words:
+    // FILL and STROKE a drawPath of the operation's path with its colour, its stroke width, round cap and join, its
+    // linear or radial gradient and its blur; TEXT a drawText at its baseline, left-aligned, bold or not; CLIP a save
+    // and a clipPath; RESTORE a restore.
+    static List<String> expectedChaseCalls(DrawList list, ChasePalette palette, int width, int height) {
         final List<String> out = new ArrayList<>();
-        for (Primitive primitive : list.primitives()) {
-            final float size = (float) primitive.size();
-            final int color = primitive.color();
-            switch (primitive.kind()) {
-                case BACKGROUND:
-                    out.add("rect " + (float) primitive.x(0) + " " + (float) primitive.y(0) + " "
-                            + (float) primitive.x(1) + " " + (float) primitive.y(1) + " | " + fill(color));
-                    break;
-                case PATH: {
-                    final StringBuilder ops = new StringBuilder("M " + (float) primitive.x(0) + " "
-                            + (float) primitive.y(0));
-                    for (int i = 1; i < primitive.pointCount(); i++) {
-                        ops.append(" L ").append((float) primitive.x(i)).append(' ').append((float) primitive.y(i));
+        for (PaintOp op : ChasePainter.ops(list, palette, width, height, STUB_WIDTH)) {
+            switch (op.type()) {
+                case FILL:
+                case STROKE: {
+                    final StringBuilder call = new StringBuilder("path ").append(pathOps(op)).append(" | ")
+                            .append(String.format("c=%08x %s", op.color(), op.type() == PaintOp.Type.FILL ? "FILL"
+                                    : "STROKE"));
+                    if (op.type() == PaintOp.Type.STROKE) {
+                        call.append(" w=").append((float) op.strokeWidth());
+                        call.append(op.roundCap() ? " cap=ROUND" : "").append(op.roundJoin() ? " join=ROUND" : "");
                     }
-                    out.add("path " + ops + " Z | " + fill(color));
-                    break;
-                }
-                case LANE_POINT:
-                case ACTED_ON_BAR:
-                    out.add(line((float) primitive.x(0), (float) primitive.y(0), (float) primitive.x(1),
-                            (float) primitive.y(1), color, size) + " cap=ROUND");
-                    break;
-                case ACTED_ON_BAR_OUTSIDE_RANGE: {
-                    final float x = (float) primitive.x(0);
-                    final float y = (float) primitive.y(0);
-                    final float x1 = (float) primitive.x(1);
-                    final float y1 = (float) primitive.y(1);
-                    final float length = (float) Math.hypot(x1 - x, y1 - y);
-                    final float period = (DASH_LENGTH + DASH_GAP) * size;
-                    for (int i = 0; i * period < length; i++) {
-                        final float from = i * period / length;
-                        final float to = Math.min(i * period + DASH_LENGTH * size, length) / length;
-                        out.add(line(x + from * (x1 - x), y + from * (y1 - y), x + to * (x1 - x), y + to * (y1 - y),
-                                color, size));
+                    if (op.shade() != PaintOp.Shade.NONE) {
+                        final double[] g = op.shadeGeometry();
+                        call.append(" shader=").append(op.shade() == PaintOp.Shade.LINEAR ? "linear " + (float) g[0]
+                                + " " + (float) g[1] + " " + (float) g[2] + " " + (float) g[3]
+                                : "radial " + (float) g[0] + " " + (float) g[1] + " " + (float) g[2]);
+                        call.append(" [");
+                        for (int i = 0; i < op.shadeColors().length; i++) {
+                            call.append(i == 0 ? "" : " ").append(String.format("%08x", op.shadeColors()[i]));
+                        }
+                        call.append("] [");
+                        for (int i = 0; i < op.shadeStops().length; i++) {
+                            call.append(i == 0 ? "" : " ").append((float) op.shadeStops()[i]);
+                        }
+                        call.append("] CLAMP");
                     }
-                    break;
-                }
-                case OBJECT:
-                case OBJECT_OUTSIDE_RANGE: {
-                    final float x = (float) primitive.x(0);
-                    final float y = (float) primitive.y(0);
-                    final float left = (float) primitive.x(1);
-                    final float top = (float) primitive.y(1);
-                    final float right = (float) primitive.x(2);
-                    final float bottom = (float) primitive.y(2);
-                    final float corner = 0.3f * size;
-                    if (primitive.kind() == PrimitiveKind.OBJECT) {
-                        out.add(roundRect(left, top, right, bottom, corner, fill(color)));
-                        final float height = bottom - top;
-                        out.add(roundRect(x - 0.78f * size, top + 0.08f * height, x + 0.78f * size,
-                                top + 0.32f * height, 0.15f * size, fill(primitive.accent())));
-                    } else {
-                        out.add(roundRect(left, top, right, bottom, corner, stroke(color, Math.max(1.5f, size / 4f))));
+                    if (op.blurSigma() > 0) {
+                        call.append(" mask=blur ").append(op.blurRadiusPx()).append(" NORMAL");
                     }
-                    if (!primitive.text().isEmpty()) {
-                        final float textSize = Math.max(11f, 1.1f * size);
-                        out.add(text(primitive.text(), right + 0.25f * size + 2f, y + 0.35f * textSize, color,
-                                textSize, "LEFT"));
-                    }
+                    out.add(call.toString());
                     break;
                 }
-                case OWN_VEHICLE: {
-                    final float x = (float) primitive.x(0);
-                    final float left = (float) primitive.x(1);
-                    final float top = (float) primitive.y(1);
-                    final float right = (float) primitive.x(2);
-                    final float bottom = (float) primitive.y(2);
-                    final float height = bottom - top;
-                    out.add(roundRect(left, top + 0.42f * height, right, bottom, 0.2f * height, fill(color)));
-                    out.add(roundRect(x - 0.74f * size, top, x + 0.74f * size, top + 0.62f * height,
-                            0.22f * height, fill(color)));
-                    out.add(roundRect(x - 0.6f * size, top + 0.09f * height, x + 0.6f * size, top + 0.40f * height,
-                            0.12f * height, fill(primitive.accent())));
+                case TEXT:
+                    out.add("text '" + op.text() + "' " + (float) op.x() + " " + (float) op.y() + " | "
+                            + String.format("c=%08x FILL size=", op.color()) + (float) op.textSize() + " LEFT"
+                            + (op.bold() ? " bold" : ""));
                     break;
-                }
-                case ACTED_ON_LABEL: {
-                    final float top = (float) primitive.y(1);
-                    final float bottom = (float) primitive.y(2);
-                    out.add(roundRect((float) primitive.x(1), top, (float) primitive.x(2), bottom, (bottom - top) / 2f,
-                            fill(color)));
-                    out.add(text(primitive.text(), (float) primitive.x(0), (float) primitive.y(0), primitive.accent(),
-                            size, "CENTER"));
+                case CLIP:
+                    out.add("save");
+                    out.add("clip " + pathOps(op));
                     break;
-                }
                 default:
-                    throw new IllegalStateException("no chase drawing rule for " + primitive.kind());
+                    out.add("restore");
             }
         }
         return out;
+    }
+
+    // An operation's path as the stand-in Path records it.
+    private static String pathOps(PaintOp op) {
+        final StringBuilder ops = new StringBuilder();
+        op.replay(new PaintOp.PathSink() {
+            private void start(String code) {
+                ops.append(ops.length() == 0 ? "" : " ").append(code);
+            }
+
+            @Override
+            public void moveTo(double x, double y) {
+                start("M " + (float) x + " " + (float) y);
+            }
+
+            @Override
+            public void lineTo(double x, double y) {
+                ops.append(" L ").append((float) x).append(' ').append((float) y);
+            }
+
+            @Override
+            public void quadTo(double x1, double y1, double x, double y) {
+                ops.append(" Q ").append((float) x1).append(' ').append((float) y1).append(' ').append((float) x)
+                        .append(' ').append((float) y);
+            }
+
+            @Override
+            public void cubicTo(double x1, double y1, double x2, double y2, double x, double y) {
+                ops.append(" C ").append((float) x1).append(' ').append((float) y1).append(' ').append((float) x2)
+                        .append(' ').append((float) y2).append(' ').append((float) x).append(' ').append((float) y);
+            }
+
+            @Override
+            public void oval(double left, double top, double right, double bottom) {
+                start("O " + (float) left + " " + (float) top + " " + (float) right + " " + (float) bottom + " CW");
+            }
+
+            @Override
+            public void roundRect(double left, double top, double right, double bottom, double radius) {
+                start("R " + (float) left + " " + (float) top + " " + (float) right + " " + (float) bottom + " "
+                        + (float) radius + " " + (float) radius + " CW");
+            }
+
+            @Override
+            public void close() {
+                ops.append(" Z");
+            }
+        });
+        return ops.toString();
     }
 
     static List<String> expectedCalls(DrawList list) {
@@ -347,7 +349,7 @@ public final class SceneViewHarness {
                     view.onDraw(new Canvas());
                     final List<String> actual = Calls.snapshot();
                     final List<String> expected = expectedChaseCalls(SceneLayout.layout(scene, SceneLook.CHASE,
-                            palette, size[0], size[1]));
+                            palette, size[0], size[1]), palette, size[0], size[1]);
                     cases++;
                     calls += actual.size();
                     if (!actual.equals(expected)) {

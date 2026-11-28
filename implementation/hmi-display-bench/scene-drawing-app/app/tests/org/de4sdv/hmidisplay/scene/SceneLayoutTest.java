@@ -208,8 +208,8 @@ public class SceneLayoutTest {
             names.add(kind.name());
         }
         assertEquals(Arrays.asList("LANE_POINT", "PATH", "OBJECT", "ACTED_ON_BAR", "ACTED_ON_LABEL", "SCALE_TICK",
-                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE", "ACTED_ON_BAR_OUTSIDE_RANGE", "OWN_VEHICLE", "BACKGROUND"),
-                names);
+                "SCALE_LABEL", "OBJECT_OUTSIDE_RANGE", "ACTED_ON_BAR_OUTSIDE_RANGE", "OWN_VEHICLE", "BACKGROUND", "LANE",
+                "VIGNETTE"), names);
     }
 
     @Test
