@@ -9,10 +9,17 @@ package android.view;
 import de4sdv.teststubs.Calls;
 
 public class View {
+    private final android.content.Context context;
     private int width;
     private int height;
 
-    public View(android.content.Context context) {}
+    public View(android.content.Context context) {
+        this.context = context;
+    }
+
+    public final android.content.Context getContext() {
+        return context;
+    }
 
     public void invalidate() {
         Calls.add("view:invalidate");

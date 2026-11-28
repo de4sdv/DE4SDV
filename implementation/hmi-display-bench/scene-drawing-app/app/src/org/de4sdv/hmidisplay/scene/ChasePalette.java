@@ -13,14 +13,17 @@
 package org.de4sdv.hmidisplay.scene;
 
 public enum ChasePalette {
-    DARK(new int[] {
+    DARK("dark", new int[] {
         0xFF05070B, 0xFF18202B, 0xFF0F141C, 0xFF0A0D12, 0xFF18202B, 0xFF212832, 0xFF5C687A, 0xFF283240, 0xFF788496,
         0xFF388CFF, 0xFF78B4FF, 0xFF3B8BFF, 0xFFFFFFFF, 0xFFECEFF4, 0xFF161C26, 0xFFFF3B3B, 0xFFC8CED7, 0xFFECA43A,
         0xFF768090, 0xFF121821, 0x8C000000, 0x73000000}, 0.42),
-    LIGHT(new int[] {
+    LIGHT("light", new int[] {
         0xFFF4F6F9, 0xFFDFE4EA, 0xFFD7DDE4, 0xFFD3D9E0, 0xFFDFE4EA, 0xFFC4CBD4, 0xFF96A0AE, 0xFFBEC5CE, 0xFF808A98,
         0xFF2470F0, 0xFF2470F0, 0xFF1F6FE5, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF303A48, 0xFFE5383B, 0xFF76808E, 0xFFE28C1E,
         0xFFAAB2BE, 0xFF3C4654, 0x59283240, 0x1F3C4655}, 0.34);
+
+    /** The default chase palette for first-look renders and previews. */
+    public static final ChasePalette DEFAULT = LIGHT;
 
     private static final int SKY_TOP = 0;
     private static final int HORIZON = 1;
@@ -45,12 +48,19 @@ public enum ChasePalette {
     private static final int SHADOW = 20;
     private static final int VIGNETTE = 21;
 
+    private final String setting;
     private final int[] colors;
     private final double pathAlpha;
 
-    ChasePalette(int[] colors, double pathAlpha) {
+    ChasePalette(String setting, int[] colors, double pathAlpha) {
+        this.setting = setting;
         this.colors = colors.clone();
         this.pathAlpha = pathAlpha;
+    }
+
+    /** The start setting string of this palette ("dark" or "light"). */
+    public String setting() {
+        return setting;
     }
 
     /** The palette of the start setting scenePalette: "dark" or "light", verbatim; any other value is refused. */

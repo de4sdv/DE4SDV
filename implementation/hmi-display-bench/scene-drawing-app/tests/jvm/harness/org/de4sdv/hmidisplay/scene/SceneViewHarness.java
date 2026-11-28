@@ -133,7 +133,7 @@ public final class SceneViewHarness {
                 case TEXT:
                     out.add("text '" + op.text() + "' " + (float) op.x() + " " + (float) op.y() + " | "
                             + String.format("c=%08x FILL size=", op.color()) + (float) op.textSize() + " LEFT"
-                            + (op.bold() ? " bold" : ""));
+                            + (op.bold() ? " font=DejaVuSans-Bold.ttf" : " font=DejaVuSans.ttf"));
                     break;
                 case CLIP:
                     out.add("save");

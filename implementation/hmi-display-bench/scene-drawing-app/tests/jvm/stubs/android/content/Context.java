@@ -5,4 +5,10 @@
 // no behavior. Never on the guest: the AOSP tree compiles the app against the real classes.
 package android.content;
 
-public abstract class Context {}
+import java.io.File;
+
+public abstract class Context {
+    public File getCacheDir() {
+        return null;
+    }
+}

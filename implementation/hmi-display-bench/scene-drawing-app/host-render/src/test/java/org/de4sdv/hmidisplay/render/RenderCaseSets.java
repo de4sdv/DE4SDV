@@ -14,6 +14,8 @@ public final class RenderCaseSets {
   public static final String SCENE_FILE_PROPERTY = "de4sdv.render.sceneFile";
   /** A comma list of sceneLook settings, verbatim: only the cases of these looks are rendered. */
   public static final String LOOKS_PROPERTY = "de4sdv.render.looks";
+  /** A comma list of scenePalette settings, verbatim: only those palettes render for looks that use one. */
+  public static final String PALETTES_PROPERTY = "de4sdv.render.palettes";
 
   private RenderCaseSets() {}
 

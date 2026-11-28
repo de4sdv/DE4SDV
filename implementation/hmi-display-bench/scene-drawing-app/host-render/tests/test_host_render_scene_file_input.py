@@ -132,3 +132,22 @@ def test_renders_the_outside_scene_file_in_the_named_look_with_preview_manifests
         assert manifest["imageSha256"] == hashlib.sha256(png.read_bytes()).hexdigest()
         hashes[entry["image"]] = manifest["imageSha256"]
     print("INPUT_E2E", json.dumps(hashes, sort_keys=True))
+
+
+def test_renders_the_outside_scene_file_in_the_named_chase_palette_only(outside_file: Path,
+                                                                        tmp_path: Path) -> None:
+    if not GRADLE:
+        pytest.skip("DE4SDV_GRADLE is not set: the render runs on the test host only")
+    out = tmp_path / "render" / "out"
+    proc = _run(Path(_toplevel()), out, "scene-file", DE4SDV_GRADLE=GRADLE,
+                DE4SDV_RENDER_WORK=str(tmp_path / "work"), DE4SDV_RENDER_SCENE_FILE=str(outside_file),
+                DE4SDV_RENDER_INPUT_PRODUCER=PRODUCER, DE4SDV_RENDER_LOOKS="chase", DE4SDV_RENDER_PALETTES="dark",
+                **{k: os.environ[k] for k in ("DE4SDV_JDK", "DE4SDV_GRADLE_OFFLINE") if k in os.environ})
+    assert proc.returncode == 0 and _last_line(proc) == "RENDER_DONE rc=0", (
+        f"the render failed (rc={proc.returncode}):\n{proc.stdout[-4000:]}\n{proc.stderr[-4000:]}")
+    index = json.loads((out / "index.json").read_text())
+    assert [e["caseId"] for e in index["images"]] == ["score-calib-steer-frame2-chase-dark",
+                                                      "score-calib-steer-frame275-chase-dark"]
+    for entry in index["images"]:
+        manifest = json.loads((out / entry["manifest"]).read_text())
+        assert (manifest["sceneLook"], manifest["scenePalette"]) == ("chase", "dark")

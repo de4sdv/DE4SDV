@@ -25,6 +25,14 @@ public class ChasePaletteTest {
     public void theTwoSettingsReadVerbatim() {
         assertEquals(ChasePalette.DARK, ChasePalette.fromSetting("dark"));
         assertEquals(ChasePalette.LIGHT, ChasePalette.fromSetting("light"));
+        assertEquals("dark", ChasePalette.DARK.setting());
+        assertEquals("light", ChasePalette.LIGHT.setting());
+    }
+
+    @Test
+    public void theDefaultPaletteIsDark() {
+        assertEquals(ChasePalette.DARK, ChasePalette.DEFAULT);
+        assertEquals("dark", ChasePalette.DEFAULT.setting());
     }
 
     @Test

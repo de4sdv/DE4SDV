@@ -30,11 +30,13 @@ import org.robolectric.annotation.GraphicsMode;
 public class SceneFileInputTest {
   static final String SCENE_FILE = "de4sdv.render.sceneFile";
   static final String LOOKS = "de4sdv.render.looks";
+  static final String PALETTES = "de4sdv.render.palettes";
 
   @After
   public void clearProperties() {
     System.clearProperty(SCENE_FILE);
     System.clearProperty(LOOKS);
+    System.clearProperty(PALETTES);
   }
 
   /** A copy of a committed scene file in a temporary folder outside the repository. */
@@ -167,6 +169,30 @@ public class SceneFileInputTest {
       System.setProperty(LOOKS, value);
       String message = refusalOf("replay");
       assertTrue(value + ": " + message, message.contains("sceneLook"));
+    }
+  }
+
+  @Test
+  public void thePaletteFilterKeepsOnlyTheNamedChasePalettes() throws Exception {
+    File file = outsideCopy(SceneRenderTest.REPLAY_CALIB_STEER, "drive-sample.json");
+    System.setProperty(SCENE_FILE, file.getAbsolutePath());
+    System.setProperty(LOOKS, "chase");
+    System.setProperty(PALETTES, "dark");
+    assertEquals(List.of("score-calib-steer-frame2-chase-dark", "score-calib-steer-frame275-chase-dark"),
+        ids(casesOf("scene-file")));
+    System.clearProperty(LOOKS);
+    assertEquals(List.of("score-calib-steer-frame2-plan", "score-calib-steer-frame2-road",
+        "score-calib-steer-frame2-strip", "score-calib-steer-frame2-chase-dark", "score-calib-steer-frame275-plan",
+        "score-calib-steer-frame275-road", "score-calib-steer-frame275-strip", "score-calib-steer-frame275-chase-dark"),
+        ids(casesOf("scene-file")));
+  }
+
+  @Test
+  public void thePaletteFilterRefusesAValueThatIsNoPaletteSettingVerbatim() {
+    for (String value : new String[] {"Dark", " dark", "dark,", "night", ""}) {
+      System.setProperty(PALETTES, value);
+      String message = refusalOf("replay");
+      assertTrue(value + ": " + message, message.contains("scenePalette"));
     }
   }
 

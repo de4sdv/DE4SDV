@@ -4,11 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.graphics.Bitmap;
+import android.graphics.Paint;
+import android.graphics.Typeface;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.de4sdv.hmidisplay.scene.ChasePalette;
+import org.de4sdv.hmidisplay.scene.ChaseTypefaces;
 import org.de4sdv.hmidisplay.scene.DisplayScene;
 import org.de4sdv.hmidisplay.scene.SceneLook;
 import org.de4sdv.hmidisplay.scene.SceneObject;
@@ -290,6 +293,90 @@ public class ChaseRenderTest {
             + show(expected) + " got " + String.format("%08x", pixel));
         assertTrue(palette + ": the ground at (" + probe[0] + ", " + probe[1] + "): expected " + show(expected)
             + ", got " + String.format("%08x", pixel), maxDiff(expected, pixel) <= 4);
+      }
+    }
+  }
+
+  @Test
+  public void chaseUsesTheBundledDejaVuSansFontInsteadOfDefaultRoboto() {
+    Typeface regular = ChaseTypefaces.regular(RuntimeEnvironment.getApplication());
+    Typeface bold = ChaseTypefaces.bold(RuntimeEnvironment.getApplication());
+    assertTrue("regular typeface is not the platform default", regular != null && regular != Typeface.DEFAULT);
+    assertTrue("bold typeface is not the platform default bold", bold != null && bold != Typeface.DEFAULT_BOLD);
+    Paint pDefault = new Paint(Paint.ANTI_ALIAS_FLAG);
+    Paint pChase = new Paint(Paint.ANTI_ALIAS_FLAG);
+    pDefault.setTypeface(Typeface.DEFAULT_BOLD);
+    pDefault.setTextSize(19f);
+    pChase.setTypeface(bold);
+    pChase.setTextSize(19f);
+    float robotoBig = pDefault.measureText("22 m");
+    float dejavuBig = pChase.measureText("22 m");
+    pDefault.setTypeface(Typeface.DEFAULT);
+    pDefault.setTextSize(15f);
+    pChase.setTypeface(regular);
+    pChase.setTextSize(15f);
+    float robotoSmall = pDefault.measureText("−15 km/h");
+    float dejavuSmall = pChase.measureText("−15 km/h");
+    float robotoPillW = 16f + robotoBig + 10f + robotoSmall + 16f;
+    float dejavuPillW = 16f + dejavuBig + 10f + dejavuSmall + 16f;
+    System.out.println("PIXELCHECK chase-font roboto=(" + robotoBig + "," + robotoSmall + ",pw=" + robotoPillW
+        + ") dejavu=(" + dejavuBig + "," + dejavuSmall + ",pw=" + dejavuPillW + ")");
+    assertTrue("DejaVu Sans bold 22 m is wider than Roboto (" + dejavuBig + " vs " + robotoBig + ")",
+        dejavuBig > robotoBig + 2.0f);
+    assertTrue("DejaVu Sans regular speed is wider than Roboto (" + dejavuSmall + " vs " + robotoSmall + ")",
+        dejavuSmall > robotoSmall + 4.0f);
+    // Verify the rendered pill itself uses the wider DejaVu Sans width on SceneView.
+    Bitmap b = draw(scene(Collections.emptyList(), Collections.emptyList(),
+        Collections.singletonList(new SceneObject(p(22.3, 2.1), 2)), 22.3, -4.1), ChasePalette.DARK);
+    double[] anchor = proj(22.3 + 0.5, 2.1, 1.45 + 0.55);
+    int y = (int) Math.floor(anchor[1] - 4.0 - 16.0);
+    int minX = W;
+    int maxX = -1;
+    for (int x = 0; x < W; x++) {
+      double[] exp = vignette(of(ChasePalette.DARK.accent()), ChasePalette.DARK, x + 0.5, y + 0.5);
+      if (maxDiff(exp, b.getPixel(x, y)) <= 12) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+      }
+    }
+    int renderedWidth = maxX - minX + 1;
+    System.out.println("PIXELCHECK chase-font-pill-width rendered=" + renderedWidth + " expected=" + dejavuPillW
+        + " roboto=" + robotoPillW);
+    assertTrue("rendered pill width (" + renderedWidth + ") matches DejaVu Sans (" + dejavuPillW + "), not Roboto ("
+        + robotoPillW + ")", Math.abs(renderedWidth - dejavuPillW) <= 4.0f && renderedWidth > robotoPillW + 5.0f);
+  }
+
+  @Test
+  public void chasePillLeavesEveryOtherCarsRoofUncoveredInTheCollidingStandInScenes() {
+    List<DisplayScene> scenes = Arrays.asList(
+        scene(straight(5, 155, 10), straight(2, 18, 4),
+            Arrays.asList(new SceneObject(p(18.4, 0.2), 1), new SceneObject(p(35.0, 3.5), 2)), 18.4, -2.6),
+        scene(straight(5, 155, 10), straight(2, 46, 4),
+            Arrays.asList(new SceneObject(p(46.7, -0.3), 1), new SceneObject(p(70.0, -3.4), 2),
+                new SceneObject(p(60.0, -7.0), 3)), 46.7, 1.3),
+        scene(straight(5, 155, 10), straight(2, 97, 5),
+            Arrays.asList(new SceneObject(p(97.2, 0.4), 1), new SceneObject(p(120.0, 3.6), 2)), 97.2, -0.08));
+    String[] names = {"own-lane-near", "own-lane-mid", "own-lane-far"};
+    for (ChasePalette palette : PALETTES) {
+      for (int i = 0; i < scenes.size(); i++) {
+        DisplayScene sc = scenes.get(i);
+        Bitmap b = draw(sc, palette);
+        for (SceneObject o : sc.sceneObjects()) {
+          double a = o.objectPosition().ahead();
+          double[] bx = box(a, o.objectPosition().left());
+          int base = o.level() == 1 ? palette.level1() : o.level() == 2 ? palette.level2() : palette.levelOther();
+          int x = (int) Math.floor(bx[0]);
+          int y = (int) Math.floor(bx[1] + 0.47 * bx[3]);
+          double share = (y + 0.5 - (bx[1] + 0.36 * bx[3])) / (0.22 * bx[3]);
+          double[] expected = vignette(lerp(carColour(base, palette.fog(), 1.12, 10, fogT(a)),
+              carColour(base, palette.fog(), 1.02, 4, fogT(a)), share), palette, x + 0.5, y + 0.5);
+          int pixel = b.getPixel(x, y);
+          int d = maxDiff(expected, pixel);
+          System.out.println("PIXELCHECK chase-pill-clear " + names[i] + " " + palette + " a=" + a + " (" + x + ","
+              + y + ") diff=" + d);
+          assertTrue(names[i] + " " + palette + " car a=" + a + " roof covered at (" + x + "," + y + "): expected "
+              + show(expected) + " got " + String.format("%08x", pixel), d <= 8);
+        }
       }
     }
   }

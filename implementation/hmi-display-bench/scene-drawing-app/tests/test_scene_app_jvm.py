@@ -48,17 +48,21 @@ MODEL_CLASSES = [
     "ScenePalette.java",
     "ScenePoint.java",
 ]
-ANDROID_CLASSES = ["SceneView.java"]
+ANDROID_CLASSES = ["ChaseTypefaces.java", "SceneView.java"]
 # What SceneView may import: the platform classes it draws with, nothing else (no androidx, no JSON reader).
 VIEW_IMPORTS = {"android.content.Context", "android.graphics.BlurMaskFilter", "android.graphics.Canvas",
                 "android.graphics.LinearGradient", "android.graphics.Paint", "android.graphics.Path",
                 "android.graphics.RadialGradient", "android.graphics.Shader", "android.graphics.Typeface",
                 "android.view.View"}
+# What ChaseTypefaces may import: only Context, Typeface and local file I/O for bundled font resources.
+FONT_LOADER_IMPORTS = {"android.content.Context", "android.graphics.Typeface", "java.io.File",
+                       "java.io.FileOutputStream", "java.io.IOException", "java.io.InputStream",
+                       "java.io.OutputStream"}
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
-    "ChaseLayoutTest": 21,
-    "ChasePaletteTest": 6,
+    "ChaseLayoutTest": 25,
+    "ChasePaletteTest": 7,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
     "SceneLookTest": 2,
@@ -132,9 +136,11 @@ def test_the_jvm_tests_run_and_pass(tmp_path):
 
 
 def test_the_view_imports_only_the_platform_classes_it_draws_with():
+    allowed = {"SceneView.java": VIEW_IMPORTS, "ChaseTypefaces.java": FONT_LOADER_IMPORTS}
+    assert sorted(allowed) == sorted(ANDROID_CLASSES)
     for name in ANDROID_CLASSES:
         imports = set(_imports(SRC / name))
-        assert imports <= VIEW_IMPORTS | {i for i in imports if i.startswith("java.util.")}, (name, imports)
+        assert imports <= allowed[name] | {i for i in imports if i.startswith("java.util.")}, (name, imports)
 
 
 def test_the_stand_ins_are_not_part_of_the_app():
@@ -161,7 +167,10 @@ def test_the_scene_view_draws_exactly_the_draw_list_and_nothing_before_a_scene(t
                harness]
     compiled = _javac(tmp_path, sources)
     assert compiled.returncode == 0, compiled.stdout + compiled.stderr
-    ran = subprocess.run([str(JDK / "java"), "-cp", str(tmp_path), f"{PACKAGE}.SceneViewHarness"],
+    resources = ROOT / "app" / "resources"
+    classpath = f"{tmp_path}{os.pathsep}{resources}" if resources.is_dir() else str(tmp_path)
+    ran = subprocess.run([str(JDK / "java"), f"-Djava.io.tmpdir={tmp_path}", "-cp", classpath,
+                          f"{PACKAGE}.SceneViewHarness"],
                          capture_output=True, text=True, timeout=120)
     print(ran.stdout)
     assert ran.returncode == 0, ran.stdout + ran.stderr

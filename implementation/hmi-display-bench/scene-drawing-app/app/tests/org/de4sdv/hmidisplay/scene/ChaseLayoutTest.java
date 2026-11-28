@@ -364,6 +364,97 @@ public class ChaseLayoutTest {
         }
     }
 
+    private static double[] pillBounds(DrawList list, ChasePalette palette, int w, int h) {
+        double[] bounds = null;
+        for (PaintOp op : ChasePainter.ops(list, palette, w, h, MEASURE)) {
+            if ("pill".equals(op.role())) {
+                assertEquals("one pill", null, bounds);
+                bounds = op.bounds();
+            }
+        }
+        assertTrue("a pill was drawn", bounds != null);
+        return bounds;
+    }
+
+    private static void assertPillClearsEveryCar(DrawList list, ChasePalette palette, int w, int h, String label) {
+        final double s = h / 720.0;
+        final double gap = 4.0 * s;
+        final double[] pill = pillBounds(list, palette, w, h);
+        assertTrue(label + " pill inside area: " + Arrays.toString(pill),
+                pill[0] >= 8.0 * s - EPS && pill[1] >= 8.0 * s - EPS
+                        && pill[2] <= w - 8.0 * s + EPS && pill[3] <= h - 8.0 * s + EPS);
+        for (Primitive p : list.primitives()) {
+            final PrimitiveKind k = p.kind();
+            if (k != PrimitiveKind.OBJECT && k != PrimitiveKind.OBJECT_OUTSIDE_RANGE
+                    && k != PrimitiveKind.OWN_VEHICLE) {
+                continue;
+            }
+            if (p.size() < 2.0 || p.y(0) - p.y(1) < 2.0) {
+                continue;
+            }
+            final boolean overlaps = pill[2] > p.x(1) - gap + 1e-6 && pill[0] < p.x(2) + gap - 1e-6
+                    && pill[3] > p.y(1) - gap + 1e-6 && pill[1] < p.y(2) + gap - 1e-6;
+            assertFalse(label + " pill " + Arrays.toString(pill) + " overlaps " + k + " [" + p.x(1) + ", " + p.y(1)
+                    + ", " + p.x(2) + ", " + p.y(2) + "] with gap " + gap, overlaps);
+        }
+    }
+
+    @Test
+    public void chasePillClearsAnAdjacentCarWithoutCoveringIt() {
+        final DisplayScene s = scene(straightLane(), Arrays.asList(p(2, 0), p(18.4, 0.1)),
+                Arrays.asList(o(18.4, 0.2, 1), o(35.0, 3.5, 2)), 18.4, -2.6);
+        for (int[] size : new int[][] {{800, 720}, {800, 480}}) {
+            assertPillClearsEveryCar(chase(s, ChasePalette.DARK, size[0], size[1]), ChasePalette.DARK,
+                    size[0], size[1], "own-lane-near " + size[0] + "x" + size[1]);
+        }
+    }
+
+    @Test
+    public void chasePillClearsFarCarsBehindTheAnchor() {
+        final DisplayScene mid = scene(straightLane(), Arrays.asList(p(2, 0), p(46.7, -0.2)),
+                Arrays.asList(o(46.7, -0.3, 1), o(70.0, -3.4, 2), o(60.0, -7.0, 3)), 46.7, 1.3);
+        final DisplayScene far = scene(straightLane(), Arrays.asList(p(2, 0), p(97.2, 0.3)),
+                Arrays.asList(o(97.2, 0.4, 1), o(120.0, 3.6, 2)), 97.2, -0.08);
+        for (int[] size : new int[][] {{800, 720}, {800, 480}}) {
+            assertPillClearsEveryCar(chase(mid, ChasePalette.DARK, size[0], size[1]), ChasePalette.DARK,
+                    size[0], size[1], "own-lane-mid " + size[0] + "x" + size[1]);
+            assertPillClearsEveryCar(chase(far, ChasePalette.DARK, size[0], size[1]), ChasePalette.DARK,
+                    size[0], size[1], "own-lane-far " + size[0] + "x" + size[1]);
+        }
+    }
+
+    @Test
+    public void chasePillLiftsAboveTheActedOnCarAtCloseRange() {
+        for (double ahead : new double[] {5.0, 8.0}) {
+            final DisplayScene s = scene(straightLane(), Arrays.asList(p(0, 0), p(ahead, 0)),
+                    Arrays.asList(o(ahead, 0.0, 1)), ahead, -5.0);
+            for (int[] size : new int[][] {{800, 720}, {800, 480}}) {
+                final DrawList list = chase(s, ChasePalette.DARK, size[0], size[1]);
+                assertPillClearsEveryCar(list, ChasePalette.DARK, size[0], size[1],
+                        "close " + ahead + " m " + size[0] + "x" + size[1]);
+                final Primitive car = only(list, PrimitiveKind.OBJECT);
+                final double[] pill = pillBounds(list, ChasePalette.DARK, size[0], size[1]);
+                assertTrue("close " + ahead + " m pill stays above the acted-on car",
+                        pill[3] <= car.y(1) - 4.0 * (size[1] / 720.0) + 1e-6);
+            }
+        }
+    }
+
+    @Test
+    public void chasePillStaysAtItsDefaultPlaceWhenNoCarIsInTheWay() {
+        final DisplayScene cutIn = scene(straightLane(), Arrays.asList(p(2, 0), p(40, 0)),
+                Arrays.asList(o(55.0, 0.0, 1), o(22.3, 2.1, 2)), 22.3, -4.1);
+        final DrawList list = chase(cutIn, ChasePalette.DARK, 800, 720);
+        final Primitive label = only(list, PrimitiveKind.ACTED_ON_LABEL);
+        final double[] pill = pillBounds(list, ChasePalette.DARK, 800, 720);
+        final double pw = 16.0 + MEASURE.width("22 m", 19.0, true) + 10.0
+                + MEASURE.width("−15 km/h", 15.0, false) + 16.0;
+        final double expectedX = Math.max(8.0, Math.min(800.0 - pw - 8.0, label.x(0) - pw / 2.0));
+        final double expectedY = Math.max(8.0, Math.min(720.0 - 32.0 - 8.0, label.y(0) - 32.0));
+        assertEquals("default x", expectedX, pill[0], EPS);
+        assertEquals("default y", expectedY, pill[1], EPS);
+    }
+
     @Test
     public void chaseDrawsNoActedOnMarkWithoutThePair() {
         for (ChasePalette palette : PALETTES) {

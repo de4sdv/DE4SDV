@@ -50,9 +50,12 @@ public class Canvas {
     }
 
     public void drawText(String text, float x, float y, Paint paint) {
+        final Typeface tf = paint.getTypeface();
+        final String font = tf == null ? "" : tf == Typeface.DEFAULT_BOLD ? " bold"
+                : tf == Typeface.DEFAULT ? "" : " font=" + tf;
         Calls.add("text '" + text + "' " + x + " " + y + " | "
                 + String.format("c=%08x %s size=", paint.getColor(), paint.getStyle()) + paint.getTextSize()
-                + " " + paint.getTextAlign() + (paint.getTypeface() == Typeface.DEFAULT_BOLD ? " bold" : ""));
+                + " " + paint.getTextAlign() + font);
     }
 
     public int save() {

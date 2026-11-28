@@ -6,6 +6,8 @@
 // the AOSP tree compiles the app against the real classes.
 package android.graphics;
 
+import java.io.File;
+
 public class Typeface {
     public static final Typeface DEFAULT = new Typeface("normal");
     public static final Typeface DEFAULT_BOLD = new Typeface("bold");
@@ -14,6 +16,13 @@ public class Typeface {
 
     private Typeface(String name) {
         this.name = name;
+    }
+
+    public static Typeface createFromFile(File path) {
+        if (path == null || !path.isFile() || path.length() == 0) {
+            throw new RuntimeException("missing font file: " + path);
+        }
+        return new Typeface(path.getName());
     }
 
     @Override
