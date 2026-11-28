@@ -1,45 +1,56 @@
 // Copyright (C) 2026 DE4SDV contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// The two palettes of the chase look, the start setting scenePalette: dark or light. Each gives one colour per
-// role, as ARGB ints: the background's vertical gradient (its top and bottom colours, and the colour of each row),
-// the lane points, the path band (translucent), one colour per level 1, level 2 and any other level with the
-// darker colour of a block's upper band, the acted-on bar and label with the label's text colour, and the own
-// vehicle's mark with its window. The look of the scene is out of the model's scope; the colours are the view's
-// own and carry no meaning of a warning. The plan, road and strip looks draw in ScenePalette's colours.
+// The two palettes of the chase look, the start setting scenePalette: dark or light. Their colours are the lead's
+// chase2 mockups' (render.js, its two pal objects), as ARGB ints: an rgb triple is opaque, an rgba colour has the
+// alpha round(alpha x 255). The roles: the sky and the ground (with the ground's stop at 0.35, the mockup's
+// mix(fog, ..., 0.6) truncated), the fog the far ends fade into, the lane's road fill and its lines, the ticks
+// (grid) and their labels (center), the path's fill and edges, the accent of the acted-on mark and its pill with
+// the pill's text, the own car, its glass and the light bars, one colour per level 1, level 2 and any other level,
+// the other cars' glass, the cars' shadow and the vignette. The look of the scene is out of the model's scope; the
+// colours are the view's own and carry no meaning of a warning. The plan, road and strip looks draw in
+// ScenePalette's colours.
 package org.de4sdv.hmidisplay.scene;
 
 public enum ChasePalette {
-    DARK(0xFF14161A, 0xFF2A2E34, 0xFFA9B0BA, 0x593D8BFD,
-            new int[] {0xFFE4E7EB, 0xFFF2A23A, 0xFF868D97}, new int[] {0xFFA9AFB8, 0xFFB87420, 0xFF5C626B},
-            0xFF4AA3FF, 0xFFFFFFFF, 0xFFF4F6F8, 0xFF3A4048),
-    LIGHT(0xFFF3F4F6, 0xFFCDD1D7, 0xFF4A525E, 0x4D1F6FE0,
-            new int[] {0xFF3B4250, 0xFFD9800F, 0xFF6F7784}, new int[] {0xFF20252E, 0xFF9A5600, 0xFF4A515C},
-            0xFF0A6FE8, 0xFFFFFFFF, 0xFF2E333A, 0xFF9BA2AC);
+    DARK(new int[] {
+        0xFF05070B, 0xFF18202B, 0xFF0F141C, 0xFF0A0D12, 0xFF18202B, 0xFF212832, 0xFF5C687A, 0xFF283240, 0xFF788496,
+        0xFF388CFF, 0xFF78B4FF, 0xFF3B8BFF, 0xFFFFFFFF, 0xFFECEFF4, 0xFF161C26, 0xFFFF3B3B, 0xFFC8CED7, 0xFFECA43A,
+        0xFF768090, 0xFF121821, 0x8C000000, 0x73000000}, 0.42),
+    LIGHT(new int[] {
+        0xFFF4F6F9, 0xFFDFE4EA, 0xFFD7DDE4, 0xFFD3D9E0, 0xFFDFE4EA, 0xFFC4CBD4, 0xFF96A0AE, 0xFFBEC5CE, 0xFF808A98,
+        0xFF2470F0, 0xFF2470F0, 0xFF1F6FE5, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF303A48, 0xFFE5383B, 0xFF76808E, 0xFFE28C1E,
+        0xFFAAB2BE, 0xFF3C4654, 0x59283240, 0x1F3C4655}, 0.34);
 
-    private final int backgroundTop;
-    private final int backgroundBottom;
-    private final int lanePoint;
-    private final int pathBand;
-    private final int[] levels;
-    private final int[] levelBands;
-    private final int actedOn;
-    private final int labelText;
-    private final int ownVehicle;
-    private final int ownVehicleAccent;
+    private static final int SKY_TOP = 0;
+    private static final int HORIZON = 1;
+    private static final int GROUND_MID = 2;
+    private static final int GROUND_NEAR = 3;
+    private static final int FOG = 4;
+    private static final int ROAD = 5;
+    private static final int ROAD_EDGE = 6;
+    private static final int GRID = 7;
+    private static final int CENTER = 8;
+    private static final int PATH = 9;
+    private static final int PATH_EDGE = 10;
+    private static final int ACCENT = 11;
+    private static final int PILL_TEXT = 12;
+    private static final int EGO = 13;
+    private static final int EGO_GLASS = 14;
+    private static final int TAIL = 15;
+    private static final int LEVEL_1 = 16;
+    private static final int LEVEL_2 = 17;
+    private static final int LEVEL_OTHER = 18;
+    private static final int GLASS = 19;
+    private static final int SHADOW = 20;
+    private static final int VIGNETTE = 21;
 
-    ChasePalette(int backgroundTop, int backgroundBottom, int lanePoint, int pathBand, int[] levels,
-            int[] levelBands, int actedOn, int labelText, int ownVehicle, int ownVehicleAccent) {
-        this.backgroundTop = backgroundTop;
-        this.backgroundBottom = backgroundBottom;
-        this.lanePoint = lanePoint;
-        this.pathBand = pathBand;
-        this.levels = levels.clone();
-        this.levelBands = levelBands.clone();
-        this.actedOn = actedOn;
-        this.labelText = labelText;
-        this.ownVehicle = ownVehicle;
-        this.ownVehicleAccent = ownVehicleAccent;
+    private final int[] colors;
+    private final double pathAlpha;
+
+    ChasePalette(int[] colors, double pathAlpha) {
+        this.colors = colors.clone();
+        this.pathAlpha = pathAlpha;
     }
 
     /** The palette of the start setting scenePalette: "dark" or "light", verbatim; any other value is refused. */
@@ -54,160 +65,103 @@ public enum ChasePalette {
                 + (value == null ? "none" : "\"" + value + "\""));
     }
 
-    public int backgroundTop() {
-        return backgroundTop;
-    }
-
-    public int backgroundBottom() {
-        return backgroundBottom;
-    }
-
-    /**
-     * The background's colour at a row of an area heightPx high: per channel, the top colour plus the difference to
-     * the bottom colour times (row + 0.5) / heightPx, rounded by Math.round.
-     */
-    public int backgroundAt(int row, int heightPx) {
-        if (heightPx <= 0 || row < 0 || row >= heightPx) {
-            throw new IllegalArgumentException("row " + row + " lies outside an area of " + heightPx + " rows");
-        }
-        final double share = (row + 0.5) / heightPx;
-        int color = 0xFF000000;
-        for (int shift = 0; shift <= 16; shift += 8) {
-            final int top = (backgroundTop >>> shift) & 0xFF;
-            final int bottom = (backgroundBottom >>> shift) & 0xFF;
-            color |= ((int) (top + Math.round((bottom - top) * share))) << shift;
-        }
-        return color;
-    }
-
-    public int lanePoint() {
-        return lanePoint;
-    }
-
-    public int pathBand() {
-        return pathBand;
-    }
-
-    public int level1() {
-        return levels[0];
-    }
-
-    public int level2() {
-        return levels[1];
-    }
-
-    public int levelOther() {
-        return levels[2];
-    }
-
-    public int forLevel(int level) {
-        return levels[index(level)];
-    }
-
-    /** The darker colour of the upper band of a block of the level. */
-    public int levelBand(int level) {
-        return levelBands[index(level)];
-    }
-
-    private static int index(int level) {
-        return level == 1 ? 0 : level == 2 ? 1 : 2;
-    }
-
-    public int actedOn() {
-        return actedOn;
-    }
-
-    public int labelText() {
-        return labelText;
-    }
-
-    public int ownVehicle() {
-        return ownVehicle;
-    }
-
-    /** The colour of the own vehicle mark's window. */
-    public int ownVehicleAccent() {
-        return ownVehicleAccent;
-    }
-
-    // Skeleton of the chase2 roles (the tests compile against them; the colours are not yet render.js's).
     public int skyTop() {
-        return backgroundTop;
+        return colors[SKY_TOP];
     }
 
     public int horizon() {
-        return 0;
+        return colors[HORIZON];
     }
 
+    /** The ground gradient's stop at 0.35 between the horizon and the near ground. */
     public int groundMid() {
-        return 0;
+        return colors[GROUND_MID];
     }
 
     public int groundNear() {
-        return backgroundBottom;
+        return colors[GROUND_NEAR];
     }
 
     public int fog() {
-        return 0;
+        return colors[FOG];
     }
 
     public int road() {
-        return 0;
+        return colors[ROAD];
     }
 
     public int roadEdge() {
-        return 0;
+        return colors[ROAD_EDGE];
     }
 
     public int grid() {
-        return 0;
+        return colors[GRID];
     }
 
     public int center() {
-        return 0;
+        return colors[CENTER];
     }
 
     public int path() {
-        return pathBand;
+        return colors[PATH];
     }
 
     public int pathEdge() {
-        return 0;
+        return colors[PATH_EDGE];
     }
 
+    /** The alpha of the path ribbon's fill at its near end: 0.42 dark, 0.34 light. */
     public double pathAlpha() {
-        return 0.0;
+        return pathAlpha;
     }
 
     public int accent() {
-        return actedOn;
+        return colors[ACCENT];
     }
 
     public int pillText() {
-        return labelText;
+        return colors[PILL_TEXT];
     }
 
     public int ego() {
-        return ownVehicle;
+        return colors[EGO];
     }
 
     public int egoGlass() {
-        return ownVehicleAccent;
+        return colors[EGO_GLASS];
     }
 
     public int tail() {
-        return 0;
+        return colors[TAIL];
+    }
+
+    public int level1() {
+        return colors[LEVEL_1];
+    }
+
+    public int level2() {
+        return colors[LEVEL_2];
+    }
+
+    public int levelOther() {
+        return colors[LEVEL_OTHER];
+    }
+
+    /** The colour of a car of the level: level 1, level 2, or the third for any other level. */
+    public int forLevel(int level) {
+        return level == 1 ? level1() : level == 2 ? level2() : levelOther();
     }
 
     public int glass() {
-        return 0;
+        return colors[GLASS];
     }
 
     public int shadow() {
-        return 0;
+        return colors[SHADOW];
     }
 
+    /** The vignette's colour at its outer edge. */
     public int vignette() {
-        return 0;
+        return colors[VIGNETTE];
     }
 }

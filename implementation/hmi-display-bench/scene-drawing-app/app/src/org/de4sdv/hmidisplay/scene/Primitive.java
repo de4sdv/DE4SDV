@@ -5,7 +5,8 @@
 // object, its text and its size in px (the radius of a point or a mark, the width of a line, the size of a text).
 // The level is that of the object for OBJECT and OBJECT_OUTSIDE_RANGE and 0 for the other kinds; the text is
 // the level's number for a level other than 1 and 2, the label's text for a label, and empty otherwise. A primitive
-// of the chase look may carry a second colour, its accent.
+// of the chase look may carry a second colour, its accent, and numbers of its own (aux), as ChaseLayout states per
+// kind.
 package org.de4sdv.hmidisplay.scene;
 
 public final class Primitive {
@@ -17,12 +18,18 @@ public final class Primitive {
     private final String text;
     private final double size;
     private final int accent;
+    private final double[] aux;
 
     Primitive(PrimitiveKind kind, int color, double[] xy, int level, String text, double size) {
         this(kind, color, xy, level, text, size, 0);
     }
 
     Primitive(PrimitiveKind kind, int color, double[] xy, int level, String text, double size, int accent) {
+        this(kind, color, xy, level, text, size, accent, new double[0]);
+    }
+
+    Primitive(PrimitiveKind kind, int color, double[] xy, int level, String text, double size, int accent,
+            double[] aux) {
         this.kind = kind;
         this.color = color;
         this.xy = xy.clone();
@@ -30,6 +37,7 @@ public final class Primitive {
         this.text = text;
         this.size = size;
         this.accent = accent;
+        this.aux = aux.clone();
     }
 
     public PrimitiveKind kind() {
@@ -70,12 +78,12 @@ public final class Primitive {
         return accent;
     }
 
-    /** Skeleton: the numbers of a chase look primitive (none yet). */
+    /** A number of a chase look primitive, by index (ChaseLayout states them per kind). */
     public double aux(int index) {
-        return 0.0;
+        return aux[index];
     }
 
     public int auxCount() {
-        return 0;
+        return aux.length;
     }
 }

@@ -60,11 +60,13 @@ look follows the owner decision of 2026-11-27.
 ordered primitives whose kind comes from a closed list, `PrimitiveKind`:
 `LANE_POINT`, `PATH`, `OBJECT`, `ACTED_ON_BAR`, `ACTED_ON_LABEL`,
 `SCALE_TICK`, `SCALE_LABEL`, `OBJECT_OUTSIDE_RANGE`,
-`ACTED_ON_BAR_OUTSIDE_RANGE`, `OWN_VEHICLE` and `BACKGROUND`. There is no
-kind for a vehicle speed, a warning, a symbol or a time, so the view
-cannot draw one. The chase look draws one look mark of the own vehicle
-(`OWN_VEHICLE`) and its background rows (`BACKGROUND`), never a value;
-the other looks draw neither. The chase look is laid out with its
+`ACTED_ON_BAR_OUTSIDE_RANGE`, `OWN_VEHICLE`, `BACKGROUND`, `LANE` and
+`VIGNETTE`. There is no kind for a vehicle speed, a warning, a symbol or
+a time, so the view cannot draw one. The chase look draws its own marks,
+never a value: the own car (`OWN_VEHICLE`), the sky and the ground
+(`BACKGROUND`), its distance ticks (`SCALE_TICK`, `SCALE_LABEL`) and the
+vignette (`VIGNETTE`), and the lane around the scene's lane points
+(`LANE`); the other looks draw none of these but the strip look's scale. The chase look is laid out with its
 palette, `SceneLayout.layout(scene, look, palette, widthPx, heightPx)`
 (below). Nothing reads a file. The rules in this list are those of the
 plan, road and strip looks; the chase look's are in its own section.
@@ -146,11 +148,10 @@ down from its top left corner.
   far as the area's edges reach at that distance.
 - `STRIP`: x = 0.05 W + ahead x 0.9 W/160, y = H/2 - left x 0.4 H/24.
   Range: ahead 0 to 160 m, left -12 to +12 m.
-- `CHASE`: with D = ahead + 12 m, f = 1.5 H and t = 0.2,
-  x = W/2 - f x sqrt(1 + t^2) x left/(D + 5 t),
-  y = H/2 + f x (5 - t D)/(D + 5 t). Range: ahead 0 to 160 m, and to
-  either side as far as the area's edges reach at that distance. Its
-  section below gives the rest.
+- `CHASE`: the camera of the lead's chase2 mockups, in perspective, with
+  points above the ground too. Range: ahead 0 to 160 m, and to either
+  side as far as the area's edges reach at that distance. Its section
+  below gives the formula and the rest.
 
 In detail:
 
@@ -189,126 +190,140 @@ scene area that the model sets.
 
 ## The chase look
 
-The chase look shows the scene seen from behind and above the own
-vehicle, in perspective, as a calm and minimal view. It draws what the
-scene gives, right or wrong, and two marks of its own that are never
-values. Its rules, each pinned by `ChaseLayoutTest` and the render
-cases:
+The chase look shows the scene seen from behind and above the own car,
+in perspective, drawn as the lead's chase2 mockups draw it: the
+renderer `renderChase2` of `render.js` in the first look's working folder
+(`phase10/first-look/chase2-mockups/`, outside the repository), approved
+by the owner "for now" as the direction of the look. The app's view draws
+everything that function draws except the caption band and the mockup's
+tag, which the render harness owns. It draws what the scene gives, right
+or wrong, and marks of its own that are never values. Its rules, each
+pinned by `ChaseLayoutTest`, `ChasePaletteTest` and the render test
+`ChaseRenderTest`:
 
-1. Only what the scene gives: its lane points, its path, its objects
-   with their levels, and the distance and the speed of the object that
-   the system acts on. The look's own marks are the background, one mark
-   of the own vehicle as the view's anchor, and the caption band of the
-   render harness. It draws no vehicle speed, no warning symbol, no time
-   and no road edge.
-2. Every object is one block of one shape and one nominal size,
-   1.8 m wide and 1.5 m high, sized only by perspective. The scene gives
-   no type and no size of an object; its level is the system's class
-   relative to its path. The block suggests a vehicle seen from behind
-   (rounded body, darker upper band), because the candidate's targets
-   are vehicles (pedestrian and bicycle targets are out of scope,
-   `driver_assistance_framing.sysml:168`), and it looks the same for
-   every object. The block's size is the look's, not the object's.
-3. The level shows in the block's colour: one for level 1, one for
-   level 2, and a third for any other level, with its number drawn small
-   to the right of the block.
-4. Lane points are drawn one by one, never joined, where the scene puts
-   them: each is a small dot elongated along the ahead direction,
-   0.06 m long and 0.05 m wide in perspective (1.2 px to 1.6 px wide),
-   finer than a painted marking. They are drawn above the path band, so
-   that a lane point that lies on the path stays visible. The look styles
-   no lane boundary and fills no lane surface. The scene gives one list
-   with no line index; the stand-in scenes script the points at the lane
-   edges, while the candidate's own lane points lie along its path, down
-   the middle of its lane, so in the replay scenes they lie on the band.
-5. The path is joined in its order: one translucent band 2 m wide
-   through its points, cut where it crosses 0 m ahead.
-6. The object that the system acts on is an element of its own: a bar
-   across the path band at ahead = `actedOnObjectDistance`, 1.5 m to
-   either side of the own vehicle's line ahead, 0.25 m wide in
-   perspective (2.5 px to 0.008 of the shorter side), and a label pill
-   beside its right end, kept inside the area, that reads
-   "18 m  -9 km/h" by the rounding rules above. No block is highlighted:
-   the bar stands at the scene's distance, and a block keeps its level's
-   colour (`hmi_display_needs_requirements.sysml:446`). Without the pair
-   there is no bar and no acted-on colour.
-7. An object outside the range is an open block at the range's nearest
-   point (`OBJECT_OUTSIDE_RANGE`); an acted-on distance outside it would
-   be an `ACTED_ON_BAR_OUTSIDE_RANGE`, which no scene can give, since
-   the range covers 0 m to 160 m and the distance lies below 150 m.
-8. Draw order: the background rows, the path band, the lane points,
-   then the blocks and the bar far to near, so a nearer block covers a
-   farther one (the bar comes before the blocks at its own distance),
-   the own vehicle's mark, and the label last. Everything is drawn
-   anti-aliased.
-
-What the look adds that the scene does not give: the own vehicle's mark
-and the one nominal size of the blocks. Neither carries a value.
+1. From the scene: its lane points, its path, its objects' positions and
+   levels, and the distance and the speed of the object that the system
+   acts on. Nominal, the look's own: the lane's width of 3.5 m, the cars'
+   size, the own car, the distance ticks, the sky, the ground and the
+   vignette. It draws no vehicle speed, no warning symbol, no time and no
+   other lane than the candidate's own.
+2. The lane: the lane points, sorted by their distance ahead and joined,
+   are the lane's centre, as the candidate's lane points are its lane
+   waypoints down the middle of its lane (the stand-in scenes script
+   theirs the same way). Two lane lines run 1.75 m to either side of them,
+   along the local normal, with a faint fill between them that fades in
+   at the near end. The 3.5 m are nominal: the scene gives no lane width
+   and no lane edge. A scene with fewer than two lane points has no lane.
+3. The path: a ribbon 1.9 m wide along the path points, sorted by their
+   distance ahead, translucent, with its edges, fading in at the near end
+   and out towards its far end.
+4. Every object is a drawn car of one nominal size, 4.5 m long, 1.86 m
+   wide and 1.45 m high, seen from behind, its rear's centre at its
+   position, sized only by perspective: the scene gives no type and no
+   size of an object; the car stands for one because the candidate's
+   targets are vehicles (pedestrian and bicycle targets are out of scope,
+   `driver_assistance_framing.sysml:168`). Its body's colour is its
+   level's: one for level 1, one for level 2, and a third for any other
+   level, shaded, fading into the fog with its distance ahead,
+   fog = clamp((ahead - 20 m)/140 m, 0, 0.8). It has a soft shadow, glass,
+   a roof and a light bar. The cars are drawn far to near.
+5. The object that the system acts on: the placed object in range whose
+   distance ahead lies nearest the scene's `actedOnObjectDistance`, within
+   0.6 m, gets a ring in the accent colour around its base and the label
+   above its roof. Without such an object, a bar 2.5 m long lies across
+   the path at that distance, centred on the path's lateral position there
+   (on left 0 without a path), with the label above it. The label is a
+   pill in the accent colour that reads the distance in bold, then the
+   speed of the closest object: "22 m  −15 km/h", by the rounding rules
+   above, the minus sign U+2212, "+" for a positive speed and none for 0.
+   It is kept inside the area. Without the pair there is no ring, no bar
+   and no label. The ring follows the lead's ruling of 2026-11-28, made
+   when the owner approved the mockups' direction; it revises the earlier
+   rule that no car be marked. The ring stands on a car only when the
+   scene's distance matches its position within 0.6 m.
+6. An object outside the range is an open car at the range's nearest
+   point (`OBJECT_OUTSIDE_RANGE`).
+7. The own car: the same drawn car with its rear at -4.5 m (its front at
+   0 m), in its own colours, drawn after the scene.
+8. Distance ticks: faint lines across the ground at 10 m to 80 m, and
+   labels "10 m" to "50 m" at left = -4.5 m, drawn before the lane and
+   the path. They are a nominal scale of the look, never a value.
+9. Draw order: the sky and the ground, the ticks, the lane, the path, the
+   cars far to near, the bar, the label, the own car, the vignette.
 
 ### The camera
 
-A pinhole camera 12 m behind the vehicle's front (ahead 0) and 5 m
-above the ground, pitched down by t = tan(pitch) = 0.2, with its focal
-length f = 1.5 H and its axis through the area's centre. With
-D = ahead + 12 m:
+The mockup's pinhole camera (`render.js`, `proj`): 20.0 m behind the own
+car's rear, which lies 4.5 m behind ahead 0, 9.0 m above the ground,
+pitched down 22.0 deg. At a scene area of 800 x 720 px its focal length
+is F = 1500 px and its principal point (400, 596); at other sizes
+F = 1500/720 x H, cy = 596/720 x H and the centre column W/2. A point
+ahead a, left l and up z:
 
 ```text
-y = H/2 + f (5 - t D) / (D + 5 t)
-x = W/2 - f sqrt(1 + t^2) left / (D + 5 t)
-horizon row = H/2 - f t
-inverse: u = (y - H/2) / f, D = 5 (1 - t u) / (u + t),
-         left = (W/2 - x) (D + 5 t) / (f sqrt(1 + t^2))
+d = a + 24.5 m,  h = z - 9 m
+depth = d cos(22 deg) - h sin(22 deg),  up = d sin(22 deg) + h cos(22 deg)
+x = W/2 - F l / depth,  y = cy - F up / depth
+horizon row = cy - F tan(22 deg)
 ```
 
-At 800 x 720 px (f = 1080 px, sqrt(1.04) = 1.0198039), the values the
-tests pin, computed by hand:
+At 800 x 720 px, from `render.js`'s own formula: the horizon lies on row
+-10.04, just above the area; 0 m ahead on row 548.09, 10 m on 401.74,
+33 m on 246.82 and 50 m on 190.94; the lane lines of a straight lane at
+10 m on x 325.75 and 474.25, at 30 m on x 351.29 and 448.71. The own car
+spans rows 485.95 to 654.35 and is 127.3 px wide. Fonts, line widths and
+blurs given in px scale with H/720. The tests use 800 x 720 px and
+800 x 480 px; the 800 x 720 px is a placeholder, not a scene area that
+the model sets.
 
-| Point | Arithmetic | Pixel (x, y) |
-| --- | --- | --- |
-| horizon | 360 - 1080 x 0.2 | row 144 (H/5) |
-| 0 m ahead | 360 + 1080 x 2.6 / 13 | (400, 576) |
-| 50 m ahead | 360 - 1080 x 7.4 / 63 | (400, 233.143) |
-| 150 m ahead | 360 - 1080 x 27.4 / 163 | (400, 178.454) |
-| 10 m, 6 m left | 400 - 1080 x 1.0198039 x 6 / 23 | (112.681, 388.174) |
-| 10 m, 6 m right | 400 + 1080 x 1.0198039 x 6 / 23 | (687.319, 388.174) |
+### Drawing
 
-At 800 x 480 px, 0 m lies on row 384 (240 + 720 x 2.6 / 13). So
-150 m lies 34 px below the horizon, inside the area; 0 m lies on four
-fifths of the height, just above the own vehicle's mark; 6 m to either
-side at 10 m stays inside the area. The first renders used a camera 8 m
-behind with tan(pitch) 0.28 and f = 1.08 H: the scene filled a narrow
-band and far blocks were small, so the camera moved back and the focal
-length grew.
-
-The own vehicle's mark is a flat stylised car seen from behind and
-above, at the bottom centre: 0.22 of the shorter side wide, 0.16 high,
-its bottom 0.015 above the area's bottom edge (at 800 x 720 px, rows
-594 to 709.2, 18 px below 0 m). A body, a cabin and a window, no wheels
-and no lights. The label's text is 0.032 of the shorter side.
+`ChaseLayout` gives the draw list; `ChasePainter`, Android-free, turns it
+into paint operations (`PaintOp`), as `render.js` paints: gradients,
+curves, a clip and blurs. `SceneView` issues one platform call per
+operation. A blur of the mockup's canvas becomes a `BlurMaskFilter` of
+the same standard deviation; a canvas shadow (the ring's, the bar's, the
+light bars' glows and the pill's shadow) becomes a blurred copy of the
+shape drawn before it. The text widths come from the platform's
+`Paint.measureText`; the text's baseline lies 0.35 of its size below the
+middle that the mockup's canvas centres it on.
 
 ### The palettes
 
 The start setting `scenePalette` takes `dark` or `light`, verbatim
 (`ChasePalette.fromSetting`); any other value is refused. It sets the
 chase look's colours; the plan, road and strip looks keep
-`ScenePalette`'s colours whatever it says. The background is a vertical
-gradient: each row's channel is the top's plus the difference to the
-bottom times (row + 0.5)/H, rounded. ARGB values:
+`ScenePalette`'s colours whatever it says. The colours are those of
+`render.js`'s two palettes, as ARGB: an rgb triple is opaque, an rgba
+colour's alpha is round(alpha x 255).
 
 | Role | `dark` | `light` |
 | --- | --- | --- |
-| background, top to bottom | FF14161A to FF2A2E34 | FFF3F4F6 to FFCDD1D7 |
-| lane points | FFA9B0BA | FF4A525E |
-| path band (translucent) | 593D8BFD | 4D1F6FE0 |
-| level 1 (upper band) | FFE4E7EB (FFA9AFB8) | FF3B4250 (FF20252E) |
-| level 2 (upper band) | FFF2A23A (FFB87420) | FFD9800F (FF9A5600) |
-| other levels (upper band) | FF868D97 (FF5C626B) | FF6F7784 (FF4A515C) |
-| acted-on bar and pill | FF4AA3FF | FF0A6FE8 |
-| label text | FFFFFFFF | FFFFFFFF |
-| own vehicle (window) | FFF4F6F8 (FF3A4048) | FF2E333A (FF9BA2AC) |
+| sky top | FF05070B | FFF4F6F9 |
+| horizon | FF18202B | FFDFE4EA |
+| ground at 0.35 (mix of the fog, truncated) | FF0F141C | FFD7DDE4 |
+| ground near | FF0A0D12 | FFD3D9E0 |
+| fog | FF18202B | FFDFE4EA |
+| lane fill (road) | FF212832 | FFC4CBD4 |
+| lane lines (road edge) | FF5C687A | FF96A0AE |
+| ticks (grid) | FF283240 | FFBEC5CE |
+| tick labels (center) | FF788496 | FF808A98 |
+| path, its fill at 0.42 / 0.34 | FF388CFF | FF2470F0 |
+| path edges | FF78B4FF | FF2470F0 |
+| accent: ring, bar, pill | FF3B8BFF | FF1F6FE5 |
+| pill text | FFFFFFFF | FFFFFFFF |
+| own car | FFECEFF4 | FFFFFFFF |
+| own car's glass | FF161C26 | FF303A48 |
+| light bars | FFFF3B3B | FFE5383B |
+| level 1 | FFC8CED7 | FF76808E |
+| level 2 | FFECA43A | FFE28C1E |
+| other levels | FF768090 | FFAAB2BE |
+| other cars' glass | FF121821 | FF3C4654 |
+| shadow | 8C000000 | 59283240 |
+| vignette, outer | 73000000 | 1F3C4655 |
 
-The owner picks the start value from the renders. The colours carry no
-meaning of a warning.
+The ring's fill is 1F3B8BFF in both. The owner picks the start value
+from the renders. The colours carry no meaning of a warning.
 
 ## What it does not do
 
@@ -316,8 +331,8 @@ The drawing core has no subscription to the scene topic through the SDV
 Gateway, sends no heartbeat to the renderer, writes no frame record, and
 has no `Android.bp` and no manifest yet: these are the app's integration,
 built after the first look. It draws no vehicle speed, no warning, no
-time and no value that the scene does not give. The chase look's
-own-vehicle mark is one look mark, never a value.
+time and no value that the scene does not give. The chase look's own
+car, lane width, car size and ticks are the look's own, never values.
 
 It verifies nothing. It meets no requirement and runs no verification
 case; no evidence record exists, and every claim of the slice is a claim
@@ -340,9 +355,11 @@ with the host's JDK, and no Android, no JUnit jar and no network, it
 - compiles every source, `SceneView` included, against compile-only
   stand-ins of the Android classes it calls (`tests/jvm/stubs/`);
 - runs `SceneView` in a harness (`tests/jvm/harness/`) against recording
-  stand-ins of `View`, `Canvas`, `Paint` and `Path`: for each look (the
-  chase look in both palettes), both sizes and three scenes, its draw
-  calls equal those of the draw list by each look's rules,
+  stand-ins of `View`, `Canvas`, `Paint`, `Path` and the shaders, mask
+  filters and typefaces the chase look uses: for each look, both sizes
+  and three scenes, its draw calls equal those of the draw list by each
+  look's rules (the chase look in both palettes: one call per paint
+  operation of `ChasePainter`),
   the outside-range bar is drawn dashed, and nothing is drawn before the
   first scene is shown.
 

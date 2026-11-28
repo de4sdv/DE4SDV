@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The closed list of what the scene view draws. There is no kind for a vehicle speed, a warning, a symbol or a time:
-// the drawing core has no way to draw them. The chase look draws one look mark of the own vehicle (OWN_VEHICLE) and
-// its background rows (BACKGROUND), never a value; the other looks draw neither.
+// the drawing core has no way to draw them. The chase look draws its own marks, never a value: the own car
+// (OWN_VEHICLE), the sky and ground (BACKGROUND), the distance ticks (SCALE_TICK, SCALE_LABEL) and the vignette
+// (VIGNETTE); and the lane around the scene's lane points (LANE). The other looks draw none of these but the strip
+// look's scale.
 package org.de4sdv.hmidisplay.scene;
 
 public enum PrimitiveKind {

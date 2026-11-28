@@ -94,13 +94,10 @@ one, so `<file> sha256 <8 hex>` stays on one row. Line 1 wraps at its
 spaces.
 
 `SceneRenderTest` checks each case's pixels against the draw list that
-`SceneLayout` gives for the same scene, look, palette and size, in the
-colours of that look's palette:
+`SceneLayout` gives for the same scene, look and size, in the colours of
+`ScenePalette`, for the plan, road and strip looks:
 
-- the centre pixel of each object mark has its level's colour; in the
-  chase look a block's centre that a later primitive covers (a nearer
-  block, the bar, the label) is not probed, and the expected colour is
-  read from the palette's roles;
+- the centre pixel of each object mark has its level's colour;
 - with an acted-on pair, a probe on the bar has the acted-on colour. The
   probe is the first point along the bar, from its first end, that lies
   more than its `size()` + 2 px from every primitive drawn after the bar.
@@ -108,13 +105,24 @@ colours of that look's palette:
   within the bar's width suffices; no first-look scene has such a bar;
 - without the pair, no pixel of the scene area has the acted-on colour;
 - the four corners, inset 2 px, have the background colour, unless a
-  primitive lies within its `size()` + 2 px of the corner; the chase
-  look's background is a gradient, so a corner has its row's colour, and
-  its background rows cover no corner;
-- in the chase look only, the own vehicle's mark has its colour at its
-  probe point at the bottom centre;
-- the caption band lies below the scene area and holds glyph pixels, and
-  the scene area equals the view drawn without the band.
+  primitive lies within its `size()` + 2 px of the corner;
+- for every look, the caption band lies below the scene area and holds
+  glyph pixels, and the scene area equals the view drawn without the
+  band; in the chase look, each case has one own car, in its colour,
+  with its rear centre at the bottom centre.
+
+`ChaseRenderTest` checks the chase look's pixels, in both palettes,
+against values it computes itself from the mockups' formulas (`render.js`:
+the projection, the fog, the car's box and colours, the pill and the
+vignette), each within a tolerance per channel that it states: each car's
+roof centre has its level's colour (8), the ring of the acted-on car has
+the accent colour on its left end (24), the pill has the accent colour
+(6) and holds its white text, the own car's light bar has the tail colour
+in its row band (10), the lane lines show at 10 m to 40 m (at least 20
+off the empty scene) and nowhere in a scene without lane points (equal to
+the empty scene), and the ground has each palette's colours (4). The
+tolerances say only how close the host render comes to the mockups'
+formulas.
 
 Each check reads pixels where the draw list leaves no doubt. None sets a
 drawing tolerance, which is not set

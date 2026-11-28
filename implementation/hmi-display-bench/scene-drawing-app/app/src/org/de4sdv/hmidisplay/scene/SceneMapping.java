@@ -15,11 +15,12 @@
 // STRIP: a lane strip across the area; ahead along it from 5 % (0 m) to 95 % (160 m) of the width, left compressed
 // linearly to the strip, +12 m on its top edge at 30 % of the height to -12 m on its bottom edge at 70 %.
 //
-// CHASE: the ground plane seen from a camera CHASE_BEHIND_M behind the vehicle's front (ahead 0) and CHASE_HEIGHT_M
-// above the ground, pitched down by t = tan(pitch) = CHASE_PITCH_TAN, focal length f = CHASE_FOCAL x height px,
-// its axis through the area's centre. With D = ahead + 12 m: y = H / 2 + f (5 - t D) / (D + 5 t) and
-// x = W / 2 - f sqrt(1 + t^2) left / (D + 5 t). Its range runs from 0 m to 160 m ahead, and to either side as far as
-// the area's edges reach at that distance.
+// CHASE: the camera of the lead's chase2 mockups (render.js, proj): CHASE_BEHIND_M behind the own car's rear, which
+// lies CHASE_CAR_LENGTH_M behind its front (ahead 0), CHASE_HEIGHT_M above the ground, pitched down by
+// CHASE_PITCH_DEG, with the focal length F = CHASE_FOCAL x H px and the principal point (W / 2, CHASE_CENTRE_ROW x H).
+// A point (ahead a, left l, up z): d = a + 24.5 m, h = z - 9 m, depth = d cos(pitch) - h sin(pitch),
+// up = d sin(pitch) + h cos(pitch), x = W / 2 - F l / depth, y = cy - F up / depth. Its range runs from 0 m to 160 m
+// ahead, and to either side as far as the area's edges reach at that distance.
 package org.de4sdv.hmidisplay.scene;
 
 public final class SceneMapping {
@@ -40,13 +41,17 @@ public final class SceneMapping {
     /** The strip look's top edge (+12 m) and bottom edge (-12 m), as fractions of the area's height. */
     public static final double STRIP_TOP = 0.3;
     public static final double STRIP_BOTTOM = 0.7;
-    /** The chase look's camera: its distance behind the vehicle's front (ahead 0) and its height, in m. */
-    public static final double CHASE_BEHIND_M = 12.0;
-    public static final double CHASE_HEIGHT_M = 5.0;
-    /** The tangent of the chase camera's pitch down from the horizontal. */
-    public static final double CHASE_PITCH_TAN = 0.2;
-    /** The chase camera's focal length, as a fraction of the area's height. */
-    public static final double CHASE_FOCAL = 1.5;
+    /** The chase look's own car: its nominal length, in m; its rear lies that far behind ahead 0. */
+    public static final double CHASE_CAR_LENGTH_M = 4.5;
+    /** The chase camera: its distance behind the own car's rear and its height above the ground, in m. */
+    public static final double CHASE_BEHIND_M = 20.0;
+    public static final double CHASE_HEIGHT_M = 9.0;
+    /** The chase camera's pitch down from the horizontal, in degrees. */
+    public static final double CHASE_PITCH_DEG = 22.0;
+    /** The chase camera's focal length and principal point's row, as fractions of the area's height: 1500 px and
+     *  row 596 at 720 px. */
+    public static final double CHASE_FOCAL = 1500.0 / 720.0;
+    public static final double CHASE_CENTRE_ROW = 596.0 / 720.0;
 
     private final SceneLook look;
     private final double width;
@@ -83,10 +88,8 @@ public final class SceneMapping {
                     ROAD_HORIZON_ROW * height + focal * ROAD_EYE_HEIGHT_M / point.ahead());
         }
         if (look == SceneLook.CHASE) {
-            final double depth = chaseDepth(point.ahead());
-            return new PixelPoint(width / 2.0 - chaseFocalPx() * chaseSecant() * point.left() / depth,
-                    height / 2.0 + chaseFocalPx() * (CHASE_HEIGHT_M - (point.ahead() + CHASE_BEHIND_M)
-                            * CHASE_PITCH_TAN) / depth);
+            final double[] p = chaseProject(point.ahead(), point.left(), 0.0);
+            return new PixelPoint(p[0], p[1]);
         }
         return new PixelPoint(STRIP_START * width + point.ahead() * stripPxPerMetreAhead(),
                 stripCentreRow() - point.left() * stripPxPerMetreLeft());
@@ -102,10 +105,11 @@ public final class SceneMapping {
             return new ScenePoint(ahead, (width / 2.0 - x) * ahead / focal);
         }
         if (look == SceneLook.CHASE) {
-            final double u = (y - height / 2.0) / chaseFocalPx();
-            final double behind = CHASE_HEIGHT_M * (1.0 - u * CHASE_PITCH_TAN) / (u + CHASE_PITCH_TAN);
-            final double ahead = behind - CHASE_BEHIND_M;
-            return new ScenePoint(ahead, (width / 2.0 - x) / chasePxPerMetre(ahead));
+            // a ground point: u = (cy - y) / F = (d sin - H cos) / (d cos + H sin), so d = H (cos + u sin) / (sin - u cos)
+            final double u = (CHASE_CENTRE_ROW * height - y) / chaseFocalPx();
+            final double d = CHASE_HEIGHT_M * (COS + u * SIN) / (SIN - u * COS);
+            final double depth = d * COS + CHASE_HEIGHT_M * SIN;
+            return new ScenePoint(d - CHASE_CAR_LENGTH_M - CHASE_BEHIND_M, (width / 2.0 - x) * depth / chaseFocalPx());
         }
         return new ScenePoint((x - STRIP_START * width) / stripPxPerMetreAhead(),
                 (stripCentreRow() - y) / stripPxPerMetreLeft());
@@ -128,34 +132,35 @@ public final class SceneMapping {
         return (1.0 - ROAD_HORIZON_ROW) * height * ROAD_NEAR_M / ROAD_EYE_HEIGHT_M;
     }
 
+    private static final double SIN = Math.sin(Math.toRadians(CHASE_PITCH_DEG));
+    private static final double COS = Math.cos(Math.toRadians(CHASE_PITCH_DEG));
+
+    /** The chase camera's focal length in px: 1500 px at a height of 720 px. */
     public double chaseFocalPx() {
         return CHASE_FOCAL * height;
     }
 
-    /** Skeleton: the ground projection of the current camera, {x, y, depth}; the height above ground is ignored. */
+    /**
+     * The chase camera's projection of a point ahead, to the left and up from the ground, in m: {x, y, depth}, x and
+     * y in px of the area, the depth along the camera's axis in m (render.js, proj).
+     */
     public double[] chaseProject(double ahead, double left, double up) {
-        final PixelPoint pixel = toPixel(new ScenePoint(ahead, left));
-        return new double[] {pixel.x(), pixel.y(), chaseDepth(ahead)};
+        final double d = ahead + CHASE_CAR_LENGTH_M + CHASE_BEHIND_M;
+        final double h = up - CHASE_HEIGHT_M;
+        final double depth = d * COS - h * SIN;
+        final double rise = d * SIN + h * COS;
+        return new double[] {width / 2.0 - chaseFocalPx() * left / depth,
+            CHASE_CENTRE_ROW * height - chaseFocalPx() * rise / depth, depth};
     }
 
-    // 1 / cos(pitch)
-    private static double chaseSecant() {
-        return Math.sqrt(1.0 + CHASE_PITCH_TAN * CHASE_PITCH_TAN);
-    }
-
-    // The depth of a ground point ahead, along the camera's axis, times 1 / cos(pitch): D + h x tan(pitch)
-    private static double chaseDepth(double ahead) {
-        return ahead + CHASE_BEHIND_M + CHASE_HEIGHT_M * CHASE_PITCH_TAN;
-    }
-
-    /** The chase look's horizon row: H / 2 - f x tan(pitch). */
+    /** The chase look's horizon row: cy - F tan(pitch); above the area's top edge at this camera. */
     public double chaseHorizonRow() {
-        return height / 2.0 - chaseFocalPx() * CHASE_PITCH_TAN;
+        return CHASE_CENTRE_ROW * height - chaseFocalPx() * SIN / COS;
     }
 
-    /** The chase look's scale across at a distance ahead, in px per m: f / cos(pitch) / (D + h x tan(pitch)). */
+    /** The chase look's scale across at a ground point ahead, in px per m: F / depth. */
     public double chasePxPerMetre(double ahead) {
-        return chaseFocalPx() * chaseSecant() / chaseDepth(ahead);
+        return chaseFocalPx() / chaseProject(ahead, 0.0, 0.0)[2];
     }
 
     public boolean inRange(ScenePoint point) {
