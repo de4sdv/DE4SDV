@@ -7,7 +7,7 @@ SPIKE glyphBounds=Rect(17, -143 - 37, 0) probe=327,578
 SPIKE textPixels=4670 nonBg=45743
 SPIKE rect=ffe53935 line=ff43a047 glyph=ffffffff bg=ff101418
 SPIKE compress=true
-SPIKE png=/home/mrk/scratch/hmi10b-render/spike-out/spike-sdk35.png bytes=12884 sha256=82602087bafa18ca49c99809c27807351a7f5ac476bf5e4ba46e24ead2ac5aa2
+SPIKE png=/tmp/hmi10b-render/spike-out/spike-sdk35.png bytes=12884 sha256=82602087bafa18ca49c99809c27807351a7f5ac476bf5e4ba46e24ead2ac5aa2
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

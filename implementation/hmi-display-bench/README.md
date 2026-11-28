@@ -36,11 +36,13 @@ Now:
   with a caption band and a manifest.
 - [`scene-stand-in/`](scene-stand-in/README.md): the scripted stand-in
   scenes of the first look, one file in the scene file form.
+- [`scene-replay/`](scene-replay/README.md): the replay extractor, frame
+  selector and translator from a recorded run of the candidate into the
+  same scene file form, with committed replay scene files and tests.
 
-To follow, in a folder of its own with its own README: a replay of a
-recorded run of the candidate in the same form. The bench's integration
-parts (the subscription through the SDV Gateway, the heartbeat to the
-renderer, the build in the IVI image) come after the first look.
+The bench's integration parts (the subscription through the SDV Gateway,
+the heartbeat to the renderer, the build in the IVI image) come after the
+first look.
 
 The suite `hmi-display-bench (INC-HMI-001)` in
 `tools/run_bench_unit_tests.py` lists the test folders of all these parts;
