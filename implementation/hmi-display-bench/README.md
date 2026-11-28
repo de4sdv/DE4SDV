@@ -29,8 +29,15 @@ Now:
 - [`scene-form/`](scene-form/README.md): the scene file form, the file in
   which the first look's scenes travel from a scene source to the render
   harness. A validator, a loader and one canonical writer, with tests.
+- [`scene-contract/`](scene-contract/README.md): the additive SOME/IP and
+  SDV Gateway Data Tunnel contract (`0x4df2` `DisplaySceneMessage` and
+  `0x4df3` renderer vehicle-data ext topics), strict binary wire codecs,
+  generated VSIDL, ACL policies, and host staging scripts, with tests.
 - [`scene-drawing-app/`](scene-drawing-app/README.md): the scene drawing
-  app's drawing core, its scene model, layout and view, with JVM tests.
+  app's drawing core (`org.de4sdv.hmidisplay.scene`) plus the AAOS IVI
+  guest wrapper (`org.de4sdv.hmidisplay.ivi`, `Android.bp`, manifest,
+  SEPolicy, and staging script) for SDV Gateway subscription, frame-commit
+  logging, and HAR heartbeat forwarding, with host JVM and staging tests.
 - [`scene-drawing-app/host-render/`](scene-drawing-app/host-render/README.md):
   the harness that renders the app's view on a test host into images, each
   with a caption band and a manifest.
@@ -39,10 +46,15 @@ Now:
 - [`scene-replay/`](scene-replay/README.md): the replay extractor, frame
   selector and translator from a recorded run of the candidate into the
   same scene file form, with committed replay scene files and tests.
+- [`har-customization/`](har-customization/README.md): the OEM patch series
+  and localized string bundle (`default.protobuf`) for the pinned AAOS
+  Display Safety reference HAR app (`km/h` speed display, collision warning
+  banner + chime, and warning-unavailable notice on external SOME/IP topics,
+  without modifying `framework/`), with patch-hygiene and locale tests.
 
-The bench's integration parts (the subscription through the SDV Gateway,
-the heartbeat to the renderer, the build in the IVI image) come after the
-first look.
+The AAOS IVI guest wrapper, SOME/IP interop assets, and HAR patch series
+are host- and contract-tested only; AOSP image compilation and on-guest
+execution on the Cuttlefish bench are not yet performed.
 
 The suite `hmi-display-bench (INC-HMI-001)` in
 `tools/run_bench_unit_tests.py` lists the test folders of all these parts;
