@@ -1,0 +1,50 @@
+// DE4SDV INC-HMI-001, the HMI display bench: the typed DisplaySceneMessage on the guests.
+// Draft, bench-only, not yet validated.
+//
+// Typed Data Tunnel publication for MAP-HMI-SCENE (hmi_display_physical_software_realization.sysml:
+// DisplaySceneMessage). Carries one scene pass from the SDV Core SOME/IP broker (service 0x4df2,
+// event 0x8001, REFLECTION mode) to SceneDrawingApplication on the IVI VM via service unit
+// `de4sdv-hmi-display-scene`.
+//
+// Parallel primitive arrays (`lane_ahead_m`/`lane_left_m`, `path_ahead_m`/`path_left_m`,
+// `object_ahead_m`/`object_left_m`/`object_level`) follow the AOSP PDK29 SOME/IP REFLECTION
+// convention proven on this tree by closed-loop-driving-bench (`DrivingOperationalState`):
+//   - No 64-bit fields (capture time is whole simulation milliseconds in uint32).
+//   - Every repeated field carries `repeated_field_max_count`.
+//   - Field names match `interop/someip_type_definition.textproto` verbatim (REFLECTION matches by name).
+//
+// Acted-on invariant (aligned with scene-form/scene_form.py and DisplayScene.java):
+//   - When `has_acted_on == 0`, `acted_on_distance_m` and `acted_on_speed_mps` are 0.0 and ignored.
+//   - When `has_acted_on == 1`, `acted_on_distance_m` is COVESA VSS
+//     `Vehicle.ADAS.ObstacleDetection.Distance` in metres (< 150.0 m) and `acted_on_speed_mps` is
+//     the closest-object longitudinal speed in m/s (negative when approaching).
+syntax = "proto3";
+
+package de4sdv.hmi.v1;
+
+import "sdv/vsidl/v1/annotations.proto";
+
+message DisplaySceneMessage {
+  option (.sdv.vsidl.v1.publication) = {
+    model : SINGLE_PUB
+    message_count : 32
+  };
+
+  uint32 schema_version = 1;
+  uint32 sequence = 2;
+  uint32 capture_time_sim_ms = 3;
+
+  repeated float lane_ahead_m = 4 [ (.sdv.vsidl.v1.repeated_field_max_count) = 128 ];
+  repeated float lane_left_m = 5 [ (.sdv.vsidl.v1.repeated_field_max_count) = 128 ];
+
+  repeated float path_ahead_m = 6 [ (.sdv.vsidl.v1.repeated_field_max_count) = 64 ];
+  repeated float path_left_m = 7 [ (.sdv.vsidl.v1.repeated_field_max_count) = 64 ];
+
+  repeated float object_ahead_m = 8 [ (.sdv.vsidl.v1.repeated_field_max_count) = 32 ];
+  repeated float object_left_m = 9 [ (.sdv.vsidl.v1.repeated_field_max_count) = 32 ];
+  repeated uint32 object_level = 10 [ (.sdv.vsidl.v1.repeated_field_max_count) = 32 ];
+
+  uint32 has_acted_on = 11;
+  float acted_on_distance_m = 12;
+  float acted_on_speed_mps = 13;
+}

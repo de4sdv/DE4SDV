@@ -1,0 +1,20 @@
+# DE4SDV INC-HMI-001, the HMI display bench: SOME/IP broker ACL entries on SDV Core.
+# Draft, bench-only, not yet validated.
+#
+# Appended once to samples/some_ip/config/broker_apex/someip_acl.textproto by
+# scripts/stage_sdv_core_interop.sh beside entries from earlier increments.
+publisher {
+  message: "de4sdv.hmi.v1.DisplaySceneMessage"
+  topic: "de4sdv-hmi-display-scene"
+}
+
+publisher {
+  message: "com.sdv.google.display_safety.VehicleSpeed"
+  topic: "com-sdv-google-display-safety-vehicle-speed-vehicle-speed-ext"
+}
+
+publisher {
+  message: "com.sdv.google.display_safety.TellTaleStatus"
+  topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
+  topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+}
