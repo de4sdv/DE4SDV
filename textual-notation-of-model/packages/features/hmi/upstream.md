@@ -49,9 +49,23 @@ What the framing's gaps rest on, at the inspected commits:
 - [UI model of the reference app](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/model.rs)
   and its [presenter](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/presenter.rs):
   the brake telltale is bound to the display; the `adas` telltale has no
-  field, so the app stores it and draws it nowhere. The
+  field, so the app stores it and draws it nowhere. While Android SDV's
+  documentation speaks of placeholder elements when heartbeats end, the pinned
+  reference cluster design (`harry-prebuilt`, `background_layer:
+  HeartbeatVariant` at `model.rs:87`) switches the center area from black to an
+  opaque dark-grey panel with a thin border while keeping speed and gauges on
+  screen, with no placeholder tiles or dashes. The
   [chime configuration](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/sdv/config/harry-chimes-config.json)
   holds no collision chime.
+- Speed unit of the reference app:
+  [`app_state.rs`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/state/app_state.rs#95)
+  hardcodes `DistanceUnit::Imperial` at startup with no configuration, gRPC,
+  vehicle-data or input switch to metric;
+  [`customizers.rs`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/customizers.rs#58)
+  assumes incoming `VehicleSpeed` is in mph (multiplying by `1.609344` if
+  metric); and the three locale files (`default`, `fr`, `fr-CA`, starting with
+  [`default.protobuf`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/common/localization/locales/default.protobuf))
+  map `label_mph` to `MPH` with no `km/h` label (`GAP-HMI-006`).
 - [Display designs](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/common/figma/):
   compiled design files named by the identity of their design document. A
   search of the names in the cluster's compiled file finds no `adas` telltale
@@ -61,18 +75,23 @@ What the framing's gaps rest on, at the inspected commits:
 - [Driver-assistance scene of the reference code](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/har-adas-viz/src/logic.rs):
   a demonstration whose vehicle state, with lanes, a lead car and a passing
   car, it computes from the time alone. Between 25 s and 30 s of its loop it
-  draws a front-collision mark on the lead car. Whether the app on the SDV
-  Media VM runs that scene is not traced.
+  draws a front-collision mark on the lead car. Readiness probe D6 (2026-11-28)
+  confirmed the prebuilt binary on the SDV Media VM carries no
+  `assets/common/adas` directory, zero `AdasVizRenderer` or `ego-car` strings
+  and empty `external_scenes` settings.
 - [Launch template of the two guest VMs](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/ds-toolkit/res/ds-multi-cvd-config-template.json):
   it sets the graphics mode of the SDV Media guest to
   `gfxstream_guest_angle_host_swiftshader`, which renders on the host's
   processor.
 
-DE4SDV has not run HAR. Whether it renders on the DE4SDV guest host beside the
-SDV Core and IVI VMs, how a producer in the SDV Core VM reaches HAR's topics,
-and which IVI image or app sends the heartbeats are open (the framing's
-assumption `asmHmiRendererWithoutGraphicsCard` and gap
-`gapHmiRendererIntegration`).
+Readiness probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` on cloud host
+processors (`g2-standard-16`, `gfxstream_guest_angle_host_swiftshader`, SELinux
+enforcing) alongside the SDV Core and IVI VMs. GPU-less bench hardware, how a
+producer in the SDV Core VM reaches HAR's topics (`vehicle-speed-ext`),
+two-plane composition on the bench host, which IVI image or app sends
+scene-time heartbeats, sound output and capture, and HAR changes for collision
+warning, scene currency and `km/h` remain open (`asmHmiRendererWithoutGraphicsCard`,
+`gapHmiRendererIntegration`, `GAP-HMI-006`).
 
 ## VisionPilot scene
 
@@ -149,6 +168,9 @@ Display safety of AAOS SDV:
   an application's perception, and through which vehicle data?
 - Is HAR supported on a guest host without a graphics card with three guest
   VMs, and which IVI image or app is meant to send the heartbeats of DriverUI?
+- How should a cluster configured for km/h (COVESA VSS `Vehicle.Speed`) switch
+  the reference app from hardcoded Imperial (mph) units and localization labels
+  to metric?
 
 VisionPilot:
 
