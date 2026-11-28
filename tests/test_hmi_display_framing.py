@@ -725,7 +725,8 @@ def test_no_text_of_the_framing_reports_a_run_an_approval_or_an_admission():
     assert "It is System 1 content, not a System 2 visualization of a bench." in texts["glossary row HMI display"]
     assert "Drawing an element with it is no safety approval of that element." in \
         texts["glossary row High availability renderer"]
-    assert "It is read for the framing. No bench builds or runs it." in texts["index row"]
+    assert ("Read for the framing; unmodified reference binary exercised in readiness probe D6 (2026-11-28); "
+            "no DE4SDV bench builds it yet.") in texts["index row"]
     assert "[HMI upstream record](textual-notation-of-model/packages/features/hmi/upstream.md)" in texts["index row"]
 
 
@@ -850,7 +851,7 @@ def test_the_upstream_record_pins_what_the_framing_read():
     # every link into the display safety projects is at the commit that the framing read
     service = re.findall(r"android\.googlesource\.com/platform/packages/services/display_safety(?:/\+/([^/)\s]+))?",
                          record)
-    assert len(service) == 11 and set(service) == {DISPLAY_SAFETY_PIN}, service
+    assert len(service) == 14 and set(service) == {DISPLAY_SAFETY_PIN}, service
     device = re.findall(r"android\.googlesource\.com/device/google/sdv_display_safety(?:/\+/([^/)\s]+))?", record)
     assert device == [DEVICE_PIN]
     # every VisionPilot link is at the commit that the driving record names for INC-DRIVING-002: seven of the
@@ -869,11 +870,19 @@ def test_the_upstream_record_pins_what_the_framing_read():
                    "include `adas` and no collision warning, forward-collision warning or emergency braking signal.",
                    "the telltales have no such variant.",
                    "holds no collision chime.",
+                   "hardcodes `DistanceUnit::Imperial` at startup",
+                   "assumes incoming `VehicleSpeed` is in mph",
+                   "map `label_mph` to `MPH` with no `km/h` label",
+                   "GAP-HMI-006",
+                   "opaque dark-grey panel with a thin border",
                    "Design documents of the reference app, in the design tool's own format, are in",
                    "it computes from the time alone. Between 25 s and 30 s of its loop it draws a front-collision mark "
-                   "on the lead car. Whether the app on the SDV Media VM runs that scene is not traced.",
-                   "DE4SDV has not run HAR."):
+                   "on the lead car.",
+                   "Readiness probe D6 (2026-11-28) confirmed the prebuilt binary on the SDV Media VM carries no "
+                   "`assets/common/adas` directory",
+                   "Readiness probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` on cloud host processors"):
         assert phrase in renderer, phrase
+    assert "DE4SDV has not run HAR." not in renderer
     scene = _link_text(_record_section(record, "VisionPilot scene"))
     for phrase in ("is built only when the option `ENABLE_OCCUPANCY` is on, and the option is off by default.",
                    "the path that the candidate's lateral fusion fits to them",
@@ -887,7 +896,8 @@ def test_the_upstream_record_pins_what_the_framing_read():
         assert phrase in scene, phrase
     questions = _record_section(record, "Questions requiring upstream engagement")
     assert questions.count("\nDisplay safety of AAOS SDV:\n") == 1 and questions.count("\nVisionPilot:\n") == 1
-    assert len(re.findall(r"(?m)^- ", questions)) == 5, "four questions for display safety and one for VisionPilot"
+    assert len(re.findall(r"(?m)^- ", questions)) == 6, "five questions for display safety and one for VisionPilot"
+    assert "hardcoded Imperial (mph)" in questions
     contact = _flat(_record_section(record, "Upstream contact"))
     assert contact.startswith("DE4SDV has posted nothing about this increment in the display safety project or in "
                               "the VisionPilot repository.")

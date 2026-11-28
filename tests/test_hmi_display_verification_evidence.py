@@ -891,17 +891,25 @@ DOC_TEXTS = [
     (
         "part <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap",
         "Open: the System 2 test environment is not shown to run the cases. It continues the readiness questions "
-        "that phase 8 leaves open until the probes fix its host and its topology: whether the high availability "
-        "renderer draws on the guest host with the SDV Core, IVI and SDV Media VMs running on it together, with the "
-        "heartbeats, the composition and the renderer's judging of the scene by the term current "
-        "(asmHmiRendererWithoutGraphicsCard); which transport carries the renderer's topics between the VMs, whether "
-        "the bench composes the two planes, which IVI image runs the app, and how the sound is captured "
+        "that phase 8 leaves open until the probes fix its host and its topology: readiness probe D6 (2026-11-28) "
+        "ran unmodified HAR at 951af0fd in the SDV Media VM beside the SDV Core and IVI VMs on cloud host "
+        "processors (g2-standard-16, gfxstream_guest_angle_host_swiftshader, SELinux enforcing) and observed W1 "
+        "(2,105 page flips, 600-sample speed ramp, presentation max 53.82 ms, 7 superseded samples within 260.2 ms), "
+        "W2 (20 of 20 samples on vehicle-speed under mph, GAP-HMI-006; vehicle-speed-ext from the SDV Core VM "
+        "untested), W3 (5 of 5 IVI heartbeat cycles switching an opaque dark-grey bordered panel while keeping "
+        "speed, with no placeholder tiles or dashes), W4 (receive-to-frame t3 - t1 max 94.11 ms, send-to-frame t3 "
+        "- t0 max 163.41 ms) and W6 (no built-in ADAS scene in harry-prebuilt). Still open: non-cloud bench "
+        "hardware without a graphics card (asmHmiRendererWithoutGraphicsCard); which transport carries the "
+        "renderer's topics from a producer in the SDV Core VM, whether the bench composes the two planes, which "
+        "IVI image runs the app with scene-time heartbeats, and how the sound is captured "
         "(gapHmiRendererIntegration); which element of the bench feeds the simulator's speed into the vehicle data "
-        "of the SDV Core VM (GAP-HMI-002); and what stands in for the source of the scene, and how, which is decided "
-        "with the scene's way out of the candidate (gapHmiSceneOutput). The records, the faults and the lengths of "
-        "the runs that the criteria ask of System 2 are those that phase 5 states (hmiTestbedObligationsOfPhase5). "
-        "Each probe runs only on the owner's word, and nothing of the next slice is built before the probes are "
-        "read. The next slice fills the evidence record, plans the runs and closes this gap."),
+        "of the SDV Core VM (GAP-HMI-002); what stands in for the source of the scene, and how, which is decided "
+        "with the scene's way out of the candidate (gapHmiSceneOutput); and HAR code and design changes for "
+        "collision warning, scene currency and km/h speed display (GAP-HMI-006). The records, the faults and the "
+        "lengths of the runs that the criteria ask of System 2 are those that phase 5 states "
+        "(hmiTestbedObligationsOfPhase5). Readiness probe D6 is not verification evidence for any case, and further "
+        "bench probes run only on the owner's word. No verification case has started and no evidence record exists; "
+        "the next slice fills the evidence record, plans the runs and closes this gap."),
     (
         "comment in package",
         "Each case collects the evidence record of its runs, or of its inspection (collectData). processData "
@@ -1352,11 +1360,13 @@ GUIDE_SECTION_BLOCKS = [
     "stand-in, no judgment of the candidate's perception, no compliance or approval, no member product, no upstream "
     "endorsement, the drawing tolerance not set, and the open test environment. The claims, the arguments and the "
     "counter-claims specialize the kernel's assurance kinds; nothing is satisfied.",
-    "- **The test environment** stays open as GAP-HMI-005, which continues the readiness questions of Phase 8 until "
-    "the probes fix its host and its topology: the renderer on the guest host with the three VMs, the transport of "
-    "the renderer's topics, the composition of the two planes, the IVI image, the capture of the sound, the feed of "
-    "the simulator's speed (GAP-HMI-002) and what stands in for the source of the scene. Each probe runs only on the "
-    "owner's word.",
+    "- **The test environment** stays open as GAP-HMI-005, which continues the readiness questions of Phase 8: "
+    "readiness probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` with the three VMs on cloud host processors "
+    "(W1 to W4 and W6, not verification evidence), leaving open GPU-less bench hardware, transport from a producer "
+    "in the SDV Core VM (`vehicle-speed-ext`), the composition of the two planes, the IVI image with scene-time "
+    "heartbeats, the capture of the sound, the feed of the simulator's speed (GAP-HMI-002), what stands in for "
+    "the source of the scene and HAR changes for collision warning, scene currency and km/h (GAP-HMI-006). Further "
+    "bench probes run only on the owner's word.",
     "- **No validation case.** The validation of the needs stays planned in Phase 4 (SC-HMI-008 to SC-HMI-013).",
     "Three amendments of earlier phases come with this slice. The identity-term amendment of Phase 10 makes the "
     "display identity name the elements that Phase 8 places inside the display, and so retires GAP-HMI-004. The "
@@ -1719,20 +1729,24 @@ def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> N
     assert "disposition" not in _code(SLICE), "a gap has no disposition before phase 11"
     doc = _flat(gap)
     for phrase in ("Open: the System 2 test environment is not shown to run the cases.",
+                   "readiness probe D6 (2026-11-28)",
                    "(asmHmiRendererWithoutGraphicsCard)", "(gapHmiRendererIntegration)", "(GAP-HMI-002)",
-                   "(gapHmiSceneOutput)", "(hmiTestbedObligationsOfPhase5)",
-                   "Each probe runs only on the owner's word, and nothing of the next slice is built before the probes "
-                   "are read.", "The next slice fills the evidence record, plans the runs and closes this gap."):
+                   "(gapHmiSceneOutput)", "(GAP-HMI-006)", "(hmiTestbedObligationsOfPhase5)",
+                   "Readiness probe D6 is not verification evidence for any case, and further bench probes run only "
+                   "on the owner's word.",
+                   "No verification case has started and no evidence record exists; the next slice fills the "
+                   "evidence record, plans the runs and closes this gap."):
         assert phrase in doc, phrase
     code = " ".join(_code(SLICE).split())
     for name, (target, home) in GAP_CONTINUES.items():
         assert f"dependency {name} from {GAP_NAME} to {target};" in code, name
         assert re.search(rf"\b(?:part|comment) (?:<'[A-Z0-9-]+'> )?{target}\b", _code(home)), target
     physical = _docs(PHYSICAL)
-    assert "Which transport carries the renderer's topics between the VMs" in physical
-    assert "no readiness probe has measured the renderer drawing on the guest host" in physical
+    assert "which transport carries the renderer's topics from a producer in the SDV Core VM" in physical
+    assert "Bounded host-processor readiness probe D6 (2026-11-28)" in physical
     ids = sorted(set(re.findall(r"GAP-HMI-\d{3}", "".join(p.read_text(encoding="utf-8") for p in HMI.glob("*.sysml")))))
-    assert max(ids) == GAP and raw.count(f"<'{GAP}'>") == 1, "the next free gap number of the HMI series"
+    assert GAP in ids and max(ids) == "GAP-HMI-006" and raw.count(f"<'{GAP}'>") == 1, \
+        "GAP-HMI-005 stays open and GAP-HMI-006 is the newest gap of the HMI series"
 
 
 # -- the assurance structure ----------------------------------------------------------------------
@@ -1916,7 +1930,7 @@ def test_gap_hmi_003_stays_open_until_the_drawing_sets_it() -> None:
     assert ("It is set with the app's drawing; until then the gap stays open, and it goes to the baseline open if the "
             "drawing does not set it before.") in gap
     assert "before phase 10" not in gap
-    assert "inherits two open gaps of phase 8" in _docs(VARIABILITY)
+    assert "inherits three open gaps of phase 8" in _docs(VARIABILITY)
 
 
 # -- the charter and the guide --------------------------------------------------------------------

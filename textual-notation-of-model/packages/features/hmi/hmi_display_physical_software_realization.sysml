@@ -101,6 +101,12 @@
  *   system of interest, so that the realization in HMI-CONFIG-001 is the
  *   subject of the requirements that the cases of phase 10 verify.
  *   HmiDisplaySystem declares no feature.
+ * - Readiness probe D6 (2026-11-28) ran unmodified HAR at the pinned revision
+ *   (951af0fd) with the three VMs on cloud host processors;
+ *   phase8RendererReadinessOpen and phase8RendererIntegrationPlaced record its
+ *   observations and boundary, and GAP-HMI-006 records the renderer's
+ *   hardcoded Imperial speed unit against REQ-HMI-003. No verification case
+ *   has started.
  *
  * Alternatives recorded and not selected:
  * - ALT-HMI-RECORDERINCORE-001: the identity recorder inside the SDV Core VM.
@@ -376,7 +382,8 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * display: the high availability renderer of Android SDV's display safety
      * with its app, in the SDV Media VM, at the commits that the upstream
      * record names (upstream.md), with DE4SDV changes that its project has not
-     * taken (gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency).
+     * taken (gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency,
+     * gapHmiRendererSpeedUnitImperial).
      * From its vehicle data it takes the vehicle speed, each event of the
      * warning request and the time of each scene that reaches the display,
      * which the vehicle data publisher of the SDV Core VM gives it; from the
@@ -387,7 +394,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * number while the speed is outdated; the collision warning while the
      * warning request asks for it; and one fixed symbol while the warning is
      * unavailable. It keeps the scene area transparent while the scene as drawn
-     * is current and covers it with its placeholder while it is outdated. It
+     * is current and covers it with its placeholder (an opaque dark-grey
+     * bordered panel in the pinned reference cluster design, with no
+     * placeholder tiles or dashes) while it is outdated. It
      * gives the collision warning as a sound, its chime. It takes nothing from
      * the IVI VM but the heartbeats, so it goes on through each outage in the
      * IVI VM (REQ-HMI-008). Of the display's 0.1 s it has 0.05 s, from the
@@ -784,8 +793,8 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> transformationRule = "none on the path; the renderer shows the speed rounded to the whole km/h";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "build the feed of the speed into the SDV Core VM on the bench and the vehicle data publisher, then bring the verification cases of REQ-HMI-003 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapHmiBenchSpeedFeed and framing gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV Media VM)";
+      attribute :>> nextAction = "update the renderer from hardcoded Imperial mph to km/h, build the feed of the speed into the SDV Core VM on the bench and the vehicle data publisher, then bring the verification cases of REQ-HMI-003 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapHmiBenchSpeedFeed and gapHmiRendererSpeedUnitImperial (GAP-HMI-006) and framing gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV Media VM)";
     }
   }
 
@@ -875,7 +884,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
       attribute :>> softwareContractField = "the scene area, the speed, the warning and the symbol that the warning is unavailable, each at a place that the renderer's design sets";
       attribute :>> dataTypeAndUnit = "pixels; the speed to the whole km/h";
       attribute :>> timingQualityAndState = "each change of what the display shows within the presentation time: 0.05 s of wall-clock time for the hop and 0.05 s for the drawing and the composition, unmeasured";
-      attribute :>> transformationRule = "an outdated scene shows as the renderer's placeholder over the scene area; an outdated speed shows no number; an unavailable warning shows one fixed symbol; a current element shows as given";
+      attribute :>> transformationRule = "an outdated scene shows as the renderer's placeholder over the scene area (an opaque dark-grey bordered panel in the pinned reference cluster design); an outdated speed shows no number; an unavailable warning shows one fixed symbol; a current element shows as given";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "show that the bench composes the two planes and captures the display, then bring the verification cases of REQ-HMI-001, REQ-HMI-003, REQ-HMI-006 and REQ-HMI-007 to evidence of record; none is started";
@@ -887,18 +896,22 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   comment phase8RendererIntegrationPlaced about gapHmiRendererIntegration
     /*
-     * Placed, not observed: the vehicle data publisher in the SDV Core VM
+     * Placed, partially probed: the vehicle data publisher in the SDV Core VM
      * gives the renderer the speed, the warning request and the time of each
      * scene over the platform's messaging between the VMs; the scene drawing
      * app in the IVI VM sends it a heartbeat with each drawn frame, which is
      * how it tells the renderer that Android is alive; the composition of the
      * display on the central computer puts the renderer's plane over the IVI
-     * plane; and the renderer gives the chime. None of this has run on the
-     * bench. Which transport carries the renderer's topics between the VMs,
-     * whether the bench composes the two planes, which IVI image runs the app,
-     * and how the sound is captured are readiness questions. One readiness
-     * session follows this phase, at its cost and with the owner's go (owner
-     * decision of 2026-11-25).
+     * plane; and the renderer gives the chime. Readiness probe D6 (2026-11-28)
+     * ran unmodified HAR at 951af0fd with all three VMs on cloud host
+     * processors and observed local vehicle-speed ingress (W2), IVI heartbeat
+     * toggling of the opaque center cover while keeping speed (W3) and absence
+     * of built-in ADAS assets in harry-prebuilt (W6). Still unobserved on the
+     * bench: which transport carries the renderer's topics from a producer in
+     * the SDV Core VM (vehicle-speed-ext untested), whether the bench composes
+     * the two planes, which IVI image runs the app with scene-time heartbeats,
+     * and how the sound is captured. Further readiness sessions run at their
+     * cost and with the owner's go (owner decision of 2026-11-25).
      */
 
   comment phase8RendererCollisionWarningPlaced about gapHmiRendererCollisionWarning
@@ -942,11 +955,32 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   comment phase8RendererReadinessOpen about asmHmiRendererWithoutGraphicsCard
     /*
-     * Not yet shown: no readiness probe has measured the renderer drawing on
-     * the guest host with the SDV Core, IVI and SDV Media VMs running on it
-     * together. The probe runs after this phase, so that it tests the
-     * realization placed here: the heartbeats, the composition and the
-     * renderer's judging of the scene by the term current.
+     * Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified
+     * HAR at the pinned revision (951af0fd) in the SDV Media VM beside the SDV
+     * Core and IVI VMs on cloud host processors (g2-standard-16,
+     * gfxstream_guest_angle_host_swiftshader, SELinux enforcing): in W1 harry
+     * kept one PID with zero restarts over 719 s and 2,105 page flips across a
+     * 600-sample speed ramp (593 processed in window, 7 superseded samples
+     * each reaching a successor within 260.2 ms, presentation latency median
+     * 25.43 ms, p99 52.81 ms, max 53.82 ms, zero over 100 ms, non-black share
+     * 0.9822); in W2 20 of 20 samples on vehicle-speed (4 of 4 visual reads
+     * matching the sent digits under mph, GAP-HMI-006) and 10 of 10 on w2b
+     * were processed with the negative control holding, while
+     * vehicle-speed-ext from the SDV Core VM stays untested for lack of a
+     * publisher; in W3 5 of 5 IVI heartbeat cycles switched the center area
+     * within about 2 s between black (heartbeat on) and an opaque dark-grey
+     * bordered panel (heartbeat off, about 53 percent frame share, no
+     * placeholder tiles or dashes) and back on restart while keeping vehicle
+     * speed 123 on screen throughout; in W4 20 of 20 latency tuples gave
+     * receive-to-frame t3 - t1 median 73.35 ms and max 94.11 ms (within 100
+     * ms) and send-to-frame t3 - t0 median 127.0 ms and max 163.41 ms; and W6
+     * found no assets/common/adas folder, zero AdasVizRenderer or ego-car
+     * strings in harry, and empty external_scenes. Scope boundary: observed on
+     * cloud host processors with unmodified HAR only, not on bench hardware
+     * without a graphics card, not with two-plane composition or a producer in
+     * the SDV Core VM, and not with DE4SDV's collision warning, scene-time
+     * heartbeat or km/h changes (GAP-HMI-001, GAP-HMI-005, GAP-HMI-006); this
+     * probe is not verification evidence for any VC-HMI case.
      */
 
   /* ───────────── The gaps of the realization ───────────── */
@@ -982,6 +1016,22 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * not built, so the tolerance is not set. It is set with the app's drawing;
      * until then the gap stays open, and it goes to the baseline open if the
      * drawing does not set it before.
+     */
+  }
+
+  part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
+    doc /*
+     * REQ-HMI-003 asks the display to show the vehicle speed to the whole
+     * km/h, and MAP-HMI-VEHICLE-SPEED types Vehicle.Speed in km/h. At the
+     * pinned revision of display_safety (951af0fd, upstream.md), the reference
+     * app hardcodes DistanceUnit::Imperial at startup (app_state.rs:95-99),
+     * assumes incoming VehicleSpeed in mph (customizers.rs:58-65), exposes no
+     * configuration, RPC, vehicle-data or input switch to metric, and maps
+     * label_mph to MPH across all three locale bundles (default, fr, fr-CA)
+     * with no km/h label. Switching the renderer to km/h requires changes to
+     * the reference app code and to the cluster design and localization
+     * assets, which stay open alongside gapHmiRendererCollisionWarning and
+     * GAP-HMI-001.
      */
   }
 
