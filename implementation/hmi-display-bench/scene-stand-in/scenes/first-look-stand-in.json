@@ -17,131 +17,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [
@@ -373,131 +309,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [
@@ -736,131 +608,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [
@@ -1092,131 +900,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [
@@ -1448,131 +1192,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [
@@ -1795,131 +1475,67 @@
     "lanePoints": [
      {
       "ahead": 5.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 15.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 25.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 35.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 45.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 55.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 65.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 75.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 85.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 95.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 105.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 115.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 125.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 135.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 145.0,
-      "left": 1.75
+      "left": 0.0
      },
      {
       "ahead": 155.0,
-      "left": 1.75
-     },
-     {
-      "ahead": 5.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 15.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 25.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 35.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 45.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 55.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 65.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 75.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 85.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 95.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 105.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 115.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 125.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 135.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 145.0,
-      "left": -1.75
-     },
-     {
-      "ahead": 155.0,
-      "left": -1.75
+      "left": 0.0
      }
     ],
     "pathPoints": [

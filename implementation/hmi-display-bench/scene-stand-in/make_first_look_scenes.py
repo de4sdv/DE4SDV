@@ -26,10 +26,10 @@ SOURCE_DETAIL = {
     "not": "not a perception of the driving candidate and not the simulator's record of a scene",
     "times": "scripted simulation seconds; no timing meaning",
 }
-#: Common to all six scenes: lane points at left +1.75 m and then at left -1.75 m, each for ahead 5 m, 15 m, ...,
-#: 155 m in increasing order; path points at left 0 m for ahead 2 m, 4 m, ..., 100 m. Points are (ahead m, left m).
-LANE_POINTS = ([(float(ahead), 1.75) for ahead in range(5, 156, 10)]
-               + [(float(ahead), -1.75) for ahead in range(5, 156, 10)])
+#: Common to all six scenes: lane points along the lane centre, at left 0 m, for ahead 5 m, 15 m, ..., 155 m in
+#: increasing order, as the driving candidate's lane points are its lane waypoints down the middle of its lane; path
+#: points at left 0 m for ahead 2 m, 4 m, ..., 100 m. Points are (ahead m, left m).
+LANE_POINTS = [(float(ahead), 0.0) for ahead in range(5, 156, 10)]
 PATH_POINTS = [(float(ahead), 0.0) for ahead in range(2, 101, 2)]
 #: One row per scene, in scene order:
 #: - sceneId;

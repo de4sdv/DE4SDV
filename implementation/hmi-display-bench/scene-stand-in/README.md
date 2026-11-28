@@ -39,9 +39,11 @@ meaning.
 
 Common to all six:
 
-- lane points at `left` = +1.75 m and then at `left` = -1.75 m, each for
-  `ahead` = 5, 15, ..., 155 m in increasing order (16 per side, 32 in
-  all);
+- lane points along the lane centre, at `left` = 0 m, for `ahead` = 5,
+  15, ..., 155 m in increasing order (16 points). The driving candidate's
+  lane points are its lane waypoints, down the middle of its lane, and the
+  stand-ins script theirs the same way; until slice 10b's chase2 look
+  they were scripted at the lane edges, +1.75 m and -1.75 m;
 - path points at `left` = 0 m for `ahead` = 2, 4, ..., 100 m, in their
   order (50 points);
 - `captureTime` = 100.0 s for the first scene, then 0.1 s later for each
