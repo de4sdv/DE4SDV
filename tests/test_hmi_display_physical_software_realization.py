@@ -224,6 +224,7 @@ GAPS = {
     "GAP-HMI-001": "gapHmiRendererJudgesSceneCurrency",
     "GAP-HMI-002": "gapHmiBenchSpeedFeed",
     "GAP-HMI-003": "gapHmiDrawingToleranceUnset",
+    "GAP-HMI-006": "gapHmiRendererSpeedUnitImperial",
 }
 
 STRUCTURE_VIEW = "hmiDisplayPhysicalStructureView"
@@ -415,7 +416,11 @@ HEADER_PARAGRAPHS = [
     "publisher, of the identity recording service and of the composition, and the image of the SDV Core VM, so a "
     "change to one of them records another display identity. - HmiDisplayPhysicalSystem specializes the framing's "
     "HmiDisplaySystem, the system of interest, so that the realization in HMI-CONFIG-001 is the subject of the "
-    "requirements that the cases of phase 10 verify. HmiDisplaySystem declares no feature.",
+    "requirements that the cases of phase 10 verify. HmiDisplaySystem declares no feature. - Readiness probe D6 "
+    "(2026-11-28) ran unmodified HAR at the pinned revision (951af0fd) with the three VMs on cloud host processors; "
+    "phase8RendererReadinessOpen and phase8RendererIntegrationPlaced record its observations and boundary, and "
+    "GAP-HMI-006 records the renderer's hardcoded Imperial speed unit against REQ-HMI-003. No verification case has "
+    "started.",
     "Alternatives recorded and not selected: - ALT-HMI-RECORDERINCORE-001: the identity recorder inside the SDV Core "
     "VM. A recorder in a VM records no image of the IVI or SDV Media VM before their start, which the record has to "
     "precede. - ALT-HMI-SCENESTREAM-001: the app streams its drawn frames to the renderer, which draws them. The "
@@ -527,14 +532,17 @@ DOCS = {
         "Carries the presenter of phase 7, together with the composition of the display: the high availability "
         "renderer of Android SDV's display safety with its app, in the SDV Media VM, at the commits that the "
         "upstream record names (upstream.md), with DE4SDV changes that its project has not taken "
-        "(gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency). From its vehicle data it takes the "
+        "(gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency, gapHmiRendererSpeedUnitImperial). From "
+        "its vehicle data it takes the "
         "vehicle speed, each event of the warning request and the time of each scene that reaches the display, which "
         "the vehicle data publisher of the SDV Core VM gives it; from the scene drawing app it takes a heartbeat "
         "with each drawn frame. It judges by the term current whether the scene as drawn, the vehicle speed and the "
         "warning request are current. On its plane, which lies over the IVI plane on the one display, it draws the "
         "vehicle speed to the whole km/h and no number while the speed is outdated; the collision warning while the "
         "warning request asks for it; and one fixed symbol while the warning is unavailable. It keeps the scene area "
-        "transparent while the scene as drawn is current and covers it with its placeholder while it is outdated. It "
+        "transparent while the scene as drawn is current and covers it with its placeholder (an opaque dark-grey "
+        "bordered panel in the pinned reference cluster design, with no placeholder tiles or dashes) while it is "
+        "outdated. It "
         "gives the collision warning as a sound, its chime. It takes nothing from the IVI VM but the heartbeats, so "
         "it goes on through each outage in the IVI VM (REQ-HMI-008). Of the display's 0.1 s it has 0.05 s, from the "
         "arrival of a value to the first frame on the display that shows it and to the start of the chime, "
@@ -824,11 +832,13 @@ RECORD_VALUES = {
         "owner":
             "DE4SDV maintainers",
         "nextAction":
-            "build the feed of the speed into the SDV Core VM on the bench and the vehicle data publisher, then "
-            "bring the verification cases of REQ-HMI-003 to evidence of record; none is started",
+            "update the renderer from hardcoded Imperial mph to km/h, build the feed of the speed into the SDV Core "
+            "VM on the bench and the vehicle data publisher, then bring the verification cases of REQ-HMI-003 to "
+            "evidence of record; none is started",
         "evidenceOrGap":
-            "no runtime evidence of record; gap gapHmiBenchSpeedFeed and framing gap gapHmiRendererIntegration (the "
-            "path from the SDV Core VM to the SDV Media VM)",
+            "no runtime evidence of record; gaps gapHmiBenchSpeedFeed and gapHmiRendererSpeedUnitImperial "
+            "(GAP-HMI-006) and framing gap gapHmiRendererIntegration (the path from the SDV Core VM to the SDV "
+            "Media VM)",
     },
     "rendererWarningRequestMappingRecord": {
         "semanticSource":
@@ -941,8 +951,9 @@ RECORD_VALUES = {
             "each change of what the display shows within the presentation time: 0.05 s of wall-clock time for the "
             "hop and 0.05 s for the drawing and the composition, unmeasured",
         "transformationRule":
-            "an outdated scene shows as the renderer's placeholder over the scene area; an outdated speed shows no "
-            "number; an unavailable warning shows one fixed symbol; a current element shows as given",
+            "an outdated scene shows as the renderer's placeholder over the scene area (an opaque dark-grey "
+            "bordered panel in the pinned reference cluster design); an outdated speed shows no number; an "
+            "unavailable warning shows one fixed symbol; a current element shows as given",
         "disposition":
             "SignalMappingDisposition::candidate",
         "owner":
@@ -958,14 +969,17 @@ RECORD_VALUES = {
 #: The text of each comment on a framing record.
 COMMENT_TEXTS = {
     "phase8RendererIntegrationPlaced":
-        "Placed, not observed: the vehicle data publisher in the SDV Core VM gives the renderer the speed, the "
+        "Placed, partially probed: the vehicle data publisher in the SDV Core VM gives the renderer the speed, the "
         "warning request and the time of each scene over the platform's messaging between the VMs; the scene drawing "
         "app in the IVI VM sends it a heartbeat with each drawn frame, which is how it tells the renderer that "
         "Android is alive; the composition of the display on the central computer puts the renderer's plane over the "
-        "IVI plane; and the renderer gives the chime. None of this has run on the bench. Which transport carries the "
-        "renderer's topics between the VMs, whether the bench composes the two planes, which IVI image runs the app, "
-        "and how the sound is captured are readiness questions. One readiness session follows this phase, at its "
-        "cost and with the owner's go (owner decision of 2026-11-25).",
+        "IVI plane; and the renderer gives the chime. Readiness probe D6 (2026-11-28) ran unmodified HAR at 951af0fd "
+        "with all three VMs on cloud host processors and observed local vehicle-speed ingress (W2), IVI heartbeat "
+        "toggling of the opaque center cover while keeping speed (W3) and absence of built-in ADAS assets in "
+        "harry-prebuilt (W6). Still unobserved on the bench: which transport carries the renderer's topics from a "
+        "producer in the SDV Core VM (vehicle-speed-ext untested), whether the bench composes the two planes, which "
+        "IVI image runs the app with scene-time heartbeats, and how the sound is captured. Further readiness "
+        "sessions run at their cost and with the owner's go (owner decision of 2026-11-25).",
     "phase8RendererCollisionWarningPlaced":
         "Placed, not closed: the vehicle data publisher gives the renderer each event of the warning request, a "
         "message that the renderer's vehicle data does not hold yet. The renderer learns that the warning is "
@@ -987,10 +1001,23 @@ COMMENT_TEXTS = {
         "Not settled here: the central computer of this realization runs three VMs, which says nothing of the guest "
         "partition of a member product. That layout is settled outside this increment.",
     "phase8RendererReadinessOpen":
-        "Not yet shown: no readiness probe has measured the renderer drawing on the guest host with the SDV Core, "
-        "IVI and SDV Media VMs running on it together. The probe runs after this phase, so that it tests the "
-        "realization placed here: the heartbeats, the composition and the renderer's judging of the scene by the "
-        "term current.",
+        "Bounded host-processor readiness probe D6 (2026-11-28) ran unmodified HAR at the pinned revision (951af0fd) "
+        "in the SDV Media VM beside the SDV Core and IVI VMs on cloud host processors (g2-standard-16, "
+        "gfxstream_guest_angle_host_swiftshader, SELinux enforcing): in W1 harry kept one PID with zero restarts "
+        "over 719 s and 2,105 page flips across a 600-sample speed ramp (593 processed in window, 7 superseded "
+        "samples each reaching a successor within 260.2 ms, presentation latency median 25.43 ms, p99 52.81 ms, max "
+        "53.82 ms, zero over 100 ms, non-black share 0.9822); in W2 20 of 20 samples on vehicle-speed (4 of 4 visual "
+        "reads matching the sent digits under mph, GAP-HMI-006) and 10 of 10 on w2b were processed with the negative "
+        "control holding, while vehicle-speed-ext from the SDV Core VM stays untested for lack of a publisher; in W3 "
+        "5 of 5 IVI heartbeat cycles switched the center area within about 2 s between black (heartbeat on) and an "
+        "opaque dark-grey bordered panel (heartbeat off, about 53 percent frame share, no placeholder tiles or "
+        "dashes) and back on restart while keeping vehicle speed 123 on screen throughout; in W4 20 of 20 latency "
+        "tuples gave receive-to-frame t3 - t1 median 73.35 ms and max 94.11 ms (within 100 ms) and send-to-frame t3 "
+        "- t0 median 127.0 ms and max 163.41 ms; and W6 found no assets/common/adas folder, zero AdasVizRenderer or "
+        "ego-car strings in harry, and empty external_scenes. Scope boundary: observed on cloud host processors with "
+        "unmodified HAR only, not on bench hardware without a graphics card, not with two-plane composition or a "
+        "producer in the SDV Core VM, and not with DE4SDV's collision warning, scene-time heartbeat or km/h changes "
+        "(GAP-HMI-001, GAP-HMI-005, GAP-HMI-006); this probe is not verification evidence for any VC-HMI case.",
 }
 
 #: The doc of each gap of the realization.
@@ -1011,6 +1038,14 @@ GAP_DOCS = {
         "phase 8 states with the drawing. The scale of the scene area and the drawing of the scene drawing app are "
         "not built, so the tolerance is not set. It is set with the app's drawing; until then the gap stays open, and "
         "it goes to the baseline open if the drawing does not set it before.",
+    "GAP-HMI-006":
+        "REQ-HMI-003 asks the display to show the vehicle speed to the whole km/h, and MAP-HMI-VEHICLE-SPEED types "
+        "Vehicle.Speed in km/h. At the pinned revision of display_safety (951af0fd, upstream.md), the reference app "
+        "hardcodes DistanceUnit::Imperial at startup (app_state.rs:95-99), assumes incoming VehicleSpeed in mph "
+        "(customizers.rs:58-65), exposes no configuration, RPC, vehicle-data or input switch to metric, and maps "
+        "label_mph to MPH across all three locale bundles (default, fr, fr-CA) with no km/h label. Switching the "
+        "renderer to km/h requires changes to the reference app code and to the cluster design and localization "
+        "assets, which stay open alongside gapHmiRendererCollisionWarning and GAP-HMI-001.",
 }
 
 #: The guide: its Status line, its line in the frame, the next obligation and the check command, as phase 9 moves
@@ -1082,22 +1117,27 @@ GUIDE_BLOCKS = [
     "element of the bench is modeled here.",
     "Of the display's 0.1 s, Phase 8 gives 0.05 s to the hop from the SDV Core VM to the renderer or to the app, and "
     "0.05 s to the drawing and to the start of the sound. Both are unmeasured and revisited when a readiness probe "
-    "measures them. An outdated scene shows as the renderer's placeholder over the scene area, an outdated speed as "
-    "no number, and an unavailable warning as one fixed symbol; the visual design stays out of scope. The speed is "
-    "typed by COVESA VSS at its ports, and so is the distance to the object that the system acts on in the scene "
+    "measures them. An outdated scene shows as the renderer's placeholder over the scene area (an opaque dark-grey "
+    "bordered panel in the pinned reference cluster design, with no placeholder tiles or dashes), an outdated speed "
+    "as no number, and an unavailable warning as one fixed symbol; the visual design stays out of scope. The speed "
+    "is typed by COVESA VSS at its ports, and so is the distance to the object that the system acts on in the scene "
     "message (`Vehicle.ADAS.ObstacleDetection.Distance`); the warning request keeps the payload of the "
     "driver-assistance increment. Every other item says in its mapping record why it is no vehicle signal. There are "
     "eight mappings.",
-    "Three gaps of the realization state what is not settled: the renderer's judging of the scene by the term current "
+    "Four gaps of the realization state what is not settled: the renderer's judging of the scene by the term current "
     "(`gapHmiRendererJudgesSceneCurrency`), the bench's feed of the speed into the SDV Core VM "
-    "(`gapHmiBenchSpeedFeed`) and the tolerance of a drawn position (`gapHmiDrawingToleranceUnset`), which is set "
-    "with the app's drawing and stays open until then, into the baseline if need be. A fourth, GAP-HMI-004, on the "
+    "(`gapHmiBenchSpeedFeed`), the tolerance of a drawn position (`gapHmiDrawingToleranceUnset`), which is set "
+    "with the app's drawing and stays open until then, into the baseline if need be, and the renderer's hardcoded "
+    "Imperial speed unit (`gapHmiRendererSpeedUnitImperial`, GAP-HMI-006), which keeps the pinned reference app on "
+    "mph with no configuration, RPC or locale switch to km/h. A fourth earlier gap, GAP-HMI-004, on the "
     "display identity, is retired: the identity-term amendment of Phase 10 makes the term name the builds of the "
     "vehicle data publisher, of the identity recording service and of the composition, and the image of the SDV Core "
     "VM. The scene-form amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's own, and "
     "`HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so that the realization is the subject "
-    "of the requirements that the cases verify. Comments on the framing's gaps say what this phase placed: the path "
-    "to the renderer, the heartbeats, the composition and the chime are placed and not observed on the bench. The "
+    "of the requirements that the cases verify. Comments on the framing's gaps record the bounded host-processor "
+    "readiness probe D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4 and W6) and state what "
+    "remains unobserved on the bench: SDV Core transport (`vehicle-speed-ext`), two-plane composition, the IVI image "
+    "running the app with scene-time heartbeats, sound capture and GPU-less bench hardware. The "
     "changes to the projects of the renderer and of the candidate stay gaps, and nothing is written to their "
     "maintainers.",
     "Three alternatives were not selected: the recorder inside the SDV Core VM, the app streaming its drawn frames "
@@ -1577,12 +1617,14 @@ def test_the_time_of_the_display_is_split_and_unmeasured():
 
 def test_the_looks_of_an_outdated_element_are_this_phases():
     rule = _records()["shownContentMappingRecord"]["transformationRule"]
-    assert rule == ("an outdated scene shows as the renderer's placeholder over the scene area; an outdated speed "
+    assert rule == ("an outdated scene shows as the renderer's placeholder over the scene area (an opaque dark-grey "
+                    "bordered panel in the pinned reference cluster design); an outdated speed "
                     "shows no number; an unavailable warning shows one fixed symbol; a current element shows as given")
     doc = _doc("part def HighAvailabilityRenderer :> PhysicalAllocationElement")
     for phrase in ("it draws the vehicle speed to the whole km/h and no number while the speed is outdated",
                    "and one fixed symbol while the warning is unavailable",
-                   "covers it with its placeholder while it is outdated"):
+                   "covers it with its placeholder (an opaque dark-grey bordered panel in the pinned reference "
+                   "cluster design, with no placeholder tiles or dashes) while it is outdated"):
         assert phrase in doc, phrase
 
 
@@ -1630,7 +1672,25 @@ def test_the_display_identity_gap_is_retired_once_the_term_names_the_phase_8_ele
                     "composition of the display on the central computer", "image of the SDV Core VM"):
         assert element in term, element
     assert "gapHmiIdentityMissesPhase8Elements" not in " ".join(GUIDE_BLOCKS)
-    assert "A fourth, GAP-HMI-004, on the display identity, is retired" in " ".join(GUIDE_BLOCKS)
+    assert "GAP-HMI-004, on the display identity, is retired" in " ".join(GUIDE_BLOCKS)
+
+
+def test_d6_readiness_probe_and_har_speed_unit_gap_are_recorded_with_bounds():
+    """Readiness probe D6 (2026-11-28) and the source-verified HAR speed-unit gap (GAP-HMI-006) are recorded with
+    explicit scope boundaries and without starting any verification case."""
+    readiness = _comment("phase8RendererReadinessOpen")
+    for phrase in ("Bounded host-processor readiness probe D6 (2026-11-28)", "g2-standard-16",
+                   "gfxstream_guest_angle_host_swiftshader", "SELinux enforcing", "2,105 page flips",
+                   "median 25.43 ms, p99 52.81 ms, max 53.82 ms", "260.2 ms", "vehicle-speed-ext",
+                   "opaque dark-grey bordered panel", "no placeholder tiles or dashes",
+                   "median 73.35 ms and max 94.11 ms", "assets/common/adas",
+                   "not on bench hardware without a graphics card",
+                   "this probe is not verification evidence for any VC-HMI case"):
+        assert phrase in readiness, phrase
+    gap = _doc("part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap")
+    for phrase in ("REQ-HMI-003", "MAP-HMI-VEHICLE-SPEED", "951af0fd", "DistanceUnit::Imperial",
+                   "app_state.rs:95-99", "customizers.rs:58-65", "label_mph to MPH"):
+        assert phrase in gap, phrase
 
 
 @pytest.mark.parametrize("declaration", list(DOCS), ids=DOC_IDS)

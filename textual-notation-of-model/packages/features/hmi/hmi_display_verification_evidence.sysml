@@ -216,22 +216,34 @@ package DE4SDV_HmiDisplayVerificationEvidence {
     doc /*
      * Open: the System 2 test environment is not shown to run the cases. It
      * continues the readiness questions that phase 8 leaves open until the
-     * probes fix its host and its topology: whether the high availability
-     * renderer draws on the guest host with the SDV Core, IVI and SDV Media VMs
-     * running on it together, with the heartbeats, the composition and the
-     * renderer's judging of the scene by the term current
+     * probes fix its host and its topology: readiness probe D6 (2026-11-28)
+     * ran unmodified HAR at 951af0fd in the SDV Media VM beside the SDV Core
+     * and IVI VMs on cloud host processors (g2-standard-16,
+     * gfxstream_guest_angle_host_swiftshader, SELinux enforcing) and observed
+     * W1 (2,105 page flips, 600-sample speed ramp, presentation max 53.82 ms,
+     * 7 superseded samples within 260.2 ms), W2 (20 of 20 samples on
+     * vehicle-speed under mph, GAP-HMI-006; vehicle-speed-ext from the SDV
+     * Core VM untested), W3 (5 of 5 IVI heartbeat cycles switching an opaque
+     * dark-grey bordered panel while keeping speed, with no placeholder tiles
+     * or dashes), W4 (receive-to-frame t3 - t1 max 94.11 ms, send-to-frame t3
+     * - t0 max 163.41 ms) and W6 (no built-in ADAS scene in harry-prebuilt).
+     * Still open: non-cloud bench hardware without a graphics card
      * (asmHmiRendererWithoutGraphicsCard); which transport carries the
-     * renderer's topics between the VMs, whether the bench composes the two
-     * planes, which IVI image runs the app, and how the sound is captured
-     * (gapHmiRendererIntegration); which element of the bench feeds the
-     * simulator's speed into the vehicle data of the SDV Core VM (GAP-HMI-002);
-     * and what stands in for the source of the scene, and how, which is decided
-     * with the scene's way out of the candidate (gapHmiSceneOutput). The
-     * records, the faults and the lengths of the runs that the criteria ask of
-     * System 2 are those that phase 5 states (hmiTestbedObligationsOfPhase5).
-     * Each probe runs only on the owner's word, and nothing of the next slice
-     * is built before the probes are read. The next slice fills the evidence
-     * record, plans the runs and closes this gap.
+     * renderer's topics from a producer in the SDV Core VM, whether the bench
+     * composes the two planes, which IVI image runs the app with scene-time
+     * heartbeats, and how the sound is captured (gapHmiRendererIntegration);
+     * which element of the bench feeds the simulator's speed into the vehicle
+     * data of the SDV Core VM (GAP-HMI-002); what stands in for the source of
+     * the scene, and how, which is decided with the scene's way out of the
+     * candidate (gapHmiSceneOutput); and HAR code and design changes for
+     * collision warning, scene currency and km/h speed display (GAP-HMI-006).
+     * The records, the faults and the lengths of the runs that the criteria
+     * ask of System 2 are those that phase 5 states
+     * (hmiTestbedObligationsOfPhase5). Readiness probe D6 is not verification
+     * evidence for any case, and further bench probes run only on the owner's
+     * word. No verification case has started and no evidence record exists;
+     * the next slice fills the evidence record, plans the runs and closes this
+     * gap.
      */
   }
 

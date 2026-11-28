@@ -717,30 +717,37 @@ Of the display's 0.1 s, Phase 8 gives 0.05 s to the hop from the SDV Core VM
 to the renderer or to the app, and 0.05 s to the drawing and to the start of
 the sound. Both are unmeasured and revisited when a readiness probe measures
 them. An outdated scene shows as the renderer's placeholder over the scene
-area, an outdated speed as no number, and an unavailable warning as one
-fixed symbol; the visual design stays out of scope. The speed is typed by
-COVESA VSS at its ports, and so is the distance to the object that the
-system acts on in the scene message
+area (an opaque dark-grey bordered panel in the pinned reference cluster
+design, with no placeholder tiles or dashes), an outdated speed as no number,
+and an unavailable warning as one fixed symbol; the visual design stays out of
+scope. The speed is typed by COVESA VSS at its ports, and so is the distance
+to the object that the system acts on in the scene message
 (`Vehicle.ADAS.ObstacleDetection.Distance`); the warning request keeps the
 payload of the driver-assistance increment. Every other item says in its
 mapping record why it is no vehicle signal. There are eight mappings.
 
-Three gaps of the realization state what is not settled: the renderer's judging
+Four gaps of the realization state what is not settled: the renderer's judging
 of the scene by the term current (`gapHmiRendererJudgesSceneCurrency`), the
-bench's feed of the speed into the SDV Core VM (`gapHmiBenchSpeedFeed`) and the
+bench's feed of the speed into the SDV Core VM (`gapHmiBenchSpeedFeed`), the
 tolerance of a drawn position (`gapHmiDrawingToleranceUnset`), which is set
-with the app's drawing and stays open until then, into the baseline if need be.
-A fourth, GAP-HMI-004, on the display identity, is retired: the identity-term
-amendment of Phase 10 makes the term name the builds of the vehicle data
-publisher, of the identity recording service and of the composition, and the
-image of the SDV Core VM. The scene-form amendment of Phase 10 types
-`DisplaySceneMessage` in a form of the display's own, and
+with the app's drawing and stays open until then, into the baseline if need
+be, and the renderer's hardcoded Imperial speed unit
+(`gapHmiRendererSpeedUnitImperial`, GAP-HMI-006), which keeps the pinned
+reference app on mph with no configuration, RPC or locale switch to km/h. A
+fourth earlier gap, GAP-HMI-004, on the display identity, is retired: the
+identity-term amendment of Phase 10 makes the term name the builds of the
+vehicle data publisher, of the identity recording service and of the
+composition, and the image of the SDV Core VM. The scene-form amendment of
+Phase 10 types `DisplaySceneMessage` in a form of the display's own, and
 `HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so
 that the realization is the subject of the requirements that the cases verify.
-Comments on the framing's gaps say what this phase placed: the path to the
-renderer, the heartbeats, the composition and the chime are placed and not
-observed on the bench. The changes to the projects of the renderer and of the
-candidate stay gaps, and nothing is written to their maintainers.
+Comments on the framing's gaps record the bounded host-processor readiness
+probe D6 (2026-11-28) with unmodified HAR on cloud host processors (W1 to W4
+and W6) and state what remains unobserved on the bench: SDV Core transport
+(`vehicle-speed-ext`), two-plane composition, the IVI image running the app
+with scene-time heartbeats, sound capture and GPU-less bench hardware. The
+changes to the projects of the renderer and of the candidate stay gaps, and
+nothing is written to their maintainers.
 
 Three alternatives were not selected: the recorder inside the SDV Core VM,
 the app streaming its drawn frames to the renderer, and the speed on the
@@ -793,8 +800,8 @@ asset, configuration, receipt or projection.
   not their only owner, and a test keeps them typed by the definitions of the
   selected variants. The identity binds the SHA-256 of the receipt, and Phase
   10 evidence binds the identity. Dependencies record the trace to the Phase 8
-  usage and the two open gaps of Phase 8 that the product inherits,
-  GAP-HMI-001 and GAP-HMI-003. GAP-HMI-002 is not among them: on
+  usage and the three open gaps of Phase 8 that the product inherits,
+  GAP-HMI-001, GAP-HMI-003 and GAP-HMI-006. GAP-HMI-002 is not among them: on
   the bench the simulator stands in for the ECU that measures the vehicle
   speed, and the gap is the feed of that stand-in. The definition specializes
   no member-product type.
@@ -894,12 +901,15 @@ and the test environment as a gap.
   test environment. The claims, the arguments and the counter-claims specialize
   the kernel's assurance kinds; nothing is satisfied.
 - **The test environment** stays open as GAP-HMI-005, which continues the
-  readiness questions of Phase 8 until the probes fix its host and its
-  topology: the renderer on the guest host with the three VMs, the transport of
-  the renderer's topics, the composition of the two planes, the IVI image, the
-  capture of the sound, the feed of the simulator's speed (GAP-HMI-002) and
-  what stands in for the source of the scene. Each probe runs only on the
-  owner's word.
+  readiness questions of Phase 8: readiness probe D6 (2026-11-28) ran
+  unmodified HAR at `951af0fd` with the three VMs on cloud host processors (W1
+  to W4 and W6, not verification evidence), leaving open GPU-less bench
+  hardware, transport from a producer in the SDV Core VM (`vehicle-speed-ext`),
+  the composition of the two planes, the IVI image with scene-time heartbeats,
+  the capture of the sound, the feed of the simulator's speed (GAP-HMI-002),
+  what stands in for the source of the scene and HAR changes for collision
+  warning, scene currency and km/h (GAP-HMI-006). Further bench probes run only
+  on the owner's word.
 - **No validation case.** The validation of the needs stays planned in Phase 4
   (SC-HMI-008 to SC-HMI-013).
 
