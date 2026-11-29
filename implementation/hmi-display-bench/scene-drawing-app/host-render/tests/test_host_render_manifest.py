@@ -84,7 +84,7 @@ def _argv(run: dict, *extra: str) -> list[str]:
             "--tools-json", str(run["tools"]), "--java-version", str(FIXTURES / "java-version-temurin-21.txt"),
             "--gradle-version", str(FIXTURES / "gradle-version-9.9.2.txt"),
             "--os-release", str(FIXTURES / "os-release-ubuntu-24.04.txt"), "--kernel", "Linux 7.0.0-1018-gcp",
-            "--host", "de4sdv-test-x86", "--size-source", SIZE_SOURCE, *extra]
+            "--host", "bench-test-host", "--size-source", SIZE_SOURCE, *extra]
 
 
 def _manifest(run: dict, case_id: str) -> dict:
@@ -145,7 +145,7 @@ def test_writes_every_field_of_the_manifest(run: dict) -> None:
         "sha256": hashlib.sha256(run["jar"].read_bytes()).hexdigest()}
     assert (m["tools"]["sdkLevel"], m["tools"]["graphicsMode"]) == (35, "NATIVE")
     assert (m["tools"]["os"], m["tools"]["kernel"]) == ("Ubuntu 24.04.5 LTS", "Linux 7.0.0-1018-gcp")
-    assert (m["host"], m["renderedAtUtc"]) == ("de4sdv-test-x86", "2026-11-27T18:00:00Z")
+    assert (m["host"], m["renderedAtUtc"]) == ("bench-test-host", "2026-11-27T18:00:00Z")
 
 
 def test_fixture_cases_have_no_input_file(run: dict) -> None:

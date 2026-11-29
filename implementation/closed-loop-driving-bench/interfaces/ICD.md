@@ -21,8 +21,8 @@ If this document and the model disagree, the model wins: report it, don't guess.
 
 | Host (phase 8 part) | Machine | Processes |
 |---|---|---|
-| S-CORE host `linuxHost : ClosedLoopDrivingLinuxHost` | G4 (RTX PRO 6000), europe-west1-b, 10.132.0.2 | `drivingAgent` (FEO, 4 activities), `actuationAdapter`, `statePublisher`, `gatewayd` + `someipd`, `routeProvider`, bench controller; started by the Launch Manager (root) |
-| simulator host `simulatorHost : ClosedLoopDrivingSimulatorHost` | L4 VM, 10.10.0.2 | CARLA 0.9.16 (synchronous, 0.1 s), world-side pacer + rig + scenario (scenario tooling), chase-view recorder |
+| S-CORE host `linuxHost : ClosedLoopDrivingLinuxHost` | G4 (RTX PRO 6000) | `drivingAgent` (FEO, 4 activities), `actuationAdapter`, `statePublisher`, `gatewayd` + `someipd`, `routeProvider`, bench controller; started by the Launch Manager (root) |
+| simulator host `simulatorHost : ClosedLoopDrivingSimulatorHost` | L4 VM | CARLA 0.9.16 (synchronous, 0.1 s), world-side pacer + rig + scenario (scenario tooling), chase-view recorder |
 | guest host `guestHost : AAOSGuestHost` | aaos-build (KVM) | SDV Core VM, IVI VM (observer app) |
 
 There are three clocks. Every time field in a record names its clock by a suffix (§6):

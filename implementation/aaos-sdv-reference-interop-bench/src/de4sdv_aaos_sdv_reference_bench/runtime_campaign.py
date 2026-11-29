@@ -19,6 +19,7 @@ Two backends:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -399,9 +400,9 @@ class HostBackend:
             7: HostProbe(
                 "fault tests: ingress rejects non-valid envelopes",
                 ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
-                 "mrk@10.250.0.3",
+                 os.environ.get("BRIDGE_SSH_TARGET", "bench@10.250.0.3"),
                  "grep -a 'rejected AAOS Vehicle.Speed record' "
-                 "/home/mrk/bridge-node.log | tail -1"],
+                 f"{os.environ.get('BRIDGE_LOG_PATH', '$HOME/bridge-node.log')} | tail -1"],
                 expect="rejected AAOS Vehicle.Speed record",
             ),
         }
