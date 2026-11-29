@@ -68,6 +68,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its superseded run. Pushes to main
+# and manual dispatches keep their own run-id group and are never cancelled.
+concurrency:
+  group: privileged-syside-validation-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   syside-validation:
     name: Licensed SysML validation

@@ -2841,3 +2841,16 @@ def test_tree_element_nodes_carry_ask_identity_attrs(model_files):
         assert 'data-tip-line="' in attrs, (kind, attrs)
         element_attrs.append(attrs)
     assert element_attrs, "no element tree nodes rendered"
+
+
+def test_line_offset_matches_linear_line_start() -> None:
+    from tools.sysml_html_viewer.model_parse import (
+        _build_line_starts,
+        _line_offset,
+        _line_start,
+    )
+
+    for sample in ("", "one", "a\nb\nc", "\n\nfoo\nbar\n", "x\ny"):
+        starts = _build_line_starts(sample)
+        for line in range(0, sample.count("\n") + 5):
+            assert _line_offset(starts, len(sample), line) == _line_start(sample, line)
