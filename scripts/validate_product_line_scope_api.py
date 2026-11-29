@@ -54,6 +54,7 @@ def validate_api_scope(
     api_url: str,
     binding_path: Path,
     export_path: Path,
+    corpus_snapshot_dir: Path | None = None,
 ) -> dict[str, Any]:
     git_commit = _git_head()
     binding = RevisionBinding.load(binding_path)
@@ -61,6 +62,10 @@ def validate_api_scope(
 
     runtime = selected_runtime(api_url=api_url, binding_path=binding_path,
                                git_commit=git_commit)
+    if corpus_snapshot_dir is not None:
+        from de4sdv.semantic.corpus_cache import install_corpus_snapshot
+
+        install_corpus_snapshot(runtime, directory=corpus_snapshot_dir)
 
     bundle = BaselineExportBundle.load(export_path)
     if bundle.git_commit != git_commit:
@@ -107,12 +112,19 @@ def main() -> int:
     parser.add_argument("--binding", required=True, type=Path)
     parser.add_argument("--export", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help="Optional identity- and served-model-bound API read-back snapshot directory.",
+    )
     args = parser.parse_args()
 
     report = validate_api_scope(
         api_url=args.api_url,
         binding_path=args.binding,
         export_path=args.export,
+        corpus_snapshot_dir=args.corpus_snapshot_dir,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

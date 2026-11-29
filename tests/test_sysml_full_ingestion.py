@@ -23,7 +23,7 @@ class _RecordingApiClient:
         raise AssertionError(f"unexpected request: {method} {path}")
 
     def get_all(self, path: str) -> list[object]:
-        assert path == "/projects/project-1/commits/commit-1/elements"
+        assert path == "/projects/project-1/commits/commit-1/elements?page[size]=1000"
         return list(self.readback)
 
 

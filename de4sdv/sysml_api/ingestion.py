@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from .baseline import BaselineExportBundle
 from .errors import BaselineImportError
 from .repository import element_id
 from .served_model import digest_of_element_digests, element_digests
+
+#: Page size requested when reading back an imported commit from the API.
+#: Matches :meth:`de4sdv.sysml_api.repository.SysMLRepository.list_elements`
+#: (upstream SysML-v2-API-Services defaults to 100 elements per page).
+READBACK_PAGE_SIZE = 1000
 
 
 @dataclass(frozen=True)
@@ -20,6 +25,12 @@ class BaselineImportResult:
     #: Served-model digest of the read-back, equal to the export's
     #: (:func:`de4sdv.sysml_api.served_model.served_model_digest`).
     content_sha256: str
+    #: Exact API element objects read back from the immutable commit created by
+    #: :func:`import_baseline` (never export values). Callers in the same import
+    #: process reuse these verified API values instead of repeating the listing.
+    readback_elements: tuple[dict[str, Any], ...] | None = field(
+        default=None, repr=False, compare=False
+    )
 
 
 def baseline_commit_payload(
@@ -77,15 +88,27 @@ def import_baseline(
     commit_id = element_id(commit)
     if commit_id is None:
         raise BaselineImportError("API commit response did not contain an identity")
-    path = f"/projects/{project_id}/commits/{commit_id}/elements"
+    path = (
+        f"/projects/{project_id}/commits/{commit_id}/elements"
+        f"?page[size]={READBACK_PAGE_SIZE}"
+    )
     values = client.get_all(path)
-    if not all(isinstance(value, dict) for value in values):
-        raise BaselineImportError("API readback contained a non-object element")
-    readback = {
-        candidate_id: value
-        for value in values
-        if (candidate_id := element_id(value)) is not None
-    }
+    readback: dict[str, dict[str, Any]] = {}
+    readback_list: list[dict[str, Any]] = []
+    for index, value in enumerate(values):
+        if not isinstance(value, dict):
+            raise BaselineImportError("API readback contained a non-object element")
+        candidate_id = element_id(value)
+        if candidate_id is None:
+            raise BaselineImportError(
+                f"API readback element at index {index} did not contain an identity"
+            )
+        if candidate_id in readback:
+            raise BaselineImportError(
+                f"API readback contained duplicate element identity {candidate_id!r}"
+            )
+        readback[candidate_id] = value
+        readback_list.append(value)
     expected_ids = set(bundle.elements)
     actual_ids = set(readback)
     if expected_ids != actual_ids:
@@ -119,6 +142,7 @@ def import_baseline(
         element_count=len(readback),
         internal_reference_count=len(expected_refs),
         content_sha256=digest_of_element_digests(expected_digests),
+        readback_elements=tuple(readback_list),
     )
 
 
