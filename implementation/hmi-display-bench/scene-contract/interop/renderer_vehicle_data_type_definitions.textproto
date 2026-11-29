@@ -1,0 +1,31 @@
+# DE4SDV INC-HMI-001, the HMI display bench: SOME/IP structs for HAR external vehicle data (service 0x4df3).
+# Draft, bench-only, not yet validated.
+#
+# Maps the three events of service 0x4df3 into the display_safety SDV catalog messages:
+#   - event 0x8001 -> com.sdv.google.display_safety.VehicleSpeed (`speed`, `precise_speed`)
+#   - event 0x8002 -> com.sdv.google.display_safety.TellTaleStatus (`alert`) for collision-warning-ext
+#   - event 0x8003 -> com.sdv.google.display_safety.TellTaleStatus (`alert`) for warning-unavailable-ext
+#
+# Used by scripts/gen_scene_someip_vsidl.py to generate interop/de4sdv_hmi_display_scene.vsidl.
+
+# EVENT: vehicle_speed_ext
+type_definition {
+  length_field_size: ZERO
+  field {
+    field_name: "speed"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "precise_speed"
+    field_type { someip_primitive: FLOAT32 }
+  }
+}
+
+# EVENT: telltale_alert
+type_definition {
+  length_field_size: ZERO
+  field {
+    field_name: "alert"
+    field_type { someip_primitive: BOOLEAN }
+  }
+}

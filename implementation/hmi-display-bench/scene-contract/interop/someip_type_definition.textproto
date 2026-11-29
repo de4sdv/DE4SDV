@@ -1,0 +1,102 @@
+# DE4SDV INC-HMI-001, the HMI display bench: SOME/IP struct of DisplaySceneMessage.
+# Draft, bench-only, not yet validated.
+#
+# Canonical SOME/IP type definition for service 0x4df2, event 0x8001.
+# `interop/de4sdv_hmi_display_scene.vsidl` is generated from this file and `service_ids.json`
+# by `scripts/gen_scene_someip_vsidl.py`.
+#
+# Rules (matching AOSP SOME/IP REFLECTION mode and closed-loop-driving-bench):
+#   * length_field_size: ZERO -- no outer struct length prefix.
+#   * Big-endian wire order.
+#   * Each field_name equals the protobuf field name in `de4sdv.hmi.v1.DisplaySceneMessage`.
+#   * Dynamic arrays use length_field_size: FOUR (length in BYTES, not elements).
+type_definition {
+  length_field_size: ZERO
+  field {
+    field_name: "schema_version"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "sequence"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "capture_time_sim_ms"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "lane_ahead_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "lane_left_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "path_ahead_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "path_left_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "object_ahead_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "object_left_m"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: FLOAT32 }
+      }
+    }
+  }
+  field {
+    field_name: "object_level"
+    field_type {
+      someip_array {
+        length_field_size: FOUR
+        array_type { someip_primitive: UINT32 }
+      }
+    }
+  }
+  field {
+    field_name: "has_acted_on"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "acted_on_distance_m"
+    field_type { someip_primitive: FLOAT32 }
+  }
+  field {
+    field_name: "acted_on_speed_mps"
+    field_type { someip_primitive: FLOAT32 }
+  }
+}

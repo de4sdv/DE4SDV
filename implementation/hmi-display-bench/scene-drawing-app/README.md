@@ -336,12 +336,22 @@ setting. The colours carry no meaning of a warning.
 
 ## What it does not do
 
-The drawing core has no subscription to the scene topic through the SDV
-Gateway, sends no heartbeat to the renderer, writes no frame record, and
-has no `Android.bp` and no manifest yet: these are the app's integration,
-built after the first look. It draws no vehicle speed, no warning, no
-time and no value that the scene does not give. The chase look's own
-car, lane width, car size and ticks are the look's own, never values.
+The drawing core (`org.de4sdv.hmidisplay.scene`) remains free of SDV
+Gateway, gRPC, and file-I/O dependencies; it draws no vehicle speed, no
+warning, no time, and no value that the scene does not give. The chase
+look's own car, lane width, car size, and ticks are the look's own, never
+values.
+
+The AAOS IVI guest wrapper lives alongside the drawing core in
+`org.de4sdv.hmidisplay.ivi` (`app/Android.bp`, `contract/Android.bp`,
+`app/AndroidManifest.xml`, `sepolicy/de4sdv_hmi_scene_app.te`, and
+`scripts/stage_scene_drawing_app.sh`): it subscribes to
+`de4sdv.hmi.v1.DisplaySceneMessage` through the SDV Gateway, maps valid
+messages into `DisplayScene` for `SceneView` (defaulting to `chase` +
+`dark`), writes frame-commit JSONL records, and sends heartbeats to the
+HAR `DriverUIService`. Its pure-Java mapping, heartbeat policy, and record
+writer are host-JVM-tested (`tests/test_ivi_app_jvm.py`); AOSP compilation
+and on-guest Cuttlefish execution are not yet performed.
 
 It verifies nothing. It meets no requirement and runs no verification
 case; no evidence record exists, and every claim of the slice is a claim

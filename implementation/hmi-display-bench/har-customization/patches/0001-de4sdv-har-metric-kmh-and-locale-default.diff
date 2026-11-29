@@ -1,0 +1,51 @@
+diff --git a/reference/harry-app-core/src/state/app_state.rs b/reference/harry-app-core/src/state/app_state.rs
+index 2a6788b..618a830 100644
+--- a/reference/harry-app-core/src/state/app_state.rs
++++ b/reference/harry-app-core/src/state/app_state.rs
+@@ -91,12 +91,13 @@ impl State {
+                 variable_mode: HarryVariableMode::Default,
+                 ui_style: HarUIStyle::Retro,
+                 wrapper_variant: HarUIWrapperVariant::Full,
+-                locale: HarryAppLocale::DesignDefault.locale(),
++                // DE4SDV OEM customization: use Locale::Default (default.protobuf) and metric units.
++                locale: HarryAppLocale::English.locale(),
+                 units: DisplayUnits {
+-                    speed: DistanceUnit::Imperial,
+-                    distance: DistanceUnit::Imperial,
++                    speed: DistanceUnit::Metric,
++                    distance: DistanceUnit::Metric,
+                     fuel_level: FuelLevelUnit::Percentage,
+-                    temperature: TemperatureUnit::F,
++                    temperature: TemperatureUnit::C,
+                 },
+                 // Switch between Local or Remote VariableCollection
+                 variable_source: VariableSourceSetting::Remote,
+diff --git a/reference/harry-app-core/src/ui/customizers.rs b/reference/harry-app-core/src/ui/customizers.rs
+index 19e5083..3fa1ea1 100644
+--- a/reference/harry-app-core/src/ui/customizers.rs
++++ b/reference/harry-app-core/src/ui/customizers.rs
+@@ -56,11 +56,11 @@ impl Default for SpeedCustomizer {
+ }
+ 
+ impl Customizer<f32> for SpeedCustomizer {
+-    // This example assumes we have everything in mph.
++    // DE4SDV OEM customization: incoming VehicleSpeed is COVESA VSS km/h.
+     fn format(&mut self, value: f32) -> CustomizerOutput {
+         let speed_converted = match self.unit {
+-            DistanceUnit::Metric => value * 1.609344,
+-            DistanceUnit::Imperial => value,
++            DistanceUnit::Metric => value,
++            DistanceUnit::Imperial => value / 1.609344,
+             DistanceUnit::SomethingElse => value / 2f32,
+         };
+         // We don't need any update, unless we want speed display smoothing.
+@@ -97,7 +97,8 @@ impl Customizer<f32> for SpeedMeterCustomizer {
+         // Assume the meter displays up to 160 mph (257 kph), convert the
+         // value to a percent for the meter to display.
+         let meter_value = match self.unit {
+-            DistanceUnit::Metric => value / 257.0 * 100.0,
++            // Cluster dial scale is 0..160; map km/h directly onto 0..160 when metric.
++            DistanceUnit::Metric => value / 160.0 * 100.0,
+             DistanceUnit::Imperial => value / 160.0 * 100.0,
+             DistanceUnit::SomethingElse => value / 70.0 * 100.0,
+         };

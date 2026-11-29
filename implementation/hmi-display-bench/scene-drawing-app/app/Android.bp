@@ -1,0 +1,119 @@
+// DE4SDV INC-HMI-001, the HMI display bench: SceneDrawingApplication on the AAOS IVI VM.
+// Draft, bench-only, not yet validated.
+//
+// Module shapes match driver-assistance-bench/ivi-warning-app/app/Android.bp:
+//   * VENDOR privileged APK, platform-signed, sdk_version "module_current", installed in
+//     /vendor/priv-app/De4sdvHmiSceneDrawingApp.
+//   * Android-free scene drawing core (`de4sdv_hmi_scene_model`) and IVI reducer/record/heartbeat
+//     logic (`de4sdv_hmi_ivi_model`) in java_library modules so java_test can run directly on JVM.
+//   * SDV Gateway Java client sources staged into src/ by scripts/stage_scene_drawing_app.sh.
+//   * HAR DriverUIService gRPC lite stub linked via harsdv-grpc-java-proto-lite.
+//
+// No soong_namespace block (an empty one hides modules on this AOSP tree).
+// Build (IVI product): m De4sdvHmiSceneDrawingApp De4sdvHmiSceneDrawingAppTests
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "de4sdv_hmi_scene_model",
+    srcs: [
+        "src/org/de4sdv/hmidisplay/scene/ActedOnLabel.java",
+        "src/org/de4sdv/hmidisplay/scene/ChaseLayout.java",
+        "src/org/de4sdv/hmidisplay/scene/ChasePainter.java",
+        "src/org/de4sdv/hmidisplay/scene/ChasePalette.java",
+        "src/org/de4sdv/hmidisplay/scene/DisplayScene.java",
+        "src/org/de4sdv/hmidisplay/scene/DrawList.java",
+        "src/org/de4sdv/hmidisplay/scene/PaintOp.java",
+        "src/org/de4sdv/hmidisplay/scene/PixelPoint.java",
+        "src/org/de4sdv/hmidisplay/scene/Primitive.java",
+        "src/org/de4sdv/hmidisplay/scene/PrimitiveKind.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneLayout.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneLook.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneMapping.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneObject.java",
+        "src/org/de4sdv/hmidisplay/scene/ScenePalette.java",
+        "src/org/de4sdv/hmidisplay/scene/ScenePoint.java",
+    ],
+    sdk_version: "system_current",
+    owner: "de4sdv",
+}
+
+java_library {
+    name: "de4sdv_hmi_ivi_model",
+    srcs: [
+        "src/org/de4sdv/hmidisplay/ivi/FrameCommitRecord.java",
+        "src/org/de4sdv/hmidisplay/ivi/FrameRecordWriter.java",
+        "src/org/de4sdv/hmidisplay/ivi/HeartbeatPolicy.java",
+        "src/org/de4sdv/hmidisplay/ivi/SceneMessageMapper.java",
+    ],
+    static_libs: [
+        "de4sdv_hmi_scene_model",
+    ],
+    sdk_version: "system_current",
+    owner: "de4sdv",
+}
+
+android_app {
+    name: "De4sdvHmiSceneDrawingApp",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    java_resource_dirs: ["resources"],
+    exclude_srcs: [
+        "src/org/de4sdv/hmidisplay/scene/ActedOnLabel.java",
+        "src/org/de4sdv/hmidisplay/scene/ChaseLayout.java",
+        "src/org/de4sdv/hmidisplay/scene/ChasePainter.java",
+        "src/org/de4sdv/hmidisplay/scene/ChasePalette.java",
+        "src/org/de4sdv/hmidisplay/scene/DisplayScene.java",
+        "src/org/de4sdv/hmidisplay/scene/DrawList.java",
+        "src/org/de4sdv/hmidisplay/scene/PaintOp.java",
+        "src/org/de4sdv/hmidisplay/scene/PixelPoint.java",
+        "src/org/de4sdv/hmidisplay/scene/Primitive.java",
+        "src/org/de4sdv/hmidisplay/scene/PrimitiveKind.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneLayout.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneLook.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneMapping.java",
+        "src/org/de4sdv/hmidisplay/scene/SceneObject.java",
+        "src/org/de4sdv/hmidisplay/scene/ScenePalette.java",
+        "src/org/de4sdv/hmidisplay/scene/ScenePoint.java",
+        "src/org/de4sdv/hmidisplay/ivi/FrameCommitRecord.java",
+        "src/org/de4sdv/hmidisplay/ivi/FrameRecordWriter.java",
+        "src/org/de4sdv/hmidisplay/ivi/HeartbeatPolicy.java",
+        "src/org/de4sdv/hmidisplay/ivi/SceneMessageMapper.java",
+    ],
+    vendor: true,
+    uses_libs: ["libsdvgatewayclient-java-sdk"],
+    static_libs: [
+        "de4sdv_hmi_scene_model",
+        "de4sdv_hmi_ivi_model",
+        "de4sdv_hmi_display_scene_proto_java",
+        "harsdv-grpc-java-proto-lite",
+        "grpc-java-core-android",
+        "grpc-java-okhttp-client-lite",
+        "libprotobuf-java-lite",
+        "guava",
+        "androidx.annotation_annotation",
+    ],
+    sdk_version: "module_current",
+    certificate: "platform",
+    privileged: true,
+    owner: "de4sdv",
+    optimize: {
+        enabled: false,
+    },
+}
+
+java_test {
+    name: "De4sdvHmiSceneDrawingAppTests",
+    srcs: [
+        "tests/org/de4sdv/hmidisplay/scene/*.java",
+        "tests/org/de4sdv/hmidisplay/ivi/*.java",
+    ],
+    static_libs: [
+        "de4sdv_hmi_scene_model",
+        "de4sdv_hmi_ivi_model",
+        "junit",
+    ],
+    sdk_version: "system_current",
+    owner: "de4sdv",
+}

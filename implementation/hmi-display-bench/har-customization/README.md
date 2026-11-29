@@ -1,0 +1,38 @@
+# DE4SDV HAR OEM customization patch series (INC-HMI-001 slice 10b)
+
+Status: draft, bench-only, not yet validated on GCP Media build.
+
+## Pin and scope boundary
+
+Targets AOSP `platform/packages/services/display_safety` at `android17-release` commit
+`951af0fd68b691a69bab68542c981291ad4cf1c3`.
+
+Per AAOS Display Safety documentation, Google provides the `framework/` crates and PAL while OEMs
+customize the reference HAR app (`reference/`), service catalog (`service/`), and assets. Every
+patch in this series stays strictly outside `framework/` (enforced by `tests/test_har_customization.py`).
+
+## Patch series
+
+1. **`patches/0001-de4sdv-har-metric-kmh-and-locale-default.diff`** (`GAP-HMI-006`):
+   - Initializes `harry-app-core` with `Locale::Default` (activating `default.protobuf` string
+     localization in `TextHelper`) and `DistanceUnit::Metric`.
+   - Treats incoming `VehicleSpeed` as `km/h` directly (COVESA VSS `Vehicle.Speed`) and scales
+     the cluster speedometer needle over `0..160 km/h`.
+2. **`patches/0002-de4sdv-har-collision-warning-and-ext-topics.diff`** (`gapHmiRendererCollisionWarning`, `GAP-HMI-001`):
+   - Adds `collision-warning` / `collision-warning-ext` and `warning-unavailable` /
+     `warning-unavailable-ext` `TellTaleStatus` topics to `vehicledata_system.vsidl`, SDV service
+     ACLs (including `SomeIpBrokerPublisher` on `TellTaleStatus`), `har-sdv-service`,
+     `vehicledata_publisher_service`, `harry-control-api`, `harry-grpcio-server`,
+     `harry-tonic-server`, and `harry-rpc-client`.
+   - Wires `ActiveAlert::CollisionWarning` (highest priority, red `NotificationVariant::Emergency`
+     banner + immediate audible `Alert` chime on rising edge, stays active until cleared) and
+     `ActiveAlert::WarningUnavailable` (amber `NotificationVariant::Warning` banner, lower
+     priority than active collision warning, stays active until cleared).
+   - Fixes `VehicleState::update_alerts` alert removal (`remove(&alert_type)` instead of the
+     wildcard `matches!` pattern that cleared unrelated alerts).
+3. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
+   from `assets/upstream_default_locale.json` + `assets/locale_overrides.json`):
+   - Sets `label_mph = "km/h"`, `label_high_voltage_alert = "COLLISION WARNING"`,
+     `desc_charge_now_to_avoid_malfunction[_1] = "BRAKE NOW"`,
+     `label_low_tire_pressure = "WARNING UNAVAILABLE"`, and
+     `label_please_check_tire_pressure = "Collision warning offline"`.
