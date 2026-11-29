@@ -116,6 +116,7 @@ def render_requirements_page(
     filters: str = "",
     asset_stamp: str = "",
     show_configurator: bool = True,
+    show_increments: bool = True,
 ) -> str:
     """The standalone needs & requirements browser page."""
     from .render import _page_shell  # local import: render imports this module late
@@ -170,4 +171,5 @@ def render_requirements_page(
         filters=filters,
         asset_stamp=asset_stamp,
         show_configurator=show_configurator,
+        show_increments=show_increments,
     )

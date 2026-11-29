@@ -386,6 +386,34 @@ def check_feature_configurator(ask_url: str, status_doc: dict[str, Any]) -> dict
     }
 
 
+def check_increments(ask_url: str, status_doc: dict[str, Any]) -> dict[str, Any]:
+    """The viewer serves the Increments page and projects the deployed revision."""
+    ask_url = ask_url.rstrip("/")
+    status, _headers, page = fetch(f"{ask_url}/increments.html", timeout=60)
+    require(status == 200, f"Increments page returned {status}")
+    require(b"DE4SDV INCREMENTS" in page, "Increments page marker is missing")
+    data = fetch_json(f"{ask_url}/api/increments.json", timeout=180)
+    require(isinstance(data, dict), "Increments data is not a JSON object")
+    source = data.get("source")
+    baseline = status_doc.get("baseline") or {}
+    require(isinstance(source, dict), "Increments data has no source record")
+    require(
+        source.get("git_commit") == baseline.get("git_commit"),
+        "Increments data is not the deployed model revision",
+    )
+    increments = data.get("increments")
+    require(
+        isinstance(increments, list) and bool(increments),
+        "Increments data has no declared increments",
+    )
+    summary = data.get("summary") or {}
+    return {
+        "git_commit": source["git_commit"],
+        "increments": len(increments),
+        "baselined": int(summary.get("baselined_count") or 0),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="https://sysml-api.de4sdv.org")
@@ -452,6 +480,8 @@ def main() -> int:
         report["ask_semantic_ready"] = wait_for_ask_semantic_runtime(
             args.ask_url, status_doc, ready=True, timeout_seconds=args.semantic_ready_timeout)
         report["feature_configurator"] = check_feature_configurator(
+            args.ask_url, status_doc)
+        report["increments"] = check_increments(
             args.ask_url, status_doc)
 
         report["verdict"] = "pass"

@@ -183,6 +183,25 @@ def verify_public_ask(
     if not isinstance(feature_model, dict) or not feature_model.get("features"):
         raise VerificationError("Feature Configurator data has no features")
 
+    # The Increments tab and its API projection: model-reflecting only,
+    # bound to the deployed model revision.
+    inc_page_code, inc_page = _request(f"{base_url}/increments.html")
+    if inc_page_code != 200 or b"DE4SDV INCREMENTS" not in inc_page:
+        raise VerificationError("Increments page is missing")
+    inc_code, inc_data = _json_request(f"{base_url}/api/increments.json")
+    if inc_code != 200:
+        raise VerificationError(
+            f"Increments data returned HTTP {inc_code}"
+        )
+    inc_source = inc_data.get("source")
+    if not isinstance(inc_source, dict) or inc_source.get("git_commit") != model_sha:
+        raise VerificationError(
+            "Increments data is not the deployed model revision"
+        )
+    increments = inc_data.get("increments")
+    if not isinstance(increments, list) or not increments:
+        raise VerificationError("Increments data has no declared increments")
+
     method_code, _ = _request(f"{base_url}/", method="BREW")
     if method_code != 405:
         raise VerificationError("unknown HTTP method was not rejected")

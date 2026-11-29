@@ -481,6 +481,17 @@ def test_public_verifier_checks_identity_policy_and_live_grounding():
                         "features": [{"path": "platformStack.autoware"}],
                     },
                 })
+            elif self.path == "/increments.html":
+                body = b"DE4SDV INCREMENTS"
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/api/increments.json":
+                self._json(200, {
+                    "source": {"kind": "sysml-v2-api", "git_commit": model_sha},
+                    "increments": [{"id": "INC-SYNTH-001"}],
+                })
             else:
                 body = b"<script>window.__DE4SDV_VIEWER_SERVER__=true;</script>"
                 self.send_response(200)
