@@ -26,7 +26,12 @@
 #     IncrementBoundaryConcern, promoted out of the kernel-internal
 #     declarations manifest: the phase 1 gate needs the canonical identity of
 #     the increment-boundary concern, and its support stays vocabulary-only
-#     (no traversal claim, no second definition).
+#     (no traversal claim, no second definition). The owner decision of
+#     2026-11-28 on phase 8 compute-node placement admitted the classes
+#     ComputeNodeAllocationElement and SoftwareToNodeAssignment so the phase 8
+#     placement and software-to-node checks resolve compute nodes and
+#     assignments by validated kernel identity without altering allocatedTo or
+#     reopening retired deployedTo.
 # Rows whose register entry is gated name, per gate, the governance record that
 # resolved it (approved semantic decisions, ADR 0020, the October 2026 owner
 # record, the W6 transition plan). Gates resolved here unblock ADMISSION
@@ -304,6 +309,26 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#decision-7
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
+- identity: ComputeNodeAllocationElement
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: part def ComputeNodeAllocationElement
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: part def ComputeNodeAllocationElement
+    sub_class_of: null
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
 - identity: ConfiguredProduct
   semantic_kind: class
   admission_class: definition
@@ -853,6 +878,26 @@ admitted:
     - release-2026-10-11:docs/method-conformance/o4/approved-semantic-decisions.yaml#topic5
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
+- identity: SoftwareToNodeAssignment
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: allocation def SoftwareToNodeAssignment
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: allocation def SoftwareToNodeAssignment
+    sub_class_of: null
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
 - identity: Stakeholder
   semantic_kind: class
   admission_class: definition

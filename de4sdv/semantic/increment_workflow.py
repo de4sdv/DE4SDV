@@ -87,9 +87,10 @@ from .increment_scope import (
     ordered,
     scope_closure,
 )
-from .method_checks import ALLOCATION_CHECKS, CHECK_MAXIMUM, default_claim, method_checks
-from .relation_checks import (ALLOCATION_ADMISSION_PREFIX, MethodSideInput, allocation_ends, allocation_pairs,
-                              native_allocation_rows)
+from .method_checks import ALLOCATION_CHECKS, CHECK_MAXIMUM, COMPUTE_NODE_CHECKS, default_claim, method_checks
+from .relation_checks import (ALLOCATION_ADMISSION_PREFIX, COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT,
+                              MethodSideInput, allocation_ends, allocation_pairs, native_allocation_rows,
+                              software_to_node_assignments)
 from .revision_index import MultiplicityError
 
 #: The governed ``MethodPhase`` literals of the method kernel, by phase number.
@@ -128,6 +129,11 @@ SCOPE_LABEL = "packages named in the charter's expectedArtifacts"
 #: ... and of a parameter typed by a class an allocation end pair reaches.
 ARCHITECTURE_SCOPE_LABEL = ("packages named in the charter's expectedArtifacts, at any depth, and the elements "
                             "their allocations name")
+#: ... and of the compute-node parameter in phase 8.
+COMPUTE_NODE_SCOPE_LABEL = ("packages named in the charter's expectedArtifacts, at any depth, and the compute nodes "
+                            "their SoftwareToNodeAssignment allocations name")
+#: ... and of the node-assignment parameter in phase 8.
+NODE_ASSIGNMENT_SCOPE_LABEL = "packages named in the charter's expectedArtifacts, at any depth"
 DEFAULT_MINIMUM = 1
 _DIRECTIONS = {"in", "out", "inout"}
 _SUCCESSION_TYPES = ("SuccessionAsUsage", "Succession")
@@ -312,6 +318,51 @@ def allocations_withheld(ctx: me.EvaluationContext, view: ModelView) -> str:
             "on the export")
 
 
+def _is_kernel_selector(view: ModelView, selector: str, ontology_class: str) -> bool:
+    """Whether ``selector`` is the validated kernel definition of ``ontology_class``."""
+    try:
+        return view.kernel_element(ontology_class) == selector
+    except IdentityNotFoundError:
+        return False
+
+
+def _compute_node_subjects(view: ModelView, increment: IncrementScope, definition: str) -> list[str]:
+    """Compute-node declarations of the increment: ``PartUsage``s in ``scope_closure`` typed by
+    ``definition`` (or a specialization), uninstantiated ``PartDefinition``s in ``scope_closure``
+    specializing ``definition`` (excluding the kernel root itself), plus target compute nodes of
+    ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
+    lineage = view.index.specializations(definition)
+    closure = scope_closure(view, increment)
+    inside = set(closure)
+    usages = [element for element in closure
+              if str(view.element(element).get("@type")) != "PartDefinition"
+              and view.index.typed_by(element) & lineage]
+    instantiated_defs = {t for usage in usages for t in view.index.typed_by(usage)}
+    uninstantiated_defs = [
+        element for element in closure
+        if str(view.element(element).get("@type")) == "PartDefinition"
+        and element in lineage and element != definition
+        and element not in instantiated_defs
+    ]
+    found = [*usages, *uninstantiated_defs]
+    for allocation, (ends, problem) in sorted(software_to_node_assignments(view).items()):
+        if problem or len(ends) != 2 or allocation not in inside:
+            continue
+        target = ends[1]
+        if target not in found and view.index.typed_by(target) & lineage:
+            found.append(target)
+    return list(ordered(view, found))
+
+
+def _node_assignment_subjects(view: ModelView, increment: IncrementScope, definition: str) -> list[str]:
+    """``SoftwareToNodeAssignment`` allocations owned at any depth by the charter's packages."""
+    lineage = view.index.specializations(definition)
+    closure = scope_closure(view, increment)
+    return list(ordered(view, [element for element in closure
+                               if str(view.element(element).get("@type")) == "AllocationUsage"
+                               and view.index.typed_by(element) & lineage]))
+
+
 def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> tuple[list[str], list[str]]:
     """Subjects of a later step's check: the charter-declared scope; for a parameter typed by a class an
     allocation end pair reaches, that scope at any depth plus what its allocations name (one hop). A
@@ -319,7 +370,25 @@ def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> t
     :func:`allocations_withheld` holds."""
     subjects, diagnostics = _scoped_subjects(spec, ctx, own_package=False)
     view, increment = ctx.model, ctx.increment  # type: ignore[attr-defined]  # checked by _scoped_subjects
+    if spec.predicate in COMPUTE_NODE_CHECKS:
+        for ontology_class in (COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT):
+            try:
+                view.kernel_element(ontology_class)
+            except IdentityNotFoundError as error:
+                raise me.SubjectResolutionError(
+                    me.INPUT_UNAVAILABLE,
+                    diagnostics=(f"method side: no validated kernel binding for {ontology_class}: {error}",),
+                    missing=(f"kernel-binding:{ontology_class}",),
+                )
     kind = spec.subject_selector.startswith(KIND_PREFIX)
+    if not kind and _is_kernel_selector(view, spec.subject_selector, COMPUTE_NODE):
+        try:
+            return _compute_node_subjects(view, increment, spec.subject_selector), diagnostics
+        except MethodSideInput as missing:
+            raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(missing.detail,),
+                                            missing=(missing.marker,))
+    if not kind and _is_kernel_selector(view, spec.subject_selector, SOFTWARE_TO_NODE_ASSIGNMENT):
+        return _node_assignment_subjects(view, increment, spec.subject_selector), diagnostics
     rows = [] if kind else allocation_rows_entering(view, spec.subject_selector)
     allocated = {name for name, _row in native_allocation_rows(view)}
     if rows or spec.predicate in allocated | ALLOCATION_CHECKS:
@@ -376,9 +445,14 @@ def phase_contents(view: ModelView, increment: IncrementScope) -> tuple[Mapping[
                 framing = spec.selector_kind == OWN_PACKAGE_SELECTOR
                 subjects, _diagnostics = _scoped_subjects(spec, ctx, own_package=framing)
                 direct = framing or spec.subject_selector.startswith(KIND_PREFIX)
-                rows = [] if direct else allocation_rows_entering(view, spec.subject_selector)
-                if rows:
-                    subjects = _architecture_subjects(view, increment, spec.subject_selector, rows)
+                if not direct and _is_kernel_selector(view, spec.subject_selector, COMPUTE_NODE):
+                    subjects = _compute_node_subjects(view, increment, spec.subject_selector)
+                elif not direct and _is_kernel_selector(view, spec.subject_selector, SOFTWARE_TO_NODE_ASSIGNMENT):
+                    subjects = _node_assignment_subjects(view, increment, spec.subject_selector)
+                else:
+                    rows = [] if direct else allocation_rows_entering(view, spec.subject_selector)
+                    if rows:
+                        subjects = _architecture_subjects(view, increment, spec.subject_selector, rows)
             except (me.SubjectResolutionError, MethodSideInput) as error:
                 unreadable.append(f"{spec.obligation_id}: {getattr(error, 'detail', None) or error}")
                 continue
@@ -665,7 +739,16 @@ def _check(view: ModelView, metadata: str, step_name: str, phase: str, parameter
     )
     keyword = USAGE_KEYWORDS.get(kind, "")
     architecture = bool(types) and optional and bool(allocation_rows_entering(view, types[0]))
-    scope = (ARCHITECTURE_SCOPE_LABEL if architecture else SCOPE_LABEL) if optional else "increment package"
+    if not optional:
+        scope = "increment package"
+    elif architecture:
+        scope = ARCHITECTURE_SCOPE_LABEL
+    elif types and _is_kernel_selector(view, types[0], COMPUTE_NODE):
+        scope = COMPUTE_NODE_SCOPE_LABEL
+    elif types and _is_kernel_selector(view, types[0], SOFTWARE_TO_NODE_ASSIGNMENT):
+        scope = NODE_ASSIGNMENT_SCOPE_LABEL
+    else:
+        scope = SCOPE_LABEL
     label = {"step": step_name, "parameter": parameters[parameter],
              "scope": scope,
              "direction": str(index.element(parameter).get("direction") or ""),

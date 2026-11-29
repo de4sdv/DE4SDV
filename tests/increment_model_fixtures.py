@@ -142,9 +142,11 @@ class ModelBuilder:
 
     def usage(self, kind: str, name: str | None, owner: dict[str, Any],
               typed_by: Iterable[dict[str, Any]] = (), short: str | None = None,
-              membership: str = "OwningMembership", **extra: Any) -> dict[str, Any]:
+              membership: str = "OwningMembership", membership_visibility: str | None = None,
+              **extra: Any) -> dict[str, Any]:
         usage = self.new(kind, name=name, short=short, source=self.sources[owner["@id"]], **extra)
-        self.own(owner, usage, kind=membership, member_name=name)
+        own_extra = {"visibility": membership_visibility} if membership_visibility is not None else {}
+        self.own(owner, usage, kind=membership, member_name=name, **own_extra)
         for definition in typed_by:
             self.typed(usage, definition)
         return usage
@@ -392,6 +394,35 @@ class ModelBuilder:
         self.own(package, holder)
         self.reference_subsetting(holder, target)
         return holder
+
+    def namespace_import(self, owner: dict[str, Any], target_namespace: dict[str, Any], *,
+                         recursive: bool = False, visibility: str | None = None,
+                         import_all: bool = False) -> dict[str, Any]:
+        """``import <target_namespace>::*;`` (or ``::**`` when ``recursive``), in export shape."""
+        extra: dict[str, Any] = {"importedNamespace": ref(target_namespace)}
+        if recursive:
+            extra["isRecursive"] = True
+        if visibility is not None:
+            extra["visibility"] = visibility
+        if import_all:
+            extra["isImportAll"] = True
+        return self.relationship("NamespaceImport", owner, **extra)
+
+    def membership_import(self, owner: dict[str, Any], target_member: dict[str, Any], *,
+                          recursive: bool = False, visibility: str | None = None,
+                          import_all: bool = False) -> dict[str, Any]:
+        """``import <owner>::<target_member>;`` in export shape (references target's owningRelationship)."""
+        membership = target_member.get("owningRelationship")
+        assert isinstance(membership, dict) and membership.get("@id"), (
+            f"target {target_member.get('declaredName') or target_member.get('@id')} has no owningRelationship")
+        extra: dict[str, Any] = {"importedMembership": dict(membership)}
+        if recursive:
+            extra["isRecursive"] = True
+        if visibility is not None:
+            extra["visibility"] = visibility
+        if import_all:
+            extra["isImportAll"] = True
+        return self.relationship("MembershipImport", owner, **extra)
 
     # -- verification -------------------------------------------------------
 

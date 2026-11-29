@@ -1,0 +1,104 @@
+{
+  "_comment": [
+    "DE4SDV HMI display bench (INC-HMI-001 slice 10b): SOME/IP, Data Tunnel, and HAR heartbeat IDs.",
+    "Draft, bench-only, not yet validated.",
+    "Model authority: MAP-HMI-SCENE, MAP-HMI-VEHICLE-SPEED, MAP-HMI-DRAWN-SCENE-HEARTBEAT,",
+    "SceneDrawingApplication, and HighAvailabilityRenderer in hmi_display_physical_software_realization.sysml.",
+    "Kept SOME/IP services (0x4dee, 0x4df0, 0x4df1) remain unchanged so staging is additive."
+  ],
+  "icd": {
+    "status": "slice 10b bench contract; non-overlapping with INC-AEBS-010, INC-DRIVING-001, INC-DRIVING-002",
+    "someip_kept": [
+      {"service_id": "0x4dee", "instance_id": "0x0001", "port": 30509, "owner": "aebs-aaos-sdv-visualization-bench", "status": "kept"},
+      {"service_id": "0x4df0", "instance_id": "0x0001", "port": 30510, "owner": "closed-loop-driving-bench", "status": "kept"},
+      {"service_id": "0x4df1", "instance_id": "0x0001", "port": 30511, "owner": "driver-assistance-bench", "status": "kept"}
+    ],
+    "someip_display_scene": {
+      "mapping": "MAP-HMI-SCENE",
+      "service_id": "0x4df2",
+      "instance_id": "0x0001",
+      "eventgroup_id": "0x0001",
+      "event_id": "0x8001",
+      "transport": "reliable",
+      "protocol": "TCP",
+      "port": 30512
+    },
+    "someip_renderer_vehicle_data": {
+      "mapping": "MAP-HMI-VEHICLE-SPEED / gapHmiRendererCollisionWarning / GAP-HMI-001",
+      "service_id": "0x4df3",
+      "instance_id": "0x0001",
+      "eventgroup_id": "0x0001",
+      "transport": "reliable",
+      "protocol": "TCP",
+      "port": 30513,
+      "events": [
+        {
+          "name": "vehicle_speed_ext",
+          "event_id": "0x8001",
+          "message": "com.sdv.google.display_safety.VehicleSpeed",
+          "service_unit": "com-sdv-google-display-safety-vehicle-speed-vehicle-speed-ext"
+        },
+        {
+          "name": "collision_warning_ext",
+          "event_id": "0x8002",
+          "message": "com.sdv.google.display_safety.TellTaleStatus",
+          "service_unit": "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
+        },
+        {
+          "name": "warning_unavailable_ext",
+          "event_id": "0x8003",
+          "message": "com.sdv.google.display_safety.TellTaleStatus",
+          "service_unit": "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+        }
+      ]
+    },
+    "data_tunnel": {
+      "message": "de4sdv.hmi.v1.DisplaySceneMessage",
+      "service_unit": "de4sdv-hmi-display-scene",
+      "message_count": 32,
+      "schema_version": 1,
+      "bounds": {
+        "lane_points_max": 128,
+        "path_points_max": 64,
+        "scene_objects_max": 32
+      },
+      "acted_on_distance_limit_m": 150.0,
+      "fields": [
+        {"name": "schema_version", "number": 1, "proto_type": "uint32", "someip_kind": "u32"},
+        {"name": "sequence", "number": 2, "proto_type": "uint32", "someip_kind": "u32"},
+        {"name": "capture_time_sim_ms", "number": 3, "proto_type": "uint32", "someip_kind": "u32"},
+        {"name": "lane_ahead_m", "number": 4, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 128},
+        {"name": "lane_left_m", "number": 5, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 128},
+        {"name": "path_ahead_m", "number": 6, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 64},
+        {"name": "path_left_m", "number": 7, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 64},
+        {"name": "object_ahead_m", "number": 8, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 32},
+        {"name": "object_left_m", "number": 9, "proto_type": "repeated float", "someip_kind": "f32[]", "max_count": 32},
+        {"name": "object_level", "number": 10, "proto_type": "repeated uint32", "someip_kind": "u32[]", "max_count": 32},
+        {"name": "has_acted_on", "number": 11, "proto_type": "uint32", "someip_kind": "u32"},
+        {"name": "acted_on_distance_m", "number": 12, "proto_type": "float", "someip_kind": "f32"},
+        {"name": "acted_on_speed_mps", "number": 13, "proto_type": "float", "someip_kind": "f32"}
+      ]
+    }
+  },
+  "lane_choices": {
+    "sdv_core_broker": {
+      "package": "com.android.sdv.someip",
+      "bundle": "SomeIpBroker",
+      "vm": "instance1"
+    },
+    "ivi_subscriber": {
+      "package": "org.de4sdv.hmidisplay",
+      "bundle": "SceneDrawingApplication"
+    },
+    "har_heartbeat": {
+      "mapping": "MAP-HMI-DRAWN-SCENE-HEARTBEAT",
+      "service": "com.google.displaysafety.harry.DriverUIService",
+      "proto_package": "com.sdv.google.display_safety",
+      "channel": "driver-ui-service",
+      "default_proxy_addr": "192.168.98.5:7000",
+      "source_instrument_cluster": 2,
+      "watchdog_timeout_ms": 2000,
+      "keepalive_period_ms": 500
+    }
+  }
+}

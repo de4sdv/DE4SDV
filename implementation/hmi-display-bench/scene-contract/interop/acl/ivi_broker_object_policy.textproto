@@ -1,0 +1,21 @@
+# DE4SDV INC-HMI-001, the HMI display bench: IVI broker object policy for SceneDrawingApplication.
+# Draft, bench-only, not yet validated.
+#
+# Installed at:
+#   /product/etc/sdv_authz_acls/com.android.sdv.someip/SomeIpBroker.textproto
+# If another increment's subscriber must coexist on the same IVI VM, merge their blocks into one
+# file (the SD agent exits if two files declare the same subject).
+subscriber {
+  message: "de4sdv.hmi.v1.DisplaySceneMessage"
+  topic: "de4sdv-hmi-display-scene"
+}
+
+acls {
+  name: "SceneDrawingApplicationReader"
+  include: "org.de4sdv.hmidisplay.SceneDrawingApplication"
+}
+
+service_units {
+  name: "de4sdv-hmi-display-scene"
+  acl_names: "SceneDrawingApplicationReader"
+}

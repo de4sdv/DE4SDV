@@ -1,0 +1,2 @@
+# Binary protobuf localization bundle: exclude from text diff/whitespace checks.
+*.protobuf binary

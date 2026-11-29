@@ -61,6 +61,8 @@ CHECKS_BY_STEP = {
     "DefinePhysicalRealization": {
         "logicalElementAllocatedToPhysicalElement", "physicalElementCarriesLogicalElement",
         "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
+        "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
+        "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment",
     },
     "PlanVerificationAndEvidence": {
         "verificationCaseVerifiesRequirement", "requirementVerifiedByVerificationCase",
@@ -89,6 +91,7 @@ ADVISORY = {
     "physicalElementCarriesLogicalElement",
     "crossingHasSignalMapping",
     "signalMappingNamesSemanticSource",
+    "computeNodeHasSoftwareAssignment",
     "verificationCaseHasEvidenceRecordOrStatus",
     "applicablePhaseContentPublished",
     "concernAnsweredInItsDomain",
@@ -105,6 +108,8 @@ CHECK_REGISTRY = {
     "oneVerificationMethodKind", "successCriteriaAttribute",
     "allocatedTo", "populationMember", "carriedByArchitecture", "receivesAllocation",
     "signalMappingRecorded", "semanticSourceNamed",
+    "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
+    "softwareToNodeAssignmentValid", "computeNodeSoftwareAssignment",
     "verifiesIncrementRequirement", "verifiedBy", "evidenceRecordOrStatus",
     "framedByViewpoint", "nonBoundaryConcernPresent", "contextSystemOfInterest", "storySubjectBound", "storyActorsBound",
     "featureDeltaOnly", "viewpointFramesConcern", "exposesModelContent", "phaseContentPublished",
@@ -206,7 +211,9 @@ ARCHITECTURE_PARAMETERS = {
     "DefinePhysicalRealization": [
         ("in", "part", "logicalElements", "[1..*]", "LogicalAllocationElement"),
         ("out", "part", "physicalElements", "[1..*]", "PhysicalAllocationElement"),
-        ("out", "allocation", "signalMappings", "[0..*]", "SystemToSoftwareSignalMappingCandidate")],
+        ("out", "allocation", "signalMappings", "[0..*]", "SystemToSoftwareSignalMappingCandidate"),
+        ("out", "part", "computeNodes", "[0..*]", "ComputeNodeAllocationElement"),
+        ("out", "allocation", "nodeAssignments", "[0..*]", "SoftwareToNodeAssignment")],
 }
 
 
@@ -249,7 +256,8 @@ def test_architecture_steps_type_their_parameters_by_the_trace_profile_classes()
         found = re.findall(r"\b(in|out)\s+(\w+)\s+(\w+)(\[[^\]]*\])\s*:\s*(\w+)\s*;", _step_body(definition))
         assert found == expected, definition
     code = _code(WORKFLOW_FILE)
-    for name in ("AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement"):
+    for name in ("AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement",
+                 "ComputeNodeAllocationElement", "SoftwareToNodeAssignment"):
         assert code.count(f"private import DE4SDV_TraceVocabulary::{name};") == 1, name
 
 
@@ -354,21 +362,33 @@ PHASE_8_SHARED = (
     "The physical/software realization is phase 8 with both kinds.",
     "An ECU or controller that software runs on is declared in the E/E realization; the software realization "
     "imports it and does not declare it again. An import lets the software realization refer to the ECU. It does not "
-    "assign software to the ECU, and the method defines no relation for that yet.",
-    "The checks of phase 8 read both kinds alike: they find physical elements by their type, in the packages the "
-    "charter names and among the targets of the increment's own allocations, not by how a package's name ends. They "
-    "do not check which kind holds an element, where an ECU is declared, or what a package imports.",
+    "assign software to the ECU: assigning a physical/software realization element to a compute node uses a typed "
+    "SoftwareToNodeAssignment allocation (source PhysicalAllocationElement to target ComputeNodeAllocationElement), "
+    "which records responsibility/placement structure only and claims no deployment, execution or runtime behavior "
+    "(deployedTo stays retired).",
+    "The allocation checks of phase 8 read physical elements from both kinds alike, by their type in the packages "
+    "the charter names and among the targets of the increment's own allocations.",
+    "The compute-node checks read ComputeNodeAllocationElement declarations at any depth in the charter's packages "
+    "and among the targets of the increment's own SoftwareToNodeAssignment allocations (owner decision of "
+    "2026-11-28): each compute node is declared in a package whose name ends in PhysicalEERealization (never in "
+    "PhysicalSoftwareRealization) and is declared once (both blocking); each SoftwareToNodeAssignment has a "
+    "PhysicalAllocationElement source and a ComputeNodeAllocationElement target declared in a "
+    "PhysicalEERealization package (blocking); advisory, each compute node reports whether a "
+    "SoftwareToNodeAssignment assigns software to it or whether software realizations only import it to refer to it.",
     "Phase 8 packages merged before this rule keep their names and their content.",
     "An increment with no E/E topology has only a software realization.",
     "No kind exists for mechanical elements until an increment has them inside its boundary",
 )
 #: Phrases neither home states again: the method document no longer says what the kernel means, an import assigns no
-#: software to an ECU, and the scope of the checks and what merged packages keep are stated in full.
+#: software to an ECU, the scope of the checks and what merged packages keep are stated in full, and #554 gave
+#: compute-node placement and software-to-node assignment executable checks.
 PHASE_8_RETIRED = (
     "Wherever this document or the kernel speaks",
     "imports it to deploy software on it",
     "by their type in the packages the charter names, not by",
     "rule keep their content",
+    "defines no relation for that yet",
+    "They do not check which kind holds an element, where an ECU is declared, or what a package imports.",
 )
 
 

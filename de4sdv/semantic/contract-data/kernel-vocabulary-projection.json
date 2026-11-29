@@ -12,6 +12,7 @@
       "AssuranceClaim",
       "Baseline",
       "CommonCapability",
+      "ComputeNodeAllocationElement",
       "ConfiguredProduct",
       "DerivationRule",
       "DerivedVariation",
@@ -37,6 +38,7 @@
       "RegulatorySource",
       "RegulatorySourceAssociation",
       "RequiredTraceChain",
+      "SoftwareToNodeAssignment",
       "Stakeholder",
       "TraceLink",
       "UnassignedBindingTime",
@@ -339,6 +341,39 @@
           ]
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "ComputeNodeAllocationElement",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Hardware compute node (ECU or controller) that software may be assigned to in phase 8. Declared in an E/E realization package (PhysicalEERealization), never in a software realization (PhysicalSoftwareRealization). Typing alone asserts no software assignment, deployment, execution or compliance.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "part def ComputeNodeAllocationElement",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "part def ComputeNodeAllocationElement"
+        },
+        "ontology_relations": {
+          "sub_class_of": null,
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
       },
       "support": "vocabulary-only",
       "traversal": false,
@@ -1145,6 +1180,39 @@
           "disjoint_with": []
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "SoftwareToNodeAssignment",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Assigns a physical/software realization element (source) to a compute node (target) declared in an E/E realization. Distinct from importing the node, which only grants visibility to refer to it. Responsibility/placement structure only: no deployment, execution, runtime scheduling, safety isolation or compliance claim; deployedTo stays retired.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "allocation def SoftwareToNodeAssignment",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "allocation def SoftwareToNodeAssignment"
+        },
+        "ontology_relations": {
+          "sub_class_of": null,
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
       },
       "support": "vocabulary-only",
       "traversal": false,

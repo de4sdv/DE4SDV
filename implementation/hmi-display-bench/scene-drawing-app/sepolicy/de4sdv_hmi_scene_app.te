@@ -1,0 +1,11 @@
+# DE4SDV INC-HMI-001, the HMI display bench: SELinux policy for SceneDrawingApplication on IVI.
+# Draft, bench-only, not yet validated.
+# Mirrors display_safety's service/ivi/sepolicy/product/private/sdv_ds_driverui_app.te.
+
+type de4sdv_hmi_scene_app, domain, coredomain;
+app_domain(de4sdv_hmi_scene_app)
+net_domain(de4sdv_hmi_scene_app)
+
+# Allow access to standard Android app services and SDV Gateway client IPC.
+allow de4sdv_hmi_scene_app app_api_service:service_manager find;
+sdv_gateway_client_domain(de4sdv_hmi_scene_app)

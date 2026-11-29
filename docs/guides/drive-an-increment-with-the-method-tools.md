@@ -273,6 +273,39 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   `attribute speed_kmh : Vehicle_Speed;` in the payload); VSS typing is read
   at a port, never at an element, and text naming a VSS path is no VSS
   typing.
+- **Compute-node placement and software-to-node assignment (phase 8).**
+  Compute nodes (ECUs and controllers) are typed by
+  `ComputeNodeAllocationElement` (`DE4SDV_TraceVocabulary`) and counted at any
+  depth in the charter's packages (plus the targets of the increment's own
+  `SoftwareToNodeAssignment` allocations); parameters, ends and
+  `ReferenceSubsetting` references are excluded. Three blocking checks and one
+  advisory check judge them (owner decision of 2026-11-28):
+  `computeNodeDeclaredInEERealization` requires each compute node to be
+  declared in a package whose name ends in `PhysicalEERealization` (never in
+  `PhysicalSoftwareRealization`); `computeNodeDeclaredOnce` refuses a second
+  declaration of the same compute node; `softwareToNodeAssignmentValid`
+  requires each `SoftwareToNodeAssignment` allocation to assign a
+  `PhysicalAllocationElement` source to a distinct
+  `ComputeNodeAllocationElement` target declared in a `PhysicalEERealization`
+  package; and advisory `computeNodeHasSoftwareAssignment`
+  (`computeNodeSoftwareAssignment`) tells import visibility ("can refer to",
+  `NamespaceImport` / `MembershipImport`) apart from explicit software
+  assignment ("is assigned to", `SoftwareToNodeAssignment`), reporting untyped
+  allocations and plain dependencies as near misses. Phase 8 packages merged
+  before this rule declare no `ComputeNodeAllocationElement` or
+  `SoftwareToNodeAssignment`, so the `[0..*]` parameters have zero subjects
+  and those packages are not reported. `deployedTo` stays retired. So:
+
+  ```sysml
+  private import DE4SDV_TraceVocabulary::*;
+  // in DE4SDV_<Subject>PhysicalEERealization:
+  part def <ComputeNode> :> ComputeNodeAllocationElement;
+  part <computeNode> : <ComputeNode>;
+  // in DE4SDV_<Subject>PhysicalSoftwareRealization:
+  private import DE4SDV_<Subject>PhysicalEERealization::*;
+  allocation <assignment> : SoftwareToNodeAssignment
+    allocate <physicalElement> to <computeNode>;
+  ```
 - **Concerns (phase 1).** At least one concern the increment's packages own
   is not typed by `IncrementBoundaryConcern` or a specialization of it
   (registry check `nonBoundaryConcernPresent`, reported as

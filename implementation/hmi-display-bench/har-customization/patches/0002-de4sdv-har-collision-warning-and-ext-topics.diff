@@ -1,0 +1,480 @@
+diff --git a/reference/harry-app-core/src/state/actions.rs b/reference/harry-app-core/src/state/actions.rs
+index cbbb2cf..8df0cf5 100644
+--- a/reference/harry-app-core/src/state/actions.rs
++++ b/reference/harry-app-core/src/state/actions.rs
+@@ -224,6 +224,36 @@ impl VehicleState {
+     fn set_oil_pressure(&mut self, value: bool) {
+         self.telltales.oil_pressure = value;
+     }
++
++    fn set_collision_warning(
++        &mut self,
++        value: bool,
++        side_effects: &mut Vec<SideEffects<CustomSideEffects>>,
++    ) {
++        let rising = value && !self.telltales.collision_warning;
++        self.telltales.collision_warning = value;
++        self.update_alerts(ActiveAlert::CollisionWarning, value);
++        if rising {
++            side_effects.push(SideEffects::Custom(CustomSideEffects::ChimeWithBehaviors(
++                AudioBus::Default,
++                AppAudioAsset::Alert,
++                AudioStreamBehaviors {
++                    priority: 20,
++                    effects: StreamEffects {
++                        fade_in: Some(Duration::from_millis(20)),
++                        fade_out: Some(Duration::from_millis(50)),
++                        ..StreamEffects::default()
++                    },
++                    ..AudioStreamBehaviors::default()
++                },
++            )));
++        }
++    }
++
++    fn set_warning_unavailable(&mut self, value: bool) {
++        self.telltales.warning_unavailable = value;
++        self.update_alerts(ActiveAlert::WarningUnavailable, value);
++    }
+ }
+ 
+ impl StateAction<State, CustomSideEffects> for CommunicationData<AndroidData> {
+@@ -652,6 +682,12 @@ impl StateAction<State, CustomSideEffects> for CustomActions {
+                                 state.vehicle.set_turn_signal_left(value);
+                                 state.vehicle.set_turn_signal_right(value);
+                             }
++                            Telltale::CollisionWarning => {
++                                state.vehicle.set_collision_warning(value, side_effects);
++                            }
++                            Telltale::WarningUnavailable => {
++                                state.vehicle.set_warning_unavailable(value);
++                            }
+                         }
+                     }
+                     PublishVehicleDataRequest::CurrentGear(current_gear) => {
+diff --git a/reference/harry-app-core/src/state/app_state.rs b/reference/harry-app-core/src/state/app_state.rs
+index 618a830..363b4c6 100644
+--- a/reference/harry-app-core/src/state/app_state.rs
++++ b/reference/harry-app-core/src/state/app_state.rs
+@@ -51,18 +51,24 @@ pub struct State {
+     pub container_size: HashMap<DisplayId, ContainerSize>,
+ }
+ 
+-/// Represents an active alert.
++/// Represents an active alert (variant order defines BTreeSet precedence: highest first).
+ #[derive(Debug, Hash, Eq, PartialEq, Copy, Clone, Ord, PartialOrd)]
+ pub enum ActiveAlert {
++    /// Imminent forward-collision warning (highest priority).
++    CollisionWarning,
++    /// Collision-warning path unavailable.
++    WarningUnavailable,
+     /// The tire pressure is low.
+     LowTirePressure,
+ }
+ 
+ impl ActiveAlert {
+-    /// Returns the priority of the alert.
++    /// Returns the priority of the alert (0 is highest).
+     pub fn priority(&self) -> u32 {
+         match &self {
+-            ActiveAlert::LowTirePressure => 1,
++            ActiveAlert::CollisionWarning => 0,
++            ActiveAlert::WarningUnavailable => 1,
++            ActiveAlert::LowTirePressure => 2,
+         }
+     }
+ }
+@@ -406,6 +412,10 @@ pub struct Telltales {
+     pub speed_limit: i32,
+     /// The emergency light telltale.
+     pub emergency_light: bool,
++    /// Forward-collision warning active.
++    pub collision_warning: bool,
++    /// Collision-warning availability lost.
++    pub warning_unavailable: bool,
+ }
+ 
+ impl Telltales {
+@@ -449,6 +459,8 @@ impl Default for Telltales {
+             speed_limit_displayed: true,
+             speed_limit: 65i32,
+             emergency_light: false,
++            collision_warning: false,
++            warning_unavailable: false,
+         }
+     }
+ }
+@@ -494,8 +506,8 @@ impl VehicleState {
+                 self.active_alerts.insert(alert_type);
+             }
+         } else {
+-            // Remove anything that equals the given alert type.
+-            self.active_alerts.retain(|item| !matches!(item, _alert_type));
++            // Remove only the given alert type so sibling alerts remain active.
++            self.active_alerts.remove(&alert_type);
+         }
+         // Update the current active alert.
+         self.current_alert.update(self.active_alerts.iter().next().cloned());
+diff --git a/reference/harry-app-core/src/test_log.rs b/reference/harry-app-core/src/test_log.rs
+index 76b97ab..9637514 100644
+--- a/reference/harry-app-core/src/test_log.rs
++++ b/reference/harry-app-core/src/test_log.rs
+@@ -136,6 +136,12 @@ impl TestLog {
+                         TestLog::info(&"turn_signal_left".to_string(), &value, &"processed");
+                         TestLog::info(&"turn_signal_right".to_string(), &value, &"processed");
+                     }
++                    Telltale::CollisionWarning => {
++                        TestLog::info(&"collision_warning".to_string(), &value, &"processed");
++                    }
++                    Telltale::WarningUnavailable => {
++                        TestLog::info(&"warning_unavailable".to_string(), &value, &"processed");
++                    }
+                 }
+             }
+             PublishVehicleDataRequest::CurrentGear(current_gear) => match current_gear.topic {
+diff --git a/reference/harry-app-core/src/ui/presenter.rs b/reference/harry-app-core/src/ui/presenter.rs
+index fc273cf..63bf9e1 100644
+--- a/reference/harry-app-core/src/ui/presenter.rs
++++ b/reference/harry-app-core/src/ui/presenter.rs
+@@ -325,25 +325,30 @@ impl Presenter<State, UiModel> for UiModelPresenter {
+                     NotificationVariant::None
+                 } else {
+                     match active_alert {
++                        ActiveAlert::CollisionWarning => NotificationVariant::Emergency,
++                        ActiveAlert::WarningUnavailable => NotificationVariant::Warning,
+                         ActiveAlert::LowTirePressure => NotificationVariant::Warning,
+                     }
+                 };
+ 
+-                // Request to cancel it after a while.
+-                let alert_timeout_guard = state.timer.send_action_delayed(
+-                    || {
+-                        Actions::CustomAction(CustomActions::CancelAlert(
+-                            ActiveAlert::LowTirePressure,
+-                        ))
+-                    },
+-                    Duration::from_secs(5),
+-                );
+-
+-                // Save the new guard so the request is not canceled immediately.
+-                // The old guard will go out of scope after returning from this block,
+-                // canceling any pending requests.
+-                let _previous_guard =
+-                    model.notification.pending_request.replace(alert_timeout_guard);
++                // Safety alerts stay latched until explicitly cleared; only LowTirePressure auto-dismisses.
++                match active_alert {
++                    ActiveAlert::LowTirePressure => {
++                        let alert_timeout_guard = state.timer.send_action_delayed(
++                            || {
++                                Actions::CustomAction(CustomActions::CancelAlert(
++                                    ActiveAlert::LowTirePressure,
++                                ))
++                            },
++                            Duration::from_secs(5),
++                        );
++                        let _previous_guard =
++                            model.notification.pending_request.replace(alert_timeout_guard);
++                    }
++                    ActiveAlert::CollisionWarning | ActiveAlert::WarningUnavailable => {
++                        let _previous_guard = model.notification.pending_request.take();
++                    }
++                }
+             } else {
+                 model.notification.variant = NotificationVariant::None;
+             };
+diff --git a/reference/harry-control-api/src/vehicle_data.rs b/reference/harry-control-api/src/vehicle_data.rs
+index 8308389..c9cfc46 100644
+--- a/reference/harry-control-api/src/vehicle_data.rs
++++ b/reference/harry-control-api/src/vehicle_data.rs
+@@ -85,6 +85,10 @@ pub enum Telltale {
+     SpeedLimitDisplayed = 20,
+     /// The emergency light telltale.
+     EmergencyLight = 22,
++    /// The forward-collision warning alert.
++    CollisionWarning = 23,
++    /// The collision-warning unavailable alert.
++    WarningUnavailable = 24,
+ }
+ 
+ /// The status of the telltale.
+diff --git a/reference/harry-grpcio-server/src/clients/vehicle_data_client.rs b/reference/harry-grpcio-server/src/clients/vehicle_data_client.rs
+index 7458658..9c89170 100644
+--- a/reference/harry-grpcio-server/src/clients/vehicle_data_client.rs
++++ b/reference/harry-grpcio-server/src/clients/vehicle_data_client.rs
+@@ -244,6 +244,20 @@ impl VehicleDataCallback for VehicleDataGrpcioClient {
+                                 >::EMERGENCY_LIGHT,
+                             )
+                         }
++                        harry_control_api::vehicle_data::Telltale::CollisionWarning => {
++                            get_topic_name(
++                                PublisherDescriptors::<
++                                    oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus,
++                                >::COLLISION_WARNING,
++                            )
++                        }
++                        harry_control_api::vehicle_data::Telltale::WarningUnavailable => {
++                            get_topic_name(
++                                PublisherDescriptors::<
++                                    oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus,
++                                >::WARNING_UNAVAILABLE,
++                            )
++                        }
+                     },
+                     status: MessageField::some(GrpcTellTaleStatus {
+                         alert: req.status.alert,
+diff --git a/reference/harry-grpcio-server/src/legacy_vehicle_data_service.rs b/reference/harry-grpcio-server/src/legacy_vehicle_data_service.rs
+index 1875d35..3bd328c 100644
+--- a/reference/harry-grpcio-server/src/legacy_vehicle_data_service.rs
++++ b/reference/harry-grpcio-server/src/legacy_vehicle_data_service.rs
+@@ -130,6 +130,8 @@ fn convert_to_new_api(data_point: VehicleDataType) -> Option<PublishVehicleDataR
+                 "speed_limit_displayed" => Telltale::SpeedLimitDisplayed,
+                 "charging_failure" => Telltale::ChargingFailure,
+                 "oil_pressure" => Telltale::OilPressure,
++                "collision_warning" => Telltale::CollisionWarning,
++                "warning_unavailable" => Telltale::WarningUnavailable,
+                 name => {
+                     log::warn!("No telltale found for {}", name);
+                     return None;
+diff --git a/reference/harry-grpcio-server/src/vehicle_data_service.rs b/reference/harry-grpcio-server/src/vehicle_data_service.rs
+index 9a47bcc..7f12be7 100644
+--- a/reference/harry-grpcio-server/src/vehicle_data_service.rs
++++ b/reference/harry-grpcio-server/src/vehicle_data_service.rs
+@@ -189,6 +189,8 @@ impl<DataCallbackType: DataCallback + Clone + Send + Sync + 'static> SdvVehicleD
+                 PublisherDescriptors::<oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus>::MAX_SPEED_DISPLAYED => harry_control_api::vehicle_data::Telltale::MaxSpeedDisplayed,
+                 PublisherDescriptors::<oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus>::SPEED_LIMIT_DISPLAYED => harry_control_api::vehicle_data::Telltale::SpeedLimitDisplayed,
+                 PublisherDescriptors::<oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus>::EMERGENCY_LIGHT => harry_control_api::vehicle_data::Telltale::EmergencyLight,
++                PublisherDescriptors::<oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus>::COLLISION_WARNING => harry_control_api::vehicle_data::Telltale::CollisionWarning,
++                PublisherDescriptors::<oem_harry_vehicle_messages_catalog_v1::vehicledata::TellTaleStatus>::WARNING_UNAVAILABLE => harry_control_api::vehicle_data::Telltale::WarningUnavailable,
+             );
+ 
+             let Some(topic) = topic else {
+diff --git a/reference/harry-tonic-server/src/client/vehicle_data_client.rs b/reference/harry-tonic-server/src/client/vehicle_data_client.rs
+index 0450485..0ee453a 100644
+--- a/reference/harry-tonic-server/src/client/vehicle_data_client.rs
++++ b/reference/harry-tonic-server/src/client/vehicle_data_client.rs
+@@ -125,6 +125,12 @@ impl VehicleDataCallback for VehicleDataClient {
+                                 harry_control_api::vehicle_data::Telltale::EmergencyLight => {
+                                     topics::EMERGENCY_LIGHT
+                                 }
++                                harry_control_api::vehicle_data::Telltale::CollisionWarning => {
++                                    topics::COLLISION_WARNING
++                                }
++                                harry_control_api::vehicle_data::Telltale::WarningUnavailable => {
++                                    topics::WARNING_UNAVAILABLE
++                                }
+                             }
+                             .to_string(),
+                             status: Some(TellTaleStatus { alert: req.status.alert }),
+diff --git a/reference/harry-tonic-server/src/vehicle_data_service.rs b/reference/harry-tonic-server/src/vehicle_data_service.rs
+index d5987bf..ec56b44 100644
+--- a/reference/harry-tonic-server/src/vehicle_data_service.rs
++++ b/reference/harry-tonic-server/src/vehicle_data_service.rs
+@@ -114,6 +114,8 @@ impl<DataCallbackType: DataCallback + Send + 'static> SdvVehicleDataGrpc
+             Variant::MAX_SPEED_DISPLAYED => harry_control_api::vehicle_data::Telltale::MaxSpeedDisplayed,
+             Variant::SPEED_LIMIT_DISPLAYED => harry_control_api::vehicle_data::Telltale::SpeedLimitDisplayed,
+             Variant::EMERGENCY_LIGHT => harry_control_api::vehicle_data::Telltale::EmergencyLight,
++            Variant::COLLISION_WARNING => harry_control_api::vehicle_data::Telltale::CollisionWarning,
++            Variant::WARNING_UNAVAILABLE => harry_control_api::vehicle_data::Telltale::WarningUnavailable,
+         ).ok_or_else(|| Status::invalid_argument("Unknown topic"))?;
+         let alert =
+             req.status.ok_or_else(|| Status::invalid_argument("No alert was specified"))?.alert;
+@@ -160,6 +162,12 @@ impl<DataCallbackType: DataCallback + Send + 'static> SdvVehicleDataGrpc
+                 Telltale::EmergencyLight => {
+                     harry_control_api::vehicle_data::Telltale::EmergencyLight
+                 }
++                Telltale::CollisionWarning => {
++                    harry_control_api::vehicle_data::Telltale::CollisionWarning
++                }
++                Telltale::WarningUnavailable => {
++                    harry_control_api::vehicle_data::Telltale::WarningUnavailable
++                }
+             },
+             status: harry_control_api::vehicle_data::TellTaleStatus { alert },
+         })) {
+diff --git a/service/har-sdv-service/src/integrations_v1.rs b/service/har-sdv-service/src/integrations_v1.rs
+index d4e2e39..b18cd5e 100644
+--- a/service/har-sdv-service/src/integrations_v1.rs
++++ b/service/har-sdv-service/src/integrations_v1.rs
+@@ -47,6 +47,10 @@ pub fn create_topic_map() -> HashMapTopicMapper {
+     map.add("TellTaleStatus.ENGINE_TEMP", "engine_temp");
+     map.add("TellTaleStatus.AIRBAG", "airbag");
+     map.add("TellTaleStatus.EMERGENCY_LIGHT", "emergency_light");
++    map.add("TellTaleStatus.COLLISION_WARNING", "collision_warning");
++    map.add("TellTaleStatus.COLLISION_WARNING_EXT", "collision_warning");
++    map.add("TellTaleStatus.WARNING_UNAVAILABLE", "warning_unavailable");
++    map.add("TellTaleStatus.WARNING_UNAVAILABLE_EXT", "warning_unavailable");
+     map.add("TellTaleStatus.ABS", "abs");
+     map.add("TellTaleStatus.HIBEAM", "hibeam");
+     map.add("TellTaleStatus.TURN_SIGNAL_RIGHT", "turn_signal_right");
+diff --git a/service/har-sdv-service/src/observe.rs b/service/har-sdv-service/src/observe.rs
+index 60ac77e..53853d9 100644
+--- a/service/har-sdv-service/src/observe.rs
++++ b/service/har-sdv-service/src/observe.rs
+@@ -82,10 +82,41 @@ pub async fn start_monitoring_all_data(
+     .await?;
+ 
+     // Start monitoring tell tales and convert them to HarMessage
++    let telltale_variants: &[&Variant<TellTaleStatus>] = match use_ext_variants {
++        true => &[
++            SubscriberDescriptors::<TellTaleStatus>::COLLISION_WARNING_EXT,
++            SubscriberDescriptors::<TellTaleStatus>::WARNING_UNAVAILABLE_EXT,
++        ],
++        false => &[
++            SubscriberDescriptors::<TellTaleStatus>::OIL_PRESSURE,
++            SubscriberDescriptors::<TellTaleStatus>::ENGINE_TEMP,
++            SubscriberDescriptors::<TellTaleStatus>::CHECK_ENGINE,
++            SubscriberDescriptors::<TellTaleStatus>::CHARGING_FAILURE,
++            SubscriberDescriptors::<TellTaleStatus>::SEATBELT_DRIVER,
++            SubscriberDescriptors::<TellTaleStatus>::SEATBELT_PASSENGER,
++            SubscriberDescriptors::<TellTaleStatus>::LOW_TIRE_PRESSURE,
++            SubscriberDescriptors::<TellTaleStatus>::AIRBAG,
++            SubscriberDescriptors::<TellTaleStatus>::ABS,
++            SubscriberDescriptors::<TellTaleStatus>::BRAKE,
++            SubscriberDescriptors::<TellTaleStatus>::TRACTION,
++            SubscriberDescriptors::<TellTaleStatus>::FOG_LIGHTS,
++            SubscriberDescriptors::<TellTaleStatus>::PARK_LIGHTS,
++            SubscriberDescriptors::<TellTaleStatus>::HIBEAM,
++            SubscriberDescriptors::<TellTaleStatus>::LOWBEAM,
++            SubscriberDescriptors::<TellTaleStatus>::TURN_SIGNAL_LEFT,
++            SubscriberDescriptors::<TellTaleStatus>::TURN_SIGNAL_RIGHT,
++            SubscriberDescriptors::<TellTaleStatus>::ADAS,
++            SubscriberDescriptors::<TellTaleStatus>::MAX_SPEED_DISPLAYED,
++            SubscriberDescriptors::<TellTaleStatus>::SPEED_LIMIT_DISPLAYED,
++            SubscriberDescriptors::<TellTaleStatus>::EMERGENCY_LIGHT,
++            SubscriberDescriptors::<TellTaleStatus>::COLLISION_WARNING,
++            SubscriberDescriptors::<TellTaleStatus>::WARNING_UNAVAILABLE,
++        ],
++    };
+     start_monitoring_units(
+         retry_delay,
+         comms.clone(),
+-        SubscriberDescriptors::<TellTaleStatus>::ALL_VARIANTS,
++        telltale_variants,
+         &mut subscriptions,
+         &|in_message: TellTaleStatus, variant| {
+             HarMessage::TellTaleStatus(telltale_status_to_string(variant), in_message.alert)
+diff --git a/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_service/acl.textproto b/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_service/acl.textproto
+index 62b401b..bc43b25 100644
+--- a/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_service/acl.textproto
++++ b/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_service/acl.textproto
+@@ -60,6 +60,10 @@ subscriber {
+   topic: "com-sdv-google-display-safety-tell-tale-status-max-speed-displayed"
+   topic: "com-sdv-google-display-safety-tell-tale-status-speed-limit-displayed"
+   topic: "com-sdv-google-display-safety-tell-tale-status-emergency-light"
++  topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning"
++  topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
++  topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable"
++  topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+ }
+ 
+ subscriber {
+diff --git a/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_vehicle_data_publisher/acl.textproto b/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_vehicle_data_publisher/acl.textproto
+index 738c06c..4017a92 100644
+--- a/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_vehicle_data_publisher/acl.textproto
++++ b/service/product/har_sdv_service_bundle_apex/acl_configs/har_sdv_vehicle_data_publisher/acl.textproto
+@@ -54,6 +54,10 @@ publisher {
+   topic: "com-sdv-google-display-safety-tell-tale-status-max-speed-displayed"
+   topic: "com-sdv-google-display-safety-tell-tale-status-speed-limit-displayed"
+   topic: "com-sdv-google-display-safety-tell-tale-status-emergency-light"
++  topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning"
++  topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
++  topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable"
++  topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+ }
+ 
+ publisher {
+@@ -100,6 +104,7 @@ unit_types {
+ unit_types {
+   name: "TellTaleStatus"
+   acl_names: "VehicleDataPublisher"
++  acl_names: "SomeIpBrokerPublisher"
+ }
+ 
+ unit_types {
+@@ -228,6 +233,26 @@ service_units {
+   acl_names: "VehicleDataClients"
+ }
+ 
++service_units {
++  name: "com-sdv-google-display-safety-tell-tale-status-collision-warning"
++  acl_names: "VehicleDataClients"
++}
++
++service_units {
++  name: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
++  acl_names: "VehicleDataClients"
++}
++
++service_units {
++  name: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable"
++  acl_names: "VehicleDataClients"
++}
++
++service_units {
++  name: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
++  acl_names: "VehicleDataClients"
++}
++
+ service_units {
+   name: "com-sdv-google-display-safety-tire-pressure-front-left"
+   acl_names: "VehicleDataClients"
+diff --git a/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl b/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl
+index 505bba7..82f3e39 100644
+--- a/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl
++++ b/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl
+@@ -58,6 +58,8 @@ sdv_service_bundle {
+         topic: "max-speed-displayed"
+         topic: "speed-limit-displayed"
+         topic: "emergency-light"
++        topic: "collision-warning"
++        topic: "warning-unavailable"
+         capacity: 10
+     }
+ 
+@@ -123,6 +125,10 @@ sdv_service_bundle {
+         topic: "max-speed-displayed"
+         topic: "speed-limit-displayed"
+         topic: "emergency-light"
++        topic: "collision-warning"
++        topic: "collision-warning-ext"
++        topic: "warning-unavailable"
++        topic: "warning-unavailable-ext"
+     }
+ 
+     subscriber {
+diff --git a/service/vehicledata/vehicledata_publisher_service/src/lib.rs b/service/vehicledata/vehicledata_publisher_service/src/lib.rs
+index 01c93c6..b3c5b35 100644
+--- a/service/vehicledata/vehicledata_publisher_service/src/lib.rs
++++ b/service/vehicledata/vehicledata_publisher_service/src/lib.rs
+@@ -283,6 +283,18 @@ impl AsyncServiceBundleLauncher for HarSdvVehicleDataPublisher {
+             PublisherDescriptors::<TellTaleStatus>::EMERGENCY_LIGHT,
+         )
+         .await?;
++        Self::map_publisher(
++            &mut telltale_map,
++            self.comms.as_ref(),
++            PublisherDescriptors::<TellTaleStatus>::COLLISION_WARNING,
++        )
++        .await?;
++        Self::map_publisher(
++            &mut telltale_map,
++            self.comms.as_ref(),
++            PublisherDescriptors::<TellTaleStatus>::WARNING_UNAVAILABLE,
++        )
++        .await?;
+ 
+         let mut speed_map = std::collections::HashMap::new();
+         Self::map_publisher(
+diff --git a/utils/harry-rpc-client/src/main.rs b/utils/harry-rpc-client/src/main.rs
+index f718031..568fc6c 100644
+--- a/utils/harry-rpc-client/src/main.rs
++++ b/utils/harry-rpc-client/src/main.rs
+@@ -196,6 +196,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
+                 "MaxSpeedDisplayed" => Telltale::MaxSpeedDisplayed,
+                 "SpeedLimitDisplayed" => Telltale::SpeedLimitDisplayed,
+                 "EmergencyLight" => Telltale::EmergencyLight,
++                "CollisionWarning" => Telltale::CollisionWarning,
++                "WarningUnavailable" => Telltale::WarningUnavailable,
+                 _ => {
+                     return Err(format!("Invalid telltale: {telltale}").into());
+                 }
