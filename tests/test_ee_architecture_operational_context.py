@@ -396,7 +396,9 @@ def test_the_guide_has_a_phase_two_section():
     guide = GUIDE.read_text(encoding="utf-8")
     assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
             "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, "
-            "Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**") in _flat(guide)
+            "Phase 7 logical architecture and Phase 8 physical E/E and software realization, proposal.**") in \
+        _flat(guide)
+    assert "Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**" not in _flat(guide)
     assert "Phase 6 functional architecture and Phase 7 logical architecture, proposal.**" not in _flat(guide)
     assert "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**" not in _flat(guide)
     assert guide.index("## Concerns (Phase 1)") < guide.index("## Operational context and story (Phase 2)") \
@@ -435,8 +437,9 @@ def test_the_guide_names_the_next_obligation_after_phase_two():
                    "its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
                    "with a prompt for review.",
                    "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go "
-                   "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7 and "
-                   "on 2026-11-26 to go on with Phase 8 in three pull requests.",
+                   "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
+                   "on 2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend "
+                   "Phases 6 to 8 for startup identity readback and author the software realization of Phase 8.",
                    "The testbed with its readiness probe waits for a further decision of the owner."):
         assert phrase in flat, phrase
     assert "The next model obligation is **Phase 4**" not in flat
