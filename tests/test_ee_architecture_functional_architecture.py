@@ -78,25 +78,32 @@ FUNCTIONS = {
     "applyDrivingCommand": "EEApplyDrivingCommand",
 }
 
-#: The item the functions exchange inside the network; the boundary items are phase 2's.
-INTERNAL_ITEMS = {"EENetworkIdentityRecord"}
+#: The items the functions exchange inside the network; the boundary items are phase 2's.
+INTERNAL_ITEMS = {"EENetworkIdentityRecord", "EEElementIdentityReport"}
 
 #: Each function definition -> its parameters (direction, name, item type), in order.
 FUNCTION_PARAMETERS = {
-    "EERecordNetworkIdentity": [("out", "identityRecord", "EENetworkIdentityRecord")],
+    "EERecordNetworkIdentity": [("in", "carrierIdentityReport", "EEElementIdentityReport"),
+                                ("in", "actuationIdentityReport", "EEElementIdentityReport"),
+                                ("out", "identityRecord", "EENetworkIdentityRecord")],
     "EETakeDrivingCommand": [("in", "drivingCommand", "DrivingCommand"), ("out", "takenCommand", "DrivingCommand")],
-    "EECarryDrivingCommand": [("in", "takenCommand", "DrivingCommand"), ("out", "carriedCommand", "DrivingCommand")],
-    "EECheckDrivingCommand": [("in", "carriedCommand", "DrivingCommand"), ("out", "validCommand", "DrivingCommand")],
+    "EECarryDrivingCommand": [("in", "takenCommand", "DrivingCommand"), ("out", "carriedCommand", "DrivingCommand"),
+                              ("out", "carrierIdentityReport", "EEElementIdentityReport")],
+    "EECheckDrivingCommand": [("in", "carriedCommand", "DrivingCommand"), ("out", "validCommand", "DrivingCommand"),
+                              ("out", "actuationIdentityReport", "EEElementIdentityReport")],
     "EEApplyDrivingCommand": [("in", "validCommand", "DrivingCommand"), ("out", "appliedCommand", "DrivingCommand")],
 }
 
 #: The flow's own parameters: the phase 2 items crossing the boundary of the network.
 FLOW_PARAMETERS = [("in", "drivingCommand", "DrivingCommand"), ("out", "appliedCommand", "DrivingCommand")]
 
-#: Item flows between the functions (source, target), in order: the command as taken, carried and checked.
+#: Item flows between the functions (source, target), in order: the command as taken, carried and checked, and the
+#: startup identity reports from carriage and check into recordNetworkIdentity.
 FLOWS = [
     ("takeDrivingCommand.takenCommand", "carryDrivingCommand.takenCommand"),
+    ("carryDrivingCommand.carrierIdentityReport", "recordNetworkIdentity.carrierIdentityReport"),
     ("carryDrivingCommand.carriedCommand", "checkDrivingCommand.carriedCommand"),
+    ("checkDrivingCommand.actuationIdentityReport", "recordNetworkIdentity.actuationIdentityReport"),
     ("checkDrivingCommand.validCommand", "applyDrivingCommand.validCommand"),
 ]
 #: The network identity is recorded before the network takes the first driving command of each run.
@@ -338,6 +345,10 @@ HEADER_PARAGRAPHS = [
     "the driving command of phase 2 and the item that the driver-assistance increment defines for it. No vehicle "
     "signal specification is imported or used anywhere in this package: the interface items are conceptual, their "
     "quantities are ISQ quantity values, and the signal typing of an interface starts in phase 8.",
+    "By the startup identity readback decision of 2026-11-29, recordNetworkIdentity takes startup identity reports "
+    "(EEElementIdentityReport) from carryDrivingCommand and checkDrivingCommand before the vehicle network takes the "
+    "first driving command of each run, so the network identity record covers every element of the run without adding "
+    "a function or changing the boundary of the vehicle network.",
 ]
 #: The header sentence that leaves REQ-EE-001 and REQ-EE-003 to phases 7 and 8.
 LEFT_SENTENCES = (
@@ -349,9 +360,10 @@ LEFT_SENTENCES = (
 
 FUNCTION_DOCS = {
     "EERecordNetworkIdentity": (
-        "Records the network identity of the vehicle network before it takes the first driving command of each run, so "
-        "that each verdict binds the route, the commit with its difference, the configuration and the settings that "
-        "ran."),
+        "Records the network identity of the vehicle network before it takes the first driving command of each run, "
+        "taking the startup identity reports of the carrying element and of the actuation ECU (the startup identity "
+        "readback decision of 2026-11-29), so that each verdict binds the route, the commit with its difference, the "
+        "configuration and the settings that ran."),
     "EETakeDrivingCommand": (
         "Takes each driving command at the boundary interface as the Eclipse S-CORE path gives it there, at the "
         "simulation time at which the path gives it, and takes driving commands from nowhere else."),
@@ -359,12 +371,16 @@ FUNCTION_DOCS = {
         "Carries each driving command taken at the boundary interface to the actuation ECU, once, in its order and "
         "with each part as the path gave it, and hands its detection parts on as it received them, computing none of "
         "them anew. In a run without a fault each command reaches the actuation ECU within 50 ms of simulation time "
-        "after it is taken. Around a fault it goes on carrying each command that the fault does not affect."),
+        "after it is taken. Around a fault it goes on carrying each command that the fault does not affect. Before "
+        "the first driving command of a run is taken, it gives its startup identity report to recordNetworkIdentity "
+        "(the startup identity readback decision of 2026-11-29)."),
     "EECheckDrivingCommand": (
         "Decides, by the term valid driving command, whether each driving command that reaches the actuation ECU is "
         "valid: its check value, its sequence count against the reference count, and its issue time against the "
         "simulation time at which it reaches the actuation ECU. It passes each valid command on to be applied, and "
-        "nothing in place of an invalid one."),
+        "nothing in place of an invalid one. Before the first driving command of a run is taken, it gives the "
+        "actuation ECU's startup identity report to recordNetworkIdentity (the startup identity readback decision of "
+        "2026-11-29)."),
     "EEApplyDrivingCommand": (
         "Applies each valid driving command at the actuation ECU when it reaches it, and gives the vehicle the "
         "steering angle and the acceleration of the last valid command that it applied, and nothing before the first. "
@@ -373,9 +389,16 @@ FUNCTION_DOCS = {
         "reaches it after that, and gives the vehicle the stop response on the same output, from no later than 300 ms "
         "of simulation time after that last valid command or the start of the run until the run ends."),
 }
-ITEM_DOCS = {"EENetworkIdentityRecord": (
-    "The record of the network identity of one run, by the term network identity, made before the vehicle network "
-    "takes the first driving command of the run.")}
+ITEM_DOCS = {
+    "EENetworkIdentityRecord": (
+        "The record of the network identity of one run, by the term network identity, made before the vehicle network "
+        "takes the first driving command of the run."),
+    "EEElementIdentityReport": (
+        "The startup identity report of an element of the vehicle network, sent to recordNetworkIdentity before the "
+        "vehicle network takes the first driving command of a run (the startup identity readback decision of "
+        "2026-11-29). It carries the build and configuration identity of that element for the run's network identity "
+        "record and is no vehicle signal."),
+}
 CONTEXT_ROOT_DOC = (
     "A behavior of a context element of phase 2 while the vehicle network operates. It is outside the scope of the "
     "vehicle network: the network does not provide it and no requirement of phase 5 is allocated to it.")
@@ -395,7 +418,8 @@ FLOW_DOC = (
     "Eclipse S-CORE path at the boundary interface, and what the actuation ECU gives goes to the vehicle: the steering "
     "angle and the acceleration of the last valid driving command, or the stop response. Only what applyDrivingCommand "
     "gives leaves the network. The network identity is recorded before the network takes the first driving command of "
-    "each run.")
+    "each run, from the startup identity reports of carryDrivingCommand and checkDrivingCommand (the startup identity "
+    "readback decision of 2026-11-29).")
 PARTICIPANT_DOCS = {
     "commandSource": (
         "The command source of phase 2: gives each driving command."),
@@ -552,6 +576,10 @@ GUIDE_PARAGRAPHS = [
     "table and the functional interfaces. Left open for Phases 7 and 8: which element checks a command and where each "
     "element takes the simulation time. Left to Phase 8, which chooses the technology: how a zone controller repacks "
     "the command, whether the command fits a CAN frame, and the medium of the direct link.",
+    "By the startup identity readback decision of 2026-11-29, recordNetworkIdentity takes startup identity reports "
+    "(EEElementIdentityReport) from carryDrivingCommand and checkDrivingCommand before the vehicle network takes the "
+    "first driving command of each run, so the network identity record covers every element of the run without adding "
+    "a function or changing the boundary.",
 ]
 
 #: The package's code, every declaration at its own depth (two spaces a level), as `_skeleton` reads it: generated
@@ -574,8 +602,10 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   private import StandardViewDefinitions::*;
   private import SysideViews::**;
   private import Views::*;
-  /* The item the functions exchange inside the vehicle network */
+  /* The items the functions exchange inside the vehicle network */
   item def EENetworkIdentityRecord {
+    doc /*…*/
+  item def EEElementIdentityReport {
     doc /*…*/
   /* The functions of the context elements of phase 2 */
   action def EEContextFunction {
@@ -593,6 +623,8 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   /* Functions */
   action def EERecordNetworkIdentity :> AllocatableFunction {
     doc /*…*/
+    in carrierIdentityReport : EEElementIdentityReport;
+    in actuationIdentityReport : EEElementIdentityReport;
     out identityRecord : EENetworkIdentityRecord;
   action def EETakeDrivingCommand :> AllocatableFunction {
     doc /*…*/
@@ -602,10 +634,12 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     doc /*…*/
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
+    out carrierIdentityReport : EEElementIdentityReport;
   action def EECheckDrivingCommand :> AllocatableFunction {
     doc /*…*/
     in carriedCommand : DrivingCommand;
     out validCommand : DrivingCommand;
+    out actuationIdentityReport : EEElementIdentityReport;
   action def EEApplyDrivingCommand :> AllocatableFunction {
     doc /*…*/
     in validCommand : DrivingCommand;
@@ -616,6 +650,8 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     in item drivingCommand : DrivingCommand;
     out item appliedCommand : DrivingCommand;
     action recordNetworkIdentity : EERecordNetworkIdentity {
+      in carrierIdentityReport;
+      in actuationIdentityReport;
       out identityRecord;
     action takeDrivingCommand : EETakeDrivingCommand {
       in drivingCommand = EEVehicleNetworkFunctionalFlow::drivingCommand;
@@ -624,11 +660,15 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     action carryDrivingCommand : EECarryDrivingCommand {
       in takenCommand;
       out carriedCommand;
+      out carrierIdentityReport;
     flow from takeDrivingCommand.takenCommand to carryDrivingCommand.takenCommand;
+    flow from carryDrivingCommand.carrierIdentityReport to recordNetworkIdentity.carrierIdentityReport;
     action checkDrivingCommand : EECheckDrivingCommand {
       in carriedCommand;
       out validCommand;
+      out actuationIdentityReport;
     flow from carryDrivingCommand.carriedCommand to checkDrivingCommand.carriedCommand;
+    flow from checkDrivingCommand.actuationIdentityReport to recordNetworkIdentity.actuationIdentityReport;
     action applyDrivingCommand : EEApplyDrivingCommand {
       in validCommand;
       out appliedCommand = EEVehicleNetworkFunctionalFlow::appliedCommand;
@@ -1054,14 +1094,18 @@ def test_the_functions_exchange_exactly_three_plain_flows_and_one_succession():
     assert len(re.findall(rf"\b{FLOW}::", body)) == len(BINDINGS)
 
 
-def test_the_network_identity_is_recorded_before_the_first_command_and_exchanges_nothing():
+def test_the_network_identity_is_recorded_before_the_first_command_and_takes_startup_identity_reports():
     body = _flow_body()
-    assert len(re.findall(r"\brecordNetworkIdentity\b", body)) == 2, \
-        "recordNetworkIdentity appears only as its usage and its succession"
-    assert not [flow for flow in FLOWS if "recordNetworkIdentity" in " ".join(flow)]
-    assert "The network identity is recorded before the network takes the first driving command of each run." \
+    assert len(re.findall(r"\brecordNetworkIdentity\b", body)) == 4, \
+        "recordNetworkIdentity appears as its usage, its succession and its two startup identity flows"
+    assert [flow for flow in FLOWS if "recordNetworkIdentity" in " ".join(flow)] == [
+        ("carryDrivingCommand.carrierIdentityReport", "recordNetworkIdentity.carrierIdentityReport"),
+        ("checkDrivingCommand.actuationIdentityReport", "recordNetworkIdentity.actuationIdentityReport"),
+    ]
+    assert "The network identity is recorded before the network takes the first driving command of each run" \
         in _doc(f"action def {FLOW}")
-    assert _doc("item def EENetworkIdentityRecord") == ITEM_DOCS["EENetworkIdentityRecord"]
+    for item_name, doc in ITEM_DOCS.items():
+        assert _doc(f"item def {item_name}") == doc, item_name
 
 
 @pytest.mark.parametrize("definition", sorted(FUNCTION_DOCS))

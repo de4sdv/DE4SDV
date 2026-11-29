@@ -69,10 +69,13 @@ FUNCTIONS = tuple(PHASE_6_FUNCTIONS)
 
 #: Each logical element definition -> its ports, in order; the boundary port definitions are those of phase 6.
 PORTS = {
-    "EEIdentityRecorder": [],
+    "EEIdentityRecorder": [("eeCarrierIdentityIn", "EEElementIdentityReportInbound"),
+                           ("eeActuationIdentityIn", "EEElementIdentityReportInbound")],
     "EECommandCarrier": [("eeCommandIn", "EEDrivingCommandInbound"),
-                         ("eeCarriedCommandOut", "EECarriedCommandOutbound")],
-    "EEActuationEnd": [("eeCarriedCommandIn", "EECarriedCommandInbound"), ("eeActuationOut", "EEActuationOutbound")],
+                         ("eeCarriedCommandOut", "EECarriedCommandOutbound"),
+                         ("eeCarrierIdentityOut", "EEElementIdentityReportOutbound")],
+    "EEActuationEnd": [("eeCarriedCommandIn", "EECarriedCommandInbound"), ("eeActuationOut", "EEActuationOutbound"),
+                       ("eeActuationIdentityOut", "EEElementIdentityReportOutbound")],
 }
 #: The ports the system inherits from the boundary of phase 6 -> their port definitions.
 BOUNDARY_PORTS = dict(BOUNDARY_PORT_USAGES)
@@ -80,20 +83,26 @@ BOUNDARY_PORTS = dict(BOUNDARY_PORT_USAGES)
 INTERNAL_PORT_ITEMS = {
     "EECarriedCommandOutbound": ("out", "eeCarriedCommand", "DrivingCommand"),
     "EECarriedCommandInbound": ("in", "eeCarriedCommand", "DrivingCommand"),
+    "EEElementIdentityReportOutbound": ("out", "eeElementIdentityReport", "EEElementIdentityReport"),
+    "EEElementIdentityReportInbound": ("in", "eeElementIdentityReport", "EEElementIdentityReport"),
 }
 
-#: Every connection of the system, in order: the two delegations, then the one exchange between logical
-#: elements.
+#: Every connection of the system, in order: the two delegations, then the exchanges between logical elements.
 CONNECTIONS = [
     ("eeCommandToCarrierDelegation", "drivingCommandIn", "eeCommandCarrier.eeCommandIn"),
     ("eeActuationFromEndDelegation", "eeActuationEnd.eeActuationOut", "actuationOut"),
     ("eeCommandExchange", "eeCommandCarrier.eeCarriedCommandOut", "eeActuationEnd.eeCarriedCommandIn"),
+    ("eeCarrierIdentityExchange", "eeCommandCarrier.eeCarrierIdentityOut", "eeIdentityRecorder.eeCarrierIdentityIn"),
+    ("eeActuationIdentityExchange", "eeActuationEnd.eeActuationIdentityOut",
+     "eeIdentityRecorder.eeActuationIdentityIn"),
 ]
 #: The kind of each connection, read from the directions of the port items at its two ends.
 CONNECTION_KINDS = {
     "eeCommandToCarrierDelegation": "inbound delegation",
     "eeActuationFromEndDelegation": "outbound delegation",
     "eeCommandExchange": "exchange",
+    "eeCarrierIdentityExchange": "exchange",
+    "eeActuationIdentityExchange": "exchange",
 }
 #: The three carriage requirements: phase 6 allocated each to carryDrivingCommand alone.
 CARRIAGE_REQUIREMENTS = {"REQ-EE-004": "reqDeliverCommandStreamUnchanged",
@@ -142,12 +151,14 @@ IMPORTS = [
     "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalAllocationElement",
     f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
     f"{FUNCTIONAL_PACKAGE}::EEDrivingCommandInbound", f"{FUNCTIONAL_PACKAGE}::EEActuationOutbound",
+    f"{FUNCTIONAL_PACKAGE}::EEElementIdentityReport",
     "DE4SDV_DriverAssistanceOperationalContext::DrivingCommand",
     "SAF_Viewpoints::*", "SysideViews::**", "Views::*",
 ]
 #: Every name the package declares, owned ones included (the stakeholder usages keep the catalogue's role names).
 DECLARED_NAMES = {
     PACKAGE, "EECarriedCommandOutbound", "EECarriedCommandInbound", "eeCarriedCommand",
+    "EEElementIdentityReportOutbound", "EEElementIdentityReportInbound", "eeElementIdentityReport",
     *(d for d, _ in ELEMENTS.values()),
     SYSTEM, *ELEMENTS, *(port for ports in PORTS.values() for port, _ in ports), *(c for c, _, _ in CONNECTIONS),
     SYSTEM_USAGE, *(a for a, _, _ in ALLOCATIONS), *CATALOGUE_CONCERNS, *VIEWS, *(v[4] for v in VIEWS.values()),
@@ -158,7 +169,7 @@ USAGE_KINDS = ("part", "port", "item", "action", "attribute", "state", "requirem
                "message", "ref", "enum")
 #: The two `//` notes of the file, both in the system definition, in order.
 NOTES = ["The boundary items, delegated from the inherited ports of phase 6.",
-         "The exchange between the logical elements."]
+         "The exchanges between the logical elements."]
 
 #: The technology words of phase 7 (the design's narrow reading of 2026-11-26), beside the bans of phase 6.
 PHASE7_TECH = re.compile(
@@ -200,14 +211,18 @@ HEADER_PARAGRAPHS = [
     "its route, and the two functions share REQ-EE-006 and REQ-EE-008. The identity recorder stands alone because "
     "the record covers the software and the configuration of both other logical elements and comes before the first "
     "driving command of each run is taken.",
-    "The carried driving commands are the one exchange between logical elements, and the three carriage requirements "
-    "constrain it. REQ-EE-002 keeps one input: the boundary delegates the driving command to the command carrier "
-    "alone. REQ-EE-010 orders the record before the first driving command; phase 6 holds that order by succession, "
-    "with no item, so it crosses no exchange here. REQ-EE-001 and REQ-EE-003 constrain the topology and the routes, "
-    "so phase 8 carries them by the elements that it places on the routes. Phase 6 left to phases 7 and 8 which "
-    "element checks a driving command: here, the actuation end. Where each element of the routes takes the "
-    "simulation time stays with phase 8. Nothing here names a computer, a process, a transport or a signal "
-    "catalogue.",
+    "The carried driving commands go from the command carrier to the actuation end, and the three carriage "
+    "requirements constrain that exchange. REQ-EE-002 keeps one input: the boundary delegates the driving command to "
+    "the command carrier alone. REQ-EE-001 and REQ-EE-003 constrain the topology and the routes, so phase 8 carries "
+    "them by the elements that it places on the routes. Phase 6 left to phases 7 and 8 which element checks a driving "
+    "command: here, the actuation end. Where each element of the routes takes the simulation time stays with phase 8. "
+    "Nothing here names a computer, a process, a transport or a signal catalogue.",
+    "By the startup identity readback decision of 2026-11-29, the command carrier and the actuation end each send a "
+    "startup identity report (EEElementIdentityReport) to the identity recorder before the first driving command of "
+    "each run is taken, so the identity recorder gathers the build and configuration identity of both other logical "
+    "elements alongside its own for REQ-EE-010. Phase 6 still orders the record before the first driving command by "
+    "succession, and no driving command runs back from the actuation end or into the command carrier from another "
+    "logical element.",
 ]
 #: Each inner port definition -> its doc.
 PORT_DOCS = {
@@ -217,6 +232,14 @@ PORT_DOCS = {
     "EECarriedCommandInbound": (
         "The input port of the carried driving commands: the actuation end takes each driving command that reaches "
         "it and judges it there by the term valid driving command."),
+    "EEElementIdentityReportOutbound": (
+        "The output port of a startup identity report: a logical element gives its startup identity report to the "
+        "identity recorder before the first driving command of each run is taken (the startup identity readback "
+        "decision of 2026-11-29)."),
+    "EEElementIdentityReportInbound": (
+        "The input port of a startup identity report: the identity recorder takes the startup identity report of "
+        "another logical element before the first driving command of each run is taken (the startup identity readback "
+        "decision of 2026-11-29)."),
 }
 #: Each logical element definition -> its doc.
 ELEMENT_DOCS = {
@@ -226,8 +249,9 @@ ELEMENT_DOCS = {
         "the commit with its difference, the configuration and the settings that ran. The record covers the software "
         "and the configuration of the command carrier and of the actuation end alike, so it is a responsibility of "
         "its own: phase 8 realizes it, and its order before the first driving command, in the software of the "
-        "vehicle network. It exchanges nothing with another logical element: phase 6 orders the record before the "
-        "first driving command by succession, with no item."),
+        "vehicle network. By the startup identity readback decision of 2026-11-29, it takes startup identity reports "
+        "from the command carrier and from the actuation end before the first driving command of each run is taken, "
+        "and gives nothing to another logical element."),
     "EECommandCarrier": (
         "Carries the taking and the carriage of the driving commands: it takes each driving command at the boundary "
         "interface as the path that carries it there gives it, at the simulation time at which the path gives it, "
@@ -236,8 +260,9 @@ ELEMENT_DOCS = {
         "without a fault each driving command reaches the actuation end within 50 ms of simulation time after it is "
         "taken; around a fault the carrier goes on carrying each driving command that the fault does not affect. "
         "Nothing asks the taking and the carrying to be placed apart, so they share one logical element. It takes "
-        "nothing from another logical element. Phase 8 realizes it on the elements that each route passes, which "
-        "REQ-EE-001 and REQ-EE-003 constrain."),
+        "nothing from another logical element. By the startup identity readback decision of 2026-11-29, it gives its "
+        "startup identity report to the identity recorder before the first driving command of each run is taken. "
+        "Phase 8 realizes it on the elements that each route passes, which REQ-EE-001 and REQ-EE-003 constrain."),
     "EEActuationEnd": (
         "Carries what the vehicle gets from the vehicle network: it decides, by the term valid driving command, "
         "whether each driving command that reaches it is valid, applies each valid one when it reaches it and "
@@ -249,17 +274,20 @@ ELEMENT_DOCS = {
         "driving command or the start of the run until the run ends. The check and the application share REQ-EE-006 "
         "and REQ-EE-008, and phase 5 judges a driving command valid as it reaches the end of its route, so they "
         "share one logical element. It stands apart from the command carrier because it keeps working when the "
-        "carriage delivers nothing. It gives nothing to another logical element. Phase 8 realizes it on the last "
-        "element that a driving command reaches."),
+        "carriage delivers nothing. By the startup identity readback decision of 2026-11-29, it gives its startup "
+        "identity report to the identity recorder before the first driving command of each run is taken, and gives "
+        "nothing else to another logical element. Phase 8 realizes it on the last element that a driving command "
+        "reaches."),
 }
 SYSTEM_DOC = (
     "The vehicle network of phase 2, one level inside the functional boundary of phase 6, with its three logical "
-    "elements and the exchange between them. The boundary ports are inherited and delegated to the logical elements "
+    "elements and the exchanges between them. The boundary ports are inherited and delegated to the logical elements "
     "that take or provide their items: the driving command goes to the command carrier, and the applied command "
     "leaves from the actuation end. Inside, the carried driving commands go from the command carrier to the "
-    "actuation end, the one exchange between logical elements. No exchange runs from the actuation end to another "
-    "logical element, nothing runs into the command carrier from another logical element, and the identity recorder "
-    "exchanges nothing. This definition names no computer, process, transport or technology. "
+    "actuation end, and by the startup identity readback decision of 2026-11-29 the command carrier and the actuation "
+    "end each send their startup identity report to the identity recorder before the first driving command of each "
+    "run is taken. Nothing runs into the command carrier from another logical element, and the identity recorder "
+    "gives nothing to another logical element. This definition names no computer, process, transport or technology. "
     "eeVehicleNetworkLogicalSystem is its usage for the views, which draw usages. It depicts the context's "
     "vehicleNetwork, whose definition EEVehicleNetworkLogicalSystem specializes, and is bound to nothing.")
 USAGE_DOC = (
@@ -277,11 +305,13 @@ CONCERN_DOCS = {
         "physical element, and phase 10 verifies the requirements that their functions carry."),
     "eeVehicleNetworkInternalExchangeConcern": (
         "Systems engineers and software developers need the exchanges of the vehicle network between its logical "
-        "elements, the item each carries and its direction: the carried driving commands, the one exchange between "
-        "logical elements, which REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain and whose lack of a valid driving "
-        "command for more than 200 ms of simulation time starts the stop response of REQ-EE-009; and the boundary "
-        "items delegated to the logical element that takes or provides them, the driving command by the one input "
-        "that REQ-EE-002 keeps. Phase 8 places the exchange on the routes."),
+        "elements, the item each carries and its direction: the carried driving commands, which REQ-EE-004, "
+        "REQ-EE-005 and REQ-EE-007 constrain and whose lack of a valid driving command for more than 200 ms of "
+        "simulation time starts the stop response of REQ-EE-009; the startup identity reports that the command "
+        "carrier and the actuation end give the identity recorder before the first driving command of each run is "
+        "taken for REQ-EE-010 (the startup identity readback decision of 2026-11-29); and the boundary items "
+        "delegated to the logical element that takes or provides them, the driving command by the one input that "
+        "REQ-EE-002 keeps. Phase 8 places the exchanges on the routes."),
 }
 
 #: The guide: its Status line and the next obligation, as the E/E realization of phase 8 moves them.
@@ -321,7 +351,8 @@ GUIDE_OPENING = (
 GUIDE_ELEMENTS = [
     "eeIdentityRecorder carries recordNetworkIdentity (REQ-EE-010). The record covers the software and the "
     "configuration of both other logical elements and comes before the first driving command of each run is taken, "
-    "so it stands alone. It exchanges nothing: Phase 6 orders the record by succession, with no item.",
+    "so it stands alone. By the startup identity readback decision of 2026-11-29, it takes startup identity reports "
+    "from the command carrier and from the actuation end before the first driving command of each run is taken.",
     "eeCommandCarrier carries takeDrivingCommand and carryDrivingCommand (REQ-EE-002, REQ-EE-004, REQ-EE-005 and "
     "REQ-EE-007). Nothing asks the taking and the carrying to be placed apart.",
     "eeActuationEnd carries checkDrivingCommand and applyDrivingCommand (REQ-EE-006, REQ-EE-008 and REQ-EE-009). It "
@@ -332,12 +363,13 @@ GUIDE_ELEMENTS = [
 ]
 GUIDE_EXCHANGES = (
     "The driving command enters by one delegation, to the command carrier, the one input that REQ-EE-002 keeps; the "
-    "carried driving commands go from the command carrier to the actuation end, the one exchange between logical "
-    "elements, which REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain; and the applied command leaves from the "
-    "actuation end. REQ-EE-001 and REQ-EE-003 constrain the topology and the routes, so Phase 8 carries them by the "
-    "elements that it places on the routes. Of the two questions that Phase 6 left open, Phase 7 settles which "
-    "element checks a driving command: the actuation end. Where each element of the routes takes the simulation time "
-    "stays with Phase 8.")
+    "carried driving commands go from the command carrier to the actuation end, which REQ-EE-004, REQ-EE-005 and "
+    "REQ-EE-007 constrain; by the startup identity readback decision of 2026-11-29, the command carrier and the "
+    "actuation end each give a startup identity report to the identity recorder before the first driving command of "
+    "each run is taken; and the applied command leaves from the actuation end. REQ-EE-001 and REQ-EE-003 constrain "
+    "the topology and the routes, so Phase 8 carries them by the elements that it places on the routes. Of the two "
+    "questions that Phase 6 left open, Phase 7 settles which element checks a driving command: the actuation end. "
+    "Where each element of the routes takes the simulation time stays with Phase 8.")
 GUIDE_VIEWS = (
     "Three views show it: the logical structure, the function by logical element matrix and the internal exchange.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
@@ -355,28 +387,39 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_EEArchitectureFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInbound;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutbound;
+  private import DE4SDV_EEArchitectureFunctionalArchitecture::EEElementIdentityReport;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
-  /* ─── The ports of the exchange inside the vehicle network ─── */
+  /* ─── The ports of the exchanges inside the vehicle network ─── */
   port def EECarriedCommandOutbound {
     doc /*…*/
     out item eeCarriedCommand : DrivingCommand;
   port def EECarriedCommandInbound {
     doc /*…*/
     in item eeCarriedCommand : DrivingCommand;
+  port def EEElementIdentityReportOutbound {
+    doc /*…*/
+    out item eeElementIdentityReport : EEElementIdentityReport;
+  port def EEElementIdentityReportInbound {
+    doc /*…*/
+    in item eeElementIdentityReport : EEElementIdentityReport;
   /* ─── The three logical elements of the vehicle network ─── */
   part def EEIdentityRecorder :> LogicalAllocationElement {
     doc /*…*/
+    port eeCarrierIdentityIn : EEElementIdentityReportInbound;
+    port eeActuationIdentityIn : EEElementIdentityReportInbound;
   part def EECommandCarrier :> LogicalAllocationElement {
     doc /*…*/
     port eeCommandIn : EEDrivingCommandInbound;
     port eeCarriedCommandOut : EECarriedCommandOutbound;
+    port eeCarrierIdentityOut : EEElementIdentityReportOutbound;
   part def EEActuationEnd :> LogicalAllocationElement {
     doc /*…*/
     port eeCarriedCommandIn : EECarriedCommandInbound;
     port eeActuationOut : EEActuationOutbound;
+    port eeActuationIdentityOut : EEElementIdentityReportOutbound;
   /* ─── The vehicle network one level inside its boundary ─── */
   part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
     doc /*…*/
@@ -386,6 +429,10 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     connection eeCommandToCarrierDelegation connect drivingCommandIn to eeCommandCarrier.eeCommandIn;
     connection eeActuationFromEndDelegation connect eeActuationEnd.eeActuationOut to actuationOut;
     connection eeCommandExchange connect eeCommandCarrier.eeCarriedCommandOut to eeActuationEnd.eeCarriedCommandIn;
+    connection eeCarrierIdentityExchange connect eeCommandCarrier.eeCarrierIdentityOut to \
+eeIdentityRecorder.eeCarrierIdentityIn;
+    connection eeActuationIdentityExchange connect eeActuationEnd.eeActuationIdentityOut to \
+eeIdentityRecorder.eeActuationIdentityIn;
   part eeVehicleNetworkLogicalSystem : EEVehicleNetworkLogicalSystem {
     doc /*…*/
   /* ─── Function-to-logical-element allocations (allocatedTo) ─── */
@@ -654,11 +701,11 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_thr
     roles = "|".join(definition for definition, _ in ELEMENTS.values())
     assert re.findall(rf"\b(\w+)\s*:(?![:>])\s*({roles})\b", code) == [
         (usage, definition) for usage, (definition, _) in ELEMENTS.items()]
-    # over the whole file: the three parts and the usage, the four ports of the logical elements, the three
+    # over the whole file: the three parts and the usage, the eight ports of the logical elements, the five
     # connections
     assert re.findall(r"\bpart\s+(?!def\b)(\w+)", code) == [*ELEMENTS, SYSTEM_USAGE]
-    assert len(re.findall(r"\bport\s+(?!def\b)\w+", code)) == sum(len(ports) for ports in PORTS.values()) == 4
-    assert len(re.findall(r"\bconnect\b", code)) == len(CONNECTIONS) == 3
+    assert len(re.findall(r"\bport\s+(?!def\b)\w+", code)) == sum(len(ports) for ports in PORTS.values()) == 8
+    assert len(re.findall(r"\bconnect\b", code)) == len(CONNECTIONS) == 5
     assert not re.search(rf"(?<!:):(?!:)\s*(?:{BOUNDARY}|{SOI})\b", code), "no usage of the boundary or the SoI"
     assert not re.search(rf"\b{SOI}\b", code)
     # the boundary ports are inherited, never redeclared
@@ -674,14 +721,16 @@ def test_each_element_declares_exactly_its_ports(definition):
         "a logical element carries functions by allocation only, and has ports and nothing else"
 
 
-def test_the_identity_recorder_has_no_port_and_no_exchange():
+def test_the_identity_recorder_takes_startup_identity_reports_and_gives_nothing():
     body = braced_body(_code(), "part def EEIdentityRecorder :> LogicalAllocationElement")
-    assert body.split() == ["doc"], "a doc and nothing else"
-    assert not any("eeIdentityRecorder" in end for _, *ends in _connections() for end in ends)
-    assert "eeIdentityRecorder." not in _code(), "no connection end names the identity recorder"
+    assert re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body) == PORTS["EEIdentityRecorder"]
+    assert not any(source.startswith("eeIdentityRecorder.") for _, source, _ in _connections()), \
+        "the identity recorder gives nothing to another logical element"
+    assert [name for name, _, target in _connections() if target.startswith("eeIdentityRecorder.")] == [
+        "eeCarrierIdentityExchange", "eeActuationIdentityExchange"]
 
 
-def test_the_inner_ports_carry_the_driving_command_in_one_direction():
+def test_the_inner_ports_carry_each_internal_item_in_one_direction():
     code = _code()
     assert re.findall(r"\bport\s+def\s+(\w+)", code) == list(INTERNAL_PORT_ITEMS)
     for port_def, (direction, item, item_type) in INTERNAL_PORT_ITEMS.items():
@@ -693,23 +742,24 @@ def test_the_inner_ports_carry_the_driving_command_in_one_direction():
     assert not re.search(r"\bitem\s+def\b", code), "the items are phase 2's and phase 6's"
     for port_def in BOUNDARY_PORTS.values():
         assert not re.search(rf"\bport\s+def\s+{port_def}\b", code), "the boundary port definitions are phase 6's"
-    # the item is the driving command that every function of the chain takes and gives in phase 6
+    # the items match phase 6's driving command and startup identity report
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     for definition in ("EECarryDrivingCommand", "EECheckDrivingCommand"):
         body = braced_body(functional, f"action def {definition} :> AllocatableFunction")
         assert re.search(r"\b(?:in|out)\s+\w+\s*:\s*DrivingCommand\s*;", body), definition
+        assert re.search(r"\bout\s+\w+\s*:\s*EEElementIdentityReport\s*;", body), definition
     boundary = braced_body(functional, f"part def {BOUNDARY} :> {SOI}")
     assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", boundary)) == BOUNDARY_PORTS
 
 
-def test_the_exchanges_are_exactly_these_three_connections():
+def test_the_exchanges_are_exactly_these_five_connections():
     connections = _connections()
     assert connections == CONNECTIONS
     body = _system_body()
     assert len(re.findall(r"\bconnect\b", body)) == len(CONNECTIONS)
     assert len(re.findall(r"\bconnection\b", _code())) == len(CONNECTIONS)
     assert not re.search(r"\b(flow|bind|binding|interface|message|succession)\b", _code()), \
-        "the file's only exchanges are the system's three connections"
+        "the file's only exchanges are the system's five connections"
     # every end of a connection names a declared port of its logical element, or an inherited boundary port
     for _, *ends in connections:
         for end in ends:
@@ -738,19 +788,22 @@ def test_each_connection_runs_in_the_direction_of_its_port_items():
         assert type_a == type_b, (name, type_a, type_b)
 
 
-def test_the_exchanges_run_one_way_and_the_carried_commands_are_the_one_between_elements():
+def test_the_exchanges_run_one_way_and_keep_one_driving_command_input():
     connections = _connections()
-    end, carrier = "eeActuationEnd.", "eeCommandCarrier."
+    end, carrier, recorder = "eeActuationEnd.", "eeCommandCarrier.", "eeIdentityRecorder."
     for name, source, target in connections:
-        # nothing the actuation end provides goes to another logical element
+        # the actuation end gives only the applied command to the boundary and its startup identity report to the
+        # identity recorder
         if source.startswith(end):
-            assert name == "eeActuationFromEndDelegation" and "." not in target, name
+            assert (name == "eeActuationFromEndDelegation" and "." not in target) or (
+                name == "eeActuationIdentityExchange" and target.startswith(recorder)), name
         # nothing goes into the command carrier but the driving command from the boundary
         if target.startswith(carrier):
             assert name == "eeCommandToCarrierDelegation" and "." not in source, name
-        assert "eeIdentityRecorder" not in source + target, name
+        # the identity recorder gives nothing to another logical element
+        assert not source.startswith(recorder), name
     between = [name for name, source, target in connections if "." in source and "." in target]
-    assert between == ["eeCommandExchange"]
+    assert between == ["eeCommandExchange", "eeCarrierIdentityExchange", "eeActuationIdentityExchange"]
     # the driving command enters by one delegation only (REQ-EE-002 keeps one input)
     assert [name for name, source, target in connections if "drivingCommandIn" in (source, target)] == [
         "eeCommandToCarrierDelegation"]
@@ -771,7 +824,7 @@ def test_the_carried_commands_are_the_exchange_that_the_carriage_requirements_co
         allocated = set(re.findall(rf"\ballocate\s+{requirement}\s+to\s+{FLOW}::(\w+)\s*;", functional))
         assert allocated == {"carryDrivingCommand"}, (identity, allocated)
     assert ("REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain the carriage to it" in _header())
-    assert "The carried driving commands are the one exchange between logical elements" in _header()
+    assert "The carried driving commands go from the command carrier to the actuation end" in _header()
 
 
 def test_each_function_is_allocated_to_the_element_the_owner_decided():
@@ -939,7 +992,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     declared = set(anywhere.findall(_code()))
     assert declared == DECLARED_NAMES
-    assert len(declared) == 33, "the population of the check must not be vacuous"
+    assert len(declared) == 42, "the population of the check must not be vacuous"
     assert all(name.startswith(("ee", "EE")) for name in declared - {PACKAGE}), sorted(
         name for name in declared if not name.startswith(("ee", "EE")))
     # in another file: a package, a definition of any kind, or a usage of one of these kinds (the name is read
@@ -983,7 +1036,7 @@ def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
     assert guide.index("## Functional architecture (Phase 6)") < guide.index(GUIDE_HEADING) \
         < guide.index("## What the framing already records as open")
     assert guide.split(GUIDE_HEADING, 1)[0].rstrip().endswith(
-        "fits a CAN frame, and the medium of the direct link."), "the section follows the Phase 6 section"
+        "function or changing the boundary."), "the section follows the Phase 6 section"
     raw_section = _guide_section(guide)
     blocks = [" ".join(block.split()) for block in re.split(r"\n\s*\n", raw_section.strip())]
     assert blocks == [GUIDE_OPENING, " ".join(f"- {text}" for text in GUIDE_ELEMENTS), GUIDE_EXCHANGES,

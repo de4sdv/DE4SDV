@@ -35,17 +35,26 @@
  * elements and comes before the first driving command of each run is
  * taken.
  *
- * The carried driving commands are the one exchange between logical
- * elements, and the three carriage requirements constrain it. REQ-EE-002
- * keeps one input: the boundary delegates the driving command to the
- * command carrier alone. REQ-EE-010 orders the record before the first
- * driving command; phase 6 holds that order by succession, with no item,
- * so it crosses no exchange here. REQ-EE-001 and REQ-EE-003 constrain the
- * topology and the routes, so phase 8 carries them by the elements that
- * it places on the routes. Phase 6 left to phases 7 and 8 which element
- * checks a driving command: here, the actuation end. Where each element
- * of the routes takes the simulation time stays with phase 8. Nothing
- * here names a computer, a process, a transport or a signal catalogue.
+ * The carried driving commands go from the command carrier to the
+ * actuation end, and the three carriage requirements constrain that
+ * exchange. REQ-EE-002 keeps one input: the boundary delegates the driving
+ * command to the command carrier alone. REQ-EE-001 and REQ-EE-003
+ * constrain the topology and the routes, so phase 8 carries them by the
+ * elements that it places on the routes. Phase 6 left to phases 7 and 8
+ * which element checks a driving command: here, the actuation end. Where
+ * each element of the routes takes the simulation time stays with phase 8.
+ * Nothing here names a computer, a process, a transport or a signal
+ * catalogue.
+ *
+ * By the startup identity readback decision of 2026-11-29, the command
+ * carrier and the actuation end each send a startup identity report
+ * (EEElementIdentityReport) to the identity recorder before the first
+ * driving command of each run is taken, so the identity recorder gathers
+ * the build and configuration identity of both other logical elements
+ * alongside its own for REQ-EE-010. Phase 6 still orders the record before
+ * the first driving command by succession, and no driving command runs
+ * back from the actuation end or into the command carrier from another
+ * logical element.
  */
 package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
@@ -55,12 +64,13 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_EEArchitectureFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInbound;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutbound;
+  private import DE4SDV_EEArchitectureFunctionalArchitecture::EEElementIdentityReport;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
 
-  /* ─── The ports of the exchange inside the vehicle network ─── */
+  /* ─── The ports of the exchanges inside the vehicle network ─── */
 
   port def EECarriedCommandOutbound {
     doc /*
@@ -78,6 +88,24 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      */
     in item eeCarriedCommand : DrivingCommand;
   }
+  port def EEElementIdentityReportOutbound {
+    doc /*
+     * The output port of a startup identity report: a logical element gives
+     * its startup identity report to the identity recorder before the first
+     * driving command of each run is taken (the startup identity readback
+     * decision of 2026-11-29).
+     */
+    out item eeElementIdentityReport : EEElementIdentityReport;
+  }
+  port def EEElementIdentityReportInbound {
+    doc /*
+     * The input port of a startup identity report: the identity recorder takes
+     * the startup identity report of another logical element before the first
+     * driving command of each run is taken (the startup identity readback
+     * decision of 2026-11-29).
+     */
+    in item eeElementIdentityReport : EEElementIdentityReport;
+  }
 
   /* ─── The three logical elements of the vehicle network ─── */
 
@@ -90,10 +118,14 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      * ran. The record covers the software and the configuration of the
      * command carrier and of the actuation end alike, so it is a
      * responsibility of its own: phase 8 realizes it, and its order before
-     * the first driving command, in the software of the vehicle network. It
-     * exchanges nothing with another logical element: phase 6 orders the
-     * record before the first driving command by succession, with no item.
+     * the first driving command, in the software of the vehicle network. By
+     * the startup identity readback decision of 2026-11-29, it takes startup
+     * identity reports from the command carrier and from the actuation end
+     * before the first driving command of each run is taken, and gives nothing
+     * to another logical element.
      */
+    port eeCarrierIdentityIn : EEElementIdentityReportInbound;
+    port eeActuationIdentityIn : EEElementIdentityReportInbound;
   }
 
   part def EECommandCarrier :> LogicalAllocationElement {
@@ -109,11 +141,15 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      * goes on carrying each driving command that the fault does not affect.
      * Nothing asks the taking and the carrying to be placed apart, so they
      * share one logical element. It takes nothing from another logical
-     * element. Phase 8 realizes it on the elements that each route passes,
-     * which REQ-EE-001 and REQ-EE-003 constrain.
+     * element. By the startup identity readback decision of 2026-11-29, it
+     * gives its startup identity report to the identity recorder before the
+     * first driving command of each run is taken. Phase 8 realizes it on the
+     * elements that each route passes, which REQ-EE-001 and REQ-EE-003
+     * constrain.
      */
     port eeCommandIn : EEDrivingCommandInbound;
     port eeCarriedCommandOut : EECarriedCommandOutbound;
+    port eeCarrierIdentityOut : EEElementIdentityReportOutbound;
   }
 
   part def EEActuationEnd :> LogicalAllocationElement {
@@ -133,12 +169,15 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      * REQ-EE-006 and REQ-EE-008, and phase 5 judges a driving command valid
      * as it reaches the end of its route, so they share one logical element.
      * It stands apart from the command carrier because it keeps working when
-     * the carriage delivers nothing. It gives nothing to another logical
-     * element. Phase 8 realizes it on the last element that a driving command
-     * reaches.
+     * the carriage delivers nothing. By the startup identity readback decision
+     * of 2026-11-29, it gives its startup identity report to the identity
+     * recorder before the first driving command of each run is taken, and
+     * gives nothing else to another logical element. Phase 8 realizes it on
+     * the last element that a driving command reaches.
      */
     port eeCarriedCommandIn : EECarriedCommandInbound;
     port eeActuationOut : EEActuationOutbound;
+    port eeActuationIdentityOut : EEElementIdentityReportOutbound;
   }
 
   /* ─── The vehicle network one level inside its boundary ─── */
@@ -146,16 +185,18 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
   part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
     doc /*
      * The vehicle network of phase 2, one level inside the functional
-     * boundary of phase 6, with its three logical elements and the exchange
+     * boundary of phase 6, with its three logical elements and the exchanges
      * between them. The boundary ports are inherited and delegated to the
      * logical elements that take or provide their items: the driving command
      * goes to the command carrier, and the applied command leaves from the
      * actuation end. Inside, the carried driving commands go from the command
-     * carrier to the actuation end, the one exchange between logical
-     * elements. No exchange runs from the actuation end to another logical
-     * element, nothing runs into the command carrier from another logical
-     * element, and the identity recorder exchanges nothing. This definition
-     * names no computer, process, transport or technology.
+     * carrier to the actuation end, and by the startup identity readback
+     * decision of 2026-11-29 the command carrier and the actuation end each
+     * send their startup identity report to the identity recorder before the
+     * first driving command of each run is taken. Nothing runs into the
+     * command carrier from another logical element, and the identity recorder
+     * gives nothing to another logical element. This definition names no
+     * computer, process, transport or technology.
      * eeVehicleNetworkLogicalSystem is its usage for the views, which draw
      * usages. It depicts the context's vehicleNetwork, whose definition
      * EEVehicleNetworkLogicalSystem specializes, and is bound to nothing.
@@ -168,8 +209,10 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     connection eeCommandToCarrierDelegation connect drivingCommandIn to eeCommandCarrier.eeCommandIn;
     connection eeActuationFromEndDelegation connect eeActuationEnd.eeActuationOut to actuationOut;
 
-    // The exchange between the logical elements.
+    // The exchanges between the logical elements.
     connection eeCommandExchange connect eeCommandCarrier.eeCarriedCommandOut to eeActuationEnd.eeCarriedCommandIn;
+    connection eeCarrierIdentityExchange connect eeCommandCarrier.eeCarrierIdentityOut to eeIdentityRecorder.eeCarrierIdentityIn;
+    connection eeActuationIdentityExchange connect eeActuationEnd.eeActuationIdentityOut to eeIdentityRecorder.eeActuationIdentityIn;
   }
 
   part eeVehicleNetworkLogicalSystem : EEVehicleNetworkLogicalSystem {
@@ -263,13 +306,16 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     doc /*
      * Systems engineers and software developers need the exchanges of the
      * vehicle network between its logical elements, the item each carries and
-     * its direction: the carried driving commands, the one exchange between
-     * logical elements, which REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain
-     * and whose lack of a valid driving command for more than 200 ms of
-     * simulation time starts the stop response of REQ-EE-009; and the
-     * boundary items delegated to the logical element that takes or provides
-     * them, the driving command by the one input that REQ-EE-002 keeps. Phase
-     * 8 places the exchange on the routes.
+     * its direction: the carried driving commands, which REQ-EE-004,
+     * REQ-EE-005 and REQ-EE-007 constrain and whose lack of a valid driving
+     * command for more than 200 ms of simulation time starts the stop response
+     * of REQ-EE-009; the startup identity reports that the command carrier and
+     * the actuation end give the identity recorder before the first driving
+     * command of each run is taken for REQ-EE-010 (the startup identity
+     * readback decision of 2026-11-29); and the boundary items delegated to
+     * the logical element that takes or provides them, the driving command by
+     * the one input that REQ-EE-002 keeps. Phase 8 places the exchanges on the
+     * routes.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

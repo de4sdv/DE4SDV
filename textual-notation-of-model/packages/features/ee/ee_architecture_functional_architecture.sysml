@@ -45,6 +45,14 @@
  * anywhere in this package: the interface items are conceptual, their
  * quantities are ISQ quantity values, and the signal typing of an
  * interface starts in phase 8.
+ *
+ * By the startup identity readback decision of 2026-11-29,
+ * recordNetworkIdentity takes startup identity reports
+ * (EEElementIdentityReport) from carryDrivingCommand and
+ * checkDrivingCommand before the vehicle network takes the first driving
+ * command of each run, so the network identity record covers every element
+ * of the run without adding a function or changing the boundary of the
+ * vehicle network.
  */
 
 package DE4SDV_EEArchitectureFunctionalArchitecture {
@@ -64,13 +72,23 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   private import SysideViews::**;
   private import Views::*;
 
-  /* The item the functions exchange inside the vehicle network */
+  /* The items the functions exchange inside the vehicle network */
 
   item def EENetworkIdentityRecord {
     doc /*
      * The record of the network identity of one run, by the term network
      * identity, made before the vehicle network takes the first driving
      * command of the run.
+     */
+  }
+
+  item def EEElementIdentityReport {
+    doc /*
+     * The startup identity report of an element of the vehicle network, sent
+     * to recordNetworkIdentity before the vehicle network takes the first
+     * driving command of a run (the startup identity readback decision of
+     * 2026-11-29). It carries the build and configuration identity of that
+     * element for the run's network identity record and is no vehicle signal.
      */
   }
 
@@ -114,10 +132,14 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EERecordNetworkIdentity :> AllocatableFunction {
     doc /*
      * Records the network identity of the vehicle network before it takes the
-     * first driving command of each run, so that each verdict binds the
-     * route, the commit with its difference, the configuration and the
-     * settings that ran.
+     * first driving command of each run, taking the startup identity reports
+     * of the carrying element and of the actuation ECU (the startup identity
+     * readback decision of 2026-11-29), so that each verdict binds the route,
+     * the commit with its difference, the configuration and the settings that
+     * ran.
      */
+    in carrierIdentityReport : EEElementIdentityReport;
+    in actuationIdentityReport : EEElementIdentityReport;
     out identityRecord : EENetworkIdentityRecord;
   }
 
@@ -139,10 +161,13 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
      * none of them anew. In a run without a fault each command reaches the
      * actuation ECU within 50 ms of simulation time after it is taken. Around
      * a fault it goes on carrying each command that the fault does not
-     * affect.
+     * affect. Before the first driving command of a run is taken, it gives
+     * its startup identity report to recordNetworkIdentity (the startup
+     * identity readback decision of 2026-11-29).
      */
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
+    out carrierIdentityReport : EEElementIdentityReport;
   }
 
   action def EECheckDrivingCommand :> AllocatableFunction {
@@ -152,10 +177,13 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
      * sequence count against the reference count, and its issue time against
      * the simulation time at which it reaches the actuation ECU. It passes
      * each valid command on to be applied, and nothing in place of an invalid
-     * one.
+     * one. Before the first driving command of a run is taken, it gives the
+     * actuation ECU's startup identity report to recordNetworkIdentity (the
+     * startup identity readback decision of 2026-11-29).
      */
     in carriedCommand : DrivingCommand;
     out validCommand : DrivingCommand;
+    out actuationIdentityReport : EEElementIdentityReport;
   }
 
   action def EEApplyDrivingCommand :> AllocatableFunction {
@@ -184,12 +212,16 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
      * vehicle: the steering angle and the acceleration of the last valid
      * driving command, or the stop response. Only what applyDrivingCommand
      * gives leaves the network. The network identity is recorded before the
-     * network takes the first driving command of each run.
+     * network takes the first driving command of each run, from the startup
+     * identity reports of carryDrivingCommand and checkDrivingCommand (the
+     * startup identity readback decision of 2026-11-29).
      */
     in item drivingCommand : DrivingCommand;
     out item appliedCommand : DrivingCommand;
 
     action recordNetworkIdentity : EERecordNetworkIdentity {
+      in carrierIdentityReport;
+      in actuationIdentityReport;
       out identityRecord;
     }
 
@@ -202,14 +234,18 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     action carryDrivingCommand : EECarryDrivingCommand {
       in takenCommand;
       out carriedCommand;
+      out carrierIdentityReport;
     }
     flow from takeDrivingCommand.takenCommand to carryDrivingCommand.takenCommand;
+    flow from carryDrivingCommand.carrierIdentityReport to recordNetworkIdentity.carrierIdentityReport;
 
     action checkDrivingCommand : EECheckDrivingCommand {
       in carriedCommand;
       out validCommand;
+      out actuationIdentityReport;
     }
     flow from carryDrivingCommand.carriedCommand to checkDrivingCommand.carriedCommand;
+    flow from checkDrivingCommand.actuationIdentityReport to recordNetworkIdentity.actuationIdentityReport;
 
     action applyDrivingCommand : EEApplyDrivingCommand {
       in validCommand;
