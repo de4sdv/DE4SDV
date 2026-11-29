@@ -1,4 +1,4 @@
-"""Contract tests for EE bench topology, vxedge manifests, mw::com configs, and S1 stream."""
+"""Contract tests for pure-SysML EE bench projection, vxedge manifests, mw::com configs, and S1 stream."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import zlib
 import pytest
 import yaml
 
+from evaluators.verdict_schema import load_sysml_projector
 from runner.s1_stream import (
     RECORD_SIZE,
     extract_s1_commands_from_jsonl,
@@ -22,12 +23,12 @@ from runner.s1_stream import (
 
 BENCH_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = BENCH_ROOT.parents[1]
-CONFIG_DIR = BENCH_ROOT / "config"
 GENERATOR = REPO_ROOT / "scripts" / "generate_ee_bench_artifacts.py"
+PROJECTOR = load_sysml_projector(REPO_ROOT)
 
 
 def test_topology_holds_both_routes_in_one_topology() -> None:
-    topo = json.loads((CONFIG_DIR / "topology.json").read_text(encoding="utf-8"))
+    topo = PROJECTOR.build_topology_dict(REPO_ROOT)
     assert topo["increment"] == "INC-EE-001"
     assert topo["configurationIdentity"] == "EE-CONFIG-001"
     node_ids = {n["id"] for n in topo["nodes"]}
@@ -54,19 +55,39 @@ def test_topology_holds_both_routes_in_one_topology() -> None:
 
 
 def test_vxedge_manifests_define_all_container_four_node_vehicle_with_net_admin_gate() -> None:
-    vehicle = yaml.safe_load((CONFIG_DIR / "vxedge" / "vehicle.yaml").read_text(encoding="utf-8"))
-    parts = yaml.safe_load((CONFIG_DIR / "vxedge" / "parts.yaml").read_text(encoding="utf-8"))
+    rendered = PROJECTOR.render_runtime_artifacts(REPO_ROOT)
+    vehicle = yaml.safe_load(rendered["config/vxedge/vehicle.yaml"])
+    parts = yaml.safe_load(rendered["config/vxedge/parts.yaml"])
     assert vehicle["kind"] == "vehicle"
+    assert vehicle["id"] == "de4sdv-ee-inc-001"
+    assert vehicle["class"] == "road"
+    assert vehicle["subtype"] == "car"
     assert parts["kind"] == "baseline"
-    assert len(vehicle["devices"]) == 4
-    assert all(d["backend"] == "container" for d in vehicle["devices"])
+    assert parts["id"] == "bl-de4sdv-ee-inc-001"
+    assert isinstance(vehicle["devices"], dict) and len(vehicle["devices"]) == 4
+    assert all(d["backend"] == "container" for d in vehicle["devices"].values())
+    assert set(vehicle["devices"]) == {"central-hpc", "zone-actuation", "zone-other", "actuation-ecu"}
+    assert vehicle["devices"]["central-hpc"]["role"] == "hpc"
+    assert vehicle["devices"]["zone-actuation"]["role"] == "zone-controller"
+    assert vehicle["devices"]["zone-other"]["role"] == "zone-controller"
+    assert vehicle["devices"]["actuation-ecu"]["role"] == "ecu"
+    assert set(vehicle["functions"]) == {f"fn-{dev}" for dev in vehicle["devices"]}
+    for fn_id, fn_spec in vehicle["functions"].items():
+        assert fn_spec["deployed_on"] in vehicle["devices"], fn_id
+    targeted: set[str] = set()
     for part in parts["parts"]:
+        assert part["ref"].startswith("localhost/de4sdv/")
         assert part["run"]["cap_add"] == ["NET_ADMIN"]
+        for tid in part["target_ids"]:
+            assert tid in vehicle["functions"], tid
+            targeted.add(tid)
+    assert targeted == set(vehicle["functions"])
 
 
 def test_mw_com_configs_match_inc_driving_002_service_7411_with_distinct_app_ids() -> None:
-    rep = json.loads((CONFIG_DIR / "mw_com_config_replayer.json").read_text(encoding="utf-8"))
-    sub = json.loads((CONFIG_DIR / "mw_com_config_central_net.json").read_text(encoding="utf-8"))
+    rendered = PROJECTOR.render_runtime_artifacts(REPO_ROOT)
+    rep = json.loads(rendered["config/mw_com_config_replayer.json"])
+    sub = json.loads(rendered["config/mw_com_config_central_net.json"])
     assert rep["global"]["applicationID"] != sub["global"]["applicationID"]
     for cfg in (rep, sub):
         assert cfg["serviceTypes"][0]["bindings"][0]["serviceId"] == 7411
@@ -132,21 +153,35 @@ def test_s1_stream_extractor_preserves_negative_zero_and_verifies_crc32_and_sha2
         extract_s1_commands_from_jsonl(bad_jsonl)
 
 
-def test_generated_bench_artifacts_match_sysml_zero_drift() -> None:
+def test_sysml_projection_verifies_zero_committed_yaml_or_json_and_materializes_on_demand(
+    tmp_path: Path,
+) -> None:
     proc = subprocess.run(
-        [sys.executable, str(GENERATOR), "--check"],
+        [sys.executable, str(GENERATOR), "--verify"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
     )
-    assert proc.returncode == 0, f"SysML drift detected:\n{proc.stdout}\n{proc.stderr}"
-    assert "All 6 generated EE bench artifacts match SysML." in proc.stdout
+    assert proc.returncode == 0, f"SysML projection verify failed:\n{proc.stdout}\n{proc.stderr}"
+    assert "0 committed YAML/JSON copies" in proc.stdout
+    assert PROJECTOR.find_forbidden_committed_artifacts(REPO_ROOT) == []
+
+    out_dir = tmp_path / "ephemeral_session" / "generated"
+    mat = subprocess.run(
+        [sys.executable, str(GENERATOR), "--out-dir", str(out_dir)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert mat.returncode == 0, f"Materialize failed:\n{mat.stdout}\n{mat.stderr}"
+    for rel in PROJECTOR.RUNTIME_ARTIFACT_KEYS:
+        assert (out_dir / rel).is_file(), rel
 
 
-def test_sysml_generator_fails_closed_on_manual_yaml_edit_or_unknown_sys1_node(
+def test_sysml_projector_fails_closed_on_stray_yaml_in_bench_or_unknown_sys1_node(
     tmp_path: Path,
 ) -> None:
-    # Build a minimal temporary repo copy with the 5 EE SysML files + generated bench configs.
+    # Build a minimal temporary repo copy with the 7 authoritative source files.
     ee_rel = Path("textual-notation-of-model/packages/features/ee")
     (tmp_path / ee_rel).mkdir(parents=True)
     for name in (
@@ -158,30 +193,51 @@ def test_sysml_generator_fails_closed_on_manual_yaml_edit_or_unknown_sys1_node(
     ):
         shutil.copy2(REPO_ROOT / ee_rel / name, tmp_path / ee_rel / name)
 
-    # First generate cleanly into tmp_path and confirm --check passes.
+    hdr_rel = Path("implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h")
+    (tmp_path / hdr_rel.parent).mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / hdr_rel, tmp_path / hdr_rel)
+
+    gen_rel = Path("scripts/generate_ee_bench_artifacts.py")
+    (tmp_path / gen_rel.parent).mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / gen_rel, tmp_path / gen_rel)
+
+    # Clean repo copy passes --verify.
     assert subprocess.run(
-        [sys.executable, str(GENERATOR), "--write", "--repo-root", str(tmp_path)],
-        capture_output=True,
-        text=True,
-    ).returncode == 0
-    assert subprocess.run(
-        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        [sys.executable, str(GENERATOR), "--verify", "--repo-root", str(tmp_path)],
         capture_output=True,
         text=True,
     ).returncode == 0
 
-    # 1) Manual edit to generated vehicle.yaml must fail --check.
-    veh = tmp_path / "implementation/ee-architecture-bench/config/vxedge/vehicle.yaml"
-    veh.write_text(veh.read_text(encoding="utf-8").replace("10.77.0.10", "10.77.0.99"), encoding="utf-8")
+    # 1) Refuses --out-dir targeting inside implementation/ee-architecture-bench/.
+    refused = subprocess.run(
+        [
+            sys.executable,
+            str(GENERATOR),
+            "--out-dir",
+            str(tmp_path / "implementation/ee-architecture-bench/config"),
+            "--repo-root",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert refused.returncode != 0
+    assert "Refusing to materialize" in refused.stderr
+
+    # 2) Any stray YAML/JSON placed under implementation/ee-architecture-bench/ MUST fail --verify!
+    stray = tmp_path / "implementation/ee-architecture-bench/config/vxedge/vehicle.yaml"
+    stray.parent.mkdir(parents=True)
+    stray.write_text("kind: vehicle\n", encoding="utf-8")
     drifted = subprocess.run(
-        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        [sys.executable, str(GENERATOR), "--verify", "--repo-root", str(tmp_path)],
         capture_output=True,
         text=True,
     )
     assert drifted.returncode != 0
     assert "vehicle.yaml" in drifted.stderr
+    stray.unlink()
 
-    # 2) Unknown System 1 node ref in SysML must fail closed during extraction.
+    # 3) Unknown System 1 node ref in SysML MUST fail closed during extraction.
     ev_path = tmp_path / ee_rel / "ee_architecture_verification_evidence.sysml"
     ev_path.write_text(
         ev_path.read_text(encoding="utf-8").replace(
@@ -191,7 +247,7 @@ def test_sysml_generator_fails_closed_on_manual_yaml_edit_or_unknown_sys1_node(
         encoding="utf-8",
     )
     broken = subprocess.run(
-        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        [sys.executable, str(GENERATOR), "--verify", "--repo-root", str(tmp_path)],
         capture_output=True,
         text=True,
     )

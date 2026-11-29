@@ -99,7 +99,9 @@ struct EESwIdentityReady {
   std::uint32_t runNonce = 0;
   std::string commitSha;
   std::string zoneBuildHex;
+  std::string zoneConfigHex;
   std::string actuationBuildHex;
+  std::string actuationConfigHex;
 };
 
 }  // namespace de4sdv::ee_bench

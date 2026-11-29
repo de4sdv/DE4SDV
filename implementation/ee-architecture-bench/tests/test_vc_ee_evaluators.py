@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import copy
-import json
-from pathlib import Path
 from typing import Any
 
 import pytest
 
 from evaluators.evaluate_ee_cases import (
     REQUIRED_CONFIG_KEYS,
+    REQUIRED_RUNTIME_PROJECTION_KEYS,
+    TOPOLOGY_MODEL_KEY,
     evaluate_all_cases,
     evaluate_vc_ee_001,
     evaluate_vc_ee_002,
@@ -25,28 +25,38 @@ from evaluators.evaluate_ee_cases import (
 )
 from evaluators.verdict_schema import (
     EEVehicleNetworkEvidenceOutcome as Outcome,
+    REPO_ROOT,
+    load_sysml_projector,
     map_outcome_to_verdict,
 )
+from runner.fault_schedule import build_canonical_campaign
 
-BENCH_ROOT = Path(__file__).resolve().parents[1]
+_PROJECTOR = load_sysml_projector(REPO_ROOT)
 
 
 def _good_topology() -> dict[str, Any]:
-    return json.loads((BENCH_ROOT / "config" / "topology.json").read_text(encoding="utf-8"))
+    return _PROJECTOR.build_topology_dict(REPO_ROOT)
 
 
 def _good_inspection() -> dict[str, Any]:
     return {
         "configurationIdentity": "EE-CONFIG-001",
         "receiptSha256": "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7",
-        "modelRevision": "9a4c8900",
+        "modelRevision": "86f977e4",
         "inspectorIdentity": "independent-reviewer",
         "runConfigsMatchTopology": True,
         "noDetectionPartRecomputationInTransit": True,
     }
 
 
-def _make_nominal_run(run_id: str, route: str, scenario: str) -> dict[str, Any]:
+def _make_nominal_run(
+    run_id: str,
+    route: str,
+    scenario: str,
+    *,
+    fault_kind: str = "none",
+    target_link: str = "none",
+) -> dict[str, Any]:
     score_in = []
     act_in = []
     outputs = []
@@ -64,6 +74,8 @@ def _make_nominal_run(run_id: str, route: str, scenario: str) -> dict[str, Any]:
                 "issueSimS": issue_s,
                 "takeSimS": take_s,
                 "rawHex": raw,
+                "checkValue": 100 + seq,
+                "crcOk": True,
             }
         )
         act_in.append(
@@ -74,6 +86,7 @@ def _make_nominal_run(run_id: str, route: str, scenario: str) -> dict[str, Any]:
                 "valid": True,
                 "acceleration": acc,
                 "steeringAngle": steer,
+                "crcOk": True,
             }
         )
         outputs.append(
@@ -105,24 +118,32 @@ def _make_nominal_run(run_id: str, route: str, scenario: str) -> dict[str, Any]:
             "eeActuationECU": 5,
         }
 
+    cfg_digests = {k: "a" * 64 for k in REQUIRED_CONFIG_KEYS}
+    gen_digests = {k: "b" * 64 for k in REQUIRED_RUNTIME_PROJECTION_KEYS}
     return {
         "runIdentity": run_id,
         "route": route,
         "scenario": scenario,
-        "faultKind": "none",
+        "faultKind": fault_kind,
+        "targetLink": target_link,
         "judged": True,
         "networkIdentityRecord": {
             "recordedSimS": 9.95,
             "route": route,
-            "commitSha": "9a4c8900",
+            "commitSha": "86f977e4",
+            "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "startupReadbackNodes": ["eeActuationZoneController", "eeActuationECU"],
-            "configDigests": {k: "a" * 64 for k in REQUIRED_CONFIG_KEYS},
+            "zoneConfigPrefix": cfg_digests[TOPOLOGY_MODEL_KEY][:16],
+            "actuationConfigPrefix": cfg_digests[TOPOLOGY_MODEL_KEY][:16],
+            "configDigests": cfg_digests,
+            "generatedRuntimeDigests": gen_digests,
+            "externalSettings": {"route": route, "commandCount": 5},
             "reproducedByIndependentEngineer": True,
             "reproducedHashesMatch": True,
         },
         "observations": {
             "runStartSimS": 10.0,
-            "runEndSimS": 10.50,  # 100 ms after last issue (10.40) -> no >200 ms gap
+            "runEndSimS": 10.50,
             "scoreIngress": score_in,
             "actuationIngress": act_in,
             "actuationOutputs": outputs,
@@ -134,41 +155,95 @@ def _make_nominal_run(run_id: str, route: str, scenario: str) -> dict[str, Any]:
     }
 
 
-def _make_fault_stop_run() -> dict[str, Any]:
-    run = _make_nominal_run("zone_fault_corrupt", "zoneControllerRoute", "commandFaultOnRoute")
-    run["faultKind"] = "corruption"
-    # Corrupt seq 2; seq 3 becomes loss; gap from seq 1 (arr 10.025) > 200 ms -> stop at 10.230 (+205 ms).
-    run["observations"]["faultAffectedSeqs"] = [2]
-    run["observations"]["actuationIngress"][1]["rawHex"] = "f" * 48
-    run["observations"]["actuationIngress"][1]["valid"] = False
-    run["observations"]["actuationIngress"][2]["valid"] = False
-    run["observations"]["actuationIngress"][3]["valid"] = False
-    run["observations"]["actuationIngress"][4]["valid"] = False
-    run["observations"]["actuationOutputs"] = [
-        run["observations"]["actuationOutputs"][0],
-        {
-            "mode": "stop_response",
-            "seq": 1,
-            "simS": 10.230,
-            "acceleration": -4.0,
-            "steeringAngle": 1.5,  # held from seq 1
-        },
-    ]
-    run["observations"]["transitDetectionParts"] = [
+def _make_fault_stop_run(
+    *,
+    run_id: str = "zone_backbone_fault_corruption_sc003",
+    route: str = "zoneControllerRoute",
+    scenario: str = "commandFaultOnRoute",
+    fault_kind: str = "corruption",
+    target_link: str = "eeEthernetBackbone",
+) -> dict[str, Any]:
+    run = _make_nominal_run(run_id, route, scenario, fault_kind=fault_kind, target_link=target_link)
+    if fault_kind == "repetition":
+        run["observations"]["faultAffectedSeqs"] = [2]
+        dup = copy.deepcopy(run["observations"]["actuationIngress"][1])
+        dup["valid"] = False
+        dup["arrivalSimS"] += 0.005
+        run["observations"]["actuationIngress"].insert(2, dup)
+    elif fault_kind == "link_down":
+        run["observations"]["faultAffectedSeqs"] = [2, 3, 4, 5]
+        run["observations"]["actuationIngress"] = run["observations"]["actuationIngress"][:1]
+        run["observations"]["actuationOutputs"] = [
+            run["observations"]["actuationOutputs"][0],
+            {
+                "mode": "stop_response",
+                "seq": 1,
+                "simS": 10.230,
+                "acceleration": -4.0,
+                "steeringAngle": 1.5,
+            },
+        ]
+    else:
+        run["observations"]["faultAffectedSeqs"] = [2]
+        if fault_kind == "loss":
+            run["observations"]["actuationIngress"].pop(1)
+            for rx in run["observations"]["actuationIngress"][1:]:
+                rx["valid"] = False
+        else:
+            if fault_kind == "corruption":
+                run["observations"]["actuationIngress"][1]["rawHex"] = "f" * 48
+                run["observations"]["actuationIngress"][1]["crcOk"] = False
+            for rx in run["observations"]["actuationIngress"][1:]:
+                rx["valid"] = False
+        run["observations"]["actuationOutputs"] = [
+            run["observations"]["actuationOutputs"][0],
+            {
+                "mode": "stop_response",
+                "seq": 1,
+                "simS": 10.230,
+                "acceleration": -4.0,
+                "steeringAngle": 1.5,
+            },
+        ]
+
+    zone_in_crc = not (target_link == "eeEthernetBackbone" and fault_kind == "corruption")
+    traces = [
         {
             "element": "eeCentralComputer",
             "seq": 2,
-            "inDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 111},
-            "outDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 111},
-        },
-        {
-            "element": "eeActuationZoneController",
-            "seq": 2,
-            "inDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 999},
-            "outDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 999},
-        },
+            "inDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 102, "crcOk": True},
+            "outDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 102, "crcOk": True},
+        }
     ]
+    if route == "zoneControllerRoute":
+        traces.append(
+            {
+                "element": "eeActuationZoneController",
+                "seq": 2,
+                "inDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 102, "crcOk": zone_in_crc},
+                "outDetectionParts": {"issueSimS": 10.1, "seq": 2, "checkValue": 102, "crcOk": zone_in_crc},
+            }
+        )
+    run["observations"]["transitDetectionParts"] = traces
     return run
+
+
+def _make_full_17_run_set() -> list[dict[str, Any]]:
+    runs: list[dict[str, Any]] = []
+    for spec in build_canonical_campaign(command_count=50, inject_after_seq=10):
+        if spec.fault_kind == "none":
+            runs.append(_make_nominal_run(spec.run_id, spec.route, spec.scenario_enum))
+        else:
+            runs.append(
+                _make_fault_stop_run(
+                    run_id=spec.run_id,
+                    route=spec.route,
+                    scenario=spec.scenario_enum,
+                    fault_kind=spec.fault_kind,
+                    target_link=spec.target_link,
+                )
+            )
+    return runs
 
 
 def test_outcome_to_verdict_map_is_total_and_exact() -> None:
@@ -180,12 +255,9 @@ def test_outcome_to_verdict_map_is_total_and_exact() -> None:
     assert map_outcome_to_verdict(Outcome.BLOCKED_TARGET_RUNTIME) == "inconclusive"
 
 
-def test_all_ten_evaluators_pass_on_complete_valid_evidence() -> None:
-    runs = [
-        _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal"),
-        _make_nominal_run("direct_nom", "directLinkRoute", "directRouteNominal"),
-        _make_fault_stop_run(),
-    ]
+def test_all_ten_evaluators_pass_on_complete_17_run_phase5_set() -> None:
+    runs = _make_full_17_run_set()
+    assert len(runs) == 17
     results = evaluate_all_cases(
         inspection=_good_inspection(),
         topology=_good_topology(),
@@ -195,6 +267,20 @@ def test_all_ten_evaluators_pass_on_complete_valid_evidence() -> None:
     for cid, res in results.items():
         assert res.outcome == Outcome.PASS_BOUNDED_VERIFICATION, (cid, res.reasons)
         assert res.verdict == "pass"
+
+
+def test_evaluate_all_cases_fails_closed_when_backbone_runs_missing() -> None:
+    # Omitting the 5 eeEthernetBackbone runs (12-run subset) MUST fail closed to inconclusive!
+    partial_12 = [r for r in _make_full_17_run_set() if r["targetLink"] != "eeEthernetBackbone"]
+    assert len(partial_12) == 12
+    results = evaluate_all_cases(
+        inspection=_good_inspection(),
+        topology=_good_topology(),
+        runs=partial_12,
+    )
+    for cid in ("VC-EE-002", "VC-EE-003", "VC-EE-004", "VC-EE-006", "VC-EE-007", "VC-EE-008", "VC-EE-009", "VC-EE-010"):
+        assert results[cid].outcome == Outcome.INCONCLUSIVE_MISSING_EVIDENCE, (cid, results[cid])
+        assert "incomplete Phase 5 Run set" in results[cid].reasons[0]
 
 
 def test_all_ten_evaluators_fail_closed_on_missing_or_malformed_evidence() -> None:
@@ -248,14 +334,12 @@ def test_vc_ee_004_rejects_mutated_payload_on_unaffected_command() -> None:
 def test_vc_ee_005_rejects_over_50ms_carriage_and_unjudged_score_share() -> None:
     z = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
     d = _make_nominal_run("direct_nom", "directLinkRoute", "directRouteNominal")
-    # 51 ms carriage -> fail
     z_slow = copy.deepcopy(z)
     z_slow["observations"]["actuationIngress"][0]["arrivalSimS"] = (
         z_slow["observations"]["scoreIngress"][0]["takeSimS"] + 0.051
     )
     assert evaluate_vc_ee_005([z_slow, d]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
-    # 55 ms S-CORE path share -> judged-run precondition broken -> inconclusive
     z_bad_score = copy.deepcopy(z)
     z_bad_score["observations"]["scoreIngress"][0]["takeSimS"] = (
         z_bad_score["observations"]["scoreIngress"][0]["issueSimS"] + 0.055
@@ -269,10 +353,16 @@ def test_vc_ee_006_rejects_unapplied_valid_command() -> None:
     assert evaluate_vc_ee_006([run]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
 
-def test_vc_ee_007_rejects_recomputed_detection_part_in_transit() -> None:
+def test_vc_ee_007_rejects_recomputed_detection_part_and_requires_corrupted_zone_passthrough() -> None:
     run = _make_fault_stop_run()
     run["observations"]["transitDetectionParts"][1]["outDetectionParts"]["checkValue"] = 777
     assert evaluate_vc_ee_007(_good_inspection(), [run]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    # If a backbone-corruption run falsely claims crcOk=True through zone controller, must fail.
+    fake_clean = _make_fault_stop_run()
+    fake_clean["observations"]["transitDetectionParts"][1]["inDetectionParts"]["crcOk"] = True
+    fake_clean["observations"]["transitDetectionParts"][1]["outDetectionParts"]["crcOk"] = True
+    assert evaluate_vc_ee_007(_good_inspection(), [fake_clean]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
 
 def test_vc_ee_008_rejects_invalid_command_or_pre_first_output() -> None:
@@ -290,10 +380,10 @@ def test_vc_ee_008_rejects_invalid_command_or_pre_first_output() -> None:
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("simS", 10.220),         # +195 ms (too early, <= 200 ms)
-        ("simS", 10.330),         # +305 ms (too late, > 300 ms)
-        ("acceleration", -3.5),   # outside -4.0 +- 0.2 m/s^2
-        ("steeringAngle", 0.0),   # failed to hold last valid steering (1.5 deg)
+        ("simS", 10.220),
+        ("simS", 10.330),
+        ("acceleration", -3.5),
+        ("steeringAngle", 0.0),
     ],
 )
 def test_vc_ee_009_rejects_bad_stop_timing_deceleration_or_steering(field: str, value: float) -> None:
@@ -316,9 +406,9 @@ def test_vc_ee_009_rejects_command_applied_after_200ms_or_spurious_stop() -> Non
     assert evaluate_vc_ee_009([spurious]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
 
-def test_vc_ee_010_rejects_late_identity_wrong_route_missing_node_or_unreproduced_hashes() -> None:
+def test_vc_ee_010_rejects_late_identity_wrong_route_missing_node_config_or_diff() -> None:
     late = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
-    late["networkIdentityRecord"]["recordedSimS"] = 10.05  # after first command take (10.01)
+    late["networkIdentityRecord"]["recordedSimS"] = 10.05
     assert evaluate_vc_ee_010([late]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
     wrong_route = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
@@ -328,6 +418,24 @@ def test_vc_ee_010_rejects_late_identity_wrong_route_missing_node_or_unreproduce
     missing_node = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
     missing_node["networkIdentityRecord"]["startupReadbackNodes"] = ["eeActuationZoneController"]
     assert evaluate_vc_ee_010([missing_node]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    missing_hdr = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
+    del missing_hdr["networkIdentityRecord"]["configDigests"][
+        "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h"
+    ]
+    assert evaluate_vc_ee_010([missing_hdr]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    missing_gen = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
+    del missing_gen["networkIdentityRecord"]["generatedRuntimeDigests"]["config/vxedge/vehicle.yaml"]
+    assert evaluate_vc_ee_010([missing_gen]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    bad_cfg_prefix = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
+    bad_cfg_prefix["networkIdentityRecord"]["zoneConfigPrefix"] = "0000000000000000"
+    assert evaluate_vc_ee_010([bad_cfg_prefix]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    missing_diff = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
+    del missing_diff["networkIdentityRecord"]["gitDiffSha256"]
+    assert evaluate_vc_ee_010([missing_diff]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
     unrepro = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
     unrepro["networkIdentityRecord"]["reproducedByIndependentEngineer"] = False

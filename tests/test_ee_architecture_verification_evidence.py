@@ -295,11 +295,12 @@ BENCH_LINK_DEPLOYMENTS = [
 
 BENCH_CONFIG_ROLES = [
     "payloadLayoutConfigRole",
-    "topologyConfigRole",
-    "vehicleManifestConfigRole",
-    "partsManifestConfigRole",
-    "scoreReplayerConfigRole",
-    "scoreCentralNetConfigRole",
+    "deploymentModelConfigRole",
+    "physicalRealizationConfigRole",
+    "variabilityConfigRole",
+    "requirementsModelConfigRole",
+    "framingModelConfigRole",
+    "projectionSerializerConfigRole",
 ]
 
 
@@ -324,6 +325,9 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
     code = _code()
     topo = braced_body(code, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology")
     assert 'attribute :>> vxedgeApiVersion = "vxedge.io/v1";' in topo
+    assert 'attribute :>> vehicleClass = "road";' in topo
+    assert 'attribute :>> vehicleSubtype = "car";' in topo
+    assert 'attribute :>> baselineId = "bl-de4sdv-ee-inc-001";' in topo
     assert 'attribute :>> ethernetBridge = "vxbr0";' in topo
     assert 'attribute :>> ethernetSubnet = "10.77.0.0/24";' in topo
     for dep_name, sys1_node, dev_id, role in BENCH_NODE_DEPLOYMENTS:
@@ -331,6 +335,9 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
         assert f"ref part realizedNode references eeVehicleNetworkPhysicalSystem.{sys1_node};" in body, dep_name
         assert f'attribute :>> deviceId = "{dev_id}";' in body, dep_name
         assert f'attribute :>> nodeRole = "{role}";' in body, dep_name
+        assert 'attribute :>> vxedgeRole =' in body, dep_name
+        assert 'attribute :>> vxedgeZone =' in body, dep_name
+        assert f'attribute :>> vxedgeFunctionId = "fn-{dev_id}";' in body, dep_name
         assert 'attribute :>> backend = "container";' in body, dep_name
     for dep_name, sys1_link, kind in BENCH_LINK_DEPLOYMENTS:
         body = braced_body(topo, f"part :>> {dep_name}")
@@ -352,7 +359,12 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
     assert 'attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";' in stream
     assert "attribute :>> acceptedCommandCount = 562;" in stream
     for role_part in BENCH_CONFIG_ROLES:
-        assert f"part :>> {role_part}" in topo, role_part
+        role_body = braced_body(topo, f"part :>> {role_part}")
+        m_path = re.search(r'attribute :>> repoPath = "([^"]+)";', role_body)
+        assert m_path, role_part
+        rel_path = m_path.group(1)
+        assert (ROOT / rel_path).is_file(), (role_part, rel_path)
+        assert not rel_path.endswith((".yaml", ".yml", ".json")), (role_part, rel_path)
     for dep_line in (
         "dependency eeBenchTopologyRealizesVerificationSystem from eeBenchRuntimeTopology to eeVehicleNetworkVerificationSystem;",
         "dependency eeBenchTopologyBindsConfiguredProduct from eeBenchRuntimeTopology to DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;",

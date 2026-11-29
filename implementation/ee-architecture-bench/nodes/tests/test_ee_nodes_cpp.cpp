@@ -249,7 +249,9 @@ void TestZoneRouteEndToEndAndZeroRecompute() {
   EXPECT_TRUE(idRec.PollStartupResponses(cHal));
   EXPECT_TRUE(idRec.IdentityReady().ready);
   EXPECT_EQ(idRec.IdentityReady().zoneBuildHex, std::string("0102030405060708"));
+  EXPECT_EQ(idRec.IdentityReady().zoneConfigHex, std::string("0909090909090909"));
   EXPECT_EQ(idRec.IdentityReady().actuationBuildHex, std::string("aabbccdd01020304"));
+  EXPECT_EQ(idRec.IdentityReady().actuationConfigHex, std::string("eeff000000000000"));
   gw.SetIdentityReady(idRec.IdentityReady());
 
   // Reset tx counters after startup readback to assert REQ-EE-003 strict route exclusivity.
