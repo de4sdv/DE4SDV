@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from fake_gcloud_daemon import get_fake_gcloud
+
 HERE = Path(__file__).resolve().parent
 SESSION = HERE.parent / "da_session.sh"
 FAKE = HERE / "fake_gcloud.py"
@@ -149,7 +151,9 @@ REMOTE_ENV = ("UNIT_SOURCE", "UNIT_REGISTERED_RE", "UNIT_NEGATION_RE", "BROKER_E
 def env_for(tmp: Path, **extra: str) -> dict[str, str]:
     (tmp / "fake").mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k not in REMOTE_ENV}
-    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=str(FAKE), TMPDIR=str(tmp), **FAST, **STUB_ENTRIES)
+    gcloud_bin = str(get_fake_gcloud())
+    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=gcloud_bin, FAKE_GCLOUD_BIN=gcloud_bin,
+               TMPDIR=str(tmp), **FAST, **STUB_ENTRIES)
     env.update(extra)
     return env
 
