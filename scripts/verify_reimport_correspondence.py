@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from de4sdv.semantic.corpus_cache import load_binding_corpus_snapshot  # noqa: E402
 from de4sdv.semantic.relationships import build_relationship_graph  # noqa: E402
 from de4sdv.sysml_api.client import ApiClient  # noqa: E402
 from de4sdv.sysml_api.repository import SysMLRepository  # noqa: E402
@@ -141,6 +142,22 @@ def _edge_signature(
     return sorted(signature)
 
 
+def _load_elements(
+    repository: SysMLRepository,
+    binding: RevisionBinding,
+    *,
+    api_url: str,
+    corpus_snapshot_dir: Path | None,
+) -> list[dict[str, Any]]:
+    if corpus_snapshot_dir is not None:
+        cached = load_binding_corpus_snapshot(
+            binding, api_url=api_url, directory=corpus_snapshot_dir
+        )
+        if cached is not None:
+            return cached
+    return repository.list_elements(binding.sysml_project_id, binding.sysml_commit_id)
+
+
 def verify(
     api_url: str,
     binding_a_path: Path,
@@ -148,15 +165,16 @@ def verify(
     label_a: str = "transaction-a",
     label_b: str = "transaction-b",
     required_identities: Iterable[str] = REQUIRED_PILOT_IDENTITIES,
+    corpus_snapshot_dir: Path | None = None,
 ) -> dict[str, Any]:
     binding_a = RevisionBinding.from_dict(json.loads(binding_a_path.read_text()))
     binding_b = RevisionBinding.from_dict(json.loads(binding_b_path.read_text()))
     repository = SysMLRepository(ApiClient(api_url, timeout=600.0))
-    elements_a = repository.list_elements(
-        binding_a.sysml_project_id, binding_a.sysml_commit_id
+    elements_a = _load_elements(
+        repository, binding_a, api_url=api_url, corpus_snapshot_dir=corpus_snapshot_dir
     )
-    elements_b = repository.list_elements(
-        binding_b.sysml_project_id, binding_b.sysml_commit_id
+    elements_b = _load_elements(
+        repository, binding_b, api_url=api_url, corpus_snapshot_dir=corpus_snapshot_dir
     )
     failures: list[str] = []
     if not elements_a or not elements_b:
@@ -372,6 +390,12 @@ def main() -> int:
     parser.add_argument("--label-a", default="transaction-a")
     parser.add_argument("--label-b", default="transaction-b")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help="Optional identity- and served-model-bound API read-back snapshot directory.",
+    )
     args = parser.parse_args()
     report = verify(
         args.api_url,
@@ -379,6 +403,7 @@ def main() -> int:
         args.binding_b,
         label_a=args.label_a,
         label_b=args.label_b,
+        corpus_snapshot_dir=args.corpus_snapshot_dir,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

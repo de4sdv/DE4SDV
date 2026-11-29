@@ -139,7 +139,8 @@ def test_queries_take_no_selector_or_bundle_arguments(tmp_path):
     import inspect
 
     assert set(inspect.signature(queries.run_queries).parameters) == {
-        "api_url", "binding_path", "semantic_report_path", "export_path"}
+        "api_url", "binding_path", "semantic_report_path", "export_path",
+        "corpus_snapshot_dir"}
 
 
 # -- MCP Proof A under model ------------------------------------------------------
@@ -190,7 +191,7 @@ def test_mcp_validation_launches_the_server_without_selector_or_bundle_flags():
 
     assert not hasattr(mcp, "server_authority_arguments")
     assert set(inspect.signature(mcp.run_mcp_validation).parameters) == {
-        "api_url", "binding_path", "expected_git_revision"}
+        "api_url", "binding_path", "expected_git_revision", "corpus_snapshot_dir"}
 
 
 # -- product-line scope: contract from the selected runtime -----------------------
