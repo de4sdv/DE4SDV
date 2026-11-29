@@ -140,6 +140,7 @@ def test_lifecycle_state_round_trip() -> None:
 def test_frame_server_length_delimited_send() -> None:
     import socket
     import threading
+    import time
 
     server = FrameServer("127.0.0.1", 0)
     # Bind a real listener to find the port, then accept in a thread.
@@ -150,11 +151,26 @@ def test_frame_server_length_delimited_send() -> None:
     server._port = port
 
     received: list[bytes] = []
+    errors: list[BaseException] = []
 
     def client() -> None:
-        c = socket.create_connection(("127.0.0.1", port), timeout=2)
-        received.append(c.recv(65536))
-        c.close()
+        # Retry while the main thread finishes binding and calling listen()
+        # inside serve_once(); a single-shot connect races and leaves
+        # serve_once() blocked in accept().
+        deadline = time.monotonic() + 5.0
+        while True:
+            try:
+                c = socket.create_connection(("127.0.0.1", port), timeout=2)
+                break
+            except ConnectionRefusedError as exc:
+                if time.monotonic() >= deadline:
+                    errors.append(exc)
+                    return
+                time.sleep(0.01)
+        try:
+            received.append(c.recv(65536))
+        finally:
+            c.close()
 
     thread = threading.Thread(target=client, daemon=True)
     thread.start()
@@ -165,6 +181,8 @@ def test_frame_server_length_delimited_send() -> None:
     thread.join(timeout=2)
     server.close()
 
+    assert not errors, errors
+    assert received, "client received no frame"
     length = struct.unpack("<I", received[0][:4])[0]
     assert length == len(payload)
     assert received[0][4:4 + length] == payload
