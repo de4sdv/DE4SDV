@@ -238,7 +238,7 @@ into `CarlaUnreal/Packs/<Pack>`. On the G4 the same steps run as a stream instea
 while streaming and no 6.8 GB tarball stays on the disk. The steps are the `install` command's own: extract into a
 staging folder in `Packs/`, `verify`, check against the server, move.
 
-- the object: `gs://de4sdv-carla-d19a-packages/carla-1.0-14ac3b1a5/CARLA_UE5_Weekly_AdditionalMaps.tar.gz`;
+- the object: `gs://<packages-bucket>/carla-1.0-14ac3b1a5/CARLA_UE5_Weekly_AdditionalMaps.tar.gz` (set `MAPS_BUCKET` to the project's CARLA packages bucket);
 - its size and sha256: 6830970575 bytes, sha256 `33678e7c1571892f15df71a88feb2000dadacc0f71ae8e72f9e45813d60930d6`;
 - the install path on the G4: `/opt/sim20g4/pkg/Carla-1.0-Linux-Shipping/CarlaUnreal/Packs/AdditionalMaps`;
 - the disk it takes: 7.3 GB; `sim_setup.sh` needs 8 GiB free after it.
@@ -249,6 +249,7 @@ Run it on the simulator host, as the user that runs CARLA. The VM's own token re
 ```bash
 CR=$(cat /opt/sim20g4/carla_root)                    # /opt/sim20g4/pkg/Carla-1.0-Linux-Shipping
 PACKS=$CR/CarlaUnreal/Packs; STAGE=$PACKS/.AdditionalMaps.stage
+MAPS_BUCKET=${MAPS_BUCKET:?set MAPS_BUCKET to the project CARLA packages bucket}
 OBJ=carla-1.0-14ac3b1a5%2FCARLA_UE5_Weekly_AdditionalMaps.tar.gz
 WANT=33678e7c1571892f15df71a88feb2000dadacc0f71ae8e72f9e45813d60930d6
 TOKEN=$(curl -s -H 'Metadata-Flavor: Google' \
@@ -256,7 +257,7 @@ TOKEN=$(curl -s -H 'Metadata-Flavor: Google' \
   python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
 [ ! -e "$PACKS/AdditionalMaps" ] && mkdir -p "$STAGE" || exit 1
 curl -sS --fail -H @<(printf 'Authorization: Bearer %s\n' "$TOKEN") \
-  "https://storage.googleapis.com/storage/v1/b/de4sdv-carla-d19a-packages/o/$OBJ?alt=media" |
+  "https://storage.googleapis.com/storage/v1/b/$MAPS_BUCKET/o/$OBJ?alt=media" |
   tee >(sha256sum | cut -d' ' -f1 > ~/maps.sha256) | tar -xzf - -C "$STAGE" || exit 1
 sleep 2; [ "$(cat ~/maps.sha256)" = "$WANT" ] || { echo "sha256 mismatch: not installed"; exit 1; }
 python3 "$CR/Tools/carla_pack.py" verify "$STAGE/AdditionalMaps" || exit 1                  # OK: 35 files verified

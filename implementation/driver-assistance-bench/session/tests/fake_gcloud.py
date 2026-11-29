@@ -159,9 +159,9 @@ def guest_images_tail():
 
 
 VMS = {  # name: (project, accelerator, internal IP)
-    "de4sdv-probe-g4-carla": ("de4sdv-carla-d19a", "nvidia-rtx-pro-6000", "10.10.0.2"),   # carla-net (D5)
-    "de4sdv-probe-da8-carla": ("project-f2215f73-3d53-48a7-895", "nvidia-l4", "10.164.0.5"),
-    "de4sdv-aaos-build": ("project-f2215f73-3d53-48a7-895", "", "10.164.0.6"),
+    "bench-sim-vm": ("bench-sim-project", "nvidia-rtx-pro-6000", "10.200.0.2"),
+    "bench-score-vm": ("bench-main-project", "nvidia-l4", "10.200.0.5"),
+    "bench-guest-vm": ("bench-main-project", "", "10.200.0.6"),
 }
 
 
@@ -234,10 +234,10 @@ if words[:3] == ["compute", "instances", "list"]:
         s = st["vm"][n]
         if running_only and s != "RUNNING":
             continue
-        rows.append("%s\t%s" % (n, acc) if running_only else "%s\teurope-west4-a\t%s" % (n, s))
+        rows.append("%s\t%s" % (n, acc) if running_only else "%s\tbench-zone-a\t%s" % (n, s))
     g = kv("FAKE_GPU_RUNNING")
     if project in g:
-        rows.append("%s\tnvidia-l4" % g[project] if running_only else "%s\teurope-west4-a\tRUNNING" % g[project])
+        rows.append("%s\tnvidia-l4" % g[project] if running_only else "%s\tbench-zone-a\tRUNNING" % g[project])
     out("".join(r + "\n" for r in rows))
 
 if words[:3] == ["compute", "operations", "list"]:
@@ -282,12 +282,12 @@ if words[:3] == ["compute", "instances", "start"]:
     if r == "OK":
         st["vm"][n] = "RUNNING"
         st["reads_after_up"][n] = 0
-        out("Updated [https://compute.googleapis.com/compute/v1/projects/%s/zones/europe-west4-a/instances/%s].\n"
+        out("Updated [https://compute.googleapis.com/compute/v1/projects/%s/zones/bench-zone-a/instances/%s].\n"
             % (project, n))
     err({"STOCKOUT": "ERROR: (gcloud.compute.instances.start) Could not fetch resource:\n - state:STOCKOUT\n",
          "POOL": "ERROR: (gcloud.compute.instances.start) --- code: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS\n",
          "QUOTA": "ERROR: (gcloud.compute.instances.start) Could not fetch resource:\n - Quota 'PREEMPTIBLE_NVIDIA_L4_GPUS' "
-                  "exceeded.  Limit: FAKE in region europe-west4.\n"}.get(r, "ERROR: start failed (fake)\n"))
+                  "exceeded.  Limit: FAKE in region bench-region.\n"}.get(r, "ERROR: start failed (fake)\n"))
 
 if words[:3] == ["compute", "instances", "stop"]:
     n = words[3]
@@ -368,7 +368,7 @@ if words[:2] == ["compute", "ssh"]:
         out("".join("%s  %s\n" % (files[b], b) for b in ("H.yaml", "homography_C_matrix.yaml") if b in files))
     cm = re.search(r"display_capture\.sh (start|stop) \S*/out/(capture_[A-Za-z0-9_]+)", c)
     done_line = ""
-    if cm and n == "de4sdv-aaos-build":
+    if cm and n == "bench-guest-vm":
         caps = st.setdefault("captures", {})
         if cm.group(1) == "start":
             caps[cm.group(2)] = "recording"
@@ -501,7 +501,7 @@ if words[:2] == ["compute", "ssh"]:
             buf = io.BytesIO()
             with tarfile.open(fileobj=buf, mode="w:gz") as t:
                 files = [("out/session_id", (sid + "\n").encode()), ("out/FAKE.txt", b"fake\n")]
-                for cap, state in (st.get("captures", {}) if n == "de4sdv-aaos-build" else {}).items():
+                for cap, state in (st.get("captures", {}) if n == "bench-guest-vm" else {}).items():
                     if state == "recording":
                         files += [("out/%s/seg_1.pending" % cap, b"170000000\n"),
                                   ("out/%s/seg_1.mp4.part" % cap, b"part of a segment still recording\n")]

@@ -69,18 +69,18 @@ Set `AUTO_E2E_ROOT` if the upstream clone is elsewhere and
 
 ```bash
 # 1. map (once per simulator release, on the simulator host or where the wheel is)
-python3 carla_map_export.py --host 10.10.0.2 --port 2000 --map Town10HD_Opt \
+python3 carla_map_export.py --host 192.0.2.10 --port 2000 --map Town10HD_Opt \
     --out /runs/$RUN/navigation/map.json
 
 # 2. route between two spawn points (once per run)
-python3 route_from_carla.py --host 10.10.0.2 --port 2000 \
+python3 route_from_carla.py --host 192.0.2.10 --port 2000 \
     --start-spawn 0 --end-spawn 40 --map Town10HD_Opt \
     --out /runs/$RUN/navigation/route.json
 #    or --start 12.5,-3.0 --end 210.0,88.0
 
 # 3. the route provider, on the S-CORE host, started by the Launch Manager
 python3 route_provider.py --route /runs/$RUN/navigation/route.json \
-    --run-dir /runs/$RUN --carla-host 10.10.0.2 --carla-port 2000
+    --run-dir /runs/$RUN --carla-host 192.0.2.10 --carla-port 2000
 #    fault injection (SC-DRIVING-003):  --stale-after-s 6   --empty-after-s 8
 ```
 

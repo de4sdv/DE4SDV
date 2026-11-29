@@ -21,10 +21,10 @@ campaign acceptance. The retained evidence meets that delivery definition:
 - Independent MC-30 agreement: **11 obligations / 51 children** all agree;
   pilot **7 PASS / 1 FAIL / 3 INDETERMINATE**, readiness **BLOCKED**. The
   independent derivation is retained in
-  `/home/mrk/.hermes/outputs/ingestion-37144085070/independent-pilot-review/`
+  `~/.hermes/outputs/ingestion-37144085070/independent-pilot-review/`
   (`derived-facts.json`, `expected-table.json`, `comparison.json`), with the
   separate review binding at
-  `/home/mrk/.hermes/outputs/post-pr324/mc30-review-binding/independent-review-record.json`.
+  `~/.hermes/outputs/post-pr324/mc30-review-binding/independent-review-record.json`.
   Agreement binds evaluation key
   `94a96fd8fc339e3a41f1fc9fd51e5c5fef598d5f24c14c712c7a1bda0a93d57e`
   at the verified input revision above. It does not rewrite the hosted

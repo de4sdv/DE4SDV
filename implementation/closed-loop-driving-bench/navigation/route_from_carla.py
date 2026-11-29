@@ -18,7 +18,7 @@ reader uses to split the waypoint list into one lane segment per road.
 
 Usage on the bench::
 
-    python3 route_from_carla.py --host 10.10.0.2 --port 2000 \
+    python3 route_from_carla.py --host 192.0.2.10 --port 2000 \
         --start-spawn 0 --end-spawn 40 \
         --out /runs/<run>/navigation/route.json
     python3 route_from_carla.py --start 12.5,-3.0 --end 210.0,88.0 --out route.json

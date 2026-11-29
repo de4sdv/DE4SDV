@@ -297,7 +297,7 @@ has therefore never been fitted.
 bazel build --config=x86_64-linux //...:actuation_adapter
 MW_COM_CONFIG=$PWD/mw_com_config_actuation_adapter.json \
   ./actuation_adapter --run-dir /runs/r1 --config /runs/r1/vehicle_limits.json \
-                      --host-name score --carla-host 10.10.0.2
+                      --host-name score --carla-host 192.0.2.10
 ```
 
 - Service ids in `mw_com_config_actuation_adapter.json`: command 7404,
