@@ -197,11 +197,14 @@ def test_the_committed_receipts_replay_offline() -> None:
 
 
 def test_the_public_ci_replays_the_committed_receipts_after_the_byte_check() -> None:
-    """The required ``checks`` job replays every committed receipt, unlicensed, after the pinned
-    package is byte-checked: the replay reads the installed library."""
+    """The required ``checks`` gate runs the repository-gates job, which replays every committed
+    receipt, unlicensed, after the pinned package is byte-checked: the replay reads the installed
+    library."""
     import yaml
 
-    steps = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["jobs"]["checks"]["steps"]
+    jobs = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["jobs"]
+    assert "repo-gates" in jobs["checks"]["needs"]
+    steps = jobs["repo-gates"]["steps"]
     runs = [step.get("run", "") for step in steps]
     [replay] = [index for index, run in enumerate(runs) if "run_pleml_configuration_evaluation.py replay" in run]
     [package] = [index for index, run in enumerate(runs) if "scripts/check_pleml_package.py" in run]

@@ -15,6 +15,7 @@ re-derive them.
 """
 from __future__ import annotations
 
+from bisect import bisect_right
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -354,6 +355,25 @@ def _parse_view(text: str, name: str) -> ViewInfo | None:
     return info
 
 
+def _build_line_starts(text: str) -> list[int]:
+    """Byte/character offsets of the start of each 1-based line."""
+    starts = [0]
+    pos = text.find("\n")
+    while pos != -1:
+        starts.append(pos + 1)
+        pos = text.find("\n", pos + 1)
+    return starts
+
+
+def _line_offset(line_starts: list[int], text_len: int, line: int) -> int:
+    idx = line - 1
+    if idx <= 0:
+        return 0
+    if idx < len(line_starts):
+        return line_starts[idx]
+    return text_len
+
+
 def _line_start(text: str, line: int) -> int:
     pos = 0
     for _ in range(line - 1):
@@ -404,56 +424,73 @@ def _attach_docs(text: str, members: list[Member]) -> None:
     """
     if not members:
         return
+    docs = list(DOC_RE.finditer(text))
+    if not docs:
+        return
+    line_starts = _build_line_starts(text)
+    text_len = len(text)
     decl_lines = sorted(m.line for m in members)
+    member_starts = [_line_offset(line_starts, text_len, m.line) for m in members]
+    member_braces: list[int] = []
+    for i, m in enumerate(members):
+        next_line = decl_lines[i + 1] if i + 1 < len(decl_lines) else m.line + 1
+        member_braces.append(
+            _block_open_brace(
+                text,
+                member_starts[i],
+                _line_offset(line_starts, text_len, next_line),
+            )
+        )
+    doc_starts = [doc.start() for doc in docs]
     # docs already claimed by rule (b): they sit inside a member's block and
     # must not also be offered to the member that follows them.
     claimed_by_block: set[int] = set()
     for i, m in enumerate(members):
         if m.doc:
             continue
-        next_line = decl_lines[i + 1] if i + 1 < len(decl_lines) else m.line + 1
-        brace = _block_open_brace(text, _line_start(text, m.line), _line_start(text, next_line))
+        brace = member_braces[i]
         if brace == -1:
             continue
-        for doc in DOC_RE.finditer(text):
-            if doc.start() <= brace + 1:
-                continue
+        idx = bisect_right(doc_starts, brace + 1)
+        if idx < len(docs):
+            doc = docs[idx]
             gap = text[brace + 1 : doc.start()]
             if not gap.strip():
                 claimed_by_block.add(doc.start())
-                break
-    for doc in DOC_RE.finditer(text):
+    for doc in docs:
         doc_text = _clean_doc(doc.group(1))
         if not doc_text:
             continue
-        doc_line = text.count("\n", 0, doc.start()) + 1
+        doc_start = doc.start()
+        doc_line = bisect_right(line_starts, doc_start)
         doc_end = doc.end()
         # (a) doc immediately before a declaration — unless the previous
         # declaration's block already owns this doc (it sits right after
         # that member's `{`).
-        if doc.start() not in claimed_by_block:
-            for m in members:
+        if doc_start not in claimed_by_block:
+            for i, m in enumerate(members):
                 if m.line > doc_line and not m.doc:
-                    gap = text[doc_end : _line_start(text, m.line)]
+                    gap = text[doc_end : member_starts[i]]
                     if not gap.strip():
                         m.doc = doc_text
                         break
         if all(m.doc for m in members):
             break
         # (b) doc immediately after a declaration's opening brace
+        if doc_start not in claimed_by_block:
+            continue
         for i, m in enumerate(members):
             if m.doc:
                 continue
-            next_line = decl_lines[i + 1] if i + 1 < len(decl_lines) else m.line + 1
-            brace = _block_open_brace(text, _line_start(text, m.line), _line_start(text, next_line))
+            brace = member_braces[i]
             if brace == -1:
                 continue
             # the doc must sit INSIDE this member's block: right after its
             # opening brace. A doc before the brace (or in a sibling block)
             # is never this member's doc — an empty slice must not count.
-            if doc.start() <= brace + 1:
+            if doc_start <= brace + 1:
                 continue
-            gap = text[brace + 1 : doc.start()]
+            gap = text[brace + 1 : doc_start]
             if not gap.strip():
                 m.doc = doc_text
                 break
