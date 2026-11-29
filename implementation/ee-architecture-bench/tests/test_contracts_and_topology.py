@@ -201,7 +201,10 @@ def test_sysml_projector_fails_closed_on_stray_yaml_in_bench_or_unknown_sys1_nod
     (tmp_path / gen_rel.parent).mkdir(parents=True)
     shutil.copy2(REPO_ROOT / gen_rel, tmp_path / gen_rel)
 
-    # Clean repo copy passes --verify.
+    # Clean repo copy (even with retained Phase 10b evidence JSON under evidence/) passes --verify.
+    ev_sample = tmp_path / "implementation/ee-architecture-bench/evidence/sample/verdicts.json"
+    ev_sample.parent.mkdir(parents=True)
+    ev_sample.write_text('{"verdict": "pass"}\n', encoding="utf-8")
     assert subprocess.run(
         [sys.executable, str(GENERATOR), "--verify", "--repo-root", str(tmp_path)],
         capture_output=True,

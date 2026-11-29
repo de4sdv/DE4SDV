@@ -319,10 +319,10 @@ GUIDE_STATUS = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 "
     "logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability and "
-    "configuration and the first slice of Phase 10 verification and evidence, proposal.**")
+    "configuration and Phase 10 verification and evidence (slices 10a and 10b), proposal.**")
 #: The status line of phase 7, which the E/E realization of phase 8 moves.
 GUIDE_STATUS_PHASE_7 = "Phase 6 functional architecture and Phase 7 logical architecture, proposal.**"
-#: The paragraph of the next obligation: the goes up to phase 10a with their dates, and the next obligation.
+#: The paragraph of the next obligation: the goes up to phase 10b with their dates, and the next obligation.
 GUIDE_NEXT_PARAGRAPH = (
     "Use the Method Check of the reviewed pull request to select the next obligation, not the phase number "
     "alone. Phase 3, the capability classification, records no feature-model delta, and review judges it: its "
@@ -332,12 +332,9 @@ GUIDE_NEXT_PARAGRAPH = (
     "on 2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, "
     "on 2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests and on "
     "2026-11-29 to amend Phases 6 to 8 for startup identity readback, author the software realization of "
-    "Phase 8, proceed with Phase 9 and author the first slice of Phase 10. The next model obligation is "
-    "**Phase 10**: verification and evidence, its second slice, which follows the readiness probe and adds "
-    "the bench, the runs, the retained records and the statuses (`verificationCaseHasEvidenceRecordOrStatus` "
-    "stays advisory until runs exist, so the first open blocking gate of the Method Check is Phase 11's "
-    "`incrementHasBaselineDecision`). The testbed with its readiness probe waits for a further decision of "
-    "the owner.")
+    "Phase 8, proceed with Phase 9 and complete Phase 10 (slices 10a and 10b). The next model obligation is "
+    "**Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment "
+    "(`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).")
 #: The next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one.
 GUIDE_NEXT_PHASE_7 = (
     "The next model obligation is **Phase 8**: the E/E and software realization, which allocates each logical "

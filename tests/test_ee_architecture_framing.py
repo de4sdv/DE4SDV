@@ -793,7 +793,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
             "capability classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional "
             "architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization, "
-            "Phase 9 variability and configuration and the first slice of Phase 10 verification and evidence, "
+            "Phase 9 variability and configuration and Phase 10 verification and evidence (slices 10a and 10b), "
             "proposal.**") in _flat(guide)
     assert "Phase 8 physical E/E and software realization and Phase 9 variability and configuration, proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization, proposal.**" not in _flat(guide)
@@ -837,7 +837,9 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert not re.search(r"(?i)\balready requires\b|\bunder the platform stack\b", guide), \
         "the guide claims neither that the model asks these properties of this path nor a new layering"
     flat = _flat(guide)
-    for phrase in ("No implementation, run, result, product-line admission or compliance is claimed.",
+    for phrase in ("Bounded virtual-vehicle verification evidence for `EE-CONFIG-001` is retained from campaign "
+                   "`ee-s2-20261129` at commit `95d63671`; no operational validation, hardware timing, safety, "
+                   "compliance or product-line admission is claimed.",
                    "It takes the driving command as that increment fixes it and changes none of its criteria or "
                    "verdicts.",
                    "A fail is a result to record.",
@@ -850,8 +852,8 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
                    "on 2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend "
                    "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, "
-                   "proceed with Phase 9 and author the first slice of Phase 10.",
-                   "The testbed with its readiness probe waits for a further decision of the owner.",
+                   "proceed with Phase 9 and complete Phase 10 (slices 10a and 10b).",
+                   "The next model obligation is **Phase 11**",
                    "open gaps and Phase 1 concerns.",
                    "None of them asks these properties of a vehicle network; Phase 5 of this increment derives its "
                    "own requirements from them."):

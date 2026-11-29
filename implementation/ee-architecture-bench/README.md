@@ -1,13 +1,18 @@
 # E/E Architecture Bench (`INC-EE-001`)
 
-**Status: draft, unit and contract tested only — not evidence of record.**
+**Status: Phase 10b bounded virtual-vehicle verification evidence retained for
+`EE-CONFIG-001` at commit `95d63671` (`ee-s2-20261129`, 10/10 `pass`); not
+operational validation, hardware timing, safety, compliance, or product-line
+member admission.**
 This directory holds the Phase 10b bench implementation, wire contracts,
-17-run campaign orchestrator, and `VC-EE-001`..`VC-EE-010` evaluators for
+17-run campaign orchestrator, `VC-EE-001`..`VC-EE-010` evaluators, and
+retained machine-readable evidence
+([evidence/ee-s2-20261129](evidence/ee-s2-20261129/README.md)) for
 `INC-EE-001` (`EE-CONFIG-001`). Offline C++20 and pytest suites verify the
 node logic cores, HAL interfaces, payload parity with `INC-DRIVING-002`,
-pure-SysML projection contracts, and evaluator failure modes. No judged
-campaign run has executed yet, and no requirement of `INC-EE-001` is claimed
-passed or failed by this code.
+pure-SysML projection contracts, and evaluator failure modes; live 4-container
+campaign `ee-s2-20261129` executed all 17 Phase 5 runs against merged commit
+`95d63671` and passed independent V&V audit.
 
 ## Model Authority (Zero Committed YAML/JSON)
 

@@ -1553,12 +1553,11 @@ GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architectu
 GUIDE_STATUS = ('**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
                 'classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, '
                 'Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 '
-                'variability and configuration and the first slice of Phase 10 verification and evidence, '
+                'variability and configuration and Phase 10 verification and evidence (slices 10a and 10b), '
                 'proposal.**')
-GUIDE_NEXT = ('The next model obligation is **Phase 10**: verification and evidence, its second slice, which '
-              'follows the readiness probe and adds the bench, the runs, the retained records and the statuses '
-              '(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist, so the first open '
-              'blocking gate of the Method Check is Phase 11\'s `incrementHasBaselineDecision`).')
+GUIDE_NEXT = ('The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle '
+              'admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and '
+              '`openGapStatesDisposition`).')
 GUIDE_BLOCKS = ['Phase 8 realizes the vehicle network in two packages. The first is the [E/E '
                 'realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml), '
                 'DE4SDV_EEArchitecturePhysicalEERealization: the nodes, the links and the frame on them. The '

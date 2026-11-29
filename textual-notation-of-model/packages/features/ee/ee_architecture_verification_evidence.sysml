@@ -1,55 +1,37 @@
 /*
  * DE4SDV E/E architecture verification and evidence model slice.
  *
- * INC-EE-001, phase 10, first slice (slice 10a): the verification cases and
- * planned assurance structure. Each case verifies one requirement of
- * DE4SDV_EEArchitectureNeedsRequirements, checks the success criteria that
- * the requirement states and adds no criterion of its own, and binds the
- * subject of its requirement to the vehicle network realization inside the
- * configured product EE-CONFIG-001 (phase 9). One case per requirement, ten
- * cases, VC-EE-001 to VC-EE-010:
+ * INC-EE-001, phase 10 (slices 10a and 10b): the ten verification cases
+ * (VC-EE-001 to VC-EE-010), the System 2 virtual-vehicle deployment topology
+ * (eeBenchRuntimeTopology), the nineteen retained evidence records of judged
+ * campaign EE-S2-20261129 (EVID-EE-001 to EVID-EE-019) at merged commit
+ * 95d63671, and the bounded assurance structure for EE-CONFIG-001 (phase 9).
  *
  * - VC-EE-001 (inspect): inspects the phase 8 E/E and software realizations
- *   and the run-set configuration files for REQ-EE-001.
+ *   and the run-set configuration files for REQ-EE-001 (EVID-EE-018).
  * - VC-EE-002 to VC-EE-006 and VC-EE-008 to VC-EE-010 (test): eight test
- *   cases reading retained run records of the scenarios among SC-EE-001 to
- *   SC-EE-004 on both routes (through a zone controller and over the direct
- *   link).
- * - VC-EE-007 (analyze): analyzes both the phase 8 realizations and the
- *   retained records of SC-EE-003 fault runs on both routes for REQ-EE-007.
+ *   cases reading the 17 retained run records of SC-EE-001 to SC-EE-004 across
+ *   all active links of both routes (EVID-EE-001 to EVID-EE-017).
+ * - VC-EE-007 (analyze): analyzes the phase 8 realizations, C++20 transit
+ *   sources and the 12 retained SC-EE-003 fault runs on both routes
+ *   (EVID-EE-019 and the SC-EE-003 run records).
  *
- * No case has started. No evidence record exists, and every requirement keeps
- * the verification status NotStarted. The doc of each verification usage
- * states the scenarios and routes that the case reads. The System 2 test
- * environment is the framing's eeVerificationEnvironment; readiness
- * questions and testbed selection stay open in
- * gapEEVerificationEnvironmentOpen until the owner authorizes a readiness
- * probe and chooses the software testbed. Validation of the three stakeholder
+ * All ten verification cases yield passBoundedVerification (verdict pass)
+ * under the unmodified 95d63671 evaluators with require_full_run_set=true,
+ * after an independent verification audit of raw logs, transit code and clean
+ * checkout hash reproduction; all ten requirements of
+ * DE4SDV_EEArchitectureNeedsRequirements carry VVStatus::Completed (process
+ * status, never compliance or admission). Validation of the three stakeholder
  * needs stays planned in phase 4 (SC-EE-005 to SC-EE-007); this slice adds no
- * validation case.
+ * validation case. Disposition of all open gaps and any product-line admission
+ * decision stay in phase 11.
  *
- * Where the requirements leave a reading to the cases, the cases read them
- * so. A run whose Eclipse S-CORE path fails to deliver every command to the
- * boundary interface within 50 ms of simulation time after its issue time is
- * not a judged run: it is reported with what it missed and yields no verdict.
- * A run that is missing, or whose retained record is partial, gives
- * inconclusiveMissingEvidence, never pass. A fail stays a recorded result
- * and is no reason to relax a scenario or criterion.
- *
- * The outcome vocabulary and total verdict map are this increment's own, with
- * six outcome literals mapped onto native VerdictKind {pass, fail,
- * inconclusive, error}. One evidence record schema captures a run (read by
- * every test/analysis case covering that run), binding EE-CONFIG-001, the
- * receipt SHA-256, model revision, route, scenario, fault specification,
- * startup network identity record, independent reproduction identity,
- * recorded command stream identity, virtual-vehicle clock span and retained
- * observations. A second record schema captures the model/configuration
- * inspection and analysis artifacts of REQ-EE-001 and REQ-EE-007. Five claims
- * and five arguments cover the increment's engineering and verdict concerns,
- * paired with eight counter-claims bound to the framing non-claims and open
- * gaps. Every claim stated before execution is a claim to be proven, not a
- * result. This slice makes no result, evidence, timing-budget, acceptance,
- * safety, freedom-from-interference, compliance or certification claim.
+ * This slice makes bounded virtual-vehicle verification claims for
+ * EE-CONFIG-001 on the 50-command INC-DRIVING-002 S1 slice only. It makes no
+ * operational validation, vxedge vehicle-up launch, hardware timing-budget,
+ * clock-synchronization, closed-loop driving, CAN sensor feedback, safety,
+ * freedom-from-interference, compliance, certification or member-product
+ * admission claim.
  */
 package DE4SDV_EEArchitectureVerificationEvidence {
   private import DE4SDV_MethodContext::*;
@@ -161,7 +143,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * indexed by sequence count, plus what the actuation ECU outputs to the
      * vehicle model. claimBoundary states what the record proves and what it
      * excludes. Missing or partial records yield inconclusive, never pass. No
-     * record exists yet.
+     * Retained instances EVID-EE-001 to EVID-EE-017 record campaign EE-S2-20261129.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -187,7 +169,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * and software/HAL contracts beside SC-EE-003 fault records). Binds
      * EE-CONFIG-001, receiptSha256, modelRevision, inspectedRealization,
      * inspectorIdentity and claimBoundary. Missing or partial records yield
-     * inconclusive, never pass. No record exists yet.
+     * inconclusive, never pass. Retained instances EVID-EE-018 and EVID-EE-019
+     * record the independent inspection and analysis for campaign EE-S2-20261129.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -205,8 +188,10 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * configured product's vehicle-network software realization (which
      * specializes EEVehicleNetworkSystem and pairs with the E/E topology in
      * EE-CONFIG-001). The System 2 test environment is the framing's
-     * eeVerificationEnvironment, whose selection and readiness remain open in
-     * gapEEVerificationEnvironmentOpen. The bench is not a product selection.
+     * eeVerificationEnvironment, realized by eeBenchRuntimeTopology and
+     * executed in campaign EE-S2-20261129; residual launch and branch-coverage
+     * notes remain recorded in gapEEVerificationEnvironmentOpen for phase 11
+     * disposition. The bench is not a product selection.
      */
     ref part eeSystem1ConfiguredProduct :> DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;
     ref part eeVerifiedNetwork :> DE4SDV_EEArchitectureFraming::eeVehicleNetworkSystem
@@ -217,18 +202,463 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   part gapEEVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Open: the System 2 virtual-vehicle bench architecture, Eclipse S-CORE
-     * ingress and recorded command stream binding are specified in
-     * eeBenchRuntimeTopology after readiness probing, while judged campaign
-     * execution, host session capture and retained evidence records remain
-     * open. Continues framing gaps gapEEBenchPlatform and
-     * gapEERecordedCommandStream, assumptions asmEESoftwareTestbedStandsIn
-     * and asmEEScoreCommandSource, and phase 8 gaps
-     * gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
-     * gapEESwImplementationOpen. No verification case has started and no
-     * evidence record exists; slice 10b executes the judged campaign and
-     * retains the records.
+     * Recorded after campaign EE-S2-20261129 at merged commit 95d63671: the
+     * System 2 virtual-vehicle bench realized eeBenchRuntimeTopology, passed
+     * generate_ee_bench_artifacts.py --verify (zero committed YAML/JSON
+     * copies), passed vxedge 0.30.0 manifest validate (exit 0), built and
+     * tested all four C++20 S-CORE node binaries under -c opt, executed all 17
+     * runs of the complete Phase 5 run set across all three active links, and
+     * yielded passBoundedVerification (pass) for VC-EE-001 to VC-EE-010 under
+     * independent V&V audit (EVID-EE-001 to EVID-EE-019).
+     *
+     * Residual bounded-verification limits kept open for phase 11 disposition:
+     * live execution launched the four containers directly via rootless podman
+     * run with host veth/vxcan wire-taps rather than vxedge vehicle up;
+     * CommandDropReason::kDelay and the 0-deg fallback with zero prior valid
+     * commands are verified by C++20 unit tests rather than live traffic;
+     * virtual-vehicle simulation time relies on the single host monotonic
+     * clock; and only the 50-command S1 slice ran. Continues framing gaps
+     * gapEEBenchPlatform and gapEERecordedCommandStream, assumptions
+     * asmEESoftwareTestbedStandsIn and asmEEScoreCommandSource, and phase 8
+     * gaps gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
+     * gapEESwImplementationOpen until phase 11 records formal dispositions.
      */
+  }
+
+  /* ─── Retained Phase 10b evidence records (campaign EE-S2-20261129) ─── */
+
+  item eeZoneNominalRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-001. Retained run evidence record for zone_nominal_sc001
+     * (SC-EE-001, zoneControllerRoute, fault none on none) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_nominal_sc001";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::zoneRouteNominal;
+    attribute :>> faultSpecification = "none (fault-free nominal run)";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2001 recordedSimS=1515.802865 firstTakeSimS=1515.947786 leadMs=144.921 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.996/8.426/9.123 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=50 rejected=0 dropReasons={\"none\": 50} fifoOrder=true netCarriageMinMedMaxMs=1.068/1.894/2.431 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/50,dcan:0/0 stopLatched=false";
+    attribute :>> claimBoundary = "Run zone_nominal_sc001 (SC-EE-001 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectNominalRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-002. Retained run evidence record for direct_nominal_sc002
+     * (SC-EE-002, directLinkRoute, fault none on none) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_nominal_sc002";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::directRouteNominal;
+    attribute :>> faultSpecification = "none (fault-free nominal run)";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2002 recordedSimS=1515.803865 firstTakeSimS=1515.94778 leadMs=143.915 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.278/8.772/9.42 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=50 rejected=0 dropReasons={\"none\": 50} fifoOrder=true netCarriageMinMedMaxMs=0.472/1.098/1.549 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/50 stopLatched=false";
+    attribute :>> claimBoundary = "Run direct_nominal_sc002 (SC-EE-002 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneBackboneLossRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-003. Retained run evidence record for
+     * zone_backbone_fault_loss_sc003 (SC-EE-003, zoneControllerRoute, fault
+     * loss on eeEthernetBackbone) from judged campaign EE-S2-20261129 at merged
+     * commit 95d63671. Complete record; raw archive SHA-256 checksums are
+     * retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_backbone_fault_loss_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "loss on eeEthernetBackbone injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2003 recordedSimS=1515.803118 firstTakeSimS=1515.948178 leadMs=145.06 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.679/8.278/8.954 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=49 accepted=10 rejected=39 dropReasons={\"after_stop_response\": 38, \"loss\": 1, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.911/1.713/2.794 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/49,zcan:49/49,dcan:0/0 stopLatched=true at +200.974 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_backbone_fault_loss_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneBackboneDelayRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-004. Retained run evidence record for
+     * zone_backbone_fault_delay_300ms_sc003 (SC-EE-003, zoneControllerRoute,
+     * fault delay_300ms on eeEthernetBackbone) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_backbone_fault_delay_300ms_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "delay_300ms on eeEthernetBackbone injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2004 recordedSimS=1515.802894 firstTakeSimS=1515.948134 leadMs=145.24 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.576/9.07/9.665 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 40, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=1.155/2.208/301.843 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/50,dcan:0/0 stopLatched=true at +200.889 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_backbone_fault_delay_300ms_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneBackboneRepetitionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-005. Retained run evidence record for
+     * zone_backbone_fault_repetition_sc003 (SC-EE-003, zoneControllerRoute,
+     * fault repetition on eeEthernetBackbone) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_backbone_fault_repetition_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "repetition on eeEthernetBackbone injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2005 recordedSimS=1515.803459 firstTakeSimS=1515.947219 leadMs=143.76 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.678/8.245/8.737 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=51 accepted=50 rejected=1 dropReasons={\"none\": 50, \"repetition\": 1} fifoOrder=true netCarriageMinMedMaxMs=0.753/1.642/7.43 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/51,zcan:51/51,dcan:0/0 stopLatched=false";
+    attribute :>> claimBoundary = "Run zone_backbone_fault_repetition_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneBackboneCorruptionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-006. Retained run evidence record for
+     * zone_backbone_fault_corruption_sc003 (SC-EE-003, zoneControllerRoute,
+     * fault corruption on eeEthernetBackbone) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_backbone_fault_corruption_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "corruption on eeEthernetBackbone injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2006 recordedSimS=1515.802986 firstTakeSimS=1515.948804 leadMs=145.818 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.654/9.219/9.908 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 39, \"corruption\": 1, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.85/1.908/2.825 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/50,dcan:0/0 stopLatched=true at +200.108 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_backbone_fault_corruption_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneBackboneLinkDownRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-007. Retained run evidence record for
+     * zone_backbone_link_down_sc004 (SC-EE-004, zoneControllerRoute, fault
+     * link_down on eeEthernetBackbone) from judged campaign EE-S2-20261129 at
+     * merged commit 95d63671. Complete record; raw archive SHA-256 checksums
+     * are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_backbone_link_down_sc004";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::linkDownOnRoute;
+    attribute :>> faultSpecification = "link_down on eeEthernetBackbone injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2007 recordedSimS=1515.803925 firstTakeSimS=1515.949073 leadMs=145.148 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.639/9.137/9.802 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=10 accepted=10 rejected=0 dropReasons={\"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=1.157/2.24/2.785 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/10,zcan:10/10,dcan:0/0 stopLatched=true at +200.134 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_backbone_link_down_sc004 (SC-EE-004 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneCanLossRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-008. Retained run evidence record for zone_can_fault_loss_sc003
+     * (SC-EE-003, zoneControllerRoute, fault loss on eeActuationZoneCANFDBus)
+     * from judged campaign EE-S2-20261129 at merged commit 95d63671. Complete
+     * record; raw archive SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_can_fault_loss_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "loss on eeActuationZoneCANFDBus injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2008 recordedSimS=1515.80348 firstTakeSimS=1515.949232 leadMs=145.752 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 9.05/9.546/10.167 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=49 accepted=10 rejected=39 dropReasons={\"after_stop_response\": 38, \"loss\": 1, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=1.173/1.705/2.729 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/49,dcan:0/0 stopLatched=true at +201.007 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_can_fault_loss_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneCanDelayRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-009. Retained run evidence record for
+     * zone_can_fault_delay_300ms_sc003 (SC-EE-003, zoneControllerRoute, fault
+     * delay_300ms on eeActuationZoneCANFDBus) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_can_fault_delay_300ms_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "delay_300ms on eeActuationZoneCANFDBus injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2009 recordedSimS=1515.802792 firstTakeSimS=1515.949481 leadMs=146.689 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 9.268/9.643/10.351 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 40, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.843/1.742/302.118 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/50,dcan:0/0 stopLatched=true at +201.012 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_can_fault_delay_300ms_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneCanRepetitionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-010. Retained run evidence record for
+     * zone_can_fault_repetition_sc003 (SC-EE-003, zoneControllerRoute, fault
+     * repetition on eeActuationZoneCANFDBus) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_can_fault_repetition_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "repetition on eeActuationZoneCANFDBus injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2010 recordedSimS=1515.80323 firstTakeSimS=1515.948074 leadMs=144.844 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.819/8.411/8.963 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=51 accepted=50 rejected=1 dropReasons={\"none\": 50, \"repetition\": 1} fifoOrder=true netCarriageMinMedMaxMs=1.378/2.019/6.975 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/51,dcan:0/0 stopLatched=false";
+    attribute :>> claimBoundary = "Run zone_can_fault_repetition_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneCanCorruptionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-011. Retained run evidence record for
+     * zone_can_fault_corruption_sc003 (SC-EE-003, zoneControllerRoute, fault
+     * corruption on eeActuationZoneCANFDBus) from judged campaign
+     * EE-S2-20261129 at merged commit 95d63671. Complete record; raw archive
+     * SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_can_fault_corruption_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "corruption on eeActuationZoneCANFDBus injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2011 recordedSimS=1515.803386 firstTakeSimS=1515.948916 leadMs=145.53 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.803/9.407/9.848 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 38, \"corruption\": 1, \"loss\": 1, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.817/2.059/2.838 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/50,dcan:0/0 stopLatched=true at +200.36 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_can_fault_corruption_sc003 (SC-EE-003 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeZoneCanLinkDownRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-012. Retained run evidence record for zone_can_link_down_sc004
+     * (SC-EE-004, zoneControllerRoute, fault link_down on
+     * eeActuationZoneCANFDBus) from judged campaign EE-S2-20261129 at merged
+     * commit 95d63671. Complete record; raw archive SHA-256 checksums are
+     * retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "zone_can_link_down_sc004";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::linkDownOnRoute;
+    attribute :>> faultSpecification = "link_down on eeActuationZoneCANFDBus injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=zoneControllerRoute nonce=2012 recordedSimS=1515.802833 firstTakeSimS=1515.948679 leadMs=145.846 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 9.198/9.791/10.262 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=10 accepted=10 rejected=0 dropReasons={\"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.904/1.613/2.508 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:50/50,zcan:50/10,dcan:0/0 stopLatched=true at +200.744 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run zone_can_link_down_sc004 (SC-EE-004 on zoneControllerRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectLossRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-013. Retained run evidence record for direct_fault_loss_sc003
+     * (SC-EE-003, directLinkRoute, fault loss on eeDirectCANFDLink) from judged
+     * campaign EE-S2-20261129 at merged commit 95d63671. Complete record; raw
+     * archive SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_fault_loss_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "loss on eeDirectCANFDLink injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2013 recordedSimS=1515.803533 firstTakeSimS=1515.948222 leadMs=144.689 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.863/8.435/8.986 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=49 accepted=10 rejected=39 dropReasons={\"after_stop_response\": 39, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.146/0.576/1.201 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/49 stopLatched=true at +200.483 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run direct_fault_loss_sc003 (SC-EE-003 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectDelayRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-014. Retained run evidence record for
+     * direct_fault_delay_300ms_sc003 (SC-EE-003, directLinkRoute, fault
+     * delay_300ms on eeDirectCANFDLink) from judged campaign EE-S2-20261129 at
+     * merged commit 95d63671. Complete record; raw archive SHA-256 checksums
+     * are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_fault_delay_300ms_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "delay_300ms on eeDirectCANFDLink injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2014 recordedSimS=1515.803865 firstTakeSimS=1515.947601 leadMs=143.736 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.956/8.469/9.073 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 40, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.383/1.089/300.804 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/50 stopLatched=true at +200.81 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run direct_fault_delay_300ms_sc003 (SC-EE-003 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectRepetitionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-015. Retained run evidence record for
+     * direct_fault_repetition_sc003 (SC-EE-003, directLinkRoute, fault
+     * repetition on eeDirectCANFDLink) from judged campaign EE-S2-20261129 at
+     * merged commit 95d63671. Complete record; raw archive SHA-256 checksums
+     * are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_fault_repetition_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "repetition on eeDirectCANFDLink injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2015 recordedSimS=1515.803704 firstTakeSimS=1515.948938 leadMs=145.234 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 9.276/9.805/10.329 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=51 accepted=50 rejected=1 dropReasons={\"none\": 50, \"repetition\": 1} fifoOrder=true netCarriageMinMedMaxMs=0.208/0.818/5.911 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/51 stopLatched=false";
+    attribute :>> claimBoundary = "Run direct_fault_repetition_sc003 (SC-EE-003 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectCorruptionRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-016. Retained run evidence record for
+     * direct_fault_corruption_sc003 (SC-EE-003, directLinkRoute, fault
+     * corruption on eeDirectCANFDLink) from judged campaign EE-S2-20261129 at
+     * merged commit 95d63671. Complete record; raw archive SHA-256 checksums
+     * are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_fault_corruption_sc003";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::commandFaultOnRoute;
+    attribute :>> faultSpecification = "corruption on eeDirectCANFDLink injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2016 recordedSimS=1515.802702 firstTakeSimS=1515.947342 leadMs=144.64 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 7.269/7.855/8.294 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=50 accepted=10 rejected=40 dropReasons={\"after_stop_response\": 38, \"corruption\": 1, \"loss\": 1, \"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.507/0.985/1.576 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/50 stopLatched=true at +200.775 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run direct_fault_corruption_sc003 (SC-EE-003 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeDirectLinkDownRunEvidence : RetainedEEVehicleNetworkRunEvidence {
+    doc /*
+     * EVID-EE-017. Retained run evidence record for direct_link_down_sc004
+     * (SC-EE-004, directLinkRoute, fault link_down on eeDirectCANFDLink) from
+     * judged campaign EE-S2-20261129 at merged commit 95d63671. Complete
+     * record; raw archive SHA-256 checksums are retained in
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/SHA256SUMS.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> runIdentity = "direct_link_down_sc004";
+    attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+    attribute :>> scenario = EEVehicleNetworkScenarioIdentity::linkDownOnRoute;
+    attribute :>> faultSpecification = "link_down on eeDirectCANFDLink injected after seq=10";
+    attribute :>> networkIdentityRecord = "commit=95d636710f674e2fee3f401469e5d07ee0bc4793 tree=3cac72dd7946591c93d5984c0f9e89a571af3970 diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 route=directLinkRoute nonce=2017 recordedSimS=1515.80366 firstTakeSimS=1515.947688 leadMs=144.028 zoneBuild=59ac1281956de6ba actuationBuild=aa37477e688bf414 configPrefix=96b145d0550f86a6 7/7 configDigests and 6/6 generatedRuntimeDigests in implementation/ee-architecture-bench/evidence/ee-s2-20261129/session_summary.json";
+    attribute :>> independentEngineerIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> recordedCommandStreamIdentity = "INC-DRIVING-002 SC-DRIVING-013@30/r1 actuationAdapter.jsonl sha256:19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6 (first 50 commands, binary sha256:16208c807e1ad092b0d14511eaf15663a0f44f93eb70166abb1e60af157bc3ff)";
+    attribute :>> simulationClockSpan = "single virtual-vehicle monotonic clock 1515.939481 s to 1520.939481 s (50 commands at 100 ms period); judged=true, S-CORE path share min/med/max 8.031/8.561/9.133 ms (<= 50 ms)";
+    attribute :>> retainedObservations = "scoreIn=50 actRx=10 accepted=10 rejected=0 dropReasons={\"none\": 10} fifoOrder=true netCarriageMinMedMaxMs=0.642/1.224/1.587 otherZoneLiveness=1 otherZoneActuationFrames=0 wireInOut=bb:0/0,zcan:0/0,dcan:50/10 stopLatched=true at +201.121 ms (-4.0 m/s^2, held steering -0.069531 deg)";
+    attribute :>> claimBoundary = "Run direct_link_down_sc004 (SC-EE-004 on directLinkRoute) of campaign EE-S2-20261129 at commit 95d636710f674e2fee3f401469e5d07ee0bc4793. Supports bounded virtual-vehicle verification of EE-CONFIG-001 on the 50-command S1 slice only; excludes operational validation, vxedge vehicle-up container launch, hardware timing budgets, multi-ECU clock synchronization, CAN sensor feedback, safety, freedom from interference, compliance, certification and product-line member admission.";
+  }
+
+  item eeTopologyAndConfigInspectionEvidence : RetainedEEVehicleNetworkRealizationInspection {
+    doc /*
+     * EVID-EE-018. Retained realization and run-set configuration inspection
+     * record for VC-EE-001 (REQ-EE-001) at merged commit 95d63671, from
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/inspection_and_reproduction.json.
+     * Complete record.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> inspectedRealization = "DE4SDV_EEArchitecturePhysicalEERealization, DE4SDV_EEArchitecturePhysicalSoftwareRealization, DE4SDV_EEArchitectureVariabilityConfiguration (EE-CONFIG-001), DE4SDV_EEArchitectureVerificationEvidence (eeBenchRuntimeTopology), ephemeral SysML-projected manifests (topology.json, vxedge/vehicle.yaml, vxedge/parts.yaml, mw_com_config_replayer.json, mw_com_config_central_net.json, ee_case_catalogue.json), and C++20 transit sources (driving_command.h, identity_protocol.h, ieee1722_acf_can.h, central_network_core.cpp, zone_gateway_core.cpp, ee_central_net_main.cpp, ee_zone_gw_main.cpp, linux_socket_hals.h); vxedge 0.30.0 manifest validate exited 0; identical 7/7 configDigests, 6/6 generatedRuntimeDigests and 4/4 binaryDigests across all 17 runs";
+    attribute :>> inspectorIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> claimBoundary = "Bounded virtual-vehicle verification of EE-CONFIG-001 at merged commit 95d636710f674e2fee3f401469e5d07ee0bc4793 (tree 3cac72dd7946591c93d5984c0f9e89a571af3970) across the complete 17-run Phase 5 Run set in campaign EE-S2-20261129. Proves functional and virtual-clock behavior of the C++20 bench realization inside 4 isolated rootless Podman containers over real Eclipse S-CORE LoLa SHM, L2 Ethernet backbone switch, and Linux SocketCAN FD (vxcan/vcan mtu 72) under the executed 50-command INC-DRIVING-002 S1 slice. Makes no vxedge vehicle-up launch claim, no hardware timing budget, clock synchronization, closed-loop driving, CAN sensor feedback, safety, freedom-from-interference, certification, validation, or product-line member admission claim.";
+  }
+
+  item eeTransitDetectionPartsAnalysisEvidence : RetainedEEVehicleNetworkRealizationInspection {
+    doc /*
+     * EVID-EE-019. Retained Phase 8 realization, C++20 transit source and
+     * SC-EE-003 fault-run analysis record for VC-EE-007 (REQ-EE-007) at merged
+     * commit 95d63671, from
+     * implementation/ee-architecture-bench/evidence/ee-s2-20261129/inspection_and_reproduction.json.
+     * Complete record.
+     */
+    attribute :>> configurationIdentity = "EE-CONFIG-001";
+    attribute :>> receiptSha256 = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute :>> modelRevision = "95d636710f674e2fee3f401469e5d07ee0bc4793";
+    attribute :>> inspectedRealization = "Phase 8 E/E and software realizations plus C++20 transit files (driving_command.h, ieee1722_acf_can.h, central_network_core.cpp, zone_gateway_core.cpp, ee_central_net_main.cpp, ee_zone_gw_main.cpp, linux_socket_hals.h) at 95d636710f674e2fee3f401469e5d07ee0bc4793: zero detection-part recomputation in transit; 1000/1000 SC-EE-003 transit traces unaltered; live zone_backbone_fault_corruption_sc003 seq=11 (checkValue=2871317789) traversed eeActuationZoneController with crcOk=false in/out and actuation rejection reason=corruption";
+    attribute :>> inspectorIdentity = "independent verification agent session (independent-de4sdv-verification-engineer, 2026-11-29T23:25:21Z, no access to session notes); clean git archive 95d63671 reproduced 7/7 configDigests and 6/6 generatedRuntimeDigests";
+    attribute :>> claimBoundary = "Bounded virtual-vehicle verification of EE-CONFIG-001 at merged commit 95d636710f674e2fee3f401469e5d07ee0bc4793 (tree 3cac72dd7946591c93d5984c0f9e89a571af3970) across the complete 17-run Phase 5 Run set in campaign EE-S2-20261129. Proves functional and virtual-clock behavior of the C++20 bench realization inside 4 isolated rootless Podman containers over real Eclipse S-CORE LoLa SHM, L2 Ethernet backbone switch, and Linux SocketCAN FD (vxcan/vcan mtu 72) under the executed 50-command INC-DRIVING-002 S1 slice. Makes no vxedge vehicle-up launch claim, no hardware timing budget, clock synchronization, closed-loop driving, CAN sensor feedback, safety, freedom-from-interference, certification, validation, or product-line member admission claim.";
   }
 
   /* ─── Ten verification case definitions (one per requirement REQ-EE-001..010) ─── */
@@ -586,14 +1016,18 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     return verdict : VerdictKind = evaluateData.verdict;
   }
 
-  /* ─── Ten planned verification case usages (all NotStarted) ─── */
+  /* ─── Ten verification case usages (Phase 10b judged verdicts) ─── */
 
   verification <'VC-EE-001'> eeBothRoutesInOneTopologyVerification : EEBothRoutesInOneTopologyVerification {
     doc /*
-     * Not started. Method: inspection of phase 8 E/E and software
-     * realizations and the configuration files of every run in the run set.
-     * Test environment and concrete configuration files: open
-     * (gapEEVerificationEnvironmentOpen, gapEEConfigurationNamedByRole).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass (1/1 inspection record, unmodified
+     * 95d63671 evaluator with require_full_run_set=true). Reads
+     * eeTopologyAndConfigInspectionEvidence (EVID-EE-018) across Phase 8 E/E
+     * and software realizations, EE-CONFIG-001, eeBenchRuntimeTopology, vxedge
+     * 0.30.0 manifest validate (exit 0) and identical 7/7 source and 6/6
+     * projected runtime digests across all 17 runs (11 zone, 6 direct). Bounded
+     * verification only.
      */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -601,10 +1035,23 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-002'> eeCommandsOnlyFromSCOREPathVerification : EECommandsOnlyFromSCOREPathVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (850/850
+     * driving commands originated on Eclipse S-CORE mw::com service 7411; 0
+     * foreign commands). Reads eeZoneNominalRunEvidence (EVID-EE-001),
+     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
+     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -612,10 +1059,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-003'> eeCommandsOnlyOnTheirRouteVerification : EECommandsOnlyOnTheirRouteVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (strict
+     * active-route exclusivity; 0 cross-route frames; eeOtherZoneController
+     * monitor livenessSeen=1 and actuationFrames=0 in 17/17 runs). Reads
+     * eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
+     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -623,10 +1084,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-004'> eeDeliverCommandStreamUnchangedVerification : EEDeliverCommandStreamUnchangedVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs
+     * (unaffected command streams delivered once, in order and unchanged;
+     * strict FIFO 1..50 arrival order preserved in all 3 delay_300ms runs).
+     * Reads eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
+     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -634,10 +1109,13 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-005'> eeCarryEachCommandWithin50MsVerification : EECarryEachCommandWithin50MsVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal on
-     * zoneControllerRoute) and SC-EE-002 (directRouteNominal on
-     * directLinkRoute), fault-free runs only. Test environment: open
-     * (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across both fault-free nominal
+     * runs: eeZoneNominalRunEvidence (EVID-EE-001, SC-EE-001: network carriage
+     * min/med/max 1.068/1.894/2.431 ms <= 50 ms, S-CORE share 7.996/8.426/9.123
+     * ms) and eeDirectNominalRunEvidence (EVID-EE-002, SC-EE-002: network
+     * carriage 0.472/1.098/1.549 ms <= 50 ms, S-CORE share 8.278/8.772/9.420
+     * ms). Virtual-vehicle clock only; no hardware timing budget claim.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -645,10 +1123,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-006'> eeApplyEachValidCommandVerification : EEApplyEachValidCommandVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (50/50
+     * valid commands applied on 2 nominal and 3 repetition runs; 10/10 pre-stop
+     * valid commands applied on all 12 stop-triggering fault and link-down
+     * runs). Reads eeZoneNominalRunEvidence (EVID-EE-001),
+     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
+     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -656,11 +1148,23 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-007'> eePassDetectionPartsOnAsTakenVerification : EEPassDetectionPartsOnAsTakenVerification {
     doc /*
-     * Not started. Method: analysis of phase 8 E/E and software realizations
-     * together with retained SC-EE-003 (commandFaultOnRoute) run records
-     * across zoneControllerRoute and directLinkRoute. Test environment and
-     * runnable code: open (gapEEVerificationEnvironmentOpen,
-     * gapEESwImplementationOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across realization/C++20 transit
+     * code analysis and all 12 SC-EE-003 fault runs (0 transit recomputation
+     * sites; 1,000/1,000 transit detection-part traces unaltered; live
+     * eeZoneBackboneCorruptionRunEvidence seq=11 traversed
+     * eeActuationZoneController with crcOk=false in/out and actuation rejection
+     * reason corruption). Reads eeTransitDetectionPartsAnalysisEvidence
+     * (EVID-EE-019) and eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneCanLossRunEvidence (EVID-EE-008), eeZoneCanDelayRunEvidence
+     * (EVID-EE-009), eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016). Bounded verification only.
      */
     @VerificationMethod{ kind = analyze; }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -668,10 +1172,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-008'> eeGiveOnlyLastValidCommandVerification : EEGiveOnlyLastValidCommandVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (pre-stop
+     * outputs match only last applied valid command; 0 pre-first-valid outputs;
+     * all 3 repetition runs rejected duplicate seq=11 without false stop).
+     * Reads eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
+     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -679,10 +1197,26 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-009'> eeStopResponseAfter200MsVerification : EEStopResponseAfter200MsVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment: open (gapEEVerificationEnvironmentOpen).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (all 12
+     * stop-triggering runs latched -4.0 m/s^2 and held seq=10 steering
+     * -0.069531 deg within +200.108 to +201.121 ms, inside (200, 300] ms, with
+     * 0 post-stop command applications; all 5 nominal and repetition runs did
+     * not latch stop). Reads eeZoneNominalRunEvidence (EVID-EE-001),
+     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
+     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Virtual-vehicle clock only; kDelay and 0-deg fallback are
+     * covered by C++20 unit tests.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -690,11 +1224,26 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification <'VC-EE-010'> eeRecordNetworkIdentityVerification : EERecordNetworkIdentityVerification {
     doc /*
-     * Not started. Scenarios: SC-EE-001 (zoneRouteNominal), SC-EE-002
-     * (directRouteNominal), SC-EE-003 (commandFaultOnRoute) and SC-EE-004
-     * (linkDownOnRoute) across zoneControllerRoute and directLinkRoute. Test
-     * environment and configuration files: open
-     * (gapEEVerificationEnvironmentOpen, gapEEConfigurationNamedByRole).
+     * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
+     * passBoundedVerification, verdict pass across all 17 judged runs (startup
+     * readback from eeActuationZoneController and eeActuationECU strictly
+     * before first command by 143.736 to 146.689 ms; clean checkout of 95d63671
+     * independently reproduced 7/7 authoritative configDigests and 6/6
+     * generatedRuntimeDigests byte-for-byte with empty gitDiffSha256). Reads
+     * eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
+     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
+     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
+     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
+     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
+     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
+     * eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
+     * (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -851,8 +1400,9 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * serializer projects vxedge vehicle.yaml, vxedge parts.yaml, topology
      * JSON, S-CORE mw::com JSON and the case catalogue on demand at build,
      * test and run time (no hand-authored or committed YAML/JSON copy).
-     * Declares deployment structure only; no judged run or requirement
-     * verdict follows from this specification.
+     * Declares the System 2 deployment structure executed in campaign
+     * EE-S2-20261129; verdicts follow solely from the retained evidence
+     * records EVID-EE-001 to EVID-EE-019, never from this declaration alone.
      */
     attribute vxedgeApiVersion : ScalarValues::String;
     attribute vxedgeVersion : ScalarValues::String;
@@ -893,8 +1443,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * for EE-CONFIG-001. Every System 1 compute node and link is referenced
      * from DE4SDV_EEArchitecturePhysicalEERealization; runtime vxedge YAML
      * and S-CORE JSON files are projected on demand from this element rather
-     * than committed separately to the repository. No judged run has executed
-     * against this deployment yet.
+     * than committed separately to the repository. Executed at merged commit
+     * 95d63671 in campaign EE-S2-20261129 (EVID-EE-001 to EVID-EE-019).
      */
     attribute :>> vxedgeApiVersion = "vxedge.io/v1";
     attribute :>> vxedgeVersion = "0.30.0";
@@ -1119,7 +1669,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   dependency eeBenchStreamFromDrivingEvidence
     from eeBenchRuntimeTopology to slowerAt30FirstRunEvidence;
 
-  /* ─── Assurance claims, arguments and counter-claims (before execution) ─── */
+  /* ─── Assurance claims, arguments and counter-claims (Phase 10b bounded results) ─── */
 
   requirement def EEArchitectureClaim :> AssuranceClaim;
 
@@ -1134,8 +1684,9 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * the direct CAN FD link) coexist in one topology holding one central
      * computer, two zone controllers, one Ethernet backbone, a CAN bus in
      * each zone and a direct link passing no zone controller, across the
-     * phase 8 realizations and every run configuration (REQ-EE-001). A claim
-     * to be proven: no case has started.
+     * phase 8 realizations and every run configuration (REQ-EE-001).
+     * Supported as bounded virtual-vehicle verification by EVID-EE-018
+     * (campaign EE-S2-20261129 at commit 95d63671).
      */
     subject claimSubject : EEVehicleNetworkVerificationBench;
     require constraint {
@@ -1155,7 +1706,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * only the elements of the active route (REQ-EE-003), arrive once, in
      * order and unchanged when unaffected by faults (REQ-EE-004), and arrive
      * within 50 ms of virtual-vehicle simulation time in fault-free runs
-     * (REQ-EE-005). A claim to be proven: no case has started.
+     * (REQ-EE-005). Supported as bounded virtual-vehicle verification by
+     * EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
      */
     subject claimSubject : EEVehicleNetworkVerificationBench;
     require constraint {
@@ -1171,8 +1723,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Answers eeCommandItemConcern for EE-CONFIG-001. Every element on both
      * routes passes issueTime, sequenceCount and checkValue unchanged as
-     * received and computes no detection part anew (REQ-EE-007). A claim to
-     * be proven: no case has started.
+     * received and computes no detection part anew (REQ-EE-007). Supported as
+     * bounded verification by EVID-EE-019 and the 12 SC-EE-003 run records.
      */
     subject claimSubject : EEVehicleNetworkVerificationBench;
     require constraint {
@@ -1194,8 +1746,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * command and never an invalid command before the stop response
      * (REQ-EE-008), and latches the 4 m/s² stop response within (200 ms,
      * 300 ms] of virtual-vehicle simulation time once more than 200 ms pass
-     * without a valid command (REQ-EE-009). A claim to be proven: no case has
-     * started.
+     * without a valid command (REQ-EE-009). Supported as bounded verification
+     * by EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
      */
     subject claimSubject : EEVehicleNetworkVerificationBench;
     require constraint {
@@ -1214,8 +1766,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * verdict on each route, bound to the route, topology, startup network
      * identity (REQ-EE-010), recorded command stream revision, model revision
      * and EE-CONFIG-001 with its receipt, supporting the lifecycle admission
-     * decision. A fail stays a recorded result. A claim to be proven: no case
-     * has started.
+     * decision. A fail stays a recorded result. Supported as bounded
+     * verification by VC-EE-001 to VC-EE-010 (10/10 pass) from EE-S2-20261129.
      */
     subject claimSubject : EEVehicleNetworkVerificationBench;
     require constraint {
@@ -1331,21 +1883,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   requirement eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
     doc /*
-     * Although eeBenchRuntimeTopology binds the retained INC-DRIVING-002 S1
-     * stream (slowerAt30FirstRunEvidence, EVID-DRIVING-007), no judged
-     * INC-EE-001 run set has run that stream yet, so gapEERecordedCommandStream
-     * remains open until retained run records establish end-to-end stream
-     * execution.
+     * Campaign EE-S2-20261129 executed the first 50 accepted commands of the
+     * retained INC-DRIVING-002 S1 stream (slowerAt30FirstRunEvidence,
+     * EVID-DRIVING-007, sha256 verified) across all 17 runs; execution of the
+     * remaining 512 commands and formal closure of gapEERecordedCommandStream
+     * stay bounded to this 50-command slice until phase 11 disposition.
      */
     subject bench : EEVehicleNetworkVerificationBench;
   }
 
   requirement eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
     doc /*
-     * Although eeBenchRuntimeTopology specifies the System 2 virtual-vehicle
-     * deployment, no verification case has started and no evidence record
-     * exists; every claim in this slice remains to be proven
-     * (gapEEVerificationEnvironmentOpen).
+     * Although campaign EE-S2-20261129 at commit 95d63671 produced bounded pass
+     * verdicts for VC-EE-001 to VC-EE-010 (EVID-EE-001 to EVID-EE-019),
+     * residual testbed limits remain recorded in
+     * gapEEVerificationEnvironmentOpen (rootless podman run launch rather than
+     * vxedge vehicle up, C++20 unit-test coverage of kDelay and 0-deg fallback,
+     * single host monotonic clock, and no phase 4 operational validation);
+     * formal gap disposition stays in phase 11.
      */
     subject bench : EEVehicleNetworkVerificationBench;
   }
@@ -1415,12 +1970,13 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       frame eeRouteVerdictConcern;
     }
     doc /*
-     * The assurance structure of INC-EE-001 before execution: five claims,
-     * five supporting arguments citing the ten planned verification cases
-     * (VC-EE-001 to VC-EE-010), both evidence record schemas, the
-     * verification bench, the open verification-environment gap, and eight
-     * counter-claims bound to the framing non-claims and open gaps. Frames
-     * the phase 1 concern eeRouteVerdictConcern in its own domain.
+     * The assurance structure of INC-EE-001 with Phase 10b retained evidence:
+     * five claims, five supporting arguments citing VC-EE-001 to VC-EE-010,
+     * both evidence record schemas, the 19 retained records of campaign
+     * EE-S2-20261129 (EVID-EE-001 to EVID-EE-019), the verification bench,
+     * the recorded verification-environment gap, and eight counter-claims
+     * bound to the framing non-claims and open gaps. Frames the phase 1
+     * concern eeRouteVerdictConcern in its own domain.
      */
     expose eeTopologyStructureClaim;
     expose eeCommandRouteExchangeClaim;
@@ -1452,6 +2008,25 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     expose eeRecordNetworkIdentityVerification;
     expose RetainedEEVehicleNetworkRunEvidence;
     expose RetainedEEVehicleNetworkRealizationInspection;
+    expose eeZoneNominalRunEvidence;
+    expose eeDirectNominalRunEvidence;
+    expose eeZoneBackboneLossRunEvidence;
+    expose eeZoneBackboneDelayRunEvidence;
+    expose eeZoneBackboneRepetitionRunEvidence;
+    expose eeZoneBackboneCorruptionRunEvidence;
+    expose eeZoneBackboneLinkDownRunEvidence;
+    expose eeZoneCanLossRunEvidence;
+    expose eeZoneCanDelayRunEvidence;
+    expose eeZoneCanRepetitionRunEvidence;
+    expose eeZoneCanCorruptionRunEvidence;
+    expose eeZoneCanLinkDownRunEvidence;
+    expose eeDirectLossRunEvidence;
+    expose eeDirectDelayRunEvidence;
+    expose eeDirectRepetitionRunEvidence;
+    expose eeDirectCorruptionRunEvidence;
+    expose eeDirectLinkDownRunEvidence;
+    expose eeTopologyAndConfigInspectionEvidence;
+    expose eeTransitDetectionPartsAnalysisEvidence;
     expose EEVehicleNetworkVerificationBench;
     expose gapEEVerificationEnvironmentOpen;
     expose eeArchitectureQuestion;

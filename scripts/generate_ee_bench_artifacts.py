@@ -842,13 +842,21 @@ def write_runtime_artifacts(out_dir: Path, repo_root: Path = ROOT) -> dict[str, 
 
 
 def find_forbidden_committed_artifacts(repo_root: Path = ROOT) -> list[str]:
-    """Return any stray YAML/JSON files present under ``implementation/ee-architecture-bench``."""
+    """Return any stray YAML/JSON files present under ``implementation/ee-architecture-bench``.
+
+    Retained Phase 10b verification evidence under ``evidence/`` is permitted;
+    generated configuration manifests (``config/``) and case catalogues
+    (``evaluators/``) must never be committed.
+    """
     bench_root = repo_root / BENCH_DIR
     if not bench_root.is_dir():
         return []
+    evidence_root = bench_root / "evidence"
     found: list[str] = []
     for path in sorted(bench_root.rglob("*")):
         if not path.is_file():
+            continue
+        if evidence_root in path.parents:
             continue
         if path.suffix.lower() in {".yaml", ".yml", ".json"}:
             found.append(str(path.relative_to(repo_root)))

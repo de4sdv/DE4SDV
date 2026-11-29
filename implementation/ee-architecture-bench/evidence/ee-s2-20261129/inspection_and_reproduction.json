@@ -1,0 +1,72 @@
+{
+  "schema": "de4sdv.ee_phase10b_inspection_and_reproduction.v1",
+  "sessionId": "EE-S2-20261129",
+  "auditTimestampUtc": "2026-11-29T23:25:21Z",
+  "auditorIdentity": "independent-de4sdv-verification-engineer",
+  "auditorMode": "independent-adversarial-fail-closed",
+  "overallAuditVerdict": "PASS_WITH_CAVEATS",
+  "inspectionEvidenceId": "EVID-EE-018",
+  "analysisEvidenceId": "EVID-EE-019",
+  "inspection": {
+    "configurationIdentity": "EE-CONFIG-001",
+    "receiptSha256": "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7",
+    "modelRevision": "95d636710f674e2fee3f401469e5d07ee0bc4793",
+    "modelTree": "3cac72dd7946591c93d5984c0f9e89a571af3970",
+    "inspectorIdentity": "independent-de4sdv-verification-engineer",
+    "inspectedRealization": "DE4SDV_EEArchitecturePhysicalEERealization, DE4SDV_EEArchitecturePhysicalSoftwareRealization, DE4SDV_EEArchitectureVariabilityConfiguration (EE-CONFIG-001), DE4SDV_EEArchitectureVerificationEvidence (eeBenchRuntimeTopology), ephemeral SysML-projected manifests (topology.json, vxedge/vehicle.yaml, vxedge/parts.yaml, mw_com_config_replayer.json, mw_com_config_central_net.json, ee_case_catalogue.json), and C++20 transit sources (driving_command.h, identity_protocol.h, ieee1722_acf_can.h, central_network_core.cpp, zone_gateway_core.cpp, ee_central_net_main.cpp, ee_zone_gw_main.cpp, linux_socket_hals.h)",
+    "runConfigsMatchTopology": true,
+    "noDetectionPartRecomputationInTransit": true,
+    "claimBoundary": "Bounded virtual-vehicle verification of EE-CONFIG-001 at merged commit 95d636710f674e2fee3f401469e5d07ee0bc4793 (tree 3cac72dd7946591c93d5984c0f9e89a571af3970) across the complete 17-run Phase 5 Run set in campaign EE-S2-20261129. Proves functional and virtual-clock behavior of the C++20 bench realization inside 4 isolated rootless Podman containers over real Eclipse S-CORE LoLa SHM, L2 Ethernet backbone switch, and Linux SocketCAN FD (vxcan/vcan mtu 72) under the executed 50-command INC-DRIVING-002 S1 slice. Makes no vxedge vehicle-up launch claim, no hardware timing budget, clock synchronization, closed-loop driving, CAN sensor feedback, safety, freedom-from-interference, certification, validation, or product-line member admission claim."
+  },
+  "independentConfigReproduction": {
+    "reproducedFromCleanGitArchiveCommit": "95d636710f674e2fee3f401469e5d07ee0bc4793",
+    "configDigestsMatched": 7,
+    "generatedRuntimeDigestsMatched": 6,
+    "allHashesMatchByteForByte": true,
+    "sysmlTopologyPrefixHex": "96b145d0550f86a6",
+    "zoneBuildPrefixHex": "59ac1281956de6ba",
+    "actuationBuildPrefixHex": "aa37477e688bf414"
+  },
+  "transitCodeAnalysis": {
+    "noDetectionPartRecomputationInTransit": true,
+    "checkedTransitFiles": [
+      "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h",
+      "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/ieee1722_acf_can.h",
+      "implementation/ee-architecture-bench/nodes/src/central_network_core.cpp",
+      "implementation/ee-architecture-bench/nodes/src/zone_gateway_core.cpp",
+      "implementation/ee-architecture-bench/nodes/src/ee_central_net_main.cpp",
+      "implementation/ee-architecture-bench/nodes/src/ee_zone_gw_main.cpp",
+      "implementation/ee-architecture-bench/nodes/src/linux_socket_hals.h"
+    ],
+    "transitTraceRecordsChecked": 1000,
+    "alteredRecords": 0,
+    "backboneCorruptionLiveProof": {
+      "runIdentity": "zone_backbone_fault_corruption_sc003",
+      "seq": 11,
+      "issueSimS": 1516.9394812891333,
+      "checkValue": 2871317789,
+      "zoneInCrcOk": false,
+      "zoneOutCrcOk": false,
+      "actuationRejectionReason": "corruption"
+    }
+  },
+  "residualCaveats": [
+    {
+      "code": "C1",
+      "severity": "low",
+      "summary": "vxedge 0.30.0 manifest validate exited 0 on SysML-projected vehicle.yaml and parts.yaml, while live 17-run execution launched the 4 containers directly via rootless podman run with host veth/vxcan/backbone_switch_helper wire-taps rather than vxedge vehicle up."
+    },
+    {
+      "code": "C2",
+      "severity": "low",
+      "summary": "CommandDropReason::kDelay (masked by the 200 ms watchdog before the 300 ms FIFO hold releases) and the 0-degree zero-prior-valid-command stop fallback are verified by bazel test -c opt //de4sdv_ee_bench:ee_nodes_cpp_test rather than hit in live 17-run traffic."
+    }
+  ],
+  "explicitNonClaims": [
+    "Bounded virtual-vehicle verification of EE-CONFIG-001 at 95d63671 only \u2014 NOT product validation against operational needs in a physical vehicle.",
+    "Executed on a 50-command slice (seq 1..50, 5.0 s) of INC-DRIVING-002 S1 stream, not full 562-command replay or closed-loop CARLA driving.",
+    "No claim that `vxedge vehicle up` or custom OCI node images launched the containers (manifest validated via `vxedge manifest validate`; containers launched via rootless `podman run` on ubuntu:24.04).",
+    "No claim of real hardware timing budgets, Ethernet TSN/shaping, physical CAN FD arbitration, multi-ECU clock synchronization, or CAN sensor feedback.",
+    "No claim of functional safety (ISO 26262 / ASIL), freedom from interference, cybersecurity, UNECE R152 compliance, type approval, or product-line member admission."
+  ]
+}
