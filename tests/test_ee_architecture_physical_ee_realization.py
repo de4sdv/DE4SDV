@@ -84,21 +84,38 @@ LINKS = ["EEEthernetBackbone", "EEActuationZoneCANFDBus", "EEOtherZoneCANFDBus",
 #: Each part definition -> its own ports (name, port definition), in order.
 PORTS = {'EECentralComputerNetworkSide': [('eeDrivingCommandIn', 'EEBoundaryCommandIn'),
                                           ('eeBackbonePacketOut', 'EECommandPacketOut'),
-                                          ('eeDirectLinkFrameOut', 'EECommandFrameOut')],
-         'EEActuationZoneController': [('eePacketIn', 'EECommandPacketIn'), ('eeFrameOut', 'EECommandFrameOut')],
+                                          ('eeDirectLinkFrameOut', 'EECommandFrameOut'),
+                                          ('eeBackboneIdentityIn', 'EENodeIdentityPacketIn'),
+                                          ('eeDirectLinkIdentityIn', 'EENodeIdentityFrameIn')],
+         'EEActuationZoneController': [('eePacketIn', 'EECommandPacketIn'),
+                                       ('eeFrameOut', 'EECommandFrameOut'),
+                                       ('eeZoneBusIdentityIn', 'EENodeIdentityFrameIn'),
+                                       ('eeBackboneIdentityOut', 'EENodeIdentityPacketOut')],
          'EEActuationECU': [('eeZoneBusFrameIn', 'EECommandFrameIn'),
                             ('eeDirectLinkFrameIn', 'EECommandFrameIn'),
-                            ('eeAppliedCommandOut', 'EEAppliedCommandOut')],
+                            ('eeAppliedCommandOut', 'EEAppliedCommandOut'),
+                            ('eeZoneBusIdentityOut', 'EENodeIdentityFrameOut'),
+                            ('eeDirectLinkIdentityOut', 'EENodeIdentityFrameOut')],
          'EECentralComputer': [('eeBackbonePacketOut', 'EECommandPacketOut'),
-                               ('eeDirectLinkFrameOut', 'EECommandFrameOut')],
+                               ('eeDirectLinkFrameOut', 'EECommandFrameOut'),
+                               ('eeBackboneIdentityIn', 'EENodeIdentityPacketIn'),
+                               ('eeDirectLinkIdentityIn', 'EENodeIdentityFrameIn')],
          'EEOtherZoneController': [('eeBackboneAttachment', 'EENetworkAttachment'),
                                    ('eeZoneBusAttachment', 'EENetworkAttachment')],
          'EEEthernetBackbone': [('eePacketIn', 'EECommandPacketIn'),
                                 ('eePacketOut', 'EECommandPacketOut'),
+                                ('eeIdentityPacketIn', 'EENodeIdentityPacketIn'),
+                                ('eeIdentityPacketOut', 'EENodeIdentityPacketOut'),
                                 ('eeOtherZoneAttachment', 'EENetworkAttachment')],
-         'EEActuationZoneCANFDBus': [('eeFrameIn', 'EECommandFrameIn'), ('eeFrameOut', 'EECommandFrameOut')],
+         'EEActuationZoneCANFDBus': [('eeFrameIn', 'EECommandFrameIn'),
+                                     ('eeFrameOut', 'EECommandFrameOut'),
+                                     ('eeIdentityFrameIn', 'EENodeIdentityFrameIn'),
+                                     ('eeIdentityFrameOut', 'EENodeIdentityFrameOut')],
          'EEOtherZoneCANFDBus': [('eeZoneControllerAttachment', 'EENetworkAttachment')],
-         'EEDirectCANFDLink': [('eeFrameIn', 'EECommandFrameIn'), ('eeFrameOut', 'EECommandFrameOut')],
+         'EEDirectCANFDLink': [('eeFrameIn', 'EECommandFrameIn'),
+                               ('eeFrameOut', 'EECommandFrameOut'),
+                               ('eeIdentityFrameIn', 'EENodeIdentityFrameIn'),
+                               ('eeIdentityFrameOut', 'EENodeIdentityFrameOut')],
          'EEActuatedVehicle': [('eeAppliedCommandIn', 'EEAppliedCommandIn')]}
 #: Each container -> its parts (kind, name, type), in order.
 PARTS = {'EECentralComputer': [('part', 'eeNetworkSide', 'EECentralComputerNetworkSide')],
@@ -112,7 +129,9 @@ PARTS = {'EECentralComputer': [('part', 'eeNetworkSide', 'EECentralComputerNetwo
                                             ('part', 'eeActuationECU', 'EEActuationECU'),
                                             ('part', 'eeActuatedVehicle', 'EEActuatedVehicle')]}
 BINDS = {'EECentralComputer': [('eeBackbonePacketOut', 'eeNetworkSide.eeBackbonePacketOut'),
-                               ('eeDirectLinkFrameOut', 'eeNetworkSide.eeDirectLinkFrameOut')],
+                               ('eeDirectLinkFrameOut', 'eeNetworkSide.eeDirectLinkFrameOut'),
+                               ('eeBackboneIdentityIn', 'eeNetworkSide.eeBackboneIdentityIn'),
+                               ('eeDirectLinkIdentityIn', 'eeNetworkSide.eeDirectLinkIdentityIn')],
          'EEVehicleNetworkPhysicalSystem': []}
 CONNECTIONS = {'EECentralComputer': [],
                'EEVehicleNetworkPhysicalSystem': [('eeBackbonePacketFromCentralComputer',
@@ -133,6 +152,24 @@ CONNECTIONS = {'EECentralComputer': [],
                                                   ('eeDirectLinkFrameToActuationECU',
                                                    'eeDirectCANFDLink.eeFrameOut',
                                                    'eeActuationECU.eeDirectLinkFrameIn'),
+                                                  ('eeZoneBusIdentityFromActuationECU',
+                                                   'eeActuationECU.eeZoneBusIdentityOut',
+                                                   'eeActuationZoneCANFDBus.eeIdentityFrameIn'),
+                                                  ('eeZoneBusIdentityToZoneController',
+                                                   'eeActuationZoneCANFDBus.eeIdentityFrameOut',
+                                                   'eeActuationZoneController.eeZoneBusIdentityIn'),
+                                                  ('eeBackboneIdentityFromActuationZone',
+                                                   'eeActuationZoneController.eeBackboneIdentityOut',
+                                                   'eeEthernetBackbone.eeIdentityPacketIn'),
+                                                  ('eeBackboneIdentityToCentralComputer',
+                                                   'eeEthernetBackbone.eeIdentityPacketOut',
+                                                   'eeCentralComputer.eeBackboneIdentityIn'),
+                                                  ('eeDirectLinkIdentityFromActuationECU',
+                                                   'eeActuationECU.eeDirectLinkIdentityOut',
+                                                   'eeDirectCANFDLink.eeIdentityFrameIn'),
+                                                  ('eeDirectLinkIdentityToCentralComputer',
+                                                   'eeDirectCANFDLink.eeIdentityFrameOut',
+                                                   'eeCentralComputer.eeDirectLinkIdentityIn'),
                                                   ('eeAppliedCommandToVehicle',
                                                    'eeActuationECU.eeAppliedCommandOut',
                                                    'eeActuatedVehicle.eeAppliedCommandIn'),
@@ -142,18 +179,25 @@ CONNECTIONS = {'EECentralComputer': [],
                                                   ('eeOtherZoneBusOnZoneController',
                                                    'eeOtherZoneController.eeZoneBusAttachment',
                                                    'eeOtherZoneCANFDBus.eeZoneControllerAttachment')]}
-#: The item definitions -> (what each specializes, its own attributes (name, type)), and the packet's one item.
+#: The item definitions -> (what each specializes, its own attributes (name, type)), and each packet's one item.
 ITEMS = {"EECommandFrame": ("EEDrivingCommandInput",
                             [("eeSteeringAngleSignal", "Vehicle_ADAS_Driving_Command_SteeringAngle"),
                              ("eeAccelerationSignal", "Vehicle_ADAS_Driving_Command_Acceleration")]),
-         "EECommandPacket": (None, [])}
-PACKET_ITEM = ("eeCarriedFrame", "EECommandFrame")
+         "EECommandPacket": (None, []),
+         "EENodeIdentityFrame": ("EEElementIdentityReport", []),
+         "EENodeIdentityPacket": (None, [])}
+PACKET_ITEMS = {"EECommandPacket": ("eeCarriedFrame", "EECommandFrame"),
+                "EENodeIdentityPacket": ("eeCarriedIdentityFrame", "EENodeIdentityFrame")}
 #: Each port definition with an item -> (direction, item, type); the attachment carries none.
 PORT_ITEMS = {'EEBoundaryCommandIn': ('in', 'eeDrivingCommand', 'DrivingCommandEventPayload'),
               'EECommandPacketOut': ('out', 'eeCommandPacket', 'EECommandPacket'),
               'EECommandPacketIn': ('in', 'eeCommandPacket', 'EECommandPacket'),
               'EECommandFrameOut': ('out', 'eeCommandFrame', 'EECommandFrame'),
               'EECommandFrameIn': ('in', 'eeCommandFrame', 'EECommandFrame'),
+              'EENodeIdentityPacketOut': ('out', 'eeNodeIdentityPacket', 'EENodeIdentityPacket'),
+              'EENodeIdentityPacketIn': ('in', 'eeNodeIdentityPacket', 'EENodeIdentityPacket'),
+              'EENodeIdentityFrameOut': ('out', 'eeNodeIdentityFrame', 'EENodeIdentityFrame'),
+              'EENodeIdentityFrameIn': ('in', 'eeNodeIdentityFrame', 'EENodeIdentityFrame'),
               'EEAppliedCommandOut': ('out', 'eeAppliedCommand', 'EEActuationOutput'),
               'EEAppliedCommandIn': ('in', 'eeAppliedCommand', 'EEActuationOutput')}
 ATTACHMENT = "EENetworkAttachment"
@@ -200,7 +244,27 @@ MAPPINGS = [('eeScoreCommandMapping',
              'MAP-EE-IDENTITY-RECORD',
              'eeIdentityRecordMappingRecord',
              'eeIdentityRecorder',
-             'eeCentralComputer.eeNetworkSide')]
+             'eeCentralComputer.eeNetworkSide'),
+            ('eeActuationIdentityFrameMapping',
+             'MAP-EE-ACTUATION-IDENTITY-FRAME',
+             'eeActuationIdentityFrameMappingRecord',
+             'eeActuationEnd',
+             'eeActuationECU'),
+            ('eeZoneIdentityPacketMapping',
+             'MAP-EE-ZONE-IDENTITY-PACKET',
+             'eeZoneIdentityPacketMappingRecord',
+             'eeCommandCarrier',
+             'eeActuationZoneController.eeBackboneIdentityOut'),
+            ('eeRecorderZoneIdentityMapping',
+             'MAP-EE-RECORDER-ZONE-IDENTITY',
+             'eeRecorderZoneIdentityMappingRecord',
+             'eeIdentityRecorder',
+             'eeCentralComputer.eeNetworkSide.eeBackboneIdentityIn'),
+            ('eeRecorderDirectIdentityMapping',
+             'MAP-EE-RECORDER-DIRECT-IDENTITY',
+             'eeRecorderDirectIdentityMappingRecord',
+             'eeIdentityRecorder',
+             'eeCentralComputer.eeNetworkSide.eeDirectLinkIdentityIn')]
 RECORD_ATTRIBUTES = ('semanticSource',
                      'softwareContractArtifact',
                      'softwareContractMessage',
@@ -217,10 +281,13 @@ DEPENDENCIES = [('eePhysicalSystemCarriesBothRoutesInOneTopology', 'reqBothRoute
 COMMENTS = {'eePhase8ActuationEndPlaced': 'gapEEActuationEnd',
             'eePhase8StackBoundaryPartlySettled': 'gapEEStackAndNetworkBoundary',
             'eePhase8BoundaryInterfacePlaced': 'asmEEScoreCommandSource',
-            'eePhase8TestbedQuestionsAsked': 'gapEEBenchPlatform'}
+            'eePhase8TestbedQuestionsAsked': 'gapEEBenchPlatform',
+            'eePhase8StartupIdentityNotDiagnostics': 'eeDiagnosticsUpdateOutOfScope',
+            'eePhase8StartupIdentityNotSensorData': 'eeSensorDataOutOfScope'}
 GAPS = ['gapEECentralComputerHandover', 'gapEEConfigurationNamedByRole', 'gapEENodeSoftwareOpen']
 NOTES = ['The route through a zone controller.',
          'The direct route.',
+         'Startup identity readback before the first driving command (REQ-EE-010).',
          'The applied command, to the vehicle.',
          'The other zone, on neither route: attachments that carry no item.']
 HEADINGS = ['─── The items on the links ───',
@@ -263,32 +330,46 @@ VIEWS = {
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackbonePacketOut',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkFrameOut',
+                 'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackboneIdentityIn',
+                 'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkIdentityIn',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDrivingCommandIn',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackbonePacketOut',
                  'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkFrameOut',
+                 'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackboneIdentityIn',
+                 'eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkIdentityIn',
                  'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone',
                  'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketIn',
                  'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketOut',
+                 'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeIdentityPacketIn',
+                 'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeIdentityPacketOut',
                  'eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeOtherZoneAttachment',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneController',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eePacketIn',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeFrameOut',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeZoneBusIdentityIn',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeBackboneIdentityOut',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneController',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeBackboneAttachment',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeZoneBusAttachment',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameIn',
                  'eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameOut',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameIn',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameOut',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus::eeZoneControllerAttachment',
                  'eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink',
                  'eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameIn',
                  'eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameOut',
+                 'eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameIn',
+                 'eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameOut',
                  'eeVehicleNetworkPhysicalSystem::eeActuationECU',
                  'eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusFrameIn',
                  'eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkFrameIn',
                  'eeVehicleNetworkPhysicalSystem::eeActuationECU::eeAppliedCommandOut',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusIdentityOut',
+                 'eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkIdentityOut',
                  'eeVehicleNetworkPhysicalSystem::eeActuatedVehicle',
                  'eeVehicleNetworkPhysicalSystem::eeActuatedVehicle::eeAppliedCommandIn',
                  'eeVehicleNetworkPhysicalSystem::eeBackbonePacketFromCentralComputer',
@@ -297,6 +378,12 @@ VIEWS = {
                  'eeVehicleNetworkPhysicalSystem::eeZoneBusFrameToActuationECU',
                  'eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameFromCentralComputer',
                  'eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameToActuationECU',
+                 'eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityFromActuationECU',
+                 'eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityToZoneController',
+                 'eeVehicleNetworkPhysicalSystem::eeBackboneIdentityFromActuationZone',
+                 'eeVehicleNetworkPhysicalSystem::eeBackboneIdentityToCentralComputer',
+                 'eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityFromActuationECU',
+                 'eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityToCentralComputer',
                  'eeVehicleNetworkPhysicalSystem::eeAppliedCommandToVehicle',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneOnBackbone',
                  'eeVehicleNetworkPhysicalSystem::eeOtherZoneBusOnZoneController'],
@@ -325,11 +412,14 @@ IMPORTS = ['DE4SDV_MethodContext::*',
            'DE4SDV_EEArchitectureFraming::gapEEStackAndNetworkBoundary',
            'DE4SDV_EEArchitectureFraming::gapEEBenchPlatform',
            'DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource',
+           'DE4SDV_EEArchitectureFraming::eeDiagnosticsUpdateOutOfScope',
+           'DE4SDV_EEArchitectureFraming::eeSensorDataOutOfScope',
            'DE4SDV_EEArchitectureFraming::eeTopologyStructureConcern',
            'DE4SDV_EEArchitectureFraming::eeCommandItemConcern',
            'DE4SDV_EEArchitectureFraming::eeCommandRouteExchangeConcern',
            'DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInput',
            'DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutput',
+           'DE4SDV_EEArchitectureFunctionalArchitecture::EEElementIdentityReport',
            'DE4SDV_EEArchitectureLogicalArchitecture::EEVehicleNetworkLogicalSystem',
            'DE4SDV_EEArchitectureNeedsRequirements::reqBothRoutesInOneTopology',
            'DE4SDV_EEArchitectureNeedsRequirements::reqCommandsOnlyOnTheirRoute',
@@ -427,6 +517,21 @@ HEADER_PARAGRAPHS = ['DE4SDV E/E architecture physical E/E realization.',
                      'allow. - ALT-EE-CLASSICALCAN-001: classical CAN, more than one frame per driving command, '
                      'which the actuation ECU joins again. The sequence count and the check value alone fill the '
                      'data of one classical CAN frame.',
+                     'Startup identity readback (the startup identity readback decision of 2026-11-29): before the '
+                     'network side of the central computer takes the first driving command of each run, the zone '
+                     "controller of the actuation ECU's zone and the actuation ECU each send a startup identity "
+                     'frame (EENodeIdentityFrame) carrying their build and configuration identity to the network '
+                     'side over the existing links of the topology for REQ-EE-010. On the route through a zone '
+                     'controller, the actuation ECU sends its startup identity frame over the CAN FD bus of its zone '
+                     'to that zone controller, which places that frame and its own startup identity frame each '
+                     'inside an IEEE 1722 packet (EENodeIdentityPacket) onto the Ethernet backbone to the network '
+                     'side; on the direct route, the actuation ECU sends its startup identity frame over the direct '
+                     'link to the network side, while the actuation zone controller still reports its startup '
+                     'identity over the Ethernet backbone before the first driving command. No new link is added, '
+                     'neither the other zone controller nor its CAN FD bus carries any item, and nothing crosses '
+                     'back from the vehicle. This startup readback happens once before the run begins and is neither '
+                     'runtime diagnostics or software update (eeDiagnosticsUpdateOutOfScope) nor sensor data up from '
+                     'CAN (eeSensorDataOutOfScope).',
                      'The network side of the central computer, the Ethernet backbone, the two zone controllers, the '
                      'CAN FD bus of each zone, the direct link and the actuation ECU are inside the vehicle network; '
                      'the rest of the central computer and the vehicle are outside it, and the testbed that stands '
@@ -465,6 +570,28 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                     'driving command. Its stream and its address are set by the frame layout of the '
                                     'configuration (gapEEConfigurationNamedByRole). A frame of the vehicle network, '
                                     'no vehicle signal (MAP-EE-ZONE-ROUTE-PACKET).',
+        'item def EENodeIdentityFrame :> EEElementIdentityReport': 'The startup identity frame of a remote vehicle '
+                                                                   'compute node on CAN FD or the direct link (the '
+                                                                   'startup identity readback decision of '
+                                                                   '2026-11-29): one CAN FD frame sent once before '
+                                                                   'the network side of the central computer takes '
+                                                                   'the first driving command of a run, carrying the '
+                                                                   'build commit, source difference digest, '
+                                                                   'configuration file SHA-256 and external settings '
+                                                                   'of that node for REQ-EE-010. Its identifier and '
+                                                                   'layout are set by the frame layout of the '
+                                                                   'configuration (gapEEConfigurationNamedByRole). '
+                                                                   'It is startup configuration metadata, no vehicle '
+                                                                   'signal and no sensor datum '
+                                                                   '(eeSensorDataOutOfScope).',
+        'item def EENodeIdentityPacket': 'The packet in which the Ethernet backbone carries a startup identity frame '
+                                         "from the zone controller of the actuation ECU's zone to the network side "
+                                         'of the central computer before the first driving command of a run (the '
+                                         'startup identity readback decision of 2026-11-29): an IEEE 1722 packet '
+                                         'holding one EENodeIdentityFrame. Its stream and its address are set by the '
+                                         'frame layout of the configuration (gapEEConfigurationNamedByRole). Startup '
+                                         'configuration metadata of the vehicle network, no vehicle signal '
+                                         '(MAP-EE-ZONE-IDENTITY-PACKET).',
         'port def EEBoundaryCommandIn': 'The boundary interface of the vehicle network: each driving command as the '
                                         'mw::com event of the driver-assistance increment gives it to the network '
                                         'side of the central computer.',
@@ -475,6 +602,19 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
         'port def EECommandFrameOut': 'The command frame leaving an element onto a CAN FD bus or the direct link, or '
                                       'such a link towards a node.',
         'port def EECommandFrameIn': 'The command frame entering a CAN FD bus, the direct link or the actuation ECU.',
+        'port def EENodeIdentityPacketOut': 'The startup identity packet leaving the actuation zone controller onto '
+                                            'the Ethernet backbone, or the backbone towards the central computer '
+                                            '(the startup identity readback decision of 2026-11-29).',
+        'port def EENodeIdentityPacketIn': 'The startup identity packet entering the Ethernet backbone or the '
+                                           'network side of the central computer (the startup identity readback '
+                                           'decision of 2026-11-29).',
+        'port def EENodeIdentityFrameOut': 'The startup identity frame leaving the actuation ECU onto the CAN FD bus '
+                                           'of its zone or the direct link, or such a link towards a node (the '
+                                           'startup identity readback decision of 2026-11-29).',
+        'port def EENodeIdentityFrameIn': "The startup identity frame entering the CAN FD bus of the actuation ECU's "
+                                          'zone, the direct link, the actuation zone controller or the network side '
+                                          'of the central computer (the startup identity readback decision of '
+                                          '2026-11-29).',
         'port def EEAppliedCommandOut': 'The applied steering angle and acceleration leaving the actuation ECU for '
                                         'the vehicle.',
         'port def EEAppliedCommandIn': "The applied steering angle and acceleration entering the vehicle's steering, "
@@ -507,10 +647,16 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                               'direct link, or inside an IEEE 1722 '
                                                                               'packet on the Ethernet backbone. '
                                                                               'Before it takes the first driving '
-                                                                              'command of each run, it records the '
-                                                                              'network identity as the term of phase '
-                                                                              '5 names it (REQ-EE-010): the route of '
-                                                                              'the run, the commit with its '
+                                                                              'command of each run, it receives the '
+                                                                              'startup identity reports of the '
+                                                                              'actuation zone controller over the '
+                                                                              'Ethernet backbone and of the '
+                                                                              'actuation ECU over the route of the '
+                                                                              'run (the startup identity readback '
+                                                                              'decision of 2026-11-29) and records '
+                                                                              'the network identity as the term of '
+                                                                              'phase 5 names it (REQ-EE-010): the '
+                                                                              'route of the run, the commit with its '
                                                                               'difference, the SHA-256 of each file '
                                                                               'of the configuration and each setting '
                                                                               'read from outside a file. The record '
@@ -553,9 +699,29 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                                '(REQ-EE-007). It '
                                                                                                'reads no clock for '
                                                                                                'the driving command. '
-                                                                                               'Its typing as a '
-                                                                                               'vehicle compute node '
-                                                                                               'of the execution '
+                                                                                               'Before the first '
+                                                                                               'driving command of '
+                                                                                               'each run, by the '
+                                                                                               'startup identity '
+                                                                                               'readback decision of '
+                                                                                               '2026-11-29, it sends '
+                                                                                               'its own startup '
+                                                                                               'identity frame and, '
+                                                                                               'on the route through '
+                                                                                               'a zone controller, '
+                                                                                               "the actuation ECU's "
+                                                                                               'startup identity '
+                                                                                               'frame received on '
+                                                                                               'its zone bus each '
+                                                                                               'inside an IEEE 1722 '
+                                                                                               'packet onto the '
+                                                                                               'Ethernet backbone to '
+                                                                                               'the network side of '
+                                                                                               'the central '
+                                                                                               'computer. Its typing '
+                                                                                               'as a vehicle compute '
+                                                                                               'node of the '
+                                                                                               'execution '
                                                                                                'environments claims '
                                                                                                'no board, no '
                                                                                                'operating system and '
@@ -563,8 +729,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                                'Its software comes '
                                                                                                'with the software '
                                                                                                'realization '
-                                                                                               '(gapEENodeSoftwareOpe'
-                                                                                               'n). '
+                                                                                               '(gapEENodeSoftwareOpen). '
                                                                                                'On the bench a node '
                                                                                                'of the testbed '
                                                                                                'stands in for it.',
@@ -598,9 +763,18 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                     'valid driving command reaching '
                                                                                     'it (REQ-EE-006, REQ-EE-008, '
                                                                                     'REQ-EE-009). The stop response '
-                                                                                    'needs no vehicle speed. How it '
-                                                                                    'turns the steering angle and '
-                                                                                    'the acceleration into the '
+                                                                                    'needs no vehicle speed. Before '
+                                                                                    'the first driving command of '
+                                                                                    'each run, by the startup '
+                                                                                    'identity readback decision of '
+                                                                                    '2026-11-29, it sends its '
+                                                                                    'startup identity frame onto the '
+                                                                                    'CAN FD bus of its zone or onto '
+                                                                                    'the direct link, by the route '
+                                                                                    'of the run, for the network '
+                                                                                    'side of the central computer. '
+                                                                                    'How it turns the steering angle '
+                                                                                    'and the acceleration into the '
                                                                                     "set-points of the vehicle's "
                                                                                     'actuators is set with its '
                                                                                     'software '
@@ -620,9 +794,11 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                             'network side is an element of the vehicle network; the '
                                                             'rest of the computer, where the command source and the '
                                                             'Eclipse S-CORE path run, lies outside the boundary and '
-                                                            'holds no part here. Its two ports, to the Ethernet '
-                                                            'backbone and to the direct link, are those of its '
-                                                            'network side, to which they are bound. The software '
+                                                            'holds no part here. Its ports to the Ethernet backbone '
+                                                            'and to the direct link, for outbound driving commands '
+                                                            'and for inbound startup identity readback (the startup '
+                                                            'identity readback decision of 2026-11-29), are those of '
+                                                            'its network side, to which they are bound. The software '
                                                             'that it runs and the layers that it runs on come with '
                                                             'the software realization (gapEENodeSoftwareOpen). The '
                                                             'realization of the HMI display declares the same '
@@ -646,8 +822,12 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                        "controller. It carries each IEEE 1722 packet of the command's stream from "
                                        'the network side of the central computer to the zone controller of the '
                                        "actuation ECU's zone, as the network side sent it, and computes nothing: it "
-                                       'changes no part of the driving command and computes none (REQ-EE-007). To '
-                                       'the other zone controller it carries no command packet: the destination '
+                                       'changes no part of the driving command and computes none (REQ-EE-007). '
+                                       'Before the first driving command of each run, by the startup identity '
+                                       'readback decision of 2026-11-29, it also carries the startup identity '
+                                       'packets from that zone controller to the network side of the central '
+                                       'computer (MAP-EE-ZONE-IDENTITY-PACKET). To the other zone controller it '
+                                       'carries no command packet and no startup identity packet: the destination '
                                        "address of the command's stream, which the frame layout of the configuration "
                                        "sets, names only the zone controller of the actuation ECU's zone. It "
                                        'receives no allocation; the mapping of the route through a zone controller '
@@ -657,9 +837,12 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                             'network on the route through a zone controller. It carries each command '
                                             'frame from the zone controller of its zone to the actuation ECU as the '
                                             'zone controller put it on the bus, and computes nothing (REQ-EE-007). '
-                                            "It receives no allocation; the mapping of the zone's bus names it "
-                                            '(MAP-EE-ZONE-BUS-FRAME). On the bench a virtual CAN FD bus of the '
-                                            'testbed stands in for it.',
+                                            'Before the first driving command of each run, by the startup identity '
+                                            "readback decision of 2026-11-29, it also carries the actuation ECU's "
+                                            'startup identity frame to that zone controller '
+                                            '(MAP-EE-ACTUATION-IDENTITY-FRAME). It receives no allocation; the '
+                                            "mapping of the zone's bus names it (MAP-EE-ZONE-BUS-FRAME). On the "
+                                            'bench a virtual CAN FD bus of the testbed stands in for it.',
         'part def EEOtherZoneCANFDBus': 'The CAN FD bus of the other zone, a link of the topology that REQ-EE-001 '
                                         'holds. Neither route passes it: it carries no item of the vehicle network '
                                         'and receives no allocation. On the bench a virtual CAN FD bus of the '
@@ -668,9 +851,13 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                       'no zone controller: a CAN FD link, the medium that phase 8 decides for it '
                                       '(owner decision of 2026-11-26). It carries each command frame from the '
                                       'network side of the central computer to the actuation ECU as the network side '
-                                      'sent it, and computes nothing (REQ-EE-007). It receives no allocation; the '
-                                      'mapping of the direct route names it (MAP-EE-DIRECT-LINK-FRAME). On the bench '
-                                      'a virtual CAN FD link of the testbed stands in for it.',
+                                      'sent it, and computes nothing (REQ-EE-007). Before the first driving command '
+                                      'of each run on the direct route, by the startup identity readback decision of '
+                                      "2026-11-29, it also carries the actuation ECU's startup identity frame to the "
+                                      'network side of the central computer (MAP-EE-RECORDER-DIRECT-IDENTITY). It '
+                                      'receives no allocation; the mapping of the direct route names it '
+                                      '(MAP-EE-DIRECT-LINK-FRAME). On the bench a virtual CAN FD link of the testbed '
+                                      'stands in for it.',
         'part def EEActuatedVehicle': 'The vehicle that the actuation ECU drives, as context: its steering, drive '
                                       'and brakes take the steering angle and the acceleration that the actuation '
                                       "ECU applies, and send nothing back. It realizes the context's vehicle so that "
@@ -689,12 +876,17 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                    "packet to the zone controller of the actuation ECU's zone, which "
                                                    'puts it on the CAN FD bus of its zone; on the direct route it '
                                                    'goes over the direct link. The actuation ECU gets the same bytes '
-                                                   'on both routes and gives the vehicle the applied command. '
-                                                   'Nothing crosses back to the network side, and no item of the '
-                                                   'vehicle network reaches the other zone controller or its CAN FD '
-                                                   'bus. It carries REQ-EE-001 and REQ-EE-003 by the elements that '
-                                                   'it places on the routes. No part here stands for an element of '
-                                                   'the bench.',
+                                                   'on both routes and gives the vehicle the applied command. Before '
+                                                   'the first driving command of each run, by the startup identity '
+                                                   'readback decision of 2026-11-29, the actuation zone controller '
+                                                   'and the actuation ECU send their startup identity reports back '
+                                                   'to the network side over the existing links of the topology for '
+                                                   'REQ-EE-010; no driving command and no sensor datum crosses back '
+                                                   'to the network side, nothing crosses back from the vehicle, and '
+                                                   'no item of the vehicle network reaches the other zone controller '
+                                                   'or its CAN FD bus. It carries REQ-EE-001 and REQ-EE-003 by the '
+                                                   'elements that it places on the routes. No part here stands for '
+                                                   'an element of the bench.',
         'part eeVehicleNetworkPhysicalSystem : EEVehicleNetworkPhysicalSystem': 'The vehicle network as the views '
                                                                                 'draw it: the one usage of the '
                                                                                 'physical definition. It depicts the '
@@ -739,14 +931,19 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                   'zone, and as the frame on the CAN FD bus of that zone to the '
                                                   'actuation ECU; or the frame over the direct link to the actuation '
                                                   'ECU; and the applied command from the actuation ECU to the '
-                                                  'vehicle. The other zone controller and its CAN FD bus are drawn '
-                                                  'with their attachments, which carry no item. Each edge joins two '
-                                                  'ports, and each port definition on a route carries the one item '
-                                                  'that its exchange moves; the attachments carry none. The boundary '
-                                                  'interface of the network side takes the payload of the '
-                                                  'driver-assistance increment; nothing is drawn into it here, since '
-                                                  'the Eclipse S-CORE path on the central computer is placed with '
-                                                  'the software realization.'}
+                                                  'vehicle. Before the first driving command of each run, by the '
+                                                  'startup identity readback decision of 2026-11-29, startup '
+                                                  'identity frames and packets also return over those links from the '
+                                                  'actuation ECU and the actuation zone controller to the network '
+                                                  'side of the central computer for REQ-EE-010. The other zone '
+                                                  'controller and its CAN FD bus are drawn with their attachments, '
+                                                  'which carry no item. Each edge joins two ports, and each port '
+                                                  'definition on a route carries the one item that its exchange '
+                                                  'moves; the attachments carry none. The boundary interface of the '
+                                                  'network side takes the payload of the driver-assistance '
+                                                  'increment; nothing is drawn into it here, since the Eclipse '
+                                                  'S-CORE path on the central computer is placed with the software '
+                                                  'realization.'}
 RECORD_DOCS = {'eeScoreCommandMappingRecord': 'The driving command from the mw::com event of the driver-assistance '
                                               'increment into the network side of the central computer, at the '
                                               "boundary interface. The item is that increment's payload, unchanged.",
@@ -775,7 +972,31 @@ RECORD_DOCS = {'eeScoreCommandMappingRecord': 'The driving command from the mw::
                                                 'central computer writes before it takes the first driving command '
                                                 'of each run, a file of the run that System 2 only reads. A record '
                                                 'of files and settings, no vehicle signal. The owning allocation '
-                                                'targets the element: the record crosses no port.'}
+                                                'targets the element: the record crosses no port.',
+               'eeActuationIdentityFrameMappingRecord': 'The startup identity frame that the actuation ECU sends '
+                                                        'once before the first driving command of each run onto the '
+                                                        'CAN FD bus of its zone or onto the direct link, by the '
+                                                        'route of the run (the startup identity readback decision of '
+                                                        '2026-11-29). The owning allocation targets the element, '
+                                                        'which sends the frame from two ports.',
+               'eeZoneIdentityPacketMappingRecord': 'The startup identity packet from the zone controller of the '
+                                                    "actuation ECU's zone onto the Ethernet backbone to the network "
+                                                    'side of the central computer before the first driving command '
+                                                    'of each run (the startup identity readback decision of '
+                                                    "2026-11-29), carrying the zone controller's own startup "
+                                                    'identity frame and, on the route through a zone controller, the '
+                                                    "actuation ECU's startup identity frame from its zone bus. "
+                                                    'Startup configuration metadata, no vehicle signal.',
+               'eeRecorderZoneIdentityMappingRecord': 'The startup identity packet as the network side of the '
+                                                      'central computer takes it from the Ethernet backbone before '
+                                                      'the first driving command of each run (the startup identity '
+                                                      'readback decision of 2026-11-29). Startup configuration '
+                                                      'metadata, no vehicle signal.',
+               'eeRecorderDirectIdentityMappingRecord': 'The startup identity frame as the network side of the '
+                                                        'central computer takes it from the direct link on the '
+                                                        'direct route before the first driving command of each run '
+                                                        '(the startup identity readback decision of 2026-11-29). '
+                                                        'Startup configuration metadata, no vehicle signal.'}
 RECORD_VALUES = {'eeScoreCommandMappingRecord': {'semanticSource': 'the driving command of the driver-assistance '
                                                                    'increment, typed at the port by its payload '
                                                                    'DrivingCommandEventPayload, whose steering angle '
@@ -1064,7 +1285,182 @@ RECORD_VALUES = {'eeScoreCommandMappingRecord': {'semanticSource': 'the driving 
                                                                  'started',
                                                    'evidenceOrGap': 'no runtime evidence of record; gaps '
                                                                     'gapEEConfigurationNamedByRole and '
-                                                                    'gapEENodeSoftwareOpen'}}
+                                                                    'gapEENodeSoftwareOpen'},
+                 'eeActuationIdentityFrameMappingRecord': {'semanticSource': 'the startup identity report of the '
+                                                                             'actuation ECU for REQ-EE-010, typed at '
+                                                                             'the two ports of the actuation ECU by '
+                                                                             'EENodeIdentityFrame: startup build and '
+                                                                             'configuration metadata, no vehicle '
+                                                                             'signal',
+                                                           'softwareContractArtifact': 'the communication matrix of '
+                                                                                       'the vehicle network, by '
+                                                                                       'role: the frame layout of '
+                                                                                       'the startup identity frame '
+                                                                                       'on the CAN FD bus of the '
+                                                                                       "actuation ECU's zone and on "
+                                                                                       'the direct link, candidate',
+                                                           'softwareContractMessage': 'EENodeIdentityFrame, one CAN '
+                                                                                      'FD frame from the actuation '
+                                                                                      'ECU at startup before the '
+                                                                                      'first driving command, '
+                                                                                      'candidate',
+                                                           'softwareContractField': 'node identifier, commit and '
+                                                                                    'source difference digest, '
+                                                                                    'configuration file SHA-256 and '
+                                                                                    'external settings of the '
+                                                                                    'actuation ECU, candidate',
+                                                           'dataTypeAndUnit': 'fixed-width startup identity fields '
+                                                                              'and hexadecimal SHA-256 digests, no '
+                                                                              'vehicle signal unit',
+                                                           'timingQualityAndState': 'once per run at startup, before '
+                                                                                    'the network side takes the '
+                                                                                    'first driving command of the '
+                                                                                    'run',
+                                                           'transformationRule': 'none: the actuation ECU reports '
+                                                                                 'its local build and configuration '
+                                                                                 'identity unchanged',
+                                                           'disposition': 'SignalMappingDisposition::candidate',
+                                                           'owner': 'DE4SDV maintainers',
+                                                           'nextAction': 'realize startup identity reporting in the '
+                                                                         'software of the actuation ECU and set its '
+                                                                         'frame layout in the configuration, then '
+                                                                         'bring the verification cases of REQ-EE-010 '
+                                                                         'to evidence of record; none is started',
+                                                           'evidenceOrGap': 'no runtime evidence of record; gaps '
+                                                                            'gapEEConfigurationNamedByRole and '
+                                                                            'gapEENodeSoftwareOpen'},
+                 'eeZoneIdentityPacketMappingRecord': {'semanticSource': 'the startup identity frame of the '
+                                                                         'actuation zone controller and, on the '
+                                                                         'route through a zone controller, that of '
+                                                                         'the actuation ECU, each held in an '
+                                                                         'EENodeIdentityPacket on the Ethernet '
+                                                                         'backbone for REQ-EE-010: startup build and '
+                                                                         'configuration metadata, no vehicle signal',
+                                                       'softwareContractArtifact': 'the communication matrix of the '
+                                                                                   'vehicle network, by role: the '
+                                                                                   'startup identity IEEE 1722 '
+                                                                                   'stream on the Ethernet backbone '
+                                                                                   'from the actuation zone '
+                                                                                   'controller to the central '
+                                                                                   'computer, candidate',
+                                                       'softwareContractMessage': 'EENodeIdentityPacket, one IEEE '
+                                                                                  '1722 packet per startup identity '
+                                                                                  'frame at startup before the first '
+                                                                                  'driving command, candidate',
+                                                       'softwareContractField': 'eeCarriedIdentityFrame, holding one '
+                                                                                'EENodeIdentityFrame unchanged, '
+                                                                                'exact; the fields of the packet '
+                                                                                'around it are set by the stream of '
+                                                                                'the configuration',
+                                                       'dataTypeAndUnit': 'the bytes of the startup identity frame '
+                                                                          'as built by the reporting node, no '
+                                                                          'vehicle signal unit',
+                                                       'timingQualityAndState': 'once per run at startup, before the '
+                                                                                'network side takes the first '
+                                                                                'driving command of the run; the '
+                                                                                'zone controller reads no clock for '
+                                                                                'it',
+                                                       'transformationRule': 'the zone controller encapsulates its '
+                                                                             'own startup identity frame and, on the '
+                                                                             "zone route, the actuation ECU's "
+                                                                             'startup identity frame into IEEE 1722 '
+                                                                             'packets without altering the carried '
+                                                                             'identity fields',
+                                                       'disposition': 'SignalMappingDisposition::candidate',
+                                                       'owner': 'DE4SDV maintainers',
+                                                       'nextAction': 'realize startup identity encapsulation in the '
+                                                                     'software of the actuation zone controller and '
+                                                                     'set its stream in the configuration, then '
+                                                                     'bring the verification cases of REQ-EE-010 to '
+                                                                     'evidence of record; none is started',
+                                                       'evidenceOrGap': 'no runtime evidence of record; gaps '
+                                                                        'gapEEConfigurationNamedByRole and '
+                                                                        'gapEENodeSoftwareOpen'},
+                 'eeRecorderZoneIdentityMappingRecord': {'semanticSource': 'the startup identity packet entering the '
+                                                                           'network side of the central computer '
+                                                                           'from the Ethernet backbone for '
+                                                                           'REQ-EE-010, typed at the port by '
+                                                                           'EENodeIdentityPacket: startup build and '
+                                                                           'configuration metadata, no vehicle '
+                                                                           'signal',
+                                                         'softwareContractArtifact': 'the communication matrix of '
+                                                                                     'the vehicle network, by role: '
+                                                                                     'the startup identity IEEE 1722 '
+                                                                                     'stream read by the identity '
+                                                                                     'recorder on the network side '
+                                                                                     'of the central computer, '
+                                                                                     'candidate',
+                                                         'softwareContractMessage': 'EENodeIdentityPacket, carrying '
+                                                                                    "the actuation zone controller's "
+                                                                                    'startup identity frame and, on '
+                                                                                    'the zone route, the actuation '
+                                                                                    "ECU's startup identity frame, "
+                                                                                    'candidate',
+                                                         'softwareContractField': 'eeCarriedIdentityFrame, exact',
+                                                         'dataTypeAndUnit': 'the bytes of the startup identity frame '
+                                                                            'and hexadecimal SHA-256 digests, no '
+                                                                            'vehicle signal unit',
+                                                         'timingQualityAndState': 'once per run at startup, before '
+                                                                                  'the network side takes the first '
+                                                                                  'driving command of the run',
+                                                         'transformationRule': 'the identity recorder unpacks '
+                                                                               'eeCarriedIdentityFrame and merges '
+                                                                               'each reported node identity into the '
+                                                                               "run's network identity record "
+                                                                               'unchanged',
+                                                         'disposition': 'SignalMappingDisposition::candidate',
+                                                         'owner': 'DE4SDV maintainers',
+                                                         'nextAction': 'realize startup identity collection in the '
+                                                                       'software of the network side of the central '
+                                                                       'computer, then bring the verification cases '
+                                                                       'of REQ-EE-010 to evidence of record; none is '
+                                                                       'started',
+                                                         'evidenceOrGap': 'no runtime evidence of record; gaps '
+                                                                          'gapEEConfigurationNamedByRole and '
+                                                                          'gapEENodeSoftwareOpen'},
+                 'eeRecorderDirectIdentityMappingRecord': {'semanticSource': 'the startup identity frame entering '
+                                                                             'the network side of the central '
+                                                                             'computer from the direct link on the '
+                                                                             'direct route for REQ-EE-010, typed at '
+                                                                             'the port by EENodeIdentityFrame: '
+                                                                             'startup build and configuration '
+                                                                             'metadata, no vehicle signal',
+                                                           'softwareContractArtifact': 'the communication matrix of '
+                                                                                       'the vehicle network, by '
+                                                                                       'role: the startup identity '
+                                                                                       'frame layout read by the '
+                                                                                       'identity recorder on the '
+                                                                                       'direct link, candidate',
+                                                           'softwareContractMessage': 'EENodeIdentityFrame, one CAN '
+                                                                                      'FD frame from the actuation '
+                                                                                      'ECU on the direct route at '
+                                                                                      'startup, candidate',
+                                                           'softwareContractField': 'node identifier, commit and '
+                                                                                    'source difference digest, '
+                                                                                    'configuration file SHA-256 and '
+                                                                                    'external settings of the '
+                                                                                    'actuation ECU, candidate',
+                                                           'dataTypeAndUnit': 'fixed-width startup identity fields '
+                                                                              'and hexadecimal SHA-256 digests, no '
+                                                                              'vehicle signal unit',
+                                                           'timingQualityAndState': 'once per run at startup on the '
+                                                                                    'direct route, before the '
+                                                                                    'network side takes the first '
+                                                                                    'driving command of the run',
+                                                           'transformationRule': 'the identity recorder merges the '
+                                                                                 "actuation ECU's reported node "
+                                                                                 "identity into the run's network "
+                                                                                 'identity record unchanged',
+                                                           'disposition': 'SignalMappingDisposition::candidate',
+                                                           'owner': 'DE4SDV maintainers',
+                                                           'nextAction': 'realize startup identity collection on the '
+                                                                         'direct link in the software of the network '
+                                                                         'side of the central computer, then bring '
+                                                                         'the verification cases of REQ-EE-010 to '
+                                                                         'evidence of record; none is started',
+                                                           'evidenceOrGap': 'no runtime evidence of record; gaps '
+                                                                            'gapEEConfigurationNamedByRole and '
+                                                                            'gapEENodeSoftwareOpen'}}
 COMMENT_TEXTS = {'eePhase8ActuationEndPlaced': 'Placed, not observed: the actuation ECU holds the check, the '
                                                'application and the stop response of the actuation end. Each driving '
                                                'command with its issue time, sequence count and check value is one '
@@ -1102,7 +1498,24 @@ COMMENT_TEXTS = {'eePhase8ActuationEndPlaced': 'Placed, not observed: the actuat
                                                   'driving command at each element with its simulation time; and '
                                                   'whether it makes one fault on one link of a route at a time. On '
                                                   'the testbed a node, a virtual link or a virtual CAN FD bus stands '
-                                                  'in for each element of this realization.'}
+                                                  'in for each element of this realization.',
+                 'eePhase8StartupIdentityNotDiagnostics': 'Scope boundary kept (the startup identity readback '
+                                                          'decision of 2026-11-29): the startup identity readback of '
+                                                          'REQ-EE-010 runs once per run before the network side of '
+                                                          'the central computer takes the first driving command, so '
+                                                          'that the network identity record covers the build and '
+                                                          'configuration of the actuation zone controller and of the '
+                                                          "actuation ECU alongside the central computer's network "
+                                                          'side. It introduces no runtime diagnostics service, no '
+                                                          'fault-memory readout and no software update of the ECUs '
+                                                          'through the zone controllers; those stay out of scope.',
+                 'eePhase8StartupIdentityNotSensorData': 'Scope boundary kept (the startup identity readback '
+                                                         'decision of 2026-11-29): the startup identity frames carry '
+                                                         'only static build and configuration metadata for '
+                                                         'REQ-EE-010 before the first driving command is taken. No '
+                                                         'vehicle signal and no sensor data such as vehicle speed '
+                                                         'flows up from an ECU on CAN to the central computer; that '
+                                                         'stays out of scope.'}
 GAP_DOCS = {'gapEECentralComputerHandover': 'The realization of the HMI display, '
                                             'DE4SDV_HmiDisplayPhysicalSoftwareRealization, declares the central '
                                             'computer too, as HmiDisplayCentralComputer with the VMs that it hosts, '
@@ -1122,18 +1535,18 @@ GAP_DOCS = {'gapEECentralComputerHandover': 'The realization of the HMI display,
                                              'implementation, so phase 8 does not name the files yet, and REQ-EE-010 '
                                              'cannot be verified as worded until they are named, which is due before '
                                              'phase 10.',
-            'gapEENodeSoftwareOpen': 'This realization places the logical elements on the nodes and the command '
-                                     'frame on the links; it places no software. The software of the network side of '
-                                     'the central computer, which takes the event and builds the frame, of the zone '
-                                     'controller, which unpacks it, and of the actuation ECU, which checks and '
-                                     'applies it, the layers that each node runs on, and the typing by VSS at their '
-                                     'software ports come with the software realization of this phase, after the '
-                                     'change to the method that relates software to a node. How the identity '
-                                     'recorder reads the software and the configuration of the zone controller and '
-                                     'of the actuation ECU is set there too. If the recorder reads them over the '
-                                     'vehicle network, that reading is an exchange between logical elements, which '
-                                     'phase 7 lacks: there the identity recorder exchanges nothing. The owner then '
-                                     'decides between an amendment of phase 7 and a narrower REQ-EE-010.'}
+            'gapEENodeSoftwareOpen': 'This realization places the logical elements on the nodes and the command and '
+                                     'startup identity frames on the links; it places no software. The software of '
+                                     'the network side of the central computer, which takes the event, builds the '
+                                     'command frame and collects the startup identity reports, of the zone '
+                                     'controller, which unpacks the command frame and encapsulates startup identity '
+                                     'frames, and of the actuation ECU, which reports its startup identity and '
+                                     'checks and applies each command frame, the layers that each node runs on, and '
+                                     'the typing by VSS at their software ports come with the software realization '
+                                     'of this phase, after the change to the method that relates software to a node. '
+                                     'The startup identity readback decision of 2026-11-29 settles the exchange '
+                                     'between logical elements for REQ-EE-010; its software realization stays open '
+                                     'here.'}
 
 GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml"
@@ -1146,29 +1559,38 @@ GUIDE_NEXT = ('The next model obligation is the software realization of **Phase 
               "next, with its first gate `incrementHasConfiguredProduct`; by the owner's decision Phase 9 waits for "
               'the software realization.')
 GUIDE_BLOCKS = ['Phase 8 realizes the vehicle network in two packages. The first is the [E/E '
-                'realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realiz'
-                'ation.sysml), '
+                'realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml), '
                 'DE4SDV_EEArchitecturePhysicalEERealization: the nodes, the links and the frame on them. The '
                 'software realization, with the software of each node, follows a change to the method that relates '
                 'software to a node. On 2026-11-26 the owner decided this split, that the network side of the '
                 'central computer puts each driving command straight into one CAN FD frame, and that this frame '
-                'reaches the actuation ECU unchanged on either route.',
+                'reaches the actuation ECU unchanged on either route. By the startup identity readback decision of '
+                '2026-11-29, before the first driving command of each run, the actuation zone controller and the '
+                'actuation ECU also send startup identity reports back to the network side over the existing links '
+                'for REQ-EE-010.',
                 '- The central computer, the two zone controllers and the actuation ECU are typed as vehicle compute '
                 'nodes, a typing that claims no board, no operating system and no qualification. Of the central '
                 'computer only its network side is an element of the vehicle network, and it carries the identity '
                 'recorder and the command carrier. It takes each driving command from the Eclipse S-CORE path at the '
                 "boundary interface, reads the vehicle's clock and builds the frame. Before the first driving "
-                "command of each run it records the network identity. - The zone controller of the actuation ECU's "
-                'zone carries the command carrier on the route through a zone controller. It takes the frame out of '
-                'its IEEE 1722 packet from the Ethernet backbone and puts it on the CAN FD bus of its zone. It '
-                "repacks nothing. - The actuation ECU carries the actuation end. It reads the vehicle's clock when a "
-                'frame arrives, checks the frame, applies each valid driving command and gives the stop response. - '
-                'The Ethernet backbone, the CAN FD bus of that zone and the direct link, a CAN FD link, carry the '
-                'frame and compute nothing. The other zone controller and its CAN FD bus lie on neither route and '
-                'carry no logical element.',
+                'command of each run it collects the remote startup identity reports and records the network '
+                "identity. - The zone controller of the actuation ECU's zone carries the command carrier on the "
+                'route through a zone controller. It takes the frame out of its IEEE 1722 packet from the Ethernet '
+                'backbone and puts it on the CAN FD bus of its zone. It repacks nothing. At startup before the first '
+                "driving command it sends its own startup identity frame and, on the zone route, the actuation ECU's "
+                'startup identity frame each inside an IEEE 1722 packet onto the Ethernet backbone to the network '
+                "side. - The actuation ECU carries the actuation end. It reads the vehicle's clock when a frame "
+                'arrives, checks the frame, applies each valid driving command and gives the stop response. At '
+                'startup before the first driving command it sends its startup identity frame onto the CAN FD bus of '
+                'its zone or onto the direct link, by the route of the run. - The Ethernet backbone, the CAN FD bus '
+                'of that zone and the direct link, a CAN FD link, carry the command and startup identity frames and '
+                'compute nothing. The other zone controller and its CAN FD bus lie on neither route and carry no '
+                'logical element and no item.',
                 'The frame keeps the five parts of the command of Phase 6. Its steering angle and acceleration are '
                 'typed by the two DE4SDV_VSS_Extensions command signals of the driving increments; the issue time, '
-                'the sequence count and the check value are protocol fields, no vehicle signal. Seven signal '
+                'the sequence count and the check value are protocol fields, no vehicle signal. The startup identity '
+                'frames and packets carry only build and configuration metadata before the first driving command, no '
+                'vehicle signal, no sensor data and no runtime diagnostics or software update. Eleven signal '
                 'mappings record the items at the crossings, and two dependencies from the physical system carry '
                 'REQ-EE-001 and REQ-EE-003. Three gaps state what is not settled: the second declaration of the '
                 'central computer, in the realization of the HMI display (`gapEECentralComputerHandover`); the files '
@@ -1196,11 +1618,14 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   private import DE4SDV_EEArchitectureFraming::gapEEStackAndNetworkBoundary;
   private import DE4SDV_EEArchitectureFraming::gapEEBenchPlatform;
   private import DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource;
+  private import DE4SDV_EEArchitectureFraming::eeDiagnosticsUpdateOutOfScope;
+  private import DE4SDV_EEArchitectureFraming::eeSensorDataOutOfScope;
   private import DE4SDV_EEArchitectureFraming::eeTopologyStructureConcern;
   private import DE4SDV_EEArchitectureFraming::eeCommandItemConcern;
   private import DE4SDV_EEArchitectureFraming::eeCommandRouteExchangeConcern;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInput;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutput;
+  private import DE4SDV_EEArchitectureFunctionalArchitecture::EEElementIdentityReport;
   private import DE4SDV_EEArchitectureLogicalArchitecture::EEVehicleNetworkLogicalSystem;
   private import DE4SDV_EEArchitectureNeedsRequirements::reqBothRoutesInOneTopology;
   private import DE4SDV_EEArchitectureNeedsRequirements::reqCommandsOnlyOnTheirRoute;
@@ -1218,6 +1643,11 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   item def EECommandPacket {
     doc /*…*/
     item eeCarriedFrame : EECommandFrame;
+  item def EENodeIdentityFrame :> EEElementIdentityReport {
+    doc /*…*/
+  item def EENodeIdentityPacket {
+    doc /*…*/
+    item eeCarriedIdentityFrame : EENodeIdentityFrame;
   /* ─── The ports: one item each, and the attachment that carries none ─── */
   port def EEBoundaryCommandIn {
     doc /*…*/
@@ -1234,6 +1664,18 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   port def EECommandFrameIn {
     doc /*…*/
     in item eeCommandFrame : EECommandFrame;
+  port def EENodeIdentityPacketOut {
+    doc /*…*/
+    out item eeNodeIdentityPacket : EENodeIdentityPacket;
+  port def EENodeIdentityPacketIn {
+    doc /*…*/
+    in item eeNodeIdentityPacket : EENodeIdentityPacket;
+  port def EENodeIdentityFrameOut {
+    doc /*…*/
+    out item eeNodeIdentityFrame : EENodeIdentityFrame;
+  port def EENodeIdentityFrameIn {
+    doc /*…*/
+    in item eeNodeIdentityFrame : EENodeIdentityFrame;
   port def EEAppliedCommandOut {
     doc /*…*/
     out item eeAppliedCommand : EEActuationOutput;
@@ -1248,23 +1690,33 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeDrivingCommandIn : EEBoundaryCommandIn;
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeDirectLinkFrameOut : EECommandFrameOut;
+    port eeBackboneIdentityIn : EENodeIdentityPacketIn;
+    port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
   part def EEActuationZoneController :> PhysicalAllocationElement, VehicleComputeNode {
     doc /*…*/
     port eePacketIn : EECommandPacketIn;
     port eeFrameOut : EECommandFrameOut;
+    port eeZoneBusIdentityIn : EENodeIdentityFrameIn;
+    port eeBackboneIdentityOut : EENodeIdentityPacketOut;
   part def EEActuationECU :> PhysicalAllocationElement, VehicleComputeNode {
     doc /*…*/
     port eeZoneBusFrameIn : EECommandFrameIn;
     port eeDirectLinkFrameIn : EECommandFrameIn;
     port eeAppliedCommandOut : EEAppliedCommandOut;
+    port eeZoneBusIdentityOut : EENodeIdentityFrameOut;
+    port eeDirectLinkIdentityOut : EENodeIdentityFrameOut;
   /* ─── The central computer and the other zone controller ─── */
   part def EECentralComputer :> VehicleComputeNode {
     doc /*…*/
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeDirectLinkFrameOut : EECommandFrameOut;
+    port eeBackboneIdentityIn : EENodeIdentityPacketIn;
+    port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
     part eeNetworkSide : EECentralComputerNetworkSide;
     bind eeBackbonePacketOut = eeNetworkSide.eeBackbonePacketOut;
     bind eeDirectLinkFrameOut = eeNetworkSide.eeDirectLinkFrameOut;
+    bind eeBackboneIdentityIn = eeNetworkSide.eeBackboneIdentityIn;
+    bind eeDirectLinkIdentityIn = eeNetworkSide.eeDirectLinkIdentityIn;
   part def EEOtherZoneController :> VehicleComputeNode {
     doc /*…*/
     port eeBackboneAttachment : EENetworkAttachment;
@@ -1274,11 +1726,15 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     doc /*…*/
     port eePacketIn : EECommandPacketIn;
     port eePacketOut : EECommandPacketOut;
+    port eeIdentityPacketIn : EENodeIdentityPacketIn;
+    port eeIdentityPacketOut : EENodeIdentityPacketOut;
     port eeOtherZoneAttachment : EENetworkAttachment;
   part def EEActuationZoneCANFDBus {
     doc /*…*/
     port eeFrameIn : EECommandFrameIn;
     port eeFrameOut : EECommandFrameOut;
+    port eeIdentityFrameIn : EENodeIdentityFrameIn;
+    port eeIdentityFrameOut : EENodeIdentityFrameOut;
   part def EEOtherZoneCANFDBus {
     doc /*…*/
     port eeZoneControllerAttachment : EENetworkAttachment;
@@ -1286,6 +1742,8 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     doc /*…*/
     port eeFrameIn : EECommandFrameIn;
     port eeFrameOut : EECommandFrameOut;
+    port eeIdentityFrameIn : EENodeIdentityFrameIn;
+    port eeIdentityFrameOut : EENodeIdentityFrameOut;
   /* ─── The vehicle, as context ─── */
   part def EEActuatedVehicle {
     doc /*…*/
@@ -1302,232 +1760,193 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     part eeDirectCANFDLink : EEDirectCANFDLink;
     part eeActuationECU : EEActuationECU;
     part eeActuatedVehicle : EEActuatedVehicle;
-    connection eeBackbonePacketFromCentralComputer connect eeCentralComputer.eeBackbonePacketOut to\
- eeEthernetBackbone.eePacketIn;
-    connection eeBackbonePacketToActuationZone connect eeEthernetBackbone.eePacketOut to\
- eeActuationZoneController.eePacketIn;
-    connection eeZoneBusFrameFromZoneController connect eeActuationZoneController.eeFrameOut to\
- eeActuationZoneCANFDBus.eeFrameIn;
-    connection eeZoneBusFrameToActuationECU connect eeActuationZoneCANFDBus.eeFrameOut to\
- eeActuationECU.eeZoneBusFrameIn;
-    connection eeDirectLinkFrameFromCentralComputer connect eeCentralComputer.eeDirectLinkFrameOut to\
- eeDirectCANFDLink.eeFrameIn;
-    connection eeDirectLinkFrameToActuationECU connect eeDirectCANFDLink.eeFrameOut to\
- eeActuationECU.eeDirectLinkFrameIn;
-    connection eeAppliedCommandToVehicle connect eeActuationECU.eeAppliedCommandOut to\
- eeActuatedVehicle.eeAppliedCommandIn;
-    connection eeOtherZoneOnBackbone connect eeEthernetBackbone.eeOtherZoneAttachment to\
- eeOtherZoneController.eeBackboneAttachment;
-    connection eeOtherZoneBusOnZoneController connect eeOtherZoneController.eeZoneBusAttachment to\
- eeOtherZoneCANFDBus.eeZoneControllerAttachment;
+    connection eeBackbonePacketFromCentralComputer connect eeCentralComputer.eeBackbonePacketOut to eeEthernetBackbone.eePacketIn;
+    connection eeBackbonePacketToActuationZone connect eeEthernetBackbone.eePacketOut to eeActuationZoneController.eePacketIn;
+    connection eeZoneBusFrameFromZoneController connect eeActuationZoneController.eeFrameOut to eeActuationZoneCANFDBus.eeFrameIn;
+    connection eeZoneBusFrameToActuationECU connect eeActuationZoneCANFDBus.eeFrameOut to eeActuationECU.eeZoneBusFrameIn;
+    connection eeDirectLinkFrameFromCentralComputer connect eeCentralComputer.eeDirectLinkFrameOut to eeDirectCANFDLink.eeFrameIn;
+    connection eeDirectLinkFrameToActuationECU connect eeDirectCANFDLink.eeFrameOut to eeActuationECU.eeDirectLinkFrameIn;
+    connection eeZoneBusIdentityFromActuationECU connect eeActuationECU.eeZoneBusIdentityOut to eeActuationZoneCANFDBus.eeIdentityFrameIn;
+    connection eeZoneBusIdentityToZoneController connect eeActuationZoneCANFDBus.eeIdentityFrameOut to eeActuationZoneController.eeZoneBusIdentityIn;
+    connection eeBackboneIdentityFromActuationZone connect eeActuationZoneController.eeBackboneIdentityOut to eeEthernetBackbone.eeIdentityPacketIn;
+    connection eeBackboneIdentityToCentralComputer connect eeEthernetBackbone.eeIdentityPacketOut to eeCentralComputer.eeBackboneIdentityIn;
+    connection eeDirectLinkIdentityFromActuationECU connect eeActuationECU.eeDirectLinkIdentityOut to eeDirectCANFDLink.eeIdentityFrameIn;
+    connection eeDirectLinkIdentityToCentralComputer connect eeDirectCANFDLink.eeIdentityFrameOut to eeCentralComputer.eeDirectLinkIdentityIn;
+    connection eeAppliedCommandToVehicle connect eeActuationECU.eeAppliedCommandOut to eeActuatedVehicle.eeAppliedCommandIn;
+    connection eeOtherZoneOnBackbone connect eeEthernetBackbone.eeOtherZoneAttachment to eeOtherZoneController.eeBackboneAttachment;
+    connection eeOtherZoneBusOnZoneController connect eeOtherZoneController.eeZoneBusAttachment to eeOtherZoneCANFDBus.eeZoneControllerAttachment;
   part eeVehicleNetworkPhysicalSystem : EEVehicleNetworkPhysicalSystem {
     doc /*…*/
   /* ─── Logical-to-physical allocations (allocatedTo) ─── */
-  allocation eeRecorderToNetworkSide allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder to\
- eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
-  allocation eeCarrierToNetworkSide allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
-  allocation eeCarrierToActuationZoneController allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
-  allocation eeActuationEndToActuationECU allocate EEVehicleNetworkLogicalSystem::eeActuationEnd to\
- eeVehicleNetworkPhysicalSystem::eeActuationECU;
+  allocation eeRecorderToNetworkSide allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+  allocation eeCarrierToNetworkSide allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+  allocation eeCarrierToActuationZoneController allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
+  allocation eeActuationEndToActuationECU allocate EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem::eeActuationECU;
   /* ─── The topology and route requirements, carried by the realization that places the routes ─── */
-  dependency eePhysicalSystemCarriesBothRoutesInOneTopology from EEVehicleNetworkPhysicalSystem to\
- reqBothRoutesInOneTopology;
-  dependency eePhysicalSystemCarriesCommandsOnlyOnTheirRoute from EEVehicleNetworkPhysicalSystem to\
- reqCommandsOnlyOnTheirRoute;
+  dependency eePhysicalSystemCarriesBothRoutesInOneTopology from EEVehicleNetworkPhysicalSystem to reqBothRoutesInOneTopology;
+  dependency eePhysicalSystemCarriesCommandsOnlyOnTheirRoute from EEVehicleNetworkPhysicalSystem to reqCommandsOnlyOnTheirRoute;
   /* ─── Signal mappings: one per crossing, each with its record ─── */
-  allocation eeScoreCommandMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDrivingCommandIn {
+  allocation eeScoreCommandMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDrivingCommandIn {
     item <'MAP-EE-SCORE-COMMAND'> eeScoreCommandMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the driving command of the driver-assistance increment, typed at the port by its\
- payload DrivingCommandEventPayload, whose steering angle and acceleration are the DE4SDV_VSS_Extensions signals\
- Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the\
- sequence count and the check value are protocol fields, no vehicle signal";
-      attribute :>> softwareContractArtifact = "the mw::com event of the driving command that the vehicle interface of\
- the driver-assistance increment publishes on the Eclipse S-CORE path, taken by the network side of the central\
- computer at the boundary interface, candidate";
+      attribute :>> semanticSource = "the driving command of the driver-assistance increment, typed at the port by its payload DrivingCommandEventPayload, whose steering angle and acceleration are the DE4SDV_VSS_Extensions signals Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the sequence count and the check value are protocol fields, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the mw::com event of the driving command that the vehicle interface of the driver-assistance increment publishes on the Eclipse S-CORE path, taken by the network side of the central computer at the boundary interface, candidate";
       attribute :>> softwareContractMessage = "DrivingCommandEventPayload, one event per driving command, candidate";
       attribute :>> softwareContractField = "steeringAngle, acceleration, issueTime, sequenceCount, checkValue, exact";
-      attribute :>> dataTypeAndUnit = "steeringAngle in degrees, positive to the left; acceleration in m/s², negative\
- to decelerate; issueTime in seconds on the vehicle's clock; sequenceCount an unsigned 32-bit count from 1 in each\
- run; checkValue the CRC-32 over the other parts";
-      attribute :>> timingQualityAndState = "the driving commands at the rate the source gives them; the network side\
- reads the vehicle's clock when it takes each one, the time from which the 50 ms of REQ-EE-005 count; on the bench the\
- testbed's simulation clock stands in";
-      attribute :>> transformationRule = "none: the network side takes each part as the event gives it and puts it\
- into the command frame unchanged";
+      attribute :>> dataTypeAndUnit = "steeringAngle in degrees, positive to the left; acceleration in m/s², negative to decelerate; issueTime in seconds on the vehicle's clock; sequenceCount an unsigned 32-bit count from 1 in each run; checkValue the CRC-32 over the other parts";
+      attribute :>> timingQualityAndState = "the driving commands at the rate the source gives them; the network side reads the vehicle's clock when it takes each one, the time from which the 50 ms of REQ-EE-005 count; on the bench the testbed's simulation clock stands in";
+      attribute :>> transformationRule = "none: the network side takes each part as the event gives it and puts it into the command frame unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize the take of the event on the network side with the software realization,\
- then bring the verification cases of REQ-EE-002 and REQ-EE-005 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen and framing assumption\
- asmEEScoreCommandSource";
-  allocation eeZoneRoutePacketMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackbonePacketOut {
+      attribute :>> nextAction = "realize the take of the event on the network side with the software realization, then bring the verification cases of REQ-EE-002 and REQ-EE-005 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen and framing assumption asmEEScoreCommandSource";
+  allocation eeZoneRoutePacketMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackbonePacketOut {
     item <'MAP-EE-ZONE-ROUTE-PACKET'> eeZoneRoutePacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the command frame as the network side built it, held unchanged in a packet of\
- the backbone: a frame of the vehicle network, no vehicle signal; the steering angle and the acceleration in it keep\
- their typing by the two DE4SDV_VSS_Extensions signals of the frame";
-      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame\
- layout of the command frame and the IEEE 1722 stream that carries it on the backbone to the zone controller of the\
- actuation ECU's zone, candidate";
-      attribute :>> softwareContractMessage = "EECommandPacket, one per driving command on the route through a zone\
- controller, holding one EECommandFrame, candidate";
-      attribute :>> softwareContractField = "eeCarriedFrame, the whole frame with its five parts and the two signal\
- values, exact; the fields of the packet around it are set by the stream of the configuration";
-      attribute :>> dataTypeAndUnit = "the bytes of the frame as the network side built them; the units of the parts\
- as at the boundary interface";
-      attribute :>> timingQualityAndState = "one packet per driving command on the route through a zone controller; no\
- element reads a clock on the backbone; the 50 ms of REQ-EE-005 count from the take to the arrival at the actuation\
- ECU";
-      attribute :>> transformationRule = "the packet holds the frame as the network side built it; nothing on the\
- backbone changes or computes a part (REQ-EE-007)";
+      attribute :>> semanticSource = "the command frame as the network side built it, held unchanged in a packet of the backbone: a frame of the vehicle network, no vehicle signal; the steering angle and the acceleration in it keep their typing by the two DE4SDV_VSS_Extensions signals of the frame";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame and the IEEE 1722 stream that carries it on the backbone to the zone controller of the actuation ECU's zone, candidate";
+      attribute :>> softwareContractMessage = "EECommandPacket, one per driving command on the route through a zone controller, holding one EECommandFrame, candidate";
+      attribute :>> softwareContractField = "eeCarriedFrame, the whole frame with its five parts and the two signal values, exact; the fields of the packet around it are set by the stream of the configuration";
+      attribute :>> dataTypeAndUnit = "the bytes of the frame as the network side built them; the units of the parts as at the boundary interface";
+      attribute :>> timingQualityAndState = "one packet per driving command on the route through a zone controller; no element reads a clock on the backbone; the 50 ms of REQ-EE-005 count from the take to the arrival at the actuation ECU";
+      attribute :>> transformationRule = "the packet holds the frame as the network side built it; nothing on the backbone changes or computes a part (REQ-EE-007)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "set the frame layout and the stream in the configuration, then bring the\
- verification cases of REQ-EE-003, REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
+      attribute :>> nextAction = "set the frame layout and the stream in the configuration, then bring the verification cases of REQ-EE-003, REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
       attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEEConfigurationNamedByRole";
-  allocation eeZoneBusFrameMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeFrameOut {
+  allocation eeZoneBusFrameMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeFrameOut {
     item <'MAP-EE-ZONE-BUS-FRAME'> eeZoneBusFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the command frame as the network side built it, typed at the port by\
- EECommandFrame, whose eeSteeringAngleSignal and eeAccelerationSignal are the DE4SDV_VSS_Extensions signals\
- Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the\
- sequence count and the check value are protocol fields, no vehicle signal";
-      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame\
- layout of the command frame on the CAN FD bus of the actuation ECU's zone, and the routing entry by which the zone\
- controller puts the frames of the stream on that bus, candidate";
+      attribute :>> semanticSource = "the command frame as the network side built it, typed at the port by EECommandFrame, whose eeSteeringAngleSignal and eeAccelerationSignal are the DE4SDV_VSS_Extensions signals Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the sequence count and the check value are protocol fields, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame on the CAN FD bus of the actuation ECU's zone, and the routing entry by which the zone controller puts the frames of the stream on that bus, candidate";
       attribute :>> softwareContractMessage = "EECommandFrame, one CAN FD frame per driving command, candidate";
-      attribute :>> softwareContractField = "the five parts and the two signal values as the network side built them,\
- exact";
-      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle;\
- eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at\
- the boundary interface";
-      attribute :>> timingQualityAndState = "one frame per packet that reaches the zone controller; the zone\
- controller reads no clock for the driving command";
-      attribute :>> transformationRule = "the zone controller unpacks: the frame leaves it with the bytes that the\
- packet held, no part repacked and none computed anew (REQ-EE-007)";
+      attribute :>> softwareContractField = "the five parts and the two signal values as the network side built them, exact";
+      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle; eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at the boundary interface";
+      attribute :>> timingQualityAndState = "one frame per packet that reaches the zone controller; the zone controller reads no clock for the driving command";
+      attribute :>> transformationRule = "the zone controller unpacks: the frame leaves it with the bytes that the packet held, no part repacked and none computed anew (REQ-EE-007)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "set the routing entry of the zone controller in the configuration, then bring the\
- verification cases of REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and\
- gapEENodeSoftwareOpen";
-  allocation eeDirectLinkFrameMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeCommandCarrier to\
- eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkFrameOut {
+      attribute :>> nextAction = "set the routing entry of the zone controller in the configuration, then bring the verification cases of REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+  allocation eeDirectLinkFrameMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkFrameOut {
     item <'MAP-EE-DIRECT-LINK-FRAME'> eeDirectLinkFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the command frame as the network side built it, typed at the port by\
- EECommandFrame, whose eeSteeringAngleSignal and eeAccelerationSignal are the DE4SDV_VSS_Extensions signals\
- Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the\
- sequence count and the check value are protocol fields, no vehicle signal";
-      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame\
- layout of the command frame on the direct link, candidate";
+      attribute :>> semanticSource = "the command frame as the network side built it, typed at the port by EECommandFrame, whose eeSteeringAngleSignal and eeAccelerationSignal are the DE4SDV_VSS_Extensions signals Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; the issue time, the sequence count and the check value are protocol fields, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame on the direct link, candidate";
       attribute :>> softwareContractMessage = "EECommandFrame, one CAN FD frame per driving command, candidate";
-      attribute :>> softwareContractField = "steeringAngle, acceleration, issueTime, sequenceCount, checkValue,\
- eeSteeringAngleSignal, eeAccelerationSignal, exact; the layout of their bytes is set by the frame layout";
-      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle;\
- eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at\
- the boundary interface";
-      attribute :>> timingQualityAndState = "one frame per driving command on the direct route; no element reads a\
- clock on the direct link";
-      attribute :>> transformationRule = "eeSteeringAngleSignal = steeringAngle in degrees and eeAccelerationSignal =\
- acceleration in m/s², each as taken; the other parts as taken; nothing on the direct link changes or computes a part\
- (REQ-EE-007)";
+      attribute :>> softwareContractField = "steeringAngle, acceleration, issueTime, sequenceCount, checkValue, eeSteeringAngleSignal, eeAccelerationSignal, exact; the layout of their bytes is set by the frame layout";
+      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle; eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at the boundary interface";
+      attribute :>> timingQualityAndState = "one frame per driving command on the direct route; no element reads a clock on the direct link";
+      attribute :>> transformationRule = "eeSteeringAngleSignal = steeringAngle in degrees and eeAccelerationSignal = acceleration in m/s², each as taken; the other parts as taken; nothing on the direct link changes or computes a part (REQ-EE-007)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "set the frame layout in the configuration, then bring the verification cases of\
- REQ-EE-003, REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
+      attribute :>> nextAction = "set the frame layout in the configuration, then bring the verification cases of REQ-EE-003, REQ-EE-004 and REQ-EE-007 to evidence of record; none is started";
       attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEEConfigurationNamedByRole";
-  allocation eeActuationFrameMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem::eeActuationECU {
+  allocation eeActuationFrameMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem::eeActuationECU {
     item <'MAP-EE-ACTUATION-FRAME'> eeActuationFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the command frame of the vehicle network, typed at the two ports of the\
- actuation ECU by EECommandFrame, whose two signal values are the DE4SDV_VSS_Extensions command signals; the issue\
- time, the sequence count and the check value are protocol fields, no vehicle signal";
-      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame\
- layout of the command frame as the actuation ECU reads it, candidate";
+      attribute :>> semanticSource = "the command frame of the vehicle network, typed at the two ports of the actuation ECU by EECommandFrame, whose two signal values are the DE4SDV_VSS_Extensions command signals; the issue time, the sequence count and the check value are protocol fields, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame as the actuation ECU reads it, candidate";
       attribute :>> softwareContractMessage = "EECommandFrame, one CAN FD frame per driving command, candidate";
       attribute :>> softwareContractField = "the five parts and the two signal values, exact";
-      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle;\
- eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at\
- the boundary interface";
-      attribute :>> timingQualityAndState = "the actuation ECU reads the vehicle's clock when a frame arrives; a frame\
- is valid only with an issue time no more than 100 ms before that time, and the stop response starts once more than\
- 200 ms pass with no valid driving command; on the bench the testbed's simulation clock stands in";
-      attribute :>> transformationRule = "the actuation ECU judges each frame by the term valid driving command: the\
- check value over the other parts as they arrive, the sequence count against the reference count, the issue time\
- against the time of arrival; it computes no part anew";
+      attribute :>> dataTypeAndUnit = "eeSteeringAngleSignal in degrees, the value of steeringAngle; eeAccelerationSignal in m/s², the value of acceleration; the issue time, the sequence count and the check value as at the boundary interface";
+      attribute :>> timingQualityAndState = "the actuation ECU reads the vehicle's clock when a frame arrives; a frame is valid only with an issue time no more than 100 ms before that time, and the stop response starts once more than 200 ms pass with no valid driving command; on the bench the testbed's simulation clock stands in";
+      attribute :>> transformationRule = "the actuation ECU judges each frame by the term valid driving command: the check value over the other parts as they arrive, the sequence count against the reference count, the issue time against the time of arrival; it computes no part anew";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize the check in the software of the actuation ECU, then bring the verification\
- cases of REQ-EE-004, REQ-EE-006, REQ-EE-008 and REQ-EE-009 to evidence of record; none is started";
+      attribute :>> nextAction = "realize the check in the software of the actuation ECU, then bring the verification cases of REQ-EE-004, REQ-EE-006, REQ-EE-008 and REQ-EE-009 to evidence of record; none is started";
       attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen";
-  allocation eeAppliedCommandMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem.eeActuationECU.eeAppliedCommandOut {
+  allocation eeAppliedCommandMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem.eeActuationECU.eeAppliedCommandOut {
     item <'MAP-EE-APPLIED-COMMAND'> eeAppliedCommandMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the steering angle and the acceleration that the actuation ECU gives the\
- vehicle, typed by the item of phase 6, EEActuationOutput, with its quantities; they are the values that the frame\
- carries as Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration, or those of the\
- stop response";
-      attribute :>> softwareContractArtifact = "the actuator interfaces of the vehicle's steering, drive and brakes,\
- by role, set with the design of the actuation ECU; on the bench the vehicle model of the testbed stands in for them,\
- candidate";
+      attribute :>> semanticSource = "the steering angle and the acceleration that the actuation ECU gives the vehicle, typed by the item of phase 6, EEActuationOutput, with its quantities; they are the values that the frame carries as Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration, or those of the stop response";
+      attribute :>> softwareContractArtifact = "the actuator interfaces of the vehicle's steering, drive and brakes, by role, set with the design of the actuation ECU; on the bench the vehicle model of the testbed stands in for them, candidate";
       attribute :>> softwareContractMessage = "EEActuationOutput, the applied command, candidate";
-      attribute :>> softwareContractField = "steeringAngle, acceleration, exact; the set-points of the actuators are\
- set with the software of the actuation ECU";
-      attribute :>> dataTypeAndUnit = "steeringAngle in degrees, positive to the left; acceleration in m/s², negative\
- to decelerate";
-      attribute :>> timingQualityAndState = "the actuation ECU applies each valid driving command at the time at which\
- it arrives, and gives the stop response from later than 200 ms and no later than 300 ms after the last valid driving\
- command reached it, or after the run started when none did, until the run ends";
-      attribute :>> transformationRule = "the steering angle and the acceleration of the last valid driving command,\
- as it carried them; in the stop response a deceleration of 4 m/s² and the steering angle of the last valid driving\
- command, or 0° when it applied none";
+      attribute :>> softwareContractField = "steeringAngle, acceleration, exact; the set-points of the actuators are set with the software of the actuation ECU";
+      attribute :>> dataTypeAndUnit = "steeringAngle in degrees, positive to the left; acceleration in m/s², negative to decelerate";
+      attribute :>> timingQualityAndState = "the actuation ECU applies each valid driving command at the time at which it arrives, and gives the stop response from later than 200 ms and no later than 300 ms after the last valid driving command reached it, or after the run started when none did, until the run ends";
+      attribute :>> transformationRule = "the steering angle and the acceleration of the last valid driving command, as it carried them; in the stop response a deceleration of 4 m/s² and the steering angle of the last valid driving command, or 0° when it applied none";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "set the actuator interfaces with the design of the actuation ECU, then bring the\
- verification cases of REQ-EE-006, REQ-EE-008 and REQ-EE-009 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen and framing gap\
- gapEEBenchPlatform";
-  allocation eeIdentityRecordMapping : SystemToSoftwareSignalMappingCandidate allocate\
- EEVehicleNetworkLogicalSystem::eeIdentityRecorder to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide {
+      attribute :>> nextAction = "set the actuator interfaces with the design of the actuation ECU, then bring the verification cases of REQ-EE-006, REQ-EE-008 and REQ-EE-009 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen and framing gap gapEEBenchPlatform";
+  allocation eeIdentityRecordMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide {
     item <'MAP-EE-IDENTITY-RECORD'> eeIdentityRecordMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*…*/
-      attribute :>> semanticSource = "the network identity of the run as the term of phase 5 names it: a record of\
- files and settings, no vehicle signal";
-      attribute :>> softwareContractArtifact = "the record file of the network identity of each run, written on the\
- central computer, candidate";
-      attribute :>> softwareContractMessage = "one record per run, written before the first driving command of the run\
- is taken, candidate";
-      attribute :>> softwareContractField = "the route of the run, the commit of the DE4SDV repository with the\
- difference, the SHA-256 of each file of the configuration, and each setting that the vehicle network reads from\
- outside a file, as read; the files are named by role until the implementation names them";
+      attribute :>> semanticSource = "the network identity of the run as the term of phase 5 names it: a record of files and settings, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the record file of the network identity of each run, written on the central computer, candidate";
+      attribute :>> softwareContractMessage = "one record per run, written before the first driving command of the run is taken, candidate";
+      attribute :>> softwareContractField = "the route of the run, the commit of the DE4SDV repository with the difference, the SHA-256 of each file of the configuration, and each setting that the vehicle network reads from outside a file, as read; the files are named by role until the implementation names them";
       attribute :>> dataTypeAndUnit = "strings; each SHA-256 in hexadecimal";
-      attribute :>> timingQualityAndState = "once per run, before the network side takes the first driving command of\
- the run";
+      attribute :>> timingQualityAndState = "once per run, before the network side takes the first driving command of the run";
       attribute :>> transformationRule = "none: each value as read or hashed";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "name the files of the configuration with the implementation, then bring the\
- verification cases of REQ-EE-010 to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and\
- gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "name the files of the configuration with the implementation, then bring the verification cases of REQ-EE-010 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+  allocation eeActuationIdentityFrameMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeActuationEnd to eeVehicleNetworkPhysicalSystem::eeActuationECU {
+    item <'MAP-EE-ACTUATION-IDENTITY-FRAME'> eeActuationIdentityFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /*…*/
+      attribute :>> semanticSource = "the startup identity report of the actuation ECU for REQ-EE-010, typed at the two ports of the actuation ECU by EENodeIdentityFrame: startup build and configuration metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the startup identity frame on the CAN FD bus of the actuation ECU's zone and on the direct link, candidate";
+      attribute :>> softwareContractMessage = "EENodeIdentityFrame, one CAN FD frame from the actuation ECU at startup before the first driving command, candidate";
+      attribute :>> softwareContractField = "node identifier, commit and source difference digest, configuration file SHA-256 and external settings of the actuation ECU, candidate";
+      attribute :>> dataTypeAndUnit = "fixed-width startup identity fields and hexadecimal SHA-256 digests, no vehicle signal unit";
+      attribute :>> timingQualityAndState = "once per run at startup, before the network side takes the first driving command of the run";
+      attribute :>> transformationRule = "none: the actuation ECU reports its local build and configuration identity unchanged";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "realize startup identity reporting in the software of the actuation ECU and set its frame layout in the configuration, then bring the verification cases of REQ-EE-010 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+  allocation eeZoneIdentityPacketMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeBackboneIdentityOut {
+    item <'MAP-EE-ZONE-IDENTITY-PACKET'> eeZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /*…*/
+      attribute :>> semanticSource = "the startup identity frame of the actuation zone controller and, on the route through a zone controller, that of the actuation ECU, each held in an EENodeIdentityPacket on the Ethernet backbone for REQ-EE-010: startup build and configuration metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the startup identity IEEE 1722 stream on the Ethernet backbone from the actuation zone controller to the central computer, candidate";
+      attribute :>> softwareContractMessage = "EENodeIdentityPacket, one IEEE 1722 packet per startup identity frame at startup before the first driving command, candidate";
+      attribute :>> softwareContractField = "eeCarriedIdentityFrame, holding one EENodeIdentityFrame unchanged, exact; the fields of the packet around it are set by the stream of the configuration";
+      attribute :>> dataTypeAndUnit = "the bytes of the startup identity frame as built by the reporting node, no vehicle signal unit";
+      attribute :>> timingQualityAndState = "once per run at startup, before the network side takes the first driving command of the run; the zone controller reads no clock for it";
+      attribute :>> transformationRule = "the zone controller encapsulates its own startup identity frame and, on the zone route, the actuation ECU's startup identity frame into IEEE 1722 packets without altering the carried identity fields";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "realize startup identity encapsulation in the software of the actuation zone controller and set its stream in the configuration, then bring the verification cases of REQ-EE-010 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+  allocation eeRecorderZoneIdentityMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackboneIdentityIn {
+    item <'MAP-EE-RECORDER-ZONE-IDENTITY'> eeRecorderZoneIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /*…*/
+      attribute :>> semanticSource = "the startup identity packet entering the network side of the central computer from the Ethernet backbone for REQ-EE-010, typed at the port by EENodeIdentityPacket: startup build and configuration metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the startup identity IEEE 1722 stream read by the identity recorder on the network side of the central computer, candidate";
+      attribute :>> softwareContractMessage = "EENodeIdentityPacket, carrying the actuation zone controller's startup identity frame and, on the zone route, the actuation ECU's startup identity frame, candidate";
+      attribute :>> softwareContractField = "eeCarriedIdentityFrame, exact";
+      attribute :>> dataTypeAndUnit = "the bytes of the startup identity frame and hexadecimal SHA-256 digests, no vehicle signal unit";
+      attribute :>> timingQualityAndState = "once per run at startup, before the network side takes the first driving command of the run";
+      attribute :>> transformationRule = "the identity recorder unpacks eeCarriedIdentityFrame and merges each reported node identity into the run's network identity record unchanged";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "realize startup identity collection in the software of the network side of the central computer, then bring the verification cases of REQ-EE-010 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+  allocation eeRecorderDirectIdentityMapping : SystemToSoftwareSignalMappingCandidate allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkIdentityIn {
+    item <'MAP-EE-RECORDER-DIRECT-IDENTITY'> eeRecorderDirectIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /*…*/
+      attribute :>> semanticSource = "the startup identity frame entering the network side of the central computer from the direct link on the direct route for REQ-EE-010, typed at the port by EENodeIdentityFrame: startup build and configuration metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the startup identity frame layout read by the identity recorder on the direct link, candidate";
+      attribute :>> softwareContractMessage = "EENodeIdentityFrame, one CAN FD frame from the actuation ECU on the direct route at startup, candidate";
+      attribute :>> softwareContractField = "node identifier, commit and source difference digest, configuration file SHA-256 and external settings of the actuation ECU, candidate";
+      attribute :>> dataTypeAndUnit = "fixed-width startup identity fields and hexadecimal SHA-256 digests, no vehicle signal unit";
+      attribute :>> timingQualityAndState = "once per run at startup on the direct route, before the network side takes the first driving command of the run";
+      attribute :>> transformationRule = "the identity recorder merges the actuation ECU's reported node identity into the run's network identity record unchanged";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "realize startup identity collection on the direct link in the software of the network side of the central computer, then bring the verification cases of REQ-EE-010 to evidence of record; none is started";
+      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
   /* ─── What phase 8 settled on the framing's records ─── */
   comment eePhase8ActuationEndPlaced about gapEEActuationEnd /*…*/
   comment eePhase8StackBoundaryPartlySettled about gapEEStackAndNetworkBoundary /*…*/
   comment eePhase8BoundaryInterfacePlaced about asmEEScoreCommandSource /*…*/
   comment eePhase8TestbedQuestionsAsked about gapEEBenchPlatform /*…*/
+  comment eePhase8StartupIdentityNotDiagnostics about eeDiagnosticsUpdateOutOfScope /*…*/
+  comment eePhase8StartupIdentityNotSensorData about eeSensorDataOutOfScope /*…*/
   /* ─── The gaps of the realization ─── */
   part gapEECentralComputerHandover : IncrementGap {
     doc /*…*/
@@ -1585,32 +2004,46 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackbonePacketOut;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkFrameOut;
+    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackboneIdentityIn;
+    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkIdentityIn;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDrivingCommandIn;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackbonePacketOut;
     expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkFrameOut;
+    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackboneIdentityIn;
+    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkIdentityIn;
     expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone;
     expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketIn;
     expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketOut;
+    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeIdentityPacketIn;
+    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeIdentityPacketOut;
     expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeOtherZoneAttachment;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eePacketIn;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeFrameOut;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeZoneBusIdentityIn;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeBackboneIdentityOut;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeBackboneAttachment;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeZoneBusAttachment;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameIn;
     expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameOut;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameIn;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameOut;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus::eeZoneControllerAttachment;
     expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink;
     expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameIn;
     expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameOut;
+    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameIn;
+    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameOut;
     expose eeVehicleNetworkPhysicalSystem::eeActuationECU;
     expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusFrameIn;
     expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkFrameIn;
     expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeAppliedCommandOut;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusIdentityOut;
+    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkIdentityOut;
     expose eeVehicleNetworkPhysicalSystem::eeActuatedVehicle;
     expose eeVehicleNetworkPhysicalSystem::eeActuatedVehicle::eeAppliedCommandIn;
     expose eeVehicleNetworkPhysicalSystem::eeBackbonePacketFromCentralComputer;
@@ -1619,6 +2052,12 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     expose eeVehicleNetworkPhysicalSystem::eeZoneBusFrameToActuationECU;
     expose eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameFromCentralComputer;
     expose eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameToActuationECU;
+    expose eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityFromActuationECU;
+    expose eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityToZoneController;
+    expose eeVehicleNetworkPhysicalSystem::eeBackboneIdentityFromActuationZone;
+    expose eeVehicleNetworkPhysicalSystem::eeBackboneIdentityToCentralComputer;
+    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityFromActuationECU;
+    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityToCentralComputer;
     expose eeVehicleNetworkPhysicalSystem::eeAppliedCommandToVehicle;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneOnBackbone;
     expose eeVehicleNetworkPhysicalSystem::eeOtherZoneBusOnZoneController;
@@ -1873,7 +2312,9 @@ def test_the_items_and_the_port_definitions_carry_one_item_each_in_one_direction
     for name, (_, attributes) in ITEMS.items():
         body = braced_body(code, f"item def {name}")
         assert re.findall(r"\battribute\s+(\w+)\s*:\s*(\w+)\s*;", body) == attributes, name
-    assert re.findall(r"\bitem\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(code, "item def EECommandPacket")) == [PACKET_ITEM]
+    for packet_def, expected_item in PACKET_ITEMS.items():
+        assert re.findall(r"\bitem\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(code, f"item def {packet_def}")) == [
+            expected_item], packet_def
     assert re.findall(r"\bport\s+def\s+(\w+)", code) == list(PORT_ITEMS) + [ATTACHMENT]
     for port_def, (direction, item, item_type) in PORT_ITEMS.items():
         body = braced_body(code, f"port def {port_def}")
@@ -1972,18 +2413,28 @@ def test_the_routes_pass_the_elements_of_phase_5_and_nothing_reaches_the_other_z
     connections = _connections(SYSTEM)
     hops = [(source.split(".")[0], target.split(".")[0]) for _, source, target in connections
             if ATTACHMENT not in (_end(SYSTEM, source), _end(SYSTEM, target))]
-    # the zone route of REQ-EE-003, the direct route, and the applied command
+    # the zone route of REQ-EE-003, the direct route, the startup identity readback links, and the applied command
     assert hops == [("eeCentralComputer", "eeEthernetBackbone"), ("eeEthernetBackbone", "eeActuationZoneController"),
                     ("eeActuationZoneController", "eeActuationZoneCANFDBus"),
                     ("eeActuationZoneCANFDBus", "eeActuationECU"), ("eeCentralComputer", "eeDirectCANFDLink"),
-                    ("eeDirectCANFDLink", "eeActuationECU"), ("eeActuationECU", "eeActuatedVehicle")], hops
+                    ("eeDirectCANFDLink", "eeActuationECU"),
+                    ("eeActuationECU", "eeActuationZoneCANFDBus"),
+                    ("eeActuationZoneCANFDBus", "eeActuationZoneController"),
+                    ("eeActuationZoneController", "eeEthernetBackbone"),
+                    ("eeEthernetBackbone", "eeCentralComputer"),
+                    ("eeActuationECU", "eeDirectCANFDLink"),
+                    ("eeDirectCANFDLink", "eeCentralComputer"),
+                    ("eeActuationECU", "eeActuatedVehicle")], hops
     sources = [source.split(".")[0] for _, source, _ in connections]
     assert sources.count("eeCentralComputer") == 2, "the backbone and the direct link"
     other = [(s, t) for _, s, t in connections if "Other" in s or "Other" in t]
     assert all(ATTACHMENT in (_end(SYSTEM, s), _end(SYSTEM, t)) for s, t in other) and len(other) == 2
-    assert not [t for _, _, t in connections if t.startswith("eeCentralComputer.")], "nothing leads back"
+    assert [t for _, _, t in connections if t.startswith("eeCentralComputer.")] == [
+        "eeCentralComputer.eeBackboneIdentityIn", "eeCentralComputer.eeDirectLinkIdentityIn"], \
+        "only startup identity readback leads back to the central computer"
     assert [t for _, _, t in connections if t.startswith("eeActuationECU.")] == [
         "eeActuationECU.eeZoneBusFrameIn", "eeActuationECU.eeDirectLinkFrameIn"]
+    assert not [s for _, s, _ in connections if s.startswith("eeActuatedVehicle.")], "nothing comes back from vehicle"
 
 
 def test_the_boundary_interface_is_typed_by_the_driving_increments_payload_and_left_open_inward():
@@ -2162,13 +2613,13 @@ def test_no_text_of_phase_8_quotes_the_owner_or_carries_a_banned_word_or_a_priva
     assert '"' not in prose and "\u201c" not in prose and "\u201d" not in prose, "the section quotes nobody"
 
 
-def test_the_package_holds_no_connector_kind_beside_its_connections_and_the_two_binds():
+def test_the_package_holds_no_connector_kind_beside_its_connections_and_its_binds():
     """Read over the whole code with docs, notes and strings removed, so no doc word trips it and no level escapes:
-    no flow, binding, interface, message or succession anywhere, and the only binds are the two of the central
+    no flow, binding, interface, message or succession anywhere, and the only binds are the four of the central
     computer."""
     code = _strings_blanked(_code())
     assert not re.search(r"\b(?:flow|binding|interface|message|succession|connector|perform|exhibit)\b", code)
-    assert len(re.findall(r"\bbind\b", code)) == len(BINDS[CENTRAL]) == 2
+    assert len(re.findall(r"\bbind\b", code)) == len(BINDS[CENTRAL]) == 4
     assert len(re.findall(r"\bconnection\b", code)) == len(CONNECTIONS[SYSTEM])
     assert len(re.findall(r"\ballocation\b", code)) == len(ALLOCATIONS) + len(MAPPINGS)
     assert len(re.findall(r"\bdependency\b", code)) == len(DEPENDENCIES)

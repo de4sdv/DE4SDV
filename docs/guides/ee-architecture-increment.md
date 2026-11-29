@@ -395,6 +395,13 @@ element takes the simulation time. Left to Phase 8, which chooses the
 technology: how a zone controller repacks the command, whether the command
 fits a CAN frame, and the medium of the direct link.
 
+By the startup identity readback decision of 2026-11-29,
+recordNetworkIdentity takes startup identity reports
+(EEElementIdentityReport) from carryDrivingCommand and checkDrivingCommand
+before the vehicle network takes the first driving command of each run, so the
+network identity record covers every element of the run without adding a
+function or changing the boundary.
+
 ## Logical architecture (Phase 7)
 
 Phase 7 gives the vehicle network three logical elements in
@@ -409,8 +416,9 @@ between them or demands that one keeps working when the other does not.
 - eeIdentityRecorder carries recordNetworkIdentity (REQ-EE-010). The record
   covers the software and the configuration of both other logical elements and
   comes before the first driving command of each run is taken, so it stands
-  alone. It exchanges nothing: Phase 6 orders the record by succession, with
-  no item.
+  alone. By the startup identity readback decision of 2026-11-29, it takes
+  startup identity reports from the command carrier and from the actuation end
+  before the first driving command of each run is taken.
 - eeCommandCarrier carries takeDrivingCommand and carryDrivingCommand
   (REQ-EE-002, REQ-EE-004, REQ-EE-005 and REQ-EE-007). Nothing asks the taking
   and the carrying to be placed apart.
@@ -424,13 +432,16 @@ between them or demands that one keeps working when the other does not.
 
 The driving command enters by one delegation, to the command carrier, the one
 input that REQ-EE-002 keeps; the carried driving commands go from the command
-carrier to the actuation end, the one exchange between logical elements, which
-REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain; and the applied command
-leaves from the actuation end. REQ-EE-001 and REQ-EE-003 constrain the
-topology and the routes, so Phase 8 carries them by the elements that it
-places on the routes. Of the two questions that Phase 6 left open, Phase 7
-settles which element checks a driving command: the actuation end. Where each
-element of the routes takes the simulation time stays with Phase 8.
+carrier to the actuation end, which REQ-EE-004, REQ-EE-005 and REQ-EE-007
+constrain; by the startup identity readback decision of 2026-11-29, the
+command carrier and the actuation end each give a startup identity report to
+the identity recorder before the first driving command of each run is taken;
+and the applied command leaves from the actuation end. REQ-EE-001 and
+REQ-EE-003 constrain the topology and the routes, so Phase 8 carries them by
+the elements that it places on the routes. Of the two questions that Phase 6
+left open, Phase 7 settles which element checks a driving command: the
+actuation end. Where each element of the routes takes the simulation time
+stays with Phase 8.
 
 Three views show it: the logical structure, the function by logical element
 matrix and the internal exchange.
@@ -444,7 +455,11 @@ frame on them. The software realization, with the software of each node,
 follows a change to the method that relates software to a node. On
 2026-11-26 the owner decided this split, that the network side of the
 central computer puts each driving command straight into one CAN FD frame,
-and that this frame reaches the actuation ECU unchanged on either route.
+and that this frame reaches the actuation ECU unchanged on either route. By
+the startup identity readback decision of 2026-11-29, before the first
+driving command of each run, the actuation zone controller and the actuation
+ECU also send startup identity reports back to the network side over the
+existing links for REQ-EE-010.
 
 - The central computer, the two zone controllers and the actuation ECU are
   typed as vehicle compute nodes, a typing that claims no board, no operating
@@ -452,30 +467,38 @@ and that this frame reaches the actuation ECU unchanged on either route.
   is an element of the vehicle network, and it carries the identity recorder
   and the command carrier. It takes each driving command from the Eclipse
   S-CORE path at the boundary interface, reads the vehicle's clock and builds
-  the frame. Before the first driving command of each run it records the
-  network identity.
+  the frame. Before the first driving command of each run it collects the
+  remote startup identity reports and records the network identity.
 - The zone controller of the actuation ECU's zone carries the command
   carrier on the route through a zone controller. It takes the frame out of
   its IEEE 1722 packet from the Ethernet backbone and puts it on the CAN FD
-  bus of its zone. It repacks nothing.
+  bus of its zone. It repacks nothing. At startup before the first driving
+  command it sends its own startup identity frame and, on the zone route, the
+  actuation ECU's startup identity frame each inside an IEEE 1722 packet onto
+  the Ethernet backbone to the network side.
 - The actuation ECU carries the actuation end. It reads the vehicle's clock
   when a frame arrives, checks the frame, applies each valid driving command
-  and gives the stop response.
+  and gives the stop response. At startup before the first driving command it
+  sends its startup identity frame onto the CAN FD bus of its zone or onto
+  the direct link, by the route of the run.
 - The Ethernet backbone, the CAN FD bus of that zone and the direct link, a
-  CAN FD link, carry the frame and compute nothing. The other zone
-  controller and its CAN FD bus lie on neither route and carry no logical
-  element.
+  CAN FD link, carry the command and startup identity frames and compute
+  nothing. The other zone controller and its CAN FD bus lie on neither route
+  and carry no logical element and no item.
 
 The frame keeps the five parts of the command of Phase 6. Its steering angle
 and acceleration are typed by the two DE4SDV_VSS_Extensions command signals
 of the driving increments; the issue time, the sequence count and the check
-value are protocol fields, no vehicle signal. Seven signal mappings record
-the items at the crossings, and two dependencies from the physical system
-carry REQ-EE-001 and REQ-EE-003. Three gaps state what is not settled: the
-second declaration of the central computer, in the realization of the HMI
-display (`gapEECentralComputerHandover`); the files of the configuration,
-named by role only (`gapEEConfigurationNamedByRole`); and the software of the
-nodes (`gapEENodeSoftwareOpen`). On the bench the testbed stands in for each
+value are protocol fields, no vehicle signal. The startup identity frames and
+packets carry only build and configuration metadata before the first driving
+command, no vehicle signal, no sensor data and no runtime diagnostics or
+software update. Eleven signal mappings record the items at the crossings,
+and two dependencies from the physical system carry REQ-EE-001 and
+REQ-EE-003. Three gaps state what is not settled: the second declaration of
+the central computer, in the realization of the HMI display
+(`gapEECentralComputerHandover`); the files of the configuration, named by
+role only (`gapEEConfigurationNamedByRole`); and the software of the nodes
+(`gapEENodeSoftwareOpen`). On the bench the testbed stands in for each
 element; whether it carries CAN FD is a question for Phase 10.
 
 Three views show it: the structure as a tree, the logical elements by node
