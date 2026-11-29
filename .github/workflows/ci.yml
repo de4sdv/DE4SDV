@@ -13,15 +13,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
+  repo-gates:
+    name: Repository gates and PLEML checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Bench evidence-validation tests verify repository-history invariants
-          # (retained-run ancestry / reviewed squash relations) that need the
-          # real commit graph, not a depth-1 checkout.
+          # Repository checks verify frozen historical bindings and ancestry
+          # invariants that need the real commit graph, not a depth-1 checkout.
           fetch-depth: 0
 
       - name: Set up Python
@@ -38,7 +38,7 @@ jobs:
       - name: Install test dependencies
         run: >-
           python -m pip install --disable-pip-version-check
-          PyYAML==6.0.2 pytest sysand==0.1.0 -r requirements-mcp.txt
+          PyYAML==6.0.2 pytest pytest-xdist==3.8.0 sysand==0.1.0 -r requirements-mcp.txt
 
       - name: Sync pinned SysML dependencies
         run: sysand sync
@@ -62,11 +62,131 @@ jobs:
       - name: Check documentation local links
         run: python tools/check_markdown_links.py
 
-      - name: Run full project test suite
-        run: python -m pytest tests -q
-
-      - name: Run bench unit/contract suites (isolated per bench)
-        run: python tools/run_bench_unit_tests.py
-
       - name: Run smoke tests
         run: python scripts/smoke_test.py
+
+  pytest-root:
+    name: Project test suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: >-
+          python -m pip install --disable-pip-version-check
+          PyYAML==6.0.2 pytest pytest-xdist==3.8.0 sysand==0.1.0 -r requirements-mcp.txt
+
+      - name: Sync pinned SysML dependencies
+        run: sysand sync
+
+      - name: Byte-check the pinned PLEML package
+        run: python scripts/check_pleml_package.py --release-diff
+
+      - name: Run full project test suite
+        run: python -m pytest tests -q -n auto --dist worksteal
+
+  benches-fast:
+    name: Bench unit suites (fast)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Bench evidence-validation tests verify repository-history invariants
+          # (retained-run ancestry / reviewed squash relations) that need the
+          # real commit graph, not a depth-1 checkout.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: >-
+          python -m pip install --disable-pip-version-check
+          PyYAML==6.0.2 pytest pytest-xdist==3.8.0 sysand==0.1.0 -r requirements-mcp.txt
+
+      - name: Sync pinned SysML dependencies
+        run: sysand sync
+
+      - name: Run fast bench unit/contract suites (isolated per bench)
+        run: >-
+          python tools/run_bench_unit_tests.py
+          --exclude "driver-assistance-bench (INC-DRIVING-002)"
+          --jobs 4
+
+  bench-driver-assistance:
+    name: Bench unit suite (driver-assistance ${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: >-
+          python -m pip install --disable-pip-version-check
+          PyYAML==6.0.2 pytest pytest-xdist==3.8.0 sysand==0.1.0 -r requirements-mcp.txt
+
+      - name: Sync pinned SysML dependencies
+        run: sysand sync
+
+      - name: Run driver-assistance bench unit/contract shard
+        run: >-
+          python tools/run_bench_unit_tests.py
+          --suite "driver-assistance-bench (INC-DRIVING-002)"
+          --shard ${{ matrix.shard }}
+          --total-shards 6
+          --xdist auto
+
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    needs:
+      - repo-gates
+      - pytest-root
+      - benches-fast
+      - bench-driver-assistance
+    if: always()
+    steps:
+      - name: Verify all CI jobs succeeded
+        env:
+          REPO_GATES: ${{ needs.repo-gates.result }}
+          PYTEST_ROOT: ${{ needs.pytest-root.result }}
+          BENCHES_FAST: ${{ needs.benches-fast.result }}
+          BENCH_DRIVER_ASSISTANCE: ${{ needs.bench-driver-assistance.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for pair in \
+            "repo-gates:${REPO_GATES}" \
+            "pytest-root:${PYTEST_ROOT}" \
+            "benches-fast:${BENCHES_FAST}" \
+            "bench-driver-assistance:${BENCH_DRIVER_ASSISTANCE}"; do
+            name="${pair%%:*}"
+            result="${pair#*:}"
+            echo "${name}: ${result}"
+            if [ "${result}" != "success" ]; then
+              failed=1
+            fi
+          done
+          exit "${failed}"
