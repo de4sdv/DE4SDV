@@ -7,7 +7,9 @@ Every evaluator separates:
 - ``errorEvidence`` -> ``error`` (malformed record or schema violation)
 
 None of these evaluators treats zero observed forbidden traffic as isolation
-proof unless active monitor liveness is positively proven.
+proof unless active monitor liveness is positively proven, and full campaign
+evaluation fails closed unless the complete 17-run Phase 5 Run set (both routes,
+all active links including eeEthernetBackbone) is present.
 """
 
 from __future__ import annotations
@@ -41,11 +43,40 @@ ROUTE_ELEMENTS: dict[str, set[str]] = {
     route_name: set(hops) for route_name, hops in _TOPOLOGY["routes"].items()
 }
 
+# All 6 REQ-EE-010 Phase 8/10 configuration roles projected from SysML
+# (5 config/* manifests plus contracts/include/de4sdv/ee_bench/driving_command.h).
 REQUIRED_CONFIG_KEYS: set[str] = {
     entry["repoPath"].removeprefix("implementation/ee-architecture-bench/")
     for entry in _TOPOLOGY["configurationRoles"]
-    if entry["repoPath"].startswith("implementation/ee-architecture-bench/config/")
+    if entry["repoPath"].startswith("implementation/ee-architecture-bench/")
 }
+
+# Complete 17-run Phase 5 Run set: (route, scenario, faultKind, targetLink).
+REQUIRED_ACTIVE_FAULT_LINKS: tuple[tuple[str, str], ...] = (
+    (Route.ZONE_CONTROLLER_ROUTE.value, "eeEthernetBackbone"),
+    (Route.ZONE_CONTROLLER_ROUTE.value, "eeActuationZoneCANFDBus"),
+    (Route.DIRECT_LINK_ROUTE.value, "eeDirectCANFDLink"),
+)
+
+REQUIRED_SC003_RUN_SET: set[tuple[str, str, str, str]] = {
+    (route, Scenario.COMMAND_FAULT_ON_ROUTE.value, fault, link)
+    for route, link in REQUIRED_ACTIVE_FAULT_LINKS
+    for fault in ("loss", "delay_300ms", "repetition", "corruption")
+}
+
+REQUIRED_SC004_RUN_SET: set[tuple[str, str, str, str]] = {
+    (route, Scenario.LINK_DOWN_ON_ROUTE.value, "link_down", link)
+    for route, link in REQUIRED_ACTIVE_FAULT_LINKS
+}
+
+REQUIRED_NOMINAL_RUN_SET: set[tuple[str, str, str, str]] = {
+    (Route.ZONE_CONTROLLER_ROUTE.value, Scenario.ZONE_ROUTE_NOMINAL.value, "none", "none"),
+    (Route.DIRECT_LINK_ROUTE.value, Scenario.DIRECT_ROUTE_NOMINAL.value, "none", "none"),
+}
+
+REQUIRED_FULL_RUN_SET: set[tuple[str, str, str, str]] = (
+    REQUIRED_NOMINAL_RUN_SET | REQUIRED_SC003_RUN_SET | REQUIRED_SC004_RUN_SET
+)
 
 MAX_NETWORK_CARRIAGE_MS = 50.0
 MAX_SCORE_PATH_SHARE_MS = 50.0
@@ -54,6 +85,36 @@ STOP_UPPER_BOUND_MS = 300.0
 STOP_DECEL_TARGET_MPS2 = -4.0
 STOP_DECEL_TOLERANCE_MPS2 = 0.2
 FLOAT_TOL = 1e-5
+
+
+def _run_set_key(run: dict[str, Any]) -> tuple[str, str, str, str]:
+    return (
+        str(run.get("route", "")),
+        str(run.get("scenario", "")),
+        str(run.get("faultKind", "none")),
+        str(run.get("targetLink", "none")),
+    )
+
+
+def _check_required_run_set(
+    runs: list[dict[str, Any]],
+    required: set[tuple[str, str, str, str]],
+    *,
+    case_id: str,
+    req_id: str,
+) -> CaseEvaluationResult | None:
+    present = {_run_set_key(r) for r in runs}
+    missing = sorted(required - present)
+    if missing:
+        desc = ", ".join(f"{r}/{s}/{f}@{lk}" for r, s, f, lk in missing)
+        return make_result(
+            case_id,
+            req_id,
+            Outcome.INCONCLUSIVE_MISSING_EVIDENCE,
+            [f"incomplete Phase 5 Run set ({len(missing)} missing): {desc}"],
+            checked_runs=len(runs),
+        )
+    return None
 
 
 def _validate_run_base(run: Any) -> str | None:
@@ -168,12 +229,20 @@ def evaluate_vc_ee_001(
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["single dual-route topology verified"], checked_runs=1)
 
 
-def evaluate_vc_ee_002(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_002(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-002 / REQ-EE-002: driving commands enter only from the Eclipse S-CORE path."""
     cid, rid = "VC-EE-002", "REQ-EE-002"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -203,7 +272,6 @@ def evaluate_vc_ee_002(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
         affected = set(obs.get("faultAffectedSeqs", []))
         for rx in act_rx:
             if rx["seq"] in affected and run.get("faultKind") == "corruption":
-                # Corrupted frames still originated from a sequence taken at S-CORE.
                 if not any(s == rx["seq"] for s, _ in allowed):
                     failures.append(f"{run['runIdentity']}: actuation seq {rx['seq']} never taken from S-CORE")
                 continue
@@ -217,12 +285,20 @@ def evaluate_vc_ee_002(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["all actuation commands originated on Eclipse S-CORE"], checked_runs=len(runs))
 
 
-def evaluate_vc_ee_003(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_003(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-003 / REQ-EE-003: commands travel only through active-route elements; other zone sees 0."""
     cid, rid = "VC-EE-003", "REQ-EE-003"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -262,12 +338,20 @@ def evaluate_vc_ee_003(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["strict route exclusivity and other-zone isolation verified"], checked_runs=len(runs))
 
 
-def evaluate_vc_ee_004(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_004(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-004 / REQ-EE-004: unaffected commands arrive once, in order, unchanged."""
     cid, rid = "VC-EE-004", "REQ-EE-004"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -329,7 +413,6 @@ def evaluate_vc_ee_005(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
                 failures.append(f"{run['runIdentity']}: actuation seq {seq} missing boundary take timestamp")
                 continue
             src = score_in[seq]
-            # Judged-run prerequisite: S-CORE path share <= 50 ms from issueTime to take.
             score_share_ms = (src["takeSimS"] - src["issueSimS"]) * 1000.0
             if score_share_ms > MAX_SCORE_PATH_SHARE_MS + FLOAT_TOL or score_share_ms < -FLOAT_TOL:
                 return make_result(
@@ -348,12 +431,20 @@ def evaluate_vc_ee_005(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["all nominal commands carried within <= 50 ms on both routes"], checked_runs=len(nominal_runs))
 
 
-def evaluate_vc_ee_006(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_006(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-006 / REQ-EE-006: actuation ECU applies every valid command arriving before stop and <= 200 ms."""
     cid, rid = "VC-EE-006", "REQ-EE-006"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -402,6 +493,8 @@ def evaluate_vc_ee_006(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
 def evaluate_vc_ee_007(
     inspection: dict[str, Any] | None,
     runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
 ) -> CaseEvaluationResult:
     """VC-EE-007 / REQ-EE-007: zero recomputation of detection parts (inspection + SC-EE-003 records)."""
     cid, rid = "VC-EE-007", "REQ-EE-007"
@@ -421,6 +514,10 @@ def evaluate_vc_ee_007(
             cid, rid, Outcome.INCONCLUSIVE_MISSING_EVIDENCE,
             ["no SC-EE-003 fault runs supplied for VC-EE-007"],
         )
+    if require_full_run_set:
+        cov = _check_required_run_set(fault_runs, REQUIRED_SC003_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     if not inspection.get("noDetectionPartRecomputationInTransit", False):
@@ -440,18 +537,47 @@ def evaluate_vc_ee_007(
                     f"{run['runIdentity']} element={tr.get('element')} seq={tr.get('seq')}: "
                     f"detection parts altered in transit"
                 )
+        # When corruption is injected upstream on eeEthernetBackbone, verify the corrupted
+        # command actually traversed eeActuationZoneController untouched (crcOk stays False).
+        if run.get("targetLink") == "eeEthernetBackbone" and run.get("faultKind") == "corruption":
+            affected = set(run["observations"].get("faultAffectedSeqs", []))
+            zone_corrupt_traces = [
+                tr
+                for tr in traces
+                if tr.get("element") == "eeActuationZoneController" and tr.get("seq") in affected
+            ]
+            if not zone_corrupt_traces:
+                failures.append(
+                    f"{run['runIdentity']}: missing eeActuationZoneController transit trace for corrupted backbone command"
+                )
+            else:
+                for tr in zone_corrupt_traces:
+                    in_p = tr.get("inDetectionParts", {})
+                    out_p = tr.get("outDetectionParts", {})
+                    if in_p.get("crcOk") is not False or out_p.get("crcOk") is not False:
+                        failures.append(
+                            f"{run['runIdentity']} seq={tr.get('seq')}: expected corrupted frame crcOk=False entering and leaving eeActuationZoneController"
+                        )
 
     if failures:
         return make_result(cid, rid, Outcome.FAIL_OBSERVED_BEHAVIOR, failures, checked_runs=len(fault_runs))
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["detection parts passed verbatim by every transit element"], checked_runs=len(fault_runs))
 
 
-def evaluate_vc_ee_008(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_008(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-008 / REQ-EE-008: before stop response, vehicle receives only last valid applied command."""
     cid, rid = "VC-EE-008", "REQ-EE-008"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -498,12 +624,20 @@ def evaluate_vc_ee_008(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["only last valid applied commands emitted prior to stop response"], checked_runs=len(runs))
 
 
-def evaluate_vc_ee_009(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_009(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-009 / REQ-EE-009: >200 ms without valid command triggers latched -4.0 m/s^2 stop <=300 ms."""
     cid, rid = "VC-EE-009", "REQ-EE-009"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -519,7 +653,6 @@ def evaluate_vc_ee_009(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
                 checked_runs=len(runs),
             )
 
-        # Find the first gap strictly > 200 ms between consecutive valid arrivals (or run_start / run_end).
         valid_arrivals = [rx for rx in act_rx if rx.get("valid")]
         ref_t = float(run_start)
         last_valid_steer = 0.0
@@ -572,7 +705,6 @@ def evaluate_vc_ee_009(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
                     f"{run['runIdentity']}: stop response steering {steer} != held {expected_stop_steer}"
                 )
 
-        # No driving command may be applied after the 200 ms boundary.
         cutoff_s = expected_stop_ref_t + STOP_THRESHOLD_MS / 1000.0
         late_applied = [
             o["seq"]
@@ -589,12 +721,20 @@ def evaluate_vc_ee_009(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
     return make_result(cid, rid, Outcome.PASS_BOUNDED_VERIFICATION, ["stop response timing, deceleration, steering hold, and latch verified"], checked_runs=len(runs))
 
 
-def evaluate_vc_ee_010(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
+def evaluate_vc_ee_010(
+    runs: list[dict[str, Any]],
+    *,
+    require_full_run_set: bool = False,
+) -> CaseEvaluationResult:
     """VC-EE-010 / REQ-EE-010: startup node-identity record before first command + reproducible hashes."""
     cid, rid = "VC-EE-010", "REQ-EE-010"
     guard = _check_runs_nonempty_and_judged(runs, case_id=cid, req_id=rid)
     if guard is not None:
         return guard
+    if require_full_run_set:
+        cov = _check_required_run_set(runs, REQUIRED_FULL_RUN_SET, case_id=cid, req_id=rid)
+        if cov is not None:
+            return cov
 
     failures: list[str] = []
     for run in runs:
@@ -636,7 +776,20 @@ def evaluate_vc_ee_010(runs: list[dict[str, Any]]) -> CaseEvaluationResult:
             )
         cfg_hashes = id_rec.get("configDigests", {})
         if not isinstance(cfg_hashes, dict) or not REQUIRED_CONFIG_KEYS.issubset(cfg_hashes.keys()):
-            failures.append(f"{run['runIdentity']}: configDigests missing required Phase 8 files")
+            missing_keys = sorted(REQUIRED_CONFIG_KEYS - set(cfg_hashes.keys())) if isinstance(cfg_hashes, dict) else sorted(REQUIRED_CONFIG_KEYS)
+            failures.append(f"{run['runIdentity']}: configDigests missing required Phase 8 files: {missing_keys}")
+        topo_prefix = cfg_hashes.get("config/topology.json", "")[:16] if isinstance(cfg_hashes, dict) else ""
+        if topo_prefix:
+            for cfg_field in ("zoneConfigPrefix", "actuationConfigPrefix"):
+                if id_rec.get(cfg_field) != topo_prefix:
+                    failures.append(
+                        f"{run['runIdentity']}: {cfg_field}={id_rec.get(cfg_field)!r} != expected topology prefix {topo_prefix!r}"
+                    )
+        diff_sha = id_rec.get("gitDiffSha256", "")
+        if not isinstance(diff_sha, str) or len(diff_sha) != 64:
+            failures.append(f"{run['runIdentity']}: missing or malformed gitDiffSha256")
+        if not isinstance(id_rec.get("externalSettings"), dict):
+            failures.append(f"{run['runIdentity']}: missing externalSettings mapping")
         if not id_rec.get("commitSha") or not id_rec.get("reproducedHashesMatch", False):
             failures.append(f"{run['runIdentity']}: commit or reproduced configuration hashes did not match")
 
@@ -650,18 +803,24 @@ def evaluate_all_cases(
     inspection: dict[str, Any] | None,
     topology: dict[str, Any] | None,
     runs: list[dict[str, Any]],
+    require_full_run_set: bool = True,
 ) -> dict[str, CaseEvaluationResult]:
-    """Run all 10 INC-EE-001 verification case evaluators."""
+    """Run all 10 INC-EE-001 verification case evaluators.
+
+    By default ``require_full_run_set=True`` enforces the complete 17-run Phase 5
+    Run set (both routes, all 3 active links including eeEthernetBackbone) so a
+    partial campaign fails closed to ``inconclusiveMissingEvidence``.
+    """
     results = [
         evaluate_vc_ee_001(inspection, topology),
-        evaluate_vc_ee_002(runs),
-        evaluate_vc_ee_003(runs),
-        evaluate_vc_ee_004(runs),
+        evaluate_vc_ee_002(runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_003(runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_004(runs, require_full_run_set=require_full_run_set),
         evaluate_vc_ee_005(runs),
-        evaluate_vc_ee_006(runs),
-        evaluate_vc_ee_007(inspection, runs),
-        evaluate_vc_ee_008(runs),
-        evaluate_vc_ee_009(runs),
-        evaluate_vc_ee_010(runs),
+        evaluate_vc_ee_006(runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_007(inspection, runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_008(runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_009(runs, require_full_run_set=require_full_run_set),
+        evaluate_vc_ee_010(runs, require_full_run_set=require_full_run_set),
     ]
     return {r.case_id: r for r in results}

@@ -57,11 +57,24 @@ def test_vxedge_manifests_define_all_container_four_node_vehicle_with_net_admin_
     vehicle = yaml.safe_load((CONFIG_DIR / "vxedge" / "vehicle.yaml").read_text(encoding="utf-8"))
     parts = yaml.safe_load((CONFIG_DIR / "vxedge" / "parts.yaml").read_text(encoding="utf-8"))
     assert vehicle["kind"] == "vehicle"
+    assert vehicle["id"] == "de4sdv-ee-inc-001"
+    assert vehicle["class"] == "road"
+    assert vehicle["subtype"] == "car"
     assert parts["kind"] == "baseline"
-    assert len(vehicle["devices"]) == 4
-    assert all(d["backend"] == "container" for d in vehicle["devices"])
+    assert parts["id"] == "bl-de4sdv-ee-inc-001"
+    assert isinstance(vehicle["devices"], dict) and len(vehicle["devices"]) == 4
+    assert all(d["backend"] == "container" for d in vehicle["devices"].values())
+    assert set(vehicle["devices"]) == {"central-hpc", "zone-actuation", "zone-other", "actuation-ecu"}
+    assert set(vehicle["functions"]) == {f"fn-{dev}" for dev in vehicle["devices"]}
+    for fn_id, fn_spec in vehicle["functions"].items():
+        assert fn_spec["deployed_on"] in vehicle["devices"], fn_id
+    targeted: set[str] = set()
     for part in parts["parts"]:
         assert part["run"]["cap_add"] == ["NET_ADMIN"]
+        for tid in part["target_ids"]:
+            assert tid in vehicle["functions"], tid
+            targeted.add(tid)
+    assert targeted == set(vehicle["functions"])
 
 
 def test_mw_com_configs_match_inc_driving_002_service_7411_with_distinct_app_ids() -> None:

@@ -1,9 +1,19 @@
 """SC-EE-001..SC-EE-004 campaign matrix and single-fault injection contract.
 
-Enforces Phase 5 / Phase 10a run-set rules:
-- Nominal runs on both routes: SC-EE-001 (zoneControllerRoute), SC-EE-002 (directLinkRoute)
-- Single-fault runs (SC-EE-003) on both routes: loss, delay_300ms, repetition, corruption
-- Link-down runs (SC-EE-004) on both routes: link_down
+Enforces Phase 5 / Phase 10 run-set rules (17 canonical runs across both routes
+and every link of each route):
+- Nominal runs on both routes:
+  - SC-EE-001 (zoneControllerRoute)
+  - SC-EE-002 (directLinkRoute)
+- Single-fault runs (SC-EE-003: loss, delay_300ms, repetition, corruption) on
+  EVERY link of each route:
+  - eeEthernetBackbone (zoneControllerRoute)
+  - eeActuationZoneCANFDBus (zoneControllerRoute)
+  - eeDirectCANFDLink (directLinkRoute)
+- Link-down runs (SC-EE-004: link_down) on EVERY link of each route:
+  - eeEthernetBackbone (zoneControllerRoute)
+  - eeActuationZoneCANFDBus (zoneControllerRoute)
+  - eeDirectCANFDLink (directLinkRoute)
 - Each fault is injected strictly after the first valid command and at least
   500 ms before run end; each run ends 100 ms of simulation time after the
   last driving command is given.
@@ -15,6 +25,11 @@ from dataclasses import dataclass
 
 ROUTES = ("zoneControllerRoute", "directLinkRoute")
 FAULT_KINDS = ("none", "loss", "delay_300ms", "repetition", "corruption", "link_down")
+
+ROUTE_FAULT_LINKS: dict[str, tuple[str, ...]] = {
+    "zoneControllerRoute": ("eeEthernetBackbone", "eeActuationZoneCANFDBus"),
+    "directLinkRoute": ("eeDirectCANFDLink",),
+}
 
 RUN_TAIL_AFTER_LAST_COMMAND_MS = 100.0
 MIN_FAULT_MARGIN_BEFORE_END_MS = 500.0
@@ -77,11 +92,7 @@ class CampaignRunSpec:
                 f"Fault injection margin {margin_ms:.1f} ms < required "
                 f"{MIN_FAULT_MARGIN_BEFORE_END_MS:.1f} ms before run end"
             )
-        valid_links = (
-            ("eeEthernetBackbone", "eeActuationZoneCANFDBus")
-            if self.route == "zoneControllerRoute"
-            else ("eeDirectCANFDLink",)
-        )
+        valid_links = ROUTE_FAULT_LINKS[self.route]
         if self.target_link not in valid_links:
             raise ValueError(
                 f"target_link {self.target_link!r} does not belong to {self.route} ({valid_links})"
@@ -91,7 +102,7 @@ class CampaignRunSpec:
 def build_canonical_campaign(
     *, command_count: int = 50, inject_after_seq: int = 10
 ) -> tuple[CampaignRunSpec, ...]:
-    """Return the complete 12-run dual-route INC-EE-001 campaign matrix."""
+    """Return the complete 17-run Phase 5 Run set covering both routes and all active links."""
     runs: list[CampaignRunSpec] = [
         CampaignRunSpec(
             run_id="zone_nominal_sc001",
@@ -116,7 +127,8 @@ def build_canonical_campaign(
     ]
 
     for route, fault_link, prefix in (
-        ("zoneControllerRoute", "eeActuationZoneCANFDBus", "zone"),
+        ("zoneControllerRoute", "eeEthernetBackbone", "zone_backbone"),
+        ("zoneControllerRoute", "eeActuationZoneCANFDBus", "zone_can"),
         ("directLinkRoute", "eeDirectCANFDLink", "direct"),
     ):
         for fault in ("loss", "delay_300ms", "repetition", "corruption"):

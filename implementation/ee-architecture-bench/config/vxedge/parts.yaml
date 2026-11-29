@@ -2,27 +2,24 @@
 # Source: textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml (eeBenchRuntimeTopology)
 # Regenerate: python3 scripts/generate_ee_bench_artifacts.py --write
 kind: baseline
-apiVersion: vxedge.io/v1
+id: bl-de4sdv-ee-inc-001
 parts:
-- id: ee-central-node
-  ref: localhost:5000/de4sdv/ee-central-node:inc-ee-001
+- ref: localhost:5000/de4sdv/ee-central-node:inc-ee-001
   target_ids:
-  - central-hpc
+  - fn-central-hpc
   run:
     cap_add:
     - NET_ADMIN
-- id: ee-zone-node
-  ref: localhost:5000/de4sdv/ee-zone-node:inc-ee-001
+- ref: localhost:5000/de4sdv/ee-zone-node:inc-ee-001
   target_ids:
-  - zone-actuation
-  - zone-other
+  - fn-zone-actuation
+  - fn-zone-other
   run:
     cap_add:
     - NET_ADMIN
-- id: ee-actuation-node
-  ref: localhost:5000/de4sdv/ee-actuation-node:inc-ee-001
+- ref: localhost:5000/de4sdv/ee-actuation-node:inc-ee-001
   target_ids:
-  - actuation-ecu
+  - fn-actuation-ecu
   run:
     cap_add:
     - NET_ADMIN

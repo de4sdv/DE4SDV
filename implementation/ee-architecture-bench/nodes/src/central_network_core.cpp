@@ -57,10 +57,12 @@ bool EENetworkIdentityRecorderService::PollStartupResponses(EECentralNetworkHAL&
         resp.nodeRole == NodeRole::kActuationZoneController) {
       zone_responded_ = true;
       ready_.zoneBuildHex = BytesToHex(resp.buildIdPrefix, 8);
+      ready_.zoneConfigHex = BytesToHex(resp.configDigestPrefix, 8);
     } else if (frame.canId == kIdentityResponseActuationCanId &&
                resp.nodeRole == NodeRole::kActuationEcu) {
       actuation_responded_ = true;
       ready_.actuationBuildHex = BytesToHex(resp.buildIdPrefix, 8);
+      ready_.actuationConfigHex = BytesToHex(resp.configDigestPrefix, 8);
     }
   };
 

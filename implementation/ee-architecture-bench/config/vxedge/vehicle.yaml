@@ -2,39 +2,56 @@
 # Source: textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml (eeBenchRuntimeTopology)
 # Regenerate: python3 scripts/generate_ee_bench_artifacts.py --write
 kind: vehicle
-apiVersion: vxedge.io/v1
-metadata:
-  name: de4sdv-ee-inc-001
-  description: INC-EE-001 single-topology dual-route zonal E/E verification vehicle (central computer,
-    two zone controllers, actuation ECU, Ethernet backbone, per-zone CAN FD buses, direct CAN FD link).
-network:
-  bridge: vxbr0
-  subnet: 10.77.0.0/24
-  slices:
-  - id: actuation-backbone
-    description: Ethernet backbone slice carrying IEEE 1722 ACF_CAN between central computer and zone
-      controllers.
-    nodes:
-    - central-hpc
-    - zone-actuation
-    - zone-other
+id: de4sdv-ee-inc-001
+class: road
+subtype: car
+zones:
+  central: {}
+  front-left: {}
+  rear-left: {}
+  front-right: {}
 devices:
-- id: central-hpc
-  role: eeCentralComputer
-  backend: container
+  central-hpc:
+    role: hpc
+    zone: central
+    backend: container
+  zone-actuation:
+    role: zone-controller
+    zone: front-left
+    backend: container
+  zone-other:
+    role: zone-controller
+    zone: rear-left
+    backend: container
+  actuation-ecu:
+    role: ecu
+    zone: front-right
+    backend: container
+functions:
+  fn-central-hpc:
+    deployed_on: central-hpc
+  fn-zone-actuation:
+    deployed_on: zone-actuation
+  fn-zone-other:
+    deployed_on: zone-other
+  fn-actuation-ecu:
+    deployed_on: actuation-ecu
+links:
+- id: link-central-hpc
+  endpoints:
+  - node: central-hpc
+    port: eth0
+    ip: 10.77.0.10/24
   slice: actuation-backbone
-  ip: 10.77.0.10
-- id: zone-actuation
-  role: eeActuationZoneController
-  backend: container
+- id: link-zone-actuation
+  endpoints:
+  - node: zone-actuation
+    port: eth0
+    ip: 10.77.0.20/24
   slice: actuation-backbone
-  ip: 10.77.0.20
-- id: zone-other
-  role: eeOtherZoneController
-  backend: container
+- id: link-zone-other
+  endpoints:
+  - node: zone-other
+    port: eth0
+    ip: 10.77.0.30/24
   slice: actuation-backbone
-  ip: 10.77.0.30
-- id: actuation-ecu
-  role: eeActuationECU
-  backend: container
-  slice: none

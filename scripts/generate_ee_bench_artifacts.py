@@ -596,44 +596,59 @@ def _render_topology_json(snapshot: dict[str, Any]) -> str:
     return json.dumps(doc, indent=2) + "\n"
 
 
+VXEDGE_ROLE_AND_ZONE: dict[str, tuple[str, str]] = {
+    "central_computer": ("hpc", "central"),
+    "actuation_zone_controller": ("zone-controller", "front-left"),
+    "other_zone_controller": ("zone-controller", "rear-left"),
+    "actuation_ecu": ("ecu", "front-right"),
+}
+
+
 def _render_vxedge_vehicle_yaml(snapshot: dict[str, Any]) -> str:
     vx = snapshot["vxedge"]
-    slice_nodes = [
-        node["deviceId"]
-        for node in snapshot["nodes"]
-        if node["networkSlice"] == vx["ethernetSliceId"]
-    ]
-    devices = []
+    zones: dict[str, dict[str, Any]] = {}
+    devices: dict[str, dict[str, str]] = {}
+    functions: dict[str, dict[str, str]] = {}
+    links: list[dict[str, Any]] = []
+
     for node in snapshot["nodes"]:
-        dev: dict[str, Any] = {
-            "id": node["deviceId"],
-            "role": node["id"],
+        role = node["role"]
+        if role not in VXEDGE_ROLE_AND_ZONE:
+            raise GenerationError(f"Unsupported nodeRole for vxedge manifest: {role!r}")
+        vx_role, vx_zone = VXEDGE_ROLE_AND_ZONE[role]
+        dev_id = node["deviceId"]
+        fn_id = f"fn-{dev_id}"
+        zones.setdefault(vx_zone, {})
+        devices[dev_id] = {
+            "role": vx_role,
+            "zone": vx_zone,
             "backend": node["backend"],
-            "slice": node["networkSlice"],
         }
+        functions[fn_id] = {"deployed_on": dev_id}
         if node["backboneIp"]:
-            dev["ip"] = node["backboneIp"].split("/", 1)[0]
-        devices.append(dev)
+            links.append(
+                {
+                    "id": f"link-{dev_id}",
+                    "endpoints": [
+                        {
+                            "node": dev_id,
+                            "port": "eth0",
+                            "ip": node["backboneIp"],
+                        }
+                    ],
+                    "slice": node["networkSlice"],
+                }
+            )
 
     payload = {
         "kind": "vehicle",
-        "apiVersion": vx["apiVersion"],
-        "metadata": {
-            "name": vx["vehicleName"],
-            "description": vx["vehicleDescription"],
-        },
-        "network": {
-            "bridge": vx["ethernetBridge"],
-            "subnet": vx["ethernetSubnet"],
-            "slices": [
-                {
-                    "id": vx["ethernetSliceId"],
-                    "description": vx["ethernetSliceDescription"],
-                    "nodes": slice_nodes,
-                }
-            ],
-        },
+        "id": vx["vehicleName"],
+        "class": "road",
+        "subtype": "car",
+        "zones": zones,
         "devices": devices,
+        "functions": functions,
+        "links": links,
     }
     header = (
         "# GENERATED FILE - DO NOT EDIT BY HAND.\n"
@@ -649,12 +664,12 @@ def _render_vxedge_parts_yaml(snapshot: dict[str, Any]) -> str:
     part_order: list[str] = []
     for node in snapshot["nodes"]:
         pid = node["containerPartId"]
+        fn_id = f"fn-{node['deviceId']}"
         if pid not in parts_by_id:
             part_order.append(pid)
             parts_by_id[pid] = {
-                "id": pid,
                 "ref": node["containerImageRef"],
-                "target_ids": [node["deviceId"]],
+                "target_ids": [fn_id],
                 "run": {"cap_add": list(node["containerCapabilities"])},
             }
         else:
@@ -663,11 +678,11 @@ def _render_vxedge_parts_yaml(snapshot: dict[str, Any]) -> str:
                 raise GenerationError(f"Conflicting containerImageRef for part {pid!r}")
             if existing["run"]["cap_add"] != list(node["containerCapabilities"]):
                 raise GenerationError(f"Conflicting containerCapabilities for part {pid!r}")
-            existing["target_ids"].append(node["deviceId"])
+            existing["target_ids"].append(fn_id)
 
     payload = {
         "kind": "baseline",
-        "apiVersion": vx["apiVersion"],
+        "id": f"bl-{vx['vehicleName']}",
         "parts": [parts_by_id[pid] for pid in part_order],
     }
     header = (
