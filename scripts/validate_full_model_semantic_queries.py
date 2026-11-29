@@ -109,7 +109,9 @@ def successor_parity(runtime: Any, export_path: Path, git_commit: str) -> dict[s
 def run_queries(
     *, api_url: str, binding_path: Path, semantic_report_path: Path,
     export_path: Path | None = None,
+    corpus_snapshot_dir: Path | None = None,
 ) -> dict[str, Any]:
+    from de4sdv.semantic.corpus_cache import install_corpus_snapshot
     from de4sdv.semantic.deployment_runtime import build_deployment_runtime
 
     git_commit = _git_head()
@@ -144,6 +146,8 @@ def run_queries(
     runtime = build_deployment_runtime(
         ROOT, api_url=api_url, binding_path=binding_path, expected_git_revision=git_commit,
     )
+    if corpus_snapshot_dir is not None:
+        install_corpus_snapshot(runtime, directory=corpus_snapshot_dir)
     service = runtime.impact_service
     results: list[dict[str, Any]] = []
     allowed_strengths = {
@@ -241,12 +245,19 @@ def main() -> int:
     parser.add_argument("--export", type=Path, required=True,
                         help="the export this run imported (the successor parity reads it)")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help="Optional identity- and served-model-bound API read-back snapshot directory.",
+    )
     args = parser.parse_args()
     result = run_queries(
         api_url=args.api_url,
         binding_path=args.binding,
         semantic_report_path=args.semantic_report,
         export_path=args.export,
+        corpus_snapshot_dir=args.corpus_snapshot_dir,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

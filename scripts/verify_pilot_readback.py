@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from de4sdv.semantic.corpus_cache import load_binding_corpus_snapshot
 from de4sdv.semantic.kernel_binding_index import KernelBindingIndex
 from de4sdv.semantic.method_contract import bind_pilot_usages
 from de4sdv.sysml_api.client import ApiClient
@@ -63,6 +64,12 @@ def main() -> int:
         ),
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help="Optional identity- and served-model-bound API read-back snapshot directory.",
+    )
     args = parser.parse_args()
 
     binding = RevisionBinding.load(args.binding)
@@ -71,10 +78,16 @@ def main() -> int:
             f"refusing to verify against scope {binding.scope!r}: the pilot "
             "read-back gate runs against a candidate binding"
         )
-    repository = SysMLRepository(ApiClient(args.api_url, timeout=600.0))
-    elements = repository.list_elements(
-        binding.sysml_project_id, binding.sysml_commit_id
-    )
+    elements = None
+    if args.corpus_snapshot_dir is not None:
+        elements = load_binding_corpus_snapshot(
+            binding, api_url=args.api_url, directory=args.corpus_snapshot_dir
+        )
+    if elements is None:
+        repository = SysMLRepository(ApiClient(args.api_url, timeout=600.0))
+        elements = repository.list_elements(
+            binding.sysml_project_id, binding.sysml_commit_id
+        )
     if not elements:
         raise SystemExit(
             "element listing returned empty: incomplete pagination or an "
