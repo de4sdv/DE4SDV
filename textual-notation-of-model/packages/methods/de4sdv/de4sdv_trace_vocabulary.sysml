@@ -8,6 +8,9 @@
  * - hasValidationScenario: a stakeholder need has a planned validation
  *   scenario.
  * - hasRegulatorySource: a requirement has a controlled regulatory source.
+ * - ComputeNodeAllocationElement and SoftwareToNodeAssignment: phase 8
+ *   compute-node (ECU/controller) placement and software-to-node assignment
+ *   vocabulary (structural assignment only, not deployment or execution).
  *
  * The relation records declare each relationship's predicate, connection
  * definition, mechanism, strength, endpoint classes and inverse; the
@@ -59,6 +62,14 @@ package DE4SDV_TraceVocabulary {
   }
   part def PhysicalAllocationElement {
     doc /* Concrete software, hardware or platform realization element; allocation is not deployment. */
+  }
+  part def ComputeNodeAllocationElement {
+    doc /* Hardware compute node (ECU or controller) that software may be assigned to in phase 8. Declared in an E/E realization package (PhysicalEERealization), never in a software realization (PhysicalSoftwareRealization). Typing alone asserts no software assignment, deployment, execution or compliance. */
+  }
+  allocation def SoftwareToNodeAssignment {
+    end source : PhysicalAllocationElement;
+    end target : ComputeNodeAllocationElement;
+    doc /* Assigns a physical/software realization element (source) to a compute node (target) declared in an E/E realization. Distinct from importing the node, which only grants visibility to refer to it. Responsibility/placement structure only: no deployment, execution, runtime scheduling, safety isolation or compliance claim; deployedTo stays retired. */
   }
   part def ValidationPlanningScenario :> Scenario {
     doc /* Stakeholder fitness-for-use validation planning only; not a native verification case, execution, result or acceptance. */

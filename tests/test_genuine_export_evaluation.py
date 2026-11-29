@@ -31,7 +31,7 @@ from de4sdv.semantic.method_checks import (
     story_subject_problems,
     use_case_parameters,
 )
-from de4sdv.semantic.relation_checks import VSS_SIGNAL_METADATA, carried_vss_paths, signal_mappings
+from de4sdv.semantic.relation_checks import LIBRARY_PINS, VSS_SIGNAL_METADATA, carried_vss_paths, signal_mappings
 from de4sdv.semantic.remedies import check_remedy
 from de4sdv.sysml_api.qualified_names import QualifiedNameIndex
 from de4sdv.sysml_api.repository import reference_ids
@@ -85,10 +85,10 @@ def test_the_frozen_cut_passes_phases_0_to_8_and_its_boundary_fails_phases_9_and
         "phase5_requirements": (me.VERDICT_PASS, 6),
         "phase6_functionalArchitecture": (me.VERDICT_PASS, 4),
         "phase7_logicalArchitecture": (me.VERDICT_PASS, 2),
-        "phase8_physicalRealization": (me.VERDICT_PASS, 4),
+        "phase8_physicalRealization": (me.VERDICT_PASS, 8),
         "phase9_variabilityConfiguration": (me.VERDICT_FAIL, 2),
         "phase10_vvEvidence": (me.VERDICT_FAIL, 3),
-        "phase11_baseline": (me.VERDICT_NOT_APPLICABLE, 6),
+        "phase11_baseline": (me.VERDICT_NOT_APPLICABLE, 7),
     }
     assert phases["phase3_capabilityClassification"]["vacuous"] is True
     assert phases["phase4_needs"]["applicability"] == "declared"  # an optional [0..1] step
@@ -464,7 +464,8 @@ def test_vss_typing_is_read_through_the_genuine_annotation_of_the_bound_signal_m
     export = _cut()
     snapshot, evaluation = _evaluate_cut(tmp_path, export)
     view = evaluation.view
-    assert snapshot.library_bindings == {VSS_SIGNAL_METADATA: view.library_element(VSS_SIGNAL_METADATA)}
+    assert snapshot.library_bindings[VSS_SIGNAL_METADATA] == view.library_element(VSS_SIGNAL_METADATA)
+    assert set(snapshot.library_bindings) == set(LIBRARY_PINS)
     metadata = [m for m in view.index.elements_of_type("MetadataUsage")
                 if view.library_element(VSS_SIGNAL_METADATA) in view.index.typed_by(m)]
     assert metadata and all(view.index.owned_relationships(m, "Annotation") for m in metadata)

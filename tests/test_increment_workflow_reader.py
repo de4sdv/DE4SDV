@@ -57,12 +57,16 @@ ADVISORY = {"expectedArtifactsCoverIncrementContent", "needSubjectIsSystemOfInte
             "requirementSubjectIsSystemOfInterest", "requirementStatesSuccessCriteria",
             "requirementCarriedByArchitecture", "functionCarriesRequirement", "logicalElementCarriesFunction",
             "physicalElementCarriesLogicalElement", "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
-            "verificationCaseHasEvidenceRecordOrStatus", "applicablePhaseContentPublished"}
+            "computeNodeHasSoftwareAssignment",
+            "verificationCaseHasEvidenceRecordOrStatus", "applicablePhaseContentPublished",
+            "concernAnsweredInItsDomain"}
 #: The checks of the architecture steps, which the fixture's charter does not declare applicable.
 ARCHITECTURE = {"functionalRequirementAllocatedToFunction", "incrementHasFunction", "requirementCarriedByArchitecture",
                 "functionCarriesRequirement", "functionAllocatedToLogicalElement", "logicalElementCarriesFunction",
                 "logicalElementAllocatedToPhysicalElement", "physicalElementCarriesLogicalElement",
-                "crossingHasSignalMapping", "signalMappingNamesSemanticSource"}
+                "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
+                "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
+                "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment"}
 #: The checks of the concern, context, classification, variability and baseline steps, which it does not
 #: declare either.
 CONTEXT_AND_PUBLICATION = {"concernHasStakeholder", "concernFramedByViewpoint", "incrementHasNonBoundaryConcern",
@@ -72,7 +76,7 @@ CONTEXT_AND_PUBLICATION = {"concernHasStakeholder", "concernFramedByViewpoint", 
                            "configuredProductConfiguredByOneConfiguration", "publishedViewFramesConcern",
                            "publishedViewExposesContent", "incrementHasBaselineDecision",
                            "baselineDecisionStatesDisposition", "openGapStatesDisposition",
-                           "applicablePhaseContentPublished"}
+                           "applicablePhaseContentPublished", "concernAnsweredInItsDomain"}
 
 
 def _named(scenario, name: str) -> dict:
@@ -121,7 +125,7 @@ def test_the_charter_declares_the_workflow_read_into_one_contract() -> None:
     assert method.available, method.problems or method.reason
     assert not any(b["ontology_class"] in {"IncrementWorkflow", "MethodCheck"} for b in scenario.builder.bindings)
     obligations = method.contract.obligations
-    assert len(obligations) == 56
+    assert len(obligations) == 61
     assert [o.obligation_id for o in obligations][:2] == ["incrementHasIdentifier", "incrementHasCharter"]
     by_id = {o.obligation_id: o for o in obligations}
     assert by_id["needHasValidationScenario"].predicate == "hasValidationScenario"

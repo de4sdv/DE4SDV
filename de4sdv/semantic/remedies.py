@@ -60,6 +60,8 @@ from .model_edges import DEFINITION_END_FAMILIES, END_FAMILIES
 from de4sdv.sysml_api.qualified_names import escape_name
 
 from .relation_checks import (
+    COMPUTE_NODE,
+    EE_REALIZATION_SUFFIX,
     NEXT_ACTION_PLACEHOLDER,
     OWNER_PLACEHOLDER,
     REASON_PLACEHOLDER,
@@ -68,6 +70,8 @@ from .relation_checks import (
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
+    SOFTWARE_REALIZATION_SUFFIX,
+    SOFTWARE_TO_NODE_ASSIGNMENT,
     SAF_CATALOGUE,
     MethodSideInput,
     mapping_records,
@@ -917,6 +921,10 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "populationMember": lambda request: _population_member(request),
     "signalMappingRecorded": lambda request: _signal_mapping_recorded(request),
     "semanticSourceNamed": lambda request: _semantic_source_named(request),
+    "computeNodeDeclaredInEERealization": lambda request: _compute_node_declared_in_ee_realization(request),
+    "computeNodeDeclaredOnce": lambda request: _compute_node_declared_once(request),
+    "softwareToNodeAssignmentValid": lambda request: _software_to_node_assignment_valid(request),
+    "computeNodeSoftwareAssignment": lambda request: _compute_node_software_assignment(request),
     "framedByViewpoint": _framed_by_increment_view,
     "contextSystemOfInterest": lambda request: _context_system_of_interest(request),
     "storySubjectBound": lambda request: _story_subject_bound(request),
@@ -1751,3 +1759,143 @@ def _disposition_stated(request: _Request) -> Remedy:
         return lines.remedy(f"state the disposition of {view.label(request.subject)}")
     lines.declarations.append(_declaration(lines, [line], name=_subject_name(request)))
     return lines.remedy(f"declare {_parameter_phrase(request)} with its disposition {_where(request)}".rstrip())
+
+
+# ---------------------------------------------------------------------------
+# Phase-8 compute-node placement and software-to-node assignment (#554)
+# ---------------------------------------------------------------------------
+
+
+def _compute_node_declared_in_ee_realization(request: _Request) -> Remedy:
+    view = request.view
+    node_kernel = _kernel(view, COMPUTE_NODE)
+    if node_kernel is None:
+        return _method_side(f"{COMPUTE_NODE} has no validated kernel binding at this revision")(request)
+    lines = _lines(request)
+    if request.subject is None:
+        typed = lines.type(node_kernel, _SPECIALIZING)
+        lines.declarations.append(f"part def <ComputeNodeName> :> {typed};")
+        lines.declarations.append("part <computeNodeName> : <ComputeNodeName>;")
+        lines.notes.append(
+            f"Declare compute nodes in a {EE_REALIZATION_SUFFIX} package; in a {SOFTWARE_REALIZATION_SUFFIX} "
+            f"package, import the E/E package or node to refer to it and assign software with "
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT}."
+        )
+        return lines.remedy(
+            f"declare each compute node in an E/E realization package (whose name ends in {EE_REALIZATION_SUFFIX}), "
+            f"never in a software realization ({SOFTWARE_REALIZATION_SUFFIX})"
+        )
+    target = view.label(request.subject)
+    top = view.top_package(request.subject)
+    pkg = view.index.name_of(top) if top else "its current package"
+    lines.notes.append(
+        f"An ECU or controller that software runs on is declared once in a {EE_REALIZATION_SUFFIX} package; "
+        f"a {SOFTWARE_REALIZATION_SUFFIX} package imports it to refer to it and uses {SOFTWARE_TO_NODE_ASSIGNMENT} "
+        "to assign software to it."
+    )
+    return lines.remedy(
+        f"move {target} from {pkg} into an E/E realization package (ending in {EE_REALIZATION_SUFFIX}), "
+        "or remove it and import the E/E realization's compute node instead"
+    )
+
+
+def _compute_node_declared_once(request: _Request) -> Remedy:
+    from .method_checks import duplicate_compute_nodes
+
+    view = request.view
+    node_kernel = _kernel(view, COMPUTE_NODE)
+    if node_kernel is None:
+        return _method_side(f"{COMPUTE_NODE} has no validated kernel binding at this revision")(request)
+    lines = _lines(request)
+    if request.subject is None:
+        typed = lines.type(node_kernel, _SPECIALIZING)
+        lines.declarations.append(f"part def <ComputeNodeName> :> {typed};")
+        lines.declarations.append("part <computeNodeName> : <ComputeNodeName>;")
+        lines.notes.append(
+            f"Each compute node is declared once in a {EE_REALIZATION_SUFFIX} package; software realizations "
+            "import it instead of declaring it again."
+        )
+        return lines.remedy(
+            f"declare each compute node once in a {EE_REALIZATION_SUFFIX} package and import it wherever software "
+            "realizations refer to it"
+        )
+    target = view.label(request.subject)
+    if request.scope is not None:
+        try:
+            duplicates = duplicate_compute_nodes(view, request.scope, request.subject)
+        except MethodSideInput as missing:
+            return _method_side(missing.detail)(request)
+        if duplicates:
+            others = ", ".join(view.label(other) for other, _why in duplicates)
+            lines.notes.append(f"Colliding declaration(s): {others}.")
+    lines.notes.append(
+        f"Keep the single E/E declaration in a {EE_REALIZATION_SUFFIX} package and import it from software "
+        "realizations."
+    )
+    return lines.remedy(f"keep one declaration of the compute node and remove the duplicate {target}")
+
+
+def _software_to_node_assignment_valid(request: _Request) -> Remedy:
+    view = request.view
+    assign_kernel = _kernel(view, SOFTWARE_TO_NODE_ASSIGNMENT)
+    node_kernel = _kernel(view, COMPUTE_NODE)
+    if assign_kernel is None or node_kernel is None:
+        return _method_side(
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT} or {COMPUTE_NODE} has no validated kernel binding at this revision"
+        )(request)
+    lines = _lines(request)
+    assign_ref = lines.type(assign_kernel, _SPECIALIZING)
+    lines.declarations.append(
+        f"allocation <name> : {assign_ref} allocate <physicalElement> to <computeNode>;"
+    )
+    physical_kernel = _kernel(view, "PhysicalElement")
+    if physical_kernel is not None:
+        lines.notes.append(
+            f"<physicalElement> is a usage of {lines.type(physical_kernel, _SPECIALIZING)} (or a specialization); "
+            f"<computeNode> is a distinct usage of {lines.type(node_kernel, _SPECIALIZING)} declared in a "
+            f"{EE_REALIZATION_SUFFIX} package."
+        )
+    lines.notes.append(
+        "Records software-to-node placement structure only; claims no deployment, execution or runtime behavior."
+    )
+    where = _where(request)
+    if request.subject is not None:
+        return lines.remedy(
+            f"repair {view.label(request.subject)} so its source is a physical/software element and its target "
+            f"is a compute node declared in a {EE_REALIZATION_SUFFIX} package"
+        )
+    return lines.remedy(
+        f"assign software to an E/E compute node{' ' + where if where else ''} using {SOFTWARE_TO_NODE_ASSIGNMENT}"
+    )
+
+
+def _compute_node_software_assignment(request: _Request) -> Remedy:
+    view = request.view
+    assign_kernel = _kernel(view, SOFTWARE_TO_NODE_ASSIGNMENT)
+    if assign_kernel is None:
+        return _method_side(f"{SOFTWARE_TO_NODE_ASSIGNMENT} has no validated kernel binding at this revision")(request)
+    lines = _lines(request)
+    assign_ref = lines.type(assign_kernel, _SPECIALIZING)
+    target = view.label(request.subject) if request.subject is not None else "<computeNode>"
+    lines.declarations.append(
+        f"allocation <name> : {assign_ref} allocate <physicalElement> to {target};"
+    )
+    physical_kernel = _kernel(view, "PhysicalElement")
+    if physical_kernel is not None:
+        lines.notes.append(
+            f"<physicalElement> is a usage of {lines.type(physical_kernel, _SPECIALIZING)} (or a specialization)."
+        )
+    lines.notes.append(
+        "An import only lets a software realization refer to the compute node ('can refer to'); only a "
+        f"{SOFTWARE_TO_NODE_ASSIGNMENT} assigns software to it ('is assigned to'). Leaving a compute node without "
+        "assigned software is allowed when no software of this increment runs on it: the check is advisory."
+    )
+    if request.subject is not None:
+        return lines.remedy(
+            f"assign software to {target} with a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation "
+            f"{_where(request) or 'in a package of the increment'}"
+        )
+    return lines.remedy(
+        f"assign software to a compute node with a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation, "
+        f"{_where(request) or 'in a package of the increment'}"
+    )

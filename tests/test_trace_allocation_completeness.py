@@ -147,7 +147,11 @@ PAIRS = {
     "PartialLogicalToPhysicalSoftwareRealization": (LOGICAL, PHYSICAL),
     "SimulationLogicalToPhysicalRealization": (LOGICAL, PHYSICAL),
 }
-EXCLUDED_ALLOCATION_DEFS = {"SystemToSoftwareSignalMappingCandidate", "LogicalToPhysicalItemRealization"}
+EXCLUDED_ALLOCATION_DEFS = {
+    "SystemToSoftwareSignalMappingCandidate",
+    "LogicalToPhysicalItemRealization",
+    "SoftwareToNodeAssignment",
+}
 # Allocation file -> (files searched for endpoint heads, expected counts by pair,
 # expected excluded-definition counts, end pair of untyped allocations or None).
 # This table must name EVERY model file that contains a native allocation:
@@ -503,8 +507,19 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
         "declaration": f"connection def {DERIVATION_CONNECTION}"}
     classes = {entry["declaration"].split()[-1] for entry in contract["classes"].values()
                if entry["file"].endswith(TRACE_VOCABULARY.name)}
+    phase8_compute_node_defs = {
+        "ComputeNodeAllocationElement": "part def ComputeNodeAllocationElement",
+        "SoftwareToNodeAssignment": "allocation def SoftwareToNodeAssignment",
+    }
+    for identity, declaration in phase8_compute_node_defs.items():
+        assert model_contract().classes[identity]["kernel"] == {
+            "file": TRACE_VOCABULARY.relative_to(ROOT).as_posix(),
+            "declaration": declaration,
+        }
     records = {"TraceRelationRecord", "RetiredRelationRecord", "TraceVocabularyVersionRecord"}
-    assert set(re.findall(r"\bdef\s+(\w+)", code)) == carriers | {DERIVATION_CONNECTION} | classes | records
+    assert set(re.findall(r"\bdef\s+(\w+)", code)) == (
+        carriers | {DERIVATION_CONNECTION} | classes | set(phase8_compute_node_defs) | records
+    )
     assert not re.search(r"\b(?:connection|allocation|interface|flow)\s+(?!def\b)\w+", code), "carrier usage in kernel"
 
 

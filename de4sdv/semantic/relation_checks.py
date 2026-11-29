@@ -468,6 +468,13 @@ SIGNAL_MAPPING = "SystemToSoftwareSignalMappingCandidate"
 SIGNAL_MAPPING_RECORD = "LogicalToSoftwareSignalMappingRecord"
 #: The kernel's disposition of a mapping record.
 SIGNAL_MAPPING_DISPOSITION = "SignalMappingDisposition"
+#: The kernel's phase-8 compute node (ECU/controller) allocation-end class.
+COMPUTE_NODE = "ComputeNodeAllocationElement"
+#: The kernel's phase-8 typed allocation assigning a physical/software element to a compute node.
+SOFTWARE_TO_NODE_ASSIGNMENT = "SoftwareToNodeAssignment"
+#: Package-name suffixes telling phase-8 realization kinds apart (owner decisions of 2026-11-19 and 2026-11-28).
+EE_REALIZATION_SUFFIX = "PhysicalEERealization"
+SOFTWARE_REALIZATION_SUFFIX = "PhysicalSoftwareRealization"
 #: The VSS signal metadata of COVESA_VSS, read by identity: the loader of an export binds it by ADR 0011's
 #: file-mapped rule (metatype, declared name, serializer-recorded source document), never a check by name.
 VSS_SIGNAL_METADATA = "COVESA_VSS::MetadataDefinitions::VssSignalMetadata"
@@ -715,6 +722,209 @@ def mapping_records(view: ModelView, mapping: str) -> list[str]:
     """The kernel mapping records a signal mapping owns, in model order."""
     lineage = kernel_lineage(view, SIGNAL_MAPPING_RECORD)
     return [member for member in view.index.owned_members(mapping) if view.index.typed_by(member) & lineage]
+
+
+def software_to_node_assignments(view: ModelView) -> Mapping[str, tuple[tuple[str, ...], str]]:
+    """Software-to-node assignment allocation -> (its ends, problem): every allocation typed in the
+    lineage of the kernel's ``SoftwareToNodeAssignment``, read like any allocation (a chain end as
+    its last feature), once per corpus. Raises :class:`MethodSideInput` when that class has no
+    validated kernel binding."""
+    lineage = kernel_lineage(view, SOFTWARE_TO_NODE_ASSIGNMENT)
+
+    def build() -> Mapping[str, tuple[tuple[str, ...], str]]:
+        return MappingProxyType({allocation: found for allocation, found in sorted(allocation_ends(view).items())
+                                 if view.index.typed_by(allocation) & lineage})
+
+    return view.index.memo(("software-to-node-assignments", lineage), build)
+
+
+@dataclass(frozen=True)
+class _ImportRecord:
+    """Export-shaped KerML ``NamespaceImport`` or ``MembershipImport`` record."""
+
+    owner_ns: str
+    importer_top: str
+    import_id: str
+    kind: str
+    target: str
+    visibility: str
+    is_recursive: bool
+    is_import_all: bool
+    target_membership_visibility: str
+
+
+def _membership_visibility(view: ModelView, element_id_str: str) -> str:
+    """KerML ``Membership.visibility`` of ``element_id_str``'s owning membership (default ``public``)."""
+    element = view.index.by_id.get(element_id_str)
+    if not element:
+        return "public"
+    owning_rel_ids = reference_ids(element.get("owningRelationship"))
+    if not owning_rel_ids:
+        return "public"
+    membership = view.index.by_id.get(owning_rel_ids[0])
+    if not membership:
+        return "public"
+    return str(membership.get("visibility") or "public")
+
+
+def _import_records(view: ModelView) -> tuple[_ImportRecord, ...]:
+    """Every ``NamespaceImport`` and ``MembershipImport`` in the corpus, with KerML visibility and
+    ``isRecursive`` / ``isImportAll`` flags, once per corpus."""
+
+    def build() -> tuple[_ImportRecord, ...]:
+        index = view.index
+        records: list[_ImportRecord] = []
+        for imp_id in index.elements_of_type("NamespaceImport"):
+            element = index.element(imp_id)
+            importer = (reference_ids(element.get("owningRelatedElement"))
+                        or reference_ids(element.get("importOwningNamespace"))
+                        or reference_ids(element.get("owner")) or [None])[0]
+            importer_top = view.top_package(importer) if importer else None
+            if importer is None or importer_top is None:
+                continue
+            imp_vis = str(element.get("visibility") or "private")
+            is_recursive = bool(element.get("isRecursive"))
+            is_import_all = bool(element.get("isImportAll"))
+            for target_ns in reference_ids(element.get("importedNamespace")):
+                records.append(_ImportRecord(
+                    owner_ns=importer, importer_top=importer_top, import_id=imp_id,
+                    kind="NamespaceImport", target=target_ns, visibility=imp_vis,
+                    is_recursive=is_recursive, is_import_all=is_import_all,
+                    target_membership_visibility="public",
+                ))
+        for imp_id in index.elements_of_type("MembershipImport"):
+            element = index.element(imp_id)
+            importer = (reference_ids(element.get("owningRelatedElement"))
+                        or reference_ids(element.get("importOwningNamespace"))
+                        or reference_ids(element.get("owner")) or [None])[0]
+            importer_top = view.top_package(importer) if importer else None
+            if importer is None or importer_top is None:
+                continue
+            imp_vis = str(element.get("visibility") or "private")
+            is_recursive = bool(element.get("isRecursive"))
+            is_import_all = bool(element.get("isImportAll"))
+            for membership_id in reference_ids(element.get("importedMembership")):
+                membership = index.by_id.get(membership_id)
+                if not membership:
+                    continue
+                target_vis = str(membership.get("visibility") or "public")
+                for member in reference_ids(membership.get("memberElement")):
+                    records.append(_ImportRecord(
+                        owner_ns=importer, importer_top=importer_top, import_id=imp_id,
+                        kind="MembershipImport", target=member, visibility=imp_vis,
+                        is_recursive=is_recursive, is_import_all=is_import_all,
+                        target_membership_visibility=target_vis,
+                    ))
+        return tuple(records)
+
+    return view.index.memo("package-import-records", build)
+
+
+def compute_node_imports(view: ModelView, node_id: str) -> list[tuple[str, str, str]]:
+    """``(importing_top_package, import_element_id, import_kind)`` for imports from another top-level
+    package that make ``node_id`` visible ("can refer to") per KerML ``Import`` semantics:
+    a ``NamespaceImport`` of a namespace exposing ``node_id`` (directly or via transitive
+    ``public import`` re-export), or a ``MembershipImport`` of ``node_id`` or an exposing namespace.
+    Respects ``Membership.visibility`` (default ``public``), ``Import.visibility`` (default
+    ``private``; only ``public`` re-exports transitively unless the outer import sets
+    ``isImportAll``), and never treats importing a defining classifier as importing a usage.
+    Visibility only; never software assignment."""
+    node_top = view.top_package(node_id)
+    node_public = _membership_visibility(view, node_id) == "public"
+    public_exposed: set[str] = set()
+    all_exposed: set[str] = set()
+    chain_public = node_public
+    current, seen = view.index.owner_of(node_id), {node_id}
+    while current and current not in seen:
+        all_exposed.add(current)
+        if chain_public:
+            public_exposed.add(current)
+        seen.add(current)
+        chain_public = chain_public and (_membership_visibility(view, current) == "public")
+        current = view.index.owner_of(current)
+
+    records = _import_records(view)
+    found: list[tuple[str, str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    changed = True
+    while changed:
+        changed = False
+        for rec in records:
+            exposed = all_exposed if rec.is_import_all else public_exposed
+            if rec.kind == "NamespaceImport":
+                matched = rec.target in exposed
+            else:
+                target_vis_ok = rec.is_import_all or rec.target_membership_visibility == "public"
+                matched = (
+                    (rec.target == node_id and target_vis_ok and (rec.is_import_all or node_public))
+                    or (rec.target in exposed and target_vis_ok)
+                )
+            if not matched:
+                continue
+            if rec.importer_top != node_top and (rec.importer_top, rec.import_id) not in seen_pairs:
+                seen_pairs.add((rec.importer_top, rec.import_id))
+                found.append((rec.importer_top, rec.import_id, rec.kind))
+            if rec.owner_ns not in all_exposed:
+                all_exposed.add(rec.owner_ns)
+                changed = True
+            if rec.visibility == "public" and rec.owner_ns not in public_exposed:
+                public_exposed.add(rec.owner_ns)
+                changed = True
+    return sorted(found, key=lambda item: (element_name(view, item[0]), item[1]))
+
+
+def compute_node_assignments(view: ModelView, node_id: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """``((source_physical_element, assignment_allocation), ...)`` of valid ``SoftwareToNodeAssignment``
+    allocations targeting ``node_id`` ("is assigned to"), and unreadable assignment problems. Raises
+    :class:`MethodSideInput` when a required kernel class has no validated binding."""
+    assignments = software_to_node_assignments(view)
+    hops: list[tuple[str, str]] = []
+    problems: list[str] = []
+    for allocation, (ends, problem) in sorted(assignments.items()):
+        if problem:
+            problems.append(f"{element_name(view, allocation)}: {problem}")
+            continue
+        if len(ends) != 2:
+            if node_id in ends:
+                problems.append(f"{element_name(view, allocation)}: {len(ends)} ends, a binary assignment has 2")
+            continue
+        source, target = ends
+        if target != node_id or source == target:
+            continue
+        if in_class(view, source, "PhysicalElement") and in_class(view, target, COMPUTE_NODE):
+            if source not in (s for s, _a in hops):
+                hops.append((source, allocation))
+    return hops, problems
+
+
+def compute_node_near_misses(view: ModelView, node_id: str) -> tuple[str, ...]:
+    """Allocations without ``SoftwareToNodeAssignment`` typing and plain dependencies between a
+    ``PhysicalElement`` and ``node_id`` that do not count as software-to-node assignment."""
+    typed_assignments = set(software_to_node_assignments(view))
+    untyped_allocs = 0
+    for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
+        if problem or len(ends) != 2 or allocation in typed_assignments:
+            continue
+        source, target = ends
+        if target == node_id and source != target and in_class(view, source, "PhysicalElement"):
+            untyped_allocs += 1
+    deps = 0
+    for dependency in view.index.elements_of_type("Dependency"):
+        element = view.index.by_id[dependency]
+        sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
+        targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
+        if node_id in targets and any(s != node_id and in_class(view, s, "PhysicalElement") for s in sources):
+            deps += 1
+        elif node_id in sources and any(t != node_id and in_class(view, t, "PhysicalElement") for t in targets):
+            deps += 1
+    notes: list[str] = []
+    if untyped_allocs:
+        notes.append(f"{untyped_allocs} untyped or differently typed allocation(s) to it do not count; "
+                     f"only a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation does")
+    if deps:
+        notes.append(f"{deps} plain dependency(ies) with it do not count; "
+                     f"only a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation does")
+    return tuple(notes)
 
 
 def vss_signal_paths(view: ModelView) -> Mapping[str, tuple[str, ...]]:
