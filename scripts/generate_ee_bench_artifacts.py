@@ -1,36 +1,45 @@
 #!/usr/bin/env python3
-"""Generate INC-EE-001 virtual E/E bench manifests and case catalogue from SysML v2.
+"""Project INC-EE-001 virtual E/E bench runtime manifests and case catalogue from SysML v2.
 
 Makes the SysML v2 model (``DE4SDV_EEArchitectureVerificationEvidence``,
 ``DE4SDV_EEArchitecturePhysicalEERealization``,
 ``DE4SDV_EEArchitectureVariabilityConfiguration``,
 ``DE4SDV_EEArchitectureNeedsRequirements``, and
-``DE4SDV_EEArchitectureFraming``) the single authoritative source of truth for:
+``DE4SDV_EEArchitectureFraming``) the single authoritative source of truth for
+runtime configuration — with **zero** generated YAML or JSON copies committed
+under ``implementation/ee-architecture-bench/``.
 
-- ``implementation/ee-architecture-bench/config/topology.json``
-- ``implementation/ee-architecture-bench/config/vxedge/vehicle.yaml``
-- ``implementation/ee-architecture-bench/config/vxedge/parts.yaml``
-- ``implementation/ee-architecture-bench/config/mw_com_config_replayer.json``
-- ``implementation/ee-architecture-bench/config/mw_com_config_central_net.json``
-- ``implementation/ee-architecture-bench/evaluators/ee_case_catalogue.json``
+Offline evaluators, planners, and tests consume the projected Python structures
+directly in memory (``build_topology_dict``, ``build_case_catalogue_dict``,
+``render_runtime_artifacts``). Build and live-run scripts materialize ephemeral
+files on demand into a session directory via ``--out-dir <dir>``:
+
+- ``<dir>/config/topology.json``
+- ``<dir>/config/vxedge/vehicle.yaml``
+- ``<dir>/config/vxedge/parts.yaml``
+- ``<dir>/config/mw_com_config_replayer.json``
+- ``<dir>/config/mw_com_config_central_net.json``
+- ``<dir>/evaluators/ee_case_catalogue.json``
 
 The SysML extraction is lexical and fails closed: comments, ``doc`` bodies and
 other non-code prose are stripped before structural matching, every referenced
 System 1 compute node and link is verified against
 ``DE4SDV_EEArchitecturePhysicalEERealization::EEVehicleNetworkPhysicalSystem``,
-and missing, duplicate, or malformed declarations raise ``GenerationError``.
+every ``vxedge`` deployment attribute is extracted from SysML (zero hardcoded
+role/zone mapping tables in Python), and ``--verify`` fails closed if any stray
+``.yaml``/``.yml``/``.json`` file exists under ``implementation/ee-architecture-bench/``.
 SysIDE remains the semantic validation authority on the model.
 
 Usage::
 
-    python3 scripts/generate_ee_bench_artifacts.py --write
-    python3 scripts/generate_ee_bench_artifacts.py --check
+    python3 scripts/generate_ee_bench_artifacts.py --verify
+    python3 scripts/generate_ee_bench_artifacts.py --out-dir /tmp/ee-session/generated
 """
 
 from __future__ import annotations
 
 import argparse
-import difflib
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -77,11 +86,21 @@ SCORE_BINDING_ORDER = (
 
 CONFIG_ROLE_ORDER = (
     "payloadLayoutConfigRole",
-    "topologyConfigRole",
-    "vehicleManifestConfigRole",
-    "partsManifestConfigRole",
-    "scoreReplayerConfigRole",
-    "scoreCentralNetConfigRole",
+    "deploymentModelConfigRole",
+    "physicalRealizationConfigRole",
+    "variabilityConfigRole",
+    "requirementsModelConfigRole",
+    "framingModelConfigRole",
+    "projectionSerializerConfigRole",
+)
+
+RUNTIME_ARTIFACT_KEYS: tuple[str, ...] = (
+    "config/topology.json",
+    "config/vxedge/vehicle.yaml",
+    "config/vxedge/parts.yaml",
+    "config/mw_com_config_replayer.json",
+    "config/mw_com_config_central_net.json",
+    "evaluators/ee_case_catalogue.json",
 )
 
 
@@ -196,7 +215,6 @@ def _extract_string_list_attr(body: str, attr_name: str, *, context: str) -> lis
     if not raw:
         return []
     items = re.findall(r'"((?:[^"\\]|\\.)*)"', raw)
-    # Fail closed if non-whitespace/comma characters remain outside string literals.
     remainder = re.sub(r'"(?:[^"\\]|\\.)*"', "", raw)
     remainder = re.sub(r"[\s,]+", "", remainder)
     if remainder:
@@ -346,7 +364,7 @@ def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dic
 
 
 def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
-    """Read and cross-check all INC-EE-001 SysML model facts needed for bench generation."""
+    """Read and cross-check all INC-EE-001 SysML model facts needed for bench projection."""
     framing_code = strip_comments_and_docs((repo_root / FRAMING_PATH).read_text(encoding="utf-8"))
     needs_code = strip_comments_and_docs((repo_root / NEEDS_PATH).read_text(encoding="utf-8"))
     physical_code = strip_comments_and_docs((repo_root / PHYSICAL_EE_PATH).read_text(encoding="utf-8"))
@@ -372,6 +390,9 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
         "apiVersion": _extract_string_attr(topo_body, "vxedgeApiVersion", context="eeBenchRuntimeTopology"),
         "version": _extract_string_attr(topo_body, "vxedgeVersion", context="eeBenchRuntimeTopology"),
         "vehicleName": _extract_string_attr(topo_body, "vehicleName", context="eeBenchRuntimeTopology"),
+        "vehicleClass": _extract_string_attr(topo_body, "vehicleClass", context="eeBenchRuntimeTopology"),
+        "vehicleSubtype": _extract_string_attr(topo_body, "vehicleSubtype", context="eeBenchRuntimeTopology"),
+        "baselineId": _extract_string_attr(topo_body, "baselineId", context="eeBenchRuntimeTopology"),
         "vehicleDescription": _extract_string_attr(topo_body, "vehicleDescription", context="eeBenchRuntimeTopology"),
         "ethernetBridge": _extract_string_attr(topo_body, "ethernetBridge", context="eeBenchRuntimeTopology"),
         "ethernetSubnet": _extract_string_attr(topo_body, "ethernetSubnet", context="eeBenchRuntimeTopology"),
@@ -394,14 +415,21 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
             raise GenerationError(f"Duplicate System 1 node deployment {sys1_node!r}")
         node_ids.add(sys1_node)
         ip_cidr = _extract_string_attr(body, "backboneIpCidr", context=part_name)
+        eth_port = _extract_string_attr(body, "ethernetPort", context=part_name)
         port = _extract_int_attr(body, "backbonePort", context=part_name)
+        if ip_cidr and not eth_port:
+            raise GenerationError(f"{part_name} declares backboneIpCidr without ethernetPort")
         nodes.append(
             {
                 "id": sys1_node,
                 "deviceId": _extract_string_attr(body, "deviceId", context=part_name),
                 "role": _extract_string_attr(body, "nodeRole", context=part_name),
+                "vxedgeRole": _extract_string_attr(body, "vxedgeRole", context=part_name),
+                "vxedgeZone": _extract_string_attr(body, "vxedgeZone", context=part_name),
+                "vxedgeFunctionId": _extract_string_attr(body, "vxedgeFunctionId", context=part_name),
                 "backend": _extract_string_attr(body, "backend", context=part_name),
                 "networkSlice": _extract_string_attr(body, "networkSlice", context=part_name),
+                "ethernetPort": eth_port if eth_port else None,
                 "backboneIp": ip_cidr if ip_cidr else None,
                 "backbonePort": port if port > 0 else None,
                 "canInterfaces": _extract_string_list_attr(body, "canInterfaces", context=part_name),
@@ -544,7 +572,7 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
     }
 
 
-def _render_topology_json(snapshot: dict[str, Any]) -> str:
+def _build_topology_doc(snapshot: dict[str, Any]) -> dict[str, Any]:
     central_score = next(
         b for b in snapshot["scoreBindings"] if b["configRole"] == "central_network_subscriber"
     )
@@ -554,6 +582,10 @@ def _render_topology_json(snapshot: dict[str, Any]) -> str:
             "id": node["id"],
             "role": node["role"],
             "deviceId": node["deviceId"],
+            "vxedgeRole": node["vxedgeRole"],
+            "vxedgeZone": node["vxedgeZone"],
+            "vxedgeFunctionId": node["vxedgeFunctionId"],
+            "ethernetPort": node["ethernetPort"],
             "backboneIp": node["backboneIp"],
             "backbonePort": node["backbonePort"],
             "canInterfaces": node["canInterfaces"],
@@ -563,9 +595,8 @@ def _render_topology_json(snapshot: dict[str, Any]) -> str:
             entry["scoreInstanceSpecifier"] = central_score["instanceSpecifier"]
         topo_nodes.append(entry)
 
-    topo_links = []
-    for link in snapshot["links"]:
-        entry = {
+    topo_links = [
+        {
             "id": link["id"],
             "kind": link["kind"],
             "protocol": link["protocol"],
@@ -573,12 +604,13 @@ def _render_topology_json(snapshot: dict[str, Any]) -> str:
             "payloadBytes": link["payloadBytes"],
             "endpoints": link["endpoints"],
         }
-        topo_links.append(entry)
+        for link in snapshot["links"]
+    ]
 
-    doc = {
+    return {
         "schema": "de4sdv.ee_architecture_topology.v1",
         "generatedFrom": EVIDENCE_PATH,
-        "regenerateCommand": "python3 scripts/generate_ee_bench_artifacts.py --write",
+        "materializeCommand": "python3 scripts/generate_ee_bench_artifacts.py --out-dir <dir>",
         "increment": snapshot["increment"],
         "configurationIdentity": snapshot["configurationIdentity"],
         "scoreRuntime": {
@@ -593,15 +625,35 @@ def _render_topology_json(snapshot: dict[str, Any]) -> str:
         "links": topo_links,
         "routes": snapshot["routes"],
     }
-    return json.dumps(doc, indent=2) + "\n"
 
 
-VXEDGE_ROLE_AND_ZONE: dict[str, tuple[str, str]] = {
-    "central_computer": ("hpc", "central"),
-    "actuation_zone_controller": ("zone-controller", "front-left"),
-    "other_zone_controller": ("zone-controller", "rear-left"),
-    "actuation_ecu": ("ecu", "front-right"),
-}
+def _build_case_catalogue_doc(snapshot: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": "de4sdv.ee.case-catalogue.v1",
+        "generatedFrom": [FRAMING_PATH, NEEDS_PATH, CONFIG_PATH, EVIDENCE_PATH],
+        "materializeCommand": "python3 scripts/generate_ee_bench_artifacts.py --out-dir <dir>",
+        "increment": snapshot["increment"],
+        "configurationIdentity": snapshot["configurationIdentity"],
+        "scenarios": snapshot["scenarioLiterals"],
+        "routes": snapshot["routeLiterals"],
+        "outcomes": snapshot["outcomeLiterals"],
+        "verdictMap": snapshot["verdictMap"],
+        "cases": snapshot["verificationCases"],
+    }
+
+
+def build_topology_dict(repo_root: Path = ROOT) -> dict[str, Any]:
+    """Project the dual-route topology dictionary directly in memory from SysML v2."""
+    return _build_topology_doc(extract_model_snapshot(repo_root))
+
+
+def build_case_catalogue_dict(repo_root: Path = ROOT) -> dict[str, Any]:
+    """Project the VC-EE-001..VC-EE-010 case catalogue dictionary directly in memory from SysML v2."""
+    return _build_case_catalogue_doc(extract_model_snapshot(repo_root))
+
+
+def _render_topology_json(snapshot: dict[str, Any]) -> str:
+    return json.dumps(_build_topology_doc(snapshot), indent=2) + "\n"
 
 
 def _render_vxedge_vehicle_yaml(snapshot: dict[str, Any]) -> str:
@@ -612,12 +664,10 @@ def _render_vxedge_vehicle_yaml(snapshot: dict[str, Any]) -> str:
     links: list[dict[str, Any]] = []
 
     for node in snapshot["nodes"]:
-        role = node["role"]
-        if role not in VXEDGE_ROLE_AND_ZONE:
-            raise GenerationError(f"Unsupported nodeRole for vxedge manifest: {role!r}")
-        vx_role, vx_zone = VXEDGE_ROLE_AND_ZONE[role]
         dev_id = node["deviceId"]
-        fn_id = f"fn-{dev_id}"
+        vx_role = node["vxedgeRole"]
+        vx_zone = node["vxedgeZone"]
+        fn_id = node["vxedgeFunctionId"]
         zones.setdefault(vx_zone, {})
         devices[dev_id] = {
             "role": vx_role,
@@ -626,13 +676,15 @@ def _render_vxedge_vehicle_yaml(snapshot: dict[str, Any]) -> str:
         }
         functions[fn_id] = {"deployed_on": dev_id}
         if node["backboneIp"]:
+            if not node["ethernetPort"]:
+                raise GenerationError(f"Node {dev_id!r} declares backboneIp without ethernetPort")
             links.append(
                 {
                     "id": f"link-{dev_id}",
                     "endpoints": [
                         {
                             "node": dev_id,
-                            "port": "eth0",
+                            "port": node["ethernetPort"],
                             "ip": node["backboneIp"],
                         }
                     ],
@@ -643,17 +695,17 @@ def _render_vxedge_vehicle_yaml(snapshot: dict[str, Any]) -> str:
     payload = {
         "kind": "vehicle",
         "id": vx["vehicleName"],
-        "class": "road",
-        "subtype": "car",
+        "class": vx["vehicleClass"],
+        "subtype": vx["vehicleSubtype"],
         "zones": zones,
         "devices": devices,
         "functions": functions,
         "links": links,
     }
     header = (
-        "# GENERATED FILE - DO NOT EDIT BY HAND.\n"
+        "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
         f"# Source: {EVIDENCE_PATH} (eeBenchRuntimeTopology)\n"
-        "# Regenerate: python3 scripts/generate_ee_bench_artifacts.py --write\n"
+        "# Materialize: python3 scripts/generate_ee_bench_artifacts.py --out-dir <dir>\n"
     )
     return header + yaml.safe_dump(payload, sort_keys=False, width=100)
 
@@ -664,7 +716,7 @@ def _render_vxedge_parts_yaml(snapshot: dict[str, Any]) -> str:
     part_order: list[str] = []
     for node in snapshot["nodes"]:
         pid = node["containerPartId"]
-        fn_id = f"fn-{node['deviceId']}"
+        fn_id = node["vxedgeFunctionId"]
         if pid not in parts_by_id:
             part_order.append(pid)
             parts_by_id[pid] = {
@@ -682,13 +734,13 @@ def _render_vxedge_parts_yaml(snapshot: dict[str, Any]) -> str:
 
     payload = {
         "kind": "baseline",
-        "id": f"bl-{vx['vehicleName']}",
+        "id": vx["baselineId"],
         "parts": [parts_by_id[pid] for pid in part_order],
     }
     header = (
-        "# GENERATED FILE - DO NOT EDIT BY HAND.\n"
+        "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
         f"# Source: {EVIDENCE_PATH} (eeBenchRuntimeTopology)\n"
-        "# Regenerate: python3 scripts/generate_ee_bench_artifacts.py --write\n"
+        "# Materialize: python3 scripts/generate_ee_bench_artifacts.py --out-dir <dir>\n"
     )
     return header + yaml.safe_dump(payload, sort_keys=False, width=100)
 
@@ -749,79 +801,138 @@ def _render_mw_com_config_json(binding: dict[str, Any]) -> str:
 
 
 def _render_case_catalogue_json(snapshot: dict[str, Any]) -> str:
-    doc = {
-        "schema": "de4sdv.ee.case-catalogue.v1",
-        "generatedFrom": [FRAMING_PATH, NEEDS_PATH, CONFIG_PATH, EVIDENCE_PATH],
-        "regenerateCommand": "python3 scripts/generate_ee_bench_artifacts.py --write",
-        "increment": snapshot["increment"],
-        "configurationIdentity": snapshot["configurationIdentity"],
-        "scenarios": snapshot["scenarioLiterals"],
-        "routes": snapshot["routeLiterals"],
-        "outcomes": snapshot["outcomeLiterals"],
-        "verdictMap": snapshot["verdictMap"],
-        "cases": snapshot["verificationCases"],
-    }
-    return json.dumps(doc, indent=2) + "\n"
+    return json.dumps(_build_case_catalogue_doc(snapshot), indent=2) + "\n"
 
 
-def render_all_artifacts(repo_root: Path = ROOT) -> dict[str, str]:
-    """Generate all bench manifests and catalogues as ``{repo_rel_path: content}``."""
+def render_runtime_artifacts(repo_root: Path = ROOT) -> dict[str, str]:
+    """Project all 6 ephemeral runtime files as ``{out_rel_path: content}``."""
     snapshot = extract_model_snapshot(repo_root)
     outputs: dict[str, str] = {
-        f"{BENCH_DIR}/config/topology.json": _render_topology_json(snapshot),
-        f"{BENCH_DIR}/config/vxedge/vehicle.yaml": _render_vxedge_vehicle_yaml(snapshot),
-        f"{BENCH_DIR}/config/vxedge/parts.yaml": _render_vxedge_parts_yaml(snapshot),
-        f"{BENCH_DIR}/evaluators/ee_case_catalogue.json": _render_case_catalogue_json(snapshot),
+        "config/topology.json": _render_topology_json(snapshot),
+        "config/vxedge/vehicle.yaml": _render_vxedge_vehicle_yaml(snapshot),
+        "config/vxedge/parts.yaml": _render_vxedge_parts_yaml(snapshot),
+        "evaluators/ee_case_catalogue.json": _render_case_catalogue_json(snapshot),
     }
     for binding in snapshot["scoreBindings"]:
-        outputs[f"{BENCH_DIR}/config/{binding['outputFilename']}"] = _render_mw_com_config_json(binding)
+        outputs[f"config/{binding['outputFilename']}"] = _render_mw_com_config_json(binding)
+    if set(outputs) != set(RUNTIME_ARTIFACT_KEYS):
+        raise GenerationError(
+            f"Projected runtime keys {sorted(outputs)} != expected {sorted(RUNTIME_ARTIFACT_KEYS)}"
+        )
     return outputs
+
+
+def write_runtime_artifacts(out_dir: Path, repo_root: Path = ROOT) -> dict[str, str]:
+    """Materialize all 6 runtime files into ``out_dir`` and return ``{rel_path: sha256}``."""
+    resolved_out = out_dir.resolve()
+    bench_abs = (repo_root / BENCH_DIR).resolve()
+    if resolved_out == bench_abs or bench_abs in resolved_out.parents:
+        raise GenerationError(
+            f"Refusing to materialize ephemeral runtime files inside {BENCH_DIR}: {resolved_out}"
+        )
+    outputs = render_runtime_artifacts(repo_root)
+    digests: dict[str, str] = {}
+    for rel, content in sorted(outputs.items()):
+        path = resolved_out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = content.encode("utf-8")
+        path.write_bytes(raw)
+        digests[rel] = hashlib.sha256(raw).hexdigest()
+    return digests
+
+
+def find_forbidden_committed_artifacts(repo_root: Path = ROOT) -> list[str]:
+    """Return any stray YAML/JSON files present under ``implementation/ee-architecture-bench``."""
+    bench_root = repo_root / BENCH_DIR
+    if not bench_root.is_dir():
+        return []
+    found: list[str] = []
+    for path in sorted(bench_root.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.suffix.lower() in {".yaml", ".yml", ".json"}:
+            found.append(str(path.relative_to(repo_root)))
+    return found
+
+
+def verify_sysml_projection(repo_root: Path = ROOT) -> dict[str, str]:
+    """Fail-closed check: SysML extracts cleanly, projects valid YAML/JSON, and zero copies sit in repo."""
+    snapshot = extract_model_snapshot(repo_root)
+    missing_roles = [
+        role["repoPath"]
+        for role in snapshot["configurationRoles"]
+        if not (repo_root / role["repoPath"]).is_file()
+    ]
+    if missing_roles:
+        raise GenerationError(f"Missing authoritative configurationRole file(s): {missing_roles}")
+
+    outputs = render_runtime_artifacts(repo_root)
+    # Parse every projected document and verify structural cross-references.
+    vehicle = yaml.safe_load(outputs["config/vxedge/vehicle.yaml"])
+    parts = yaml.safe_load(outputs["config/vxedge/parts.yaml"])
+    topo = json.loads(outputs["config/topology.json"])
+    catalogue = json.loads(outputs["evaluators/ee_case_catalogue.json"])
+    rep = json.loads(outputs["config/mw_com_config_replayer.json"])
+    sub = json.loads(outputs["config/mw_com_config_central_net.json"])
+
+    if vehicle["kind"] != "vehicle" or parts["kind"] != "baseline":
+        raise GenerationError("Projected vxedge manifests failed kind check")
+    for fn_id, fn_spec in vehicle["functions"].items():
+        if fn_spec["deployed_on"] not in vehicle["devices"]:
+            raise GenerationError(f"Function {fn_id!r} references unknown device {fn_spec['deployed_on']!r}")
+    for part in parts["parts"]:
+        for tid in part["target_ids"]:
+            if tid not in vehicle["functions"]:
+                raise GenerationError(f"Baseline part target_id {tid!r} missing from vehicle.yaml functions")
+    if rep["global"]["applicationID"] == sub["global"]["applicationID"]:
+        raise GenerationError("S-CORE replayer and central subscriber must have distinct applicationIDs")
+    if len(catalogue["cases"]) != 10 or len(topo["nodes"]) != 4 or len(topo["links"]) != 4:
+        raise GenerationError("Projected topology/catalogue cardinality mismatch")
+
+    stray = find_forbidden_committed_artifacts(repo_root)
+    if stray:
+        raise GenerationError(
+            f"Forbidden generated YAML/JSON file(s) found under {BENCH_DIR}: {stray}. "
+            "SysML v2 is the sole committed source of truth; materialize ephemerally via --out-dir."
+        )
+
+    return {
+        rel: hashlib.sha256(content.encode("utf-8")).hexdigest()
+        for rel, content in sorted(outputs.items())
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="Write all generated bench artifacts")
-    mode.add_argument("--check", action="store_true", help="Fail if any tracked artifact drifts from SysML")
+    mode.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify SysML extraction, in-memory projection, and absence of committed YAML/JSON copies",
+    )
+    mode.add_argument(
+        "--out-dir",
+        type=Path,
+        help="Materialize all 6 ephemeral runtime manifests and case catalogue into this directory",
+    )
     parser.add_argument("--repo-root", type=Path, default=ROOT, help="Repository root override")
     args = parser.parse_args(argv)
 
-    outputs = render_all_artifacts(args.repo_root)
-    if args.write:
-        for rel, content in sorted(outputs.items()):
-            path = args.repo_root / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-            print(f"[write] {rel}")
-        return 0
-
-    drifted: list[str] = []
-    for rel, expected in sorted(outputs.items()):
-        path = args.repo_root / rel
-        if not path.is_file():
-            print(f"[drift] missing generated artifact: {rel}", file=sys.stderr)
-            drifted.append(rel)
-            continue
-        actual = path.read_text(encoding="utf-8")
-        if actual != expected:
-            print(f"[drift] {rel} differs from SysML model:", file=sys.stderr)
-            diff = difflib.unified_diff(
-                actual.splitlines(keepends=True),
-                expected.splitlines(keepends=True),
-                fromfile=f"a/{rel}",
-                tofile=f"b/{rel}",
+    try:
+        if args.verify:
+            digests = verify_sysml_projection(args.repo_root)
+            print(
+                f"Verified SysML projection for {len(digests)} ephemeral runtime artifact(s) "
+                f"(0 committed YAML/JSON copies under {BENCH_DIR})."
             )
-            sys.stderr.writelines(diff)
-            drifted.append(rel)
-    if drifted:
-        print(
-            f"\n{len(drifted)} generated artifact(s) out of sync with SysML. "
-            "Run: python3 scripts/generate_ee_bench_artifacts.py --write",
-            file=sys.stderr,
-        )
+            return 0
+        digests = write_runtime_artifacts(args.out_dir, args.repo_root)
+        for rel, sha in sorted(digests.items()):
+            print(f"[materialize] {rel} sha256={sha}")
+        return 0
+    except GenerationError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    print(f"All {len(outputs)} generated EE bench artifacts match SysML.")
-    return 0
 
 
 if __name__ == "__main__":

@@ -653,8 +653,9 @@ their subject to the vehicle network realization inside `EE-CONFIG-001`.
   S-CORE `mw::com` bindings, `REQ-EE-010` configuration roles and retained
   `INC-DRIVING-002` stream binding (`slowerAt30FirstRunEvidence`) inside
   SysML, referencing the Phase 8 System 1 nodes and links so bench YAML and
-  JSON manifests are generated from the model without drift. No run has
-  started and no verdict follows from this deployment specification.
+  JSON manifests are projected on demand from the model without committed
+  copies. No run has started and no verdict follows from this deployment
+  specification.
 
 One tree view (`eeArchitectureAssuranceView`, framing `eeRouteVerdictConcern`)
 shows the planned assurance structure before execution.

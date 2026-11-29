@@ -33,7 +33,12 @@ from typing import Any
 try:
     from evaluators.evaluate_ee_cases import evaluate_all_cases
     from runner.fault_schedule import CampaignRunSpec, build_canonical_campaign
-    from runner.run_ee_campaign import capture_git_identity, collect_config_digests
+    from runner.run_ee_campaign import (
+        TOPOLOGY_MODEL_KEY,
+        capture_git_identity,
+        collect_config_digests,
+        load_sysml_projector,
+    )
     from runner.wire_faults import (
         CMD_CAN_ID,
         FifoLinkFaultInjector,
@@ -49,7 +54,12 @@ except ImportError:
         sys.path.insert(0, str(BENCH_DIR))
     from evaluators.evaluate_ee_cases import evaluate_all_cases  # type: ignore[no-redef]
     from runner.fault_schedule import CampaignRunSpec, build_canonical_campaign  # type: ignore[no-redef]
-    from runner.run_ee_campaign import capture_git_identity, collect_config_digests  # type: ignore[no-redef]
+    from runner.run_ee_campaign import (  # type: ignore[no-redef]
+        TOPOLOGY_MODEL_KEY,
+        capture_git_identity,
+        collect_config_digests,
+        load_sysml_projector,
+    )
     from runner.wire_faults import (  # type: ignore[no-redef]
         CMD_CAN_ID,
         FifoLinkFaultInjector,
@@ -465,6 +475,7 @@ def run_single_case(
     exec_commit: str,
     git_diff_sha256: str,
     config_digests: dict[str, str],
+    generated_runtime_digests: dict[str, str],
     binary_digests: dict[str, str],
     runs_dir: Path,
     helper_path: Path,
@@ -519,7 +530,7 @@ def run_single_case(
 
     zone_build_hex = binary_digests["ee_zone_gw"][:16]
     act_build_hex = binary_digests["ee_actuation_ecu"][:16]
-    topo_cfg_hex = config_digests["config/topology.json"][:16]
+    topo_cfg_hex = config_digests[TOPOLOGY_MODEL_KEY][:16]
 
     T0 = s1_cmds[0]["issueSimS"]
     run_duration_s = (spec.command_count - 1) * 0.100 + 0.100  # 5.000 s (REQ-EE-009)
@@ -985,6 +996,7 @@ def run_single_case(
             "actuationConfigPrefix": id_ready_ev.get("actuation_config") if id_ready_ev else None,
             "startupReadbackNodes": startup_nodes,
             "configDigests": config_digests,
+            "generatedRuntimeDigests": generated_runtime_digests,
             "binaryDigests": binary_digests,
             "externalSettings": external_settings,
             "reproducedByIndependentEngineer": False,
@@ -1039,11 +1051,16 @@ def run_live_campaign(
 ) -> int:
     """Execute the full 17-run Phase 5 Run set inside isolated rootless Podman containers."""
     bench_dir = repo_root / "implementation" / "ee-architecture-bench"
-    config_dir = bench_dir / "config"
+    generated_dir = session_dir / "generated"
+    config_dir = generated_dir / "config"
     runs_dir = session_dir / "runs"
     log_dir = session_dir / "logs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
+
+    projector = load_sysml_projector(repo_root)
+    projector.verify_sysml_projection(repo_root)
+    generated_runtime_digests = projector.write_runtime_artifacts(generated_dir, repo_root)
 
     exec_commit, git_diff_sha256 = capture_git_identity(repo_root)
     exec_tree = subprocess.check_output(
@@ -1060,7 +1077,7 @@ def run_live_campaign(
     (log_dir / "host_env.json").write_text(json.dumps(host_env, indent=2) + "\n", encoding="utf-8")
 
     s1_cmds = load_s1_commands(stream_bin, command_count)
-    config_digests = collect_config_digests(bench_dir)
+    config_digests = collect_config_digests(repo_root)
     binary_digests = {
         name: sha256_file(bin_dir / name)
         for name in ("ee_s1_replayer", "ee_central_net", "ee_zone_gw", "ee_actuation_ecu")
@@ -1084,6 +1101,7 @@ def run_live_campaign(
                 exec_commit=exec_commit,
                 git_diff_sha256=git_diff_sha256,
                 config_digests=config_digests,
+                generated_runtime_digests=generated_runtime_digests,
                 binary_digests=binary_digests,
                 runs_dir=runs_dir,
                 helper_path=helper_path,
@@ -1094,7 +1112,7 @@ def run_live_campaign(
         teardown_containers()
 
     end_utc = subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], text=True).strip()
-    topology = json.loads((config_dir / "topology.json").read_text(encoding="utf-8"))
+    topology = projector.build_topology_dict(repo_root)
 
     prelim = evaluate_all_cases(inspection=None, topology=topology, runs=records, require_full_run_set=True)
     prelim_summary = {
@@ -1120,6 +1138,7 @@ def run_live_campaign(
         "endUtc": end_utc,
         "s1StreamSha256": s1_stream_sha256,
         "configDigests": config_digests,
+        "generatedRuntimeDigests": generated_runtime_digests,
         "binaryDigests": binary_digests,
         "runCount": len(records),
         "preliminaryHostVerdicts": prelim_summary,

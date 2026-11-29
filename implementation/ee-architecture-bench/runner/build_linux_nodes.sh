@@ -41,12 +41,14 @@ echo "ACTUAL_TREE=${ACTUAL_TREE}"
 test "${ACTUAL_SHA}" = "${EXEC_COMMIT}"
 test -z "${DIRTY}"
 
-echo "=== 2. Verify SysML-generated bench artifacts (zero drift) ==="
-python3 "${REPO_DIR}/scripts/generate_ee_bench_artifacts.py" --check
+echo "=== 2. Verify pure-SysML projection (zero committed YAML/JSON copies) ==="
+python3 "${REPO_DIR}/scripts/generate_ee_bench_artifacts.py" --verify
 
-echo "=== 3. Verify vxedge manifest validate exits 0 ==="
+echo "=== 3. Materialize ephemeral runtime manifests & verify vxedge manifest validate exits 0 ==="
+GEN_DIR="${SESSION_DIR}/generated"
+python3 "${REPO_DIR}/scripts/generate_ee_bench_artifacts.py" --out-dir "${GEN_DIR}"
 vxedge --version
-vxedge manifest validate --manifest "${REPO_DIR}/implementation/ee-architecture-bench/config/vxedge" \
+vxedge manifest validate --manifest "${GEN_DIR}/config/vxedge" \
   > "${LOG_DIR}/vxedge_manifest_validate.log" 2>&1
 cat "${LOG_DIR}/vxedge_manifest_validate.log"
 

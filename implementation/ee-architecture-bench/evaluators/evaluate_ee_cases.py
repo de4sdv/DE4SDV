@@ -14,9 +14,7 @@ all active links including eeEthernetBackbone) is present.
 
 from __future__ import annotations
 
-import json
 import math
-from pathlib import Path
 from typing import Any
 
 try:
@@ -25,6 +23,8 @@ try:
         EEVehicleNetworkEvidenceOutcome as Outcome,
         EEVehicleNetworkRouteIdentity as Route,
         EEVehicleNetworkScenarioIdentity as Scenario,
+        REPO_ROOT,
+        load_sysml_projector,
         make_result,
     )
 except ImportError:
@@ -33,23 +33,30 @@ except ImportError:
         EEVehicleNetworkEvidenceOutcome as Outcome,
         EEVehicleNetworkRouteIdentity as Route,
         EEVehicleNetworkScenarioIdentity as Scenario,
+        REPO_ROOT,
+        load_sysml_projector,
         make_result,
     )
 
-_BENCH_ROOT = Path(__file__).resolve().parents[1]
-_TOPOLOGY = json.loads((_BENCH_ROOT / "config" / "topology.json").read_text(encoding="utf-8"))
+_PROJECTOR = load_sysml_projector(REPO_ROOT)
+_TOPOLOGY = _PROJECTOR.build_topology_dict(REPO_ROOT)
 
 ROUTE_ELEMENTS: dict[str, set[str]] = {
     route_name: set(hops) for route_name, hops in _TOPOLOGY["routes"].items()
 }
 
-# All 6 REQ-EE-010 Phase 8/10 configuration roles projected from SysML
-# (5 config/* manifests plus contracts/include/de4sdv/ee_bench/driving_command.h).
+# Authoritative SysML deployment model file whose SHA-256 prefix is read back by
+# ee_zone_gw and ee_actuation_ecu at startup (REQ-EE-010).
+TOPOLOGY_MODEL_KEY: str = _PROJECTOR.EVIDENCE_PATH
+
+# All 7 authoritative REQ-EE-010 source-of-truth configuration roles declared in
+# SysML (5 EE SysML model files + driving_command.h + runtime projection serializer).
 REQUIRED_CONFIG_KEYS: set[str] = {
-    entry["repoPath"].removeprefix("implementation/ee-architecture-bench/")
-    for entry in _TOPOLOGY["configurationRoles"]
-    if entry["repoPath"].startswith("implementation/ee-architecture-bench/")
+    entry["repoPath"] for entry in _TOPOLOGY["configurationRoles"]
 }
+
+# All 6 ephemeral runtime files materialized on demand into <session_dir>/generated/.
+REQUIRED_RUNTIME_PROJECTION_KEYS: set[str] = set(_PROJECTOR.RUNTIME_ARTIFACT_KEYS)
 
 # Complete 17-run Phase 5 Run set: (route, scenario, faultKind, targetLink).
 REQUIRED_ACTIVE_FAULT_LINKS: tuple[tuple[str, str], ...] = (
@@ -777,14 +784,33 @@ def evaluate_vc_ee_010(
         cfg_hashes = id_rec.get("configDigests", {})
         if not isinstance(cfg_hashes, dict) or not REQUIRED_CONFIG_KEYS.issubset(cfg_hashes.keys()):
             missing_keys = sorted(REQUIRED_CONFIG_KEYS - set(cfg_hashes.keys())) if isinstance(cfg_hashes, dict) else sorted(REQUIRED_CONFIG_KEYS)
-            failures.append(f"{run['runIdentity']}: configDigests missing required Phase 8 files: {missing_keys}")
-        topo_prefix = cfg_hashes.get("config/topology.json", "")[:16] if isinstance(cfg_hashes, dict) else ""
+            failures.append(f"{run['runIdentity']}: configDigests missing required authoritative files: {missing_keys}")
+        topo_prefix = cfg_hashes.get(TOPOLOGY_MODEL_KEY, "")[:16] if isinstance(cfg_hashes, dict) else ""
         if topo_prefix:
             for cfg_field in ("zoneConfigPrefix", "actuationConfigPrefix"):
                 if id_rec.get(cfg_field) != topo_prefix:
                     failures.append(
-                        f"{run['runIdentity']}: {cfg_field}={id_rec.get(cfg_field)!r} != expected topology prefix {topo_prefix!r}"
+                        f"{run['runIdentity']}: {cfg_field}={id_rec.get(cfg_field)!r} != expected SysML topology prefix {topo_prefix!r}"
                     )
+        gen_hashes = id_rec.get("generatedRuntimeDigests", {})
+        if not isinstance(gen_hashes, dict) or not REQUIRED_RUNTIME_PROJECTION_KEYS.issubset(gen_hashes.keys()):
+            missing_gen = (
+                sorted(REQUIRED_RUNTIME_PROJECTION_KEYS - set(gen_hashes.keys()))
+                if isinstance(gen_hashes, dict)
+                else sorted(REQUIRED_RUNTIME_PROJECTION_KEYS)
+            )
+            failures.append(
+                f"{run['runIdentity']}: generatedRuntimeDigests missing projected runtime files: {missing_gen}"
+            )
+        else:
+            bad_gen = [
+                k for k in REQUIRED_RUNTIME_PROJECTION_KEYS
+                if not isinstance(gen_hashes.get(k), str) or len(gen_hashes[k]) != 64
+            ]
+            if bad_gen:
+                failures.append(
+                    f"{run['runIdentity']}: malformed generatedRuntimeDigests entries: {sorted(bad_gen)}"
+                )
         diff_sha = id_rec.get("gitDiffSha256", "")
         if not isinstance(diff_sha, str) or len(diff_sha) != 64:
             failures.append(f"{run['runIdentity']}: missing or malformed gitDiffSha256")

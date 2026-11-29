@@ -164,7 +164,7 @@ def test_fifo_injector_loss_repetition_and_link_down_semantics() -> None:
     assert len(dup) == 1 and dup[0][1] == "repetition_dup"
 
 
-def test_campaign_runner_dry_run_emits_17_run_plan_with_all_6_config_roles(
+def test_campaign_runner_dry_run_emits_17_run_plan_with_authoritative_and_projected_digests(
     tmp_path: Path,
 ) -> None:
     out_plan = tmp_path / "plan.json"
@@ -174,9 +174,13 @@ def test_campaign_runner_dry_run_emits_17_run_plan_with_all_6_config_roles(
     assert plan["increment"] == "INC-EE-001"
     assert plan["configurationIdentity"] == "EE-CONFIG-001"
     assert plan["runCount"] == 17
-    assert len(REQUIRED_CONFIG_FILES) == 6
-    assert "contracts/include/de4sdv/ee_bench/driving_command.h" in REQUIRED_CONFIG_FILES
+    assert len(REQUIRED_CONFIG_FILES) == 7
+    assert "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h" in REQUIRED_CONFIG_FILES
+    assert "textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml" in REQUIRED_CONFIG_FILES
+    assert "scripts/generate_ee_bench_artifacts.py" in REQUIRED_CONFIG_FILES
     assert set(plan["configDigests"]) == set(REQUIRED_CONFIG_FILES)
+    assert len(plan["generatedRuntimeDigests"]) == 6
+    assert "config/vxedge/vehicle.yaml" in plan["generatedRuntimeDigests"]
     assert plan["scoreOverlay"]["scoreCommunicationVersion"] == "0.6.0"
 
     # Without --dry-run or complete --live arguments, exits 2 (fail closed).

@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import copy
-import json
-from pathlib import Path
 from typing import Any
 
 import pytest
 
 from evaluators.evaluate_ee_cases import (
     REQUIRED_CONFIG_KEYS,
+    REQUIRED_RUNTIME_PROJECTION_KEYS,
+    TOPOLOGY_MODEL_KEY,
     evaluate_all_cases,
     evaluate_vc_ee_001,
     evaluate_vc_ee_002,
@@ -25,15 +25,17 @@ from evaluators.evaluate_ee_cases import (
 )
 from evaluators.verdict_schema import (
     EEVehicleNetworkEvidenceOutcome as Outcome,
+    REPO_ROOT,
+    load_sysml_projector,
     map_outcome_to_verdict,
 )
 from runner.fault_schedule import build_canonical_campaign
 
-BENCH_ROOT = Path(__file__).resolve().parents[1]
+_PROJECTOR = load_sysml_projector(REPO_ROOT)
 
 
 def _good_topology() -> dict[str, Any]:
-    return json.loads((BENCH_ROOT / "config" / "topology.json").read_text(encoding="utf-8"))
+    return _PROJECTOR.build_topology_dict(REPO_ROOT)
 
 
 def _good_inspection() -> dict[str, Any]:
@@ -117,6 +119,7 @@ def _make_nominal_run(
         }
 
     cfg_digests = {k: "a" * 64 for k in REQUIRED_CONFIG_KEYS}
+    gen_digests = {k: "b" * 64 for k in REQUIRED_RUNTIME_PROJECTION_KEYS}
     return {
         "runIdentity": run_id,
         "route": route,
@@ -130,9 +133,10 @@ def _make_nominal_run(
             "commitSha": "86f977e4",
             "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "startupReadbackNodes": ["eeActuationZoneController", "eeActuationECU"],
-            "zoneConfigPrefix": cfg_digests["config/topology.json"][:16],
-            "actuationConfigPrefix": cfg_digests["config/topology.json"][:16],
+            "zoneConfigPrefix": cfg_digests[TOPOLOGY_MODEL_KEY][:16],
+            "actuationConfigPrefix": cfg_digests[TOPOLOGY_MODEL_KEY][:16],
             "configDigests": cfg_digests,
+            "generatedRuntimeDigests": gen_digests,
             "externalSettings": {"route": route, "commandCount": 5},
             "reproducedByIndependentEngineer": True,
             "reproducedHashesMatch": True,
@@ -416,8 +420,14 @@ def test_vc_ee_010_rejects_late_identity_wrong_route_missing_node_config_or_diff
     assert evaluate_vc_ee_010([missing_node]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
     missing_hdr = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
-    del missing_hdr["networkIdentityRecord"]["configDigests"]["contracts/include/de4sdv/ee_bench/driving_command.h"]
+    del missing_hdr["networkIdentityRecord"]["configDigests"][
+        "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h"
+    ]
     assert evaluate_vc_ee_010([missing_hdr]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
+
+    missing_gen = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
+    del missing_gen["networkIdentityRecord"]["generatedRuntimeDigests"]["config/vxedge/vehicle.yaml"]
+    assert evaluate_vc_ee_010([missing_gen]).outcome == Outcome.FAIL_OBSERVED_BEHAVIOR
 
     bad_cfg_prefix = _make_nominal_run("zone_nom", "zoneControllerRoute", "zoneRouteNominal")
     bad_cfg_prefix["networkIdentityRecord"]["zoneConfigPrefix"] = "0000000000000000"

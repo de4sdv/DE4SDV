@@ -1,18 +1,41 @@
 """Phase 10 verification outcome vocabulary and verdict mapping.
 
-Loaded from ``ee_case_catalogue.json``, which ``scripts/generate_ee_bench_artifacts.py``
-generates directly from ``DE4SDV_EEArchitectureVerificationEvidence`` in SysML v2.
+Projected directly in memory from ``DE4SDV_EEArchitectureVerificationEvidence``
+(and its linked ``INC-EE-001`` SysML v2 packages) via
+``scripts/generate_ee_bench_artifacts.py`` — no committed JSON copy exists in
+the repository.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-import json
+import importlib.util
 from pathlib import Path
+import sys
+from typing import Any
 
-CATALOGUE_PATH = Path(__file__).resolve().parent / "ee_case_catalogue.json"
-_CATALOGUE = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8"))
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def load_sysml_projector(repo_root: Path = REPO_ROOT) -> Any:
+    """Import ``scripts/generate_ee_bench_artifacts.py`` without polluting ``sys.path``."""
+    mod_name = "_de4sdv_generate_ee_bench_artifacts"
+    script_path = (repo_root / "scripts" / "generate_ee_bench_artifacts.py").resolve()
+    cached = sys.modules.get(mod_name)
+    if cached is not None and Path(getattr(cached, "__file__", "")).resolve() == script_path:
+        return cached
+    spec = importlib.util.spec_from_file_location(mod_name, script_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load SysML projector at {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_PROJECTOR = load_sysml_projector(REPO_ROOT)
+_CATALOGUE = _PROJECTOR.build_case_catalogue_dict(REPO_ROOT)
 
 INCREMENT_ID: str = _CATALOGUE["increment"]
 CONFIGURATION_IDENTITY: str = _CATALOGUE["configurationIdentity"]
@@ -43,17 +66,17 @@ class EEVehicleNetworkEvidenceOutcome(str, Enum):
     ERROR_EVIDENCE = "errorEvidence"
 
 
-# Fail closed at import if Python enum bindings ever drift from the SysML catalogue.
+# Fail closed at import if Python enum bindings ever drift from the SysML model.
 if [r.value for r in EEVehicleNetworkRouteIdentity] != _CATALOGUE["routes"]:
-    raise RuntimeError("EEVehicleNetworkRouteIdentity drifted from ee_case_catalogue.json")
+    raise RuntimeError("EEVehicleNetworkRouteIdentity drifted from SysML model")
 if [s.value for s in EEVehicleNetworkScenarioIdentity] != _CATALOGUE["scenarios"]:
-    raise RuntimeError("EEVehicleNetworkScenarioIdentity drifted from ee_case_catalogue.json")
+    raise RuntimeError("EEVehicleNetworkScenarioIdentity drifted from SysML model")
 if [o.value for o in EEVehicleNetworkEvidenceOutcome] != _CATALOGUE["outcomes"]:
-    raise RuntimeError("EEVehicleNetworkEvidenceOutcome drifted from ee_case_catalogue.json")
+    raise RuntimeError("EEVehicleNetworkEvidenceOutcome drifted from SysML model")
 
 
 def map_outcome_to_verdict(outcome: EEVehicleNetworkEvidenceOutcome) -> str:
-    """Resolve ``VerdictKind`` from the SysML-generated ``MapEEVehicleNetworkEvidenceOutcomeToVerdict`` map."""
+    """Resolve ``VerdictKind`` from the SysML ``MapEEVehicleNetworkEvidenceOutcomeToVerdict`` map."""
     return VERDICT_MAP[outcome.value]
 
 

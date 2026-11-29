@@ -746,14 +746,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * System 2 virtual-vehicle container deployment binding for one System 1
      * vehicle compute node. Each concrete usage references its System 1 node
      * in DE4SDV_EEArchitecturePhysicalEERealization via ReferenceSubsetting
-     * (references) rather than declaring a new compute node, so generated
-     * vxedge manifests and bench topology files stay synchronized with the
-     * model.
+     * (references) rather than declaring a new compute node, so runtime
+     * manifests projected on demand stay synchronized with the model.
      */
     attribute deviceId : ScalarValues::String;
     attribute nodeRole : ScalarValues::String;
+    attribute vxedgeRole : ScalarValues::String;
+    attribute vxedgeZone : ScalarValues::String;
+    attribute vxedgeFunctionId : ScalarValues::String;
     attribute backend : ScalarValues::String;
     attribute networkSlice : ScalarValues::String;
+    attribute ethernetPort : ScalarValues::String;
     attribute backboneIpCidr : ScalarValues::String;
     attribute backbonePort : ScalarValues::Integer;
     attribute canInterfaces : ScalarValues::String[0..*] ordered;
@@ -833,7 +836,8 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Concrete repository path fulfilling one REQ-EE-010 configuration file
      * role inside the virtual E/E bench (linking gapEEConfigurationNamedByRole
-     * to generated or tracked bench inputs).
+     * to authoritative SysML model, wire-contract, and runtime-projection
+     * inputs).
      */
     attribute roleName : ScalarValues::String;
     attribute repoPath : ScalarValues::String;
@@ -844,13 +848,18 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * System 2 virtual E/E bench deployment specification (all-container
      * vxedge vehicle, Linux virtual CAN FD links and Eclipse S-CORE mw::com
      * ingress) serving as the single SysML source from which the bench
-     * generator emits vxedge vehicle.yaml, vxedge parts.yaml, topology.json
-     * and mw_com_config_*.json. Declares deployment structure only; no judged
-     * run or requirement verdict follows from this specification.
+     * serializer projects vxedge vehicle.yaml, vxedge parts.yaml, topology
+     * JSON, S-CORE mw::com JSON and the case catalogue on demand at build,
+     * test and run time (no hand-authored or committed YAML/JSON copy).
+     * Declares deployment structure only; no judged run or requirement
+     * verdict follows from this specification.
      */
     attribute vxedgeApiVersion : ScalarValues::String;
     attribute vxedgeVersion : ScalarValues::String;
     attribute vehicleName : ScalarValues::String;
+    attribute vehicleClass : ScalarValues::String;
+    attribute vehicleSubtype : ScalarValues::String;
+    attribute baselineId : ScalarValues::String;
     attribute vehicleDescription : ScalarValues::String;
     attribute ethernetBridge : ScalarValues::String;
     attribute ethernetSubnet : ScalarValues::String;
@@ -870,24 +879,29 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     part scoreCentralNetBinding : EEBenchScoreApplicationBinding;
     part recordedCommandStreamBinding : EEBenchRecordedStreamBinding;
     part payloadLayoutConfigRole : EEBenchConfigurationRoleBinding;
-    part topologyConfigRole : EEBenchConfigurationRoleBinding;
-    part vehicleManifestConfigRole : EEBenchConfigurationRoleBinding;
-    part partsManifestConfigRole : EEBenchConfigurationRoleBinding;
-    part scoreReplayerConfigRole : EEBenchConfigurationRoleBinding;
-    part scoreCentralNetConfigRole : EEBenchConfigurationRoleBinding;
+    part deploymentModelConfigRole : EEBenchConfigurationRoleBinding;
+    part physicalRealizationConfigRole : EEBenchConfigurationRoleBinding;
+    part variabilityConfigRole : EEBenchConfigurationRoleBinding;
+    part requirementsModelConfigRole : EEBenchConfigurationRoleBinding;
+    part framingModelConfigRole : EEBenchConfigurationRoleBinding;
+    part projectionSerializerConfigRole : EEBenchConfigurationRoleBinding;
   }
 
   part eeBenchRuntimeTopology : EEBenchRuntimeTopology {
     doc /*
      * Concrete System 2 deployment model of the INC-EE-001 virtual E/E bench
      * for EE-CONFIG-001. Every System 1 compute node and link is referenced
-     * from DE4SDV_EEArchitecturePhysicalEERealization; bench YAML and JSON
-     * runtime manifests are generated from this element and checked for zero
-     * drift in CI. No judged run has executed against this deployment yet.
+     * from DE4SDV_EEArchitecturePhysicalEERealization; runtime vxedge YAML
+     * and S-CORE JSON files are projected on demand from this element rather
+     * than committed separately to the repository. No judged run has executed
+     * against this deployment yet.
      */
     attribute :>> vxedgeApiVersion = "vxedge.io/v1";
     attribute :>> vxedgeVersion = "0.30.0";
     attribute :>> vehicleName = "de4sdv-ee-inc-001";
+    attribute :>> vehicleClass = "road";
+    attribute :>> vehicleSubtype = "car";
+    attribute :>> baselineId = "bl-de4sdv-ee-inc-001";
     attribute :>> vehicleDescription = "INC-EE-001 single-topology dual-route zonal E/E verification vehicle (central computer, two zone controllers, actuation ECU, Ethernet backbone, per-zone CAN FD buses, direct CAN FD link).";
     attribute :>> ethernetBridge = "vxbr0";
     attribute :>> ethernetSubnet = "10.77.0.0/24";
@@ -898,13 +912,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeCentralComputer;
       attribute :>> deviceId = "central-hpc";
       attribute :>> nodeRole = "central_computer";
+      attribute :>> vxedgeRole = "hpc";
+      attribute :>> vxedgeZone = "central";
+      attribute :>> vxedgeFunctionId = "fn-central-hpc";
       attribute :>> backend = "container";
       attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
       attribute :>> backboneIpCidr = "10.77.0.10/24";
       attribute :>> backbonePort = 17221;
       attribute :>> canInterfaces = ("canfd_direct");
       attribute :>> containerPartId = "ee-central-node";
-      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-central-node:inc-ee-001";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-central-node:inc-ee-001";
       attribute :>> containerCapabilities = ("NET_ADMIN");
     }
 
@@ -912,13 +930,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeActuationZoneController;
       attribute :>> deviceId = "zone-actuation";
       attribute :>> nodeRole = "actuation_zone_controller";
+      attribute :>> vxedgeRole = "zone-controller";
+      attribute :>> vxedgeZone = "front-left";
+      attribute :>> vxedgeFunctionId = "fn-zone-actuation";
       attribute :>> backend = "container";
       attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
       attribute :>> backboneIpCidr = "10.77.0.20/24";
       attribute :>> backbonePort = 17220;
       attribute :>> canInterfaces = ("canfd_zone");
       attribute :>> containerPartId = "ee-zone-node";
-      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-zone-node:inc-ee-001";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-zone-node:inc-ee-001";
       attribute :>> containerCapabilities = ("NET_ADMIN");
     }
 
@@ -926,13 +948,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeOtherZoneController;
       attribute :>> deviceId = "zone-other";
       attribute :>> nodeRole = "other_zone_controller";
+      attribute :>> vxedgeRole = "zone-controller";
+      attribute :>> vxedgeZone = "rear-left";
+      attribute :>> vxedgeFunctionId = "fn-zone-other";
       attribute :>> backend = "container";
       attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
       attribute :>> backboneIpCidr = "10.77.0.30/24";
       attribute :>> backbonePort = 17220;
       attribute :>> canInterfaces = ("canfd_other");
       attribute :>> containerPartId = "ee-zone-node";
-      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-zone-node:inc-ee-001";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-zone-node:inc-ee-001";
       attribute :>> containerCapabilities = ("NET_ADMIN");
     }
 
@@ -940,13 +966,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeActuationECU;
       attribute :>> deviceId = "actuation-ecu";
       attribute :>> nodeRole = "actuation_ecu";
+      attribute :>> vxedgeRole = "ecu";
+      attribute :>> vxedgeZone = "front-right";
+      attribute :>> vxedgeFunctionId = "fn-actuation-ecu";
       attribute :>> backend = "container";
       attribute :>> networkSlice = "none";
+      attribute :>> ethernetPort = "";
       attribute :>> backboneIpCidr = "";
       attribute :>> backbonePort = 0;
       attribute :>> canInterfaces = ("canfd_zone", "canfd_direct");
       attribute :>> containerPartId = "ee-actuation-node";
-      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-actuation-node:inc-ee-001";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-actuation-node:inc-ee-001";
       attribute :>> containerCapabilities = ("NET_ADMIN");
     }
 
@@ -1051,29 +1081,34 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       attribute :>> repoPath = "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h";
     }
 
-    part :>> topologyConfigRole {
-      attribute :>> roleName = "topology_and_route_table";
-      attribute :>> repoPath = "implementation/ee-architecture-bench/config/topology.json";
+    part :>> deploymentModelConfigRole {
+      attribute :>> roleName = "sysml_bench_deployment_model";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml";
     }
 
-    part :>> vehicleManifestConfigRole {
-      attribute :>> roleName = "vxedge_vehicle_manifest";
-      attribute :>> repoPath = "implementation/ee-architecture-bench/config/vxedge/vehicle.yaml";
+    part :>> physicalRealizationConfigRole {
+      attribute :>> roleName = "sysml_physical_ee_realization";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml";
     }
 
-    part :>> partsManifestConfigRole {
-      attribute :>> roleName = "vxedge_parts_manifest";
-      attribute :>> repoPath = "implementation/ee-architecture-bench/config/vxedge/parts.yaml";
+    part :>> variabilityConfigRole {
+      attribute :>> roleName = "sysml_variability_configuration";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml";
     }
 
-    part :>> scoreReplayerConfigRole {
-      attribute :>> roleName = "score_replayer_mw_com_config";
-      attribute :>> repoPath = "implementation/ee-architecture-bench/config/mw_com_config_replayer.json";
+    part :>> requirementsModelConfigRole {
+      attribute :>> roleName = "sysml_needs_and_requirements";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_architecture_needs_requirements.sysml";
     }
 
-    part :>> scoreCentralNetConfigRole {
-      attribute :>> roleName = "score_central_net_mw_com_config";
-      attribute :>> repoPath = "implementation/ee-architecture-bench/config/mw_com_config_central_net.json";
+    part :>> framingModelConfigRole {
+      attribute :>> roleName = "sysml_framing";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_architecture_framing.sysml";
+    }
+
+    part :>> projectionSerializerConfigRole {
+      attribute :>> roleName = "runtime_projection_serializer";
+      attribute :>> repoPath = "scripts/generate_ee_bench_artifacts.py";
     }
   }
 
