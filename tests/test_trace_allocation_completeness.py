@@ -105,8 +105,9 @@ GOVERNED = {
 }
 # A governed definition's header names its base alone, apart from these listed bases beside it, per file. The E/E
 # realization types every node that software runs on as a vehicle compute node of the execution environments, so
-# its two nodes that carry a logical element take two bases (the default of 2026-11-26). VehicleComputeNode is no kernel
-# class and no layer, so each definition keeps one direct governed lineage.
+# its two nodes that carry a logical element take two bases (the default of 2026-11-26). VehicleComputeNode
+# specializes the phase-8 compute-node end base ComputeNodeAllocationElement (not an allocatedTo layer), so each
+# definition keeps one direct allocatedTo lineage.
 EXTRA_BASES = {EE_P: ("VehicleComputeNode",)}
 NOT_ENDPOINTS = {
     VIS_F: {"AebsVisualizationFunctionalFlow"},
