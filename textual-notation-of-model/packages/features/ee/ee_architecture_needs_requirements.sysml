@@ -46,13 +46,13 @@
  * stays open, and the comment on gapEEBenchPlatform and
  * gapEERecordedCommandStream gives what the criteria ask of System 2.
  * Rule 5 of the increment workflow makes a requirement core when its
- * subject has no link and it has none of its own. No requirement carries
- * a link at this revision, so all ten read as core. REQ-EE-002 names the
- * Eclipse S-CORE path and so depends on the feature eclipseSCORE beyond
- * its subject; phase 9 links it. Phase 3 records no feature candidate for
- * the vehicle network and leaves open whether the governed scope takes it
- * as common content, so phase 9 decides on a link of its system of
- * interest.
+ * subject has no link and it has none of its own. Phase 3 records no
+ * feature candidate for the vehicle network and leaves open whether the
+ * governed scope takes it as common content, so phase 9 leaves
+ * eeVehicleNetworkSystem unlinked as common-candidate content and links
+ * REQ-EE-002 to the feature eclipseSCORE in rule 5's dependency form
+ * because its statement names the Eclipse S-CORE path; the other nine
+ * requirements carry no feature link.
  *
  * No safety, timing, on-road or production-readiness claim is made, and
  * no member product is claimed.
@@ -470,6 +470,16 @@ package DE4SDV_EEArchitectureNeedsRequirements {
      * the stream is bound to the revision that made it
      * (gapEERecordedCommandStream).
      */
+
+  /* Rule 5 of the increment workflow (dependency form, phase 9):
+   * eeVehicleNetworkSystem carries no feature link of its own because phase 3
+   * classes the vehicle network as common-candidate content with no feature
+   * in the feature model. Only REQ-EE-002 names the Eclipse S-CORE path, so
+   * it depends on the feature eclipseSCORE; the other nine requirements carry
+   * no feature link. */
+  dependency reqCommandsOnlyFromSCOREPathOnEclipseSCORE
+    from reqCommandsOnlyFromSCOREPath
+    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE;
 
   /* ─────────────────────────────── Views ─────────────────────────────── */
 

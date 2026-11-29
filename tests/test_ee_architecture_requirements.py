@@ -503,11 +503,11 @@ HEADER_PARAGRAPH = (
     'counts on the clock of the virtual vehicle. The comment on gapEEActuationEnd gives what phase 5 '
     'fixes of that gap and what stays open, and the comment on gapEEBenchPlatform and '
     'gapEERecordedCommandStream gives what the criteria ask of System 2. Rule 5 of the increment '
-    'workflow makes a requirement core when its subject has no link and it has none of its own. No '
-    'requirement carries a link at this revision, so all ten read as core. REQ-EE-002 names the '
-    'Eclipse S-CORE path and so depends on the feature eclipseSCORE beyond its subject; phase 9 links '
-    'it. Phase 3 records no feature candidate for the vehicle network and leaves open whether the '
-    'governed scope takes it as common content, so phase 9 decides on a link of its system of interest.')
+    'workflow makes a requirement core when its subject has no link and it has none of its own. Phase '
+    '3 records no feature candidate for the vehicle network and leaves open whether the governed scope '
+    'takes it as common content, so phase 9 leaves eeVehicleNetworkSystem unlinked as common-candidate '
+    "content and links REQ-EE-002 to the feature eclipseSCORE in rule 5's dependency form because its "
+    'statement names the Eclipse S-CORE path; the other nine requirements carry no feature link.')
 #: the header sentence that phase 5 replaces
 HEADER_OLD = 'Phase 5 adds to this package the requirements derived from these needs.'
 
@@ -543,7 +543,8 @@ GUIDE_STATUS_OLD = (
 GUIDE_STATUS_NEW = (
     '**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
     'classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, '
-    'Phase 7 logical architecture and Phase 8 physical E/E and software realization, proposal.**')
+    'Phase 7 logical architecture, Phase 8 physical E/E and software realization and Phase 9 '
+    'variability and configuration, proposal.**')
 #: the status line of phase 7, which the E/E realization of phase 8 moves
 GUIDE_STATUS_PHASE_7 = 'Phase 6 functional architecture and Phase 7 logical architecture, proposal.**'
 #: the status line of phase 5, which phase 6 moves
@@ -558,7 +559,7 @@ GUIDE_NEXT_NEW = (
     'After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on '
     'with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on '
     '2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend Phases 6 to 8 '
-    'for startup identity readback and author the software realization of Phase 8.')
+    'for startup identity readback, author the software realization of Phase 8 and proceed with Phase 9.')
 #: the next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one
 GUIDE_NEXT_PHASE_7 = 'The next model obligation is **Phase 8**: the E/E and software realization'
 GUIDE_HEADING = "## Requirements (Phase 5)"
@@ -937,20 +938,26 @@ def test_the_phase_4_contract_comment_is_now_stated_in_the_rationales():
     assert "commandFormContract" not in _raw()
 
 
-def test_no_feature_link_before_phase_9():
-    # Phase 3 records no feature candidate for the vehicle network; phase 9 decides on a link.
+def test_the_phase_9_links_are_the_only_feature_links():
+    # Phase 9 declares the links of rule 5 in its dependency form with their clients: REQ-EE-002 -> eclipseSCORE
+    # here, while eeVehicleNetworkSystem stays unlinked (common-candidate content).
+    from test_ee_architecture_variability_configuration import FEATURE, LINKS
+
     raw = _raw()
-    assert "DE4SDV_SDVProductLineFeatureModel" not in raw
-    assert not re.search(r"\bimport\s+DE4SDV_ProductLine", raw)
+    assert not re.search(r"\bimport\s+DE4SDV_(?:ProductLine|SDVProductLineFeatureModel)\b", raw)
     assert "#FeatureBinding" not in raw
-    # rule 5 reads a dependency of a requirement on a feature, a variant or its definition as a link: no client of any
-    # dependency is one of the ten, by declared name, qualified name or short name, in any place of the client list
+    assert _code().count("DE4SDV_SDVProductLineFeatureModel") == len(LINKS)
     names = "|".join(REQUIREMENTS)
     shorts = "|".join(re.escape(short) for short, _need, _kind, _method in REQUIREMENTS.values())
     client = re.compile(rf"(?:^|[\s,:])(?:'?(?:{names})'?|'(?:{shorts})')(?![\w'])")
+    found = {}
     for dependency in re.findall(r"\bdependency\b[^;{]*", _code()):
         clients = re.search(r"\bfrom\b(.*?)\bto\b", dependency, re.S)
-        assert not (clients and client.search(clients.group(1))), f"a requirement has a dependency: {dependency}"
+        if clients and client.search(clients.group(1)):
+            link = re.fullmatch(rf"dependency\s+(\w+)\s+from\s+(\w+)\s+to\s+{re.escape(FEATURE)}(\w+)\s*", dependency)
+            assert link, f"a requirement has a dependency that is no feature link: {dependency}"
+            found[link.group(1)] = (link.group(2), link.group(3))
+    assert found == LINKS, "each requirement link of phase 9, and no other"
 
 
 def _columns(body: str) -> list[str]:
