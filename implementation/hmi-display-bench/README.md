@@ -51,6 +51,11 @@ Now:
   Display Safety reference HAR app (`km/h` speed display, collision warning
   banner + chime, and warning-unavailable notice on external SOME/IP topics,
   without modifying `framework/`), with patch-hygiene and locale tests.
+- [`bench-session/`](bench-session/README.md): the live SOME/IP-SD + TCP
+  feeder (`0x4df2` scene, `0x4df3` speed/collision-warning/warning-unavailable),
+  3-guest Cuttlefish HAR-over-IVI overlay generator and boot/capture scripts,
+  and time-aligned CARLA + cluster video composer, with loopback and alignment
+  tests.
 
 The AAOS IVI guest wrapper, SOME/IP interop assets, and HAR patch series
 are host- and contract-tested only; AOSP image compilation and on-guest

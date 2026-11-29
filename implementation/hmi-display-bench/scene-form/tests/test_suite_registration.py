@@ -1,6 +1,6 @@
 """The HMI display bench's suite entry in tools/run_bench_unit_tests.py (INC-HMI-001 slice 10b).
 
-The paths are pinned as literals: the seven test folders of the slice and the one import path, the scene-form
+The paths are pinned as literals: the eight test folders of the slice and the one import path, the scene-form
 folder, from which the stand-in and the replay import scene_form as a bare module. The runner skips a listed folder
 that holds no tracked test yet.
 """
@@ -30,7 +30,7 @@ def _entry() -> dict:
     return entries[0]
 
 
-def test_the_runner_lists_the_hmi_display_suite_with_its_seven_test_folders() -> None:
+def test_the_runner_lists_the_hmi_display_suite_with_its_eight_test_folders() -> None:
     assert _entry()["tests"] == [
         "implementation/hmi-display-bench/scene-form/tests",
         "implementation/hmi-display-bench/scene-contract/tests",
@@ -39,6 +39,7 @@ def test_the_runner_lists_the_hmi_display_suite_with_its_seven_test_folders() ->
         "implementation/hmi-display-bench/scene-stand-in/tests",
         "implementation/hmi-display-bench/scene-replay/tests",
         "implementation/hmi-display-bench/har-customization/tests",
+        "implementation/hmi-display-bench/bench-session/tests",
     ]
 
 
