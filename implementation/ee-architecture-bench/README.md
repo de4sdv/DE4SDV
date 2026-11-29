@@ -29,10 +29,19 @@ The SysML v2 model is the authority:
 | `contracts/include/de4sdv/ee_bench/` | 24-byte `DrivingCommandEventPayload` + IEEE 802.3 CRC32 (byte-exact parity with `INC-DRIVING-002`), 44-byte IEEE 1722 NTSCF/ACF_CAN framing, startup node-identity readback protocol (`REQ-EE-010`), and Phase 8 local node-level HAL abstract interfaces (`EECentralNetworkHAL`, `EEZoneNetworkHAL`, `EEActuationNetworkHAL`, `EEActuationOutputHAL`). |
 | `nodes/` | Portable C++20 logic cores (`EENetworkIdentityRecorderService`, `EENetworkGatewayService`, `EEZoneGatewayFirmware`, `EEActuationControlFirmware`), Linux SocketCAN FD + UDP IEEE 1722 HAL adapters, Eclipse S-CORE `mw::com` (`score_communication` 0.6.0, service 7411) daemons, and C++20 mock-HAL unit tests. |
 | `BUILD.bazel` | Bazel targets for the Eclipse S-CORE Communication v0.6.0 overlay workspace on an x86_64 Linux bench host. |
-| `config/` | Single dual-route `topology.json` (`EE-CONFIG-001`), `mw_com_config_*.json` manifests (service 7411), and `vxedge` manifests (`vehicle.yaml`, `parts.yaml`). |
+| `config/` | Generated from SysML (`eeBenchRuntimeTopology` via `scripts/generate_ee_bench_artifacts.py --write`): dual-route `topology.json` (`EE-CONFIG-001`), `mw_com_config_*.json` manifests (service 7411), and `vxedge` manifests (`vehicle.yaml`, `parts.yaml`). Do not edit by hand; drift is rejected by `--check`. |
 | `runner/` | SHA-256-verified S1 `actuationAdapter.jsonl` stream extractor (`s1_stream.py`, preserving IEEE 754 `-0.0f` sign bit), `SC-EE-001`..`SC-EE-004` dual-route fault schedule (`fault_schedule.py`), placeholder `hosts.env`, and dry-runnable campaign planner (`run_ee_campaign.py`). |
-| `evaluators/` | Fail-closed Python evaluators for `VC-EE-001`..`VC-EE-010` mirroring the Phase 10a outcome vocabulary and verdict map. |
-| `tests/` | Offline unit and contract tests registered in `tools/run_bench_unit_tests.py`. |
+| `evaluators/` | Fail-closed Python evaluators for `VC-EE-001`..`VC-EE-010` driven by the SysML-generated `ee_case_catalogue.json` (outcome vocabulary, verdict map, and case-to-requirement mapping). |
+| `tests/` | Offline unit, contract, and SysML zero-drift tests registered in `tools/run_bench_unit_tests.py`. |
+
+## Regenerating Manifests and Catalogue from SysML
+
+SysML v2 (`textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml`) is the single source of truth for bench deployment manifests, S-CORE `mw::com` configs, and the `VC-EE-001`..`VC-EE-010` case catalogue:
+
+```bash
+python3 scripts/generate_ee_bench_artifacts.py --write
+python3 scripts/generate_ee_bench_artifacts.py --check
+```
 
 ## Running Offline Unit & Contract Tests
 

@@ -26,17 +26,17 @@ except ImportError:
     from fault_schedule import CampaignRunSpec, build_canonical_campaign  # type: ignore[no-redef]
     from s1_stream import sha256_file  # type: ignore[no-redef]
 
-REQUIRED_CONFIG_FILES: tuple[str, ...] = (
-    "config/topology.json",
-    "config/mw_com_config_replayer.json",
-    "config/mw_com_config_central_net.json",
-    "config/vxedge/vehicle.yaml",
-    "config/vxedge/parts.yaml",
+_TOPOLOGY_DEFAULTS = json.loads((CONFIG_DIR / "topology.json").read_text(encoding="utf-8"))
+
+REQUIRED_CONFIG_FILES: tuple[str, ...] = tuple(
+    entry["repoPath"].removeprefix("implementation/ee-architecture-bench/")
+    for entry in _TOPOLOGY_DEFAULTS["configurationRoles"]
+    if entry["repoPath"].startswith("implementation/ee-architecture-bench/config/")
 )
 
 SCORE_GATEWAY_COMMIT = "d9eac670b7534352749da3d30f52aebf5129f168"
-SCORE_COMMUNICATION_VERSION = "0.6.0"
-SCORE_BASELIBS_VERSION = "0.2.17"
+SCORE_COMMUNICATION_VERSION = _TOPOLOGY_DEFAULTS["scoreRuntime"]["scoreCommunicationVersion"]
+SCORE_BASELIBS_VERSION = _TOPOLOGY_DEFAULTS["scoreRuntime"]["scoreBaselibsVersion"]
 BAZEL_VERSION = "8.6.0"
 
 

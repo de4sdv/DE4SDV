@@ -1,40 +1,40 @@
-# DE4SDV E/E architecture bench (INC-EE-001): vxedge vehicle topology manifest.
-# All-container backend matching the verified single-host vxedge 0.30.0 model;
-# cross-namespace CAN FD links (vxcan mtu 72) are attached per config/topology.json.
+# GENERATED FILE - DO NOT EDIT BY HAND.
+# Source: textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml (eeBenchRuntimeTopology)
+# Regenerate: python3 scripts/generate_ee_bench_artifacts.py --write
 kind: vehicle
 apiVersion: vxedge.io/v1
 metadata:
   name: de4sdv-ee-inc-001
-  description: >
-    INC-EE-001 single-topology dual-route zonal E/E verification vehicle
-    (central computer, two zone controllers, actuation ECU, Ethernet backbone,
-    per-zone CAN FD buses, direct CAN FD link).
-
+  description: INC-EE-001 single-topology dual-route zonal E/E verification vehicle (central computer,
+    two zone controllers, actuation ECU, Ethernet backbone, per-zone CAN FD buses, direct CAN FD link).
 network:
   bridge: vxbr0
   subnet: 10.77.0.0/24
   slices:
-    - id: actuation-backbone
-      description: Ethernet backbone slice carrying IEEE 1722 ACF_CAN between central computer and zone controllers.
-      nodes: [central-hpc, zone-actuation, zone-other]
-
+  - id: actuation-backbone
+    description: Ethernet backbone slice carrying IEEE 1722 ACF_CAN between central computer and zone
+      controllers.
+    nodes:
+    - central-hpc
+    - zone-actuation
+    - zone-other
 devices:
-  - id: central-hpc
-    role: eeCentralComputer
-    backend: container
-    slice: actuation-backbone
-    ip: 10.77.0.10
-  - id: zone-actuation
-    role: eeActuationZoneController
-    backend: container
-    slice: actuation-backbone
-    ip: 10.77.0.20
-  - id: zone-other
-    role: eeOtherZoneController
-    backend: container
-    slice: actuation-backbone
-    ip: 10.77.0.30
-  - id: actuation-ecu
-    role: eeActuationECU
-    backend: container
-    slice: none
+- id: central-hpc
+  role: eeCentralComputer
+  backend: container
+  slice: actuation-backbone
+  ip: 10.77.0.10
+- id: zone-actuation
+  role: eeActuationZoneController
+  backend: container
+  slice: actuation-backbone
+  ip: 10.77.0.20
+- id: zone-other
+  role: eeOtherZoneController
+  backend: container
+  slice: actuation-backbone
+  ip: 10.77.0.30
+- id: actuation-ecu
+  role: eeActuationECU
+  backend: container
+  slice: none

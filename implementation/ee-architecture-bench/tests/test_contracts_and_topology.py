@@ -5,7 +5,10 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import struct
+import subprocess
+import sys
 import zlib
 
 import pytest
@@ -18,7 +21,9 @@ from runner.s1_stream import (
 )
 
 BENCH_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = BENCH_ROOT.parents[1]
 CONFIG_DIR = BENCH_ROOT / "config"
+GENERATOR = REPO_ROOT / "scripts" / "generate_ee_bench_artifacts.py"
 
 
 def test_topology_holds_both_routes_in_one_topology() -> None:
@@ -125,3 +130,70 @@ def test_s1_stream_extractor_preserves_negative_zero_and_verifies_crc32_and_sha2
     )
     with pytest.raises(ValueError, match="CRC32 mismatch"):
         extract_s1_commands_from_jsonl(bad_jsonl)
+
+
+def test_generated_bench_artifacts_match_sysml_zero_drift() -> None:
+    proc = subprocess.run(
+        [sys.executable, str(GENERATOR), "--check"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, f"SysML drift detected:\n{proc.stdout}\n{proc.stderr}"
+    assert "All 6 generated EE bench artifacts match SysML." in proc.stdout
+
+
+def test_sysml_generator_fails_closed_on_manual_yaml_edit_or_unknown_sys1_node(
+    tmp_path: Path,
+) -> None:
+    # Build a minimal temporary repo copy with the 5 EE SysML files + generated bench configs.
+    ee_rel = Path("textual-notation-of-model/packages/features/ee")
+    (tmp_path / ee_rel).mkdir(parents=True)
+    for name in (
+        "ee_architecture_framing.sysml",
+        "ee_architecture_needs_requirements.sysml",
+        "ee_architecture_physical_ee_realization.sysml",
+        "ee_architecture_variability_configuration.sysml",
+        "ee_architecture_verification_evidence.sysml",
+    ):
+        shutil.copy2(REPO_ROOT / ee_rel / name, tmp_path / ee_rel / name)
+
+    # First generate cleanly into tmp_path and confirm --check passes.
+    assert subprocess.run(
+        [sys.executable, str(GENERATOR), "--write", "--repo-root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+    ).returncode == 0
+    assert subprocess.run(
+        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+    ).returncode == 0
+
+    # 1) Manual edit to generated vehicle.yaml must fail --check.
+    veh = tmp_path / "implementation/ee-architecture-bench/config/vxedge/vehicle.yaml"
+    veh.write_text(veh.read_text(encoding="utf-8").replace("10.77.0.10", "10.77.0.99"), encoding="utf-8")
+    drifted = subprocess.run(
+        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+    )
+    assert drifted.returncode != 0
+    assert "vehicle.yaml" in drifted.stderr
+
+    # 2) Unknown System 1 node ref in SysML must fail closed during extraction.
+    ev_path = tmp_path / ee_rel / "ee_architecture_verification_evidence.sysml"
+    ev_path.write_text(
+        ev_path.read_text(encoding="utf-8").replace(
+            "eeVehicleNetworkPhysicalSystem.eeCentralComputer",
+            "eeVehicleNetworkPhysicalSystem.eeUnknownGhostNode",
+        ),
+        encoding="utf-8",
+    )
+    broken = subprocess.run(
+        [sys.executable, str(GENERATOR), "--check", "--repo-root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+    )
+    assert broken.returncode != 0
+    assert "eeUnknownGhostNode" in broken.stderr

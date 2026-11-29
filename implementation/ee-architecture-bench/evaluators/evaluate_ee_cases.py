@@ -12,7 +12,9 @@ proof unless active monitor liveness is positively proven.
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any
 
 try:
@@ -32,27 +34,17 @@ except ImportError:
         make_result,
     )
 
+_BENCH_ROOT = Path(__file__).resolve().parents[1]
+_TOPOLOGY = json.loads((_BENCH_ROOT / "config" / "topology.json").read_text(encoding="utf-8"))
+
 ROUTE_ELEMENTS: dict[str, set[str]] = {
-    Route.ZONE_CONTROLLER_ROUTE.value: {
-        "eeCentralComputer",
-        "eeEthernetBackbone",
-        "eeActuationZoneController",
-        "eeActuationZoneCANFDBus",
-        "eeActuationECU",
-    },
-    Route.DIRECT_LINK_ROUTE.value: {
-        "eeCentralComputer",
-        "eeDirectCANFDLink",
-        "eeActuationECU",
-    },
+    route_name: set(hops) for route_name, hops in _TOPOLOGY["routes"].items()
 }
 
-REQUIRED_CONFIG_KEYS = {
-    "config/topology.json",
-    "config/mw_com_config_replayer.json",
-    "config/mw_com_config_central_net.json",
-    "config/vxedge/vehicle.yaml",
-    "config/vxedge/parts.yaml",
+REQUIRED_CONFIG_KEYS: set[str] = {
+    entry["repoPath"].removeprefix("implementation/ee-architecture-bench/")
+    for entry in _TOPOLOGY["configurationRoles"]
+    if entry["repoPath"].startswith("implementation/ee-architecture-bench/config/")
 }
 
 MAX_NETWORK_CARRIAGE_MS = 50.0
