@@ -390,11 +390,12 @@ GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architectu
 GUIDE_STATUS = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, "
-    "Phase 7 logical architecture and Phase 8 physical E/E and software realization, proposal.**"
+    "Phase 7 logical architecture, Phase 8 physical E/E and software realization and Phase 9 variability "
+    "and configuration, proposal.**"
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 9**: variability and configuration, whose first gate is "
-    "`incrementHasConfiguredProduct`."
+    "The next model obligation is **Phase 10**: verification and evidence, whose first gate is "
+    "`verificationCaseVerifiesRequirement`."
 )
 
 
@@ -432,7 +433,8 @@ def test_the_charter_names_the_package_after_the_ee_realization():
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index(EE_PACKAGE) + 1 == len(names) - 1
+    assert names.index(PACKAGE) == names.index(EE_PACKAGE) + 1
+    assert names[names.index(PACKAGE) + 1:] == ["DE4SDV_EEArchitectureVariabilityConfiguration"]
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 

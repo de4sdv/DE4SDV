@@ -14,9 +14,10 @@ judges two routes: through a zone controller, and over a direct link.
 
 **Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
 Phase 3 capability classification, Phase 4 stakeholder needs, Phase 5
-requirements, Phase 6 functional architecture, Phase 7 logical architecture
-and Phase 8 physical E/E and software realization, proposal.** No
-implementation, run, result, product-line admission or compliance is claimed.
+requirements, Phase 6 functional architecture, Phase 7 logical architecture,
+Phase 8 physical E/E and software realization and Phase 9 variability and
+configuration, proposal.** No implementation, run, result, product-line
+admission or compliance is claimed.
 
 ## Authoritative frame
 
@@ -25,6 +26,8 @@ implementation, run, result, product-line admission or compliance is claimed.
   open gaps and Phase 1 concerns.
 - [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_architecture_operational_context.sysml):
   the Phase 2 context of the vehicle network and its story of four scenarios.
+- [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml):
+  the Phase 9 configured product `EE-CONFIG-001` of the vehicle network.
 - [Syside framing review view](../../textual-notation-of-model/packages/features/ee/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/ee/upstream.md):
@@ -567,6 +570,49 @@ paths as an interconnection.
 software elements, local HAL boundaries, ports, connections, compute-node
 assignments, signal mappings, views and this section.
 
+## Variability and configuration (Phase 9)
+
+Phase 9 defines the configured product `EE-CONFIG-001` in
+[variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml),
+`DE4SDV_EEArchitectureVariabilityConfiguration`. Because Phase 3 adds no
+feature-model delta and no feature expresses the vehicle network, Phase 9
+reuses the existing VisionPilot S-CORE reference configuration
+(`driverAssistanceVisionPilotSCOREReference`) without changing any feature,
+constraint, shared asset, configuration, receipt or projection. The
+configured product (`EEVehicleNetworkVisionPilotSCOREConfiguredProduct`)
+specializes `ProductLineConfiguredProduct` and no member-product type, and
+binds `receiptSha256` to the committed receipt of
+`sdv_product_line.receipt.json` (`ef8c84d6...`).
+
+- **Composition and bindings:** `EE-CONFIG-001` composes the generated
+  platform-stack projection (`DriverAssistanceVisionPilotSCOREReference`),
+  the Phase 8 E/E topology (`EEVehicleNetworkPhysicalSystem`) and the Phase 8
+  software realization (`EEVehicleNetworkSoftwareSystem`). Two bindings link
+  the central computer's referenced main-side layers (`eeSwCentralOS` and
+  `eeSwCentralSCORE`) to the selected Linux operating system and Eclipse
+  S-CORE middleware. The microcontroller embedded runtime layers
+  (`eeSwZoneRuntime`, `eeSwActRuntime`) stay unbound because the platform
+  stack models one central SoC and has no MCU layer
+  (`gapEESwRuntimeNotSelected`).
+- **Rule 5 feature links (dependency form):** `eeVehicleNetworkSystem`
+  carries no feature link because Phase 3 classes the vehicle network as
+  common-candidate content; only `REQ-EE-002` names the Eclipse S-CORE path,
+  so `DE4SDV_EEArchitectureNeedsRequirements` declares its dependency
+  (`reqCommandsOnlyFromSCOREPathOnEclipseSCORE`) on `eclipseSCORE`, while the
+  other nine requirements carry no feature link.
+- **Inherited gaps:** `EE-CONFIG-001` traces to both Phase 8 realizations and
+  inherits four product-side open gaps (`gapEECentralComputerHandover`,
+  `gapEEConfigurationNamedByRole`, `gapEESwRuntimeNotSelected` and
+  `gapEESwImplementationOpen`); the System 2 bench gaps (`gapEEBenchPlatform`
+  and `gapEERecordedCommandStream`) stay outside System 1.
+
+Two tree views show it: the product-line configuration selections and the
+product-model assembly of `EE-CONFIG-001`.
+
+`tests/test_ee_architecture_variability_configuration.py` pins the configured
+product, bindings, receipt digest, rule-5 link, inherited gaps, views and
+this section.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -679,11 +725,11 @@ driver-assistance increment, whose driving command it carries. After that
 baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to
 go on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go
 on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests
-and on 2026-11-29 to amend Phases 6 to 8 for startup identity readback and
-author the software realization of Phase 8. The next model obligation is
-**Phase 9**: variability and configuration, whose first gate is
-`incrementHasConfiguredProduct`. The testbed with its readiness probe waits
-for a further decision of the owner.
+and on 2026-11-29 to amend Phases 6 to 8 for startup identity readback,
+author the software realization of Phase 8 and proceed with Phase 9. The next
+model obligation is **Phase 10**: verification and evidence, whose first gate
+is `verificationCaseVerifiesRequirement`. The testbed with its readiness
+probe waits for a further decision of the owner.
 
 The testbed is chosen after a readiness probe. Before a paid cloud run,
 refresh the regional price, the capacity and the available credit, obtain the
@@ -701,7 +747,8 @@ tests/test_ee_architecture_requirements.py
 tests/test_ee_architecture_functional_architecture.py
 tests/test_ee_architecture_logical_architecture.py
 tests/test_ee_architecture_physical_ee_realization.py
-tests/test_ee_architecture_physical_software_realization.py -q`. These are
+tests/test_ee_architecture_physical_software_realization.py
+tests/test_ee_architecture_variability_configuration.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed
 validator is available, or request the maintainer-run **Privileged Syside
