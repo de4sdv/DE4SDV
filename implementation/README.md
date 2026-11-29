@@ -39,3 +39,8 @@ configuration or model validation as runtime proof.
   — INC-HMI-001 slice 10b, the HMI display: draft, not yet validated; the
   first look's scene form, scene app, host render harness, stand-in scenes
   and replay translator; not evidence of record.
+- [`ee-architecture-bench`](ee-architecture-bench/README.md)
+  — INC-EE-001 Phase 10b virtual E/E bench: draft, unit and contract tested
+  only; C++20 Phase 8 HAL-backed node cores and Linux/S-CORE daemons, `vxedge`
+  and `topology.json` manifests, `SC-EE-001`..`SC-EE-004` fault-campaign
+  planner, and `VC-EE-001`..`VC-EE-010` evaluators; not evidence of record.

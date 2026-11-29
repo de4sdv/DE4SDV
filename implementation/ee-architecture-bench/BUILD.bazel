@@ -1,0 +1,87 @@
+# DE4SDV E/E architecture bench (INC-EE-001): Bazel build definitions for the
+# Eclipse S-CORE Communication v0.6.0 overlay workspace (inc_someip_gateway
+# d9eac670 pinned to score_communication 0.6.0 and score_baselibs 0.2.17).
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "ee_contracts",
+    hdrs = [
+        "contracts/include/de4sdv/ee_bench/driving_command.h",
+        "contracts/include/de4sdv/ee_bench/identity_protocol.h",
+        "contracts/include/de4sdv/ee_bench/ieee1722_acf_can.h",
+        "contracts/include/de4sdv/ee_bench/node_hals.h",
+    ],
+    includes = ["contracts/include"],
+)
+
+cc_library(
+    name = "ee_node_cores",
+    srcs = [
+        "nodes/src/actuation_control_core.cpp",
+        "nodes/src/central_network_core.cpp",
+        "nodes/src/zone_gateway_core.cpp",
+    ],
+    hdrs = [
+        "nodes/include/de4sdv/ee_bench/actuation_control_core.h",
+        "nodes/include/de4sdv/ee_bench/central_network_core.h",
+        "nodes/include/de4sdv/ee_bench/zone_gateway_core.h",
+    ],
+    includes = ["nodes/include"],
+    deps = [":ee_contracts"],
+)
+
+cc_library(
+    name = "linux_socket_hals",
+    hdrs = ["nodes/src/linux_socket_hals.h"],
+    includes = ["nodes/src"],
+    deps = [":ee_contracts"],
+)
+
+cc_binary(
+    name = "ee_s1_replayer",
+    srcs = ["nodes/src/ee_s1_replayer_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_contracts",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "ee_central_net",
+    srcs = ["nodes/src/ee_central_net_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_node_cores",
+        ":linux_socket_hals",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "ee_zone_gw",
+    srcs = ["nodes/src/ee_zone_gw_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_node_cores",
+        ":linux_socket_hals",
+    ],
+)
+
+cc_binary(
+    name = "ee_actuation_ecu",
+    srcs = ["nodes/src/ee_actuation_ecu_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_node_cores",
+        ":linux_socket_hals",
+    ],
+)
+
+cc_test(
+    name = "ee_nodes_cpp_test",
+    srcs = ["nodes/tests/test_ee_nodes_cpp.cpp"],
+    deps = [":ee_node_cores"],
+)
