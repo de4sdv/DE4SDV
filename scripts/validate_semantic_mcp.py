@@ -546,17 +546,22 @@ async def run_mcp_validation(
     api_url: str,
     binding_path: Path,
     expected_git_revision: str,
+    corpus_snapshot_dir: Path | None = None,
 ) -> dict[str, Any]:
+    from de4sdv.semantic.corpus_cache import install_corpus_snapshot
     from de4sdv.semantic.deployment_runtime import build_deployment_runtime
 
     # The stdio server changes cwd; both processes must read the caller's files.
     binding_path = binding_path.resolve()
+    snapshot_dir = corpus_snapshot_dir.resolve() if corpus_snapshot_dir is not None else None
     # The production construction (the startup check, then the deployed
     # services), the same one the stdio server below runs.
     runtime = build_deployment_runtime(
         ROOT, api_url=api_url, binding_path=binding_path,
         expected_git_revision=expected_git_revision,
     )
+    if snapshot_dir is not None:
+        install_corpus_snapshot(runtime, directory=snapshot_dir)
     binding = runtime.binding
     if binding.scope != "full-model":
         raise RuntimeError(f"MCP proof requires full-model scope, got {binding.scope}")
@@ -568,6 +573,12 @@ async def run_mcp_validation(
         "scope": "full-model",
         "semantic_authority": binding.semantic_authority.to_dict(),
     }
+    server_env = {
+        **get_default_environment(),
+        **{key: os.environ[key] for key in ("DE4SDV_SEMANTIC_SNAPSHOT_DIR",) if key in os.environ},
+    }
+    if snapshot_dir is not None:
+        server_env["DE4SDV_SEMANTIC_SNAPSHOT_DIR"] = str(snapshot_dir)
     params = StdioServerParameters(
         command=sys.executable,
         args=[
@@ -581,8 +592,7 @@ async def run_mcp_validation(
         ],
         cwd=ROOT,
         # The MCP client passes only a default environment; forward the corpus snapshot directory.
-        env={**get_default_environment(),
-             **{key: os.environ[key] for key in ("DE4SDV_SEMANTIC_SNAPSHOT_DIR",) if key in os.environ}},
+        env=server_env,
     )
     results: dict[str, dict[str, Any]] = {}
     proof_b_results: dict[str, dict[str, Any]] = {}
@@ -738,12 +748,19 @@ def main() -> int:
     parser.add_argument("--binding", type=Path, required=True)
     parser.add_argument("--expected-git-revision", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help="Optional identity- and served-model-bound API read-back snapshot directory.",
+    )
     args = parser.parse_args()
     result = anyio.run(
         lambda: run_mcp_validation(
             api_url=args.api_url,
             binding_path=args.binding,
             expected_git_revision=args.expected_git_revision,
+            corpus_snapshot_dir=args.corpus_snapshot_dir,
         )
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)

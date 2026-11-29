@@ -129,8 +129,12 @@ def _remote_script(name: str) -> str:
 
 
 def _git(repo: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *args], check=True,
-                          capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", "-C", str(repo), "-c", "maintenance.auto=false", "-c", "gc.auto=0", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
 
 
 def test_rollback_restores_the_previous_checkout_and_recreates_the_ask_viewer(tmp_path):

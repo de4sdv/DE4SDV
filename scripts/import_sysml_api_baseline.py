@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from de4sdv.semantic.corpus_cache import write_binding_corpus_snapshot
 from de4sdv.semantic.kernel_contract import KernelContract
 from de4sdv.semantic.trace_vocabulary_traversal import targetless_check
 from de4sdv.semantic.validation import cross_check_model_provider, validate_ontology_bindings
@@ -58,6 +59,7 @@ def run_import(
     api_host_header: str | None = None,
     candidate: bool = False,
     api_timeout_seconds: float = DEFAULT_API_TIMEOUT_SECONDS,
+    corpus_snapshot_dir: Path | None = None,
 ) -> dict[str, object]:
     head = _git_head()
     bundle = BaselineExportBundle.load(export_path)
@@ -82,8 +84,14 @@ def run_import(
         bundle,
         project_name=project_name or default_name,
     )
-    repository = SysMLRepository(client)
-    elements = repository.list_elements(imported.project_id, imported.commit_id)
+    # Reuse the exact API element objects read back and verified inside
+    # import_baseline() for this immutable commit rather than fetching the
+    # entire commit over HTTP a second time. Never falls back to export values.
+    if imported.readback_elements is not None:
+        elements = list(imported.readback_elements)
+    else:
+        repository = SysMLRepository(client)
+        elements = repository.list_elements(imported.project_id, imported.commit_id)
     contract = KernelContract.from_layers(ROOT)
     ontology = validate_ontology_bindings(contract, elements, bundle.element_sources)
     # The successor traversal skips a typing or specialization relationship that names no
@@ -188,6 +196,13 @@ def run_import(
     except ValueError as exc:
         raise RuntimeError(f"the revision binding does not load: {exc}; report={report_path}") from exc
     _write_json(binding_path, document)
+    if corpus_snapshot_dir is not None:
+        write_binding_corpus_snapshot(
+            binding,
+            elements,
+            api_url=api_url,
+            directory=corpus_snapshot_dir,
+        )
     # A summary, never the binding itself: its export documents are about 11 MB.
     return {
         "binding": str(binding_path),
@@ -237,6 +252,16 @@ def main() -> int:
             "without implying review approval."
         ),
     )
+    parser.add_argument(
+        "--corpus-snapshot-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory where the verified API read-back element corpus "
+            "is written as an identity- and served-model-bound snapshot for "
+            "read-only validators of this exact immutable commit."
+        ),
+    )
     args = parser.parse_args()
     result = run_import(
         api_url=args.api_url,
@@ -248,6 +273,7 @@ def main() -> int:
         git_repository=args.git_repository,
         api_host_header=args.api_host_header,
         api_timeout_seconds=args.api_timeout_seconds,
+        corpus_snapshot_dir=args.corpus_snapshot_dir,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
