@@ -523,11 +523,11 @@ CONCERN_DOCS = {
         "command, until the run ends."),
 }
 
-#: The guide: its Status line and the next obligation, as the E/E realization of phase 8 moved them.
+#: The guide: its Status line and the next obligation, as the software realization of phase 8 moved them.
 GUIDE_STATUS = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 "
-    "logical architecture and the E/E realization of Phase 8, proposal.**")
+    "logical architecture and Phase 8 physical E/E and software realization, proposal.**")
 GUIDE_STATUS_PHASE_5 = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
     "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**")
@@ -541,12 +541,11 @@ GUIDE_NEXT_PARAGRAPH = (
     "review. The owner decided on 2026-11-18 to carry out Phases 1 to 3 of this increment before the baseline of "
     "the driver-assistance increment, whose driving command it carries. After that baseline, the owner decided "
     "on 2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, "
-    "on 2026-11-25 to go on with Phase 7 and on 2026-11-26 to go on with Phase 8 in three pull requests. The "
-    "next model obligation is the software realization of **Phase 8**, after the change to the method that "
-    "relates software to a node: the software of each node, the layers that it runs on and VSS at its software "
-    "ports. Once the E/E realization holds the gate of Phase 8, the Method Check names Phase 9 next, with its "
-    "first gate `incrementHasConfiguredProduct`; by the owner's decision Phase 9 waits for the software "
-    "realization. The testbed with its readiness probe waits for a further decision of the owner.")
+    "on 2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests and on "
+    "2026-11-29 to amend Phases 6 to 8 for startup identity readback and author the software realization of "
+    "Phase 8. The next model obligation is **Phase 9**: variability and configuration, whose first gate is "
+    "`incrementHasConfiguredProduct`. The testbed with its readiness probe waits for a further decision of the "
+    "owner.")
 #: The next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one.
 GUIDE_NEXT_PHASE_7 = (
     "The next model obligation is **Phase 8**: the E/E and software realization, which allocates each logical "

@@ -56,6 +56,7 @@ EE_N = FEATURES / "ee/ee_architecture_needs_requirements.sysml"
 EE_F = FEATURES / "ee/ee_architecture_functional_architecture.sysml"
 EE_L = FEATURES / "ee/ee_architecture_logical_architecture.sysml"
 EE_P = FEATURES / "ee/ee_architecture_physical_ee_realization.sysml"
+EE_SW = FEATURES / "ee/ee_architecture_physical_software_realization.sysml"
 
 FUNCTION, LOGICAL, PHYSICAL = "AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement"
 REQUIREMENT = "RequirementCandidate"
@@ -102,6 +103,8 @@ GOVERNED = {
                       "EECheckDrivingCommand", "EEApplyDrivingCommand"}),
     EE_L: (LOGICAL, {"EEIdentityRecorder", "EECommandCarrier", "EEActuationEnd"}),
     EE_P: (PHYSICAL, {"EECentralComputerNetworkSide", "EEActuationZoneController", "EEActuationECU"}),
+    EE_SW: (PHYSICAL, {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
+                       "EEZoneGatewayFirmware", "EEActuationControlFirmware"}),
 }
 # A governed definition's header names its base alone, apart from these listed bases beside it, per file. The E/E
 # realization types every node that software runs on as a vehicle compute node of the execution environments, so
@@ -135,6 +138,9 @@ NOT_ENDPOINTS = {
     EE_L: {"EEVehicleNetworkLogicalSystem"},
     EE_P: {"EECentralComputer", "EEOtherZoneController", "EEEthernetBackbone", "EEActuationZoneCANFDBus",
            "EEOtherZoneCANFDBus", "EEDirectCANFDLink", "EEActuatedVehicle", "EEVehicleNetworkPhysicalSystem"},
+    EE_SW: {"EEEmbeddedRuntimeLayer", "EECentralNetworkHAL", "EEZoneNetworkHAL", "EEActuationNetworkHAL",
+            "EEActuationOutputHAL", "EECentralSoftwareStack", "EEZoneSoftwareStack", "EEActuationSoftwareStack",
+            "EEScoreCommandContext", "EESmartVehicleActuatorsContext", "EEVehicleNetworkSoftwareSystem"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
 PAIRS = {
@@ -187,10 +193,13 @@ ALLOCATION_FILES = {
     EE_L: ((EE_L, EE_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 4}, {"SystemToSoftwareSignalMappingCandidate": 11},
            (LOGICAL, PHYSICAL)),
+    EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 4},
+            {"SystemToSoftwareSignalMappingCandidate": 6, "SoftwareToNodeAssignment": 4},
+            (LOGICAL, PHYSICAL)),
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, KERNEL / "de4sdv_method_context.sysml")
+                 EE_L, EE_P, EE_SW, KERNEL / "de4sdv_method_context.sysml")
 # AEBS core endpoint lineage, pinned exactly. The two composites are a
 # recorded pre-existing deviation (w6-transition-record.md), not a pattern.
 AEBS_CORE_LINEAGE = {

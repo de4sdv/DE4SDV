@@ -543,7 +543,7 @@ GUIDE_STATUS_OLD = (
 GUIDE_STATUS_NEW = (
     '**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
     'classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, '
-    'Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**')
+    'Phase 7 logical architecture and Phase 8 physical E/E and software realization, proposal.**')
 #: the status line of phase 7, which the E/E realization of phase 8 moves
 GUIDE_STATUS_PHASE_7 = 'Phase 6 functional architecture and Phase 7 logical architecture, proposal.**'
 #: the status line of phase 5, which phase 6 moves
@@ -556,8 +556,9 @@ GUIDE_NEXT_OLD = (
     'decision of the owner.')
 GUIDE_NEXT_NEW = (
     'After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on '
-    'with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7 and on '
-    '2026-11-26 to go on with Phase 8 in three pull requests.')
+    'with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on '
+    '2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend Phases 6 to 8 '
+    'for startup identity readback and author the software realization of Phase 8.')
 #: the next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one
 GUIDE_NEXT_PHASE_7 = 'The next model obligation is **Phase 8**: the E/E and software realization'
 GUIDE_HEADING = "## Requirements (Phase 5)"
