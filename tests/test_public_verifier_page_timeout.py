@@ -63,6 +63,10 @@ def _stub_checks_before_pagination(module: Any, monkeypatch: pytest.MonkeyPatch)
         lambda ask, status: {"git_commit": "b" * 40, "features": 38, "configurations": 6},
     )
     monkeypatch.setattr(
+        module, "check_increments",
+        lambda ask, status: {"git_commit": "b" * 40, "increments": 1, "baselined": 1},
+    )
+    monkeypatch.setattr(
         module, "wait_for_ask_semantic_runtime", lambda *args, **kwargs: {"warmup": "ready"}
     )
 

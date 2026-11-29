@@ -458,11 +458,15 @@ class ViewerServer(ThreadingHTTPServer):
 
 _MARKER = b"<script>window.__DE4SDV_VIEWER_SERVER__=true;</script>"
 
-# The Feature Configurator reads one projection per deployed API revision.
-# The revision is immutable, so the bytes never change within a process.
+# The Feature Configurator and Increments pages each read one projection per
+# deployed API revision. The revision is immutable, so the bytes never change
+# within a process.
 _FEATURE_MODEL_CACHE: dict[tuple[str, str, str, str], bytes] = {}
 _FEATURE_MODEL_BUILDING: set[tuple[str, str, str, str]] = set()
 _FEATURE_MODEL_LOCK = threading.Lock()
+_INCREMENTS_CACHE: dict[tuple[str, str, str, str], bytes] = {}
+_INCREMENTS_BUILDING: set[tuple[str, str, str, str]] = set()
+_INCREMENTS_LOCK = threading.Lock()
 
 
 class _Handler(SimpleHTTPRequestHandler):
@@ -495,6 +499,9 @@ class _Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/feature-model.json":
             self._handle_feature_model()
+            return
+        if path == "/api/increments.json":
+            self._handle_increments()
             return
         if path == "/" or path.endswith(".html"):
             # pick up working-tree model changes before serving pages
@@ -634,6 +641,71 @@ class _Handler(SimpleHTTPRequestHandler):
                     _FEATURE_MODEL_BUILDING.discard(key)
             with _FEATURE_MODEL_LOCK:
                 _FEATURE_MODEL_CACHE[key] = body
+        self._send_bytes(body, "application/json; charset=utf-8")
+
+    def _handle_increments(self) -> None:
+        """The Increments dashboard data: the deployed API revision.
+
+        Shares the warmed API corpus with /ask and /api/feature-model.json;
+        projects once per immutable revision and caches the JSON bytes.
+        Answers 503 while warming so callers retry without queueing threads.
+        """
+        try:
+            snapshot = warmed_corpus()
+        except Exception as exc:  # noqa: BLE001 — surfaced to the page
+            self._send_json({
+                "status": "error",
+                "detail": f"the SysML v2 API corpus is unavailable: {exc}",
+            }, status=503)
+            return
+        if snapshot is None:
+            self._send_json({
+                "status": "warming",
+                "detail": "the deployed SysML v2 API model is still loading",
+            }, status=503)
+            return
+        service, elements = snapshot
+        binding = service.binding
+        served = getattr(binding, "served_model", None)
+        key = (
+            str(binding.git_commit),
+            str(binding.sysml_project_id),
+            str(binding.sysml_commit_id),
+            str(getattr(served, "content_sha256", "")),
+        )
+        body = _INCREMENTS_CACHE.get(key)
+        if body is None:
+            with _INCREMENTS_LOCK:
+                body = _INCREMENTS_CACHE.get(key)
+                if body is None and key in _INCREMENTS_BUILDING:
+                    self._send_json({
+                        "status": "warming",
+                        "detail": "increments are being projected from the API revision",
+                    }, status=503)
+                    return
+                _INCREMENTS_BUILDING.add(key)
+            try:
+                from .increments_data import build_projection
+
+                document = build_projection(service, elements)
+                body = json.dumps(
+                    document, ensure_ascii=False
+                ).encode("utf-8")
+            except Exception as exc:  # noqa: BLE001 — fail closed
+                sys.stderr.write(
+                    "increments: "
+                    f"{type(exc).__name__}: {exc}\n"
+                )
+                self._send_json({
+                    "status": "error",
+                    "detail": f"increments cannot be projected: {exc}",
+                }, status=503)
+                return
+            finally:
+                with _INCREMENTS_LOCK:
+                    _INCREMENTS_BUILDING.discard(key)
+            with _INCREMENTS_LOCK:
+                _INCREMENTS_CACHE[key] = body
         self._send_bytes(body, "application/json; charset=utf-8")
 
     # -- POST endpoints ------------------------------------------------------

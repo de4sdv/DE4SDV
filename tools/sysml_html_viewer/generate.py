@@ -586,6 +586,17 @@ def _feature_configurator_html() -> str:
     return source.read_text(encoding="utf-8")
 
 
+def _increments_html() -> str:
+    """The standalone Increments page, served at the site root.
+
+    It carries no model copy: the page fetches ``api/increments.json``, which
+    serve.py projects from the deployed SysML v2 API revision. A static mirror
+    without that endpoint shows the API error, never a stale summary.
+    """
+    source = Path(__file__).parent / "increments.html"
+    return source.read_text(encoding="utf-8")
+
+
 def _render_help_md(text: str, link_path: str = "") -> str:
     """Convert the help markdown subset to HTML body content.
 
@@ -934,18 +945,22 @@ def _build_site(
         render_index(
             tree, stats, diagrams, picker(current), "", filters_html, stamp,
             show_configurator=not external_ref,
+            show_increments=not external_ref,
         ),
         encoding="utf-8",
     )
     (out_dir / "help.html").write_text(_help_html(repo_root), encoding="utf-8")
     (out_dir / "elements.html").write_text(_elements_html(repo_root), encoding="utf-8")
     if not external_ref:
-        # The Feature Configurator reads one live JSON projection from the
-        # deployment's SysML v2 API (serve.py, /api/feature-model.json). It is
+        # The Feature Configurator and Increments pages each read one live JSON
+        # projection from the deployment's SysML v2 API (serve.py). They are
         # emitted only at the real site root: a ref sub-site would otherwise
         # show the deployed revision while its picker says another one.
         (out_dir / "feature-configurator.html").write_text(
             _feature_configurator_html(), encoding="utf-8"
+        )
+        (out_dir / "increments.html").write_text(
+            _increments_html(), encoding="utf-8"
         )
 
     # requirements browser page (site root, tree + filters, one card per record)
@@ -964,6 +979,7 @@ def _build_site(
             filters=filters_html,
             asset_stamp=stamp,
             show_configurator=not external_ref,
+            show_increments=not external_ref,
         ),
         encoding="utf-8",
     )
@@ -995,6 +1011,7 @@ def _build_site(
                 filters_html,
                 stamp,
                 show_configurator=not external_ref,
+                show_increments=not external_ref,
             ),
             encoding="utf-8",
         )
