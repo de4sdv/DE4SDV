@@ -186,6 +186,12 @@ GRID_METADATA = {
         "logical elements (part usages)",
         "nodes (part usages)",
     ),
+    "matrix-eeSoftwarePhysicalLogicalMappingView": GridMetadata(
+        "Vehicle network logical-to-software mapping",
+        "Maps the three logical elements of the vehicle network to the four software elements that carry them across the active compute nodes.",
+        "logical elements (part usages)",
+        "software elements (part usages)",
+    ),
     "table-middlewareProductLineClassificationView": GridMetadata(
         "Middleware product-line classification",
         "Classifies middleware characteristics and attaches each rationale to its element.",

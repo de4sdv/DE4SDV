@@ -15,8 +15,8 @@ judges two routes: through a zone controller, and over a direct link.
 **Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
 Phase 3 capability classification, Phase 4 stakeholder needs, Phase 5
 requirements, Phase 6 functional architecture, Phase 7 logical architecture
-and the E/E realization of Phase 8, proposal.** No implementation, run,
-result, product-line admission or compliance is claimed.
+and Phase 8 physical E/E and software realization, proposal.** No
+implementation, run, result, product-line admission or compliance is claimed.
 
 ## Authoritative frame
 
@@ -509,6 +509,64 @@ item on each part of the way.
 their ports and routes, the allocations, the mappings, the views and this
 section.
 
+## Software realization (Phase 8)
+
+The second Phase 8 package is the
+[software realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_software_realization.sysml),
+DE4SDV_EEArchitecturePhysicalSoftwareRealization: the software elements,
+execution layers and local node-level HAL boundaries placed on the compute
+nodes that the E/E realization declares. It imports the compute nodes of
+DE4SDV_EEArchitecturePhysicalEERealization, declares none of them again, and
+assigns each software element to its compute node by a typed
+SoftwareToNodeAssignment allocation (structural placement only). On
+2026-11-29 the owner chose local node-level HAL boundaries inside this
+package without changing DE4SDV_SDVPlatformStack, startup identity readback
+for REQ-EE-010, and motion set-points across the actuation output HAL without
+vehicle speed input.
+
+- EENetworkIdentityRecorderService carries eeIdentityRecorder on the central
+  computer's main-side OSPlatformLayer and EclipseSCORE layers above
+  EECentralNetworkHAL. Before the first driving command of each run it
+  collects the remote startup identity reports, writes the run's network
+  identity record file and releases a local readiness signal to
+  EENetworkGatewayService.
+- EENetworkGatewayService carries eeCommandCarrier on the central computer's
+  main-side OSPlatformLayer and EclipseSCORE layers above
+  EECentralNetworkHAL. After the readiness signal, it takes each
+  DrivingCommandEventPayload from the Eclipse S-CORE path, reads the vehicle
+  clock through EECentralNetworkHAL and sends one EECommandFrame unchanged
+  onto the Ethernet backbone (inside an IEEE 1722 packet) or the direct link.
+- EEZoneGatewayFirmware carries eeCommandCarrier on the actuation zone
+  controller's MCU-class EEEmbeddedRuntimeLayer above EEZoneNetworkHAL. It
+  unpacks each driving-command packet onto the zone CAN FD bus unchanged
+  (REQ-EE-007) and encapsulates startup identity frames onto the Ethernet
+  backbone before the first command.
+- EEActuationControlFirmware carries eeActuationEnd on the actuation ECU's
+  MCU-class EEEmbeddedRuntimeLayer above EEActuationNetworkHAL and
+  EEActuationOutputHAL. It sends its startup identity frame on the active
+  route, validates incoming command frames against arrival time, sequence
+  count and check value, and hands steering angle and acceleration motion
+  set-points (EESwActuatorMotionSetpoint, typed by DE4SDV_VSS_Extensions) or
+  the latched 4 m/s² stop response across EEActuationOutputHAL to smart
+  low-level vehicle actuators.
+
+Four SoftwareToNodeAssignment allocations place those four software elements
+onto eeCentralComputer, eeActuationZoneController and eeActuationECU;
+eeOtherZoneController lies on neither route (REQ-EE-003) and receives no
+software assignment. Six software-contract signal mappings record VSS typing
+at the software ports and non-signal protocol or configuration metadata. Two
+gaps record what stays open for Phases 9 and 10: concrete OS, RTOS and board
+selection (`gapEESwRuntimeNotSelected`) and runnable source implementation
+(`gapEESwImplementationOpen`).
+
+Three views show it: the software and HAL structure as a tree, the logical
+elements by software element as a matrix, and the software and HAL exchange
+paths as an interconnection.
+
+`tests/test_ee_architecture_physical_software_realization.py` pins the
+software elements, local HAL boundaries, ports, connections, compute-node
+assignments, signal mappings, views and this section.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -620,14 +678,12 @@ out Phases 1 to 3 of this increment before the baseline of the
 driver-assistance increment, whose driving command it carries. After that
 baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to
 go on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go
-on with Phase 7 and on 2026-11-26 to go on with Phase 8 in three pull
-requests. The next model obligation is the software realization of
-**Phase 8**, after the change to the method that relates software to a node:
-the software of each node, the layers that it runs on and VSS at its software
-ports. Once the E/E realization holds the gate of Phase 8, the Method Check
-names Phase 9 next, with its first gate `incrementHasConfiguredProduct`; by
-the owner's decision Phase 9 waits for the software realization. The testbed
-with its readiness probe waits for a further decision of the owner.
+on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests
+and on 2026-11-29 to amend Phases 6 to 8 for startup identity readback and
+author the software realization of Phase 8. The next model obligation is
+**Phase 9**: variability and configuration, whose first gate is
+`incrementHasConfiguredProduct`. The testbed with its readiness probe waits
+for a further decision of the owner.
 
 The testbed is chosen after a readiness probe. Before a paid cloud run,
 refresh the regional price, the capacity and the available credit, obtain the
@@ -644,7 +700,8 @@ tests/test_ee_architecture_needs_requirements.py
 tests/test_ee_architecture_requirements.py
 tests/test_ee_architecture_functional_architecture.py
 tests/test_ee_architecture_logical_architecture.py
-tests/test_ee_architecture_physical_ee_realization.py -q`. These are
+tests/test_ee_architecture_physical_ee_realization.py
+tests/test_ee_architecture_physical_software_realization.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed
 validator is available, or request the maintainer-run **Privileged Syside
