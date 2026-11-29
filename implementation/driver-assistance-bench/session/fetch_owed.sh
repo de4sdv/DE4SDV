@@ -13,10 +13,20 @@
 # Exit: 0 fetched and checked; 2 refused; 3 no start or no SSH; 4 a range failed; 5 the sha256 or the files differ.
 set -u
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+[ -n "${FETCH_OWED_GCLOUD:-}" ] && DA_DRY_RUN=1
 # shellcheck source=hosts.env
 . "$HERE/hosts.env"
 IN=$(cd -- "${1:?usage: fetch_owed.sh <incoming_<id> folder>}" && pwd) || exit 2
 GC=${FETCH_OWED_GCLOUD:-$HOME/google-cloud-sdk/bin/gcloud}
+if [ -z "${FETCH_OWED_GCLOUD:-}" ]; then
+  for _pair in "GCLOUD_CONFIGURATION:bench-gcp" "SIM_VM:bench-sim-vm" "SIM_PROJECT:bench-sim-project" "SIM_ZONE:bench-zone-a"; do
+    _var=${_pair%%:*}; _ph=${_pair#*:}
+    if [ "${!_var:-}" = "$_ph" ]; then
+      echo "refused: $_var still holds placeholder '$_ph'; configure ~/.config/de4sdv/da-hosts.env or pass it in the environment"
+      exit 2
+    fi
+  done
+fi
 PAUSE_S=${FETCH_OWED_PAUSE_S:-180}; SSH_PAUSE_S=${FETCH_OWED_SSH_PAUSE_S:-10}; TRY_S=${FETCH_OWED_TRY_S:-600}
 g() { env -u PYTHONPATH "$GC" --configuration="$GCLOUD_CONFIGURATION" --project="$SIM_PROJECT" "$@"; }
 status() { g compute instances describe "$SIM_VM" --zone "$SIM_ZONE" --format='value(status)' 2>/dev/null; }

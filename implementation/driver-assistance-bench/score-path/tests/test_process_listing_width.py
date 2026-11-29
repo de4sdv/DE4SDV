@@ -11,6 +11,7 @@ asserted none ran passed without looking (CI runs 44851218448, 44857088427 and 4
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -62,3 +63,38 @@ def test_every_process_listing_of_the_bench_tests_asks_ps_for_unlimited_width() 
     assert len(listings) >= 2, listings  # fake_bundle.staged_processes and test_session_s1's tunnels()
     narrow = [entry for entry in listings if '"-ww"' not in entry[2]]
     assert not narrow, narrow
+
+
+def test_ss_pids_of_sees_a_long_stage_when_columns_is_narrow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """lib_score_side.sh's ss_pids_of must pass -ww to ps so exported COLUMNS=80
+    (as under pytest-xdist workers or narrow terminals) never truncates $DA_STAGE."""
+    stage = tmp_path / ("s" * 90) / "de4sdv-da-bench"
+    (stage / "bin").mkdir(parents=True)
+    stub = stage / "bin" / "gatewayd"
+    stub.write_text("#!/bin/bash\nwhile :; do sleep 0.1; done\n")
+    stub.chmod(0o755)
+    assert len(f"12345 S    /bin/bash {stub}") > 80
+    monkeypatch.setenv("COLUMNS", "80")
+    monkeypatch.setenv("LINES", "24")
+    lib = BENCH / "score-path" / "scripts" / "lib_score_side.sh"
+    proc = subprocess.Popen([str(stub)])
+    try:
+        found = ""
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            res = subprocess.run(
+                ["bash", "-c", f'. "{lib}" && ss_pids_of gatewayd'],
+                env={**os.environ, "DA_STAGE": str(stage), "COLUMNS": "80", "LINES": "24"},
+                capture_output=True,
+                text=True,
+            )
+            found = res.stdout.strip()
+            if str(proc.pid) in found.splitlines():
+                break
+            time.sleep(0.05)
+        assert str(proc.pid) in found.splitlines(), (proc.pid, found)
+    finally:
+        proc.kill()
+        proc.wait()

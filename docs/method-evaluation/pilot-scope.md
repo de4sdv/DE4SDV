@@ -202,7 +202,7 @@ The retained export and independent derivation for ingestion `37144085070`
 without rewriting them. Their historical 7 PASS / 1 FAIL / 3 INDETERMINATE,
 BLOCKED result is not evidence for the present closure candidate. Read-only
 worktree diagnostics are retained at
-`/home/mrk/.hermes/outputs/two-plan-finish/core-closure/diagnosis.json`.
+`~/.hermes/outputs/two-plan-finish/core-closure/diagnosis.json`.
 
 ### Usage and definition method metadata: export closure, not model omissions
 

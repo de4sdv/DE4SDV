@@ -324,7 +324,7 @@ def write_run(root: Path, spec: RunSpec) -> dict:
         (sdir / "candidate_record.json").write_text(json.dumps(candidate_record(spec), indent=1))
         top = sdir.parents[2]            # score_<run>/: the stop's own records of the run
         (top / "candidate_rrd.json").write_text(json.dumps([{
-            "path": f"/home/mrk/da-kit/x/out/score_{spec.run_id}/score_side/vision_pilot/visionpilot.rrd",
+            "path": f"/home/bench/da-kit/x/out/score_{spec.run_id}/score_side/vision_pilot/visionpilot.rrd",
             "bytes": 3315297533, "sha256": "c573d647" * 8, "stage_path": "/tmp/de4sdv-da-bench/vision_pilot/"
             "visionpilot.rrd", "collected_as": "hard link"}]))
         (top / "staging.json").write_text(json.dumps({"stage": "/tmp/de4sdv-da-bench", "mode": "full",
@@ -470,7 +470,7 @@ def write_session(root: Path, specs: list[RunSpec], session_extra: dict | None =
     session = {"session_id": "synthetic", "kind": "s1", "exit_code": 0, "bench_commit": "39a964a2" * 5,
                "worktree_changes": "0", "candidate": {"name": "vision_pilot", "bundle": "pin ac20dccd"},
                "started": ["sim", "score", "guest"],
-               "internal_ips_from_gcloud": {"sim": "10.10.0.2", "score": "10.164.0.5", "guest": "10.164.0.6"},
+               "internal_ips_from_gcloud": {"sim": "10.200.0.2", "score": "10.200.0.5", "guest": "10.200.0.6"},
                "score_runs": runs, "s1": s1}
     if proposals:
         session.update(json.loads(json.dumps(SESSION_PROPOSALS)))

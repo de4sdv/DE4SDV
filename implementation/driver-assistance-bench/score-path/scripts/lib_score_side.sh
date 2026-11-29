@@ -29,7 +29,7 @@ ss_alive() { [ -n "${1:-}" ] && ps -o stat= -p "$1" 2>/dev/null | grep -qv '^Z';
 # second, after an interpreter, for the stub components of the dry-run tests).
 ss_pids_of() {
   local name=$1
-  ps -eo pid=,stat=,args= 2>/dev/null | awk -v want="$DA_STAGE/bin/$name" '
+  ps -ww -eo pid=,stat=,args= 2>/dev/null | awk -v want="$DA_STAGE/bin/$name" '
     $2 !~ /^Z/ { if ($3 == want || ($3 ~ /(^|\/)(ba)?sh$|(^|\/)python3?$/ && $4 == want)) print $1 }'
 }
 

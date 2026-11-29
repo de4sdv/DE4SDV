@@ -35,6 +35,7 @@ export LC_ALL=C
 unset PYTHONPATH   # gcloud's own Python, never another runtime's site-packages (rule 39)
 trap '' PIPE       # a gone stdout reader never ends the fetch or its trap; every line goes to the log file first
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+for _arg in "$@"; do [ "$_arg" = --dry-run ] && DA_DRY_RUN=1; done
 # shellcheck source=hosts.env
 . "$HERE/hosts.env"
 DRY=0; ONCE=0; ROLE=sim
@@ -71,6 +72,19 @@ else
   GCLOUD=$HOME/google-cloud-sdk/bin/gcloud
   for v in "${KNOBS[@]}"; do o="DA_T_$v"; [ -n "${!o:-}" ] && { echo "refused: $o is a dry-run knob"; exit 2; }; done
   [ -n "${DA_GCLOUD:-}" ] && { echo "refused: DA_GCLOUD is a dry-run knob"; exit 2; }
+  if [ "$GCLOUD_CONFIGURATION" = bench-gcp ]; then
+    echo "refused: GCLOUD_CONFIGURATION still holds placeholder 'bench-gcp'; configure ~/.config/de4sdv/da-hosts.env or pass it in the environment"
+    exit 2
+  fi
+  if [ "$ROLE" = sim ]; then _pairs="SIM_VM:bench-sim-vm SIM_PROJECT:bench-sim-project SIM_ZONE:bench-zone-a"
+  else _pairs="SCORE_VM:bench-score-vm SCORE_PROJECT:bench-main-project SCORE_ZONE:bench-zone-a"; fi
+  for _pair in $_pairs; do
+    _var=${_pair%%:*}; _ph=${_pair#*:}
+    if [ "${!_var:-}" = "$_ph" ]; then
+      echo "refused: $_var still holds placeholder '$_ph'; configure ~/.config/de4sdv/da-hosts.env or pass it in the environment"
+      exit 2
+    fi
+  done
 fi
 for _n in FETCH_PARALLEL FETCH_RANGE_MIB; do
   [[ "${!_n}" =~ ^[1-9][0-9]*$ ]] || { echo "refused: $_n must be a whole number >= 1, not '${!_n}'"; exit 2; }

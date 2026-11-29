@@ -222,7 +222,7 @@ def test_every_job_that_runs_a_repository_gate_syncs_the_lock_first() -> None:
                         f"{path.name}, job {name}: a repository gate runs before the lock is synced")
                     checked.append(f"{path.name}:{name}")
                 before += run + "\n"
-    assert {"ci.yml:checks", "deploy-viewer.yml:build"} <= set(checked), checked
+    assert {"ci.yml:repo-gates", "ci.yml:pytest-root", "deploy-viewer.yml:build"} <= set(checked), checked
 
 
 def _glob(pattern: str) -> re.Pattern[str]:
@@ -670,13 +670,19 @@ def _index(steps: list[dict], needle: str) -> int:
 
 def test_public_ci_byte_checks_the_package_and_its_release_diff_before_the_suite() -> None:
     """The required check works offline: the previous release need not stay on the index."""
-    steps = _steps("ci.yml")
-    check = _index(steps, "scripts/check_pleml_package.py")
-    run = steps[check]["run"]
-    assert _index(steps, "sysand sync") < check and "cd " not in run
-    assert "--release-diff" in run
-    assert "--from-index" not in run and "--verify-tag" not in run
-    assert check < _index(steps, "python -m pytest tests -q")
+    workflow = yaml.safe_load((WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
+    for job_name, tail in (
+        ("repo-gates", "scripts/check_repo.py"),
+        ("pytest-root", "python -m pytest tests -q"),
+    ):
+        steps = workflow["jobs"][job_name]["steps"]
+        check = _index(steps, "scripts/check_pleml_package.py")
+        run = steps[check]["run"]
+        assert _index(steps, "sysand sync") < check and "cd " not in run
+        assert "--release-diff" in run
+        assert "--from-index" not in run and "--verify-tag" not in run
+        assert check < _index(steps, tail)
+        assert job_name in workflow["jobs"]["checks"]["needs"]
 
 
 def test_the_privileged_ingestion_byte_checks_the_package_before_the_export_reads_it() -> None:

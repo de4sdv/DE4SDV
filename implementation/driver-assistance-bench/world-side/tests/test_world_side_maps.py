@@ -91,7 +91,8 @@ def test_the_readme_gives_the_one_time_install_of_the_pack():
     section = readme.split("## The maps pack", 1)[1].split("\n## ", 1)[0]
     assert f"sha256 `{PACK_SHA256}`" in section and "6830970575 bytes" in section
     assert f"WANT={PACK_SHA256}" in section                         # the streamed install refuses any other
-    assert "gs://de4sdv-carla-d19a-packages/carla-1.0-14ac3b1a5/CARLA_UE5_Weekly_AdditionalMaps.tar.gz" in section
+    assert "carla-1.0-14ac3b1a5/CARLA_UE5_Weekly_AdditionalMaps.tar.gz" in section
+    assert "MAPS_BUCKET" in section
     assert "CarlaUnreal/Packs/AdditionalMaps" in section
     assert re.search(r'carla_pack\.py"? verify ', section) and re.search(r'carla_pack\.py"? inspect .*--server', section)
     assert "sha256sum" in section

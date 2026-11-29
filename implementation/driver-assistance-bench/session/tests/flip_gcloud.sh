@@ -31,8 +31,8 @@ fi
 [ -n "${SLOW_PACK:-}" ] && [[ "$*" == *"compute ssh ${SLOW_PACK%%:*} "*"host_step.sh pack"* ]] && sleep "${SLOW_PACK#*:}"
 if [ -n "${LIST_RUNNING:-}" ] && [[ "$*" == *"instances list"* ]] && [[ "$*" == *"--format=value(name,status)"* ]] \
    && ! { [ -n "${LIST_RUNNING_UNTIL:-}" ] && grep -q -F -- "${LIST_RUNNING_UNTIL#*|}" "${LIST_RUNNING_UNTIL%%|*}" 2>/dev/null; }; then
-  out=$("$here/fake_gcloud.py" "$@"); rc=$?
+  out=$("${FAKE_GCLOUD_BIN:-$here/fake_gcloud.py}" "$@"); rc=$?
   printf '%s\n' "$out" | awk -v vm="$LIST_RUNNING" 'BEGIN { FS = OFS = "\t" } $1 == vm { $NF = "RUNNING" } { print }'
   exit "$rc"
 fi
-exec "$here/fake_gcloud.py" "$@"
+exec "${FAKE_GCLOUD_BIN:-$here/fake_gcloud.py}" "$@"

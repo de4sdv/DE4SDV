@@ -18,11 +18,11 @@ from test_remote_scripts import REMOTE, _launch, calls, fake, sh  # noqa: F401 (
 CORE, IVI = "0.0.0.0:6521", "0.0.0.0:6522"
 PROPS = {
     CORE: {"ro.product.name": "sdv_core_cf", "ro.build.id": "BP4A.251205.006",
-           "ro.build.fingerprint": "generic/sdv_core_cf/vsoc_x86_64:17/BP4A.251205.006/eng.mrk.20261117.101500:eng/"
+           "ro.build.fingerprint": "generic/sdv_core_cf/vsoc_x86_64:17/BP4A.251205.006/eng.bench.20261117.101500:eng/"
                                    "test-keys",
            "ro.boot.vbmeta.digest": "1f" * 32},
     IVI: {"ro.product.name": "sdv_ivi_cf", "ro.build.id": "BP4A.251205.006",
-          "ro.build.fingerprint": "generic/sdv_ivi_cf/vsoc_x86_64:17/BP4A.251205.006/eng.mrk.20261118.181200:eng/"
+          "ro.build.fingerprint": "generic/sdv_ivi_cf/vsoc_x86_64:17/BP4A.251205.006/eng.bench.20261118.181200:eng/"
                                   "test-keys",
           "ro.boot.vbmeta.digest": "2e" * 32},
 }

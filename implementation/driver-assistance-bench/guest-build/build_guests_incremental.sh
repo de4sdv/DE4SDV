@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B12 of INC-DRIVING-002: the incremental guest build on the guest host (de4sdv-aaos-build).
+# B12 of INC-DRIVING-002: the incremental guest build on the guest host.
 #
 # On top of the kept AOSP tree of 2026-11-17 (its guests archived in
 # phase10/aaos-build/archive-records/), never a rebuild from scratch:

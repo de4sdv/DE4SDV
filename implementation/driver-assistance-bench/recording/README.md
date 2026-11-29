@@ -178,7 +178,7 @@ Deadline: the file lives only on the guests' `/data`, until the next session's `
 (`launch_two_vms.sh down` removes the groups and their `/data`): the next p10-2 or p10-3 on that guest host. Recover
 it before that session:
 
-1. Start the guest host (`de4sdv-aaos-build`), with the owner's OK.
+1. Start the guest host, with the owner's OK.
 2. Resume the IVI group (its name is in `cvd fleet`), with the settings of
    `implementation/score-broker-path-bench/scripts/bench_env.sh`: `cvd --group_name=<group> start --daemon
    --resume=true`. Never run `launch_two_vms.sh` or `guest_up.sh` before the pull: they re-create the guests.

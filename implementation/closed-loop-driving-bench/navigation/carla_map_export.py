@@ -40,7 +40,7 @@ Frame: CARLA's y is negated, headings are negated -- see ``carla_frame.py``.
 
 Usage on the bench::
 
-    python3 carla_map_export.py --host 10.10.0.2 --port 2000 \
+    python3 carla_map_export.py --host 192.0.2.10 --port 2000 \
         --out /runs/<run>/navigation/map.json --map Town10HD_Opt
 """
 
