@@ -738,34 +738,83 @@ def software_to_node_assignments(view: ModelView) -> Mapping[str, tuple[tuple[st
     return view.index.memo(("software-to-node-assignments", lineage), build)
 
 
-def _import_records(view: ModelView) -> tuple[tuple[str, str, str, str], ...]:
-    """``(importing_top_package, import_id, import_kind, imported_target_id)`` for every
-    ``NamespaceImport`` and ``MembershipImport`` in the corpus, once per corpus."""
+@dataclass(frozen=True)
+class _ImportRecord:
+    """Export-shaped KerML ``NamespaceImport`` or ``MembershipImport`` record."""
 
-    def build() -> tuple[tuple[str, str, str, str], ...]:
+    owner_ns: str
+    importer_top: str
+    import_id: str
+    kind: str
+    target: str
+    visibility: str
+    is_recursive: bool
+    is_import_all: bool
+    target_membership_visibility: str
+
+
+def _membership_visibility(view: ModelView, element_id_str: str) -> str:
+    """KerML ``Membership.visibility`` of ``element_id_str``'s owning membership (default ``public``)."""
+    element = view.index.by_id.get(element_id_str)
+    if not element:
+        return "public"
+    owning_rel_ids = reference_ids(element.get("owningRelationship"))
+    if not owning_rel_ids:
+        return "public"
+    membership = view.index.by_id.get(owning_rel_ids[0])
+    if not membership:
+        return "public"
+    return str(membership.get("visibility") or "public")
+
+
+def _import_records(view: ModelView) -> tuple[_ImportRecord, ...]:
+    """Every ``NamespaceImport`` and ``MembershipImport`` in the corpus, with KerML visibility and
+    ``isRecursive`` / ``isImportAll`` flags, once per corpus."""
+
+    def build() -> tuple[_ImportRecord, ...]:
         index = view.index
-        records: list[tuple[str, str, str, str]] = []
+        records: list[_ImportRecord] = []
         for imp_id in index.elements_of_type("NamespaceImport"):
             element = index.element(imp_id)
             importer = (reference_ids(element.get("owningRelatedElement"))
                         or reference_ids(element.get("importOwningNamespace"))
                         or reference_ids(element.get("owner")) or [None])[0]
             importer_top = view.top_package(importer) if importer else None
-            if importer_top is None:
+            if importer is None or importer_top is None:
                 continue
+            imp_vis = str(element.get("visibility") or "private")
+            is_recursive = bool(element.get("isRecursive"))
+            is_import_all = bool(element.get("isImportAll"))
             for target_ns in reference_ids(element.get("importedNamespace")):
-                records.append((importer_top, imp_id, "NamespaceImport", target_ns))
+                records.append(_ImportRecord(
+                    owner_ns=importer, importer_top=importer_top, import_id=imp_id,
+                    kind="NamespaceImport", target=target_ns, visibility=imp_vis,
+                    is_recursive=is_recursive, is_import_all=is_import_all,
+                    target_membership_visibility="public",
+                ))
         for imp_id in index.elements_of_type("MembershipImport"):
             element = index.element(imp_id)
             importer = (reference_ids(element.get("owningRelatedElement"))
                         or reference_ids(element.get("importOwningNamespace"))
                         or reference_ids(element.get("owner")) or [None])[0]
             importer_top = view.top_package(importer) if importer else None
-            if importer_top is None:
+            if importer is None or importer_top is None:
                 continue
-            for membership in reference_ids(element.get("importedMembership")):
-                for member in reference_ids(index.element(membership).get("memberElement")):
-                    records.append((importer_top, imp_id, "MembershipImport", member))
+            imp_vis = str(element.get("visibility") or "private")
+            is_recursive = bool(element.get("isRecursive"))
+            is_import_all = bool(element.get("isImportAll"))
+            for membership_id in reference_ids(element.get("importedMembership")):
+                membership = index.by_id.get(membership_id)
+                if not membership:
+                    continue
+                target_vis = str(membership.get("visibility") or "public")
+                for member in reference_ids(membership.get("memberElement")):
+                    records.append(_ImportRecord(
+                        owner_ns=importer, importer_top=importer_top, import_id=imp_id,
+                        kind="MembershipImport", target=member, visibility=imp_vis,
+                        is_recursive=is_recursive, is_import_all=is_import_all,
+                        target_membership_visibility=target_vis,
+                    ))
         return tuple(records)
 
     return view.index.memo("package-import-records", build)
@@ -773,27 +822,54 @@ def _import_records(view: ModelView) -> tuple[tuple[str, str, str, str], ...]:
 
 def compute_node_imports(view: ModelView, node_id: str) -> list[tuple[str, str, str]]:
     """``(importing_top_package, import_element_id, import_kind)`` for imports from another top-level
-    package that make ``node_id`` visible ("can refer to"): a ``NamespaceImport`` of any enclosing
-    namespace of ``node_id``, or a ``MembershipImport`` of ``node_id``, an enclosing namespace, or
-    one of its defining types. Visibility only; never software assignment."""
+    package that make ``node_id`` visible ("can refer to") per KerML ``Import`` semantics:
+    a ``NamespaceImport`` of a namespace exposing ``node_id`` (directly or via transitive
+    ``public import`` re-export), or a ``MembershipImport`` of ``node_id`` or an exposing namespace.
+    Respects ``Membership.visibility`` (default ``public``), ``Import.visibility`` (default
+    ``private``; only ``public`` re-exports transitively unless the outer import sets
+    ``isImportAll``), and never treats importing a defining classifier as importing a usage.
+    Visibility only; never software assignment."""
     node_top = view.top_package(node_id)
-    ancestors: set[str] = set()
+    node_public = _membership_visibility(view, node_id) == "public"
+    public_exposed: set[str] = set()
+    all_exposed: set[str] = set()
+    chain_public = node_public
     current, seen = view.index.owner_of(node_id), {node_id}
     while current and current not in seen:
-        ancestors.add(current)
+        all_exposed.add(current)
+        if chain_public:
+            public_exposed.add(current)
         seen.add(current)
+        chain_public = chain_public and (_membership_visibility(view, current) == "public")
         current = view.index.owner_of(current)
-    node_types = set(view.index.typed_by(node_id))
+
+    records = _import_records(view)
     found: list[tuple[str, str, str]] = []
     seen_pairs: set[tuple[str, str]] = set()
-    for importer_top, imp_id, kind, target in _import_records(view):
-        if importer_top == node_top:
-            continue
-        matched = (target in ancestors) if kind == "NamespaceImport" else (
-            target == node_id or target in ancestors or target in node_types)
-        if matched and (importer_top, imp_id) not in seen_pairs:
-            seen_pairs.add((importer_top, imp_id))
-            found.append((importer_top, imp_id, kind))
+    changed = True
+    while changed:
+        changed = False
+        for rec in records:
+            exposed = all_exposed if rec.is_import_all else public_exposed
+            if rec.kind == "NamespaceImport":
+                matched = rec.target in exposed
+            else:
+                target_vis_ok = rec.is_import_all or rec.target_membership_visibility == "public"
+                matched = (
+                    (rec.target == node_id and target_vis_ok and (rec.is_import_all or node_public))
+                    or (rec.target in exposed and target_vis_ok)
+                )
+            if not matched:
+                continue
+            if rec.importer_top != node_top and (rec.importer_top, rec.import_id) not in seen_pairs:
+                seen_pairs.add((rec.importer_top, rec.import_id))
+                found.append((rec.importer_top, rec.import_id, rec.kind))
+            if rec.owner_ns not in all_exposed:
+                all_exposed.add(rec.owner_ns)
+                changed = True
+            if rec.visibility == "public" and rec.owner_ns not in public_exposed:
+                public_exposed.add(rec.owner_ns)
+                changed = True
     return sorted(found, key=lambda item: (element_name(view, item[0]), item[1]))
 
 

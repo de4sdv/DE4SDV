@@ -872,13 +872,34 @@ def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
     return second in _redefined_features(view, first) or first in _redefined_features(view, second)
 
 
+def _realization_specific_types(view: ModelView, usage_id: str, lineage: frozenset[str],
+                                kernel_root: str) -> set[str]:
+    """Direct non-kernel ``ComputeNodeAllocationElement`` specializations declared in a phase-8
+    realization package (``*PhysicalEERealization`` or ``*PhysicalSoftwareRealization``).
+
+    Per KerML classifier-vs-feature semantics, a shared hardware classifier outside realization
+    packages (such as a platform library base) may type distinct compute nodes in different E/E
+    packages, and one E/E realization package may instantiate multiple distinct nodes of the same
+    hardware classifier (for example two zonal controllers of one hardware type).
+    """
+    found: set[str] = set()
+    for defn in view.index.typed_by(usage_id):
+        if defn not in lineage or defn == kernel_root:
+            continue
+        defn_pkg = _package_declared_name(view, view.top_package(defn))
+        if defn_pkg.endswith(EE_REALIZATION_SUFFIX) or defn_pkg.endswith(SOFTWARE_REALIZATION_SUFFIX):
+            found.add(defn)
+    return found
+
+
 def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_id: str) -> list[tuple[str, str]]:
     """``(other_element, reason)`` for every other compute-node declaration in the bound revision that
     duplicates ``subject_id``.
 
     Two declarations collide when they are not linked by an authored ``Redefinition`` in the same
     ``PhysicalEERealization`` package and any of the following holds:
-    - both usages are typed by the same non-kernel ``ComputeNodeAllocationElement`` specialization;
+    - both usages sit in different top-level packages and are typed by the same realization-specific
+      ``ComputeNodeAllocationElement`` specialization;
     - both share the same non-empty ``declaredShortName``;
     - both share the same ``declaredName`` within the same increment's scope closure;
     - both share the same ``declaredName`` and one's top-level package imports the other's node/package.
@@ -888,7 +909,7 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
     subject_kind = str(view.element(subject_id).get("@type") or "")
     if subject_kind == "PartDefinition":
         return []
-    subject_specific_types = (set(view.index.typed_by(subject_id)) & set(lineage)) - {kernel_root}
+    subject_specific_types = _realization_specific_types(view, subject_id, lineage, kernel_root)
     subject_name = str(view.element(subject_id).get("declaredName") or "")
     subject_short = str(view.element(subject_id).get("declaredShortName") or "")
     scope_set = set(scope_closure(view, increment))
@@ -899,12 +920,14 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
     for other in _all_compute_node_usages(view):
         if other == subject_id or _same_ee_redefinition(view, subject_id, other):
             continue
-        other_specific_types = (set(view.index.typed_by(other)) & set(lineage)) - {kernel_root}
-        shared_types = sorted(subject_specific_types & other_specific_types)
-        if shared_types:
-            type_names = ", ".join(_name(view, t) for t in shared_types)
-            duplicates.append((other, f"both declare a compute node typed by {type_names}"))
-            continue
+        other_top = view.top_package(other)
+        if subject_top != other_top and subject_specific_types:
+            other_specific_types = _realization_specific_types(view, other, lineage, kernel_root)
+            shared_types = sorted(subject_specific_types & other_specific_types)
+            if shared_types:
+                type_names = ", ".join(_name(view, t) for t in shared_types)
+                duplicates.append((other, f"both declare a compute node typed by {type_names} across packages"))
+                continue
         other_short = str(view.element(other).get("declaredShortName") or "")
         if subject_short and subject_short == other_short:
             duplicates.append((other, f"both carry declared short name {subject_short!r}"))
@@ -914,7 +937,6 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
             if subject_id in scope_set and other in scope_set:
                 duplicates.append((other, f"both declare compute node {subject_name!r} in the increment's scope"))
                 continue
-            other_top = view.top_package(other)
             if other_top in importers_of_subject or (
                 subject_top is not None and subject_top in {pkg for pkg, _imp, _kind in compute_node_imports(view, other)}
             ):

@@ -255,6 +255,34 @@ def test_case1_dual_typed_ecu_does_not_break_allocated_to() -> None:
     }
 
 
+def test_case1_two_distinct_zonal_ecus_of_same_part_definition_in_same_ee_package_pass() -> None:
+    """KerML classifier vs. usage: two distinct zonal controllers typed by the same hardware
+    ``PartDefinition`` inside one ``*PhysicalEERealization`` package are two instances, not a
+    duplicate declaration."""
+    s = _split_scenario(label="c1-zonal-shared-def")
+    zone_def = s.builder.definition("PartDefinition", "ZonalControllerECU", s.ee_pkg, [s.roots[COMPUTE_NODE]])
+    s.builder.usage("PartUsage", "frontZoneECU", s.ee_system_def, [zone_def], membership="FeatureMembership")
+    s.builder.usage("PartUsage", "rearZoneECU", s.ee_system_def, [zone_def], membership="FeatureMembership")
+    ev = _evaluate(s)
+    assert ev.gaps()["blocking"] == []
+    assert _verdicts(ev, ONCE)["frontZoneECU"] == me.VERDICT_PASS
+    assert _verdicts(ev, ONCE)["rearZoneECU"] == me.VERDICT_PASS
+
+
+def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passes() -> None:
+    """A shared hardware classifier declared outside realization packages (e.g. a platform library
+    base) may type distinct compute nodes in separate E/E realization packages."""
+    s = _split_scenario(label="c1-platform-base")
+    platform_pkg = s.builder.package("DE4SDV_ExecutionEnvironments")
+    base_node = s.builder.definition("PartDefinition", "VehicleComputeNode", platform_pkg, [s.roots[COMPUTE_NODE]])
+    s.builder.usage("PartUsage", "frontZoneNode", s.ee_system_def, [base_node], membership="FeatureMembership")
+    other_ee = s.builder.package("DE4SDV_OtherPhysicalEERealization")
+    s.builder.usage("PartUsage", "rearZoneNode", other_ee, [base_node])
+    ev = _evaluate(s)
+    assert ev.gaps()["blocking"] == []
+    assert _verdicts(ev, ONCE)["frontZoneNode"] == me.VERDICT_PASS
+
+
 # ---------------------------------------------------------------------------
 # Case 2: ECU declared in a software realization is detected (blocking)
 # ---------------------------------------------------------------------------
@@ -332,12 +360,15 @@ def test_case3_same_ecu_definition_declared_again_in_software_realization_is_det
 
 
 def test_case3_same_ecu_declared_twice_within_ee_realization_is_detected() -> None:
+    """Declaring a second usage with the same name inside the E/E realization without ``:>>``
+    redefinition is blocked as a duplicate declaration."""
     s = _split_scenario(label="c3-dup-in-ee")
-    s.builder.usage("PartUsage", "secondActuationECU", s.ee_pkg, [s.ecu_def])
+    s.builder.usage("PartUsage", "actuationECU", s.ee_pkg, [s.ecu_def])
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
-    assert _verdicts(ev, ONCE)["actuationECU"] == me.VERDICT_FAIL
-    assert _verdicts(ev, ONCE)["secondActuationECU"] == me.VERDICT_FAIL
+    results = [r for r in ev.canonical.results if r.unit_id == ONCE and r.subject_id
+               and ev.view.index.name_of(r.subject_id) == "actuationECU"]
+    assert len(results) == 2 and all(r.verdict == me.VERDICT_FAIL for r in results)
     assert _verdicts(ev, ONCE)["centralComputer"] == me.VERDICT_PASS
 
 
@@ -462,6 +493,62 @@ def test_case4_invalid_software_to_node_assignment_ends_fail_blocking_gate() -> 
         "logicalToEcu": me.VERDICT_FAIL,
         "selfAssign": me.VERDICT_FAIL,
     }
+
+
+def test_case4_importing_only_ecu_part_definition_does_not_count_as_importing_ecu_usage() -> None:
+    """Per KerML, a ``MembershipImport`` of ``SplitActuationECU`` (the classifier) makes the type
+    visible, not the ``actuationECU`` ``PartUsage`` instance."""
+    s = _split_scenario(label="c4-import-type-only", import_kind="none", with_assignment=False)
+    s.builder.membership_import(s.sw_pkg, s.ecu_def)
+    view = _view(s.builder)
+    assert compute_node_imports(view, s.ecu["@id"]) == []
+    ev = _evaluate(s)
+    diag = " ".join(_gate_results(ev, NODE_SOFTWARE)["actuationECU"].diagnostics)
+    assert "neither imported" in diag
+
+
+def test_case4_private_ecu_member_hidden_from_normal_import_visible_to_import_all() -> None:
+    """Per KerML ``Membership.visibility`` / ``Import.isImportAll``: a private compute-node usage
+    is not exposed by a normal import, and becomes visible only when ``isImportAll`` is true."""
+    s = _split_scenario(label="c4-private-member", import_kind="none", with_assignment=False)
+    priv_def = s.builder.definition("PartDefinition", "PrivateZoneECU", s.ee_pkg, [s.roots[COMPUTE_NODE]])
+    priv_ecu = s.builder.usage("PartUsage", "privateZoneECU", s.ee_system_def, [priv_def],
+                               membership="FeatureMembership", membership_visibility="private")
+    s.builder.namespace_import(s.sw_pkg, s.ee_pkg)
+    assert compute_node_imports(_view(s.builder), priv_ecu["@id"]) == []
+
+    all_pkg = s.builder.package("DE4SDV_AllPhysicalSoftwareRealization")
+    s.builder.namespace_import(all_pkg, s.ee_pkg, import_all=True)
+    found = compute_node_imports(_view(s.builder), priv_ecu["@id"])
+    assert [pkg for pkg, _imp, _kind in found] == [all_pkg["@id"]]
+
+
+def test_case4_public_import_reexports_transitively_while_private_import_does_not() -> None:
+    """Per KerML ``Import.visibility``: a ``public import`` re-exports visible memberships
+    transitively (including cycle safety), while a default ``private import`` does not unless the
+    downstream import sets ``isImportAll``."""
+    s = _split_scenario(label="c4-transitive-import", import_kind="none", with_assignment=False)
+    priv_bridge = s.builder.package("DE4SDV_PrivateBridge")
+    pub_bridge = s.builder.package("DE4SDV_PublicBridge")
+    sw_from_priv = s.builder.package("DE4SDV_FromPrivPhysicalSoftwareRealization")
+    sw_from_priv_all = s.builder.package("DE4SDV_FromPrivAllPhysicalSoftwareRealization")
+
+    # Private bridge imports EE privately (does not re-export to normal imports)
+    s.builder.namespace_import(priv_bridge, s.ee_pkg)
+    s.builder.namespace_import(sw_from_priv, priv_bridge)
+    s.builder.namespace_import(sw_from_priv_all, priv_bridge, import_all=True)
+
+    # Public bridge re-exports EE publicly; include a public cycle to verify termination
+    s.builder.namespace_import(pub_bridge, s.ee_pkg, visibility="public")
+    s.builder.namespace_import(s.sw_pkg, pub_bridge)
+    s.builder.namespace_import(pub_bridge, s.sw_pkg, visibility="public")
+
+    importer_pkgs = {pkg for pkg, _imp, _kind in compute_node_imports(_view(s.builder), s.ecu["@id"])}
+    assert priv_bridge["@id"] in importer_pkgs
+    assert pub_bridge["@id"] in importer_pkgs
+    assert s.sw_pkg["@id"] in importer_pkgs
+    assert sw_from_priv_all["@id"] in importer_pkgs
+    assert sw_from_priv["@id"] not in importer_pkgs
 
 
 # ---------------------------------------------------------------------------
