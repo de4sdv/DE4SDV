@@ -120,6 +120,11 @@ SUITES: list[dict[str, object]] = [
         # The stand-in and the replay import scene_form as a bare module.
         "pythonpath": ["implementation/hmi-display-bench/scene-form"],
     },
+    {
+        "name": "ee-architecture-bench (INC-EE-001)",
+        "tests": ["implementation/ee-architecture-bench/tests"],
+        "pythonpath": ["implementation/ee-architecture-bench"],
+    },
 ]
 
 

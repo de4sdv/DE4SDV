@@ -1,0 +1,80 @@
+{
+  "schema": "de4sdv.ee_architecture_topology.v1",
+  "increment": "INC-EE-001",
+  "configurationIdentity": "EE-CONFIG-001",
+  "nodes": [
+    {
+      "id": "eeCentralComputer",
+      "role": "central_computer",
+      "backboneIp": "10.77.0.10/24",
+      "backbonePort": 17221,
+      "canInterfaces": ["canfd_direct"],
+      "scoreIngressServiceId": 7411,
+      "scoreInstanceSpecifier": "de4sdv/driver_assistance/driving_command"
+    },
+    {
+      "id": "eeActuationZoneController",
+      "role": "actuation_zone_controller",
+      "backboneIp": "10.77.0.20/24",
+      "backbonePort": 17220,
+      "canInterfaces": ["canfd_zone"]
+    },
+    {
+      "id": "eeOtherZoneController",
+      "role": "other_zone_controller",
+      "backboneIp": "10.77.0.30/24",
+      "backbonePort": 17220,
+      "canInterfaces": ["canfd_other"]
+    },
+    {
+      "id": "eeActuationECU",
+      "role": "actuation_ecu",
+      "backboneIp": null,
+      "backbonePort": null,
+      "canInterfaces": ["canfd_zone", "canfd_direct"]
+    }
+  ],
+  "links": [
+    {
+      "id": "eeEthernetBackbone",
+      "kind": "ethernet_bridge",
+      "protocol": "ieee1722_ntscf_acf_can",
+      "endpoints": ["eeCentralComputer", "eeActuationZoneController", "eeOtherZoneController"]
+    },
+    {
+      "id": "eeActuationZoneCANFDBus",
+      "kind": "vxcan_fd",
+      "mtu": 72,
+      "payloadBytes": 24,
+      "endpoints": ["eeActuationZoneController", "eeActuationECU"]
+    },
+    {
+      "id": "eeOtherZoneCANFDBus",
+      "kind": "vcan_fd",
+      "mtu": 72,
+      "payloadBytes": 24,
+      "endpoints": ["eeOtherZoneController"]
+    },
+    {
+      "id": "eeDirectCANFDLink",
+      "kind": "vxcan_fd",
+      "mtu": 72,
+      "payloadBytes": 24,
+      "endpoints": ["eeCentralComputer", "eeActuationECU"]
+    }
+  ],
+  "routes": {
+    "zoneControllerRoute": [
+      "eeCentralComputer",
+      "eeEthernetBackbone",
+      "eeActuationZoneController",
+      "eeActuationZoneCANFDBus",
+      "eeActuationECU"
+    ],
+    "directLinkRoute": [
+      "eeCentralComputer",
+      "eeDirectCANFDLink",
+      "eeActuationECU"
+    ]
+  }
+}
