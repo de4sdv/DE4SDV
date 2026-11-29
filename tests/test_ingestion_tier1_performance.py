@@ -726,6 +726,9 @@ def test_workflow_disables_hibernate_sql_logging_with_guarded_patch(tmp_path: Pa
 
 
 def test_workflow_tunes_ephemeral_ci_postgres_before_starting_api() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    pg_options = workflow["jobs"]["ingest-and-validate"]["services"]["postgres"]["options"]
+    assert "--shm-size=1g" in pg_options
     steps = _workflow_steps()
     names = [s.get("name") for s in steps]
     tune_name = "Tune ephemeral CI PostgreSQL"
