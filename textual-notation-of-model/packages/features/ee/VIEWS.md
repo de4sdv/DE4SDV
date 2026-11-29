@@ -264,5 +264,6 @@ Shows the model elements selected to address the ee command route exchange conce
 - **Render:** `asInterconnectionDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
+- **Presentation note:** This is a dense review artifact; open the SVG at full size rather than reading it from the page thumbnail.
 
 ![eeVehicleNetworkRouteExchangeView](diagrams/diagram-eeVehicleNetworkRouteExchangeView.svg)
