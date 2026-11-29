@@ -536,16 +536,29 @@ kinds divide phase 8's content within that domain, and both use the phase 8
 views of the list below. An ECU or controller that software runs on is
 declared in the E/E realization; the software realization imports it and does
 not declare it again. An import lets the software realization refer to the
-ECU. It does not assign software to the ECU, and the method defines no
-relation for that yet. The checks of phase 8 read both kinds alike: they find
-physical elements by their type, in the packages the charter names and among
-the targets of the increment's own allocations, not by how a package's name
-ends. They do not check which kind holds an element, where an ECU is declared,
-or what a package imports. Phase 8 packages merged before this rule keep their
-names and their content. An increment with no E/E topology has only a software
-realization. No kind exists for mechanical elements until an increment has
-them inside its boundary (owner decision of 2026-11-19). The kernel's
-`DefinePhysicalRealization` states the same rule.
+ECU. It does not assign software to the ECU: assigning a physical/software
+realization element to a compute node uses a typed `SoftwareToNodeAssignment`
+allocation (source `PhysicalAllocationElement` to target
+`ComputeNodeAllocationElement`), which records responsibility/placement
+structure only and claims no deployment, execution or runtime behavior
+(`deployedTo` stays retired). The allocation checks of phase 8 read physical
+elements from both kinds alike, by their type in the packages the charter
+names and among the targets of the increment's own allocations. The
+compute-node checks read `ComputeNodeAllocationElement` declarations at any
+depth in the charter's packages and among the targets of the increment's own
+`SoftwareToNodeAssignment` allocations (owner decision of 2026-11-28): each
+compute node is declared in a package whose name ends in
+`PhysicalEERealization` (never in `PhysicalSoftwareRealization`) and is
+declared once (both blocking); each `SoftwareToNodeAssignment` has a
+`PhysicalAllocationElement` source and a `ComputeNodeAllocationElement` target
+declared in a `PhysicalEERealization` package (blocking); advisory, each
+compute node reports whether a `SoftwareToNodeAssignment` assigns software to
+it or whether software realizations only import it to refer to it. Phase 8
+packages merged before this rule keep their names and their content. An
+increment with no E/E topology has only a software realization. No kind exists
+for mechanical elements until an increment has them inside its boundary (owner
+decision of 2026-11-19). The kernel's `DefinePhysicalRealization` states the
+same rule.
 
 ### Views per phase
 

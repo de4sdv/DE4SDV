@@ -48,11 +48,17 @@ MERGED_ALIASES = {"validatesFitnessForUse"}
 #: The owner-approved phase 1 concern contract admitted IncrementBoundaryConcern,
 #: promoted from the kernel-internal declarations manifest: the phase 1 gate
 #: resolves its canonical identity, and the row stays vocabulary-only.
+#: The owner decision of 2026-11-28 on phase 8 compute-node placement admitted
+#: ComputeNodeAllocationElement and SoftwareToNodeAssignment so phase 8
+#: placement and software-to-node checks resolve them by validated kernel
+#: identity without changing allocatedTo or reopening retired deployedTo.
 DERIVATION_CLASSES = {"DerivationRule", "DerivedVariation", "ProductModelProjection",
                       "ProductModelProjectionName", "UnassignedBindingTime"}
 METHOD_ADMITTED_CLASSES = DERIVATION_CLASSES | {"ConfiguredProduct", "IncrementBaselineDecision",
                                                 "LifecycleDisposition",
-                                                "IncrementBoundaryConcern"}
+                                                "IncrementBoundaryConcern",
+                                                "ComputeNodeAllocationElement",
+                                                "SoftwareToNodeAssignment"}
 METHOD_ADMITTED_RELATIONSHIPS = {"configuredBy"}
 METHOD_ADMITTED = METHOD_ADMITTED_CLASSES | METHOD_ADMITTED_RELATIONSHIPS
 #: Rows whose manifest-held fields were proven equal to the authored ontology.

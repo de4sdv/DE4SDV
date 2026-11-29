@@ -37,6 +37,8 @@ package DE4SDV_IncrementWorkflow {
   private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
   private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;
+  private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
 
   metadata def MethodCheck {
@@ -484,35 +486,49 @@ package DE4SDV_IncrementWorkflow {
          * realization is phase 8 with both kinds. An ECU or controller that software
          * runs on is declared in the E/E realization; the software realization imports
          * it and does not declare it again. An import lets the software realization
-         * refer to the ECU. It does not assign software to the ECU, and the method
-         * defines no relation for that yet. The checks of phase 8 read both kinds alike:
-         * they find physical elements by their type, in the packages the charter names
-         * and among the targets of the increment's own allocations, not by how a
-         * package's name ends. They do not check which kind holds an element, where an
-         * ECU is declared, or what a package imports. Phase 8 packages merged before
-         * this rule keep their names and their content. An increment with no E/E
-         * topology has only a software realization. No kind exists for mechanical
-         * elements until an increment has them inside its boundary. Rules: each logical
-         * element of the increment is allocated to at least one physical element
-         * (allocatedTo). The increment's physical elements are the
-         * PhysicalAllocationElement usages its packages own at any depth and the ones
-         * its own allocations name. Advisory: each physical element carries a logical
-         * element. Advisory, the system-to-software signal-mapping control: a physical
-         * element that realizes a logical element and has a port with a directed
-         * feature, of its own, of its definition, of a feature it narrows or of a
-         * connected port, is a crossing, and each logical element it realizes has a
-         * SystemToSoftwareSignalMappingCandidate allocation, owned by a package of the
-         * increment, to a physical element of the increment that realizes it or a port
-         * of one, whose LogicalToSoftwareSignalMappingRecords each state a disposition,
-         * an owner and a next action, and when notApplicable why; each record of a
-         * signal mapping states the semantic source, or the item at its port is
-         * VSS-typed. An allocation is no deployment, execution or runtime claim, and a
-         * mapping no runtime-interoperability claim; the realization-readiness control
-         * stays with review. */
+         * refer to the ECU. It does not assign software to the ECU: assigning a
+         * physical/software realization element to a compute node uses a typed
+         * SoftwareToNodeAssignment allocation (source PhysicalAllocationElement to
+         * target ComputeNodeAllocationElement), which records responsibility/placement
+         * structure only and claims no deployment, execution or runtime behavior
+         * (deployedTo stays retired). The allocation checks of phase 8 read physical
+         * elements from both kinds alike, by their type in the packages the charter
+         * names and among the targets of the increment's own allocations. The
+         * compute-node checks read ComputeNodeAllocationElement declarations at any
+         * depth in the charter's packages and among the targets of the increment's own
+         * SoftwareToNodeAssignment allocations (owner decision of 2026-11-28): each
+         * compute node is declared in a package whose name ends in
+         * PhysicalEERealization (never in PhysicalSoftwareRealization) and is declared
+         * once (both blocking); each SoftwareToNodeAssignment has a
+         * PhysicalAllocationElement source and a ComputeNodeAllocationElement target
+         * declared in a PhysicalEERealization package (blocking); advisory, each
+         * compute node reports whether a SoftwareToNodeAssignment assigns software to
+         * it or whether software realizations only import it to refer to it. Phase 8
+         * packages merged before this rule keep their names and their content. An
+         * increment with no E/E topology has only a software realization. No kind
+         * exists for mechanical elements until an increment has them inside its
+         * boundary. Rules: each logical element of the increment is allocated to at
+         * least one physical element (allocatedTo). The increment's physical elements
+         * are the PhysicalAllocationElement usages its packages own at any depth and
+         * the ones its own allocations name. Advisory: each physical element carries a
+         * logical element. Advisory, the system-to-software signal-mapping control: a
+         * physical element that realizes a logical element and has a port with a
+         * directed feature, of its own, of its definition, of a feature it narrows or
+         * of a connected port, is a crossing, and each logical element it realizes has
+         * a SystemToSoftwareSignalMappingCandidate allocation, owned by a package of
+         * the increment, to a physical element of the increment that realizes it or a
+         * port of one, whose LogicalToSoftwareSignalMappingRecords each state a
+         * disposition, an owner and a next action, and when notApplicable why; each
+         * record of a signal mapping states the semantic source, or the item at its
+         * port is VSS-typed. An allocation is no deployment, execution or runtime
+         * claim, and a mapping no runtime-interoperability claim; the
+         * realization-readiness control stays with review. */
     attribute :>> phase = MethodPhase::phase8_physicalRealization;
     in part logicalElements[1..*] : LogicalAllocationElement;
     out part physicalElements[1..*] : PhysicalAllocationElement;
     out allocation signalMappings[0..*] : SystemToSoftwareSignalMappingCandidate;
+    out part computeNodes[0..*] : ComputeNodeAllocationElement;
+    out allocation nodeAssignments[0..*] : SoftwareToNodeAssignment;
 
     metadata logicalElementAllocatedToPhysicalElement : MethodCheck about logicalElements {
       doc /* Each logical element of the increment is allocated to at least one physical element; a responsibility assignment only, no deployment, execution or runtime claim. */
@@ -531,6 +547,23 @@ package DE4SDV_IncrementWorkflow {
     metadata signalMappingNamesSemanticSource : MethodCheck about signalMappings {
       doc /* Advisory: each record of a signal mapping states the semantic source, or the item at the mapping's port is typed by a VSS signal (COVESA VSS or the DE4SDV extensions); no claim that the item is or is not a vehicle signal. */
       :>> check = "semanticSourceNamed";
+      :>> advisory = true;
+    }
+    metadata computeNodeDeclaredInEERealization : MethodCheck about computeNodes {
+      doc /* Each compute node is declared in an E/E realization package (whose name ends in PhysicalEERealization), never in a software realization; structural placement only, no deployment or runtime claim. */
+      :>> check = "computeNodeDeclaredInEERealization";
+    }
+    metadata computeNodeDeclaredOnce : MethodCheck about computeNodes {
+      doc /* Each compute node is declared once; a second declaration of the same node is refused; structural uniqueness only, no completeness claim. */
+      :>> check = "computeNodeDeclaredOnce";
+    }
+    metadata softwareToNodeAssignmentValid : MethodCheck about nodeAssignments {
+      doc /* Each SoftwareToNodeAssignment assigns a PhysicalAllocationElement (source) to a ComputeNodeAllocationElement (target) declared in a PhysicalEERealization package; placement structure only, no deployment, execution or runtime claim. */
+      :>> check = "softwareToNodeAssignmentValid";
+    }
+    metadata computeNodeHasSoftwareAssignment : MethodCheck about computeNodes {
+      doc /* Advisory: each compute node reports whether a SoftwareToNodeAssignment assigns a physical/software element to it or whether software realizations only import it to refer to it; an import grants visibility only and is not software assignment. */
+      :>> check = "computeNodeSoftwareAssignment";
       :>> advisory = true;
     }
   }
