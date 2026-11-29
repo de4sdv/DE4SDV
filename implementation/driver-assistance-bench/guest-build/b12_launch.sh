@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The detached launcher of B12 on the guest host (de4sdv-aaos-build), in the operator's proven
+# The detached launcher of B12 on the guest host, in the operator's proven
 # pattern of 2026-11-18 (guest-prep-20261118/upload/scripts/launch.sh: setsid nohup, no systemd
 # unit; launch_two_vms.sh up ran twice that way). A dropped SSH connection cannot end the run.
 #

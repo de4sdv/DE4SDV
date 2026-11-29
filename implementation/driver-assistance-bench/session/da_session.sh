@@ -10,7 +10,7 @@
 #   --kind p10-2           all three: the first closed loop, recorded (P10-2)
 #   --kind s1              all three: the judged runs of S1, the run list of s1_runs.tsv (each run with its own disk
 #                          check before its S-CORE start; the stop run's path stop at go + PATH_STOP_AFTER_S)
-#   --owner-ok-guest-host  required for p10-3, p10-2 and s1: the owner's OK to start de4sdv-aaos-build this session
+#   --owner-ok-guest-host  required for p10-3, p10-2 and s1: the owner's OK to start the protected guest host this session
 #   --without-guest-host   p10-2 or s1 on the simulator host and the S-CORE host only (no display capture)
 #   --candidate pin|pr427  the VisionPilot candidate (default pin, the bundle /opt/da-b2/bundle); pr427 sets
 #                          DA_B2_BUNDLE=/opt/da-b2-pr427/bundle on every S-CORE step, and each S-CORE start's staged
@@ -61,6 +61,7 @@ set -uo pipefail
 export LC_ALL=C   # awk and printf read and write decimal points
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 BENCH_REL=implementation/driver-assistance-bench
+for _arg in "$@"; do [ "$_arg" = --dry-run ] && DA_DRY_RUN=1; done
 # shellcheck source=hosts.env
 . "$HERE/hosts.env"
 # shellcheck source=entrypoints.env
@@ -219,7 +220,7 @@ FETCH_BASE_S=60; FETCH_PLAN_BPS=1000000; FETCH_TRY_BASE_S=30; FETCH_TRIES=3
 FETCH_SCP_S=1200
 # s1's stop run (shared contract 3): its path stop (ENTRY_SCORE_PATH_STOP) at the go plus this many seconds
 PATH_STOP_AFTER_S=12
-CARLA_PORTS="2000 2001 2002"   # p10-1's port test: CARLA's ports that carla-net admits from the S-CORE host
+CARLA_PORTS="2000 2001 2002"   # p10-1's port test: CARLA's ports admitted from the S-CORE host on the simulator VPC
 KNOBS=(PREEMPT_CHECK_S ROUND_PAUSE_S START_DEADLINE_S RUNNING_WAIT_S SSH_TRIES SSH_PAUSE_S POLL_S WATCH_S STOP_TRIES
        STOP_POLL_S T_P10_1 T_GUEST_UP T_SCORE_START T_SIM_SETUP T_WARMUP T_RUN T_INJECT T_CAPTURE_END T_REC_END T_REC_LISTEN T_STEP
        T_CALIBRATE T_MAKE_H T_READY T_RELEASE T_UNIT T_APP_RESTART STATUS_TRIES STOP_AGAIN_EVERY STEP_TERM_POLLS GO_LIMIT_S
@@ -239,6 +240,24 @@ else
   for v in "${KNOBS[@]}"; do o="DA_T_$v"; [ -n "${!o:-}" ] && { echo "refused: $o is a dry-run knob"; exit 2; }; done
   [ -n "${DA_MAKE_H:-}" ] && { echo "refused: DA_MAKE_H is a dry-run knob"; exit 2; }
   [ -n "${DA_S1_RUNS:-}" ] && { echo "refused: DA_S1_RUNS is a dry-run knob (s1 runs the committed session/s1_runs.tsv)"; exit 2; }
+  if [ "$GCLOUD_CONFIGURATION" = bench-gcp ]; then
+    echo "refused: GCLOUD_CONFIGURATION still holds placeholder 'bench-gcp'; configure ~/.config/de4sdv/da-hosts.env or pass it in the environment"
+    exit 2
+  fi
+  for _r in "${ROLES[@]}"; do
+    case "$_r" in
+      sim)   _pairs="SIM_VM:bench-sim-vm SIM_PROJECT:bench-sim-project SIM_ZONE:bench-zone-a" ;;
+      score) _pairs="SCORE_VM:bench-score-vm SCORE_PROJECT:bench-main-project SCORE_ZONE:bench-zone-a" ;;
+      guest) _pairs="GUEST_VM:bench-guest-vm GUEST_PROJECT:bench-main-project GUEST_ZONE:bench-zone-a" ;;
+    esac
+    for _pair in $_pairs; do
+      _var=${_pair%%:*}; _ph=${_pair#*:}
+      if [ "${!_var:-}" = "$_ph" ]; then
+        echo "refused: $_var still holds placeholder '$_ph'; configure ~/.config/de4sdv/da-hosts.env or pass it in the environment"
+        exit 2
+      fi
+    done
+  done
   MAKE_H=""; S1_RUNS_GIVEN=""
 fi
 [ "$REHEARSAL" = 1 ] && S1_RUNS_GIVEN=$RUNS_ARG   # a rehearsal's own list, real or dry (--rehearsal --runs, checked above)

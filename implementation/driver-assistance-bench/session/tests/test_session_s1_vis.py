@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pytest
 
+from fake_gcloud_daemon import get_fake_gcloud
 from test_session_dryrun import FAKE, L4, _vp_env, assert_invariants, vp_clone  # noqa: F401 (the stand-in clone)
 from test_session_s1 import (FACTS_PIN, FACTS_PR427, SESSION_DIR, _staged, record, s1_run)
 
@@ -172,7 +173,7 @@ def _fetch(tmp: Path, inc: Path, units: str = "", **extra: str) -> subprocess.Co
     (fb / "systemctl").write_text("#!/bin/bash\nprintf '%s'\n" % units.replace("%", "%%"))
     (fb / "systemctl").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "DA_"))}
-    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=str(FAKE), FAKE_REMOTE_FILES=str(tmp / "remote"),
+    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=str(get_fake_gcloud()), FAKE_REMOTE_FILES=str(tmp / "remote"),
                PATH=f"{fb}:{env['PATH']}", DA_T_RETRY_S="0.2", DA_T_SSH_PAUSE_S="0.1", DA_T_STOP_POLL_S="0.1",
                DA_T_RUNNING_WAIT_S="1", FETCH_RANGE_MIB="1", FETCH_PARALLEL="3")
     env.update(extra)

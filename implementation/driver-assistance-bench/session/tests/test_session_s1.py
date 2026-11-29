@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from fake_gcloud_daemon import get_fake_gcloud
 from test_session_dryrun import (FAKE, G4, GH, GUEST_UP_SEQ, HERE, L4, STUBS, assert_invariants, env_for, run,  # noqa: F401
                                  vp_clone, _vp_env, _cap_sums, _session_defaults)
 
@@ -540,7 +541,7 @@ def _fetch(tmp: Path, inc: Path, units: str = "", **extra: str) -> subprocess.Co
     (fb / "systemctl").write_text("#!/bin/bash\nprintf '%s'\n" % units.replace("%", "%%"))
     (fb / "systemctl").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "DA_"))}
-    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=str(FAKE), FAKE_REMOTE_FILES=str(tmp / "remote"),
+    env.update(FAKE_DIR=str(tmp / "fake"), DA_GCLOUD=str(get_fake_gcloud()), FAKE_REMOTE_FILES=str(tmp / "remote"),
                PATH=f"{fb}:{env['PATH']}", DA_T_RETRY_S="0.2", DA_T_SSH_PAUSE_S="0.1", DA_T_STOP_POLL_S="0.1",
                DA_T_RUNNING_WAIT_S="1", FETCH_RANGE_MIB="1", FETCH_PARALLEL="3")
     env.update(extra)
@@ -625,7 +626,7 @@ def test_fetch_chase_a_term_during_the_ranges_ends_every_tunnel_and_stops_the_ho
     (fb / "systemctl").write_text("#!/bin/bash\nexit 0\n")
     (fb / "systemctl").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "DA_"))}
-    env.update(FAKE_DIR=str(tmp_path / "fake"), DA_GCLOUD=str(FAKE), FAKE_REMOTE_FILES=str(tmp_path / "remote"),
+    env.update(FAKE_DIR=str(tmp_path / "fake"), DA_GCLOUD=str(get_fake_gcloud()), FAKE_REMOTE_FILES=str(tmp_path / "remote"),
                PATH=f"{fb}:{env['PATH']}", DA_T_SSH_PAUSE_S="0.1", DA_T_STOP_POLL_S="0.1", DA_T_RUNNING_WAIT_S="1",
                FETCH_RANGE_MIB="1", FETCH_PARALLEL="3", FAKE_SLOW_FETCH=f"{G4}:20")
     p = subprocess.Popen(["bash", str(FETCH_CHASE), "--dry-run", str(inc)], env=env, stdout=subprocess.PIPE,
