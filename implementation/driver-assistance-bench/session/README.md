@@ -519,12 +519,11 @@ against the main project on 2026-11-20, listed the S-CORE host's preemption of 2
   runs `GUEST_STOP_CMD` first and powers off only when no `crosvm` is left (lead answer B13.3). The arming lists its
   timer (`systemctl list-timers`, logged); a host whose timer is not listed ends the session (exit 4) before any step.
 - Every internal IP comes from gcloud at run time (`networkInterfaces[0].networkIP`) and goes into `session.json`;
-  none is configured. Owner decision D5 of 2026-11-18 put the simulator host on `carla-net` (10.10.0.2 today), with
-  SSH only from Google's IAP range: `SIM_SSH_IAP=1` (the default in `hosts.env`) sends every ssh and scp to that host
-  with `--tunnel-through-iap`; `SIM_SSH_IAP=0` is the direct path. The S-CORE host keeps 10.164.0.5: GCP does not
-  change a VM's primary internal address in place, so since 2026-11-18 the CARLA rule admits 10.164.0.5/32 instead
-  of the reserved 10.164.0.20. The CARLA port check from the S-CORE host stays in every `p10-2`, and every `p10-1`
-  has its port test of tcp 2000-2002.
+  none is configured. Committed defaults in `hosts.env` are dry-run placeholders (`bench-*`); real runs source an
+  untracked operator-local override at `~/.config/de4sdv/da-hosts.env` (or `$DA_HOSTS_LOCAL_ENV` / environment
+  variables) and refuse to start if placeholder host values remain. `SIM_SSH_IAP=1` (the default in `hosts.env`) sends
+  every ssh and scp to the simulator host with `--tunnel-through-iap`; `SIM_SSH_IAP=0` is the direct path. The CARLA
+  port check from the S-CORE host stays in every `p10-2`, and every `p10-1` has its port test of tcp 2000-2002.
 - SELinux: the SDV Core guest runs as it boots (Enforcing). A `p10-3` session runs with `--permissive-ivi` from its
   start (the lead's decision of 2026-11-19): B12's Enforcing run on the same images failed the IVI app's Gateway
   lookup (`ISdvGateway/default not declared`), so an Enforcing `p10-3` would only cost a session. The option sets the
@@ -578,7 +577,7 @@ Rules behind every block, from the second review of the session runner (S3, S4):
   background job dies with the agent), not a plain `systemd-run --user`, not `timeout -k`.
 - End a session early only with SIGTERM to its main process. **Never `kill -9` a session**, and never use a launcher
   that SIGKILLs at a stop time-out: a SIGKILL skips the trap, leaves the VMs running and writes no `session.json`.
-- Linger is on for the lead's user (`loginctl show-user mrk -p Linger` gives `Linger=yes`), so the unit outlives the
+- Linger is on for the lead's user (`loginctl show-user "$USER" -p Linger` gives `Linger=yes`), so the unit outlives the
   lead's login.
 - Launch from a host whose `date` is GNU coreutils (the lead host's is 8.32). The session prints milliseconds with
   `date +%3N`: in commands.log, in `preempted_at`, and in the two times it compares to tell whether a step failed
@@ -587,10 +586,12 @@ Rules behind every block, from the second review of the session runner (S3, S4):
   late, and a failure and a loss in the same second can read in the wrong order. The next bench change takes these
   times without `%3N`.
 
-Once, before the first real session, read-only: the real gcloud works from a clean environment.
+Once, before the first real session, populate `~/.config/de4sdv/da-hosts.env` (`chmod 600`) with your local
+`GCLOUD_CONFIGURATION` and `SIM_*` / `SCORE_*` / `GUEST_*` VM, project, and zone settings, and verify read-only that
+the real gcloud works from a clean environment:
 
 ```bash
-env -i HOME="$HOME" PATH=/usr/bin:/bin ~/google-cloud-sdk/bin/gcloud --configuration=de4sdv-gcp config list
+env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c '. ~/.config/de4sdv/da-hosts.env && ~/google-cloud-sdk/bin/gcloud --configuration="$GCLOUD_CONFIGURATION" config list'
 ```
 
 ### `p10-1` (the simulator host and the S-CORE host)
@@ -598,8 +599,8 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin ~/google-cloud-sdk/bin/gcloud --configura
 ```bash
 # one detached worktree at the integration commit under test
 C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: the integration commit under test
-git -C /home/mrk/de4sdv-worktrees/da-integration worktree add --detach /home/mrk/de4sdv-worktrees/p10-$C $C
-cd /home/mrk/de4sdv-worktrees/p10-$C || exit 1
+git -C "$HOME/de4sdv-worktrees/da-integration" worktree add --detach "$HOME/de4sdv-worktrees/p10-$C" "$C"
+cd $HOME/de4sdv-worktrees/p10-$C || exit 1
 S=implementation/driver-assistance-bench/session
 # a dry run first, with the tests' fake gcloud (the fake's state in its own folder)
 D=$HOME/.hermes/cache/scratch/b13-dry-$(date -u +%H%M%S); mkdir -p "$D"
@@ -622,7 +623,7 @@ systemd-run --user --unit=da-session-$SID --collect --working-directory="$PWD" \
 
 ```bash
 C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: the same integration commit as for p10-1
-cd /home/mrk/de4sdv-worktrees/p10-$C || exit 1   # the same pinned worktree as for p10-1
+cd $HOME/de4sdv-worktrees/p10-$C || exit 1   # the same pinned worktree as for p10-1
 S=implementation/driver-assistance-bench/session
 D=$HOME/.hermes/cache/scratch/b13-dry-$(date -u +%H%M%S); mkdir -p "$D"
 env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin FAKE_DIR="$D" DA_GCLOUD="$PWD/$S/tests/fake_gcloud.py" \
@@ -708,7 +709,7 @@ C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: the integration commit under
 # --permissive-ivi: every result of the session is conditional on a permissive IVI (the lead's decision of 2026-11-19)
 # --camcal settings: H.yaml from the simulated camera's settings and pose, not from a board frame (the boards render
 # flat grey: CarlaGameModeBase.cpp:505-548 at 14ac3b1a50); no real-frame cross-check; gapCameraImageAndGeometry open
-cd /home/mrk/de4sdv-worktrees/p10-$C || exit 1
+cd $HOME/de4sdv-worktrees/p10-$C || exit 1
 S=implementation/driver-assistance-bench/session
 # the dry run needs the VisionPilot clone at the pin (VP_CLONE, default ~/de4sdv-upstream/vision_pilot); make-h is
 # the tests' stand-in there (the fake's capture files are no images); the session itself checks CV_PY's OpenCV
@@ -750,7 +751,7 @@ C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: the integration commit under
 # on a permissive IVI. --candidate pin is the default; --candidate pr427 runs the second candidate's bundle
 # --ackermann-gains v1: the owner's decision D-S1-2 of 2026-11-21 (the v1 gains for the judged runs)
 # SCORE_EUR_H=0.806: the on-demand L4 of D-S1-3 (hosts.env's 0.483 is the Spot rate)
-cd /home/mrk/de4sdv-worktrees/p10-$C || exit 1
+cd $HOME/de4sdv-worktrees/p10-$C || exit 1
 S=implementation/driver-assistance-bench/session
 D=$HOME/.hermes/cache/scratch/b13-dry-$(date -u +%H%M%S); mkdir -p "$D"
 env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin FAKE_DIR="$D" DA_GCLOUD="$PWD/$S/tests/fake_gcloud.py" \
@@ -800,7 +801,7 @@ line here gives it, the rehearsal's too: the rehearsal runs as S1 does (`tests/t
 
 ```bash
 C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: the integration commit under test
-cd /home/mrk/de4sdv-worktrees/p10-$C || exit 1
+cd $HOME/de4sdv-worktrees/p10-$C || exit 1
 S=implementation/driver-assistance-bench/session
 # the rehearsal's run list, committed beside s1_runs.tsv: SC-DRIVING-012@20 r1, then stop further
 R="$PWD/$S/s1_rehearsal_runs.tsv"
@@ -922,7 +923,7 @@ records it holds is judged, with the G4 alone:
 ```bash
 SID=THE_SESSION_ID                       # replace: the session whose pack is owed
 C=FULL_SHA_OF_THE_COMMIT_UNDER_TEST      # replace: that session's commit (its detached worktree, as above)
-bash /home/mrk/de4sdv-worktrees/p10-$C/implementation/driver-assistance-bench/session/fetch_owed.sh \
+bash "$HOME/de4sdv-worktrees/p10-$C/implementation/driver-assistance-bench/session/fetch_owed.sh" \
   ~/.hermes/outputs/inc-driving-002/phase10/sessions/incoming_$SID
 ```
 
@@ -1060,6 +1061,6 @@ and for `make-h` in dry runs; they never run on a host.
 
 What the dry runs cannot show, and the sessions must: the real SSH and scp paths (IAP included) and their times, the
 gcloud output formats the fake imitates, the VXLAN between the S-CORE host and the guest host, the CARLA port from
-the S-CORE host to the simulator host on `carla-net` (brief R5, D5), the broker's log line for the unit's
+the S-CORE host to the simulator host across the simulator VPC (brief R5, D5), the broker's log line for the unit's
 registration, that the S-CORE side's start returns before the first image, the systemd timer of the guest host's
 safety net, and the real costs.

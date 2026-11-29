@@ -342,9 +342,9 @@ MODEL_DELAY = {"text": "the readiness probe of the recorder on 2026-11-17 measur
                          ".sysml:170-176 at 508649bae2543c181d3edbe3f63eeeaa3b836d28 (RetainedAssistanceRunEvidence)"}
 GUEST_IMAGES = (
     "GUEST_IMAGE sdv_core serial=0.0.0.0:6521 product=sdv_core_cf build_id=CP2A.260605.016 "
-    "fingerprint=google/sdv_core_cf/sdv_core_cf:17/CP2A.260605.016/eng.mrk:eng/test-keys vbmeta_digest=df609afc\n"
+    "fingerprint=google/sdv_core_cf/sdv_core_cf:17/CP2A.260605.016/eng.bench:eng/test-keys vbmeta_digest=df609afc\n"
     "GUEST_IMAGE ivi serial=0.0.0.0:6522 product=sdv_ivi_cf build_id=CP2A.260605.016 "
-    "fingerprint=google/sdv_ivi_cf/sdv_ivi_cf:17/CP2A.260605.016/eng.mrk:userdebug/test-keys vbmeta_digest=d668fcbb\n")
+    "fingerprint=google/sdv_ivi_cf/sdv_ivi_cf:17/CP2A.260605.016/eng.bench:userdebug/test-keys vbmeta_digest=d668fcbb\n")
 PLATFORM = {"lifecycle_version": "score_lifecycle@0.10.0", "communication_version": "score_communication@0.6.0",
             "someip_gateway_commit": "d9eac670b7534352749da3d30f52aebf5129f168", "facts": "/opt/da-b2/bundle/facts"}
 LACKING = "013_30_r2"

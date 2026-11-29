@@ -50,7 +50,7 @@ unreused).
 ## Staging into AOSP (on vmA, budget-guarded)
 
 ```bash
-python scripts/stage_aosp_overlay.py --aosp /home/mrk/aosp
+python scripts/stage_aosp_overlay.py --aosp ~/aosp
 # In the AOSP shell:
 source build/envsetup.sh && lunch sdv_ivi_cf-aosp_current-userdebug
 m De4sdvAebsIngressService De4sdvAebsVisualizationApp  # see runtime-lock for bound names

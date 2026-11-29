@@ -21,7 +21,7 @@ Decision authority: Orkun.
 | Host half | the S-CORE reference interop bench (`../score-reference-interop-bench`): the adapter, gatewayd, someipd, ASM-MW-021 pins |
 | Relay | the IVI frame relay (`implementation/score-reference-interop-bench/ivi-frame-relay`) on main at `5835cb6f` (binary `de4sdv_ivi_frame_relay`, its init file, tag `de4sdv_ivi_frame_relay`, subject `de4sdv.ivi_frame_relay`/`IviFrameRelay`/`default`); the bench parses its phase_start, phase_end, clock_step, data_loss and gateway_client_lost (exit code 4) records at this commit; `bench_env.sh` names these values and `tests/test_relay_inputs.py` holds them to the relay's files |
 | Spike facts | design data only (GAP-MW-038, GAP-MW-039, GAP-MW-047, GAP-MW-048); not evidence of record |
-| System 2 VM | GAP-MW-044: `de4sdv-aaos-build`, n2-standard-16, europe-west4, nested virtualization, from the snapshot of 2026-10-14 |
+| System 2 VM | GAP-MW-044: guest-build VM (n2-standard-16, nested virtualization, from the snapshot of 2026-10-14) |
 
 ## The three systems
 

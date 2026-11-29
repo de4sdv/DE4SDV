@@ -14,8 +14,8 @@ import pytest
 
 from fake_gcloud_daemon import FAKE_GCLOUD_PY, get_fake_gcloud, start_daemon
 
-G4 = "de4sdv-probe-g4-carla"
-PROJECT = "de4sdv-carla-d19a"
+G4 = "bench-sim-vm"
+PROJECT = "bench-sim-project"
 
 
 def _run_gcloud(bin_path: Path, fake_dir: Path, args: list[str], **extra: str) -> subprocess.CompletedProcess:
@@ -33,10 +33,10 @@ def test_daemon_matches_standalone_fake_gcloud_output_and_state(tmp_path: Path) 
 
     calls = [
         ["--project", PROJECT, "compute", "instances", "describe", G4, "--format=value(status)"],
-        ["--project", PROJECT, "compute", "instances", "start", G4, "--zone", "europe-west4-a"],
+        ["--project", PROJECT, "compute", "instances", "start", G4, "--zone", "bench-zone-a"],
         ["--project", PROJECT, "compute", "instances", "describe", G4, "--format=value(status)"],
         ["--project", PROJECT, "compute", "ssh", G4, "--command", "true"],
-        ["--project", PROJECT, "compute", "instances", "stop", G4, "--zone", "europe-west4-a"],
+        ["--project", PROJECT, "compute", "instances", "stop", G4, "--zone", "bench-zone-a"],
         ["--project", PROJECT, "compute", "instances", "delete", G4],
     ]
     dir_standalone = tmp_path / "standalone"

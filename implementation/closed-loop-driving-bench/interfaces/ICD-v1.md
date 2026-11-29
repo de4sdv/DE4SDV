@@ -6,8 +6,8 @@ Version 1, 2026-11-09. This document fixes the interfaces of the bench's compone
 
 | Host (phase 8 part) | Machine | Processes (phase 8 part) |
 |---|---|---|
-| S-CORE host `linuxHost : ClosedLoopDrivingLinuxHost` | GCE G4, RTX PRO 6000, Ubuntu 22.04, europe-west1-b, 10.132.0.2 | `drivingAgent` (FEO agent, 4 activities), `actuationAdapter`, `statePublisher`, `gatewayd` + `someipd`, `routeProvider`, all started by the Launch Manager |
-| simulator host `simulatorHost : ClosedLoopDrivingSimulatorHost` | GCE L4 VM, 10.10.0.2 | CARLA 0.9.16 server (synchronous mode, 0.1 s fixed step), world-side pacer, chase-view recorder |
+| S-CORE host `linuxHost : ClosedLoopDrivingLinuxHost` | GCE G4, RTX PRO 6000, Ubuntu 22.04 | `drivingAgent` (FEO agent, 4 activities), `actuationAdapter`, `statePublisher`, `gatewayd` + `someipd`, `routeProvider`, all started by the Launch Manager |
+| simulator host `simulatorHost : ClosedLoopDrivingSimulatorHost` | GCE L4 VM | CARLA 0.9.16 server (synchronous mode, 0.1 s fixed step), world-side pacer, chase-view recorder |
 | guest host `guestHost : AAOSGuestHost` | GCE aaos-build, KVM | SDV Core VM (192.168.98.3), IVI VM; IVI runs the observer |
 
 - **Simulation time** is the frame index times 100 ms, exact in microseconds (`CaptureTimeMicros`). Never use the simulator's float timestamp. CARLA's world frame number is the frame index.

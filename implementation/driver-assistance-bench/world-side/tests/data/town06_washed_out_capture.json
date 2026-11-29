@@ -108,7 +108,7 @@
  "meshPath": "/Engine/BasicShapes/Plane.Plane",
  "boardScale": 2.5,
  "checkerboard": {
-  "path": "/home/mrk/checkerboard-bw-4x4.png",
+  "path": "/home/bench/checkerboard-bw-4x4.png",
   "sha256": "d7a30249862727b172e337715a9844e3841cd7999248250bbce59df9c6d016cd",
   "width": 600,
   "height": 600

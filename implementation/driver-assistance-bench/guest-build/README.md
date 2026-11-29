@@ -108,9 +108,9 @@ git show "$H:implementation/driver-assistance-bench/guest-build/b12_launch.sh" >
 cd ~/b12-upload-$H
 sha256sum da-b12-$H.tar.gz > da-b12-$H.tar.gz.sha256
 sha256sum da-b12-$H.tar.gz b12_launch.sh > b12-upload.sha256
-# Upload the four files into ~/b12-upload/ on de4sdv-aaos-build.
+# Upload the four files into ~/b12-upload/ on the guest host.
 
-# 2. On de4sdv-aaos-build: check the upload, then start the run detached (it returns at once).
+# 2. On the guest host: check the upload, then start the run detached (it returns at once).
 cd ~/b12-upload && sha256sum -c b12-upload.sha256
 bash ~/b12-upload/b12_launch.sh start ~/b12-upload/da-b12-<H>.tar.gz
 
@@ -119,7 +119,7 @@ bash ~/b12-upload/b12_launch.sh status
 
 # 4a. If the result is FAILED on the Gateway lookup under Enforcing, the run printed this rerun
 #     command (the owner's permissive fallback of 2026-11-18); run it as printed:
-IVI_PERMISSIVE=1 B12_RERUN=2 bash /home/mrk/b12-upload/b12_launch.sh start /home/mrk/b12-upload/da-b12-<H>.tar.gz
+IVI_PERMISSIVE=1 B12_RERUN=2 bash "$HOME/b12-upload/b12_launch.sh" start "$HOME/b12-upload/da-b12-<H>.tar.gz"
 # 4b. To end a run early (the run stops the guests on its way out, then writes its result line):
 bash ~/b12-upload/b12_launch.sh abort
 

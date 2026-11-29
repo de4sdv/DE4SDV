@@ -26,9 +26,9 @@ SESSION = HERE.parent / "da_session.sh"
 FAKE = HERE / "fake_gcloud.py"
 STUBS = HERE / "stubs"
 
-G4 = "de4sdv-probe-g4-carla"
-L4 = "de4sdv-probe-da8-carla"
-GH = "de4sdv-aaos-build"
+G4 = "bench-sim-vm"
+L4 = "bench-score-vm"
+GH = "bench-guest-vm"
 VMS = (G4, L4, GH)
 
 FAST = {
@@ -254,13 +254,13 @@ def test_p10_1_starts_the_simulator_host_first_and_runs_the_check_while_the_worl
 def test_p10_1_gives_the_check_the_simulator_hosts_address_from_gcloud_never_the_callers(tmp_path: Path) -> None:
     # DA_P10_1_CARLA_HOST comes from the session's own simulator host (hosts.env's VM, its IP read from gcloud),
     # never from the caller's environment
-    r = run(tmp_path, "p10-1", FAKE_IP=f"{G4}:10.10.0.7", DA_P10_1_CARLA_HOST="192.0.2.99")
+    r = run(tmp_path, "p10-1", FAKE_IP=f"{G4}:10.200.0.7", DA_P10_1_CARLA_HOST="192.0.2.99")
     assert r.rc == 0, r.log
     (step,) = [r.command(i) for i in r.ssh(L4, "host_step.sh start p10_1")]
-    assert step.endswith("host_step.sh start p10_1 -- env DA_P10_1_CARLA_HOST=10.10.0.7 bash extra/p10_1_check.sh "
+    assert step.endswith("host_step.sh start p10_1 -- env DA_P10_1_CARLA_HOST=10.200.0.7 bash extra/p10_1_check.sh "
                          "$HOME/da-kit/T/out/p10_1"), step
     assert not any("192.0.2.99" in a for c in r.calls for a in c)
-    assert json.loads((r.incoming / "session.json").read_text())["internal_ips_from_gcloud"]["sim"] == "10.10.0.7"
+    assert json.loads((r.incoming / "session.json").read_text())["internal_ips_from_gcloud"]["sim"] == "10.200.0.7"
 
 
 def test_p10_1_refuses_the_carla_host_as_a_remote_setting(tmp_path: Path) -> None:
@@ -275,9 +275,9 @@ def test_p10_1_port_test_is_the_first_cross_host_step_and_logs_each_port(tmp_pat
     cmd = r.command(pt)
     for port in ("2000", "2001", "2002"):
         assert port in cmd
-    assert "timeout 5 bash -c" in cmd and "10.10.0.2" in cmd       # bounded, to the address from gcloud
+    assert "timeout 5 bash -c" in cmd and "10.200.0.2" in cmd       # bounded, to the address from gcloud
     assert r.ssh(G4, "host_step.sh status sim_setup")[-1] < pt < r.ssh(G4, "host_step.sh start warmup")[0]
-    assert ("PORT TEST from de4sdv-probe-da8-carla to the simulator host 10.10.0.2: tcp 2000 open, tcp 2001 open, "
+    assert (f"PORT TEST from {L4} to the simulator host 10.200.0.2: tcp 2000 open, tcp 2001 open, "
             "tcp 2002 open") in r.log
 
 
@@ -530,7 +530,7 @@ def test_a_running_vm_is_not_adopted(tmp_path: Path) -> None:
 
 
 def test_one_gpu_per_project(tmp_path: Path) -> None:
-    r = run(tmp_path, "p10-1", FAKE_GPU_RUNNING="project-f2215f73-3d53-48a7-895:another-l4")
+    r = run(tmp_path, "p10-1", FAKE_GPU_RUNNING="bench-main-project:another-l4")
     assert r.rc == 2
     assert "one GPU per project" in r.log
     assert not r.starts(L4)
@@ -583,7 +583,7 @@ def test_an_ssh_loss_after_a_guest_step_keeps_the_guest_host_running(tmp_path: P
             FAKE_SSH_DOWN_AFTER=f"{GH}:score_stop_on_failure", DA_T_GUEST_NOSSH_S="1")
     assert r.rc == 11, r.log
     assert r.guest_stops() and not r.stops(GH) and r.state[GH] == "RUNNING"
-    assert "crosvm processes left on de4sdv-aaos-build: unknown" in r.log and "GUEST HOST LEFT RUNNING" in r.log
+    assert f"crosvm processes left on {GH}: unknown" in r.log and "GUEST HOST LEFT RUNNING" in r.log
     assert r.stops(L4) and r.state[L4] == "TERMINATED"
 
 
@@ -625,7 +625,7 @@ def test_the_dry_run_prints_every_command(tmp_path: Path) -> None:
     r = run(tmp_path, "p10-3", "--owner-ok-guest-host")
     printed = [line for line in r.stdout.splitlines() if line.startswith(("+ gcloud", "+ ssh", "+ scp"))]
     assert len(printed) == len(r.calls)
-    assert printed[0].startswith("+ gcloud --configuration=de4sdv-gcp --project=")
+    assert printed[0].startswith("+ gcloud --configuration=bench-gcp --project=")
 
 
 # ------------------------------------------------------------------------------- the sequence of each kind
@@ -749,22 +749,22 @@ def test_sim_ssh_iap_tunnels_every_ssh_and_scp_to_the_simulator_host_only(tmp_pa
 
 
 def test_every_internal_ip_comes_from_gcloud(tmp_path: Path) -> None:
-    ips = {G4: "10.10.0.7", L4: "10.164.0.20", GH: "10.164.0.33"}   # made-up addresses only the fake gcloud knows
+    ips = {G4: "10.200.0.7", L4: "10.200.0.20", GH: "10.200.0.33"}   # made-up addresses only the fake gcloud knows
     r = run(tmp_path, "p10-2", "--owner-ok-guest-host", FAKE_IP=",".join(f"{k}:{v}" for k, v in ips.items()))
     assert r.rc == 0, r.log
-    assert "/dev/tcp/10.10.0.7/2000" in r.command(r.ssh(L4, "start carla_reach")[0])
-    assert r.command(r.ssh(GH, "start vxlan_guest")[0]).endswith("add 10.164.0.20")
-    assert r.command(r.ssh(L4, "start vxlan_score")[0]).endswith("add 10.164.0.33")
-    assert all(r.command(i).split()[-1] == "10.10.0.7" for i in r.ssh(L4, "start score_start_"))
+    assert "/dev/tcp/10.200.0.7/2000" in r.command(r.ssh(L4, "start carla_reach")[0])
+    assert r.command(r.ssh(GH, "start vxlan_guest")[0]).endswith("add 10.200.0.20")
+    assert r.command(r.ssh(L4, "start vxlan_score")[0]).endswith("add 10.200.0.33")
+    assert all(r.command(i).split()[-1] == "10.200.0.7" for i in r.ssh(L4, "start score_start_"))
     rec = json.loads((r.incoming / "session.json").read_text())
-    assert rec["internal_ips_from_gcloud"] == {"sim": "10.10.0.7", "guest": "10.164.0.33", "score": "10.164.0.20"}
+    assert rec["internal_ips_from_gcloud"] == {"sim": "10.200.0.7", "guest": "10.200.0.33", "score": "10.200.0.20"}
 
 
 def test_no_address_is_configured_in_the_session_files() -> None:
     files = [HERE.parent / "da_session.sh", HERE.parent / "hosts.env", HERE.parent / "entrypoints.env",
              *sorted((HERE.parent / "remote").glob("*.sh"))]
     for f in files:
-        # code, not comments (hosts.env's comment quotes D5's firewall); 192.168.98.x is the guest network's own
+        # code, not comments; 192.168.98.x is the guest network's own
         text = "\n".join(line.split("#", 1)[0] if not line.lstrip().startswith("#") else ""
                          for line in f.read_text().splitlines())
         found = re.findall(r"\b10\.\d+\.\d+\.\d+\b", text)
@@ -797,7 +797,8 @@ def test_the_app_entries_match_the_app_manifest_and_its_record() -> None:
     bench = HERE.parent.parent
     env = subprocess.run(["bash", "-c", '. "$1/hosts.env"; . "$1/entrypoints.env"; '
                           'printf "%s\\n" "$APP_PACKAGE" "$APP_COMPONENT" "$APP_RECORD_PATHS"', "_",
-                          str(HERE.parent)], capture_output=True, text=True, check=True).stdout.split("\n")
+                          str(HERE.parent)], capture_output=True, text=True, check=True,
+                         env={"PATH": os.environ["PATH"], "DA_SKIP_HOSTS_LOCAL": "1"}).stdout.split("\n")
     manifest = ET.parse(bench / "ivi-warning-app" / "app" / "AndroidManifest.xml").getroot()
     ns = "{http://schemas.android.com/apk/res/android}"
     package = manifest.get("package")
@@ -881,7 +882,7 @@ def test_without_per_session_settings_the_commands_are_unchanged(tmp_path: Path)
     r = run(tmp_path, "p10-1")
     assert r.rc == 0, r.log
     assert r.command(r.ssh(L4, "start p10_1")[0]).endswith(
-        "host_step.sh start p10_1 -- env DA_P10_1_CARLA_HOST=10.10.0.2 bash extra/p10_1_check.sh $HOME/da-kit/T/out/p10_1")
+        "host_step.sh start p10_1 -- env DA_P10_1_CARLA_HOST=10.200.0.2 bash extra/p10_1_check.sh $HOME/da-kit/T/out/p10_1")
     assert json.loads((r.incoming / "session.json").read_text())["remote_env"] == {}
 
 
@@ -1411,7 +1412,7 @@ def test_a_session_id_outside_its_alphabet_is_refused(tmp_path: Path, sid: str) 
 
 def test_a_session_id_with_a_kit_on_the_host_is_refused(tmp_path: Path) -> None:
     r = run(tmp_path, "p10-1", FAKE_KIT_EXISTS=L4)
-    assert r.rc == 4 and "exists on de4sdv-probe-da8-carla" in r.log
+    assert r.rc == 4 and f"exists on {L4}" in r.log
     assert not r.ssh(L4, "host_step.sh start")
     assert_invariants(r)
 
@@ -1476,7 +1477,7 @@ def test_the_readme_p10_1_block_sets_c_and_stops_when_the_cd_fails() -> None:
             if line.strip() and not line.strip().startswith("#")]
     assert code[0].startswith("C="), code[0]
     (cd,) = [c for c in code if c.startswith("cd ")]
-    assert cd.startswith("cd /home/mrk/de4sdv-worktrees/p10-$C") and re.search(r"\|\| exit 1(\s|$)", cd), cd
+    assert cd.startswith("cd $HOME/de4sdv-worktrees/p10-$C") and re.search(r"\|\| exit 1(\s|$)", cd), cd
 
 
 # ------------------------------------------------- the review's surviving mutants Y12-Y16 (S12; Y02 above, with S1)
@@ -1485,7 +1486,7 @@ def test_the_readme_p10_1_block_sets_c_and_stops_when_the_cd_fails() -> None:
 def _hosts_env(*names: str) -> list[str]:
     out = subprocess.run(["bash", "-c", '. "$1/hosts.env"; shift; for n; do printf "%s\\n" "${!n}"; done', "_",
                           str(HERE.parent), *names], capture_output=True, text=True, check=True,
-                         env={"PATH": os.environ["PATH"]}).stdout
+                         env={"PATH": os.environ["PATH"], "DA_SKIP_HOSTS_LOCAL": "1"}).stdout
     return out.splitlines()
 
 
@@ -1689,7 +1690,7 @@ def test_the_readme_p10_3_and_p10_2_blocks_set_c_and_stop_when_the_cd_fails() ->
         code = [c for c in _readme_block(kind) if not c.startswith("#")]
         assert code[0].startswith("C="), (kind, code[0])
         (cd,) = [c for c in code if c.startswith("cd ")]
-        assert cd.startswith("cd /home/mrk/de4sdv-worktrees/p10-$C") and re.search(r"\|\| exit 1(\s|$)", cd), cd
+        assert cd.startswith("cd $HOME/de4sdv-worktrees/p10-$C") and re.search(r"\|\| exit 1(\s|$)", cd), cd
 
 
 def test_the_readme_says_exit_0_of_p10_3_alone_is_not_a_pass() -> None:
@@ -2001,7 +2002,7 @@ def test_p10_2_a_short_disk_ends_the_session_named_before_any_run(tmp_path: Path
     assert r.rc == 5, r.log
     rec = json.loads((r.incoming / "session.json").read_text())
     assert rec["failed_step"] == "disk_check" and rec["score_disk_check"]["rc"] == 9, rec["failed_step"]
-    assert "DISK SPACE SHORT on de4sdv-probe-da8-carla" in r.log
+    assert f"DISK SPACE SHORT on {L4}" in r.log
     assert not r.ssh(G4, "start sim_setup") and not r.ssh(G4, "start world_")
     assert_invariants(r)
 
@@ -2112,7 +2113,7 @@ def test_r12b_a_host_lost_while_none_of_its_steps_is_polled_ends_the_session_wit
     ops = r.index(lambda c: c[2:5] == ["compute", "operations", "list"])
     assert ops and any(f"targetLink~instances/{L4}$" in a and "operationType=compute.instances.preempted" in a
                        for a in r.calls[ops[0]]), [r.calls[i] for i in ops]
-    assert "HOST LOST: de4sdv-probe-da8-carla (score) reads TERMINATED in the host watch" in r.log
+    assert f"HOST LOST: {L4} (score) reads TERMINATED in the host watch" in r.log
     assert "p10-2 host lost: score (TERMINATED" in r.log and OWED in r.log
     assert_invariants(r)
 
@@ -2196,7 +2197,7 @@ def test_r12b_a_host_lost_before_the_final_fetch_is_named_not_a_failed_fetch(tmp
 
 # ------------------------------------------- T4, T6, T8 of the closure check of 8fae4100
 ADAPTER_CONFIG = ('{"t_mono_ns":872376290692,"t_real_ns":1795121733966229000,"host":"score","component":'
-                  '"actuationAdapter","event":"config","seq":2,"data":{"carla_host":"10.10.0.2","carla_port":2000,'
+                  '"actuationAdapter","event":"config","seq":2,"data":{"carla_host":"10.200.0.2","carla_port":2000,'
                   '"client_timeout_s":30,"hero_role_name":"hero","clientVersion":"1.0-14ac3b1a5","serverVersion":'
                   '"1.0-14ac3b1a5","heroActorId":148,"heroTypeId":"vehicle.lincoln.mkz"}}\n')
 ADAPTER_ERROR = ('{"t_mono_ns":1036865930466,"t_real_ns":1795111480448812235,"host":"score","component":'
@@ -2467,3 +2468,55 @@ def test_f7_the_readme_describes_the_ranged_fetch() -> None:
     for word in ("FETCH_PARALLEL", "FETCH_RANGE_MIB", "fetch_ranges.tsv", "--ssh-flag=-T", "dd", "lost_check",
                  "`fetch`", "1 MB/s", "420 s", "3 tries"):
         assert word in sec, word
+
+
+def test_real_session_refuses_unconfigured_placeholder_hosts(tmp_path: Path) -> None:
+    # A real run with no ~/.config/de4sdv/da-hosts.env and no env overrides must refuse placeholders before any gcloud.
+    clean = {k: v for k, v in env_for(tmp_path).items()
+             if not k.startswith(("DA_", "FAKE_", "ENTRY_", "SIM_", "SCORE_", "GUEST_", "GCLOUD_"))}
+    clean["HOME"] = str(tmp_path)
+    p = subprocess.run(["bash", str(SESSION), "--kind", "p10-1", "--evidence-root", str(tmp_path / "ev")],
+                       env=clean, capture_output=True, text=True, timeout=30)
+    assert p.returncode == 2 and "placeholder" in p.stdout, p.stdout + p.stderr
+    # Even when GCLOUD_CONFIGURATION is set, placeholder VM/project/zone values are still refused.
+    p2 = subprocess.run(["bash", str(SESSION), "--kind", "p10-1", "--evidence-root", str(tmp_path / "ev")],
+                        env=dict(clean, GCLOUD_CONFIGURATION="real-cfg"), capture_output=True, text=True, timeout=30)
+    assert p2.returncode == 2 and "SIM_VM" in p2.stdout and "placeholder" in p2.stdout, p2.stdout + p2.stderr
+    # fetch_chase.sh and fetch_owed.sh refuse placeholder hosts in real mode too.
+    inc = tmp_path / "inc"
+    inc.mkdir()
+    fc = subprocess.run(["bash", str(HERE.parent / "fetch_chase.sh"), str(inc)],
+                        env=clean, capture_output=True, text=True, timeout=30)
+    assert fc.returncode == 2 and "placeholder" in fc.stdout, fc.stdout + fc.stderr
+    fo = subprocess.run(["bash", str(HERE.parent / "fetch_owed.sh"), str(inc)],
+                        env=clean, capture_output=True, text=True, timeout=30)
+    assert fo.returncode == 2 and "placeholder" in fo.stdout, fo.stdout + fo.stderr
+
+
+def test_hosts_env_loads_local_override_in_real_mode_and_skips_it_in_dry_run(tmp_path: Path) -> None:
+    local_env = tmp_path / "da-hosts.env"
+    local_env.write_text(
+        ': "${GCLOUD_CONFIGURATION:=ops-cfg}"\n'
+        ': "${SIM_VM:=ops-sim-vm}"\n'
+        ': "${SIM_PROJECT:=ops-sim-proj}"\n'
+        ': "${SIM_ZONE:=ops-zone-a}"\n'
+    )
+    cmd = '. "$1/hosts.env"; printf "%s\\n" "$GCLOUD_CONFIGURATION" "$SIM_VM" "$SIM_PROJECT" "$SIM_ZONE"'
+    base_env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "DA_HOSTS_LOCAL_ENV": str(local_env)}
+    real = subprocess.run(["bash", "-c", cmd, "_", str(HERE.parent)],
+                          env=base_env, capture_output=True, text=True, check=True).stdout.splitlines()
+    assert real == ["ops-cfg", "ops-sim-vm", "ops-sim-proj", "ops-zone-a"]
+    # Explicit env var wins over the local override file.
+    override = subprocess.run(["bash", "-c", cmd, "_", str(HERE.parent)],
+                              env=dict(base_env, SIM_VM="cli-sim-vm"),
+                              capture_output=True, text=True, check=True).stdout.splitlines()
+    assert override == ["ops-cfg", "cli-sim-vm", "ops-sim-proj", "ops-zone-a"]
+    # Dry runs and DA_SKIP_HOSTS_LOCAL=1 ignore the local override file.
+    dry = subprocess.run(["bash", "-c", cmd, "_", str(HERE.parent)],
+                         env=dict(base_env, DA_DRY_RUN="1"),
+                         capture_output=True, text=True, check=True).stdout.splitlines()
+    assert dry == ["bench-gcp", "bench-sim-vm", "bench-sim-project", "bench-zone-a"]
+    skipped = subprocess.run(["bash", "-c", cmd, "_", str(HERE.parent)],
+                             env=dict(base_env, DA_SKIP_HOSTS_LOCAL="1"),
+                             capture_output=True, text=True, check=True).stdout.splitlines()
+    assert skipped == ["bench-gcp", "bench-sim-vm", "bench-sim-project", "bench-zone-a"]
