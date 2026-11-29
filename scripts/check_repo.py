@@ -43,6 +43,11 @@ try:
 except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import generate_native_grounding_projection
 
+try:
+    from scripts import check_program_links
+except ImportError:  # Direct execution sets scripts/ as sys.path[0].
+    import check_program_links
+
 REQUIRED_FILES = [
     "README.md",
     "CONTRIBUTING.md",
@@ -202,6 +207,7 @@ def main() -> int:
     trace_contract_errors = trace_vocabulary_contract.run_check_errors(root)
     # Residuals block independently of the routing/refusal baseline.
     model_coverage_errors = model_projection_coverage.run_check_errors(root)
+    program_link_errors = check_program_links.run_check_errors(root)
 
     if missing:
         print("Repository check failed. Missing required files:")
@@ -275,6 +281,11 @@ def main() -> int:
         for error in model_coverage_errors:
             print(f"- {error}")
 
+    if program_link_errors:
+        print("Repository check failed. Program governance link errors:")
+        for error in program_link_errors:
+            print(f"- {error}")
+
     if (
         missing
         or duplicate_packages
@@ -290,6 +301,7 @@ def main() -> int:
         or kernel_vocabulary_errors
         or trace_contract_errors
         or model_coverage_errors
+        or program_link_errors
     ):
         return 1
 

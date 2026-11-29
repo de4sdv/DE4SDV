@@ -15,6 +15,9 @@ implementation. Its `sysand-lock.toml` pins the SysML package dependencies. The
 owner approval of `sysml-api-production` in the deploy run is the baseline
 decision.
 
+Update and verify this table from GitHub Actions metadata with
+`python scripts/sync_baseline_register.py --write` (or `--check`).
+
 | Commit | Tag | Deployed | Deploy run | Privileged run | Served semantic authority |
 |---|---|---|---|---|---|
 | `063c4fb1f2763a366874118f3b78d9841e0d11b4` | `release-2026-10-11` | 2026-10-11 | [38127860329](https://github.com/de4sdv/DE4SDV/actions/runs/38127860329) | [38095581274](https://github.com/de4sdv/DE4SDV/actions/runs/38095581274) | `mab-32da05b896fee9d5a47874e7f305f741` (model-authority bundle; binding `sai-aebefd563fa3f1bd99aebff5a4119eae`) |
@@ -23,8 +26,19 @@ decision.
 | `21cdbfede2df90a4e8666bedc02e4b23b8b64efc` | none | 2026-10-21 | [39578322090](https://github.com/de4sdv/DE4SDV/actions/runs/39578322090) | [39542982231](https://github.com/de4sdv/DE4SDV/actions/runs/39542982231) | `sai-0bbb86166f8743f726f159040691191a` |
 | `b6212d457913a4758f0d63bdbc206043d8eb65f1` | none | 2026-10-21 | [39662665485](https://github.com/de4sdv/DE4SDV/actions/runs/39662665485) | [39639315800](https://github.com/de4sdv/DE4SDV/actions/runs/39639315800) | `sai-b565a28ff2bae73230941fa090d640ad` |
 | `79cc57134396d2abb0c5aae0f9504f8209528fbe` | none | 2026-10-28 | [40635165749](https://github.com/de4sdv/DE4SDV/actions/runs/40635165749) | [40590286453](https://github.com/de4sdv/DE4SDV/actions/runs/40590286453) | `sai-b565a28ff2bae73230941fa090d640ad` |
+| `ab551cec7b1de0cdc3c1431aa65709569df75381` | none | 2026-10-29 | [40960001245](https://github.com/de4sdv/DE4SDV/actions/runs/40960001245) | [40931858718](https://github.com/de4sdv/DE4SDV/actions/runs/40931858718) | `sai-65375cec4f530cc796b28d5d770c8420` |
+| `fae934ed9d2b25193a682e5277faa36b98853fe5` | none | 2026-10-31 | [41211137045](https://github.com/de4sdv/DE4SDV/actions/runs/41211137045) | [41145804458](https://github.com/de4sdv/DE4SDV/actions/runs/41145804458) | `sai-65375cec4f530cc796b28d5d770c8420` |
+| `46ffbdbeadab21cd29f944dc6d5be6c351b24483` | none | 2026-11-02 | [41455683267](https://github.com/de4sdv/DE4SDV/actions/runs/41455683267) | [41424792044](https://github.com/de4sdv/DE4SDV/actions/runs/41424792044) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `4dd2fe9294d0c5548eb5acb3e4e73eaac307693c` | none | 2026-11-02 | [41519080941](https://github.com/de4sdv/DE4SDV/actions/runs/41519080941) | [41500803519](https://github.com/de4sdv/DE4SDV/actions/runs/41500803519) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `9cb92d8fae7d0bf22a1ad96b8286f3d7a1cd40d7` | none | 2026-11-04 | [41775870851](https://github.com/de4sdv/DE4SDV/actions/runs/41775870851) | [41736484152](https://github.com/de4sdv/DE4SDV/actions/runs/41736484152) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `7f9c0aa0639ce1ee900c16ff4459e0ff1dc416ca` | none | 2026-11-06 | [42204075267](https://github.com/de4sdv/DE4SDV/actions/runs/42204075267) | [42130052939](https://github.com/de4sdv/DE4SDV/actions/runs/42130052939) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `cd2809eda2e941e905a43d31e2f724da86875ecf` | none | 2026-11-08 | [42453984301](https://github.com/de4sdv/DE4SDV/actions/runs/42453984301) | [42435496829](https://github.com/de4sdv/DE4SDV/actions/runs/42435496829) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `29750f4662035f16259b87303b504d344445bc1e` | none | 2026-11-21 | [44839472277](https://github.com/de4sdv/DE4SDV/actions/runs/44839472277) | [44597110828](https://github.com/de4sdv/DE4SDV/actions/runs/44597110828) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
+| `65061b20d8f7b113f024326b4101296aee91f4bd` | none | 2026-11-25 | [45529611079](https://github.com/de4sdv/DE4SDV/actions/runs/45529611079) | [45477400395](https://github.com/de4sdv/DE4SDV/actions/runs/45477400395) | `sai-e12c578a8ea75d448942f9a2ab661bd2` |
 
-For `3cca3eae` and `21cdbfed`, the deploy run shows the workflow revision
-(`32e904ea`, `28fa4e8d`). The deploy job log (`DEPLOY_SHA`) names the deployed
-commit. Five earlier deploys, from 2026-09-02 to 2026-10-08, are not recorded.
-Run artifacts and logs expire after the retention period. The run records stay.
+For `3cca3eae`, `21cdbfed`, `ab551cec`, `46ffbdbe`, `4dd2fe92`, `7f9c0aa0`, and
+`65061b20`, the deploy run shows the workflow revision (`32e904ea`, `28fa4e8d`,
+`4bcfe628`, `6675877e`, `fd5197ec`, `33e1355f`, `76fa6905`). The deploy job log
+(`DEPLOY_SHA` / `Privileged run verified`) names the deployed commit. Five
+earlier deploys, from 2026-09-02 to 2026-10-08, are not recorded. Run artifacts
+and logs expire after the retention period. The run records stay.

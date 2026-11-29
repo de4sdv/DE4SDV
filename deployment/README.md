@@ -332,9 +332,18 @@ release gate: revision, export digest, served model, binding and kernel
 bindings, the runtime answers over the export (K pair, EvidenceContract
 closure, VerificationCase grounding), coverage and the battery identities.
 
-After the deploy succeeds, add the release to the
+After the deploy succeeds, sync the
 [production-release table](../configuration-management/baseline-register.md#production-releases)
-of the baseline register in a pull request.
+of the baseline register from GitHub Actions metadata and commit the update in
+a pull request:
+
+```bash
+python scripts/sync_baseline_register.py --write
+```
+
+Run `python scripts/sync_baseline_register.py --check` before cutting a
+versioned release to confirm no production deployment is missing from the
+register.
 
 The CI import rehearsal in step 1 was planned to stop two releases after the
 ceremony retirement. It still runs, because the successor parity's API half
