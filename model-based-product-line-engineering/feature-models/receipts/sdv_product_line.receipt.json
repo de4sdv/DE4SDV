@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "35d139e8bfa204765bb7447be462e3033652235001e4b3ee884f1287c2cb491d",
+    "content_sha256": "9b9ee91dbfad52a3214b8fbdd5b4c2d0cc0b9c233a89d8227c155167955a525c",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "c3f14b22213120fa0bd9b5256b58ac04d483cbbdd7d2d483775bc41f550a40e1"
+    "sha256": "bc38a39675402327a5d5254ba9d01a3bb93b85e7d55b297797ec3452aaf8ef49"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -6183,8 +6183,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "cc0dc89b8a0bb7a6ed9f0926d0f7cdac39a7e958",
-    "executor_revision": "cc0dc89b8a0bb7a6ed9f0926d0f7cdac39a7e958"
+    "bundle_git_commit": "a2a63aacf69218d7a7ac5cfe9322e66975b594fd",
+    "executor_revision": "a2a63aacf69218d7a7ac5cfe9322e66975b594fd"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -6389,8 +6389,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/architecture/execution_environments.sysml",
-      "sha256": "f35675c21dced2604c813b4a366b0cfbdd6a410ccb58539cb387188e89e538fc",
-      "size": 8782
+      "sha256": "2bb05c087c737047493f1e1fd1721552f8a44697c064fcd4ba58a9f9243f8fb6",
+      "size": 9482
     },
     {
       "authority": "reviewed",
