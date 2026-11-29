@@ -119,8 +119,11 @@ public final class ChasePainter {
         for (int i = 1; i < 2 * n; i++) {
             fill.lineTo(p.x(i), p.y(i));
         }
+        final double nearStop = Math.min(p.aux(2), 0.5);
+        final int fillMid = ChaseLayout.withAlpha(fillBottom, ((fillBottom >>> 24) / 255.0) * 0.6);
         out.add(fill.close().linear(0.0, near, 0.0, far, new int[] {ChaseLayout.withAlpha(fillBottom, 0.0),
-            fillBottom, fillTop}, new double[] {0.0, p.aux(2), 1.0}).build());
+            fillBottom, fillMid, ChaseLayout.withAlpha(fillTop, 0.0)}, new double[] {0.0, nearStop, 0.72, 1.0})
+                .build());
         for (int side = 0; side < 2; side++) {
             final int first = 2 * n + side * n;
             final PaintOp.Builder line = PaintOp.of(PaintOp.Type.STROKE, name + "-line").moveTo(p.x(first),
@@ -129,8 +132,8 @@ public final class ChasePainter {
                 line.lineTo(p.x(first + i), p.y(first + i));
             }
             out.add(line.stroke(p.size(), false, true).linear(0.0, near, 0.0, far, new int[] {
-                ChaseLayout.withAlpha(edge, 0.0), edge, ChaseLayout.withAlpha(edge, 0.15)}, new double[] {0.0, 0.15,
-                    1.0}).build());
+                ChaseLayout.withAlpha(edge, 0.0), edge, ChaseLayout.withAlpha(edge, 0.55),
+                ChaseLayout.withAlpha(edge, 0.0)}, new double[] {0.0, 0.15, 0.75, 1.0}).build());
         }
     }
 
@@ -314,6 +317,11 @@ public final class ChasePainter {
             ys[1 + 2 * i] = clamp(b[1] - gap - ph, minY, maxY);
             ys[2 + 2 * i] = clamp(b[3] + gap, minY, maxY);
         }
+        // Prefer clear positions at or above the anchor (never snapping below a target car unless forced by top edge).
+        boolean foundAbove = false;
+        double aboveX = px0;
+        double aboveY = py0;
+        double aboveDist = Double.POSITIVE_INFINITY;
         boolean foundClear = false;
         double bestX = px0;
         double bestY = py0;
@@ -326,6 +334,13 @@ public final class ChasePainter {
             for (double cy : ys) {
                 final double dist = Math.hypot(cx - px0, cy - py0);
                 if (!collidesAny(cx, cy, pw, ph, gap, boxes)) {
+                    if (cy <= py0 + PILL_EPS
+                            && (!foundAbove || isCloser(cx, cy, dist, aboveX, aboveY, aboveDist, px0))) {
+                        foundAbove = true;
+                        aboveX = cx;
+                        aboveY = cy;
+                        aboveDist = dist;
+                    }
                     if (!foundClear || isCloser(cx, cy, dist, bestX, bestY, bestDist, px0)) {
                         foundClear = true;
                         bestX = cx;
@@ -344,6 +359,9 @@ public final class ChasePainter {
                     }
                 }
             }
+        }
+        if (foundAbove) {
+            return new double[] {aboveX, aboveY};
         }
         return foundClear ? new double[] {bestX, bestY} : new double[] {fallbackX, fallbackY};
     }

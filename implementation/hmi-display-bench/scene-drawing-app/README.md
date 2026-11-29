@@ -238,8 +238,15 @@ pinned by `ChaseLayoutTest`, `ChasePaletteTest` and the render test
    above, the minus sign U+2212, "+" for a positive speed and none for 0.
    It is kept inside the area; when its default spot above the anchor would
    come within 4 px (scaled by H/720) of any drawn car box, `ChasePainter`
-   moves it to the nearest non-overlapping spot inside the 8 px area
-   margins, leaving non-colliding scenes unchanged. Without the pair there
+   moves it to the nearest non-overlapping spot at or above the anchor
+   inside the 8 px area margins (falling back below only if no clear spot
+   at or above exists), leaving non-colliding scenes unchanged. For visual
+   framing above 50 m ahead, `ChaseLayout.visualAhead` smoothly compresses
+   projected depth into 50..70 m (`50 + 20 * (1 - exp(-(a - 50) / 35))`)
+   while keeping 0..50 m exact 1:1, fog on the true distance, lane/path
+   ribbons strictly on input points (fading smoothly to transparent at the
+   far end without extrapolating), and the pill label on the true unwarped
+   distance. Without the pair there
    is no ring, no bar and no label. The ring follows the lead's ruling of 2026-11-28, made
    when the owner approved the mockups' direction; it revises the earlier
    rule that no car be marked. The ring stands on a car only when the

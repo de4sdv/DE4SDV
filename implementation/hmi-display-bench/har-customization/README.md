@@ -30,7 +30,11 @@ patch in this series stays strictly outside `framework/` (enforced by `tests/tes
      priority than active collision warning, stays active until cleared).
    - Fixes `VehicleState::update_alerts` alert removal (`remove(&alert_type)` instead of the
      wildcard `matches!` pattern that cleared unrelated alerts).
-3. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
+3. **`patches/0003-de4sdv-har-hide-center-weather-panel.diff`**:
+   - Binds `#har-panel2-2` and `Weather/M` in `reference/harry-app-core/src/ui/model.rs` to
+     `Visibility(false)` so the stock weather/date card does not overlay the ego vehicle inside the
+     center IVI ADAS scene window.
+4. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
    from `assets/upstream_default_locale.json` + `assets/locale_overrides.json`):
    - Sets `label_mph = "km/h"`, `label_high_voltage_alert = "COLLISION WARNING"`,
      `desc_charge_now_to_avoid_malfunction[_1] = "BRAKE NOW"`,

@@ -53,8 +53,22 @@ final class ChaseLayout {
     static final double BAR_LENGTH_M = 2.5;
     static final double TICK_HALF_M = 4.2;
     static final double TICK_LABEL_LEFT_M = -4.5;
+    /** Soft visual horizon framing: 1:1 perspective up to 50 m, smoothly compressed toward 70 m beyond. */
+    static final double CHASE_HORIZON_KNEE_M = 50.0;
+    static final double CHASE_HORIZON_MAX_M = 70.0;
+    static final double CHASE_HORIZON_DECAY_M = 35.0;
 
     private ChaseLayout() {}
+
+    /** Soft visual distance ahead for chase projection: exact up to 50 m, smoothly framed into 50..70 m beyond. */
+    static double visualAhead(double ahead) {
+        if (ahead <= CHASE_HORIZON_KNEE_M) {
+            return ahead;
+        }
+        final double span = CHASE_HORIZON_MAX_M - CHASE_HORIZON_KNEE_M;
+        return CHASE_HORIZON_KNEE_M
+                + span * (1.0 - Math.exp(-(ahead - CHASE_HORIZON_KNEE_M) / CHASE_HORIZON_DECAY_M));
+    }
 
     /** render.js fogT: the share of the fog colour at a distance ahead. */
     static double fog(double ahead) {
@@ -75,8 +89,9 @@ final class ChaseLayout {
             widthPx / 2.0, mapping.chaseHorizonRow()}, 0, "", 0.0, palette.horizon()));
         for (int a = 10; a <= 80; a += 10) {
             final double t = fog(a);
-            final double[] p1 = mapping.chaseProject(a, TICK_HALF_M, 0.0);
-            final double[] p2 = mapping.chaseProject(a, -TICK_HALF_M, 0.0);
+            final double va = visualAhead(a);
+            final double[] p1 = mapping.chaseProject(va, TICK_HALF_M, 0.0);
+            final double[] p2 = mapping.chaseProject(va, -TICK_HALF_M, 0.0);
             out.add(new Primitive(PrimitiveKind.SCALE_TICK, withAlpha(palette.grid(), 0.9 * (1.0 - t)),
                     new double[] {p1[0], p1[1], p2[0], p2[1]}, 0, "", s));
             if (a <= 50) {
@@ -119,15 +134,16 @@ final class ChaseLayout {
         if (distance != null) {
             final double[] anchor;
             if (acted == null) {
+                final double vd = visualAhead(distance);
                 final double lateral = pathLeftAt(path, distance);
-                final double[] p1 = mapping.chaseProject(distance, lateral + BAR_LENGTH_M / 2.0, 0.02);
-                final double[] p2 = mapping.chaseProject(distance, lateral - BAR_LENGTH_M / 2.0, 0.02);
+                final double[] p1 = mapping.chaseProject(vd, lateral + BAR_LENGTH_M / 2.0, 0.02);
+                final double[] p2 = mapping.chaseProject(vd, lateral - BAR_LENGTH_M / 2.0, 0.02);
                 out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, palette.accent(), new double[] {p1[0], p1[1],
                     p2[0], p2[1]}, 0, "", Math.max(4.0 * s, 0.32 * mapping.chaseFocalPx() / p1[2])));
-                anchor = mapping.chaseProject(distance, lateral, 0.9);
+                anchor = mapping.chaseProject(vd, lateral, 0.9);
             } else {
-                anchor = mapping.chaseProject(acted.objectPosition().ahead() + 0.5, acted.objectPosition().left(),
-                        CAR_HEIGHT_M + 0.55);
+                anchor = mapping.chaseProject(visualAhead(acted.objectPosition().ahead()) + 0.5,
+                        acted.objectPosition().left(), CAR_HEIGHT_M + 0.55);
             }
             final String text = ActedOnLabel.distanceText(distance) + "  "
                     + ActedOnLabel.speedText(scene.actedOnObjectSpeed()).replace('-', '\u2212');
@@ -164,9 +180,9 @@ final class ChaseLayout {
             }
             ta /= norm;
             tl /= norm;
-            final double la = p.ahead() - tl * width / 2.0;
+            final double la = visualAhead(p.ahead() - tl * width / 2.0);
             final double ll = p.left() + ta * width / 2.0;
-            final double ra = p.ahead() + tl * width / 2.0;
+            final double ra = visualAhead(p.ahead() + tl * width / 2.0);
             final double rl = p.left() - ta * width / 2.0;
             final double[] fillLeft = mapping.chaseProject(la, ll, 0.01);
             final double[] fillRight = mapping.chaseProject(ra, rl, 0.01);
@@ -177,8 +193,8 @@ final class ChaseLayout {
             put(xy, 2 * n + i, edgeLeft);
             put(xy, 3 * n + i, edgeRight);
         }
-        final double near = mapping.chaseProject(pts.get(0).ahead(), 0.0, 0.0)[1];
-        final double far = mapping.chaseProject(pts.get(n - 1).ahead(), 0.0, 0.0)[1];
+        final double near = mapping.chaseProject(visualAhead(pts.get(0).ahead()), 0.0, 0.0)[1];
+        final double far = mapping.chaseProject(visualAhead(pts.get(n - 1).ahead()), 0.0, 0.0)[1];
         final double span = pts.get(n - 1).ahead() - pts.get(0).ahead();
         return new Primitive(kind, color, xy, 0, "", edgeWidth, edgeColor, new double[] {near, far,
             Math.min(0.25, 3.0 / Math.max(1e-3, span) * 1.5)});
@@ -212,7 +228,7 @@ final class ChaseLayout {
     // at 0.75 m up; the box's top is the higher of the two.
     private static Primitive car(PrimitiveKind kind, ScenePoint rear, int color, int level, SceneMapping mapping,
             double fog, boolean acted) {
-        final double a = rear.ahead();
+        final double a = visualAhead(rear.ahead());
         final double l = rear.left();
         final double half = CAR_WIDTH_M / 2.0;
         final double[] rb = mapping.chaseProject(a, l, 0.0);

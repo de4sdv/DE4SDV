@@ -166,8 +166,9 @@ public class ChaseLayoutTest {
             assertTrue("the left edge runs away from the car", drawn.y(2 * n + i) < drawn.y(2 * n + i - 1));
         }
         assertEquals("near end of the fade, the row of 0 m", 548.0915378, drawn.aux(0), EPS);
-        assertEquals("far end of the fade, the row of 60 m", SceneMapping.of(SceneLook.CHASE, 800, 720)
-                .toPixel(p(60, 0)).y(), drawn.aux(1), EPS);
+        assertEquals("far end of the fade, the row of 60 m (visual horizon)",
+                SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(ChaseLayout.visualAhead(60), 0)).y(),
+                drawn.aux(1), EPS);
     }
 
     @Test
@@ -235,7 +236,8 @@ public class ChaseLayoutTest {
     public void chaseDrawsTheCarsFarToNear() {
         final List<SceneObject> objects = Arrays.asList(o(18.4, 0.2, 1), o(60, -7, 3), o(35, 3.5, 2));
         final List<Primitive> cars = chase(scene(none(), none(), objects, null, null)).ofKind(PrimitiveKind.OBJECT);
-        final double[] rows = {SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(60, -7)).y(),
+        final double[] rows = {
+            SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(ChaseLayout.visualAhead(60), -7)).y(),
             SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(35, 3.5)).y(),
             SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(18.4, 0.2)).y()};
         for (int i = 0; i < 3; i++) {
@@ -482,7 +484,7 @@ public class ChaseLayoutTest {
         assertEquals(5, labels.size());
         final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
         for (int i = 0; i < 8; i++) {
-            final double ahead = 10.0 * (i + 1);
+            final double ahead = ChaseLayout.visualAhead(10.0 * (i + 1));
             assertEquals("tick row", m.toPixel(p(ahead, 4.2)).y(), ticks.get(i).y(0), EPS);
             assertEquals("tick from 4.2 m left", m.toPixel(p(ahead, 4.2)).x(), ticks.get(i).x(0), EPS);
             assertEquals("to 4.2 m right", m.toPixel(p(ahead, -4.2)).x(), ticks.get(i).x(1), EPS);
@@ -574,5 +576,51 @@ public class ChaseLayoutTest {
                 }
             }
         }
+    }
+
+    @Test
+    public void chasePillStaysStrictlyAboveTargetCarWhenActedOnDistanceLagsObjectBox() {
+        final double[][] cases = {
+            {43.6, 58.6},
+            {24.8, 27.4},
+            {10.8, 13.2},
+            {5.0, 7.2},
+        };
+        for (double[] tc : cases) {
+            final DisplayScene s = scene(straightLane(), Arrays.asList(p(5, 0), p(40, 0)),
+                    Arrays.asList(o(tc[1], 0.0, 1)), tc[0], -10.0);
+            for (int[] size : new int[][] {{800, 720}, {1920, 720}, {800, 480}}) {
+                final DrawList list = chase(s, ChasePalette.DARK, size[0], size[1]);
+                assertPillClearsEveryCar(list, ChasePalette.DARK, size[0], size[1],
+                        "lag " + tc[0] + "/" + tc[1] + " " + size[0] + "x" + size[1]);
+                final Primitive car = only(list, PrimitiveKind.OBJECT);
+                final double[] pill = pillBounds(list, ChasePalette.DARK, size[0], size[1]);
+                assertTrue("lag " + tc[0] + "/" + tc[1] + " pill must stay above car roof, not below",
+                        pill[3] <= car.y(1) - 4.0 * (size[1] / 720.0) + 1e-6);
+            }
+        }
+    }
+
+    @Test
+    public void chaseSoftHorizonKeepsZeroToFiftyExactAndCompressesFarObjectsWithin70Metres() {
+        for (double a = 0.0; a <= 50.0; a += 5.0) {
+            assertEquals("exact up to 50 m", a, ChaseLayout.visualAhead(a), EPS);
+        }
+        double prev = 50.0;
+        for (double a : new double[] {60.0, 80.0, 100.0, 120.0, 150.0}) {
+            final double va = ChaseLayout.visualAhead(a);
+            assertTrue("monotone increasing above 50 m", va > prev);
+            assertTrue("bounded below 70 m soft horizon", va < 70.0);
+            prev = va;
+        }
+        // True distance remains verbatim on the distance pill even when compressed to the soft horizon.
+        final DrawList far = chase(scene(Arrays.asList(p(5, 0), p(40, 0)), Arrays.asList(p(5, 0), p(40, 0)),
+                Arrays.asList(o(149.0, 0.0, 1)), 149.0, -15.8));
+        assertEquals("149 m  −57 km/h", only(far, PrimitiveKind.ACTED_ON_LABEL).text());
+        final Primitive car = only(far, PrimitiveKind.OBJECT);
+        final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
+        assertEquals("far car rear placed at visualAhead(149)", m.toPixel(p(ChaseLayout.visualAhead(149.0), 0.0)).y(),
+                car.y(0), EPS);
+        assertEquals("far car fog uses true unwarped distance", ChaseLayout.fog(149.0), car.aux(0), EPS);
     }
 }

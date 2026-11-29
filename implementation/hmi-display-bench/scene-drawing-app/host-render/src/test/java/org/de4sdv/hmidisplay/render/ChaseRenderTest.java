@@ -71,13 +71,22 @@ public class ChaseRenderTest {
     return out;
   }
 
+  /** Soft visual horizon matching ChaseLayout.visualAhead: exact up to 50 m, framed into 50..70 m beyond. */
+  static double visualAhead(double a) {
+    if (a <= 50.0) {
+      return a;
+    }
+    return 50.0 + 20.0 * (1.0 - Math.exp(-(a - 50.0) / 35.0));
+  }
+
   /** The car's box: {cx, yt, w, h}. */
   static double[] box(double a, double l) {
-    double[] rb = proj(a, l, 0);
-    double[] rbL = proj(a, l + 0.93, 0);
-    double[] rbR = proj(a, l - 0.93, 0);
-    double[] top = proj(a + 4.5 * 0.78, l, 1.45);
-    double[] front = proj(a + 4.5, l, 0.75);
+    double va = visualAhead(a);
+    double[] rb = proj(va, l, 0);
+    double[] rbL = proj(va, l + 0.93, 0);
+    double[] rbR = proj(va, l - 0.93, 0);
+    double[] top = proj(va + 4.5 * 0.78, l, 1.45);
+    double[] front = proj(va + 4.5, l, 0.75);
     double w = Math.abs(rbR[0] - rbL[0]);
     double yt = Math.min(top[1], front[1]);
     return new double[] {rb[0], yt, w, rb[1] - yt};
