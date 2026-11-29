@@ -892,9 +892,9 @@ function evaluate(){
    ================================================================ */
 const $=s=>document.querySelector(s);
 let lastVerdictLevel=null;
-function orbHTML(fid, size='', title=''){
+function orbHTML(fid, size='', title='', on=true){
   const f=F[fid];
-  return `<span class="orb ${size} on" style="--mc:${f.color}"${title?` title="${esc(title)}"`:''}></span>`;
+  return `<span class="orb ${size} ${on?'on':'off'}" style="--mc:${f.color}"${title?` title="${esc(title)}"`:''}></span>`;
 }
 function charterPearls(p){
   // A miniature of the equipped sidebar for one configuration: one pearl per
@@ -1005,10 +1005,9 @@ function renderList(){
     li.className=(state.cursor===i?'hi ':'')+(eq?'equipped':'');
     const tag = STATUS_TAG[f.status]?`<span class="ref ${esc(f.status)}">${STATUS_TAG[f.status]}</span>`:'';
     li.innerHTML=`<span class="cursor">☞</span>
-      ${orbHTML(f.id, eq?'s24':'s24 ')}
+      ${orbHTML(f.id, 's24', '', eq)}
       <span class="nm" style="${eq?'':'--x:1'}">${esc(f.label)}${tag}</span>
       <span class="eqbadge">${eq?(state.origin[f.id]==='auto'?'✦ auto':'✔ equipped'):'&nbsp;'}</span>`;
-    if(!eq) li.querySelector('.orb').classList.add('off');
     li.onmouseenter=()=>{ if(state.cursor!==i){state.cursor=i;SFX.move();showDesc(f);renderList();} };
     li.onclick=()=>{state.cursor=i;showDesc(f);toggle(f.id);};
     ul.appendChild(li);
