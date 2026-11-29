@@ -352,6 +352,20 @@ def test_sidebar_adapter_pearl_is_empty_without_an_adapter():
     assert "derived:" in _js_function(page, "adapterFor")
 
 
+def test_feature_bay_unequipped_pearls_are_off_not_on():
+    # An unequipped pearl in the Feature Bay must carry only "off", never both
+    # "on" and "off". Keeping "on" activates @keyframes pearlglow in FX: FULL,
+    # whose animated filter overrides .orb.off and makes every unequipped pearl
+    # look lit and stuck when toggled.
+    page = _page()
+    orb = _js_function(page, "orbHTML")
+    assert "${on?'on':'off'}" in orb
+    assert 'class="orb ${size} on"' not in orb
+    rows = _js_function(page, "renderList")
+    assert "orbHTML(f.id, 's24', '', eq)" in rows
+    assert "classList.add('off')" not in rows
+
+
 def test_capabilities_keep_the_model_word():
     # The tab, the group label and the sidebar line say CAPABILITIES, the
     # word of the feature model, not ABILITIES.
