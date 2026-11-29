@@ -105,6 +105,7 @@ def _passing_gate_mocks():
         mock.patch.object(check_repo.check_naming, "run_all_checks", return_value=[]),
         mock.patch.object(check_repo.verify_generated_chain, "frozen_record_errors", return_value=[]),
         mock.patch.object(check_repo.generate_native_grounding_projection, "run_check_errors", return_value=[]),
+        mock.patch.object(check_repo.check_program_links, "run_check_errors", return_value=[]),
     )
 
 
@@ -152,6 +153,7 @@ def test_check_repo_runs_the_frozen_record_check_and_fails_when_it_fails():
             mock.patch.object(check_repo.generate_driving_case_catalogue, "run_check_errors",
                               return_value=[]), \
             mock.patch.object(check_repo.check_naming, "run_all_checks", return_value=[]), \
+            mock.patch.object(check_repo.check_program_links, "run_check_errors", return_value=[]), \
             mock.patch.object(check_repo.verify_generated_chain, "frozen_record_errors",
                               return_value=["sentinel frozen-record error"]):
         assert check_repo.main() == 1

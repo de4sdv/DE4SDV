@@ -1,10 +1,18 @@
 # Roadmap
 
-This file names the current project outcomes and release gate. Pull requests
-carry live work status. Issues and pull requests carry proposals, questions,
-and decisions that need a durable public record. ADRs keep durable outcomes
-([GOVERNANCE](GOVERNANCE.md#9-recording-decisions)). This file does not
+This file names the current program outcomes, active increment wave, program
+risks, and release gate. It is the low-churn governed program view; it does not
 duplicate a ticket list.
+
+- **Live execution status** (active tasks, pull-request triage, open questions)
+  lives in GitHub pull requests, issues, milestones, and the project board.
+- **Authoritative engineering state** (increment charters, Phases 0–11
+  readiness, open technical `GAP-*` records, and Phase 11 baseline dispositions)
+  lives in the SysML v2 model and revision-bound Semantic API.
+- **Durable architecture and governance decisions** live in ADRs and
+  [GOVERNANCE](GOVERNANCE.md#9-recording-decisions).
+- **Authorized release and acceptance decisions** live under
+  [`docs/acceptance-decisions/`](docs/acceptance-decisions/README.md).
 
 ## Foundation milestone
 
@@ -16,11 +24,12 @@ planning milestone, not a published release.
 DE4SDV has not yet published a versioned release. The next release milestone is
 `v0.1.0 — first reviewable engineering baseline`.
 
-Since 2026-10-11, five production releases have deployed an exact `main`
-commit to the public SysML v2 API, viewer, and Ask viewer. The
+Since 2026-10-11, fifteen production releases have deployed an exact `main`
+commit to the public SysML v2 API, viewer, and Ask viewer (most recently
+`65061b20` on 2026-11-25). The
 [baseline register](configuration-management/baseline-register.md#production-releases)
-records each one. A production release has no semantic-version tag, so it is
-not a versioned release
+records each one and is verified by `scripts/sync_baseline_register.py`. A
+production release has no semantic-version tag, so it is not a versioned release
 ([release terms](configuration-management/README.md#versioning-and-releases)).
 
 ## Current outcome goals
@@ -30,26 +39,59 @@ not a versioned release
 A contributor can identify and claim work, submit a focused pull request,
 obtain the appropriate independent review, and find the resulting decision in
 the public project record. Administrator review bypasses are exceptional and
-recorded rather than treated as the default workflow.
+recorded rather than treated as the default workflow
+([GOVERNANCE](GOVERNANCE.md#8-pull-request-review-and-merge-process)).
 
-### 2. One coherent engineering thread
+### 2. Coherent multi-increment SDV product-line thread
 
-At least one reference slice is traversable from mission and scenario through
-needs, requirements, conceptual architecture, configuration, realization,
-verification, and bounded evidence. AEBS is the first target thread.
+Governed product-line members (`ADR 0014`, `ADR 0023`, `ADR 0026`) are
+traversable from operational context through needs, requirements, conceptual
+architecture, PLEML configuration (`ADR 0022`, `ADR 0027`), physical/software
+realization, verification, and bounded evidence without overclaiming
+compliance.
 
 ### 3. Reproducible public baseline
 
 A clean checkout can run every public project-owned check. Licensed validation
-is separately bound to the exact reviewed commit, and published viewer/API
-outputs identify their source revision.
+is separately bound to the exact reviewed commit, production deployments are
+recorded automatically in the baseline register, and published viewer/API
+outputs identify their source revision (`ADR 0012`, `ADR 0016`).
 
 ### 4. Contributor-usable project surface
 
 Active, incubating, and dormant areas are explicit. Every active increment has
-an owner or maintainer decision, a reviewable artifact, and a next action.
-New contributors can complete the documented XS/S contribution path without
-private project knowledge.
+an owner, a reviewable artifact, visible cross-increment dependencies, and a
+next gate. New contributors can complete the documented XS/S contribution path
+without private project knowledge.
+
+## Active increment wave and cross-increment dependencies
+
+Status snapshot on `main` (2026-11-29). Exact per-phase verdicts remain in the
+model and `Method Check` runs.
+
+| Increment | ASELCM layer | Outcome | Current state on `main` | Cross-increment dependencies | Next gate |
+|---|---|---|---|---|---|
+| `INC-AEBS-010` | System 1 + System 2 | Outcome 2 | AEBS read-only visualization on AAOS SDV guest; Phases 0–10 modeled and evidenced | Supplies AEBS reference visualization baseline for `INC-MW-011` and `INC-HMI-001` | Phase 11 baseline decision |
+| `INC-MW-011` | System 1 + System 2 | Outcome 2 | Eclipse S-CORE middleware and SOME/IP gateway (`ADR 0023`, `ADR 0025`); Phases 0–11 baselined (`BL-MW-011-P12`); open gaps carried explicitly (`GAP-MW-033`–`GAP-MW-048`) | Third governed member admitted with `ADR 0026`; supplies S-CORE gateway/relay path used by `INC-DRIVING-001`, `INC-DRIVING-002`, and `INC-HMI-001` | Bounded gap retirement in follow-up slices |
+| `INC-DRIVING-001` | System 1 + System 2 | Outcome 2 | Closed-loop driving with AutoE2E; Phases 0–11 baselined (`BL-DRIVING-001-P11`); open gaps carried explicitly (`GAP-DRIVING-001`, `GAP-DRIVING-003`, `GAP-DRIVING-006`, `GAP-DRIVING-007`, `GAP-DRIVING-009`–`GAP-DRIVING-013`) | Consumes `INC-MW-011` S-CORE execution path; future software-to-node assignment depends on `INC-EE-001` compute nodes | Close deferred bench follow-ups or hold for next wave |
+| `INC-DRIVING-002` | System 1 + System 2 | Outcome 2 | Driver assistance with VisionPilot; Phases 0–11 baselined (`BL-DRIVING-002-P11`); open gap `GAP-DRIVING-014` | Shares S-CORE visualization recorder seam with `INC-DRIVING-001` and `INC-MW-011` | Target-runtime verification in follow-up slice |
+| `INC-EE-001` | System 1 | Outcome 2 | Vehicle E/E topology and compute nodes; Phases 0–8 merged (`#581`) and Phase 8 compute-node placement / software-to-node assignment checks merged (`#584`) | Supplies canonical `ComputeNodeAllocationElement` nodes referenced by software-to-node assignments in other increments | Phases 9–11 (variability, V&V, baseline) |
+| `INC-HMI-001` | System 1 + System 2 | Outcome 2 | Common HMI display across all governed members (`ADR 0026`); Phases 0–10a and slice 10b scene-drawing core, scene contract, AAOS IVI wrapper, and HAR customization merged (`#580`, `#582`, `#583`, `#585`); open gaps `GAP-HMI-001`–`GAP-HMI-003`, `GAP-HMI-005`, `GAP-HMI-006` | Depends on `INC-MW-011` IVI transport and `INC-EE-001` compute-node placement for future hardware assignment | Phase 10b target runtime and Phase 11 baseline |
+
+## Program risk register
+
+Reviewed at least every two months and at each release gate
+([GOVERNANCE](GOVERNANCE.md#10-program-and-systems-engineering-coordination)).
+Technical product gaps stay in the SysML model (`IncrementGap`) and are linked
+here when they create program-level exposure.
+
+| Risk | Description | Owner | Trigger | Mitigation | Related model/ADR refs |
+|---|---|---|---|---|---|
+| `R1` | Single-maintainer review bottleneck keeps exceptional administrator merges active | Program Owner | Open PRs waiting >14 days without independent review, or bypass pressure on non-trivial scope | Promote independent reviewers per `GOVERNANCE.md` §5; keep bypasses strictly bounded and logged | `GOVERNANCE.md` §8 |
+| `R2` | Manual operational registers drift behind live deployments (9 deploys missed between 2026-10-28 and 2026-11-25) | Program Owner | Live `/deployment-status.json` commit absent from `baseline-register.md` | Run `scripts/sync_baseline_register.py --write` after every deploy and enforce `--check` at release gates | `ADR 0016`, `ADR 0017` |
+| `R3` | Long-lived stale draft/open PRs create merge drag and obscure active scope | Program Owner + Chief SE | Any PR inactive >30 days without an explicit keep/split/close disposition | Triage open PRs monthly; close superseded drafts cleanly (as done for PR #426) | `GOVERNANCE.md` §10 |
+| `R4` | Upstream toolchain and reference-stack churn (SysIDE CLI, Sysand index availability, S-CORE, AutoE2E, VisionPilot) | Chief SE | CI `sysand sync` outage or upstream incompatibility on pinned refs | Pin exact lockfiles and commits in `UPSTREAM.md`; run realization-readiness probes before bench campaigns | `GAP-MW-036`, `GAP-MW-041`, `GAP-DRIVING-001` |
+| `R5` | `v0.1.0` scope creeps across parallel increments without cutting a bounded versioned baseline | Program Owner + Chief SE | New increments open while `v0.1.0` has no candidate SHA or acceptance record | Freeze a concrete `v0.1.0` candidate SHA, run the Program Gate + SETR review, and commit the decision record under `docs/acceptance-decisions/` | `ADR 0014`, `ADR 0023`, `ADR 0026` |
 
 ## v0.1.0 release gate
 
@@ -63,39 +105,43 @@ The release candidate must satisfy all of the following at one exact commit:
 - active pull requests are triaged and the roadmap and contributor/governance
   documents describe current practice;
 - the baseline register identifies the model, implementation assets,
-  dependencies, validation evidence, and source commit;
+  dependencies, validation evidence, and source commit (with production-release
+  parity verified by `scripts/sync_baseline_register.py --check`);
 - release notes distinguish demonstrated assets, experimental assets,
-  placeholders, and known limitations; and
+  placeholders, and known limitations;
 - no artifact claims certification, homologation, or regulatory approval that
-  the evidence does not establish.
+  the evidence does not establish; and
+- an explicit Program Gate decision record is committed under
+  [`docs/acceptance-decisions/`](docs/acceptance-decisions/README.md).
 
-### Gate status on 2026-10-22
+### Gate status on 2026-11-29
 
-No v0.1.0 candidate commit exists yet. The table shows what the production
-releases already meet.
+No `v0.1.0` candidate commit is frozen yet. The table shows what the current
+baseline and production releases already satisfy.
 
 | Criterion | Status | Evidence |
 |---|---|---|
-| Checks, smoke tests, and the pytest suite pass from a clean checkout | Met at each production release | CI `checks` passed on push at all five release commits |
-| SysML v2 validation evidence is bound to the commit | Met at each production release | One privileged run per release; the baseline register names it |
-| Open P0/P1 milestone issues are resolved or deferred | Met | The milestone has one open issue, #37. It has no P0 or P1 label |
-| Pull requests are triaged; documents describe current practice | Not met | Open pull requests have no triage record for this gate. The import rehearsal was planned to stop after two releases. It still runs after four |
-| The baseline register identifies the release | Partly met | The production releases are recorded. No v0.1.0 row exists |
-| Release notes separate demonstrated, experimental, and placeholder assets and limits | Not met | No release notes meet this criterion. The `release-2026-10-15` tag message only lists changes |
-| No certification, homologation, or approval claim without evidence | Not checked | No audit for this gate exists yet |
+| Checks, smoke tests, and the pytest suite pass from a clean checkout | Met at each production release | CI `checks` passed on `main` across all 15 production releases through `65061b20` |
+| SysML v2 validation evidence is bound to the commit | Met at each production release | Exact-SHA privileged ingestion run bound to each production release in `baseline-register.md` |
+| Open P0/P1 milestone issues are resolved or deferred | Met | Milestone `v0.1.0` has one open issue (#37, onboarding docs, no P0/P1 label) |
+| Pull requests are triaged; documents describe current practice | Partly met | PR #426 withdrawn; `GOVERNANCE.md`, `ROADMAP.md`, and `baseline-register.md` synced on 2026-11-29. Stale open PRs (#279, #284, #399, #517) still need explicit disposition |
+| The baseline register identifies the release | Partly met | All 15 production releases through `65061b20` are recorded; no `v0.1.0` row exists yet |
+| Release notes separate demonstrated, experimental, and placeholder assets and limits | Not met | No `v0.1.0` release notes drafted yet |
+| No certification, homologation, or approval claim without evidence | Not checked | Pre-release wording audit for the `v0.1.0` candidate SHA has not run yet |
+| Authorized Program Gate decision recorded | Not met | `docs/acceptance-decisions/` currently holds zero decision records |
 
 ## Capability status
 
 | Area | Status | Activation or next gate |
 |---|---|---|
-| SysML v2 method kernel, product-line model, viewer, and API integration | Active | Keep model, implementation, validation, and publication evidence synchronized |
-| AEBS reference thread | Active | Close the end-to-end traceability and exact-head verification gaps |
-| Governance, contribution flow, and release management | Active | Adopt independent-review rules and close the v0.1.0 release gate |
+| SysML v2 method kernel, PLEML product-line model, viewer, Configurator, and API integration | Active | Keep model, implementation, validation, and publication evidence synchronized (`ADR 0022`, `ADR 0027`) |
+| Multi-increment SDV reference threads (AEBS, S-CORE middleware, closed-loop driving, driver assistance, E/E, HMI) | Active | Complete `INC-EE-001` Phases 9–11 and `INC-HMI-001` Phase 10b/11; retire or carry open gaps explicitly |
+| Governance, program–SE coordination, and release management | Active | Triage stale PRs, adopt independent-review rules, and close the `v0.1.0` Program Gate |
 | Continuous homologation and compliance structure | Incubating | Add reviewed, bounded evidence cases without certification claims |
 | DevSecOps security controls | Active | Close the Dependabot, code-scanning, and private-reporting gaps listed in `devsecops/devsecops-roadmap.md` |
 | Digital continuity and digital twin | Incubating | Name a concrete decision, owner, data boundary, and verification case |
-| Simulation interoperability | Dormant (directory-level) | Activate when an owned FMI/FMU/SSP increment and tool-compatibility assumptions exist; reviewed simulator execution already exists under INC-AEBS-008 and AEBS-009 pilots |
-| Standards mapping | Dormant (directory-level) | Activate when a named mapping decision has an owner and review source; the SHA-pinned UN R152 mapping is already reviewed pilot work outside the directory |
+| Simulation interoperability | Dormant (directory-level) | Activate when an owned FMI/FMU/SSP increment and tool-compatibility assumptions exist; reviewed simulator execution already exists under AEBS and driving benches |
+| Standards mapping | Dormant (directory-level) | Activate when a named mapping decision has an owner and review source; SHA-pinned UN R152 mapping exists as reviewed pilot work outside the directory |
 
 Broad capability ambitions are not simultaneous delivery commitments. A
 workstream moves to **active** only when it has an owner, a decision or issue,

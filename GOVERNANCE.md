@@ -13,14 +13,21 @@ For a general project overview, see [README](README.md).
 ## 2. Project Status
 
 DE4SDV has moved beyond its initial repository-foundation phase. It is building
-a first reviewable engineering baseline around four outcomes:
+a first reviewable engineering baseline around four program outcomes, tracked in
+[ROADMAP](ROADMAP.md#current-outcome-goals):
 
-- contributor-ready scope, workflows, and review paths
-- a traceable SysML v2 and product-line systems-engineering backbone
-- executable, bounded validation evidence for selected increments
-- reproducible baseline, deployment, and release controls
+- **Trustworthy change control** — focused pull requests, independent review,
+  recorded decisions, and exceptional logged administrator bypasses
+- **Coherent multi-increment SDV product-line thread** — traversable reference
+  slices from operational context through architecture, variability,
+  realization, verification, and bounded evidence
+- **Reproducible public baseline** — clean-checkout checks, exact-commit
+  privileged validation, and revision-bound API/viewer publication
+- **Contributor-usable project surface** — explicit active/incubating/dormant
+  areas, owned increments, and documented onboarding paths
 
-The project roadmap is documented in [ROADMAP](ROADMAP.md).
+Live release-gate status, active increments, cross-increment dependencies, and
+program risks live in [ROADMAP](ROADMAP.md).
 
 This governance model may evolve as the project grows, gains contributors, and develops more technical workstreams.
 
@@ -238,3 +245,73 @@ This structure keeps the foundation simple while leaving room for future technic
 - Update README.md
 - Review placeholder files
 ```
+
+## 10. Program and Systems-Engineering Coordination
+
+DE4SDV coordinates multiple concurrent engineering increments across product-line
+features, architecture, middleware, benches, and public services. To prevent
+programmatic drift or unreviewed technical shortcuts, DE4SDV separates two
+coordination accountabilities—even when one maintainer temporarily holds both.
+
+### Program accountability (Program Owner)
+
+Program ownership is a standing duty of the lead maintainer (or a designated
+maintainer agreed through section 7). The Program Owner is accountable for:
+
+- maintaining the shared program outcomes, release milestones, and active wave
+  priorities in [ROADMAP](ROADMAP.md);
+- admitting, sequencing, pausing, or deferring increments and cross-increment
+  dependencies;
+- maintaining the program-level risk register and triggering timely triage of
+  stalled pull requests or operational drift; and
+- making release-level gate decisions (`Go`, `Conditional`, `Hold`, or
+  `Redirect`) backed by explicit records under
+  [`docs/acceptance-decisions/`](docs/acceptance-decisions/README.md).
+
+### Technical systems-engineering accountability (Chief Systems Engineer)
+
+Technical systems-engineering leadership is accountable for:
+
+- maintaining architectural, ontology, product-line, and method coherence across
+  increments;
+- protecting verification, validation, and evidence honesty so open gaps and
+  bounded non-claims stay visible; and
+- ensuring model changes, method checks, and published diagrams satisfy the
+  increment workflow and baseline rules before release.
+
+### Composite decisions and gate separation
+
+Changes that affect project scope, release timing, or product-line architecture
+are composite decisions evaluated against **both** programmatic criteria
+(outcome alignment, dependency impact, schedule/maintenance risk) and technical
+criteria (method checks, traceability, verification evidence, and open gaps).
+
+- Schedule or milestone pressure must not silently weaken technical verification
+  criteria, omit open gaps, or bypass independent review.
+- When one person temporarily holds both duties, both criterion sets are still
+  checked and recorded separately at each release gate rather than collapsed
+  into a single informal verdict.
+- **Technical reviews** (per-increment Phases 0–11, `Method Check`, licensed
+  SysML validation, and Phase 11 `IncrementBaselineDecision` records) remain
+  distinct from release-level **Program Gates** (evaluating readiness across
+  increments, documentation, triage, and baselines for a versioned release).
+
+### Cadence and authority boundaries
+
+Program and technical health are reviewed together at least every two months and
+before every versioned release, checking outcome progress, increment phase
+readiness, open model gaps, risk triggers, stale pull requests, and
+production-release register parity.
+
+Authority boundaries follow
+[ADR 0017](docs/architecture-decisions/0017-separate-engineering-authority-from-agent-context.md):
+
+- **SysML v2 model and revision-bound API** hold authoritative increment
+  engineering structure, phase obligations, open technical gaps, and Phase 11
+  baseline dispositions.
+- **GitHub pull requests, issues, milestones, and project boards** carry
+  high-churn live execution state.
+- **Reviewed Git documents** (`GOVERNANCE.md`, `ROADMAP.md`, ADRs,
+  `configuration-management/baseline-register.md`, and
+  `docs/acceptance-decisions/`) carry low-churn governed decisions, release
+  criteria, and baseline records.
