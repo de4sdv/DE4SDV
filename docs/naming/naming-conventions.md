@@ -343,8 +343,9 @@ Configuration identities use the subject-first form
 (bound as `configurationIdentity` in the INC-MW-010 evidence record);
 `AEBS-CONFIG-010-001` is the INC-AEBS-010 test-article configuration
 decision; `HMI-CONFIG-001` is the configured product of the HMI display
-(INC-HMI-001 phase 9). These are stable configuration identities — do not
-renumber.
+(INC-HMI-001 phase 9); `EE-CONFIG-001` is the configured product of the
+vehicle network (INC-EE-001 phase 9). These are stable configuration
+identities — do not renumber.
 
 ### External names that merely look like IDs (not registry entries)
 

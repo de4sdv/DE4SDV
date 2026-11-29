@@ -388,7 +388,8 @@ package DE4SDV_EEArchitectureFraming {
       "DE4SDV_EEArchitectureFunctionalArchitecture",
       "DE4SDV_EEArchitectureLogicalArchitecture",
       "DE4SDV_EEArchitecturePhysicalEERealization",
-      "DE4SDV_EEArchitecturePhysicalSoftwareRealization"
+      "DE4SDV_EEArchitecturePhysicalSoftwareRealization",
+      "DE4SDV_EEArchitectureVariabilityConfiguration"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question and the scope",
