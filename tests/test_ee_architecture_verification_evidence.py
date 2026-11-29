@@ -328,13 +328,13 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
     assert 'attribute :>> ethernetSubnet = "10.77.0.0/24";' in topo
     for dep_name, sys1_node, dev_id, role in BENCH_NODE_DEPLOYMENTS:
         body = braced_body(topo, f"part :>> {dep_name}")
-        assert f"ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.{sys1_node};" in body, dep_name
+        assert f"ref part realizedNode references eeVehicleNetworkPhysicalSystem.{sys1_node};" in body, dep_name
         assert f'attribute :>> deviceId = "{dev_id}";' in body, dep_name
         assert f'attribute :>> nodeRole = "{role}";' in body, dep_name
         assert 'attribute :>> backend = "container";' in body, dep_name
     for dep_name, sys1_link, kind in BENCH_LINK_DEPLOYMENTS:
         body = braced_body(topo, f"part :>> {dep_name}")
-        assert f"ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.{sys1_link};" in body, dep_name
+        assert f"ref part realizedLink references eeVehicleNetworkPhysicalSystem.{sys1_link};" in body, dep_name
         assert f'attribute :>> linkKind = "{kind}";' in body, dep_name
     zone_route = braced_body(topo, "part :>> zoneRouteSpec")
     assert "attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;" in zone_route

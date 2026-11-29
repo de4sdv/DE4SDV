@@ -55,7 +55,6 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   private import DE4SDV_MethodContext::*;
   private import DE4SDV_EEArchitectureNeedsRequirements::*;
   private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
-  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
   private import DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource;
   private import DE4SDV_EEArchitectureFraming::asmEESoftwareTestbedStandsIn;
   private import DE4SDV_EEArchitectureFraming::eeArchitectureQuestion;
@@ -745,12 +744,12 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   part def EEBenchNodeDeployment {
     doc /*
      * System 2 virtual-vehicle container deployment binding for one System 1
-     * vehicle compute node. References the System 1 node in
-     * DE4SDV_EEArchitecturePhysicalEERealization rather than redefining it so
-     * generated vxedge manifests and bench topology files stay synchronized
-     * with the model.
+     * vehicle compute node. Each concrete usage references its System 1 node
+     * in DE4SDV_EEArchitecturePhysicalEERealization via ReferenceSubsetting
+     * (references) rather than declaring a new compute node, so generated
+     * vxedge manifests and bench topology files stay synchronized with the
+     * model.
      */
-    ref part realizedNode : VehicleComputeNode;
     attribute deviceId : ScalarValues::String;
     attribute nodeRole : ScalarValues::String;
     attribute backend : ScalarValues::String;
@@ -767,10 +766,9 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * System 2 virtual-vehicle link deployment binding for one System 1
      * vehicle network link (Ethernet bridge or virtual CAN FD bus/link).
-     * References the System 1 link part in
-     * DE4SDV_EEArchitecturePhysicalEERealization.
+     * Each concrete usage references its System 1 link part in
+     * DE4SDV_EEArchitecturePhysicalEERealization via ReferenceSubsetting.
      */
-    ref part realizedLink;
     attribute linkKind : ScalarValues::String;
     attribute protocol : ScalarValues::String;
     attribute mtu : ScalarValues::Integer;
@@ -897,7 +895,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     attribute :>> ethernetSliceDescription = "Ethernet backbone slice carrying IEEE 1722 ACF_CAN between central computer and zone controllers.";
 
     part :>> centralNodeDeployment {
-      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeCentralComputer;
+      ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeCentralComputer;
       attribute :>> deviceId = "central-hpc";
       attribute :>> nodeRole = "central_computer";
       attribute :>> backend = "container";
@@ -911,7 +909,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> actuationZoneNodeDeployment {
-      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeActuationZoneController;
+      ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeActuationZoneController;
       attribute :>> deviceId = "zone-actuation";
       attribute :>> nodeRole = "actuation_zone_controller";
       attribute :>> backend = "container";
@@ -925,7 +923,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> otherZoneNodeDeployment {
-      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeOtherZoneController;
+      ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeOtherZoneController;
       attribute :>> deviceId = "zone-other";
       attribute :>> nodeRole = "other_zone_controller";
       attribute :>> backend = "container";
@@ -939,7 +937,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> actuationEcuNodeDeployment {
-      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeActuationECU;
+      ref part realizedNode references eeVehicleNetworkPhysicalSystem.eeActuationECU;
       attribute :>> deviceId = "actuation-ecu";
       attribute :>> nodeRole = "actuation_ecu";
       attribute :>> backend = "container";
@@ -953,7 +951,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> ethernetBackboneDeployment {
-      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeEthernetBackbone;
+      ref part realizedLink references eeVehicleNetworkPhysicalSystem.eeEthernetBackbone;
       attribute :>> linkKind = "ethernet_bridge";
       attribute :>> protocol = "ieee1722_ntscf_acf_can";
       attribute :>> mtu = 1500;
@@ -962,7 +960,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> actuationZoneCanDeployment {
-      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeActuationZoneCANFDBus;
+      ref part realizedLink references eeVehicleNetworkPhysicalSystem.eeActuationZoneCANFDBus;
       attribute :>> linkKind = "vxcan_fd";
       attribute :>> protocol = "can_fd";
       attribute :>> mtu = 72;
@@ -971,7 +969,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> otherZoneCanDeployment {
-      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeOtherZoneCANFDBus;
+      ref part realizedLink references eeVehicleNetworkPhysicalSystem.eeOtherZoneCANFDBus;
       attribute :>> linkKind = "vcan_fd";
       attribute :>> protocol = "can_fd";
       attribute :>> mtu = 72;
@@ -980,7 +978,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     }
 
     part :>> directCanDeployment {
-      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeDirectCANFDLink;
+      ref part realizedLink references eeVehicleNetworkPhysicalSystem.eeDirectCANFDLink;
       attribute :>> linkKind = "vxcan_fd";
       attribute :>> protocol = "can_fd";
       attribute :>> mtu = 72;
