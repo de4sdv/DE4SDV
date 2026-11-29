@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from fake_gcloud_daemon import get_fake_gcloud
 from test_session_dryrun import (G4, HERE, L4, MIB, OWED, RANGED, DD, Run, _dd, _ranges_tsv, _watch_lists,  # noqa: F401
                                  _vp_env, assert_invariants, finish, popen, run, vp_clone, wait_for_call)
 
@@ -154,7 +155,7 @@ def _fake_systemctl(tmp: Path, units: str = "") -> Path:
 def _fetch_owed_env(tmp: Path, units: str = "", **extra: str) -> dict[str, str]:
     b = _fake_systemctl(tmp)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "FAKE_"))}
-    env.update(FAKE_DIR=str(tmp / "fake"), FETCH_OWED_GCLOUD=str(HERE / "fake_gcloud.py"), FETCH_OWED_PAUSE_S="0.1",
+    env.update(FAKE_DIR=str(tmp / "fake"), FETCH_OWED_GCLOUD=str(get_fake_gcloud()), FETCH_OWED_PAUSE_S="0.1",
                FETCH_OWED_SSH_PAUSE_S="0.1", FETCH_RANGE_MIB="1", FAKE_UNITS=units, PATH=f"{b}:{env['PATH']}", **extra)
     return env
 
