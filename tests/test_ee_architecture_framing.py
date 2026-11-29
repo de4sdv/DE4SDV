@@ -348,7 +348,8 @@ def test_increment_declares_the_phase_zero_shape():
         "DE4SDV_EEArchitectureNeedsRequirements", "DE4SDV_EEArchitectureFunctionalArchitecture",
         "DE4SDV_EEArchitectureLogicalArchitecture", "DE4SDV_EEArchitecturePhysicalEERealization",
         "DE4SDV_EEArchitecturePhysicalSoftwareRealization",
-        "DE4SDV_EEArchitectureVariabilityConfiguration"], \
+        "DE4SDV_EEArchitectureVariabilityConfiguration",
+        "DE4SDV_EEArchitectureVerificationEvidence"], \
         "the charter names only the packages that hold content"
     evidence = re.search(r"expectedReviewEvidence\s*=\s*\((.*?)\);", charter, re.S)
     assert evidence and re.findall(r'"([^"]+)"', evidence.group(1)) == [
@@ -791,8 +792,10 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     guide = GUIDE.read_text(encoding="utf-8")
     assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
             "capability classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional "
-            "architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization and "
-            "Phase 9 variability and configuration, proposal.**") in _flat(guide)
+            "architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization, "
+            "Phase 9 variability and configuration and the first slice of Phase 10 verification and evidence, "
+            "proposal.**") in _flat(guide)
+    assert "Phase 8 physical E/E and software realization and Phase 9 variability and configuration, proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization, proposal.**" not in _flat(guide)
     assert "Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**" not in _flat(guide)
     assert "Phase 6 functional architecture and Phase 7 logical architecture, proposal.**" not in _flat(guide)
@@ -846,8 +849,8 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go "
                    "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
                    "on 2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend "
-                   "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8 and "
-                   "proceed with Phase 9.",
+                   "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, "
+                   "proceed with Phase 9 and author the first slice of Phase 10.",
                    "The testbed with its readiness probe waits for a further decision of the owner.",
                    "open gaps and Phase 1 concerns.",
                    "None of them asks these properties of a vehicle network; Phase 5 of this increment derives its "

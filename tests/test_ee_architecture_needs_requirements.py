@@ -608,7 +608,8 @@ def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
     assert "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on with " \
         "Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on 2026-11-26 to go " \
         "on with Phase 8 in three pull requests and on 2026-11-29 to amend Phases 6 to 8 for startup identity " \
-        "readback, author the software realization of Phase 8 and proceed with Phase 9." in flat
+        "readback, author the software realization of Phase 8, proceed with Phase 9 and author the first slice " \
+        "of Phase 10." in flat
     assert "The testbed with its readiness probe waits for a further decision of the owner." in flat
     assert "The next model obligation is **Phase 6**" not in flat
     assert "The next model obligation is **Phase 7**" not in flat
@@ -617,8 +618,10 @@ def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
     assert flat.count("The next model obligation is") == 1
     assert "Phase 5 waits" not in flat and "Phase 5 and the testbed" not in flat, "no hold of Phase 5 is written"
     assert "Phase 3 capability classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 " \
-        "functional architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization " \
-        "and Phase 9 variability and configuration, proposal." in flat
+        "functional architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization, " \
+        "Phase 9 variability and configuration and the first slice of Phase 10 verification and evidence, " \
+        "proposal." in flat
+    assert "Phase 8 physical E/E and software realization and Phase 9 variability and configuration, proposal." not in flat
     assert "Phase 8 physical E/E and software realization, proposal." not in flat
     assert "Phase 7 logical architecture and the E/E realization of Phase 8, proposal." not in flat
     assert "Phase 6 functional architecture and Phase 7 logical architecture, proposal." not in flat

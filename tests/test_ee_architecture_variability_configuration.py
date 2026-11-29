@@ -146,12 +146,14 @@ GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architectu
 GUIDE_STATUS = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, "
-    "Phase 7 logical architecture, Phase 8 physical E/E and software realization and Phase 9 variability "
-    "and configuration, proposal.**"
+    "Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability "
+    "and configuration and the first slice of Phase 10 verification and evidence, proposal.**"
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, whose first gate is "
-    "`verificationCaseVerifiesRequirement`."
+    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
+    "follows the readiness probe and adds the bench, the runs, the retained records and the statuses "
+    "(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist, so the first open "
+    "blocking gate of the Method Check is Phase 11's `incrementHasBaselineDecision`)."
 )
 
 
@@ -194,7 +196,8 @@ def test_the_charter_names_phase_9_after_the_software_realization() -> None:
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
-    assert names.index(PACKAGE) == names.index(SW_PACKAGE) + 1 == len(names) - 1
+    assert names.index(PACKAGE) == names.index(SW_PACKAGE) + 1
+    assert names[names.index(PACKAGE) + 1:] == ["DE4SDV_EEArchitectureVerificationEvidence"]
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
