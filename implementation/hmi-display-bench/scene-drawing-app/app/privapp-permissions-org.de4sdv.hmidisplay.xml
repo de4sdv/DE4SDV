@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DE4SDV INC-HMI-001: allow SceneDrawingApplication to bind to AAOS restricted sdv_rpc network. -->
+<permissions>
+    <privapp-permissions package="org.de4sdv.hmidisplay">
+        <permission name="android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS"/>
+    </privapp-permissions>
+</permissions>

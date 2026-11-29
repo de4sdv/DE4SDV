@@ -193,3 +193,79 @@ def _drain_packets(buf: bytes) -> list[sd.SomeipPacket]:
         pkt, cur = sd.parse_someip_packet(cur)
         out.append(pkt)
     return out
+
+
+def test_stdin_stream_does_not_block_sd_or_tcp(tmp_path: Path) -> None:
+    import os
+
+    tx_log = tmp_path / "stream_tx.jsonl"
+    cfg = feeder_mod.FeederConfig(
+        bind_host="127.0.0.1",
+        provider_ip="127.0.0.1",
+        core_ip="",
+        scene_port=0,
+        renderer_port=0,
+        sd_port=0,
+        sd_multicast="",
+        enable_sd=True,
+        offer_interval_s=60.0,
+        linger_s=0.0,
+        tx_log_path=tx_log,
+    )
+
+    r_fd, w_fd = os.pipe()
+    r_file = os.fdopen(r_fd, "rb", buffering=0)
+    w_file = os.fdopen(w_fd, "w", encoding="utf-8")
+
+    async def _exercise():
+        feeder = feeder_mod.SomeipFeeder(cfg)
+        await feeder.start()
+        stream_task = asyncio.create_task(feeder_mod._run_stdin_stream(feeder, stream=r_file))
+        try:
+            # While _run_stdin_stream is waiting for input on the pipe, SD and TCP must stay responsive.
+            await asyncio.sleep(0.05)
+            sd_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sd_sock.settimeout(2.0)
+            sd_sock.bind(("127.0.0.1", 0))
+            sub = sd.build_subscribe_eventgroup_sd(
+                tl.SERVICE_RENDERER_DATA, 0x0001, 0x0001, "127.0.0.1", 55001, session_id=7
+            )
+            sd_sock.sendto(sub, ("127.0.0.1", feeder.bound_sd_port))
+            await asyncio.sleep(0.05)
+            ack_raw, _ = sd_sock.recvfrom(4096)
+            sd_sock.close()
+
+            r_rend, w_rend = await asyncio.open_connection(
+                "127.0.0.1", feeder.bound_ports[tl.SERVICE_RENDERER_DATA]
+            )
+            await asyncio.sleep(0.03)
+
+            w_file.write(json.dumps({"kind": "current_gear", "sim_time_s": 0.1, "gear": 3}) + "\n")
+            w_file.write(json.dumps({"kind": "vehicle_speed", "sim_time_s": 0.2, "speed_kmh": 65.0}) + "\n")
+            w_file.flush()
+            w_file.close()
+
+            count = await asyncio.wait_for(stream_task, timeout=2.0)
+            await asyncio.sleep(0.05)
+            w_rend.close()
+            raw_rend = await asyncio.wait_for(r_rend.read(), timeout=2.0)
+            return count, sd.parse_sd_message(ack_raw), _drain_packets(raw_rend)
+        finally:
+            if not w_file.closed:
+                w_file.close()
+            if not stream_task.done():
+                stream_task.cancel()
+            await feeder.stop()
+            if not r_file.closed:
+                r_file.close()
+
+    count, ack_entries, rend_pkts = asyncio.run(_exercise())
+    assert count == 2
+    assert ack_entries[0].entry_type == sd.SD_ENTRY_SUBSCRIBE_EVENTGROUP_ACK
+    assert len(rend_pkts) == 2
+    assert rend_pkts[0].method_id == tl.EVENT_CURRENT_GEAR_EXT
+    assert scene_someip.decode_current_gear_ext(rend_pkts[0].payload) == 3
+    assert rend_pkts[1].method_id == tl.EVENT_VEHICLE_SPEED_EXT
+    logged = [json.loads(l) for l in tx_log.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(logged) == 2
+    assert all(row["clients"] == 1 for row in logged)

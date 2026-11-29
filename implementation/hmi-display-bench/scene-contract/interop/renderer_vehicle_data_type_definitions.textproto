@@ -26,6 +26,15 @@ type_definition {
   length_field_size: ZERO
   field {
     field_name: "alert"
-    field_type { someip_primitive: BOOLEAN }
+    field_type { someip_primitive: BOOL }
+  }
+}
+
+# EVENT: current_gear_ext
+type_definition {
+  length_field_size: ZERO
+  field {
+    field_name: "gear"
+    field_type { someip_primitive: UINT8 }
   }
 }

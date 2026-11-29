@@ -24,6 +24,8 @@ CATALOG="$SAMPLES/some_ip/catalog"
 : "${BROKER_VSIDL:=$CATALOG/agent/broker.vsidl}"
 : "${BROKER_ACL:=$SAMPLES/some_ip/config/broker_apex/someip_acl.textproto}"
 : "${STACK_CONFIG:=$AOSP_TOP/system/software_defined_vehicle/some_ip/vsomeip_stack/vsomeip_config.json}"
+: "${VSIDL_TARGETS_BP:=$SAMPLES/some_ip/vsidl_provider_targets/Android.bp}"
+: "${CORE_SERVICES_MK:=$AOSP_TOP/device/google/sdv/sdv_core_base/sdv_samples_core_services.mk}"
 
 PROTO_SRC="$ROOT/contract/de4sdv_hmi_display_scene.proto"
 MAPPING_SRC="$ROOT/interop/de4sdv_hmi_display_scene.vsidl"
@@ -52,8 +54,10 @@ check() {
   python3 "$HERE/gen_scene_someip_vsidl.py" --check || rc=1
   grep -q 'message_translation_mode: REFLECTION' "$MAPPING_SRC" || { log "ERROR: missing REFLECTION mode"; rc=1; }
   grep -q 'de4sdv-hmi-display-scene' "$MAPPING_SRC" || { log "ERROR: missing scene service unit"; rc=1; }
-  grep -q 'com-sdv-google-display-safety-vehicle-speed-vehicle-speed-ext' "$MAPPING_SRC" || { log "ERROR: missing speed-ext unit"; rc=1; }
-  grep -q 'com-sdv-google-display-safety-tell-tale-status-collision-warning-ext' "$MAPPING_SRC" || { log "ERROR: missing collision-warning-ext unit"; rc=1; }
+  grep -q 'sdv_topic_parameterization' "$MAPPING_SRC" || { log "ERROR: missing SOA sdv_topic_parameterization"; rc=1; }
+  grep -q 'topic: "vehicle-speed-ext"' "$MAPPING_SRC" || { log "ERROR: missing vehicle-speed-ext topic"; rc=1; }
+  grep -q 'topic: "collision-warning-ext"' "$MAPPING_SRC" || { log "ERROR: missing collision-warning-ext topic"; rc=1; }
+  grep -q 'topic: "current-gear-ext"' "$MAPPING_SRC" || { log "ERROR: missing current-gear-ext topic"; rc=1; }
   return "$rc"
 }
 
@@ -85,8 +89,6 @@ p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
 messages = [
     "de4sdv.hmi.v1.DisplaySceneMessage",
-    "com.sdv.google.display_safety.VehicleSpeed",
-    "com.sdv.google.display_safety.TellTaleStatus",
 ]
 insertions = [f'  publisher {{\n    message: "{m}"\n  }}' for m in messages if f'"{m}"' not in text]
 if insertions:
@@ -102,6 +104,55 @@ PY
     cat "$ACL_SRC" >> "$BROKER_ACL"
   fi
   cp "$tmp_stack" "$STACK_CONFIG"
+
+  if [ -f "$VSIDL_TARGETS_BP" ] && [ -f "$CORE_SERVICES_MK" ]; then
+    backup_once "$VSIDL_TARGETS_BP" "vsidl_targets_Android.bp"
+    backup_once "$CORE_SERVICES_MK" "sdv_samples_core_services.mk"
+    if ! grep -q "vehicledata_catalog_files-vsidl-config.binpb" "$VSIDL_TARGETS_BP"; then
+      cat >> "$VSIDL_TARGETS_BP" <<'BP'
+
+// DE4SDV INC-HMI-001: ship display_safety publication descriptors in /etc/vsidl_v1/vsidl_config
+// so someip_broker_agent resolves VehicleSpeed, TellTaleStatus, and CurrentGear for 0x4df3.
+prebuilt_etc {
+    name: "vehicledata_catalog_files-vsidl-config.binpb",
+    sub_dir: "vsidl_v1/vsidl_config",
+    src: ":generate_vsidl_files_vehicledata_catalog_files{vsidl-config.binpb}",
+}
+
+genrule {
+    name: "generate_vsidl_files_vehicledata_catalog_files",
+    tools: ["vsidl_rc_generator"],
+    srcs: [
+        ":sdv_v1_catalog_files",
+        ":sdv_vsidl_v1_protos",
+        ":vehicledata_catalog_files",
+    ],
+    cmd: "$(location vsidl_rc_generator) " +
+        " --vsidl-path  system/software_defined_vehicle/vsidl/language/src/protos" +
+        " --catalog-path packages/services/display_safety/service/vehicledata/sdv_vehicledata_catalog_v1" +
+        " --output-path $(genDir) " +
+        " --target-api pdk29",
+    out: [
+        "someip-config.binpb",
+        "vsidl-config.binpb",
+    ],
+}
+BP
+    fi
+    if ! grep -q "vehicledata_catalog_files-vsidl-config.binpb" "$CORE_SERVICES_MK"; then
+      python3 - "$CORE_SERVICES_MK" <<'MKPY'
+import pathlib, sys
+mk = pathlib.Path(sys.argv[1])
+txt = mk.read_text(encoding="utf-8")
+anchor = "    someip_catalog_protos_with_bp_file-vsidl-config.binpb \
+"
+if anchor in txt:
+    txt = txt.replace(anchor, anchor + "    vehicledata_catalog_files-vsidl-config.binpb \
+", 1)
+    mk.write_text(txt, encoding="utf-8")
+MKPY
+    fi
+  fi
   log "staged HMI display SDV Core interop into $AOSP_TOP (peer $SCORE_SOMEIP_PEER)"
 }
 
@@ -110,6 +161,8 @@ revert() {
   [ -f "$BACKUP/broker.vsidl" ] && cp -p "$BACKUP/broker.vsidl" "$BROKER_VSIDL"
   [ -f "$BACKUP/someip_acl.textproto" ] && cp -p "$BACKUP/someip_acl.textproto" "$BROKER_ACL"
   [ -f "$BACKUP/vsomeip_config.json" ] && cp -p "$BACKUP/vsomeip_config.json" "$STACK_CONFIG"
+  [ -f "$BACKUP/vsidl_targets_Android.bp" ] && cp -p "$BACKUP/vsidl_targets_Android.bp" "$VSIDL_TARGETS_BP"
+  [ -f "$BACKUP/sdv_samples_core_services.mk" ] && cp -p "$BACKUP/sdv_samples_core_services.mk" "$CORE_SERVICES_MK"
   rm -rf "$BACKUP"
   log "reverted HMI display SDV Core interop in $AOSP_TOP"
 }

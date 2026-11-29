@@ -96,12 +96,29 @@ def test_acls_and_bundle_agree_on_message_unit_and_subject() -> None:
 
     assert f'include: "{subject}"' in IVI_OBJ_ACL.read_text(encoding="utf-8")
     sub_text = IVI_SUB_ACL.read_text(encoding="utf-8")
-    assert f'service: "{hb["service"]}"' in sub_text
-    assert f'channel: "{hb["channel"]}"' in sub_text
+    assert "client {" not in sub_text
+    assert hb["service"] == "com.google.displaysafety.harry.DriverUIService"
+    assert hb["channel"] == "driver-ui-service"
 
-    # Renderer external topics appear in both VSIDL and broker ACL.
+    # Renderer external topics bind to HarSdvVehicleDataPublisher (never duplicated in SomeIpBroker bundle).
     vsidl_text = VSIDL.read_text(encoding="utf-8")
+    bundle_text = BUNDLE.read_text(encoding="utf-8")
     broker_acl_text = BROKER_ACL.read_text(encoding="utf-8")
+    assert "sdv_topic_parameterization {" in vsidl_text
+    assert 'service_bundle_name: "HarSdvVehicleDataPublisher"' not in vsidl_text
+    assert "com.sdv.google.display_safety.VehicleSpeed" not in bundle_text
+    assert "com.sdv.google.display_safety.TellTaleStatus" not in bundle_text
     for ev in data["icd"]["someip_renderer_vehicle_data"]["events"]:
-        assert ev["service_unit"] in vsidl_text
-        assert ev["service_unit"] in broker_acl_text
+        assert f'topic: "{ev["topic"]}"' in vsidl_text
+        if ev["name"] not in ("vehicle_speed_ext", "current_gear_ext"):
+            assert ev["service_unit"] in broker_acl_text
+            assert f'name: "{ev["service_unit"]}"' in broker_acl_text
+    assert 'name: "de4sdv-hmi-display-scene"' in broker_acl_text
+
+
+def test_vsidl_has_separate_some_ip_mapping_and_instance_impl_and_bool_primitive() -> None:
+    text = VSIDL.read_text(encoding="utf-8")
+    assert text.count("some_ip_mapping {") == 2
+    assert text.count("instance_impl {") == 5  # 1 for 0x4df2 + 4 for 0x4df3
+    assert "someip_primitive: BOOLEAN" not in text
+    assert "someip_primitive: BOOL" in text

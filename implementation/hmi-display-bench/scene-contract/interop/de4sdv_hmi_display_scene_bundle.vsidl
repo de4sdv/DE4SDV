@@ -1,8 +1,10 @@
 # DE4SDV INC-HMI-001, the HMI display bench: SOME/IP broker bundle additions.
 # Draft, bench-only, not yet validated.
 #
-# Readable source of the publisher entries staged into samples/some_ip/catalog/agent/broker.vsidl
-# by scripts/stage_sdv_core_interop.sh.
+# Readable source of the publisher entry staged into samples/some_ip/catalog/agent/broker.vsidl
+# by scripts/stage_sdv_core_interop.sh. Display safety VehicleSpeed and TellTaleStatus are
+# SINGLE_PUB messages owned by com.sdv.google.display_safety.HarSdvVehicleDataPublisher and are
+# referenced directly in interop/de4sdv_hmi_display_scene.vsidl without duplicating them here.
 
 package: "com.android.sdv.someip"
 
@@ -11,13 +13,5 @@ service_bundle {
 
   publisher {
     message: "de4sdv.hmi.v1.DisplaySceneMessage"
-  }
-
-  publisher {
-    message: "com.sdv.google.display_safety.VehicleSpeed"
-  }
-
-  publisher {
-    message: "com.sdv.google.display_safety.TellTaleStatus"
   }
 }

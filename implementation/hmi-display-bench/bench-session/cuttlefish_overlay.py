@@ -101,7 +101,6 @@ def build_overlay_config(spec: OverlaySpec) -> dict[str, Any]:
                 },
             },
             {
-                "@import": "auto",
                 "name": "vm1",
                 "disk": {"default_build": spec.ivi_product_out},
                 "boot": {"extra_bootconfig_args": spec.ivi_bootconfig},

@@ -118,7 +118,7 @@ data = json.loads(raw)
 for grp in data.get("groups", []):
     for inst in grp.get("instances", []):
         if inst.get("instance_name") == want or inst.get("name") == want:
-            print(inst.get("adb_serial", ""))
+            print(inst.get("adb_serial") or (f"0.0.0.0:{inst['adb_port']}" if inst.get("adb_port") else ""))
             raise SystemExit(0)
 raise SystemExit(1)
 PY
@@ -176,12 +176,12 @@ cmd_up() {
   if [ -n "$SCENE_APK" ] && [ -f "$SCENE_APK" ]; then
     timeout 120 "$ADB" -s "$ivi_serial" install -r -d "$SCENE_APK"
     local installed_path
-    installed_path="$(timeout "$ADB_TIMEOUT_S" "$ADB" -s "$ivi_serial" shell pm path org.de4sdv.hmidisplay.SceneDrawingApplication | tr -d '\r' | sed 's/^package://')"
+    installed_path="$(timeout "$ADB_TIMEOUT_S" "$ADB" -s "$ivi_serial" shell pm path org.de4sdv.hmidisplay | tr -d '\r' | sed 's/^package://')"
     timeout "$ADB_TIMEOUT_S" "$ADB" -s "$ivi_serial" shell sha256sum "$installed_path" | tr -d '\r' > "$out_dir/scene_apk_on_guest.sha256"
   fi
   timeout "$ADB_TIMEOUT_S" "$ADB" -s "$ivi_serial" shell am start \
     --display 1 \
-    -n org.de4sdv.hmidisplay.SceneDrawingApplication/org.de4sdv.hmidisplay.ivi.MainActivity \
+    -n org.de4sdv.hmidisplay/org.de4sdv.hmidisplay.ivi.MainActivity \
     --es sceneLook "$SCENE_LOOK" \
     --es scenePalette "$SCENE_PALETTE" \
     --es harHeartbeatTarget "$HAR_HEARTBEAT_TARGET" \

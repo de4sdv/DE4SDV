@@ -123,15 +123,43 @@ some_ip_mapping {
     }
   }
 
+}
+
+some_ip_mapping {
   someip_service_mapping {
     someip_service_id: 0x4df3
     version_major: 0x1
     version_minor: 0x0
     instance {
       instance_id: 0x0001
-      sdv_service_unit_parameterization {key: 0 value: "com-sdv-google-display-safety-vehicle-speed-vehicle-speed-ext"}
-      sdv_service_unit_parameterization {key: 1 value: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"}
-      sdv_service_unit_parameterization {key: 2 value: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"}
+      sdv_topic_parameterization {
+        key: 0
+        value {
+          topic: "vehicle-speed-ext"
+          capacity: 100
+        }
+      }
+      sdv_topic_parameterization {
+        key: 1
+        value {
+          topic: "collision-warning-ext"
+          capacity: 10
+        }
+      }
+      sdv_topic_parameterization {
+        key: 2
+        value {
+          topic: "warning-unavailable-ext"
+          capacity: 10
+        }
+      }
+      sdv_topic_parameterization {
+        key: 3
+        value {
+          topic: "current-gear-ext"
+          capacity: 10
+        }
+      }
     }
     instance_impl {
       offered_event {
@@ -141,10 +169,9 @@ some_ip_mapping {
         simple_event {
           sdv_unit_type {
             package_name: "com.sdv.google.display_safety"
-            service_bundle_name: "SomeIpBroker"
             type_name: "VehicleSpeed"
           }
-          service_unit: 0
+          topic: 0
           message_translation_mode: REFLECTION
           type_definition {
             length_field_size: ZERO
@@ -159,6 +186,8 @@ some_ip_mapping {
           }
         }
       }
+    }
+    instance_impl {
       offered_event {
         # collision_warning_ext
         group_id: 0x0001
@@ -166,20 +195,21 @@ some_ip_mapping {
         simple_event {
           sdv_unit_type {
             package_name: "com.sdv.google.display_safety"
-            service_bundle_name: "SomeIpBroker"
             type_name: "TellTaleStatus"
           }
-          service_unit: 1
+          topic: 1
           message_translation_mode: REFLECTION
           type_definition {
             length_field_size: ZERO
             field {
               field_name: "alert"
-              field_type { someip_primitive: BOOLEAN }
+              field_type { someip_primitive: BOOL }
             }
           }
         }
       }
+    }
+    instance_impl {
       offered_event {
         # warning_unavailable_ext
         group_id: 0x0001
@@ -187,16 +217,37 @@ some_ip_mapping {
         simple_event {
           sdv_unit_type {
             package_name: "com.sdv.google.display_safety"
-            service_bundle_name: "SomeIpBroker"
             type_name: "TellTaleStatus"
           }
-          service_unit: 2
+          topic: 2
           message_translation_mode: REFLECTION
           type_definition {
             length_field_size: ZERO
             field {
               field_name: "alert"
-              field_type { someip_primitive: BOOLEAN }
+              field_type { someip_primitive: BOOL }
+            }
+          }
+        }
+      }
+    }
+    instance_impl {
+      offered_event {
+        # current_gear_ext
+        group_id: 0x0001
+        event_id: 0x8004
+        simple_event {
+          sdv_unit_type {
+            package_name: "com.sdv.google.display_safety"
+            type_name: "CurrentGear"
+          }
+          topic: 3
+          message_translation_mode: REFLECTION
+          type_definition {
+            length_field_size: ZERO
+            field {
+              field_name: "gear"
+              field_type { someip_primitive: UINT8 }
             }
           }
         }

@@ -35,10 +35,12 @@ SERVICE_RENDERER_DATA = 0x4DF3
 EVENT_VEHICLE_SPEED_EXT = 0x8001
 EVENT_COLLISION_WARNING_EXT = 0x8002
 EVENT_WARNING_UNAVAILABLE_EXT = 0x8003
+EVENT_CURRENT_GEAR_EXT = 0x8004
 
 MPS_TO_KMH = 3.6
 
 _KIND_PRIORITY = {
+    "current_gear": -1,
     "vehicle_speed": 0,
     "collision_warning": 1,
     "warning_unavailable": 2,
@@ -95,7 +97,7 @@ def load_score_interface_events(
                 raise TimelineError(f"{jsonl_path}:{line_no}: invalid JSON: {exc}") from exc
             if not isinstance(row, dict):
                 continue
-            ev = row.get("event")
+            ev = row.get("kind") or row.get("event")
             if ev == "in.vehicle_speed":
                 sim_s = _opt_finite_float(row.get("sim_s"), f"{jsonl_path}:{line_no} sim_s")
                 speed_mps = _opt_finite_float(row.get("speed_mps"), f"{jsonl_path}:{line_no} speed_mps")
@@ -141,6 +143,11 @@ def load_fault_schedule(schedule_path: Path) -> list[FeedEvent]:
             if speed_kmh < 0.0:
                 raise TimelineError(f"{schedule_path}[{idx}]: speed_kmh must be >= 0")
             out.append(FeedEvent(sim_time_s=sim_s, kind=kind, payload={"speed_kmh": speed_kmh}))
+        elif kind == "current_gear":
+            gear = item.get("gear")
+            if isinstance(gear, bool) or not isinstance(gear, int) or not (0 <= gear <= 3):
+                raise TimelineError(f"{schedule_path}[{idx}].gear must be int in 0..3")
+            out.append(FeedEvent(sim_time_s=sim_s, kind=kind, payload={"gear": gear}))
         elif kind in ("collision_warning", "warning_unavailable"):
             alert = item.get("alert")
             if not isinstance(alert, bool):
@@ -171,6 +178,12 @@ def parse_stream_record(raw_line: str, next_scene_seq: int) -> tuple[FeedEvent, 
         if speed_kmh < 0.0:
             raise TimelineError("speed_kmh must be >= 0")
         return FeedEvent(sim_time_s=sim_s, kind="vehicle_speed", payload={"speed_kmh": speed_kmh}), next_scene_seq
+    if kind == "current_gear":
+        sim_s = _req_finite_float(row.get("sim_time_s", 0.0), "sim_time_s")
+        gear = row.get("gear")
+        if isinstance(gear, bool) or not isinstance(gear, int) or not (0 <= gear <= 3):
+            raise TimelineError("current_gear.gear must be int in 0..3")
+        return FeedEvent(sim_time_s=sim_s, kind=kind, payload={"gear": gear}), next_scene_seq
     if kind in ("collision_warning", "warning_unavailable"):
         sim_s = _req_finite_float(row.get("sim_time_s", 0.0), "sim_time_s")
         alert = row.get("alert")
@@ -209,6 +222,10 @@ def encode_feed_event(event: FeedEvent) -> tuple[int, int, bytes]:
     if event.kind == "warning_unavailable":
         return SERVICE_RENDERER_DATA, EVENT_WARNING_UNAVAILABLE_EXT, scene_someip.encode_telltale_alert(
             event.payload["alert"]
+        )
+    if event.kind == "current_gear":
+        return SERVICE_RENDERER_DATA, EVENT_CURRENT_GEAR_EXT, scene_someip.encode_current_gear_ext(
+            event.payload["gear"]
         )
     raise TimelineError(f"unsupported event kind {event.kind!r}")
 

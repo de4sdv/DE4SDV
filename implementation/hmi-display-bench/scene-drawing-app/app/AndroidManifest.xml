@@ -9,6 +9,8 @@
     package="org.de4sdv.hmidisplay">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS" />
 
     <application
         android:label="DE4SDV HMI Scene"
@@ -28,6 +30,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+            <meta-data
+                android:name="android.car.application.car_launcher_intent"
+                android:value="true" />
         </activity>
     </application>
 </manifest>
