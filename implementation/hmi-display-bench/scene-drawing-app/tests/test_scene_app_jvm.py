@@ -61,7 +61,7 @@ FONT_LOADER_IMPORTS = {"android.content.Context", "android.graphics.Typeface", "
 # The @Test methods of app/tests/, by class: a deleted or renamed test fails here.
 EXPECTED_TESTS = {
     "ActedOnLabelTest": 4,
-    "ChaseLayoutTest": 25,
+    "ChaseLayoutTest": 27,
     "ChasePaletteTest": 7,
     "DisplaySceneTest": 5,
     "SceneLayoutTest": 43,
