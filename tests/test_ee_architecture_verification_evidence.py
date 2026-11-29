@@ -274,6 +274,35 @@ def test_claims_arguments_counter_claims_and_assurance_view_are_wired() -> None:
         assert f"expose {name};" in vbody, name
 
 
+# Phase 8 forbids naming System 2 testbed tools inside System 1 realization;
+# Phase 10 System 2 bench realization explicitly binds vxedge in eeBenchRuntimeTopology.
+VXEDGE_SHA256 = hashlib.sha256(b"vxedge").hexdigest()
+PHASE10_PRIVATE_SHA256 = [digest for digest in PRIVATE_SHA256 if digest != VXEDGE_SHA256]
+
+BENCH_NODE_DEPLOYMENTS = [
+    ("centralNodeDeployment", "eeCentralComputer", "central-hpc", "central_computer"),
+    ("actuationZoneNodeDeployment", "eeActuationZoneController", "zone-actuation", "actuation_zone_controller"),
+    ("otherZoneNodeDeployment", "eeOtherZoneController", "zone-other", "other_zone_controller"),
+    ("actuationEcuNodeDeployment", "eeActuationECU", "actuation-ecu", "actuation_ecu"),
+]
+
+BENCH_LINK_DEPLOYMENTS = [
+    ("ethernetBackboneDeployment", "eeEthernetBackbone", "ethernet_bridge"),
+    ("actuationZoneCanDeployment", "eeActuationZoneCANFDBus", "vxcan_fd"),
+    ("otherZoneCanDeployment", "eeOtherZoneCANFDBus", "vcan_fd"),
+    ("directCanDeployment", "eeDirectCANFDLink", "vxcan_fd"),
+]
+
+BENCH_CONFIG_ROLES = [
+    "payloadLayoutConfigRole",
+    "topologyConfigRole",
+    "vehicleManifestConfigRole",
+    "partsManifestConfigRole",
+    "scoreReplayerConfigRole",
+    "scoreCentralNetConfigRole",
+]
+
+
 def test_no_text_carries_banned_words_clause_numbers_approval_claims_or_private_tokens() -> None:
     guide_p10 = _raw(GUIDE).split(GUIDE_HEADING, 1)[1].split("\n## ", 1)[0]
     for label, text in ((SLICE.name, _raw(SLICE)), ("guide Phase 10a section", guide_p10)):
@@ -288,7 +317,48 @@ def test_no_text_carries_banned_words_clause_numbers_approval_claims_or_private_
         for n in range(1, 6):
             for i in range(len(words) - n + 1):
                 ng = " ".join(words[i:i + n])
-                assert hashlib.sha256(ng.encode()).hexdigest() not in PRIVATE_SHA256, (label, ng)
+                assert hashlib.sha256(ng.encode()).hexdigest() not in PHASE10_PRIVATE_SHA256, (label, ng)
+
+
+def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -> None:
+    code = _code()
+    topo = braced_body(code, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology")
+    assert 'attribute :>> vxedgeApiVersion = "vxedge.io/v1";' in topo
+    assert 'attribute :>> ethernetBridge = "vxbr0";' in topo
+    assert 'attribute :>> ethernetSubnet = "10.77.0.0/24";' in topo
+    for dep_name, sys1_node, dev_id, role in BENCH_NODE_DEPLOYMENTS:
+        body = braced_body(topo, f"part :>> {dep_name}")
+        assert f"ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.{sys1_node};" in body, dep_name
+        assert f'attribute :>> deviceId = "{dev_id}";' in body, dep_name
+        assert f'attribute :>> nodeRole = "{role}";' in body, dep_name
+        assert 'attribute :>> backend = "container";' in body, dep_name
+    for dep_name, sys1_link, kind in BENCH_LINK_DEPLOYMENTS:
+        body = braced_body(topo, f"part :>> {dep_name}")
+        assert f"ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.{sys1_link};" in body, dep_name
+        assert f'attribute :>> linkKind = "{kind}";' in body, dep_name
+    zone_route = braced_body(topo, "part :>> zoneRouteSpec")
+    assert "attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;" in zone_route
+    direct_route = braced_body(topo, "part :>> directRouteSpec")
+    assert "attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;" in direct_route
+    replayer = braced_body(topo, "part :>> scoreReplayerBinding")
+    central_net = braced_body(topo, "part :>> scoreCentralNetBinding")
+    assert "attribute :>> applicationId = 3412;" in replayer
+    assert "attribute :>> applicationId = 3413;" in central_net
+    assert "attribute :>> serviceId = 7411;" in replayer
+    assert "attribute :>> serviceId = 7411;" in central_net
+    stream = braced_body(topo, "part :>> recordedCommandStreamBinding")
+    assert 'attribute :>> sourceIncrement = "INC-DRIVING-002";' in stream
+    assert 'attribute :>> sourceRunIdentity = "SC-DRIVING-013@30/r1";' in stream
+    assert 'attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";' in stream
+    assert "attribute :>> acceptedCommandCount = 562;" in stream
+    for role_part in BENCH_CONFIG_ROLES:
+        assert f"part :>> {role_part}" in topo, role_part
+    for dep_line in (
+        "dependency eeBenchTopologyRealizesVerificationSystem from eeBenchRuntimeTopology to eeVehicleNetworkVerificationSystem;",
+        "dependency eeBenchTopologyBindsConfiguredProduct from eeBenchRuntimeTopology to DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;",
+        "dependency eeBenchStreamFromDrivingEvidence from eeBenchRuntimeTopology to slowerAt30FirstRunEvidence;",
+    ):
+        assert dep_line in _flat(code), dep_line
 
 
 def test_unique_top_level_declared_names_across_model_tree() -> None:

@@ -54,6 +54,8 @@
 package DE4SDV_EEArchitectureVerificationEvidence {
   private import DE4SDV_MethodContext::*;
   private import DE4SDV_EEArchitectureNeedsRequirements::*;
+  private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
+  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
   private import DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource;
   private import DE4SDV_EEArchitectureFraming::asmEESoftwareTestbedStandsIn;
   private import DE4SDV_EEArchitectureFraming::eeArchitectureQuestion;
@@ -65,6 +67,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   private import DE4SDV_EEArchitectureFraming::gapEEBenchPlatform;
   private import DE4SDV_EEArchitectureFraming::gapEENetworkInProductLine;
   private import DE4SDV_EEArchitectureFraming::gapEERecordedCommandStream;
+  private import DE4SDV_EEArchitecturePhysicalEERealization::eeVehicleNetworkPhysicalSystem;
   private import DE4SDV_EEArchitecturePhysicalEERealization::gapEEConfigurationNamedByRole;
   private import DE4SDV_EEArchitecturePhysicalSoftwareRealization::gapEESwImplementationOpen;
   private import DE4SDV_EEArchitecturePhysicalSoftwareRealization::gapEESwRuntimeNotSelected;
@@ -215,20 +218,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   part gapEEVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Open: the System 2 software testbed for INC-EE-001 is neither chosen
-     * nor probed. Continues framing gaps gapEEBenchPlatform and
+     * Open: the System 2 virtual-vehicle bench architecture, Eclipse S-CORE
+     * ingress and recorded command stream binding are specified in
+     * eeBenchRuntimeTopology after readiness probing, while judged campaign
+     * execution, host session capture and retained evidence records remain
+     * open. Continues framing gaps gapEEBenchPlatform and
      * gapEERecordedCommandStream, assumptions asmEESoftwareTestbedStandsIn
      * and asmEEScoreCommandSource, and phase 8 gaps
      * gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
-     * gapEESwImplementationOpen. Before any verification run, a readiness
-     * probe authorized by the owner must confirm: (1) the chosen virtual E/E
-     * testbed host and cost bounds; (2) that the Eclipse S-CORE command path
-     * hands DrivingCommandEventPayload into EENetworkGatewayService within
-     * 50 ms of issue time; (3) CAN FD and IEEE 1722 transport with single-link
-     * fault injection (loss, 300 ms delay, repetition, corruption, link down)
-     * on one virtual-vehicle clock; and (4) the concrete recorded command
-     * stream and configuration files. No verification case has started and no
-     * evidence record exists; slice 10b follows the readiness probe.
+     * gapEESwImplementationOpen. No verification case has started and no
+     * evidence record exists; slice 10b executes the judged campaign and
+     * retains the records.
      */
   }
 
@@ -740,6 +740,352 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   dependency eeEnvironmentGapContinuesSwImplementation
     from gapEEVerificationEnvironmentOpen to gapEESwImplementationOpen;
 
+  /* ─── System 2 virtual E/E bench deployment specification ─── */
+
+  part def EEBenchNodeDeployment {
+    doc /*
+     * System 2 virtual-vehicle container deployment binding for one System 1
+     * vehicle compute node. References the System 1 node in
+     * DE4SDV_EEArchitecturePhysicalEERealization rather than redefining it so
+     * generated vxedge manifests and bench topology files stay synchronized
+     * with the model.
+     */
+    ref part realizedNode : VehicleComputeNode;
+    attribute deviceId : ScalarValues::String;
+    attribute nodeRole : ScalarValues::String;
+    attribute backend : ScalarValues::String;
+    attribute networkSlice : ScalarValues::String;
+    attribute backboneIpCidr : ScalarValues::String;
+    attribute backbonePort : ScalarValues::Integer;
+    attribute canInterfaces : ScalarValues::String[0..*] ordered;
+    attribute containerPartId : ScalarValues::String;
+    attribute containerImageRef : ScalarValues::String;
+    attribute containerCapabilities : ScalarValues::String[0..*] ordered;
+  }
+
+  part def EEBenchLinkDeployment {
+    doc /*
+     * System 2 virtual-vehicle link deployment binding for one System 1
+     * vehicle network link (Ethernet bridge or virtual CAN FD bus/link).
+     * References the System 1 link part in
+     * DE4SDV_EEArchitecturePhysicalEERealization.
+     */
+    ref part realizedLink;
+    attribute linkKind : ScalarValues::String;
+    attribute protocol : ScalarValues::String;
+    attribute mtu : ScalarValues::Integer;
+    attribute payloadBytes : ScalarValues::Integer;
+    attribute endpoints : ScalarValues::String[1..*] ordered;
+  }
+
+  part def EEBenchRouteSpec {
+    doc /*
+     * Ordered System 1 hop sequence (nodes and links) traversed on one active
+     * route of EE-CONFIG-001 inside the single dual-route virtual-vehicle
+     * topology.
+     */
+    attribute route : EEVehicleNetworkRouteIdentity;
+    attribute hopElements : ScalarValues::String[1..*] ordered;
+  }
+
+  part def EEBenchScoreApplicationBinding {
+    doc /*
+     * System 2 Eclipse S-CORE mw::com application binding on the central
+     * computer (command replayer publisher or central network subscriber) for
+     * the INC-DRIVING-002 driving-command service interface. libraryAsilLiteral
+     * carries only the configuration token required by the Eclipse S-CORE LoLa
+     * library schema and makes no safety or ASIL claim (eeSafetyClaimOutOfScope).
+     */
+    attribute configRole : ScalarValues::String;
+    attribute outputFilename : ScalarValues::String;
+    attribute applicationId : ScalarValues::Integer;
+    attribute serviceTypeName : ScalarValues::String;
+    attribute versionMajor : ScalarValues::Integer;
+    attribute versionMinor : ScalarValues::Integer;
+    attribute transportBinding : ScalarValues::String;
+    attribute serviceId : ScalarValues::Integer;
+    attribute eventName : ScalarValues::String;
+    attribute eventId : ScalarValues::Integer;
+    attribute instanceSpecifier : ScalarValues::String;
+    attribute instanceId : ScalarValues::Integer;
+    attribute libraryAsilLiteral : ScalarValues::String;
+    attribute numberOfSampleSlots : ScalarValues::Integer;
+    attribute maxSubscribers : ScalarValues::Integer;
+    attribute scoreCommunicationVersion : ScalarValues::String;
+    attribute scoreBaselibsVersion : ScalarValues::String;
+  }
+
+  part def EEBenchRecordedStreamBinding {
+    doc /*
+     * System 2 recorded driving-command stream binding for INC-EE-001
+     * verification runs: pins the retained INC-DRIVING-002 run record
+     * (slowerAt30FirstRunEvidence, EVID-DRIVING-007), its SHA-256 digest and
+     * its accepted command stream shape.
+     */
+    attribute sourceIncrement : ScalarValues::String;
+    attribute sourceRunIdentity : ScalarValues::String;
+    attribute sourceArtifactPath : ScalarValues::String;
+    attribute streamSha256 : ScalarValues::String;
+    attribute acceptedCommandCount : ScalarValues::Integer;
+    attribute commandPayloadBytes : ScalarValues::Integer;
+    attribute checkAlgorithm : ScalarValues::String;
+  }
+
+  part def EEBenchConfigurationRoleBinding {
+    doc /*
+     * Concrete repository path fulfilling one REQ-EE-010 configuration file
+     * role inside the virtual E/E bench (linking gapEEConfigurationNamedByRole
+     * to generated or tracked bench inputs).
+     */
+    attribute roleName : ScalarValues::String;
+    attribute repoPath : ScalarValues::String;
+  }
+
+  part def EEBenchRuntimeTopology {
+    doc /*
+     * System 2 virtual E/E bench deployment specification (all-container
+     * vxedge vehicle, Linux virtual CAN FD links and Eclipse S-CORE mw::com
+     * ingress) serving as the single SysML source from which the bench
+     * generator emits vxedge vehicle.yaml, vxedge parts.yaml, topology.json
+     * and mw_com_config_*.json. Declares deployment structure only; no judged
+     * run or requirement verdict follows from this specification.
+     */
+    attribute vxedgeApiVersion : ScalarValues::String;
+    attribute vxedgeVersion : ScalarValues::String;
+    attribute vehicleName : ScalarValues::String;
+    attribute vehicleDescription : ScalarValues::String;
+    attribute ethernetBridge : ScalarValues::String;
+    attribute ethernetSubnet : ScalarValues::String;
+    attribute ethernetSliceId : ScalarValues::String;
+    attribute ethernetSliceDescription : ScalarValues::String;
+    part centralNodeDeployment : EEBenchNodeDeployment;
+    part actuationZoneNodeDeployment : EEBenchNodeDeployment;
+    part otherZoneNodeDeployment : EEBenchNodeDeployment;
+    part actuationEcuNodeDeployment : EEBenchNodeDeployment;
+    part ethernetBackboneDeployment : EEBenchLinkDeployment;
+    part actuationZoneCanDeployment : EEBenchLinkDeployment;
+    part otherZoneCanDeployment : EEBenchLinkDeployment;
+    part directCanDeployment : EEBenchLinkDeployment;
+    part zoneRouteSpec : EEBenchRouteSpec;
+    part directRouteSpec : EEBenchRouteSpec;
+    part scoreReplayerBinding : EEBenchScoreApplicationBinding;
+    part scoreCentralNetBinding : EEBenchScoreApplicationBinding;
+    part recordedCommandStreamBinding : EEBenchRecordedStreamBinding;
+    part payloadLayoutConfigRole : EEBenchConfigurationRoleBinding;
+    part topologyConfigRole : EEBenchConfigurationRoleBinding;
+    part vehicleManifestConfigRole : EEBenchConfigurationRoleBinding;
+    part partsManifestConfigRole : EEBenchConfigurationRoleBinding;
+    part scoreReplayerConfigRole : EEBenchConfigurationRoleBinding;
+    part scoreCentralNetConfigRole : EEBenchConfigurationRoleBinding;
+  }
+
+  part eeBenchRuntimeTopology : EEBenchRuntimeTopology {
+    doc /*
+     * Concrete System 2 deployment model of the INC-EE-001 virtual E/E bench
+     * for EE-CONFIG-001. Every System 1 compute node and link is referenced
+     * from DE4SDV_EEArchitecturePhysicalEERealization; bench YAML and JSON
+     * runtime manifests are generated from this element and checked for zero
+     * drift in CI. No judged run has executed against this deployment yet.
+     */
+    attribute :>> vxedgeApiVersion = "vxedge.io/v1";
+    attribute :>> vxedgeVersion = "0.30.0";
+    attribute :>> vehicleName = "de4sdv-ee-inc-001";
+    attribute :>> vehicleDescription = "INC-EE-001 single-topology dual-route zonal E/E verification vehicle (central computer, two zone controllers, actuation ECU, Ethernet backbone, per-zone CAN FD buses, direct CAN FD link).";
+    attribute :>> ethernetBridge = "vxbr0";
+    attribute :>> ethernetSubnet = "10.77.0.0/24";
+    attribute :>> ethernetSliceId = "actuation-backbone";
+    attribute :>> ethernetSliceDescription = "Ethernet backbone slice carrying IEEE 1722 ACF_CAN between central computer and zone controllers.";
+
+    part :>> centralNodeDeployment {
+      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeCentralComputer;
+      attribute :>> deviceId = "central-hpc";
+      attribute :>> nodeRole = "central_computer";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> backboneIpCidr = "10.77.0.10/24";
+      attribute :>> backbonePort = 17221;
+      attribute :>> canInterfaces = ("canfd_direct");
+      attribute :>> containerPartId = "ee-central-node";
+      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-central-node:inc-ee-001";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> actuationZoneNodeDeployment {
+      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeActuationZoneController;
+      attribute :>> deviceId = "zone-actuation";
+      attribute :>> nodeRole = "actuation_zone_controller";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> backboneIpCidr = "10.77.0.20/24";
+      attribute :>> backbonePort = 17220;
+      attribute :>> canInterfaces = ("canfd_zone");
+      attribute :>> containerPartId = "ee-zone-node";
+      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-zone-node:inc-ee-001";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> otherZoneNodeDeployment {
+      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeOtherZoneController;
+      attribute :>> deviceId = "zone-other";
+      attribute :>> nodeRole = "other_zone_controller";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "actuation-backbone";
+      attribute :>> backboneIpCidr = "10.77.0.30/24";
+      attribute :>> backbonePort = 17220;
+      attribute :>> canInterfaces = ("canfd_other");
+      attribute :>> containerPartId = "ee-zone-node";
+      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-zone-node:inc-ee-001";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> actuationEcuNodeDeployment {
+      ref part :>> realizedNode = eeVehicleNetworkPhysicalSystem.eeActuationECU;
+      attribute :>> deviceId = "actuation-ecu";
+      attribute :>> nodeRole = "actuation_ecu";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "none";
+      attribute :>> backboneIpCidr = "";
+      attribute :>> backbonePort = 0;
+      attribute :>> canInterfaces = ("canfd_zone", "canfd_direct");
+      attribute :>> containerPartId = "ee-actuation-node";
+      attribute :>> containerImageRef = "localhost:5000/de4sdv/ee-actuation-node:inc-ee-001";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> ethernetBackboneDeployment {
+      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeEthernetBackbone;
+      attribute :>> linkKind = "ethernet_bridge";
+      attribute :>> protocol = "ieee1722_ntscf_acf_can";
+      attribute :>> mtu = 1500;
+      attribute :>> payloadBytes = 44;
+      attribute :>> endpoints = ("eeCentralComputer", "eeActuationZoneController", "eeOtherZoneController");
+    }
+
+    part :>> actuationZoneCanDeployment {
+      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeActuationZoneCANFDBus;
+      attribute :>> linkKind = "vxcan_fd";
+      attribute :>> protocol = "can_fd";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> endpoints = ("eeActuationZoneController", "eeActuationECU");
+    }
+
+    part :>> otherZoneCanDeployment {
+      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeOtherZoneCANFDBus;
+      attribute :>> linkKind = "vcan_fd";
+      attribute :>> protocol = "can_fd";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> endpoints = ("eeOtherZoneController");
+    }
+
+    part :>> directCanDeployment {
+      ref part :>> realizedLink = eeVehicleNetworkPhysicalSystem.eeDirectCANFDLink;
+      attribute :>> linkKind = "vxcan_fd";
+      attribute :>> protocol = "can_fd";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> endpoints = ("eeCentralComputer", "eeActuationECU");
+    }
+
+    part :>> zoneRouteSpec {
+      attribute :>> route = EEVehicleNetworkRouteIdentity::zoneControllerRoute;
+      attribute :>> hopElements = ("eeCentralComputer", "eeEthernetBackbone", "eeActuationZoneController", "eeActuationZoneCANFDBus", "eeActuationECU");
+    }
+
+    part :>> directRouteSpec {
+      attribute :>> route = EEVehicleNetworkRouteIdentity::directLinkRoute;
+      attribute :>> hopElements = ("eeCentralComputer", "eeDirectCANFDLink", "eeActuationECU");
+    }
+
+    part :>> scoreReplayerBinding {
+      attribute :>> configRole = "replayer_publisher";
+      attribute :>> outputFilename = "mw_com_config_replayer.json";
+      attribute :>> applicationId = 3412;
+      attribute :>> serviceTypeName = "/de4sdv/driver_assistance/DrivingCommand";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7411;
+      attribute :>> eventName = "driving_command";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/driver_assistance/driving_command";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "B";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 1;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> scoreCentralNetBinding {
+      attribute :>> configRole = "central_network_subscriber";
+      attribute :>> outputFilename = "mw_com_config_central_net.json";
+      attribute :>> applicationId = 3413;
+      attribute :>> serviceTypeName = "/de4sdv/driver_assistance/DrivingCommand";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7411;
+      attribute :>> eventName = "driving_command";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/driver_assistance/driving_command";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "B";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 1;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> recordedCommandStreamBinding {
+      attribute :>> sourceIncrement = "INC-DRIVING-002";
+      attribute :>> sourceRunIdentity = "SC-DRIVING-013@30/r1";
+      attribute :>> sourceArtifactPath = "score/out/score_013_30_r1/score_side/run/score/actuationAdapter.jsonl";
+      attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";
+      attribute :>> acceptedCommandCount = 562;
+      attribute :>> commandPayloadBytes = 24;
+      attribute :>> checkAlgorithm = "IEEE 802.3 CRC32";
+    }
+
+    part :>> payloadLayoutConfigRole {
+      attribute :>> roleName = "frame_layout";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h";
+    }
+
+    part :>> topologyConfigRole {
+      attribute :>> roleName = "topology_and_route_table";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/config/topology.json";
+    }
+
+    part :>> vehicleManifestConfigRole {
+      attribute :>> roleName = "vxedge_vehicle_manifest";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/config/vxedge/vehicle.yaml";
+    }
+
+    part :>> partsManifestConfigRole {
+      attribute :>> roleName = "vxedge_parts_manifest";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/config/vxedge/parts.yaml";
+    }
+
+    part :>> scoreReplayerConfigRole {
+      attribute :>> roleName = "score_replayer_mw_com_config";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/config/mw_com_config_replayer.json";
+    }
+
+    part :>> scoreCentralNetConfigRole {
+      attribute :>> roleName = "score_central_net_mw_com_config";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/config/mw_com_config_central_net.json";
+    }
+  }
+
+  dependency eeBenchTopologyRealizesVerificationSystem
+    from eeBenchRuntimeTopology to eeVehicleNetworkVerificationSystem;
+  dependency eeBenchTopologyBindsConfiguredProduct
+    from eeBenchRuntimeTopology to DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;
+  dependency eeBenchStreamFromDrivingEvidence
+    from eeBenchRuntimeTopology to slowerAt30FirstRunEvidence;
+
   /* ─── Assurance claims, arguments and counter-claims (before execution) ─── */
 
   requirement def EEArchitectureClaim :> AssuranceClaim;
@@ -952,18 +1298,21 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   requirement eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
     doc /*
-     * No recorded command stream recording or revision binding is selected
-     * yet, so no run set can be judged until this gap is resolved
-     * (gapEERecordedCommandStream).
+     * Although eeBenchRuntimeTopology binds the retained INC-DRIVING-002 S1
+     * stream (slowerAt30FirstRunEvidence, EVID-DRIVING-007), no judged
+     * INC-EE-001 run set has run that stream yet, so gapEERecordedCommandStream
+     * remains open until retained run records establish end-to-end stream
+     * execution.
      */
     subject bench : EEVehicleNetworkVerificationBench;
   }
 
   requirement eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
     doc /*
-     * No case has started, no evidence record exists, and the System 2
-     * software testbed has not been selected or probed; every claim in this
-     * slice remains to be proven (gapEEVerificationEnvironmentOpen).
+     * Although eeBenchRuntimeTopology specifies the System 2 virtual-vehicle
+     * deployment, no verification case has started and no evidence record
+     * exists; every claim in this slice remains to be proven
+     * (gapEEVerificationEnvironmentOpen).
      */
     subject bench : EEVehicleNetworkVerificationBench;
   }

@@ -648,6 +648,13 @@ their subject to the vehicle network realization inside `EE-CONFIG-001`.
   probing of the System 2 software testbed stay open in
   `gapEEVerificationEnvironmentOpen`; validation of the needs stays planned
   in Phase 4 (`SC-EE-005` to `SC-EE-007`).
+- **System 2 bench deployment model:** `eeBenchRuntimeTopology` specifies the
+  all-container virtual-vehicle topology, virtual CAN FD links, Eclipse
+  S-CORE `mw::com` bindings, `REQ-EE-010` configuration roles and retained
+  `INC-DRIVING-002` stream binding (`slowerAt30FirstRunEvidence`) inside
+  SysML, referencing the Phase 8 System 1 nodes and links so bench YAML and
+  JSON manifests are generated from the model without drift. No run has
+  started and no verdict follows from this deployment specification.
 
 One tree view (`eeArchitectureAssuranceView`, framing `eeRouteVerdictConcern`)
 shows the planned assurance structure before execution.
