@@ -1,9 +1,9 @@
 /*
- * DE4SDV E/E vehicle-network timing: Phase 0 framing only.
- * One increment spans framing, realization and verification on a software
- * testbed for Ethernet timing, traffic shaping under competing load and node
- * clock synchronization. The framing asserts no implementation, no runtime
- * result, no product-line admission and no compliance.
+ * DE4SDV E/E vehicle-network timing: Phase 0 framing and the Phase 1
+ * concerns only. One increment spans framing, realization and verification on
+ * a software testbed for Ethernet timing, traffic shaping under competing
+ * load and node clock synchronization. The framing asserts no implementation,
+ * no runtime result, no product-line admission and no compliance.
  */
 package DE4SDV_EENetworkTimingFraming {
   private import DE4SDV_MethodContext::*;
@@ -12,6 +12,7 @@ package DE4SDV_EENetworkTimingFraming {
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_EEArchitectureFraming::eeArchitectureBaselineDecision;
+  private import SAF_Viewpoints::*;
   private import Views::*;
 
   part def EENetworkTimingIncrement :> EngineeringIncrement;
@@ -21,8 +22,8 @@ package DE4SDV_EENetworkTimingFraming {
      * Owner-requested increment on timing, Ethernet traffic shaping under
      * competing load and clock synchronization for the zonal vehicle network
      * between the central computer and an actuation ECU on CAN. The owner
-     * decided on 2026-11-30 to start INC-EE-002 and frame it now, following
-     * the Phase 11 baseline of INC-EE-001 (BL-EE-001-P11), which retains the
+     * decided on 2026-11-30 to start INC-EE-002 and frame it, following the
+     * Phase 11 baseline of INC-EE-001 (BL-EE-001-P11), which retains the
      * zonal topology as a functional candidate and holds reference
      * vehicle-network admission until a productive E/E simulation covers
      * Ethernet timing, latency and jitter budgets, clock synchronization,
@@ -30,11 +31,11 @@ package DE4SDV_EENetworkTimingFraming {
      * closed-loop driving, and the safety-path containment choice (with
      * product-line scope change control under ADR 0014). INC-EE-002 addresses
      * the timing, Ethernet traffic shaping and clock-synchronization rung
-     * toward that admission. Later phases and any testbed readiness probe
+     * toward that admission. Phase 2 onward and any testbed readiness probe
      * wait for a further decision of the owner. This framing changes neither
      * INC-EE-001 records, INC-DRIVING-002 criteria, the platform stack nor
      * the governed product-line scope. All phases retain this identity. This
-     * package holds Phase 0 only.
+     * package holds Phase 0 and the Phase 1 concerns.
      */
   }
 
@@ -416,9 +417,172 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
+  /* Phase 1: one concern per question of the in-scope items, held by the
+   * parties whose interest it states, not only by the roles that check the
+   * answer. Each is typed by the SAF concern that asks its question and
+   * names the view of a later phase that answers it; that is the viewpoint
+   * selection of this phase. The framing viewpoint frames all of them until
+   * then. */
+  concern eeTimedVehicleCommandConcern : OperationalCapabilityConcern {
+    doc /*
+     * eeTimingTopologyReuseInScope and eeTimingCompetingLoadInScope,
+     * operational part. Vehicle occupants and road users need the vehicle to
+     * act in time on the driving command that its central computer gives
+     * across the vehicle network, whichever route the command takes, even
+     * while other vehicle domains share the network with competing background
+     * traffic, and to apply no untimely or invalid command. It states what
+     * they expect, not how well the network meets it: no hardware timing,
+     * safety, freedom-from-interference or product-line admission claim
+     * follows from it. Answered by the operational story of phase 2.
+     */
+    subject;
+    stakeholder occupant : VehicleOccupant;
+    stakeholder roadUser : RoadUser;
+  }
+
+  concern eeCompetingLoadExchangeConcern : SystemContextExchangeConcern {
+    doc /*
+     * eeTimingCompetingLoadInScope. Systems engineers and safety experts need
+     * to see which external vehicle-domain applications exchange competing
+     * non-safety background traffic across the system boundary alongside the
+     * driving command, and which conceptual bulk-burst and steady non-safety
+     * background traffic flows enter the vehicle network and leave toward
+     * their non-actuation destination separately from the actuation output to
+     * the vehicle, with no freedom-from-interference claim. Concrete
+     * competing-load latency and jitter budgets are open for phase 5
+     * (gapEETimingBudgetsNotSet), and how competing background traffic
+     * classes are parameterized is open for phases 6 to 8
+     * (gapEETimingShapingMechanismOpen). Answered by the system process of
+     * phase 6.
+     */
+    subject;
+    stakeholder systemsEngineer : SystemsEngineer;
+    stakeholder safetyExpert : SafetyExpert;
+  }
+
+  concern eeTimingClockBehaviorConcern : SystemProcessConcern {
+    doc /*
+     * eeTimingClockSyncInScope, behavior part. Safety experts and systems
+     * engineers need to see the temporal ordering and sequence from
+     * driving-command issue through transit under competing load to arrival
+     * check and actuation response, including how clock offset and drift
+     * affect command issue-time validity, end-to-end latency and jitter
+     * bounds, and preservation of the command-detection and stop-response
+     * behavior of INC-EE-001, independent of the elements and protocols that
+     * realize synchronization. Concrete latency, jitter and clock-offset
+     * budgets with explicit time-domain bindings are open for phase 5
+     * (gapEETimingBudgetsNotSet), and the choice of clock-synchronization
+     * mechanism is open for phases 6 to 8 (gapEETimingClockSyncModelOpen). No
+     * safety argument or hardware timing claim follows from it. Answered by
+     * the system process of phase 6.
+     */
+    subject;
+    stakeholder safetyExpert : SafetyExpert;
+    stakeholder systemsEngineer : SystemsEngineer;
+  }
+
+  concern eeTimedTopologyStructureConcern : PhysicalStructureConcern {
+    doc /*
+     * eeTimingTopologyReuseInScope. System architects and product-line
+     * engineers need to see which physical and software elements extend the
+     * reused INC-EE-001 four-node zonal vehicle-network topology (the network
+     * side of the central computer, the Ethernet backbone, the two zone
+     * controllers, the zone CAN FD buses, the direct CAN FD link and the
+     * actuation ECU) to provide Ethernet traffic shaping, priority queuing
+     * and node clock synchronization, and in which internal role each element
+     * is used (asmEETimingBuildsOnINC001Baseline). Which System 1
+     * traffic-shaping discipline and node clock-synchronization mechanism
+     * govern those elements is open for phases 6 to 8
+     * (gapEETimingShapingMechanismOpen, gapEETimingClockSyncModelOpen), and
+     * reference vehicle-network admission stays open beyond this increment
+     * (gapEETimingReferenceAdmissionOpen). Answered by the physical structure
+     * definition of phase 8.
+     */
+    subject;
+    stakeholder systemArchitect : SystemArchitect;
+    stakeholder productLineEngineer : ProductLineEngineer;
+  }
+
+  concern eeTrafficShapingPathConcern : PhysicalInternalExchangeConcern {
+    doc /*
+     * eeTimingTrafficShapingInScope, path part. System architects and systems
+     * engineers need to see which internal physical roles exchange the
+     * driving command (entering across the Eclipse S-CORE boundary interface
+     * and traversing either the zone-controller route across the shared
+     * Ethernet backbone or the direct CAN FD link that bypasses the backbone
+     * and zone controllers under concurrent backbone load) alongside
+     * competing background flows (entering across the competing-load boundary
+     * interface and leaving across the non-actuation boundary interface via
+     * the Ethernet backbone and non-actuation zone), where Ethernet traffic
+     * shaping and priority separation govern backbone and node egress queuing
+     * while keeping actuation routes isolated from competing traffic and the
+     * non-actuation zone free of actuation commands. Which System 1 shaping
+     * discipline governs the backbone and how competing background traffic
+     * classes are parameterized is open for phases 6 to 8
+     * (gapEETimingShapingMechanismOpen), and no hardware NIC, PHY or MCU
+     * timing claim follows from it. Answered by the view of the claimed path
+     * in phase 8.
+     */
+    subject;
+    stakeholder systemArchitect : SystemArchitect;
+    stakeholder systemsEngineer : SystemsEngineer;
+  }
+
+  concern eeClockSyncAllocationConcern : PhysicalLogicalMappingConcern {
+    doc /*
+     * eeTimingClockSyncInScope, realization part. System architects and
+     * systems engineers need to see which physical and software element roles
+     * across the four compute nodes (the network side of the central
+     * computer, the two zone controllers on the Ethernet backbone and the
+     * actuation ECU on CAN FD) realize the conceptual node
+     * clock-synchronization and clock-offset-handling roles
+     * (gapEETimingClockSyncModelOpen), while keeping System 1 synchronization
+     * roles distinct from System 2 software testbed clock controls
+     * (asmEETimingSoftwareTestbedBounds). No hardware PTP clock, NIC or MCU
+     * timing claim follows from it. Answered by the physical-logical mapping
+     * of phase 8.
+     */
+    subject;
+    stakeholder systemArchitect : SystemArchitect;
+    stakeholder systemsEngineer : SystemsEngineer;
+  }
+
+  concern eeTimingVerdictConcern : ArgumentationAssuranceConcern {
+    doc /*
+     * eeTimingVerdictEvidenceInScope and eeTimingTrafficShapingInScope,
+     * comparison part. Product-line engineers and verification engineers need
+     * the lifecycle decision to rest on a measured pass or fail verdict for
+     * each requirement of the increment on both the zone-controller route and
+     * the direct link under paired unshaped and shaped competing-load
+     * profiles and clock-offset conditions, each bound to topology, shaping
+     * configuration, load profile, clock configuration and commit revision
+     * (asmEETimingControlledLoadComparison). Every measured latency and
+     * jitter figure holds for the software testbed on its host kernel only
+     * and makes no hardware timing, safety, compliance or reference
+     * vehicle-network admission claim (asmEETimingSoftwareTestbedBounds,
+     * gapEETimingReferenceAdmissionOpen); testbed orchestration
+     * (gapEETimingTestbedOrchestrationOpen) and separation of host scheduling
+     * noise from queuing-discipline latency
+     * (gapEETimingHostJitterAndPreemptRt) stay open for phase 5 measurement
+     * criteria, the host readiness probe and phase 10, and a fail stays a
+     * recorded result. Answered by the argumentation assurance view of
+     * phase 10.
+     */
+    subject;
+    stakeholder productLineEngineer : ProductLineEngineer;
+    stakeholder verificationEngineer : VerificationEngineer;
+  }
+
   view eeNetworkTimingFramingView {
     viewpoint eeNetworkTimingFramingViewpoint : IncrementFramingViewpoint {
       frame eeNetworkTimingBoundary;
+      frame eeTimedVehicleCommandConcern;
+      frame eeCompetingLoadExchangeConcern;
+      frame eeTimingClockBehaviorConcern;
+      frame eeTimedTopologyStructureConcern;
+      frame eeTrafficShapingPathConcern;
+      frame eeClockSyncAllocationConcern;
+      frame eeTimingVerdictConcern;
     }
     expose EENetworkTimingIncrement;
     expose eeNetworkTimingIncrement;
@@ -428,6 +592,13 @@ package DE4SDV_EENetworkTimingFraming {
     expose eeTimedVehicleNetworkSystem;
     expose eeNetworkTimingScope;
     expose eeNetworkTimingBoundary;
+    expose eeTimedVehicleCommandConcern;
+    expose eeCompetingLoadExchangeConcern;
+    expose eeTimingClockBehaviorConcern;
+    expose eeTimedTopologyStructureConcern;
+    expose eeTrafficShapingPathConcern;
+    expose eeClockSyncAllocationConcern;
+    expose eeTimingVerdictConcern;
     expose eeTimingTopologyReuseInScope;
     expose eeTimingCompetingLoadInScope;
     expose eeTimingTrafficShapingInScope;
