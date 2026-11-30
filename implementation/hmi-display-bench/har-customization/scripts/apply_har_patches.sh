@@ -13,6 +13,7 @@ PATCH_DIR="$ROOT/patches"
 LOCALE_PB="$ROOT/assets/default.protobuf"
 PIN="951af0fd68b691a69bab68542c981291ad4cf1c3"
 TARGET_LOCALE="service/harry-prebuilt/data/assets/common/localization/locales/default.protobuf"
+TARGET_DCF="service/harry-prebuilt/data/assets/common/figma/CuF1b1eAIukB6YszX6B5OZ"
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
@@ -69,7 +70,8 @@ cmd_apply() {
     git -C "$repo" apply "$p"
   done
   cp "$LOCALE_PB" "$repo/$TARGET_LOCALE"
-  log "applied DE4SDV HAR customization series + metric/warning default.protobuf into $repo"
+  python3 "$HERE/patch_warning_banner_dcf.py" "$repo/$TARGET_DCF"
+  log "applied DE4SDV HAR customization series + metric/warning default.protobuf + warning banner DCF patch into $repo"
 }
 
 cmd_revert() {

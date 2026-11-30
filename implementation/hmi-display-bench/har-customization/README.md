@@ -48,3 +48,14 @@ patch in this series stays strictly outside `framework/` (enforced by `tests/tes
      `desc_charge_now_to_avoid_malfunction[_1] = "BRAKE NOW"`,
      `label_low_tire_pressure = "WARNING UNAVAILABLE"`, and
      `label_please_check_tire_pressure = "Collision warning offline"`.
+6. **`scripts/patch_warning_banner_dcf.py`** (applied deterministically in place to
+   `service/harry-prebuilt/data/assets/common/figma/CuF1b1eAIukB6YszX6B5OZ` by `apply_har_patches.sh`):
+   - Fixes upstream `Alert/S` vertical clipping (`172 px` card at `ty = -35` inside a `102 px`
+     container) by sizing `Alert/S` to `571 × 94 px` (`ty = 4`) with zero spacer overflow and
+     full-width centered text (`539 px`).
+   - Replaces dark charcoal `VariableColor` card fill with solid safety red (`#CC1818`) for
+     `NotificationVariant::Emergency` and warning amber (`#C2720A`) for
+     `NotificationVariant::Warning`, with bold pure-white title (`700`) and crisp warm-white
+     subtitle (`600`).
+   - Moves the `Notification` instance in `#HAR-stage` from `y = 612` (overlapping the center IVI
+     ego vehicle) to `y = 24` (clear top-center cluster space between dials).
