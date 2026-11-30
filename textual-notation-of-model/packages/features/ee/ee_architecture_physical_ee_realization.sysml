@@ -1011,7 +1011,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
      * until the method can place software on a node, and its file is changed
      * in its own increment, not here. Until then the model holds two
      * declarations of one computer.
+     *
+     * At the baseline decision: deferred to the HMI display increment. The
+     * method now supports SoftwareToNodeAssignment, and updating the HMI
+     * display realization to import this central computer node stays outside
+     * INC-EE-001.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   part gapEEConfigurationNamedByRole : IncrementGap {
@@ -1025,7 +1031,15 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
      * implementation, so phase 8 does not name the files yet, and REQ-EE-010
      * cannot be verified as worded until they are named, which is due before
      * phase 10.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 10 binds all seven source configuration paths and six ephemeral
+     * SysML-projected runtime artifacts by SHA-256 digest in
+     * eeBenchRuntimeTopology and records a pass verdict for VC-EE-010
+     * (EVID-EE-018 and EVID-EE-019). The record stays so existing phase 8, 9
+     * and 10 references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   part gapEENodeSoftwareOpen : IncrementGap {
@@ -1043,7 +1057,15 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
      * software to a node. The startup identity readback decision of
      * 2026-11-29 settles the exchange between logical elements for
      * REQ-EE-010; its software realization stays open here.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * DE4SDV_EEArchitecturePhysicalSoftwareRealization models all four
+     * software elements, local HAL contracts, VSS port typings, the startup
+     * identity readback software flow and SoftwareToNodeAssignment
+     * allocations. The record stays so eePhase8SwNodeSoftwareSettled keeps
+     * its subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   /* ─── Concerns and views of the phase ─── */

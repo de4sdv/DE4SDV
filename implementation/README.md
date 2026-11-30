@@ -40,10 +40,11 @@ configuration or model validation as runtime proof.
   first look's scene form, scene app, host render harness, stand-in scenes
   and replay translator; not evidence of record.
 - [`ee-architecture-bench`](ee-architecture-bench/README.md)
-  — INC-EE-001 Phase 10b virtual E/E bench: bounded virtual-vehicle
-  verification evidence retained for `EE-CONFIG-001` (`ee-s2-20261129` at
-  `95d63671`, 17/17 runs judged, 10/10 `VC-EE-001`..`VC-EE-010` `pass` under
-  independent V&V audit); C++20 Phase 8 HAL-backed node cores and Linux/S-CORE
+  — INC-EE-001 Phase 11 baselined (`BL-EE-001-P11`) virtual E/E bench: bounded
+  virtual-vehicle verification evidence retained for `EE-CONFIG-001`
+  (`ee-s2-20261129` at `95d63671`, 17/17 runs judged, 10/10 `VC-EE-001`..`VC-EE-010`
+  `pass` under independent V&V audit; retained as candidate without reference
+  vehicle-network admission); C++20 Phase 8 HAL-backed node cores and Linux/S-CORE
   daemons, on-demand SysML-projected runtime manifests (zero committed
   YAML/JSON), 17-run `SC-EE-001`..`SC-EE-004` runner, and fail-closed
   evaluators; not evidence of record for any member product.

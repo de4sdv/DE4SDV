@@ -12,21 +12,21 @@ asks whether the path of a driving command keeps, across that network, the
 properties that the model asks of the command paths of earlier increments. It
 judges two routes: through a zone controller, and over a direct link.
 
-**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
-Phase 3 capability classification, Phase 4 stakeholder needs, Phase 5
-requirements, Phase 6 functional architecture, Phase 7 logical architecture,
-Phase 8 physical E/E and software realization, Phase 9 variability and
-configuration and Phase 10 verification and evidence (slices 10a and 10b),
-proposal.** Bounded virtual-vehicle verification evidence for `EE-CONFIG-001`
-is retained from campaign `ee-s2-20261129` at commit `95d63671`; no
-operational validation, hardware timing, safety, compliance or product-line
-admission is claimed.
+**Status: baselined (Phase 11).** The baseline decision
+(`eeArchitectureBaselineDecision`, `BL-EE-001-P11`, owner decision of
+2026-11-30) accepts the Phase 0 to 10 model (`EE-CONFIG-001`), the
+pure-SysML-projected bench at commit `95d63671` and bounded virtual-vehicle
+verification evidence from campaign `ee-s2-20261129` (17/17 runs, 10/10
+`VC-EE-001` to `VC-EE-010` `pass`) as a retained candidate, and does not admit
+this topology as the reference vehicle network of the product line; see
+[Baseline (Phase 11)](#baseline-phase-11). No operational validation, hardware
+timing, safety, compliance or product-line admission is claimed.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_architecture_framing.sysml):
   `INC-EE-001`, its engineering question, charter, scope, assumptions,
-  open gaps and Phase 1 concerns.
+  open gaps, Phase 1 concerns and the baseline decision of Phase 11.
 - [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_architecture_operational_context.sysml):
   the Phase 2 context of the vehicle network and its story of four scenarios.
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml):
@@ -679,6 +679,66 @@ shows the assurance structure with the 19 retained evidence records.
 `tests/test_ee_architecture_s2_evidence.py` pin the ten cases, verdict map,
 retained records, claims, arguments, counter-claims, view and this section.
 
+## Baseline (Phase 11)
+
+`ee_architecture_framing.sysml` holds the baseline decision of the increment,
+`eeArchitectureBaselineDecision` (BL-EE-001-P11), and each of the 14 gap
+records across the increment packages states the disposition the baseline gives
+it. The framing view shows the baseline decision beside the framing decision it
+answers.
+
+- **Accepted: the increment model, bench and bounded functional evidence.**
+  The SysML model of phases 0 to 10 (`EE-CONFIG-001`), the pure-SysML-projected
+  bench at merged commit `95d63671`, and retained campaign `ee-s2-20261129`
+  (`EVID-EE-001` to `EVID-EE-019`, 17/17 runs, 10/10 `pass` verdicts under
+  unmodified evaluators and independent V&V audit). By the owner decision of
+  2026-11-30, the baseline retains the zonal vehicle-network topology with both
+  routes as a candidate, and does not admit this topology as the reference
+  vehicle network of the product line: reference-network admission waits for a
+  later increment that runs a productive E/E simulation covering Ethernet
+  timing, latency and jitter budgets, clock synchronization, traffic shaping
+  and competing load, sensor feedback and closed-loop driving, and the
+  safety-path containment choice.
+- **Known limits: accepted, open in this baseline.**
+  `gapEEZoneRouteInVehicles`: public sources show no production vehicle whose
+  brake command takes a route through a zone controller; both routes yield
+  functional `pass` verdicts on the virtual vehicle only.
+- **Deferred to a later increment.**
+  `gapEEVerificationEnvironmentOpen` (residual bench limits: direct rootless
+  `podman run` instead of `vxedge vehicle up`, unit-test-only `kDelay` and
+  zero-prior-command fallback coverage, single-host monotonic time, single
+  50-command S1 slice, and productive E/E simulation scope),
+  `gapEENetworkInProductLine` (product-line scope admission following ADR 0014
+  change control), `gapEESafetyPathArchitecture` (safety-path choice and FFI
+  containment criteria of GAP-MW-029), `gapEEBrakeHandoff` (AEBS brake ECU
+  hand-off obligation), `gapEECentralComputerHandover` (HMI display realization
+  importing the central computer node) and `gapEESwRuntimeNotSelected`
+  (concrete System 1 OS, MCU RTOS and vehicle-target hardware board selection).
+- **Withdrawn at the baseline decision.**
+  Seven gaps whose premises no longer hold after phases 5 to 10 (records kept
+  so existing comments and references keep their subject): `gapEEActuationEnd`,
+  `gapEEStackAndNetworkBoundary`, `gapEEBenchPlatform`,
+  `gapEERecordedCommandStream`, `gapEENodeSoftwareOpen`,
+  `gapEEConfigurationNamedByRole` and `gapEESwImplementationOpen`.
+
+| Case | Verdict | Bounded evidence summary (`ee-s2-20261129` at `95d63671`) |
+| --- | --- | --- |
+| VC-EE-001 | pass | Inspection (`EVID-EE-018`) confirms one topology holding both routes and zero committed YAML/JSON copies. |
+| VC-EE-002 | pass | All 17 runs confirm every command enters the vehicle network exclusively from Eclipse S-CORE `mw::com`. |
+| VC-EE-003 | pass | Non-actuation zone controller records `livenessSeen=1` and zero actuation frames across all 17 runs. |
+| VC-EE-004 | pass | Both nominal and all 15 fault runs isolate faults to the active route without cross-route contamination. |
+| VC-EE-005 | pass | Nominal carriage stays within 50 ms on both routes (zone 1.068 to 2.431 ms, direct 0.472 to 1.549 ms). |
+| VC-EE-006 | pass | Every valid command in both nominal runs is applied in order at the actuation ECU with exact payload parity. |
+| VC-EE-007 | pass | Transit analysis (`EVID-EE-019`) and 12 fault runs confirm zero transit recomputation and intact live corrupted-frame pass-through with actuation rejection. |
+| VC-EE-008 | pass | Actuation output records only the latest valid applied command in all runs; no invalid command is applied. |
+| VC-EE-009 | pass | All 12 stop-triggering fault runs latch `-4.0 m/s^2` and hold the last valid steering angle within 200.108 to 201.121 ms of virtual-vehicle time. |
+| VC-EE-010 | pass | Startup identity readback and SHA-256 digests match across all 7 source configs, 6 projected runtime artifacts and 4 binaries in all 17 runs. |
+
+No hardware timing, safety, freedom-from-interference, on-road, compliance,
+type-approval, certification, homologation or product-line admission claim
+follows from this baseline. Every verdict holds for the executed virtual-vehicle
+configuration only.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -781,8 +841,9 @@ containment criteria and any freedom-from-interference claim stay open.
 
 ## Next obligation and execution limits
 
-Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. Phase 3, the capability
+The increment ended at its baseline decision. Use the Method Check of the
+reviewed pull request to see the state of the model-content gates; it is not
+proof that earlier engineering work is complete. Phase 3, the capability
 classification, records no feature-model delta, and review judges it: its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review. The owner decided on 2026-11-18 to carry
@@ -790,13 +851,17 @@ out Phases 1 to 3 of this increment before the baseline of the
 driver-assistance increment, whose driving command it carries. After that
 baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to
 go on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go
-on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests
-and on 2026-11-29 to amend Phases 6 to 8 for startup identity readback,
-author the software realization of Phase 8, proceed with Phase 9 and
-complete Phase 10 (slices 10a and 10b). The next model obligation is
-**Phase 11**: the baseline decision, gap dispositions and lifecycle
-admission judgment (`incrementHasBaselineDecision`,
-`baselineDecisionStatesDisposition` and `openGapStatesDisposition`).
+on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests,
+on 2026-11-29 to amend Phases 6 to 8 for startup identity readback, author
+the software realization of Phase 8, proceed with Phase 9 and complete Phase
+10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained
+candidate without reference vehicle-network admission. A later increment takes
+up what the baseline defers: a productive E/E simulation (Ethernet timing,
+latency and jitter budgets, clock synchronization, traffic shaping and
+competing load, sensor feedback and closed-loop driving), the safety-path
+containment choice, the AEBS brake ECU hand-off, the HMI central-computer
+import handover, System 1 runtime selection and any product-line scope ADR
+following ADR 0014 change control.
 
 The testbed is chosen after a readiness probe. Before a paid cloud run,
 refresh the regional price, the capacity and the available credit, obtain the
@@ -817,7 +882,8 @@ tests/test_ee_architecture_physical_ee_realization.py
 tests/test_ee_architecture_physical_software_realization.py
 tests/test_ee_architecture_variability_configuration.py
 tests/test_ee_architecture_verification_evidence.py
-tests/test_ee_architecture_s2_evidence.py -q`. These are
+tests/test_ee_architecture_s2_evidence.py
+tests/test_ee_architecture_baseline.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed
 validator is available, or request the maintainer-run **Privileged Syside
