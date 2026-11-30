@@ -222,7 +222,14 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * asmEESoftwareTestbedStandsIn and asmEEScoreCommandSource, and phase 8
      * gaps gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
      * gapEESwImplementationOpen until phase 11 records formal dispositions.
+     *
+     * At the baseline decision: deferred to a later increment. Residual
+     * System 2 bench limits (vxedge vehicle up orchestration, live kDelay and
+     * zero-prior-command fallback coverage, Ethernet timing/jitter/TSN and
+     * competing-load simulation, multi-slice or closed-loop driving) belong to
+     * a follow-up productive E/E simulation increment.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ─── Retained Phase 10b evidence records (campaign EE-S2-20261129) ─── */

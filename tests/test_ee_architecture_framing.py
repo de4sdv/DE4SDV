@@ -535,7 +535,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
             assert phrase in _doc(f"part {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
         assert phrase in _doc(f"part {name} : IncrementGap"), name
-    assert "disposition" not in code, "a gap has no disposition before the baseline decision of phase 11"
+    assert "LifecycleDisposition::" in code, "phase 11 records a disposition on every framing gap"
     assert _doc("part asmEECommandFromDrivingBaseline : IncrementAssumption") == " ".join(
         ASSUMPTIONS["asmEECommandFromDrivingBaseline"]), "the assumption is the premise only, no plan of phases"
     assert _doc("part asmEEScoreCommandSource : IncrementAssumption") == " ".join(
@@ -719,7 +719,8 @@ def test_the_framing_claims_no_verification_no_admission_and_no_compliance():
     # raw source: a claim hidden in a comment is still a claim a reader sees
     assert not APPROVAL.search(raw)
     header = raw.split("package", 1)[0]
-    for phrase in ("Phase 0 framing and the Phase 1 concerns only", "no implementation", "no runtime result",
+    for phrase in ("Phase 0 framing, the Phase 1 concerns and the baseline decision of Phase 11",
+                   "no implementation", "no runtime result",
                    "no product-line", "no compliance"):
         assert phrase in _flat(header.replace("*", "")), phrase
     for word in ("compliance", "type approval", "certification", "safety argument", "freedom from interference"):
@@ -790,11 +791,8 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
 
 def test_the_guide_states_the_models_question_and_scope_and_no_more():
     guide = GUIDE.read_text(encoding="utf-8")
-    assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-            "capability classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional "
-            "architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization, "
-            "Phase 9 variability and configuration and Phase 10 verification and evidence (slices 10a and 10b), "
-            "proposal.**") in _flat(guide)
+    assert "**Status: baselined (Phase 11).**" in _flat(guide)
+    assert "Phase 10 verification and evidence (slices 10a and 10b), proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization and Phase 9 variability and configuration, proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization, proposal.**" not in _flat(guide)
     assert "Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**" not in _flat(guide)
@@ -837,9 +835,8 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert not re.search(r"(?i)\balready requires\b|\bunder the platform stack\b", guide), \
         "the guide claims neither that the model asks these properties of this path nor a new layering"
     flat = _flat(guide)
-    for phrase in ("Bounded virtual-vehicle verification evidence for `EE-CONFIG-001` is retained from campaign "
-                   "`ee-s2-20261129` at commit `95d63671`; no operational validation, hardware timing, safety, "
-                   "compliance or product-line admission is claimed.",
+    for phrase in ("accepts the Phase 0 to 10 model (`EE-CONFIG-001`), the pure-SysML-projected bench at commit "
+                   "`95d63671` and bounded virtual-vehicle verification evidence from campaign `ee-s2-20261129`",
                    "It takes the driving command as that increment fixes it and changes none of its criteria or "
                    "verdicts.",
                    "A fail is a result to record.",
@@ -850,11 +847,11 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "baseline of the driver-assistance increment, whose driving command it carries.",
                    "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go "
                    "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
-                   "on 2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend "
+                   "on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 to amend "
                    "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, "
-                   "proceed with Phase 9 and complete Phase 10 (slices 10a and 10b).",
-                   "The next model obligation is **Phase 11**",
-                   "open gaps and Phase 1 concerns.",
+                   "proceed with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close "
+                   "Phase 11 as a retained candidate without reference vehicle-network admission.",
+                   "The increment ended at its baseline decision.",
                    "None of them asks these properties of a vehicle network; Phase 5 of this increment derives its "
                    "own requirements from them."):
         assert phrase in flat, phrase
@@ -862,7 +859,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert "The next model obligation is **Phase 7**" not in flat, "phase 7 moved the next obligation to phase 8"
     assert "The next model obligation is **Phase 8**: the E/E and software realization" not in flat, \
         "the E/E realization moved the next obligation; the phase 8 test pins its new wording"
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat, "phase 11 closed the increment"
     decision = _doc("part eeArchitectureDecision : IncrementLifecycleDecision")
     assert decision.startswith("Decide whether the product line admits ")
     assert "The increment supports one decision: " + decision[len("Decide "):] in flat, \

@@ -1,9 +1,11 @@
 # E/E Architecture Bench (`INC-EE-001`)
 
-**Status: Phase 10b bounded virtual-vehicle verification evidence retained for
-`EE-CONFIG-001` at commit `95d63671` (`ee-s2-20261129`, 10/10 `pass`); not
-operational validation, hardware timing, safety, compliance, or product-line
-member admission.**
+**Status: Phase 11 baselined (`BL-EE-001-P11`, 2026-11-30) — bounded
+virtual-vehicle verification evidence retained for `EE-CONFIG-001` at commit
+`95d63671` (`ee-s2-20261129`, 10/10 `pass`); retains the zonal topology as a
+candidate and does not admit it as the reference vehicle network of the
+product line, nor make any operational validation, hardware timing, safety,
+compliance, or product-line member admission claim.**
 This directory holds the Phase 10b bench implementation, wire contracts,
 17-run campaign orchestrator, `VC-EE-001`..`VC-EE-010` evaluators, and
 retained machine-readable evidence
