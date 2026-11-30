@@ -899,12 +899,14 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
 
 
 #: the upstream record's intro, its phase 8 section and its last two sections, flat and whole; the intro names the
-#: two readings of the record, the framing's and that of phase 8
+#: readings of the record across framing, phase 8, and phase 10
 UPSTREAM_INTRO = (
-    "# E/E architecture: upstream provenance These are the public sources that the texts of the E/E architecture "
-    "increment, INC-EE-001, read: the framing for its gap on the zone controller route, and phase 8 for the "
-    "transport of the command frame. They are not an adopted dependency set or an execution manifest. No "
-    "upstream implementation is vendored. For this increment DE4SDV has built and run nothing."
+    "# E/E architecture: upstream provenance These are the public sources that the E/E architecture increment, "
+    "INC-EE-001, reads or uses in its System 2 bench: the framing for its gap on the zone controller route, phase 8 "
+    "for the transport of the command frame, and phase 10 for the System 2 verification bench. No upstream "
+    "implementation is vendored. Retained bounded verification evidence from the System 2 bench (`ee-s2-20261129`) is "
+    "recorded in [ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml); it is not "
+    "operational validation, hardware timing, safety, or product-line admission."
 )
 UPSTREAM_FRAME_TRANSPORT = (
     "Read for phase 8 of INC-EE-001 on 2026-11-26. It is the source of the IEEE 1722 packet of the [E/E "
@@ -932,12 +934,12 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     record = UPSTREAM_RECORD.read_text(encoding="utf-8")
     assert record.startswith("# E/E architecture: upstream provenance\n")
     assert [line[3:] for line in record.splitlines() if line.startswith("## ")] == [
-        "Zone controller route", "Frame transport", "Command source", "Upstream contact"]
+        "Zone controller route", "Frame transport", "Command source", "Verification bench", "Upstream contact"]
     intro = _flat(record.split("\n## ", 1)[0])
-    for phrase in ("read: the framing for its gap on the zone controller route, and phase 8 for the transport of the "
-                   "command frame.",
+    for phrase in ("the framing for its gap on the zone controller route, phase 8 for the transport of the "
+                   "command frame, and phase 10 for the System 2 verification bench.",
                    "No upstream implementation is vendored.",
-                   "For this increment DE4SDV has built and run nothing."):
+                   "Retained bounded verification evidence from the System 2 bench (`ee-s2-20261129`)"):
         assert phrase in intro, phrase
     assert intro == UPSTREAM_INTRO, "the intro is pinned whole"
     route = _record_section(record, "Zone controller route")

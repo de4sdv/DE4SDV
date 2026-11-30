@@ -147,3 +147,29 @@ def test_executed_bench_runtime_files_remain_byte_identical_to_95d63671() -> Non
         check=True,
     )
     assert diff.stdout.strip() == "", f"Executed bench files drifted from {EXEC_COMMIT}:\n{diff.stdout}"
+
+
+def test_root_upstream_index_and_ee_record_document_vxedge() -> None:
+    index_text = (ROOT / "UPSTREAM.md").read_text(encoding="utf-8")
+    vxedge_rows = [line for line in index_text.splitlines() if line.startswith("| [vxedge](https://vxedge.dev)")]
+    assert len(vxedge_rows) == 1
+    row = vxedge_rows[0]
+    assert "https://github.com/vxedge/docs" in row
+    assert "ee_architecture_verification_evidence.sysml" in row
+    assert "textual-notation-of-model/packages/features/ee/upstream.md" in row
+    assert "does not launch containers through `vxedge vehicle up`" in row
+    # UPSTREAM.md must not repeat versions so it cannot drift from the record.
+    assert "0.30.0" not in row
+
+    score_rows = [line for line in index_text.splitlines() if line.startswith("| Eclipse S-CORE:")]
+    assert len(score_rows) == 1
+    assert "implementation/ee-architecture-bench/README.md" in score_rows[0]
+
+    ee_upstream = (ROOT / "textual-notation-of-model/packages/features/ee/upstream.md").read_text(encoding="utf-8")
+    assert "## Verification bench" in ee_upstream
+    assert "https://vxedge.dev" in ee_upstream
+    assert "https://github.com/vxedge/docs" in ee_upstream
+    assert "`0.30.0`" in ee_upstream
+    assert "`vxedge.io/v1`" in ee_upstream
+    assert "`vxedge manifest validate`" in ee_upstream
+    assert "For this increment DE4SDV has built and run nothing." not in ee_upstream
