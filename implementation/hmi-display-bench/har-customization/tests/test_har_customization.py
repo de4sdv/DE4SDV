@@ -26,7 +26,7 @@ def test_patch_sha256sums_and_no_framework_changes() -> None:
     sums_file = PATCHES / "SHA256SUMS"
     assert sums_file.is_file()
     lines = [ln.strip() for ln in sums_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    assert len(lines) == 3
+    assert len(lines) == 4
 
     listed: set[str] = set()
     for line in lines:
@@ -120,3 +120,19 @@ def test_patch_03_hides_center_weather_panel_strictly_in_reference_ui_model() ->
     assert "Weather/M" in p3
     assert "weather_panel_visible: false" in p3
     assert "weather_card_visible: false" in p3
+
+
+def test_patch_04_adds_loopback_audio_fallback_and_zero_default_fcw_hold() -> None:
+    p4 = (PATCHES / "0004-de4sdv-har-loopback-audio-and-fcw-hold.diff").read_text(encoding="utf-8")
+    touched = set(re.findall(r"^\+\+\+ b/(.+)$", p4, re.M))
+    assert touched == {
+        "reference/platforms/har-platform-android/src/audio/v2.rs",
+        "reference/harry-app-core/src/configuration.rs",
+        "reference/harry-app-core/src/state/app_state.rs",
+        "reference/harry-app-core/src/state/actions.rs",
+        "reference/harry-app/src/services.rs",
+    }
+    assert "LoopbackMono" in p4
+    assert "collision_warning_min_hold_ms" in p4
+    assert "Duration::ZERO" in p4
+    assert "CollisionWarningHoldExpired" in p4

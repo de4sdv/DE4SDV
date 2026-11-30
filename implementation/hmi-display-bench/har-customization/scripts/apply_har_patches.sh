@@ -48,14 +48,26 @@ cmd_check() {
       return 1
     fi
   done
-  git -C "$repo" apply --check "$PATCH_DIR"/00*.diff
+  local tmp_idx
+  tmp_idx="$(mktemp -u)"
+  GIT_INDEX_FILE="$tmp_idx" git -C "$repo" read-tree HEAD
+  for p in "$PATCH_DIR"/00*.diff; do
+    if ! GIT_INDEX_FILE="$tmp_idx" git -C "$repo" apply --cached "$p"; then
+      rm -f "$tmp_idx"
+      return 1
+    fi
+  done
+  rm -f "$tmp_idx"
   log "OK: patch series verified cleanly against $PIN"
 }
 
 cmd_apply() {
   local repo="$1"
   cmd_check "$repo"
-  git -C "$repo" apply "$PATCH_DIR"/00*.diff
+  local p
+  for p in "$PATCH_DIR"/00*.diff; do
+    git -C "$repo" apply "$p"
+  done
   cp "$LOCALE_PB" "$repo/$TARGET_LOCALE"
   log "applied DE4SDV HAR customization series + metric/warning default.protobuf into $repo"
 }

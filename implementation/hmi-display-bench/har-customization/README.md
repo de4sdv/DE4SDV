@@ -34,7 +34,15 @@ patch in this series stays strictly outside `framework/` (enforced by `tests/tes
    - Binds `#har-panel2-2` and `Weather/M` in `reference/harry-app-core/src/ui/model.rs` to
      `Visibility(false)` so the stock weather/date card does not overlay the ego vehicle inside the
      center IVI ADAS scene window.
-4. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
+4. **`patches/0004-de4sdv-har-loopback-audio-and-fcw-hold.diff`**:
+   - Adds a `DeviceMode::LoopbackMono` (`card 4, device 0`, 48 kHz mono S16_LE) fallback in
+     `reference/platforms/har-platform-android/src/audio/v2.rs` so `AudioManager` initializes
+     cleanly and plays `AppAudioAsset::Alert` on `sdv_har_cf` when `sdv_audio_mixer` holds
+     `card 0, device 0` exclusively.
+   - Adds an optional `collision_warning_min_hold_ms` field to `HarryAppOptions` (default `0`,
+     preserving immediate clear latency for `REQ-HMI-004`; configurable when a minimum visual
+     dwell floor is desired on bench runs).
+5. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
    from `assets/upstream_default_locale.json` + `assets/locale_overrides.json`):
    - Sets `label_mph = "km/h"`, `label_high_voltage_alert = "COLLISION WARNING"`,
      `desc_charge_now_to_avoid_malfunction[_1] = "BRAKE NOW"`,
