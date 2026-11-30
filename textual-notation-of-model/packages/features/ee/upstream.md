@@ -1,11 +1,12 @@
 # E/E architecture: upstream provenance
 
-These are the public sources that the E/E architecture increment, INC-EE-001,
-reads or uses in its System 2 bench: the framing for its gap on the zone
-controller route, phase 8 for the transport of the command frame, and phase 10
-for the System 2 verification bench. No upstream implementation is vendored.
-Retained bounded verification evidence from the System 2 bench
-(`ee-s2-20261129`) is recorded in
+These are the public sources that the E/E architecture increments, INC-EE-001
+and INC-EE-002, read or use in their System 2 bench: the INC-EE-001 framing
+for its gap on the zone controller route, phase 8 for the transport of the
+command frame, phase 10 for the INC-EE-001 System 2 verification bench, and
+the INC-EE-002 framing for candidate System 2 testbed context. No upstream
+implementation is vendored. Retained bounded verification evidence from the
+INC-EE-001 System 2 bench (`ee-s2-20261129`) is recorded in
 [ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml);
 it is not operational validation, hardware timing, safety, or product-line
 admission.
@@ -90,7 +91,8 @@ upstream tooling and middleware used by the System 2 verification bench in
 [`implementation/ee-architecture-bench/`](../../../../implementation/ee-architecture-bench/README.md)
 for campaign `ee-s2-20261129`. They are not System 1 production selections.
 
-- [vxedge](https://vxedge.dev) ([documentation](https://github.com/vxedge/docs)),
+- [vxedge](https://vxedge.dev) ([control plane](https://github.com/vxedge/vxedge),
+  [documentation](https://github.com/vxedge/docs)),
   manifest schema `vxedge.io/v1` and CLI binary version `0.30.0` (Apache-2.0
   code / CC BY 4.0 documentation as stated on `vxedge.dev`). The SysML model
   [`ee_architecture_verification_evidence.sysml`](ee_architecture_verification_evidence.sysml)
@@ -101,10 +103,14 @@ for campaign `ee-s2-20261129`. They are not System 1 production selections.
   `ee-s2-20261129`). Does not support: any claim that `vxedge vehicle up`
   launches the bench containers (the bench runner launches the four rootless
   Podman containers directly) or any System 1 runtime claim. Availability note
-  (2026-11-30): the control-plane repository linked from `vxedge.dev/releases/`
-  answered HTTP 404 when checked; the public organization lists the
-  documentation and companion repositories only, while the `0.30.0` binary used
-  in `ee-s2-20261129` was already installed on the test host.
+  (2026-11-30): the control-plane repository answered HTTP 404 when checked at
+  23:49 UTC on 2026-11-29 and answered HTTP 200 again on 2026-11-30 (public,
+  Apache-2.0, tag `v0.35.0` observed on 2026-11-30); `ee-s2-20261129` used the
+  `0.30.0` binary installed on the test host. Read on 2026-11-30 for the
+  INC-EE-002 framing: [vxedge collaboration page](https://vxedge.dev/collaborate/)
+  lists TSN gateway shaping (802.1Qbv/Qav and gPTP) and closed-loop autonomy
+  as open problems rather than shipped capabilities; no INC-EE-002 bench
+  selects or runs vxedge.
 - Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`
   `0.2.17`, overlaid via the `inc_someip_gateway` workspace recorded in
   [`BUILD.bazel`](../../../../implementation/ee-architecture-bench/BUILD.bazel)
@@ -115,6 +121,17 @@ for campaign `ee-s2-20261129`. They are not System 1 production selections.
 
 ## Upstream contact
 
-DE4SDV has contacted no author of these sources and no upstream project about
-this increment. No endorsement, review or rights clearance by them is
-asserted.
+DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE
+sources listed above about INC-EE-001 or INC-EE-002.
+
+On 2026-11-30, the project owner wrote to the vxedge contact
+(`hello@vxedge.dev`) describing DE4SDV's SysML v2-projected E/E architecture
+bench (`implementation/ee-architecture-bench/`) gated by
+`vxedge 0.30.0 manifest validate`, noting the overlap between `INC-EE-002`
+(Ethernet timing and traffic shaping under competing load, and later
+closed-loop driving) and the open problems listed on
+`vxedge.dev/collaborate/`, and offering to compare notes asynchronously. This
+record states only what went out on that date and does not follow replies.
+
+No endorsement, review or rights clearance by any upstream author or project
+is asserted.
