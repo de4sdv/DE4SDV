@@ -76,6 +76,8 @@ REQUIRED_FILES = (
     "de4sdv-semantic-mcp-validation.json",
 )
 API_IMPLEMENTATION_REVISION = "0af711b14bbcea7b240bb0a3a65817ae68302092"
+ASK_VIEWER_CACHE_VOLUME = "de4sdv-sysml-api_ask_viewer_cache"
+ASK_VIEWER_INTERNAL_API_URL = "http://sysml2-api:9000"
 
 
 class DeployError(RuntimeError):
@@ -441,7 +443,96 @@ def wait_for_api(timeout_s: int = 240) -> None:
     raise DeployError(f"API did not become ready: {last_error}")
 
 
-def import_baseline(repo: Path, evidence: dict[str, Any]) -> dict[str, Any]:
+def ask_viewer_snapshot_dir_from_docker() -> Path | None:
+    """Resolve the ask-viewer semantic snapshot directory on the host, if present.
+
+    Returns ``None`` on a brand-new host where the named volume has not been
+    created yet (or in unit tests without Docker); seeding is skipped cleanly
+    and ask-viewer falls back to its normal API warm-up.
+    """
+    try:
+        mountpoint = subprocess.check_output(
+            [
+                "docker",
+                "volume",
+                "inspect",
+                "--format",
+                "{{.Mountpoint}}",
+                ASK_VIEWER_CACHE_VOLUME,
+            ],
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        return None
+    if not mountpoint:
+        return None
+    base = Path(mountpoint)
+    if not base.is_dir():
+        return None
+    snapshot_dir = base / "semantic-snapshots"
+    if not snapshot_dir.exists():
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            base_stat = base.stat()
+            if hasattr(os, "geteuid") and os.geteuid() == 0:
+                os.chown(snapshot_dir, base_stat.st_uid, base_stat.st_gid)
+        except OSError:
+            pass
+    return snapshot_dir if snapshot_dir.is_dir() else None
+
+
+def _align_snapshot_permissions(snapshot_dir: Path, commit_id: str) -> None:
+    """Keep seeded snapshot files readable and owned by the ask-viewer cache UID."""
+    if not commit_id or not snapshot_dir.is_dir():
+        return
+    try:
+        dir_stat = snapshot_dir.stat()
+    except OSError:
+        return
+    is_root = hasattr(os, "geteuid") and os.geteuid() == 0
+    for path in snapshot_dir.glob(f"{commit_id}.*"):
+        if not path.is_file():
+            continue
+        try:
+            os.chmod(path, 0o644)
+            if is_root:
+                os.chown(path, dir_stat.st_uid, dir_stat.st_gid)
+        except OSError:
+            pass
+
+
+def ensure_postgres_indexes(repo: Path) -> None:
+    """Idempotently create missing PostgreSQL FK indexes for the SysML API schema."""
+    env = dict(os.environ)
+    env["DEPLOY_DIR"] = str(DEPLOY_DIR)
+    env["DE4SDV_APP_GIT_SHA"] = git_head(repo)
+    env.setdefault("DE4SDV_ASK_ENV_FILE", str(DEPLOY_DIR / "ask-viewer.env"))
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/ensure_sysml_api_postgres_indexes.py",
+            "--compose-file",
+            str(repo / "deployment" / "compose.yaml"),
+            "--compose-env-file",
+            str(DEPLOY_DIR / "sysml2-api.env"),
+            "--repo",
+            str(repo),
+        ],
+        cwd=repo,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        check=True,
+    )
+
+
+def import_baseline(
+    repo: Path,
+    evidence: dict[str, Any],
+    *,
+    snapshot_dir: Path | None = None,
+) -> dict[str, Any]:
     """Run the existing DE4SDV validated import against this deployment's API.
 
     Reuses scripts/import_sysml_api_baseline.py (the privileged import path):
@@ -477,8 +568,22 @@ def import_baseline(repo: Path, evidence: dict[str, Any]) -> dict[str, Any]:
         "--api-host-header",
         api_host_header(),
     ]
+    if snapshot_dir is not None:
+        # Seed ask-viewer's semantic snapshot cache directly from the verified
+        # API read-back (bound to the internal service URL ask-viewer queries)
+        # so warm-up completes in seconds instead of re-crawling the API.
+        import_cmd.extend(
+            [
+                "--corpus-snapshot-dir",
+                str(snapshot_dir),
+                "--corpus-snapshot-endpoint-url",
+                ASK_VIEWER_INTERNAL_API_URL,
+            ]
+        )
     subprocess.run(import_cmd, cwd=repo, check=True)
     binding = load_json(binding_path)
+    if snapshot_dir is not None:
+        _align_snapshot_permissions(snapshot_dir, str(binding.get("sysml_commit_id") or ""))
     deployment_report = load_json(report_path)
 
     require(
@@ -620,8 +725,17 @@ def main() -> int:
         print("public proxy stopped for the import window")
 
         compose("up", "-d", "--build", "postgres", "sysml2-api", repo=args.repo)
-        print("API repository is up; importing the validated export")
-        deployment = import_baseline(args.repo, evidence)
+        wait_for_api()
+        ensure_postgres_indexes(args.repo)
+        print("API repository is up and PostgreSQL FK indexes ensured; importing the validated export")
+        deployment = import_baseline(
+            args.repo,
+            evidence,
+            snapshot_dir=ask_viewer_snapshot_dir_from_docker(),
+        )
+        # Index any newly populated SysML metaclass join tables introduced by
+        # this commit before public verification and live traffic start.
+        ensure_postgres_indexes(args.repo)
         print(
             "deployment import validated: project "
             f"{deployment['sysml_project_id']} commit {deployment['sysml_commit_id']}"

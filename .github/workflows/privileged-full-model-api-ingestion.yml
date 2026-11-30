@@ -227,6 +227,22 @@ jobs:
           cat /tmp/sysml-api.log
           exit 1
 
+      # Upstream SysML-v2-API-Services Hibernate hbm2ddl creates tables without
+      # PostgreSQL indexes on foreign keys. Create the core version-table FK
+      # indexes now (schema exists once the API is up), and index populated
+      # collection join tables (class_id) right after the baseline import so
+      # candidate read-backs use B-tree index scans instead of sequential scans.
+      - name: Ensure SysML API PostgreSQL FK indexes (core schema)
+        env:
+          PGPASSWORD: mysecretpassword
+        run: |
+          python scripts/ensure_sysml_api_postgres_indexes.py \
+            --host 127.0.0.1 \
+            --port 5432 \
+            --user postgres \
+            --dbname sysml2 \
+            --json
+
       # The runtime's startup check (the batteries, the release evidence)
       # refuses a checkout with changed or untracked paths. These guards run
       # the same check before each long phase, so a dirty checkout fails the
@@ -257,6 +273,17 @@ jobs:
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: python scripts/report_runner_disk.py --label "after the import" --postgres-container "$POSTGRES_CONTAINER"
+
+      - name: Ensure SysML API PostgreSQL FK indexes (populated model tables)
+        env:
+          PGPASSWORD: mysecretpassword
+        run: |
+          python scripts/ensure_sysml_api_postgres_indexes.py \
+            --host 127.0.0.1 \
+            --port 5432 \
+            --user postgres \
+            --dbname sysml2 \
+            --json
 
       - name: Exercise production semantic concerns and the successor parity
         # Three impact concerns, then the successor parity: over the API
