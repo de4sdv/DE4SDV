@@ -34,6 +34,27 @@ services:
   postgres:
     image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
     restart: unless-stopped
+    # 1 GiB /dev/shm avoids 64 MiB Docker default exhaustion on parallel joins;
+    # memory and NVMe SSD cost settings fit within the 15 GiB no-swap host
+    # alongside sysml2-api (~5.3 GiB) and ask-viewer (~0.9 GiB) while letting
+    # PostgreSQL favor B-tree index scans over sequential scans.
+    shm_size: 1g
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1536MB
+      - -c
+      - effective_cache_size=6GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - checkpoint_completion_target=0.9
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
