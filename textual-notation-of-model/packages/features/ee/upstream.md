@@ -1,10 +1,14 @@
 # E/E architecture: upstream provenance
 
-These are the public sources that the texts of the E/E architecture increment,
-INC-EE-001, read: the framing for its gap on the zone controller route, and
-phase 8 for the transport of the command frame. They are not an adopted
-dependency set or an execution manifest. No upstream implementation is
-vendored. For this increment DE4SDV has built and run nothing.
+These are the public sources that the E/E architecture increment, INC-EE-001,
+reads or uses in its System 2 bench: the framing for its gap on the zone
+controller route, phase 8 for the transport of the command frame, and phase 10
+for the System 2 verification bench. No upstream implementation is vendored.
+Retained bounded verification evidence from the System 2 bench
+(`ee-s2-20261129`) is recorded in
+[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml);
+it is not operational validation, hardware timing, safety, or product-line
+admission.
 
 ## Zone controller route
 
@@ -78,6 +82,36 @@ earlier increments: the driving command that the driver-assistance increment
 gives over the Eclipse S-CORE path. Its upstream sources and the revisions
 read are in the [driving upstream record](../driving/upstream.md). This
 increment reads no further upstream code for it.
+
+## Verification bench
+
+Recorded for phase 10 of INC-EE-001 on 2026-11-30. These entries record the
+upstream tooling and middleware used by the System 2 verification bench in
+[`implementation/ee-architecture-bench/`](../../../../implementation/ee-architecture-bench/README.md)
+for campaign `ee-s2-20261129`. They are not System 1 production selections.
+
+- [vxedge](https://vxedge.dev) ([documentation](https://github.com/vxedge/docs)),
+  manifest schema `vxedge.io/v1` and CLI binary version `0.30.0` (Apache-2.0
+  code / CC BY 4.0 documentation as stated on `vxedge.dev`). The SysML model
+  [`ee_architecture_verification_evidence.sysml`](ee_architecture_verification_evidence.sysml)
+  (`eeBenchRuntimeTopology`) holds the version and schema fields and
+  [`generate_ee_bench_artifacts.py`](../../../../scripts/generate_ee_bench_artifacts.py)
+  projects `vehicle.yaml` and `parts.yaml` on demand. Supports: offline
+  `vxedge manifest validate` schema validation (exit code 0 in campaign
+  `ee-s2-20261129`). Does not support: any claim that `vxedge vehicle up`
+  launches the bench containers (the bench runner launches the four rootless
+  Podman containers directly) or any System 1 runtime claim. Availability note
+  (2026-11-30): the control-plane repository linked from `vxedge.dev/releases/`
+  answered HTTP 404 when checked; the public organization lists the
+  documentation and companion repositories only, while the `0.30.0` binary used
+  in `ee-s2-20261129` was already installed on the test host.
+- Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`
+  `0.2.17`, overlaid via the `inc_someip_gateway` workspace recorded in
+  [`BUILD.bazel`](../../../../implementation/ee-architecture-bench/BUILD.bazel)
+  and
+  [`ee_architecture_verification_evidence.sysml`](ee_architecture_verification_evidence.sysml)).
+  Supports: the central-computer command boundary between the command replayer
+  and the central network gateway daemon in the System 2 bench.
 
 ## Upstream contact
 

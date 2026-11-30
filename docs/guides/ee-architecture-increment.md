@@ -16,9 +16,11 @@ judges two routes: through a zone controller, and over a direct link.
 Phase 3 capability classification, Phase 4 stakeholder needs, Phase 5
 requirements, Phase 6 functional architecture, Phase 7 logical architecture,
 Phase 8 physical E/E and software realization, Phase 9 variability and
-configuration and the first slice of Phase 10 verification and evidence,
-proposal.** No implementation, run, result, product-line admission or
-compliance is claimed.
+configuration and Phase 10 verification and evidence (slices 10a and 10b),
+proposal.** Bounded virtual-vehicle verification evidence for `EE-CONFIG-001`
+is retained from campaign `ee-s2-20261129` at commit `95d63671`; no
+operational validation, hardware timing, safety, compliance or product-line
+admission is claimed.
 
 ## Authoritative frame
 
@@ -30,8 +32,10 @@ compliance is claimed.
 - [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml):
   the Phase 9 configured product `EE-CONFIG-001` of the vehicle network.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml):
-  the Phase 10 slice 10a verification cases (`VC-EE-001` to `VC-EE-010`) and
-  planned assurance structure.
+  the Phase 10 verification cases (`VC-EE-001` to `VC-EE-010`), System 2
+  bench deployment (`eeBenchRuntimeTopology`), 19 retained evidence records
+  (`EVID-EE-001` to `EVID-EE-019`) from `ee-s2-20261129`, and bounded
+  assurance structure.
 - [Syside framing review view](../../textual-notation-of-model/packages/features/ee/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
 - [Upstream provenance](../../textual-notation-of-model/packages/features/ee/upstream.md):
@@ -640,29 +644,40 @@ their subject to the vehicle network realization inside `EE-CONFIG-001`.
   or unjudged runs yield `inconclusive`, never `pass`. Two schemas
   (`RetainedEEVehicleNetworkRunEvidence` and
   `RetainedEEVehicleNetworkRealizationInspection`) define the retained
-  records; no run has started, no record exists and every requirement keeps
-  `VVStatus::NotStarted`.
-- **Assurance claims and open environment:** five claims and five arguments
-  cover the architecture and route-verdict concerns, paired with eight
-  counter-claims bound to the framing non-claims and open gaps. Selection and
-  probing of the System 2 software testbed stay open in
-  `gapEEVerificationEnvironmentOpen`; validation of the needs stays planned
-  in Phase 4 (`SC-EE-005` to `SC-EE-007`).
+  records; slice 10b binds 19 retained records (`EVID-EE-001` to
+  `EVID-EE-019`) from campaign `ee-s2-20261129` at commit `95d63671`, and
+  all ten requirements carry `VVStatus::Completed`.
+- **Assurance claims and recorded environment:** five claims and five
+  arguments cover the architecture and route-verdict concerns, paired with
+  eight counter-claims bound to the framing non-claims and open gaps.
+  Residual bench limits stay recorded in `gapEEVerificationEnvironmentOpen`
+  for Phase 11 disposition; operational validation of the stakeholder needs
+  stays planned in Phase 4 (`SC-EE-005` to `SC-EE-007`).
 - **System 2 bench deployment model:** `eeBenchRuntimeTopology` specifies the
   all-container virtual-vehicle topology, virtual CAN FD links, Eclipse
   S-CORE `mw::com` bindings, `REQ-EE-010` configuration roles and retained
   `INC-DRIVING-002` stream binding (`slowerAt30FirstRunEvidence`) inside
   SysML, referencing the Phase 8 System 1 nodes and links so bench YAML and
   JSON manifests are projected on demand from the model without committed
-  copies. No run has started and no verdict follows from this deployment
-  specification.
+  copies.
+- **Phase 10b retained evidence (`ee-s2-20261129`):** executed at merged
+  commit `95d63671` (tree `3cac72dd`) across the complete 17-run Phase 5
+  run set (2 nominal runs, 12 `SC-EE-003` fault runs and 3 `SC-EE-004`
+  link-down runs across `eeEthernetBackbone`, `eeActuationZoneCANFDBus` and
+  `eeDirectCANFDLink`), with `vxedge 0.30.0 manifest validate` exit 0 and an
+  independent V&V audit of all 243 raw archive checksums, raw logs, C++20
+  transit sources and clean-checkout hash reproduction. All ten cases
+  (`VC-EE-001` to `VC-EE-010`) yield `passBoundedVerification` (`pass`) under
+  unmodified `95d63671` evaluators (`require_full_run_set=True`).
+  Machine-readable records live in
+  [evidence/ee-s2-20261129](../../implementation/ee-architecture-bench/evidence/ee-s2-20261129/README.md).
 
 One tree view (`eeArchitectureAssuranceView`, framing `eeRouteVerdictConcern`)
-shows the planned assurance structure before execution.
+shows the assurance structure with the 19 retained evidence records.
 
-`tests/test_ee_architecture_verification_evidence.py` pins the ten cases,
-verdict map, record schemas, claims, arguments, counter-claims, view and this
-section.
+`tests/test_ee_architecture_verification_evidence.py` and
+`tests/test_ee_architecture_s2_evidence.py` pin the ten cases, verdict map,
+retained records, claims, arguments, counter-claims, view and this section.
 
 ## What the framing already records as open
 
@@ -777,14 +792,11 @@ baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to
 go on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go
 on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests
 and on 2026-11-29 to amend Phases 6 to 8 for startup identity readback,
-author the software realization of Phase 8, proceed with Phase 9 and author
-the first slice of Phase 10. The next model obligation is **Phase 10**:
-verification and evidence, its second slice, which follows the readiness
-probe and adds the bench, the runs, the retained records and the statuses
-(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist,
-so the first open blocking gate of the Method Check is Phase 11's
-`incrementHasBaselineDecision`). The testbed with its readiness probe waits
-for a further decision of the owner.
+author the software realization of Phase 8, proceed with Phase 9 and
+complete Phase 10 (slices 10a and 10b). The next model obligation is
+**Phase 11**: the baseline decision, gap dispositions and lifecycle
+admission judgment (`incrementHasBaselineDecision`,
+`baselineDecisionStatesDisposition` and `openGapStatesDisposition`).
 
 The testbed is chosen after a readiness probe. Before a paid cloud run,
 refresh the regional price, the capacity and the available credit, obtain the
@@ -804,7 +816,8 @@ tests/test_ee_architecture_logical_architecture.py
 tests/test_ee_architecture_physical_ee_realization.py
 tests/test_ee_architecture_physical_software_realization.py
 tests/test_ee_architecture_variability_configuration.py
-tests/test_ee_architecture_verification_evidence.py -q`. These are
+tests/test_ee_architecture_verification_evidence.py
+tests/test_ee_architecture_s2_evidence.py -q`. These are
 repository and lexical checks, not SysML semantic validation and not runtime
 verification. Use `python scripts/validate_sysml.py` where a licensed
 validator is available, or request the maintainer-run **Privileged Syside

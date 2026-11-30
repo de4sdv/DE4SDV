@@ -1,0 +1,125 @@
+{
+  "schema": "de4sdv.ee_phase10b_verdicts.v1",
+  "sessionId": "EE-S2-20261129",
+  "increment": "INC-EE-001",
+  "configurationIdentity": "EE-CONFIG-001",
+  "receiptSha256": "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7",
+  "executionCommit": "95d636710f674e2fee3f401469e5d07ee0bc4793",
+  "executionTree": "3cac72dd7946591c93d5984c0f9e89a571af3970",
+  "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evaluatorCommit": "95d636710f674e2fee3f401469e5d07ee0bc4793",
+  "requireFullRunSet": true,
+  "preliminaryHostVerdictsReproducedIdentically": true,
+  "adversarialMissingRunFailClosedVerified": true,
+  "overallAuditVerdict": "PASS_WITH_CAVEATS",
+  "auditorIdentity": "independent-de4sdv-verification-engineer",
+  "auditTimestampUtc": "2026-11-29T23:25:21Z",
+  "verdictSummary": {
+    "pass": 10,
+    "fail": 0,
+    "inconclusive": 0,
+    "error": 0
+  },
+  "verdicts": {
+    "VC-EE-001": {
+      "caseId": "VC-EE-001",
+      "requirementId": "REQ-EE-001",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 1,
+      "reasons": [
+        "single dual-route topology verified"
+      ]
+    },
+    "VC-EE-002": {
+      "caseId": "VC-EE-002",
+      "requirementId": "REQ-EE-002",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "all actuation commands originated on Eclipse S-CORE"
+      ]
+    },
+    "VC-EE-003": {
+      "caseId": "VC-EE-003",
+      "requirementId": "REQ-EE-003",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "strict route exclusivity and other-zone isolation verified"
+      ]
+    },
+    "VC-EE-004": {
+      "caseId": "VC-EE-004",
+      "requirementId": "REQ-EE-004",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "unaffected command stream delivered once, in order, unchanged"
+      ]
+    },
+    "VC-EE-005": {
+      "caseId": "VC-EE-005",
+      "requirementId": "REQ-EE-005",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 2,
+      "reasons": [
+        "all nominal commands carried within <= 50 ms on both routes"
+      ]
+    },
+    "VC-EE-006": {
+      "caseId": "VC-EE-006",
+      "requirementId": "REQ-EE-006",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "every valid pre-stop command applied at arrival"
+      ]
+    },
+    "VC-EE-007": {
+      "caseId": "VC-EE-007",
+      "requirementId": "REQ-EE-007",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 12,
+      "reasons": [
+        "detection parts passed verbatim by every transit element"
+      ]
+    },
+    "VC-EE-008": {
+      "caseId": "VC-EE-008",
+      "requirementId": "REQ-EE-008",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "only last valid applied commands emitted prior to stop response"
+      ]
+    },
+    "VC-EE-009": {
+      "caseId": "VC-EE-009",
+      "requirementId": "REQ-EE-009",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "stop response timing, deceleration, steering hold, and latch verified"
+      ]
+    },
+    "VC-EE-010": {
+      "caseId": "VC-EE-010",
+      "requirementId": "REQ-EE-010",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 17,
+      "reasons": [
+        "startup identity readback and reproducible configuration hashes verified"
+      ]
+    }
+  }
+}
