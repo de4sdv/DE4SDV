@@ -42,6 +42,8 @@ CHARTERS = {
                    "scoreMiddlewareCharter", "MW011", 17),
     "INC-EE-001": ("features/ee/ee_architecture_framing.sysml",
                    "eeArchitectureCharter", "EE001", 10),
+    "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml",
+                   "eeNetworkTimingCharter", "EE002", 1),
 }
 
 #: kernel stakeholder role -> the words a doc uses for it (singular; plurals contain it)

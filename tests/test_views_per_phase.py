@@ -46,6 +46,7 @@ CHARTERS = {
     "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml", "visualizationTraceObligations"),
     "INC-MW-011": ("features/middleware/middleware_score_framing.sysml", "scoreMiddlewareCharter"),
     "INC-EE-001": ("features/ee/ee_architecture_framing.sysml", "eeArchitectureCharter"),
+    "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml", "eeNetworkTimingCharter"),
 }
 
 #: package-name suffix -> the phases whose content the package holds

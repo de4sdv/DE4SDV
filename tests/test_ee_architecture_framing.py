@@ -898,11 +898,13 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
 #: the upstream record's intro, its phase 8 section and its last two sections, flat and whole; the intro names the
 #: readings of the record across framing, phase 8, and phase 10
 UPSTREAM_INTRO = (
-    "# E/E architecture: upstream provenance These are the public sources that the E/E architecture increment, "
-    "INC-EE-001, reads or uses in its System 2 bench: the framing for its gap on the zone controller route, phase 8 "
-    "for the transport of the command frame, and phase 10 for the System 2 verification bench. No upstream "
-    "implementation is vendored. Retained bounded verification evidence from the System 2 bench (`ee-s2-20261129`) is "
-    "recorded in [ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml); it is not "
+    "# E/E architecture: upstream provenance These are the public sources that the E/E architecture increments, "
+    "INC-EE-001 and INC-EE-002, read or use in their System 2 bench: the INC-EE-001 framing for its gap on the zone "
+    "controller route, phase 8 for the transport of the command frame, phase 10 for the INC-EE-001 System 2 "
+    "verification bench, and the INC-EE-002 framing for candidate System 2 testbed context. No upstream "
+    "implementation is vendored. Retained bounded verification evidence from the INC-EE-001 System 2 bench "
+    "(`ee-s2-20261129`) is recorded in "
+    "[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml); it is not "
     "operational validation, hardware timing, safety, or product-line admission."
 )
 UPSTREAM_FRAME_TRANSPORT = (
@@ -922,8 +924,13 @@ UPSTREAM_COMMAND_SOURCE = (
     "upstream code for it."
 )
 UPSTREAM_CONTACT = (
-    "DE4SDV has contacted no author of these sources and no upstream project about this increment. No "
-    "endorsement, review or rights clearance by them is asserted."
+    "DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE sources listed above about "
+    "INC-EE-001 or INC-EE-002. On 2026-11-30, the project owner wrote to the vxedge contact (`hello@vxedge.dev`) "
+    "describing DE4SDV's SysML v2-projected E/E architecture bench (`implementation/ee-architecture-bench/`) gated by "
+    "`vxedge 0.30.0 manifest validate`, noting the overlap between `INC-EE-002` (Ethernet timing and traffic shaping "
+    "under competing load, and later closed-loop driving) and the open problems listed on `vxedge.dev/collaborate/`, "
+    "and offering to compare notes asynchronously. This record states only what went out on that date and does not "
+    "follow replies. No endorsement, review or rights clearance by any upstream author or project is asserted."
 )
 
 
@@ -933,10 +940,11 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     assert [line[3:] for line in record.splitlines() if line.startswith("## ")] == [
         "Zone controller route", "Frame transport", "Command source", "Verification bench", "Upstream contact"]
     intro = _flat(record.split("\n## ", 1)[0])
-    for phrase in ("the framing for its gap on the zone controller route, phase 8 for the transport of the "
-                   "command frame, and phase 10 for the System 2 verification bench.",
+    for phrase in ("the INC-EE-001 framing for its gap on the zone controller route, phase 8 for the transport of the "
+                   "command frame, phase 10 for the INC-EE-001 System 2 verification bench, and the INC-EE-002 framing "
+                   "for candidate System 2 testbed context.",
                    "No upstream implementation is vendored.",
-                   "Retained bounded verification evidence from the System 2 bench (`ee-s2-20261129`)"):
+                   "Retained bounded verification evidence from the INC-EE-001 System 2 bench (`ee-s2-20261129`)"):
         assert phrase in intro, phrase
     assert intro == UPSTREAM_INTRO, "the intro is pinned whole"
     route = _record_section(record, "Zone controller route")
@@ -997,8 +1005,10 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     assert "This increment reads no further upstream code for it." in _flat(source)
     assert _flat(source) == UPSTREAM_COMMAND_SOURCE, "the command source section is pinned whole"
     contact = _flat(_record_section(record, "Upstream contact"))
-    assert contact.startswith("DE4SDV has contacted no author of these sources and no upstream project about this "
-                              "increment.")
+    assert contact.startswith(
+        "DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE sources listed above about "
+        "INC-EE-001 or INC-EE-002."
+    )
     assert contact == UPSTREAM_CONTACT, "the upstream contact section is pinned whole"
     exchange = re.compile(r"(?i)\bDE4SDV (?:has )?(?:confirmed|agreed|asked|told|informed|reported|"
                           r"discussed|opened|sent)\b")
