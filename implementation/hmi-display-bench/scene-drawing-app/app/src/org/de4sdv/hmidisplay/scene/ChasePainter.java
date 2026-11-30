@@ -56,6 +56,14 @@ public final class ChasePainter {
                     out.add(PaintOp.of(PaintOp.Type.TEXT, "tick-label").color(p.color()).text(p.text(), p.x(0),
                             p.y(0) + MIDDLE_TO_BASELINE * p.size(), p.size(), false).build());
                     break;
+                case LANE_POINT: {
+                    final double r = p.size();
+                    out.add(PaintOp.of(PaintOp.Type.FILL, "lane-point")
+                            .oval(p.x(0), p.y(0), r, r * 0.55)
+                            .color(p.color())
+                            .build());
+                    break;
+                }
                 case LANE: {
                     final int road = p.color();
                     ribbon(out, "lane", p, ChaseLayout.withAlpha(mix(road, palette.fog(), 0.85), 0.0),

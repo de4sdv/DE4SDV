@@ -11,13 +11,11 @@
 //   ground from 4.2 m left to 4.2 m right, 1 s px wide, its colour the grid's at 0.9 (1 - fog); a label sits 4 s px
 //   right of left -4.5 m, 12 s px, in the center colour at 0.7 (1 - fog). fog(a) = clamp((a - 20) / 140, 0, 0.8).
 //   Look marks of a nominal scale, never values of the scene.
-// - LANE, exactly when the scene has two lane points or more: the lane points sorted by their distance ahead and
-//   joined, with a lane of the nominal width LANE_WIDTH_M around them (render.js offsets: each point shifted by half
-//   the width along the local normal). Points: the fill's outline at 0.01 m up (left side forward, right side back),
-//   then the left line and the right line at 0.02 m up, each forward; size the lines' width 2.6 s px; colour the
-//   road's, accent the lines'; aux the rows of the near and the far end (yN, yF) for the fade.
-// - PATH, exactly when the scene has two path points or more: the same for the path points sorted by their distance
-//   ahead, PATH_WIDTH_M wide; size the edges' width 1.8 s px; colour the path's, accent its edges'.
+// - PATH, exactly when the scene has two path points or more: the path points sorted by their distance ahead,
+//   PATH_WIDTH_M wide; size the edges' width 1.8 s px; colour the path's, accent its edges'.
+// - LANE_POINT, one per lane point in the scene, sorted by distance ahead: projected onto the ground at its perceived
+//   position (0.02 m up), with perspective radius clamped to [1.4 s, 4.2 s] px and faded into fog; no nominal lane
+//   width or outer lane lines are fabricated around the centerline waypoints.
 // - OBJECT, one per object in range, far to near: a drawn car of one nominal size (CAR_LENGTH_M, CAR_WIDTH_M,
 //   CAR_HEIGHT_M), its rear centre at the object's position. Points: the rear centre on the ground, the box's top
 //   left and its bottom right (the box from the rear's bottom corners to the roof's far end, render.js car); size
@@ -34,8 +32,8 @@
 // - VIGNETTE: points (W / 2, 0.55 H); size its outer radius 0.85 H; aux its inner radius 0.35 H; colour its outer
 //   colour.
 // The scene gives the lane points, the path, the objects' positions and levels and the acted-on pair; the look adds
-// the lane's nominal width, the cars' nominal size, the own car, the ticks and the background. ChasePainter turns
-// this list into the paint operations of render.js.
+// the cars' nominal size, the own car, the ticks and the background (never fabricated side lane lines). ChasePainter
+// turns this list into the paint operations of render.js.
 package org.de4sdv.hmidisplay.scene;
 
 import java.util.ArrayList;
@@ -44,8 +42,10 @@ import java.util.List;
 
 final class ChaseLayout {
 
-    static final double LANE_WIDTH_M = 3.5;
     static final double PATH_WIDTH_M = 1.9;
+    static final double LANE_POINT_WORLD_RADIUS_M = 0.11;
+    static final double LANE_POINT_MIN_PX = 1.4;
+    static final double LANE_POINT_MAX_PX = 4.2;
     static final double CAR_LENGTH_M = SceneMapping.CHASE_CAR_LENGTH_M;
     static final double CAR_WIDTH_M = 1.86;
     static final double CAR_HEIGHT_M = 1.45;
@@ -100,15 +100,21 @@ final class ChaseLayout {
                         new double[] {lp[0] + 4.0 * s, lp[1]}, 0, a + " m", 12.0 * s));
             }
         }
-        final List<ScenePoint> lane = sorted(scene.lanePoints());
-        if (lane.size() > 1) {
-            out.add(ribbon(PrimitiveKind.LANE, lane, LANE_WIDTH_M, mapping, palette.road(), palette.roadEdge(),
-                    2.6 * s));
-        }
         final List<ScenePoint> path = sorted(scene.pathPoints());
         if (path.size() > 1) {
             out.add(ribbon(PrimitiveKind.PATH, path, PATH_WIDTH_M, mapping, palette.path(), palette.pathEdge(),
                     1.8 * s));
+        }
+        final List<ScenePoint> lane = sorted(scene.lanePoints());
+        for (ScenePoint pt : lane) {
+            final double[] proj = mapping.chaseProject(visualAhead(pt.ahead()), pt.left(), 0.02);
+            if (proj[2] <= 0.0) {
+                continue;
+            }
+            final double radius = Math.max(LANE_POINT_MIN_PX * s,
+                    Math.min(LANE_POINT_MAX_PX * s, LANE_POINT_WORLD_RADIUS_M * mapping.chaseFocalPx() / proj[2]));
+            final int color = withAlpha(palette.center(), 0.85 * (1.0 - fog(pt.ahead())));
+            out.add(new Primitive(PrimitiveKind.LANE_POINT, color, new double[] {proj[0], proj[1]}, 0, "", radius));
         }
         // the object the system acts on: the placed object in range nearest the scene's distance, within 0.6 m
         final Double distance = scene.actedOnObjectDistance();

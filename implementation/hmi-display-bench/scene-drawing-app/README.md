@@ -203,17 +203,15 @@ pinned by `ChaseLayoutTest`, `ChasePaletteTest` and the render test
 
 1. From the scene: its lane points, its path, its objects' positions and
    levels, and the distance and the speed of the object that the system
-   acts on. Nominal, the look's own: the lane's width of 3.5 m, the cars'
-   size, the own car, the distance ticks, the sky, the ground and the
-   vignette. It draws no vehicle speed, no warning symbol, no time and no
-   other lane than the candidate's own.
-2. The lane: the lane points, sorted by their distance ahead and joined,
-   are the lane's centre, as the candidate's lane points are its lane
-   waypoints down the middle of its lane (the stand-in scenes script
-   theirs the same way). Two lane lines run 1.75 m to either side of them,
-   along the local normal, with a faint fill between them that fades in
-   at the near end. The 3.5 m are nominal: the scene gives no lane width
-   and no lane edge. A scene with fewer than two lane points has no lane.
+   acts on. Nominal, the look's own: the cars' size, the own car, the
+   distance ticks, the sky, the ground and the vignette. It draws no
+   vehicle speed, no warning symbol, no time and no fabricated lane edges.
+2. The lane points: each perceived lane waypoint (`AutoSteer` centerline
+   point), sorted by its distance ahead, is drawn directly on the ground
+   at its perceived position as a subtle perspective-scaled dot fading
+   into the horizon fog. Because the driving system gives only centerline
+   waypoints and no lane width or lane markings, the chase look draws no
+   nominal side lane lines.
 3. The path: a ribbon 1.9 m wide along the path points, sorted by their
    distance ahead, translucent, with its edges, fading in at the near end
    and out towards its far end.
@@ -258,8 +256,9 @@ pinned by `ChaseLayoutTest`, `ChasePaletteTest` and the render test
 8. Distance ticks: faint lines across the ground at 10 m to 80 m, and
    labels "10 m" to "50 m" at left = -4.5 m, drawn before the lane and
    the path. They are a nominal scale of the look, never a value.
-9. Draw order: the sky and the ground, the ticks, the lane, the path, the
-   cars far to near, the bar, the label, the own car, the vignette.
+9. Draw order: the sky and the ground, the ticks, the path, the lane
+   points, the cars far to near, the bar, the label, the own car, the
+   vignette.
 
 ### The camera
 
