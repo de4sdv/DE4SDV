@@ -14,10 +14,10 @@ that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
 **Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
-Phase 3 capability classification and Phase 4 stakeholder needs, proposal.**
-No requirements, architecture, implementation, testbed run, hardware timing
-claim, safety claim, compliance claim or product-line admission exists in
-this slice.
+Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5
+requirements, proposal.** No architecture, implementation, testbed run,
+hardware timing claim, safety claim, compliance claim or product-line admission
+exists in this slice.
 
 ## Authoritative frame
 
@@ -30,9 +30,10 @@ this slice.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml):
   the Phase 3 empty feature-model delta and open scope decisions under
   ADR 0014, ADR 0023 and ADR 0026.
-- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml):
-  the Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`), planned
-  stakeholder reviews (`SC-EE-013` to `SC-EE-016`) and table views.
+- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml):
+  Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`) and planned
+  stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It also holds Phase 5
+  requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -84,7 +85,7 @@ loosen a budget or profile until the network meets it.
 | Defined competing background Ethernet traffic profiles sharing the Ethernet backbone alongside the driving command stream, including bulk burst and steady non-actuation flows across the backbone and non-actuation zone. | Upstream sensor data, such as CAN vehicle speed or perception streams, from ECUs to the central computer; candidate for a later increment. |
 | Ethernet traffic shaping and priority separation on the backbone (such as IEEE 802.1Qbv time-aware scheduling, IEEE 802.1Qav credit-based shaping or strict-priority queuing, selected in Phases 6 to 8) compared against an unshaped baseline under the same competing load. | Physical Ethernet PHY, hardware NIC offload, physical CAN bit timing, real microcontroller RTOS execution and hardware-in-the-loop latency calibration; candidate for a later increment. |
 | Time synchronization across the vehicle network nodes (such as IEEE 802.1AS / gPTP or bounded per-node clock-offset handling, selected in Phases 6 to 8) and explicit measurement of clock-offset and drift effects on command issue-time validity and end-to-end latency. | Any safety argument, ASIL allocation, freedom-from-interference proof (GAP-MW-029 / gapEESafetyPathArchitecture), compliance, type approval or certification claim. |
-| Measured pass or fail verdicts for at most ten requirements (end-to-end latency bound, jitter bound, competing-load isolation, clock-offset resilience, and preserved INC-EE-001 command-detection and 200 ms simulation-time stop-response properties) across both routes on a reproducible software testbed, bound to topology, shaping configuration, load profile, clock configuration and commit revision. | ECU diagnostics and over-the-air software updates through the zone controllers. |
+| Measured pass or fail verdicts for at most thirteen requirements across both routes on a reproducible software testbed. Verdicts cover end-to-end latency bound, jitter bound, competing-load isolation, clock-offset resilience, and preserved INC-EE-001 command-detection and 200 ms simulation-time stop-response properties. Each verdict binds to topology, shaping configuration, load profile, clock configuration and commit revision. | ECU diagnostics and over-the-air software updates through the zone controllers. |
 | | Cryptographic message authentication (SecOC/MACsec), key distribution and security hardening. |
 | | Fail-operational zone or backbone redundancy, zone-loss failover and vehicle sleep and wake power modes. |
 | | Multiple E/E topologies and governed product-line variability admission (ADR 0014 change control stays outside this increment). |
@@ -322,6 +323,142 @@ views, and the wording a need may not use. The Phase 4 gates check that each
 need has a statement, a stakeholder, a source, a rationale and a planned review.
 Review judges whether the needs are the right ones.
 
+## Requirements (Phase 5)
+
+The [requirements](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml)
+state what the timed zonal vehicle network shall do and how each obligation is
+verified. Each has one subject, the timed vehicle network, and derives from
+one Phase 4 need via `DerivesFromNeed`. Each carries one verification method
+and explicit success criteria. They derive from `NEED-EE-004` to `NEED-EE-007`
+and preserve `INC-EE-001` command-path properties (`REQ-EE-001` to
+`REQ-EE-010`, after `REQ-MW-006`, `REQ-DRIVING-028` and `REQ-DRIVING-039`).
+They stay within the framing scope cap of at most thirteen requirements. An
+owner decision of 2026-12-01 raised that proposal cap from ten so every
+obligation stays singular with clean Rule 5 isolation and separate verdicts.
+Every measured wall-clock delay, spread and clock-offset limit holds for the
+software testbed on its host kernel only. Those limits make no hardware timing,
+safety, freedom-from-interference, compliance or product-line admission claim.
+
+- `REQ-EE-011`: one four-node zonal topology holding the zone-controller route
+  and the direct route. It includes Ethernet traffic-shaping elements on the
+  Ethernet backbone and compute-node egress interfaces. It also includes node
+  clock-synchronization elements on each of the four compute nodes. From
+  `NEED-EE-004`, by inspection; a design constraint.
+- `REQ-EE-012`: driving commands taken only from the Eclipse S-CORE path. From
+  `NEED-EE-004`, by test; a design constraint.
+- `REQ-EE-013`: driving commands confined to the elements of the active route
+  and competing background traffic confined to the background path. From
+  `NEED-EE-004`, by test; a design constraint.
+- `REQ-EE-014`: each driving command unaffected by a fault carried once, in
+  order and unchanged from the command boundary interface to the actuation ECU.
+  Applies in shaped or direct-route runs, including `SC-EE-012`. From
+  `NEED-EE-004`, by test; functional.
+- `REQ-EE-015`: at least 80% of offered competing background traffic bytes
+  carried from the competing-load boundary interface across the background path
+  to the non-actuation boundary interface. Applies in every run without
+  Ethernet backbone link loss. From `NEED-EE-004`, by test; functional.
+- `REQ-EE-016`: carriage delay of each unaffected driving command, including
+  actuation check, within 20 ms of wall-clock time. Applies in runs without a
+  300 ms delay fault when traffic shaping is active or on the direct route.
+  From `NEED-EE-004`, by test; a performance requirement.
+- `REQ-EE-017`: nearest-rank 99th-percentile minus 50th-percentile carriage
+  delay within 5 ms of wall-clock time over at least 200 commands. Applies in
+  fault-free runs when traffic shaping is active or on the direct route. From
+  `NEED-EE-004`, by test; a performance requirement.
+- `REQ-EE-018`: node clock offset between each other compute node and the
+  central computer network node within 5 ms in magnitude of wall-clock time.
+  Applies in shaped or direct-route runs without link loss, a 300 ms delay
+  fault or clock-offset injection. From `NEED-EE-005`, by test; a performance
+  requirement.
+- `REQ-EE-019`: each valid driving command applied at the actuation ECU upon
+  arrival check without queued delay. Uses local-clock validity
+  [-5 ms, +100 ms] of simulation time. Applies until more than 200 ms of
+  simulation time pass without a valid driving command or the stop response
+  starts. From `NEED-EE-005`, by test; functional.
+- `REQ-EE-020`: each element passes on the issue time, sequence count and check
+  value of every driving command as received without computing any anew. From
+  `NEED-EE-006`, by analysis; a design constraint.
+- `REQ-EE-021`: until the stop response starts, the actuation ECU gives the
+  vehicle only the last valid driving command it applied. That output holds
+  its steering angle and acceleration. From `NEED-EE-006`, by test; functional.
+- `REQ-EE-022`: stop response onset at the actuation ECU later than 200 ms and
+  at most 300 ms of simulation time. Measured from last valid arrival or run
+  start once more than 200 ms pass with no valid driving command reaching
+  actuation. From `NEED-EE-006`, by test; functional.
+- `REQ-EE-023`: timed network identity recorded before taking the first driving
+  command of each run, separating source-reproducible file digests from
+  verbatim runtime settings. This enables judged run-set build parity across
+  paired `SC-EE-008` and `SC-EE-010` runs. From `NEED-EE-007`, by test;
+  functional.
+
+Eight Phase 5 decisions fix the scope cap, timing budgets, validity margins and
+testbed obligations recorded in the requirements and gap comments:
+
+- **Scope-cap expansion (2026-12-01):** raising the proposal cap from ten to
+  thirteen requirements keeps every obligation singular. It restores functional
+  command carriage (`REQ-EE-014`) across `SC-EE-012` and non-starved competing
+  background traffic carriage (`REQ-EE-015`, at least 80% of offered bytes). It
+  keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint under Rule 5
+  while `REQ-EE-013` path isolation remains source-neutral.
+- **Time-domain binding and clock epoch:** carriage delay (`REQ-EE-016`), delay
+  spread (`REQ-EE-017`) and node clock offset (`REQ-EE-018`) count in host
+  wall-clock time. Carriage delay covers receipt, check and output commit.
+  Command issue time, age validity (`REQ-EE-019`, `REQ-EE-021`) and
+  stop-response onset (`REQ-EE-022`) count in simulation time. System 2
+  advances simulation time at 1:1 with wall-clock time. It anchors the central
+  computer network node's local node clock to simulation time in every judged
+  run.
+- **Carriage delay, spread estimator and stream length:** `REQ-EE-016` tightens
+  the unloaded 50 ms share of `INC-EE-001` `REQ-EE-005` to a 20 ms wall-clock
+  ceiling. That ceiling also covers unaffected commands in `SC-EE-012` loss,
+  repetition, corruption and link-loss runs. `REQ-EE-017` sets a 5 ms
+  wall-clock nearest-rank 99th-minus-50th-percentile spread over at least 200
+  driving commands (`>= 20 s` at 10 Hz). That budget leaves 30 ms of headroom
+  below the 100 ms age bound and discounts up to two isolated non-PREEMPT_RT
+  host outliers. It fails on any unarrived command and pairs against unshaped
+  `SC-EE-010`.
+- **Distributed node clock-offset budget, drift and validity window:**
+  `REQ-EE-018` holds absolute node clock offset within 5 ms in magnitude of
+  wall-clock time throughout the run. That bound limits cumulative node clock
+  drift. It keeps worst-case observed age at 75 ms (`<= 100 ms`) and prevents
+  negative offsets up to `-5 ms` from causing false command exclusion. It also
+  keeps maximum consecutive command spacing at 170 ms of wall-clock time
+  (180 ms across a 10 ms offset swing, `< 200 ms` stop-response onset).
+- **Beyond-tolerance clock offsets and fault margins:** `SC-EE-011` holds
+  `+150 ms` and `-150 ms` clock offsets for the remainder of the run. Those
+  offsets stay clear of `[-5 ms, +100 ms]` even at maximum 70 ms transit delay.
+  They stay at least 50 ms past `+100 ms` and 75 ms below `-5 ms`. `REQ-EE-016`
+  guarantees at least 230 ms across a single loss or corruption in `SC-EE-012`,
+  and `SC-EE-012` holds delayed commands for 300 ms. Faults, clock offsets and
+  sustained `SC-EE-010` bursts act at least 500 ms before run end, with each
+  run ending 100 ms after the last command. That spacing ensures deterministic
+  stop-response onset later than 200 ms and at most 300 ms on every clock.
+- **Monotonic elapsed-absence timer:** the actuation ECU counts the `> 200 ms`
+  stop-response absence window on elapsed local time independent of
+  synchronized clock-offset steps. A clock-offset step therefore causes the
+  stop response only after more than 200 ms pass without a valid driving
+  command.
+- **Preserved `INC-EE-001` detection, soundness and stop response:**
+  `REQ-EE-020` preserves detection-part pass-through by analysis across
+  `SC-EE-010` to `SC-EE-012`. `REQ-EE-021` preserves output soundness (only
+  last valid command applied). `REQ-EE-022` preserves the 4 m/s² deceleration
+  and held-steering (or 0°) stop response after `REQ-DRIVING-020` to
+  `REQ-DRIVING-022` and `REQ-DRIVING-028`.
+- **Reviewer-question concerns and Rule 5 variability:** all five Phase 1
+  reviewer-question concerns map into Phase 5 requirements (`REQ-EE-011` to
+  `REQ-EE-022`). Only `REQ-EE-012` names the Eclipse S-CORE path, so Phase 9
+  links only `REQ-EE-012` to `eclipseSCORE`. The other twelve requirements stay
+  source-neutral and carry no feature link of their own.
+
+A comment about `gapEETimingBudgetsNotSet` records what Phase 5 fixes and what
+stays open for Phases 6 to 8 and the host readiness probe. A comment about
+`gapEETimingHostJitterAndPreemptRt` and `gapEETimingTestbedOrchestrationOpen`
+records what the criteria ask of System 2.
+`tests/test_ee_network_timing_requirements.py` pins the requirements,
+derivations, terms, gap comments and table view. The Phase 5 gates check that
+each requirement has a statement, one subject, a `DerivesFromNeed` link and one
+verification method. Review judges whether the requirements are the right ones.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -393,16 +530,18 @@ compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. Phase 3, the capability
-classification, records no feature-model delta, and review judges it: its one
+classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
-vacuous, with a prompt for review. The owner decided on 2026-11-30 to start
-`INC-EE-002` and frame it; Phase 4 is proposed in this slice, and Phase 5
-onward and any testbed readiness probe wait for a further decision of the
-owner. The next model obligation is **Phase 5**, requirements: deriving at
-most ten verifiable design-input requirements (`REQ-EE-011` onward) from the
-Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`) and from the
-`INC-EE-001` command-path properties, with explicit time-domain bindings,
-verification methods and success criteria.
+vacuous, with a prompt for review.
+
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 5 is
+proposed in this slice. Phase 6 onward and any testbed readiness probe wait for
+a further decision of the owner. The next model obligation is **Phase 6**,
+functional architecture (`DE4SDV_EENetworkTimingFunctionalArchitecture`). It
+breaks the timed zonal vehicle network into technology-independent
+`AllocatableFunction` usages, conceptual exchanges, process flow, modes and
+requirement allocations. It answers `eeCompetingLoadExchangeConcern` and
+`eeTimingClockBehaviorConcern`.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
@@ -417,11 +556,12 @@ tests/test_ee_network_timing_framing.py
 tests/test_ee_network_timing_operational_context.py
 tests/test_ee_network_timing_capability_classification.py
 tests/test_ee_network_timing_needs_requirements.py
+tests/test_ee_network_timing_requirements.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
 Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
-The framing, operational context, operational story, stakeholder needs and
-planned validation review views and their published diagrams come from that
-Syside run.
+The framing, operational context, operational story, stakeholder needs, planned
+validation review and requirements views and their published diagrams come from
+that Syside run.

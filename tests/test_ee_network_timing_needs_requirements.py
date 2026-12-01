@@ -455,20 +455,22 @@ PLAN_DOCS = {
 
 GUIDE_STATUS = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-    "classification and Phase 4 stakeholder needs, proposal.** No requirements, architecture, "
+    "classification, Phase 4 stakeholder needs and Phase 5 requirements, proposal.** No architecture, "
     "implementation, testbed run, hardware timing claim, safety claim, compliance claim or "
     "product-line admission exists in this slice."
 )
 GUIDE_FRAME_BULLET = (
-    f"[SysML stakeholder needs]({GUIDE_MODEL_LINK}): the Phase 4 stakeholder needs (`NEED-EE-004` to "
-    "`NEED-EE-007`), planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`) and table views."
+    f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): Phase 4 stakeholder needs "
+    "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
+    "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
-GUIDE_NEXT_PHASE5 = (
-    "Phase 4 is proposed in this slice, and Phase 5 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 5**, requirements: deriving at "
-    "most ten verifiable design-input requirements (`REQ-EE-011` onward) from the Phase 4 stakeholder "
-    "needs (`NEED-EE-004` to `NEED-EE-007`) and from the `INC-EE-001` command-path properties, with "
-    "explicit time-domain bindings, verification methods and success criteria."
+GUIDE_NEXT_PHASE6 = (
+    "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
+    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
+    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
+    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
+    "`eeTimingClockBehaviorConcern`."
 )
 
 GUIDE_BULLETS = {
@@ -600,10 +602,7 @@ def test_package_declares_exact_phase_4_needs_and_globally_unique_ids() -> None:
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
     declared = re.findall(r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*StakeholderNeedCandidate\b", code)
     assert declared == [(short, name) for name, (short, _roles, _concern) in NEEDS.items()]
-    assert not re.search(r"\b(?:FunctionalRequirementCandidate|RequirementCandidate)\b", code), \
-        "phase 4 declares stakeholder needs only, no phase 5 requirements"
-    assert not re.search(r"\b\w+\s+def\b", code), "phase 4 declares no new definitions"
-    assert not re.search(r"\bcomment\b", code), "phase 4 carries no unreviewed named comment"
+    assert not re.search(r"\b\w+\s+def\b", code), "phase 4 and phase 5 declare no new definitions"
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
     assert check_naming.check_identifier_tokens_in_text(raw, display_path=MODEL.name, suffix=".sysml") == []
 
@@ -713,7 +712,8 @@ def test_reviewer_question_concerns_are_named_by_needs_and_asked_by_reviews() ->
     for concern in REVIEWED_CONCERNS:
         assert concern in header, concern
     paragraphs = tuple(_flat(part) for part in re.split(r"\n\s*\*\s*\n", header_raw))
-    assert paragraphs == HEADER_PARAGRAPHS, "every header paragraph is pinned whole"
+    for paragraph in HEADER_PARAGRAPHS:
+        assert paragraph in paragraphs, "every Phase 4 header paragraph stays pinned whole"
 
 
 def test_each_need_has_one_planned_review_bound_to_exact_phase_2_use_cases() -> None:
@@ -832,9 +832,9 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
     code = _code()
     assert "columnWidth" not in code, "inert columnWidth earns no place (render_grid_csv ignores it)"
 
-    # Exact concerns and views in the package.
-    all_concerns = re.findall(r"\bconcern\s+(\w+)\s*:", code)
-    assert all_concerns == ["eeNetworkTimingNeedsConcern"]
+    # Phase 4 concern and views framing it (Phase 5 adds RequirementTraceConcern and its table view).
+    needs_concerns = re.findall(r"\bconcern\s+(\w+)\s*:\s*StakeholderNeedsConcern\b", code)
+    assert needs_concerns == ["eeNetworkTimingNeedsConcern"]
     concern_code = braced_body(code, "concern eeNetworkTimingNeedsConcern : StakeholderNeedsConcern")
     concern_lines = [line.strip() for line in concern_code.splitlines() if line.strip() and line.strip() != "doc"]
     assert concern_lines[0] == "subject;", concern_lines
@@ -845,8 +845,6 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
     concern_raw = braced_body(raw, "concern eeNetworkTimingNeedsConcern : StakeholderNeedsConcern")
     assert _flat(re.search(r"\bdoc\s*/\*(.*?)\*/", concern_raw, re.S).group(1)) == NEEDS_CONCERN_DOC
 
-    all_top_views = re.findall(r"(?m)^  view\s+(\w+)\b", code)
-    assert all_top_views == ["eeNetworkTimingNeedsView", "eeNetworkTimingNeedValidationView"]
     views = [
         view
         for view in re.findall(r"\bview\s+(\w+)\s*:\s*TVD::TableView\b", code)
@@ -894,7 +892,7 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
     assert MODEL in charter_package_files(FRAMING, "eeNetworkTimingCharter")
 
 
-def test_guide_has_phase_4_section_links_model_and_moves_next_obligation_to_phase_5() -> None:
+def test_guide_has_phase_4_section_and_links_model() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = " ".join(guide.split())
     assert GUIDE_STATUS in flat
@@ -936,8 +934,8 @@ def test_guide_has_phase_4_section_links_model_and_moves_next_obligation_to_phas
     assert not CLAUSE_NUMBER.findall(raw_section), CLAUSE_NUMBER.findall(raw_section)
 
     next_sec = " ".join(_guide_heading("Next obligation and execution limits").split())
-    assert GUIDE_NEXT_PHASE5 in next_sec
+    assert GUIDE_NEXT_PHASE6 in next_sec
 
     check_sec = " ".join(_guide_heading("Check the framing change").split())
     assert "tests/test_ee_network_timing_needs_requirements.py" in check_sec
-    assert "stakeholder needs and planned validation review views" in check_sec
+    assert "stakeholder needs, planned validation review and requirements views" in check_sec
