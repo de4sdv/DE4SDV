@@ -41,7 +41,7 @@ The first pilot is mostly System 2 work: it defines how DE4SDV represents and re
 
 ## Engineering question
 
-Can DE4SDV model an AEBS-oriented product-line increment in a way that preserves traceability from stakeholder concerns and regulatory constraints to feature classification, requirements, architecture decisions, verification intent, and evidence artifacts?
+Can DE4SDV model an AEBS-oriented product-line increment while preserving end-to-end traceability? Traceability must connect stakeholder concerns and regulatory constraints to feature classification, requirements, architecture decisions, verification intent, and evidence artifacts.
 
 ## Initial scope
 
@@ -131,7 +131,7 @@ This story is a modeling seed, not a complete regulatory test procedure.
 
 | ID | Need statement | Source/rationale |
 |---|---|---|
-| N-AEBS-001 | Road users and vehicle occupants need the SDV product line to provide a common AEBS capability that reduces forward collision risk under defined operating conditions across applicable member products. | AEBS pilot intent; regulatory alignment candidate. |
+| N-AEBS-001 | Road users and vehicle occupants need the SDV product line to provide a common AEBS capability across applicable member products. It must reduce forward collision risk under defined operating conditions. | AEBS pilot intent; regulatory alignment candidate. |
 | N-AEBS-002 | Systems engineers need AEBS behavior and boundaries to be described in reviewable model artifacts. | DE4SDV modeling workflow. |
 | N-AEBS-003 | Product-line engineers need AEBS applicability and variation choices to be explicit across member products. | Product-line governance. |
 | N-AEBS-004 | Verification engineers need AEBS requirements to trace to verification methods, acceptance criteria, scenarios, and evidence artifacts. | Continuous evidence baseline. |
@@ -216,12 +216,12 @@ methodologies/sysmod-sysmlv2/pilots/aebs-increment-framing.yaml
 textual-notation-of-model/packages/features/aebs/aebs_increment_framing.sysml
 ```
 
-It fixes the selected/deferred viewpoint subsets, first-slice scope, feature/common-capability hypotheses, VSS usage policy, V&V policy, assumptions, gaps, next increments, and acceptance criteria before operational modeling starts.
+Before operational modeling starts, it fixes the selected/deferred viewpoint subsets, first-slice scope, feature/common-capability hypotheses, VSS usage policy, and V&V policy. It also fixes assumptions, gaps, next increments, and acceptance criteria.
 
 Recommended next increment after that framing baseline:
 
 1. create the structured operational context and reviewer-facing operational story,
-2. create AEBS traceability YAML using the basic ontology terms,
+2. create AEBS traceability YAML using the basic ontology terms (historical plan; trace links now live in SysML),
 3. register candidate AEBS terms and source references,
 4. add requirement-quality and V&V planning attributes,
 5. only then add SysML v2 context/requirements artifacts with validation evidence.

@@ -138,9 +138,9 @@ The exchanged item definitions have different contract maturity. Three remain in
 Two inherited types contain attributes but remain insufficient for the responsibilities assigned here:
 
 - `VehicleMotionState` carries speed and longitudinal acceleration, but path prediction still lacks heading/curvature or an explicit straight-line assumption, pose/frame, timestamp and validity semantics;
-- `ForwardTargetState` carries distance and time gap, but path-relative target processing still lacks lateral position or an explicit in-path assumption, target identity/extent, frame, timestamp and validity semantics.
+- `ForwardTargetState` carries distance and time gap. However, path-relative target processing still lacks lateral position or an explicit in-path assumption, target identity/extent, frame, timestamp, and validity semantics.
 
-An item definition with only documentation is valid as a named type, but it is not a complete interface schema. Attribute-bearing types are likewise not automatically adequate for every downstream responsibility. These definitions establish candidate logical boundaries without inventing physical/software schemas; their missing semantic content must be resolved before the affected interfaces can become a physical-realization baseline.
+An item definition with only documentation is valid as a named type, but it is not a complete interface schema. Attribute-bearing types are likewise not automatically adequate for every downstream responsibility. These definitions establish candidate logical boundaries without inventing physical/software schemas. Their missing semantic content must be resolved before the affected interfaces can become a physical-realization baseline.
 
 ### Boundary outputs
 
@@ -279,7 +279,7 @@ Run the complete observation-to-braking chain in repeatable scenarios. Record so
 
 The three SAF-aligned views have distinct membership:
 
-- the structure view exposes the conceptual system and nine component usages; the tree renderer may list their ports, but this decomposition view does not render bind or flow edges;
+- the structure view exposes the conceptual system and nine component usages. The tree renderer may list their ports, but this decomposition view does not render `bind` or `flow` edges;
 - the internal-exchange view selects direct members of the logical-system context, including ports, boundary bindings, and internal flows;
 - the functional-mapping view exposes ten named allocation usages.
 
@@ -303,5 +303,5 @@ The current tree renderer is not relationship-complete: it may display ports wit
 
 - Public repository checks: passed on the PR branch.
 - Local SysML validation: not run by DE4SDV policy.
-- Privileged SysML validation: attempted, but the configured Syside license expired before the model could be evaluated.
-- Semantic review: two independent static reviews identified and drove corrections to the logical request type, boundary delegation, state ownership, emergency arbitration path, exchange inventory, and view membership.
+- Privileged SysML validation (at PR time): attempted, but the configured Syside license expired before the model could be evaluated.
+- Semantic review: two independent static reviews identified issues across the slice. They drove corrections to the logical request type, boundary delegation, state ownership, emergency arbitration path, exchange inventory, and view membership.

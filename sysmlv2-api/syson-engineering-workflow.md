@@ -33,8 +33,8 @@ The SysON v2026.5.0 documentation and source indicate:
 
 Consequence: SysON should not yet be treated as a direct replacement for the OMG
 SysML v2 API Services repository. The GraphQL/Sirius API is a SysON-specific
-automation surface used only because SysON's standard SysML v2 REST API
-round-trip is not ready enough for the DE4SDV workflow.
+automation surface. DE4SDV uses it only because SysON's standard SysML v2 REST
+API round-trip is not ready enough for the workflow.
 
 The bridge for DE4SDV should initially be file/GraphQL based:
 
@@ -48,9 +48,10 @@ GitHub reviewed .sysml snapshot
   -> import/update live SysML v2 API repository when the exported model is accepted
 ```
 
-This is not automatic live synchronization. A change made inside SysON is pilot
-state until it is exported, validated, committed through a GitHub pull request,
-and then imported/synced into the live SysML v2 API repository.
+This is not automatic live synchronization. A change made inside SysON stays
+pilot state until it is exported, validated, and committed through a GitHub
+pull request. It is then imported or synced into the live SysML v2 API
+repository.
 
 ## Local pilot stack
 

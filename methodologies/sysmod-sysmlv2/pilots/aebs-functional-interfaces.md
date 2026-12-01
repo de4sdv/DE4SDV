@@ -23,7 +23,7 @@ INC-AEBS-005 introduces:
 
 The port definitions and functional chain are added to the existing `aebs_functional_architecture.sysml` file inside the `FunctionalBehavior` package, not in a separate file. SysIDE does not support cross-file sibling package imports within the same `DE4SDV` namespace.
 
-Port-to-action bindings use the `perform` block parameter binding pattern from the SysML v2 Pilot Implementation corpus: inside a `perform` body, bind performed action parameters to port items using `=` assignment.
+Port-to-action bindings use the `perform` block parameter binding pattern from the SysML v2 Pilot Implementation corpus. Inside a `perform` body, bind performed action parameters to port items using `=` assignment.
 
 ```sysml
 perform vehicleTargetAEBSFunctionalFlow : VehicleTargetAEBSFunctionalFlow {

@@ -7,12 +7,11 @@ evolution work. This page is the **catalog** of reusable processes by system
 layer. It tells you which process exists, what it does, and where it lives in
 the repository.
 
-For the **logical sequence of work** — the order in which these processes are
-exercised inside a modeling increment — see
-[`methodologies/sysmod-sysmlv2/process-mapping.md`](../../methodologies/sysmod-sysmlv2/process-mapping.md),
-which defines the 12-phase increment workflow, feedback loops, and the
-viewpoint flow per phase. For the repeatable contribution pattern (entry
-criteria, sizes, review questions), see
+See [`methodologies/sysmod-sysmlv2/process-mapping.md`](../../methodologies/sysmod-sysmlv2/process-mapping.md)
+for the **logical sequence of work**, which is the order of these processes
+inside a modeling increment. That guide defines the 12-phase increment workflow,
+feedback loops, and the viewpoint flow per phase. For the repeatable
+contribution pattern (entry criteria, sizes, review questions), see
 [`methodologies/sysmod-sysmlv2/increment-workflow.md`](../../methodologies/sysmod-sysmlv2/increment-workflow.md).
 
 ## System 1-facing processes
@@ -22,7 +21,7 @@ configured variants (System 1).
 
 | Process | What it does | Where it lives |
 |---|---|---|
-| Feature modeling | Define the variability of the product line: record a feature candidate for each characteristic that distinguishes member products; core elements are common by default and get no record (feature/common-capability rule) | `model-based-product-line-engineering/feature-models/`; SysML: `packages/methods/de4sdv/de4sdv_product_line.sysml` |
+| Feature modeling | Define product-line variability and record a feature candidate for each characteristic that distinguishes member products. Core elements are common by default and get no record (feature/common-capability rule). | `model-based-product-line-engineering/feature-models/`; SysML: `packages/methods/de4sdv/de4sdv_product_line.sysml` |
 | Feature configuration | Select features for a member product and record the configuration | `model-based-product-line-engineering/feature-configurations/` |
 | Product-model assembly | Assemble variant-specific product models from shared assets and configuration decisions | `model-based-product-line-engineering/product-models/` |
 | Architecture definition | Define functional, logical, and physical/software architecture with variation points | SysML: `textual-notation-of-model/packages/` (features, architecture) |
@@ -68,8 +67,8 @@ These processes evolve DE4SDV itself as an open innovation ecosystem
 
 Processes from different layers interact. When adding or changing a process,
 state whether it primarily affects System 1, System 2, System 3, or a
-traceable cross-layer interaction, and make the interaction explicit rather
-than implied.
+traceable cross-layer interaction. Make any cross-layer interaction explicit
+rather than implied.
 
 Examples of cross-layer interactions:
 
@@ -82,8 +81,8 @@ Examples of cross-layer interactions:
 
 ## Realization-readiness feedback control
 
-A realization-readiness probe is a cross-phase System 2 control used when a
-physical/software realization depends on an enabling system such as a build
+A realization-readiness probe is a cross-phase System 2 control. Use it when a
+physical/software realization depends on an enabling system, such as a build
 host, toolchain, hypervisor, runtime, simulator, or verification environment.
 It is not a new lifecycle phase.
 
@@ -91,9 +90,9 @@ The probe happens before expensive source synchronization, build, deployment,
 or evidence execution. It answers whether a candidate enabling system can
 build, deploy, execute, or verify the selected realization under its stated
 capability envelope. A probe record identifies the realization question,
-candidate enabling system, required capabilities, retained evidence and
-observations, affected model elements, and the disposition (proceed,
-re-scope, or defer).
+candidate enabling system, required capabilities, and retained evidence and
+observations. It also names affected model elements and the disposition
+(proceed, re-scope, or defer).
 
 Do not promote enabling-system readiness into product interoperability,
 safety, certification, or production-readiness evidence without the

@@ -8,7 +8,7 @@
 
 ## Decision requested
 
-Decide whether a pinned Autoware AEB package is an adequate candidate for a simulation-first pilot, with its incomplete logical coverage and two source blockers retained explicitly.
+Decide whether a pinned Autoware AEB package is an adequate candidate for a simulation-first pilot. Retain its incomplete logical coverage and two source blockers explicitly.
 
 This increment combines source-to-architecture control artifacts with a SysML
 physical-software realization and SAF physical-domain views. It is **not**
