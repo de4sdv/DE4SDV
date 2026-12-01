@@ -1,18 +1,19 @@
 # E/E Architecture Bench (`INC-EE-001`)
 
-**Status: Phase 11 baselined (`BL-EE-001-P11`, 2026-11-30) — bounded
-virtual-vehicle verification evidence retained for `EE-CONFIG-001` at commit
-`95d63671` (`ee-s2-20261129`, 10/10 `pass`); retains the zonal topology as a
-candidate and does not admit it as the reference vehicle network of the
-product line, nor make any operational validation, hardware timing, safety,
-compliance, or product-line member admission claim.**
+**Status: Phase 11 baselined (`BL-EE-001-P11`, 2026-11-30).** Bounded
+virtual-vehicle verification evidence is retained for `EE-CONFIG-001` at commit
+`95d63671` (`ee-s2-20261129`, 10/10 `pass`). This baseline retains the zonal
+topology as a candidate and does not admit it as the product-line reference
+vehicle network. It makes no operational validation, hardware timing, safety,
+compliance, or product-line member admission claim.
+
 This directory holds the Phase 10b bench implementation, wire contracts,
 17-run campaign orchestrator, `VC-EE-001`..`VC-EE-010` evaluators, and
 retained machine-readable evidence
 ([evidence/ee-s2-20261129](evidence/ee-s2-20261129/README.md)) for
 `INC-EE-001` (`EE-CONFIG-001`). Offline C++20 and pytest suites verify the
 node logic cores, HAL interfaces, payload parity with `INC-DRIVING-002`,
-pure-SysML projection contracts, and evaluator failure modes; live 4-container
+pure-SysML projection contracts, and evaluator failure modes. Live 4-container
 campaign `ee-s2-20261129` executed all 17 Phase 5 runs against merged commit
 `95d63671` and passed independent V&V audit.
 
@@ -45,10 +46,10 @@ materialize ephemeral `vxedge` YAML (`vehicle.yaml`, `parts.yaml`), S-CORE
 
 | Path | Role |
 |---|---|
-| `contracts/include/de4sdv/ee_bench/` | 24-byte `DrivingCommandEventPayload` + IEEE 802.3 CRC32 (byte-exact parity with `INC-DRIVING-002`), 44-byte IEEE 1722 NTSCF/ACF_CAN framing, startup node-identity readback protocol (`REQ-EE-010`), and Phase 8 local node-level HAL abstract interfaces (`EECentralNetworkHAL`, `EEZoneNetworkHAL`, `EEActuationNetworkHAL`, `EEActuationOutputHAL`). |
-| `nodes/` | Portable C++20 logic cores (`EENetworkIdentityRecorderService`, `EENetworkGatewayService`, `EEZoneGatewayFirmware`, `EEActuationControlFirmware`), Linux SocketCAN FD + UDP IEEE 1722 HAL adapters, Eclipse S-CORE `mw::com` (`score_communication` 0.6.0, service 7411) daemons, and C++20 mock-HAL unit tests. |
+| `contracts/include/de4sdv/ee_bench/` | 24-byte `DrivingCommandEventPayload` with IEEE 802.3 CRC32 (byte-exact parity with `INC-DRIVING-002`), plus 44-byte IEEE 1722 NTSCF/ACF_CAN framing. Also defines startup node-identity readback protocol (`REQ-EE-010`). Defines Phase 8 local node-level HAL abstract interfaces (`EECentralNetworkHAL`, `EEZoneNetworkHAL`, `EEActuationNetworkHAL`, `EEActuationOutputHAL`). |
+| `nodes/` | Portable C++20 logic cores (`EENetworkIdentityRecorderService`, `EENetworkGatewayService`, `EEZoneGatewayFirmware`, `EEActuationControlFirmware`) and C++20 mock-HAL unit tests. Also holds Linux SocketCAN FD + UDP IEEE 1722 HAL adapters and Eclipse S-CORE `mw::com` (`score_communication` 0.6.0, service 7411) daemons. |
 | `BUILD.bazel` | Bazel targets for the Eclipse S-CORE Communication v0.6.0 overlay workspace on an x86_64 Linux bench host. |
-| `runner/` | SHA-256-verified S1 `actuationAdapter.jsonl` stream extractor (`s1_stream.py`, preserving IEEE 754 `-0.0f` sign bit), complete 17-run `SC-EE-001`..`SC-EE-004` fault schedule covering every link of both routes (`fault_schedule.py`), pure FIFO link-fault and Ethernet/IEEE 1722 packet helpers (`wire_faults.py`), Layer-2 Ethernet backbone switch helper (`backbone_switch_helper.py`), live 4-container execution engine (`live_container_campaign.py`), `-c opt` Linux Bazel build & `vxedge manifest validate` preflight script (`build_linux_nodes.sh`), placeholder `hosts.env`, and CLI entrypoint (`run_ee_campaign.py`). |
+| `runner/` | SHA-256-verified S1 `actuationAdapter.jsonl` stream extractor (`s1_stream.py`, preserving IEEE 754 `-0.0f` sign bit). Complete 17-run `SC-EE-001`..`SC-EE-004` fault schedule covering every link of both routes (`fault_schedule.py`). Pure FIFO link-fault and Ethernet/IEEE 1722 packet helpers (`wire_faults.py`), plus Layer-2 Ethernet backbone switch helper (`backbone_switch_helper.py`). Live 4-container execution engine (`live_container_campaign.py`) and `-c opt` Linux Bazel build and `vxedge manifest validate` preflight script (`build_linux_nodes.sh`). Also includes placeholder `hosts.env` and CLI entrypoint (`run_ee_campaign.py`). |
 | `evaluators/` | Fail-closed Python evaluators for `VC-EE-001`..`VC-EE-010` projecting outcome vocabulary, verdict map, topology, and case-to-requirement mapping directly from SysML in memory. |
 | `tests/` | Offline unit, contract, and pure-SysML projection tests registered in `tools/run_bench_unit_tests.py`. |
 

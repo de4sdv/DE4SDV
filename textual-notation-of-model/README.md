@@ -4,17 +4,15 @@ SysML v2 and related model assets. Keep examples small and traceable.
 
 ## Method alignment
 
-DE4SDV SysML v2 artifacts should align with the methodology guidance in
-[`../methodologies/sysmod-sysmlv2/`](../methodologies/sysmod-sysmlv2/). The
-current adoption step documents the upstream SYSMOD SysML v2 reference and
-tailoring approach; future increments may add local packages such as a DE4SDV
-tailoring package and context model.
+DE4SDV SysML v2 artifacts align with [`../methodologies/sysmod-sysmlv2/`](../methodologies/sysmod-sysmlv2/).
+The packages under `packages/methods/de4sdv/` already tailor that SYSMOD reference
+for DE4SDV context, stakeholders, product lines, concerns, and viewpoints.
 
 ## Method packages
 
 DE4SDV method packages reuse external method patterns selectively. They are not
-full implementations of upstream methods; each package should state the source
-pattern it adapts and the DE4SDV-specific tailoring.
+full implementations of upstream methods. Each package states the source pattern
+it adapts and the DE4SDV-specific tailoring.
 
 - [`packages/methods/de4sdv/de4sdv_method_context.sysml`](packages/methods/de4sdv/de4sdv_method_context.sysml)
   adapts the SYSMOD/SysML v2 problem-statement pattern for DE4SDV. It defines a
@@ -42,16 +40,28 @@ pattern it adapts and the DE4SDV-specific tailoring.
   product-line classification, and regulatory scope without compliance claim.
 - [`packages/methods/saf/SAF_Viewpoints.sysml`](packages/methods/saf/SAF_Viewpoints.sysml)
   defines the SAF viewpoint kernel as the top-level `SAF_Viewpoints` package.
-  It contains GfSE SAF viewpoint and concern definitions that DE4SDV has
-  actually used in the AEBS pilot, with names matching the published SAF
-  documentation. New SAF viewpoints are added incrementally as DE4SDV
-  increments need them.
+  It contains GfSE SAF viewpoint and concern definitions used across DE4SDV
+  feature and architecture increments, matching published SAF names.
+  Contributors add new SAF viewpoints incrementally as DE4SDV increments need
+  them.
 
-Feature packages should import from both packages, select the relevant
-`viewpoint def` elements, then add feature-specific concern usages inside
-the feature package and view-local viewpoint usages inside concrete views.
-Reusable `view def` elements are deferred until DE4SDV has cross-feature
-view construction recipes with real filters/rendering/composition logic.
+Additional files under [`packages/methods/de4sdv/`](packages/methods/de4sdv/)
+define the increment workflow, method process, conformance, and SYSMOD adapter
+(`de4sdv_increment_workflow.sysml`, `de4sdv_method_process.sysml`,
+`de4sdv_method_conformance.sysml`, `de4sdv_sysmod_adapter.sysml`). That folder
+also defines ontology rules, product-line derivation, and trace vocabulary
+(`de4sdv_ontology_validation_rules.sysml`,
+`de4sdv_product_line_derivation.sysml`, `de4sdv_trace_vocabulary.sysml`). Shared
+platform packages live under [`packages/architecture/`](packages/architecture/),
+and feature increment packages live under
+[`packages/features/`](packages/features/) (`aebs`, `driving`, `ee`, `hmi`,
+`middleware`, `odd`).
+
+Feature packages import from both packages and select the relevant
+`viewpoint def` elements. Each feature package adds feature-specific concern
+usages and view-local viewpoint usages inside concrete views. DE4SDV defers
+reusable `view def` elements until cross-feature view construction recipes add
+filters, rendering, and composition logic.
 
 ## Context modeling scope
 
@@ -62,19 +72,22 @@ Future context models should preserve the ASELCM-aligned DE4SDV scope:
 - System 2: DE4SDV life-cycle engineering and assurance system.
 - System 3: DE4SDV open innovation ecosystem.
 
-A later small example may add
-`textual-notation-of-model/context/de4sdv_aselcm_context.sysml` to capture this
-framing in SysML v2 textual notation.
+The planned `textual-notation-of-model/context/de4sdv_aselcm_context.sysml`
+file does not exist yet. The context spike model lives in
+[`snapshots/de4sdv-context-spike.sysml`](snapshots/de4sdv-context-spike.sysml),
+and shared entities live in
+[`packages/methods/de4sdv/de4sdv_operational_context.sysml`](packages/methods/de4sdv/de4sdv_operational_context.sysml).
 
 ## Live repository and generated views
 
-DE4SDV is piloting a SysML v2 API repository as the live model store. Eclipse
-SysON is the preferred GUI tool for the initial graphical modeling path.
-GitHub remains the reviewed publication baseline for textual snapshots,
-generated views, documentation, and validation evidence.
+GitHub holds the reviewed publication baseline for textual SysML models,
+generated views, documentation, and validation evidence. A read-only public
+SysML v2 API serves validated baseline imports (`ADR 0011`, `ADR 0013`).
+Eclipse SysON remains the pilot GUI tool, while package views render into
+`packages/**/diagrams/` and `packages/**/VIEWS.md`.
 
-The initial pilot views are bootstrap placeholders until the SysML v2 API
-repository, SysON editing path, and view renderer/exporter are connected:
+The two views under `views/` remain manual SysON spike export placeholders
+(`status: syson-spike-exported`) without automated SysON sync:
 
 ### System context
 
@@ -120,15 +133,15 @@ python -m pip install sysand==0.1.0
 sysand sync
 ```
 
-The privileged workflow validates the textual model, renders topology and
-behavior diagrams, exports grid views as CSV, and generates reviewer-facing
-SVG tables/matrices from those CSV files. The SysML view and SysIDE CSV remain
-the semantic source; `scripts/render_grid_csv.py` only formats the exported
-grid.
+The privileged workflow validates the textual model and renders topology and
+behavior diagrams. It also exports grid views as CSV and generates
+reviewer-facing SVG tables and matrices from those CSV files. The SysML view
+and SysIDE CSV remain the semantic source; `scripts/render_grid_csv.py` only
+formats the exported grid.
 
-Local SysML validation with Sensmetry SysIDE/SysML tooling may still be useful
-for a maintainer on a supported host, but Hermes should not run local SysML
-validation unless explicitly asked.
+A maintainer can still run local SysML validation with Sensmetry SysIDE/SysML
+tooling on a supported host. Agents must not run local SysML validation unless
+explicitly asked.
 
 ## Libraries
 
@@ -138,5 +151,5 @@ validation unless explicitly asked.
   instead of copying the VSS unit and quantity YAML definitions. The adjacent
   `DE4SDV_VSS_Extensions` package contains DE4SDV candidate extension signals
   for reviewed gaps such as AEBS-specific override, command, failure, and
-  evidence-event semantics; keep those separate from the generated upstream
-  snapshot until they are reviewed and, where appropriate, proposed upstream.
+  evidence-event semantics. Keep those candidate signals separate from the
+  generated upstream snapshot until reviewers assess and propose them upstream.

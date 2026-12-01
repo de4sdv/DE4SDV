@@ -1,9 +1,8 @@
 # AEBS Visualization Contract — INC-AEBS-010
 
-Status: proposed (pending plan Tasks 3–7 implementation and runtime review)
+Status: implemented and evidenced (INC-AEBS-010 Phases 0–10; Phase 11 baseline pending)
 Owner: implementation/aebs-aaos-sdv-visualization-bench
 Authority: SysML packages under `textual-notation-of-model/packages/features/aebs/`
-Related plan: `.hermes/plans/2026-08-30_143728-aebs-human-centered-linkedin-visualization.md`
 
 ## 1. Purpose
 
@@ -48,9 +47,9 @@ explainable in one sentence to a non-engineer.
   the vehicle; replaced by the labeled boundary line);
 - renderer rule `rss_distance < 15 m → red` (a display threshold that competed
   with the reducer's intervention transition);
-- closest-point distance pill and RSS reference line (the former was Euclidean
-  range from `base_link` to one cloud point; the latter is compared by native
-  Autoware against a different path-longitudinal front-clearance quantity);
+- closest-point distance pill and RSS reference line. The pill showed Euclidean
+  range from `base_link` to one cloud point. Native Autoware compares the RSS
+  line against a different path-longitudinal front-clearance quantity;
 - radar terminology in user-facing strings.
 
 ## 4. State-to-color mapping (single authority: the reducer)
@@ -69,8 +68,8 @@ explainable in one sentence to a non-engineer.
 Rules:
 
 - Color is never the only cue; icon + text always accompany it.
-- `STALE`/`INVALID`/`UNAVAILABLE`/`RESTORED` are **health overlays**, shown in
-  the health chip and by graying the scene; they are not AEBS operational
+- `STALE`, `INVALID`, `UNAVAILABLE`, and `RESTORED` are **health overlays** shown
+  in the health chip and by graying the scene. They are not AEBS operational
   states and must not appear in the four-stage progression panel.
 - The progression panel highlights exactly one stage, taken from the reducer
   disposition via the mapping in §4 of the plan (lifecycle/intervention/
@@ -108,19 +107,18 @@ Read-only engineering visualization · issues no vehicle commands
 ```
 
 - Both lines must remain readable at 1080×600 and at LinkedIn feed width.
-  The ribbon names the layers and boundaries a reader needs to place the frame:
-  Autoware (the application on the Linux host), S-CORE (the vehicle middleware),
-  the SDV Core VM, the SDV Gateway, and the IVI app. The guest operating system
-  is not spelled out — the IVI app runs in the AAOS SDV guest — because the line
-  is a provenance summary, not a stack listing.
+  The ribbon names the layers and boundaries a reader needs to place the frame.
+  It lists Autoware (the application on the Linux host), S-CORE (the vehicle
+  middleware), the SDV Core VM, the SDV Gateway, and the IVI app. The guest
+  operating system is not spelled out, though the IVI app runs in the AAOS SDV
+  guest. The line is a provenance summary, not a stack listing.
 - "SIMULATED" must remain visible in every public frame.
-- The ribbon summarises a path, it is not a component inventory: the frame
-  assembler, the S-CORE adapter, `gatewayd`/`someipd`, the SOME/IP broker, the
-  Data Tunnel, the IVI frame relay and the AEBS ingress are deliberately not
-  named. Naming `ROS BRIDGE` here was correct for INC-AEBS-010 and wrong from
-  INC-MW-011 on: that component no longer exists, and the frames reach the HMI
-  through S-CORE. Any change to this line is a change to the member's public
-  provenance claim, not a cosmetic edit.
+- The ribbon summarises a path, not a component inventory. It deliberately omits
+  the frame assembler, S-CORE adapter, `gatewayd`/`someipd`, SOME/IP broker,
+  Data Tunnel, IVI frame relay, and AEBS ingress. Naming `ROS BRIDGE` here was
+  correct for `INC-AEBS-010`, but wrong from `INC-MW-011` on. That component no
+  longer exists, and frames reach the HMI through S-CORE. Any change to this
+  line is a change to the member's public provenance claim, not a cosmetic edit.
 - No physical LiDAR/camera detection-performance claim, no radar claim, no
   certification/compliance implication, no statement that the app is a safety
   authority.
@@ -195,26 +193,26 @@ the bridge's `target_range`:
   object braking contribution + longitudinal margin. Native collision logic
   compares `ObjectData.distance_to_object <= rss_distance`.
 - The diagnostic `Distance` and `RSS` values are the native comparable pair,
-  but they are collision-data diagnostics with retention behavior and are not
-  carried as an aligned pair by schema 1.1.
+  but they are collision-data diagnostics with retention behavior. Schema 1.1
+  does not carry them as an aligned pair.
 
 Additional native semantics confirmed by the pinned-commit audit and relevant
 to the observed RELEASED presentation:
 
-- `~/debug/rss_distance` is published **only inside `hasCollision()`** and is
-  a signed float32 (it can legitimately go negative for fast receding
-  objects; the bridge clamps negatives to 0). It is not published when AEB is
-  inactive, the ego is stationary, no candidate exists, or speed estimation
-  fails — absence of messages is not "no object", and the last value lingers.
-- Release on the bench is **purely temporal**: the native collision record is
-  retained for `collision_keeping_sec` (3.0 s, measured from the object
-  stamp) and the diagnostic flips to `OK "[AEB]: No Collision"` on expiry
-  with no re-evaluation of distance or object presence. The DE4SDV
-  coordinator additionally latches `braking_latched` until verified standstill
-  and then reports `released_verified_stop`. A viewer can therefore observe
-  RELEASED while the obstacle remains physically present — this is correct
-  latched behaviour, not a distance contradiction, and displaying a distance
-  pair during that window would still mislead.
+- `~/debug/rss_distance` is published **only inside `hasCollision()`** as a
+  signed float32. It can legitimately go negative for fast receding objects, and
+  the bridge clamps negatives to 0. It is not published when AEB is inactive,
+  the ego is stationary, no candidate exists, or speed estimation fails. In those
+  cases, absence of messages is not "no object", and the last value lingers.
+- Release on the bench is **purely temporal**. The native collision record is
+  retained for `collision_keeping_sec` (3.0 s, measured from the object stamp).
+  On expiry, the diagnostic flips to `OK "[AEB]: No Collision"` with no
+  re-evaluation of distance or object presence. The DE4SDV coordinator
+  additionally latches `braking_latched` until verified standstill and then
+  reports `released_verified_stop`. A viewer can therefore observe RELEASED
+  while the obstacle remains physically present. This is correct latched
+  behaviour, not a distance contradiction. Displaying a distance pair during
+  that window would still mislead.
 
 The frame assembler samples the latest independently received cloud, RSS,
 odometry, diagnostic, and coordinator values at 10 Hz. It preserves scalar
@@ -224,61 +222,60 @@ must not be presented as a comparable pair. Both remain in the wire/evidence
 record for traceability; neither appears as public decision-distance geometry
 or text.
 
-Corroborated by the end-to-end data audit of the final-hmi-v20 evidence: the
-displayed `target_range` decayed 11.38 → 0.002 m while the ego re-accelerated
-into the (still present) fixture target after RELEASED, with the sampled
-`rss_distance` rising to 15.42 m — and `de4sdv_braking_request` held
-`active=true` through seq 2731 under `released_verified_stop` because the
-coordinator's sample-hold keeps the last braking sample while nominal control
-is republished. Every displayed value was individually correct; the
-presentation as a comparable pair was the defect, which this contract and the
-public HMI now prohibit.
+The end-to-end data audit of the `final-hmi-v20` evidence corroborates this
+behavior. After `RELEASED`, the displayed `target_range` decayed from 11.38 m
+to 0.002 m while the ego re-accelerated into the still-present fixture target.
+During that window, the sampled `rss_distance` rose to 15.42 m. Meanwhile,
+`de4sdv_braking_request` held `active=true` through seq 2731 under
+`released_verified_stop` because the coordinator's sample-hold keeps the last
+braking sample while nominal control is republished. Every displayed value was
+individually correct; the presentation as a comparable pair was the defect,
+which this contract and the public HMI now prohibit.
 
-Forensic binding of the same evidence (observer monotonic clock ↔ app epoch
-via offset 1788183800.963 s): native ERROR diagnostics span 5141.04–5143.04;
-`braking_latched` 5141.04–5143.49; `released_verified_stop` from 5143.55; the
-app's INTERVENTION display latched the native diagnostic within ~3 ms. All
-443 post-release frames carried `braking=true` (sample-hold), 394/481
-target-bearing frames held an unchanged range value across polls, and the
-closest-point range reached 0.002 m at 6.94 m/s — the ego physically passed
-the simulated fixture point, a display-geometry fact that is not an AEBS
-decision and must not be rendered as one.
+Forensic binding of the same evidence maps the observer monotonic clock to the
+app epoch via offset `1788183800.963 s`. Native ERROR diagnostics span
+5141.04–5143.04, `braking_latched` spans 5141.04–5143.49, and
+`released_verified_stop` starts at 5143.55. The app's INTERVENTION display
+latched the native diagnostic within ~3 ms. All 443 post-release frames carried
+`braking=true` (sample-hold), and 394/481 target-bearing frames held an
+unchanged range value across polls. The closest-point range reached 0.002 m at
+6.94 m/s because the ego physically passed the simulated fixture point. That
+display-geometry fact is not an AEBS decision and must not be rendered as one.
 
 ## 12. Display Safety positioning (2026-08-30)
 
 This app is System 2 instrumentation rendered on the AAOS IVI partition by a
-Java application. It is NOT a Display Safety artifact: production AEBS
-driver warnings would render through the High Availability Renderer with
-the safety-monitor toolchain on the safety-critical partition. The claim
-boundary stays: read-only engineering visualization, no safety telltale,
-no production readiness implied. Permissive-SELinux bench provisioning
-remains diagnostic-only.
+Java application. It is NOT a Display Safety artifact. Production AEBS driver
+warnings would render through the High Availability Renderer with the
+safety-monitor toolchain on the safety-critical partition. The claim boundary
+stays: read-only engineering visualization, no safety telltale, no production
+readiness implied. Permissive-SELinux bench provisioning remains diagnostic-only.
 
 ## 13. Presentation-scale and diagnostic-range contract (2026-09-01)
 
 Follow-up to merged PR #164. After merge, the recorded HMI showed the cyan
-obstacle cluster visually touching the ego silhouette during INTERVENTION
-even though the fixture geometry never brings them into contact. Root cause:
-the ego silhouette was drawn at 2.5x (plus a lateral 1.4x) its fixture
-footprint while the obstacle cloud used the true scene scale, and the point
-glow radius extended apparent contact beyond the projected points. Rules
-below are binding and testable (`tests/test_aebs_010_hmi_presentation_contract.py`,
+obstacle cluster visually touching the ego silhouette during INTERVENTION.
+However, the fixture geometry never brings them into contact. The ego silhouette
+was drawn at 2.5x its fixture footprint (plus a lateral 1.4x) while the
+obstacle cloud used the true scene scale. In addition, the point glow radius
+extended apparent contact beyond the projected points. Rules below are binding
+and testable (`tests/test_aebs_visualization_hmi_presentation_contract.py`,
 `SituationRenderModelTest`).
 
 ### 13.1 One scene scale
 
-- All geometry sharing the metric scene — ego footprint, filtered obstacle
-  points, range ticks — uses ONE consistent metre-per-pixel scale (one
-  consistent metre-per-pixel scale across the whole scene), isotropic
-  in both axes (`ForwardSituationView.sceneGeometry()`).
-- The ego footprint is drawn at the TRUE fixture dimensions (front 3.74 m,
-  rear 1.03 m, width 1.83 m) with no presentation-only enlargement relative
-  to obstacle geometry. At 1080×600 (~7.4 px per metre) the fixture-true
-  silhouette is ~14 px wide; it is stylized as a bright core (the former
-  soft emphasis halo is REMOVED: a circle cannot stay inside the projected
-  footprint at this viewport, and any glow beyond the footprint boundary
-  read as false visual contact) but its represented
-  physical dimensions are never enlarged for readability.
+- All geometry sharing the metric scene uses one consistent metre-per-pixel
+  scale across the whole scene, isotropic in both axes
+  (`ForwardSituationView.sceneGeometry()`). This single scale applies to the ego
+  footprint, filtered obstacle points, and range ticks.
+- The ego footprint uses the TRUE fixture dimensions (front 3.74 m, rear
+  1.03 m, width 1.83 m). It applies no presentation-only enlargement relative to
+  obstacle geometry. At 1080×600 (~7.4 px per metre), the fixture-true
+  silhouette is ~14 px wide and stylized as a bright core. The former soft
+  emphasis halo is REMOVED because a circle cannot stay inside the projected
+  footprint at this viewport. Any glow beyond the footprint boundary also read
+  as false visual contact. Its represented physical dimensions are never
+  enlarged for readability.
 - Visual overlap must never be introduced by unequal scaling: if ego and
   obstacle pixels touch, the underlying metric geometry — not the renderer —
   brought them there. Renderer-side overlap or contact carries no AEBS
@@ -287,7 +284,7 @@ below are binding and testable (`tests/test_aebs_010_hmi_presentation_contract.p
 ### 13.2 Point glow is decoration
 
 - Cluster point rendering uses a small core (3.5 px) plus a subtler glow
-  (6 px); both radii are constants in the view, smaller than the spacing of
+  (6 px). Both radii are constants in the view and smaller than the spacing of
   the projected geometry they decorate.
 - The glow is visual decoration only and does not represent physical extent:
   point-rendering size is never usable as an object-size or contact measure.
@@ -295,30 +292,30 @@ below are binding and testable (`tests/test_aebs_010_hmi_presentation_contract.p
 ### 13.3 EGO label placement
 
 - The `EGO` label is drawn BELOW the ego silhouette with a fixed clearance
-  (5 px) between the silhouette boundary and the glyphs, so anti-aliasing at
-  1080×600 can no longer blend the text into the vehicle edge or the
+  (5 px) between the silhouette boundary and the glyphs. This clearance prevents
+  anti-aliasing at 1080×600 from blending the text into the vehicle edge or
   background. The footprint is never enlarged to fit the label.
 
 ### 13.4 Displayed obstacle range (diagnostic only)
 
-- The engineering-status panel shows `Displayed obstacle range` — the
-  closest finite forward point projected from Autoware's filtered obstacle
-  point cloud (`target_range`, display-derived), in metres with one decimal
-  (`13.4 m`), with the smaller clarification line `filtered point cloud`.
-- It is a diagnostic echo of the displayed cloud geometry. It is NOT a
-  native Autoware AEB decision distance (see §11: the native comparable pair
-  is `ObjectData.distance_to_object` vs `rss_distance`, which schema 1.1
-  does not carry as an aligned pair).
+- The engineering-status panel shows `Displayed obstacle range` in metres with
+  one decimal (`13.4 m`) and the smaller clarification line
+  `filtered point cloud`. This value is the closest finite forward point
+  projected from Autoware's filtered obstacle point cloud (`target_range`,
+  display-derived).
+- It is NOT a native Autoware AEB decision distance. As shown in §11, the
+  native comparable pair is `ObjectData.distance_to_object` vs `rss_distance`,
+  which schema 1.1 does not carry as an aligned pair.
 - It is never compared against `rss_distance`, never shown beside a
   braking/RSS threshold, and never feeds state or reducer logic.
 - It clears on stale/invalid/unavailable with the rest of the live geometry
   (fail closed, same block as the scene clearing).
-- The former `AEB decision distances not visualized` boundary row is
-  removed: the HMI displays only available engineering information and does
-  not add unavailable internal concepts. The distinction between the
-  display-derived range and native decision semantics remains documented
-  here and in the evidence record; native AEB decision metrics remain
-  intentionally not shown in the HMI.
+- The former `AEB decision distances not visualized` boundary row is removed.
+  The HMI displays only available engineering information and does not add
+  unavailable internal concepts. The distinction between the display-derived
+  range and native decision semantics remains documented here and in the
+  evidence record. Native AEB decision metrics remain intentionally not shown in
+  the HMI.
 
 ### 13.5 Semantic boundaries (unchanged)
 

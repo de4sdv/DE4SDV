@@ -2,7 +2,7 @@
 
 This directory contains the runtime-verified INC-AEBS-009A headless Autoware
 integration bench. On the target ARM64 Jetson, the selected pinned-source overlay
-builds, the map-enabled chain launches, and the readiness collector receives live
+builds and the map-enabled chain launches. The readiness collector receives live
 typed messages from all locked 009A readiness endpoints, including the exact AEB diagnostic
 identity.
 
@@ -32,9 +32,10 @@ The verified composition includes:
   emergency command, and gate output.
 
 The fixture publishes only initialization inputs: initial pose, engage state,
-API/system operation-mode state, Autoware driving state, nominal control/gear/
-light commands, and an empty structured point cloud. It does not publish MRM
-state, emergency commands, selected gate output, obstacles, or braking evidence.
+API/system operation-mode state, and Autoware driving state. It also publishes
+nominal control/gear/light commands and an empty structured point cloud. It does
+not publish MRM state, emergency commands, selected gate output, obstacles, or
+braking evidence.
 
 ## Reproduce
 
@@ -50,8 +51,8 @@ scripts/smoke.sh
 ```
 
 The image is pinned and checked by exact OCI index and ARM64 platform digests,
-inspected as `linux/arm64`, and bound to the locked repository index through the
-local image object's inspect-derived `RepoDigests`. All three source overlays
+and inspected as `linux/arm64`. It is bound to the locked repository index
+through the local image object's inspect-derived `RepoDigests`. All three source overlays
 must match independently pinned commit and Git-tree IDs with a clean worktree.
 Map extraction uses an exact member
 allowlist after streaming SHA-256 verification; every extracted file is hashed
@@ -91,10 +92,11 @@ Three map parameter files are exact pinned copies. The point-cloud loader file
 has one explicit, lock-recorded override: partial loading is disabled because the
 verified sample map contains no point-cloud metadata file.
 
-The wrapper directly instantiates AEB, the emergency-stop operator, and the
-legacy vehicle gate where pinned upstream wrappers have undeclared substitutions,
-colliding generic launch arguments, or incomplete remaps. These deviations are
-covered by regression tests and retain the pinned node implementations.
+For AEB, the emergency-stop operator, and the legacy vehicle gate, pinned
+upstream wrappers have undeclared substitutions, colliding generic launch
+arguments, or incomplete remaps. Where that occurs, the wrapper directly
+instantiates those nodes. These deviations are covered by regression tests and
+retain the pinned node implementations.
 
 CycloneDDS uses repository-owned localhost unicast configuration. The bench does
 not add `NET_ADMIN`, run privileged, or depend on multicast being enabled on

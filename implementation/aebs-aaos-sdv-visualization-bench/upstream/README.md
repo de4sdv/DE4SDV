@@ -2,8 +2,8 @@
 
 **Status: WITHDRAWN. The corrected re-run disproved the diagnosis. Nothing was filed.**
 
-Orkun's review established that the v1 diagnosis misidentified the cause: the
-probe never started the NDK Binder thread pool, and `libsdvgatewayclient`
+Maintainer review established that the v1 diagnosis misidentified the cause.
+The probe never started the NDK Binder thread pool, and `libsdvgatewayclient`
 returns `FAILED_PRECONDITION` ("Binder thread pool is not started") from
 `Client_new()` for exactly that reason. The CA VINTF check lives in
 `initComms()` (secure-RPC path only) and was never reached.
@@ -18,6 +18,6 @@ Final state (2026-08-29, [PF-004 status](../evidence/010/preflight/PF-004-STATUS
   ([`aebs-010-gateway-ca-vintf-report`](aebs-010-gateway-ca-vintf-report.md))
   was never filed and stays withdrawn.
 
-Lesson recorded for the chain: probes must surface `errorMessage`, and root
+Lesson recorded for the chain: probes must surface `errorMessage`. Root
 causes must be traced to the first failing call, not inferred from the status
 code alone.
