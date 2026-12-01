@@ -1,9 +1,9 @@
 # Frame store (DE4SDV INC-DRIVING-001, slice 10b)
 
-The shared object between the LibCarla glue and the FEO input activity: one
-ring of preallocated slots keyed by the CARLA world frame number, each holding
-six camera images and the hero snapshot of that frame, ready when complete or
-at 95 ms of monotonic time after the snapshot arrived.
+This is the shared object between LibCarla glue and the FEO input activity.
+It holds one ring of preallocated slots keyed by the CARLA world frame number.
+Each slot holds six camera images and the hero snapshot of that frame. A slot
+becomes ready when complete or 95 ms (monotonic) after its snapshot arrived.
 
 Implements the "Frame store" and "Chain and pacing" sections of
 `agent/DESIGN.md` and the clocks of `interfaces/ICD.md` §1. It is standalone:
@@ -49,9 +49,9 @@ python3 tests/frame_store_mutations.py   # 27 mutations, 0 survived
 
 ## Behaviour
 
-A slot is `kEmpty`, `kFilling` or `kReady`. `OnSnapshot` and `OnImage` create
-the slot for a frame if it does not exist yet (an image may arrive first), so
-allocation happens on the callback path but never allocates memory.
+A slot is `kEmpty`, `kFilling` or `kReady`. `OnSnapshot` and `OnImage` create a
+slot for a frame if missing (an image may arrive first). Thus allocation happens
+on the callback path without dynamic memory allocation.
 
 - **Ready by completeness** when the snapshot and all six images are present.
   Presence, not validity: an image with the wrong size is present and invalid,
@@ -62,21 +62,18 @@ allocation happens on the callback path but never allocates memory.
 - **Ready slots are immutable.** A late image, a duplicate image or a second
   snapshot is dropped and counted; it never changes a ready slot.
 - **The consumer takes the newest ready slot** and locks it. With `merged`,
-  the older ready slots not yet taken are handed over too: oldest first, at
-  most `kMaxMerged` (4, the newest of them), each locked and counted as
-  `merged` (agent `DESIGN.md`, "Merged frames"). Every other slot older than
-  the newest frame is retired in the same call (ready ones as `skipped`,
-  filling ones as `dropped_incomplete`), and the retire floor rises to the
-  newest frame. That is what makes the sequence of handed-over frames strictly
-  increasing and what stops a stale frame from being resurrected by data that
-  arrives later.
-- **One take at a time.** A second `TakeNewestReady()` before every slot of
-  the previous take is released returns an empty handle and counts one
-  `misuse`; the locked slots are untouched (one of the two behaviours the
-  brief allows, tested).
-- **Overflow** is counted when a frame cannot get a slot at all: every slot is
-  locked or is the protected newest ready slot, so nothing is evictable. The
-  incoming data is dropped; a locked slot is never overwritten and a callback
+  older untaken ready slots are handed over too: oldest first, at most
+  `kMaxMerged` (4, newest of them), locked and counted as `merged` (`DESIGN.md`).
+  Every slot older than the newest frame is retired in that call (ready as
+  `skipped`, filling as `dropped_incomplete`), raising the retire floor.
+  That makes handed-over frames strictly increasing and stops late data from
+  resurrecting a stale frame.
+- **One take at a time.** Calling `TakeNewestReady()` before releasing all
+  previous slots returns an empty handle and counts one `misuse`. Locked slots
+  remain untouched (one of two brief behaviors, tested).
+- **Overflow** is counted when no slot is available for a frame because every
+  slot is locked or is the protected newest ready slot.
+  The incoming data is dropped; a locked slot is never overwritten and a callback
   never blocks.
 - **The sink runs outside the lock**, once per slot that becomes ready, with
   `(frame, ready_by_deadline)`. A `PollDeadlines` pass may make up to
@@ -88,10 +85,10 @@ allocation happens on the callback path but never allocates memory.
   snapshot completes its slot, the snapshot sink runs before the ready sink.
   The agent's nav prefetch uses it (`../DESIGN.md`).
 
-`PaceSignal` sends the 8-byte little-endian frame number to `FEO_PACE_SOCKET`
-(or the path given at construction) from that sink: one datagram per ready
-slot, `sendto` with `MSG_DONTWAIT` on a `SOCK_NONBLOCK | SOCK_CLOEXEC` socket.
-A missing or full receiver is counted in `failures()` and never retried.
+`PaceSignal` sends the 8-byte little-endian frame number from that sink to
+`FEO_PACE_SOCKET` (or the constructor path). It sends one datagram per ready
+slot via `sendto` with `MSG_DONTWAIT` on a `SOCK_NONBLOCK | SOCK_CLOEXEC`
+socket. A missing or full receiver is counted in `failures()` and never retried.
 
 ## Accounting identity
 
@@ -117,28 +114,26 @@ readyComplete + readyDeadline = taken + merged + skipped + readyUntaken       (R
   skipped (never handed over, counted once), or still ready and untaken. It holds after the stress
   test's drain with `readyUntaken == 0`.
 
-The stress test asserts (F), (S), (L) and (R) with `inFlightSnapshot == 0`,
-plus: strictly increasing handed-over frames (its consumer takes with and
-without `merged`, at random), an unchanged checksum of every locked slot
-between `Take` and `Release`, `sinkInvocations == readyComplete +
-readyDeadline`, and that the complete, deadline, skip, merge and late-image
-paths all actually fired.
+The stress test asserts (F), (S), (L), and (R) with `inFlightSnapshot == 0`.
+It also asserts strictly increasing handed-over frames (consuming with and
+without `merged` at random) and unchanged checksums between `Take` and
+`Release`. Finally, it checks `sinkInvocations == readyComplete + readyDeadline`,
+and verifies that complete, deadline, skip, merge, and late-image paths fired.
 
 ## Mutation probes
 
-`python3 tests/frame_store_mutations.py` applies each edit, found by its text
-(exactly once), rebuilds both tests, runs them (stress at `STRESS_FRAMES=800`),
-restores the sources and verifies their SHA-256. M17 to M25 probe the merged take
+`python3 tests/frame_store_mutations.py` applies each edit (matched once),
+rebuilds both tests, and runs them (`STRESS_FRAMES=800`). It then restores the
+sources and verifies their SHA-256. M17 to M25 probe the merged take
 (agent `DESIGN.md`, "Merged frames"), M26 and M27 the snapshot sink.
 
 How the table is produced: `bash tests/run_tests.sh --mutations` runs the script
 and keeps its output in `.build/frame_store_mutations.log`; the table below is
 that output, copied unchanged. *rule* is the behaviour above that the mutation
-breaks. *killed by* names the test that failed (`unit`: `tests/frame_store_test.cpp`;
-`stress`: `tests/frame_store_stress_test.cpp`, reported only when the unit test
-passes), the functions that hold its failing checks, in the order they failed (at
-most three, then a count), and the number of failing checks
-(`tests/mutation_report.py`). A lower-case name such as `complete-slot` or
+breaks. *killed by* names the failing test (`unit`: `tests/frame_store_test.cpp`;
+`stress`: `tests/frame_store_stress_test.cpp`, reported only when unit passes).
+It lists the functions holding failing checks in order (up to three, then a
+count) and the failing-check count (`tests/mutation_report.py`). A lower-case name such as `complete-slot` or
 `overflow` is the label of an accounting-identity check (`CheckAccounting`),
 which prints a label instead of a line. The table holds no line numbers. Latest
 run (2026-11-11): **27 mutations, 0 survived**; the unit test kills all 27.
@@ -179,18 +174,16 @@ run (2026-11-11): **27 mutations, 0 survived**; the unit test kills all 27.
    fixed stack array (`kMaxRingSize`), so no allocation happens while locked or
    on the callback path. `sinkInvocations` is the only atomic, because it is
    written by whichever thread completed the slot.
-2. **`Take` retires every slot older than the taken frame**, not only ready
-   ones (ready -> `skipped`, filling -> `dropped_incomplete`), and raises the
-   retire floor to the taken frame. Without it, an out-of-order late snapshot
-   could complete a lower frame after a higher one was taken, and the consumer
-   would see simulation time go backwards.
-3. **Images with the wrong size are copied up to `min(size, expected)`** and
-   reported with `size` equal to the bytes actually stored, so a consumer that
-   reads `size` bytes can never read past the slot buffer. `valid` is false in
-   that case; presence and validity are separate bits.
-4. **A duplicate snapshot, or a second image for the same camera and frame, is
-   dropped and counted** (`duplicateSnapshots`, `lateImages[camera]`) instead
-   of being silently ignored, so a misbehaving rig shows up in C2.
+2. **`Take` retires every slot older than the taken frame** (ready -> `skipped`,
+   filling -> `dropped_incomplete`) and raises the retire floor. Otherwise a
+   late snapshot could complete an older frame later, making simulation time
+   go backwards.
+3. **Wrong-size images copy up to `min(size, expected)`** and set `size` to
+   bytes stored, preventing out-of-bounds reads. `valid` is false in that case;
+   presence and validity are separate bits.
+4. **Duplicate snapshots and repeat camera-frame images are dropped and
+   counted** (`duplicateSnapshots`, `lateImages[camera]`). Counting instead of
+   ignoring lets misbehaving rigs show up in C2.
 5. **Extra counters** beyond the brief's set: `snapshots`, `slotsCreated`,
    `droppedIncompleteSnapshot`, `overflowSnapshots`, `overflowImages`,
    `lateSnapshots`, `duplicateSnapshots`, `sinkInvocations`, `inFlightSnapshot`,
@@ -198,16 +191,15 @@ run (2026-11-11): **27 mutations, 0 survived**; the unit test kills all 27.
    accounting identity checkable; the brief's counters keep their meaning.
 6. **`retiredThrough_` is an `int64` sentinel of -1**, so frame number 0 is a
    valid frame (CARLA starts at 0).
-7. **Ring size is configurable in [2, 64]** (64 is the sink batch bound), and
-   the constructor throws `std::invalid_argument` for a smaller ring, a
-   non-positive deadline or a non-positive camera expectation.
-8. **The deadline is per frame, from the snapshot's arrival**, never per camera
-   and never from the image arrival: a camera that never arrives still yields
-   a ready slot at the deadline.
-9. **No thread of its own.** Deadline polling is owner-driven, as the brief
-   asks: every 5 ms the sweep thread that `CarlaSource::Start`
-   (`carla_source.cpp`) starts calls `PollDeadlines(now)`, and with the fake
-   world `FakeWorld::PollLoop` (`agent_ffi.cpp`) does.
+7. **Ring size is configurable in [2, 64]** (64 is the sink batch bound). The
+   constructor throws `std::invalid_argument` for smaller rings or non-positive
+   deadlines or camera expectations.
+8. **The deadline is per frame, from snapshot arrival**, never per camera or
+   image arrival. A camera that never arrives still yields a ready slot at the
+   deadline.
+9. **No thread of its own.** Deadline polling is owner-driven as requested. Every
+   5 ms, `CarlaSource::Start` (`carla_source.cpp`) or `FakeWorld::PollLoop`
+   (`agent_ffi.cpp`) calls `PollDeadlines(now)`.
 10. **`PaceSignal` binds nothing.** A datagram sender needs no address; the
     kernel autobinds. `MSG_NOSIGNAL` keeps a vanished peer from raising
     SIGPIPE. The socket is created in the constructor, so a `sendto` costs one
@@ -219,14 +211,14 @@ run (2026-11-11): **27 mutations, 0 survived**; the unit test kills all 27.
 ## Open questions
 
 1. Camera resolutions are not fixed in the design: 8 slots x 6 cameras x
-   800x600 BGRA is about 92 MB. Confirm the six rig resolutions (and whether
-   the front camera uses the hi-res size of C2 `front_hi_res`) before the
-   production config allocates. First-touch cost at startup may argue for
-   `mmap` with `MAP_POPULATE` instead of `std::vector`.
+   800x600 BGRA is about 92 MB. Confirm all six rig resolutions (and whether the
+   front camera uses C2 `front_hi_res`) before production allocation. First-touch
+   cost at startup may argue for `mmap` with `MAP_POPULATE` instead of
+   `std::vector`.
 2. One datagram per ready slot means a `PollDeadlines` pass that ages several
-   slots at once sends several datagrams. If the patched scheduler must see one
-   per wake-up, the sink should send only the newest frame of the batch; the
-   brief says one per ready slot, so that is what is implemented.
+   slots at once sends several datagrams. If the patched scheduler expects one
+   per wake-up, send only the newest batch frame. The brief specifies one per
+   ready slot, so that is implemented.
 3. The scheduler patch's payload is assumed to be the 8-byte frame number. If
    it reads a 4-byte value, only `EncodePacePayload` changes.
 4. `late_images` currently covers both "arrived after ready" and "second image

@@ -1,6 +1,6 @@
 # Closed-loop driving bench (INC-DRIVING-001, slice 10b): Interface Control Document
 
-Version 1, 2026-11-09. This document fixes the interfaces of the bench's components, so each component can be built and tested on its own. The model is the authority: phase 8 of INC-DRIVING-001 (`textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml`, as amended by PR #496), the MAP-DRIVING-* mapping items there, and the requirements REQ-DRIVING-001 to -035 (`closed_loop_driving_needs_requirements.sysml`). If this document and the model disagree, the model wins: report the disagreement, don't guess. The C++ payload types live in `include/de4sdv/driving/payloads.h`, and the log writer lives in `include/de4sdv/driving/run_log.h`.
+Version 1, 2026-11-09. This document fixes the interfaces of the bench's components, so each component can be built and tested on its own. The model is the authority: phase 8 of INC-DRIVING-001 (`textual-notation-of-model/packages/features/driving/closed_loop_driving_physical_software_realization.sysml`, amended by PR #496). That authority includes the MAP-DRIVING-* mapping items and REQ-DRIVING-001 to -035 (`closed_loop_driving_needs_requirements.sysml`). If this document and the model disagree, the model wins: report the disagreement, don't guess. The C++ payload types live in `include/de4sdv/driving/payloads.h`, and the log writer lives in `include/de4sdv/driving/run_log.h`.
 
 ## 1. Hosts, processes, clocks
 
@@ -23,7 +23,7 @@ Version 1, 2026-11-09. This document fixes the interfaces of the bench's compone
 | mode | agent / superviseLoop | statePublisher | `de4sdv/driving/mode` | `DrivingModePayload` | once per step, and at once on each change | 029 |
 | command | agent / commandVehicle | actuationAdapter | `de4sdv/driving/command` | `VehicleMotionCommandPayload` | once per step | 011, 012, 014, 020 to 022, 032 |
 | actuation state | actuationAdapter | statePublisher | `de4sdv/driving/actuation_state` | `ActuationStatePayload` | once per applied command, and at once when the adapter's stop begins | 028, 029, 032 |
-| operational state | statePublisher | gatewayd → SOME/IP | `de4sdv/driving/operational_state` | three events `plan`, `vehicle_state`, `health`, each `PreSerializedData<2048>` (layout of the P4 publisher: bytes 0–1 little-endian length, the protobuf message from byte 4); the gateway maps each to its SOME/IP event (§3) | see §3 | 015 to 019, 029 |
+| operational state | statePublisher | gatewayd → SOME/IP | `de4sdv/driving/operational_state` | three events `plan`, `vehicle_state`, `health`, each `PreSerializedData<2048>` (P4 layout: bytes 0–1 little-endian length, protobuf from byte 4). The gateway maps each to its SOME/IP event (§3) | see §3 | 015 to 019, 029 |
 
 The event name inside each of the first five service interfaces is the last segment of the specifier, for example `plan`. Each skeleton is offered once. The proxies use `FindService` on the specifier and subscribe with a max sample count of 8. A consumer never blocks a producer: a full slot is a dropped sample, which gets counted and logged, never waited on.
 
@@ -88,7 +88,7 @@ Publisher timing:
 - **In the stop response:**
   - The command is `acceleration = -4.0`, with `steeringAngle` held at the last value computed from a valid plan.
   - At standstill (speed < 0.1 km/h), the command is `acceleration = -4.0` with brake applied, held until the run ends. The stop never clears within a run.
-- **Adapter:** if no valid command has reached it for 200 ms of simulation time, measured from the actuation time of the last applied valid command, it applies the same stop response by itself. It then publishes an `ActuationStatePayload` with `stopInForce = 1` and `cause = kCommandTimeout`.
+- **Adapter:** if no valid command reaches it for 200 ms of simulation time, it applies the same stop response itself. That duration is measured from the actuation time of the last applied valid command. It then publishes an `ActuationStatePayload` with `stopInForce = 1` and `cause = kCommandTimeout`.
 - **Valid command:**
   - both values are finite and inside the limits of §5;
   - `planReference` is non-empty;

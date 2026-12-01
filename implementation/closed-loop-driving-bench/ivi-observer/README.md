@@ -1,24 +1,23 @@
 # IVI observer: the typed observation path (slice 10b), option B
 
-The guest end of INC-DRIVING-001's observation path, typed end to end: the S-CORE
-host publishes the driving operational state as a **SOME/IP struct** (ICD v2 §3);
-SDV Core's SOME/IP broker translates it in **REFLECTION** mode into the typed VSIDL
-message `de4sdv.driving.v1.DrivingOperationalState`, published on three service
-units of that type, one per event (`de4sdv-driving-operational-state-plan`,
-`-vehicle-state`, `-health`); one Android app on the IVI VM subscribes to the three
-units through the SDV Gateway, shows mode, cause, speed,
-the plan's path and the two clocks, and logs every receipt as JSONL (ICD §6). No
-DE4SDV relay on the guest.
+This is the guest end of INC-DRIVING-001's observation path, typed end to end.
+The S-CORE host publishes the driving operational state as a **SOME/IP struct**
+(ICD v2 §3). SDV Core's SOME/IP broker translates it in **REFLECTION** mode
+into `de4sdv.driving.v1.DrivingOperationalState`. It publishes that typed VSIDL
+message on three service units (`de4sdv-driving-operational-state-plan`,
+`-vehicle-state`, `-health`). One Android app on the IVI VM subscribes via the
+SDV Gateway. It shows mode, cause, speed, plan path, and the two clocks, and
+logs every receipt as JSONL (ICD §6). There is no DE4SDV relay on the guest.
 
 **Status: built and run on the bench, on a permissive IVI guest.** The path
-carried the operational state to the app in six recorded runs of 2026-11-10,
-and in the two closed-loop runs every field the app received equals the
-publisher's (`RUNBOOK.md`, gate G6). No run was made under enforcing; see
+carried operational state to the app in six recorded runs of 2026-11-10. In
+the two closed-loop runs, every field the app received matched the publisher's
+(`RUNBOOK.md`, gate G6). No run was made under enforcing; see
 `sepolicy/README.md`.
 
 Option A (S-CORE sends protobuf, the broker forwards bytes, the app decodes) is
-rejected as the primary design and kept in `fallback-a/`; it would need a model
-amendment and the owner's word.
+rejected as the primary design and kept in `fallback-a/`. Using it would need
+a model amendment and the owner's word.
 
 ## Read in this order
 
@@ -65,18 +64,18 @@ bash tests/test_stage_ivi_build_variant.sh
 ```
 
 Last run (2026-11-10): the codec round-trips all three kinds (PLAN 1301 B,
-VEHICLE_STATE 218 B, HEALTH 234 B); the publisher's tests pass and regenerate the
-committed vectors byte-identically; the vector check decoded 16 S-CORE frames and
-compared **688 fields with no disagreement**; the contract test prints six `ok`
-lines and `ALL LOCAL CHECKS PASSED (contract + encoding; no AOSP, no runtime)`. It
-proves nothing about the broker, the gateway or the guest.
+VEHICLE_STATE 218 B, HEALTH 234 B). The publisher's tests pass and regenerate
+the committed vectors byte-identically. The vector check decoded 16 S-CORE
+frames and compared **688 fields with no disagreement**. The contract test
+prints six `ok` lines and `ALL LOCAL CHECKS PASSED (contract + encoding; no AOSP, no runtime)`.
+It proves nothing about the broker, the gateway or the guest.
 
 ## The fact option B depended on
 
-Option B depended on one fact the documentation did not show: that the shipped
-broker's REFLECTION translator fills a `repeated float` field and reads the AUTOSAR
-string framing. The recorded runs settled it: gate G6 compared every field the app
-received with the publisher's record, arrays and strings included, and found no
-difference in the two closed-loop runs. Option A (`fallback-a/`) was therefore not
+Option B depended on one fact the documentation did not show: whether the
+shipped broker's REFLECTION translator fills `repeated float` fields and reads
+AUTOSAR strings. The recorded runs settled it. Gate G6 compared every field the
+app received with the publisher's record, including arrays and strings, and
+found no difference across two closed-loop runs. Option A (`fallback-a/`) was therefore not
 needed. It would change the topic's type from `DrivingOperationalState` to a bytes
 carrier, which is a model amendment and not an implementer's choice.

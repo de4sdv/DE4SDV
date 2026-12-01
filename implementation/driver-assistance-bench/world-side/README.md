@@ -1,11 +1,12 @@
 # World side and the calibrations (INC-DRIVING-002)
 
-Status: draft, not yet validated. The unit tests pass on a fake CARLA. The world side has run against CARLA 1.0 on the
-simulator host: the maps probe of 2026-11-19 ("The maps pack", below); the warm-up in p10-1 try 4 (SID 20261119T160111Z,
-2026-11-19, `eae0a6ef`); `calib-decel`, `camera-capture`, `calib-steer` and both SC-DRIVING-012@20 runs in p10-2 attempt
-3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`); and the same calibrations, the 14 runs of SC-DRIVING-012 to -015 and
-the stop run in S1 (SID 20261121T014447Z, 2026-11-21, `508649ba`). Both sessions took the camera calibration from the
-settings; its cross-check did not run, because no board rendered.
+Status: draft, not yet validated. The unit tests pass on a fake CARLA. The world side ran against CARLA 1.0 on the
+simulator host in the maps probe of 2026-11-19 ("The maps pack", below). It also ran the warm-up in p10-1 try 4
+(SID 20261119T160111Z, 2026-11-19, `eae0a6ef`). In p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`),
+it ran `calib-decel`, `camera-capture`, `calib-steer`, and both `SC-DRIVING-012@20` runs. In S1 (SID
+20261121T014447Z, 2026-11-21, `508649ba`), it ran the same calibrations, the 14 runs of `SC-DRIVING-012` to `-015`,
+and the stop run. Both sessions took the camera calibration from the settings. Its cross-check did not run, because no
+board rendered.
 
 ## The problem
 
@@ -41,7 +42,7 @@ It does:
   because CARLA 1.0 has no `vehicle.lincoln.mkz_2020` (PSR `FrontCameraRig`);
 - attach the front camera (`role_name front`): 1920 x 1280, fov 50, `sensor_tick 0.1`, so one image per 0.1 s of
   simulation time. Its pose is upstream's (`Simulation/CARLA/ROS2/config/carla916.json:5-15`), converted to CARLA's
-  frame as `config_carla.py:91-99` does it: x 1.544, y 0.0243, z 2.116 m, roll -0.10, pitch -0.11, yaw -0.23 deg;
+  frame (`config_carla.py:91-99`): x 1.544, y 0.0243, z 2.116 m, roll -0.10, pitch -0.11, yaw -0.23 deg;
 - place the stationary target of SC-DRIVING-012, a `vehicle.tesla.model3` held by its hand brake, on the hero's
   lane, the distance ahead that the setting proposes;
 - write a world record per tick (`simulator/world.jsonl`). Each tick has:
@@ -51,8 +52,8 @@ It does:
   - the hero's offset from the target's center line;
   - the vehicle control as the hero applies it;
   - the collisions and lane invasions;
-- write a setting record per run, the entry-condition checks at its end, and a list of stalls (a tick started
-  more than 0.2 s after the one before);
+- write a setting record per run and the entry-condition checks at its end. Also write a list of stalls (ticks
+  starting over 0.2 s after the previous tick);
 - run the two calibrations and the camera-calibration capture.
 
 It does not:
@@ -60,8 +61,8 @@ It does not:
 - apply any control to the hero in a run of a setting or in the ASM-DRIVING-006 run. It never sets the autopilot
   and never creates a Traffic Manager. The candidate brings the hero from rest to the approach speed: "the own
   driving of the candidate holds them" (NR `vehicleTargetCriteriaFixedInPhase5`). It drives through the adapter
-  from the first tick to the last, and no recorded, replayed, scripted or overlaid control reaches the actuation
-  (the phase 10a case of REQ-DRIVING-038). The tests check this on the fake's per-client control log;
+  from the first tick to the last. No recorded, replayed, scripted, or overlaid control reaches the actuation (the
+  phase 10a case of REQ-DRIVING-038). The tests check this on the fake's per-client control log;
 - set the candidate's `speed_limit`. Each setting proposes a value and the setting record states it. The
   candidate's configuration is another lane's;
 - judge a criterion. The case evaluators do that from the records.
@@ -74,17 +75,17 @@ It does not:
 | Front camera 1920 x 1280, fov 50, one image per 0.1 s, upstream's pose | `FRONT_CAMERA`, `FRONT_SENSOR_TICK_S` | model (PSR), pose from upstream's files |
 | Hero `vehicle.lincoln.mkz` | `VEHICLE_CANDIDATES` | brief B7 (the model says only "another vehicle") |
 | Roles `hero` and `front` | `HERO_ROLE`, `CAMERA_ROLE` | bench contract with the adapter and the camera interface |
-| The seven settings: SC-DRIVING-012 at 20 (20-22), 42 (40-42), 60 (58-60) km/h; SC-DRIVING-013 at 30 (30-32) and 60 (58-60) km/h behind a target at 20 (18-20) km/h; SC-DRIVING-014 at 30 (28-30) km/h; SC-DRIVING-015 at 40 (38-40) km/h behind its vehicle ahead at the same speed | `scenarios.SETTINGS` | model (NR :188-195); the test reads the model file |
+| SC-DRIVING-012 at 20 (20-22), 42 (40-42), 60 (58-60) km/h. SC-DRIVING-013 at 30 (30-32) and 60 (58-60) km/h behind a 20 (18-20) km/h target. SC-DRIVING-014 at 30 (28-30) km/h; SC-DRIVING-015 at 40 (38-40) km/h behind a same-speed target | `scenarios.SETTINGS` | model (NR :188-195); the test reads the model file |
 | Judged-run terms for SC-DRIVING-012 and -013 only; the stop run (`stop`) is no run of a setting | `Setting.judgeable`, `evaluate_entry` | model (NR :196-211) |
 | Functional part, TTC 4 s, 0.2 m for 2 s | `scenarios.evaluate_entry` | model (NR) |
 | "Comes to the speed of the target": at rest (stationary target); closing speed <= 0 after it was > 0 (SC-DRIVING-013) | `AT_REST_MPS`, `AT_TARGET_SPEED_CLOSING_MPS` | bench reading |
 | "Travels straight": heading within 2 deg of the target's | `STRAIGHT_HEADING_MAX_DEG` | proposal |
-| Targets 150 / 220 / 280 m (012), 40 / 115 m (013), 30 m (015) ahead; 014's where its site puts it; run caps 60 s (015: 75 s) | `Setting` | proposal (S1 plan section 3) |
-| The stop run: SC-DRIVING-012 at 20 (20-22) km/h, its path stopped at go + 12 s; cap 42 s from the go (the stop's bound 22.2 s, then 10 s of sim time, then a margin of 9.8 s); target 280 m ahead, out of the hero's reach within the cap at 22 km/h | `STOP_RUN_CAP_S`, `STOP_TARGET_AHEAD_M` | bench choice (J7 of the closure check of 44a4be29; the model leaves the stop run's length free) |
+| Targets 150 / 220 / 280 m (012), 40 / 115 m (013), 30 m (015) ahead. SC-DRIVING-014's target sits where its site puts it. Run caps: 60 s (015: 75 s) | `Setting` | proposal (S1 plan section 3) |
+| Stop run: SC-DRIVING-012 at 20 (20-22) km/h, path stopped at go + 12 s. Cap: 42 s from go (stop bound 22.2 s, 10 s sim time, 9.8 s margin). Target 280 m ahead, out of reach within cap at 22 km/h | `STOP_RUN_CAP_S`, `STOP_TARGET_AHEAD_M` | bench choice (J7 of the closure check of 44a4be29; the model leaves the stop run's length free) |
 | Sites `sc014-curve`, `sc015-turnoff` (built by `sites.resolve`, lane A2) | `Setting.site` | lead contract 2 |
 | Road behind a moving target: to where the vehicle, at 1.0 m/s2 to its approach speed, reaches it, plus 40 m | `scenarios.road_needed_m` | proposal |
-| The SC-DRIVING-013 target at 20 km/h from the run's first tick: `enable_constant_velocity` where the API has it, else posed by `set_transform` each tick (physics off; its speed then recorded from the world side's motion) | `TargetMotion` | proposal (S1 plan A3) |
-| `vehiclesAhead`: every vehicle up to 300 m ahead (gap, closing, TTC, needed deceleration, `inLane` by the map lane on the ego's lane ahead, `overlapRatio` across the ego's heading) | `WorldSide.vehicles_ahead` | lead contract 1; `inLane` and `overlapRatio` are bench readings |
+| SC-DRIVING-013 target at 20 km/h from first tick: `enable_constant_velocity` when supported, else posed by `set_transform` each tick. When posed, physics are off and speed is recorded from world motion | `TargetMotion` | proposal (S1 plan A3) |
+| `vehiclesAhead`: every vehicle up to 300 m ahead (gap, closing, TTC, needed deceleration). Also includes `inLane` (by map lane ahead) and `overlapRatio` (across ego heading) | `WorldSide.vehicles_ahead` | lead contract 1; `inLane` and `overlapRatio` are bench readings |
 | `speed_limit` at the middle of the tolerance (5.833 m/s at 20 km/h) | `Setting.speed_limit_mps` | proposal |
 | Map Town06_Opt (AdditionalMaps pack), a straight with two lanes in one direction | `DEFAULT_MAP`, `survey` | brief R7, proposal; the map by the real server's survey ("The maps pack") |
 | Calibration tolerances, windows, the 0.5 m offset | `calibration.py` | proposal |
@@ -115,15 +116,15 @@ It does not:
 - The record (`calibration_steering.json`) gives (the judgement fix of the attempt-3 diagnosis, 2026-11-20):
   - the judgement from the first tick at the setting's speed (`settledAtS`: the band's low end, 20 km/h), not
     while the hero still accelerates;
-  - the yaw rate, the least-squares slope of CARLA's yaw over the first window of 3 s, sliding from that tick to
-    the first tick at or across the lane centre, whose slope reaches 0.1 deg/s; the steepest window beside it.
+  - the yaw rate: the least-squares slope of CARLA's yaw over the first 3 s window reaching 0.1 deg/s, plus the
+    steepest window beside it. That window slides from `settledAtS` to the first tick at or across the lane centre.
     CARLA's yaw is clockwise seen from above, so a left turn is a falling yaw;
   - the offset trend from that tick: its start, the minimum |offset| and when, the first tick at or across the
     lane centre, and the end;
   - the cut at the candidate's last command (`cut`): no tick after it is judged, since the world holds the last
-    applied control. The world side has no command record during the run, so its own record is marked
-    `provisional`; the fetched record is judged with the S-CORE side's `out.driving_command` records by
-    `calibration.py steer --world <world.jsonl> --score <score_interface.jsonl> --setting-low-kmh 20 --out <f>`;
+    applied control. The world side has no command record during the run, so its own record is marked `provisional`.
+    The fetched record is judged with S-CORE's `out.driving_command` records by `calibration.py steer --world
+    <world.jsonl> --score <score_interface.jsonl> --setting-low-kmh 20 --out <f>`;
   - the mean applied steer;
   - `shown`, true when the turn is left.
 
@@ -132,9 +133,9 @@ upstream's script, hashed and named in every verdict. The procedure:
 
 1. `camera-capture` (simulator host) lays four copies of upstream's `Calibration/checkerboard-bw-4x4.png` flat on
    the road. Each is a `static.prop.mesh` with `mesh_path` and `scale` (`StaticMeshFactory.cpp:15-36` at CARLA
-   `14ac3b1a50`), textured with `Actor.apply_texture(MaterialParameter.Diffuse, TextureColor)`
-   (`PythonAPI/carla/src/Actor.cpp:59-73,149` there). It saves one front image and the boards' true centers in
-   upstream's frame: X forward, Y left, origin at the front bumper's center on the ground
+   `14ac3b1a50`). It textures each with `Actor.apply_texture(MaterialParameter.Diffuse, TextureColor)`
+   (`PythonAPI/carla/src/Actor.cpp:59-73,149`). It saves one front image and the boards' true centers in
+   upstream's frame. That frame uses X forward, Y left, and origin at the front bumper's ground center
    (`Calibration/README.md:23`).
 2. `camera_calibration.py make-h` runs on any host with OpenCV and numpy. It takes the pinned blob of
    `Calibration/calc_front_camera_homography.py`, unchanged, and runs it under two recorded shims:
@@ -155,19 +156,19 @@ upstream's script, hashed and named in every verdict. The procedure:
    not measured.
 
 **Open: the flat mesh.** The default mesh is the engine's 1 m plane, `/Engine/BasicShapes/Plane.Plane`. The
-package cooks it, but its material does not take the texture: the game mode sets only texture parameters named
-`BaseColor`, `Difuse` (and `Difuse 2` to `4`), `Normal`, `Emissive` or `ORMH` (`CarlaGameModeBase.cpp:505-548` at
-`14ac3b1a50`), and the engine plane's material has none of them. On the real server (Town06_Opt) the boards render
-as flat grey: grey p5-p95 about 130-159 under the map's default sky (the world-maps rehearsal's frame), and 76-86
-under `ClearNoon`, with `Diffuse` alone and with `Diffuse,Emissive` alike (rehearsal of lane/da-p10-2-ready).
-Upstream's script then finds 0 checkerboards. A flat mesh whose material takes the texture is not found yet.
+package cooks it, but its material does not take the texture. The game mode sets only texture parameters named
+`BaseColor`, `Difuse` (and `Difuse 2` to `4`), `Normal`, `Emissive`, or `ORMH` (`CarlaGameModeBase.cpp:505-548` at
+`14ac3b1a50`). The engine plane's material has none of those parameters. On the real server (`Town06_Opt`), the boards
+render as flat grey. Grey p5-p95 reads about 130-159 under the default sky (world-maps frame) and 76-86 under
+`ClearNoon`, with `Diffuse` or `Diffuse,Emissive` (`da-p10-2-ready`). Upstream's script then finds 0 checkerboards. A
+flat mesh whose material takes the texture is not found yet.
 
-**The capture's pre-check.** `camera-capture` sets its own weather (`--weather`, default `ClearNoon`), applies the
-texture as each `--texture-params` name (default `Diffuse`), and then judges its own frame before it exits 0:
-every board's central region (60 % of its side, projected with the capture's own camera pose) must span at least
-`--precheck-min-spread` grey levels (p95 - p5, default 100, a proposal), and where the Python has OpenCV, upstream's
-own detection loop must find all four boards. A frame that fails exits 2 with a named reason ("board tl washed out:
-grey p5-p95 76-82 ..."), keeps the frame, and writes the verdict into `camera_capture.json` (`precheck`). So a
+**The capture's pre-check.** `camera-capture` sets its own weather (`--weather`, default `ClearNoon`) and applies the
+texture as each `--texture-params` name (default `Diffuse`). It then judges its own frame before exiting 0. Every
+board's central region (60 % of its side, projected with the capture's pose) must span at least `--precheck-min-spread`
+grey levels. That spread is p95 - p5 (default 100, a proposal). Where Python has OpenCV, upstream's detection
+loop must also find all four boards. A frame that fails exits 2 with a named reason ("board tl washed out: grey
+p5-p95 76-82 ..."). That failure keeps the frame and writes the verdict into `camera_capture.json` (`precheck`). So a
 washed-out frame ends a session at its `calibrate` step instead of at `make_h` on the lead host. Tests: a 4x
 downscaled grey copy of the real frame (`tests/data/town06_washed_out_frame_x4.png`, 74 KB) fails, a full-contrast
 render of the same geometry passes.
@@ -197,7 +198,7 @@ checkerboard`, upstream's procedure on the frame, and it never falls back to the
   unchanged script on them through make-h's shims. Upstream's H agrees with the settings' `H.yaml` to 0.30 % of the
   distance at 10-60 m (`AGREE_TOLERANCE` 2 %), and laterally to within 5 cm.
 - A real-frame sanity view: the real Town06_Opt capture frame, warped into a bird's-eye view with this `H.yaml`. Its
-  four lane lines run straight and parallel (fitted angles within 0.05 deg of each other), 3.49-3.51 m apart, and the
+  four lane lines run straight and parallel (fitted angles within 0.05 deg of each other), 3.49-3.51 m apart. The
   boards' gray squares sit where they were placed. The record is under
   `~/.hermes/outputs/inc-driving-002/phase10/p10-2-ready-20261119/`.
 - What is lost: upstream's procedure is not exercised on a real frame, and no real-frame cross-check exists. The
@@ -234,8 +235,8 @@ server's `get_available_maps()` before it reports the server ready. Without the 
 `sim_setup.sh` does not install the pack. Install it once on the host's disk. It survives VM stops, and a server
 start picks it up. The package's own `README` says to install a pack with
 `python3 Tools/carla_pack.py install <pack>.tar.gz --server .`. That command reads a tarball file and extracts it
-into `CarlaUnreal/Packs/<Pack>`. On the G4 the same steps run as a stream instead, so that the sha256 is checked
-while streaming and no 6.8 GB tarball stays on the disk. The steps are the `install` command's own: extract into a
+into `CarlaUnreal/Packs/<Pack>`. On the G4, the same steps run as a stream instead. That checks the sha256 while
+streaming and keeps no 6.8 GB tarball on the disk. The steps are the `install` command's own: extract into a
 staging folder in `Packs/`, `verify`, check against the server, move.
 
 - the object: `gs://<packages-bucket>/carla-1.0-14ac3b1a5/CARLA_UE5_Weekly_AdditionalMaps.tar.gz` (set `MAPS_BUCKET` to the project's CARLA packages bucket);
@@ -270,44 +271,42 @@ On 2026-11-19 this took 42 s on the G4 (`maps_install.log` in the facts folder).
 
 ## The scenario sites (`sites.py`)
 
-SC-DRIVING-014 needs a tight curve and SC-DRIVING-015 a turn-off junction; neither is a straight road, so the
-survey cannot find them. `sites.resolve(world_map, site_id, setting)` reads the map's own OpenDRIVE
-(`world_map.to_opendrive()`) and returns a `SiteSpec`: the hero's start as `road:lane:s` (what `--start` takes), the
-target (its pose, and for SC-DRIVING-015 its path and speed script, `SiteSpec.target_motion().at(t)`), the props,
-the geometry read off the map, the checks that refuse a bad site, and the regulation's guidance values for
-`setting_record.json` (`SiteSpec.as_record()`). Every bench reading and proposal is a named constant in `sites.py`
-and is listed in the record.
+SC-DRIVING-014 needs a tight curve and SC-DRIVING-015 a turn-off junction; neither is a straight road, so the survey
+cannot find them. `sites.resolve(world_map, site_id, setting)` reads the map's OpenDRIVE (`world_map.to_opendrive()`)
+and returns a `SiteSpec`. That `SiteSpec` holds the hero's start (`road:lane:s`, for `--start`), the target (pose, and
+for 015 its path and `SiteSpec.target_motion().at(t)`), and the props. It also holds the map geometry, refusal
+checks, and regulation guidance values for `setting_record.json` (`SiteSpec.as_record()`). Every bench reading and
+proposal is a named constant in `sites.py` and is listed in the record.
 
-- `sc014-curve`: a non-junction curve whose lane-centre radius in the hero's lane is at most 25 m over at least
-  90 deg, at least 120 m of approach, guard pipes (the server's `static.prop.streetbarrier`: the server lists no
-  guard pipe) on the outer shoulder from 10 m before the curve to its end, and a stationary
-  `vehicle.tesla.model3` on the tangent extension of the lane centre at the curve entry, its body 0.5 m clear of
-  every road surface and of the pipes. A curve whose outer road edge is also within 25 m ranks first. The target's
-  body is checked as its bounding box (`target_box_check`): a box that touches or overlaps any road surface, or
-  comes within 0.5 m of one, is refused with the surface named; the record keeps the measured clearance
+- `sc014-curve`: a non-junction curve with lane-centre radius at most 25 m over at least 90 deg and at least 120 m of
+  approach. Guard pipes (`static.prop.streetbarrier`: server lists no guard pipe) line the outer shoulder from 10 m
+  before the curve to its end. A stationary `vehicle.tesla.model3` sits on the lane-centre tangent extension at curve
+  entry, 0.5 m clear of road surfaces and pipes. A curve whose outer road edge is also within 25 m ranks first. The
+  target's body is checked as its bounding box (`target_box_check`). A box touching, overlapping, or within 0.5 m of
+  any road surface is refused with the surface named. The record keeps the measured clearance
   (`checks.targetClearanceFromRoadSurfaceM`; 0.586 m from road 10's outer shoulder on the real map).
-- `sc015-turnoff`: a junction lane with a straight and a right-turn connector and at least 200 m of straight
-  approach; the target starts 30 m ahead of the hero, accelerates at 1.5 m/s2 to 40 km/h, holds at least 4 s,
-  brakes at 2.0 m/s2 to 10 km/h at the junction and turns right at 10 km/h; the hero's lane goes straight on.
+- `sc015-turnoff`: a junction lane with a straight and a right-turn connector and at least 200 m of straight approach.
+  The target starts 30 m ahead of the hero and accelerates at 1.5 m/s2 to 40 km/h. It holds for at least 4 s, brakes
+  at 2.0 m/s2 to 10 km/h at the junction, and turns right at 10 km/h. The hero's lane goes straight on.
 
 The approach rule is `straight` by default (heading within 2 deg of the entry's, within 0.5 m of its tangent). On
-the real Town06_Opt (the G4 read of 2026-11-20) no tight curve has 120 m of straight approach: road 10 is preceded by
-a 16 deg bend of radius 27 m about 17 m before its entry, so `sc014-curve` refuses there and names the curves it
-found. `approach_rule="gentle-bend"` (heading within 20 deg, no lane-centre radius at or under 25 m) is a second
-reading, chosen only by name and recorded in the site record; it gives road 10's middle lane (lane-centre radius
-13.0 to 13.4 m, outer road edge 19.8 m, 267 m of approach). The outermost lane has 97 m under that reading.
+the real Town06_Opt (the G4 read of 2026-11-20), no tight curve has 120 m of straight approach. Road 10 has a 16 deg
+bend of radius 27 m about 17 m before entry, so `sc014-curve` refuses there and names found curves.
+`approach_rule="gentle-bend"` (heading within 20 deg, no lane-centre radius at or under 25 m) is a second reading.
+It is chosen only by name and recorded in the site record. It gives road 10's middle lane (lane-centre radius 13.0 to 13.4 m,
+outer road edge 19.8 m, 267 m approach). The outermost lane has 97 m under that reading.
 
 ### The SC-DRIVING-014 site rule (a bench choice of 2026-11-20)
 
-The model fixes neither the lane nor the approach: "toward a curve of at most 25 m radius"
-(`driver_assistance_needs_requirements.sysml:192-193`), the guard pipes on the outer side and the target just outside
-them on the extension of the lane centre (`driver_assistance_operational_context.sysml:280-284`). The SC-DRIVING-014 site
-decision of 2026-11-20 selects, by name in the setting (`scenarios.SITE_RULE_014`), never as a fallback:
+The model fixes neither the lane nor the approach. `driver_assistance_needs_requirements.sysml:192-193` specifies
+"toward a curve of at most 25 m radius". `driver_assistance_operational_context.sysml:280-284` places guard pipes on
+the outer side and the target just outside them on the lane-centre extension. The SC-DRIVING-014 site decision of
+2026-11-20 selects, by name in the setting (`scenarios.SITE_RULE_014`), never as a fallback:
 
 - the outermost driving lane (`lane_rule="outermost"`), since the regulation's guidance has the vehicle drive
   "outer lane than the centre of the road" (R152:1744-1756);
 - the gentle-bend approach reading, since no tight curve of Town06_Opt has the plan's 120 m of straight approach;
-- at least 90 m of approach (`approach_min_m=90`): in attempt 3 the candidate reached 20.9 km/h within 15 m of its
+- at least 90 m of approach (`approach_min_m=90`). In attempt 3 the candidate reached 20.9 km/h within 15 m of its
   first move, and 29 km/h needs about 35 m. A shorter approach is refused with the rule and the best candidates named.
 
 The middle lane (267 m of approach) is the alternative; it is not the source's lane. The record keeps the reading, the
@@ -319,40 +318,40 @@ lane, the minimum, the reason and the chosen curve in `site.benchReadings.siteSe
 | Radius | 16.47 to 16.93 m at the lane centre, 19.82 m at the outer road edge |
 | Approach | 97.04 m (gentle-bend; 17.16 m straight); the hero starts one sample inside its far end, `54:6:62.063`, 96.55 m before the entry |
 | Guard pipes | 44 `static.prop.streetbarrier` at radius 19.25 m on the outer shoulder, none on a driving lane |
-| Target | 15.5 m along the tangent from the entry `10:-5:11.941`; its box 0.586 m from road 10's outer shoulder (lane -7), 2.80 m from the hero's path |
+| Target | 15.5 m along the tangent from entry `10:-5:11.941`. Its box sits 0.586 m from road 10's outer shoulder (lane -7) and 2.80 m from the hero's path |
 | Turn-in | gap 10.71 m: TTC 1.29 s at 30 km/h (guidance at most 1.6 s), 1.75 s at 22 km/h |
 
 ### How the world side builds a site
 
 For a setting with a site, `da_world_side.py` calls `sites.resolve(map, site, setting,
 props_available=<the server's static.prop.* list>, approach_rule=..., approach_min_m=..., lane_rule=...,
-rule_reason=...)` with the setting's own rule. It spawns the hero at `start_pose` (`start` in the record, beside the
-distance to the server's own waypoint at that `road:lane:s`), every prop at its pose with physics off, and the target
-at its pose. The session's road (`--start`) is not used for a site setting; the record names it as not used. A site
-the map refuses ends the run as a bench error that names the reason. So does a start where the server has no waypoint
-of `get_waypoint_xodr`, or one whose waypoint lies more than 0.5 m from `start_pose` (`SITE_START_WAYPOINT_MAX_M`),
-before anything spawns. `setting_record.json["site"]` is
-`SiteSpec.as_record()`, guidance included. SC-DRIVING-015's target follows its script along its path on every tick
-by `set_transform`, with physics off: the pose after each tick is `SiteSpec.target_motion().at(t + 0.05 s)`, and
-each world tick carries the script's phase (`target.motionPhase`). SC-DRIVING-013's target keeps
+rule_reason=...)` with the setting's own rule. It spawns the hero at `start_pose` (`start` in the record, beside
+distance to the server's waypoint at that `road:lane:s`). It also spawns every prop at its pose with physics off, and
+the target at its pose. The session's road (`--start`) is not used for a site setting; the record names it as not
+used. A site the map refuses ends the run as a bench error that names the reason. So does a start where `get_waypoint_xodr`
+has no waypoint, or one whose waypoint lies over 0.5 m from `start_pose` (`SITE_START_WAYPOINT_MAX_M`), before spawning.
+`setting_record.json["site"]` is `SiteSpec.as_record()`, guidance included. SC-DRIVING-015's target follows its script
+along its path on every tick by `set_transform`, with physics off. The pose after each tick is
+`SiteSpec.target_motion().at(t + 0.05 s)`, and each tick carries `target.motionPhase`. SC-DRIVING-013's target keeps
 `enable_constant_velocity`. The props spacing uses the server's own streetbarrier extent (the G4 read,
 `sites.PROP_EXTENTS_G4`).
 
-The world-only rehearsal on the G4 of 2026-11-20 (F3, `phase10/s1-int/I-W/f3/FACTS.md`) showed on the real server:
-a start at a road's own length (`54:6:62.56`) has no waypoint of `get_waypoint_xodr`, so the start lies one sample
-inside its road; the hero's collision sensor reports contact both with a target posed by `set_transform` and with one
-under `enable_constant_velocity`, and either pushes a hero held on its hand brake aside (about 20 m in the probe); a
-spawned streetbarrier's bounding box is 0.607 x 0.186 x 0.535 m (half sizes), the read's 0.598 x 0.214 m spaces the
-pipes. The fake replays the first and the last. Its `get_waypoint_xodr` answers on the site roads from the server's own
-waypoints (`tests/data/town06_opt_g4_waypoints_sites.json`, interpolated between the two around `s`), so a test reads
-the server's start, not the site code's: 0.0009 m from F3's pose at `54:6:62.063` and 0.0003 m at `17:-4:54.312`, where
-F3 measured 0.0005 m and 0.0003 m on the real server.
+The world-only rehearsal on the G4 of 2026-11-20 (F3, `phase10/s1-int/I-W/f3/FACTS.md`) ran on the real server. A
+start at a road's own length (`54:6:62.56`) has no waypoint of `get_waypoint_xodr`, so the start lies one sample inside
+its road. The hero's collision sensor reports contact with both a `set_transform` target and an
+`enable_constant_velocity` target. Either pushes a hero held on its hand brake aside (about 20 m in the probe). A
+spawned streetbarrier's bounding box is 0.607 x 0.186 x 0.535 m (half sizes); the read's 0.598 x 0.214 m spaces the
+pipes. The fake replays the first and the last. Its `get_waypoint_xodr` answers on site roads from the server's
+waypoints (`tests/data/town06_opt_g4_waypoints_sites.json`, interpolated between the two around `s`). Because of that, a
+test reads the server's start, not the site code's. The test's pose matches within 0.0009 m at `54:6:62.063` and
+0.0003 m at `17:-4:54.312` (where F3 measured 0.0005 m and 0.0003 m).
 
 The tests replay the real read (`tests/data/town06_opt_g4_read.json`, `tests/data/town06_opt_g4.xodr.xz`: the map's
-OpenDRIVE of sha256 a90b6131..., part of CARLA's map content): the fake's `Map.to_opendrive()` gives those bytes
-for Town06_Opt and refuses for a map without a read, and its blueprint library lists the server's 83
-`static.prop.*` names, so an unknown prop is refused. The lane centres of `sites.Xodr` equal the server's own
-waypoints (`tests/data/town06_opt_g4_waypoints_sites.json`) within 1 cm (0.8 mm at most over 12,956 of the 12,958; two name a lane the section does not hold).
+OpenDRIVE of sha256 `a90b6131...`, part of CARLA's map content). The fake's `Map.to_opendrive()` returns those bytes
+for `Town06_Opt` and refuses maps without a read. Its blueprint library lists the server's 83 `static.prop.*` names,
+so an unknown prop is refused. The lane centres of `sites.Xodr` equal the server's waypoints
+(`tests/data/town06_opt_g4_waypoints_sites.json`) within 1 cm. The maximum difference is 0.8 mm over 12,956 of the
+12,958 samples (two name a lane the section does not hold).
 
 ## Commands on the simulator host (the first closed loop)
 
@@ -389,14 +388,14 @@ prints the plan without a client.
 
 ## The session's entries (`scripts/`)
 
-A bench session (`../session/`) runs these on the simulator host, with the bench folder as the working directory and
-`SIM_PY` set to the CARLA 1.0 venv's Python:
+A bench session (`../session/`) runs these scripts on the simulator host. It uses the bench folder as the working
+directory and sets `SIM_PY` to the CARLA 1.0 venv's Python:
 
 | Script | Entry | What it runs | Exit |
 |---|---|---|---|
 | `warmup.sh <out>` | `ENTRY_SIM_WARMUP` | `survey` with SC-DRIVING-012@60 (the longest need), the first candidate as the session's road in `world_start.json`, then `warmup` with SC-DRIVING-012@20 | 0; 2 a bench error; 3 no road |
-| `calibrate.sh <out> [checkerboard\|settings]` | `ENTRY_SIM_CALIBRATE` | `calib-decel` (20, 42, 60 km/h; 1 to 5 m/s²), then `camera-capture` with the checkerboard the session took from the pin; both with role `de4sdv_calibration`, before any S-CORE side start. The second argument is the session's `--camcal`: `checkerboard` (default) enforces the capture's pre-check (`--precheck on`), `settings` records it only (`--precheck record`) | 0; the world side's status; 2 an unknown source |
-| `run_scenario.sh <out> <scenario> <setting>` | `ENTRY_SIM_RUN` | `run` (SC-DRIVING-012 to -015: `SC-DRIVING-012 20kmh`, or a setting id of `s1_runs.tsv` such as `SC-DRIVING-013 SC-DRIVING-013@30`; the stop run as `SC-DRIVING-012 stop`) or `calib-steer` (ASM-DRIVING-006), at the session's road or the setting's site, with the handshake below | 0; 2 a bench error; 64 bad arguments |
+| `calibrate.sh <out> [checkerboard\|settings]` | `ENTRY_SIM_CALIBRATE` | `calib-decel` (20, 42, 60 km/h; 1 to 5 m/s²), then `camera-capture` with the session's pinned checkerboard. Both use role `de4sdv_calibration` before any S-CORE start. The second argument is `--camcal`: `checkerboard` (default) enforces `--precheck on`; `settings` sets `--precheck record` | 0; the world side's status; 2 an unknown source |
+| `run_scenario.sh <out> <scenario> <setting>` | `ENTRY_SIM_RUN` | `run` (`SC-DRIVING-012` to `-015`, such as `SC-DRIVING-012 20kmh`, a `s1_runs.tsv` setting id, or `SC-DRIVING-012 stop`) or `calib-steer` (ASM-DRIVING-006). Runs at the session's road or the setting's site using the handshake below | 0; 2 a bench error; 64 bad arguments |
 
 Every entry passes `DA_ACKERMANN_GAINS` through to `da_world_side.py` and prints its value (or "unset (default)")
 before each world-side command.
@@ -408,15 +407,15 @@ names that folder in `DA_CAMERA_CALIBRATION_DIR` for every S-CORE side start, be
 The handshake of a run (`--go-file`, `--release-file`):
 
 1. the world spawns the hero, its camera and the target and writes `simulator/ready.json`; it does not tick;
-2. the session starts the S-CORE side and touches `<out>/go`: the first paced tick follows (`--go-wait-s`, 900 s;
-   without the file the run is a bench error and has no tick);
-3. at the run's end (contact, at rest, cap) the world writes the entry checks, the setting record and
-   `simulator/run_end.json`, and keeps ticking (phase `hold`, in `hold.jsonl`, not in `world.jsonl`);
-4. the session stops the S-CORE side, then touches `<out>/release`; the world leaves synchronous mode
-   (`--release-wait-s`, 300 s, ends the hold anyway).
+2. the session starts the S-CORE side and touches `<out>/go`.
+   The first paced tick follows (`--go-wait-s`, 900 s; without the file, the run fails without ticking);
+3. at run end (contact, at rest, or cap), the world writes entry checks, setting record, and `simulator/run_end.json`.
+   It then keeps ticking (phase `hold`, in `hold.jsonl`, not `world.jsonl`);
+4. the session stops the S-CORE side and touches `<out>/release`.
+   The world then leaves synchronous mode (`--release-wait-s`, 300 s, ends the hold anyway).
 
-So the Launch Manager stops while the world still ticks (`../launch-manager/README.md`), and the candidate's ready
-timeout (420 s) covers the time from its start to the go file.
+The Launch Manager stops while the world still ticks (`../launch-manager/README.md`). Because of that, the candidate's
+ready timeout (420 s) covers the time from its start to the go file.
 
 ## The Ackermann gains (`DA_ACKERMANN_GAINS`)
 
@@ -427,29 +426,29 @@ ASM-DRIVING-005 probe of 2026-11-20, `phase10/s1-map/FACTS.md`). `DA_ACKERMANN_G
   on `vehicle.lincoln.mkz`); nothing is applied. This stays the default until the owner decides D-S1-2;
 - `v1`: the probe's variant v1 (`asm005_probe_table.json`): speed_kp 0.3 and accel_kp 0.1, the other four as above.
 
-Any other value, an empty one included, is refused before the world is touched (exit 2, the reason named). The world
-side applies the gains through `AckermannControllerSettings` to every hero right after its spawn, reads them back after
-the settle ticks, and ends with a bench error when the read-back differs. `setting_record.json`,
-`calibration_decel.json` and `calibration_steering.json` carry `ackermannGains`: the requested name, the values, and
-per spawned hero what was applied and read back.
+Any other value, including an empty one, is refused before touching the world (exit 2, with the reason named). The world
+side applies the gains through `AckermannControllerSettings` to every hero right after spawn and reads them back after
+settle ticks. If the read-back differs, the world side ends with a bench error. `setting_record.json`,
+`calibration_decel.json`, and `calibration_steering.json` carry `ackermannGains` with the requested name, values, and
+per-hero applied/read-back values.
 
 ## What each run also records
 
 - **`simulator/tick_times.csv`**, `sim_time_s,unix_s`: one row for every tick of the process, the setup and teardown
   ticks included. `sim_time_s` is the snapshot's `elapsed_seconds` after the tick, `unix_s` this host's real time
   when the tick returned. It is the chase view's time base: `../recording/compose_side_by_side.py --tick-times`.
-- **In every setting record**, `benchReadings.travelsStraight`: the bench reads "travels straight" as a heading
-  within 2 deg of the target's (lead answer of 2026-11-18; the model gives no number yet).
-- **`runFlags`** in the setting record of a run (rewritten at its end): where the functional part starts (time,
-  speed, time to collision) and `tooFast`, true when the speed rose above the tolerance after that start. The
-  literal entry check stays as it is; the evaluators decide what the flag means. Leaving the band downward after
-  the start is the braking and is only reported (`firstBelowToleranceS`).
+- **In every setting record**, `benchReadings.travelsStraight` records the bench reading of "travels straight". The
+  bench reads it as a heading within 2 deg of the target's (lead answer of 2026-11-18; model gives no number yet).
+- **`runFlags`** in a run's setting record (rewritten at end) records where the functional part starts (time, speed,
+  TTC) and `tooFast`. `tooFast` is true when speed rose above tolerance after that start. The literal entry check stays
+  as it is; the evaluators decide what the flag means. Leaving the band downward after the start is the braking and is
+  only reported (`firstBelowToleranceS`).
 - **`hero.wheelbase`**: the hero's wheelbase against `vision_pilot.conf`'s `L = 2.860` (`:21` at the pin, which
   stays upstream's), `flagged` when they differ by more than 2 %. CARLA 1.0's `WheelPhysicsControl` has no wheel
-  position (`PythonAPI/carla/src/Control.cpp:439-462` at `14ac3b1a50`), so the physics control is recorded and the
-  wheel positions come from the wheel bones (`get_bone_names`, `get_bone_world_transforms`, `Actor.cpp:123,126`
-  there). No position gives `unmeasured`, never a pass. Upstream's comment calls `L` "Front axle to CoG" and the
-  wheelbase "L = Lf + Lr"; the lead reads `L` as the wheelbase.
+  position (`PythonAPI/carla/src/Control.cpp:439-462` at `14ac3b1a50`). So the physics control is recorded and wheel
+  positions come from wheel bones (`get_bone_names`, `get_bone_world_transforms`, `Actor.cpp:123,126`). No position
+  gives `unmeasured`, never a pass. Upstream's comment calls `L` "Front axle to CoG" and the wheelbase "L = Lf + Lr";
+  the lead reads `L` as the wheelbase.
 
 ## Requirements, code and tests
 
@@ -467,29 +466,32 @@ The test with upstream's script needs the VisionPilot clone (`VISIONPILOT_CLONE`
 
 ## What the local tests cannot show
 
-The first closed loop must show the following on CARLA 1.0:
+`p10-2 attempt 3` and `S1` already showed eight of the nine CARLA 1.0 checks that local fake tests cannot:
 
 - `vehicle.lincoln.mkz` is in the library;
-- Town06_Opt loads, and the survey finds a straight of 320 m with two lanes in one direction (shown on the G4 on
-  2026-11-19, "The maps pack");
+- `Town06_Opt` loads, and the survey finds a 320 m straight with two lanes in one direction (G4 on 2026-11-19, "The
+  maps pack");
 - the camera delivers one 1920 x 1280 image per 0.1 s at the 0.05 s step, and the first frames' stall stays in the
   warm-up;
 - a hero with no control stays at rest until the adapter's first command;
 - the gap computed from the bounding boxes matches the scene;
-- the textured plane shows the board in the front image, and upstream's script finds four boards;
 - the achieved deceleration for each command;
 - the sign of the candidate's turn;
-- whether the candidate's own driving reaches and holds 20 to 22 km/h with `speed_limit` 5.833 m/s.
+- the candidate's own driving reaches and holds 20 to 22 km/h with `speed_limit` 5.833 m/s.
+
+The ninth item failed on CARLA 1.0 (`CarlaGameModeBase.cpp:505-548`): the textured plane did not render the
+checkerboard in the front image. Because of that, upstream's script found zero boards and `camera_calibration` used
+`--camcal settings`.
 
 ## Open questions
 
-- An approach above the tolerance still has a functional part. The term reads "the latest instant at which the
-  vehicle travels at its approach speed within the tolerance with a time to collision of at least 4 s". A hero
-  that passes through 20 to 22 km/h while it accelerates, far from the target, and then holds 24 km/h meets that
-  at the pass. The checks follow the term and report the start's speed, time to collision and time.
+- An approach above the tolerance still has a functional part. The model defines the functional start as the latest
+  instant at approach speed within tolerance with TTC at least 4 s. A hero passing through 20 to 22 km/h while accelerating far from the target, then holding 24 km/h, meets that at the pass. The
+  checks follow the term and report the start's speed, time to collision and time.
 - The model has no number for "travels straight". This bench proposes a heading within 2 deg of the target's.
 - The model names `H.yaml` as the calibration the candidate reads. The candidate also reads
-  `homography_C_matrix.yaml`, which upstream derives from `H.yaml`, so the identity record should hash both.
+  `homography_C_matrix.yaml`, derived from `H.yaml`, and the identity recorder hashes both
+  (`../identity-recorder/README.md`).
 - `L = 2.860` (`vision_pilot.conf:21`) stays upstream's value (lead answer of 2026-11-18); each run records the
   hero's wheelbase against it (above). Whether the wheel bones of `vehicle.lincoln.mkz` carry the word "wheel" in
   CARLA 1.0 is unverified.
