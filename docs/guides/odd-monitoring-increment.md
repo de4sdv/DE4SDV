@@ -1,0 +1,182 @@
+# Operational Design Domain monitoring increment (`INC-ODD-001`)
+
+[INC-DRIVING-002](driver-assistance-increment.md) (`BL-DRIVING-002-P11`)
+evaluated a camera-only driver-assistance candidate (VisionPilot on Eclipse
+S-CORE with AAOS SDV) in closed-loop simulation. That baseline recorded
+operating limits only as prose in an open known limit
+(`gapDeclaredOperatingConditions`). `INC-ODD-001` frames a restrictive SysML
+v2 ODD specification over a European divided highway corridor. It also frames a
+deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
+on Eclipse S-CORE with AAOS SDV notification for one configuration.
+
+**Status: Phase 0 framing, proposal.** No Phase 1 engineering concerns,
+operational context, architecture, implementation or simulation run exists in
+this slice. No hardware sensor, safety, SOTIF, compliance or product-line
+admission claim exists either.
+
+## Authoritative frame
+
+- [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
+  `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
+  gaps and boundary concern.
+- [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
+  the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
+  (`gapDeclaredOperatingConditions`) that this increment builds on.
+- [Reusable Operational Domain types](../../textual-notation-of-model/packages/architecture/operational_domain.sysml):
+  `DE4SDV_OperationalDomain`, providing technology-independent ISO 34503 OD
+  attribute types, COD observability metadata and fail-closed compliance
+  states.
+- [Syside framing review view](../../textual-notation-of-model/packages/features/odd/VIEWS.md):
+  the generated model review artifact, not a runtime architecture claim.
+- [Upstream provenance](../../textual-notation-of-model/packages/features/odd/upstream.md):
+  the standards and research provenance record for the ODD folder.
+
+Orkun Yilmaz owns the increment. One identity (`INC-ODD-001`) covers phases 0
+to 11. A readiness probe comes before the architecture rests on what it tests,
+and later phases wait for a further decision of the owner.
+
+## The engineering question
+
+> Take a restrictive SysML v2 ODD specification over measurable Operational
+> Domain (OD) attributes for a European divided highway corridor, projected
+> deterministically to ASAM OpenODD 1.0.0. Run an onboard runtime ODD monitor
+> on the Eclipse S-CORE path alongside the INC-DRIVING-002 camera-only
+> candidate in closed-loop highway scenarios. Does the monitor classify the
+> Current Operational Domain (COD) and inhibit engagement when initially
+> outside the ODD? Does it detect runtime ODD exits and stale or unavailable
+> observations fail-closed within bounded simulation-time deadlines? Does it
+> trigger a bounded fallback without altering the protected AEBS path, and
+> publish ODD state and exit cause to the AAOS SDV guest? The model holds no
+> formal ODD predicates, no compliance-state deadlines and no fail-closed
+> observation criteria. Phase 5 derives the increment's requirements from Phase
+> 4 stakeholder needs and from gapDeclaredOperatingConditions of
+> INC-DRIVING-002. A measured pass or fail for each requirement across in-ODD,
+> inhibition, exit, sensor-loss and recovery scenarios in reproducible
+> simulation answers this. A prose operating-conditions note or an informal
+> sunny-day run does not.
+
+The increment supports one decision: whether the SysML v2 ODD specification,
+ASAM OpenODD 1.0.0 projection and runtime ODD monitor meet their requirements
+in closed-loop simulation. If they do, they establish DE4SDV's reusable ODD
+modeling and monitoring pattern. Multi-member ODD variability, ML
+out-of-distribution monitoring, lateral Minimal Risk Maneuver control, hardware
+sensor calibration and ADR 0014 scope change control stay for later increments.
+Otherwise, decide whether the pattern needs named specification or architecture
+changes, or does not advance. The decision rests on executed cases with a pass
+or a fail for each requirement across in-ODD, out-of-ODD, boundary-exit and
+sensor-loss scenarios. A fail stays a recorded result and is no reason to
+loosen an ODD bound, deadline or scenario until the monitor meets it.
+
+## What the increment judges
+
+| In scope | Out of scope |
+| --- | --- |
+| Restrictive SysML v2 ODD specification for the INC-DRIVING-002 candidate on a geofenced European divided highway corridor. It covers DE4SDV_OperationalDomain OD attributes (roadway class, lane markings, zone status, precipitation, visibility, illumination, ego speed) and perception health preconditions. Each bound declares an observability source and exit strategy. | Exhaustive modeling of ISO 34503 or ASAM OpenODD 1.0.0 attributes beyond the bounded measurable subset bound to requirements and verification cases in this increment. |
+| Deterministic projection from SysML v2 to ASAM OpenODD 1.0.0 artifacts, monitor ruleset configuration and scenario tables. No hand-edited parallel ODD specification copy exists. | Machine-learning out-of-distribution (OOD) monitoring, out-of-model-scope (OMS) monitoring and onboard vision-language ODD perception. These stay candidates for later increments or offline System 2 dataset auditing. |
+| Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples into fail-closed states (inODD, boundaryWarning, outOfODD, unknownFailClosed). It gates pre-activation, triggers bounded fallback on exit or stale inputs, and keeps the protected AEBS path independent. | Driver attention monitoring, hands-on-wheel supervision, takeover readiness scoring and driver override ergonomics. |
+| Publication of ODD compliance state, activation inhibition reason and runtime exit cause over Eclipse S-CORE to AAOS SDV, distinct from the independent AEBS collision warning. | Full Minimal Risk Maneuver (MRM) lateral lane-change planning to a highway shoulder beyond a bounded fallback or disengagement trigger; candidate for a later increment. |
+| Measured pass or fail verdicts for at most ten requirements across in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway simulation. Each verdict binds to the projected ODD specification, monitor configuration, scenarios, simulator build and commit revision. | Any change to the protected Autoware AEBS application, its emergency command path independence or its verification criteria. |
+| | Multi-member ODD product-line comparison (such as camera-only versus LiDAR-plus-camera envelopes) and governed product-line scope admission under ADR 0014; candidate for a later increment. |
+| | On-road vehicle operation, physical meteorological or perception sensor hardware calibration and hardware-in-the-loop timing characterization. |
+| | Any safety case, ASIL allocation or SOTIF release argument. Any ISO 26262, ISO 21448, ISO/PAS 8800, ISO 34503, ASAM OpenODD, UNECE R152 or ADS compliance, homologation, type approval or certification claim. |
+
+## What the framing already records as open
+
+Each point is a gap of the model, in the model's own words.
+
+- **Formal numeric ODD bounds and timing deadlines**
+  (`gapODDNumericBoundsAndDeadlinesOpen`). gapDeclaredOperatingConditions of
+  INC-DRIVING-002 states prose limits for VisionPilot. Those limits cover
+  highways, clear lane markings, fair weather, visibility, speed up to 70 mph
+  (113 km/h) and no roadwork. It sets no formal predicates, exit-detection
+  deadlines, freshness limits or recovery hysteresis rules. Phase 5 derives
+  concrete numeric thresholds, deadlines and fail-closed criteria with explicit
+  simulation-time bindings.
+- **Simulated world oracle versus onboard perception observability**
+  (`gapODDObservabilityOracleVsOnboard`). In simulation, precipitation,
+  visibility range, illumination, roadway class and zone status can come from a
+  world or map-zone feed instead of onboard camera estimation. How System 1
+  separates onboard observable inputs from System 2 world-state injection is
+  open for Phases 2, 6 to 8 and the readiness probe. How bench-injected
+  environmental feeds stay bounded against overclaiming onboard weather
+  perception stays open there too.
+- **Bounded System 1 fallback response** (`gapODDFallbackMechanismOpen`). Which
+  bounded System 1 fallback response governs an outOfODD or unknownFailClosed
+  transition is open for Phases 5 to 8. Candidate options are engagement
+  inhibition, bounded longitudinal deceleration over Eclipse S-CORE or
+  controlled disengagement with handover request while keeping AEBS
+  independent.
+- **ASAM OpenODD 1.0.0 projection schema contract**
+  (`gapODDOpenODDProjectionContractOpen`). Which ASAM OpenODD 1.0.0 schema
+  subset DE4SDV projects from SysML v2 is open for Phases 6 to 8 and Phase 10.
+  The YAML or JSON layout stays open there too. The projection keeps SysML v2
+  as the single source of truth with no hand-edited mirror files.
+- **Camera-path startup image loss carryover**
+  (`gapODDCameraPathLossCarryover`). INC-DRIVING-002 baseline
+  (BL-DRIVING-002-P11) left open camera-image loss during the first 5 s of a
+  run on the S-CORE GPU host (GAP-DRIVING-014). How the ODD monitor
+  distinguishes startup warm-up from runtime perception loss is open for Phase
+  5 criteria, the readiness probe and Phase 10. That rule keeps Phase 10
+  verdicts free of startup-induced inconclusive results.
+- **AAOS SDV ODD presentation boundary** (`gapODDHmiPresentationBoundaryOpen`).
+  How AAOS SDV presents ODD state, inhibition reason and exit cause is open for
+  Phases 2 and 6 to 8. That presentation must not collide with the independent
+  AEBS collision warning (gapDriverHmiInProductLine).
+- **Product-line variability and scope admission boundary**
+  (`gapODDProductLineAdmissionOpen`). Meeting simulation criteria for one
+  camera-only configuration leaves multi-member ODD variability (such as
+  camera-only versus LiDAR-plus-camera envelopes) outside this increment. ML
+  OOD and OMS monitoring, lateral Minimal Risk Maneuver control, sensor
+  calibration and ADR 0014 scope admission also stay outside. Any scope
+  promotion waits for a separate owner decision.
+
+## Boundaries
+
+The runtime ODD monitor is a proposed **System 1** subject for a European
+divided multi-lane highway corridor. That corridor has right-hand traffic, at
+least two lanes per direction, clear lane markings, no junctions, no vulnerable
+road users and a geofenced authorized zone. Five **System 1** parts sit outside
+its boundary, and none is an enabler. Those parts are the `INC-DRIVING-002`
+application, vehicle sensing, localization and actuation, the Eclipse S-CORE
+path, the AAOS SDV guest and the protected AEBS path.
+
+The CARLA closed-loop simulation bench on `Town06_Opt` is a **System 2**
+enabler, not a vehicle feature. Projection scripts, scenario definitions and
+weather or zone injectors are also **System 2** enablers. Cloud hosts, AAOS
+SDV capture, recordings and fail-closed evaluators stay **System 2** enablers
+as well.
+
+Every measured latency, classification and exit verdict belongs to the
+simulated environment and configuration only. No physical meteorological sensor,
+real GNSS map-matching or on-road claim follows. No safety case, SOTIF
+argument, compliance or product-line admission follows from this framing.
+
+## Next obligation and execution limits
+
+Use the Method Check of the reviewed pull request to select the next
+obligation, not the phase number alone. On 2026-12-01, the owner decided to
+start `INC-ODD-001` and frame it now (Phase 0 only). Later phases and any
+readiness probe wait for a further decision of the owner. The next model
+obligation is **Phase 1**: frame non-boundary SAF stakeholder concerns covering
+each in-scope question of this increment (`incrementHasNonBoundaryConcern`).
+
+Before any paid cloud readiness probe or campaign, follow three rules:
+
+- Refresh the regional price, capacity and available credit.
+- Obtain the owner's authorization.
+- Verify bounded shutdown with evidence export first.
+
+Starting this increment launches no compute and authorizes no spend.
+
+## Check the framing change
+
+1. Run `sysand sync`.
+2. Run `python scripts/check_repo.py`.
+3. Run `python scripts/smoke_test.py`.
+4. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+
+These are repository and lexical checks, not SysML semantic validation and not
+runtime verification. If a licensed validator is available, run `python
+scripts/validate_sysml.py`. Otherwise, request **Privileged Syside Validation**
+on the reviewed head. The framing view and its published diagram come from that
+Syside run.

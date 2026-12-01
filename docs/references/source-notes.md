@@ -38,6 +38,11 @@ Methodology references added during DE4SDV modeling-method development:
 - MBSE4U `sysmod-sysmlv2`: public Apache-2.0 SysML v2 library for SYSMOD
   concepts, referenced as an upstream modeling-method source. See
   [`../../methodologies/sysmod-sysmlv2/upstream`](../../methodologies/sysmod-sysmlv2/upstream.md).
+- Operational Design Domain (ODD) standards and public literature (ISO 34503,
+  ASAM OpenODD 1.0.0, ISO 21448 and ISO/PAS 8800): taxonomy and framing
+  provenance for `INC-ODD-001`. DE4SDV never treats them as compliance
+  evidence. See
+  [`../../textual-notation-of-model/packages/features/odd/upstream`](../../textual-notation-of-model/packages/features/odd/upstream.md).
 
 Add new documents and guides to this file. A new upstream project gets a row
 in [`UPSTREAM`](../../UPSTREAM.md).

@@ -19,6 +19,9 @@ that builds on another increment's configuration and bench, see
 
 For a framing that carries a driving command across the vehicle network to an
 actuation ECU, see [E/E architecture increment](ee-architecture-increment.md).
+For a framing that bounds operating conditions and runtime compliance
+monitoring over a highway corridor, see
+[Operational Design Domain monitoring increment](odd-monitoring-increment.md).
 
 The method of an increment is the workflow its charter declares
 ([`DE4SDV_IncrementWorkflow`](../../textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml)).
