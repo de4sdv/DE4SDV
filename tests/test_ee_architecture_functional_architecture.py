@@ -524,32 +524,29 @@ CONCERN_DOCS = {
 }
 
 #: The guide: its Status line and the next obligation, as phase 10a moved them.
-GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-    "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 "
-    "logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability and "
-    "configuration and the first slice of Phase 10 verification and evidence, proposal.**")
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
 GUIDE_STATUS_PHASE_5 = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
     "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**")
 #: The status line of phase 7, which the E/E realization of phase 8 moves.
 GUIDE_STATUS_PHASE_7 = "Phase 6 functional architecture and Phase 7 logical architecture, proposal.**"
-#: The paragraph of the next obligation: the goes up to phase 10a with their dates, and the next obligation.
+#: The paragraph of the next obligation: the goes up to phase 11 with their dates, and the baseline closure.
 GUIDE_NEXT_PARAGRAPH = (
-    "Use the Method Check of the reviewed pull request to select the next obligation, not the phase number "
-    "alone. Phase 3, the capability classification, records no feature-model delta, and review judges it: its "
-    "one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for "
-    "review. The owner decided on 2026-11-18 to carry out Phases 1 to 3 of this increment before the baseline of "
-    "the driver-assistance increment, whose driving command it carries. After that baseline, the owner decided "
-    "on 2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, "
-    "on 2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests and on "
-    "2026-11-29 to amend Phases 6 to 8 for startup identity readback, author the software realization of "
-    "Phase 8, proceed with Phase 9 and author the first slice of Phase 10. The next model obligation is "
-    "**Phase 10**: verification and evidence, its second slice, which follows the readiness probe and adds "
-    "the bench, the runs, the retained records and the statuses (`verificationCaseHasEvidenceRecordOrStatus` "
-    "stays advisory until runs exist, so the first open blocking gate of the Method Check is Phase 11's "
-    "`incrementHasBaselineDecision`). The testbed with its readiness probe waits for a further decision of "
-    "the owner.")
+    "The increment ended at its baseline decision. Use the Method Check of the reviewed pull request to see the "
+    "state of the model-content gates; it is not proof that earlier engineering work is complete. Phase 3, the "
+    "capability classification, records no feature-model delta, and review judges it: its one blocking check has "
+    "nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review. The owner "
+    "decided on 2026-11-18 to carry out Phases 1 to 3 of this increment before the baseline of the "
+    "driver-assistance increment, whose driving command it carries. After that baseline, the owner decided on "
+    "2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, on "
+    "2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 "
+    "to amend Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, proceed "
+    "with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained "
+    "candidate without reference vehicle-network admission. A later increment takes up what the baseline defers: "
+    "a productive E/E simulation (Ethernet timing, latency and jitter budgets, clock synchronization, traffic "
+    "shaping and competing load, sensor feedback and closed-loop driving), the safety-path containment choice, "
+    "the AEBS brake ECU hand-off, the HMI central-computer import handover, System 1 runtime selection and any "
+    "product-line scope ADR following ADR 0014 change control.")
 #: The next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one.
 GUIDE_NEXT_PHASE_7 = (
     "The next model obligation is **Phase 8**: the E/E and software realization, which allocates each logical "
@@ -1574,7 +1571,7 @@ def test_the_guide_has_a_phase_6_section_and_names_the_next_obligation():
     nxt = guide.split("## Next obligation and execution limits\n", 1)[1].split("\n## ", 1)[0]
     assert [" ".join(block.split()) for block in re.split(r"\n\s*\n", nxt.strip())][0] == GUIDE_NEXT_PARAGRAPH
     assert GUIDE_NEXT_PHASE_7 not in flat, "the E/E realization of phase 8 moved the next obligation"
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     assert "The next model obligation is **Phase 6**" not in flat
     assert "The next model obligation is **Phase 7**" not in flat
     check = " ".join(guide.split("## Check the framing change", 1)[1].split())

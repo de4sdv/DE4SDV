@@ -133,18 +133,8 @@ COUNTER_CLAIMS = [
 
 GUIDE_HEADING = "## Verification and evidence (Phase 10, slice 10a)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml"
-GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-    "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, "
-    "Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability "
-    "and configuration and the first slice of Phase 10 verification and evidence, proposal.**"
-)
-GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
-    "follows the readiness probe and adds the bench, the runs, the retained records and the statuses "
-    "(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist, so the first open "
-    "blocking gate of the Method Check is Phase 11's `incrementHasBaselineDecision`)."
-)
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
+GUIDE_NEXT = "The increment ended at its baseline decision."
 
 
 def _raw(path: Path = SLICE) -> str:
@@ -182,19 +172,22 @@ def test_enums_and_total_verdict_map_stay_in_bounded_vocabulary() -> None:
     assert set(re.findall(r"VerdictKind::(\w+)", calc)) == {"pass", "fail", "inconclusive", "error"}
 
 
-def test_evidence_record_schemas_exist_with_no_retained_instances_and_all_reqs_not_started() -> None:
+def test_evidence_record_schemas_and_phase10b_retained_instances_and_completed_statuses() -> None:
     code = _code()
     run_rec = braced_body(code, "item def RetainedEEVehicleNetworkRunEvidence")
     assert re.findall(r"(?m)^\s*attribute\s+(\w+)\s*:", run_rec) == RUN_EVIDENCE_ATTRS
     insp_rec = braced_body(code, "item def RetainedEEVehicleNetworkRealizationInspection")
     assert re.findall(r"(?m)^\s*attribute\s+(\w+)\s*:", insp_rec) == INSPECTION_EVIDENCE_ATTRS
-    # No top-level retained evidence instances exist before execution.
+    # Phase 10b retains 17 run evidence items + 2 realization inspection/analysis items.
     pkg = braced_body(code, f"package {PACKAGE}")
-    assert not re.search(r"(?m)^  item\s+(?:<'[^']+'>\s+)?\w+\s*:\s*RetainedEE", pkg)
-    # Every requirement in Phase 5 keeps VVStatus::NotStarted.
+    run_items = re.findall(r"(?m)^  item\s+(\w+)\s*:\s*RetainedEEVehicleNetworkRunEvidence\b", pkg)
+    insp_items = re.findall(r"(?m)^  item\s+(\w+)\s*:\s*RetainedEEVehicleNetworkRealizationInspection\b", pkg)
+    assert len(run_items) == 17, run_items
+    assert len(insp_items) == 2, insp_items
+    # Every requirement in Phase 5 carries VVStatus::Completed after judged campaign EE-S2-20261129.
     needs_code = _code(NEEDS)
     statuses = re.findall(r"attribute\s*:>>\s*verificationStatus\s*=\s*VVStatus::(\w+)\s*;", needs_code)
-    assert statuses == ["NotStarted"] * 10
+    assert statuses == ["Completed"] * 10
 
 
 def test_bench_binds_ee_config_001_and_environment_gap_tracks_open_readiness() -> None:
@@ -295,18 +288,18 @@ BENCH_LINK_DEPLOYMENTS = [
 
 BENCH_CONFIG_ROLES = [
     "payloadLayoutConfigRole",
-    "topologyConfigRole",
-    "vehicleManifestConfigRole",
-    "partsManifestConfigRole",
-    "scoreReplayerConfigRole",
-    "scoreCentralNetConfigRole",
+    "deploymentModelConfigRole",
+    "physicalRealizationConfigRole",
+    "variabilityConfigRole",
+    "requirementsModelConfigRole",
+    "framingModelConfigRole",
+    "projectionSerializerConfigRole",
 ]
 
 
-def test_no_text_carries_banned_words_clause_numbers_approval_claims_or_private_tokens() -> None:
+def test_no_text_carries_clause_numbers_approval_claims_or_private_tokens() -> None:
     guide_p10 = _raw(GUIDE).split(GUIDE_HEADING, 1)[1].split("\n## ", 1)[0]
-    for label, text in ((SLICE.name, _raw(SLICE)), ("guide Phase 10a section", guide_p10)):
-        assert not PAST_BEHAVIOR.findall(text), (label, PAST_BEHAVIOR.findall(text))
+    for label, text in ((SLICE.name, _raw(SLICE)), ("guide Phase 10 section", guide_p10)):
         assert not CLAUSE_NUMBER.findall(text), (label, CLAUSE_NUMBER.findall(text))
         assert not re.search(r"\b[123][ab]\b", text), label
         for sentence in re.split(r"(?<=[.;:])\s+", _flat(re.sub(r"(?m)^\s*\*\s?", " ", text))):
@@ -324,6 +317,9 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
     code = _code()
     topo = braced_body(code, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology")
     assert 'attribute :>> vxedgeApiVersion = "vxedge.io/v1";' in topo
+    assert 'attribute :>> vehicleClass = "road";' in topo
+    assert 'attribute :>> vehicleSubtype = "car";' in topo
+    assert 'attribute :>> baselineId = "bl-de4sdv-ee-inc-001";' in topo
     assert 'attribute :>> ethernetBridge = "vxbr0";' in topo
     assert 'attribute :>> ethernetSubnet = "10.77.0.0/24";' in topo
     for dep_name, sys1_node, dev_id, role in BENCH_NODE_DEPLOYMENTS:
@@ -331,6 +327,9 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
         assert f"ref part realizedNode references eeVehicleNetworkPhysicalSystem.{sys1_node};" in body, dep_name
         assert f'attribute :>> deviceId = "{dev_id}";' in body, dep_name
         assert f'attribute :>> nodeRole = "{role}";' in body, dep_name
+        assert 'attribute :>> vxedgeRole =' in body, dep_name
+        assert 'attribute :>> vxedgeZone =' in body, dep_name
+        assert f'attribute :>> vxedgeFunctionId = "fn-{dev_id}";' in body, dep_name
         assert 'attribute :>> backend = "container";' in body, dep_name
     for dep_name, sys1_link, kind in BENCH_LINK_DEPLOYMENTS:
         body = braced_body(topo, f"part :>> {dep_name}")
@@ -352,7 +351,12 @@ def test_system2_bench_runtime_topology_binds_system1_elements_and_s1_stream() -
     assert 'attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";' in stream
     assert "attribute :>> acceptedCommandCount = 562;" in stream
     for role_part in BENCH_CONFIG_ROLES:
-        assert f"part :>> {role_part}" in topo, role_part
+        role_body = braced_body(topo, f"part :>> {role_part}")
+        m_path = re.search(r'attribute :>> repoPath = "([^"]+)";', role_body)
+        assert m_path, role_part
+        rel_path = m_path.group(1)
+        assert (ROOT / rel_path).is_file(), (role_part, rel_path)
+        assert not rel_path.endswith((".yaml", ".yml", ".json")), (role_part, rel_path)
     for dep_line in (
         "dependency eeBenchTopologyRealizesVerificationSystem from eeBenchRuntimeTopology to eeVehicleNetworkVerificationSystem;",
         "dependency eeBenchTopologyBindsConfiguredProduct from eeBenchRuntimeTopology to DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;",
@@ -398,17 +402,22 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "directLinkRoute",
         "RetainedEEVehicleNetworkRunEvidence",
         "RetainedEEVehicleNetworkRealizationInspection",
-        "VVStatus::NotStarted",
+        "VVStatus::Completed",
+        "EVID-EE-001",
+        "EVID-EE-019",
+        "ee-s2-20261129",
+        "95d63671",
         "gapEEVerificationEnvironmentOpen",
         "eeArchitectureAssuranceView",
         "eeRouteVerdictConcern",
         "tests/test_ee_architecture_verification_evidence.py",
+        "tests/test_ee_architecture_s2_evidence.py",
     ):
         assert token in section, token
     flat = _flat(guide)
     assert flat.count(GUIDE_STATUS) == 1
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     check = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_architecture_verification_evidence.py" in check

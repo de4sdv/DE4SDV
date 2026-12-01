@@ -540,11 +540,7 @@ TERMS_COMMENT = "termsOfTheVehicleNetworkRequirements"
 GUIDE_STATUS_OLD = (
     '**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
     'classification and Phase 4 stakeholder needs, proposal.**')
-GUIDE_STATUS_NEW = (
-    '**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
-    'classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, '
-    'Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability '
-    'and configuration and the first slice of Phase 10 verification and evidence, proposal.**')
+GUIDE_STATUS_NEW = '**Status: baselined (Phase 11).**'
 #: the status line of phase 7, which the E/E realization of phase 8 moves
 GUIDE_STATUS_PHASE_7 = 'Phase 6 functional architecture and Phase 7 logical architecture, proposal.**'
 #: the status line of phase 5, which phase 6 moves
@@ -558,9 +554,10 @@ GUIDE_NEXT_OLD = (
 GUIDE_NEXT_NEW = (
     'After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on '
     'with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on '
-    '2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend Phases 6 to 8 '
+    '2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 to amend Phases 6 to 8 '
     'for startup identity readback, author the software realization of Phase 8, proceed with Phase 9 '
-    'and author the first slice of Phase 10.')
+    'and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained '
+    'candidate without reference vehicle-network admission.')
 #: the next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one
 GUIDE_NEXT_PHASE_7 = 'The next model obligation is **Phase 8**: the E/E and software realization'
 GUIDE_HEADING = "## Requirements (Phase 5)"
@@ -787,7 +784,7 @@ def test_each_requirement_has_its_subject_one_statement_and_its_attributes():
         assert len(re.findall(r"\brequire\b", code)) == 1, (name, "one require constraint")
         assert _attribute(body, "verificationMethod") == method, name
         assert _attribute(body, "successCriteria").startswith("Met when"), name
-        assert body.count("attribute :>> verificationStatus = VVStatus::NotStarted;") == 1, name
+        assert body.count("attribute :>> verificationStatus = VVStatus::Completed;") == 1, name
         assert len(re.findall(r"\bverificationStatus\b", code)) == 1, name
 
 
@@ -1060,7 +1057,8 @@ def test_the_guide_states_phase_5_and_the_next_obligation():
     assert "The next model obligation is **Phase 6**" not in flat, "phase 6 moved the next obligation to phase 7"
     assert "The next model obligation is **Phase 7**" not in flat, "phase 7 moved the next obligation to phase 8"
     assert GUIDE_STATUS_PHASE_7 not in flat and GUIDE_NEXT_PHASE_7 not in flat, "the E/E realization moved both"
-    assert flat.count("The next model obligation is") == 1
+    assert "The increment ended at its baseline decision." in flat
+    assert "The next model obligation is" not in flat
     assert guide.endswith("\n") and not guide.endswith("\n\n"), "the guide ends with exactly one newline"
 
 

@@ -143,18 +143,8 @@ VIEWS = [
 
 GUIDE_HEADING = "## Variability and configuration (Phase 9)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml"
-GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-    "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, "
-    "Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 variability "
-    "and configuration and the first slice of Phase 10 verification and evidence, proposal.**"
-)
-GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
-    "follows the readiness probe and adds the bench, the runs, the retained records and the statuses "
-    "(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist, so the first open "
-    "blocking gate of the Method Check is Phase 11's `incrementHasBaselineDecision`)."
-)
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
+GUIDE_NEXT = "The increment ended at its baseline decision."
 
 
 def _raw(path: Path = SLICE) -> str:
@@ -398,6 +388,6 @@ def test_the_guide_has_a_phase_9_section_and_names_phase_10_next() -> None:
     assert flat.count(GUIDE_STATUS) == 1
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     check = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_architecture_variability_configuration.py" in check

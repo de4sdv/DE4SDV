@@ -126,10 +126,12 @@ int main(int argc, char** argv) {
   const auto& ready = idRecorder.IdentityReady();
   std::fprintf(log,
                "{\"event\":\"central.identity_ready\",\"route\":\"%s\",\"nonce\":%u,"
-               "\"commit\":\"%s\",\"zone_build\":\"%s\",\"actuation_build\":\"%s\"}\n",
+               "\"commit\":\"%s\",\"zone_build\":\"%s\",\"zone_config\":\"%s\","
+               "\"actuation_build\":\"%s\",\"actuation_config\":\"%s\"}\n",
                de4sdv::ee_bench::RouteKindName(ready.activeRoute), ready.runNonce,
                ready.commitSha.c_str(), ready.zoneBuildHex.c_str(),
-               ready.actuationBuildHex.c_str());
+               ready.zoneConfigHex.c_str(), ready.actuationBuildHex.c_str(),
+               ready.actuationConfigHex.c_str());
   std::fflush(log);
 
   de4sdv::ee_bench::EENetworkGatewayService gateway(route);

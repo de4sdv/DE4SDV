@@ -535,7 +535,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
             assert phrase in _doc(f"part {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
         assert phrase in _doc(f"part {name} : IncrementGap"), name
-    assert "disposition" not in code, "a gap has no disposition before the baseline decision of phase 11"
+    assert "LifecycleDisposition::" in code, "phase 11 records a disposition on every framing gap"
     assert _doc("part asmEECommandFromDrivingBaseline : IncrementAssumption") == " ".join(
         ASSUMPTIONS["asmEECommandFromDrivingBaseline"]), "the assumption is the premise only, no plan of phases"
     assert _doc("part asmEEScoreCommandSource : IncrementAssumption") == " ".join(
@@ -719,7 +719,8 @@ def test_the_framing_claims_no_verification_no_admission_and_no_compliance():
     # raw source: a claim hidden in a comment is still a claim a reader sees
     assert not APPROVAL.search(raw)
     header = raw.split("package", 1)[0]
-    for phrase in ("Phase 0 framing and the Phase 1 concerns only", "no implementation", "no runtime result",
+    for phrase in ("Phase 0 framing, the Phase 1 concerns and the baseline decision of Phase 11",
+                   "no implementation", "no runtime result",
                    "no product-line", "no compliance"):
         assert phrase in _flat(header.replace("*", "")), phrase
     for word in ("compliance", "type approval", "certification", "safety argument", "freedom from interference"):
@@ -790,11 +791,8 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
 
 def test_the_guide_states_the_models_question_and_scope_and_no_more():
     guide = GUIDE.read_text(encoding="utf-8")
-    assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
-            "capability classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional "
-            "architecture, Phase 7 logical architecture, Phase 8 physical E/E and software realization, "
-            "Phase 9 variability and configuration and the first slice of Phase 10 verification and evidence, "
-            "proposal.**") in _flat(guide)
+    assert "**Status: baselined (Phase 11).**" in _flat(guide)
+    assert "Phase 10 verification and evidence (slices 10a and 10b), proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization and Phase 9 variability and configuration, proposal.**" not in _flat(guide)
     assert "Phase 8 physical E/E and software realization, proposal.**" not in _flat(guide)
     assert "Phase 7 logical architecture and the E/E realization of Phase 8, proposal.**" not in _flat(guide)
@@ -837,7 +835,8 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert not re.search(r"(?i)\balready requires\b|\bunder the platform stack\b", guide), \
         "the guide claims neither that the model asks these properties of this path nor a new layering"
     flat = _flat(guide)
-    for phrase in ("No implementation, run, result, product-line admission or compliance is claimed.",
+    for phrase in ("accepts the Phase 0 to 10 model (`EE-CONFIG-001`), the pure-SysML-projected bench at commit "
+                   "`95d63671` and bounded virtual-vehicle verification evidence from campaign `ee-s2-20261129`",
                    "It takes the driving command as that increment fixes it and changes none of its criteria or "
                    "verdicts.",
                    "A fail is a result to record.",
@@ -848,11 +847,11 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
                    "baseline of the driver-assistance increment, whose driving command it carries.",
                    "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go "
                    "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
-                   "on 2026-11-26 to go on with Phase 8 in three pull requests and on 2026-11-29 to amend "
+                   "on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 to amend "
                    "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, "
-                   "proceed with Phase 9 and author the first slice of Phase 10.",
-                   "The testbed with its readiness probe waits for a further decision of the owner.",
-                   "open gaps and Phase 1 concerns.",
+                   "proceed with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close "
+                   "Phase 11 as a retained candidate without reference vehicle-network admission.",
+                   "The increment ended at its baseline decision.",
                    "None of them asks these properties of a vehicle network; Phase 5 of this increment derives its "
                    "own requirements from them."):
         assert phrase in flat, phrase
@@ -860,7 +859,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert "The next model obligation is **Phase 7**" not in flat, "phase 7 moved the next obligation to phase 8"
     assert "The next model obligation is **Phase 8**: the E/E and software realization" not in flat, \
         "the E/E realization moved the next obligation; the phase 8 test pins its new wording"
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat, "phase 11 closed the increment"
     decision = _doc("part eeArchitectureDecision : IncrementLifecycleDecision")
     assert decision.startswith("Decide whether the product line admits ")
     assert "The increment supports one decision: " + decision[len("Decide "):] in flat, \
@@ -897,12 +896,16 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
 
 
 #: the upstream record's intro, its phase 8 section and its last two sections, flat and whole; the intro names the
-#: two readings of the record, the framing's and that of phase 8
+#: readings of the record across framing, phase 8, and phase 10
 UPSTREAM_INTRO = (
-    "# E/E architecture: upstream provenance These are the public sources that the texts of the E/E architecture "
-    "increment, INC-EE-001, read: the framing for its gap on the zone controller route, and phase 8 for the "
-    "transport of the command frame. They are not an adopted dependency set or an execution manifest. No "
-    "upstream implementation is vendored. For this increment DE4SDV has built and run nothing."
+    "# E/E architecture: upstream provenance These are the public sources that the E/E architecture increments, "
+    "INC-EE-001 and INC-EE-002, read or use in their System 2 bench: the INC-EE-001 framing for its gap on the zone "
+    "controller route, phase 8 for the transport of the command frame, phase 10 for the INC-EE-001 System 2 "
+    "verification bench, and the INC-EE-002 framing for candidate System 2 testbed context. No upstream "
+    "implementation is vendored. Retained bounded verification evidence from the INC-EE-001 System 2 bench "
+    "(`ee-s2-20261129`) is recorded in "
+    "[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml); it is not "
+    "operational validation, hardware timing, safety, or product-line admission."
 )
 UPSTREAM_FRAME_TRANSPORT = (
     "Read for phase 8 of INC-EE-001 on 2026-11-26. It is the source of the IEEE 1722 packet of the [E/E "
@@ -921,8 +924,13 @@ UPSTREAM_COMMAND_SOURCE = (
     "upstream code for it."
 )
 UPSTREAM_CONTACT = (
-    "DE4SDV has contacted no author of these sources and no upstream project about this increment. No "
-    "endorsement, review or rights clearance by them is asserted."
+    "DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE sources listed above about "
+    "INC-EE-001 or INC-EE-002. On 2026-11-30, the project owner wrote to the vxedge contact (`hello@vxedge.dev`) "
+    "describing DE4SDV's SysML v2-projected E/E architecture bench (`implementation/ee-architecture-bench/`) gated by "
+    "`vxedge 0.30.0 manifest validate`, noting the overlap between `INC-EE-002` (Ethernet timing and traffic shaping "
+    "under competing load, and later closed-loop driving) and the open problems listed on `vxedge.dev/collaborate/`, "
+    "and offering to compare notes asynchronously. This record states only what went out on that date and does not "
+    "follow replies. No endorsement, review or rights clearance by any upstream author or project is asserted."
 )
 
 
@@ -930,12 +938,13 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     record = UPSTREAM_RECORD.read_text(encoding="utf-8")
     assert record.startswith("# E/E architecture: upstream provenance\n")
     assert [line[3:] for line in record.splitlines() if line.startswith("## ")] == [
-        "Zone controller route", "Frame transport", "Command source", "Upstream contact"]
+        "Zone controller route", "Frame transport", "Command source", "Verification bench", "Upstream contact"]
     intro = _flat(record.split("\n## ", 1)[0])
-    for phrase in ("read: the framing for its gap on the zone controller route, and phase 8 for the transport of the "
-                   "command frame.",
+    for phrase in ("the INC-EE-001 framing for its gap on the zone controller route, phase 8 for the transport of the "
+                   "command frame, phase 10 for the INC-EE-001 System 2 verification bench, and the INC-EE-002 framing "
+                   "for candidate System 2 testbed context.",
                    "No upstream implementation is vendored.",
-                   "For this increment DE4SDV has built and run nothing."):
+                   "Retained bounded verification evidence from the INC-EE-001 System 2 bench (`ee-s2-20261129`)"):
         assert phrase in intro, phrase
     assert intro == UPSTREAM_INTRO, "the intro is pinned whole"
     route = _record_section(record, "Zone controller route")
@@ -996,8 +1005,10 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     assert "This increment reads no further upstream code for it." in _flat(source)
     assert _flat(source) == UPSTREAM_COMMAND_SOURCE, "the command source section is pinned whole"
     contact = _flat(_record_section(record, "Upstream contact"))
-    assert contact.startswith("DE4SDV has contacted no author of these sources and no upstream project about this "
-                              "increment.")
+    assert contact.startswith(
+        "DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE sources listed above about "
+        "INC-EE-001 or INC-EE-002."
+    )
     assert contact == UPSTREAM_CONTACT, "the upstream contact section is pinned whole"
     exchange = re.compile(r"(?i)\bDE4SDV (?:has )?(?:confirmed|agreed|asked|told|informed|reported|"
                           r"discussed|opened|sent)\b")

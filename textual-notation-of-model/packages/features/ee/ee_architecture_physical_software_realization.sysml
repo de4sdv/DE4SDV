@@ -799,7 +799,13 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
      * concrete OS distribution, MCU RTOS or vehicle-target hardware board is
      * selected in phase 8; runtime selection belongs to phase 9 variability
      * configuration and phase 10 testbed realization.
+     *
+     * At the baseline decision: deferred to a later increment. Phase 10
+     * selects a Linux/Podman System 2 virtual-vehicle runtime only; concrete
+     * System 1 OS distribution, MCU RTOS and vehicle-target hardware board
+     * selection remain open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   part gapEESwImplementationOpen : IncrementGap {
@@ -810,7 +816,14 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
      * file path exists yet (see also gapEEConfigurationNamedByRole and
      * gapEEBenchPlatform). Implementation and executed verdicts belong to
      * phase 10 after a readiness probe on the chosen software testbed.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * All four C++20 S-CORE node binaries, HAL adapters, campaign runner and
+     * evaluators are implemented and executed at merged commit 95d63671
+     * (EE-S2-20261129, 10/10 pass verdicts). The record stays so existing
+     * phase 8, 9 and 10 references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   /* ─── Concerns and views of the software realization ─── */

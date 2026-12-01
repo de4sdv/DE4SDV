@@ -60,6 +60,7 @@ def run_import(
     candidate: bool = False,
     api_timeout_seconds: float = DEFAULT_API_TIMEOUT_SECONDS,
     corpus_snapshot_dir: Path | None = None,
+    corpus_snapshot_endpoint_url: str | None = None,
 ) -> dict[str, object]:
     head = _git_head()
     bundle = BaselineExportBundle.load(export_path)
@@ -200,7 +201,7 @@ def run_import(
         write_binding_corpus_snapshot(
             binding,
             elements,
-            api_url=api_url,
+            api_url=corpus_snapshot_endpoint_url or api_url,
             directory=corpus_snapshot_dir,
         )
     # A summary, never the binding itself: its export documents are about 11 MB.
@@ -262,6 +263,16 @@ def main() -> int:
             "read-only validators of this exact immutable commit."
         ),
     )
+    parser.add_argument(
+        "--corpus-snapshot-endpoint-url",
+        default=None,
+        help=(
+            "Optional API base URL to bind into the snapshot's endpoint digest "
+            "(defaults to --api-url). Used by deployment scripts that import "
+            "over a container bridge IP while the consumer reads over an "
+            "internal service hostname such as http://sysml2-api:9000."
+        ),
+    )
     args = parser.parse_args()
     result = run_import(
         api_url=args.api_url,
@@ -274,6 +285,7 @@ def main() -> int:
         api_host_header=args.api_host_header,
         api_timeout_seconds=args.api_timeout_seconds,
         corpus_snapshot_dir=args.corpus_snapshot_dir,
+        corpus_snapshot_endpoint_url=args.corpus_snapshot_endpoint_url,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0

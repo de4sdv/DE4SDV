@@ -1,8 +1,9 @@
 /*
- * DE4SDV E/E architecture: Phase 0 framing and the Phase 1 concerns only.
- * One increment spans framing, realization and verification on a virtual
- * vehicle. The framing asserts no implementation, no runtime result, no
- * product-line admission and no compliance.
+ * DE4SDV E/E architecture: Phase 0 framing, the Phase 1 concerns and the
+ * baseline decision of Phase 11. One increment spans framing, realization,
+ * verification on a virtual vehicle and the baseline decision. The framing
+ * asserts no implementation, no runtime result, no product-line admission and
+ * no compliance.
  */
 package DE4SDV_EEArchitectureFraming {
   private import DE4SDV_MethodContext::*;
@@ -277,7 +278,12 @@ package DE4SDV_EEArchitectureFraming {
      * middleware. Whether a verdict on them bears on that choice is open. The
      * containment criteria stay open, and this increment makes no
      * freedom-from-interference claim.
+     *
+     * At the baseline decision: deferred to a later increment. Neither the
+     * safety-path choice of GAP-MW-029 nor freedom-from-interference
+     * containment criteria are within INC-EE-001.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   part gapEEZoneRouteInVehicles : IncrementGap {
     doc /*
@@ -292,7 +298,12 @@ package DE4SDV_EEArchitectureFraming {
      * vehicles carry a driving command through a zone controller is open. So
      * this increment judges that route and a direct link from the central
      * computer, and takes neither as given.
+     *
+     * At the baseline decision: accepted as a known limit, open in this
+     * baseline. Both routes yield functional pass verdicts on the virtual
+     * vehicle; no production-vehicle braking route claim follows.
      */
+    attribute :>> disposition = LifecycleDisposition::accepted;
   }
   part gapEEActuationEnd : IncrementGap {
     doc /*
@@ -310,7 +321,16 @@ package DE4SDV_EEArchitectureFraming {
      * count and check value fits a CAN frame, and whether a zone controller
      * that repacks the command from Ethernet to CAN keeps the detection end
      * to end, is open. This framing changes neither adapter.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phases 5 to 10 place validation, application and stop response on the
+     * actuation ECU with direct motion set-points requiring no vehicle speed,
+     * carry the 24-byte driving command with its detection parts in one CAN FD
+     * frame unpacked intact by the zone controller, and record pass verdicts
+     * for VC-EE-006 to VC-EE-009. The record stays so the phase 2, 5 and 8
+     * comments keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   part gapEEBrakeHandoff : IncrementGap {
     doc /*
@@ -323,7 +343,12 @@ package DE4SDV_EEArchitectureFraming {
      * driver-assistance increment to an actuation ECU on CAN, not an AEBS
      * command. Whether a result of this increment meets that obligation for
      * the AEBS is open, and this increment does not decide it.
+     *
+     * At the baseline decision: deferred to a later increment. INC-EE-001
+     * carries the driver-assistance command and leaves the AEBS brake ECU
+     * hand-off open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   part gapEEStackAndNetworkBoundary : IncrementGap {
     doc /*
@@ -334,14 +359,29 @@ package DE4SDV_EEArchitectureFraming {
      * two Ethernet ports and no part. How the vehicle network of this
      * increment relates to them is open for Phases 2 and 3. This framing
      * changes none of them.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phases 2, 3 and 8 bind the four compute nodes to the execution-environment
+     * model, place the central network side on the main-side platform stack
+     * layers while leaving the guest side and VehicleNetworkBoundary untouched,
+     * and separate concrete OS, RTOS and board selection into
+     * gapEESwRuntimeNotSelected. The record stays so the phase 2, 3 and 8
+     * comments keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   part gapEENetworkInProductLine : IncrementGap {
     doc /*
      * The governed product-line scope has no element for the vehicle network.
      * This increment admits no member and changes no scope decision. Phase 3
      * classifies the vehicle network against the scope as it then stands.
+     *
+     * At the baseline decision: deferred to a later increment and to a
+     * separate scope decision following ADR 0014 change control. By the owner
+     * decision of 2026-11-30, INC-EE-001 holds reference-network admission
+     * until a later increment runs a productive E/E simulation.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
   part gapEEBenchPlatform : IncrementGap {
     doc /*
@@ -351,7 +391,14 @@ package DE4SDV_EEArchitectureFraming {
      * that stands for the vehicle network in this increment is not chosen.
      * Its readiness probe, its cost, its host and whether it runs on one host
      * are open.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 10 selects, builds and runs the single-host System 2 virtual
+     * vehicle bench in campaign EE-S2-20261129 within the owner cloud cap;
+     * residual bench limits stay open in gapEEVerificationEnvironmentOpen. The
+     * record stays so the phase 5, 8 and 10 references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   part gapEERecordedCommandStream : IncrementGap {
     doc /*
@@ -359,7 +406,14 @@ package DE4SDV_EEArchitectureFraming {
      * that the driver-assistance increment fixes. Which recording gives that
      * stream, and how the stream is bound to the revision that made it, is
      * open.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 10 binds the replay stream by SHA-256 digest to the retained
+     * INC-DRIVING-002 S1 actuationAdapter.jsonl recording (50-command slice);
+     * single-slice coverage stays open in gapEEVerificationEnvironmentOpen.
+     * The record stays so the phase 5 and 10 references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   part eeArchitectureCharter : IncrementCharter {
@@ -532,6 +586,75 @@ package DE4SDV_EEArchitectureFraming {
     stakeholder verificationEngineer : VerificationEngineer;
   }
 
+  part eeArchitectureBaselineDecision : IncrementBaselineDecision {
+    doc /*
+     * BL-EE-001-P11. The baseline of INC-EE-001 accepts the E/E vehicle-network
+     * increment as built: the SysML model of phases 0 to 10 (configured product
+     * EE-CONFIG-001) and the pure-SysML-projected System 2 virtual-vehicle
+     * bench at merged commit 95d63671. Across 4 isolated rootless Podman
+     * containers over Eclipse S-CORE LoLa SHM, a Layer-2 Ethernet backbone
+     * carrying IEEE 1722 ACF_CAN packets and Linux SocketCAN FD (vxcan/vcan),
+     * the bench carries the INC-DRIVING-002 S1 driving-command stream over both
+     * the zone-controller route and the direct link.
+     *
+     * This answers the framing decision (eeArchitectureDecision) by the owner
+     * decision of 2026-11-30: the baseline retains the zonal vehicle-network
+     * topology with both routes as a candidate, and does not admit this
+     * topology as the reference vehicle network of the product line. Reference
+     * vehicle-network admission waits for a later increment that runs a
+     * productive E/E simulation covering Ethernet timing, latency and jitter
+     * budgets, clock synchronization, traffic shaping and competing network
+     * load, sensor feedback and closed-loop driving, and the safety-path
+     * containment choice.
+     *
+     * The evidence it accepts: campaign EE-S2-20261129 at merged commit
+     * 95d63671 (EVID-EE-001 to EVID-EE-019), covering all 17 runs of the
+     * complete phase 5 run set across all three active links, with unmodified
+     * 95d63671 evaluators, independent audit, and byte-exact source, projected
+     * manifest and binary hash reproduction. All ten verification cases
+     * (VC-EE-001 to VC-EE-010) yield verdict pass (passBoundedVerification)
+     * within the virtual-vehicle claim boundary: nominal carriage stays within
+     * 50 ms on both routes (zone 1.068 to 2.431 ms, direct 0.472 to 1.549 ms),
+     * transit integrity holds across the zone controller with live corrupted
+     * frame pass-through and actuation rejection, the non-actuation zone
+     * controller records zero actuation frames in all 17 runs, and all 12
+     * fault runs latch the -4.0 m/s^2 stop response within 200.108 to
+     * 201.121 ms of virtual-vehicle time. Offline vxedge 0.30.0 manifest
+     * validate exits 0 on the SysML-projected manifests; live container launch
+     * uses direct rootless podman run rather than vxedge vehicle up.
+     *
+     * Accepted as a known limit, open in this baseline: whether production
+     * vehicles carry a brake command through a zone controller
+     * (gapEEZoneRouteInVehicles).
+     *
+     * Deferred to a later increment: the residual bounded-verification limits
+     * of campaign EE-S2-20261129 including vxedge vehicle up, live kDelay and
+     * zero-prior-command fallback coverage, single-host monotonic time and
+     * single-slice replay scope (gapEEVerificationEnvironmentOpen), product-line
+     * scope admission following ADR 0014 change control
+     * (gapEENetworkInProductLine), the safety-path choice and containment
+     * criteria of GAP-MW-029 (gapEESafetyPathArchitecture), the AEBS brake ECU
+     * hand-off obligation (gapEEBrakeHandoff), central-computer import handover
+     * in the HMI display increment (gapEECentralComputerHandover), and concrete
+     * System 1 OS, MCU RTOS and vehicle-target hardware selection
+     * (gapEESwRuntimeNotSelected).
+     *
+     * Withdrawn at the baseline decision: seven framing and phase 8 gaps whose
+     * premises no longer hold after phases 5 to 10 (records kept so existing
+     * comments and references keep their subject): gapEEActuationEnd,
+     * gapEEStackAndNetworkBoundary, gapEEBenchPlatform,
+     * gapEERecordedCommandStream, gapEENodeSoftwareOpen,
+     * gapEEConfigurationNamedByRole and gapEESwImplementationOpen.
+     *
+     * No hardware timing, safety, freedom-from-interference, on-road,
+     * compliance, type-approval, certification, homologation or product-line
+     * admission claim follows from this baseline. The bench is System 2
+     * engineering equipment, and every verdict holds for the executed
+     * virtual-vehicle configuration only (asmEESoftwareTestbedStandsIn).
+     */
+    attribute :>> disposition = LifecycleDisposition::accepted;
+  }
+
   view eeArchitectureFramingView {
     viewpoint eeArchitectureFramingViewpoint : IncrementFramingViewpoint {
       frame eeArchitectureBoundary;
@@ -547,6 +670,7 @@ package DE4SDV_EEArchitectureFraming {
     expose eeArchitectureProblem;
     expose eeArchitectureQuestion;
     expose eeArchitectureDecision;
+    expose eeArchitectureBaselineDecision;
     expose eeVehicleNetworkSystem;
     expose eeArchitectureScope;
     expose eeArchitectureBoundary;

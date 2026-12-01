@@ -1525,7 +1525,10 @@ GAP_DOCS = {'gapEECentralComputerHandover': 'The realization of the HMI display,
                                             'import. The realization of the HMI display keeps its own declaration '
                                             'until the method can place software on a node, and its file is changed '
                                             'in its own increment, not here. Until then the model holds two '
-                                            'declarations of one computer.',
+                                            'declarations of one computer. At the baseline decision: deferred to '
+                                            'the HMI display increment. The method now supports '
+                                            'SoftwareToNodeAssignment, and updating the HMI display realization to '
+                                            'import this central computer node stays outside INC-EE-001.',
             'gapEEConfigurationNamedByRole': 'REQ-EE-010 reads the network identity over the files of the '
                                              'configuration that phase 8 names. This realization names them by role '
                                              'only: the frame layout of the command frame, with the IEEE 1722 stream '
@@ -1534,7 +1537,12 @@ GAP_DOCS = {'gapEECentralComputerHandover': 'The realization of the HMI display,
                                              'files that set the software of each element. Their paths come with the '
                                              'implementation, so phase 8 does not name the files yet, and REQ-EE-010 '
                                              'cannot be verified as worded until they are named, which is due before '
-                                             'phase 10.',
+                                             'phase 10. At the baseline decision: withdrawn because the premise no '
+                                             'longer holds. Phase 10 binds all seven source configuration paths and '
+                                             'six ephemeral SysML-projected runtime artifacts by SHA-256 digest in '
+                                             'eeBenchRuntimeTopology and records a pass verdict for VC-EE-010 '
+                                             '(EVID-EE-018 and EVID-EE-019). The record stays so existing phase 8, 9 '
+                                             'and 10 references keep their subject.',
             'gapEENodeSoftwareOpen': 'This realization places the logical elements on the nodes and the command and '
                                      'startup identity frames on the links; it places no software. The software of '
                                      'the network side of the central computer, which takes the event, builds the '
@@ -1546,19 +1554,16 @@ GAP_DOCS = {'gapEECentralComputerHandover': 'The realization of the HMI display,
                                      'of this phase, after the change to the method that relates software to a node. '
                                      'The startup identity readback decision of 2026-11-29 settles the exchange '
                                      'between logical elements for REQ-EE-010; its software realization stays open '
-                                     'here.'}
+                                     'here. At the baseline decision: withdrawn because the premise no longer holds. '
+                                     'DE4SDV_EEArchitecturePhysicalSoftwareRealization models all four software '
+                                     'elements, local HAL contracts, VSS port typings, the startup identity readback '
+                                     'software flow and SoftwareToNodeAssignment allocations. The record stays so '
+                                     'eePhase8SwNodeSoftwareSettled keeps its subject.'}
 
 GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml"
-GUIDE_STATUS = ('**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability '
-                'classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, '
-                'Phase 7 logical architecture, Phase 8 physical E/E and software realization, Phase 9 '
-                'variability and configuration and the first slice of Phase 10 verification and evidence, '
-                'proposal.**')
-GUIDE_NEXT = ('The next model obligation is **Phase 10**: verification and evidence, its second slice, which '
-              'follows the readiness probe and adds the bench, the runs, the retained records and the statuses '
-              '(`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist, so the first open '
-              'blocking gate of the Method Check is Phase 11\'s `incrementHasBaselineDecision`).')
+GUIDE_STATUS = '**Status: baselined (Phase 11).**'
+GUIDE_NEXT = 'The increment ended at its baseline decision.'
 GUIDE_BLOCKS = ['Phase 8 realizes the vehicle network in two packages. The first is the [E/E '
                 'realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml), '
                 'DE4SDV_EEArchitecturePhysicalEERealization: the nodes, the links and the frame on them. The '
@@ -1951,10 +1956,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   /* ─── The gaps of the realization ─── */
   part gapEECentralComputerHandover : IncrementGap {
     doc /*…*/
+    attribute :>> disposition = LifecycleDisposition::deferred;
   part gapEEConfigurationNamedByRole : IncrementGap {
     doc /*…*/
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   part gapEENodeSoftwareOpen : IncrementGap {
     doc /*…*/
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   /* ─── Concerns and views of the phase ─── */
   view eeVehicleNetworkPhysicalStructureView {
     viewpoint eePhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint {
@@ -2549,14 +2557,19 @@ def test_the_comments_record_what_phase_8_settled_on_the_framing_records():
         assert f"private import DE4SDV_EEArchitectureFraming::{record};" in code, record
 
 
-def test_the_gaps_of_the_realization_are_recorded_without_short_names_and_with_no_disposition():
+def test_the_gaps_of_the_realization_are_recorded_without_short_names_and_with_baseline_dispositions():
     code = _code()
     assert re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\s*\{", code) == GAPS, "the increment's form: no short name"
     assert not re.search(r"<'", re.sub(r"\bitem\s+<'MAP-EE-[A-Z-]+'>", "", code)), "short names on the records only"
     assert len(re.findall(r"\bIncrementGap\b", code)) == len(GAPS)
+    expected_dispositions = {
+        "gapEECentralComputerHandover": "LifecycleDisposition::deferred",
+        "gapEEConfigurationNamedByRole": "LifecycleDisposition::invalidated",
+        "gapEENodeSoftwareOpen": "LifecycleDisposition::invalidated",
+    }
     for name in GAPS:
         body = braced_body(code, f"part {name} : IncrementGap")
-        assert body.split() == ["doc"], "open, with no disposition yet"
+        assert f"attribute :>> disposition = {expected_dispositions[name]};" in body, name
         assert _doc(f"part {name} : IncrementGap") == GAP_DOCS[name], name
     handover = GAP_DOCS["gapEECentralComputerHandover"]
     assert handover.startswith("The realization of the HMI display, DE4SDV_HmiDisplayPhysicalSoftwareRealization, "
@@ -2783,6 +2796,6 @@ def test_the_guide_has_a_phase_8_section_and_names_the_next_obligation():
     nxt = " ".join(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0].split())
     assert nxt.count(GUIDE_NEXT) == 1
     assert "The next model obligation is **Phase 8**:" not in flat
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     check = " ".join(guide.split("## Check the framing change", 1)[1].split())
     assert "tests/test_ee_architecture_physical_ee_realization.py" in check

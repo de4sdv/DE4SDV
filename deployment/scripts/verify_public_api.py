@@ -62,10 +62,24 @@ MAX_PAGINATION_PAGES = 1_000
 # too short for a full page: at 123,361 elements (2026-11-15) a 5,000-element
 # page took 58-62 s, and the time grows with the page size.
 PAGE_READ_TIMEOUT_SECONDS = 300.0
+# Bounded wait when /api/feature-model.json or /api/increments.json answers
+# 503 {"status": "warming"} because a concurrent request is already running
+# the ~15 s first-time CPU projection for this revision.
+PROJECTION_WARMING_TIMEOUT_SECONDS = 120.0
+PROJECTION_WARMING_POLL_INTERVAL_SECONDS = 2.0
 
 
 class VerificationError(RuntimeError):
     pass
+
+
+class _ProjectionWarmingError(VerificationError):
+    """503 with {"status": "warming"} while another request builds a projection."""
+
+    def __init__(self, url: str, detail: str = "") -> None:
+        self.url = url
+        self.detail = detail
+        super().__init__(f"{url} returned 503")
 
 
 def _same_origin(link: str, base_url: str) -> str:
@@ -102,8 +116,43 @@ def fetch(url: str, *, method: str = "GET", timeout: float = 60):
 
 def fetch_json(url: str, **kwargs) -> Any:
     status, _headers, body = fetch(url, **kwargs)
+    if status == 503:
+        try:
+            payload = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            payload = None
+        if isinstance(payload, dict) and payload.get("status") == "warming":
+            raise _ProjectionWarmingError(url, str(payload.get("detail") or ""))
     require(status == 200, f"{url} returned {status}")
     return json.loads(body.decode("utf-8"))
+
+
+def fetch_projection_json(
+    url: str,
+    *,
+    timeout: float = 180.0,
+    warming_timeout_seconds: float = PROJECTION_WARMING_TIMEOUT_SECONDS,
+    poll_interval_seconds: float = PROJECTION_WARMING_POLL_INTERVAL_SECONDS,
+) -> Any:
+    """Fetch a lazy-projected viewer endpoint, retrying ONLY 503 warming.
+
+    ``serve.py`` projects each revision on one request and returns
+    ``503 {"status": "warming"}`` to concurrent requests instead of queueing
+    behind the ~15 s CPU build. Any other status (including
+    ``503 {"status": "error"}`` or non-JSON 503) fails closed immediately.
+    """
+    deadline = time.monotonic() + warming_timeout_seconds
+    while True:
+        try:
+            return fetch_json(url, timeout=timeout)
+        except _ProjectionWarmingError as exc:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                detail = exc.detail or "projection remained warming"
+                raise VerificationError(
+                    f"{url} remained 503 warming past {warming_timeout_seconds:.0f}s ({detail})"
+                ) from exc
+            time.sleep(min(poll_interval_seconds, remaining))
 
 
 def check_tls(
@@ -356,7 +405,7 @@ def check_feature_configurator(ask_url: str, status_doc: dict[str, Any]) -> dict
     status, _headers, page = fetch(f"{ask_url}/feature-configurator.html", timeout=60)
     require(status == 200, f"Feature Configurator page returned {status}")
     require(b"FEATURE CONFIGURATOR" in page, "Feature Configurator page is missing")
-    data = fetch_json(f"{ask_url}/api/feature-model.json", timeout=180)
+    data = fetch_projection_json(f"{ask_url}/api/feature-model.json", timeout=180)
     require(isinstance(data, dict), "Feature Configurator data is not a JSON object")
     source = data.get("source")
     baseline = status_doc.get("baseline") or {}
@@ -392,7 +441,7 @@ def check_increments(ask_url: str, status_doc: dict[str, Any]) -> dict[str, Any]
     status, _headers, page = fetch(f"{ask_url}/increments.html", timeout=60)
     require(status == 200, f"Increments page returned {status}")
     require(b"DE4SDV INCREMENTS" in page, "Increments page marker is missing")
-    data = fetch_json(f"{ask_url}/api/increments.json", timeout=180)
+    data = fetch_projection_json(f"{ask_url}/api/increments.json", timeout=180)
     require(isinstance(data, dict), "Increments data is not a JSON object")
     source = data.get("source")
     baseline = status_doc.get("baseline") or {}

@@ -87,6 +87,7 @@ int main(int argc, char** argv) {
   std::this_thread::sleep_for(std::chrono::milliseconds(warmupMs));
 
   int sent = 0;
+  const auto streamStart = std::chrono::steady_clock::now();
   for (const auto& cmd : cmds) {
     auto slotRes = skel.driving_command.Allocate();
     if (!slotRes.has_value()) return 9;
@@ -99,7 +100,9 @@ int main(int argc, char** argv) {
                  "\"checkValue\":%u}\n",
                  cmd.sequenceCount, cmd.issueTime, cmd.checkValue);
     std::fflush(log);
-    std::this_thread::sleep_for(std::chrono::milliseconds(periodMs));
+    // Absolute deadline pacing eliminates cumulative sleep_for drift across long streams.
+    std::this_thread::sleep_until(
+        streamStart + std::chrono::milliseconds(static_cast<std::int64_t>(sent) * periodMs));
   }
   std::this_thread::sleep_for(std::chrono::milliseconds(lingerMs));
   skel.StopOfferService();
