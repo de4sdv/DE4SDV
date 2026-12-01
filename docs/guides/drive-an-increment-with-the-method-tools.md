@@ -100,9 +100,9 @@ optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
 
 | Tool | Answers |
 | --- | --- |
-| `next_obligation(increment, phase?)` | The first check the agent can act on, in workflow order, with the failing elements, what to author and in which package; `reason` always says why it was chosen, or why none is open |
+| `next_obligation(increment, phase?)` | The first check the agent can act on, in workflow order. It includes the failing elements, what to author, and the package. `reason` always states why it was chosen, or why none is open |
 | `method_gaps(increment, phase?)` | Every unmet blocking check (with its subjects) and the advisory notes |
-| `increment_status(increment, phase?)` | Per phase: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`; a declared phase without executable checks is listed as such, its exit blocked by the method, never by a gap |
+| `increment_status(increment, phase?)` | Per phase: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`. A declared phase without executable checks is listed as such. In that case, the method blocks its exit, never a gap |
 | `phase_contract(phase?, increment?)` | Every workflow step with what it declares (`steps`), the checks themselves (`gates`), and for an increment whether each applies; never a verdict |
 
 The three evaluation tools project one evaluation of the increment, so their
@@ -606,7 +606,7 @@ jq '.increments[] | {id, outcome, next: .next.gate, counts}' method-check.json
 | `id`, `outcome` | The increment identifier, for example `INC-AEBS-010`; `evaluated`, `method-unavailable`, `method-invalid`, `refused` or `error` |
 | `next` | The first check to act on: `gate`, `stage`, `kind`, `what_to_author`, `authoring`, `where`, `subjects`; `null` when none is open |
 | `counts` | `blocking`, `blocking_by_kind`, `advisory`, `method_side_blockers` |
-| `phase_exits`, `phase_checks` | Per phase with executable checks: `READY` or `BLOCKED`, and how many of its checks pass (`pass`, `total`, `not_applicable`). The exit of a phase the charter does not declare is `READY`, because all its checks are not applicable; the summary shows such a phase as "not declared". A declared phase whose blocking checks are all not applicable is `READY` too: `evaluation.status` marks it `vacuous: true` with its `evaluated` count, `evaluation.next.vacuous_phases` lists it with a review prompt when it comes before `next`, and the summary shows it as "vacuous" in the phase exits and names it with its prompt under **Next**. It never blocks |
+| `phase_exits`, `phase_checks` | Per phase with executable checks: `READY` or `BLOCKED`, and how many of its checks pass (`pass`, `total`, `not_applicable`). The exit of a phase the charter does not declare is `READY`, because all its checks are not applicable. The summary shows an undeclared phase as "not declared". A declared phase whose blocking checks are all not applicable is `READY` too. In that case, `evaluation.status` marks it `vacuous: true` with its `evaluated` count. When that vacuous phase comes before `next`, `evaluation.next.vacuous_phases` lists it with a review prompt. The summary shows a vacuous phase as "vacuous" in the phase exits and names it with its prompt under **Next**. It never blocks |
 | `phases_without_checks` | The declared phases whose step has no executable checks: `phase`, `step` and its `outputs`; never evaluated, so the counts say nothing about them |
 | `evaluation.gaps.blocking` | Every unmet blocking check with all its subjects; `evaluation.gaps.advisory` holds the advisory notes |
 | `evaluation` | The full `scripts/evaluate_increment.py` report: `status`, `gaps`, `next`, `contract` |

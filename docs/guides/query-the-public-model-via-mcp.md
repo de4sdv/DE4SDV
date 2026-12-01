@@ -2,9 +2,9 @@
 
 The DE4SDV full SysML baseline is deployed as a read-only API at
 **[sysml-api.de4sdv.org](https://sysml-api.de4sdv.org)**. The repository ships
-a small MCP (Model Context Protocol) server that lets any MCP-capable AI agent
-query that deployment with revision-bound, provenance-preserving semantic
-queries: resolve an element, walk its neighbors, trace a path between two
+a small MCP (Model Context Protocol) server for MCP-capable AI agents. It runs
+revision-bound, provenance-preserving semantic queries against that deployment.
+An agent can resolve an element, walk its neighbors, trace a path between
 elements, or ask which verification cases cover a requirement.
 
 This guide walks through connecting an agent to the **public** deployment.
@@ -16,20 +16,20 @@ and [ADR 0013](../architecture-decisions/0013-deploy-experimental-readonly-publi
 
 - API base URL: `https://sysml-api.de4sdv.org`
 - Read-only: GET/HEAD/OPTIONS only; all write methods are rejected.
-- One exact Git revision of the reviewed baseline, ~57k elements.
+- One exact Git revision of the reviewed baseline (over 120k elements;
+  `deployment-status.json` publishes the exact count in `baseline.served_model`).
 - A machine-readable status document at
-  [`/deployment-status.json`](https://sysml-api.de4sdv.org/deployment-status.json)
-  publishing the deployed Git SHA, the deployment's SysML Project/Commit UUIDs,
-  the semantic-authority identity the baseline was validated against
-  (`baseline.semantic_authority`, `sai-…`) and the served model
-  (`baseline.served_model`: the validated export's digest, element count and
-  content digest), and the identity of the export documents the binding
-  records (`baseline.export_documents`).
+  [`/deployment-status.json`](https://sysml-api.de4sdv.org/deployment-status.json).
+  It publishes the deployed Git SHA, the SysML Project/Commit UUIDs, and the
+  semantic-authority identity (`baseline.semantic_authority`, `sai-…`). It also
+  publishes the served model (`baseline.served_model`: the validated export's
+  digest, element count, and content digest). It also publishes the identity of
+  the export documents the binding records (`baseline.export_documents`).
 
 Project/Commit UUIDs are specific to each deployment (the importer generates
 them fresh); element UUIDs are stable across deployments. Never reuse a binding
-from a previous deployment or from a CI run — CI ingestion runs use ephemeral
-UUIDs that do not exist in the public deployment.
+from a previous deployment or a CI run. CI ingestion runs use ephemeral UUIDs
+that do not exist in the public deployment.
 
 ## Prerequisites
 
@@ -38,9 +38,8 @@ UUIDs that do not exist in the public deployment.
 - A clone of this repository at the **deployed Git SHA** (the
   `baseline.git_commit` field in `deployment-status.json`). The server
   recomputes the semantic-authority identity from the model layers in the
-  repository, so the checkout must be the exact revision the deployment was
-  built from. A
-  detached worktree is the cleanest way to pin one:
+  repository. Therefore, the checkout must match the exact revision the
+  deployment was built from. A detached worktree is the cleanest way to pin one:
 
   ```bash
   git clone https://github.com/de4sdv/DE4SDV.git
@@ -77,13 +76,17 @@ EOF
 
 ## Step 2 — Launch the server and verify
 
-The server starts only when its startup check passes: the checkout is the
-expected Git SHA with a clean tree, the binding is that revision's, and the
-semantic-authority identity recomputed from the checkout equals the
-binding's. It then answers only from a corpus whose content is the validated
-export the binding records. That is deliberate: an agent cannot reason over
-a stale or mismatched model and present the results as current. There is no
-authority selector and no bundle.
+The server starts only when all three startup checks pass:
+
+- the checkout is at the expected Git SHA with a clean tree;
+- the binding belongs to that revision; and
+- the semantic-authority identity recomputed from the checkout equals the
+  binding's.
+
+The server then answers only from a corpus whose content is the validated export
+the binding records. That is deliberate: an agent cannot reason over a stale or
+mismatched model and present the results as current. There is no authority
+selector and no bundle.
 
 ```bash
 python scripts/semantic_mcp_server.py \
@@ -110,9 +113,9 @@ hermes mcp add de4sdv-semantic \
   --args /path/to/DE4SDV/scripts/semantic_mcp_server.py --api-timeout 600
 ```
 
-Notes for the `hermes mcp add` syntax: all environment variables must be passed
-as a single `--env` flag with space-separated `KEY=VALUE` pairs — repeated
-`--env` flags overwrite each other — and the enable prompt reads from stdin.
+Notes for the `hermes mcp add` syntax: pass all environment variables in a
+single `--env` flag as space-separated `KEY=VALUE` pairs. Repeated `--env`
+flags overwrite each other. The enable prompt reads from stdin.
 
 ## The first load is slow; restarts are fast
 
@@ -120,18 +123,20 @@ The first semantic query on a machine retrieves the full model (paginated
 from the API) into an in-process cache. Over the public internet this takes
 several minutes. The server then saves an identity-bound snapshot of that
 revision's elements in `DE4SDV_SEMANTIC_SNAPSHOT_DIR` (default
-`~/.cache/de4sdv/semantic-snapshots`), so later server starts for the same
-revision load it locally instead. A snapshot is used only for the exact
-revision, binding, semantic authority and API endpoint it was written for,
-and only when its content is the validated export the binding records;
-anything else loads from the API. Every query after the load runs against
-memory.
+`~/.cache/de4sdv/semantic-snapshots`). Later server starts for the same revision
+load that snapshot locally instead. A snapshot is used only for the exact
+revision, binding, semantic authority, and API endpoint it was written for. It
+is also used only when its content is the validated export the binding records.
+Anything else loads from the API. Every query after the load runs against memory.
 
-`model_status` reports whether the runtime can make a current-baseline claim:
-it returns `current_baseline: true` only when the binding is synchronized with
-the expected Git SHA, the scope is full-model, and the semantic-authority
-identity matches. Every result carries the complete Git/API/semantic-authority
-provenance tuple —
+`model_status` reports whether the runtime can make a current-baseline claim.
+It returns `current_baseline: true` only when all three conditions hold:
+
+- the binding is synchronized with the expected Git SHA;
+- the scope is full-model; and
+- the semantic-authority identity matches.
+
+Every result carries the complete Git/API/semantic-authority provenance tuple —
 treat anything less as a gap, not a fact.
 
 ## The tools
@@ -154,36 +159,40 @@ relationship UUIDs and provenance URIs of the form
 ## Name an element, describe a definition
 
 A tool that takes an identifier accepts an element UUID, a declared short name
-(`INC-AEBS-010`), a unique bare name, or a qualified name such as
-`DE4SDV_MethodContext::EngineeringIncrement`, the form `phase_contract` and the
-Method Check print. A qualified name is computed from the model's ownership
-(the package, then each owning element) and matched exactly, every segment; it
-never falls back to a bare name. A name that matches no element is refused with
-the revision searched; a name that matches several is refused with the
-candidates. A bare name can match several elements (`Stakeholder` does); use the
-qualified name then.
+(`INC-AEBS-010`), a unique bare name, or a qualified name. For example,
+`DE4SDV_MethodContext::EngineeringIncrement` is the qualified-name form that
+`phase_contract` and the Method Check print. A qualified name is computed from
+the model's ownership (the package, then each owning element). It is matched
+segment by segment and never falls back to a bare name. A name that matches no
+element is refused with the revision searched. A name that matches several is
+refused with the candidates. A bare name can match several elements
+(`Stakeholder` does); use the qualified name then.
 
 Only element names along ownership resolve. SysML also reaches a member through
-a short name, an alias, an inherited feature or an import, but a qualified name
-that takes such a path is refused, and the refusal gives the canonical qualified
-name to use instead. For example, `DE4SDV_IncrementWorkflow::IncrementCharter::increment`
-is refused because `IncrementCharter` inherits `increment`; the refusal names
+a short name, an alias, an inherited feature, or an import. However, a qualified
+name that takes such a path is refused. That refusal gives the canonical
+qualified name to use instead. For example,
+`DE4SDV_IncrementWorkflow::IncrementCharter::increment` is refused because
+`IncrementCharter` inherits `increment`; the refusal names
 `DE4SDV_IncrementWorkflow::IncrementTraceObligations::increment`, where it is
 declared. When the name reaches several elements, it is ambiguous there, and the
-refusal lists every canonical name: `DE4SDV_MethodContext::RequirementCandidate::priority`
-names both `RequirementsManagement::NeedsRequirementsAttributes::priority` and
-`SYSMOD::ExtendedConcern::priority`. The explanation follows one import level
-(the imported namespace's own members, not what it imports) and inheritance
-through authored specializations only; past that, the refusal says only which
-prefix resolved. A name that isn't a basic name, or is a SysML reserved word, is
-quoted (`'end'`). A declared name that contains `::` must be quoted as one segment.
+refusal lists every canonical name:
+`DE4SDV_MethodContext::RequirementCandidate::priority` names both
+`RequirementsManagement::NeedsRequirementsAttributes::priority` and
+`SYSMOD::ExtendedConcern::priority`. The refusal explanation follows one import
+level (the imported namespace's own members, not what it imports) and
+inheritance through authored specializations only. Past that boundary, the
+refusal says only which prefix resolved. A name that isn't a basic name, or is a
+SysML reserved word, is quoted (`'end'`). A declared name that contains `::`
+must be quoted as one segment.
 
-`inspect_element` gives an element's qualified name, its `keyword` (the SysML
-v2 keyword that declares it, such as `part def`, `attribute`, `ref part`, `ref`
-or `subject`), its owning package and its documentation. `ref part`, `ref item`,
-`ref occurrence` and `ref action` mark a usage that isn't composite; a directed
-usage or an end is referential anyway and keeps its plain keyword. For a
-definition, `element.definition` adds:
+`inspect_element` gives an element's qualified name, its `keyword`, its owning
+package, and its documentation. The `keyword` is the SysML v2 keyword that
+declares the element (such as `part def`, `attribute`, `ref part`, `ref`, or
+`subject`). `ref part`, `ref item`, `ref occurrence`, and `ref action` mark a
+usage that isn't composite. By contrast, a directed usage or an end is
+referential anyway and keeps its plain keyword. For a definition,
+`element.definition` adds:
 
 - `supertypes`, nearest first. Every entry has `element_id`, `qualified_name`,
   `sysml_type`, `relationship_id` (the specialization), `direct` and
@@ -195,12 +204,12 @@ definition, `element.definition` adds:
   not inherited.
 - An enumeration's enumerated values (its literals).
 
-A feature gives `name`, `keyword`, `type` and `multiplicity` (`[lower, upper]`,
-`null` when none is declared), and when present `direction`, `end`, `redefines`
+A feature gives `name`, `keyword`, `type`, and `multiplicity` (`[lower, upper]`,
+`null` when none is declared), and when present `direction`, `end`, `redefines`,
 and `value`. `type` is the declared type as a qualified name, `null` when none
 is declared; a redefinition keeps the type of the feature in `redefines`. A
-declared type that is not part of the export, such as the library type `String`,
-is reported in `type_outside_export`, not dropped: the export's external
+declared type outside the export, such as the library type `String`, is reported
+in `type_outside_export`, not dropped. In that case, the export's external
 references record its target, and this API revision keeps only the typing
 relationship.
 
