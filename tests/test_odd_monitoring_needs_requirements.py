@@ -361,8 +361,6 @@ def test_phase_four_needs_structure_holders_and_strict_nrm_gtwr_rules() -> None:
     assert [(name, short_id) for short_id, name in declared] == [
         (name, spec[0]) for name, spec in NEEDS.items()
     ]
-    assert not re.search(r"\b(?:FunctionalRequirementCandidate|RequirementCandidate|DerivesFromNeed)\b", code), \
-        "phase 4 slice declares stakeholder needs only, not phase 5 requirements"
 
     covered_concerns: set[str] = set()
     for name, (short_id, expected_holders, lead_concern) in NEEDS.items():
@@ -503,7 +501,9 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     assert not APPROVAL.findall(raw), f"approval claim: {APPROVAL.findall(raw)}"
     assert not DATED.findall(raw), f"dated word: {DATED.findall(raw)}"
     assert not CLAUSE_NUMBER.findall(raw), f"clause number: {CLAUSE_NUMBER.findall(raw)}"
-    assert not NUMBER_WITH_UNIT.findall(raw), f"number with unit: {NUMBER_WITH_UNIT.findall(raw)}"
+    phase4_only = raw.split("/* ───────────────────────── Phase 5: requirements", 1)[0]
+    phase4_body = phase4_only.split(f"package {PACKAGE}", 1)[1]
+    assert not NUMBER_WITH_UNIT.findall(phase4_body), f"number with unit in phase 4: {NUMBER_WITH_UNIT.findall(phase4_body)}"
 
     # Global uniqueness of package-level declarations
     kinds = r"(?:requirement|part|connection|dependency|concern|view)"
@@ -540,3 +540,267 @@ def test_guide_documents_phase_four_needs_and_reviews() -> None:
     ):
         assert phrase in sec, phrase
     assert "tests/test_odd_monitoring_needs_requirements.py" in guide
+
+
+#: Phase 5 requirements -> (short id, kind, parent need name, verification method, pinned statement fragment)
+REQUIREMENTS = {
+    "reqLoadDeterministicProjectedODDRuleset": (
+        "REQ-ODD-001",
+        "RequirementCandidate",
+        "needEngagementPermittedInsideDeclaredEnvelope",
+        "inspect",
+        "exclusively from the projected ODD ruleset generated deterministically",
+    ),
+    "reqEvaluateCODSampleIntoMonitorStateWithin100Ms": (
+        "REQ-ODD-002",
+        "FunctionalRequirementCandidate",
+        "needEngagementPermittedInsideDeclaredEnvelope",
+        "test",
+        "within 100 ms of simulation time",
+    ),
+    "reqPermitEngagementInsideDeclaredHighwayODD": (
+        "REQ-ODD-003",
+        "FunctionalRequirementCandidate",
+        "needEngagementPermittedInsideDeclaredEnvelope",
+        "test",
+        "output an engagement permit gate within 200 ms of simulation time",
+    ),
+    "reqWithholdEngagementOutsideDeclaredHighwayODD": (
+        "REQ-ODD-004",
+        "FunctionalRequirementCandidate",
+        "needEngagementWithheldOutsideDeclaredEnvelope",
+        "test",
+        "monitor state is outOfODD",
+    ),
+    "reqTriggerControlledDisengagementOnODDDeparture": (
+        "REQ-ODD-005",
+        "FunctionalRequirementCandidate",
+        "needBoundedExitOnOperatingEnvelopeDeparture",
+        "test",
+        "controlled disengagement trigger within 300 ms of simulation time",
+    ),
+    "reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed": (
+        "REQ-ODD-006",
+        "FunctionalRequirementCandidate",
+        "needEngagementWithheldOnUnobservedConditions",
+        "test",
+        "monitor state is unknownFailClosed",
+    ),
+    "reqTriggerFailClosedDisengagementOnObservationLoss": (
+        "REQ-ODD-007",
+        "FunctionalRequirementCandidate",
+        "needBoundedFailClosedExitOnUnobservedConditions",
+        "test",
+        "later than 200 ms and at most 400 ms of simulation time",
+    ),
+    "reqPublishMonitorStateAndCauseSeparatelyWithin200Ms": (
+        "REQ-ODD-008",
+        "FunctionalRequirementCandidate",
+        "needOccupantNotificationOfEnvelopeStateAndCause",
+        "test",
+        "emit a monitor status publication",
+    ),
+    "reqExchangeODDMonitorOutputsOverEclipseSCORE": (
+        "REQ-ODD-009",
+        "RequirementCandidate",
+        "needBoundedExitOnOperatingEnvelopeDeparture",
+        "test",
+        "over the Eclipse S-CORE path toward the driver-assistance candidate and AAOS SDV guest",
+    ),
+    "reqRestoreEligibilityAfter3SecondsContinuousRecovery": (
+        "REQ-ODD-010",
+        "FunctionalRequirementCandidate",
+        "needStableEligibilityRecoveryAfterEnvelopeReturn",
+        "test",
+        "at least 3.0 s and at most 3.5 s of simulation time",
+    ),
+    "reqRequireNewDriverRequestAfterControlledDisengagement": (
+        "REQ-ODD-011",
+        "FunctionalRequirementCandidate",
+        "needExplicitDriverRequestForReEngagementAfterExit",
+        "test",
+        "until a new driver activation request arrives after eligibility restoration",
+    ),
+    "reqIssueZeroCommandsToIndependentEmergencyBrakingPath": (
+        "REQ-ODD-012",
+        "RequirementCandidate",
+        "needIndependentEmergencyBrakingUnaltered",
+        "analyze",
+        "issue zero commands, gates or state overrides to the independent emergency braking path",
+    ),
+    "reqRecordMonitorRunIdentityBeforeFirstSample": (
+        "REQ-ODD-013",
+        "FunctionalRequirementCandidate",
+        "needMonitorIdentifiesProjectedODDAndConfigurationPerRun",
+        "test",
+        "record the monitor run identity of that run",
+    ),
+}
+
+DEFINED_TERMS = (
+    "Runtime ODD monitor",
+    "COD sample",
+    "Restrictive highway ODD",
+    "Fresh valid observation",
+    "Monitor state",
+    "Invalid COD sample",
+    "Engagement permit gate",
+    "Engagement inhibition gate",
+    "Controlled disengagement trigger",
+    "Projected ODD ruleset",
+    "Monitor status publication",
+    "Simulation time",
+    "Run",
+    "Judged run",
+    "Run set",
+    "Monitor run identity",
+)
+
+REQ_LEAD = re.compile(r"^(?:The runtime ODD monitor shall |[A-Z][^,]*, the runtime ODD monitor shall )")
+REQ_ESCAPE_OPEN = re.compile(
+    r"(?i)\b(?:where possible|if possible|if necessary|as appropriate|if practicable|as applicable|"
+    r"as soon as possible|including but not limited to|and so on|and/or)\b|\betc\.?(?!\w)"
+)
+TIMED_LIMIT = re.compile(r"\b\d+(?:\.\d+)?\s*(?:ms|s|min)\b")
+VARIANT_PLATFORM = re.compile(r"(?i)\b(?:Eclipse S-CORE|S-CORE|AAOS|SDV)\b")
+
+
+def _req_body(raw: str, short_id: str, name: str, kind: str) -> str:
+    return braced_body(raw, f"requirement <'{short_id}'> {name} : {kind}")
+
+
+def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
+    raw = _raw()
+    code = _code()
+
+    declared = re.findall(
+        r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*(FunctionalRequirementCandidate|RequirementCandidate)\b",
+        code,
+    )
+    assert [(name, short_id, kind) for short_id, name, kind in declared] == [
+        (name, spec[0], spec[1]) for name, spec in REQUIREMENTS.items()
+    ]
+    assert len(declared) == 13, "framing cap allows at most thirteen requirements"
+    assert not re.search(r"\bsatisfy\b", code), "phase 5 declares no satisfy links"
+
+    # Exactly one DerivesFromNeed per requirement, covering every Phase 4 need.
+    derivations = re.findall(r"\bconnection\s+\w+\s*:\s*DerivesFromNeed\s+connect\s+(\w+)\s+to\s+(\w+)\s*;", code)
+    assert len(derivations) == len(REQUIREMENTS)
+    derived_by_req = {req: need for need, req in derivations}
+    assert len(derived_by_req) == len(REQUIREMENTS)
+    assert set(derived_by_req.values()) == set(NEEDS), "every Phase 4 need derives at least one Phase 5 requirement"
+
+    all_req_text_parts: list[str] = []
+    for name, (short_id, kind, parent_need, method, fragment) in REQUIREMENTS.items():
+        assert derived_by_req[name] == parent_need, (short_id, derived_by_req[name], parent_need)
+        body = _req_body(raw, short_id, name, kind)
+        stripped = strip_comments(body)
+        assert f"subject oddComplianceMonitor :> {SYSTEM_OF_INTEREST};" in stripped
+        assert re.findall(r"\bsubject\b", stripped) == ["subject"], f"{short_id}: exactly one subject"
+        assert "attribute :>> verificationStatus = VVStatus::NotStarted;" in stripped
+        assert _attr(body, "verificationMethod") == method, short_id
+
+        stmt = _statement(body)
+        assert stmt.count(" shall ") == 1, short_id
+        assert REQ_LEAD.match(stmt), f"{short_id}: {stmt}"
+        assert len(stmt.split()) <= 60, (short_id, len(stmt.split()))
+        assert fragment in stmt, (short_id, fragment)
+        assert not re.search(r"\b(?:not|n't)\b", stmt.lower()), f"{short_id}: negative wording"
+        assert not GTWR_PRONOUNS.findall(stmt), f"{short_id}: pronoun {GTWR_PRONOUNS.findall(stmt)}"
+        assert not GTWR_UNIVERSAL.findall(stmt), f"{short_id}: universal {GTWR_UNIVERSAL.findall(stmt)}"
+        assert not GTWR_SUPERFLUOUS_INF.findall(stmt), f"{short_id}: superfluous infinitive"
+        assert not GTWR_OBLIQUE.findall(stmt), f"{short_id}: oblique slash"
+        assert not REQ_ESCAPE_OPEN.findall(stmt), f"{short_id}: escape/open-ended clause"
+        assert not VAGUE_STATEMENT_WORDS.findall(stmt), f"{short_id}: vague wording"
+        assert not ANTI_CHEATING.findall(stmt), f"{short_id}: anti-cheating wording in statement"
+        assert not re.search(r"[()\[\]]", stmt), f"{short_id}: parentheses in statement"
+
+        src = _attr(body, "source")
+        rat = _attr(body, "rationale")
+        cri = _attr(body, "successCriteria")
+        parent_need_id = NEEDS[parent_need][0]
+        assert src.startswith(f"{parent_need_id};"), (short_id, src)
+        assert not re.search(r"\bconcern\s+\w+Concern\b", src), short_id
+        assert cri.startswith("Met when"), (short_id, cri)
+        if kind == "RequirementCandidate":
+            assert rat.startswith("This is a design constraint") or rat.startswith("This is a performance requirement"), (
+                short_id,
+                rat[:60],
+            )
+        if TIMED_LIMIT.search(stmt):
+            assert "simulation time" in stmt, f"{short_id}: timed statement must name simulation time"
+            assert "simulation time" in rat, f"{short_id}: timed rationale must name simulation time"
+
+        for field_name, field_text in (("source", src), ("rationale", rat), ("successCriteria", cri)):
+            over = [tok for tok in field_text.split() if len(tok) > 40]
+            assert not over, f"{short_id} {field_name} tokens > 40 chars: {over}"
+
+        # Rule 5 isolation: only REQ-ODD-009 names Eclipse S-CORE or AAOS SDV in its statement.
+        if short_id == "REQ-ODD-009":
+            assert "Eclipse S-CORE" in stmt and "AAOS SDV" in stmt
+        else:
+            assert not VARIANT_PLATFORM.findall(stmt), f"{short_id}: variant leak {VARIANT_PLATFORM.findall(stmt)}"
+
+        all_req_text_parts.extend((stmt, rat, cri))
+
+    # Terms block defines all 16 controlled terms and every term is used.
+    terms_match = re.search(r"comment\s+termsOfTheODDMonitoringRequirements\s*/\*(.*?)\*/", raw, re.S)
+    assert terms_match, "termsOfTheODDMonitoringRequirements missing"
+    terms_text = _flat(terms_match.group(1))
+    all_req_lower = " ".join(all_req_text_parts).lower()
+    for head in DEFINED_TERMS:
+        assert f"- {head}:" in terms_text, f"missing term definition: {head}"
+        assert head.lower() in all_req_lower, f"unused defined term: {head}"
+
+    # No feature-model link to subject or any requirement across all model roots before Phase 9.
+    watched = {"oddComplianceMonitorSystem", *REQUIREMENTS, *(spec[0] for spec in REQUIREMENTS.values())}
+    dep_re = re.compile(r"\bdependency\b[^;]*\bfrom\s+([^;\s]+)\s+to\s+([^;]+);")
+    for root in MODEL_ROOTS:
+        for path in sorted(root.rglob("*.sysml")):
+            for client, supplier in dep_re.findall(strip_comments(path.read_text(encoding="utf-8"))):
+                if "SDVProductLineFeatureTree" in supplier or "PLEML" in supplier:
+                    bare = client.split("::")[-1].strip("'\"<>")
+                    assert bare not in watched, f"premature feature link in {path}: {client} -> {supplier}"
+
+
+def test_phase_five_gap_comments_view_and_guide_parity() -> None:
+    raw = _raw()
+    code = _code()
+
+    assert re.search(
+        rf"\bcomment\s+oddBoundsAndFallbackFixedInPhase5\s+about\s+{FRAMING_PACKAGE}::gapODDNumericBoundsAndDeadlinesOpen\b",
+        raw,
+    )
+    assert re.search(
+        rf"\bcomment\s+oddSystem2ObligationsOfPhase5\s+about\s+{FRAMING_PACKAGE}::gapODDObservabilityOracleVsOnboard\b",
+        raw,
+    )
+
+    trace_concern = braced_body(code, "concern oddMonitoringRequirementTraceConcern : RequirementTraceConcern")
+    assert "subject;" in trace_concern
+    assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", trace_concern) == [
+        "VerificationEngineer",
+        "OpenSourceReviewer",
+    ]
+
+    req_view_raw = braced_body(raw, "view oddMonitoringRequirementsView : TVD::TableView")
+    assert "doc" not in req_view_raw and "/*" not in req_view_raw, "requirements table view carries no inline comment"
+    assert "SystemRequirementDefinitionViewpoint" in req_view_raw
+    assert "frame oddMonitoringRequirementTraceConcern;" in req_view_raw
+    assert "filter @ SysML::RequirementUsage;" in req_view_raw
+    assert re.findall(r"\bexpose\s+(\w+)\s*;", req_view_raw) == list(REQUIREMENTS)
+
+    guide = GUIDE.read_text(encoding="utf-8")
+    assert guide.count("## Requirements (Phase 5)") == 1
+    sec = " ".join(guide.split("## Requirements (Phase 5)", 1)[1].split("\n## ", 1)[0].split())
+    for spec in REQUIREMENTS.values():
+        assert f"`{spec[0]}`" in sec, spec[0]
+    for phrase in (
+        "`oddMonitoringRequirementsView`",
+        "`oddMonitoringRequirementTraceConcern`",
+        "`113 km/h`",
+        "`150 m`",
+        "`3.0 s` to `3.5 s`",
+        "No hardware sensor, on-road, safety, SOTIF, compliance or product-line admission claim is made.",
+    ):
+        assert phrase in sec, phrase

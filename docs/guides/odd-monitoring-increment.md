@@ -10,10 +10,10 @@ deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
 **Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
-Phase 3 capability classification and Phase 4 stakeholder needs, proposal.** No
-requirements, architecture, implementation or simulation run exists in this
-slice. No hardware sensor, safety, SOTIF, compliance or product-line admission
-claim exists either.
+Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5
+requirements, proposal.** No architecture, implementation or simulation run
+exists in this slice. No hardware sensor, safety, SOTIF, compliance or
+product-line admission claim exists either.
 
 ## Authoritative frame
 
@@ -27,10 +27,11 @@ claim exists either.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml):
   the Phase 3 empty feature-model delta and open scope decisions under ADR
   0014, ADR 0023 and ADR 0026.
-- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
-  `DE4SDV_ODDMonitoringNeedsRequirements`, holding ten singular Phase 4
-  stakeholder needs (`NEED-ODD-001` to `NEED-ODD-010`), planned reviews
-  (`SC-ODD-007` to `SC-ODD-016`) and table views.
+- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
+  `DE4SDV_ODDMonitoringNeedsRequirements`, holding ten Phase 4 needs
+  (`NEED-ODD-001` to `NEED-ODD-010`) and planned reviews (`SC-ODD-007` to
+  `SC-ODD-016`). It also holds thirteen Phase 5 requirements (`REQ-ODD-001` to
+  `REQ-ODD-013`) and table views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -87,7 +88,7 @@ loosen an ODD bound, deadline or scenario until the monitor meets it.
 | Deterministic projection from SysML v2 to ASAM OpenODD 1.0.0 artifacts, monitor ruleset configuration and scenario tables. No hand-edited parallel ODD specification copy exists. | Machine-learning out-of-distribution (OOD) monitoring, out-of-model-scope (OMS) monitoring and onboard vision-language ODD perception. These stay candidates for later increments or offline System 2 dataset auditing. |
 | Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples into fail-closed states (inODD, boundaryWarning, outOfODD, unknownFailClosed). It gates pre-activation, triggers bounded fallback on exit or stale inputs, and keeps the protected AEBS path independent. | Driver attention monitoring, hands-on-wheel supervision, takeover readiness scoring and driver override ergonomics. |
 | Publication of ODD compliance state, activation inhibition reason and runtime exit cause over Eclipse S-CORE to AAOS SDV, distinct from the independent AEBS collision warning. | Full Minimal Risk Maneuver (MRM) lateral lane-change planning to a highway shoulder beyond a bounded fallback or disengagement trigger; candidate for a later increment. |
-| Measured pass or fail verdicts for at most ten requirements across in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway simulation. Each verdict binds to the projected ODD specification, monitor configuration, scenarios, simulator build and commit revision. | Any change to the protected Autoware AEBS application, its emergency command path independence or its verification criteria. |
+| Measured pass or fail verdicts for at most thirteen requirements across in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway simulation. Each verdict binds to the projected ODD specification, monitor configuration, scenarios, simulator build and commit revision. | Any change to the protected Autoware AEBS application, its emergency command path independence or its verification criteria. |
 | | Multi-member ODD product-line comparison (such as camera-only versus LiDAR-plus-camera envelopes) and governed product-line scope admission under ADR 0014; candidate for a later increment. |
 | | On-road vehicle operation, physical meteorological or perception sensor hardware calibration and hardware-in-the-loop timing characterization. |
 | | Any safety case, ASIL allocation or SOTIF release argument. Any ISO 26262, ISO 21448, ISO/PAS 8800, ISO 34503, ASAM OpenODD, UNECE R152 or ADS compliance, homologation, type approval or certification claim. |
@@ -331,6 +332,70 @@ table views publish this slice: `oddMonitoringNeedsView` and
 No hardware sensor, on-road, safety, SOTIF, compliance or product-line
 admission claim is made.
 
+## Requirements (Phase 5)
+
+The [requirements](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
+state what the runtime ODD monitor shall do and how each obligation is
+verified. Each requirement takes the runtime ODD monitor as its subject and
+derives from one Phase 4 need via `DerivesFromNeed`. Each carries one
+verification method, explicit success criteria and `VVStatus::NotStarted`. An
+owner decision of 2026-12-01 raised the proposal cap from ten to thirteen
+requirements so every obligation stays singular with clean Rule 5 isolation.
+
+Phase 5 sets candidate highway ODD scenery bounds (`motorway` or
+`dividedHighway`, `clear` lane markings, authorized or approaching zone).
+Environmental and speed bounds require `none` or `lightRain`, visibility at
+least `150 m`, `daylight` and ego speed at most `113 km/h`. It selects
+controlled disengagement with driver handover notification over Eclipse S-CORE
+for `gapODDFallbackMechanismOpen`. Every timing limit counts in simulation time
+at the `100 ms` bench tick cadence:
+
+- `REQ-ODD-001` (`inspect`, design constraint, from `NEED-ODD-001`): load
+  operational bounds exclusively from the deterministic SysML-projected ODD
+  ruleset.
+- `REQ-ODD-002` (`test`, functional, from `NEED-ODD-001`): classify each COD
+  sample into one fail-closed monitor state within `100 ms` of simulation time.
+- `REQ-ODD-003` (`test`, functional, from `NEED-ODD-001`): output an engagement
+  permit gate within `200 ms` of simulation time when `inODD` or
+  `boundaryWarning` after startup recovery.
+- `REQ-ODD-004` (`test`, functional, from `NEED-ODD-002`): output an engagement
+  inhibition gate within `200 ms` of simulation time when `outOfODD`.
+- `REQ-ODD-005` (`test`, functional, from `NEED-ODD-003`): issue the controlled
+  disengagement trigger within `300 ms` of simulation time on active ODD
+  departure.
+- `REQ-ODD-006` (`test`, functional, from `NEED-ODD-004`): output an engagement
+  inhibition gate within `200 ms` of simulation time when `unknownFailClosed`,
+  including startup warm-up.
+- `REQ-ODD-007` (`test`, functional, from `NEED-ODD-005`): trigger controlled
+  disengagement within `200 ms` after an invalid sample, or in
+  `(200 ms, 400 ms]` during silence.
+- `REQ-ODD-008` (`test`, functional, from `NEED-ODD-006`): emit a separate
+  monitor status publication identifying state and cause within `200 ms` of
+  simulation time.
+- `REQ-ODD-009` (`test`, design constraint, from `NEED-ODD-003` and
+  `NEED-ODD-006`): carry gates, disengagement triggers and status publications
+  over Eclipse S-CORE toward the candidate and AAOS SDV guest. Under Rule 5,
+  only `REQ-ODD-009` carries platform variant links in Phase 9.
+- `REQ-ODD-010` (`test`, functional, from `NEED-ODD-007`): restore `inODD` or
+  `boundaryWarning` eligibility after continuous fresh valid in-ODD
+  observations for `3.0 s` to `3.5 s` of simulation time.
+- `REQ-ODD-011` (`test`, functional, from `NEED-ODD-008`): maintain engagement
+  inhibition after controlled disengagement until a new driver activation
+  request arrives after eligibility restoration.
+- `REQ-ODD-012` (`analyze`, design constraint, from `NEED-ODD-009`): issue zero
+  commands, gates or state overrides to the independent emergency braking path
+  across every monitor state.
+- `REQ-ODD-013` (`test`, functional, from `NEED-ODD-010`): record monitor run
+  identity (artifact SHA-256 digests, commit, diff and verbatim settings)
+  before the first COD sample.
+
+One Phase 5 table view publishes this set: `oddMonitoringRequirementsView`
+(`SystemRequirementDefinitionViewpoint` framing
+`oddMonitoringRequirementTraceConcern`). Empirical feasibility of every
+candidate threshold waits for the `Town06_Opt` readiness probe. No hardware
+sensor, on-road, safety, SOTIF, compliance or product-line admission claim is
+made.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -406,14 +471,14 @@ argument, compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner started
-`INC-ODD-001` and advanced Phases 0 to 4 through framing, concerns, operational
-context, capability classification and stakeholder needs. Phase 3 records no
-feature-model delta, and review judges it. Its one blocking check has nothing
-to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for
-review. Phase 5 onward and any readiness probe wait for a further decision of
-the owner. The next model obligation is **Phase 5**: derive verifiable
-design-input requirements, concrete ODD bounds, deadlines and criteria before
-Phase 6 functional architecture.
+`INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
+context, capability classification, stakeholder needs and requirements. Phase 3
+records no feature-model delta, and review judges it. Its one blocking check
+has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a
+prompt for review. Phase 6 onward and any readiness probe wait for a further
+decision of the owner. The next model obligation is **Phase 6**: model
+functional architecture after a readiness probe checks `Town06_Opt`
+observability.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 

@@ -143,7 +143,9 @@ package DE4SDV_ODDMonitoringFraming {
      * ASAM OpenODD 1.0.0 and monitor configuration. It evaluates an onboard
      * runtime ODD monitor alongside the INC-DRIVING-002 candidate on the
      * Eclipse S-CORE path with AAOS SDV driver notification. The scope covers
-     * one configuration and at most ten requirements. Phase 5 derives those
+     * one configuration and at most thirteen requirements. An owner decision of
+     * 2026-12-01 raised that proposal cap from ten for singular obligations
+     * and Rule 5 isolation. Phase 5 derives those
      * requirements from Phase 4 stakeholder needs and from
      * gapDeclaredOperatingConditions of INC-DRIVING-002. Evidence comes from
      * nominal in-ODD, inhibition, exit, sensor-loss and recovery scenarios in
@@ -190,7 +192,7 @@ package DE4SDV_ODDMonitoringFraming {
   }
   part oddVerdictEvidenceInScope : InScopeItem {
     doc /*
-     * Measured pass or fail verdicts for at most ten requirements across
+     * Measured pass or fail verdicts for at most thirteen requirements across
      * in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway
      * simulation. Each verdict binds to the projected ODD specification,
      * monitor configuration, scenarios, simulator build and commit revision.
