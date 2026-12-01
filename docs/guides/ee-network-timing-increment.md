@@ -13,11 +13,10 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
-**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
-Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5
-requirements, proposal.** No architecture, implementation, testbed run,
-hardware timing claim, safety claim, compliance claim or product-line admission
-exists in this slice.
+**Status: Phases 0 to 6 (framing, concerns, context, classification, needs,
+requirements and functional architecture), proposal.** No logical architecture,
+physical realization, implementation, testbed run, hardware timing claim,
+safety claim, compliance claim or product-line admission exists in this slice.
 
 ## Authoritative frame
 
@@ -34,6 +33,9 @@ exists in this slice.
   Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`) and planned
   stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It also holds Phase 5
   requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views.
+- [SysML functional architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml):
+  Phase 6 functions, flows, actuation states, conceptual boundary interfaces,
+  requirement allocations and five review views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -459,6 +461,61 @@ derivations, terms, gap comments and table view. The Phase 5 gates check that
 each requirement has a statement, one subject, a `DerivesFromNeed` link and one
 verification method. Review judges whether the requirements are the right ones.
 
+## Functional architecture (Phase 6)
+
+Phase 6 breaks the timed zonal vehicle network into seven functions in
+[DE4SDV_EENetworkTimingFunctionalArchitecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml).
+Those functions are `recordTimedNetworkIdentity`, `synchronizeNodeClocks`,
+`takeTimedDrivingCommand`, `carryTimedDrivingCommand`,
+`carryCompetingBackgroundTraffic`, `checkTimedDrivingCommand` and
+`applyTimedDrivingCommand`. Eleven of the thirteen Phase 5 requirements
+allocate to them across seventeen allocations. `recordTimedNetworkIdentity`
+carries `REQ-EE-023`, `synchronizeNodeClocks` carries `REQ-EE-018`,
+`takeTimedDrivingCommand` carries `REQ-EE-012`, and
+`carryCompetingBackgroundTraffic` carries `REQ-EE-015`.
+`carryTimedDrivingCommand` carries `REQ-EE-014` and `REQ-EE-020`, and shares
+`REQ-EE-016` and `REQ-EE-017` with `checkTimedDrivingCommand` and
+`applyTimedDrivingCommand`. `checkTimedDrivingCommand` and
+`applyTimedDrivingCommand` also share `REQ-EE-019` and `REQ-EE-021`, while
+`applyTimedDrivingCommand` alone carries `REQ-EE-022`. Two structural
+constraints stay unallocated in Phase 6: `REQ-EE-011` (topology) and
+`REQ-EE-013` (active-route and background-path confinement).
+
+The functions stay route-independent and technology-independent.
+`carryCompetingBackgroundTraffic` has no flow into command checking or
+actuation output, keeping background carriage structurally separate from
+actuation. `synchronizeNodeClocks` feeds local node clock readings only to
+`checkTimedDrivingCommand` for `[-5 ms, +100 ms]` age checking.
+`applyTimedDrivingCommand` tracks absence on monotonic elapsed local time so
+synchronized clock-offset steps never trigger a false stop response. The stop
+response is a state of `applyTimedDrivingCommand` leaving on the same output as
+applied commands, not a second command source. Before taking the first command,
+`recordTimedNetworkIdentity` collects startup identity reports from command
+carriage, background carriage, clock synchronization and command checking.
+
+`EETimedVehicleNetworkSystemProcess` runs the timed vehicle network between all
+six Phase 2 context parts, bound by reference. Its documentation states the
+competing-load, clock-offset and fault sequence, answering
+`eeCompetingLoadExchangeConcern` and `eeTimingClockBehaviorConcern`.
+`EETimedActuationStates` defines the three actuation ECU states and three
+transitions, with none leaving `timedGivingStopResponse`.
+`EETimedVehicleNetworkFunctionalBoundary` defines two input ports and two
+output ports using ISQ quantities and natural byte counts, with zero vehicle
+signal specification typing.
+
+Five views publish Phase 6: the function breakdown tree, the
+requirement-to-function matrix, the system process, the state table and the
+functional interface tree. Phase 7 owns allocating functions to logical
+elements and defining logical active-route and background-path exchanges
+(`REQ-EE-011`, `REQ-EE-013`). Phase 8 owns concrete traffic-shaping disciplines
+(`gapEETimingShapingMechanismOpen`), clock-synchronization mechanisms
+(`gapEETimingClockSyncModelOpen`), configuration files, signal typing,
+`REQ-EE-020` analysis and dependencies carrying `REQ-EE-011` and `REQ-EE-013`.
+The readiness probe and Phase 10 own testbed orchestration, host-jitter
+separability and measured verdicts.
+`tests/test_ee_network_timing_functional_architecture.py` pins the Phase 6
+functions, flows, isolation, states, boundary, views and guide.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -534,14 +591,12 @@ classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 5 is
-proposed in this slice. Phase 6 onward and any testbed readiness probe wait for
-a further decision of the owner. The next model obligation is **Phase 6**,
-functional architecture (`DE4SDV_EENetworkTimingFunctionalArchitecture`). It
-breaks the timed zonal vehicle network into technology-independent
-`AllocatableFunction` usages, conceptual exchanges, process flow, modes and
-requirement allocations. It answers `eeCompetingLoadExchangeConcern` and
-`eeTimingClockBehaviorConcern`.
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 6 is
+proposed in this slice. Phase 7 onward and any testbed readiness probe wait for
+a further decision of the owner. The next model obligation is **Phase 7**,
+logical architecture (`DE4SDV_EENetworkTimingLogicalArchitecture`). It
+allocates the seven Phase 6 functions to technology-independent logical
+elements and defines logical active-route and background-path exchanges.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
@@ -550,18 +605,20 @@ launches no compute and authorizes no spend.
 
 ## Check the framing change
 
-Run `sysand sync`, `python scripts/check_repo.py`, `python
-scripts/smoke_test.py` and `python -m pytest
+Run `sysand sync`, `python scripts/check_repo.py` and `python
+scripts/smoke_test.py`. Then run `python -m pytest
 tests/test_ee_network_timing_framing.py
 tests/test_ee_network_timing_operational_context.py
 tests/test_ee_network_timing_capability_classification.py
 tests/test_ee_network_timing_needs_requirements.py
 tests/test_ee_network_timing_requirements.py
+tests/test_ee_network_timing_functional_architecture.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
 Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
 The framing, operational context, operational story, stakeholder needs, planned
-validation review and requirements views and their published diagrams come from
-that Syside run.
+validation review and requirements views come from that Syside run. The five
+Phase 6 functional architecture views and their published diagrams come from
+that same run.

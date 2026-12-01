@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="754" viewBox="0 0 592 754" role="img" aria-labelledby="title description">
+  <title id="title">Timed vehicle network actuation states</title>
+  <desc id="description">The states of the actuation ECU in a run, by valid driving commands and monotonic absence time, and the dependent function.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="592" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Timed vehicle network actuation states</text>
+  <rect x="0" y="54" width="232" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">State</tspan>
+  </text>
+  <rect x="232" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="244" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="244" dy="0">DependentFunctions</tspan>
+  </text>
+  <rect x="0" y="94" width="232" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">timedNoValidCommandYet</tspan>
+  </text>
+  <rect x="232" y="94" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="244" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="244" dy="0">No valid driving command has reached the</tspan>
+    <tspan x="244" dy="20">actuation ECU in this run.</tspan>
+    <tspan x="244" dy="20">applyTimedDrivingCommand gives the vehicle</tspan>
+    <tspan x="244" dy="20">nothing (REQ-EE-021).</tspan>
+  </text>
+  <rect x="0" y="194" width="232" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">timedApplyingValidCommands</tspan>
+  </text>
+  <rect x="232" y="194" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="244" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="244" dy="0">applyTimedDrivingCommand applies each</tspan>
+    <tspan x="244" dy="20">valid driving command upon arrival check</tspan>
+    <tspan x="244" dy="20">without queued delay within its carriage</tspan>
+    <tspan x="244" dy="20">delay (REQ-EE-019). It gives the vehicle</tspan>
+    <tspan x="244" dy="20">only the steering angle and acceleration</tspan>
+    <tspan x="244" dy="20">of the last valid command it applied (REQ-</tspan>
+    <tspan x="244" dy="20">EE-021). Any invalid command, by the phase</tspan>
+    <tspan x="244" dy="20">5 term valid driving command, changes</tspan>
+    <tspan x="244" dy="20">nothing.</tspan>
+  </text>
+  <rect x="0" y="394" width="232" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">timedGivingStopResponse</tspan>
+  </text>
+  <rect x="232" y="394" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="244" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="244" dy="0">Entered once more than 200 ms of</tspan>
+    <tspan x="244" dy="20">simulation time pass on monotonic elapsed</tspan>
+    <tspan x="244" dy="20">local time with no valid driving command</tspan>
+    <tspan x="244" dy="20">reaching actuation. From then on,</tspan>
+    <tspan x="244" dy="20">applyTimedDrivingCommand applies no later</tspan>
+    <tspan x="244" dy="20">driving command. Until the stop response</tspan>
+    <tspan x="244" dy="20">starts, it gives the steering angle and</tspan>
+    <tspan x="244" dy="20">acceleration of the last valid command</tspan>
+    <tspan x="244" dy="20">applied, or nothing when none was applied</tspan>
+    <tspan x="244" dy="20">(REQ-EE-021). It starts the stop response</tspan>
+    <tspan x="244" dy="20">later than 200 ms and at most 300 ms of</tspan>
+    <tspan x="244" dy="20">simulation time after last valid arrival</tspan>
+    <tspan x="244" dy="20">or run start (REQ-EE-022). That response</tspan>
+    <tspan x="244" dy="20">holds until run end with 4 m/s²</tspan>
+    <tspan x="244" dy="20">deceleration, within the tolerance of REQ-</tspan>
+    <tspan x="244" dy="20">DRIVING-020, and last valid steering angle</tspan>
+    <tspan x="244" dy="20">or 0°.</tspan>
+  </text>
+</svg>

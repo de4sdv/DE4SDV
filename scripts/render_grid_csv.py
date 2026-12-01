@@ -174,6 +174,20 @@ GRID_METADATA = {
         "states (state usages)",
         "",
     ),
+    "matrix-eeNetworkTimingRequirementFunctionMatrixView": GridMetadata(
+        "Timed vehicle network requirements by function",
+        "Each phase 5 requirement and the functions of the timed vehicle network that carry it; REQ-EE-011 and "
+        "REQ-EE-013 defer to phases 7 and 8.",
+        "requirements (requirement usages)",
+        "system functions (action usages)",
+    ),
+    "table-eeNetworkTimingStateTableView": GridMetadata(
+        "Timed vehicle network actuation states",
+        "The states of the actuation ECU in a run, by valid driving commands and monotonic absence time, and "
+        "the dependent function.",
+        "states (state usages)",
+        "",
+    ),
     "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
         "Vehicle network function-to-logical-element mapping",
         "Maps the five functions of the vehicle network to the three logical elements that carry them.",

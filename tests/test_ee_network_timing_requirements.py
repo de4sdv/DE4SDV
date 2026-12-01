@@ -988,10 +988,10 @@ COLUMNS = (
 
 GUIDE_HEADING = "## Requirements (Phase 5)"
 GUIDE_STATUS_NEW = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-    "classification, Phase 4 stakeholder needs and Phase 5 requirements, proposal.** No architecture, "
-    "implementation, testbed run, hardware timing claim, safety claim, compliance claim or product-line "
-    "admission exists in this slice."
+    "**Status: Phases 0 to 6 (framing, concerns, context, classification, needs, requirements and "
+    "functional architecture), proposal.** No logical architecture, physical realization, "
+    "implementation, testbed run, hardware timing claim, safety claim, compliance claim or "
+    "product-line admission exists in this slice."
 )
 GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
@@ -1003,12 +1003,11 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_NEW = (
-    "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
-    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
-    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
-    "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
-    "`eeTimingClockBehaviorConcern`."
+    "Phase 6 is proposed in this slice. Phase 7 onward and any testbed readiness probe wait for a "
+    "further decision of the owner. The next model obligation is **Phase 7**, logical architecture "
+    "(`DE4SDV_EENetworkTimingLogicalArchitecture`). It allocates the seven Phase 6 functions to "
+    "technology-independent logical elements and defines logical active-route and background-path "
+    "exchanges."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
