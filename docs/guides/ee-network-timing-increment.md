@@ -13,10 +13,11 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
-**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context,
-proposal.** No capability classification, architecture, implementation,
-testbed run, hardware timing claim, safety claim, compliance claim or
-product-line admission exists in this slice.
+**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context and
+Phase 3 capability classification, proposal.** No stakeholder needs,
+requirements, architecture, implementation, testbed run, hardware timing
+claim, safety claim, compliance claim or product-line admission exists in
+this slice.
 
 ## Authoritative frame
 
@@ -26,6 +27,9 @@ product-line admission exists in this slice.
 - [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_network_timing_operational_context.sysml):
   the Phase 2 operational context of the timed zonal vehicle network and its
   story of five scenarios (`SC-EE-008` to `SC-EE-012`).
+- [SysML capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml):
+  the Phase 3 empty feature-model delta and open scope decisions under
+  ADR 0014, ADR 0023 and ADR 0026.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -221,6 +225,45 @@ The context view frames `eeNetworkTimingContextConcern`. The story view frames
 safety, freedom-from-interference, compliance or product-line admission claim
 is made.
 
+## Capability classification (Phase 3)
+
+The increment adds no characteristic that distinguishes member products. Its
+[capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml)
+records no feature candidate and no deferred scope. Core elements are common
+by default and get no record.
+
+- **Reused topology and two routes:** one four-node zonal topology for one
+  configuration; multiple E/E topologies and product-line variability
+  admission are out of scope (`eeTimingVariabilityOutOfScope`), and no member
+  differs by its route.
+- **Ethernet traffic shaping, competing background traffic and node clock
+  synchronization:** design behavior, operational context roles and internal
+  timing mechanisms of that one timed vehicle-network candidate (with concrete
+  mechanisms open for Phases 6 to 8), not selectable member features.
+- **Driving command, Eclipse S-CORE path and subject vehicle:** the driving
+  command comes from `INC-DRIVING-002`, Eclipse S-CORE is a feature of the
+  feature model (`eclipseSCORE`), and this increment changes no feature and
+  varies nothing of the subject vehicle.
+- **Timing budgets, faults, verdicts, software testbed and compute targets:**
+  end-to-end timing and clock-offset budgets (`gapEETimingBudgetsNotSet`) and
+  command faults, untimely commands, link loss and the stop response
+  (`SC-EE-012`) are Phase 5 requirements and constraints that Phase 10 judges;
+  Phase 10 System 2 verdicts and the software testbed stay outside product
+  variability; and this increment selects no concrete OS, RTOS, NIC, PHY or
+  MCU target from the deferred vehicle-target compute family.
+- **Scope decisions** (`gapEETimingReferenceAdmissionOpen`): whether a future
+  scope decision under ADR 0014 takes the timed zonal vehicle network as
+  common content of every member beside Vehicle-Target AEBS, the independence
+  of the protected emergency command path and the HMI display (ADR 0014,
+  ADR 0023 and ADR 0026), what that means for `gapEESafetyPathArchitecture`
+  and `gapEEBrakeHandoff`, and whether later E/E topologies or timing tiers
+  enter as deferred variability stay open beyond this increment. This
+  increment admits nothing.
+
+The one blocking check of Phase 3 evaluates the characteristics recorded, and
+this phase records none, so the Method Check reports Phase 3 as having nothing
+to evaluate. Review judges the classification.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -291,14 +334,17 @@ compliance or product-line admission follows from this framing.
 ## Next obligation and execution limits
 
 Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. The owner decided on 2026-11-30 to
-start `INC-EE-002` and frame it; Phase 2 is proposed in this slice, and
-Phase 3 onward and any testbed readiness probe wait for a further decision of
-the owner. The next model obligation is **Phase 3**, capability and feature classification: recording whether
-`INC-EE-002` adds any feature-model delta distinguishing member products
-(`ProductLineFeatureCandidate` or `DeferredProductLineScope`), or recording an
-empty delta for review if timing, traffic shaping and clock synchronization
-remain common candidate network behavior for one configuration.
+obligation, not the phase number alone. Phase 3, the capability
+classification, records no feature-model delta, and review judges it: its one
+blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
+vacuous, with a prompt for review. The owner decided on 2026-11-30 to start
+`INC-EE-002` and frame it; Phase 3 is proposed in this slice, and Phase 4
+onward and any testbed readiness probe wait for a further decision of the
+owner. The next model obligation is **Phase 4**, stakeholder needs: deriving
+native `StakeholderNeedCandidate` usages from the Phase 1 concerns, held by
+the parties each need serves, with source, rationale and planned validation
+reviews (`ValidationPlanningScenario`) tied to the Phase 2 scenarios
+(`SC-EE-008` to `SC-EE-012`).
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
@@ -311,6 +357,7 @@ Run `sysand sync`, `python scripts/check_repo.py`, `python
 scripts/smoke_test.py` and `python -m pytest
 tests/test_ee_network_timing_framing.py
 tests/test_ee_network_timing_operational_context.py
+tests/test_ee_network_timing_capability_classification.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
