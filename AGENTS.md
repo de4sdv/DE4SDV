@@ -11,6 +11,7 @@ This repository develops open-source reference assets for the systems engineerin
 ```bash
 python scripts/check_repo.py
 python scripts/smoke_test.py
+python scripts/check_prose_clarity.py --base origin/main --worktree
 python scripts/validate_sysml.py
 ```
 
@@ -37,7 +38,8 @@ Before proposing a completed change:
 
 1. Run `python scripts/check_repo.py`
 2. Run `python scripts/smoke_test.py`
-3. If the change creates or modifies SysML v2 textual notation, document one
+3. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`
+4. If the change creates or modifies SysML v2 textual notation, document one
    SysML validation path:
    - local validation evidence from the Syside Editor VS Code extension or
      `python scripts/validate_sysml.py`, or
@@ -45,10 +47,10 @@ Before proposing a completed change:
      validation". It runs automatically for pull requests that a maintainer
      opens from a branch of this repository. For other pull requests, ask a
      maintainer to run it after initial review.
-4. Update relevant files in `docs/` if the change affects
+5. Update relevant files in `docs/` if the change affects
    architecture, workflow, terminology, safety, security, or compliance
    assumptions
-5. Include test evidence in the pull request description
+6. Include test evidence in the pull request description
 
 ## Ontology and kernel-vocabulary alignment
 
@@ -224,6 +226,14 @@ Apply this style to new and changed text. Do not apply it to frozen records or
 accepted ADRs. Change generated text through its generator. Do not rewrite
 requirement statements to apply this section; they keep their own quality
 rules.
+
+Check changed prose and pull request descriptions locally before pushing:
+
+```bash
+python scripts/check_prose_clarity.py --base origin/main --worktree --pr-body <pr-body.md>
+```
+
+CI runs this check in advisory mode on pull requests.
 
 ## Boundaries
 
