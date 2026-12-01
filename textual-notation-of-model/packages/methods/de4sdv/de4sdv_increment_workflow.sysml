@@ -272,14 +272,16 @@ package DE4SDV_IncrementWorkflow {
          *
          * Phase 2 may also publish operational states when an increment
          * specifies an operating envelope such as an operational design domain
-         * (ODD). When an increment defines operational states or
-         * operating-envelope transitions (such as in-ODD operation, exit
-         * transitions and fail-closed states), it may add an
-         * OperationalStateViewpoint table in phase 2 alongside the context and
-         * story views. The existing phase 2 checks do not evaluate
-         * operational-state completeness or ODD attribute coverage; review
-         * judges applicability and adequacy. Increments that define no
-         * operational states keep the two phase 2 views unchanged. */
+         * (ODD). When an increment defines solution-independent operational
+         * states or operating-envelope transitions (such as operation within
+         * the intended envelope, boundary exit and assistance unavailable), it
+         * may add an OperationalStateViewpoint table in phase 2 alongside the
+         * context and story views; internal system modes and fail-closed
+         * monitor state machines belong to SystemStateViewpoint in phase 6. The
+         * existing phase 2 checks do not evaluate operational-state
+         * completeness or ODD attribute coverage; review judges applicability
+         * and adequacy. Increments that define no operational states keep the
+         * two phase 2 views unchanged. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
     in requirement problemStatement : ProblemStatement;
     out part operationalContext : SystemContext;

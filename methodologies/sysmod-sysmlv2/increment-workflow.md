@@ -507,7 +507,7 @@ result is a conformance, acceptance, or certification claim.
 |---|---|---|---|
 | 0. Increment framing | What are we changing or learning? | Architecture Management | increment charter, scope, assumptions |
 | 1. Concern framing | Who cares and why? | Architecture Management / Operational | stakeholders, concerns, viewpoint selection |
-| 2. Operational context | What happens in the world? | Operational | context, actors, scenarios, operational processes |
+| 2. Operational context | What happens in the world? | Operational | context, actors, scenarios, operational processes, operational states (when applicable) |
 | 3. Capability / feature semantics | Which characteristics distinguish member products? | DE4SDV ontology | feature candidates: the feature-model delta |
 | 4. Needs | What stakeholder needs exist and how will the needs be validated? | Operational | needs, sources, rationale, validation intent |
 | 5. Requirements | What shall the system or product line do and how will those requirements be verified? | Conceptual | design input requirements, constraints, verification methods, success criteria, trace links |
@@ -525,16 +525,20 @@ of 2026-11-04).
 
 Phase 2 may also publish operational states when an increment specifies an
 operating envelope such as an operational design domain (ODD). In GfSE SAF,
-the Operational Domain is the architectural abstraction layer for operational
-contexts, stories, states and stakeholder needs; an ISO 34503 operational
-domain is the physical environment attribute space from which an ODD restricts
-the intended operating conditions. When an increment defines operational
-states or operating-envelope transitions (such as in-ODD operation, exit
-transitions and fail-closed states), it may add an `OperationalStateViewpoint`
-table in phase 2 alongside the context and story views. The existing phase 2
-checks do not evaluate operational-state completeness or ODD attribute
-coverage; review judges applicability and adequacy. Increments that define no
-operational states keep the two phase 2 views unchanged. The kernel's
+the Operational Domain is a domain (row) of the SAF grid covering the concept
+phase — mission, stakeholders and their needs, operational contexts,
+capabilities, stories, states and processes before a system solution is
+chosen; an ISO 34503 operational domain is the measurable
+operating-environment and dynamic-element attribute space from which an ODD
+selects the intended operating conditions. When an increment defines
+solution-independent operational states or operating-envelope transitions (such
+as operation within the intended envelope, boundary exit and assistance
+unavailable), it may add an `OperationalStateViewpoint` table in phase 2
+alongside the context and story views; internal system modes and fail-closed
+monitor state machines belong to `SystemStateViewpoint` in phase 6. The
+existing phase 2 checks do not evaluate operational-state completeness or ODD
+attribute coverage; review judges applicability and adequacy. Increments that
+define no operational states keep the two phase 2 views unchanged. The kernel's
 `SpecifyOperationalContext` states the same rule.
 
 Phase 8 has two kinds of realization package. The software realization, a

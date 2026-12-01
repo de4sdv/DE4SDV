@@ -124,9 +124,9 @@ declarations:
     part def RoadEnvironment: operational-context entity
     part def OperationalTarget: operational-context entity
     part def VehicleTarget: operational-context entity
-    part def OperationalDesignDomain: operational-context ODD operating-envelope base; not yet a projected ontology class or runtime check target
-    part def ODDAttributeConstraint: operational-context declarative ODD bound element; not yet a projected ontology class or runtime check target
-    part def CurrentOperationalDomain: operational-context runtime COD snapshot entity; not yet a projected ontology class or runtime check target
+    part def OperationalDesignDomain: ODD operating-envelope definition (not an OperationalEntity, projected ontology class, or runtime check target)
+    part def ODDAttributeConstraint: declarative ODD attribute-bound definition (not an OperationalEntity, projected ontology class, or runtime check target)
+    part def CurrentOperationalDomain: runtime COD observation-state definition (not an OperationalEntity, projected ontology class, or runtime check target)
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml:
     part def SDVProductLine: concrete product-line type; the ontology covers ProductLine
     part def ProductLineVariantChoice: descriptive vocabulary, not an accepted configuration choice

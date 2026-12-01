@@ -545,9 +545,10 @@ STEP_2 = "action def SpecifyOperationalContext :> IncrementStep"
 PHASE_2_ODD_SHARED = (
     "Phase 2 may also publish operational states when an increment specifies an operating envelope such as an "
     "operational design domain (ODD).",
-    "When an increment defines operational states or operating-envelope transitions (such as in-ODD operation, exit "
-    "transitions and fail-closed states), it may add an OperationalStateViewpoint table in phase 2 alongside the "
-    "context and story views.",
+    "When an increment defines solution-independent operational states or operating-envelope transitions (such as "
+    "operation within the intended envelope, boundary exit and assistance unavailable), it may add an "
+    "OperationalStateViewpoint table in phase 2 alongside the context and story views; internal system modes and "
+    "fail-closed monitor state machines belong to SystemStateViewpoint in phase 6.",
     "The existing phase 2 checks do not evaluate operational-state completeness or ODD attribute coverage; review "
     "judges applicability and adequacy.",
     "Increments that define no operational states keep the two phase 2 views unchanged.",
@@ -570,7 +571,7 @@ def test_phase_2_operational_state_rule_matches_in_both_homes() -> None:
     for home in (doc_home, kernel_home):
         assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence not in home]
     assert "The kernel's SpecifyOperationalContext states the same rule." in doc_home
-    assert "In GfSE SAF, the Operational Domain is the architectural abstraction layer" in doc_home
+    assert "In GfSE SAF, the Operational Domain is a domain (row) of the SAF grid covering the concept phase" in doc_home
 
 
 def test_the_phase_2_home_in_the_kernel_is_the_steps_own_doc() -> None:
