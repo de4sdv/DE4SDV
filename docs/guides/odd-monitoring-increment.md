@@ -9,10 +9,11 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context,
-proposal.** No capability classification, needs, requirements, architecture,
-implementation or simulation run exists in this slice. No hardware sensor,
-safety, SOTIF, compliance or product-line admission claim exists either.
+**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context and
+Phase 3 capability classification, proposal.** No needs, requirements,
+architecture, implementation or simulation run exists in this slice. No
+hardware sensor, safety, SOTIF, compliance or product-line admission claim
+exists either.
 
 ## Authoritative frame
 
@@ -23,6 +24,9 @@ safety, SOTIF, compliance or product-line admission claim exists either.
   `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
   `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
   `SC-ODD-006`) and `HighwayOperationalStates`.
+- [SysML capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml):
+  the Phase 3 empty feature-model delta and open scope decisions under ADR
+  0014, ADR 0023 and ADR 0026.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -214,6 +218,47 @@ Three Phase 2 views publish this slice: `oddMonitoringOperationalContextView`
 `oddOperationalStateConcern`). No hardware sensor, on-road, safety, SOTIF,
 compliance or product-line admission claim is made.
 
+## Capability classification (Phase 3)
+
+The increment adds no characteristic that distinguishes member products. Its
+[capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml)
+records no feature candidate and no deferred scope. Core elements are common
+by default and get no record.
+
+- **Highway ODD specification and runtime monitor:** `HighwayCorridorODD` and
+  `ODDComplianceMonitorSystem` serve one configuration. Multi-member ODD
+  variability and scope admission are out of scope
+  (`oddProductLineVariabilityOutOfScope`). No member differs by ODD bounds or
+  monitor behavior (`gapODDNumericBoundsAndDeadlinesOpen`,
+  `gapODDFallbackMechanismOpen`).
+- **Operational context roles and flows:** `HighwayCorridorEnvironment`,
+  `EnvironmentalConditionSource`, `SubjectVehicle`, `Driver` and the untyped
+  Phase 2 boundary items frame one monitor (`gapODDObservabilityOracleVsOnboard`).
+  They are operational context roles, not selectable member features.
+- **Reused application, platform and HMI features:** `DriverAssistanceSystem`
+  (`visionPilot`), `SCORECommandAndWarningPath` (`eclipseSCORE`) and
+  `AAOSSDVGuestExecutionDomain` (`guestAndroidSDV`) are features of the feature
+  model. `ODDStatusPresentation` uses the common HMI display (`hmiDisplay`,
+  `driverHMIDisplay` under ADR 0026). This increment changes no feature.
+- **Protected AEBS path:** Vehicle-Target AEBS, protected emergency command
+  path independence and the HMI display stay common (ADR 0014, ADR 0023,
+  ADR 0026). This increment leaves `ProtectedAEBSPath` unaltered
+  (`oddAEBSModificationOutOfScope`).
+- **States, scenarios, projection and verification environment:**
+  `HighwayOperationalStates` and `SC-ODD-001` to `SC-ODD-006` frame behavior
+  that Phase 5 specifies and Phase 10 judges. Projection scripts
+  (`oddProjectionInScope`), verdicts (`oddVerdictEvidenceInScope`) and the
+  simulation bench (`oddMonitoringVerificationEnvironment`) stay System 2
+  enablers outside product variability.
+- **Scope decisions** (`gapODDProductLineAdmissionOpen`): a future ADR 0014
+  scope decision may treat runtime ODD monitoring as common content or as an
+  optional feature. Multi-member ODD envelope variability and HMI or fallback
+  interactions stay open beyond this increment. This increment admits nothing.
+
+The one blocking check of Phase 3 evaluates the characteristics recorded. This
+phase records none, so the Method Check reports Phase 3 as vacuous. Review
+judges the classification.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -288,12 +333,14 @@ argument, compliance or product-line admission follows from this framing.
 ## Next obligation and execution limits
 
 Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. On 2026-12-01, the owner decided to
-start `INC-ODD-001`, frame it, add Phase 1 concerns and advance Phase 2
-operational context. Phase 3 onward and any readiness probe wait for a further
-decision of the owner. The next model obligation is **Phase 3**: classify the
-product-line capability delta for `INC-ODD-001` before Phase 4 stakeholder
-needs.
+obligation, not the phase number alone. On 2026-12-01, the owner started
+`INC-ODD-001` and advanced Phases 0 to 3 through framing, concerns, operational
+context and capability classification. Phase 3 records no feature-model delta,
+and review judges it. Its one blocking check has nothing to evaluate, so the
+Method Check lists Phase 3 as vacuous, with a prompt for review. Phase 4 onward
+and any readiness probe wait for a further decision of the owner. The next
+model obligation is **Phase 4**: write stakeholder needs and planned reviews
+before Phase 5 requirements.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -309,7 +356,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
