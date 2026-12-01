@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="7374" viewBox="0 0 2020 7374" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="7414" viewBox="0 0 2020 7414" role="img" aria-labelledby="title description">
   <title id="title">table-eeNetworkTimingRequirementsView</title>
   <desc id="description">table-eeNetworkTimingRequirementsView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -44,13 +44,13 @@
   </text>
   <rect x="470" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">The timed vehicle network shall hold both</tspan>
-    <tspan x="482" dy="20">routes, Ethernet traffic-shaping elements</tspan>
-    <tspan x="482" dy="20">on the Ethernet backbone and compute-node</tspan>
-    <tspan x="482" dy="20">egress interfaces, and node clock-</tspan>
-    <tspan x="482" dy="20">synchronization elements across all four</tspan>
-    <tspan x="482" dy="20">compute nodes in one four-node zonal</tspan>
-    <tspan x="482" dy="20">topology.</tspan>
+    <tspan x="482" dy="0">The timed vehicle network shall hold the</tspan>
+    <tspan x="482" dy="20">zone-controller route, the direct route,</tspan>
+    <tspan x="482" dy="20">Ethernet traffic-shaping elements on the</tspan>
+    <tspan x="482" dy="20">Ethernet backbone and compute-node egress</tspan>
+    <tspan x="482" dy="20">interfaces, and node clock-synchronization</tspan>
+    <tspan x="482" dy="20">elements on each of the four compute nodes</tspan>
+    <tspan x="482" dy="20">in one four-node zonal topology.</tspan>
   </text>
   <rect x="830" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="842" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -306,7 +306,7 @@
   <text x="482" y="1858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">In each run without Ethernet backbone link</tspan>
     <tspan x="482" dy="20">loss, the timed vehicle network shall</tspan>
-    <tspan x="482" dy="20">deliver at least 80 percent of the offered</tspan>
+    <tspan x="482" dy="20">deliver at least 80% of the offered</tspan>
     <tspan x="482" dy="20">competing background traffic bytes from</tspan>
     <tspan x="482" dy="20">the competing-load boundary interface</tspan>
     <tspan x="482" dy="20">across the background path to the non-</tspan>
@@ -329,18 +329,18 @@
     <tspan x="1202" dy="20">by discarding competing background traffic</tspan>
     <tspan x="1202" dy="20">at ingress before the Ethernet backbone.</tspan>
     <tspan x="1202" dy="20">Because the 10 Hz 24-byte driving command</tspan>
-    <tspan x="1202" dy="20">stream consumes less than 0.1 percent of</tspan>
-    <tspan x="1202" dy="20">Ethernet backbone capacity, a real traffic</tspan>
-    <tspan x="1202" dy="20">shaper protecting actuation frames leaves</tspan>
-    <tspan x="1202" dy="20">nearly all backbone bandwidth available</tspan>
-    <tspan x="1202" dy="20">for competing background traffic while</tspan>
-    <tspan x="1202" dy="20">allowing bounded burst tail-drop up to 20</tspan>
-    <tspan x="1202" dy="20">percent. Excluding only the SC-EE-012</tspan>
-    <tspan x="1202" dy="20">Ethernet backbone link-loss run matches</tspan>
-    <tspan x="1202" dy="20">the physical severance of the backbone in</tspan>
-    <tspan x="1202" dy="20">that run. No freedom-from-interference</tspan>
-    <tspan x="1202" dy="20">claim and no timing claim for hardware</tspan>
-    <tspan x="1202" dy="20">follow from background traffic carriage.</tspan>
+    <tspan x="1202" dy="20">stream consumes less than 0.1% of Ethernet</tspan>
+    <tspan x="1202" dy="20">backbone capacity, a real traffic shaper</tspan>
+    <tspan x="1202" dy="20">protecting actuation frames leaves nearly</tspan>
+    <tspan x="1202" dy="20">all backbone bandwidth available for</tspan>
+    <tspan x="1202" dy="20">competing background traffic while</tspan>
+    <tspan x="1202" dy="20">allowing bounded burst tail-drop up to</tspan>
+    <tspan x="1202" dy="20">20%. Excluding only the SC-EE-012 Ethernet</tspan>
+    <tspan x="1202" dy="20">backbone link-loss run matches the</tspan>
+    <tspan x="1202" dy="20">physical severance of the backbone in that</tspan>
+    <tspan x="1202" dy="20">run. No freedom-from-interference claim</tspan>
+    <tspan x="1202" dy="20">and no timing claim for hardware follow</tspan>
+    <tspan x="1202" dy="20">from background traffic carriage.</tspan>
   </text>
   <rect x="1550" y="1834" width="110" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1562" y="1858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -353,12 +353,12 @@
     <tspan x="1672" dy="20">loss (SC-EE-008, SC-EE-009, SC-EE-010, SC-</tspan>
     <tspan x="1672" dy="20">EE-011 and every run of SC-EE-012 other</tspan>
     <tspan x="1672" dy="20">than Ethernet backbone link loss), at</tspan>
-    <tspan x="1672" dy="20">least 80 percent of the competing</tspan>
-    <tspan x="1672" dy="20">background traffic bytes offered at the</tspan>
-    <tspan x="1672" dy="20">competing-load boundary interface traverse</tspan>
-    <tspan x="1672" dy="20">the Ethernet backbone across the</tspan>
-    <tspan x="1672" dy="20">background path and reach the non-</tspan>
-    <tspan x="1672" dy="20">actuation boundary interface.</tspan>
+    <tspan x="1672" dy="20">least 80% of the competing background</tspan>
+    <tspan x="1672" dy="20">traffic bytes offered at the competing-</tspan>
+    <tspan x="1672" dy="20">load boundary interface traverse the</tspan>
+    <tspan x="1672" dy="20">Ethernet backbone across the background</tspan>
+    <tspan x="1672" dy="20">path and reach the non-actuation boundary</tspan>
+    <tspan x="1672" dy="20">interface.</tspan>
   </text>
   <rect x="0" y="2214" width="110" height="720" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="2238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -370,9 +370,9 @@
   </text>
   <rect x="470" y="2214" width="360" height="720" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="2238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">In each run without a 300 ms delay fault</tspan>
-    <tspan x="482" dy="20">in which traffic shaping is active or the</tspan>
-    <tspan x="482" dy="20">direct route is selected, the timed</tspan>
+    <tspan x="482" dy="0">In each run that has no 300 ms delay fault</tspan>
+    <tspan x="482" dy="20">and in which traffic shaping is active or</tspan>
+    <tspan x="482" dy="20">the direct route is selected, the timed</tspan>
     <tspan x="482" dy="20">vehicle network shall hold the carriage</tspan>
     <tspan x="482" dy="20">delay of each driving command that no</tspan>
     <tspan x="482" dy="20">fault affects within 20 ms of wall-clock</tspan>
@@ -532,10 +532,10 @@
   </text>
   <rect x="470" y="3614" width="360" height="800" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="3638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">In each run without link loss, a 300 ms</tspan>
-    <tspan x="482" dy="20">delay fault or clock-offset injection in</tspan>
-    <tspan x="482" dy="20">which traffic shaping is active or the</tspan>
-    <tspan x="482" dy="20">direct route is selected, the timed</tspan>
+    <tspan x="482" dy="0">In each run that has no link loss or 300</tspan>
+    <tspan x="482" dy="20">ms delay fault or clock-offset injection</tspan>
+    <tspan x="482" dy="20">and in which traffic shaping is active or</tspan>
+    <tspan x="482" dy="20">the direct route is selected, the timed</tspan>
     <tspan x="482" dy="20">vehicle network shall hold the clock</tspan>
     <tspan x="482" dy="20">offset between each other compute node and</tspan>
     <tspan x="482" dy="20">the central computer network node within 5</tspan>
@@ -611,28 +611,31 @@
     <tspan x="1672" dy="20">at most 5 ms of wall-clock time throughout</tspan>
     <tspan x="1672" dy="20">the run.</tspan>
   </text>
-  <rect x="0" y="4414" width="110" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="4414" width="110" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-EE-019</tspan>
   </text>
-  <rect x="110" y="4414" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="110" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="122" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="122" dy="0">reqApplyValidCommandsUnderClockOffsetAndLoad</tspan>
   </text>
-  <rect x="470" y="4414" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="470" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">Until the stop response starts, the timed</tspan>
-    <tspan x="482" dy="20">vehicle network shall apply each valid</tspan>
-    <tspan x="482" dy="20">driving command at the actuation ECU.</tspan>
+    <tspan x="482" dy="0">Until more than 200 ms of simulation time</tspan>
+    <tspan x="482" dy="20">pass with no valid driving command</tspan>
+    <tspan x="482" dy="20">reaching the actuation ECU or the stop</tspan>
+    <tspan x="482" dy="20">response starts, the timed vehicle network</tspan>
+    <tspan x="482" dy="20">shall apply each valid driving command at</tspan>
+    <tspan x="482" dy="20">the actuation ECU.</tspan>
   </text>
-  <rect x="830" y="4414" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="830" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="842" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="842" dy="0">NEED-EE-005; eeTimedVehicleCommandConcern;</tspan>
     <tspan x="842" dy="20">eeTimingClockBehaviorConcern; gap</tspan>
     <tspan x="842" dy="20">gapEETimingBudgetsNotSet; scenarios SC-</tspan>
     <tspan x="842" dy="20">EE-008 to SC-EE-012</tspan>
   </text>
-  <rect x="1190" y="4414" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1190" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1202" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1202" dy="0">Preserves INC-EE-001 REQ-EE-006 under</tspan>
     <tspan x="1202" dy="20">competing background traffic and</tspan>
@@ -661,19 +664,21 @@
     <tspan x="1202" dy="20">simulation time pass without a valid</tspan>
     <tspan x="1202" dy="20">driving command reaching actuation, the</tspan>
     <tspan x="1202" dy="20">stop response is due (REQ-EE-022) and no</tspan>
-    <tspan x="1202" dy="20">later command is applied; a valid command</tspan>
-    <tspan x="1202" dy="20">arriving more than 200 ms after the</tspan>
-    <tspan x="1202" dy="20">preceding valid one comes when the stop</tspan>
-    <tspan x="1202" dy="20">response is due, so the criteria exclude</tspan>
-    <tspan x="1202" dy="20">it even while onset lies inside its (200</tspan>
-    <tspan x="1202" dy="20">ms, 300 ms] tolerance. No timing claim for</tspan>
-    <tspan x="1202" dy="20">hardware and no safety claim are made.</tspan>
+    <tspan x="1202" dy="20">later command is applied; stating that 200</tspan>
+    <tspan x="1202" dy="20">ms boundary directly in the statement</tspan>
+    <tspan x="1202" dy="20">aligns it with the criteria even while</tspan>
+    <tspan x="1202" dy="20">onset lies inside its (200 ms, 300 ms]</tspan>
+    <tspan x="1202" dy="20">tolerance. Every figure holds for the</tspan>
+    <tspan x="1202" dy="20">software testbed on its host kernel only</tspan>
+    <tspan x="1202" dy="20">and makes no timing claim for hardware and</tspan>
+    <tspan x="1202" dy="20">no safety claim</tspan>
+    <tspan x="1202" dy="20">(asmEETimingSoftwareTestbedBounds).</tspan>
   </text>
-  <rect x="1550" y="4414" width="110" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1550" y="4414" width="110" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1562" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1562" dy="0">test</tspan>
   </text>
-  <rect x="1660" y="4414" width="360" height="700" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1660" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1672" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1672" dy="0">Met when the run set is judged and, in</tspan>
     <tspan x="1672" dy="20">each of its runs, the actuation ECU</tspan>
@@ -685,30 +690,30 @@
     <tspan x="1672" dy="20">it is the first, upon arrival check</tspan>
     <tspan x="1672" dy="20">without queued delay.</tspan>
   </text>
-  <rect x="0" y="5114" width="110" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="5154" width="110" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-EE-020</tspan>
   </text>
-  <rect x="110" y="5114" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="122" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="110" y="5154" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="122" dy="0">reqPassDetectionPartsUnchangedUnderLoad</tspan>
   </text>
-  <rect x="470" y="5114" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="482" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">The timed vehicle network shall pass the</tspan>
-    <tspan x="482" dy="20">detection parts of each driving command on</tspan>
-    <tspan x="482" dy="20">to the actuation ECU at each element as</tspan>
-    <tspan x="482" dy="20">the element received them, without</tspan>
-    <tspan x="482" dy="20">computing any of them anew.</tspan>
+  <rect x="470" y="5154" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">At each element, the timed vehicle network</tspan>
+    <tspan x="482" dy="20">shall pass the detection parts of each</tspan>
+    <tspan x="482" dy="20">driving command on to the actuation ECU as</tspan>
+    <tspan x="482" dy="20">the element received the detection parts,</tspan>
+    <tspan x="482" dy="20">without computing a detection part anew.</tspan>
   </text>
-  <rect x="830" y="5114" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="842" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="830" y="5154" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="842" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="842" dy="0">NEED-EE-006; eeTimingClockBehaviorConcern;</tspan>
     <tspan x="842" dy="20">REQ-EE-007; REQ-DRIVING-039; scenarios SC-</tspan>
     <tspan x="842" dy="20">EE-010 to SC-EE-012</tspan>
   </text>
-  <rect x="1190" y="5114" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1202" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1190" y="5154" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1202" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1202" dy="0">This is a design constraint preserving</tspan>
     <tspan x="1202" dy="20">INC-EE-001 REQ-EE-007 and REQ-DRIVING-039</tspan>
     <tspan x="1202" dy="20">across the extended traffic-shaping and</tspan>
@@ -727,12 +732,12 @@
     <tspan x="1202" dy="20">to SC-EE-012. Makes no freedom-from-</tspan>
     <tspan x="1202" dy="20">interference claim.</tspan>
   </text>
-  <rect x="1550" y="5114" width="110" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1562" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1550" y="5154" width="110" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1562" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1562" dy="0">analyze</tspan>
   </text>
-  <rect x="1660" y="5114" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1672" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1660" y="5154" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1672" y="5178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1672" dy="0">Met when the run set is judged and</tspan>
     <tspan x="1672" dy="20">analysis of the Phase 8 realization and</tspan>
     <tspan x="1672" dy="20">the records of SC-EE-010 to SC-EE-012</tspan>
@@ -743,30 +748,31 @@
     <tspan x="1672" dy="20">and check value of each driving command as</tspan>
     <tspan x="1672" dy="20">received and computes none of them anew.</tspan>
   </text>
-  <rect x="0" y="5474" width="110" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="5514" width="110" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-EE-021</tspan>
   </text>
-  <rect x="110" y="5474" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="122" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="110" y="5514" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="122" dy="0">reqGiveOnlyLastValidCommandUnderLoad</tspan>
   </text>
-  <rect x="470" y="5474" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="482" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="470" y="5514" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="482" dy="0">Until the stop response starts, the timed</tspan>
     <tspan x="482" dy="20">vehicle network shall give the vehicle at</tspan>
     <tspan x="482" dy="20">the actuation ECU only the steering angle</tspan>
     <tspan x="482" dy="20">and the acceleration of the last valid</tspan>
-    <tspan x="482" dy="20">driving command that it applied.</tspan>
+    <tspan x="482" dy="20">driving command applied by the actuation</tspan>
+    <tspan x="482" dy="20">ECU.</tspan>
   </text>
-  <rect x="830" y="5474" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="842" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="830" y="5514" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="842" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="842" dy="0">NEED-EE-006; eeTimingClockBehaviorConcern;</tspan>
     <tspan x="842" dy="20">REQ-EE-008; REQ-MW-006; REQ-DRIVING-039;</tspan>
     <tspan x="842" dy="20">scenarios SC-EE-010 to SC-EE-012</tspan>
   </text>
-  <rect x="1190" y="5474" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1202" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1190" y="5514" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1202" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1202" dy="0">Preserves INC-EE-001 REQ-EE-008 and the</tspan>
     <tspan x="1202" dy="20">actuation share of REQ-MW-006 under</tspan>
     <tspan x="1202" dy="20">unshaped competing load (SC-EE-010),</tspan>
@@ -789,12 +795,12 @@
     <tspan x="1202" dy="20">requirement. No safety claim and no</tspan>
     <tspan x="1202" dy="20">freedom-from-interference claim are made.</tspan>
   </text>
-  <rect x="1550" y="5474" width="110" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1562" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1550" y="5514" width="110" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1562" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1562" dy="0">test</tspan>
   </text>
-  <rect x="1660" y="5474" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1672" y="5498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1660" y="5514" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1672" y="5538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1672" dy="0">Met when the run set is judged and, in</tspan>
     <tspan x="1672" dy="20">each of its runs, what the actuation ECU</tspan>
     <tspan x="1672" dy="20">gives the vehicle before the stop response</tspan>
@@ -803,30 +809,33 @@
     <tspan x="1672" dy="20">command it applied, and nothing before it</tspan>
     <tspan x="1672" dy="20">applies the first.</tspan>
   </text>
-  <rect x="0" y="5914" width="110" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="5954" width="110" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-EE-022</tspan>
   </text>
-  <rect x="110" y="5914" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="122" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="110" y="5954" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="122" dy="0">reqStartStopResponseAfter200MsUnderLoad</tspan>
   </text>
-  <rect x="470" y="5914" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="482" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">The timed vehicle network shall start the</tspan>
-    <tspan x="482" dy="20">stop response at the actuation ECU once</tspan>
-    <tspan x="482" dy="20">more than 200 ms of simulation time pass</tspan>
-    <tspan x="482" dy="20">with no valid driving command reaching the</tspan>
-    <tspan x="482" dy="20">actuation ECU.</tspan>
+  <rect x="470" y="5954" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">When more than 200 ms of simulation time</tspan>
+    <tspan x="482" dy="20">pass with no valid driving command</tspan>
+    <tspan x="482" dy="20">reaching the actuation ECU, the timed</tspan>
+    <tspan x="482" dy="20">vehicle network shall start the stop</tspan>
+    <tspan x="482" dy="20">response at the actuation ECU later than</tspan>
+    <tspan x="482" dy="20">200 ms and at most 300 ms of simulation</tspan>
+    <tspan x="482" dy="20">time after the last valid driving command</tspan>
+    <tspan x="482" dy="20">arrived or after run start.</tspan>
   </text>
-  <rect x="830" y="5914" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="842" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="830" y="5954" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="842" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="842" dy="0">NEED-EE-006; eeTimingClockBehaviorConcern;</tspan>
     <tspan x="842" dy="20">REQ-EE-009; REQ-DRIVING-028; scenarios SC-</tspan>
     <tspan x="842" dy="20">EE-010 to SC-EE-012</tspan>
   </text>
-  <rect x="1190" y="5914" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1202" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1190" y="5954" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1202" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1202" dy="0">Preserves INC-EE-001 REQ-EE-009 and the</tspan>
     <tspan x="1202" dy="20">vehicle-network share of REQ-DRIVING-028</tspan>
     <tspan x="1202" dy="20">under competing background traffic, node</tspan>
@@ -873,12 +882,12 @@
     <tspan x="1202" dy="20">no timing claim for hardware and no safety</tspan>
     <tspan x="1202" dy="20">claim (asmEETimingSoftwareTestbedBounds).</tspan>
   </text>
-  <rect x="1550" y="5914" width="110" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1562" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1550" y="5954" width="110" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1562" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1562" dy="0">test</tspan>
   </text>
-  <rect x="1660" y="5914" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1672" y="5938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1660" y="5954" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1672" y="5978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1672" dy="0">Met when the run set is judged and, in</tspan>
     <tspan x="1672" dy="20">each of its runs in which more than 200 ms</tspan>
     <tspan x="1672" dy="20">of simulation time pass with no valid</tspan>
@@ -893,28 +902,29 @@
     <tspan x="1672" dy="20">and when no run of the run set starts the</tspan>
     <tspan x="1672" dy="20">stop response at another time.</tspan>
   </text>
-  <rect x="0" y="6834" width="110" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="6874" width="110" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">REQ-EE-023</tspan>
   </text>
-  <rect x="110" y="6834" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="122" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="110" y="6874" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="122" dy="0">reqRecordTimedNetworkIdentity</tspan>
   </text>
-  <rect x="470" y="6834" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="482" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="482" dy="0">The timed vehicle network shall record its</tspan>
-    <tspan x="482" dy="20">timed network identity before it takes the</tspan>
-    <tspan x="482" dy="20">first driving command of each run.</tspan>
+  <rect x="470" y="6874" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">The timed vehicle network shall record the</tspan>
+    <tspan x="482" dy="20">timed network identity of each run before</tspan>
+    <tspan x="482" dy="20">taking the first driving command of the</tspan>
+    <tspan x="482" dy="20">run.</tspan>
   </text>
-  <rect x="830" y="6834" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="842" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="830" y="6874" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="842" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="842" dy="0">NEED-EE-007; eeTimingVerdictConcern; scope</tspan>
     <tspan x="842" dy="20">item eeTimingVerdictEvidenceInScope;</tspan>
     <tspan x="842" dy="20">scenarios SC-EE-008 to SC-EE-012</tspan>
   </text>
-  <rect x="1190" y="6834" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1202" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1190" y="6874" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1202" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1202" dy="0">Extends INC-EE-001 REQ-EE-010 so every</tspan>
     <tspan x="1202" dy="20">paired unshaped and shaped verdict across</tspan>
     <tspan x="1202" dy="20">SC-EE-008 to SC-EE-012 is bound</tspan>
@@ -942,12 +952,12 @@
     <tspan x="1202" dy="20">Phase 8 names the timed network</tspan>
     <tspan x="1202" dy="20">configuration files.</tspan>
   </text>
-  <rect x="1550" y="6834" width="110" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1562" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1550" y="6874" width="110" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1562" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1562" dy="0">test</tspan>
   </text>
-  <rect x="1660" y="6834" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="1672" y="6858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="1660" y="6874" width="360" height="540" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1672" y="6898" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="1672" dy="0">Met when each run of the run set records</tspan>
     <tspan x="1672" dy="20">its timed network identity before the</tspan>
     <tspan x="1672" dy="20">timed vehicle network takes its first</tspan>

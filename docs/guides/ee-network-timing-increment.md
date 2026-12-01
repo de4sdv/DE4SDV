@@ -339,10 +339,11 @@ wall-clock delay, spread and clock-offset limit holds for the software testbed
 on its host kernel only and makes no hardware timing, safety,
 freedom-from-interference, compliance or product-line admission claim.
 
-- `REQ-EE-011`: one four-node zonal topology holding both routes, Ethernet
-  traffic-shaping elements on the Ethernet backbone and compute-node egress
-  interfaces, and node clock-synchronization elements across all four compute
-  nodes. From `NEED-EE-004`, by inspection; a design constraint.
+- `REQ-EE-011`: one four-node zonal topology holding the zone-controller route,
+  the direct route, Ethernet traffic-shaping elements on the Ethernet backbone
+  and compute-node egress interfaces, and node clock-synchronization elements on
+  each of the four compute nodes. From `NEED-EE-004`, by inspection; a design
+  constraint.
 - `REQ-EE-012`: driving commands taken only from the Eclipse S-CORE path. From
   `NEED-EE-004`, by test; a design constraint.
 - `REQ-EE-013`: driving commands confined to the elements of the active route
@@ -352,10 +353,10 @@ freedom-from-interference, compliance or product-line admission claim.
   order and unchanged from the command boundary interface to the actuation ECU
   in shaped or direct-route runs (including `SC-EE-012`). From `NEED-EE-004`,
   by test; functional.
-- `REQ-EE-015`: at least 80 percent of offered competing background traffic
-  bytes carried from the competing-load boundary interface across the
-  background path to the non-actuation boundary interface in every run without
-  Ethernet backbone link loss. From `NEED-EE-004`, by test; functional.
+- `REQ-EE-015`: at least 80% of offered competing background traffic bytes
+  carried from the competing-load boundary interface across the background path
+  to the non-actuation boundary interface in every run without Ethernet
+  backbone link loss. From `NEED-EE-004`, by test; functional.
 - `REQ-EE-016`: carriage delay of each unaffected driving command (including
   actuation check) within 20 ms of wall-clock time in runs without a 300 ms
   delay fault when traffic shaping is active or on the direct route. From
@@ -370,7 +371,8 @@ freedom-from-interference, compliance or product-line admission claim.
   traffic shaping is active or on the direct route. From `NEED-EE-005`, by
   test; a performance requirement.
 - `REQ-EE-019`: each valid driving command applied at the actuation ECU upon
-  arrival check without queued delay until the stop response starts, using the
+  arrival check without queued delay until more than 200 ms of simulation time
+  pass without a valid driving command or the stop response starts, using the
   local-clock validity window [-5 ms, +100 ms] of simulation time. From
   `NEED-EE-005`, by test; functional.
 - `REQ-EE-020`: each element passes on the issue time, sequence count and check
@@ -378,10 +380,11 @@ freedom-from-interference, compliance or product-line admission claim.
   `NEED-EE-006`, by analysis; a design constraint.
 - `REQ-EE-021`: until the stop response starts, the actuation ECU gives the
   vehicle only the steering angle and acceleration of the last valid driving
-  command it applied. From `NEED-EE-006`, by test; functional.
-- `REQ-EE-022`: stop response onset at the actuation ECU once more than 200 ms
-  of simulation time pass with no valid driving command reaching actuation. From
-  `NEED-EE-006`, by test; functional.
+  command applied by the actuation ECU. From `NEED-EE-006`, by test; functional.
+- `REQ-EE-022`: stop response onset at the actuation ECU later than 200 ms and
+  at most 300 ms of simulation time after the last valid driving command arrived
+  or after run start once more than 200 ms pass with no valid driving command
+  reaching actuation. From `NEED-EE-006`, by test; functional.
 - `REQ-EE-023`: timed network identity recorded before taking the first driving
   command of each run, separating source-reproducible file digests from
   verbatim runtime settings (enabling judged run-set build parity across paired
@@ -393,9 +396,9 @@ testbed obligations recorded in the requirements and gap comments:
 1. Scope-cap expansion (2026-12-01): raising the proposal cap from ten to
    thirteen requirements keeps every obligation singular, restores functional
    command carriage (`REQ-EE-014`) across `SC-EE-012` and non-starved competing
-   background traffic carriage (`REQ-EE-015`, at least 80 percent of offered
-   bytes), and keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint
-   under Rule 5 while `REQ-EE-013` path isolation remains source-neutral.
+   background traffic carriage (`REQ-EE-015`, at least 80% of offered bytes),
+   and keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint under
+   Rule 5 while `REQ-EE-013` path isolation remains source-neutral.
 2. Time-domain binding and clock epoch: carriage delay (`REQ-EE-016`, covering
    receipt, check and output commit when applied), delay spread (`REQ-EE-017`)
    and node clock offset (`REQ-EE-018`) count in host wall-clock time, while

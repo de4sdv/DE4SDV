@@ -158,6 +158,7 @@ TIMED_REQUIREMENTS = {
     "REQ-EE-016": "wall-clock time",
     "REQ-EE-017": "wall-clock time",
     "REQ-EE-018": "wall-clock time",
+    "REQ-EE-019": "simulation time",
     "REQ-EE-022": "simulation time",
 }
 
@@ -165,7 +166,7 @@ REQUIREMENT_PATTERN = re.compile(
     r"\brequirement\s+<'([^']+)'>\s+(\w+)\s*:\s*(FunctionalRequirementCandidate|RequirementCandidate)\b"
 )
 
-#: GtWR R7 vague-word + anti-cheating guard matching statement_sweep.py and check_texts_of_record.py
+#: Requirement statement precision and anti-cheating guards.
 STATEMENT_REVIEW_WORDING = re.compile(
     r"(?i)\b(?:imminent\w*|defined (?:\w+ )?conditions?|appropriate\w*|adequate\w*|sufficient\w*|timely|"
     r"promptly|quickly|as soon as possible|if necessary|where possible|reasonabl\w+|relevant|"
@@ -173,6 +174,19 @@ STATEMENT_REVIEW_WORDING = re.compile(
     r"normal\w*|acceptabl\w+|in time|risk|"
     r"autopilot|replay\w*|overlay\w*|recording|recorded|acts? instead|stands? in)\b"
 )
+STATEMENT_ESCAPE_OPEN = re.compile(
+    r"(?i)\b(?:where possible|if possible|if necessary|as appropriate|if practicable|as applicable|"
+    r"as soon as possible|including but not limited to|and so on|and/or)\b|\betc\.?(?!\w)"
+)
+STATEMENT_SUPERFLUOUS_INF = re.compile(r"(?i)\b(?:be able to|be capable of|enable\w*|allow\w*)\b")
+STATEMENT_OBLIQUE = re.compile(r"(?i)(?<![a-z0-9²°])/(?![a-z0-9²°])|\b(?!m/s\b|km/h\b)[a-z]+/[a-z]+\b")
+STATEMENT_PARENS = re.compile(r"[()\[\]]")
+STATEMENT_PRONOUNS = re.compile(
+    r"(?i)\b(?:it|its|itself|they|them|their|theirs|themselves|he|him|his|she|her|hers|we|us|our|you|your)\b"
+)
+STATEMENT_UNIVERSAL = re.compile(r"(?i)\b(?:both|all|any)\b")
+STATEMENT_ACRONYM = re.compile(r"(?<![A-Za-z0-9-])(?:[A-Z]-[A-Z]{2,}|[A-Z]{2,}(?:-[A-Z0-9]+)?)(?![A-Za-z0-9-])")
+KNOWN_BRAND_ACRONYMS = frozenset({"S-CORE", "ID"})
 EXCLUDED = re.compile(
     r"(?i)\b(?:certif\w*|homologat\w*|complian\w*|complies|approv\w*|type.approv\w*|on-road|"
     r"member products?|UNECE|R152)\b"
@@ -195,9 +209,9 @@ OLD_TEXTS = (
 
 STATEMENTS = {
     "reqTimedTopologyExtendsZonalRoutes": (
-        "The timed vehicle network shall hold both routes, Ethernet traffic-shaping elements on the Ethernet "
-        "backbone and compute-node egress interfaces, and node clock-synchronization elements across all "
-        "four compute nodes in one four-node zonal topology."
+        "The timed vehicle network shall hold the zone-controller route, the direct route, Ethernet "
+        "traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces, and node "
+        "clock-synchronization elements on each of the four compute nodes in one four-node zonal topology."
     ),
     "reqTakeCommandsOnlyFromSCOREPath": (
         "The timed vehicle network shall take driving commands only from the Eclipse S-CORE path."
@@ -213,13 +227,13 @@ STATEMENTS = {
     ),
     "reqCarryCompetingBackgroundTrafficAcrossBackbone": (
         "In each run without Ethernet backbone link loss, the timed vehicle network shall deliver at least "
-        "80 percent of the offered competing background traffic bytes from the competing-load boundary "
-        "interface across the background path to the non-actuation boundary interface."
+        "80% of the offered competing background traffic bytes from the competing-load boundary interface "
+        "across the background path to the non-actuation boundary interface."
     ),
     "reqCarryCommandWithin20MsUnderShapedLoad": (
-        "In each run without a 300 ms delay fault in which traffic shaping is active or the direct route is "
-        "selected, the timed vehicle network shall hold the carriage delay of each driving command that no "
-        "fault affects within 20 ms of wall-clock time."
+        "In each run that has no 300 ms delay fault and in which traffic shaping is active or the direct "
+        "route is selected, the timed vehicle network shall hold the carriage delay of each driving command "
+        "that no fault affects within 20 ms of wall-clock time."
     ),
     "reqBoundDelaySpreadWithin5Ms": (
         "In each fault-free run in which traffic shaping is active or the direct route is selected, the "
@@ -227,30 +241,35 @@ STATEMENTS = {
         "delay of the driving commands within 5 ms of wall-clock time."
     ),
     "reqKeepNodeClockOffsetWithin5Ms": (
-        "In each run without link loss, a 300 ms delay fault or clock-offset injection in which traffic "
-        "shaping is active or the direct route is selected, the timed vehicle network shall hold the clock "
-        "offset between each other compute node and the central computer network node within 5 ms in "
+        "In each run that has no link loss or 300 ms delay fault or clock-offset injection and in which "
+        "traffic shaping is active or the direct route is selected, the timed vehicle network shall hold the "
+        "clock offset between each other compute node and the central computer network node within 5 ms in "
         "magnitude of wall-clock time."
     ),
     "reqApplyValidCommandsUnderClockOffsetAndLoad": (
-        "Until the stop response starts, the timed vehicle network shall apply each valid driving command at "
-        "the actuation ECU."
+        "Until more than 200 ms of simulation time pass with no valid driving command reaching the actuation "
+        "ECU or the stop response starts, the timed vehicle network shall apply each valid driving command "
+        "at the actuation ECU."
     ),
     "reqPassDetectionPartsUnchangedUnderLoad": (
-        "The timed vehicle network shall pass the detection parts of each driving command on to the "
-        "actuation ECU at each element as the element received them, without computing any of them anew."
+        "At each element, the timed vehicle network shall pass the detection parts of each driving command "
+        "on to the actuation ECU as the element received the detection parts, without computing a detection "
+        "part anew."
     ),
     "reqGiveOnlyLastValidCommandUnderLoad": (
         "Until the stop response starts, the timed vehicle network shall give the vehicle at the actuation "
-        "ECU only the steering angle and the acceleration of the last valid driving command that it applied."
+        "ECU only the steering angle and the acceleration of the last valid driving command applied by the "
+        "actuation ECU."
     ),
     "reqStartStopResponseAfter200MsUnderLoad": (
-        "The timed vehicle network shall start the stop response at the actuation ECU once more than 200 ms "
-        "of simulation time pass with no valid driving command reaching the actuation ECU."
+        "When more than 200 ms of simulation time pass with no valid driving command reaching the actuation "
+        "ECU, the timed vehicle network shall start the stop response at the actuation ECU later than 200 ms "
+        "and at most 300 ms of simulation time after the last valid driving command arrived or after run "
+        "start."
     ),
     "reqRecordTimedNetworkIdentity": (
-        "The timed vehicle network shall record its timed network identity before it takes the first driving "
-        "command of each run."
+        "The timed vehicle network shall record the timed network identity of each run before taking the "
+        "first driving command of the run."
     ),
 }
 
@@ -358,12 +377,12 @@ RATIONALES = {
     "reqCarryCompetingBackgroundTrafficAcrossBackbone": (
         "Prevents trivial satisfaction of the driving-command carriage-delay and delay-spread bounds "
         "(REQ-EE-016 and REQ-EE-017) by discarding competing background traffic at ingress before the "
-        "Ethernet backbone. Because the 10 Hz 24-byte driving command stream consumes less than 0.1 percent "
-        "of Ethernet backbone capacity, a real traffic shaper protecting actuation frames leaves nearly all "
+        "Ethernet backbone. Because the 10 Hz 24-byte driving command stream consumes less than 0.1% of "
+        "Ethernet backbone capacity, a real traffic shaper protecting actuation frames leaves nearly all "
         "backbone bandwidth available for competing background traffic while allowing bounded burst "
-        "tail-drop up to 20 percent. Excluding only the SC-EE-012 Ethernet backbone link-loss run matches "
-        "the physical severance of the backbone in that run. No freedom-from-interference claim and no "
-        "timing claim for hardware follow from background traffic carriage."
+        "tail-drop up to 20%. Excluding only the SC-EE-012 Ethernet backbone link-loss run matches the "
+        "physical severance of the backbone in that run. No freedom-from-interference claim and no timing "
+        "claim for hardware follow from background traffic carriage."
     ),
     "reqCarryCommandWithin20MsUnderShapedLoad": (
         "This is a performance requirement on end-to-end carriage delay under competing background traffic "
@@ -428,9 +447,10 @@ RATIONALES = {
         "the next unaffected valid command within 170 ms and within bounded clock offset, so it is applied "
         "without entering the stop response. Once more than 200 ms of simulation time pass without a valid "
         "driving command reaching actuation, the stop response is due (REQ-EE-022) and no later command is "
-        "applied; a valid command arriving more than 200 ms after the preceding valid one comes when the "
-        "stop response is due, so the criteria exclude it even while onset lies inside its (200 ms, 300 ms] "
-        "tolerance. No timing claim for hardware and no safety claim are made."
+        "applied; stating that 200 ms boundary directly in the statement aligns it with the criteria even "
+        "while onset lies inside its (200 ms, 300 ms] tolerance. Every figure holds for the software testbed "
+        "on its host kernel only and makes no timing claim for hardware and no safety claim "
+        "(asmEETimingSoftwareTestbedBounds)."
     ),
     "reqPassDetectionPartsUnchangedUnderLoad": (
         "This is a design constraint preserving INC-EE-001 REQ-EE-007 and REQ-DRIVING-039 across the "
@@ -520,9 +540,9 @@ CRITERIA = {
     "reqCarryCompetingBackgroundTrafficAcrossBackbone": (
         "Met when the run set is judged and, in each run without Ethernet backbone link loss (SC-EE-008, "
         "SC-EE-009, SC-EE-010, SC-EE-011 and every run of SC-EE-012 other than Ethernet backbone link loss), "
-        "at least 80 percent of the competing background traffic bytes offered at the competing-load "
-        "boundary interface traverse the Ethernet backbone across the background path and reach the "
-        "non-actuation boundary interface."
+        "at least 80% of the competing background traffic bytes offered at the competing-load boundary "
+        "interface traverse the Ethernet backbone across the background path and reach the non-actuation "
+        "boundary interface."
     ),
     "reqCarryCommandWithin20MsUnderShapedLoad": (
         "Met when the run set is judged and, in each run without a 300 ms delay fault in which traffic "
@@ -603,9 +623,10 @@ TERM_DEFINITIONS = {
     ),
     "Four-node zonal topology": (
         "the reused INC-EE-001 arrangement of elements: one central computer network node, two zone "
-        "controllers acting as gateways between the Ethernet backbone and CAN FD, one Ethernet backbone "
-        "between the central computer and the zone controllers, one CAN FD bus in each zone, and one direct "
-        "CAN FD link from the central computer to the actuation ECU bypassing both zone controllers."
+        "controllers acting as gateways between the Ethernet backbone and Controller Area Network Flexible "
+        "Data-Rate (CAN FD), one Ethernet backbone between the central computer and the zone controllers, "
+        "one CAN FD bus in each zone, and one direct CAN FD link from the central computer to the actuation "
+        "ECU bypassing both zone controllers."
     ),
     "Route": (
         "the way of a driving command from the command boundary interface to the actuation ECU: the "
@@ -645,8 +666,8 @@ TERM_DEFINITIONS = {
         "order and with all five parts unchanged."
     ),
     "Actuation ECU": (
-        "the compute node on the actuation-zone CAN FD bus, at the end of both routes, that checks and "
-        "applies driving commands to the vehicle."
+        "the Electronic Control Unit (ECU) compute node on the actuation-zone CAN FD bus, at the end of both "
+        "routes, that checks and applies driving commands to the vehicle."
     ),
     "Vehicle": (
         "the subject vehicle that the actuation ECU drives, modeled by the virtual vehicle of the software "
@@ -656,9 +677,9 @@ TERM_DEFINITIONS = {
         "a steering and acceleration command in the 24-byte baseline form of INC-DRIVING-002 and INC-EE-001 "
         "with five parts: a steering angle in degrees, positive to the left; an acceleration in m/s², "
         "negative when it decelerates; an issue time in seconds of simulation time; a sequence count, an "
-        "unsigned 32-bit count starting at 1 in each run; and a check value, the CRC-32 over the other "
-        "parts. The check value holds when it equals the CRC-32 over the other parts as they reach the "
-        "actuation ECU."
+        "unsigned 32-bit count starting at 1 in each run; and a check value, the 32-bit Cyclic Redundancy "
+        "Check (CRC-32) over the other parts. The check value holds when it equals the CRC-32 over the other "
+        "parts as they reach the actuation ECU."
     ),
     "Detection parts": (
         "the issue time, the sequence count and the check value of a driving command, which reveal a delay, "
@@ -764,9 +785,9 @@ TERM_DEFINITIONS = {
     ),
     "Timed network identity": (
         "the active route of the run; the DE4SDV repository commit and source diff from which the timed "
-        "vehicle network software and timed network configuration were built; the SHA-256 digest of each "
-        "file of the timed network configuration; and every runtime setting read from outside a file, "
-        "including traffic-shaping and clock configuration, verbatim."
+        "vehicle network software and timed network configuration were built; the Secure Hash Algorithm "
+        "256-bit (SHA-256) digest of each file of the timed network configuration; and every runtime setting "
+        "read from outside a file, including traffic-shaping and clock configuration, verbatim."
     ),
 }
 TERM_INFLECTIONS = {
@@ -833,17 +854,31 @@ STATEMENT_TERMS = {
         "Compute node",
         "Wall-clock time",
     ),
-    "REQ-EE-019": ("Stop response", "Timed vehicle network", "Apply", "Valid driving command", "Actuation ECU"),
+    "REQ-EE-019": (
+        "Simulation time",
+        "Valid driving command",
+        "Actuation ECU",
+        "Stop response",
+        "Timed vehicle network",
+        "Apply",
+    ),
     "REQ-EE-020": ("Timed vehicle network", "Detection parts", "Driving command", "Actuation ECU", "Element"),
     "REQ-EE-021": ("Stop response", "Timed vehicle network", "Vehicle", "Actuation ECU", "Valid driving command", "Apply"),
-    "REQ-EE-022": ("Timed vehicle network", "Stop response", "Actuation ECU", "Simulation time", "Valid driving command"),
+    "REQ-EE-022": (
+        "Simulation time",
+        "Valid driving command",
+        "Actuation ECU",
+        "Timed vehicle network",
+        "Stop response",
+        "Run",
+    ),
     "REQ-EE-023": ("Timed vehicle network", "Timed network identity", "Take", "Driving command", "Run"),
 }
 
 GAP_COMMENTS = {
     "timingBudgetsFixedInPhase5": (
         (f"{FRAMING_PACKAGE}::gapEETimingBudgetsNotSet",),
-        "What phase 5 fixes of this gap, and what stays open. Fixed: at least 80 percent competing "
+        "What phase 5 fixes of this gap, and what stays open. Fixed: at least 80% competing "
         "background traffic byte carriage across the Ethernet backbone (REQ-EE-015), 20 ms wall-clock "
         "carriage delay ceiling including actuation check (REQ-EE-016), 5 ms wall-clock nearest-rank "
         "99th-percentile minus 50th-percentile carriage-delay spread over at least 200 driving commands "
@@ -877,7 +912,7 @@ GAP_COMMENTS = {
         "steady non-actuation Ethernet flows at the competing-load boundary interface across paired shaped "
         "(SC-EE-008) and unshaped (SC-EE-010) runs on the same host kernel "
         "(asmEETimingControlledLoadComparison), sized with a run-average offered rate within Ethernet "
-        "backbone link capacity so at least 80 percent byte carriage stays physically feasible in both runs "
+        "backbone link capacity so at least 80% byte carriage stays physically feasible in both runs "
         "while transient bulk bursts induce measurable unshaped queuing degradation over the shaped run "
         "rather than a vacuous light-load pass, with sustained unshaped congestion bursts timed at least "
         "500 ms before run end when stop-response onset is judged. System 2 "
@@ -900,7 +935,7 @@ HEADER_PHASE5_PARAGRAPH = (
     "(owner decision of 2026-12-01 raising the proposal cap from ten so every obligation stays singular "
     "with clean Rule 5 isolation and separate verdicts). Each requirement has one subject, the timed "
     "vehicle network, one DerivesFromNeed link, one verification method and explicit success criteria. "
-    "Concrete timing budgets and stream floors set here with explicit time domains: at least 80 percent "
+    "Concrete timing budgets and stream floors set here with explicit time domains: at least 80% "
     "competing background traffic byte carriage across the Ethernet backbone (REQ-EE-015), 20 ms "
     "wall-clock carriage delay ceiling including actuation check (REQ-EE-016), 5 ms wall-clock "
     "nearest-rank 99th-minus-50th-percentile carriage-delay spread over at least 200 driving commands "
@@ -1004,9 +1039,10 @@ GUIDE_PARAGRAPHS = (
 
 GUIDE_BULLETS = {
     "REQ-EE-011": (
-        "one four-node zonal topology holding both routes, Ethernet traffic-shaping elements on the Ethernet "
-        "backbone and compute-node egress interfaces, and node clock-synchronization elements across all "
-        "four compute nodes. From `NEED-EE-004`, by inspection; a design constraint."
+        "one four-node zonal topology holding the zone-controller route, the direct route, Ethernet "
+        "traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces, and node "
+        "clock-synchronization elements on each of the four compute nodes. From `NEED-EE-004`, by "
+        "inspection; a design constraint."
     ),
     "REQ-EE-012": (
         "driving commands taken only from the Eclipse S-CORE path. From `NEED-EE-004`, by test; a design "
@@ -1022,7 +1058,7 @@ GUIDE_BULLETS = {
         "From `NEED-EE-004`, by test; functional."
     ),
     "REQ-EE-015": (
-        "at least 80 percent of offered competing background traffic bytes carried from the competing-load "
+        "at least 80% of offered competing background traffic bytes carried from the competing-load "
         "boundary interface across the background path to the non-actuation boundary interface in every run "
         "without Ethernet backbone link loss. From `NEED-EE-004`, by test; functional."
     ),
@@ -1044,8 +1080,9 @@ GUIDE_BULLETS = {
     ),
     "REQ-EE-019": (
         "each valid driving command applied at the actuation ECU upon arrival check without queued delay "
-        "until the stop response starts, using the local-clock validity window [-5 ms, +100 ms] of "
-        "simulation time. From `NEED-EE-005`, by test; functional."
+        "until more than 200 ms of simulation time pass without a valid driving command or the stop response "
+        "starts, using the local-clock validity window [-5 ms, +100 ms] of simulation time. From "
+        "`NEED-EE-005`, by test; functional."
     ),
     "REQ-EE-020": (
         "each element passes on the issue time, sequence count and check value of every driving command as "
@@ -1053,10 +1090,12 @@ GUIDE_BULLETS = {
     ),
     "REQ-EE-021": (
         "until the stop response starts, the actuation ECU gives the vehicle only the steering angle and "
-        "acceleration of the last valid driving command it applied. From `NEED-EE-006`, by test; functional."
+        "acceleration of the last valid driving command applied by the actuation ECU. From `NEED-EE-006`, "
+        "by test; functional."
     ),
     "REQ-EE-022": (
-        "stop response onset at the actuation ECU once more than 200 ms of simulation time pass with no "
+        "stop response onset at the actuation ECU later than 200 ms and at most 300 ms of simulation time "
+        "after the last valid driving command arrived or after run start once more than 200 ms pass with no "
         "valid driving command reaching actuation. From `NEED-EE-006`, by test; functional."
     ),
     "REQ-EE-023": (
@@ -1076,7 +1115,7 @@ GUIDE_KIND = {
 GUIDE_DECISIONS = (
     "Scope-cap expansion (2026-12-01): raising the proposal cap from ten to thirteen requirements keeps "
     "every obligation singular, restores functional command carriage (`REQ-EE-014`) across `SC-EE-012` and "
-    "non-starved competing background traffic carriage (`REQ-EE-015`, at least 80 percent of offered bytes), "
+    "non-starved competing background traffic carriage (`REQ-EE-015`, at least 80% of offered bytes), "
     "and keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint under Rule 5 while `REQ-EE-013` "
     "path isolation remains source-neutral.",
     "Time-domain binding and clock epoch: carriage delay (`REQ-EE-016`, covering receipt, check and output "
@@ -1233,6 +1272,7 @@ def test_each_text_of_the_requirements_is_pinned_whole() -> None:
 
 
 def test_each_statement_holds_one_obligation_in_the_positive_form() -> None:
+    expansion_pool = " ".join(TERM_DEFINITIONS.values())
     for name in REQUIREMENTS:
         statement = _statement(_requirement(name))
         assert statement.count(" shall ") == 1, (name, "one obligation per statement")
@@ -1240,6 +1280,39 @@ def test_each_statement_holds_one_obligation_in_the_positive_form() -> None:
         assert not re.search(r"\bnot\b", statement), (name, "the positive form")
         assert "n't" not in statement, (name, "the positive form")
         assert not STATEMENT_REVIEW_WORDING.findall(statement), (name, STATEMENT_REVIEW_WORDING.findall(statement))
+        assert not STATEMENT_ESCAPE_OPEN.findall(statement), (
+            name,
+            "escape or open-ended clause",
+            STATEMENT_ESCAPE_OPEN.findall(statement),
+        )
+        assert not STATEMENT_SUPERFLUOUS_INF.findall(statement), (
+            name,
+            "superfluous infinitive",
+            STATEMENT_SUPERFLUOUS_INF.findall(statement),
+        )
+        assert not STATEMENT_OBLIQUE.findall(statement), (
+            name,
+            "oblique slash",
+            STATEMENT_OBLIQUE.findall(statement),
+        )
+        assert not STATEMENT_PARENS.findall(statement), (name, "parentheses or brackets")
+        assert not STATEMENT_PRONOUNS.findall(statement), (
+            name,
+            "pronoun in statement",
+            STATEMENT_PRONOUNS.findall(statement),
+        )
+        assert not STATEMENT_UNIVERSAL.findall(statement), (
+            name,
+            "universal quantifier in statement",
+            STATEMENT_UNIVERSAL.findall(statement),
+        )
+        assert not re.search(r"(?i)\bpercent\b", statement), (name, "use '%' alongside symbol units")
+        for acr in sorted(set(STATEMENT_ACRONYM.findall(statement))):
+            if acr not in KNOWN_BRAND_ACRONYMS and not acr.startswith(("REQ-", "SC-", "NEED-", "INC-")):
+                assert f"({acr})" in expansion_pool or f"({acr})" in _attribute(_requirement(name), "rationale"), (
+                    name,
+                    f"acronym {acr} needs expansion in terms or rationale",
+                )
         assert not re.search(r"\bSystem [12]\b", statement), (name, "no methodology meta-terminology in statements")
         assert re.search(r"(?i)(?:^|, )the timed vehicle network$", statement.split(" shall ", 1)[0]), \
             (name, "the timed vehicle network is the subject of the statement")

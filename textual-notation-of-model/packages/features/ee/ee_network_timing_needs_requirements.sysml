@@ -36,7 +36,7 @@
  * verdicts). Each requirement has one subject, the timed vehicle network, one
  * DerivesFromNeed link, one verification method and explicit success criteria.
  * Concrete timing budgets and stream floors set here with explicit time
- * domains: at least 80 percent competing background traffic byte carriage
+ * domains: at least 80% competing background traffic byte carriage
  * across the Ethernet backbone (REQ-EE-015), 20 ms wall-clock carriage delay
  * ceiling including actuation check (REQ-EE-016), 5 ms wall-clock nearest-rank
  * 99th-minus-50th-percentile carriage-delay spread over at least 200 driving
@@ -266,11 +266,11 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
      *   FD link.
      * - Four-node zonal topology: the reused INC-EE-001 arrangement of
      *   elements: one central computer network node, two zone controllers
-     *   acting as gateways between the Ethernet backbone and CAN FD, one
-     *   Ethernet backbone between the central computer and the zone
-     *   controllers, one CAN FD bus in each zone, and one direct CAN FD link
-     *   from the central computer to the actuation ECU bypassing both zone
-     *   controllers.
+     *   acting as gateways between the Ethernet backbone and Controller Area
+     *   Network Flexible Data-Rate (CAN FD), one Ethernet backbone between the
+     *   central computer and the zone controllers, one CAN FD bus in each zone,
+     *   and one direct CAN FD link from the central computer to the actuation
+     *   ECU bypassing both zone controllers.
      * - Route: the way of a driving command from the command boundary interface
      *   to the actuation ECU: the zone-controller route passes the central
      *   computer network node, the Ethernet backbone, the actuation-zone
@@ -300,9 +300,9 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
      *   it there gives it.
      * - Carry: deliver a driving command from the command boundary interface to
      *   the actuation ECU once, in its order and with all five parts unchanged.
-     * - Actuation ECU: the compute node on the actuation-zone CAN FD bus, at
-     *   the end of both routes, that checks and applies driving commands to the
-     *   vehicle.
+     * - Actuation ECU: the Electronic Control Unit (ECU) compute node on the
+     *   actuation-zone CAN FD bus, at the end of both routes, that checks and
+     *   applies driving commands to the vehicle.
      * - Vehicle: the subject vehicle that the actuation ECU drives, modeled by
      *   the virtual vehicle of the software testbed.
      * - Driving command: a steering and acceleration command in the 24-byte
@@ -310,9 +310,9 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
      *   steering angle in degrees, positive to the left; an acceleration in
      *   m/s², negative when it decelerates; an issue time in seconds of
      *   simulation time; a sequence count, an unsigned 32-bit count starting at
-     *   1 in each run; and a check value, the CRC-32 over the other parts. The
-     *   check value holds when it equals the CRC-32 over the other parts as
-     *   they reach the actuation ECU.
+     *   1 in each run; and a check value, the 32-bit Cyclic Redundancy Check
+     *   (CRC-32) over the other parts. The check value holds when it equals the
+     *   CRC-32 over the other parts as they reach the actuation ECU.
      * - Detection parts: the issue time, the sequence count and the check value
      *   of a driving command, which reveal a delay, a loss or a repetition, and
      *   a corruption.
@@ -413,15 +413,15 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
      *   timed vehicle network.
      * - Timed network identity: the active route of the run; the DE4SDV
      *   repository commit and source diff from which the timed vehicle network
-     *   software and timed network configuration were built; the SHA-256 digest
-     *   of each file of the timed network configuration; and every runtime
-     *   setting read from outside a file, including traffic-shaping and clock
-     *   configuration, verbatim.
+     *   software and timed network configuration were built; the Secure Hash
+     *   Algorithm 256-bit (SHA-256) digest of each file of the timed network
+     *   configuration; and every runtime setting read from outside a file,
+     *   including traffic-shaping and clock configuration, verbatim.
      */
 
   requirement <'REQ-EE-011'> reqTimedTopologyExtendsZonalRoutes : RequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* The timed vehicle network shall hold both routes, Ethernet traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces, and node clock-synchronization elements across all four compute nodes in one four-node zonal topology. */ }
+    require constraint statement { language "English" /* The timed vehicle network shall hold the zone-controller route, the direct route, Ethernet traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces, and node clock-synchronization elements on each of the four compute nodes in one four-node zonal topology. */ }
     attribute :>> source = "NEED-EE-004; eeTimedTopologyStructureConcern; scope item eeTimingTopologyReuseInScope; assumption asmEETimingBuildsOnINC001Baseline";
     attribute :>> rationale = "This is a design constraint on the structure of the timed vehicle network. Paired verdicts across the zone-controller route and the direct route under competing background traffic and node clock synchronization judge one candidate topology reused from INC-EE-001 (asmEETimingBuildsOnINC001Baseline) rather than separate networks. Keeping Ethernet traffic-shaping elements on the backbone and compute-node egress interfaces and node clock-synchronization elements explicit across all four compute nodes separates the network's own synchronization elements from System 2 software testbed clock controls (asmEETimingSoftwareTestbedBounds), matching eeClockSyncAllocationConcern under NEED-EE-005 (REQ-EE-018). Phases 6 to 8 decide the concrete traffic-shaping discipline (gapEETimingShapingMechanismOpen) and clock-synchronization mechanism (gapEETimingClockSyncModelOpen); reference vehicle-network admission stays open beyond this increment (gapEETimingReferenceAdmissionOpen).";
     attribute :>> verificationMethod = "inspect";
@@ -461,17 +461,17 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-015'> reqCarryCompetingBackgroundTrafficAcrossBackbone : FunctionalRequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* In each run without Ethernet backbone link loss, the timed vehicle network shall deliver at least 80 percent of the offered competing background traffic bytes from the competing-load boundary interface across the background path to the non-actuation boundary interface. */ }
+    require constraint statement { language "English" /* In each run without Ethernet backbone link loss, the timed vehicle network shall deliver at least 80% of the offered competing background traffic bytes from the competing-load boundary interface across the background path to the non-actuation boundary interface. */ }
     attribute :>> source = "NEED-EE-004; eeCompetingLoadExchangeConcern; eeTrafficShapingPathConcern; scope items eeTimingCompetingLoadInScope and eeTimingTrafficShapingInScope; scenarios SC-EE-008 to SC-EE-012";
-    attribute :>> rationale = "Prevents trivial satisfaction of the driving-command carriage-delay and delay-spread bounds (REQ-EE-016 and REQ-EE-017) by discarding competing background traffic at ingress before the Ethernet backbone. Because the 10 Hz 24-byte driving command stream consumes less than 0.1 percent of Ethernet backbone capacity, a real traffic shaper protecting actuation frames leaves nearly all backbone bandwidth available for competing background traffic while allowing bounded burst tail-drop up to 20 percent. Excluding only the SC-EE-012 Ethernet backbone link-loss run matches the physical severance of the backbone in that run. No freedom-from-interference claim and no timing claim for hardware follow from background traffic carriage.";
+    attribute :>> rationale = "Prevents trivial satisfaction of the driving-command carriage-delay and delay-spread bounds (REQ-EE-016 and REQ-EE-017) by discarding competing background traffic at ingress before the Ethernet backbone. Because the 10 Hz 24-byte driving command stream consumes less than 0.1% of Ethernet backbone capacity, a real traffic shaper protecting actuation frames leaves nearly all backbone bandwidth available for competing background traffic while allowing bounded burst tail-drop up to 20%. Excluding only the SC-EE-012 Ethernet backbone link-loss run matches the physical severance of the backbone in that run. No freedom-from-interference claim and no timing claim for hardware follow from background traffic carriage.";
     attribute :>> verificationMethod = "test";
-    attribute :>> successCriteria = "Met when the run set is judged and, in each run without Ethernet backbone link loss (SC-EE-008, SC-EE-009, SC-EE-010, SC-EE-011 and every run of SC-EE-012 other than Ethernet backbone link loss), at least 80 percent of the competing background traffic bytes offered at the competing-load boundary interface traverse the Ethernet backbone across the background path and reach the non-actuation boundary interface.";
+    attribute :>> successCriteria = "Met when the run set is judged and, in each run without Ethernet backbone link loss (SC-EE-008, SC-EE-009, SC-EE-010, SC-EE-011 and every run of SC-EE-012 other than Ethernet backbone link loss), at least 80% of the competing background traffic bytes offered at the competing-load boundary interface traverse the Ethernet backbone across the background path and reach the non-actuation boundary interface.";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
   requirement <'REQ-EE-016'> reqCarryCommandWithin20MsUnderShapedLoad : RequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* In each run without a 300 ms delay fault in which traffic shaping is active or the direct route is selected, the timed vehicle network shall hold the carriage delay of each driving command that no fault affects within 20 ms of wall-clock time. */ }
+    require constraint statement { language "English" /* In each run that has no 300 ms delay fault and in which traffic shaping is active or the direct route is selected, the timed vehicle network shall hold the carriage delay of each driving command that no fault affects within 20 ms of wall-clock time. */ }
     attribute :>> source = "NEED-EE-004; eeTimedVehicleCommandConcern; eeTrafficShapingPathConcern; gap gapEETimingBudgetsNotSet; scenarios SC-EE-008, SC-EE-009, SC-EE-011 and SC-EE-012";
     attribute :>> rationale = "This is a performance requirement on end-to-end carriage delay under competing background traffic (gapEETimingBudgetsNotSet). INC-EE-001 REQ-EE-005 gave the unloaded network 50 ms of simulation time out of the 100 ms command age limit, leaving 50 ms to the path before the command boundary interface in a judged run. Tightening the timed network share to 20 ms of wall-clock time (including actuation-ECU receipt, check and output commit when applied, with simulation time advancing at 1:1 with wall-clock time) leaves 30 ms of age headroom for bounded node clock offset (+5 ms under REQ-EE-018) and margin on a standard Linux host kernel without PREEMPT_RT. Covering unaffected commands in SC-EE-012 loss, repetition, corruption and link-loss runs guarantees at least 230 ms between valid commands across a single loss or corruption (deterministic stop-response onset under REQ-EE-022) and at most 170 ms across a repetition (no false stop response). Unshaped control runs (SC-EE-010) and 300 ms link-delay fault runs (SC-EE-012, where commands queue behind the held frame) are outside this bound; clock-offset injection in SC-EE-011 alters local node clocks, not wall-clock carriage delay, so all runs of SC-EE-011 stay within it. Every figure holds for the software testbed on its host kernel only and makes no timing claim for hardware (asmEETimingSoftwareTestbedBounds).";
     attribute :>> verificationMethod = "test";
@@ -491,7 +491,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-018'> reqKeepNodeClockOffsetWithin5Ms : RequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* In each run without link loss, a 300 ms delay fault or clock-offset injection in which traffic shaping is active or the direct route is selected, the timed vehicle network shall hold the clock offset between each other compute node and the central computer network node within 5 ms in magnitude of wall-clock time. */ }
+    require constraint statement { language "English" /* In each run that has no link loss or 300 ms delay fault or clock-offset injection and in which traffic shaping is active or the direct route is selected, the timed vehicle network shall hold the clock offset between each other compute node and the central computer network node within 5 ms in magnitude of wall-clock time. */ }
     attribute :>> source = "NEED-EE-005; eeClockSyncAllocationConcern; scope item eeTimingClockSyncInScope; gaps gapEETimingBudgetsNotSet and gapEETimingClockSyncModelOpen; scenarios SC-EE-008, SC-EE-009, SC-EE-011 and SC-EE-012";
     attribute :>> rationale = "This is a performance requirement on node clock synchronization across the four compute nodes (gapEETimingBudgetsNotSet, eeClockSyncAllocationConcern). With the central computer network node's local node clock anchored to simulation time in every judged run, holding absolute clock offset within 5 ms of wall-clock time throughout the run bounds cumulative node clock drift across the run and ensures that worst-case observed command age under maximum path share (50 ms), maximum shaped carriage delay (20 ms) and +5 ms positive actuation-clock offset stays at 75 ms (25 ms below the 100 ms validity bound), while worst-case -5 ms negative actuation-clock offset stays inside the -5 ms lower validity bound and worst-case consecutive command spacing stays at 170 ms of wall-clock time (180 ms even across a full 10 ms offset swing, below the 200 ms stop-response onset). Covering SC-EE-012 loss, repetition and corruption runs ensures clock drift cannot cause a false stop response after a repetition fault. Unshaped control runs (SC-EE-010), beyond-tolerance clock-offset-injection runs of SC-EE-011, link-loss runs and 300 ms link-delay runs of SC-EE-012 (where a severed or delayed link can perturb synchronization) are outside this bound. Phases 6 to 8 choose the System 1 synchronization mechanism across the four compute nodes separately from System 2 controls (gapEETimingClockSyncModelOpen). Every figure holds for the software testbed on its host kernel only and makes no timing claim for hardware (asmEETimingSoftwareTestbedBounds).";
     attribute :>> verificationMethod = "test";
@@ -501,9 +501,9 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-019'> reqApplyValidCommandsUnderClockOffsetAndLoad : FunctionalRequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* Until the stop response starts, the timed vehicle network shall apply each valid driving command at the actuation ECU. */ }
+    require constraint statement { language "English" /* Until more than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU or the stop response starts, the timed vehicle network shall apply each valid driving command at the actuation ECU. */ }
     attribute :>> source = "NEED-EE-005; eeTimedVehicleCommandConcern; eeTimingClockBehaviorConcern; gap gapEETimingBudgetsNotSet; scenarios SC-EE-008 to SC-EE-012";
-    attribute :>> rationale = "Preserves INC-EE-001 REQ-EE-006 under competing background traffic and distributed node clocks with bounded offset and clock drift. Under the valid driving command term, the actuation ECU evaluates command age against its own local node clock across [-5 ms, +100 ms] of simulation time so that bounded negative clock offset up to -5 ms does not cause false exclusion of a valid command while bounded positive offset up to +5 ms leaves 25 ms margin below 100 ms at maximum path share (50 ms) and maximum shaped carriage delay (20 ms). Applying commits each valid command upon arrival check without queued delay inside its carriage delay, keeping the check feasible on continuous 1:1 Linux wall-clock time. After a repetition fault in SC-EE-012, REQ-EE-014, REQ-EE-016 and REQ-EE-018 keep the next unaffected valid command within 170 ms and within bounded clock offset, so it is applied without entering the stop response. Once more than 200 ms of simulation time pass without a valid driving command reaching actuation, the stop response is due (REQ-EE-022) and no later command is applied; a valid command arriving more than 200 ms after the preceding valid one comes when the stop response is due, so the criteria exclude it even while onset lies inside its (200 ms, 300 ms] tolerance. No timing claim for hardware and no safety claim are made.";
+    attribute :>> rationale = "Preserves INC-EE-001 REQ-EE-006 under competing background traffic and distributed node clocks with bounded offset and clock drift. Under the valid driving command term, the actuation ECU evaluates command age against its own local node clock across [-5 ms, +100 ms] of simulation time so that bounded negative clock offset up to -5 ms does not cause false exclusion of a valid command while bounded positive offset up to +5 ms leaves 25 ms margin below 100 ms at maximum path share (50 ms) and maximum shaped carriage delay (20 ms). Applying commits each valid command upon arrival check without queued delay inside its carriage delay, keeping the check feasible on continuous 1:1 Linux wall-clock time. After a repetition fault in SC-EE-012, REQ-EE-014, REQ-EE-016 and REQ-EE-018 keep the next unaffected valid command within 170 ms and within bounded clock offset, so it is applied without entering the stop response. Once more than 200 ms of simulation time pass without a valid driving command reaching actuation, the stop response is due (REQ-EE-022) and no later command is applied; stating that 200 ms boundary directly in the statement aligns it with the criteria even while onset lies inside its (200 ms, 300 ms] tolerance. Every figure holds for the software testbed on its host kernel only and makes no timing claim for hardware and no safety claim (asmEETimingSoftwareTestbedBounds).";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each of its runs, the actuation ECU applies each valid driving command that reaches it before the stop response starts and at most 200 ms of simulation time after the preceding valid driving command reached it, or after the run started when it is the first, upon arrival check without queued delay.";
     attribute :>> verificationStatus = VVStatus::NotStarted;
@@ -511,7 +511,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-020'> reqPassDetectionPartsUnchangedUnderLoad : RequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* The timed vehicle network shall pass the detection parts of each driving command on to the actuation ECU at each element as the element received them, without computing any of them anew. */ }
+    require constraint statement { language "English" /* At each element, the timed vehicle network shall pass the detection parts of each driving command on to the actuation ECU as the element received the detection parts, without computing a detection part anew. */ }
     attribute :>> source = "NEED-EE-006; eeTimingClockBehaviorConcern; REQ-EE-007; REQ-DRIVING-039; scenarios SC-EE-010 to SC-EE-012";
     attribute :>> rationale = "This is a design constraint preserving INC-EE-001 REQ-EE-007 and REQ-DRIVING-039 across the extended traffic-shaping and clock-synchronization elements. A shaping queue, zone-controller gateway or clock-handling module that re-stamps the command issue time, rewrites its sequence count or recomputes its check value would hide transit delay, competing-load aging, clock-offset violation or corruption from the actuation ECU. Because no test can distinguish a recomputed check value over unchanged fields from the original one, verification is by analysis of the Phase 8 realization and the records of SC-EE-010 to SC-EE-012. Makes no freedom-from-interference claim.";
     attribute :>> verificationMethod = "analyze";
@@ -521,7 +521,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-021'> reqGiveOnlyLastValidCommandUnderLoad : FunctionalRequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* Until the stop response starts, the timed vehicle network shall give the vehicle at the actuation ECU only the steering angle and the acceleration of the last valid driving command that it applied. */ }
+    require constraint statement { language "English" /* Until the stop response starts, the timed vehicle network shall give the vehicle at the actuation ECU only the steering angle and the acceleration of the last valid driving command applied by the actuation ECU. */ }
     attribute :>> source = "NEED-EE-006; eeTimingClockBehaviorConcern; REQ-EE-008; REQ-MW-006; REQ-DRIVING-039; scenarios SC-EE-010 to SC-EE-012";
     attribute :>> rationale = "Preserves INC-EE-001 REQ-EE-008 and the actuation share of REQ-MW-006 under unshaped competing load (SC-EE-010), beyond-tolerance clock-offset injection (SC-EE-011 holding +150 ms or -150 ms for the remainder of the run) and injected link faults (SC-EE-012). Any command whose check value does not hold, whose sequence count is not one more than the reference count, or whose issue time lies more than 100 ms before or more than 5 ms after the actuation ECU's local node clock at arrival is invalid and is never applied; the actuation ECU holds the steering angle and acceleration of the last valid command it applied, and gives nothing before applying the first. Applying an invalid command, a neutral control or an uncommanded value violates this requirement. No safety claim and no freedom-from-interference claim are made.";
     attribute :>> verificationMethod = "test";
@@ -531,7 +531,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-022'> reqStartStopResponseAfter200MsUnderLoad : FunctionalRequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* The timed vehicle network shall start the stop response at the actuation ECU once more than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU. */ }
+    require constraint statement { language "English" /* When more than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU, the timed vehicle network shall start the stop response at the actuation ECU later than 200 ms and at most 300 ms of simulation time after the last valid driving command arrived or after run start. */ }
     attribute :>> source = "NEED-EE-006; eeTimingClockBehaviorConcern; REQ-EE-009; REQ-DRIVING-028; scenarios SC-EE-010 to SC-EE-012";
     attribute :>> rationale = "Preserves INC-EE-001 REQ-EE-009 and the vehicle-network share of REQ-DRIVING-028 under competing background traffic, node clock offset and link faults. At the inherited 100 ms command cadence, a command arriving at exactly 200 ms counts as within bound; under maximum shaped budgets (50 ms path share, 20 ms carriage delay under REQ-EE-016 and +-5 ms clock offset under REQ-EE-018), consecutive valid commands arrive at most 170 ms of wall-clock time apart (180 ms even across a 10 ms offset swing), so no fault-free shaped, direct-route, synchronized-clock or repetition-fault run triggers the stop response. Conversely, because REQ-EE-016 bounds unaffected commands at 20 ms in SC-EE-012 loss and corruption runs, a single loss or corruption leaves at least 230 ms between valid commands (30 ms past 200 ms), guaranteeing stop-response onset. The elapsed-absence timer at the actuation ECU counts elapsed local time since the last valid driving command arrived, independent of synchronized clock-offset steps, so a clock-offset step causes the stop response only after more than 200 ms pass without a valid driving command. Under beyond-tolerance clock-offset injection (SC-EE-011 holding +150 ms or -150 ms for the remainder of the run, leaving observed command age at least 50 ms past +100 ms or at least 75 ms below -5 ms even at maximum 70 ms transit delay), 300 ms link delay, loss, corruption or link loss (SC-EE-012), or sustained unshaped backbone congestion preventing any valid command from reaching actuation for more than 200 ms (SC-EE-010), the stop response starts from later than 200 ms to at most 300 ms of simulation time and holds until run end. Every figure holds for the software testbed on its host kernel only and makes no timing claim for hardware and no safety claim (asmEETimingSoftwareTestbedBounds).";
     attribute :>> verificationMethod = "test";
@@ -541,7 +541,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   requirement <'REQ-EE-023'> reqRecordTimedNetworkIdentity : FunctionalRequirementCandidate {
     subject timedVehicleNetwork :> DE4SDV_EENetworkTimingFraming::eeTimedVehicleNetworkSystem;
-    require constraint statement { language "English" /* The timed vehicle network shall record its timed network identity before it takes the first driving command of each run. */ }
+    require constraint statement { language "English" /* The timed vehicle network shall record the timed network identity of each run before taking the first driving command of the run. */ }
     attribute :>> source = "NEED-EE-007; eeTimingVerdictConcern; scope item eeTimingVerdictEvidenceInScope; scenarios SC-EE-008 to SC-EE-012";
     attribute :>> rationale = "Extends INC-EE-001 REQ-EE-010 so every paired unshaped and shaped verdict across SC-EE-008 to SC-EE-012 is bound reproducibly to the active route, topology, traffic-shaping configuration, clock configuration and build revision that ran. Recording the repository commit, source diff and SHA-256 digest of every timed network configuration file lets an independent engineer reproduce every file digest from source control, while recording external runtime settings verbatim binds settings supplied outside files and lets the judged run set confirm that paired SC-EE-008 and SC-EE-010 runs share the identical network build, topology and non-shaping configuration (asmEETimingControlledLoadComparison). The driving-command recording, competing-load profile, host kernel metadata, timestamp probes and evaluators belong to System 2 and are bound there (asmEETimingSoftwareTestbedBounds, gapEETimingTestbedOrchestrationOpen). Phase 8 names the timed network configuration files.";
     attribute :>> verificationMethod = "test";
@@ -578,9 +578,8 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   comment timingBudgetsFixedInPhase5 about DE4SDV_EENetworkTimingFraming::gapEETimingBudgetsNotSet
     /*
-     * What phase 5 fixes of this gap, and what stays open. Fixed: at least 80
-     * percent competing background traffic byte carriage across the Ethernet
-     * backbone (REQ-EE-015), 20 ms wall-clock carriage delay ceiling including
+     * What phase 5 fixes of this gap, and what stays open. Fixed: at least 80%
+     * competing background traffic byte carriage across the Ethernet backbone (REQ-EE-015), 20 ms wall-clock carriage delay ceiling including
      * actuation check (REQ-EE-016), 5 ms wall-clock nearest-rank
      * 99th-percentile minus 50th-percentile carriage-delay spread over at least
      * 200 driving commands (REQ-EE-017), 5 ms wall-clock absolute node
@@ -620,7 +619,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
      * the competing-load boundary interface across paired shaped (SC-EE-008)
      * and unshaped (SC-EE-010) runs on the same host kernel
      * (asmEETimingControlledLoadComparison), sized with a run-average offered
-     * rate within Ethernet backbone link capacity so at least 80 percent byte
+     * rate within Ethernet backbone link capacity so at least 80% byte
      * carriage stays physically feasible in both runs while transient bulk
      * bursts induce measurable unshaped queuing degradation over the shaped
      * run rather than a vacuous light-load pass, with sustained unshaped
