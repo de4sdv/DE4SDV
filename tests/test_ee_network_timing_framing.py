@@ -75,11 +75,12 @@ IN_SCOPE = {
     ),
     "eeTimingVerdictEvidenceInScope": (
         "Measured pass or fail verdicts for at most thirteen requirements "
-        "(end-to-end latency bound, jitter bound, competing-load isolation, "
+        "across both routes on a reproducible software testbed. Verdicts cover "
+        "end-to-end latency bound, jitter bound, competing-load isolation, "
         "clock-offset resilience, and preserved INC-EE-001 command-detection "
-        "and 200 ms simulation-time stop-response properties) across both "
-        "routes on a reproducible software testbed, bound to topology, shaping "
-        "configuration, load profile, clock configuration and commit revision."
+        "and 200 ms simulation-time stop-response properties. Each verdict "
+        "binds to topology, shaping configuration, load profile, clock "
+        "configuration and commit revision."
     ),
 }
 
@@ -696,7 +697,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 5 is proposed in this slice, and Phase 6 onward and any testbed readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")

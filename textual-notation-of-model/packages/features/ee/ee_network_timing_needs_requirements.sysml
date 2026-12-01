@@ -708,13 +708,13 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
   concern eeNetworkTimingRequirementTraceConcern : RequirementTraceConcern {
     doc /*
      * Verification engineers and open-source reviewers need each requirement
-     * of the timed zonal vehicle network traced to the need it derives from,
-     * with its source, rationale, verification method and success criteria, to
-     * judge whether the requirements cover the Phase 4 needs and can be
-     * verified. No concern of the framing names this table:
-     * eeTimingVerdictConcern asks for a measured pass or fail verdict for each
-     * requirement on both routes under paired competing-load and clock-offset
-     * conditions, and this table gives those requirements.
+     * of the timed zonal vehicle network traced to the need it derives from.
+     * Each entry shows source, rationale, verification method and success
+     * criteria to judge Phase 4 need coverage and verifiability. No concern of
+     * the framing names this table. eeTimingVerdictConcern asks for a measured
+     * pass or fail verdict for each requirement on both routes. Those verdicts
+     * cover paired competing-load and clock-offset conditions, and this table
+     * gives those requirements.
      */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;

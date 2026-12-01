@@ -357,8 +357,8 @@ def test_guide_states_empty_delta_classification_and_links_file() -> None:
 
     next_sec = _guide_heading("Next obligation and execution limits")
     assert (
-        "Phase 3, the capability classification, records no feature-model delta, and review judges it: "
-        "its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
+        "Phase 3, the capability classification, records no feature-model delta, and review judges it. "
+        "Its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
         "with a prompt for review."
     ) in next_sec
 

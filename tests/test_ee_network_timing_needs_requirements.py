@@ -460,16 +460,16 @@ GUIDE_STATUS = (
     "product-line admission exists in this slice."
 )
 GUIDE_FRAME_BULLET = (
-    f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): the Phase 4 stakeholder needs "
-    "(`NEED-EE-004` to `NEED-EE-007`), planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`), Phase 5 "
-    "requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
+    f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): Phase 4 stakeholder needs "
+    "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
+    "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_PHASE6 = (
-    "Phase 5 is proposed in this slice, and Phase 6 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture: "
-    "breaking the timed zonal vehicle network into technology-independent `AllocatableFunction` usages, "
-    "conceptual exchanges, process flow, modes and requirement allocations "
-    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`), answering `eeCompetingLoadExchangeConcern` and "
+    "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
+    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
+    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
+    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
     "`eeTimingClockBehaviorConcern`."
 )
 

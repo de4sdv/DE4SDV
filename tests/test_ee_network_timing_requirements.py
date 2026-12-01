@@ -965,10 +965,10 @@ CONCERN = "eeNetworkTimingRequirementTraceConcern"
 CONCERN_HOLDERS = [("reviewer", "OpenSourceReviewer"), ("verificationEngineer", "VerificationEngineer")]
 CONCERN_DOC = (
     "Verification engineers and open-source reviewers need each requirement of the timed zonal vehicle "
-    "network traced to the need it derives from, with its source, rationale, verification method and "
-    "success criteria, to judge whether the requirements cover the Phase 4 needs and can be verified. No "
-    "concern of the framing names this table: eeTimingVerdictConcern asks for a measured pass or fail "
-    "verdict for each requirement on both routes under paired competing-load and clock-offset conditions, "
+    "network traced to the need it derives from. Each entry shows source, rationale, verification "
+    "method and success criteria to judge Phase 4 need coverage and verifiability. No concern of the "
+    "framing names this table. eeTimingVerdictConcern asks for a measured pass or fail verdict for each "
+    "requirement on both routes. Those verdicts cover paired competing-load and clock-offset conditions, "
     "and this table gives those requirements."
 )
 
@@ -998,38 +998,39 @@ GUIDE_STATUS_OLD = (
     "classification and Phase 4 stakeholder needs, proposal.**"
 )
 GUIDE_FRAME_BULLET = (
-    f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): the Phase 4 stakeholder needs "
-    "(`NEED-EE-004` to `NEED-EE-007`), planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`), Phase 5 "
-    "requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
+    f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): Phase 4 stakeholder needs "
+    "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
+    "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_NEW = (
-    "Phase 5 is proposed in this slice, and Phase 6 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture: "
-    "breaking the timed zonal vehicle network into technology-independent `AllocatableFunction` usages, "
-    "conceptual exchanges, process flow, modes and requirement allocations "
-    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`), answering `eeCompetingLoadExchangeConcern` and "
+    "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
+    "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
+    "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
+    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
     "`eeTimingClockBehaviorConcern`."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
-GUIDE_NON_CLAIM_SENTENCE = (
+GUIDE_NON_CLAIM_SENTENCES = (
     "Every measured wall-clock delay, spread and clock-offset limit holds for the software testbed on its "
-    "host kernel only and makes no hardware timing, safety, freedom-from-interference, compliance or "
-    "product-line admission claim."
+    "host kernel only.",
+    "Those limits make no hardware timing, safety, freedom-from-interference, compliance or product-line "
+    "admission claim.",
 )
 GUIDE_PARAGRAPHS = (
     f"The [requirements]({GUIDE_MODEL_LINK}) state what the timed zonal vehicle network shall do and how "
-    "each obligation is verified. Each has one subject, the timed vehicle network, derives from one "
-    "Phase 4 need via `DerivesFromNeed`, and carries one verification method and explicit success "
-    "criteria. They derive from `NEED-EE-004` to `NEED-EE-007` and preserve the `INC-EE-001` command-path "
+    "each obligation is verified. Each has one subject, the timed vehicle network, and derives from one "
+    "Phase 4 need via `DerivesFromNeed`. Each carries one verification method and explicit success "
+    "criteria. They derive from `NEED-EE-004` to `NEED-EE-007` and preserve `INC-EE-001` command-path "
     "properties (`REQ-EE-001` to `REQ-EE-010`, after `REQ-MW-006`, `REQ-DRIVING-028` and "
-    "`REQ-DRIVING-039`), within the framing scope cap of at most thirteen requirements (owner decision of "
-    "2026-12-01 raising the proposal cap from ten so every obligation stays singular with clean Rule 5 "
-    f"isolation and separate verdicts). {GUIDE_NON_CLAIM_SENTENCE}",
+    "`REQ-DRIVING-039`). They stay within the framing scope cap of at most thirteen requirements. An "
+    "owner decision of 2026-12-01 raised that proposal cap from ten so every obligation stays singular "
+    f"with clean Rule 5 isolation and separate verdicts. {' '.join(GUIDE_NON_CLAIM_SENTENCES)}",
     "Eight Phase 5 decisions fix the scope cap, timing budgets, validity margins and testbed obligations "
     "recorded in the requirements and gap comments:",
     "A comment about `gapEETimingBudgetsNotSet` records what Phase 5 fixes and what stays open for "
-    "Phases 6 to 8 and the host readiness probe, and a comment about `gapEETimingHostJitterAndPreemptRt` "
+    "Phases 6 to 8 and the host readiness probe. A comment about `gapEETimingHostJitterAndPreemptRt` "
     "and `gapEETimingTestbedOrchestrationOpen` records what the criteria ask of System 2. "
     "`tests/test_ee_network_timing_requirements.py` pins the requirements, derivations, terms, gap "
     "comments and table view. The Phase 5 gates check that each requirement has a statement, one subject, "
@@ -1039,10 +1040,10 @@ GUIDE_PARAGRAPHS = (
 
 GUIDE_BULLETS = {
     "REQ-EE-011": (
-        "one four-node zonal topology holding the zone-controller route, the direct route, Ethernet "
-        "traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces, and node "
-        "clock-synchronization elements on each of the four compute nodes. From `NEED-EE-004`, by "
-        "inspection; a design constraint."
+        "one four-node zonal topology holding the zone-controller route and the direct route. It includes "
+        "Ethernet traffic-shaping elements on the Ethernet backbone and compute-node egress interfaces. It "
+        "also includes node clock-synchronization elements on each of the four compute nodes. From "
+        "`NEED-EE-004`, by inspection; a design constraint."
     ),
     "REQ-EE-012": (
         "driving commands taken only from the Eclipse S-CORE path. From `NEED-EE-004`, by test; a design "
@@ -1054,34 +1055,34 @@ GUIDE_BULLETS = {
     ),
     "REQ-EE-014": (
         "each driving command unaffected by a fault carried once, in order and unchanged from the command "
-        "boundary interface to the actuation ECU in shaped or direct-route runs (including `SC-EE-012`). "
-        "From `NEED-EE-004`, by test; functional."
+        "boundary interface to the actuation ECU. Applies in shaped or direct-route runs, including "
+        "`SC-EE-012`. From `NEED-EE-004`, by test; functional."
     ),
     "REQ-EE-015": (
         "at least 80% of offered competing background traffic bytes carried from the competing-load "
-        "boundary interface across the background path to the non-actuation boundary interface in every run "
-        "without Ethernet backbone link loss. From `NEED-EE-004`, by test; functional."
+        "boundary interface across the background path to the non-actuation boundary interface. Applies in "
+        "every run without Ethernet backbone link loss. From `NEED-EE-004`, by test; functional."
     ),
     "REQ-EE-016": (
-        "carriage delay of each unaffected driving command (including actuation check) within 20 ms of "
-        "wall-clock time in runs without a 300 ms delay fault when traffic shaping is active or on the "
-        "direct route. From `NEED-EE-004`, by test; a performance requirement."
+        "carriage delay of each unaffected driving command, including actuation check, within 20 ms of "
+        "wall-clock time. Applies in runs without a 300 ms delay fault when traffic shaping is active or "
+        "on the direct route. From `NEED-EE-004`, by test; a performance requirement."
     ),
     "REQ-EE-017": (
         "nearest-rank 99th-percentile minus 50th-percentile carriage delay within 5 ms of wall-clock time "
-        "over at least 200 commands in fault-free runs when traffic shaping is active or on the direct "
-        "route. From `NEED-EE-004`, by test; a performance requirement."
+        "over at least 200 commands. Applies in fault-free runs when traffic shaping is active or on the "
+        "direct route. From `NEED-EE-004`, by test; a performance requirement."
     ),
     "REQ-EE-018": (
         "node clock offset between each other compute node and the central computer network node within "
-        "5 ms in magnitude of wall-clock time in runs without link loss, a 300 ms delay fault or "
-        "clock-offset injection when traffic shaping is active or on the direct route. From `NEED-EE-005`, "
-        "by test; a performance requirement."
+        "5 ms in magnitude of wall-clock time. Applies in shaped or direct-route runs without link loss, "
+        "a 300 ms delay fault or clock-offset injection. From `NEED-EE-005`, by test; a performance "
+        "requirement."
     ),
     "REQ-EE-019": (
-        "each valid driving command applied at the actuation ECU upon arrival check without queued delay "
-        "until more than 200 ms of simulation time pass without a valid driving command or the stop response "
-        "starts, using the local-clock validity window [-5 ms, +100 ms] of simulation time. From "
+        "each valid driving command applied at the actuation ECU upon arrival check without queued delay. "
+        "Uses local-clock validity [-5 ms, +100 ms] of simulation time. Applies until more than 200 ms of "
+        "simulation time pass without a valid driving command or the stop response starts. From "
         "`NEED-EE-005`, by test; functional."
     ),
     "REQ-EE-020": (
@@ -1089,19 +1090,20 @@ GUIDE_BULLETS = {
         "received without computing any anew. From `NEED-EE-006`, by analysis; a design constraint."
     ),
     "REQ-EE-021": (
-        "until the stop response starts, the actuation ECU gives the vehicle only the steering angle and "
-        "acceleration of the last valid driving command applied by the actuation ECU. From `NEED-EE-006`, "
+        "until the stop response starts, the actuation ECU gives the vehicle only the last valid driving "
+        "command it applied. That output holds its steering angle and acceleration. From `NEED-EE-006`, "
         "by test; functional."
     ),
     "REQ-EE-022": (
-        "stop response onset at the actuation ECU later than 200 ms and at most 300 ms of simulation time "
-        "after the last valid driving command arrived or after run start once more than 200 ms pass with no "
-        "valid driving command reaching actuation. From `NEED-EE-006`, by test; functional."
+        "stop response onset at the actuation ECU later than 200 ms and at most 300 ms of simulation time. "
+        "Measured from last valid arrival or run start once more than 200 ms pass with no valid driving "
+        "command reaching actuation. From `NEED-EE-006`, by test; functional."
     ),
     "REQ-EE-023": (
         "timed network identity recorded before taking the first driving command of each run, separating "
-        "source-reproducible file digests from verbatim runtime settings (enabling judged run-set build "
-        "parity across paired `SC-EE-008` and `SC-EE-010` runs). From `NEED-EE-007`, by test; functional."
+        "source-reproducible file digests from verbatim runtime settings. This enables judged run-set "
+        "build parity across paired `SC-EE-008` and `SC-EE-010` runs. From `NEED-EE-007`, by test; "
+        "functional."
     ),
 }
 
@@ -1113,46 +1115,51 @@ GUIDE_KIND = {
 }
 
 GUIDE_DECISIONS = (
-    "Scope-cap expansion (2026-12-01): raising the proposal cap from ten to thirteen requirements keeps "
-    "every obligation singular, restores functional command carriage (`REQ-EE-014`) across `SC-EE-012` and "
-    "non-starved competing background traffic carriage (`REQ-EE-015`, at least 80% of offered bytes), "
-    "and keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint under Rule 5 while `REQ-EE-013` "
-    "path isolation remains source-neutral.",
-    "Time-domain binding and clock epoch: carriage delay (`REQ-EE-016`, covering receipt, check and output "
-    "commit when applied), delay spread (`REQ-EE-017`) and node clock offset (`REQ-EE-018`) count in host "
-    "wall-clock time, while command issue time, age validity (`REQ-EE-019`, `REQ-EE-021`) and "
-    "stop-response onset (`REQ-EE-022`) count in simulation time, with System 2 advancing simulation time at "
-    "1:1 with wall-clock time and anchoring the central computer network node's local node clock to "
+    "**Scope-cap expansion (2026-12-01):** raising the proposal cap from ten to thirteen requirements "
+    "keeps every obligation singular. It restores functional command carriage (`REQ-EE-014`) across "
+    "`SC-EE-012` and non-starved competing background traffic carriage (`REQ-EE-015`, at least 80% of "
+    "offered bytes). It keeps `REQ-EE-012` as the sole Eclipse S-CORE ingress constraint under Rule 5 "
+    "while `REQ-EE-013` path isolation remains source-neutral.",
+    "**Time-domain binding and clock epoch:** carriage delay (`REQ-EE-016`), delay spread (`REQ-EE-017`) "
+    "and node clock offset (`REQ-EE-018`) count in host wall-clock time. Carriage delay covers receipt, "
+    "check and output commit. Command issue time, age validity (`REQ-EE-019`, `REQ-EE-021`) and "
+    "stop-response onset (`REQ-EE-022`) count in simulation time. System 2 advances simulation time at "
+    "1:1 with wall-clock time. It anchors the central computer network node's local node clock to "
     "simulation time in every judged run.",
-    "Carriage delay, spread estimator and stream length: tightening the unloaded 50 ms share of `INC-EE-001` "
-    "`REQ-EE-005` to a 20 ms wall-clock ceiling (`REQ-EE-016`, also covering unaffected commands in "
-    "`SC-EE-012` loss, repetition, corruption and link-loss runs) and a 5 ms wall-clock nearest-rank "
-    "99th-minus-50th-percentile spread (`REQ-EE-017`) over at least 200 driving commands (`>= 20 s` at "
-    "10 Hz) leaves 30 ms of headroom below the 100 ms age bound, genuinely discounts up to two isolated "
-    "non-PREEMPT_RT host outliers, fails on any unarrived command, and pairs against unshaped `SC-EE-010`.",
-    "Distributed node clock-offset budget, drift and validity window: holding absolute node clock offset "
-    "within 5 ms in magnitude of wall-clock time throughout the run (`REQ-EE-018`) bounds cumulative node "
-    "clock drift, keeps worst-case observed age at 75 ms (`<= 100 ms`), prevents negative offsets up to "
-    "`-5 ms` from causing false command exclusion, and keeps maximum consecutive command spacing at 170 ms "
-    "of wall-clock time (180 ms across a full 10 ms offset swing, `< 200 ms` stop-response onset).",
-    "Beyond-tolerance clock offsets and fault margins: `SC-EE-011` holds `+150 ms` and `-150 ms` clock "
-    "offsets for the remainder of the run clear of the `[-5 ms, +100 ms]` validity edges even at maximum "
-    "70 ms transit delay (at least 50 ms past `+100 ms` and at least 75 ms below `-5 ms`), `REQ-EE-016` "
-    "guarantees at least 230 ms across a single loss or corruption in `SC-EE-012`, `SC-EE-012` holds "
-    "delayed commands for 300 ms, and faults, clock offsets and sustained `SC-EE-010` bursts act at least "
-    "500 ms before run end (each run ending 100 ms after the last command), ensuring deterministic "
-    "stop-response onset later than 200 ms and at most 300 ms on every clock.",
-    "Monotonic elapsed-absence timer: the actuation ECU counts the `> 200 ms` stop-response absence window "
-    "on elapsed local time independent of synchronized clock-offset steps, so a clock-offset step causes the "
-    "stop response only after more than 200 ms pass without a valid driving command.",
-    "Preserved `INC-EE-001` detection, soundness and stop response: `REQ-EE-020` preserves detection-part "
-    "pass-through by analysis across `SC-EE-010` to `SC-EE-012`, `REQ-EE-021` preserves output soundness "
-    "(only last valid command applied), and `REQ-EE-022` preserves the 4 m/s² deceleration and "
-    "held-steering (or 0°) stop response after `REQ-DRIVING-020` to `REQ-DRIVING-022` and `REQ-DRIVING-028`.",
-    "Reviewer-question concerns and Rule 5 variability: all five Phase 1 reviewer-question concerns map into "
-    "Phase 5 requirements (`REQ-EE-011` to `REQ-EE-022`); only `REQ-EE-012` names the Eclipse S-CORE path, "
-    "so Phase 9 links only `REQ-EE-012` to `eclipseSCORE` while the other twelve requirements stay "
-    "source-neutral and carry no feature link of their own.",
+    "**Carriage delay, spread estimator and stream length:** `REQ-EE-016` tightens the unloaded 50 ms "
+    "share of `INC-EE-001` `REQ-EE-005` to a 20 ms wall-clock ceiling. That ceiling also covers "
+    "unaffected commands in `SC-EE-012` loss, repetition, corruption and link-loss runs. `REQ-EE-017` "
+    "sets a 5 ms wall-clock nearest-rank 99th-minus-50th-percentile spread over at least 200 driving "
+    "commands (`>= 20 s` at 10 Hz). That budget leaves 30 ms of headroom below the 100 ms age bound and "
+    "discounts up to two isolated non-PREEMPT_RT host outliers. It fails on any unarrived command and "
+    "pairs against unshaped `SC-EE-010`.",
+    "**Distributed node clock-offset budget, drift and validity window:** `REQ-EE-018` holds absolute "
+    "node clock offset within 5 ms in magnitude of wall-clock time throughout the run. That bound limits "
+    "cumulative node clock drift. It keeps worst-case observed age at 75 ms (`<= 100 ms`) and prevents "
+    "negative offsets up to `-5 ms` from causing false command exclusion. It also keeps maximum "
+    "consecutive command spacing at 170 ms of wall-clock time (180 ms across a 10 ms offset swing, "
+    "`< 200 ms` stop-response onset).",
+    "**Beyond-tolerance clock offsets and fault margins:** `SC-EE-011` holds `+150 ms` and `-150 ms` "
+    "clock offsets for the remainder of the run. Those offsets stay clear of `[-5 ms, +100 ms]` even at "
+    "maximum 70 ms transit delay. They stay at least 50 ms past `+100 ms` and 75 ms below `-5 ms`. "
+    "`REQ-EE-016` guarantees at least 230 ms across a single loss or corruption in `SC-EE-012`, and "
+    "`SC-EE-012` holds delayed commands for 300 ms. Faults, clock offsets and sustained `SC-EE-010` "
+    "bursts act at least 500 ms before run end, with each run ending 100 ms after the last command. That "
+    "spacing ensures deterministic stop-response onset later than 200 ms and at most 300 ms on every "
+    "clock.",
+    "**Monotonic elapsed-absence timer:** the actuation ECU counts the `> 200 ms` stop-response absence "
+    "window on elapsed local time independent of synchronized clock-offset steps. A clock-offset step "
+    "therefore causes the stop response only after more than 200 ms pass without a valid driving "
+    "command.",
+    "**Preserved `INC-EE-001` detection, soundness and stop response:** `REQ-EE-020` preserves "
+    "detection-part pass-through by analysis across `SC-EE-010` to `SC-EE-012`. `REQ-EE-021` preserves "
+    "output soundness (only last valid command applied). `REQ-EE-022` preserves the 4 m/s² deceleration "
+    "and held-steering (or 0°) stop response after `REQ-DRIVING-020` to `REQ-DRIVING-022` and "
+    "`REQ-DRIVING-028`.",
+    "**Reviewer-question concerns and Rule 5 variability:** all five Phase 1 reviewer-question concerns "
+    "map into Phase 5 requirements (`REQ-EE-011` to `REQ-EE-022`). Only `REQ-EE-012` names the Eclipse "
+    "S-CORE path, so Phase 9 links only `REQ-EE-012` to `eclipseSCORE`. The other twelve requirements "
+    "stay source-neutral and carry no feature link of their own.",
 )
 
 
@@ -1580,7 +1587,9 @@ def test_the_guide_states_phase_5_and_moves_next_obligation_to_phase_6() -> None
     )
     assert prose_paragraphs == GUIDE_PARAGRAPHS, "Phase 5 guide paragraphs pinned whole with no stray prose"
 
-    assert len(re.findall(r"(?m)^- ", raw_section)) == len(REQUIREMENTS), "no stray unpinned bullets in Phase 5"
+    assert len(re.findall(r"(?m)^- ", raw_section)) == len(REQUIREMENTS) + len(GUIDE_DECISIONS), (
+        "no stray unpinned bullets in Phase 5"
+    )
     bullets = [
         (match[1], " ".join(match[2].split()))
         for match in re.finditer(r"(?ms)^- `(REQ-EE-\d{3})`:(.*?)(?=^- `|^\s*$)", raw_section)
@@ -1588,10 +1597,10 @@ def test_the_guide_states_phase_5_and_moves_next_obligation_to_phase_6() -> None
     assert bullets == list(GUIDE_BULLETS.items()), "the guide's Phase 5 bullets, pinned whole, in order"
 
     decisions = [
-        (match[1], " ".join(match[2].split()))
-        for match in re.finditer(r"(?ms)^(\d+)\. (.*?)(?=^\d+\. |^\s*$)", raw_section)
+        " ".join(match[1].split())
+        for match in re.finditer(r"(?ms)^- (\*\*.*?)(?=^- \*\*|^\s*$)", raw_section)
     ]
-    assert decisions == [(str(n), text) for n, text in enumerate(GUIDE_DECISIONS, 1)], "the decisions, in order"
+    assert decisions == list(GUIDE_DECISIONS), "the decisions, in order"
 
     for name, (short, need, _kind, method) in REQUIREMENTS.items():
         bullet = GUIDE_BULLETS[short]
@@ -1603,9 +1612,9 @@ def test_the_guide_states_phase_5_and_moves_next_obligation_to_phase_6() -> None
     assert not APPROVAL.findall(raw_section), APPROVAL.findall(raw_section)
     assert not DATED.findall(raw_section), DATED.findall(raw_section)
 
-    # Sentence-level claim hygiene across the Phase 5 guide section (exact match exemption for the non-claim sentence).
+    # Sentence-level claim hygiene across the Phase 5 guide section (exact match exemption for the non-claim sentences).
     for sentence in re.split(r"(?<=[.?])\s+", " ".join(raw_section.split())):
-        if sentence == GUIDE_NON_CLAIM_SENTENCE:
+        if sentence in GUIDE_NON_CLAIM_SENTENCES:
             continue
         for pattern in (EXCLUDED, SAFETY_CLAIM, FFI_CLAIM):
             assert not pattern.findall(sentence), (pattern.findall(sentence), sentence)

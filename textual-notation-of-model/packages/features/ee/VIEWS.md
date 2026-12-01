@@ -411,7 +411,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the t
 
 ### `eeNetworkTimingRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the timed zonal vehicle network traced to the need it derives from, with its source, rationale, verification method and success criteria, to judge whether the requirements cover the Phase 4 needs and can be verified.
+Verification engineers and open-source reviewers need each requirement of the timed zonal vehicle network traced to the need it derives from.
 
 - **Source:** `ee_network_timing_needs_requirements.sysml`
 - **Viewpoint:** `selectedRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
