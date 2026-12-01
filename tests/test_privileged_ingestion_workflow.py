@@ -44,6 +44,16 @@ DISK_REPORTS = (("Report runner disk after the import", "after the import"),
                 ("Report runner disk before the candidate imports", "before the candidate imports"),
                 ("Report runner disk after the candidate imports", "after the candidate imports"),
                 ("Report runner disk at the end of the run", "at the end of the run"))
+CANDIDATE_API_IMPORT_STEPS = (
+    "Refuse a dirty checkout before the candidate imports",
+    "Report runner disk before the candidate imports",
+    "Import candidate transaction 1 into a distinct API project",
+    "Import candidate transaction 2 into a second distinct API project",
+    "Report runner disk after the candidate imports",
+    "MC-14 correspondence across the two independent transactions",
+    "Verify pilot read-back against candidate transaction 1",
+)
+CANDIDATE_IMPORT_CONDITION = "${{ inputs.include_candidate_imports }}"
 
 
 def _workflow():
@@ -72,7 +82,12 @@ def _dispatch_inputs():
 
 def test_one_job_and_no_ceremony():
     assert list(_workflow()["jobs"]) == [JOB]
-    assert set(_dispatch_inputs()) == {"ref"}
+    inputs = _dispatch_inputs()
+    assert set(inputs) == {"ref", "include_candidate_imports"}
+    opt_in = inputs["include_candidate_imports"]
+    assert opt_in["type"] == "boolean"
+    assert opt_in["required"] is False
+    assert opt_in["default"] is False
     text = WORKFLOW.read_text(encoding="utf-8")
     for retired in ("run_model_authority_bundle", "readback_verification_anchors",
                     "probe_definition_migration", "verify_restored_api_corpus",
@@ -248,7 +263,8 @@ class _Parsed(Exception):
 
 _SCRIPTS = ("validate_full_model_semantic_queries.py", "validate_product_line_scope_api.py",
             "validate_semantic_mcp.py", "import_sysml_api_baseline.py",
-            "check_release_evidence.py", "report_runner_disk.py")
+            "prepare_candidate_export.py", "check_release_evidence.py",
+            "report_runner_disk.py")
 _COMMANDS = [c for c in _commands() if Path(c[1][1]).name in _SCRIPTS]
 
 
@@ -363,3 +379,52 @@ def test_disk_reports_bracket_the_imports_and_close_the_run():
         assert step.get("env") == {"POSTGRES_CONTAINER": "${{ job.services.postgres.id }}"}, name
         assert shlex.split(step["run"]) == ["python", "scripts/report_runner_disk.py", "--label", label,
                                             "--postgres-container", "$POSTGRES_CONTAINER"], name
+
+
+def test_candidate_api_imports_are_opt_in_while_release_path_remains_unconditional():
+    """Ordinary releases skip the two redundant candidate API imports while keeping
+    the baseline API import, all three batteries (including allocatedTo parity),
+    both isolated Syside export checks, and release evidence unconditional.
+    """
+    text = WORKFLOW.read_text(encoding="utf-8")
+    # Never evaluate github.event.inputs.<bool> (string-typed in GitHub Actions;
+    # "false" is truthy). Native boolean evaluation requires the `inputs` context.
+    assert "github.event.inputs.include_candidate_imports" not in text
+
+    gated = [s["name"] for s in _steps() if s.get("if") == CANDIDATE_IMPORT_CONDITION]
+    assert gated == list(CANDIDATE_API_IMPORT_STEPS)
+
+    always_release_steps = (
+        VALIDATE,
+        "Byte-check the pinned PLEML package",
+        "Export reviewed baseline with Syside",
+        "Ensure SysML API PostgreSQL FK indexes (core schema)",
+        GUARDS[0],
+        "Import and validate exact API revision",
+        "Ensure SysML API PostgreSQL FK indexes (populated model tables)",
+        *BATTERIES,
+        "Produce isolated committed-candidate export (transaction 1)",
+        "Produce second independent serialization transaction (MC-14)",
+        EVIDENCE,
+        TESTS,
+    )
+    for name in always_release_steps:
+        assert _step(name).get("if") is None, name
+
+    # Second isolated Syside serialization compares directly against transaction 1.
+    tx2_run = re.sub(r"\\\n\s*", " ",
+                     _step("Produce second independent serialization transaction (MC-14)")["run"])
+    assert "--comparison-export /tmp/de4sdv-candidate-export.json" in tx2_run
+
+    # Optional candidate-binding paths stay listed with warn-only missing-file policy.
+    upload = _step(UPLOAD)
+    assert upload["with"]["if-no-files-found"] == "warn"
+
+
+def test_method_core_operational_evidence_documents_opt_in_candidate_flag():
+    core_wf = yaml.safe_load(
+        (ROOT / ".github/workflows/method-core-operational-evidence.yml").read_text(encoding="utf-8")
+    )
+    triggers = core_wf.get("on", core_wf.get(True))
+    desc = triggers["workflow_dispatch"]["inputs"]["ingestion_run"]["description"]
+    assert "include_candidate_imports=true" in desc
