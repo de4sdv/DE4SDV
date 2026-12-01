@@ -443,6 +443,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert re.findall(r'"([^"]+)"', expected_artifacts.group(1)) == [
         PACKAGE,
         "DE4SDV_ODDMonitoringOperationalContext",
+        "DE4SDV_ODDMonitoringCapabilityClassification",
     ], "charter names only packages with content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
@@ -686,13 +687,17 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context, proposal.**" in flat
-    assert "The next model obligation is **Phase 3**" in flat
+    assert (
+        "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context "
+        "and Phase 3 capability classification, proposal.**"
+    ) in flat
+    assert "The next model obligation is **Phase 4**" in flat
+    assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 3 onward and any readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 4 onward and any readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
@@ -720,6 +725,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     # Phase 1 concerns section in guide
     assert guide.index("## What the increment judges") < guide.index("## Concerns (Phase 1)") \
         < guide.index("## Operational context, story and states (Phase 2)") \
+        < guide.index("## Capability classification (Phase 3)") \
         < guide.index("## What the framing already records as open")
     concerns_section = guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0]
     concern_bullets = re.findall(r"(?ms)^- \*\*([^*]+):\*\*\s+`(\w+)`\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", concerns_section)
