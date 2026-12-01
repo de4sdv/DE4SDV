@@ -9,11 +9,11 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context and
-Phase 3 capability classification, proposal.** No needs, requirements,
-architecture, implementation or simulation run exists in this slice. No
-hardware sensor, safety, SOTIF, compliance or product-line admission claim
-exists either.
+**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
+Phase 3 capability classification and Phase 4 stakeholder needs, proposal.** No
+requirements, architecture, implementation or simulation run exists in this
+slice. No hardware sensor, safety, SOTIF, compliance or product-line admission
+claim exists either.
 
 ## Authoritative frame
 
@@ -27,6 +27,10 @@ exists either.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml):
   the Phase 3 empty feature-model delta and open scope decisions under ADR
   0014, ADR 0023 and ADR 0026.
+- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
+  `DE4SDV_ODDMonitoringNeedsRequirements`, holding Phase 4 stakeholder needs
+  (`NEED-ODD-001` to `NEED-ODD-006`), planned reviews (`SC-ODD-007` to
+  `SC-ODD-012`) and table views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -259,6 +263,61 @@ The one blocking check of Phase 3 evaluates the characteristics recorded. This
 phase records none, so the Method Check reports Phase 3 as vacuous. Review
 judges the classification.
 
+## Stakeholder needs (Phase 4)
+
+The [stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
+state what the parties of the Phase 1 concerns expect of the runtime ODD
+monitor. Each need is held by the parties the monitor serves and leads its
+source with the Phase 1 concern it comes from. Each need carries one planned
+stakeholder review on its Phase 2 scenarios, run by the roles that check the
+answer.
+
+- `NEED-ODD-001` (`needEngagementGatedToDeclaredHighwayEnvelope`): permit
+  highway assistance engagement upon driver request when declared corridor and
+  operating conditions hold, and withhold engagement outside that envelope.
+  Vehicle occupants and road users. Reviewed by `SC-ODD-007` on `SC-ODD-001`
+  and `SC-ODD-002`.
+- `NEED-ODD-002` (`needBoundedExitOnOperatingEnvelopeDeparture`): initiate a
+  bounded exit transition of active highway assistance whenever a declared
+  condition leaves the envelope without altering independent emergency braking.
+  Vehicle occupants and road users. Reviewed by `SC-ODD-008` on `SC-ODD-003`
+  and `SC-ODD-004`.
+- `NEED-ODD-003` (`needFailClosedHandlingOnUnobservedConditions`): withhold
+  requested engagement and initiate bounded fail-closed exit whenever required
+  operating-condition or perception-health observations become stale or
+  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-009` on
+  `SC-ODD-005`.
+- `NEED-ODD-004` (`needOccupantNotificationOfEnvelopeStateAndCause`): report
+  declared envelope availability, engagement inhibition cause and runtime exit
+  cause for driver presentation separately from collision warnings. Vehicle
+  occupants. Reviewed by `SC-ODD-010` on `SC-ODD-001` to `SC-ODD-006`.
+- `NEED-ODD-005` (`needStableEligibilityRecoveryAfterEnvelopeReturn`): restore
+  assistance eligibility only after declared conditions hold with valid
+  observations across a stable recovery window, requiring a driver request.
+  Vehicle occupants and road users. Reviewed by `SC-ODD-011` on `SC-ODD-006`.
+- `NEED-ODD-006` (`needRunsIdentifyProjectedODDAndMonitorConfiguration`): each
+  run identifies the projected ODD specification, monitor ruleset configuration
+  and revision that ran, binding verdicts to the active configuration.
+  Product-line engineers and verification engineers. Reviewed by `SC-ODD-012` on
+  `SC-ODD-001` to `SC-ODD-006`.
+
+Five Phase 1 concerns stay reviewer questions rather than separate needs.
+`oddOperationalStateConcern` and `oddMonitorRealizationStructureConcern` attach
+to `NEED-ODD-001` (`SC-ODD-007`), and
+`oddScoreMonitorAndNotificationPathConcern` attaches to `NEED-ODD-002`
+(`SC-ODD-008`). `oddFailClosedMonitorStateConcern` attaches to `NEED-ODD-003`
+(`SC-ODD-009`) and `NEED-ODD-005` (`SC-ODD-011`), while
+`oddBoundaryObservationExchangeConcern` attaches to `NEED-ODD-004`
+(`SC-ODD-010`).
+
+No need states numeric thresholds, deadlines or realization components. Phase 5
+derives verifiable requirements, numeric ODD bounds, timing limits and
+fail-closed criteria, and Phases 6 to 8 select the architecture. Two Phase 4
+table views publish this slice: `oddMonitoringNeedsView` and
+`oddMonitoringNeedValidationView` (both framing `oddMonitoringNeedsConcern`).
+No hardware sensor, on-road, safety, SOTIF, compliance or product-line
+admission claim is made.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -334,13 +393,14 @@ argument, compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner started
-`INC-ODD-001` and advanced Phases 0 to 3 through framing, concerns, operational
-context and capability classification. Phase 3 records no feature-model delta,
-and review judges it. Its one blocking check has nothing to evaluate, so the
-Method Check lists Phase 3 as vacuous, with a prompt for review. Phase 4 onward
-and any readiness probe wait for a further decision of the owner. The next
-model obligation is **Phase 4**: write stakeholder needs and planned reviews
-before Phase 5 requirements.
+`INC-ODD-001` and advanced Phases 0 to 4 through framing, concerns, operational
+context, capability classification and stakeholder needs. Phase 3 records no
+feature-model delta, and review judges it. Its one blocking check has nothing
+to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for
+review. Phase 5 onward and any readiness probe wait for a further decision of
+the owner. The next model obligation is **Phase 5**: derive verifiable
+design-input requirements, concrete ODD bounds, deadlines and criteria before
+Phase 6 functional architecture.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -356,7 +416,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
