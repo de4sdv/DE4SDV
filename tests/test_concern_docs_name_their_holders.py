@@ -43,7 +43,7 @@ CHARTERS = {
     "INC-EE-001": ("features/ee/ee_architecture_framing.sysml",
                    "eeArchitectureCharter", "EE001", 10),
     "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml",
-                   "eeNetworkTimingCharter", "EE002", 11),
+                   "eeNetworkTimingCharter", "EE002", 12),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
                     "oddMonitoringCharter", "ODD001", 8),
 }
