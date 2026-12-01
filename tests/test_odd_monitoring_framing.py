@@ -1,14 +1,15 @@
-"""Content and structural pins for the Phase 0 framing of INC-ODD-001.
+"""Content and structural pins for the Phase 0 framing and Phase 1 concerns of INC-ODD-001.
 
 INC-ODD-001 frames a restrictive SysML v2 Operational Design Domain (ODD)
 specification over a European divided multi-lane highway corridor, its
 deterministic ASAM OpenODD 1.0.0 projection, and an onboard runtime ODD
 compliance monitor on the Eclipse S-CORE path alongside the camera-only
 driver-assistance candidate (INC-DRIVING-002, BL-DRIVING-002-P11). These tests
-hold the Phase 0 package shape, scope, assumptions, gaps, boundary concern,
-framing view, INC-DRIVING-002 anchor cross-checks, guide parity, non-claims,
-and global declaration uniqueness. They read SysML text; semantic validation
-belongs to licensed Syside.
+hold the Phase 0 package shape, scope, assumptions, gaps, Phase 1 SAF
+concerns, stakeholders, answering viewpoints and SAF domains, framing view,
+INC-DRIVING-002 anchor cross-checks, guide parity, non-claims, and global
+declaration uniqueness. They read SysML text; semantic validation belongs to
+licensed Syside.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ import sys
 from pathlib import Path
 
 from sysml_shapes import braced_body, strip_comments
+from test_saf_domains import SAF_FILE, _domains
+from test_views_per_phase import _canonical_list
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -158,6 +161,200 @@ OPEN_POINTS = {
     "gapODDProductLineAdmissionOpen": "Product-line variability and scope admission boundary",
 }
 
+#: Phase 1: concern -> (SAF concern def, in-scope items, optional part qualifier,
+#: native stakeholders in order, pinned sentences, answering (phase, viewpoint) pairs)
+PHASE1_CONCERNS = {
+    "oddHighwayAvailabilityConcern": (
+        "OperationalCapabilityConcern",
+        ("oddSpecificationInScope", "oddRuntimeMonitorInScope"),
+        "operational",
+        [("occupant", "VehicleOccupant"), ("roadUser", "RoadUser")],
+        (
+            "Vehicle occupants and road users need automated highway driving assistance to engage only inside its "
+            "declared highway corridor and operating conditions.",
+            "They also need the vehicle to withdraw assistance predictably when conditions leave that envelope or "
+            "observations stop, and to inform the occupant why.",
+            "This concern states what they expect, not how well the system meets it.",
+            "No on-road, safety, SOTIF or product-line admission claim follows from it.",
+        ),
+        ((2, "OperationalStoryViewpoint"),),
+    ),
+    "oddOperationalStateConcern": (
+        "OperationalStateConcern",
+        ("oddSpecificationInScope",),
+        "operational states",
+        [("systemsEngineer", "SystemsEngineer"), ("safetyExpert", "SafetyExpert")],
+        (
+            "Systems engineers and safety experts need to see which operational states govern highway operation "
+            "across roadway, lane markings, zone, weather, visibility, illumination and speed.",
+            "They need to see which operational processes each state allows, such as engagement, nominal highway "
+            "assistance or bounded exit transition.",
+            "They also need to see which operational states follow an operating-condition change.",
+            "Numeric bounds stay open for phase 5 (gapODDNumericBoundsAndDeadlinesOpen).",
+            "Separating onboard observations from external world feeds stays open for phases 2 and 6 to 8 "
+            "(gapODDObservabilityOracleVsOnboard).",
+            "No safety or SOTIF argument follows from it.",
+        ),
+        ((2, "OperationalStateViewpoint"),),
+    ),
+    "oddFailClosedMonitorStateConcern": (
+        "SystemStateConcern",
+        ("oddRuntimeMonitorInScope",),
+        "mode and state",
+        [("safetyExpert", "SafetyExpert"), ("systemsEngineer", "SystemsEngineer")],
+        (
+            "Safety experts and systems engineers need to see the fail-closed compliance states of the runtime "
+            "monitor, independent of the realizing platform.",
+            "Those states span nominal compliance, boundary warning, exit and unknown fail-closed.",
+            "They need to see which monitor functions depend on each state, covering engagement gating, stale-input "
+            "handling, fallback triggering and recovery hysteresis.",
+            "Exit deadlines, freshness limits and startup warm-up rules stay open for phase 5 "
+            "(gapODDNumericBoundsAndDeadlinesOpen, gapODDCameraPathLossCarryover).",
+            "Bounded fallback choice stays open for phases 5 to 8 (gapODDFallbackMechanismOpen).",
+            "No safety or SOTIF argument follows from it.",
+        ),
+        ((6, "SystemStateViewpoint"),),
+    ),
+    "oddBoundaryObservationExchangeConcern": (
+        "SystemContextExchangeConcern",
+        ("oddRuntimeMonitorInScope", "oddDriverNotificationInScope"),
+        "exchange",
+        [("systemsEngineer", "SystemsEngineer"), ("safetyExpert", "SafetyExpert")],
+        (
+            "Systems engineers and safety experts need to see which external entities exchange operating-condition "
+            "observations, health metadata, activation requests, fallback triggers and driver notifications.",
+            "They need to see how onboard observable inputs stay distinct from external world-state feeds "
+            "(gapODDObservabilityOracleVsOnboard).",
+            "They also need to see how driver ODD notifications stay distinct from collision warnings "
+            "(gapODDHmiPresentationBoundaryOpen).",
+            "Response deadlines and bounded fallback behavior stay open for phases 5 to 8 "
+            "(gapODDNumericBoundsAndDeadlinesOpen, gapODDFallbackMechanismOpen).",
+            "No on-road or safety claim follows from it.",
+        ),
+        ((6, "SystemProcessViewpoint"),),
+    ),
+    "oddMonitorRealizationStructureConcern": (
+        "PhysicalStructureConcern",
+        ("oddSpecificationInScope", "oddRuntimeMonitorInScope"),
+        "structure",
+        [("systemArchitect", "SystemArchitect"), ("productLineEngineer", "ProductLineEngineer")],
+        (
+            "System architects and product-line engineers need to see which physical and software elements realize "
+            "the runtime ODD monitor (asmODDBuildsOnDrivingBaseline).",
+            "They need to see each element's role on the reused INC-DRIVING-002 configuration and which element "
+            "loads the projected ruleset (gapODDOpenODDProjectionContractOpen).",
+            "System 2 projection scripts and simulation enablers stay outside this System 1 structure.",
+            "Multi-member ODD variability and governed product-line scope admission stay outside this increment "
+            "(gapODDProductLineAdmissionOpen).",
+            "No hardware sensor or on-road claim follows from it.",
+        ),
+        ((8, "PhysicalStructureDefinitionViewpoint"),),
+    ),
+    "oddScoreMonitorAndNotificationPathConcern": (
+        "PhysicalInternalExchangeConcern",
+        ("oddRuntimeMonitorInScope", "oddDriverNotificationInScope"),
+        "path",
+        [("systemArchitect", "SystemArchitect"), ("systemsEngineer", "SystemsEngineer")],
+        (
+            "System architects and systems engineers need to see which physical roles exchange COD observations, "
+            "engagement gates and fallback triggers over Eclipse S-CORE.",
+            "They need to see how ODD state, inhibition reason and exit cause reach the AAOS SDV guest beside the "
+            "INC-DRIVING-002 candidate.",
+            "That path must keep ODD notifications separate from the independent AEBS collision warning "
+            "(gapODDHmiPresentationBoundaryOpen) and keep the protected AEBS path unaltered.",
+            "Bounded fallback selection and world-feed boundary handling stay open for phases 5 to 8 "
+            "(gapODDFallbackMechanismOpen, gapODDObservabilityOracleVsOnboard).",
+            "No hardware sensor or on-road claim follows from it.",
+        ),
+        ((8, "PhysicalInternalExchangeViewpoint"),),
+    ),
+    "oddVerdictAndProjectionAssuranceConcern": (
+        "ArgumentationAssuranceConcern",
+        ("oddVerdictEvidenceInScope", "oddProjectionInScope"),
+        None,
+        [("productLineEngineer", "ProductLineEngineer"), ("verificationEngineer", "VerificationEngineer")],
+        (
+            "Product-line engineers and verification engineers need the lifecycle decision to rest on a measured "
+            "pass or fail verdict for each requirement.",
+            "Those verdicts must cover in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway "
+            "simulation.",
+            "Each verdict must bind to the SysML-projected ASAM OpenODD 1.0.0 artifact, monitor ruleset, scenario "
+            "table, simulator build and commit revision (gapODDOpenODDProjectionContractOpen).",
+            "No hand-edited parallel ODD copy may exist.",
+            "Every measured result holds for simulated driving on Town06_Opt and one configuration only "
+            "(asmODDSimulatedWorldStandsIn, asmODDDeclaredBoundsSufficientForIncrement).",
+            "Startup camera-path image loss stays open for phase 5 criteria, the readiness probe and phase 10 "
+            "(gapODDCameraPathLossCarryover).",
+            "A fail stays a recorded result, and no hardware sensor, on-road, safety, SOTIF or product-line "
+            "admission claim follows (gapODDProductLineAdmissionOpen).",
+        ),
+        ((10, "ArgumentationAssuranceViewpoint"),),
+    ),
+}
+
+#: Phase 1 concern -> (guide bullet label, non-claim or boundary sentences kept in the guide)
+GUIDE_CONCERNS = {
+    "oddHighwayAvailabilityConcern": (
+        "Highway driving envelope, operational part",
+        (
+            "No on-road, safety, SOTIF or product-line admission claim follows from it.",
+        ),
+    ),
+    "oddOperationalStateConcern": (
+        "Highway operational states and permitted processes",
+        (
+            "No safety or SOTIF argument follows from it.",
+        ),
+    ),
+    "oddFailClosedMonitorStateConcern": (
+        "Fail-closed monitor modes and dependent functions",
+        (
+            "independent of the realizing platform.",
+            "No safety or SOTIF argument follows from it.",
+        ),
+    ),
+    "oddBoundaryObservationExchangeConcern": (
+        "Boundary observations, fallback and driver notifications",
+        (
+            "How onboard observable inputs stay distinct from external world-state feeds",
+            "No on-road or safety claim follows from it.",
+        ),
+    ),
+    "oddMonitorRealizationStructureConcern": (
+        "Runtime monitor structure on the reused configuration",
+        (
+            "System 2 projection scripts and simulation enablers stay outside this System 1 structure.",
+            "No hardware sensor or on-road claim follows from it.",
+        ),
+    ),
+    "oddScoreMonitorAndNotificationPathConcern": (
+        "Eclipse S-CORE monitoring and AAOS SDV notification path",
+        (
+            "keeps ODD notifications separate from the independent AEBS collision warning and keeps the protected AEBS path unaltered.",
+            "No hardware sensor or on-road claim follows from it.",
+        ),
+    ),
+    "oddVerdictAndProjectionAssuranceConcern": (
+        "Projected ODD parity and requirement verdicts",
+        (
+            "with no hand-edited parallel ODD copy.",
+            "Every measured result holds for simulated driving on `Town06_Opt` and one configuration only.",
+            "No hardware sensor, on-road, safety, SOTIF or product-line admission claim follows.",
+        ),
+    ),
+}
+
+VIEW_PHRASES = {
+    "operational story": "OperationalStoryViewpoint",
+    "operational state view": "OperationalStateViewpoint",
+    "system state view": "SystemStateViewpoint",
+    "system process": "SystemProcessViewpoint",
+    "physical structure definition": "PhysicalStructureDefinitionViewpoint",
+    "view of the claimed path": "PhysicalInternalExchangeViewpoint",
+    "argumentation assurance view": "ArgumentationAssuranceViewpoint",
+}
+ANSWER_SENTENCE = re.compile(r"[^.]*\banswered\b[^.]*\.", re.I)
+
 APPLICABLE_PHASES = [
     "MethodPhase::phase0_incrementFraming",
     "MethodPhase::phase1_concernFraming",
@@ -192,8 +389,34 @@ def _doc(declaration: str) -> str:
     return " ".join(re.sub(r"(?m)^\s*\*\s?", "", match.group(1)).split())
 
 
+def _concern_doc(name: str, kind: str) -> str:
+    return _doc(f"concern {name} : {kind}")
+
+
 def _declared(kind: str) -> set[str]:
     return set(re.findall(rf"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
+
+
+def _answers(doc: str) -> set[tuple[int, str]]:
+    phrases = "|".join(re.escape(phrase) for phrase in VIEW_PHRASES)
+    found = set()
+    for sentence in ANSWER_SENTENCE.findall(doc):
+        pairs = re.findall(rf"\b({phrases}) (?:of|in) phase (\d+)\b", sentence)
+        assert pairs, f"an answer that names no view of the method: {sentence.strip()}"
+        found.update((int(phase), VIEW_PHRASES[phrase]) for phrase, phase in pairs)
+    return found
+
+
+def _words(name: str) -> str:
+    return " ".join(re.findall(r"[A-Z][a-z]*", name)).lower()
+
+
+def _definition_and_holders(name: str) -> str:
+    code = _code()
+    kind = re.search(rf"\bconcern {name}\s*:\s*(\w+)\s*\{{", code).group(1)
+    roles = re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", braced_body(code, f"concern {name} : {kind}"))
+    definition = _words(kind.removesuffix("Concern")).capitalize()
+    return f"{definition}; " + " and ".join(_words(role) + "s" for role in roles) + "."
 
 
 def test_phase_zero_package_structure_charter_and_scope_items() -> None:
@@ -218,7 +441,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     expected_artifacts = re.search(r"attribute\s*:>>\s*expectedArtifacts\s*=\s*(.*?);", charter, re.S)
     assert expected_artifacts, "charter must declare expectedArtifacts"
     assert re.findall(r'"([^"]+)"', expected_artifacts.group(1)) == [PACKAGE], \
-        "phase 0 charter names only packages with content now"
+        "phase 1 charter names only packages with content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
@@ -268,11 +491,13 @@ def test_assumptions_and_gaps_are_undisposed_and_grounded() -> None:
     assert "disposition" not in code, "framing gaps carry no disposition before phase 11"
 
 
-def test_boundary_concern_and_framing_view_expose_all_phase_zero_elements() -> None:
+def test_boundary_and_phase_one_concerns_are_framed_and_exposed() -> None:
     code = _code()
     concerns = re.findall(r"\bconcern\s+(\w+)\s*:\s*(\w+)", code)
-    assert concerns == [("oddMonitoringBoundary", "IncrementBoundaryConcern")], \
-        "Phase 0 slice holds only the boundary concern; Phase 1 concerns wait for a later slice"
+    expected_concerns = [("oddMonitoringBoundary", "IncrementBoundaryConcern")] + [
+        (name, spec[0]) for name, spec in PHASE1_CONCERNS.items()
+    ]
+    assert concerns == expected_concerns, "boundary concern followed by the seven phase 1 concerns in order"
 
     boundary = braced_body(code, "concern oddMonitoringBoundary : IncrementBoundaryConcern")
     assert "subject increment : ODDMonitoringIncrement;" in boundary
@@ -284,7 +509,7 @@ def test_boundary_concern_and_framing_view_expose_all_phase_zero_elements() -> N
 
     view = braced_body(code, "view oddMonitoringFramingView")
     viewpoint = braced_body(view, "viewpoint oddMonitoringFramingViewpoint : IncrementFramingViewpoint")
-    assert re.findall(r"\bframe\s+(\w+)\s*;", viewpoint) == ["oddMonitoringBoundary"]
+    assert re.findall(r"\bframe\s+(\w+)\s*;", viewpoint) == [name for name, _kind in expected_concerns]
     assert "render asTreeDiagram;" in view
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", view)
     assert len(exposed) == len(set(exposed)), "each element is exposed once"
@@ -292,6 +517,113 @@ def test_boundary_concern_and_framing_view_expose_all_phase_zero_elements() -> N
     assert set(exposed) == usages | {"ODDMonitoringIncrement"}, (
         f"missing={sorted(usages - set(exposed))}, extra={sorted(set(exposed) - usages)}"
     )
+
+
+def test_phase_one_frames_one_concern_for_each_question_of_the_scope() -> None:
+    code = _code()
+    assert "private import SAF_Viewpoints::*;" in code, "SAF concern definitions come from the catalogue"
+    assert not re.search(r"\b(?:concern|viewpoint) def\b", code), \
+        "concern types come from the catalogue, never the slice"
+    assert re.findall(r"\bpart def (\w+)", code) == ["ODDMonitoringIncrement", "ODDComplianceMonitorSystem"], \
+        "stakeholder roles come from the kernel, never the slice"
+
+    catalogue = SAF_FILE.read_text(encoding="utf-8")
+    answered = set()
+    for name, (kind, items, part_label, holders, sentences, answer) in PHASE1_CONCERNS.items():
+        assert len(re.findall(rf"\bconcern def {kind}\b", catalogue)) == 1, \
+            f"{name}: {kind} must be an SAF concern definition"
+        body = braced_body(code, f"concern {name} : {kind}")
+        parameters = [line.strip() for line in body.splitlines() if line.strip() and line.strip() != "doc"]
+        assert parameters[0] == "subject;", f"{name}: subject; must be the first parameter"
+        assert re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body) == holders, name
+        doc = _concern_doc(name, kind)
+        lead = ", ".join(items[:-1]) + (" and " if len(items) > 1 else "") + items[-1]
+        lead += f", {part_label} part." if part_label else "."
+        assert doc.startswith(lead), f"{name}: doc must open with {lead!r}, got {doc[:90]!r}"
+        for sentence in sentences:
+            assert sentence in doc, (name, sentence)
+        rest = ANSWER_SENTENCE.sub("", doc[len(lead):])
+        assert rest.split() == " ".join(sentences).split(), \
+            f"{name}: doc must hold only its pinned sentences and its answer"
+        assert doc.index(sentences[0]) == len(lead) + 1, f"{name}: holders' need must immediately follow lead-in"
+        assert _answers(doc) == set(answer), (name, sorted(_answers(doc)))
+        answered.update(items)
+
+    in_scope = _declared("InScopeItem")
+    assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
+    outside = [
+        name for name, (kind, *_rest) in PHASE1_CONCERNS.items()
+        if re.search(rf"\bconcern def {kind} :> \w+DomainConcern\s*\{{", catalogue)
+    ]
+    assert outside == list(PHASE1_CONCERNS), "each Phase 1 concern lies outside the boundary-concern lineage"
+
+
+def test_every_stakeholder_of_the_problem_holds_a_phase_one_concern_and_beneficiaries_hold_their_own() -> None:
+    code = _code()
+    problem = braced_body(code, "requirement oddMonitoringProblem : ProblemStatement")
+    roles = set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", problem))
+    declared = {
+        name: set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", braced_body(code, f"concern {name} : {kind}")))
+        for name, (kind, *_rest) in PHASE1_CONCERNS.items()
+    }
+    held = set().union(*declared.values())
+    assert roles <= held, f"problem stakeholders holding no Phase 1 concern: {sorted(roles - held)}"
+    assert held - roles == {"VehicleOccupant", "RoadUser"}, sorted(held - roles)
+    beneficiaries = [name for name, holders in declared.items() if {"VehicleOccupant", "RoadUser"} & holders]
+    assert beneficiaries == ["oddHighwayAvailabilityConcern"]
+    assert declared["oddHighwayAvailabilityConcern"] == {"VehicleOccupant", "RoadUser"}, \
+        "occupants and road users hold the operational capability concern alone"
+    assert PHASE1_CONCERNS["oddHighwayAvailabilityConcern"][0] == "OperationalCapabilityConcern"
+    operational = _concern_doc("oddHighwayAvailabilityConcern", "OperationalCapabilityConcern")
+    assert "Reviewers need" not in operational and "engineers" not in operational
+    assert not re.search(r"(?i)\b(?:latency|jitter|deadline|freshness|hysteresis|safe|safely|safer|compliance|reliab\w*|performs?)\b", operational)
+
+
+def test_phase_one_concerns_are_bounded_domain_clean_and_reference_real_records() -> None:
+    names = set(
+        re.findall(
+            r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*"
+            r"(?:IncrementGap|IncrementAssumption|InScopeItem|OutOfScopeItem)\b",
+            _code(),
+        )
+    )
+    domains = _domains(SAF_FILE.read_text(encoding="utf-8"))
+    abstract_forbidden_ci = re.compile(
+        r"(?i)\b(?:Eclipse S-CORE|S-CORE|AAOS|VisionPilot|Autoware|CARLA|Town06_Opt|OpenDRIVE|"
+        r"OpenODD|YAML|JSON|Python|Linux|ROS|DDS|Ethernet|CAN FD)\b"
+    )
+    abstract_forbidden_cs = re.compile(r"\b(?:AEBS|CAN|ECU|GNSS|V2X|VLM)\b")
+    operational_mode_forbidden = re.compile(r"\b(?:inODD|boundaryWarning|outOfODD|unknownFailClosed)\b")
+    sys2_tools = re.compile(
+        r"(?i)\b(?:generate_odd_artifacts|carla-odd-scenarios|odd-monitor-rules|podman|docker|pytest)\b"
+    )
+
+    for name, (kind, *_rest) in PHASE1_CONCERNS.items():
+        doc = _concern_doc(name, kind)
+        named = set(re.findall(r"\b((?:gap|asm)[A-Z]\w+|\w+(?:InScope|OutOfScope))\b", doc))
+        assert named <= names, f"{name} names undeclared framing record(s): {sorted(named - names)}"
+        assert not PAST_BEHAVIOR.findall(doc) and not APPROVAL.findall(doc), name
+        assert not DATED.findall(doc), f"{name} contains moment-bound word(s): {DATED.findall(doc)}"
+        assert not re.search(r"\b\d+(?:\.\d+)?\s*(?:s|ms|us|ns|m|km/h|mph|m/s)\b", doc), \
+            f"{name}: numeric timing/speed criteria belong to phase 5"
+        assert not sys2_tools.findall(doc), f"{name}: System 2 tool name leaked into concern: {sys2_tools.findall(doc)}"
+        if domains[kind] in ("Operational", "Conceptual"):
+            leaks = abstract_forbidden_ci.findall(doc) + abstract_forbidden_cs.findall(doc)
+            assert not leaks, f"{name}: {domains[kind]} concern must stay platform/product-independent: {leaks}"
+        if domains[kind] == "Operational":
+            mode_leaks = operational_mode_forbidden.findall(doc)
+            assert not mode_leaks, f"{name}: Operational concern must stay free of monitor mode literals: {mode_leaks}"
+
+
+def test_each_phase_one_concern_is_answered_by_a_view_of_its_phase_in_its_saf_domain() -> None:
+    listed = _canonical_list()
+    domains = _domains(SAF_FILE.read_text(encoding="utf-8"))
+    for name, (kind, _items, _part, _holders, _sentences, answers) in PHASE1_CONCERNS.items():
+        assert answers, f"{name} names no answering view"
+        for phase, viewpoint in answers:
+            assert viewpoint in listed[phase], f"{name}: {viewpoint} is not listed for phase {phase}"
+            assert domains[viewpoint] == domains[kind], \
+                f"{name}: {kind} is in {domains[kind]}, {viewpoint} is in {domains[viewpoint]}"
 
 
 def test_framing_has_no_verification_approval_past_behavior_or_dated_words() -> None:
@@ -302,7 +634,7 @@ def test_framing_has_no_verification_approval_past_behavior_or_dated_words() -> 
     assert "ProductLineMemberProduct" not in raw
     header = raw.split("package", 1)[0]
     for phrase in (
-        "Phase 0 framing only",
+        "Phase 0 framing and Phase 1 concerns only",
         "no implementation",
         "no runtime result",
         "no product-line admission",
@@ -336,7 +668,7 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 
     kinds = r"(?:part def|part|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
-    assert len(declared) >= 34
+    assert len(declared) >= 41
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
@@ -349,19 +681,22 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
     assert not taken, f"declaration collision with another package: {taken}"
 
 
-def test_guide_quotes_question_decision_scope_gaps_and_boundaries_word_for_word() -> None:
+def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phase 0 framing, proposal.**" in flat
-    assert "The next model obligation is **Phase 1**" in flat
+    assert "**Status: Phase 0 framing and Phase 1 concerns, proposal.**" in flat
+    assert "The next model obligation is **Phase 2**" in flat
+    assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Later phases and any readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 2 onward and any readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
     assert "Owner-requested increment on ODD specification, ASAM OpenODD 1.0.0 projection and runtime ODD monitoring" in inc_doc
-    assert "This package holds Phase 0 only." in inc_doc
+    assert "Phase 2 onward and any bench readiness probe wait for a further decision of the owner." in inc_doc
+    assert "This package holds Phase 0 and the Phase 1 concerns." in inc_doc
+    assert "This package holds Phase 0 only." not in inc_doc
 
     quoted = _flat(" ".join(line[1:].strip() for line in guide.splitlines() if line.startswith(">")))
     assert quoted == _doc("part oddMonitoringQuestion : IncrementEngineeringQuestion")
@@ -378,6 +713,37 @@ def test_guide_quotes_question_decision_scope_gaps_and_boundaries_word_for_word(
     assert rows[0] == ["In scope", "Out of scope"]
     assert [row[0] for row in rows[2:] if row[0]] == list(IN_SCOPE.values())
     assert [row[1] for row in rows[2:] if row[1]] == list(OUT_OF_SCOPE.values())
+
+    # Phase 1 concerns section in guide
+    assert guide.index("## What the increment judges") < guide.index("## Concerns (Phase 1)") \
+        < guide.index("## What the framing already records as open")
+    concerns_section = guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0]
+    concern_bullets = re.findall(r"(?ms)^- \*\*([^*]+):\*\*\s+`(\w+)`\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", concerns_section)
+    assert len(re.findall(r"(?m)^- ", concerns_section)) == len(concern_bullets), \
+        "every Phase 1 guide bullet has a label and names its concern"
+    model_order = re.findall(r"\bconcern\s+(\w+)\s*:", _code())
+    assert model_order[0] == "oddMonitoringBoundary" and model_order[1:] == list(PHASE1_CONCERNS)
+    assert [name for _label, name, _body in concern_bullets] == model_order[1:], \
+        "one guide bullet per Phase 1 concern, in model order"
+    for label, name, body in concern_bullets:
+        expected_label, kept = GUIDE_CONCERNS[name]
+        assert label == expected_label, (name, label)
+        kind_and_holders = _definition_and_holders(name)
+        assert kind_and_holders in _flat(body).replace("-", " "), (name, kind_and_holders)
+        for sentence in kept:
+            assert sentence in _flat(body), (name, sentence)
+        expected_answers = set(PHASE1_CONCERNS[name][5])
+        assert _answers(_flat(body).lower()) == expected_answers, (
+            f"{name}: guide bullet answering view must match model ({expected_answers})"
+        )
+    concerns_flat = _flat(concerns_section)
+    for phrase in (
+        "held by the parties whose interest it states.",
+        "The vehicle occupants and the road users hold their own concern beside the engineering roles.",
+        "The framing viewpoint frames all seven, and a view of a later phase that answers a concern frames it as well.",
+        "They do not judge whether the stakeholder, risk and viewpoint coverage is adequate; review does.",
+    ):
+        assert phrase in concerns_flat, phrase
 
     open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
     bullets = re.findall(r"(?ms)^- \*\*(.+?)\*\*\s+\(`(\w+)`\)\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", open_points)
