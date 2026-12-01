@@ -388,7 +388,8 @@ package DE4SDV_ODDMonitoringFraming {
     attribute :>> expectedArtifacts = (
       "DE4SDV_ODDMonitoringFraming",
       "DE4SDV_ODDMonitoringOperationalContext",
-      "DE4SDV_ODDMonitoringCapabilityClassification"
+      "DE4SDV_ODDMonitoringCapabilityClassification",
+      "DE4SDV_ODDMonitoringNeedsRequirements"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question, physical space and scope",
