@@ -523,6 +523,20 @@ items of phases 6 and 7 stay technology-independent, and an item is typed
 where it enters a software contract at a phase 8 port (rule 13; owner decision
 of 2026-11-04).
 
+Phase 2 may also publish operational states when an increment specifies an
+operating envelope such as an operational design domain (ODD). In GfSE SAF,
+the Operational Domain is the architectural abstraction layer for operational
+contexts, stories, states and stakeholder needs; an ISO 34503 operational
+domain is the physical environment attribute space from which an ODD restricts
+the intended operating conditions. When an increment defines operational
+states or operating-envelope transitions (such as in-ODD operation, exit
+transitions and fail-closed states), it may add an `OperationalStateViewpoint`
+table in phase 2 alongside the context and story views. The existing phase 2
+checks do not evaluate operational-state completeness or ODD attribute
+coverage; review judges applicability and adequacy. Increments that define no
+operational states keep the two phase 2 views unchanged. The kernel's
+`SpecifyOperationalContext` states the same rule.
+
 Phase 8 has two kinds of realization package. The software realization, a
 package whose name ends in `PhysicalSoftwareRealization`, holds the software,
 the platforms it runs on (operating systems, hypervisors, virtual machines,
@@ -574,9 +588,12 @@ a deliverable: it cannot be regenerated and byte-compared in CI.
 
 - **Phases 0 and 1** — one view, a tree: `IncrementFramingViewpoint`
   (DE4SDV), framing every concern of the increment.
-- **Phase 2** — two trees: `OperationalContextDefinitionViewpoint`, which
-  draws the boundary too, so there is no System Context Definition view;
-  `OperationalStoryViewpoint`.
+- **Phase 2** — two trees, plus one table when the increment defines
+  operational states or operating-envelope transitions:
+  `OperationalContextDefinitionViewpoint`, which draws the boundary too, so
+  there is no System Context Definition view; `OperationalStoryViewpoint`;
+  `OperationalStateViewpoint`, a table of operational states, permitted
+  operational processes and resulting states.
 - **Phase 3** — one table, or none when the feature-model delta is empty:
   `ProductLineClassificationViewpoint` (DE4SDV).
 - **Phase 4** — one table: `StakeholderRequirementDefinitionViewpoint`, the

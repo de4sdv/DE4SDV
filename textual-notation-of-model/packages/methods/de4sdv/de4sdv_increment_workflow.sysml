@@ -268,7 +268,18 @@ package DE4SDV_IncrementWorkflow {
          * story is every use case the increment's packages own at any depth.
          * The checks read the context and the bindings of those use cases.
          * Review judges the roles: the kernel classifies no role as System 1 or
-         * System 2. */
+         * System 2.
+         *
+         * Phase 2 may also publish operational states when an increment
+         * specifies an operating envelope such as an operational design domain
+         * (ODD). When an increment defines operational states or
+         * operating-envelope transitions (such as in-ODD operation, exit
+         * transitions and fail-closed states), it may add an
+         * OperationalStateViewpoint table in phase 2 alongside the context and
+         * story views. The existing phase 2 checks do not evaluate
+         * operational-state completeness or ODD attribute coverage; review
+         * judges applicability and adequacy. Increments that define no
+         * operational states keep the two phase 2 views unchanged. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
     in requirement problemStatement : ProblemStatement;
     out part operationalContext : SystemContext;

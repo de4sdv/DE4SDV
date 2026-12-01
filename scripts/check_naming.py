@@ -376,7 +376,7 @@ _EXTERNAL_ID_NAMES = {
 # naming-conventions.md section 5. `<SUBJECT>-` here is a registered subject
 # namespace, so the generic strict-prefix scan would misread them.
 _CONFIG_IDENTITY = re.compile(
-    r"(?<![A-Za-z0-9-])(AEBS|MW|HMI|EE)-CONFIG-[0-9]+(?:-[0-9]+)?\b"
+    r"(?<![A-Za-z0-9-])(AEBS|MW|HMI|EE|ODD)-CONFIG-[0-9]+(?:-[0-9]+)?\b"
 )
 
 # Subject-namespace registry (docs/naming/naming-conventions.md section 6).
@@ -387,6 +387,7 @@ REGISTERED_SUBJECTS = {
     "HMI",  # the HMI display: what it shows the driver and how it is drawn
     "MW",  # legacy registered code; canonical spelling is `middleware`
     "EE",  # the E/E architecture: computers, ECUs, sensors, actuators, networks, power distribution
+    "ODD",  # operational design domain: operating conditions, spatial zones, compliance monitoring and exit handling
     "UNECE",
     "EXAMPLE",  # reserved for method tests and throwaway increments (decision D12)
 }

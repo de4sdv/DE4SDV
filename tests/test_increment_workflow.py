@@ -538,3 +538,47 @@ def test_adr_0027_is_accepted_with_the_fallback_of_decision_8() -> None:
     assert ("move into the feature-model document, and with them those of INC-DRIVING-002 if its phase 9 declared "
             "them in the dependency form.") in record
     assert "he decides on them with this record" not in record
+
+
+STEP_2 = "action def SpecifyOperationalContext :> IncrementStep"
+
+PHASE_2_ODD_SHARED = (
+    "Phase 2 may also publish operational states when an increment specifies an operating envelope such as an "
+    "operational design domain (ODD).",
+    "When an increment defines operational states or operating-envelope transitions (such as in-ODD operation, exit "
+    "transitions and fail-closed states), it may add an OperationalStateViewpoint table in phase 2 alongside the "
+    "context and story views.",
+    "The existing phase 2 checks do not evaluate operational-state completeness or ODD attribute coverage; review "
+    "judges applicability and adequacy.",
+    "Increments that define no operational states keep the two phase 2 views unchanged.",
+)
+
+
+def _phase_2_odd_homes(kernel: str | None = None) -> tuple[str, str]:
+    """The phase 2 operational-state paragraph of the method document (code marks dropped) and the doc that
+    SpecifyOperationalContext owns itself, flattened."""
+    document = WORKFLOW_DOC.read_text(encoding="utf-8")
+    start = document.index("Phase 2 may also publish operational states")
+    paragraph = document[start:document.index("\n\n", start)]
+    kernel = WORKFLOW_FILE.read_text(encoding="utf-8") if kernel is None else kernel
+    docs = _owned_docs(kernel, STEP_2)
+    return _flat(paragraph.replace("`", "")), _flat(re.sub(r"^\s*\*", " ", " ".join(docs), flags=re.MULTILINE))
+
+
+def test_phase_2_operational_state_rule_matches_in_both_homes() -> None:
+    doc_home, kernel_home = _phase_2_odd_homes()
+    for home in (doc_home, kernel_home):
+        assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence not in home]
+    assert "The kernel's SpecifyOperationalContext states the same rule." in doc_home
+    assert "In GfSE SAF, the Operational Domain is the architectural abstraction layer" in doc_home
+
+
+def test_the_phase_2_home_in_the_kernel_is_the_steps_own_doc() -> None:
+    """The phase contract serves the doc SpecifyOperationalContext owns; moved unchanged onto one of its parameters,
+    the rule is no longer in the step's home."""
+    kernel = WORKFLOW_FILE.read_text(encoding="utf-8")
+    assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence not in _phase_2_odd_homes(kernel)[1]]
+    for parameter in ("    in requirement problemStatement : ProblemStatement;",
+                      "    out part operationalContext : SystemContext;"):
+        home = _phase_2_odd_homes(_moved_onto(kernel, STEP_2, parameter))[1]
+        assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence in home], parameter

@@ -91,6 +91,12 @@ def test_ee_architecture_subject_is_registered():
     assert _sysml_errors(text) == []
 
 
+def test_odd_subject_is_registered():
+    """ODD work has its own identity, distinct from AEBS, driving, HMI, middleware and E/E."""
+    text = "part <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement;\n"
+    assert _sysml_errors(text) == []
+
+
 def test_grandfathered_legacy_identities_are_closed_sets():
     """Retired grammars accept ONLY the enumerated identities."""
     for identity in sorted(check_naming._GRANDFATHERED_IDENTITIES):
@@ -114,6 +120,7 @@ def test_config_identity_form_is_accepted():
     assert _yaml_errors('configuration: "AEBS-CONFIG-010-001"\n') == []
     assert _yaml_errors('configuration: "HMI-CONFIG-001"\n') == []
     assert _yaml_errors('configuration: "EE-CONFIG-001"\n') == []
+    assert _yaml_errors('configuration: "ODD-CONFIG-001"\n') == []
     assert _yaml_errors('configuration: "ZZZ-CONFIG-001"\n') != []
 
 
