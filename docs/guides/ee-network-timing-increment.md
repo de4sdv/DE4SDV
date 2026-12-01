@@ -13,15 +13,15 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
-**Status: Phase 0 framing, proposal.** No Phase 1 engineering concerns,
-architecture, implementation, testbed run, hardware timing claim, safety
-claim, compliance claim or product-line admission exists in this slice.
+**Status: Phase 0 framing and Phase 1 concerns, proposal.** No operational
+context, architecture, implementation, testbed run, hardware timing claim,
+safety claim, compliance claim or product-line admission exists in this slice.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_network_timing_framing.sysml):
   `INC-EE-002`, its engineering question, charter, scope, assumptions, open
-  gaps and boundary concern.
+  gaps, boundary concern and Phase 1 concerns.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -77,6 +77,85 @@ loosen a budget or profile until the network meets it.
 | | Cryptographic message authentication (SecOC/MACsec), key distribution and security hardening. |
 | | Fail-operational zone or backbone redundancy, zone-loss failover and vehicle sleep and wake power modes. |
 | | Multiple E/E topologies and governed product-line variability admission (ADR 0014 change control stays outside this increment). |
+
+## Concerns (Phase 1)
+
+A verdict is only useful if it answers the questions of the people who rely on
+it. Phase 1 names those questions: one concern per question of the in-scope
+items, held by the parties whose interest it states. The vehicle occupants and
+the road users hold their own concern beside the engineering roles. Each
+concern is typed by the SAF concern that asks its question, and its text names
+the view of a later phase that answers it. The framing viewpoint frames all
+seven until those views exist.
+
+- **The timed driving command, operational part:** `eeTimedVehicleCommandConcern`.
+  The vehicle acts in time on the driving command that its central computer
+  gives across the vehicle network, whichever route the command takes, even
+  while other vehicle domains share the network with competing background
+  traffic, and applies no untimely or invalid command. No hardware timing,
+  safety, freedom-from-interference or product-line admission claim follows
+  from it. Operational capability; vehicle occupants and road users. Answered
+  by the operational story of Phase 2.
+- **Competing background traffic at the boundary:** `eeCompetingLoadExchangeConcern`.
+  Which external vehicle-domain applications exchange competing non-safety
+  background traffic across the system boundary alongside the driving command,
+  and which conceptual bulk-burst and steady non-safety background traffic
+  flows enter the vehicle network and leave toward their non-actuation
+  destination separately from the actuation output to the vehicle, with no
+  freedom-from-interference claim. System context exchange; systems engineers
+  and safety experts. Answered by the system process of Phase 6.
+- **Clock-offset behavior and timing sequence:** `eeTimingClockBehaviorConcern`.
+  The temporal ordering and sequence from driving-command issue through transit
+  under competing load to arrival check and actuation response, including how
+  clock offset and drift affect command issue-time validity, end-to-end latency
+  and jitter bounds, and preservation of the command-detection and
+  stop-response behavior of `INC-EE-001`, independent of the elements and
+  protocols that realize synchronization. No safety argument or hardware timing
+  claim follows from it. System process; safety experts and systems engineers.
+  Answered by the system process of Phase 6.
+- **Reused topology with shaping and synchronization elements:**
+  `eeTimedTopologyStructureConcern`. Which physical and software elements
+  extend the reused `INC-EE-001` four-node zonal vehicle-network topology to
+  provide Ethernet traffic shaping, priority queuing and node clock
+  synchronization, and in which internal role each element is used. Reference
+  vehicle-network admission stays open beyond this increment. Physical
+  structure; system architects and product-line engineers. Answered by the
+  physical structure definition of Phase 8.
+- **Ethernet traffic shaping along the command path:**
+  `eeTrafficShapingPathConcern`. Which internal physical roles exchange the
+  driving command (entering across the Eclipse S-CORE boundary interface onto
+  the zone-controller route across the shared Ethernet backbone or the direct
+  CAN FD link that bypasses the backbone and zone controllers under concurrent
+  backbone load) alongside competing background flows (entering across the
+  competing-load boundary interface and leaving across the non-actuation
+  boundary interface via the backbone and non-actuation zone), and where
+  Ethernet traffic shaping and priority separation govern backbone and node
+  egress queuing while keeping actuation routes isolated from competing traffic
+  and the non-actuation zone free of actuation commands. No hardware NIC, PHY
+  or MCU timing claim follows from it. Physical internal exchange; system
+  architects and systems engineers. Answered by the view of the claimed path in
+  Phase 8.
+- **Node clock-synchronization realization across compute nodes:**
+  `eeClockSyncAllocationConcern`. Which physical and software element roles
+  across the four compute nodes realize the conceptual node
+  clock-synchronization and clock-offset-handling roles, keeping System 1
+  synchronization roles distinct from System 2 software testbed clock controls.
+  No hardware PTP clock, NIC or MCU timing claim follows from it.
+  Physical-logical mapping; system architects and systems engineers. Answered
+  by the physical-logical mapping of Phase 8.
+- **Paired timing verdicts:** `eeTimingVerdictConcern`. A measured pass or fail
+  verdict for each requirement on both routes under paired unshaped and shaped
+  competing-load profiles and clock-offset conditions, bound to topology,
+  shaping configuration, load profile, clock configuration and commit revision.
+  Every measured latency and jitter figure holds for the software testbed on
+  its host kernel only and makes no hardware timing, safety, compliance or
+  reference vehicle-network admission claim. Argumentation assurance;
+  product-line engineers and verification engineers. Answered by the
+  argumentation assurance view of Phase 10.
+
+The Phase 1 gates check that each concern has native stakeholders and a frame,
+and that one concern is not the boundary concern. They do not judge whether
+the stakeholder, risk and viewpoint coverage is adequate; review does.
 
 ## What the framing already records as open
 
@@ -149,11 +228,11 @@ compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. The owner decided on 2026-11-30 to
-start `INC-EE-002` and frame it now (Phase 0 only); later phases and any
-readiness probe wait for a further decision of the owner. The next model
-obligation is **Phase 1**: framing non-boundary SAF stakeholder concerns
-covering each in-scope question of this increment
-(`incrementHasNonBoundaryConcern`).
+start `INC-EE-002` and frame it; Phase 2 onward and any testbed readiness probe
+wait for a further decision of the owner. The next model obligation is
+**Phase 2**, the operational context: exactly one context holding the timed
+zonal vehicle network, with a story whose use cases bind it and the System 1
+context actors, drawing the boundary that Phase 0 states.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
