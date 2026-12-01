@@ -13,9 +13,9 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
-**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context and
-Phase 3 capability classification, proposal.** No stakeholder needs,
-requirements, architecture, implementation, testbed run, hardware timing
+**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
+Phase 3 capability classification and Phase 4 stakeholder needs, proposal.**
+No requirements, architecture, implementation, testbed run, hardware timing
 claim, safety claim, compliance claim or product-line admission exists in
 this slice.
 
@@ -30,6 +30,9 @@ this slice.
 - [SysML capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml):
   the Phase 3 empty feature-model delta and open scope decisions under
   ADR 0014, ADR 0023 and ADR 0026.
+- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml):
+  the Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`), planned
+  stakeholder reviews (`SC-EE-013` to `SC-EE-016`) and table views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -264,6 +267,61 @@ The one blocking check of Phase 3 evaluates the characteristics recorded, and
 this phase records none, so the Method Check reports Phase 3 as having nothing
 to evaluate. Review judges the classification.
 
+## Stakeholder needs (Phase 4)
+
+The [stakeholder
+needs](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml)
+say what the parties of the Phase 1 concerns expect of the timed zonal vehicle
+network. Each need is held by the parties it serves and leads its source with
+the concern it comes from. Each has one planned stakeholder review on the
+Phase 2 scenarios it covers, carried out by the roles that check the answer.
+
+- `NEED-EE-004`: the timed vehicle network carries each driving command of the
+  central computer to the actuation ECU on each route within bounded end-to-end
+  delay and variation while competing background traffic shares the network.
+  Vehicle occupants and road users. Reviewed by `SC-EE-013` on `SC-EE-008`,
+  `SC-EE-009` and `SC-EE-010`.
+- `NEED-EE-005`: the timed vehicle network applies each valid driving command
+  to the vehicle on each route under bounded node clock offset and drift while
+  competing background traffic shares the network. Vehicle occupants and road
+  users. Reviewed by `SC-EE-014` on `SC-EE-011`.
+- `NEED-EE-006`: the timed vehicle network applies to the vehicle no driving
+  command that a fault of the network, competing background traffic or node
+  clock offset beyond its bound has made invalid or older than its age bound,
+  on each route. Vehicle occupants and road users. Reviewed by `SC-EE-015` on
+  `SC-EE-010`, `SC-EE-011` and `SC-EE-012`, which also asks whether the stop
+  response followed when no valid command reached actuation within its bound,
+  and when.
+- `NEED-EE-007`: each run identifies the route that carried the driving command
+  and the topology, traffic-shaping configuration, clock configuration and
+  revision of the timed vehicle network that ran. Verification engineers and
+  product-line engineers, who use the run identity in their own work. Reviewed
+  by `SC-EE-016` on all five scenarios (`SC-EE-008` to `SC-EE-012`).
+
+Five concerns get no need of their own: competing background flows across the
+boundary, the internal traffic-shaping path, the extended zonal topology, node
+clock-synchronization allocation across the four compute nodes, and the
+temporal sequence from command issue through transit under competing load and
+clock offset to actuation and stop response. Their roles check the answer
+rather than use it, as in the stakeholder needs of INC-DRIVING-002, INC-EE-001
+and INC-HMI-001, so each is a question for a planned review: `NEED-EE-004`
+names the first three in its source and `SC-EE-013` asks them, `NEED-EE-005`
+names clock-synchronization allocation and `SC-EE-014` asks it, and
+`NEED-EE-006` names the temporal sequence and `SC-EE-015` asks it. No need
+states a number or selects a shaping or synchronization mechanism: Phase 5
+derives the requirements, concrete end-to-end delay, variation, age and
+clock-offset limits with explicit time-domain bindings, and the
+command-detection, invalid-command rejection and stop-response behavior
+preserving INC-EE-001 (`REQ-EE-007` to `REQ-EE-009`, after `REQ-MW-006`,
+`REQ-DRIVING-028` and `REQ-DRIVING-039`), and Phases 6 to 8 decide the
+mechanisms.
+
+`tests/test_ee_network_timing_needs_requirements.py` pins the needs, their
+holders and sources, the planned reviews and their scenarios, the two table
+views, and the wording a need may not use. The Phase 4 gates check that each
+need has a statement, a stakeholder, a source, a rationale and a planned review.
+Review judges whether the needs are the right ones.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -338,13 +396,13 @@ obligation, not the phase number alone. Phase 3, the capability
 classification, records no feature-model delta, and review judges it: its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review. The owner decided on 2026-11-30 to start
-`INC-EE-002` and frame it; Phase 3 is proposed in this slice, and Phase 4
+`INC-EE-002` and frame it; Phase 4 is proposed in this slice, and Phase 5
 onward and any testbed readiness probe wait for a further decision of the
-owner. The next model obligation is **Phase 4**, stakeholder needs: deriving
-native `StakeholderNeedCandidate` usages from the Phase 1 concerns, held by
-the parties each need serves, with source, rationale and planned validation
-reviews (`ValidationPlanningScenario`) tied to the Phase 2 scenarios
-(`SC-EE-008` to `SC-EE-012`).
+owner. The next model obligation is **Phase 5**, requirements: deriving at
+most ten verifiable design-input requirements (`REQ-EE-011` onward) from the
+Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`) and from the
+`INC-EE-001` command-path properties, with explicit time-domain bindings,
+verification methods and success criteria.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
@@ -358,10 +416,12 @@ scripts/smoke_test.py` and `python -m pytest
 tests/test_ee_network_timing_framing.py
 tests/test_ee_network_timing_operational_context.py
 tests/test_ee_network_timing_capability_classification.py
+tests/test_ee_network_timing_needs_requirements.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
 Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
-The framing, operational context and operational story views and their
-published diagrams come from that Syside run.
+The framing, operational context, operational story, stakeholder needs and
+planned validation review views and their published diagrams come from that
+Syside run.
