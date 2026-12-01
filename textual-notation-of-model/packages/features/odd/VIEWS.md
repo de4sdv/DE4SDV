@@ -37,7 +37,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the r
 - **Viewpoint:** `selectedODDNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
 - **Concern:** `oddMonitoringNeedsConcern`
-- **Exposes:** `needEngagementGatedToDeclaredHighwayEnvelope`, `needBoundedExitOnOperatingEnvelopeDeparture`, `needFailClosedHandlingOnUnobservedConditions`, `needOccupantNotificationOfEnvelopeStateAndCause`, `needStableEligibilityRecoveryAfterEnvelopeReturn`, `needRunsIdentifyProjectedODDAndMonitorConfiguration`
+- **Exposes:** `needEngagementPermittedInsideDeclaredEnvelope`, `needEngagementWithheldOutsideDeclaredEnvelope`, `needBoundedExitOnOperatingEnvelopeDeparture`, `needEngagementWithheldOnUnobservedConditions`, `needBoundedFailClosedExitOnUnobservedConditions`, `needOccupantNotificationOfEnvelopeStateAndCause`, `needStableEligibilityRecoveryAfterEnvelopeReturn`, `needExplicitDriverRequestForReEngagementAfterExit`, `needIndependentEmergencyBrakingUnaltered`, `needMonitorIdentifiesProjectedODDAndConfigurationPerRun`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 
@@ -51,7 +51,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the r
 - **Viewpoint:** `selectedODDNeedValidationViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
 - **View type:** `TVD::TableView`
 - **Concern:** `oddMonitoringNeedsConcern`
-- **Exposes:** `engagementGatingValidationPlan`, `envelopeExitValidationPlan`, `failClosedObservationLossValidationPlan`, `occupantNotificationValidationPlan`, `eligibilityRecoveryValidationPlan`, `oddRunIdentityValidationPlan`
+- **Exposes:** `engagementPermissionValidationPlan`, `engagementWithholdingValidationPlan`, `envelopeExitValidationPlan`, `failClosedWithholdingValidationPlan`, `failClosedExitValidationPlan`, `occupantNotificationValidationPlan`, `eligibilityRecoveryValidationPlan`, `manualReEngagementValidationPlan`, `emergencyBrakingIndependenceValidationPlan`, `oddRunIdentityValidationPlan`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
 

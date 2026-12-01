@@ -28,9 +28,9 @@ claim exists either.
   the Phase 3 empty feature-model delta and open scope decisions under ADR
   0014, ADR 0023 and ADR 0026.
 - [SysML stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
-  `DE4SDV_ODDMonitoringNeedsRequirements`, holding Phase 4 stakeholder needs
-  (`NEED-ODD-001` to `NEED-ODD-006`), planned reviews (`SC-ODD-007` to
-  `SC-ODD-012`) and table views.
+  `DE4SDV_ODDMonitoringNeedsRequirements`, holding ten singular Phase 4
+  stakeholder needs (`NEED-ODD-001` to `NEED-ODD-010`), planned reviews
+  (`SC-ODD-007` to `SC-ODD-016`) and table views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -266,49 +266,62 @@ judges the classification.
 ## Stakeholder needs (Phase 4)
 
 The [stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
-state what the parties of the Phase 1 concerns expect of the runtime ODD
-monitor. Each need is held by the parties the monitor serves and leads its
-source with the Phase 1 concern it comes from. Each need carries one planned
-stakeholder review on its Phase 2 scenarios, run by the roles that check the
-answer.
+state ten singular expectations of the runtime ODD monitor. Each need is held
+by the parties the monitor serves and leads its source with the Phase 1
+concern it comes from. Each need carries one planned stakeholder review on its
+Phase 2 scenarios, run by the roles that check the answer.
 
-- `NEED-ODD-001` (`needEngagementGatedToDeclaredHighwayEnvelope`): permit
-  highway assistance engagement upon driver request when declared corridor and
-  operating conditions hold, and withhold engagement outside that envelope.
-  Vehicle occupants and road users. Reviewed by `SC-ODD-007` on `SC-ODD-001`
-  and `SC-ODD-002`.
-- `NEED-ODD-002` (`needBoundedExitOnOperatingEnvelopeDeparture`): initiate a
-  bounded exit transition of active highway assistance whenever a declared
-  condition leaves the envelope without altering independent emergency braking.
-  Vehicle occupants and road users. Reviewed by `SC-ODD-008` on `SC-ODD-003`
-  and `SC-ODD-004`.
-- `NEED-ODD-003` (`needFailClosedHandlingOnUnobservedConditions`): withhold
-  requested engagement and initiate bounded fail-closed exit whenever required
-  operating-condition or perception-health observations become stale or
-  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-009` on
+- `NEED-ODD-001` (`needEngagementPermittedInsideDeclaredEnvelope`): permit
+  highway assistance engagement upon a driver request when each declared
+  corridor, operating and observation-validity condition holds. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-007` on `SC-ODD-001`.
+- `NEED-ODD-002` (`needEngagementWithheldOutsideDeclaredEnvelope`): withhold
+  highway assistance engagement upon a driver request when a declared highway
+  corridor or operating condition lies outside the envelope. Vehicle occupants
+  and road users. Reviewed by `SC-ODD-008` on `SC-ODD-002`.
+- `NEED-ODD-003` (`needBoundedExitOnOperatingEnvelopeDeparture`): initiate a
+  bounded exit transition of active highway assistance when a declared highway
+  corridor or operating condition leaves the envelope. Vehicle occupants and
+  road users. Reviewed by `SC-ODD-009` on `SC-ODD-003` and `SC-ODD-004`.
+- `NEED-ODD-004` (`needEngagementWithheldOnUnobservedConditions`): withhold
+  highway assistance engagement upon a driver request when a required
+  operating-condition or perception-health observation is stale or
+  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-010` on
   `SC-ODD-005`.
-- `NEED-ODD-004` (`needOccupantNotificationOfEnvelopeStateAndCause`): report
+- `NEED-ODD-005` (`needBoundedFailClosedExitOnUnobservedConditions`): initiate
+  a bounded fail-closed exit of active highway assistance when a required
+  operating-condition or perception-health observation becomes stale or
+  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-011` on
+  `SC-ODD-005`.
+- `NEED-ODD-006` (`needOccupantNotificationOfEnvelopeStateAndCause`): publish
   declared envelope availability, engagement inhibition cause and runtime exit
-  cause for driver presentation separately from collision warnings. Vehicle
-  occupants. Reviewed by `SC-ODD-010` on `SC-ODD-001` to `SC-ODD-006`.
-- `NEED-ODD-005` (`needStableEligibilityRecoveryAfterEnvelopeReturn`): restore
-  assistance eligibility only after declared conditions hold with valid
-  observations across a stable recovery window, requiring a driver request.
-  Vehicle occupants and road users. Reviewed by `SC-ODD-011` on `SC-ODD-006`.
-- `NEED-ODD-006` (`needRunsIdentifyProjectedODDAndMonitorConfiguration`): each
-  run identifies the projected ODD specification, monitor ruleset configuration
-  and revision that ran, binding verdicts to the active configuration.
-  Product-line engineers and verification engineers. Reviewed by `SC-ODD-012` on
-  `SC-ODD-001` to `SC-ODD-006`.
+  cause distinctly from collision warnings. Vehicle occupants. Reviewed by
+  `SC-ODD-012` on `SC-ODD-001` to `SC-ODD-006`.
+- `NEED-ODD-007` (`needStableEligibilityRecoveryAfterEnvelopeReturn`): restore
+  assistance eligibility after exit or observation loss only after declared
+  conditions hold continuously across a bounded recovery interval. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-013` on `SC-ODD-006`.
+- `NEED-ODD-008` (`needExplicitDriverRequestForReEngagementAfterExit`):
+  require a new driver activation request before permitting highway assistance
+  re-engagement after an envelope departure or observation loss. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-014` on `SC-ODD-006`.
+- `NEED-ODD-009` (`needIndependentEmergencyBrakingUnaltered`): leave
+  independent emergency braking unaltered across highway operation. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-015` on `SC-ODD-001` to
+  `SC-ODD-006`.
+- `NEED-ODD-010` (`needMonitorIdentifiesProjectedODDAndConfigurationPerRun`):
+  identify on each run the active projected ODD specification, monitor ruleset
+  configuration and revision. Product-line engineers and verification
+  engineers. Reviewed by `SC-ODD-016` on `SC-ODD-001` to `SC-ODD-006`.
 
 Five Phase 1 concerns stay reviewer questions rather than separate needs.
 `oddOperationalStateConcern` and `oddMonitorRealizationStructureConcern` attach
-to `NEED-ODD-001` (`SC-ODD-007`), and
-`oddScoreMonitorAndNotificationPathConcern` attaches to `NEED-ODD-002`
-(`SC-ODD-008`). `oddFailClosedMonitorStateConcern` attaches to `NEED-ODD-003`
-(`SC-ODD-009`) and `NEED-ODD-005` (`SC-ODD-011`), while
-`oddBoundaryObservationExchangeConcern` attaches to `NEED-ODD-004`
-(`SC-ODD-010`).
+to `NEED-ODD-001` (`SC-ODD-007`). `oddScoreMonitorAndNotificationPathConcern`
+attaches to `NEED-ODD-003` (`SC-ODD-009`) and `NEED-ODD-009` (`SC-ODD-015`).
+`oddFailClosedMonitorStateConcern` attaches to `NEED-ODD-004` (`SC-ODD-010`),
+`NEED-ODD-005` (`SC-ODD-011`) and `NEED-ODD-007` (`SC-ODD-013`).
+`oddBoundaryObservationExchangeConcern` attaches to `NEED-ODD-006`
+(`SC-ODD-012`).
 
 No need states numeric thresholds, deadlines or realization components. Phase 5
 derives verifiable requirements, numeric ODD bounds, timing limits and

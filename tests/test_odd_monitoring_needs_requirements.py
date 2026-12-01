@@ -1,11 +1,12 @@
 """Content pins for the ODD monitoring stakeholder needs (INC-ODD-001, Phase 4).
 
-Each need is held by the parties the runtime ODD compliance monitor serves,
-leads its source with the Phase 1 concern it derives from, and has one planned
-stakeholder review on the Phase 2 use cases it covers. The five
-reviewer-question concerns stay on the reviews and in their parent needs'
-sources and rationales. These tests read SysML and Markdown text; semantic
-validation belongs to licensed Syside.
+Each need follows the strict NRM / GtWR v4 stakeholder-need pattern, states one
+singular expectation without purpose clauses or bare acronyms, is held by the
+parties the runtime ODD compliance monitor serves, leads its source with the
+Phase 1 concern it derives from, and has one planned stakeholder review on the
+Phase 2 use cases it covers. The five reviewer-question concerns stay on the
+reviews and in their parent needs' sources and rationales. These tests read
+SysML and Markdown text; semantic validation belongs to licensed Syside.
 """
 
 from __future__ import annotations
@@ -37,35 +38,64 @@ SYSTEM_OF_INTEREST = f"{FRAMING_PACKAGE}::oddComplianceMonitorSystem"
 INCREMENT = "INC-ODD-001"
 GUIDE_MODEL_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml"
 
+ALL_SIX_USE_CASES = (
+    "driveWithinDeclaredHighwayEnvelope",
+    "inhibitEngagementOutsideHighwayEnvelope",
+    "exitEnvelopeOnWeatherOrIlluminationChange",
+    "exitEnvelopeOnSpeedOrZoneBoundary",
+    "failClosedOnUnavailableOrStaleObservations",
+    "recoverEligibilityAfterReturnInsideEnvelope",
+)
+
 #: need -> (short name, declared stakeholder roles, Phase 1 concern leading source)
 NEEDS = {
-    "needEngagementGatedToDeclaredHighwayEnvelope": (
+    "needEngagementPermittedInsideDeclaredEnvelope": (
         "NEED-ODD-001",
         {"VehicleOccupant", "RoadUser"},
         "oddHighwayAvailabilityConcern",
     ),
-    "needBoundedExitOnOperatingEnvelopeDeparture": (
+    "needEngagementWithheldOutsideDeclaredEnvelope": (
         "NEED-ODD-002",
         {"VehicleOccupant", "RoadUser"},
         "oddHighwayAvailabilityConcern",
     ),
-    "needFailClosedHandlingOnUnobservedConditions": (
+    "needBoundedExitOnOperatingEnvelopeDeparture": (
         "NEED-ODD-003",
         {"VehicleOccupant", "RoadUser"},
         "oddHighwayAvailabilityConcern",
     ),
-    "needOccupantNotificationOfEnvelopeStateAndCause": (
+    "needEngagementWithheldOnUnobservedConditions": (
         "NEED-ODD-004",
-        {"VehicleOccupant"},
+        {"VehicleOccupant", "RoadUser"},
         "oddHighwayAvailabilityConcern",
     ),
-    "needStableEligibilityRecoveryAfterEnvelopeReturn": (
+    "needBoundedFailClosedExitOnUnobservedConditions": (
         "NEED-ODD-005",
         {"VehicleOccupant", "RoadUser"},
         "oddHighwayAvailabilityConcern",
     ),
-    "needRunsIdentifyProjectedODDAndMonitorConfiguration": (
+    "needOccupantNotificationOfEnvelopeStateAndCause": (
         "NEED-ODD-006",
+        {"VehicleOccupant"},
+        "oddHighwayAvailabilityConcern",
+    ),
+    "needStableEligibilityRecoveryAfterEnvelopeReturn": (
+        "NEED-ODD-007",
+        {"VehicleOccupant", "RoadUser"},
+        "oddHighwayAvailabilityConcern",
+    ),
+    "needExplicitDriverRequestForReEngagementAfterExit": (
+        "NEED-ODD-008",
+        {"VehicleOccupant", "RoadUser"},
+        "oddHighwayAvailabilityConcern",
+    ),
+    "needIndependentEmergencyBrakingUnaltered": (
+        "NEED-ODD-009",
+        {"VehicleOccupant", "RoadUser"},
+        "oddHighwayAvailabilityConcern",
+    ),
+    "needMonitorIdentifiesProjectedODDAndConfigurationPerRun": (
+        "NEED-ODD-010",
         {"ProductLineEngineer", "VerificationEngineer"},
         "oddVerdictAndProjectionAssuranceConcern",
     ),
@@ -73,49 +103,55 @@ NEEDS = {
 
 #: need -> (short name of planned review, plan usage name, Phase 2 use cases)
 VALIDATION = {
-    "needEngagementGatedToDeclaredHighwayEnvelope": (
+    "needEngagementPermittedInsideDeclaredEnvelope": (
         "SC-ODD-007",
-        "engagementGatingValidationPlan",
-        ("driveWithinDeclaredHighwayEnvelope", "inhibitEngagementOutsideHighwayEnvelope"),
+        "engagementPermissionValidationPlan",
+        ("driveWithinDeclaredHighwayEnvelope",),
+    ),
+    "needEngagementWithheldOutsideDeclaredEnvelope": (
+        "SC-ODD-008",
+        "engagementWithholdingValidationPlan",
+        ("inhibitEngagementOutsideHighwayEnvelope",),
     ),
     "needBoundedExitOnOperatingEnvelopeDeparture": (
-        "SC-ODD-008",
+        "SC-ODD-009",
         "envelopeExitValidationPlan",
         ("exitEnvelopeOnWeatherOrIlluminationChange", "exitEnvelopeOnSpeedOrZoneBoundary"),
     ),
-    "needFailClosedHandlingOnUnobservedConditions": (
-        "SC-ODD-009",
-        "failClosedObservationLossValidationPlan",
+    "needEngagementWithheldOnUnobservedConditions": (
+        "SC-ODD-010",
+        "failClosedWithholdingValidationPlan",
+        ("failClosedOnUnavailableOrStaleObservations",),
+    ),
+    "needBoundedFailClosedExitOnUnobservedConditions": (
+        "SC-ODD-011",
+        "failClosedExitValidationPlan",
         ("failClosedOnUnavailableOrStaleObservations",),
     ),
     "needOccupantNotificationOfEnvelopeStateAndCause": (
-        "SC-ODD-010",
+        "SC-ODD-012",
         "occupantNotificationValidationPlan",
-        (
-            "driveWithinDeclaredHighwayEnvelope",
-            "inhibitEngagementOutsideHighwayEnvelope",
-            "exitEnvelopeOnWeatherOrIlluminationChange",
-            "exitEnvelopeOnSpeedOrZoneBoundary",
-            "failClosedOnUnavailableOrStaleObservations",
-            "recoverEligibilityAfterReturnInsideEnvelope",
-        ),
+        ALL_SIX_USE_CASES,
     ),
     "needStableEligibilityRecoveryAfterEnvelopeReturn": (
-        "SC-ODD-011",
+        "SC-ODD-013",
         "eligibilityRecoveryValidationPlan",
         ("recoverEligibilityAfterReturnInsideEnvelope",),
     ),
-    "needRunsIdentifyProjectedODDAndMonitorConfiguration": (
-        "SC-ODD-012",
+    "needExplicitDriverRequestForReEngagementAfterExit": (
+        "SC-ODD-014",
+        "manualReEngagementValidationPlan",
+        ("recoverEligibilityAfterReturnInsideEnvelope",),
+    ),
+    "needIndependentEmergencyBrakingUnaltered": (
+        "SC-ODD-015",
+        "emergencyBrakingIndependenceValidationPlan",
+        ALL_SIX_USE_CASES,
+    ),
+    "needMonitorIdentifiesProjectedODDAndConfigurationPerRun": (
+        "SC-ODD-016",
         "oddRunIdentityValidationPlan",
-        (
-            "driveWithinDeclaredHighwayEnvelope",
-            "inhibitEngagementOutsideHighwayEnvelope",
-            "exitEnvelopeOnWeatherOrIlluminationChange",
-            "exitEnvelopeOnSpeedOrZoneBoundary",
-            "failClosedOnUnavailableOrStaleObservations",
-            "recoverEligibilityAfterReturnInsideEnvelope",
-        ),
+        ALL_SIX_USE_CASES,
     ),
 }
 
@@ -144,7 +180,7 @@ PHASE1_CONCERNS = {
 REVIEWED_CONCERNS = {
     "oddOperationalStateConcern": [
         (
-            "needEngagementGatedToDeclaredHighwayEnvelope",
+            "needEngagementPermittedInsideDeclaredEnvelope",
             "Can systems engineers and safety experts confirm",
             "which operational states govern highway operation across roadway, lane markings, zone, weather, "
             "visibility, illumination and speed?",
@@ -152,7 +188,7 @@ REVIEWED_CONCERNS = {
     ],
     "oddMonitorRealizationStructureConcern": [
         (
-            "needEngagementGatedToDeclaredHighwayEnvelope",
+            "needEngagementPermittedInsideDeclaredEnvelope",
             "Can system architects and product-line engineers identify",
             "which physical and software elements realize the monitor on the reused INC-DRIVING-002 configuration?",
         ),
@@ -163,12 +199,25 @@ REVIEWED_CONCERNS = {
             "Can system architects and systems engineers identify",
             "which physical roles exchange COD observations, engagement gates and fallback triggers over Eclipse S-CORE?",
         ),
+        (
+            "needIndependentEmergencyBrakingUnaltered",
+            "Can system architects and systems engineers confirm",
+            "that the Eclipse S-CORE monitoring and notification path leaves the protected AEBS path unaltered "
+            "(oddAEBSModificationOutOfScope, gapODDFallbackMechanismOpen)?",
+        ),
     ],
     "oddFailClosedMonitorStateConcern": [
         (
-            "needFailClosedHandlingOnUnobservedConditions",
+            "needEngagementWithheldOnUnobservedConditions",
+            "Can safety experts and systems engineers confirm",
+            "how pre-activation gating depends on the platform-independent unknown fail-closed monitor state "
+            "(gapODDCameraPathLossCarryover)?",
+        ),
+        (
+            "needBoundedFailClosedExitOnUnobservedConditions",
             "Can safety experts and systems engineers inspect",
-            "the fail-closed monitor states independent of the realizing platform?",
+            "the platform-independent fail-closed monitor states across freshness supervision and exit triggering "
+            "(gapODDCameraPathLossCarryover, gapODDFallbackMechanismOpen)?",
         ),
         (
             "needStableEligibilityRecoveryAfterEnvelopeReturn",
@@ -213,15 +262,20 @@ REVIEWERS = {
         "system architects",
         "product-line engineers",
     },
-    "SC-ODD-008": {"verification engineers", "safety experts", "system architects", "systems engineers"},
-    "SC-ODD-009": {"verification engineers", "safety experts", "systems engineers"},
-    "SC-ODD-010": {"verification engineers", "systems engineers", "safety experts"},
+    "SC-ODD-008": {"verification engineers", "systems engineers"},
+    "SC-ODD-009": {"verification engineers", "safety experts", "system architects", "systems engineers"},
+    "SC-ODD-010": {"verification engineers", "safety experts", "systems engineers"},
     "SC-ODD-011": {"verification engineers", "safety experts", "systems engineers"},
-    "SC-ODD-012": {"product-line engineers", "verification engineers"},
+    "SC-ODD-012": {"verification engineers", "systems engineers", "safety experts"},
+    "SC-ODD-013": {"verification engineers", "safety experts", "systems engineers"},
+    "SC-ODD-014": {"verification engineers", "safety experts"},
+    "SC-ODD-015": {"verification engineers", "safety experts", "system architects", "systems engineers"},
+    "SC-ODD-016": {"product-line engineers", "verification engineers"},
 }
 NOT_CHECKERS = {"vehicle occupants", "road users"}
 
-#: GtWR v4 & method wording guards for stakeholder need statements
+#: Strict NRM / GtWR v4 guards for stakeholder need statements (R1, R7-R10, R16-R21, R24, R32, R37)
+NEED_PATTERN = re.compile(r"^The .+ need the runtime Operational Design Domain monitor to [a-z]+ ")
 VAGUE_STATEMENT_WORDS = re.compile(
     r"(?i)\b(?:imminent\w*|defined (?:\w+ )?conditions?|appropriate\w*|adequate\w*|sufficient\w*|timely|"
     r"promptly|quickly|as soon as possible|if necessary|where possible|reasonabl\w+|relevant|"
@@ -234,6 +288,8 @@ GTWR_PRONOUNS = re.compile(
 GTWR_UNIVERSAL = re.compile(r"(?i)\b(?:both|all|any)\b")
 GTWR_SUPERFLUOUS_INF = re.compile(r"(?i)\b(?:be able to|be capable of|enable\w*|allow\w*)\b")
 GTWR_OBLIQUE = re.compile(r"(?i)(?<![a-z0-9²°])/(?![a-z0-9²°])|\b(?!m/s\b|km/h\b)[a-z]+/[a-z]+\b")
+GTWR_PURPOSE = re.compile(r"(?i)\b(?:so that|in order to|for driver presentation)\b")
+GTWR_ACRONYM = re.compile(r"\b[A-Z]{2,}\b")
 ANTI_CHEATING = re.compile(r"(?i)\b(?:autopilot|replay\w*|overlay\w*|recording|recorded|acts? instead|stands? in)\b")
 NUMBER_WITH_UNIT = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:ms|us|ns|s|m|km/h|mph|m/s|m/s2|m/s²|g|Hz|Mbps|Gbps|%|px|mm|°|bytes?)(?![\w/])"
@@ -297,7 +353,7 @@ def _concern_holders(concern_name: str) -> set[str]:
     return set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", body))
 
 
-def test_phase_four_needs_structure_holders_and_gtwr_rules() -> None:
+def test_phase_four_needs_structure_holders_and_strict_nrm_gtwr_rules() -> None:
     raw = _raw()
     code = _code()
     assert len(re.findall(rf"^package {PACKAGE} \{{", raw, re.M)) == 1
@@ -320,6 +376,7 @@ def test_phase_four_needs_structure_holders_and_gtwr_rules() -> None:
         )
 
         stmt = _statement(body)
+        assert NEED_PATTERN.match(stmt), f"{short_id}: must match R1 need pattern: {stmt}"
         assert len(stmt.split()) <= 60, (short_id, len(stmt.split()))
         assert " shall " not in f" {stmt.lower()} ", f"{short_id}: needs must not use 'shall'"
         assert not re.search(r"\b(?:not|n't)\b", stmt.lower()), f"{short_id}: negative wording in need statement"
@@ -327,6 +384,8 @@ def test_phase_four_needs_structure_holders_and_gtwr_rules() -> None:
         assert not GTWR_UNIVERSAL.findall(stmt), f"{short_id}: universal word: {GTWR_UNIVERSAL.findall(stmt)}"
         assert not GTWR_SUPERFLUOUS_INF.findall(stmt), f"{short_id}: superfluous infinitive"
         assert not GTWR_OBLIQUE.findall(stmt), f"{short_id}: oblique slash in statement"
+        assert not GTWR_PURPOSE.findall(stmt), f"{short_id}: R20 purpose clause in statement"
+        assert not GTWR_ACRONYM.findall(stmt), f"{short_id}: R37 bare acronym in statement: {GTWR_ACRONYM.findall(stmt)}"
         assert not VAGUE_STATEMENT_WORDS.findall(stmt), f"{short_id}: vague wording: {VAGUE_STATEMENT_WORDS.findall(stmt)}"
         assert not ANTI_CHEATING.findall(stmt), f"{short_id}: anti-cheating wording in statement"
         assert not PLATFORM_IN_STATEMENT.findall(stmt), f"{short_id}: platform/product token in statement"
@@ -449,7 +508,7 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     # Global uniqueness of package-level declarations
     kinds = r"(?:requirement|part|connection|dependency|concern|view)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", code))
-    assert len(declared) >= 35
+    assert len(declared) >= 55
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
