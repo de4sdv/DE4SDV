@@ -73,33 +73,38 @@ informs in DE4SDV and what it does not support.
   machine with fail-closed behavior on unknown or stale inputs.
 - Magnus Gyllenhammar et al. (2020), *Towards an Operational Design Domain That
   Supports the Safety Argumentation of an Automated Driving System*, ERTS 2020
-  / [HAL hal-02456077](https://hal.science/hal-02456077), and Gereon Weiss,
-  Marc Zeller, Hannes Schoenhaar, Christian Drabek and Andreas Kreutz (2024),
-  *Approach for Argumenting Safety on Basis of an Operational Design Domain*,
-  IEEE/ACM CAIN 2024 /
+  / [HAL hal-02456077](https://hal.science/hal-02456077). Informs: declaring an
+  observability source and exit-handling strategy per operating condition, and
+  separating external operating conditions from internal health preconditions.
+- Gereon Weiss, Marc Zeller, Hannes Schoenhaar, Christian Drabek and Andreas
+  Kreutz (2024), *Approach for Argumenting Safety on Basis of an Operational
+  Design Domain*, IEEE/ACM CAIN 2024 /
   [Fraunhofer Publica](https://www.publica.fraunhofer.de/entities/publication/585aa5be-c408-410a-8bf8-d567ea37ae49).
-  Informs: declaring observability source and exit-handling strategy per
-  operating condition, and distinguishing external operating conditions from
-  internal health preconditions.
+  Informs: structuring modular operating conditions as a reusable product-line
+  engineering axis.
 - Chaitanya Shinde, Hadi Hajieghrary and Miguel Hurtado (2026), *From
   Operational Design Domain to Action: A Systematic Behavioral Taxonomy for
-  Autonomous Driving*, [arXiv:2608.08941](https://arxiv.org/abs/2608.08941),
-  and Maike Scholtes et al. (2021), *6-Layer Model for a Structured Description
-  and Categorization of Urban Traffic and Environment*, IEEE Access 2021 /
-  [arXiv:2012.06319](https://arxiv.org/abs/2012.06319). Informs: combining ODD
-  bounds with behavioral scenarios to derive nominal in-ODD, pre-activation
-  inhibition and runtime boundary-exit test families.
+  Autonomous Driving*, [arXiv:2608.08941](https://arxiv.org/abs/2608.08941).
+  Informs: pairing ODD bounds with behavioral scenarios to derive in-ODD,
+  pre-activation inhibition and boundary-exit test families.
+- Maike Scholtes et al. (2021), *6-Layer Model for a Structured Description and
+  Categorization of Urban Traffic and Environment*, IEEE Access 2021 /
+  [arXiv:2012.06319](https://arxiv.org/abs/2012.06319). Informs: structured
+  layering of scenery, environment and dynamic traffic elements in highway
+  scenarios.
 - Philip Koopman and Frank Fratrik (2019), *How Many Operational Design
   Domains, Objects, and Events?*, SafeAI@AAAI 2019 /
-  [CEUR-WS Vol-2301 paper 6](https://ceur-ws.org/Vol-2301/paper_6.pdf), and
-  Morayo Adedjouma et al. (2024), *Defining Operational Design Domain for
+  [CEUR-WS Vol-2301 paper 6](https://ceur-ws.org/Vol-2301/paper_6.pdf).
+  Informs: making edge-case physical environment assumptions explicit instead
+  of leaving them implicit.
+- Morayo Adedjouma et al. (2024), *Defining Operational Design Domain for
   Autonomous Systems: A Domain-Agnostic and Risk-Based Approach*, IEEE SoSE
   2024 / [HAL hal-04613329](https://hal.science/hal-04613329). Informs:
-  bounding the target physical operational space explicitly rather than leaving
-  environment assumptions implicit.
+  scoping, initializing and consolidating ODD boundaries with explicit
+  rationale.
 
 ## Upstream contact
 
 DE4SDV has contacted no standards body, paper author or upstream software
-maintainer about `INC-ODD-001`. No endorsement, review or rights clearance by
-any external author or organization is asserted.
+maintainer about `INC-ODD-001`. DE4SDV asserts no endorsement, review or rights
+clearance by any external author or organization.
