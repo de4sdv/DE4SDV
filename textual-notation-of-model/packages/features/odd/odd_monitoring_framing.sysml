@@ -1,11 +1,11 @@
 /*
- * DE4SDV Operational Design Domain (ODD) monitoring: Phase 0 framing only.
- * One increment spans framing, realization and closed-loop verification of a
- * restrictive SysML v2 ODD specification and runtime ODD monitor.
- * The increment builds alongside the INC-DRIVING-002 camera-only
- * driver-assistance candidate and projects ASAM OpenODD 1.0.0 deterministically.
- * The framing asserts no implementation, no runtime result, no product-line
- * admission and no compliance.
+ * DE4SDV Operational Design Domain (ODD) monitoring: Phase 0 framing and
+ * Phase 1 concerns only. One increment spans framing, realization and
+ * closed-loop verification of a restrictive SysML v2 ODD specification and
+ * runtime ODD monitor. The increment builds alongside the INC-DRIVING-002
+ * camera-only driver-assistance candidate and projects ASAM OpenODD 1.0.0
+ * deterministically. The framing asserts no implementation, no runtime result,
+ * no product-line admission and no compliance.
  */
 package DE4SDV_ODDMonitoringFraming {
   private import DE4SDV_MethodContext::*;
@@ -15,6 +15,7 @@ package DE4SDV_ODDMonitoringFraming {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_DriverAssistanceFraming::driverAssistanceBaselineDecision;
   private import DE4SDV_DriverAssistanceFraming::gapDeclaredOperatingConditions;
+  private import SAF_Viewpoints::*;
   private import Views::*;
 
   part def ODDMonitoringIncrement :> EngineeringIncrement;
@@ -31,11 +32,11 @@ package DE4SDV_ODDMonitoringFraming {
      * European divided multi-lane highway corridor. That corridor has
      * right-hand traffic, at least two lanes per direction, clear lane
      * markings, no junctions, no vulnerable road users and a geofenced
-     * authorized zone. Later phases and any bench readiness probe wait for a
+     * authorized zone. Phase 2 onward and any bench readiness probe wait for a
      * further decision of the owner. This framing changes neither
      * INC-DRIVING-002 records, protected AEBS behavior, the platform stack nor
      * the governed product-line scope. All phases retain this identity. This
-     * package holds Phase 0 only.
+     * package holds Phase 0 and the Phase 1 concerns.
      */
   }
 
@@ -422,9 +423,160 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
+  /* Phase 1: one concern per question of the in-scope items, held by the
+   * parties whose interest it states, not only by the roles that check the
+   * answer. Each is typed by the SAF concern that asks its question and names
+   * the view of a later phase that answers it; that is the viewpoint selection
+   * of this phase. The framing viewpoint frames all of them, and a view of a
+   * later phase that answers a concern frames it as well. */
+  concern oddHighwayAvailabilityConcern : OperationalCapabilityConcern {
+    doc /*
+     * oddSpecificationInScope and oddRuntimeMonitorInScope, operational part.
+     * Vehicle occupants and road users need automated highway driving
+     * assistance to engage only inside its declared highway corridor and
+     * operating conditions. They also need the vehicle to withdraw assistance
+     * predictably when conditions leave that envelope or observations stop,
+     * and to inform the occupant why. This concern states what they expect,
+     * not how well the system meets it. No on-road, safety, SOTIF or
+     * product-line admission claim follows from it. Answered by the
+     * operational story of phase 2.
+     */
+    subject;
+    stakeholder occupant : VehicleOccupant;
+    stakeholder roadUser : RoadUser;
+  }
+
+  concern oddOperationalStateConcern : OperationalStateConcern {
+    doc /*
+     * oddSpecificationInScope, operational states part. Systems engineers and
+     * safety experts need to see which operational states govern highway
+     * operation across roadway, lane markings, zone, weather, visibility,
+     * illumination and speed. They need to see which operational processes
+     * each state allows, such as engagement, nominal highway assistance or
+     * bounded exit transition. They also need to see which operational states
+     * follow an operating-condition change. Numeric bounds stay open for phase
+     * 5 (gapODDNumericBoundsAndDeadlinesOpen). Separating onboard observations
+     * from external world feeds stays open for phases 2 and 6 to 8
+     * (gapODDObservabilityOracleVsOnboard). No safety or SOTIF argument
+     * follows from it. Answered by the operational state view of phase 2.
+     */
+    subject;
+    stakeholder systemsEngineer : SystemsEngineer;
+    stakeholder safetyExpert : SafetyExpert;
+  }
+
+  concern oddFailClosedMonitorStateConcern : SystemStateConcern {
+    doc /*
+     * oddRuntimeMonitorInScope, mode and state part. Safety experts and
+     * systems engineers need to see the fail-closed compliance states of the
+     * runtime monitor, independent of the realizing platform. Those states
+     * span nominal compliance, boundary warning, exit and unknown fail-closed.
+     * They need to see which monitor functions depend on each state, covering
+     * engagement gating, stale-input handling, fallback triggering and
+     * recovery hysteresis. Exit deadlines, freshness limits and startup
+     * warm-up rules stay open for phase 5 (gapODDNumericBoundsAndDeadlinesOpen,
+     * gapODDCameraPathLossCarryover). Bounded fallback choice stays open for
+     * phases 5 to 8 (gapODDFallbackMechanismOpen). No safety or SOTIF argument
+     * follows from it. Answered by the system state view of phase 6.
+     */
+    subject;
+    stakeholder safetyExpert : SafetyExpert;
+    stakeholder systemsEngineer : SystemsEngineer;
+  }
+
+  concern oddBoundaryObservationExchangeConcern : SystemContextExchangeConcern {
+    doc /*
+     * oddRuntimeMonitorInScope and oddDriverNotificationInScope, exchange
+     * part. Systems engineers and safety experts need to see which external
+     * entities exchange operating-condition observations, health metadata,
+     * activation requests, fallback triggers and driver notifications. They
+     * need to see how onboard observable inputs stay distinct from external
+     * world-state feeds (gapODDObservabilityOracleVsOnboard). They also need
+     * to see how driver ODD notifications stay distinct from collision
+     * warnings (gapODDHmiPresentationBoundaryOpen). Response deadlines and
+     * bounded fallback behavior stay open for phases 5 to 8
+     * (gapODDNumericBoundsAndDeadlinesOpen, gapODDFallbackMechanismOpen). No
+     * on-road or safety claim follows from it. Answered by the system process
+     * of phase 6.
+     */
+    subject;
+    stakeholder systemsEngineer : SystemsEngineer;
+    stakeholder safetyExpert : SafetyExpert;
+  }
+
+  concern oddMonitorRealizationStructureConcern : PhysicalStructureConcern {
+    doc /*
+     * oddSpecificationInScope and oddRuntimeMonitorInScope, structure part.
+     * System architects and product-line engineers need to see which physical
+     * and software elements realize the runtime ODD monitor
+     * (asmODDBuildsOnDrivingBaseline). They need to see each element's role on
+     * the reused INC-DRIVING-002 configuration and which element loads the
+     * projected ruleset (gapODDOpenODDProjectionContractOpen). System 2
+     * projection scripts and simulation enablers stay outside this System 1
+     * structure. Multi-member ODD variability and governed product-line scope
+     * admission stay outside this increment (gapODDProductLineAdmissionOpen).
+     * No hardware sensor or on-road claim follows from it. Answered by the
+     * physical structure definition of phase 8.
+     */
+    subject;
+    stakeholder systemArchitect : SystemArchitect;
+    stakeholder productLineEngineer : ProductLineEngineer;
+  }
+
+  concern oddScoreMonitorAndNotificationPathConcern : PhysicalInternalExchangeConcern {
+    doc /*
+     * oddRuntimeMonitorInScope and oddDriverNotificationInScope, path part.
+     * System architects and systems engineers need to see which physical roles
+     * exchange COD observations, engagement gates and fallback triggers over
+     * Eclipse S-CORE. They need to see how ODD state, inhibition reason and
+     * exit cause reach the AAOS SDV guest beside the INC-DRIVING-002
+     * candidate. That path must keep ODD notifications separate from the
+     * independent AEBS collision warning (gapODDHmiPresentationBoundaryOpen)
+     * and keep the protected AEBS path unaltered. Bounded fallback selection
+     * and world-feed boundary handling stay open for phases 5 to 8
+     * (gapODDFallbackMechanismOpen, gapODDObservabilityOracleVsOnboard). No
+     * hardware sensor or on-road claim follows from it. Answered by the view
+     * of the claimed path in phase 8.
+     */
+    subject;
+    stakeholder systemArchitect : SystemArchitect;
+    stakeholder systemsEngineer : SystemsEngineer;
+  }
+
+  concern oddVerdictAndProjectionAssuranceConcern : ArgumentationAssuranceConcern {
+    doc /*
+     * oddVerdictEvidenceInScope and oddProjectionInScope. Product-line
+     * engineers and verification engineers need the lifecycle decision to rest
+     * on a measured pass or fail verdict for each requirement. Those verdicts
+     * must cover in-ODD, inhibition, exit, sensor-loss and recovery scenarios
+     * in highway simulation. Each verdict must bind to the SysML-projected
+     * ASAM OpenODD 1.0.0 artifact, monitor ruleset, scenario table, simulator
+     * build and commit revision (gapODDOpenODDProjectionContractOpen). No
+     * hand-edited parallel ODD copy may exist. Every measured result holds for
+     * simulated driving on Town06_Opt and one configuration only
+     * (asmODDSimulatedWorldStandsIn,
+     * asmODDDeclaredBoundsSufficientForIncrement). Startup camera-path image
+     * loss stays open for phase 5 criteria, the readiness probe and phase 10
+     * (gapODDCameraPathLossCarryover). A fail stays a recorded result, and no
+     * hardware sensor, on-road, safety, SOTIF or product-line admission claim
+     * follows (gapODDProductLineAdmissionOpen). Answered by the argumentation
+     * assurance view of phase 10.
+     */
+    subject;
+    stakeholder productLineEngineer : ProductLineEngineer;
+    stakeholder verificationEngineer : VerificationEngineer;
+  }
+
   view oddMonitoringFramingView {
     viewpoint oddMonitoringFramingViewpoint : IncrementFramingViewpoint {
       frame oddMonitoringBoundary;
+      frame oddHighwayAvailabilityConcern;
+      frame oddOperationalStateConcern;
+      frame oddFailClosedMonitorStateConcern;
+      frame oddBoundaryObservationExchangeConcern;
+      frame oddMonitorRealizationStructureConcern;
+      frame oddScoreMonitorAndNotificationPathConcern;
+      frame oddVerdictAndProjectionAssuranceConcern;
     }
     expose ODDMonitoringIncrement;
     expose oddMonitoringIncrement;
@@ -434,6 +586,13 @@ package DE4SDV_ODDMonitoringFraming {
     expose oddComplianceMonitorSystem;
     expose oddMonitoringScope;
     expose oddMonitoringBoundary;
+    expose oddHighwayAvailabilityConcern;
+    expose oddOperationalStateConcern;
+    expose oddFailClosedMonitorStateConcern;
+    expose oddBoundaryObservationExchangeConcern;
+    expose oddMonitorRealizationStructureConcern;
+    expose oddScoreMonitorAndNotificationPathConcern;
+    expose oddVerdictAndProjectionAssuranceConcern;
     expose oddSpecificationInScope;
     expose oddProjectionInScope;
     expose oddRuntimeMonitorInScope;

@@ -9,16 +9,16 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phase 0 framing, proposal.** No Phase 1 engineering concerns,
-operational context, architecture, implementation or simulation run exists in
-this slice. No hardware sensor, safety, SOTIF, compliance or product-line
-admission claim exists either.
+**Status: Phase 0 framing and Phase 1 concerns, proposal.** No operational
+context, architecture, implementation or simulation run exists in this slice.
+No hardware sensor, safety, SOTIF, compliance or product-line admission claim
+exists either.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
   `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
-  gaps and boundary concern.
+  gaps, boundary concern and Phase 1 concerns.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -79,6 +79,78 @@ loosen an ODD bound, deadline or scenario until the monitor meets it.
 | | Multi-member ODD product-line comparison (such as camera-only versus LiDAR-plus-camera envelopes) and governed product-line scope admission under ADR 0014; candidate for a later increment. |
 | | On-road vehicle operation, physical meteorological or perception sensor hardware calibration and hardware-in-the-loop timing characterization. |
 | | Any safety case, ASIL allocation or SOTIF release argument. Any ISO 26262, ISO 21448, ISO/PAS 8800, ISO 34503, ASAM OpenODD, UNECE R152 or ADS compliance, homologation, type approval or certification claim. |
+
+## Concerns (Phase 1)
+
+A verdict is only useful if it answers the questions of the people who rely on
+it. Phase 1 names one concern per question of the in-scope items, held by the
+parties whose interest it states. The vehicle occupants and the road users hold
+their own concern beside the engineering roles. Each concern uses the SAF
+concern type that asks its question and names the later view that answers it.
+The framing viewpoint frames all seven, and a view of a later phase that
+answers a concern frames it as well.
+
+- **Highway driving envelope, operational part:**
+  `oddHighwayAvailabilityConcern`. Automated highway driving assistance engages
+  only inside its declared highway corridor and operating conditions. The
+  vehicle withdraws assistance predictably when conditions leave that envelope
+  or observations stop, and informs the occupant why. No on-road, safety, SOTIF
+  or product-line admission claim follows from it. Operational capability;
+  vehicle occupants and road users. Answered by the operational story of
+  Phase 2.
+- **Highway operational states and permitted processes:**
+  `oddOperationalStateConcern`. Which operational states govern highway
+  operation across roadway, lane markings, zone, weather, visibility,
+  illumination and speed. Which operational processes each state allows, and
+  which operational states follow an operating-condition change. No safety or
+  SOTIF argument follows from it. Operational state; systems engineers and
+  safety experts. Answered by the operational state view of Phase 2.
+- **Fail-closed monitor modes and dependent functions:**
+  `oddFailClosedMonitorStateConcern`. Which fail-closed compliance states
+  govern the runtime monitor, independent of the realizing platform. Which
+  monitor functions depend on each state, covering engagement gating,
+  stale-input handling, fallback triggering and recovery hysteresis. No safety
+  or SOTIF argument follows from it. System state; safety experts and systems
+  engineers. Answered by the system state view of Phase 6.
+- **Boundary observations, fallback and driver notifications:**
+  `oddBoundaryObservationExchangeConcern`. Which external entities exchange
+  operating-condition observations, health metadata, activation requests,
+  fallback triggers and driver notifications. How onboard observable inputs
+  stay distinct from external world-state feeds, and how ODD notifications stay
+  distinct from collision warnings. No on-road or safety claim follows from it.
+  System context exchange; systems engineers and safety experts. Answered by
+  the system process of Phase 6.
+- **Runtime monitor structure on the reused configuration:**
+  `oddMonitorRealizationStructureConcern`. Which physical and software elements
+  realize the runtime ODD monitor on the reused `INC-DRIVING-002`
+  configuration, and which element loads the projected ruleset. System 2
+  projection scripts and simulation enablers stay outside this System 1
+  structure. Multi-member ODD variability and governed product-line scope
+  admission stay outside this increment. No hardware sensor or on-road claim
+  follows from it. Physical structure; system architects and product-line
+  engineers. Answered by the physical structure definition of Phase 8.
+- **Eclipse S-CORE monitoring and AAOS SDV notification path:**
+  `oddScoreMonitorAndNotificationPathConcern`. Which physical roles exchange
+  COD observations, engagement gates and fallback triggers over Eclipse S-CORE.
+  How ODD state, inhibition reason and exit cause reach AAOS SDV. That path
+  keeps ODD notifications separate from the independent AEBS collision warning
+  and keeps the protected AEBS path unaltered. No hardware sensor or on-road
+  claim follows from it. Physical internal exchange; system architects and
+  systems engineers. Answered by the view of the claimed path in Phase 8.
+- **Projected ODD parity and requirement verdicts:**
+  `oddVerdictAndProjectionAssuranceConcern`. Each requirement carries a
+  measured pass or fail verdict across in-ODD, inhibition, exit, sensor-loss
+  and recovery scenarios. Each verdict binds to the SysML-projected ASAM
+  OpenODD 1.0.0 artifact, monitor ruleset, scenario table, simulator build and
+  commit revision, with no hand-edited parallel ODD copy. Every measured result
+  holds for simulated driving on `Town06_Opt` and one configuration only. No
+  hardware sensor, on-road, safety, SOTIF or product-line admission claim
+  follows. Argumentation assurance; product-line engineers and verification
+  engineers. Answered by the argumentation assurance view of Phase 10.
+
+The Phase 1 gates check that each concern has native stakeholders and a frame,
+and that one concern is not the boundary concern. They do not judge whether the
+stakeholder, risk and viewpoint coverage is adequate; review does.
 
 ## What the framing already records as open
 
@@ -155,10 +227,10 @@ argument, compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner decided to
-start `INC-ODD-001` and frame it now (Phase 0 only). Later phases and any
-readiness probe wait for a further decision of the owner. The next model
-obligation is **Phase 1**: frame non-boundary SAF stakeholder concerns covering
-each in-scope question of this increment (`incrementHasNonBoundaryConcern`).
+start `INC-ODD-001`, frame it and advance Phase 1 concerns. Phase 2 onward and
+any readiness probe wait for a further decision of the owner. The next model
+obligation is **Phase 2**: define the operational context, highway corridor
+actors, operational stories and operational states.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -173,7 +245,8 @@ Starting this increment launches no compute and authorizes no spend.
 1. Run `sysand sync`.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
-4. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
