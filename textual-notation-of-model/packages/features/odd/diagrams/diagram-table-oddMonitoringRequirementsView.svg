@@ -1,0 +1,847 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2022" height="4754" viewBox="0 0 2022 4754" role="img" aria-labelledby="title description">
+  <title id="title">table-oddMonitoringRequirementsView</title>
+  <desc id="description">table-oddMonitoringRequirementsView. Generated from SysIDE grid CSV.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="2022" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">table-oddMonitoringRequirementsView</text>
+  <rect x="0" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="112" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">Requirement</tspan>
+  </text>
+  <rect x="472" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Statement</tspan>
+  </text>
+  <rect x="832" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">Source</tspan>
+  </text>
+  <rect x="1192" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Rationale</tspan>
+  </text>
+  <rect x="1552" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">Method</tspan>
+  </text>
+  <rect x="1662" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Criteria</tspan>
+  </text>
+  <rect x="0" y="94" width="112" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-001</tspan>
+  </text>
+  <rect x="112" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqLoadDeterministicProjectedODDRuleset</tspan>
+  </text>
+  <rect x="472" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">The runtime ODD monitor shall load</tspan>
+    <tspan x="484" dy="20">operational bounds exclusively from the</tspan>
+    <tspan x="484" dy="20">projected ODD ruleset generated</tspan>
+    <tspan x="484" dy="20">deterministically from the SysML highway</tspan>
+    <tspan x="484" dy="20">ODD specification.</tspan>
+  </text>
+  <rect x="832" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-001;</tspan>
+    <tspan x="844" dy="20">oddMonitorRealizationStructureConcern;</tspan>
+    <tspan x="844" dy="20">scope items oddSpecificationInScope,</tspan>
+    <tspan x="844" dy="20">oddProjectionInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDOpenODDProjectionContractOpen</tspan>
+  </text>
+  <rect x="1192" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">This is a design constraint on single-</tspan>
+    <tspan x="1204" dy="20">source Operational Design Domain (ODD)</tspan>
+    <tspan x="1204" dy="20">configuration provenance. Loading</tspan>
+    <tspan x="1204" dy="20">operational bounds exclusively from the</tspan>
+    <tspan x="1204" dy="20">deterministic SysML-projected ruleset</tspan>
+    <tspan x="1204" dy="20">prevents drift between the modeled highway</tspan>
+    <tspan x="1204" dy="20">corridor ODD and runtime monitor</tspan>
+    <tspan x="1204" dy="20">evaluation, ensuring no hand-edited</tspan>
+    <tspan x="1204" dy="20">parallel ODD copy exists</tspan>
+    <tspan x="1204" dy="20">(gapODDOpenODDProjectionContractOpen).</tspan>
+    <tspan x="1204" dy="20">Phases 6 to 8 define the projection schema</tspan>
+    <tspan x="1204" dy="20">and ruleset loader component</tspan>
+    <tspan x="1204" dy="20">(oddMonitorRealizationStructureConcern).</tspan>
+    <tspan x="1204" dy="20">This requirement stays platform-neutral</tspan>
+    <tspan x="1204" dy="20">and makes no hardware sensor claim and no</tspan>
+    <tspan x="1204" dy="20">safety claim.</tspan>
+  </text>
+  <rect x="1552" y="94" width="110" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">inspect</tspan>
+  </text>
+  <rect x="1662" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when inspection of the Phase 8</tspan>
+    <tspan x="1674" dy="20">realization and the monitor run identity</tspan>
+    <tspan x="1674" dy="20">of each judged run of the run set shows</tspan>
+    <tspan x="1674" dy="20">that the runtime ODD monitor reads every</tspan>
+    <tspan x="1674" dy="20">highway ODD bound solely from the</tspan>
+    <tspan x="1674" dy="20">projected ODD ruleset generated</tspan>
+    <tspan x="1674" dy="20">deterministically from the SysML highway</tspan>
+    <tspan x="1674" dy="20">ODD specification, with zero hard-coded</tspan>
+    <tspan x="1674" dy="20">threshold overrides and zero hand-edited</tspan>
+    <tspan x="1674" dy="20">parallel ODD copies.</tspan>
+  </text>
+  <rect x="0" y="434" width="112" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-002</tspan>
+  </text>
+  <rect x="112" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqEvaluateCODSampleIntoMonitorStateWithin100Ms</tspan>
+  </text>
+  <rect x="472" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Upon receiving each COD sample in each</tspan>
+    <tspan x="484" dy="20">run, the runtime ODD monitor shall</tspan>
+    <tspan x="484" dy="20">evaluate the COD sample against the</tspan>
+    <tspan x="484" dy="20">restrictive highway ODD into one monitor</tspan>
+    <tspan x="484" dy="20">state within 100 ms of simulation time.</tspan>
+  </text>
+  <rect x="832" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-001; oddOperationalStateConcern;</tspan>
+    <tspan x="844" dy="20">scope items oddSpecificationInScope,</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen; SC-</tspan>
+    <tspan x="844" dy="20">ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">At the 100 ms simulation-time tick cadence</tspan>
+    <tspan x="1204" dy="20">inherited from INC-DRIVING-002</tspan>
+    <tspan x="1204" dy="20">(asmODDBuildsOnDrivingBaseline),</tspan>
+    <tspan x="1204" dy="20">evaluating each incoming Current</tspan>
+    <tspan x="1204" dy="20">Operational Domain (COD) sample within 100</tspan>
+    <tspan x="1204" dy="20">ms of simulation time keeps monitor state</tspan>
+    <tspan x="1204" dy="20">classification synchronized to one</tspan>
+    <tspan x="1204" dy="20">simulation tick across roadway class, lane</tspan>
+    <tspan x="1204" dy="20">markings, authorized zone, precipitation,</tspan>
+    <tspan x="1204" dy="20">visibility range (at least 150 m),</tspan>
+    <tspan x="1204" dy="20">daylight illumination, ego speed (at most</tspan>
+    <tspan x="1204" dy="20">113 km/h from</tspan>
+    <tspan x="1204" dy="20">gapDeclaredOperatingConditions) and</tspan>
+    <tspan x="1204" dy="20">perception health</tspan>
+    <tspan x="1204" dy="20">(gapODDNumericBoundsAndDeadlinesOpen).</tspan>
+    <tspan x="1204" dy="20">Every evaluation result holds for the</tspan>
+    <tspan x="1204" dy="20">simulated environment and configuration</tspan>
+    <tspan x="1204" dy="20">only and makes no hardware sensor claim</tspan>
+    <tspan x="1204" dy="20">and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="434" width="110" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each judged run of the run set, every COD</tspan>
+    <tspan x="1674" dy="20">sample received by the runtime ODD monitor</tspan>
+    <tspan x="1674" dy="20">yields exactly one monitor state matching</tspan>
+    <tspan x="1674" dy="20">the restrictive highway ODD and fresh</tspan>
+    <tspan x="1674" dy="20">valid observation rules within 100 ms of</tspan>
+    <tspan x="1674" dy="20">simulation time from sample receipt.</tspan>
+  </text>
+  <rect x="0" y="834" width="112" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-003</tspan>
+  </text>
+  <rect x="112" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqPermitEngagementInsideDeclaredHighwayODD</tspan>
+  </text>
+  <rect x="472" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">When the monitor state is inODD or</tspan>
+    <tspan x="484" dy="20">boundaryWarning and a driver activation</tspan>
+    <tspan x="484" dy="20">request arrives after startup recovery</tspan>
+    <tspan x="484" dy="20">completes, the runtime ODD monitor shall</tspan>
+    <tspan x="484" dy="20">output an engagement permit gate within</tspan>
+    <tspan x="484" dy="20">200 ms of simulation time.</tspan>
+  </text>
+  <rect x="832" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-001;</tspan>
+    <tspan x="844" dy="20">oddHighwayAvailabilityConcern; scope item</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen;</tspan>
+    <tspan x="844" dy="20">scenario SC-ODD-001</tspan>
+  </text>
+  <rect x="1192" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Prevents a trivially blocked Operational</tspan>
+    <tspan x="1204" dy="20">Design Domain (ODD) monitor from passing</tspan>
+    <tspan x="1204" dy="20">inhibition requirements by refusing every</tspan>
+    <tspan x="1204" dy="20">activation request. Allowing 200 ms of</tspan>
+    <tspan x="1204" dy="20">simulation time covers one 100 ms</tspan>
+    <tspan x="1204" dy="20">evaluation tick (REQ-ODD-002) plus one 100</tspan>
+    <tspan x="1204" dy="20">ms gating output tick after startup warm-</tspan>
+    <tspan x="1204" dy="20">up completes</tspan>
+    <tspan x="1204" dy="20">(gapODDNumericBoundsAndDeadlinesOpen,</tspan>
+    <tspan x="1204" dy="20">gapODDCameraPathLossCarryover). Every</tspan>
+    <tspan x="1204" dy="20">verdict holds for the simulated</tspan>
+    <tspan x="1204" dy="20">configuration only and makes no hardware</tspan>
+    <tspan x="1204" dy="20">sensor claim and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="834" width="110" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each nominal judged run (SC-ODD-001) once</tspan>
+    <tspan x="1674" dy="20">startup recovery completes and the monitor</tspan>
+    <tspan x="1674" dy="20">state is inODD or boundaryWarning, each</tspan>
+    <tspan x="1674" dy="20">driver activation request produces an</tspan>
+    <tspan x="1674" dy="20">engagement permit gate within 200 ms of</tspan>
+    <tspan x="1674" dy="20">simulation time.</tspan>
+  </text>
+  <rect x="0" y="1114" width="112" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-004</tspan>
+  </text>
+  <rect x="112" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqWithholdEngagementOutsideDeclaredHighwayODD</tspan>
+  </text>
+  <rect x="472" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">When the monitor state is outOfODD and a</tspan>
+    <tspan x="484" dy="20">driver activation request arrives, the</tspan>
+    <tspan x="484" dy="20">runtime ODD monitor shall output an</tspan>
+    <tspan x="484" dy="20">engagement inhibition gate within 200 ms</tspan>
+    <tspan x="484" dy="20">of simulation time.</tspan>
+  </text>
+  <rect x="832" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-002;</tspan>
+    <tspan x="844" dy="20">oddHighwayAvailabilityConcern; scope items</tspan>
+    <tspan x="844" dy="20">oddSpecificationInScope,</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen;</tspan>
+    <tspan x="844" dy="20">scenario SC-ODD-002</tspan>
+  </text>
+  <rect x="1192" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Enforces pre-activation Operational Design</tspan>
+    <tspan x="1204" dy="20">Domain (ODD) gating across every declared</tspan>
+    <tspan x="1204" dy="20">highway attribute (roadway class, lane</tspan>
+    <tspan x="1204" dy="20">markings, authorized zone, precipitation,</tspan>
+    <tspan x="1204" dy="20">visibility range, ambient illumination and</tspan>
+    <tspan x="1204" dy="20">ego speed) whenever a driver requests</tspan>
+    <tspan x="1204" dy="20">highway driving assistance outside the</tspan>
+    <tspan x="1204" dy="20">restrictive highway ODD</tspan>
+    <tspan x="1204" dy="20">(gapODDNumericBoundsAndDeadlinesOpen). The</tspan>
+    <tspan x="1204" dy="20">200 ms of simulation time bound aligns</tspan>
+    <tspan x="1204" dy="20">with one 100 ms evaluation tick plus one</tspan>
+    <tspan x="1204" dy="20">100 ms gating tick, with zero engagement</tspan>
+    <tspan x="1204" dy="20">permit gates emitted while outOfODD. Makes</tspan>
+    <tspan x="1204" dy="20">no hardware sensor claim and no safety</tspan>
+    <tspan x="1204" dy="20">claim.</tspan>
+  </text>
+  <rect x="1552" y="1114" width="110" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each pre-activation inhibition judged run</tspan>
+    <tspan x="1674" dy="20">of SC-ODD-002 covering each declared</tspan>
+    <tspan x="1674" dy="20">highway ODD attribute outside bounds, each</tspan>
+    <tspan x="1674" dy="20">driver activation request while outOfODD</tspan>
+    <tspan x="1674" dy="20">produces an engagement inhibition gate</tspan>
+    <tspan x="1674" dy="20">within 200 ms of simulation time and zero</tspan>
+    <tspan x="1674" dy="20">engagement permit gates.</tspan>
+  </text>
+  <rect x="0" y="1434" width="112" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-005</tspan>
+  </text>
+  <rect x="112" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqTriggerControlledDisengagementOnODDDeparture</tspan>
+  </text>
+  <rect x="472" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">While highway driving assistance is active</tspan>
+    <tspan x="484" dy="20">and a fresh valid observation violates the</tspan>
+    <tspan x="484" dy="20">restrictive highway ODD, the runtime ODD</tspan>
+    <tspan x="484" dy="20">monitor shall issue the controlled</tspan>
+    <tspan x="484" dy="20">disengagement trigger within 300 ms of</tspan>
+    <tspan x="484" dy="20">simulation time after that departing COD</tspan>
+    <tspan x="484" dy="20">sample.</tspan>
+  </text>
+  <rect x="832" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-003;</tspan>
+    <tspan x="844" dy="20">oddHighwayAvailabilityConcern; scope item</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gaps</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
+    <tspan x="844" dy="20">gapODDFallbackMechanismOpen; SC-ODD-003,</tspan>
+    <tspan x="844" dy="20">SC-ODD-004</tspan>
+  </text>
+  <rect x="1192" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Resolves the bounded System 1 fallback</tspan>
+    <tspan x="1204" dy="20">choice (gapODDFallbackMechanismOpen) as</tspan>
+    <tspan x="1204" dy="20">controlled disengagement with driver</tspan>
+    <tspan x="1204" dy="20">handover notification, matching Level 2</tspan>
+    <tspan x="1204" dy="20">highway assistance while keeping Minimal</tspan>
+    <tspan x="1204" dy="20">Risk Maneuver lateral control out of scope</tspan>
+    <tspan x="1204" dy="20">(oddMrmVehicleControlOutOfScope). The</tspan>
+    <tspan x="1204" dy="20">ceiling of 300 ms of simulation time</tspan>
+    <tspan x="1204" dy="20">covers up to 100 ms for Current</tspan>
+    <tspan x="1204" dy="20">Operational Domain (COD) evaluation (REQ-</tspan>
+    <tspan x="1204" dy="20">ODD-002) plus 200 ms for disengagement</tspan>
+    <tspan x="1204" dy="20">trigger assertion across weather,</tspan>
+    <tspan x="1204" dy="20">visibility, illumination, speed-ceiling</tspan>
+    <tspan x="1204" dy="20">and zone-boundary departures</tspan>
+    <tspan x="1204" dy="20">(gapODDNumericBoundsAndDeadlinesOpen).</tspan>
+    <tspan x="1204" dy="20">Every verdict holds for the simulated</tspan>
+    <tspan x="1204" dy="20">configuration only and makes no hardware</tspan>
+    <tspan x="1204" dy="20">sensor claim and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="1434" width="110" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each active departure judged run of SC-</tspan>
+    <tspan x="1674" dy="20">ODD-003 (precipitation, visibility,</tspan>
+    <tspan x="1674" dy="20">illumination) and SC-ODD-004 (ego speed</tspan>
+    <tspan x="1674" dy="20">above 113 km/h, zone exit), the runtime</tspan>
+    <tspan x="1674" dy="20">ODD monitor issues the controlled</tspan>
+    <tspan x="1674" dy="20">disengagement trigger within 300 ms of</tspan>
+    <tspan x="1674" dy="20">simulation time after the first fresh</tspan>
+    <tspan x="1674" dy="20">valid observation violating the</tspan>
+    <tspan x="1674" dy="20">restrictive highway ODD, and issues zero</tspan>
+    <tspan x="1674" dy="20">controlled disengagement triggers while</tspan>
+    <tspan x="1674" dy="20">the monitor state remains inODD or</tspan>
+    <tspan x="1674" dy="20">boundaryWarning.</tspan>
+  </text>
+  <rect x="0" y="1814" width="112" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-006</tspan>
+  </text>
+  <rect x="112" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed</tspan>
+  </text>
+  <rect x="472" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">When the monitor state is</tspan>
+    <tspan x="484" dy="20">unknownFailClosed and a driver activation</tspan>
+    <tspan x="484" dy="20">request arrives, the runtime ODD monitor</tspan>
+    <tspan x="484" dy="20">shall output an engagement inhibition gate</tspan>
+    <tspan x="484" dy="20">within 200 ms of simulation time.</tspan>
+  </text>
+  <rect x="832" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-004;</tspan>
+    <tspan x="844" dy="20">oddFailClosedMonitorStateConcern; scope</tspan>
+    <tspan x="844" dy="20">item oddRuntimeMonitorInScope; gaps</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
+    <tspan x="844" dy="20">gapODDCameraPathLossCarryover; scenario</tspan>
+    <tspan x="844" dy="20">SC-ODD-005</tspan>
+  </text>
+  <rect x="1192" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Enforces pre-activation fail-closed</tspan>
+    <tspan x="1204" dy="20">behavior whenever required Operational</tspan>
+    <tspan x="1204" dy="20">Design Domain (ODD) or perception-health</tspan>
+    <tspan x="1204" dy="20">observations are stale (age above 200 ms</tspan>
+    <tspan x="1204" dy="20">of simulation time), invalid, unknown or</tspan>
+    <tspan x="1204" dy="20">unavailable, including during initial</tspan>
+    <tspan x="1204" dy="20">startup warm-up when the S-CORE GPU host</tspan>
+    <tspan x="1204" dy="20">drops camera images in the first 5 s (GAP-</tspan>
+    <tspan x="1204" dy="20">DRIVING-014,</tspan>
+    <tspan x="1204" dy="20">gapODDCameraPathLossCarryover).</tspan>
+    <tspan x="1204" dy="20">Withholding engagement until startup</tspan>
+    <tspan x="1204" dy="20">recovery completes (REQ-ODD-010) prevents</tspan>
+    <tspan x="1204" dy="20">ungrounded activation and prevents</tspan>
+    <tspan x="1204" dy="20">startup-induced inconclusive verdicts.</tspan>
+    <tspan x="1204" dy="20">Makes no hardware sensor claim and no</tspan>
+    <tspan x="1204" dy="20">safety claim.</tspan>
+  </text>
+  <rect x="1552" y="1814" width="110" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each pre-activation judged run of SC-</tspan>
+    <tspan x="1674" dy="20">ODD-005 (including startup warm-up,</tspan>
+    <tspan x="1674" dy="20">invalid COD samples and stream silence</tspan>
+    <tspan x="1674" dy="20">exceeding 200 ms of simulation time), each</tspan>
+    <tspan x="1674" dy="20">driver activation request while</tspan>
+    <tspan x="1674" dy="20">unknownFailClosed produces an engagement</tspan>
+    <tspan x="1674" dy="20">inhibition gate within 200 ms of</tspan>
+    <tspan x="1674" dy="20">simulation time and zero engagement permit</tspan>
+    <tspan x="1674" dy="20">gates.</tspan>
+  </text>
+  <rect x="0" y="2154" width="112" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-007</tspan>
+  </text>
+  <rect x="112" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqTriggerFailClosedDisengagementOnObservationLoss</tspan>
+  </text>
+  <rect x="472" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">While highway driving assistance is active</tspan>
+    <tspan x="484" dy="20">and observation loss enters</tspan>
+    <tspan x="484" dy="20">unknownFailClosed, the runtime ODD monitor</tspan>
+    <tspan x="484" dy="20">shall issue the controlled disengagement</tspan>
+    <tspan x="484" dy="20">trigger within 200 ms of simulation time</tspan>
+    <tspan x="484" dy="20">after an invalid COD sample or later than</tspan>
+    <tspan x="484" dy="20">200 ms and at most 400 ms of simulation</tspan>
+    <tspan x="484" dy="20">time after the last fresh valid</tspan>
+    <tspan x="484" dy="20">observation during stream silence.</tspan>
+  </text>
+  <rect x="832" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-005;</tspan>
+    <tspan x="844" dy="20">oddFailClosedMonitorStateConcern; scope</tspan>
+    <tspan x="844" dy="20">item oddRuntimeMonitorInScope; gaps</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen,</tspan>
+    <tspan x="844" dy="20">gapODDFallbackMechanismOpen,</tspan>
+    <tspan x="844" dy="20">gapODDCameraPathLossCarryover; SC-ODD-005</tspan>
+  </text>
+  <rect x="1192" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Derives the 200 ms of simulation time</tspan>
+    <tspan x="1204" dy="20">freshness limit from two 100 ms input</tspan>
+    <tspan x="1204" dy="20">periods so a single late sample does not</tspan>
+    <tspan x="1204" dy="20">trigger a false exit while sustained</tspan>
+    <tspan x="1204" dy="20">stream silence expires strictly after 200</tspan>
+    <tspan x="1204" dy="20">ms (gapODDNumericBoundsAndDeadlinesOpen).</tspan>
+    <tspan x="1204" dy="20">During stream silence, expiration</tspan>
+    <tspan x="1204" dy="20">detection on the next 100 ms evaluation</tspan>
+    <tspan x="1204" dy="20">tick (at most 300 ms after the last fresh</tspan>
+    <tspan x="1204" dy="20">valid observation) plus trigger assertion</tspan>
+    <tspan x="1204" dy="20">within 100 ms yields the (200 ms, 400 ms]</tspan>
+    <tspan x="1204" dy="20">window of simulation time; an explicit</tspan>
+    <tspan x="1204" dy="20">invalid Current Operational Domain (COD)</tspan>
+    <tspan x="1204" dy="20">sample (unknown attribute, false validity</tspan>
+    <tspan x="1204" dy="20">flag or non-valid perception health)</tspan>
+    <tspan x="1204" dy="20">enters unknownFailClosed within 100 ms and</tspan>
+    <tspan x="1204" dy="20">triggers controlled disengagement within</tspan>
+    <tspan x="1204" dy="20">200 ms. Startup warm-up stays separate</tspan>
+    <tspan x="1204" dy="20">because System 2 injects SC-ODD-005 active</tspan>
+    <tspan x="1204" dy="20">faults only after startup recovery</tspan>
+    <tspan x="1204" dy="20">completes and assistance is engaged</tspan>
+    <tspan x="1204" dy="20">(gapODDCameraPathLossCarryover). Makes no</tspan>
+    <tspan x="1204" dy="20">hardware sensor claim and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="2154" width="110" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each active observation-loss judged run of</tspan>
+    <tspan x="1674" dy="20">SC-ODD-005, each explicit invalid COD</tspan>
+    <tspan x="1674" dy="20">sample causes the controlled disengagement</tspan>
+    <tspan x="1674" dy="20">trigger within 200 ms of simulation time,</tspan>
+    <tspan x="1674" dy="20">each stream silence exceeding 200 ms of</tspan>
+    <tspan x="1674" dy="20">simulation time causes the controlled</tspan>
+    <tspan x="1674" dy="20">disengagement trigger later than 200 ms</tspan>
+    <tspan x="1674" dy="20">and at most 400 ms of simulation time</tspan>
+    <tspan x="1674" dy="20">after the last fresh valid observation,</tspan>
+    <tspan x="1674" dy="20">and zero controlled disengagement triggers</tspan>
+    <tspan x="1674" dy="20">occur at or before 200 ms of simulation</tspan>
+    <tspan x="1674" dy="20">time after a fresh valid observation.</tspan>
+  </text>
+  <rect x="0" y="2634" width="112" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-008</tspan>
+  </text>
+  <rect x="112" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqPublishMonitorStateAndCauseSeparatelyWithin200Ms</tspan>
+  </text>
+  <rect x="472" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Upon each monitor state transition or</tspan>
+    <tspan x="484" dy="20">engagement inhibition event in each run,</tspan>
+    <tspan x="484" dy="20">the runtime ODD monitor shall emit a</tspan>
+    <tspan x="484" dy="20">monitor status publication identifying the</tspan>
+    <tspan x="484" dy="20">current monitor state and cause within 200</tspan>
+    <tspan x="484" dy="20">ms of simulation time.</tspan>
+  </text>
+  <rect x="832" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-006;</tspan>
+    <tspan x="844" dy="20">oddBoundaryObservationExchangeConcern;</tspan>
+    <tspan x="844" dy="20">scope item oddDriverNotificationInScope;</tspan>
+    <tspan x="844" dy="20">gaps gapODDObservabilityOracleVsOnboard,</tspan>
+    <tspan x="844" dy="20">gapODDHmiPresentationBoundaryOpen; SC-</tspan>
+    <tspan x="844" dy="20">ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Informs the occupant of Operational Design</tspan>
+    <tspan x="1204" dy="20">Domain (ODD) availability, pre-activation</tspan>
+    <tspan x="1204" dy="20">inhibition reason and runtime exit cause</tspan>
+    <tspan x="1204" dy="20">within 200 ms of simulation time on a</tspan>
+    <tspan x="1204" dy="20">dedicated status channel kept distinct</tspan>
+    <tspan x="1204" dy="20">from collision warnings</tspan>
+    <tspan x="1204" dy="20">(gapODDHmiPresentationBoundaryOpen).</tspan>
+    <tspan x="1204" dy="20">Leaves downstream display rendering on the</tspan>
+    <tspan x="1204" dy="20">guest platform outside this monitor</tspan>
+    <tspan x="1204" dy="20">boundary while verifying the monitor's own</tspan>
+    <tspan x="1204" dy="20">publication contract across every state</tspan>
+    <tspan x="1204" dy="20">transition and inhibition event.</tspan>
+    <tspan x="1204" dy="20">Separating onboard observable inputs from</tspan>
+    <tspan x="1204" dy="20">external world feeds stays open for Phases</tspan>
+    <tspan x="1204" dy="20">6 to 8 and the readiness probe</tspan>
+    <tspan x="1204" dy="20">(gapODDObservabilityOracleVsOnboard).</tspan>
+    <tspan x="1204" dy="20">Makes no hardware sensor claim and no</tspan>
+    <tspan x="1204" dy="20">safety claim.</tspan>
+  </text>
+  <rect x="1552" y="2634" width="110" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each judged run of SC-ODD-001 to SC-</tspan>
+    <tspan x="1674" dy="20">ODD-006, every monitor state transition</tspan>
+    <tspan x="1674" dy="20">and every engagement inhibition event</tspan>
+    <tspan x="1674" dy="20">produces a monitor status publication on</tspan>
+    <tspan x="1674" dy="20">the dedicated ODD status channel (separate</tspan>
+    <tspan x="1674" dy="20">from collision warnings) naming the</tspan>
+    <tspan x="1674" dy="20">current monitor state and active cause</tspan>
+    <tspan x="1674" dy="20">code within 200 ms of simulation time.</tspan>
+  </text>
+  <rect x="0" y="3014" width="112" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-009</tspan>
+  </text>
+  <rect x="112" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqExchangeODDMonitorOutputsOverEclipseSCORE</tspan>
+  </text>
+  <rect x="472" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">The runtime ODD monitor shall exchange</tspan>
+    <tspan x="484" dy="20">engagement permit gates, engagement</tspan>
+    <tspan x="484" dy="20">inhibition gates, controlled disengagement</tspan>
+    <tspan x="484" dy="20">triggers and monitor status publications</tspan>
+    <tspan x="484" dy="20">over the Eclipse S-CORE path toward the</tspan>
+    <tspan x="484" dy="20">driver-assistance candidate and AAOS SDV</tspan>
+    <tspan x="484" dy="20">guest.</tspan>
+  </text>
+  <rect x="832" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-003; NEED-ODD-006; scope items</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope,</tspan>
+    <tspan x="844" dy="20">oddDriverNotificationInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDHmiPresentationBoundaryOpen; SC-</tspan>
+    <tspan x="844" dy="20">ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">This is a design constraint on the runtime</tspan>
+    <tspan x="1204" dy="20">integration boundary over Eclipse S-CORE</tspan>
+    <tspan x="1204" dy="20">toward the INC-DRIVING-002 driver-</tspan>
+    <tspan x="1204" dy="20">assistance candidate and the Android</tspan>
+    <tspan x="1204" dy="20">Automotive Operating System (AAOS)</tspan>
+    <tspan x="1204" dy="20">Software-Defined Vehicle (SDV) guest</tspan>
+    <tspan x="1204" dy="20">(asmODDBuildsOnDrivingBaseline, Eclipse</tspan>
+    <tspan x="1204" dy="20">S-CORE monitoring path concern of NEED-</tspan>
+    <tspan x="1204" dy="20">ODD-003). Isolating Eclipse S-CORE and</tspan>
+    <tspan x="1204" dy="20">AAOS SDV into REQ-ODD-009 follows Rule 5</tspan>
+    <tspan x="1204" dy="20">so Phase 9 links only REQ-ODD-009 to the</tspan>
+    <tspan x="1204" dy="20">features eclipseSCORE and guestAndroidSDV</tspan>
+    <tspan x="1204" dy="20">while the remaining twelve requirements</tspan>
+    <tspan x="1204" dy="20">stay platform-neutral. AAOS SDV</tspan>
+    <tspan x="1204" dy="20">presentation separation from collision</tspan>
+    <tspan x="1204" dy="20">warnings waits for Phases 6 to 8</tspan>
+    <tspan x="1204" dy="20">(gapODDHmiPresentationBoundaryOpen). Makes</tspan>
+    <tspan x="1204" dy="20">no hardware sensor claim and no safety</tspan>
+    <tspan x="1204" dy="20">claim.</tspan>
+  </text>
+  <rect x="1552" y="3014" width="110" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each judged run of SC-ODD-001 to SC-</tspan>
+    <tspan x="1674" dy="20">ODD-006, inspection of the Phase 8</tspan>
+    <tspan x="1674" dy="20">realization and runtime bus traces</tspan>
+    <tspan x="1674" dy="20">confirms that every engagement permit</tspan>
+    <tspan x="1674" dy="20">gate, engagement inhibition gate and</tspan>
+    <tspan x="1674" dy="20">controlled disengagement trigger traverses</tspan>
+    <tspan x="1674" dy="20">Eclipse S-CORE to the driver-assistance</tspan>
+    <tspan x="1674" dy="20">candidate and every monitor status</tspan>
+    <tspan x="1674" dy="20">publication traverses Eclipse S-CORE</tspan>
+    <tspan x="1674" dy="20">toward the AAOS SDV guest.</tspan>
+  </text>
+  <rect x="0" y="3414" width="112" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-010</tspan>
+  </text>
+  <rect x="112" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqRestoreEligibilityAfter3SecondsContinuousRecovery</tspan>
+  </text>
+  <rect x="472" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Following an outOfODD or unknownFailClosed</tspan>
+    <tspan x="484" dy="20">monitor state, the runtime ODD monitor</tspan>
+    <tspan x="484" dy="20">shall restore inODD or boundaryWarning</tspan>
+    <tspan x="484" dy="20">eligibility after fresh valid observations</tspan>
+    <tspan x="484" dy="20">satisfy the restrictive highway ODD</tspan>
+    <tspan x="484" dy="20">continuously for at least 3.0 s and at</tspan>
+    <tspan x="484" dy="20">most 3.5 s of simulation time.</tspan>
+  </text>
+  <rect x="832" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-007;</tspan>
+    <tspan x="844" dy="20">oddFailClosedMonitorStateConcern; scope</tspan>
+    <tspan x="844" dy="20">items oddSpecificationInScope,</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen;</tspan>
+    <tspan x="844" dy="20">scenario SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Prevents rapid oscillation at highway</tspan>
+    <tspan x="1204" dy="20">Operational Design Domain (ODD) boundaries</tspan>
+    <tspan x="1204" dy="20">by requiring 3.0 s of simulation time of</tspan>
+    <tspan x="1204" dy="20">continuous fresh valid observations inside</tspan>
+    <tspan x="1204" dy="20">the restrictive highway ODD before leaving</tspan>
+    <tspan x="1204" dy="20">outOfODD or unknownFailClosed</tspan>
+    <tspan x="1204" dy="20">(gapODDNumericBoundsAndDeadlinesOpen).</tspan>
+    <tspan x="1204" dy="20">Adding the 3.5 s of simulation time upper</tspan>
+    <tspan x="1204" dy="20">bound (five 100 ms ticks past 3.0 s)</tspan>
+    <tspan x="1204" dy="20">prevents a stuck monitor that never</tspan>
+    <tspan x="1204" dy="20">recovers from passing vacuously while</tspan>
+    <tspan x="1204" dy="20">keeping recovery hysteresis deterministic</tspan>
+    <tspan x="1204" dy="20">for startup warm-up and post-exit recovery</tspan>
+    <tspan x="1204" dy="20">in SC-ODD-006. Makes no hardware sensor</tspan>
+    <tspan x="1204" dy="20">claim and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="3414" width="110" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each recovery judged run of SC-ODD-006 and</tspan>
+    <tspan x="1674" dy="20">each startup warm-up, the monitor state</tspan>
+    <tspan x="1674" dy="20">stays outOfODD or unknownFailClosed</tspan>
+    <tspan x="1674" dy="20">throughout any interval shorter than 3.0 s</tspan>
+    <tspan x="1674" dy="20">of simulation time (resetting its timer on</tspan>
+    <tspan x="1674" dy="20">any intervening violation or invalid COD</tspan>
+    <tspan x="1674" dy="20">sample) and transitions to inODD or</tspan>
+    <tspan x="1674" dy="20">boundaryWarning at least 3.0 s and at most</tspan>
+    <tspan x="1674" dy="20">3.5 s of simulation time after continuous</tspan>
+    <tspan x="1674" dy="20">fresh valid in-ODD observations begin.</tspan>
+  </text>
+  <rect x="0" y="3734" width="112" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-011</tspan>
+  </text>
+  <rect x="112" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqRequireNewDriverRequestAfterControlledDisengagement</tspan>
+  </text>
+  <rect x="472" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Following each controlled disengagement</tspan>
+    <tspan x="484" dy="20">trigger, the runtime ODD monitor shall</tspan>
+    <tspan x="484" dy="20">maintain engagement inhibition after inODD</tspan>
+    <tspan x="484" dy="20">or boundaryWarning eligibility returns</tspan>
+    <tspan x="484" dy="20">until a new driver activation request</tspan>
+    <tspan x="484" dy="20">arrives after eligibility restoration.</tspan>
+  </text>
+  <rect x="832" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-008;</tspan>
+    <tspan x="844" dy="20">oddHighwayAvailabilityConcern; scope item</tspan>
+    <tspan x="844" dy="20">oddRuntimeMonitorInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDNumericBoundsAndDeadlinesOpen;</tspan>
+    <tspan x="844" dy="20">scenario SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Prevents uncommanded automatic re-</tspan>
+    <tspan x="1204" dy="20">engagement of highway driving assistance</tspan>
+    <tspan x="1204" dy="20">after an Operational Design Domain (ODD)</tspan>
+    <tspan x="1204" dy="20">exit or observation-loss disengagement</tspan>
+    <tspan x="1204" dy="20">once highway conditions return inside</tspan>
+    <tspan x="1204" dy="20">bounds. Separating explicit manual re-</tspan>
+    <tspan x="1204" dy="20">engagement from the 3.0 s to 3.5 s</tspan>
+    <tspan x="1204" dy="20">recovery hysteresis interval (REQ-ODD-010)</tspan>
+    <tspan x="1204" dy="20">makes each post-exit engagement-gating</tspan>
+    <tspan x="1204" dy="20">transition independently verifiable in SC-</tspan>
+    <tspan x="1204" dy="20">ODD-006. Makes no hardware sensor claim</tspan>
+    <tspan x="1204" dy="20">and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="3734" width="110" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and, in</tspan>
+    <tspan x="1674" dy="20">each recovery judged run of SC-ODD-006</tspan>
+    <tspan x="1674" dy="20">following a controlled disengagement</tspan>
+    <tspan x="1674" dy="20">trigger, the runtime ODD monitor outputs</tspan>
+    <tspan x="1674" dy="20">zero engagement permit gates upon</tspan>
+    <tspan x="1674" dy="20">restoring inODD or boundaryWarning</tspan>
+    <tspan x="1674" dy="20">eligibility and outputs an engagement</tspan>
+    <tspan x="1674" dy="20">permit gate only after a new driver</tspan>
+    <tspan x="1674" dy="20">activation request arrives strictly after</tspan>
+    <tspan x="1674" dy="20">eligibility restoration.</tspan>
+  </text>
+  <rect x="0" y="3994" width="112" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-012</tspan>
+  </text>
+  <rect x="112" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqIssueZeroCommandsToIndependentEmergencyBrakingPath</tspan>
+  </text>
+  <rect x="472" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Across each monitor state in each run, the</tspan>
+    <tspan x="484" dy="20">runtime ODD monitor shall issue zero</tspan>
+    <tspan x="484" dy="20">commands, gates or state overrides to the</tspan>
+    <tspan x="484" dy="20">independent emergency braking path.</tspan>
+  </text>
+  <rect x="832" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-009; out-of-scope item</tspan>
+    <tspan x="844" dy="20">oddAEBSModificationOutOfScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDFallbackMechanismOpen; SC-ODD-001 to</tspan>
+    <tspan x="844" dy="20">SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">This is a design constraint preserving the</tspan>
+    <tspan x="1204" dy="20">protected Autoware Automatic Emergency</tspan>
+    <tspan x="1204" dy="20">Braking System (AEBS) application and its</tspan>
+    <tspan x="1204" dy="20">independent emergency command path across</tspan>
+    <tspan x="1204" dy="20">every Operational Design Domain (ODD)</tspan>
+    <tspan x="1204" dy="20">monitor state</tspan>
+    <tspan x="1204" dy="20">(oddAEBSModificationOutOfScope, Eclipse</tspan>
+    <tspan x="1204" dy="20">S-CORE monitoring path concern of NEED-</tspan>
+    <tspan x="1204" dy="20">ODD-009). Because runtime testing alone</tspan>
+    <tspan x="1204" dy="20">cannot prove the absence of hidden control</tspan>
+    <tspan x="1204" dy="20">paths or dormant write hooks to the</tspan>
+    <tspan x="1204" dy="20">protected AEBS path, verification combines</tspan>
+    <tspan x="1204" dy="20">static analysis of the Phase 8 realization</tspan>
+    <tspan x="1204" dy="20">with bus-trace inspection across SC-</tspan>
+    <tspan x="1204" dy="20">ODD-001 to SC-ODD-006. Makes no freedom-</tspan>
+    <tspan x="1204" dy="20">from-interference claim and no safety</tspan>
+    <tspan x="1204" dy="20">claim.</tspan>
+  </text>
+  <rect x="1552" y="3994" width="110" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">analyze</tspan>
+  </text>
+  <rect x="1662" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when the run set is judged and</tspan>
+    <tspan x="1674" dy="20">analysis of the Phase 8 realization</tspan>
+    <tspan x="1674" dy="20">together with runtime bus traces across</tspan>
+    <tspan x="1674" dy="20">each judged run of SC-ODD-001 to SC-</tspan>
+    <tspan x="1674" dy="20">ODD-006 shows zero static interfaces, zero</tspan>
+    <tspan x="1674" dy="20">commands, zero engagement gates and zero</tspan>
+    <tspan x="1674" dy="20">state overrides from the runtime ODD</tspan>
+    <tspan x="1674" dy="20">monitor to the protected AEBS application</tspan>
+    <tspan x="1674" dy="20">or emergency command path.</tspan>
+  </text>
+  <rect x="0" y="4354" width="112" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-ODD-013</tspan>
+  </text>
+  <rect x="112" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="124" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="124" dy="0">reqRecordMonitorRunIdentityBeforeFirstSample</tspan>
+  </text>
+  <rect x="472" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="484" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="484" dy="0">Before evaluating the first COD sample of</tspan>
+    <tspan x="484" dy="20">each run, the runtime ODD monitor shall</tspan>
+    <tspan x="484" dy="20">record the monitor run identity of that</tspan>
+    <tspan x="484" dy="20">run.</tspan>
+  </text>
+  <rect x="832" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="844" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="844" dy="0">NEED-ODD-010;</tspan>
+    <tspan x="844" dy="20">oddVerdictAndProjectionAssuranceConcern;</tspan>
+    <tspan x="844" dy="20">scope items oddProjectionInScope,</tspan>
+    <tspan x="844" dy="20">oddVerdictEvidenceInScope; gap</tspan>
+    <tspan x="844" dy="20">gapODDOpenODDProjectionContractOpen; SC-</tspan>
+    <tspan x="844" dy="20">ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1192" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1204" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1204" dy="0">Binds every pass or fail verdict across</tspan>
+    <tspan x="1204" dy="20">SC-ODD-001 to SC-ODD-006 reproducibly to</tspan>
+    <tspan x="1204" dy="20">the exact SysML-projected ASAM OpenODD</tspan>
+    <tspan x="1204" dy="20">artifact, projected Operational Design</tspan>
+    <tspan x="1204" dy="20">Domain (ODD) ruleset files, DE4SDV commit,</tspan>
+    <tspan x="1204" dy="20">source diff and verbatim non-file runtime</tspan>
+    <tspan x="1204" dy="20">settings that ran, answering</tspan>
+    <tspan x="1204" dy="20">oddVerdictAndProjectionAssuranceConcern.</tspan>
+    <tspan x="1204" dy="20">Checking out the named commit, applying</tspan>
+    <tspan x="1204" dy="20">the source diff and running deterministic</tspan>
+    <tspan x="1204" dy="20">projection reproduces every recorded</tspan>
+    <tspan x="1204" dy="20">SHA-256 file digest with zero hand-edited</tspan>
+    <tspan x="1204" dy="20">parallel ODD copies</tspan>
+    <tspan x="1204" dy="20">(gapODDOpenODDProjectionContractOpen).</tspan>
+    <tspan x="1204" dy="20">Simulator builds, scenario tables, weather</tspan>
+    <tspan x="1204" dy="20">injectors and evaluators belong to System</tspan>
+    <tspan x="1204" dy="20">2 and are bound there</tspan>
+    <tspan x="1204" dy="20">(asmODDSimulatedWorldStandsIn). Makes no</tspan>
+    <tspan x="1204" dy="20">hardware sensor claim and no safety claim.</tspan>
+  </text>
+  <rect x="1552" y="4354" width="110" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1564" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1564" dy="0">test</tspan>
+  </text>
+  <rect x="1662" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1674" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1674" dy="0">Met when each judged run of the run set</tspan>
+    <tspan x="1674" dy="20">records its monitor run identity before</tspan>
+    <tspan x="1674" dy="20">the runtime ODD monitor evaluates its</tspan>
+    <tspan x="1674" dy="20">first COD sample; when the hashed files</tspan>
+    <tspan x="1674" dy="20">match the projected ASAM OpenODD artifact</tspan>
+    <tspan x="1674" dy="20">and projected ODD ruleset files named in</tspan>
+    <tspan x="1674" dy="20">Phase 8; when checking out the named</tspan>
+    <tspan x="1674" dy="20">commit, applying the recorded source diff</tspan>
+    <tspan x="1674" dy="20">and running deterministic projection</tspan>
+    <tspan x="1674" dy="20">reproduces every recorded SHA-256 digest;</tspan>
+    <tspan x="1674" dy="20">and when every recorded non-file runtime</tspan>
+    <tspan x="1674" dy="20">setting matches the verbatim setting</tspan>
+    <tspan x="1674" dy="20">applied to the run.</tspan>
+  </text>
+</svg>
