@@ -8,7 +8,9 @@ on:
         required: true
         type: string
       ingestion_run:
-        description: Successful exact-SHA Privileged Full-Model API Ingestion run id
+        description: >-
+          Successful exact-SHA Privileged Full-Model API Ingestion run id
+          (dispatched with include_candidate_imports=true)
         required: true
         type: string
       advisory_pr:

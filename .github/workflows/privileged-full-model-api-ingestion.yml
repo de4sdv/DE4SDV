@@ -11,17 +11,27 @@ on:
           evidence refuses moving refs)
         required: false
         type: string
+      include_candidate_imports:
+        description: >-
+          Also import the two isolated candidate exports into distinct API
+          projects and run MC-14 reimport correspondence and pilot read-back
+          (off by default for ordinary releases; enable when producing
+          candidate-binding artifacts for Method Core Operational Evidence)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 # The ingestion job builds a JVM service from source and runs the full
-# Syside export + API import chain, the batteries and the release evidence
-# (2.5 to 5 hours per run). It runs on demand only, via workflow_dispatch,
-# once per release SHA: never per-PR and never on a schedule. A PR only
-# needs fast validation (CI + Privileged Syside Validation); its changes get
-# full ingestion coverage when a release dispatches the exact merged main
-# SHA, and the deploy workflow refuses any other pairing.
+# Syside export + baseline API import chain, the batteries and the release
+# evidence (the two extra candidate API imports + MC-14/pilot read-back are
+# opt-in via include_candidate_imports=true). It runs on demand only, via
+# workflow_dispatch, once per release SHA: never per-PR and never on a
+# schedule. A PR only needs fast validation (CI + Privileged Syside
+# Validation); its changes get full ingestion coverage when a release
+# dispatches the exact merged main SHA, and the deploy workflow refuses any other pairing.
 concurrency:
   group: privileged-full-model-api-ingestion
   cancel-in-progress: false
@@ -155,15 +165,18 @@ jobs:
             --git-commit "$(git rev-parse HEAD)" \
             --output /tmp/de4sdv-full-model-export.json
 
-      # CI import rehearsal (the API build, start and import below, and the
-      # three batteries that read the imported API): kept for two releases
+      # CI import rehearsal (the API build, start and baseline import below,
+      # and the three batteries that read the imported API): kept for two releases
       # after the release-ceremony retirement (owner decision 2026-10-11),
       # then dropped. The deploy repeats the same import with the same
       # full-payload read-back; after the drop the batteries move to the
       # export like scripts/check_release_evidence.py. The successor parity's
-      # API half (the allocatedTo forward obligations) needs this import: keep
-      # the rehearsal while they depend on it, or move the parity and the
-      # allocation-end closure to the deploy when it is dropped.
+      # API half (the allocatedTo forward obligations) needs this baseline
+      # import: keep the rehearsal while they depend on it, or move the parity
+      # and the allocation-end closure to the deploy when it is dropped. The
+      # two additional candidate API imports (MC-14 + pilot read-back) are not
+      # consumed by release evidence or deploy and are opt-in via
+      # include_candidate_imports=true.
       - name: Build pinned Systems Modeling API service
         run: |
           git clone --filter=blob:none https://github.com/Systems-Modeling/SysML-v2-API-Services.git /tmp/sysmlv2-api-services
@@ -186,7 +199,7 @@ jobs:
       - name: Tune ephemeral CI PostgreSQL
         # Throwaway CI service container only (never production): disable
         # per-commit WAL sync waits and enlarge checkpoints/work_mem for the
-        # three full-model Hibernate imports. All parameters reload via SIGHUP
+        # full-model Hibernate import(s). All parameters reload via SIGHUP
         # without restarting PostgreSQL.
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
@@ -348,10 +361,17 @@ jobs:
             --output /tmp/de4sdv-candidate-export-2.json \
             --identity /tmp/de4sdv-candidate-export-identity-2.json \
             --transaction-label candidate-2 \
+            --comparison-export /tmp/de4sdv-candidate-export.json \
             --reuse-checkout \
             --sync-deps=false
 
+      # Candidate API imports, MC-14 reimport correspondence, and pilot
+      # read-back are opt-in (inputs.include_candidate_imports == true):
+      # ordinary releases only consume the baseline export, binding, three
+      # API batteries, and release evidence, while Method Core Operational
+      # Evidence consumes de4sdv-candidate-binding.json when requested.
       - name: Refuse a dirty checkout before the candidate imports
+        if: ${{ inputs.include_candidate_imports }}
         run: |
           dirty="$(git status --porcelain)"
           if [ -n "$dirty" ]; then
@@ -360,12 +380,14 @@ jobs:
           fi
 
       - name: Report runner disk before the candidate imports
+        if: ${{ inputs.include_candidate_imports }}
         continue-on-error: true
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: python scripts/report_runner_disk.py --label "before the candidate imports" --postgres-container "$POSTGRES_CONTAINER"
 
       - name: Import candidate transaction 1 into a distinct API project
+        if: ${{ inputs.include_candidate_imports }}
         run: |
           python scripts/import_sysml_api_baseline.py \
             --api-url http://127.0.0.1:9000 \
@@ -376,6 +398,7 @@ jobs:
             --candidate
 
       - name: Import candidate transaction 2 into a second distinct API project
+        if: ${{ inputs.include_candidate_imports }}
         run: |
           python scripts/import_sysml_api_baseline.py \
             --api-url http://127.0.0.1:9000 \
@@ -386,12 +409,14 @@ jobs:
             --candidate
 
       - name: Report runner disk after the candidate imports
+        if: ${{ inputs.include_candidate_imports }}
         continue-on-error: true
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: python scripts/report_runner_disk.py --label "after the candidate imports" --postgres-container "$POSTGRES_CONTAINER"
 
       - name: MC-14 correspondence across the two independent transactions
+        if: ${{ inputs.include_candidate_imports }}
         run: |
           python scripts/verify_reimport_correspondence.py \
             --api-url http://127.0.0.1:9000 \
@@ -402,6 +427,7 @@ jobs:
             --output /tmp/de4sdv-reimport-correspondence.json
 
       - name: Verify pilot read-back against candidate transaction 1
+        if: ${{ inputs.include_candidate_imports }}
         run: |
           python scripts/verify_pilot_readback.py \
             --api-url http://127.0.0.1:9000 \
