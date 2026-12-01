@@ -9,16 +9,20 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phase 0 framing and Phase 1 concerns, proposal.** No operational
-context, architecture, implementation or simulation run exists in this slice.
-No hardware sensor, safety, SOTIF, compliance or product-line admission claim
-exists either.
+**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context,
+proposal.** No capability classification, needs, requirements, architecture,
+implementation or simulation run exists in this slice. No hardware sensor,
+safety, SOTIF, compliance or product-line admission claim exists either.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
   `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
   gaps, boundary concern and Phase 1 concerns.
+- [SysML operational context model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml):
+  `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
+  `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
+  `SC-ODD-006`) and `HighwayOperationalStates`.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -152,6 +156,64 @@ The Phase 1 gates check that each concern has native stakeholders and a frame,
 and that one concern is not the boundary concern. They do not judge whether the
 stakeholder, risk and viewpoint coverage is adequate; review does.
 
+## Operational context, story and states (Phase 2)
+
+Phase 2 draws the boundary that Phase 0 states and does not move it. One
+operational context (`oddMonitoringOperationalContext`) holds the runtime ODD
+monitor (`ODDComplianceMonitorSystem`) as a black box. Eight System 1 roles sit
+around it:
+
+- `HighwayCorridorEnvironment` (`highwayCorridor`): the European divided
+  multi-lane highway corridor where operating conditions evolve.
+- `EnvironmentalConditionSource` (`environmentalConditionSource`): external
+  role supplying roadway class, authorized zone, precipitation, visibility and
+  illumination observations (`gapODDObservabilityOracleVsOnboard`).
+- `SubjectVehicle` (`subjectVehicle`): vehicle whose sensing supplies ego
+  speed, lane-marking state and perception health.
+- `DriverAssistanceSystem` (`driverAssistanceApplication`): the
+  `INC-DRIVING-002` candidate gated by the monitor.
+- `SCORECommandAndWarningPath` (`scorePath`): Eclipse S-CORE path carrying
+  gates, exit triggers and ODD status requests.
+- `AAOSSDVGuestExecutionDomain` (`aaosSDVGuest`, owning
+  `ODDStatusPresentation`): guest presenting ODD status distinctly from the
+  AEBS collision warning.
+- `ProtectedAEBSPath` (`protectedAEBSPath`): independent protected emergency
+  braking path outside the monitor boundary and unaltered by it.
+- `Driver` (`driver`): human driver requesting highway assistance and receiving
+  ODD notifications.
+
+System 2 enablers stay in `oddMonitoringVerificationEnvironment`. Beside the
+context, `highwayCorridorODD` (`HighwayCorridorODD`) declares eight qualitative
+`ODDAttributeConstraint` bounds and `highwayCurrentOperationalDomain` anchors
+runtime COD evaluation.
+
+The operational story (`oddMonitoringStory`) includes six highway scenarios:
+
+- `SC-ODD-001` (`driveWithinDeclaredHighwayEnvelope`): nominal in-envelope
+  highway engagement and operation.
+- `SC-ODD-002` (`inhibitEngagementOutsideHighwayEnvelope`): pre-activation
+  inhibition when operating conditions lie outside the envelope.
+- `SC-ODD-003` (`exitEnvelopeOnWeatherOrIlluminationChange`): runtime
+  precipitation, visibility or illumination departure with bounded exit.
+- `SC-ODD-004` (`exitEnvelopeOnSpeedOrZoneBoundary`): runtime speed-ceiling or
+  authorized-zone boundary exit with driver notification.
+- `SC-ODD-005` (`failClosedOnUnavailableOrStaleObservations`): fail-closed
+  inhibition or exit when required observations turn stale or unavailable.
+- `SC-ODD-006` (`recoverEligibilityAfterReturnInsideEnvelope`): stable
+  eligibility recovery after conditions return inside the envelope.
+
+`HighwayOperationalStates` defines four solution-independent operational states
+(`insideDeclaredEnvelope`, `approachingEnvelopeBoundary`,
+`outsideDeclaredEnvelope`, `operatingConditionsUnobserved`). Internal monitor
+modes stay deferred to Phase 6.
+
+Three Phase 2 views publish this slice: `oddMonitoringOperationalContextView`
+(`oddMonitoringContextConcern`), `oddMonitoringOperationalStoryView`
+(`oddMonitoringStoryConcern` and `oddHighwayAvailabilityConcern`) and
+`oddOperationalStateTableView` (`oddMonitoringOperationalStateConcern` and
+`oddOperationalStateConcern`). No hardware sensor, on-road, safety, SOTIF,
+compliance or product-line admission claim is made.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -227,10 +289,11 @@ argument, compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner decided to
-start `INC-ODD-001`, frame it and advance Phase 1 concerns. Phase 2 onward and
-any readiness probe wait for a further decision of the owner. The next model
-obligation is **Phase 2**: define the operational context, highway corridor
-actors, operational stories and operational states.
+start `INC-ODD-001`, frame it, add Phase 1 concerns and advance Phase 2
+operational context. Phase 3 onward and any readiness probe wait for a further
+decision of the owner. The next model obligation is **Phase 3**: classify the
+product-line capability delta for `INC-ODD-001` before Phase 4 stakeholder
+needs.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -246,7 +309,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
