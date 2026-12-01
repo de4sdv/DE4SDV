@@ -438,6 +438,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
         PACKAGE,
         "DE4SDV_EENetworkTimingOperationalContext",
         "DE4SDV_EENetworkTimingCapabilityClassification",
+        "DE4SDV_EENetworkTimingNeedsRequirements",
     ], "charter names only packages that hold content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
@@ -682,14 +683,15 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context and Phase 3 capability classification, proposal.**" in flat
-    assert "The next model obligation is **Phase 4**" in flat
+    assert "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification and Phase 4 stakeholder needs, proposal.**" in flat
+    assert "The next model obligation is **Phase 5**" in flat
+    assert "The next model obligation is **Phase 4**" not in flat
     assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 3 is proposed in this slice, and Phase 4 onward and any testbed readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 4 is proposed in this slice, and Phase 5 onward and any testbed readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
