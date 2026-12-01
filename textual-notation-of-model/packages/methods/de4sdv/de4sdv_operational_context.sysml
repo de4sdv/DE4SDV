@@ -61,4 +61,16 @@ package DE4SDV_OperationalContext {
   part def Scenario {
     doc /* A bounded operational, validation, test, or threat situation used to reason about behavior and evidence. */
   }
+
+  part def OperationalDesignDomain {
+    doc /* System-specific operating-condition subset of an Operational Domain within which a System 1 capability or product is designed to function, holding the declarative ODDAttributeConstraint bounds of its ODD specification; distinct from the GfSE SAF Operational Domain grid row and from runtime verification or compliance claims. */
+  }
+
+  part def ODDAttributeConstraint {
+    doc /* One declarative operating-condition bound within an ODD specification over a measurable Operational Domain attribute, stating its observability source and exit-handling strategy without claiming runtime satisfaction. */
+  }
+
+  part def CurrentOperationalDomain {
+    doc /* Runtime observed state of measurable Operational Domain attributes at a given time and location (COD), evaluated against an ODD specification rather than assumed from design-time intent. */
+  }
 }

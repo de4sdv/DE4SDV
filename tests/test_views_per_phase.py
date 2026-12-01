@@ -183,6 +183,8 @@ def test_the_list_lives_in_the_workflow_only():
 
 
 def test_phase_6_names_the_five_views_and_phase_11_none():
+    assert CANONICAL[2] == {
+        "OperationalContextDefinitionViewpoint", "OperationalStoryViewpoint", "OperationalStateViewpoint"}
     assert CANONICAL[6] == {
         "SystemFunctionalBreakdownStructureViewpoint", "SystemProcessViewpoint", "SystemStateViewpoint",
         "SystemInterfaceDefinitionViewpoint", "SystemRequirementTraceabilityViewpoint"}

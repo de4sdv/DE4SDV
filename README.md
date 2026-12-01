@@ -3,19 +3,19 @@
 An open-source project for **digitally engineered, configurable, continuously
 certifiable software-defined vehicle (SDV) product lines**. DE4SDV applies
 model-based systems engineering with SysML v2, product-line engineering, digital
-continuity, simulation interoperability, and continuous compliance — so that
-SDV variability across application domains (such as ADAS, telematics,
-connectivity), middleware and adapter layer is modeled explicitly as
-configurable architectures, enabling systematic comparison of alternatives,
-transparent trade-off decisions, and lifecycle-wide assurance.
+continuity, simulation interoperability, and continuous compliance. It models
+SDV variability explicitly as configurable architectures across application
+domains (such as ADAS, telematics, and connectivity), middleware, and the
+adapter layer. This enables systematic comparison of alternatives, transparent
+trade-off decisions, and lifecycle-wide assurance.
 
 DE4SDV is a workstream within the INCOSE Automotive Working Group.
 
-**New here? Start with [DE4SDV through one case study](docs/getting-started/case-study.md):**
-the configurable SDV stack and product line, the emergency-braking capability
-that exercises it, how agents, a deterministic Method Check, and people share
-the engineering work, and small tasks you can contribute without knowing the
-whole project.
+**New here? Start with [DE4SDV through one case study](docs/getting-started/case-study.md).**
+It walks through the configurable SDV stack, the product line, and the
+emergency-braking capability that exercises them. It also explains how agents,
+the deterministic Method Check, and people share the work. It ends with small
+tasks you can contribute without knowing the whole project.
 
 ## Vision
 
@@ -37,10 +37,11 @@ The core artifact is the SysML v2 systems model under
 [`textual-notation-of-model/`](textual-notation-of-model/README.md). Explore
 it in the live viewer:
 
-- **https://viewer.de4sdv.org** — the public, read-only HTML viewer: model
-  tree, member documentation, and every declared view with the diagram SysIDE
-  renders from it — including hover tooltips on elements and connections,
-  go-to-definition, branch/PR revision picking, and diagram fullscreen.
+- **https://viewer.de4sdv.org** — the public, read-only HTML viewer. It shows
+  the model tree, member documentation, and every declared view with its
+  SysIDE-rendered diagram. Its features include hover tooltips on elements and
+  connections, go-to-definition, branch/PR revision picking, and diagram
+  fullscreen.
 - Running it locally serves **your own working tree and unmerged branches**:
 
 ```bash
@@ -49,20 +50,20 @@ python -m tools.sysml_html_viewer.serve --repo . --port 8787
 ```
 
 See the [model viewer how-to](docs/guides/model-viewer.md) for every feature,
-or click **Help** / **Elements** in the viewer header (the guides are
-published on the viewer website too).
+or click **Help** / **Elements** in the viewer header. The guides are published
+on the viewer website too.
 
 ## Getting started
 
 New here? The [getting started guide](docs/getting-started/README.md) walks
-you through: what DE4SDV works on, the three-system framing, repository
-layout, exploring the model, understanding the increment process, running the
-checks, and making a first contribution.
+you through what DE4SDV works on, the three-system framing, and repository
+layout. It also covers exploring the model, the increment process, running
+local checks, and making a first contribution.
 
-To read the model source itself, the
-[model element guide](docs/guides/sysml-elements.md) explains the SysML v2
-element kinds used across the model and why DE4SDV uses them — from the
-increment shell and views to the verification/evidence chain.
+To read the model source itself, read the
+[model element guide](docs/guides/sysml-elements.md). It explains the SysML v2
+element kinds used in the model and why DE4SDV uses them. It covers everything
+from the increment shell and views to the verification/evidence chain.
 
 ## System-of-Interest
 
@@ -70,22 +71,23 @@ DE4SDV uses the ASELCM three-system framing to keep product, engineering, and
 ecosystem scopes distinct:
 
 - **System 1: configurable SDV product line and configured vehicle/software
-  variants.** The engineered system managed by DE4SDV: SDV vehicle
-  architecture variants, feature configurations, product models, software and
-  hardware alternatives, interfaces, operational behavior, and
+  variants.** This is the engineered system managed by DE4SDV. It covers SDV
+  vehicle architecture variants, feature configurations, product models,
+  software and hardware alternatives, interfaces, operational behavior, and
   variant-specific safety, security, and compliance constraints.
-- **System 2: DE4SDV life-cycle engineering and assurance system.** The
-  primary repository System-of-Interest: a project-governed, open-source,
-  model-based SDV product-line engineering and assurance management system
-  that specifies configurable architectures, manages variability, integrates
+- **System 2: DE4SDV life-cycle engineering and assurance system.** This is
+  the primary repository System-of-Interest: a project-governed, open-source,
+  model-based SDV product-line engineering and assurance management system. It
+  specifies configurable architectures, manages variability, and integrates
   project-owned and selected external OSS assets through controlled interfaces
-  and adapters, executes verification, validation, simulation, and digital-twin
-  workflows, and maintains continuous-certification evidence baselines for SDV
-  variants.
-- **System 3: DE4SDV open innovation ecosystem.** The governance, standards,
-  methodology, contributor, toolchain, and upstream ecosystem that evolves
-  System 2: maintainers, contributors, ADRs, review workflows, standards
-  communities, external OSS projects, and methodology owners.
+  and adapters. It also executes verification, validation, simulation, and
+  digital-twin workflows, and maintains continuous-certification evidence
+  baselines for SDV variants.
+- **System 3: DE4SDV open innovation ecosystem.** This is the governance,
+  standards, methodology, contributor, toolchain, and upstream ecosystem that
+  evolves System 2. It includes maintainers, contributors, ADRs, review
+  workflows, standards communities, external OSS projects, and methodology
+  owners.
 
 Inside the System 2 boundary:
 

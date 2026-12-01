@@ -24,7 +24,7 @@ catalogue by DE4SDV purpose; the per-phase list is the selection.
 | SAF domain | Role in DE4SDV | Typical DE4SDV artifacts |
 |---|---|---|
 | Architecture Management Domain | shared terms, standards, argumentation, traceability | glossary, standards register, evidence register, traceability reports |
-| Operational Domain | stakeholder needs, operational context, capabilities, scenarios/processes | increment charter, operational context, needs, use cases/scenarios |
+| Operational Domain | stakeholder needs, operational context, capabilities, scenarios/processes, operational states (when applicable) | increment charter, operational context, needs, use cases/scenarios, operational state table (when applicable) |
 | Conceptual Domain | system context, requirements, functional architecture, logical architecture, safety/security concerns, and function-to-logical mapping | requirements, functional model, interface model, risk/security notes, logical architecture, service/component model, allocation map |
 | Physical Domain | physical/software realization and mappings | deployment/software/hardware model, interface contracts, realization map |
 | SAF Development Domain | the development of the framework itself | none in an increment |
@@ -59,6 +59,7 @@ Use when the increment changes an SDV product-line capability or feature.
 | Operational Story Viewpoint | tell the scenario in stakeholder language | scenario narrative |
 | Operational Capability Definition Viewpoint | describe operational capability expected from the product line | capability description |
 | Operational Process Viewpoint | describe operational flow or lifecycle process | process/behavior sketch |
+| Operational State Viewpoint | define solution-independent operational states, the operational processes each state allows and the operational states a process can produce (optional in phase 2 when an increment specifies an operating envelope such as an ODD; internal system modes belong to System State Viewpoint in phase 6) | operational state table |
 | Stakeholder Requirement Definition Viewpoint | capture stakeholder-level needs and validation intent | needs, validation scenarios, stakeholder requirements where appropriate |
 
 ### 3. System behavior and requirements subset

@@ -1,16 +1,17 @@
 # Getting started with DE4SDV
 
 DE4SDV (Digital Engineering for Software-Defined Vehicle) is an open-source
-project that develops reference assets for systems engineering of
-software-defined vehicles (SDVs): SysML v2 models, product-line engineering,
+project for systems engineering of software-defined vehicles (SDVs). It
+develops reference assets for SysML v2 models, product-line engineering,
 digital continuity, simulation interoperability, and continuous compliance
 work. It is also a workstream within the INCOSE Automotive Working Group.
 
 **Start with [DE4SDV through one case study](case-study.md)** for a
-plain-language tour of the configurable SDV stack and product line, the
-emergency-braking capability that exercises it, how agents, a deterministic
-Method Check, and people share the engineering work, CI/CD, and bounded
-contribution tasks. No tools or modeling background are needed to read it.
+plain-language tour. It covers the configurable SDV stack and product line,
+and the emergency-braking capability that exercises it. It also explains how
+agents, a deterministic Method Check, and people share the work, plus CI/CD
+and bounded contribution tasks. No tools or modeling background are needed to
+read it.
 
 This guide then covers repository layout, model exploration, and local checks.
 If you want to contribute, read [`CONTRIBUTING`](../../CONTRIBUTING.md)
@@ -18,10 +19,10 @@ afterwards.
 
 ## What DE4SDV is working on
 
-DE4SDV applies product-line engineering to SDVs so that variability across
-subsystems (ADAS, operating systems, core software) is modeled explicitly as
-configurable architectures — enabling comparison of alternatives, transparent
-trade-offs, and lifecycle-wide assurance.
+DE4SDV applies product-line engineering to SDVs. It models variability across
+subsystems (such as ADAS, operating systems, and core software) explicitly as
+configurable architectures. This enables comparison of alternatives,
+transparent trade-offs, and lifecycle-wide assurance.
 
 The project uses the ASELCM three-system framing to keep scopes distinct (see
 [ADR 0004](../architecture-decisions/0004-adopt-aselcm-three-system-framing.md)):
@@ -70,17 +71,17 @@ python -m tools.sysml_html_viewer.serve --repo . --port 8787
 # open http://127.0.0.1:8787/
 ```
 
-In the viewer you can browse the model tree, read member documentation,
-open every declared view (the diagrams SysIDE renders from the model), hover
-elements and connections for tooltips, jump to definitions, and inspect
-viewpoints and concerns. See the
+In the viewer you can browse the model tree, read member documentation, and
+open every declared view (the diagrams SysIDE renders from the model). You can
+also hover elements and connections for tooltips, jump to definitions, and
+inspect viewpoints and concerns. See the
 [model viewer guide](../guides/model-viewer.md) for all features.
 
 The same baseline is also deployed as a read-only SysML v2 API at
-<https://sysml-api.de4sdv.org>. To explore it beyond the browser — including
-letting an AI agent ask semantic questions against the exact reviewed
-revision — see
+<https://sysml-api.de4sdv.org>. To explore it beyond the browser, see
 [query the public model via MCP](../guides/query-the-public-model-via-mcp.md).
+That guide also shows how an AI agent can ask semantic questions against the
+exact reviewed revision.
 
 If you prefer the source, start here:
 
@@ -93,19 +94,18 @@ If you prefer the source, start here:
 - `textual-notation-of-model/packages/features/middleware/` — the
   middleware pilot slices
 
-To understand the element kinds you will meet in these files — packages,
+Read the [model element guide](../guides/sysml-elements.md) to understand the
+element kinds in these files and why DE4SDV uses them. It covers packages,
 parts and ports, requirement candidates, verification cases, evidence items,
-views — and why DE4SDV uses them, read the
-[model element guide](../guides/sysml-elements.md). It is also published in
-the model viewer under **Elements**.
+and views. It is also published in the model viewer under **Elements**.
 
 ## Understand the process
 
 DE4SDV builds the model in small, reviewable increments. Each increment walks
-a 12-phase sequence (numbered 0–11) from framing, through operational
-context, needs, requirements, functional/logical architecture, physical
-realization, variability, V&V and evidence, to the baseline decision and
-the views that publish it.
+a 12-phase sequence (numbered 0–11). It moves from framing, operational
+context, needs, and requirements through functional/logical architecture,
+physical realization, variability, V&V and evidence, to the baseline decision
+and published views.
 
 Key documents:
 
@@ -137,10 +137,10 @@ git diff --check
 
 These are quick local checks, not the complete PR gate. Public CI also checks
 documentation links, runs the complete project test suite, and runs isolated
-bench unit/contract suites; see the [CI workflow](../../.github/workflows/ci.yml)
-and [contribution workflow](../../CONTRIBUTING.md#pull-request-workflow).
-Model changes also get licensed SysML v2 validation and the advisory Method
-Check — see [`CONTRIBUTING`](../../CONTRIBUTING.md#sysml-v2-validation-gate)
+bench unit/contract suites. See the [CI workflow](../../.github/workflows/ci.yml)
+and [contribution workflow](../../CONTRIBUTING.md#pull-request-workflow) for
+details. Model changes also get licensed SysML v2 validation and the advisory
+Method Check. See [`CONTRIBUTING`](../../CONTRIBUTING.md#sysml-v2-validation-gate)
 for the two validation paths.
 
 ## Make your first contribution
@@ -160,15 +160,15 @@ For real-time coordination, DE4SDV uses Mattermost at <https://chat.de4sdv.org>
 
 ## Learn the terms
 
-The [glossary](../terminology/glossary.md) defines the project vocabulary:
-SDV, product line, feature model, digital thread, System 1/2/3, increment,
-phase, record, and the viewpoint-related terms used across the model and docs.
+The [glossary](../terminology/glossary.md) defines the project vocabulary used
+across the model and docs. It covers SDV, product line, feature model, digital
+thread, System 1/2/3, increment, phase, record, and viewpoint-related terms.
 
 ## Name things consistently
 
 Naming, identifiers, and abbreviations follow the authoritative
-[naming conventions](../naming/naming-conventions.md) — including the
-identifier-prefix and subject-namespace registries that tell you what
+[naming conventions](../naming/naming-conventions.md). That page includes the
+identifier-prefix and subject-namespace registries explaining what
 `INC-AEBS-010`, `REQ-AEBS-014`, or `EVID-MW-011` mean. `check_repo.py`
 enforces the objective rules via `scripts/check_naming.py`.
 
