@@ -434,8 +434,10 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert re.findall(r"MethodPhase::\w+", charter) == APPLICABLE_PHASES
     expected_artifacts = re.search(r"attribute\s*:>>\s*expectedArtifacts\s*=\s*(.*?);", charter, re.S)
     assert expected_artifacts, "charter must declare expectedArtifacts"
-    assert re.findall(r'"([^"]+)"', expected_artifacts.group(1)) == [PACKAGE], \
-        "phase 0 and phase 1 live in the framing package; charter names only packages with content now"
+    assert re.findall(r'"([^"]+)"', expected_artifacts.group(1)) == [
+        PACKAGE,
+        "DE4SDV_EENetworkTimingOperationalContext",
+    ], "charter names only packages that hold content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
@@ -679,16 +681,18 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phase 0 framing and Phase 1 concerns, proposal.**" in flat
-    assert "The next model obligation is **Phase 2**" in flat
+    assert "**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context, proposal.**" in flat
+    assert "The next model obligation is **Phase 3**" in flat
+    assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 2 onward and any testbed readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 2 is proposed in this slice, and Phase 3 onward and any testbed readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
     assert "Owner-requested increment on timing, Ethernet traffic shaping under competing load and clock synchronization" in inc_doc
+    assert "Phase 2 onward and any testbed readiness probe wait for a further decision of the owner." in inc_doc
     assert "This package holds Phase 0 and the Phase 1 concerns." in inc_doc
     assert "This package holds Phase 0 only." not in inc_doc
 
@@ -745,7 +749,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     for phrase in (
         "held by the parties whose interest it states.",
         "The vehicle occupants and the road users hold their own concern beside the engineering roles.",
-        "The framing viewpoint frames all seven until those views exist.",
+        "The framing viewpoint frames all seven, and a view of a later phase that answers a concern frames it as well.",
         "They do not judge whether the stakeholder, risk and viewpoint coverage is adequate; review does.",
     ):
         assert phrase in concerns_flat, phrase

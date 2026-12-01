@@ -13,15 +13,19 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission for one configuration on that zonal vehicle network between the
 central computer and an actuation ECU on CAN.
 
-**Status: Phase 0 framing and Phase 1 concerns, proposal.** No operational
-context, architecture, implementation, testbed run, hardware timing claim,
-safety claim, compliance claim or product-line admission exists in this slice.
+**Status: Phase 0 framing, Phase 1 concerns and Phase 2 operational context,
+proposal.** No capability classification, architecture, implementation,
+testbed run, hardware timing claim, safety claim, compliance claim or
+product-line admission exists in this slice.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_network_timing_framing.sysml):
   `INC-EE-002`, its engineering question, charter, scope, assumptions, open
   gaps, boundary concern and Phase 1 concerns.
+- [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_network_timing_operational_context.sysml):
+  the Phase 2 operational context of the timed zonal vehicle network and its
+  story of five scenarios (`SC-EE-008` to `SC-EE-012`).
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -86,7 +90,7 @@ items, held by the parties whose interest it states. The vehicle occupants and
 the road users hold their own concern beside the engineering roles. Each
 concern is typed by the SAF concern that asks its question, and its text names
 the view of a later phase that answers it. The framing viewpoint frames all
-seven until those views exist.
+seven, and a view of a later phase that answers a concern frames it as well.
 
 - **The timed driving command, operational part:** `eeTimedVehicleCommandConcern`.
   The vehicle acts in time on the driving command that its central computer
@@ -156,6 +160,66 @@ seven until those views exist.
 The Phase 1 gates check that each concern has native stakeholders and a frame,
 and that one concern is not the boundary concern. They do not judge whether
 the stakeholder, risk and viewpoint coverage is adequate; review does.
+
+## Operational context and story (Phase 2)
+
+Phase 2 draws the boundary that Phase 0 states and does not move it. One
+operational context (`eeNetworkTimingOperationalContext`) holds the timed
+zonal vehicle network (`EETimedVehicleNetworkSystem`) as a black box. Inside
+the timed vehicle network: the reused `INC-EE-001` zonal topology (network
+side of the central computer, Ethernet backbone, two zone controllers, zone
+CAN FD buses, direct CAN FD link and actuation ECU) extended with Ethernet
+traffic shaping, priority queuing and node clock synchronization across the
+four compute nodes. Around it, as System 1 roles only: the driving-command
+source (`DrivingCommandSource`), the Eclipse S-CORE path
+(`SCORECommandAndWarningPath`), external vehicle-domain applications offering
+competing non-safety background traffic
+(`VehicleDomainBackgroundTrafficSource`), the subject vehicle
+(`SubjectVehicle`, which receives only the applied command or stop response
+and sends no sensor feedback back), and the non-actuation destination
+(`NonActuationTrafficDestination`, which receives only the carried competing
+background traffic separately from the actuation output and sends nothing
+back). The central computer lies across the boundary. All System 2 enablers
+stay in `eeNetworkTimingVerificationEnvironment`.
+
+The operational context imports `DrivingCommand` and
+`SCORECommandAndWarningPath` singly from the driver-assistance operational
+context and `DrivingCommandSource` singly from the `INC-EE-001` operational
+context, and declares `CompetingBackgroundTraffic` untyped for Phase 2.
+Concrete shaping disciplines, traffic-class parameterization,
+clock-synchronization mechanisms and platform allocation wait for Phases 5 to
+8.
+
+The story (`timedVehicleNetworkStory`) holds five scenarios binding the timed
+vehicle network and all five System 1 context actors:
+
+- `SC-EE-008`: driving-command carriage on the zone-controller route across
+  the Ethernet backbone alongside competing background traffic with traffic
+  shaping active, keeping competing traffic carried separately to its
+  non-actuation destination.
+- `SC-EE-009`: driving-command carriage over the direct link that bypasses the
+  Ethernet backbone and zone controllers while competing background traffic
+  loads the backbone and non-actuation zone.
+- `SC-EE-010`: driving-command carriage on the zone-controller route across
+  the Ethernet backbone without backbone traffic shaping active while
+  competing background traffic shares the backbone and leaves toward its
+  non-actuation destination, applying timely valid commands to the vehicle,
+  applying no untimely command, and giving the stop response when no valid
+  command reaches actuation in time.
+- `SC-EE-011`: operation under node clock synchronization, clock offset or
+  drift across the compute nodes alongside competing background traffic on
+  either route, accepting timely valid commands within bounded tolerance and
+  applying no untimely command beyond tolerance.
+- `SC-EE-012`: command fault, untimely command or link loss under competing
+  background traffic on either route, applying no invalid or untimely command
+  and giving the vehicle the stop response when no valid command reaches
+  actuation in time.
+
+The context view frames `eeNetworkTimingContextConcern`. The story view frames
+`eeNetworkTimingStoryConcern` and the Phase 1 operational concern
+`eeTimedVehicleCommandConcern`, which the story answers. No hardware timing,
+safety, freedom-from-interference, compliance or product-line admission claim
+is made.
 
 ## What the framing already records as open
 
@@ -228,11 +292,13 @@ compliance or product-line admission follows from this framing.
 
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. The owner decided on 2026-11-30 to
-start `INC-EE-002` and frame it; Phase 2 onward and any testbed readiness probe
-wait for a further decision of the owner. The next model obligation is
-**Phase 2**, the operational context: exactly one context holding the timed
-zonal vehicle network, with a story whose use cases bind it and the System 1
-context actors, drawing the boundary that Phase 0 states.
+start `INC-EE-002` and frame it; Phase 2 is proposed in this slice, and
+Phase 3 onward and any testbed readiness probe wait for a further decision of
+the owner. The next model obligation is **Phase 3**, capability and feature classification: recording whether
+`INC-EE-002` adds any feature-model delta distinguishing member products
+(`ProductLineFeatureCandidate` or `DeferredProductLineScope`), or recording an
+empty delta for review if timing, traffic shaping and clock synchronization
+remain common candidate network behavior for one configuration.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 the capacity and the available credit, obtain the owner's authorization, and
@@ -244,9 +310,11 @@ launches no compute and authorizes no spend.
 Run `sysand sync`, `python scripts/check_repo.py`, `python
 scripts/smoke_test.py` and `python -m pytest
 tests/test_ee_network_timing_framing.py
+tests/test_ee_network_timing_operational_context.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
 Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
-The framing view and its published diagram come from that Syside run.
+The framing, operational context and operational story views and their
+published diagrams come from that Syside run.
