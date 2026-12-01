@@ -11,13 +11,11 @@
 //   ground from 4.2 m left to 4.2 m right, 1 s px wide, its colour the grid's at 0.9 (1 - fog); a label sits 4 s px
 //   right of left -4.5 m, 12 s px, in the center colour at 0.7 (1 - fog). fog(a) = clamp((a - 20) / 140, 0, 0.8).
 //   Look marks of a nominal scale, never values of the scene.
-// - LANE, exactly when the scene has two lane points or more: the lane points sorted by their distance ahead and
-//   joined, with a lane of the nominal width LANE_WIDTH_M around them (render.js offsets: each point shifted by half
-//   the width along the local normal). Points: the fill's outline at 0.01 m up (left side forward, right side back),
-//   then the left line and the right line at 0.02 m up, each forward; size the lines' width 2.6 s px; colour the
-//   road's, accent the lines'; aux the rows of the near and the far end (yN, yF) for the fade.
-// - PATH, exactly when the scene has two path points or more: the same for the path points sorted by their distance
-//   ahead, PATH_WIDTH_M wide; size the edges' width 1.8 s px; colour the path's, accent its edges'.
+// - PATH, exactly when the scene has two path points or more: the path points sorted by their distance ahead,
+//   PATH_WIDTH_M wide; size the edges' width 1.8 s px; colour the path's, accent its edges'.
+// - LANE_POINT, one per lane point in the scene, sorted by distance ahead: projected onto the ground at its perceived
+//   position (0.02 m up), with perspective radius clamped to [1.4 s, 4.2 s] px and faded into fog; no nominal lane
+//   width or outer lane lines are fabricated around the centerline waypoints.
 // - OBJECT, one per object in range, far to near: a drawn car of one nominal size (CAR_LENGTH_M, CAR_WIDTH_M,
 //   CAR_HEIGHT_M), its rear centre at the object's position. Points: the rear centre on the ground, the box's top
 //   left and its bottom right (the box from the rear's bottom corners to the roof's far end, render.js car); size
@@ -34,8 +32,8 @@
 // - VIGNETTE: points (W / 2, 0.55 H); size its outer radius 0.85 H; aux its inner radius 0.35 H; colour its outer
 //   colour.
 // The scene gives the lane points, the path, the objects' positions and levels and the acted-on pair; the look adds
-// the lane's nominal width, the cars' nominal size, the own car, the ticks and the background. ChasePainter turns
-// this list into the paint operations of render.js.
+// the cars' nominal size, the own car, the ticks and the background (never fabricated side lane lines). ChasePainter
+// turns this list into the paint operations of render.js.
 package org.de4sdv.hmidisplay.scene;
 
 import java.util.ArrayList;
@@ -44,8 +42,10 @@ import java.util.List;
 
 final class ChaseLayout {
 
-    static final double LANE_WIDTH_M = 3.5;
     static final double PATH_WIDTH_M = 1.9;
+    static final double LANE_POINT_WORLD_RADIUS_M = 0.11;
+    static final double LANE_POINT_MIN_PX = 1.4;
+    static final double LANE_POINT_MAX_PX = 4.2;
     static final double CAR_LENGTH_M = SceneMapping.CHASE_CAR_LENGTH_M;
     static final double CAR_WIDTH_M = 1.86;
     static final double CAR_HEIGHT_M = 1.45;
@@ -53,8 +53,22 @@ final class ChaseLayout {
     static final double BAR_LENGTH_M = 2.5;
     static final double TICK_HALF_M = 4.2;
     static final double TICK_LABEL_LEFT_M = -4.5;
+    /** Soft visual horizon framing: 1:1 perspective up to 50 m, smoothly compressed toward 70 m beyond. */
+    static final double CHASE_HORIZON_KNEE_M = 50.0;
+    static final double CHASE_HORIZON_MAX_M = 70.0;
+    static final double CHASE_HORIZON_DECAY_M = 35.0;
 
     private ChaseLayout() {}
+
+    /** Soft visual distance ahead for chase projection: exact up to 50 m, smoothly framed into 50..70 m beyond. */
+    static double visualAhead(double ahead) {
+        if (ahead <= CHASE_HORIZON_KNEE_M) {
+            return ahead;
+        }
+        final double span = CHASE_HORIZON_MAX_M - CHASE_HORIZON_KNEE_M;
+        return CHASE_HORIZON_KNEE_M
+                + span * (1.0 - Math.exp(-(ahead - CHASE_HORIZON_KNEE_M) / CHASE_HORIZON_DECAY_M));
+    }
 
     /** render.js fogT: the share of the fog colour at a distance ahead. */
     static double fog(double ahead) {
@@ -75,8 +89,9 @@ final class ChaseLayout {
             widthPx / 2.0, mapping.chaseHorizonRow()}, 0, "", 0.0, palette.horizon()));
         for (int a = 10; a <= 80; a += 10) {
             final double t = fog(a);
-            final double[] p1 = mapping.chaseProject(a, TICK_HALF_M, 0.0);
-            final double[] p2 = mapping.chaseProject(a, -TICK_HALF_M, 0.0);
+            final double va = visualAhead(a);
+            final double[] p1 = mapping.chaseProject(va, TICK_HALF_M, 0.0);
+            final double[] p2 = mapping.chaseProject(va, -TICK_HALF_M, 0.0);
             out.add(new Primitive(PrimitiveKind.SCALE_TICK, withAlpha(palette.grid(), 0.9 * (1.0 - t)),
                     new double[] {p1[0], p1[1], p2[0], p2[1]}, 0, "", s));
             if (a <= 50) {
@@ -85,15 +100,21 @@ final class ChaseLayout {
                         new double[] {lp[0] + 4.0 * s, lp[1]}, 0, a + " m", 12.0 * s));
             }
         }
-        final List<ScenePoint> lane = sorted(scene.lanePoints());
-        if (lane.size() > 1) {
-            out.add(ribbon(PrimitiveKind.LANE, lane, LANE_WIDTH_M, mapping, palette.road(), palette.roadEdge(),
-                    2.6 * s));
-        }
         final List<ScenePoint> path = sorted(scene.pathPoints());
         if (path.size() > 1) {
             out.add(ribbon(PrimitiveKind.PATH, path, PATH_WIDTH_M, mapping, palette.path(), palette.pathEdge(),
                     1.8 * s));
+        }
+        final List<ScenePoint> lane = sorted(scene.lanePoints());
+        for (ScenePoint pt : lane) {
+            final double[] proj = mapping.chaseProject(visualAhead(pt.ahead()), pt.left(), 0.02);
+            if (proj[2] <= 0.0) {
+                continue;
+            }
+            final double radius = Math.max(LANE_POINT_MIN_PX * s,
+                    Math.min(LANE_POINT_MAX_PX * s, LANE_POINT_WORLD_RADIUS_M * mapping.chaseFocalPx() / proj[2]));
+            final int color = withAlpha(palette.center(), 0.85 * (1.0 - fog(pt.ahead())));
+            out.add(new Primitive(PrimitiveKind.LANE_POINT, color, new double[] {proj[0], proj[1]}, 0, "", radius));
         }
         // the object the system acts on: the placed object in range nearest the scene's distance, within 0.6 m
         final Double distance = scene.actedOnObjectDistance();
@@ -119,15 +140,16 @@ final class ChaseLayout {
         if (distance != null) {
             final double[] anchor;
             if (acted == null) {
+                final double vd = visualAhead(distance);
                 final double lateral = pathLeftAt(path, distance);
-                final double[] p1 = mapping.chaseProject(distance, lateral + BAR_LENGTH_M / 2.0, 0.02);
-                final double[] p2 = mapping.chaseProject(distance, lateral - BAR_LENGTH_M / 2.0, 0.02);
+                final double[] p1 = mapping.chaseProject(vd, lateral + BAR_LENGTH_M / 2.0, 0.02);
+                final double[] p2 = mapping.chaseProject(vd, lateral - BAR_LENGTH_M / 2.0, 0.02);
                 out.add(new Primitive(PrimitiveKind.ACTED_ON_BAR, palette.accent(), new double[] {p1[0], p1[1],
                     p2[0], p2[1]}, 0, "", Math.max(4.0 * s, 0.32 * mapping.chaseFocalPx() / p1[2])));
-                anchor = mapping.chaseProject(distance, lateral, 0.9);
+                anchor = mapping.chaseProject(vd, lateral, 0.9);
             } else {
-                anchor = mapping.chaseProject(acted.objectPosition().ahead() + 0.5, acted.objectPosition().left(),
-                        CAR_HEIGHT_M + 0.55);
+                anchor = mapping.chaseProject(visualAhead(acted.objectPosition().ahead()) + 0.5,
+                        acted.objectPosition().left(), CAR_HEIGHT_M + 0.55);
             }
             final String text = ActedOnLabel.distanceText(distance) + "  "
                     + ActedOnLabel.speedText(scene.actedOnObjectSpeed()).replace('-', '\u2212');
@@ -164,9 +186,9 @@ final class ChaseLayout {
             }
             ta /= norm;
             tl /= norm;
-            final double la = p.ahead() - tl * width / 2.0;
+            final double la = visualAhead(p.ahead() - tl * width / 2.0);
             final double ll = p.left() + ta * width / 2.0;
-            final double ra = p.ahead() + tl * width / 2.0;
+            final double ra = visualAhead(p.ahead() + tl * width / 2.0);
             final double rl = p.left() - ta * width / 2.0;
             final double[] fillLeft = mapping.chaseProject(la, ll, 0.01);
             final double[] fillRight = mapping.chaseProject(ra, rl, 0.01);
@@ -177,8 +199,8 @@ final class ChaseLayout {
             put(xy, 2 * n + i, edgeLeft);
             put(xy, 3 * n + i, edgeRight);
         }
-        final double near = mapping.chaseProject(pts.get(0).ahead(), 0.0, 0.0)[1];
-        final double far = mapping.chaseProject(pts.get(n - 1).ahead(), 0.0, 0.0)[1];
+        final double near = mapping.chaseProject(visualAhead(pts.get(0).ahead()), 0.0, 0.0)[1];
+        final double far = mapping.chaseProject(visualAhead(pts.get(n - 1).ahead()), 0.0, 0.0)[1];
         final double span = pts.get(n - 1).ahead() - pts.get(0).ahead();
         return new Primitive(kind, color, xy, 0, "", edgeWidth, edgeColor, new double[] {near, far,
             Math.min(0.25, 3.0 / Math.max(1e-3, span) * 1.5)});
@@ -212,7 +234,7 @@ final class ChaseLayout {
     // at 0.75 m up; the box's top is the higher of the two.
     private static Primitive car(PrimitiveKind kind, ScenePoint rear, int color, int level, SceneMapping mapping,
             double fog, boolean acted) {
-        final double a = rear.ahead();
+        final double a = visualAhead(rear.ahead());
         final double l = rear.left();
         final double half = CAR_WIDTH_M / 2.0;
         final double[] rb = mapping.chaseProject(a, l, 0.0);

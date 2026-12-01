@@ -1,0 +1,27 @@
+diff --git a/reference/harry-app-core/src/ui/model.rs b/reference/harry-app-core/src/ui/model.rs
+index 59b995e..89c8a47 100644
+--- a/reference/harry-app-core/src/ui/model.rs
++++ b/reference/harry-app-core/src/ui/model.rs
+@@ -166,6 +166,13 @@ pub struct UiModel {
+     /// The date.
+     #[Design(node = "#driving/date")]
+     pub date: String,
++    /// DE4SDV OEM customization: hide the center weather/date widget so the
++    /// IVI ADAS scene window (ego car) stays unobstructed.
++    #[Design(node = "#har-panel2-2")]
++    pub weather_panel_visible: bool,
++    /// Belt-and-suspenders hide for the medium weather card component.
++    #[Design(node = "Weather/M")]
++    pub weather_card_visible: bool,
+     /// The camera preview image.
+     #[Design(node = "#driving/camera")]
+     pub camera_preview: ImageContentData,
+@@ -247,6 +254,8 @@ impl UiModel {
+             notification: Default::default(),
+             temperature: Default::default(),
+             date: Default::default(),
++            weather_panel_visible: false,
++            weather_card_visible: false,
+             telltales: UiTelltales::new(),
+             gear: Default::default(),
+             speed: Default::default(),

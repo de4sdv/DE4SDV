@@ -1,0 +1,293 @@
+diff --git a/reference/harry-app-core/src/configuration.rs b/reference/harry-app-core/src/configuration.rs
+index ab51050..e5a40fa 100644
+--- a/reference/harry-app-core/src/configuration.rs
++++ b/reference/harry-app-core/src/configuration.rs
+@@ -58,6 +58,9 @@ pub struct HarryAppOptionsJson {
+     /// Optional configuration for external render scenes.
+     #[serde(default)]
+     pub external_scenes: Option<Vec<ExternalSceneConfig>>,
++    /// Optional minimum display hold (ms) for ActiveAlert::CollisionWarning (0 = immediate clear).
++    #[serde(default)]
++    pub collision_warning_min_hold_ms: u64,
+ }
+ 
+ impl TryInto<HarryAppOptions> for HarryAppOptionsJson {
+@@ -81,6 +84,7 @@ impl TryInto<HarryAppOptions> for HarryAppOptionsJson {
+             rpc_server_addresses: self.rpc_server_addresses,
+             adas_viz_path: self.adas_viz_path,
+             external_scenes: self.external_scenes,
++            collision_warning_min_hold_ms: self.collision_warning_min_hold_ms,
+         })
+     }
+ }
+@@ -111,6 +115,8 @@ pub struct HarryAppOptions {
+     pub adas_viz_path: Option<String>,
+     /// Optional configuration for external render scenes.
+     pub external_scenes: Option<Vec<ExternalSceneConfig>>,
++    /// Optional minimum display hold (ms) for ActiveAlert::CollisionWarning (0 = immediate clear).
++    pub collision_warning_min_hold_ms: u64,
+ }
+ 
+ /// Configuration for an external scene.
+diff --git a/reference/harry-app-core/src/state/actions.rs b/reference/harry-app-core/src/state/actions.rs
+index 8df0cf5..d1e5ca4 100644
+--- a/reference/harry-app-core/src/state/actions.rs
++++ b/reference/harry-app-core/src/state/actions.rs
+@@ -36,6 +36,7 @@ use har_platform_api::i18n::locale::Locale;
+ use har_platform_api::looper::DisplayId;
+ #[cfg(feature = "ego-car")]
+ use har_platform_api::vehicle_data::VehicleDataType;
++use harry::reducer::Actions;
+ use harry::side_effects::SideEffects;
+ use harry::state::{Remember, StateAction};
+ use harry_control_api::driver_ui::HeartbeatSource;
+@@ -63,6 +64,8 @@ pub enum CustomActions {
+     /// Cancels the alert indicator for a given alert.
+     /// Note: This only hides the active alert message, does not fix the underlying cause (telltale).
+     CancelAlert(ActiveAlert),
++    /// Sent when the optional minimum display hold for collision warning expires.
++    CollisionWarningHoldExpired,
+     /// Toggles which theme is active based on a pre-defined list of themes.
+     ToggleTheme,
+     /// Toggles between different Variable Modes (e.g. Light/Dark).
+@@ -225,35 +228,49 @@ impl VehicleState {
+         self.telltales.oil_pressure = value;
+     }
+ 
+-    fn set_collision_warning(
++    fn set_warning_unavailable(&mut self, value: bool) {
++        self.telltales.warning_unavailable = value;
++        self.update_alerts(ActiveAlert::WarningUnavailable, value);
++    }
++}
++
++impl State {
++    fn apply_collision_warning(
+         &mut self,
+         value: bool,
+         side_effects: &mut Vec<SideEffects<CustomSideEffects>>,
+     ) {
+-        let rising = value && !self.telltales.collision_warning;
+-        self.telltales.collision_warning = value;
+-        self.update_alerts(ActiveAlert::CollisionWarning, value);
+-        if rising {
+-            side_effects.push(SideEffects::Custom(CustomSideEffects::ChimeWithBehaviors(
+-                AudioBus::Default,
+-                AppAudioAsset::Alert,
+-                AudioStreamBehaviors {
+-                    priority: 20,
+-                    effects: StreamEffects {
+-                        fade_in: Some(Duration::from_millis(20)),
+-                        fade_out: Some(Duration::from_millis(50)),
+-                        ..StreamEffects::default()
++        let rising = value && !self.vehicle.telltales.collision_warning;
++        self.vehicle.telltales.collision_warning = value;
++        if value {
++            self.vehicle.update_alerts(ActiveAlert::CollisionWarning, true);
++            if rising {
++                side_effects.push(SideEffects::Custom(CustomSideEffects::ChimeWithBehaviors(
++                    AudioBus::Default,
++                    AppAudioAsset::Alert,
++                    AudioStreamBehaviors {
++                        priority: 20,
++                        effects: StreamEffects {
++                            fade_in: Some(Duration::from_millis(20)),
++                            fade_out: Some(Duration::from_millis(50)),
++                            ..StreamEffects::default()
++                        },
++                        ..AudioStreamBehaviors::default()
+                     },
+-                    ..AudioStreamBehaviors::default()
+-                },
+-            )));
++                )));
++                if !self.collision_warning_min_hold.is_zero() {
++                    self.collision_warning_hold_active = true;
++                    let guard = self.timer.send_action_delayed(
++                        || Actions::CustomAction(CustomActions::CollisionWarningHoldExpired),
++                        self.collision_warning_min_hold,
++                    );
++                    let _prev = self.collision_warning_hold_guard.replace(guard);
++                }
++            }
++        } else if !self.collision_warning_hold_active {
++            self.vehicle.update_alerts(ActiveAlert::CollisionWarning, false);
+         }
+     }
+-
+-    fn set_warning_unavailable(&mut self, value: bool) {
+-        self.telltales.warning_unavailable = value;
+-        self.update_alerts(ActiveAlert::WarningUnavailable, value);
+-    }
+ }
+ 
+ impl StateAction<State, CustomSideEffects> for CommunicationData<AndroidData> {
+@@ -544,9 +561,20 @@ impl StateAction<State, CustomSideEffects> for CustomActions {
+                 }
+             }
+             CustomActions::CancelAlert(alert_type) => {
++                if *alert_type == ActiveAlert::CollisionWarning {
++                    state.collision_warning_hold_active = false;
++                    state.collision_warning_hold_guard = None;
++                }
+                 // Remove the alert.
+                 state.vehicle.update_alerts(*alert_type, false);
+             }
++            CustomActions::CollisionWarningHoldExpired => {
++                state.collision_warning_hold_active = false;
++                state.collision_warning_hold_guard = None;
++                if !state.vehicle.telltales.collision_warning {
++                    state.vehicle.update_alerts(ActiveAlert::CollisionWarning, false);
++                }
++            }
+             CustomActions::ToggleTheme => {
+                 state.settings.theme = match state.settings.theme {
+                     HarryAppTheme::MaterialTheme => HarryAppTheme::CustomTheme,
+@@ -683,7 +711,7 @@ impl StateAction<State, CustomSideEffects> for CustomActions {
+                                 state.vehicle.set_turn_signal_right(value);
+                             }
+                             Telltale::CollisionWarning => {
+-                                state.vehicle.set_collision_warning(value, side_effects);
++                                state.apply_collision_warning(value, side_effects);
+                             }
+                             Telltale::WarningUnavailable => {
+                                 state.vehicle.set_warning_unavailable(value);
+diff --git a/reference/harry-app-core/src/state/app_state.rs b/reference/harry-app-core/src/state/app_state.rs
+index 363b4c6..98ffa68 100644
+--- a/reference/harry-app-core/src/state/app_state.rs
++++ b/reference/harry-app-core/src/state/app_state.rs
+@@ -19,13 +19,13 @@ use har_platform_api::camera::FrameBufferEventDesc;
+ use harry::design_tokens_and_variables::{VariableMode, VariableSource};
+ use harry::state::Remember;
+ use std::collections::{BTreeSet, HashMap};
+-use std::time::Instant;
++use std::time::{Duration, Instant};
+ 
+ use crate::state::actions::ContainerSize;
+ use crate::state::app_state::VehicleDoor::Locked;
+ #[cfg(feature = "ego-car")]
+ use crate::state::ego_car::EgoCarState;
+-use crate::state::timer::DelayedActions;
++use crate::state::timer::{DelayedActionRequest, DelayedActions};
+ use har_platform_api::i18n::locale::Locale;
+ use har_platform_api::looper::DisplayId;
+ 
+@@ -49,6 +49,12 @@ pub struct State {
+     pub ego_car: EgoCarState,
+     /// The container size.
+     pub container_size: HashMap<DisplayId, ContainerSize>,
++    /// Minimum display hold duration for ActiveAlert::CollisionWarning (0 ms by default).
++    pub collision_warning_min_hold: Duration,
++    /// True while the collision-warning minimum display hold timer is active.
++    pub collision_warning_hold_active: bool,
++    /// Pending timer guard for the collision-warning minimum display hold.
++    pub collision_warning_hold_guard: Option<DelayedActionRequest>,
+ }
+ 
+ /// Represents an active alert (variant order defines BTreeSet precedence: highest first).
+@@ -78,6 +84,9 @@ impl State {
+     pub fn empty_state(delayed_actions: DelayedActions) -> State {
+         State {
+             container_size: HashMap::new(),
++            collision_warning_min_hold: Duration::ZERO,
++            collision_warning_hold_active: false,
++            collision_warning_hold_guard: None,
+             timer: delayed_actions,
+             guest: GuestInfo { state: GuestState::Disconnected, uptime: 0 },
+             vehicle: VehicleState {
+diff --git a/reference/harry-app/src/services.rs b/reference/harry-app/src/services.rs
+index a7c2a16..7c7a009 100644
+--- a/reference/harry-app/src/services.rs
++++ b/reference/harry-app/src/services.rs
+@@ -161,10 +161,18 @@ impl<
+             ) = channel();
+ 
+             // Create initial app state
+-            let app_state = State::empty_state(DelayedActions::new(
++            let mut app_state = State::empty_state(DelayedActions::new(
+                 TaskScheduler::default(),
+                 actions_tx.clone(),
+             ));
++            app_state.collision_warning_min_hold =
++                Duration::from_millis(options.collision_warning_min_hold_ms);
++            if !app_state.collision_warning_min_hold.is_zero() {
++                log::info!(
++                    "Configured collision_warning_min_hold_ms={}",
++                    options.collision_warning_min_hold_ms
++                );
++            }
+             // Read the displayId-rootNode mappings from the config.
+             let display_root_node_map = options
+                 .displays
+diff --git a/reference/platforms/har-platform-android/src/audio/v2.rs b/reference/platforms/har-platform-android/src/audio/v2.rs
+index e46dc4d..72a07ce 100644
+--- a/reference/platforms/har-platform-android/src/audio/v2.rs
++++ b/reference/platforms/har-platform-android/src/audio/v2.rs
+@@ -34,6 +34,31 @@ pub use tinyalsa_audio::TinyalsaPlaybackMetadata as PlatformPlaybackMetadata;
+ const SINGLE_MONO_CONFIG: &str = include_str!("1-mono-pcm-audio-device-config.json");
+ const SINGLE_STEREO_CONFIG: &str = include_str!("1-stereo-pcm-audio-device-config.json");
+ const THREE_MONO_CONFIG: &str = include_str!("3-mono-pcm-audio-device-config.json");
++const LOOPBACK_MONO_CONFIG: &str = r#"{
++    "audio_devices": [
++        {
++            "id": "default_device",
++            "platform_audio_device": {
++                "card_number": 4,
++                "device_number": 0,
++                "pcm_config": {
++                    "channels": 1,
++                    "rate": 48000,
++                    "period_size": 3072,
++                    "period_count": 2,
++                    "format": "PCM_FORMAT_S16_LE"
++                },
++                "volume_control": {
++                    "control_id": 0,
++                    "millibel_control_index": []
++                },
++                "spatialization_control": {
++                    "control_id": 0
++                }
++            }
++        }
++    ]
++}"#;
+ 
+ /// Android uses three audio devices if available (e.g. Osprey). Otherwise it falls back to single-device mode.
+ #[derive(Debug)]
+@@ -41,6 +66,7 @@ enum DeviceMode {
+     ThreeMono,
+     SingleMono,
+     SingleStereo,
++    LoopbackMono,
+ }
+ 
+ /// Cache for the device mode, so that config validation only has to be done once.
+@@ -52,6 +78,7 @@ fn get_device_mode() -> Option<DeviceMode> {
+         (DeviceMode::ThreeMono, THREE_MONO_CONFIG),
+         (DeviceMode::SingleMono, SINGLE_MONO_CONFIG),
+         (DeviceMode::SingleStereo, SINGLE_STEREO_CONFIG),
++        (DeviceMode::LoopbackMono, LOOPBACK_MONO_CONFIG),
+     ];
+     for (mode, config) in configs {
+         match tinyalsa_audio::validate_config(config) {
+@@ -105,6 +132,10 @@ impl AudioApiFactory<PlatformAudioDevice, PlatformFlushCompletionToken, Platform
+                     PlaybackMode::Blocking,
+                 )?))
+             }
++            DeviceMode::LoopbackMono => Ok(Box::new(PlatformAudioApi::from_device_config(
++                LOOPBACK_MONO_CONFIG,
++                PlaybackMode::Blocking,
++            )?)),
+         }
+     }
+ 
+@@ -119,7 +150,7 @@ impl AudioApiFactory<PlatformAudioDevice, PlatformFlushCompletionToken, Platform
+                 AudioBus::External => Ok(AudioDeviceId::new("external")),
+             },
+             // In single device mode, all playback is played on the default device.
+-            DeviceMode::SingleMono | DeviceMode::SingleStereo => match audio_bus {
++            DeviceMode::SingleMono | DeviceMode::SingleStereo | DeviceMode::LoopbackMono => match audio_bus {
+                 AudioBus::Default => Ok(AudioDeviceId::new("default_device")),
+                 AudioBus::Safety => Ok(AudioDeviceId::new("default_device")),
+                 AudioBus::External => Ok(AudioDeviceId::new("default_device")),

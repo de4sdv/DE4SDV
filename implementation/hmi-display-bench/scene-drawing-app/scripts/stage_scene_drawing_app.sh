@@ -89,8 +89,10 @@ install_guest() {
   [ -f "$APK" ] || { log "ERROR: APK not built: $APK"; return 1; }
   ivi_adb root >/dev/null
   ivi_adb remount >/dev/null
-  ivi_adb shell "mkdir -p $GUEST_DIR $ACL_ROOT/$APP_PACKAGE $ACL_ROOT/$BROKER_PACKAGE"
+  ivi_adb shell "mkdir -p $GUEST_DIR /vendor/etc/permissions /product/etc/permissions $ACL_ROOT/$APP_PACKAGE $ACL_ROOT/$BROKER_PACKAGE"
   ivi_adb push "$APK" "$GUEST_DIR/$APP_MODULE.apk"
+  ivi_adb push "$APP_ROOT/app/privapp-permissions-org.de4sdv.hmidisplay.xml" "/vendor/etc/permissions/privapp-permissions-org.de4sdv.hmidisplay.xml"
+  ivi_adb push "$APP_ROOT/app/privapp-permissions-org.de4sdv.hmidisplay.xml" "/product/etc/permissions/privapp-permissions-org.de4sdv.hmidisplay.xml"
   ivi_adb push "$ACLS/ivi_scene_subscriber.textproto" "$ACL_ROOT/$APP_PACKAGE/$APP_BUNDLE.textproto"
   ivi_adb push "$ACLS/ivi_broker_object_policy.textproto" "$ACL_ROOT/$BROKER_PACKAGE/$BROKER_BUNDLE.textproto"
   log "installed $APP_MODULE APK and IVI ACLs onto $IVI_ADB (reboot IVI to reload SD agent ACLs)"

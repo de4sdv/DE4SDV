@@ -47,14 +47,17 @@ record_clock_bracket() {
 
 grab_har_drm_frame() {
   local serial="$1" remote_dir="$2" out_dir="$3" tag="$4"
-  local before after new_file
+  local before after new_file t_host
   before="$(timeout "$ADB_TIMEOUT_S" "$ADB" -s "$serial" shell "ls -1 $remote_dir/screenshot_*.bmp 2>/dev/null || true" | tr -d '\r')"
+  t_host="$(date -u +%s.%N)"
+  # har_screencap_dump may abort on process teardown (FORTIFY mutex) after writing the BMP; diff files regardless.
   timeout "$ADB_TIMEOUT_S" "$ADB" -s "$serial" shell \
-    "LD_LIBRARY_PATH=$HAR_SCREENCAP_LIBDIR $HAR_SCREENCAP_BIN --output $remote_dir" >/dev/null 2>&1 || return 1
+    "LD_LIBRARY_PATH=$HAR_SCREENCAP_LIBDIR $HAR_SCREENCAP_BIN --output $remote_dir" >/dev/null 2>&1 || true
   after="$(timeout "$ADB_TIMEOUT_S" "$ADB" -s "$serial" shell "ls -1 $remote_dir/screenshot_*.bmp 2>/dev/null || true" | tr -d '\r')"
   new_file="$(comm -13 <(printf '%s\n' "$before" | sort) <(printf '%s\n' "$after" | sort) | tail -n 1 || true)"
   if [ -n "$new_file" ]; then
     timeout "$ADB_TIMEOUT_S" "$ADB" -s "$serial" pull "$new_file" "$out_dir/har_${tag}.bmp" >/dev/null 2>&1 || return 1
+    printf '{"tag":"%s","host_s":%s,"remote":"%s","file":"har_%s.bmp"}\n' "$tag" "$t_host" "$new_file" "$tag" >> "$out_dir/index.jsonl"
   fi
 }
 
@@ -80,9 +83,17 @@ cmd_record() {
   record_clock_bracket "$IVI_ADB" "start_ivi" "$out_dir/clock.jsonl"
   record_clock_bracket "$HAR_ADB" "start_har" "$out_dir/clock.jsonl"
 
-  log "starting IVI display $IVI_CLUSTER_DISPLAY_ID screenrecord for ${duration_s}s..."
+  local sr_display_id="$IVI_CLUSTER_DISPLAY_ID"
+  local sf_ids
+  sf_ids="$(timeout "$ADB_TIMEOUT_S" "$ADB" -s "$IVI_ADB" shell "dumpsys SurfaceFlinger --display-id" 2>/dev/null | tr -d '\r' || true)"
+  if [ -n "$sf_ids" ]; then
+    local phys_id
+    phys_id="$(printf '%s\n' "$sf_ids" | awk -v idx="$IVI_CLUSTER_DISPLAY_ID" '/^Display /{ if (n == idx) { print $2; exit } n++ }')"
+    [ -n "$phys_id" ] && sr_display_id="$phys_id"
+  fi
+  log "starting IVI display $IVI_CLUSTER_DISPLAY_ID (screenrecord --display-id $sr_display_id) for ${duration_s}s..."
   timeout "$((duration_s + 30))" "$ADB" -s "$IVI_ADB" shell \
-    "screenrecord --display-id $IVI_CLUSTER_DISPLAY_ID --time-limit $duration_s $remote_mp4" &
+    "screenrecord --display-id $sr_display_id --time-limit $duration_s $remote_mp4" &
   local sr_pid=$!
 
   local end_ts=$(( $(date +%s) + duration_s ))
@@ -99,7 +110,7 @@ cmd_record() {
 
   timeout 120 "$ADB" -s "$IVI_ADB" pull "$remote_mp4" "$out_dir/ivi_cluster.mp4" || log "WARN: pull ivi_cluster.mp4 failed"
   timeout 60 "$ADB" -s "$IVI_ADB" shell \
-    "cat /data/user/0/org.de4sdv.hmidisplay.SceneDrawingApplication/files/scene_frames.jsonl 2>/dev/null || true" \
+    "cat /data/user/*/org.de4sdv.hmidisplay/files/scene_frames.jsonl 2>/dev/null || true" \
     > "$out_dir/logs/scene_frames.jsonl"
   timeout 60 "$ADB" -s "$HAR_ADB" logcat -d -s harry-app:V har-sdv-service:V > "$out_dir/logs/har_logcat.txt" || true
   timeout 60 "$ADB" -s "$CORE_ADB" logcat -d -s SomeIpBroker:V SampleStack:V > "$out_dir/logs/core_logcat.txt" || true

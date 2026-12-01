@@ -74,32 +74,40 @@ def render() -> str:
     scene_td = _extract_scene_type()
 
     rend_si = icd["someip_renderer_vehicle_data"]
+    rend_bundle = rend_si["publisher_bundle"]
     rend_tds = _extract_renderer_types()
 
     unit_params = "\n".join(
-        f'      sdv_service_unit_parameterization {{key: {idx} value: "{ev["service_unit"]}"}}'
+        f"""      sdv_topic_parameterization {{
+        key: {idx}
+        value {{
+          topic: "{ev['topic']}"
+          capacity: {ev['capacity']}
+        }}
+      }}"""
         for idx, ev in enumerate(rend_si["events"])
     )
     event_blocks: list[str] = []
     for idx, ev in enumerate(rend_si["events"]):
         pkg, typ = ev["message"].rsplit(".", 1)
-        td_key = "vehicle_speed_ext" if ev["name"] == "vehicle_speed_ext" else "telltale_alert"
+        td_key = ev["name"] if ev["name"] in rend_tds else "telltale_alert"
         event_blocks.append(
-            f"""      offered_event {{
+            f"""    instance_impl {{
+      offered_event {{
         # {ev['name']}
         group_id: {rend_si['eventgroup_id']}
         event_id: {ev['event_id']}
         simple_event {{
           sdv_unit_type {{
             package_name: "{pkg}"
-            service_bundle_name: "{broker}"
             type_name: "{typ}"
           }}
-          service_unit: {idx}
+          topic: {idx}
           message_translation_mode: REFLECTION
 {rend_tds[td_key]}
         }}
-      }}"""
+      }}
+    }}"""
         )
 
     events_joined = "\n".join(event_blocks)
@@ -139,6 +147,9 @@ some_ip_mapping {{
     }}
   }}
 
+}}
+
+some_ip_mapping {{
   someip_service_mapping {{
     someip_service_id: {rend_si['service_id']}
     version_major: 0x1
@@ -147,9 +158,7 @@ some_ip_mapping {{
       instance_id: {rend_si['instance_id']}
 {unit_params}
     }}
-    instance_impl {{
 {events_joined}
-    }}
   }}
 }}
 """
