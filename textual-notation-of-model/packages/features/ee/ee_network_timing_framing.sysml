@@ -384,7 +384,9 @@ package DE4SDV_EENetworkTimingFraming {
     );
     attribute :>> expectedArtifacts = (
       "DE4SDV_EENetworkTimingFraming",
-      "DE4SDV_EENetworkTimingOperationalContext"
+      "DE4SDV_EENetworkTimingOperationalContext",
+      "DE4SDV_EENetworkTimingCapabilityClassification",
+      "DE4SDV_EENetworkTimingNeedsRequirements"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question and the scope",
