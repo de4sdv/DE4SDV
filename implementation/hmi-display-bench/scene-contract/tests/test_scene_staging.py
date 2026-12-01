@@ -108,9 +108,12 @@ def test_stage_and_revert_preserve_prior_increments_and_are_idempotent(tmp_path:
     broker_vsidl = (aosp / "system/software_defined_vehicle/samples/some_ip/catalog/agent/broker.vsidl").read_text()
     assert broker_vsidl.count("de4sdv.hmi.v1.DisplaySceneMessage") == 1
     assert "de4sdv.driving.v1.CollisionWarningRequest" in broker_vsidl
+    assert "com.sdv.google.display_safety.VehicleSpeed" not in broker_vsidl
+    assert "com.sdv.google.display_safety.TellTaleStatus" not in broker_vsidl
 
     broker_acl = (aosp / "system/software_defined_vehicle/samples/some_ip/config/broker_apex/someip_acl.textproto").read_text()
-    assert broker_acl.count("de4sdv-hmi-display-scene") == 1
+    assert broker_acl.count('topic: "de4sdv-hmi-display-scene"') == 1
+    assert broker_acl.count('name: "de4sdv-hmi-display-scene"') == 1
     assert "de4sdv-driving-warning-request" in broker_acl
 
     stack = json.loads((aosp / "system/software_defined_vehicle/some_ip/vsomeip_stack/vsomeip_config.json").read_text())

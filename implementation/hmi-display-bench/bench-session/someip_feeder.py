@@ -123,14 +123,22 @@ class SomeipFeeder:
             # Join multicast group when using a multicast address (best-effort in isolated sandboxes).
             if self.cfg.sd_multicast and _is_multicast(self.cfg.sd_multicast):
                 try:
-                    mreq = struct.pack("4s4s", socket.inet_aton(self.cfg.sd_multicast), socket.inet_aton("0.0.0.0"))
-                    sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+                    iface = self.cfg.provider_ip if self.cfg.provider_ip and self.cfg.provider_ip != "127.0.0.1" else "0.0.0.0"
+                    try:
+                        mreq = struct.pack("4s4s", socket.inet_aton(self.cfg.sd_multicast), socket.inet_aton(iface))
+                        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+                        if iface != "0.0.0.0":
+                            sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(iface))
+                    except OSError:
+                        mreq = struct.pack("4s4s", socket.inet_aton(self.cfg.sd_multicast), socket.inet_aton("0.0.0.0"))
+                        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
                     sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
                 except OSError:
                     pass
             _, proto = await loop.create_datagram_endpoint(lambda: _SdProtocol(self), sock=sock)
             self._sd_proto = proto
             self._sd_task = asyncio.create_task(self._offer_loop())
+        print(f"[someip-feeder] ready ports={self.bound_ports} sd={self.bound_sd_port} provider={self.cfg.provider_ip} core={self.cfg.core_ip}", file=sys.stderr, flush=True)
 
     async def stop(self) -> None:
         if self._sd_task is not None:
@@ -159,6 +167,8 @@ class SomeipFeeder:
     async def _on_tcp_client(
         self, service_id: int, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
+        peer = writer.get_extra_info("peername")
+        print(f"[someip-feeder] TCP client connected svc={service_id:#06x} peer={peer}", file=sys.stderr, flush=True)
         self._clients[service_id].add(writer)
         try:
             while True:
@@ -220,6 +230,12 @@ class SomeipFeeder:
         known = {tl.SERVICE_DISPLAY_SCENE, tl.SERVICE_RENDERER_DATA}
         need_offer = False
         for entry in entries:
+            print(
+                f"[someip-feeder] SD rx from={addr} type={entry.entry_type:#04x} "
+                f"svc={entry.service_id:#06x} inst={entry.instance_id:#06x} eg={entry.eventgroup_id} ttl={entry.ttl}",
+                file=sys.stderr,
+                flush=True,
+            )
             if entry.entry_type == sd.SD_ENTRY_FIND_SERVICE and (
                 entry.service_id in known or entry.service_id == 0xFFFF
             ):
@@ -287,6 +303,8 @@ class SomeipFeeder:
             record["capture_time_sim_ms"] = event.payload["capture_time_sim_ms"]
         elif event.kind == "vehicle_speed":
             record["speed_kmh"] = event.payload["speed_kmh"]
+        elif event.kind == "current_gear":
+            record["gear"] = event.payload["gear"]
         else:
             record["alert"] = event.payload["alert"]
         if self._tx_log is not None:
@@ -345,10 +363,42 @@ def _build_events_from_args(args: argparse.Namespace) -> list[tl.FeedEvent]:
     return tl.merge_timeline(sources)
 
 
-async def _run_stdin_stream(feeder: SomeipFeeder) -> int:
+async def _run_stdin_stream(feeder: SomeipFeeder, stream=None) -> int:
+    import os
+    import stat
+
+    src = sys.stdin if stream is None else stream
     seq = 1
     count = 0
-    for raw in sys.stdin:
+    use_pipe = False
+    try:
+        fd = src.fileno()
+        mode = os.fstat(fd).st_mode
+        use_pipe = stat.S_ISFIFO(mode) or stat.S_ISSOCK(mode) or stat.S_ISCHR(mode)
+    except Exception:
+        use_pipe = False
+
+    if use_pipe:
+        loop = asyncio.get_running_loop()
+        reader = asyncio.StreamReader()
+        protocol = asyncio.StreamReaderProtocol(reader)
+        transport, _ = await loop.connect_read_pipe(lambda: protocol, src)
+        try:
+            while True:
+                raw_bytes = await reader.readline()
+                if not raw_bytes:
+                    break
+                line = raw_bytes.decode("utf-8", errors="replace").strip()
+                if not line:
+                    continue
+                ev, seq = tl.parse_stream_record(line, seq)
+                await feeder.publish_event(ev)
+                count += 1
+        finally:
+            transport.close()
+        return count
+
+    for raw in src:
         line = raw.strip()
         if not line:
             continue

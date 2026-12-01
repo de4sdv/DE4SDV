@@ -3,14 +3,10 @@
 #
 # Installed at:
 #   /product/etc/sdv_authz_acls/org.de4sdv.hmidisplay/SceneDrawingApplication.textproto
-# Grants subscription to the typed DisplaySceneMessage topic from SDV Core's SOME/IP broker and
-# client access to HAR's DriverUIService heartbeat channel.
+# Grants subscription to the typed DisplaySceneMessage topic from SDV Core's SOME/IP broker.
+# Note: DrawnSceneHeartbeat uses direct gRPC to HAR DriverUIService (192.168.98.5:7001) rather than
+# SDV RPC, so no `client` block is declared here (matches ivi_warning_subscriber.textproto).
 subscriber {
   message: "de4sdv.hmi.v1.DisplaySceneMessage"
   topic: "de4sdv-hmi-display-scene"
-}
-
-client {
-  service: "com.google.displaysafety.harry.DriverUIService"
-  channel: "driver-ui-service"
 }

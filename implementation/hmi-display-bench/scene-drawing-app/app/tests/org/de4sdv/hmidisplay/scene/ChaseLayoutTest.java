@@ -129,53 +129,46 @@ public class ChaseLayoutTest {
         }
     }
 
-    // ----- the lane: two lines at +-1.75 m around the joined lane points, a faint fill between them
+    // ----- the lane points: perceived ego centerline waypoints only (no fabricated +-1.75 m lane lines)
 
-    private static double[] laneEdgeX(Primitive lane, double ahead, int side) {
-        // edge points: the last 2n points, the left edge forward, then the right edge forward
-        final int n = lane.pointCount() / 4;
-        for (int i = 0; i < n; i++) {
-            final int index = 2 * n + side * n + i;
-            if (Math.abs(lane.y(index) - SceneMapping.of(SceneLook.CHASE, 800, 720)
-                    .chaseProject(ahead, side == 0 ? 1.75 : -1.75, 0.02)[1]) < EPS) {
-                return new double[] {lane.x(index), lane.y(index)};
-            }
+    @Test
+    public void chaseDrawsPerceivedLanePointsWithoutFabricatedSideLaneLines() {
+        final List<ScenePoint> lane = Arrays.asList(p(0, 0), p(10, 0), p(30, 0.5), p(60, -0.5));
+        final DrawList list = chase(scene(lane, none(), noObject(), null, null));
+        assertEquals("no fabricated side-line lane ribbon", 0, list.count(PrimitiveKind.LANE));
+        final List<Primitive> pts = list.ofKind(PrimitiveKind.LANE_POINT);
+        assertEquals("one dot per perceived lane point", lane.size(), pts.size());
+        final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
+        for (int i = 0; i < lane.size(); i++) {
+            final ScenePoint sp = lane.get(i);
+            final double[] expected = m.chaseProject(ChaseLayout.visualAhead(sp.ahead()), sp.left(), 0.02);
+            assertEquals("point " + i + " x", expected[0], pts.get(i).x(0), EPS);
+            assertEquals("point " + i + " y", expected[1], pts.get(i).y(0), EPS);
+            assertTrue("point " + i + " radius bounded",
+                    pts.get(i).size() >= ChaseLayout.LANE_POINT_MIN_PX - EPS
+                            && pts.get(i).size() <= ChaseLayout.LANE_POINT_MAX_PX + EPS);
         }
-        throw new AssertionError("no edge point at " + ahead + " m");
     }
 
     @Test
-    public void chaseDrawsTheLaneLinesAtTheNominalHalfWidthAroundTheLanePoints() {
-        final List<ScenePoint> lane = Arrays.asList(p(0, 0), p(10, 0), p(30, 0), p(60, 0));
-        final Primitive drawn = only(chase(scene(lane, none(), noObject(), null, null)), PrimitiveKind.LANE);
-        assertEquals("fill outline (2n) and both edges (n each)", 4 * lane.size(), drawn.pointCount());
-        assertEquals("left line x at 10 m", 325.7463766, laneEdgeX(drawn, 10, 0)[0], EPS);
-        assertEquals("right line x at 10 m", 474.2536234, laneEdgeX(drawn, 10, 1)[0], EPS);
-        assertEquals("left line x at 30 m", 351.2946235, laneEdgeX(drawn, 30, 0)[0], EPS);
-        assertEquals("right line x at 30 m", 448.7053765, laneEdgeX(drawn, 30, 1)[0], EPS);
-        assertEquals("line width 2.6 px at 720 px", 2.6, drawn.size(), EPS);
-        assertEquals("the road colour", ChasePalette.DARK.road(), drawn.color());
-    }
-
-    @Test
-    public void chaseJoinsTheLanePointsSortedByTheirDistanceAhead() {
+    public void chaseDrawsLanePointsSortedByTheirDistanceAhead() {
         final List<ScenePoint> shuffled = Arrays.asList(p(30, 0), p(0, 0), p(60, 0), p(10, 0));
-        final Primitive drawn = only(chase(scene(shuffled, none(), noObject(), null, null)), PrimitiveKind.LANE);
-        final int n = 4;
-        for (int i = 1; i < n; i++) {
-            assertTrue("the left edge runs away from the car", drawn.y(2 * n + i) < drawn.y(2 * n + i - 1));
+        final List<Primitive> pts = chase(scene(shuffled, none(), noObject(), null, null))
+                .ofKind(PrimitiveKind.LANE_POINT);
+        assertEquals(4, pts.size());
+        for (int i = 1; i < pts.size(); i++) {
+            assertTrue("lane points run away from the car", pts.get(i).y(0) < pts.get(i - 1).y(0));
         }
-        assertEquals("near end of the fade, the row of 0 m", 548.0915378, drawn.aux(0), EPS);
-        assertEquals("far end of the fade, the row of 60 m", SceneMapping.of(SceneLook.CHASE, 800, 720)
-                .toPixel(p(60, 0)).y(), drawn.aux(1), EPS);
     }
 
     @Test
-    public void chaseDrawsNoLaneWithFewerThanTwoLanePoints() {
+    public void chaseDrawsSingleLanePointAndNoLanePointsWhenEmpty() {
         assertEquals(0, chase(scene(none(), none(), noObject(), null, null)).count(PrimitiveKind.LANE));
+        assertEquals(0, chase(scene(none(), none(), noObject(), null, null)).count(PrimitiveKind.LANE_POINT));
+        assertEquals(1, chase(scene(Arrays.asList(p(10, 0)), none(), noObject(), null, null))
+                .count(PrimitiveKind.LANE_POINT));
         assertEquals(0, chase(scene(Arrays.asList(p(10, 0)), none(), noObject(), null, null))
                 .count(PrimitiveKind.LANE));
-        assertEquals(0, chase(scene(none(), none(), noObject(), null, null)).count(PrimitiveKind.LANE_POINT));
     }
 
     // ----- the path: a ribbon 1.9 m wide
@@ -235,7 +228,8 @@ public class ChaseLayoutTest {
     public void chaseDrawsTheCarsFarToNear() {
         final List<SceneObject> objects = Arrays.asList(o(18.4, 0.2, 1), o(60, -7, 3), o(35, 3.5, 2));
         final List<Primitive> cars = chase(scene(none(), none(), objects, null, null)).ofKind(PrimitiveKind.OBJECT);
-        final double[] rows = {SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(60, -7)).y(),
+        final double[] rows = {
+            SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(ChaseLayout.visualAhead(60), -7)).y(),
             SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(35, 3.5)).y(),
             SceneMapping.of(SceneLook.CHASE, 800, 720).toPixel(p(18.4, 0.2)).y()};
         for (int i = 0; i < 3; i++) {
@@ -474,7 +468,7 @@ public class ChaseLayoutTest {
     // ----- the ticks and what is never drawn
 
     @Test
-    public void chaseDrawsDistanceTicksAt10To80AndLabels10To50BeforeTheLaneAndPath() {
+    public void chaseDrawsDistanceTicksAt10To80AndLabels10To50BeforeThePathAndLanePoints() {
         final DrawList list = chase(scene(straightLane(), BENT, noObject(), null, null));
         final List<Primitive> ticks = list.ofKind(PrimitiveKind.SCALE_TICK);
         final List<Primitive> labels = list.ofKind(PrimitiveKind.SCALE_LABEL);
@@ -482,7 +476,7 @@ public class ChaseLayoutTest {
         assertEquals(5, labels.size());
         final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
         for (int i = 0; i < 8; i++) {
-            final double ahead = 10.0 * (i + 1);
+            final double ahead = ChaseLayout.visualAhead(10.0 * (i + 1));
             assertEquals("tick row", m.toPixel(p(ahead, 4.2)).y(), ticks.get(i).y(0), EPS);
             assertEquals("tick from 4.2 m left", m.toPixel(p(ahead, 4.2)).x(), ticks.get(i).x(0), EPS);
             assertEquals("to 4.2 m right", m.toPixel(p(ahead, -4.2)).x(), ticks.get(i).x(1), EPS);
@@ -492,17 +486,19 @@ public class ChaseLayoutTest {
             assertEquals((i + 1) * 10 + " m", labels.get(i).text());
             assertEquals("at left -4.5 m, 4 px on", m.toPixel(p(ahead, -4.5)).x() + 4.0, labels.get(i).x(0), EPS);
         }
-        final int lane = indexOf(list, only(list, PrimitiveKind.LANE));
         final int path = indexOf(list, only(list, PrimitiveKind.PATH));
+        final List<Primitive> lanePts = list.ofKind(PrimitiveKind.LANE_POINT);
+        assertFalse("perceived lane points drawn", lanePts.isEmpty());
+        final int firstLanePt = indexOf(list, lanePts.get(0));
         for (Primitive tick : ticks) {
-            assertTrue("ticks before the lane and the path", indexOf(list, tick) < lane && lane < path);
+            assertTrue("ticks before the path and lane points", indexOf(list, tick) < path && path < firstLanePt);
         }
     }
 
     @Test
     public void chaseDrawsNoPrimitiveForAValueTheSceneDoesNotGive() {
         final Set<PrimitiveKind> allowed = EnumSet.of(PrimitiveKind.BACKGROUND, PrimitiveKind.SCALE_TICK,
-                PrimitiveKind.SCALE_LABEL, PrimitiveKind.LANE, PrimitiveKind.PATH, PrimitiveKind.OBJECT,
+                PrimitiveKind.SCALE_LABEL, PrimitiveKind.LANE_POINT, PrimitiveKind.PATH, PrimitiveKind.OBJECT,
                 PrimitiveKind.OBJECT_OUTSIDE_RANGE, PrimitiveKind.ACTED_ON_BAR, PrimitiveKind.ACTED_ON_LABEL,
                 PrimitiveKind.OWN_VEHICLE, PrimitiveKind.VIGNETTE);
         for (ChasePalette palette : PALETTES) {
@@ -574,5 +570,51 @@ public class ChaseLayoutTest {
                 }
             }
         }
+    }
+
+    @Test
+    public void chasePillStaysStrictlyAboveTargetCarWhenActedOnDistanceLagsObjectBox() {
+        final double[][] cases = {
+            {43.6, 58.6},
+            {24.8, 27.4},
+            {10.8, 13.2},
+            {5.0, 7.2},
+        };
+        for (double[] tc : cases) {
+            final DisplayScene s = scene(straightLane(), Arrays.asList(p(5, 0), p(40, 0)),
+                    Arrays.asList(o(tc[1], 0.0, 1)), tc[0], -10.0);
+            for (int[] size : new int[][] {{800, 720}, {1920, 720}, {800, 480}}) {
+                final DrawList list = chase(s, ChasePalette.DARK, size[0], size[1]);
+                assertPillClearsEveryCar(list, ChasePalette.DARK, size[0], size[1],
+                        "lag " + tc[0] + "/" + tc[1] + " " + size[0] + "x" + size[1]);
+                final Primitive car = only(list, PrimitiveKind.OBJECT);
+                final double[] pill = pillBounds(list, ChasePalette.DARK, size[0], size[1]);
+                assertTrue("lag " + tc[0] + "/" + tc[1] + " pill must stay above car roof, not below",
+                        pill[3] <= car.y(1) - 4.0 * (size[1] / 720.0) + 1e-6);
+            }
+        }
+    }
+
+    @Test
+    public void chaseSoftHorizonKeepsZeroToFiftyExactAndCompressesFarObjectsWithin70Metres() {
+        for (double a = 0.0; a <= 50.0; a += 5.0) {
+            assertEquals("exact up to 50 m", a, ChaseLayout.visualAhead(a), EPS);
+        }
+        double prev = 50.0;
+        for (double a : new double[] {60.0, 80.0, 100.0, 120.0, 150.0}) {
+            final double va = ChaseLayout.visualAhead(a);
+            assertTrue("monotone increasing above 50 m", va > prev);
+            assertTrue("bounded below 70 m soft horizon", va < 70.0);
+            prev = va;
+        }
+        // True distance remains verbatim on the distance pill even when compressed to the soft horizon.
+        final DrawList far = chase(scene(Arrays.asList(p(5, 0), p(40, 0)), Arrays.asList(p(5, 0), p(40, 0)),
+                Arrays.asList(o(149.0, 0.0, 1)), 149.0, -15.8));
+        assertEquals("149 m  −57 km/h", only(far, PrimitiveKind.ACTED_ON_LABEL).text());
+        final Primitive car = only(far, PrimitiveKind.OBJECT);
+        final SceneMapping m = SceneMapping.of(SceneLook.CHASE, 800, 720);
+        assertEquals("far car rear placed at visualAhead(149)", m.toPixel(p(ChaseLayout.visualAhead(149.0), 0.0)).y(),
+                car.y(0), EPS);
+        assertEquals("far car fog uses true unwarped distance", ChaseLayout.fog(149.0), car.aux(0), EPS);
     }
 }

@@ -151,6 +151,11 @@
           "event": "0x8003",
           "is_field": "false",
           "is_reliable": "true"
+        },
+        {
+          "event": "0x8004",
+          "is_field": "false",
+          "is_reliable": "true"
         }
       ],
       "eventgroups": [
@@ -159,7 +164,8 @@
           "events": [
             "0x8001",
             "0x8002",
-            "0x8003"
+            "0x8003",
+            "0x8004"
           ]
         }
       ]

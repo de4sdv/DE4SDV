@@ -329,3 +329,19 @@ def decode_telltale_alert(buf: bytes) -> bool:
     if raw not in (0, 1):
         raise SceneCodecError(f"telltale_alert byte must be 0 or 1, got {raw}", 0)
     return raw == 1
+
+
+def encode_current_gear_ext(gear: int) -> bytes:
+    """Encode service 0x4df3 event 0x8004 (`com.sdv.google.display_safety.CurrentGear`)."""
+    if isinstance(gear, bool) or not isinstance(gear, int) or not (0 <= gear <= 3):
+        raise SceneCodecError(f"gear must be int in 0..3 (P/R/N/D), got {gear!r}")
+    return struct.pack(">B", gear)
+
+
+def decode_current_gear_ext(buf: bytes) -> int:
+    if len(buf) != 1:
+        raise SceneCodecError(f"current_gear_ext expects 1 byte, got {len(buf)}", 0)
+    raw = buf[0]
+    if raw not in (0, 1, 2, 3):
+        raise SceneCodecError(f"current_gear_ext byte must be in 0..3, got {raw}", 0)
+    return raw

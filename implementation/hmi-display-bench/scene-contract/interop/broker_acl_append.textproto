@@ -3,18 +3,35 @@
 #
 # Appended once to samples/some_ip/config/broker_apex/someip_acl.textproto by
 # scripts/stage_sdv_core_interop.sh beside entries from earlier increments.
+# Upstream someip_acl.textproto already grants VehicleSpeed (vehicle-speed-ext) and defines
+# the VehicleDataClients ACL for com.sdv.google.display_safety.*.
 publisher {
   message: "de4sdv.hmi.v1.DisplaySceneMessage"
   topic: "de4sdv-hmi-display-scene"
 }
 
 publisher {
-  message: "com.sdv.google.display_safety.VehicleSpeed"
-  topic: "com-sdv-google-display-safety-vehicle-speed-vehicle-speed-ext"
-}
-
-publisher {
   message: "com.sdv.google.display_safety.TellTaleStatus"
   topic: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
   topic: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+}
+
+acls {
+  name: "HmiSceneClients"
+  include: "org.de4sdv.hmidisplay.SceneDrawingApplication"
+}
+
+service_units {
+  name: "de4sdv-hmi-display-scene"
+  acl_names: "HmiSceneClients"
+}
+
+service_units {
+  name: "com-sdv-google-display-safety-tell-tale-status-collision-warning-ext"
+  acl_names: "VehicleDataClients"
+}
+
+service_units {
+  name: "com-sdv-google-display-safety-tell-tale-status-warning-unavailable-ext"
+  acl_names: "VehicleDataClients"
 }

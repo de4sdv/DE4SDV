@@ -71,13 +71,22 @@ public class ChaseRenderTest {
     return out;
   }
 
+  /** Soft visual horizon matching ChaseLayout.visualAhead: exact up to 50 m, framed into 50..70 m beyond. */
+  static double visualAhead(double a) {
+    if (a <= 50.0) {
+      return a;
+    }
+    return 50.0 + 20.0 * (1.0 - Math.exp(-(a - 50.0) / 35.0));
+  }
+
   /** The car's box: {cx, yt, w, h}. */
   static double[] box(double a, double l) {
-    double[] rb = proj(a, l, 0);
-    double[] rbL = proj(a, l + 0.93, 0);
-    double[] rbR = proj(a, l - 0.93, 0);
-    double[] top = proj(a + 4.5 * 0.78, l, 1.45);
-    double[] front = proj(a + 4.5, l, 0.75);
+    double va = visualAhead(a);
+    double[] rb = proj(va, l, 0);
+    double[] rbL = proj(va, l + 0.93, 0);
+    double[] rbR = proj(va, l - 0.93, 0);
+    double[] top = proj(va + 4.5 * 0.78, l, 1.45);
+    double[] front = proj(va + 4.5, l, 0.75);
     double w = Math.abs(rbR[0] - rbL[0]);
     double yt = Math.min(top[1], front[1]);
     return new double[] {rb[0], yt, w, rb[1] - yt};
@@ -248,31 +257,37 @@ public class ChaseRenderTest {
   }
 
   @Test
-  public void theLaneLinesShowAlongTheLanePointsAndNowhereWithoutThem() {
+  public void theLanePointsShowAtTheirPerceivedPositionsAndNoFabricatedSideLaneLinesAppear() {
     for (ChasePalette palette : PALETTES) {
       Bitmap empty = draw(scene(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null,
           null), palette);
-      Bitmap lane = draw(scene(straight(5, 155, 10), Collections.emptyList(), Collections.emptyList(), null, null),
+      Bitmap lane = draw(scene(straight(10, 40, 10), Collections.emptyList(), Collections.emptyList(), null, null),
           palette);
       Bitmap noLane = draw(scene(Collections.emptyList(), straight(2, 100, 2),
           Collections.singletonList(new SceneObject(p(90.0, -6.0), 1)), null, null), palette);
-      int lines = 0;
+      int checked = 0;
       for (double a = 10; a <= 40; a += 10) {
+        // Perceived centerline dot at (a, 0) must visibly differ from the empty ground.
+        double[] center = proj(a, 0.0, 0.02);
+        int cx = (int) Math.floor(center[0]);
+        int cy = (int) Math.floor(center[1]);
+        int dc = maxDiff(of(empty.getPixel(cx, cy)), lane.getPixel(cx, cy));
+        System.out.println("PIXELCHECK chase-lane-point " + palette + " " + a + " m at (" + cx + ", " + cy
+            + "): differs from empty by " + dc);
+        assertTrue(palette + ": perceived lane point at " + a + " m (" + cx + ", " + cy + ")", dc >= 15);
+        // No fabricated side lane lines at +-1.75 m.
         for (double l : new double[] {1.75, -1.75}) {
-          double[] at = proj(a, l, 0.02);
-          int x = (int) Math.floor(at[0]);
-          int y = (int) Math.floor(at[1]);
-          int d = maxDiff(of(empty.getPixel(x, y)), lane.getPixel(x, y));
-          System.out.println("PIXELCHECK chase-lane-line " + palette + " " + a + " m, " + l + " m at (" + x + ", "
-              + y + "): differs from the empty scene by " + d + "; without lane points by "
-              + maxDiff(of(empty.getPixel(x, y)), noLane.getPixel(x, y)));
-          assertTrue(palette + ": a lane line at " + a + " m, " + l + " m (" + x + ", " + y + ")", d >= 20);
-          assertEquals(palette + ": no lane line without lane points at (" + x + ", " + y + ")",
-              String.format("%08x", empty.getPixel(x, y)), String.format("%08x", noLane.getPixel(x, y)));
-          lines++;
+          double[] side = proj(a, l, 0.02);
+          int sx = (int) Math.floor(side[0]);
+          int sy = (int) Math.floor(side[1]);
+          assertEquals(palette + ": no fabricated side lane line at " + a + " m, " + l + " m",
+              String.format("%08x", empty.getPixel(sx, sy)), String.format("%08x", lane.getPixel(sx, sy)));
+          assertEquals(palette + ": no side lane line without lane points at (" + sx + ", " + sy + ")",
+              String.format("%08x", empty.getPixel(sx, sy)), String.format("%08x", noLane.getPixel(sx, sy)));
         }
+        checked++;
       }
-      assertEquals(8, lines);
+      assertEquals(4, checked);
     }
   }
 
