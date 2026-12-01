@@ -223,8 +223,31 @@ def _snapshot_path(service) -> Path:
     )
 
 
+def _supports_v4_corpus_cache(service) -> bool:
+    """True when ``service`` carries the full deployment runtime surface for v4 snapshots."""
+    binding = getattr(service, "binding", None)
+    client = getattr(getattr(service, "repository", None), "client", None)
+    base_url = getattr(client, "base_url", None)
+    return (
+        binding is not None
+        and callable(getattr(binding, "to_dict", None))
+        and isinstance(base_url, str)
+        and bool(base_url)
+    )
+
+
 def _snapshot_write(service, elements: list[dict]) -> None:
-    """Atomic snapshot write + sidecar sha256 of the main file."""
+    """Atomic snapshot write + sidecar sha256 of the main file.
+
+    Uses the shared v4 ``de4sdv.semantic.corpus_cache`` format for real
+    deployment runtimes (matching deploy-seeded snapshots and MCP caches) and
+    keeps the legacy v3 writer for minimal unit-test stubs.
+    """
+    if _supports_v4_corpus_cache(service):
+        from de4sdv.semantic.corpus_cache import write_corpus_snapshot
+
+        write_corpus_snapshot(service, elements, directory=_snapshot_dir())
+        return
     path = _snapshot_path(service)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
@@ -241,7 +264,19 @@ def _snapshot_write(service, elements: list[dict]) -> None:
 
 
 def _snapshot_load(service) -> list[dict] | None:
-    """Checksum + identity verified snapshot, or None (any doubt = miss)."""
+    """Checksum + identity verified snapshot, or None (any doubt = miss).
+
+    Tries the shared v4 ``de4sdv.semantic.corpus_cache`` format first (strict
+    endpoint, binding, semantic-authority, and element-UUID verification,
+    including deploy-seeded snapshots), falling back to legacy v3 snapshots on
+    miss.
+    """
+    if _supports_v4_corpus_cache(service):
+        from de4sdv.semantic.corpus_cache import load_corpus_snapshot
+
+        loaded = load_corpus_snapshot(service, directory=_snapshot_dir())
+        if loaded is not None:
+            return loaded
     path = _snapshot_path(service)
     try:
         raw = path.read_bytes()
