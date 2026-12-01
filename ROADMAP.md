@@ -24,13 +24,14 @@ planning milestone, not a published release.
 DE4SDV has not yet published a versioned release. The next release milestone is
 `v0.1.0 — first reviewable engineering baseline`.
 
-Since 2026-10-11, fifteen production releases have deployed an exact `main`
-commit to the public SysML v2 API, viewer, and Ask viewer (most recently
-`65061b20` on 2026-11-25). The
-[baseline register](configuration-management/baseline-register.md#production-releases)
-records each one and is verified by `scripts/sync_baseline_register.py`. A
-production release has no semantic-version tag, so it is not a versioned release
-([release terms](configuration-management/README.md#versioning-and-releases)).
+Since 2026-10-11, sixteen GitHub-green production releases have been recorded
+from exact `main` commits to the public SysML v2 API, viewer, and Ask viewer
+(most recently `6179b239` on 2026-11-30; live production subsequently deployed
+`4894302a`, documented in the register footnote pending the next green deploy).
+The [baseline register](configuration-management/baseline-register.md#production-releases)
+records each green deploy and is verified by `scripts/sync_baseline_register.py`.
+A production release has no semantic-version tag, so it is not a versioned
+release ([release terms](configuration-management/README.md#versioning-and-releases)).
 
 ## Current outcome goals
 
@@ -66,17 +67,18 @@ without private project knowledge.
 
 ## Active increment wave and cross-increment dependencies
 
-Status snapshot on `main` (2026-11-29). Exact per-phase verdicts remain in the
+Status snapshot on `main` (2026-12-01). Exact per-phase verdicts remain in the
 model and `Method Check` runs.
 
 | Increment | ASELCM layer | Outcome | Current state on `main` | Cross-increment dependencies | Next gate |
 |---|---|---|---|---|---|
-| `INC-AEBS-010` | System 1 + System 2 | Outcome 2 | AEBS read-only visualization on AAOS SDV guest; Phases 0–10 modeled and evidenced | Supplies AEBS reference visualization baseline for `INC-MW-011` and `INC-HMI-001` | Phase 11 baseline decision |
+| `INC-AEBS-010` | System 1 + System 2 | Outcome 2 | AEBS read-only visualization on AAOS SDV guest; Phases 0–10 modeled and evidenced | Supplies AEBS reference visualization baseline for `INC-MW-011` and `INC-HMI-001` | Phase 11 baseline decision (deferred past `v0.1.0`) |
 | `INC-MW-011` | System 1 + System 2 | Outcome 2 | Eclipse S-CORE middleware and SOME/IP gateway (`ADR 0023`, `ADR 0025`); Phases 0–11 baselined (`BL-MW-011-P12`); open gaps carried explicitly (`GAP-MW-033`–`GAP-MW-048`) | Third governed member admitted with `ADR 0026`; supplies S-CORE gateway/relay path used by `INC-DRIVING-001`, `INC-DRIVING-002`, and `INC-HMI-001` | Bounded gap retirement in follow-up slices |
-| `INC-DRIVING-001` | System 1 + System 2 | Outcome 2 | Closed-loop driving with AutoE2E; Phases 0–11 baselined (`BL-DRIVING-001-P11`); open gaps carried explicitly (`GAP-DRIVING-001`, `GAP-DRIVING-003`, `GAP-DRIVING-006`, `GAP-DRIVING-007`, `GAP-DRIVING-009`–`GAP-DRIVING-013`) | Consumes `INC-MW-011` S-CORE execution path; future software-to-node assignment depends on `INC-EE-001` compute nodes | Close deferred bench follow-ups or hold for next wave |
-| `INC-DRIVING-002` | System 1 + System 2 | Outcome 2 | Driver assistance with VisionPilot; Phases 0–11 baselined (`BL-DRIVING-002-P11`); open gap `GAP-DRIVING-014` | Shares S-CORE visualization recorder seam with `INC-DRIVING-001` and `INC-MW-011` | Target-runtime verification in follow-up slice |
-| `INC-EE-001` | System 1 | Outcome 2 | Vehicle E/E topology and compute nodes; Phases 0–8 merged (`#581`) and Phase 8 compute-node placement / software-to-node assignment checks merged (`#584`) | Supplies canonical `ComputeNodeAllocationElement` nodes referenced by software-to-node assignments in other increments | Phases 9–11 (variability, V&V, baseline) |
-| `INC-HMI-001` | System 1 + System 2 | Outcome 2 | Common HMI display across all governed members (`ADR 0026`); Phases 0–10a and slice 10b scene-drawing core, scene contract, AAOS IVI wrapper, and HAR customization merged (`#580`, `#582`, `#583`, `#585`); open gaps `GAP-HMI-001`–`GAP-HMI-003`, `GAP-HMI-005`, `GAP-HMI-006` | Depends on `INC-MW-011` IVI transport and `INC-EE-001` compute-node placement for future hardware assignment | Phase 10b target runtime and Phase 11 baseline |
+| `INC-DRIVING-001` | System 1 + System 2 | Outcome 2 | Closed-loop driving with AutoE2E; Phases 0–11 baselined (`BL-DRIVING-001-P11`, integration retained without evidence of record); open gaps carried explicitly (`GAP-DRIVING-001`, `GAP-DRIVING-003`, `GAP-DRIVING-006`, `GAP-DRIVING-007`, `GAP-DRIVING-009`–`GAP-DRIVING-013`) | Consumes `INC-MW-011` S-CORE execution path; future software-to-node assignment depends on `INC-EE-001` compute nodes | Follow-up bench campaign if reopened in next wave |
+| `INC-DRIVING-002` | System 1 + System 2 | Outcome 2 | Driver assistance with VisionPilot; Phases 0–11 baselined (`BL-DRIVING-002-P11`, session S1 bounded mixed verdicts); open gap `GAP-DRIVING-014` | Shares S-CORE visualization recorder seam with `INC-DRIVING-001` and `INC-MW-011` | Target-runtime verification in follow-up slice |
+| `INC-EE-001` | System 1 + System 2 | Outcome 2 | Vehicle E/E topology, compute nodes, and actuation-command routing; Phases 0–11 baselined (`BL-EE-001-P11`, `#605`) with campaign `ee-s2-20261129` (`VC-EE-001`–`VC-EE-010` bounded pass); 7 open gaps carried explicitly | Supplies canonical `ComputeNodeAllocationElement` nodes and zonal topology foundation for `INC-EE-002` and software-to-node assignments in other increments | Timing/shaping follow-up in `INC-EE-002`; product-line admission in later slice |
+| `INC-HMI-001` | System 1 + System 2 | Outcome 2 | Common HMI display across all governed members (`ADR 0026`); Phases 0–10a and slice 10b scene core, AAOS IVI wrapper, HAR customization, and live Path B SOME/IP bridge merged (`#580`, `#582`, `#583`, `#585`, `#603`); open gaps `GAP-HMI-001`–`GAP-HMI-003`, `GAP-HMI-005`, `GAP-HMI-006` | Depends on `INC-MW-011` IVI transport and `INC-EE-001` compute-node placement for future hardware assignment | Phase 10b target-runtime evidence and Phase 11 baseline (deferred past `v0.1.0`) |
+| `INC-EE-002` | System 1 + System 2 | Outcome 2 | Zonal vehicle-network timing and traffic shaping; Phases 0–2 merged (`#607`, `#609`, `#611`) | Builds directly on `INC-EE-001` (`BL-EE-001-P11`) zonal topology and command-frame contract | Phases 3–11 (deferred past `v0.1.0`) |
 
 ## Program risk register
 
@@ -114,29 +116,31 @@ The release candidate must satisfy all of the following at one exact commit:
 - an explicit Program Gate decision record is committed under
   [`docs/acceptance-decisions/`](docs/acceptance-decisions/README.md).
 
-### Gate status on 2026-11-29
+### Gate status on 2026-12-01
 
-No `v0.1.0` candidate commit is frozen yet. The table shows what the current
-baseline and production releases already satisfy.
+Release candidate preparation for `v0.1.0` is active under
+[`DEC-REL-001-v0.1.0-program-gate.md`](docs/acceptance-decisions/DEC-REL-001-v0.1.0-program-gate.md)
+(`Conditional Go`: tag `v0.1.0` on the merged candidate commit once its
+exact-SHA CI, privileged ingestion, and production deploy runs complete green).
 
 | Criterion | Status | Evidence |
 |---|---|---|
-| Checks, smoke tests, and the pytest suite pass from a clean checkout | Met at each production release | CI `checks` passed on `main` across all 15 production releases through `65061b20` |
-| SysML v2 validation evidence is bound to the commit | Met at each production release | Exact-SHA privileged ingestion run bound to each production release in `baseline-register.md` |
-| Open P0/P1 milestone issues are resolved or deferred | Met | Milestone `v0.1.0` has one open issue (#37, onboarding docs, no P0/P1 label) |
-| Pull requests are triaged; documents describe current practice | Partly met | PR #426 withdrawn; `GOVERNANCE.md`, `ROADMAP.md`, and `baseline-register.md` synced on 2026-11-29. Stale open PRs (#279, #284, #399, #517) still need explicit disposition |
-| The baseline register identifies the release | Partly met | All 15 production releases through `65061b20` are recorded; no `v0.1.0` row exists yet |
-| Release notes separate demonstrated, experimental, and placeholder assets and limits | Not met | No `v0.1.0` release notes drafted yet |
-| No certification, homologation, or approval claim without evidence | Not checked | Pre-release wording audit for the `v0.1.0` candidate SHA has not run yet |
-| Authorized Program Gate decision recorded | Not met | `docs/acceptance-decisions/` currently holds zero decision records |
+| Checks, smoke tests, and the pytest suite pass from a clean checkout | Met (re-verified at candidate SHA) | CI `checks` passed on `main` across all 16 recorded green production releases through `6179b239`; re-verified on the `v0.1.0` candidate commit before tagging |
+| SysML v2 validation evidence is bound to the commit | Pending candidate-SHA run | Exact-SHA `Privileged Full-Model API Ingestion` and `Deploy Public SysML API` runs execute on the merged `v0.1.0` candidate commit before tagging |
+| Open P0/P1 milestone issues are resolved or deferred | Met | Milestone `v0.1.0` has 0 open issues and 11 closed issues (`#37` closed) |
+| Pull requests are triaged; documents describe current practice | Met | PRs `#426`, `#279`, `#284`, and `#517` closed; PR `#399` (docs writing-style discussion, no code/model/workflow impact) explicitly deferred past `v0.1.0`; `ROADMAP.md` and `baseline-register.md` synced on 2026-12-01 |
+| The baseline register identifies the release | Met (pre-tag) | Five increment baselines (`BL-MW-010-P12`, `BL-MW-011-P12`, `BL-DRIVING-001-P11`, `BL-DRIVING-002-P11`, `BL-EE-001-P11`) and 16 green production releases recorded; `scripts/sync_baseline_register.py --check` passes; post-deploy sync records the `v0.1.0` deploy row |
+| Release notes separate demonstrated, experimental, and placeholder assets and limits | Met | Drafted and reviewed at [`configuration-management/releases/v0.1.0.md`](configuration-management/releases/v0.1.0.md) |
+| No certification, homologation, or approval claim without evidence | Met | Pre-release wording audit run on 2026-12-01 across top-level, CM, compliance, continuous-homologation, getting-started, and deployment docs; zero unsupported compliance or certification claims found |
+| Authorized Program Gate decision recorded | Met (Conditional Go) | Composite Program Owner + Chief SE decision recorded at [`docs/acceptance-decisions/DEC-REL-001-v0.1.0-program-gate.md`](docs/acceptance-decisions/DEC-REL-001-v0.1.0-program-gate.md) |
 
 ## Capability status
 
 | Area | Status | Activation or next gate |
 |---|---|---|
 | SysML v2 method kernel, PLEML product-line model, viewer, Configurator, and API integration | Active | Keep model, implementation, validation, and publication evidence synchronized (`ADR 0022`, `ADR 0027`) |
-| Multi-increment SDV reference threads (AEBS, S-CORE middleware, closed-loop driving, driver assistance, E/E, HMI) | Active | Complete `INC-EE-001` Phases 9–11 and `INC-HMI-001` Phase 10b/11; retire or carry open gaps explicitly |
-| Governance, program–SE coordination, and release management | Active | Triage stale PRs, adopt independent-review rules, and close the `v0.1.0` Program Gate |
+| Multi-increment SDV reference threads (AEBS, S-CORE middleware, closed-loop driving, driver assistance, E/E, HMI) | Active | `INC-MW-011`, `INC-DRIVING-001`, `INC-DRIVING-002`, and `INC-EE-001` baselined; advance `INC-HMI-001` Phase 10b/11, `INC-AEBS-010` Phase 11, and `INC-EE-002` Phases 3–11 post-`v0.1.0` |
+| Governance, program–SE coordination, and release management | Active | Execute `v0.1.0` candidate ingest/deploy/tag under `DEC-REL-001`; adopt independent-review rules as reviewers join |
 | Continuous homologation and compliance structure | Incubating | Add reviewed, bounded evidence cases without certification claims |
 | DevSecOps security controls | Active | Close the Dependabot, code-scanning, and private-reporting gaps listed in `devsecops/devsecops-roadmap.md` |
 | Digital continuity and digital twin | Incubating | Name a concrete decision, owner, data boundary, and verification case |
