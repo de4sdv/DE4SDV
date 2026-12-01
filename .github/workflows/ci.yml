@@ -62,6 +62,17 @@ jobs:
       - name: Check documentation local links
         run: python tools/check_markdown_links.py
 
+      - name: Check prose clarity on changed text (advisory)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: >-
+          python scripts/check_prose_clarity.py
+          --base "origin/${BASE_REF}"
+          --pr-body-env PR_BODY
+          --advisory
+
       - name: Run smoke tests
         run: python scripts/smoke_test.py
 

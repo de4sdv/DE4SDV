@@ -210,7 +210,9 @@ Documentation PRs are highly valued. Please:
 - Use glossary terms exactly; do not replace them with synonyms
 
 AI agents follow the full rule in [`AGENTS`](AGENTS.md#documentation-style):
-prose 80% of the way to ASD-STE100.
+prose 80% of the way to ASD-STE100. Check changed prose locally with
+`python scripts/check_prose_clarity.py --base origin/main --worktree`.
+CI runs the same check in advisory mode on pull requests.
 
 ## Model and example contribution guidance
 
