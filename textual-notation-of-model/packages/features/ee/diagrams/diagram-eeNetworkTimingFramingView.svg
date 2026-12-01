@@ -16,11 +16,11 @@
   <path d="M 18,52 H 2805 A 6,6 0 0 1 2811,58 V 2270 A 6,6 0 0 1 2805,2276 H 18 A 6,6 0 0 1 12,2270 V 58 A 6,6 0 0 1 18,52 Z" fill="none" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1922,1017 H 2177 V 1053 H 1922 V 1017 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1559,904 H 1897 A 6,6 0 0 1 1903,910 V 1160 A 6,6 0 0 1 1897,1166 H 1559 A 6,6 0 0 1 1553,1160 V 910 A 6,6 0 0 1 1559,904 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1140,1395 H 1500 A 6,6 0 0 1 1506,1401 V 1778 A 6,6 0 0 1 1500,1784 H 1140 A 6,6 0 0 1 1134,1778 V 1401 A 6,6 0 0 1 1140,1395 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 587,1452 H 921 A 6,6 0 0 1 927,1458 V 1720 A 6,6 0 0 1 921,1726 H 587 A 6,6 0 0 1 581,1720 V 1458 A 6,6 0 0 1 587,1452 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1142,1395 H 1502 A 6,6 0 0 1 1508,1401 V 1778 A 6,6 0 0 1 1502,1784 H 1142 A 6,6 0 0 1 1136,1778 V 1401 A 6,6 0 0 1 1142,1395 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 589,1452 H 923 A 6,6 0 0 1 929,1458 V 1720 A 6,6 0 0 1 923,1726 H 589 A 6,6 0 0 1 583,1720 V 1458 A 6,6 0 0 1 589,1452 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 406,546 H 734 A 6,6 0 0 1 740,552 V 730 A 6,6 0 0 1 734,736 H 406 A 6,6 0 0 1 400,730 V 552 A 6,6 0 0 1 406,546 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,88 H 336 A 6,6 0 0 1 342,94 V 118 A 6,6 0 0 1 336,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 34,1470 H 378 A 6,6 0 0 1 384,1476 V 1702 A 6,6 0 0 1 378,1708 H 34 A 6,6 0 0 1 28,1702 V 1476 A 6,6 0 0 1 34,1470 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 34,1470 H 380 A 6,6 0 0 1 386,1476 V 1702 A 6,6 0 0 1 380,1708 H 34 A 6,6 0 0 1 28,1702 V 1476 A 6,6 0 0 1 34,1470 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 766,546 H 1117 A 6,6 0 0 1 1123,552 V 795 A 6,6 0 0 1 1117,801 H 766 A 6,6 0 0 1 760,795 V 552 A 6,6 0 0 1 766,546 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1149,546 H 1485 A 6,6 0 0 1 1491,552 V 831 A 6,6 0 0 1 1485,837 H 1149 A 6,6 0 0 1 1143,831 V 552 A 6,6 0 0 1 1149,546 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1176,904 H 1527 A 6,6 0 0 1 1533,910 V 1297 A 6,6 0 0 1 1527,1303 H 1176 A 6,6 0 0 1 1170,1297 V 910 A 6,6 0 0 1 1176,904 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -33,7 +33,7 @@
   <path d="M 1442,201 H 1772 A 6,6 0 0 1 1778,207 V 301 A 6,6 0 0 1 1772,307 H 1442 A 6,6 0 0 1 1436,301 V 207 A 6,6 0 0 1 1442,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 397,201 H 712 A 6,6 0 0 1 718,207 V 301 A 6,6 0 0 1 712,307 H 397 A 6,6 0 0 1 391,301 V 207 A 6,6 0 0 1 397,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1092,201 H 1410 A 6,6 0 0 1 1416,207 V 301 A 6,6 0 0 1 1410,307 H 1092 A 6,6 0 0 1 1086,301 V 207 A 6,6 0 0 1 1092,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2184,201 H 2505 A 6,6 0 0 1 2511,207 V 325 A 6,6 0 0 1 2505,331 H 2184 A 6,6 0 0 1 2178,325 V 207 A 6,6 0 0 1 2184,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2184,201 H 2518 A 6,6 0 0 1 2524,207 V 325 A 6,6 0 0 1 2518,331 H 2184 A 6,6 0 0 1 2178,325 V 207 A 6,6 0 0 1 2184,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1398,88 H 1719 A 6,6 0 0 1 1725,94 V 164 A 6,6 0 0 1 1719,170 H 1398 A 6,6 0 0 1 1392,164 V 94 A 6,6 0 0 1 1398,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2112,88 H 2442 A 6,6 0 0 1 2448,94 V 164 A 6,6 0 0 1 2442,170 H 2112 A 6,6 0 0 1 2106,164 V 94 A 6,6 0 0 1 2112,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2474,88 H 2787 A 6,6 0 0 1 2793,94 V 176 A 6,6 0 0 1 2787,182 H 2474 A 6,6 0 0 1 2468,176 V 94 A 6,6 0 0 1 2474,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -55,11 +55,11 @@
   <path d="M 2172,351 H 2511 A 6,6 0 0 1 2517,357 V 521 A 6,6 0 0 1 2511,527 H 2172 A 6,6 0 0 1 2166,521 V 357 A 6,6 0 0 1 2172,351 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1922,1017 H 2177 V 1053 H 1922 V 1017 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1559,904 H 1897 A 6,6 0 0 1 1903,910 V 940 H 1553 V 910 A 6,6 0 0 1 1559,904 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1140,1395 H 1500 A 6,6 0 0 1 1506,1401 V 1431 H 1134 V 1401 A 6,6 0 0 1 1140,1395 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 587,1452 H 921 A 6,6 0 0 1 927,1458 V 1488 H 581 V 1458 A 6,6 0 0 1 587,1452 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1142,1395 H 1502 A 6,6 0 0 1 1508,1401 V 1431 H 1136 V 1401 A 6,6 0 0 1 1142,1395 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 589,1452 H 923 A 6,6 0 0 1 929,1458 V 1488 H 583 V 1458 A 6,6 0 0 1 589,1452 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 406,546 H 734 A 6,6 0 0 1 740,552 V 582 H 400 V 552 A 6,6 0 0 1 406,546 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,88 H 336 A 6,6 0 0 1 342,94 V 118 A 6,6 0 0 1 336,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 34,1470 H 378 A 6,6 0 0 1 384,1476 V 1506 H 28 V 1476 A 6,6 0 0 1 34,1470 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 34,1470 H 380 A 6,6 0 0 1 386,1476 V 1506 H 28 V 1476 A 6,6 0 0 1 34,1470 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 766,546 H 1117 A 6,6 0 0 1 1123,552 V 582 H 760 V 552 A 6,6 0 0 1 766,546 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1149,546 H 1485 A 6,6 0 0 1 1491,552 V 582 H 1143 V 552 A 6,6 0 0 1 1149,546 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1176,904 H 1527 A 6,6 0 0 1 1533,910 V 940 H 1170 V 910 A 6,6 0 0 1 1176,904 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -72,7 +72,7 @@
   <path d="M 1442,201 H 1772 A 6,6 0 0 1 1778,207 V 237 H 1436 V 207 A 6,6 0 0 1 1442,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 397,201 H 712 A 6,6 0 0 1 718,207 V 237 H 391 V 207 A 6,6 0 0 1 397,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1092,201 H 1410 A 6,6 0 0 1 1416,207 V 237 H 1086 V 207 A 6,6 0 0 1 1092,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2184,201 H 2505 A 6,6 0 0 1 2511,207 V 237 H 2178 V 207 A 6,6 0 0 1 2184,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2184,201 H 2518 A 6,6 0 0 1 2524,207 V 237 H 2178 V 207 A 6,6 0 0 1 2184,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1398,88 H 1719 A 6,6 0 0 1 1725,94 V 124 H 1392 V 94 A 6,6 0 0 1 1398,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2112,88 H 2442 A 6,6 0 0 1 2448,94 V 124 H 2106 V 94 A 6,6 0 0 1 2112,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2474,88 H 2787 A 6,6 0 0 1 2793,94 V 124 H 2468 V 94 A 6,6 0 0 1 2474,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -95,17 +95,17 @@
   <path d="M 1922,1017 H 2177 V 1053 H 1922 V 1017 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1553,940 1903,940" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1559,904 H 1897 A 6,6 0 0 1 1903,910 V 1160 A 6,6 0 0 1 1897,1166 H 1559 A 6,6 0 0 1 1553,1160 V 910 A 6,6 0 0 1 1559,904 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1134,1431 1506,1431" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1134,1669 1506,1669" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1134,1703 1506,1703" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1140,1395 H 1500 A 6,6 0 0 1 1506,1401 V 1778 A 6,6 0 0 1 1500,1784 H 1140 A 6,6 0 0 1 1134,1778 V 1401 A 6,6 0 0 1 1140,1395 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="581,1488 927,1488" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 587,1452 H 921 A 6,6 0 0 1 927,1458 V 1720 A 6,6 0 0 1 921,1726 H 587 A 6,6 0 0 1 581,1720 V 1458 A 6,6 0 0 1 587,1452 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1136,1431 1508,1431" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1136,1669 1508,1669" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1136,1703 1508,1703" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1142,1395 H 1502 A 6,6 0 0 1 1508,1401 V 1778 A 6,6 0 0 1 1502,1784 H 1142 A 6,6 0 0 1 1136,1778 V 1401 A 6,6 0 0 1 1142,1395 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="583,1488 929,1488" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 589,1452 H 923 A 6,6 0 0 1 929,1458 V 1720 A 6,6 0 0 1 923,1726 H 589 A 6,6 0 0 1 583,1720 V 1458 A 6,6 0 0 1 589,1452 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="400,582 740,582" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 406,546 H 734 A 6,6 0 0 1 740,552 V 730 A 6,6 0 0 1 734,736 H 406 A 6,6 0 0 1 400,730 V 552 A 6,6 0 0 1 406,546 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 34,88 H 336 A 6,6 0 0 1 342,94 V 118 A 6,6 0 0 1 336,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,1506 384,1506" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,1470 H 378 A 6,6 0 0 1 384,1476 V 1702 A 6,6 0 0 1 378,1708 H 34 A 6,6 0 0 1 28,1702 V 1476 A 6,6 0 0 1 34,1470 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,1506 386,1506" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 34,1470 H 380 A 6,6 0 0 1 386,1476 V 1702 A 6,6 0 0 1 380,1708 H 34 A 6,6 0 0 1 28,1702 V 1476 A 6,6 0 0 1 34,1470 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="760,582 1123,582" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="760,664 1123,664" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="760,698 1123,698" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -154,8 +154,8 @@
   <path d="M 397,201 H 712 A 6,6 0 0 1 718,207 V 301 A 6,6 0 0 1 712,307 H 397 A 6,6 0 0 1 391,301 V 207 A 6,6 0 0 1 397,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1086,237 1416,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1092,201 H 1410 A 6,6 0 0 1 1416,207 V 301 A 6,6 0 0 1 1410,307 H 1092 A 6,6 0 0 1 1086,301 V 207 A 6,6 0 0 1 1092,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2178,237 2511,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2184,201 H 2505 A 6,6 0 0 1 2511,207 V 325 A 6,6 0 0 1 2505,331 H 2184 A 6,6 0 0 1 2178,325 V 207 A 6,6 0 0 1 2184,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2178,237 2524,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2184,201 H 2518 A 6,6 0 0 1 2524,207 V 325 A 6,6 0 0 1 2518,331 H 2184 A 6,6 0 0 1 2178,325 V 207 A 6,6 0 0 1 2184,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1392,124 1725,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1398,88 H 1719 A 6,6 0 0 1 1725,94 V 164 A 6,6 0 0 1 1719,170 H 1398 A 6,6 0 0 1 1392,164 V 94 A 6,6 0 0 1 1398,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2106,124 2448,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -203,13 +203,13 @@
   <polyline points="2166,387 2517,387" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2166,493 2517,493" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2172,351 H 2511 A 6,6 0 0 1 2517,357 V 521 A 6,6 0 0 1 2511,527 H 2172 A 6,6 0 0 1 2166,521 V 357 A 6,6 0 0 1 2172,351 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="927,1589.6 1132.688,1589.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="4 4"/>
-  <polyline points="384,1589.6 579.688,1589.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="4 4"/>
+  <polyline points="929,1589.6 1134.688,1589.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="4 4"/>
+  <polyline points="386,1589.6 581.688,1589.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="4 4"/>
   <polyline points="1903,1035.6 1914.688,1035.6" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <g transform="translate(1134,1589.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(1136,1589.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(581,1589.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(583,1589.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(1922,1035.6) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
@@ -279,56 +279,56 @@
   <text x="1561" y="1134" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-EE-001 records, INC-DRIVING-002 criteria, the platform stack nor</tspan></text>
   <text x="1561" y="1146" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the governed product-line scope. All phases retain this identity. This</tspan></text>
   <text x="1561" y="1158" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">package holds Phase 0 and the Phase 1 concerns.</tspan></text>
-  <text x="1320" y="1407" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
-  <text x="1320" y="1423" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingProblem : ProblemStatement</tspan></text>
-  <text x="1320" y="1441.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1142" y="1457" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-EE-001 (BL-EE-001-P11) established functional command carriage</tspan></text>
-  <text x="1142" y="1469" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(within an unloaded 50 ms virtual-clock bound under REQ-EE-005),</tspan></text>
-  <text x="1142" y="1481" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">transit integrity, route isolation and stop-response behavior on a</tspan></text>
-  <text x="1142" y="1493" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">virtual vehicle with zero competing background traffic and a</tspan></text>
-  <text x="1142" y="1505" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">single-host monotonic clock, while explicitly scoping out competing-load</tspan></text>
-  <text x="1142" y="1517" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency and jitter budgets, node clock synchronization</tspan></text>
-  <text x="1142" y="1529" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(eeTimingOutOfScope), Ethernet traffic shaping under competing load</tspan></text>
-  <text x="1142" y="1541" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(eeTrafficShapingOutOfScope), sensor feedback, closed-loop driving and</tspan></text>
-  <text x="1142" y="1553" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safety arguments. BL-EE-001-P11 therefore retains the zonal topology as</tspan></text>
-  <text x="1142" y="1565" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">a candidate and holds reference vehicle-network admission across those</tspan></text>
-  <text x="1142" y="1577" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">open dimensions. Across the rest of the model,</tspan></text>
-  <text x="1142" y="1589" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV_AAOSSDVMiddlewareBoundary names time synchronization only as an</tspan></text>
-  <text x="1142" y="1601" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">unmodeled boundary item, and</tspan></text>
-  <text x="1142" y="1613" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization records missing</tspan></text>
-  <text x="1142" y="1625" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">host-to-guest time synchronization (GAP-MW-045). Nothing in the model</tspan></text>
-  <text x="1142" y="1637" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">specifies Ethernet traffic shaping, competing-load isolation, node</tspan></text>
-  <text x="1142" y="1649" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">clock synchronization, or bounded competing-load latency and jitter</tspan></text>
-  <text x="1142" y="1661" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">budgets on the zonal vehicle network.</tspan></text>
-  <text x="1320" y="1679.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="1142" y="1695" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">eeNetworkTimingSubject : EENetworkTimingIncrement</tspan></text>
-  <text x="1320" y="1713.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
-  <text x="1142" y="1729" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemArchitect : SystemArchitect</tspan></text>
-  <text x="1142" y="1741" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemsEngineer : SystemsEngineer</tspan></text>
-  <text x="1142" y="1753" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safetyExpert : SafetyExpert</tspan></text>
-  <text x="1142" y="1765" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">productLineEngineer : ProductLineEngineer</tspan></text>
-  <text x="1142" y="1777" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationEngineer : VerificationEngineer</tspan></text>
-  <text x="754" y="1464" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="754" y="1480" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingQuestion : IncrementEngineeringQuestion</tspan></text>
-  <text x="754" y="1498.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="589" y="1514" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">When competing background traffic shares the Ethernet backbone of the</tspan></text>
-  <text x="589" y="1526" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">zonal vehicle network between the central computer and an actuation ECU</tspan></text>
-  <text x="589" y="1538" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">on CAN, do Ethernet traffic shaping on the backbone and zone-controller</tspan></text>
-  <text x="589" y="1550" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">route together with node clock synchronization across the four compute</tspan></text>
-  <text x="589" y="1562" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">nodes keep the driving command's end-to-end latency and jitter within</tspan></text>
-  <text x="589" y="1574" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">explicit bounded budgets on both the zone-controller route and the</tspan></text>
-  <text x="589" y="1586" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">direct link under concurrent backbone load, while preserving the</tspan></text>
-  <text x="589" y="1598" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">command-detection, isolation and more than 200 ms of simulation time</tspan></text>
-  <text x="589" y="1610" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">stop-response properties of INC-EE-001 (REQ-EE-001 to REQ-EE-010)? The</tspan></text>
-  <text x="589" y="1622" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">model asks no competing-load latency or jitter budget (REQ-EE-005 sets</tspan></text>
-  <text x="589" y="1634" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">only an unloaded 50 ms virtual-clock carriage bound), no competing-load</tspan></text>
-  <text x="589" y="1646" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">isolation and no node clock synchronization of the vehicle network.</tspan></text>
-  <text x="589" y="1658" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Phase 5 derives the requirements of this increment from Phase 4</tspan></text>
-  <text x="589" y="1670" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">stakeholder needs and from the INC-EE-001 command-path properties. A</tspan></text>
-  <text x="589" y="1682" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">measured pass or fail for each requirement on each route under defined</tspan></text>
-  <text x="589" y="1694" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">competing-load profiles and clock-offset conditions, on a software</tspan></text>
-  <text x="589" y="1706" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">testbed with explicit time-domain boundaries, answers this. An unloaded</tspan></text>
-  <text x="589" y="1718" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">functional run does not.</tspan></text>
+  <text x="1322" y="1407" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
+  <text x="1322" y="1423" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingProblem : ProblemStatement</tspan></text>
+  <text x="1322" y="1441.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1144" y="1457" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">INC-EE-001 (BL-EE-001-P11) established functional command carriage</tspan></text>
+  <text x="1144" y="1469" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(within an unloaded 50 ms virtual-clock bound under REQ-EE-005),</tspan></text>
+  <text x="1144" y="1481" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">transit integrity, route isolation and stop-response behavior on a</tspan></text>
+  <text x="1144" y="1493" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">virtual vehicle with zero competing background traffic and a</tspan></text>
+  <text x="1144" y="1505" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">single-host monotonic clock, while explicitly scoping out competing-load</tspan></text>
+  <text x="1144" y="1517" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency and jitter budgets, node clock synchronization</tspan></text>
+  <text x="1144" y="1529" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(eeTimingOutOfScope), Ethernet traffic shaping under competing load</tspan></text>
+  <text x="1144" y="1541" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(eeTrafficShapingOutOfScope), sensor feedback, closed-loop driving and</tspan></text>
+  <text x="1144" y="1553" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safety arguments. BL-EE-001-P11 therefore retains the zonal topology as</tspan></text>
+  <text x="1144" y="1565" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">a candidate and holds reference vehicle-network admission across those</tspan></text>
+  <text x="1144" y="1577" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">open dimensions. Across the rest of the model,</tspan></text>
+  <text x="1144" y="1589" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV_AAOSSDVMiddlewareBoundary names time synchronization only as an</tspan></text>
+  <text x="1144" y="1601" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">unmodeled boundary item, and</tspan></text>
+  <text x="1144" y="1613" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization records missing</tspan></text>
+  <text x="1144" y="1625" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">host-to-guest time synchronization (GAP-MW-045). Nothing in the model</tspan></text>
+  <text x="1144" y="1637" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">specifies Ethernet traffic shaping, competing-load isolation, node</tspan></text>
+  <text x="1144" y="1649" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">clock synchronization, or bounded competing-load latency and jitter</tspan></text>
+  <text x="1144" y="1661" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">budgets on the zonal vehicle network.</tspan></text>
+  <text x="1322" y="1679.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
+  <text x="1144" y="1695" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">eeNetworkTimingSubject : EENetworkTimingIncrement</tspan></text>
+  <text x="1322" y="1713.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
+  <text x="1144" y="1729" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemArchitect : SystemArchitect</tspan></text>
+  <text x="1144" y="1741" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemsEngineer : SystemsEngineer</tspan></text>
+  <text x="1144" y="1753" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safetyExpert : SafetyExpert</tspan></text>
+  <text x="1144" y="1765" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">productLineEngineer : ProductLineEngineer</tspan></text>
+  <text x="1144" y="1777" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationEngineer : VerificationEngineer</tspan></text>
+  <text x="756" y="1464" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="756" y="1480" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingQuestion : IncrementEngineeringQuestion</tspan></text>
+  <text x="756" y="1498.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="591" y="1514" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">When competing background traffic shares the Ethernet backbone of the</tspan></text>
+  <text x="591" y="1526" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">zonal vehicle network between the central computer and an actuation ECU</tspan></text>
+  <text x="591" y="1538" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">on CAN, do Ethernet traffic shaping on the backbone and zone-controller</tspan></text>
+  <text x="591" y="1550" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">route together with node clock synchronization across the four compute</tspan></text>
+  <text x="591" y="1562" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">nodes keep the driving command's end-to-end latency and jitter within</tspan></text>
+  <text x="591" y="1574" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">explicit bounded budgets on both the zone-controller route and the</tspan></text>
+  <text x="591" y="1586" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">direct link under concurrent backbone load, while preserving the</tspan></text>
+  <text x="591" y="1598" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">command-detection, isolation and more than 200 ms of simulation time</tspan></text>
+  <text x="591" y="1610" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">stop-response properties of INC-EE-001 (REQ-EE-001 to REQ-EE-010)? The</tspan></text>
+  <text x="591" y="1622" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">model asks no competing-load latency or jitter budget (REQ-EE-005 sets</tspan></text>
+  <text x="591" y="1634" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">only an unloaded 50 ms virtual-clock carriage bound), no competing-load</tspan></text>
+  <text x="591" y="1646" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">isolation and no node clock synchronization of the vehicle network.</tspan></text>
+  <text x="591" y="1658" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Phase 5 derives the requirements of this increment from Phase 4</tspan></text>
+  <text x="591" y="1670" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">stakeholder needs and from the INC-EE-001 command-path properties. A</tspan></text>
+  <text x="591" y="1682" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">measured pass or fail for each requirement on each route under defined</tspan></text>
+  <text x="591" y="1694" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">competing-load profiles and clock-offset conditions, on a software</tspan></text>
+  <text x="591" y="1706" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">testbed with explicit time-domain boundaries, answers this. An unloaded</tspan></text>
+  <text x="591" y="1718" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">functional run does not.</tspan></text>
   <text x="570" y="558" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="570" y="574" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingDecision : IncrementLifecycleDecision</tspan></text>
   <text x="570" y="592.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -345,24 +345,24 @@
   <text x="408" y="728" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">meets it.</tspan></text>
   <text x="185" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="185" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeTimedVehicleNetworkSystem : EETimedVehicleNetworkSystem</tspan></text>
-  <text x="206" y="1482" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="206" y="1498" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingScope : IncrementScope</tspan></text>
-  <text x="206" y="1516.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="207" y="1482" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="207" y="1498" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingScope : IncrementScope</tspan></text>
+  <text x="207" y="1516.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="36" y="1532" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Whether Ethernet traffic shaping on the backbone and zone-controller</tspan></text>
   <text x="36" y="1544" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">route together with node clock synchronization across the INC-EE-001</tspan></text>
   <text x="36" y="1556" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">four-node zonal topology keep the driving command's end-to-end latency</tspan></text>
   <text x="36" y="1568" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">and jitter within explicit bounded budgets across both the</tspan></text>
   <text x="36" y="1580" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">zone-controller route and the direct link under concurrent Ethernet</tspan></text>
-  <text x="36" y="1592" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">backbone load, for one configuration and with at most ten requirements.</tspan></text>
-  <text x="36" y="1604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Phase 5 derives those requirements from Phase 4 stakeholder needs and</tspan></text>
-  <text x="36" y="1616" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">from the command-path properties of INC-EE-001 (REQ-EE-001 to</tspan></text>
-  <text x="36" y="1628" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-EE-010). Evidence comes from controlled shaped versus unshaped runs</tspan></text>
-  <text x="36" y="1640" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">under defined competing-load profiles and clock-offset conditions on a</tspan></text>
-  <text x="36" y="1652" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Linux software testbed in Phase 10 of this increment. Every measured</tspan></text>
-  <text x="36" y="1664" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency and jitter figure holds on the software testbed kernel clock</tspan></text>
-  <text x="36" y="1676" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">only and is no hardware NIC, PHY or MCU timing claim. A readiness probe</tspan></text>
-  <text x="36" y="1688" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">comes before the architecture rests on what it tests. Implementation is</tspan></text>
-  <text x="36" y="1700" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">not part of this framing slice.</tspan></text>
+  <text x="36" y="1592" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">backbone load, for one configuration and with at most thirteen</tspan></text>
+  <text x="36" y="1604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">requirements. Phase 5 derives those requirements from Phase 4</tspan></text>
+  <text x="36" y="1616" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">stakeholder needs and from the command-path properties of INC-EE-001</tspan></text>
+  <text x="36" y="1628" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(REQ-EE-001 to REQ-EE-010). Evidence comes from controlled shaped versus</tspan></text>
+  <text x="36" y="1640" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">unshaped runs under defined competing-load profiles and clock-offset</tspan></text>
+  <text x="36" y="1652" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">conditions on a Linux software testbed in Phase 10 of this increment.</tspan></text>
+  <text x="36" y="1664" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Every measured latency and jitter figure holds on the software testbed</tspan></text>
+  <text x="36" y="1676" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">kernel clock only and is no hardware NIC, PHY or MCU timing claim. A</tspan></text>
+  <text x="36" y="1688" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">readiness probe comes before the architecture rests on what it tests.</tspan></text>
+  <text x="36" y="1700" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Implementation is not part of this framing slice.</tspan></text>
   <text x="941.5" y="558" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«concern»</tspan></text>
   <text x="941.5" y="574" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeNetworkTimingBoundary : IncrementBoundaryConcern</tspan></text>
   <text x="941.5" y="592.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -587,15 +587,15 @@
   <text x="1094" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">802.1AS / gPTP or bounded per-node clock-offset handling, selected in</tspan></text>
   <text x="1094" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Phases 6 to 8) and explicit measurement of clock-offset and drift</tspan></text>
   <text x="1094" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">effects on command issue-time validity and end-to-end latency.</tspan></text>
-  <text x="2344.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="2344.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeTimingVerdictEvidenceInScope : InScopeItem</tspan></text>
-  <text x="2344.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2186" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Measured pass or fail verdicts for at most ten requirements (end-to-end</tspan></text>
-  <text x="2186" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency bound, jitter bound, competing-load isolation, clock-offset</tspan></text>
-  <text x="2186" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">resilience, and preserved INC-EE-001 command-detection and 200 ms</tspan></text>
-  <text x="2186" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">simulation-time stop-response properties) across both routes on a</tspan></text>
-  <text x="2186" y="311" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reproducible software testbed, bound to topology, shaping</tspan></text>
-  <text x="2186" y="323" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">configuration, load profile, clock configuration and commit revision.</tspan></text>
+  <text x="2351" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2351" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeTimingVerdictEvidenceInScope : InScopeItem</tspan></text>
+  <text x="2351" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2186" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Measured pass or fail verdicts for at most thirteen requirements</tspan></text>
+  <text x="2186" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(end-to-end latency bound, jitter bound, competing-load isolation,</tspan></text>
+  <text x="2186" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">clock-offset resilience, and preserved INC-EE-001 command-detection and</tspan></text>
+  <text x="2186" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">200 ms simulation-time stop-response properties) across both routes on a</tspan></text>
+  <text x="2186" y="311" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reproducible software testbed, bound to topology, shaping configuration,</tspan></text>
+  <text x="2186" y="323" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">load profile, clock configuration and commit revision.</tspan></text>
   <text x="1558.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="1558.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeTimingClosedLoopOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1558.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -786,6 +786,6 @@
   <text x="2174" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increments.</tspan></text>
   <text x="2341.5" y="503.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="2174" y="519" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^disposition : LifecycleDisposition [0..1]</tspan></text>
-  <text x="1030" y="1600" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">eeNetworkTimingQuestionToProblem</tspan></text>
-  <text x="482" y="1600" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">scopeToEENetworkTimingQuestion</tspan></text>
+  <text x="1032" y="1600" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">eeNetworkTimingQuestionToProblem</tspan></text>
+  <text x="484" y="1600" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000">scopeToEENetworkTimingQuestion</tspan></text>
 </svg>

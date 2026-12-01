@@ -143,16 +143,16 @@ package DE4SDV_EENetworkTimingFraming {
      * four-node zonal topology keep the driving command's end-to-end latency
      * and jitter within explicit bounded budgets across both the
      * zone-controller route and the direct link under concurrent Ethernet
-     * backbone load, for one configuration and with at most ten requirements.
-     * Phase 5 derives those requirements from Phase 4 stakeholder needs and
-     * from the command-path properties of INC-EE-001 (REQ-EE-001 to
-     * REQ-EE-010). Evidence comes from controlled shaped versus unshaped runs
-     * under defined competing-load profiles and clock-offset conditions on a
-     * Linux software testbed in Phase 10 of this increment. Every measured
-     * latency and jitter figure holds on the software testbed kernel clock
-     * only and is no hardware NIC, PHY or MCU timing claim. A readiness probe
-     * comes before the architecture rests on what it tests. Implementation is
-     * not part of this framing slice.
+     * backbone load, for one configuration and with at most thirteen
+     * requirements. Phase 5 derives those requirements from Phase 4
+     * stakeholder needs and from the command-path properties of INC-EE-001
+     * (REQ-EE-001 to REQ-EE-010). Evidence comes from controlled shaped versus
+     * unshaped runs under defined competing-load profiles and clock-offset
+     * conditions on a Linux software testbed in Phase 10 of this increment.
+     * Every measured latency and jitter figure holds on the software testbed
+     * kernel clock only and is no hardware NIC, PHY or MCU timing claim. A
+     * readiness probe comes before the architecture rests on what it tests.
+     * Implementation is not part of this framing slice.
      */
   }
 
@@ -190,12 +190,12 @@ package DE4SDV_EENetworkTimingFraming {
   }
   part eeTimingVerdictEvidenceInScope : InScopeItem {
     doc /*
-     * Measured pass or fail verdicts for at most ten requirements (end-to-end
-     * latency bound, jitter bound, competing-load isolation, clock-offset
-     * resilience, and preserved INC-EE-001 command-detection and 200 ms
-     * simulation-time stop-response properties) across both routes on a
-     * reproducible software testbed, bound to topology, shaping
-     * configuration, load profile, clock configuration and commit revision.
+     * Measured pass or fail verdicts for at most thirteen requirements
+     * (end-to-end latency bound, jitter bound, competing-load isolation,
+     * clock-offset resilience, and preserved INC-EE-001 command-detection and
+     * 200 ms simulation-time stop-response properties) across both routes on a
+     * reproducible software testbed, bound to topology, shaping configuration,
+     * load profile, clock configuration and commit revision.
      */
   }
 

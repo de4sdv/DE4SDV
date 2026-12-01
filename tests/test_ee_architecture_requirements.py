@@ -1008,9 +1008,12 @@ def test_one_table_defines_each_requirement_with_its_verification_and_frames_the
 
 def test_each_identity_and_declared_name_is_declared_once_in_the_model():
     declared = short_name_declarations(r"REQ-EE-\d{3}", MODEL_ROOTS)
-    assert sorted(declared) == sorted(short for short, _need, _kind, _method in REQUIREMENTS.values())
+    own = {short for short, _need, _kind, _method in REQUIREMENTS.values()}
+    assert own <= set(declared), sorted(own - set(declared))
+    for short in own:
+        assert declared[short] == [MODEL], (short, declared[short])
     for short, paths in declared.items():
-        assert paths == [MODEL], (short, paths)
+        assert len(paths) == 1, (short, paths)
     names = [*REQUIREMENTS, *(f"{name[3].lower()}{name[4:]}Derivation" for name in REQUIREMENTS), TERMS_COMMENT,
              *GAP_COMMENTS, CONCERN, VIEW]
     counts = dict.fromkeys(names, 0)

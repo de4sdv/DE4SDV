@@ -74,7 +74,7 @@ IN_SCOPE = {
         "effects on command issue-time validity and end-to-end latency."
     ),
     "eeTimingVerdictEvidenceInScope": (
-        "Measured pass or fail verdicts for at most ten requirements "
+        "Measured pass or fail verdicts for at most thirteen requirements "
         "(end-to-end latency bound, jitter bound, competing-load isolation, "
         "clock-offset resilience, and preserved INC-EE-001 command-detection "
         "and 200 ms simulation-time stop-response properties) across both "
@@ -424,6 +424,10 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert "part def EETimedVehicleNetworkSystem" in code
     assert "part eeTimedVehicleNetworkSystem : EETimedVehicleNetworkSystem;" in code
     assert "part eeNetworkTimingScope : IncrementScope" in code
+    scope_doc = _doc("part eeNetworkTimingScope : IncrementScope")
+    assert "at most thirteen requirements" in scope_doc
+    assert "(REQ-EE-001 to REQ-EE-010)" in scope_doc
+    assert "controlled shaped versus unshaped runs" in scope_doc
     assert "part eeNetworkTimingVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
     assert "IncrementBaselineDecision" not in code, "framing package holds no baseline decision before phase 11"
 
@@ -683,15 +687,16 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification and Phase 4 stakeholder needs, proposal.**" in flat
-    assert "The next model obligation is **Phase 5**" in flat
+    assert "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5 requirements, proposal.**" in flat
+    assert "The next model obligation is **Phase 6**" in flat
+    assert "The next model obligation is **Phase 5**" not in flat
     assert "The next model obligation is **Phase 4**" not in flat
     assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 4 is proposed in this slice, and Phase 5 onward and any testbed readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 5 is proposed in this slice, and Phase 6 onward and any testbed readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
