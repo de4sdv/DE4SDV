@@ -383,7 +383,8 @@ package DE4SDV_EENetworkTimingFraming {
       MethodPhase::phase11_baseline
     );
     attribute :>> expectedArtifacts = (
-      "DE4SDV_EENetworkTimingFraming"
+      "DE4SDV_EENetworkTimingFraming",
+      "DE4SDV_EENetworkTimingOperationalContext"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question and the scope",
@@ -421,8 +422,8 @@ package DE4SDV_EENetworkTimingFraming {
    * parties whose interest it states, not only by the roles that check the
    * answer. Each is typed by the SAF concern that asks its question and
    * names the view of a later phase that answers it; that is the viewpoint
-   * selection of this phase. The framing viewpoint frames all of them until
-   * then. */
+   * selection of this phase. The framing viewpoint frames all of them, and a
+   * view of a later phase that answers a concern frames it as well. */
   concern eeTimedVehicleCommandConcern : OperationalCapabilityConcern {
     doc /*
      * eeTimingTopologyReuseInScope and eeTimingCompetingLoadInScope,
