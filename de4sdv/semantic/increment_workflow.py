@@ -99,7 +99,6 @@ from .relation_checks import (
     allocation_pairs,
     endpoint_in_class,
     kernel_lineage,
-    logical_performed_function_pairs,
     native_allocation_rows,
     performed_system_functions,
     software_to_node_assignments,
@@ -308,7 +307,7 @@ def _architecture_subjects_for_role(
     """The increment's elements for a structural architecture role (``Function``, ``LogicalElement``,
     ``PhysicalElement``): resolves via ``systemOfInterest`` ``perform`` leaf traversal or root-only
     layer anchors (``#LogicalArchitecture``, ``#PhysicalRealization``), plus targets of in-scope
-    allocations and canonical Phase 7 ``perform`` links."""
+    allocations."""
     closure = scope_closure(view, increment)
     inside = set(closure)
     found: list[str] = []
@@ -337,10 +336,6 @@ def _architecture_subjects_for_role(
         grounded = [row for relation in relations for row in allocation_pairs(view, relation, source, target)]
         if any(row in wanted for row in grounded):
             found.append(target)
-    if role == "LogicalElement":
-        for _action_id, part_id, _perf_id in logical_performed_function_pairs(view):
-            if part_id in inside and part_id not in found:
-                found.append(part_id)
     return list(ordered(view, found))
 
 

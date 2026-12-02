@@ -93,17 +93,6 @@ LAYER_ANCHORS = {
     EE_P: ("PhysicalEERealization", {"EEVehicleNetworkPhysicalSystem"}),
     EE_SW: ("PhysicalSoftwareRealization", {"EEVehicleNetworkSoftwareSystem"}),
 }
-# Phase 7 canonical perform counts per logical architecture file (1:1 F -> L links).
-PHASE7_PERFORMS = {
-    AEBS_L: 5,
-    VIS_L: 8,
-    MW_L: 7,
-    SCORE_L: 1,
-    DRIVING_L: 7,
-    ASSIST_L: 4,
-    HMI_L: 5,
-    EE_L: 5,
-}
 # Governed plain SysML v2 definitions per file: zero marker bases on any definition.
 GOVERNED = {
     VIS_F: {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
@@ -175,26 +164,32 @@ EXCLUDED_ALLOCATION_DEFS = {
 # test_every_model_allocation_file_is_governed derives the file set.
 ALLOCATION_FILES = {
     VIS_F: ((VIS_F, VIS_N), {(REQUIREMENT, FUNCTION): 10}, {}, None),
+    VIS_L: ((VIS_L, VIS_F), {(FUNCTION, LOGICAL): 8}, {}, None),
     VIS_P: ((VIS_P, VIS_L), {(LOGICAL, PHYSICAL): 9}, {}, None),
+    MW_L: ((MW_L, MW_F), {(FUNCTION, LOGICAL): 7}, {}, None),
     MW_P: ((MW_P, MW_L), {(LOGICAL, PHYSICAL): 6}, {"SystemToSoftwareSignalMappingCandidate": 1}, None),
     AEBS_NEEDS: ((AEBS_NEEDS, AEBS_L, AEBS_F), {(REQUIREMENT, FUNCTION): 7}, {}, (REQUIREMENT, FUNCTION)),
-    AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
+    AEBS_L: ((AEBS_L, AEBS_F), {(FUNCTION, LOGICAL): 10}, {}, None),
     AEBS_P: ((AEBS_P, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {}, None),
     AEBS_SIM: ((AEBS_SIM, AEBS_L), {(LOGICAL, PHYSICAL): 7}, {"LogicalToPhysicalItemRealization": 4}, None),
     SCORE_F: ((SCORE_F, SCORE_N, MW_F), {(REQUIREMENT, FUNCTION): 9}, {}, (REQUIREMENT, FUNCTION)),
-    SCORE_L: ((SCORE_L, SCORE_F, MW_L), {(FUNCTION, LOGICAL): 1}, {}, (FUNCTION, LOGICAL)),
+    SCORE_L: ((SCORE_L, SCORE_F, MW_L), {(FUNCTION, LOGICAL): 2}, {}, (FUNCTION, LOGICAL)),
     SCORE_P: ((SCORE_P, SCORE_L, MW_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 3},
               (LOGICAL, PHYSICAL)),
     DRIVING_F: ((DRIVING_F, DRIVING_N), {(REQUIREMENT, FUNCTION): 35}, {}, (REQUIREMENT, FUNCTION)),
+    DRIVING_L: ((DRIVING_L, DRIVING_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     DRIVING_P: ((DRIVING_P, DRIVING_L), {(LOGICAL, PHYSICAL): 8}, {"SystemToSoftwareSignalMappingCandidate": 9},
                 (LOGICAL, PHYSICAL)),
     ASSIST_F: ((ASSIST_F, ASSIST_N), {(REQUIREMENT, FUNCTION): 12}, {}, (REQUIREMENT, FUNCTION)),
+    ASSIST_L: ((ASSIST_L, ASSIST_F), {(FUNCTION, LOGICAL): 4}, {}, (FUNCTION, LOGICAL)),
     ASSIST_P: ((ASSIST_P, ASSIST_L), {(LOGICAL, PHYSICAL): 7}, {"SystemToSoftwareSignalMappingCandidate": 8},
                (LOGICAL, PHYSICAL)),
     HMI_F: ((HMI_F, HMI_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
+    HMI_L: ((HMI_L, HMI_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     HMI_P: ((HMI_P, HMI_L), {(LOGICAL, PHYSICAL): 4}, {"SystemToSoftwareSignalMappingCandidate": 8},
             (LOGICAL, PHYSICAL)),
     EE_F: ((EE_F, EE_N), {(REQUIREMENT, FUNCTION): 10}, {}, (REQUIREMENT, FUNCTION)),
+    EE_L: ((EE_L, EE_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 4}, {"SystemToSoftwareSignalMappingCandidate": 11},
            (LOGICAL, PHYSICAL)),
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 4},
@@ -359,13 +354,6 @@ def test_every_architecture_slice_anchors_its_system1_root(path):
     assert found, f"no layer anchor in {path.relative_to(ROOT)}"
     assert {anchor for anchor, _ in found} == {expected_anchor}, (path.stem, found)
     assert {name for _, name in found} == expected_roots, (path.stem, found)
-
-
-@pytest.mark.parametrize("path", sorted(PHASE7_PERFORMS, key=str), ids=lambda p: p.stem)
-def test_phase_7_logical_slices_carry_expected_canonical_perform_links(path):
-    code = no_strings(code_of(path))
-    performs = re.findall(r"\bperform\s+([^\s;]+)\s*;", code)
-    assert len(performs) == PHASE7_PERFORMS[path], (path.stem, performs)
 
 
 @pytest.mark.parametrize("path", sorted(GOVERNED, key=str), ids=lambda p: p.stem)

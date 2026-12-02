@@ -4,8 +4,9 @@
 
 Proposed
 
-Decision date: 2026-12-02. This record documents the two-stage kernel slimming
-adopted across `feat/kernel-structural-discovery` and `feat/kernel-slim-migration`.
+Decision date: 2026-12-02. This record documents the kernel slimming and
+structural layer discovery adopted across the DE4SDV method kernel and feature
+slices.
 
 ## Context
 
@@ -17,7 +18,7 @@ compute node specialized `ComputeNodeAllocationElement`.
 
 That pattern created three problems. First, marker supertypes hijacked domain
 inheritance and duplicated native SysML v2 concepts (`action`, `part`, and
-`perform`). Second, `DE4SDV_TraceVocabulary` carried three phantom carrier
+`allocate`). Second, `DE4SDV_TraceVocabulary` carried three phantom carrier
 connection definitions that no model element instantiated. Third, phase 8
 compute-node placement relied on package-name suffix heuristics
 (`*PhysicalEERealization` and `*PhysicalSoftwareRealization`), which conflicts
@@ -52,11 +53,14 @@ held by the model-built semantic contract.
      composite children resolves to itself. External `ref part` usages stay
      outside unless explicitly anchored. System 2 hosts stay outside anchored
      roots.
-3. **Canonical Phase 7 `perform` for `F -> L`.** Use native SysML v2 `perform`
-   inside `#LogicalArchitecture` parts as the canonical mapping from functions
-   to logical elements. Keep untyped `allocate` accepted as a fallback for
-   preliminary 1:N splits where one function spans several logical elements.
-   Both mechanisms surface through the single `allocatedTo` trace predicate.
+3. **Uniform native `allocate` across phases 6, 7, and 8.** Keep native SysML v2
+   `AllocationUsage` (`allocate <source> to <target>;`) as the canonical
+   `allocatedTo` mechanism across all three cross-layer transitions
+   (`Requirement -> Function`, `Function -> LogicalElement`, and
+   `LogicalElement -> PhysicalElement`). SysIDE `MVD::MatrixView` populates
+   matrix cells from `AllocationUsage` and leaves `PerformActionUsage` cells
+   blank, so keeping native `allocate` preserves every phase 7 traceability
+   matrix while keeping `perform` for phase 6 behavioral execution.
 4. **Domain execution-infrastructure pins.** Identify System 1 compute nodes,
    operating systems, and runtimes by validated file-mapped library pins to
    `DE4SDV_ExecutionEnvironments` (`VehicleComputeNode`,
@@ -95,11 +99,11 @@ held by the model-built semantic contract.
 - **Smaller governed kernel.** Governed kernel declarations drop from 176 to
   129 with zero projection residual and zero package-name heuristics.
 - **Static closed-world boundary.** Structural discovery evaluates static
-  containment beneath anchored roots and `perform` links inside one bound
+  containment beneath anchored roots and native allocations inside one bound
   revision. Dynamic re-binding, behavioral execution, satisfaction, deployment,
   and certification claims remain strictly outside this contract.
 - **Migration hygiene.** Existing increments migrate to plain actions, parts,
-  canonical `perform`, and root anchors. Follow-up increments (such as
+  native allocations, and root anchors. Follow-up increments (such as
   `INC-EE-002`) author directly in the slimmed form.
 
 ## Non-decisions

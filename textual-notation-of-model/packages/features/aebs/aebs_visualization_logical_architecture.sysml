@@ -183,27 +183,13 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
      * evidence and health supervision.
      */
 
-    part sourceAdapter : VisualizationSourceAdapterRole {
-      perform aebsVisualizationFunctionalFlow.observe;
-      perform aebsVisualizationFunctionalFlow.assemble;
-      perform aebsVisualizationFunctionalFlow.validate;
-    }
-    part transport : ReverseFrameTransportRole {
-      perform aebsVisualizationFunctionalFlow.transport;
-    }
-    part ingress : DisplayIngressRole {
-      perform aebsVisualizationFunctionalFlow.publish;
-    }
+    part sourceAdapter : VisualizationSourceAdapterRole;
+    part transport : ReverseFrameTransportRole;
+    part ingress : DisplayIngressRole;
     part displayService : DisplayServiceRole;
-    part application : VisualizationApplicationRole {
-      perform aebsVisualizationFunctionalFlow.present;
-    }
-    part evidence : VisualizationEvidenceRole {
-      perform aebsVisualizationFunctionalFlow.record;
-    }
-    part healthSupervisor : VisualizationHealthSupervisorRole {
-      perform aebsVisualizationFunctionalFlow.supervise;
-    }
+    part application : VisualizationApplicationRole;
+    part evidence : VisualizationEvidenceRole;
+    part healthSupervisor : VisualizationHealthSupervisorRole;
 
     // Forward visualization flow only; no connection runs back toward sources.
     connection adapterToTransport
@@ -248,6 +234,41 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
   }
 
   part logicalSystem : AEBSVisualizationLogicalSystem;
+
+  /* Logical-to-functional allocation: each role realizes functional actions. */
+  allocation def LogicalRoleToFunction;
+
+  allocation observeBySources : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.observe
+    to logicalSystem.instrument.sourceAdapter;
+
+  allocation assembleByAdapter : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.assemble
+    to logicalSystem.instrument.sourceAdapter;
+
+  allocation validateByAdapter : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.validate
+    to logicalSystem.instrument.sourceAdapter;
+
+  allocation superviseByHealth : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.supervise
+    to logicalSystem.instrument.healthSupervisor;
+
+  allocation transportByTransport : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.transport
+    to logicalSystem.instrument.transport;
+
+  allocation publishByIngress : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.publish
+    to logicalSystem.instrument.ingress;
+
+  allocation presentByApplication : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.present
+    to logicalSystem.instrument.application;
+
+  allocation recordByEvidence : LogicalRoleToFunction
+    allocate aebsVisualizationFunctionalFlow.record
+    to logicalSystem.instrument.evidence;
 
   /* ──────────────────────────────────────────
    * Concerns and views

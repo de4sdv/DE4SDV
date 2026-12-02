@@ -34,11 +34,12 @@ package DE4SDV_MiddlewareSCORELogicalArchitecture {
      * guest (ADR 0025). Phase 8 realizes it with the transport that
      * GAP-MW-031 selects.
      */
-    perform carryAEBSSignalFramesToHMI;
   }
 
   allocation speedTranslationAllocation
     allocate translateReferenceSpeed to DE4SDV_MiddlewareLogicalArchitecture::system::signalTranslator;
+  allocation frameRelayAllocation
+    allocate carryAEBSSignalFramesToHMI to hmiFrameRelay;
 
   comment speedTopicOwnershipProposal
     about speedTranslationAllocation, DE4SDV_MiddlewareSCORENeedsRequirements::gapSCORESpeedTopicOwnershipOpen, DE4SDV_MiddlewareLogicalArchitecture::aebsVehicleMotionDependsOnSignalTranslator

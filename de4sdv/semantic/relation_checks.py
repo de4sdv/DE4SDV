@@ -377,10 +377,8 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
     subject, and the allocations that cannot be read.
 
     An allocation counts when its two ends ground in one end pair of the relation (by validated
-    kernel lineage or structural layer anchor). When ``relation`` has a Function -> LogicalElement
-    end pair, native SysML v2 ``perform`` usages owned by ``#LogicalArchitecture`` parts targeting
-    a system action also count as canonical ``F -> L`` witnesses. An allocation an end of which
-    grounds in two endpoint classes of the relation (or sits under both LogicalArchitecture and
+    kernel lineage or structural layer anchor). An allocation an end of which grounds in two
+    endpoint classes of the relation (or sits under both LogicalArchitecture and
     PhysicalRealization anchors) counts for none and is reported as a problem. Every unreadable
     allocation of the revision is a problem, wherever it is: its ends are unknown, so it may be
     the one that reaches the subject (absence is not established while any allocation is unreadable).
@@ -417,21 +415,6 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
         other = source if incoming else target
         if allocation_pairs(view, relation, source, target) and other not in (o for o, _a in hops):
             hops.append((other, allocation))
-    has_fl_row = any(
-        str(row.get("sourceClass")) == "Function" and str(row.get("targetClass")) == "LogicalElement"
-        for _name, row in rows
-    )
-    if has_fl_row:
-        for other, witness in logical_perform_hops(view, subject_id, incoming=incoming):
-            if has_overlapping_layer_anchors(view, other) or has_overlapping_layer_anchors(view, subject_id):
-                offending = other if has_overlapping_layer_anchors(view, other) else subject_id
-                problems.append(
-                    f"{element_name(view, witness)}: {element_name(view, offending)} sits under both "
-                    f"{LOGICAL_ARCHITECTURE_ANCHOR} and {PHYSICAL_REALIZATION_ANCHOR} anchors"
-                )
-                continue
-            if other not in (o for o, _w in hops):
-                hops.append((other, witness))
     return hops, problems
 
 
@@ -1018,52 +1001,6 @@ def performed_system_functions(view: ModelView, increment: IncrementScope) -> tu
                     if str(view.element(leaf).get("@type") or "") == "ActionUsage" and leaf not in leaves:
                         leaves.append(leaf)
     return tuple(ordered(view, leaves))
-
-
-def logical_performed_function_pairs(view: ModelView) -> tuple[tuple[str, str, str], ...]:
-    """Canonical Phase 7 ``F -> L`` links carried by native SysML v2 ``perform``:
-    ``(action_usage_id, logical_part_usage_id, perform_usage_id)`` for every ``PerformActionUsage``
-    owned by a composite ``PartUsage`` under ``#LogicalArchitecture`` (or by its non-root typing
-    ``PartDefinition``) whose target is an ``ActionUsage``. Memoized once per corpus."""
-
-    def build() -> tuple[tuple[str, str, str], ...]:
-        index = view.index
-        logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
-        if not logical_lin:
-            return ()
-        logical_roots = set(_anchor_roots_for_lineage(view, logical_lin))
-        layer_map = structural_layer_map(view)
-        pairs: list[tuple[str, str, str]] = []
-        seen: set[tuple[str, str]] = set()
-        for part_id, tags in sorted(layer_map.items()):
-            if _LAYER_LOGICAL not in tags:
-                continue
-            holders = [part_id]
-            for defn in sorted(index.typed_by(part_id)):
-                if defn not in logical_roots and defn not in holders:
-                    holders.append(defn)
-            for holder in holders:
-                for perf in index.owned_members(holder, "PerformActionUsage"):
-                    target = perform_target_action(view, perf)
-                    if target is None or str(view.element(target).get("@type") or "") != "ActionUsage":
-                        continue
-                    if (target, part_id) not in seen:
-                        seen.add((target, part_id))
-                        pairs.append((target, part_id, perf))
-        return tuple(pairs)
-
-    return view.index.memo("logical-performed-function-pairs", build)
-
-
-def logical_perform_hops(view: ModelView, subject_id: str, *, incoming: bool = False) -> list[tuple[str, str]]:
-    """``(other_end, perform_usage_id)`` for canonical Phase 7 ``perform`` links touching ``subject_id``."""
-    hops: list[tuple[str, str]] = []
-    for action_id, part_id, perform_id in logical_performed_function_pairs(view):
-        if incoming and part_id == subject_id:
-            hops.append((action_id, perform_id))
-        elif not incoming and action_id == subject_id:
-            hops.append((part_id, perform_id))
-    return hops
 
 
 def endpoint_in_class(view: ModelView, element_id: str, ontology_class: str) -> bool:

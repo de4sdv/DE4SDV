@@ -42,6 +42,7 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::HmiDisplayFunctionalBoundary;
+  private import DE4SDV_HmiDisplayFunctionalArchitecture::HmiDisplayFunctionalFlow;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::hmiDisplayFunctionalFlow;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::DrawnScene;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::DisplaySceneInbound;
@@ -144,17 +145,9 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
      * draw usages. It depicts the context's hmiDisplay, whose definition this
      * one specializes, and is bound to nothing.
      */
-    part displayIdentityRecorder : DisplayIdentityRecorder {
-      perform hmiDisplayFunctionalFlow.recordDisplayIdentity;
-    }
-    part sceneDrawer : SceneDrawer {
-      perform hmiDisplayFunctionalFlow.drawScene;
-    }
-    part displayPresenter : DisplayPresenter {
-      perform hmiDisplayFunctionalFlow.judgeCurrency;
-      perform hmiDisplayFunctionalFlow.showContent;
-      perform hmiDisplayFunctionalFlow.giveWarning;
-    }
+    part displayIdentityRecorder : DisplayIdentityRecorder;
+    part sceneDrawer : SceneDrawer;
+    part displayPresenter : DisplayPresenter;
 
     // The boundary items, delegated from the inherited ports of phase 6.
     connection sceneToDrawerDelegation connect sceneIn to sceneDrawer.sceneIn;
@@ -174,6 +167,19 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
      * definition. It depicts the context's hmiDisplay and is bound to nothing.
      */
   }
+
+  /* ─── Function-to-logical-element allocations (allocatedTo) ─── */
+
+  allocation recordDisplayIdentityAllocation
+    allocate HmiDisplayFunctionalFlow::recordDisplayIdentity to HmiDisplayLogicalSystem::displayIdentityRecorder;
+  allocation drawSceneAllocation
+    allocate HmiDisplayFunctionalFlow::drawScene to HmiDisplayLogicalSystem::sceneDrawer;
+  allocation judgeCurrencyAllocation
+    allocate HmiDisplayFunctionalFlow::judgeCurrency to HmiDisplayLogicalSystem::displayPresenter;
+  allocation showContentAllocation
+    allocate HmiDisplayFunctionalFlow::showContent to HmiDisplayLogicalSystem::displayPresenter;
+  allocation giveWarningAllocation
+    allocate HmiDisplayFunctionalFlow::giveWarning to HmiDisplayLogicalSystem::displayPresenter;
 
   /* ─── Views ─── */
 

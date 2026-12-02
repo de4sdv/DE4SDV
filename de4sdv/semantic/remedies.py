@@ -1088,21 +1088,12 @@ def _successor(request: _Request, mapping: Any) -> Remedy:
                                   f"to {target};")
         instruction = f"declare {other} and connect {subject} to it"
     elif mechanism == "native-allocation":
-        if source_class == "Function" and target_class == "LogicalElement" and not inverse:
-            lines.declarations.append(f"part {target} {{ perform {source}; }}")
-            lines.notes.append(
-                f"Canonical Phase 7 mapping uses native SysML v2 perform inside a #{LOGICAL_ARCHITECTURE_ANCHOR} "
-                f"part; untyped `allocation <name> allocate {source} to {target};` remains allowed for 1:N "
-                "preliminary splits."
-            )
-            instruction = f"perform {source} in {target} (or allocate {source} to {target})"
-        else:
-            lines.declarations.append(f"allocation <name> allocate {source} to {target};")
-            note = _structural_endpoint_note(other_class, other)
-            if note:
-                lines.notes.append(note)
-            lines.notes.append(_ALLOCATION_NOTE.format(other=other))
-            instruction = f"allocate {source} to {target}"
+        lines.declarations.append(f"allocation <name> allocate {source} to {target};")
+        note = _structural_endpoint_note(other_class, other)
+        if note:
+            lines.notes.append(note)
+        lines.notes.append(_ALLOCATION_NOTE.format(other=other))
+        instruction = f"allocate {source} to {target}"
     else:
         return _unsupported(request, f"{mapping.strategy}/{mechanism}")
     return lines.remedy(f"{instruction}, {_where(request) or 'in a package of the increment'}")
@@ -1159,17 +1150,7 @@ def _receives_allocation(request: _Request) -> Remedy:
     other = _placeholder(source_class)
     subject = _subject_ref(lines, _placeholder(target_class))
     other_kernel = _kernel(view, source_class)
-    if source_class == "Function" and target_class == "LogicalElement":
-        if request.subject is not None:
-            lines.declarations.append(_existing_member(lines, request.subject, f"perform {other};"))
-        else:
-            lines.declarations.append(f"part {subject} {{ perform {other}; }}")
-        lines.notes.append(
-            f"Add `perform {other};` inside {subject} (canonical Phase 7 mapping) or "
-            f"`allocation <name> allocate {other} to {subject};` for 1:N preliminary splits."
-        )
-    else:
-        lines.declarations.append(f"allocation <name> allocate {other} to {subject};")
+    lines.declarations.append(f"allocation <name> allocate {other} to {subject};")
     if other_kernel is not None:
         lines.notes.append(f"{other} is an existing usage of {lines.type(other_kernel, _SPECIALIZING)} or a "
                            "definition specializing it, of this increment or a baseline; an end written as a feature "

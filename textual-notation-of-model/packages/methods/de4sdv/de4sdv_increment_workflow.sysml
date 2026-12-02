@@ -460,20 +460,20 @@ package DE4SDV_IncrementWorkflow {
 
   action def DefineLogicalArchitecture :> IncrementStep {
     doc /* What technology-independent logical elements realize the functions? Each
-         * function of the increment maps to at least one logical element through
-         * native `perform` or untyped `allocate`. Logical elements are the leaf
-         * composite parts under a `#LogicalArchitecture` root and the targets of
-         * in-scope allocations. Advisory: each logical element carries a function. */
+         * function of the increment allocates to at least one logical element
+         * through native `allocate`. Logical elements are the leaf composite
+         * parts under a `#LogicalArchitecture` root and the targets of in-scope
+         * allocations. Advisory: each logical element carries a function. */
     attribute :>> phase = MethodPhase::phase7_logicalArchitecture;
     in action functions[1..*];
     out part logicalElements[1..*];
 
     metadata functionAllocatedToLogicalElement : MethodCheck about functions {
-      doc /* Each function of the increment maps to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
+      doc /* Each function of the increment allocates to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
       :>> check = "allocatedTo";
     }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
-      doc /* Advisory: each logical element of the increment receives a function through `perform` or `allocate`. No necessity or completeness claim. */
+      doc /* Advisory: each logical element of the increment receives an allocation from a function. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
       :>> advisory = true;
     }

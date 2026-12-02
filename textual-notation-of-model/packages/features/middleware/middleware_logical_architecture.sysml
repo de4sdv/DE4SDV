@@ -117,25 +117,12 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     port serviceBinding : ServiceBindingApplicationPort;
     port safetyPathObservation : SafetyPathObservationPort;
 
-    part signalTranslator : SignalTranslator {
-      perform functionalFlow.translateSignal;
-    }
-    part diagnosticProxy : DiagnosticProxy {
-      perform functionalFlow.proxyDiagnostics;
-    }
-    part lifecycleBridge : LifecycleBridge {
-      perform functionalFlow.coordinateLifecycle;
-    }
-    part healthProxy : HealthProxy {
-      perform functionalFlow.forwardHealth;
-      perform functionalFlow.protectSafetyPath;
-    }
-    part updateCoordinator : UpdateCoordinator {
-      perform functionalFlow.coordinateUpdate;
-    }
-    part serviceBindingManager : ServiceBindingManager {
-      perform functionalFlow.bindService;
-    }
+    part signalTranslator : SignalTranslator;
+    part diagnosticProxy : DiagnosticProxy;
+    part lifecycleBridge : LifecycleBridge;
+    part healthProxy : HealthProxy;
+    part updateCoordinator : UpdateCoordinator;
+    part serviceBindingManager : ServiceBindingManager;
 
     exhibit state lifecycleStates {
       state uninitialized;
@@ -156,6 +143,30 @@ package DE4SDV_MiddlewareLogicalArchitecture {
 
   action functionalFlow : MiddlewareIntegrationFunctionalFlow;
   part system : MiddlewareSystem;
+
+  allocation def FunctionalToSystemResponsibility;
+
+  allocation signalTranslationAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::translateSignal
+    to system.signalTranslator;
+  allocation diagnosticProxyAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::proxyDiagnostics
+    to system.diagnosticProxy;
+  allocation lifecycleBridgeAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::coordinateLifecycle
+    to system.lifecycleBridge;
+  allocation healthProxyAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::forwardHealth
+    to system.healthProxy;
+  allocation updateCoordinatorAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::coordinateUpdate
+    to system.updateCoordinator;
+  allocation serviceBindingAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::bindService
+    to system.serviceBindingManager;
+  allocation safetyPathObservationAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow::protectSafetyPath
+    to system.healthProxy;
 
   dependency signalTranslatorDerivedFromRequirement
     from system::signalTranslator

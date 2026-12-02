@@ -137,7 +137,7 @@ CATALOGUE_CONCERNS = {
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
     "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalArchitecture",
-    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
+    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
     f"{FUNCTIONAL_PACKAGE}::DrawnScene", *(f"{FUNCTIONAL_PACKAGE}::{p}" for p in (
         "DisplaySceneInbound", "DisplaySpeedInbound", "DisplayWarningRequestInbound", "DisplayContentOutbound",
         "DisplayWarningOutbound")),
@@ -596,19 +596,18 @@ def test_the_drawn_scenes_carry_the_two_requirements_phase_6_gave_both_their_end
 
 
 def test_each_function_is_allocated_to_the_element_the_owner_decided():
-    assert not _allocations(), "Phase 7 binds functions to logical elements by native perform, not allocation"
-    body = _system_body()
+    rows = _allocations()
+    assert rows == [(name, f"{FLOW}::{function}", f"{SYSTEM}::{element}") for name, function, element in ALLOCATIONS]
+    # the owner's decision of 2026-11-24: three elements for five functions
     carried = {}
-    for usage, (definition, _) in ELEMENTS.items():
-        part_body = braced_body(body, f"part {usage} : {definition}")
-        carried[usage] = re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body)
-    assert len(re.findall(r"\bperform\b", _code())) == len(ALLOCATIONS)
+    for _, function, element in ALLOCATIONS:
+        carried.setdefault(element, []).append(function)
     assert carried == {usage: list(functions) for usage, (_, functions) in ELEMENTS.items()}
     assert carried["sceneDrawer"] == ["drawScene"], "the scene drawer carries the drawing of the scene alone"
     assert carried["displayPresenter"] == ["judgeCurrency", "showContent", "giveWarning"]
     assert carried["displayIdentityRecorder"] == ["recordDisplayIdentity"]
     # each function goes to one element, and each element carries a function
-    assert sorted(fn for fns in carried.values() for fn in fns) == sorted(FUNCTIONS)
+    assert sorted(function for _, function, _ in ALLOCATIONS) == sorted(FUNCTIONS)
     assert "(owner decision of 2026-11-24)" in _header_paragraphs()[3]
 
 
@@ -715,7 +714,7 @@ def test_the_package_types_no_signal_and_adds_no_trace_of_req_hmi_009():
     code = _code()
     assert "COVESA_VSS" not in code and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(ref\s+part|exhibit|state\s+def|item\s+def|flow|dependency|satisfy)\b", code)
+    assert not re.search(r"\b(ref\s+part|perform|exhibit|state\s+def|item\s+def|flow|dependency|satisfy)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
     assert not re.search(r":>>?\s*\w*[Cc]ontext\w*|hmiDisplayOperationalContext|\bhmiDisplay\b", code), \
         "the usage is bound to no context part"
@@ -749,8 +748,9 @@ def test_the_allocation_file_is_governed_with_its_three_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
     assert trace.HMI_L == MODEL
-    assert trace.HMI_L not in trace.ALLOCATION_FILES
-    assert trace.PHASE7_PERFORMS[trace.HMI_L] == len(ALLOCATIONS)
+    assert trace.ALLOCATION_FILES[trace.HMI_L] == (
+        (trace.HMI_L, trace.HMI_F), {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS)}, {},
+        (trace.FUNCTION, trace.LOGICAL))
     assert trace.GOVERNED[trace.HMI_L] == {d for d, _ in ELEMENTS.values()}
     assert trace.LAYER_ANCHORS[trace.HMI_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.LINEAGE_FILES.index(trace.HMI_L) == trace.LINEAGE_FILES.index(trace.HMI_F) + 1

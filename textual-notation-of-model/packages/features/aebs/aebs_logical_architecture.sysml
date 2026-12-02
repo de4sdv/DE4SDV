@@ -359,25 +359,15 @@ package DE4SDV_AEBSLogicalArchitecture {
     port failureIndicationRequestOut : FailureIndicationOutput;
     port evidenceEventOut : AEBSEvidenceEventOutput;
 
-    part stateAcquisition : StateAcquisitionAndNormalization {
-      perform functionalFlow.acquireState;
-    }
+    part stateAcquisition : StateAcquisitionAndNormalization;
     part egoPathPrediction : EgoPathPrediction;
     part targetProcessing : TargetProcessing;
     part collisionRiskEvaluation : CollisionRiskEvaluation;
-    part interventionDecision : InterventionDecisionAndArbitration {
-      perform functionalFlow.evaluateOverride;
-    }
-    part warningManagement : DriverWarningManagement {
-      perform functionalFlow.requestWarning;
-    }
+    part interventionDecision : InterventionDecisionAndArbitration;
+    part warningManagement : DriverWarningManagement;
     part emergencyCoordination : EmergencyInterventionCoordination;
-    part healthSupervision : HealthAndDegradationSupervision {
-      perform functionalFlow.monitorFailure;
-    }
-    part evidenceRecording : EvidenceRecording {
-      perform functionalFlow.recordEvidence;
-    }
+    part healthSupervision : HealthAndDegradationSupervision;
+    part evidenceRecording : EvidenceRecording;
 
     exhibit state lifecycleStates {
       doc /*
@@ -448,26 +438,48 @@ package DE4SDV_AEBSLogicalArchitecture {
   part system : VehicleTargetAEBSSystem;
 
   /*
-   * Preliminary 1:N coarse splits: one functional action allocates to multiple
-   * conceptual elements where conceptual decomposition splits a combined
-   * function. Single-owner functions use native perform above.
+   * Functional-to-conceptual responsibility allocation. One functional action may
+   * allocate to multiple conceptual elements when the conceptual decomposition makes
+   * previously combined responsibilities explicit.
    */
-  allocation assessRiskPathAllocation
+  allocation def FunctionalToSystemResponsibility;
+
+  allocation acquireStateAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow.acquireState
+    to system.stateAcquisition;
+
+  allocation assessRiskPathAllocation : FunctionalToSystemResponsibility
     allocate functionalFlow.assessRisk
     to system.egoPathPrediction;
-  allocation assessRiskTargetAllocation
+  allocation assessRiskTargetAllocation : FunctionalToSystemResponsibility
     allocate functionalFlow.assessRisk
     to system.targetProcessing;
-  allocation assessRiskEvaluationAllocation
+  allocation assessRiskEvaluationAllocation : FunctionalToSystemResponsibility
     allocate functionalFlow.assessRisk
     to system.collisionRiskEvaluation;
 
-  allocation requestBrakingDecisionAllocation
+  allocation requestWarningAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow.requestWarning
+    to system.warningManagement;
+
+  allocation evaluateOverrideAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow.evaluateOverride
+    to system.interventionDecision;
+
+  allocation requestBrakingDecisionAllocation : FunctionalToSystemResponsibility
     allocate functionalFlow.requestBraking
     to system.interventionDecision;
-  allocation requestBrakingCoordinationAllocation
+  allocation requestBrakingCoordinationAllocation : FunctionalToSystemResponsibility
     allocate functionalFlow.requestBraking
     to system.emergencyCoordination;
+
+  allocation monitorFailureAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow.monitorFailure
+    to system.healthSupervision;
+
+  allocation recordEvidenceAllocation : FunctionalToSystemResponsibility
+    allocate functionalFlow.recordEvidence
+    to system.evidenceRecording;
 
   /* ──────────────────────────────────────────
    * Concerns and human-reviewable views

@@ -32,7 +32,7 @@ from .kernel_binding_index import KernelBindingIndex
 from .query import SemanticQueryService
 from .relation_checks import (LOGICAL_ARCHITECTURE_ANCHOR, PHYSICAL_REALIZATION_ANCHOR,
                               MethodSideInput, allocation_ends, allocation_hops, allocation_pairs,
-                              connection_ends, logical_perform_hops)
+                              connection_ends)
 from .traversal import SemanticTraversal, TraversalHop
 from .model_edges import (is_subsumption_hop, is_typing_hop,
                           SUBSUMPTION_FAMILIES, SUBSUMPTION_INLINE_KEYS,
@@ -537,32 +537,6 @@ class SuccessorTraversal(SemanticTraversal):
                              canonical_predicate=canonical, claim_boundary=CLAIM_BOUNDARY)))
             except (IdentityNotFoundError, MethodSideInput) as exc:
                 self.unavailable(predicate, exc)
-        if allocation:
-            fl_rows = [r for r in rows if r.get("sourceClass") == "Function" and r.get("targetClass") == "LogicalElement"]
-            if fl_rows:
-                fl_row = fl_rows[0]
-                for other_id, perf_id in logical_perform_hops(view, source_id, incoming=inverse):
-                    if other_id not in by_id or perf_id not in by_id:
-                        continue
-                    perf_obj = by_id[perf_id]
-                    left_id = other_id if inverse else source_id
-                    right_id = source_id if inverse else other_id
-                    try:
-                        context = self._context(perf_obj, index)
-                    except IdentityNotFoundError as exc:
-                        self.unavailable(predicate, exc)
-                        continue
-                    result.append(TraversalHop(predicate, "native-perform", fl_row["strength"],
-                        by_id[right_id] if inverse else by_id[left_id],
-                        by_id[left_id] if inverse else by_id[right_id],
-                        perf_obj,
-                        dict(source_lineage="structural-perform",
-                             target_lineage="structural-anchor",
-                             source_root=_allocation_endpoint_root(view, "Function"),
-                             target_root=_allocation_endpoint_root(view, "LogicalElement"),
-                             native_source=left_id, native_target=right_id, context_id=context,
-                             carrier=_end_pair_carrier(fl_row), canonical_predicate=canonical,
-                             claim_boundary=CLAIM_BOUNDARY)))
         # One API object cannot acquire two governed endpoint meanings.
         keys = [(element_id(h.api_object), element_id(h.source), element_id(h.target)) for h in result]
         if len(keys) != len(set(keys)):

@@ -60,6 +60,7 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalBoundary;
+  private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInbound;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutbound;
@@ -200,17 +201,9 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      * usages. It depicts the context's vehicleNetwork, whose definition
      * EEVehicleNetworkLogicalSystem specializes, and is bound to nothing.
      */
-    part eeIdentityRecorder : EEIdentityRecorder {
-      perform eeVehicleNetworkFunctionalFlow.recordNetworkIdentity;
-    }
-    part eeCommandCarrier : EECommandCarrier {
-      perform eeVehicleNetworkFunctionalFlow.takeDrivingCommand;
-      perform eeVehicleNetworkFunctionalFlow.carryDrivingCommand;
-    }
-    part eeActuationEnd : EEActuationEnd {
-      perform eeVehicleNetworkFunctionalFlow.checkDrivingCommand;
-      perform eeVehicleNetworkFunctionalFlow.applyDrivingCommand;
-    }
+    part eeIdentityRecorder : EEIdentityRecorder;
+    part eeCommandCarrier : EECommandCarrier;
+    part eeActuationEnd : EEActuationEnd;
 
     // The boundary items, delegated from the inherited ports of phase 6.
     connection eeCommandToCarrierDelegation connect drivingCommandIn to eeCommandCarrier.eeCommandIn;
@@ -229,6 +222,19 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
      * nothing.
      */
   }
+
+  /* ─── Function-to-logical-element allocations (allocatedTo) ─── */
+
+  allocation eeRecordNetworkIdentityAllocation
+    allocate EEVehicleNetworkFunctionalFlow::recordNetworkIdentity to EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
+  allocation eeTakeDrivingCommandAllocation
+    allocate EEVehicleNetworkFunctionalFlow::takeDrivingCommand to EEVehicleNetworkLogicalSystem::eeCommandCarrier;
+  allocation eeCarryDrivingCommandAllocation
+    allocate EEVehicleNetworkFunctionalFlow::carryDrivingCommand to EEVehicleNetworkLogicalSystem::eeCommandCarrier;
+  allocation eeCheckDrivingCommandAllocation
+    allocate EEVehicleNetworkFunctionalFlow::checkDrivingCommand to EEVehicleNetworkLogicalSystem::eeActuationEnd;
+  allocation eeApplyDrivingCommandAllocation
+    allocate EEVehicleNetworkFunctionalFlow::applyDrivingCommand to EEVehicleNetworkLogicalSystem::eeActuationEnd;
 
   /* ─── Views ─── */
 

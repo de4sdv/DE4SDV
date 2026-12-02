@@ -37,6 +37,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::DriverAssistanceFunctionalBoundary;
+  private import DE4SDV_DriverAssistanceFunctionalArchitecture::DriverAssistanceFunctionalFlow;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::driverAssistanceFunctionalFlow;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::VehicleAheadAssessment;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::WarningRequestState;
@@ -166,18 +167,10 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
      * usages; it is the same system as the context's candidateSystem, not a
      * second one.
      */
-    part identityRecorder : CandidateIdentityRecorder {
-      perform driverAssistanceFunctionalFlow.identifyCandidate;
-    }
-    part vehicleAheadAssessor : VehicleAheadAssessor {
-      perform driverAssistanceFunctionalFlow.assessVehicleAhead;
-    }
-    part warningRequester : CollisionWarningRequester {
-      perform driverAssistanceFunctionalFlow.requestWarning;
-    }
-    part drivingCommander : DrivingCommander {
-      perform driverAssistanceFunctionalFlow.commandVehicle;
-    }
+    part identityRecorder : CandidateIdentityRecorder;
+    part vehicleAheadAssessor : VehicleAheadAssessor;
+    part warningRequester : CollisionWarningRequester;
+    part drivingCommander : DrivingCommander;
 
     // The boundary items, delegated from the inherited ports of phase 6.
     connection frontCameraImageDelegation
@@ -205,6 +198,17 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   part driverAssistanceLogicalSystem : DriverAssistanceLogicalSystem {
     doc /* The driver-assistance system as the views draw it: the one usage of the logical definition, the same system as the context's candidateSystem. */
   }
+
+  /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */
+
+  allocation candidateIdentityResponsibility
+    allocate DriverAssistanceFunctionalFlow::identifyCandidate to DriverAssistanceLogicalSystem::identityRecorder;
+  allocation vehicleAheadAssessmentResponsibility
+    allocate DriverAssistanceFunctionalFlow::assessVehicleAhead to DriverAssistanceLogicalSystem::vehicleAheadAssessor;
+  allocation collisionWarningResponsibility
+    allocate DriverAssistanceFunctionalFlow::requestWarning to DriverAssistanceLogicalSystem::warningRequester;
+  allocation drivingCommandResponsibility
+    allocate DriverAssistanceFunctionalFlow::commandVehicle to DriverAssistanceLogicalSystem::drivingCommander;
 
   /* ─────────────────────────────── Views ─────────────────────────────── */
 

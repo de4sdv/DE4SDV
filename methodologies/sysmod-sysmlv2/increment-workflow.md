@@ -239,11 +239,9 @@ These method rules apply to every increment:
     function.
     Each functional requirement (`FunctionalRequirementCandidate`) allocates
     to at least one function.
-    Each function maps to at least one logical element via native `perform`
-    or untyped `allocate`.
+    Each function allocates to at least one logical element.
     Each logical element allocates to at least one physical element.
-    The trace uses `allocatedTo`: native `allocate <source> to <target>;`
-    or Phase 7 `perform <function>;`.
+    The trace uses `allocatedTo`: native `allocate <source> to <target>;`.
     A feature-chain end (`a.b`) resolves to its last feature.
     Plain dependencies and allocations outside approved end pairs do not
     count; checks report them as near misses.
@@ -252,7 +250,7 @@ These method rules apply to every increment:
     Phase 6 discovers functions structurally as leaf actions performed by
     the system of interest and actions named by allocations.
     Phase 7 discovers logical elements as leaf composite parts under
-    `#LogicalArchitecture` roots and allocation or `perform` targets.
+    `#LogicalArchitecture` roots and allocation targets.
     Phase 8 discovers physical elements as leaf composite parts under
     `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots and
     allocation targets.

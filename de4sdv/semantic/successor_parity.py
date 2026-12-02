@@ -35,7 +35,6 @@ from .relation_checks import (
     allocation_pairs,
     check_relation,
     connection_ends,
-    logical_performed_function_pairs,
     native_allocation_rows,
 )
 from .trace_vocabulary_traversal import unreadable_ends
@@ -80,13 +79,8 @@ def end_pair(view: ModelView, relation: str, source: str, target: str) -> str:
 
 
 def _subjects(view: ModelView, relation: str) -> list[str]:
-    """Every end of every connector (and canonical phase-7 perform link) the method reads for ``relation``."""
-    subjects = {end for ends, _problem in connectors(view, relation).values() for end in ends}
-    if relation == ALLOCATED_TO:
-        for action_id, part_id, _perf_id in logical_performed_function_pairs(view):
-            subjects.add(action_id)
-            subjects.add(part_id)
-    return sorted(subjects)
+    """Every end of every connector the method reads for ``relation``."""
+    return sorted({end for ends, _problem in connectors(view, relation).values() for end in ends})
 
 
 def method_facts(view: ModelView, relation: str) -> tuple[frozenset[Fact], tuple[str, ...]]:
@@ -127,14 +121,6 @@ def method_facts(view: ModelView, relation: str) -> tuple[frozenset[Fact], tuple
                 found.add((subject, other, end_pair(view, relation, subject, other), connector))
             except (IdentityNotFoundError, MethodSideInput) as error:
                 problems.append(f"{view.label(connector)}: {error}")
-    if relation == ALLOCATED_TO:
-        for action_id, part_id, perf_id in logical_performed_function_pairs(view):
-            if part_id not in targets_of(action_id):
-                continue
-            try:
-                found.add((action_id, part_id, end_pair(view, relation, action_id, part_id), perf_id))
-            except (IdentityNotFoundError, MethodSideInput) as error:
-                problems.append(f"{view.label(perf_id)}: {error}")
     return frozenset(found), tuple(problems)
 
 

@@ -37,6 +37,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::VehicleMotionCommand;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::ClosedLoopDrivingFunctionalBoundary;
+  private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::ClosedLoopDrivingFunctionalFlow;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::closedLoopDrivingFunctionalFlow;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::CheckpointInputs;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::InputCondition;
@@ -212,25 +213,12 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
      * which draw usages; it is the same system as the context's
      * drivingSystem, not a second one.
      */
-    part inputConditioner : InputConditioner {
-      perform closedLoopDrivingFunctionalFlow.assembleInputs;
-    }
-    part planner : TrajectoryPlanner {
-      perform closedLoopDrivingFunctionalFlow.identifyRun;
-      perform closedLoopDrivingFunctionalFlow.planTrajectory;
-    }
-    part loopSupervisor : LoopSupervisor {
-      perform closedLoopDrivingFunctionalFlow.superviseLoop;
-    }
-    part vehicleCommander : VehicleCommander {
-      perform closedLoopDrivingFunctionalFlow.commandVehicle;
-    }
-    part actuationGateway : ActuationGateway {
-      perform closedLoopDrivingFunctionalFlow.applyCommands;
-    }
-    part statePublisher : OperationalStatePublisher {
-      perform closedLoopDrivingFunctionalFlow.publishState;
-    }
+    part inputConditioner : InputConditioner;
+    part planner : TrajectoryPlanner;
+    part loopSupervisor : LoopSupervisor;
+    part vehicleCommander : VehicleCommander;
+    part actuationGateway : ActuationGateway;
+    part statePublisher : OperationalStatePublisher;
 
     // The boundary items, delegated from the inherited ports of phase 6.
     connection cameraImagesDelegation
@@ -272,6 +260,23 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   part closedLoopDrivingLogicalSystem : ClosedLoopDrivingLogicalSystem {
     doc /* The driving system as the views draw it: the one usage of the logical definition, the same system as the context's drivingSystem. */
   }
+
+  /* ─────────────── Function-to-logical-element allocations (allocatedTo) ─────────────── */
+
+  allocation inputConditioningResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::assembleInputs to ClosedLoopDrivingLogicalSystem::inputConditioner;
+  allocation runIdentityResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::identifyRun to ClosedLoopDrivingLogicalSystem::planner;
+  allocation planningResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::planTrajectory to ClosedLoopDrivingLogicalSystem::planner;
+  allocation supervisionResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::superviseLoop to ClosedLoopDrivingLogicalSystem::loopSupervisor;
+  allocation commandingResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::commandVehicle to ClosedLoopDrivingLogicalSystem::vehicleCommander;
+  allocation actuationResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::applyCommands to ClosedLoopDrivingLogicalSystem::actuationGateway;
+  allocation publicationResponsibility
+    allocate ClosedLoopDrivingFunctionalFlow::publishState to ClosedLoopDrivingLogicalSystem::statePublisher;
 
   /* ─────────────────────────────── Views ─────────────────────────────── */
 

@@ -281,24 +281,18 @@ def test_the_constrained_exchanges_cross_element_boundaries_and_nothing_flows_ba
 
 
 def test_each_function_is_allocated_to_its_element_once_and_each_element_carries_one():
-    assert not _allocations(), "Phase 7 binds functions to logical elements by native perform, not allocation"
-    body = _system_body()
-    performed: dict[str, str] = {}
-    for usage, (definition, _) in ELEMENTS.items():
-        part_body = braced_body(body, f"part {usage} : {definition}")
-        for fn in re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body):
-            assert fn not in performed, fn
-            performed[fn] = usage
-    assert len(re.findall(r"\bperform\b", _code())) == 7
-    expected = {function: usage for usage, (_, functions) in ELEMENTS.items() for function in functions}
-    assert performed == expected
-    assert sorted(performed) == sorted(FUNCTIONS)
-    assert set(performed.values()) == set(ELEMENTS)
-    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW_USAGE};" in _code()
-    # the owner's decisions, each pinned by the perform that records it
-    assert performed["identifyRun"] == performed["planTrajectory"] == "planner"
-    assert performed["commandVehicle"] != performed["applyCommands"]
-    assert performed["publishState"] not in {performed[f] for f in FUNCTIONS if f != "publishState"}
+    rows = _allocations()
+    assert len(rows) == 7
+    expected = {f"{FLOW}::{function}": f"{SYSTEM}::{usage}"
+                for usage, (_, functions) in ELEMENTS.items() for function in functions}
+    assert {source: target for _, source, target in rows} == expected
+    assert sorted(source for _, source, _ in rows) == sorted(f"{FLOW}::{function}" for function in FUNCTIONS)
+    assert {target for _, _, target in rows} == {f"{SYSTEM}::{usage}" for usage in ELEMENTS}
+    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW};" in _code()
+    # the owner's decisions, each pinned by the allocation that records it
+    assert expected[f"{FLOW}::identifyRun"] == expected[f"{FLOW}::planTrajectory"] == f"{SYSTEM}::planner"
+    assert expected[f"{FLOW}::commandVehicle"] != expected[f"{FLOW}::applyCommands"]
+    assert expected[f"{FLOW}::publishState"] not in {expected[f"{FLOW}::{f}"] for f in FUNCTIONS if f != "publishState"}
 
 
 def test_the_functions_allocated_are_the_seven_of_phase_6():
@@ -385,15 +379,16 @@ def test_the_package_types_no_vehicle_signal_specification():
     code = _code()
     assert "COVESA_VSS" not in code and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(ref\s+part|exhibit|state\s+def)\b", code)
+    assert not re.search(r"\b(ref\s+part|perform|exhibit|state\s+def)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
 
 
 def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
-    assert trace.DRIVING_L not in trace.ALLOCATION_FILES
-    assert trace.PHASE7_PERFORMS[trace.DRIVING_L] == 7
+    assert trace.ALLOCATION_FILES[trace.DRIVING_L] == (
+        (trace.DRIVING_L, trace.DRIVING_F), {(trace.FUNCTION, trace.LOGICAL): 7}, {},
+        (trace.FUNCTION, trace.LOGICAL))
     assert trace.GOVERNED[trace.DRIVING_L] == {d for d, _ in ELEMENTS.values()}
     assert trace.LAYER_ANCHORS[trace.DRIVING_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.DRIVING_L in trace.LINEAGE_FILES

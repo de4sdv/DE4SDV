@@ -306,21 +306,14 @@ def test_the_constrained_exchanges_carry_the_order_of_their_requirements():
 
 
 def test_each_function_is_allocated_to_its_own_element():
-    assert not _allocations(), "Phase 7 binds functions to logical elements by native perform, not allocation"
-    body = _system_body()
-    performed: dict[str, str] = {}
-    for usage, (definition, _) in ELEMENTS.items():
-        part_body = braced_body(body, f"part {usage} : {definition}")
-        for fn in re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body):
-            assert fn not in performed, fn
-            performed[fn] = usage
-    assert len(re.findall(r"\bperform\b", _code())) == 4
-    expected = {function: usage for usage, (_, function) in ELEMENTS.items()}
-    assert performed == expected
-    assert sorted(performed) == sorted(FUNCTIONS)
+    rows = _allocations()
+    assert len(rows) == 4
+    expected = {f"{FLOW}::{function}": f"{SYSTEM}::{usage}" for usage, (_, function) in ELEMENTS.items()}
+    assert {source: target for _, source, target in rows} == expected
+    assert sorted(source for _, source, _ in rows) == sorted(f"{FLOW}::{function}" for function in FUNCTIONS)
     # the owner's decision of 2026-11-15: four elements, one per function, so no two functions share an element
-    assert len(set(performed.values())) == len(FUNCTIONS)
-    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW_USAGE};" in _code()
+    assert len({target for _, _, target in rows}) == len(FUNCTIONS)
+    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW};" in _code()
 
 
 def test_the_functions_allocated_are_the_four_of_phase_6():
@@ -428,7 +421,7 @@ def test_the_package_types_no_signal_and_adds_no_trace_of_the_path_requirements(
     code = _code()
     assert "COVESA_VSS" not in code and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(ref\s+part|exhibit|state\s+def)\b", code)
+    assert not re.search(r"\b(ref\s+part|perform|exhibit|state\s+def)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
     # REQ-DRIVING-038 and REQ-DRIVING-043 constrain the path outside the system; phase 8 carries them
     assert not re.search(r"\bdependency\b", code)
@@ -438,8 +431,8 @@ def test_the_package_types_no_signal_and_adds_no_trace_of_the_path_requirements(
 def test_the_allocation_file_is_governed_with_its_four_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
-    assert trace.ASSIST_L not in trace.ALLOCATION_FILES
-    assert trace.PHASE7_PERFORMS[trace.ASSIST_L] == 4
+    assert trace.ALLOCATION_FILES[trace.ASSIST_L] == (
+        (trace.ASSIST_L, trace.ASSIST_F), {(trace.FUNCTION, trace.LOGICAL): 4}, {}, (trace.FUNCTION, trace.LOGICAL))
     assert trace.GOVERNED[trace.ASSIST_L] == {d for d, _ in ELEMENTS.values()}
     assert trace.LAYER_ANCHORS[trace.ASSIST_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.ASSIST_L in trace.LINEAGE_FILES

@@ -546,7 +546,7 @@ def test_the_remedy_writes_the_end_pair_of_the_subject_class() -> None:
     a = _architecture(workflow=False)
     view = _view(a)
     function = check_remedy(view, "allocatedTo", subject=a.fn_a["@id"])
-    assert any(line.startswith("part <logicalElement> { perform ") for line in function.declarations), function.text
+    assert f"allocation <name> allocate {view.label(a.fn_a['@id'])} to <logicalElement>;" in function.declarations
     requirement = check_remedy(view, "allocatedTo", subject=a.constraint["@id"])
     assert any(line.startswith("allocation <name> allocate ") for line in requirement.declarations), requirement.text
     constraint = view.label(a.constraint["@id"])

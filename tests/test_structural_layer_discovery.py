@@ -1,14 +1,14 @@
-"""Structural layer discovery, canonical perform F->L, domain pins and C1-C5 invariants.
+"""Structural layer discovery, uniform native allocate, domain pins and C1-C5 invariants.
 
-Verifies the PR 1 structural discovery runtime over synthetic export-shaped payloads:
+Verifies the structural discovery runtime over synthetic export-shaped payloads:
 - C1: 2-level root-only non-semantic metadata anchor hierarchy restricted to PartDefinition/PartUsage
   (never Package), keeping co-located System 2 testbed hosts out of System 1.
 - C2: Strict ADR 0021 physicalPartNonOrphan check grounded on DE4SDV_ExecutionEnvironments domain
   bases (VehicleComputeNode, VehicleOperatingSystem, VehicleExecutionRuntime), connections,
   allocations, SoftwareToNodeAssignment, and requirement dependencies — with zero sibling-in-composite
   escape hatch.
-- C3: Canonical SysML v2 perform for Phase 7 Function -> LogicalElement alongside untyped allocate
-  for preliminary 1:N coarse splits, verified across Method Check and SuccessorTraversal.
+- C3: Uniform native SysML v2 AllocationUsage for Phase 7 Function -> LogicalElement across both
+  Method Check and SuccessorTraversal (preserving SysIDE MVD::MatrixView compatibility).
 - C5: KerML non-inheritance of metadata annotations, global system-action filtering excluding
   workflow/verification/standalone actions, overlapping-layer fail-closed errors, and fail-closed
   detection of unrecognized/reversed untyped allocations in scope.
@@ -39,7 +39,6 @@ from de4sdv.semantic.relation_checks import (
     is_physical_ee_element,
     is_physical_element,
     is_physical_sw_element,
-    logical_perform_hops,
     performed_system_functions,
     structural_layer_parts,
     system_action_usages,
@@ -175,14 +174,14 @@ def _setup_structural_slice(label: str = "structural"):
     # R -> F untyped allocation
     _allocate(builder, pkg_func, req, act_take, name="allocReqTake")
 
-    # Phase 7 logical root with #LogicalArchitecture, nested composite + ref part, canonical perform F->L
+    # Phase 7 logical root with #LogicalArchitecture, nested composite + ref part, uniform native allocate F->L
     log_root = builder.definition("PartDefinition", "NetworkLogicalSystem", pkg_log, [boundary_def])
     _annotate(builder, log_root, anchors["logical"])
     carrier_def = builder.definition("PartDefinition", "CommandCarrier", pkg_log)
     part_carrier = builder.usage("PartUsage", "commandCarrier", log_root, [carrier_def],
                                  membership="FeatureMembership")
-    _perform(builder, part_carrier, act_take)
-    _perform(builder, part_carrier, act_carry)
+    _allocate(builder, pkg_log, act_take, part_carrier, name="allocTakeCarrier")
+    _allocate(builder, pkg_log, act_carry, part_carrier, name="allocCarryCarrier")
 
     # Nested composite logical element (like VIS instrument) + external ref part
     group_def = builder.definition("PartDefinition", "DecisionGroup", pkg_log)
@@ -315,7 +314,7 @@ def test_phase6_performed_system_functions_and_global_system_actions() -> None:
     assert [target for target, _w in hops] == [s.act_take["@id"]]
 
 
-def test_c3_canonical_perform_f_to_l_and_nested_logical_leaves() -> None:
+def test_c3_native_allocate_f_to_l_and_nested_logical_leaves() -> None:
     s = _setup_structural_slice("c3")
     # Leaf-level logical discovery finds commandCarrier, subA, subB (skips composite decisionGroup and ref part).
     leaves = structural_layer_parts(s.view, LOGICAL_ARCHITECTURE_ANCHOR, leaves_only=True)
@@ -323,8 +322,7 @@ def test_c3_canonical_perform_f_to_l_and_nested_logical_leaves() -> None:
     assert s.part_group["@id"] not in leaves
     assert s.part_ref_ctx["@id"] not in leaves
 
-    # Canonical perform F -> L works forward and incoming through allocation_hops and receivesAllocation.
-    assert [t for t, _w in logical_perform_hops(s.view, s.act_take["@id"])] == [s.part_carrier["@id"]]
+    # Native allocate F -> L works forward and incoming through allocation_hops and receivesAllocation.
     fwd_hops, fwd_problems = allocation_hops(s.view, "allocatedTo", s.act_carry["@id"])
     assert not fwd_problems
     assert [t for t, _w in fwd_hops] == [s.part_carrier["@id"]]
@@ -333,15 +331,15 @@ def test_c3_canonical_perform_f_to_l_and_nested_logical_leaves() -> None:
     assert in_outcome.status == "satisfied"
     assert set(in_outcome.targets) == {s.act_take["@id"], s.act_carry["@id"]}
 
-    # 1:N preliminary allocate split still resolves cleanly alongside perform.
+    # 1:N preliminary allocate split resolves cleanly through the same native AllocationUsage mechanism.
     split_hops, split_problems = allocation_hops(s.view, "allocatedTo", s.act_split["@id"])
     assert not split_problems
     assert set(t for t, _w in split_hops) == {s.part_sub_a["@id"], s.part_sub_b["@id"]}
 
-    # Semantic traversal exposes canonical perform hops as allocatedTo without marker bases.
+    # Semantic traversal exposes native allocate hops as allocatedTo without marker bases.
     trav_hops = s.view.traversal.traverse("allocatedTo", s.act_carry, s.builder.elements)
     assert len(trav_hops) == 1
-    assert trav_hops[0].strategy == "native-perform"
+    assert trav_hops[0].strategy == "allocation"
     assert trav_hops[0].target["@id"] == s.part_carrier["@id"]
 
 
@@ -425,7 +423,7 @@ def test_anchored_leaf_part_usage_maps_to_itself_for_logical_and_physical_layers
     s = _setup_structural_slice("leaf_anchor")
     leaf_log = s.builder.usage("PartUsage", "hmiFrameRelay", s.pkg_log)
     _annotate(s.builder, leaf_log, s.anchors["logical"])
-    _perform(s.builder, leaf_log, s.act_take)
+    _allocate(s.builder, s.pkg_log, s.act_take, leaf_log, name="takeToRelay")
 
     leaf_sw = s.builder.usage("PartUsage", "adapterRef", s.sw_root, membership="FeatureMembership",
                               isReference=True, isComposite=False)
@@ -440,9 +438,10 @@ def test_anchored_leaf_part_usage_maps_to_itself_for_logical_and_physical_layers
     assert leaf_log["@id"] in structural_layer_parts(v, LOGICAL_ARCHITECTURE_ANCHOR, leaves_only=True)
     assert leaf_sw["@id"] in structural_layer_parts(v, PHYSICAL_REALIZATION_ANCHOR)
 
-    # Canonical perform works on anchored leaf logical PartUsage
-    perf_hops = logical_perform_hops(v, s.act_take["@id"])
-    assert any(target == leaf_log["@id"] for target, _w in perf_hops)
+    # F -> L native allocation reaches anchored leaf logical PartUsage
+    fl_hops, fl_problems = allocation_hops(v, "allocatedTo", s.act_take["@id"])
+    assert not fl_problems
+    assert any(target == leaf_log["@id"] for target, _w in fl_hops)
 
     # L -> P allocation reaches anchored leaf physical ref PartUsage
     alloc_hops, problems = allocation_hops(v, "allocatedTo", leaf_log["@id"])
