@@ -88,9 +88,24 @@ from .increment_scope import (
     scope_closure,
 )
 from .method_checks import ALLOCATION_CHECKS, CHECK_MAXIMUM, COMPUTE_NODE_CHECKS, default_claim, method_checks
-from .relation_checks import (ALLOCATION_ADMISSION_PREFIX, COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT,
-                              MethodSideInput, allocation_ends, allocation_pairs, native_allocation_rows,
-                              software_to_node_assignments)
+from .relation_checks import (
+    ALLOCATION_ADMISSION_PREFIX,
+    COMPUTE_NODE,
+    LOGICAL_ARCHITECTURE_ANCHOR,
+    PHYSICAL_REALIZATION_ANCHOR,
+    SOFTWARE_TO_NODE_ASSIGNMENT,
+    VEHICLE_COMPUTE_NODE,
+    MethodSideInput,
+    allocation_ends,
+    allocation_pairs,
+    endpoint_in_class,
+    logical_performed_function_pairs,
+    native_allocation_rows,
+    performed_system_functions,
+    software_to_node_assignments,
+    structural_layer_parts,
+    vehicle_compute_node_lineage,
+)
 from .revision_index import MultiplicityError
 
 #: The governed ``MethodPhase`` literals of the method kernel, by phase number.
@@ -244,23 +259,52 @@ def allocation_rows_entering(view: ModelView, definition: str) -> list[tuple[str
 
 def _architecture_subjects(view: ModelView, increment: IncrementScope, definition: str,
                            rows: list[tuple[str, Mapping[str, Any]]]) -> list[str]:
-    """The increment's elements typed by ``definition`` (or a specialization): owned at any depth by the
-    charter's packages, plus the targets of the allocations owned there that ground one of ``rows``."""
+    """The increment's elements for an architecture parameter: resolves via structural root-only
+    anchors (``#LogicalArchitecture``, ``#PhysicalRealization``) or ``systemOfInterest`` ``perform``
+    leaf traversal when present, falling back to legacy marker lineage during transition, plus
+    targets of in-scope allocations and canonical Phase 7 ``perform`` links."""
     lineage = view.index.specializations(definition)
     closure = scope_closure(view, increment)
     inside = set(closure)
-    found = [element for element in closure if view.index.typed_by(element) & lineage]
+    found: list[str] = []
+
+    is_function = _is_kernel_selector(view, definition, "Function")
+    is_logical = _is_kernel_selector(view, definition, "LogicalElement")
+    is_physical = _is_kernel_selector(view, definition, "PhysicalElement")
+
+    if is_logical:
+        anchored = structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=closure, leaves_only=True)
+        found = list(anchored) if anchored else [e for e in closure if view.index.typed_by(e) & lineage]
+    elif is_physical:
+        anchored = structural_layer_parts(view, PHYSICAL_REALIZATION_ANCHOR, scope=closure, leaves_only=False)
+        found = list(anchored) if anchored else [e for e in closure if view.index.typed_by(e) & lineage]
+    elif is_function:
+        marker_found = [e for e in closure if view.index.typed_by(e) & lineage]
+        found = marker_found if marker_found else list(performed_system_functions(view, increment))
+    else:
+        found = [element for element in closure if view.index.typed_by(element) & lineage]
+
     wanted = [row for _relation, row in rows]
     relations = sorted({relation for relation, _row in rows})
+    target_classes = {str(row["targetClass"]) for row in wanted}
     for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
         if problem or len(ends) != 2 or allocation not in inside:
             continue
         source, target = ends
-        if target in found or not view.index.typed_by(target) & lineage:
+        if target in found:
+            continue
+        matches_target = bool(view.index.typed_by(target) & lineage) or any(
+            endpoint_in_class(view, target, cls) for cls in target_classes
+        )
+        if not matches_target:
             continue
         grounded = [row for relation in relations for row in allocation_pairs(view, relation, source, target)]
         if any(row in wanted for row in grounded):
             found.append(target)
+    if is_logical:
+        for _action_id, part_id, _perf_id in logical_performed_function_pairs(view):
+            if part_id in inside and part_id not in found:
+                found.append(part_id)
     return list(ordered(view, found))
 
 
@@ -328,10 +372,16 @@ def _is_kernel_selector(view: ModelView, selector: str, ontology_class: str) -> 
 
 def _compute_node_subjects(view: ModelView, increment: IncrementScope, definition: str) -> list[str]:
     """Compute-node declarations of the increment: ``PartUsage``s in ``scope_closure`` typed by
-    ``definition`` (or a specialization), uninstantiated ``PartDefinition``s in ``scope_closure``
-    specializing ``definition`` (excluding the kernel root itself), plus target compute nodes of
-    ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
-    lineage = view.index.specializations(definition)
+    System 1 vehicle compute-node lineage (``VehicleComputeNode`` or legacy ``definition``),
+    uninstantiated ``PartDefinition``s in ``scope_closure`` specializing it (excluding the base
+    roots themselves), plus target compute nodes of ``SoftwareToNodeAssignment`` allocations owned
+    in ``scope_closure`` (one hop)."""
+    lineage = view.index.specializations(definition) | vehicle_compute_node_lineage(view)
+    excluded_roots = {definition}
+    try:
+        excluded_roots.add(view.library_element(VEHICLE_COMPUTE_NODE))
+    except IdentityNotFoundError:
+        pass
     closure = scope_closure(view, increment)
     inside = set(closure)
     usages = [element for element in closure
@@ -341,7 +391,7 @@ def _compute_node_subjects(view: ModelView, increment: IncrementScope, definitio
     uninstantiated_defs = [
         element for element in closure
         if str(view.element(element).get("@type")) == "PartDefinition"
-        and element in lineage and element != definition
+        and element in lineage and element not in excluded_roots
         and element not in instantiated_defs
     ]
     found = [*usages, *uninstantiated_defs]

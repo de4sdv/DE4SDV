@@ -31,7 +31,7 @@ from .increment_scope import ModelView
 from .kernel_binding_index import KernelBindingIndex
 from .query import SemanticQueryService
 from .relation_checks import (MethodSideInput, allocation_ends, allocation_hops, allocation_pairs,
-                              connection_ends)
+                              connection_ends, logical_perform_hops)
 from .traversal import SemanticTraversal, TraversalHop
 from .model_edges import (is_subsumption_hop, is_typing_hop,
                           SUBSUMPTION_FAMILIES, SUBSUMPTION_INLINE_KEYS,
@@ -472,8 +472,8 @@ class SuccessorTraversal(SemanticTraversal):
                     row = pairs[0]
                     result.append(TraversalHop(predicate, "allocation", row["strength"],
                         right if inverse else left, left if inverse else right, rel,
-                        dict(source_lineage=view.grounding(sources[0], str(row["sourceClass"])),
-                             target_lineage=view.grounding(targets[0], str(row["targetClass"])),
+                        dict(source_lineage=view.grounding(sources[0], str(row["sourceClass"])) or "structural-anchor",
+                             target_lineage=view.grounding(targets[0], str(row["targetClass"])) or "structural-anchor",
                              source_root=view.kernel_element(str(row["sourceClass"])),
                              target_root=view.kernel_element(str(row["targetClass"])),
                              native_source=sources[0], native_target=targets[0], context_id=context,
@@ -510,6 +510,32 @@ class SuccessorTraversal(SemanticTraversal):
                              canonical_predicate=canonical, claim_boundary=CLAIM_BOUNDARY)))
             except (IdentityNotFoundError, MethodSideInput) as exc:
                 self.unavailable(predicate, exc)
+        if allocation:
+            fl_rows = [r for r in rows if r.get("sourceClass") == "Function" and r.get("targetClass") == "LogicalElement"]
+            if fl_rows:
+                fl_row = fl_rows[0]
+                for other_id, perf_id in logical_perform_hops(view, source_id, incoming=inverse):
+                    if other_id not in by_id or perf_id not in by_id:
+                        continue
+                    perf_obj = by_id[perf_id]
+                    left_id = other_id if inverse else source_id
+                    right_id = source_id if inverse else other_id
+                    try:
+                        context = self._context(perf_obj, index)
+                    except IdentityNotFoundError as exc:
+                        self.unavailable(predicate, exc)
+                        continue
+                    result.append(TraversalHop(predicate, "native-perform", fl_row["strength"],
+                        by_id[right_id] if inverse else by_id[left_id],
+                        by_id[left_id] if inverse else by_id[right_id],
+                        perf_obj,
+                        dict(source_lineage="structural-perform",
+                             target_lineage="structural-anchor",
+                             source_root=view.kernel_element("Function"),
+                             target_root=view.kernel_element("LogicalElement"),
+                             native_source=left_id, native_target=right_id, context_id=context,
+                             carrier="PerformActionUsage", canonical_predicate=canonical,
+                             claim_boundary=CLAIM_BOUNDARY)))
         # One API object cannot acquire two governed endpoint meanings.
         keys = [(element_id(h.api_object), element_id(h.source), element_id(h.target)) for h in result]
         if len(keys) != len(set(keys)):

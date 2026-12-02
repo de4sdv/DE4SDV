@@ -67,7 +67,13 @@ from typing import Any, Callable, Iterable, Mapping
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import reference_ids
 
-from .increment_scope import ModelView
+from .increment_scope import (
+    IncrementScope,
+    ModelView,
+    declares_no_element,
+    ordered,
+    scope_closure,
+)
 from .kernel_contract import KernelFileMapping
 
 #: Problem marker of an input that the evaluation itself lacks, for example the source documents and the
@@ -358,22 +364,27 @@ def _end_classes(rows: list[tuple[str, Mapping[str, Any]]]) -> list[str]:
 
 def allocation_pairs(view: ModelView, relation: str, source: str, target: str) -> list[Mapping[str, Any]]:
     """The end pairs of ``relation`` an allocation from ``source`` to ``target`` grounds in (validated
-    kernel lineage). Raises :class:`MethodSideInput` when a class has no validated kernel binding."""
+    kernel lineage or structural layer anchors). Raises :class:`MethodSideInput` when a class has no
+    validated kernel binding."""
     return [row for _name, row in native_allocation_rows(view, relation)
-            if in_class(view, source, str(row["sourceClass"])) and in_class(view, target, str(row["targetClass"]))]
+            if endpoint_in_class(view, source, str(row["sourceClass"]))
+            and endpoint_in_class(view, target, str(row["targetClass"]))]
 
 
 def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
                     incoming: bool = False) -> tuple[list[tuple[str, str]], list[str]]:
-    """``(other end, allocation)`` of the allocations of ``relation`` from (or, ``incoming``, to) the
+    """``(other end, witness)`` of the allocations of ``relation`` from (or, ``incoming``, to) the
     subject, and the allocations that cannot be read.
 
-    An allocation counts when its two ends ground in one end pair of the relation. An allocation an end
-    of which grounds in two endpoint classes of the relation counts for none and is reported as a
-    problem. Every unreadable allocation of the revision is a problem, wherever it is: its ends are
-    unknown, so it may be the one that reaches the subject (absence is not established while any
-    allocation is unreadable). Raises :class:`MethodSideInput` when a class has no validated kernel
-    binding.
+    An allocation counts when its two ends ground in one end pair of the relation (by validated
+    kernel lineage or structural layer anchor). When ``relation`` has a Function -> LogicalElement
+    end pair, native SysML v2 ``perform`` usages owned by ``#LogicalArchitecture`` parts targeting
+    a system action also count as canonical ``F -> L`` witnesses. An allocation an end of which
+    grounds in two endpoint classes of the relation (or sits under both LogicalArchitecture and
+    PhysicalRealization anchors) counts for none and is reported as a problem. Every unreadable
+    allocation of the revision is a problem, wherever it is: its ends are unknown, so it may be
+    the one that reaches the subject (absence is not established while any allocation is unreadable).
+    Raises :class:`MethodSideInput` when a class has no validated kernel binding.
     """
     rows = native_allocation_rows(view, relation)
     classes = _end_classes(rows)
@@ -391,7 +402,14 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
         source, target = ends
         if (target if incoming else source) != subject_id:
             continue
-        overlapping = [end for end in ends if sum(1 for c in classes if in_class(view, end, c)) > 1]
+        overlap_anchors = [end for end in ends if has_overlapping_layer_anchors(view, end)]
+        if overlap_anchors:
+            problems.append(
+                f"{element_name(view, allocation)}: {element_name(view, overlap_anchors[0])} sits under both "
+                f"{LOGICAL_ARCHITECTURE_ANCHOR} and {PHYSICAL_REALIZATION_ANCHOR} anchors"
+            )
+            continue
+        overlapping = [end for end in ends if sum(1 for c in classes if endpoint_in_class(view, end, c)) > 1]
         if overlapping:
             problems.append(f"{element_name(view, allocation)}: {element_name(view, overlapping[0])} grounds in "
                             f"more than one of {', '.join(classes)}")
@@ -399,6 +417,21 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
         other = source if incoming else target
         if allocation_pairs(view, relation, source, target) and other not in (o for o, _a in hops):
             hops.append((other, allocation))
+    has_fl_row = any(
+        str(row.get("sourceClass")) == "Function" and str(row.get("targetClass")) == "LogicalElement"
+        for _name, row in rows
+    )
+    if has_fl_row:
+        for other, witness in logical_perform_hops(view, subject_id, incoming=incoming):
+            if has_overlapping_layer_anchors(view, other) or has_overlapping_layer_anchors(view, subject_id):
+                offending = other if has_overlapping_layer_anchors(view, other) else subject_id
+                problems.append(
+                    f"{element_name(view, witness)}: {element_name(view, offending)} sits under both "
+                    f"{LOGICAL_ARCHITECTURE_ANCHOR} and {PHYSICAL_REALIZATION_ANCHOR} anchors"
+                )
+                continue
+            if other not in (o for o, _w in hops):
+                hops.append((other, witness))
     return hops, problems
 
 
@@ -408,7 +441,7 @@ def allocation_classes(view: ModelView, relation: str, subject_id: str, *, incom
     whose target class it grounds in)."""
     near, far = ("targetClass", "sourceClass") if incoming else ("sourceClass", "targetClass")
     return list(dict.fromkeys(str(row[far]) for _name, row in native_allocation_rows(view, relation)
-                              if in_class(view, subject_id, str(row[near]))))
+                              if endpoint_in_class(view, subject_id, str(row[near]))))
 
 
 def unreadable_allocations(problems: list[str]) -> str:
@@ -468,11 +501,29 @@ SIGNAL_MAPPING = "SystemToSoftwareSignalMappingCandidate"
 SIGNAL_MAPPING_RECORD = "LogicalToSoftwareSignalMappingRecord"
 #: The kernel's disposition of a mapping record.
 SIGNAL_MAPPING_DISPOSITION = "SignalMappingDisposition"
-#: The kernel's phase-8 compute node (ECU/controller) allocation-end class.
+#: Root-only non-semantic architectural layer anchors (ADR 0011 validated kernel bindings).
+ARCHITECTURE_LAYER_ANCHOR = "ArchitectureLayerAnchor"
+LOGICAL_ARCHITECTURE_ANCHOR = "LogicalArchitecture"
+PHYSICAL_REALIZATION_ANCHOR = "PhysicalRealization"
+PHYSICAL_EE_REALIZATION_ANCHOR = "PhysicalEERealization"
+PHYSICAL_SOFTWARE_REALIZATION_ANCHOR = "PhysicalSoftwareRealization"
+#: Metatypes permitted to carry a root-only architectural layer anchor (never Package).
+ANCHOR_ROOT_TYPES = frozenset({"PartDefinition", "PartUsage"})
+#: Execution-environment domain library file and System 1 infrastructure pins.
+EXECUTION_ENVIRONMENTS_FILE = "textual-notation-of-model/packages/architecture/execution_environments.sysml"
+VEHICLE_COMPUTE_NODE = "DE4SDV_ExecutionEnvironments::VehicleComputeNode"
+VEHICLE_OPERATING_SYSTEM = "DE4SDV_ExecutionEnvironments::VehicleOperatingSystem"
+VEHICLE_EXECUTION_RUNTIME = "DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime"
+VEHICLE_EXECUTION_INFRASTRUCTURE_PINS = (
+    VEHICLE_COMPUTE_NODE,
+    VEHICLE_OPERATING_SYSTEM,
+    VEHICLE_EXECUTION_RUNTIME,
+)
+#: The kernel's phase-8 compute node (ECU/controller) allocation-end class (legacy transition pin).
 COMPUTE_NODE = "ComputeNodeAllocationElement"
 #: The kernel's phase-8 typed allocation assigning a physical/software element to a compute node.
 SOFTWARE_TO_NODE_ASSIGNMENT = "SoftwareToNodeAssignment"
-#: Package-name suffixes telling phase-8 realization kinds apart (owner decisions of 2026-11-19 and 2026-11-28).
+#: Package-name suffixes telling phase-8 realization kinds apart (legacy fallback during PR 1 transition).
 EE_REALIZATION_SUFFIX = "PhysicalEERealization"
 SOFTWARE_REALIZATION_SUFFIX = "PhysicalSoftwareRealization"
 #: The VSS signal metadata of COVESA_VSS, read by identity: the loader of an export binds it by ADR 0011's
@@ -496,6 +547,15 @@ LIBRARY_PINS: Mapping[str, KernelFileMapping] = MappingProxyType({
     VSS_SIGNAL_METADATA: KernelFileMapping(
         file="textual-notation-of-model/libraries/covesa-vss-sysmlv2/COVESA_VSS.sysml",
         declaration="metadata def VssSignalMetadata"),
+    VEHICLE_COMPUTE_NODE: KernelFileMapping(
+        file=EXECUTION_ENVIRONMENTS_FILE,
+        declaration="part def VehicleComputeNode"),
+    VEHICLE_OPERATING_SYSTEM: KernelFileMapping(
+        file=EXECUTION_ENVIRONMENTS_FILE,
+        declaration="part def VehicleOperatingSystem"),
+    VEHICLE_EXECUTION_RUNTIME: KernelFileMapping(
+        file=EXECUTION_ENVIRONMENTS_FILE,
+        declaration="part def VehicleExecutionRuntime"),
     **{saf_domain_pin(domain, keyword): KernelFileMapping(
         file=SAF_CATALOGUE, declaration=f"{keyword} def {domain}Domain{keyword.capitalize()}")
        for domain in SAF_DOMAINS for keyword in ("concern", "viewpoint")},
@@ -531,6 +591,515 @@ def library_lineage(view: ModelView, pin: str) -> frozenset[str]:
         return view.index.specializations(view.library_element(pin))
     except IdentityNotFoundError as error:
         raise MethodSideInput(f"library-binding:{pin}", f"method side: {error}")
+
+
+# ---------------------------------------------------------------------------
+# Structural layer discovery, canonical perform F->L and domain pins
+# ---------------------------------------------------------------------------
+
+_LAYER_LOGICAL = "logical"
+_LAYER_PHYSICAL_EE = "physical-ee"
+_LAYER_PHYSICAL_SW = "physical-sw"
+_LAYER_PHYSICAL_GENERIC = "physical"
+_PHYSICAL_LAYERS = frozenset({_LAYER_PHYSICAL_EE, _LAYER_PHYSICAL_SW, _LAYER_PHYSICAL_GENERIC})
+_NON_SYSTEM_ACTION_OWNERS = frozenset({
+    "VerificationCaseDefinition",
+    "VerificationCaseUsage",
+    "UseCaseDefinition",
+    "UseCaseUsage",
+    "AnalysisCaseDefinition",
+    "AnalysisCaseUsage",
+})
+
+
+def _optional_kernel_lineage(view: ModelView, ontology_class: str) -> frozenset[str]:
+    """Kernel lineage when ``ontology_class`` is bound in ``view``, else empty (for synthetic fixtures
+    predating the layer anchor bindings)."""
+    try:
+        return view.index.specializations(view.kernel_element(ontology_class))
+    except IdentityNotFoundError:
+        return frozenset()
+
+
+def _optional_library_lineage(view: ModelView, pin: str) -> frozenset[str]:
+    """Library lineage when ``pin`` is bound in ``view``, else empty."""
+    try:
+        return view.index.specializations(view.library_element(pin))
+    except IdentityNotFoundError:
+        return frozenset()
+
+
+def vehicle_compute_node_lineage(view: ModelView) -> frozenset[str]:
+    """System 1 vehicle compute-node lineage: the bound ``DE4SDV_ExecutionEnvironments::VehicleComputeNode``
+    library pin unioned with the legacy ``ComputeNodeAllocationElement`` kernel pin during transition.
+    Raises :class:`MethodSideInput` only when neither is bound."""
+    found = set(_optional_library_lineage(view, VEHICLE_COMPUTE_NODE))
+    found |= set(_optional_kernel_lineage(view, COMPUTE_NODE))
+    if not found:
+        raise MethodSideInput(
+            f"library-binding:{VEHICLE_COMPUTE_NODE}",
+            f"method side: neither {VEHICLE_COMPUTE_NODE} nor {COMPUTE_NODE} is bound at this revision",
+        )
+    return frozenset(found)
+
+
+def vehicle_execution_infrastructure_lineage(view: ModelView) -> frozenset[str]:
+    """System 1 execution-infrastructure domain lineage (``VehicleComputeNode``,
+    ``VehicleOperatingSystem``, ``VehicleExecutionRuntime`` plus legacy compute-node fallback)."""
+    found: set[str] = set()
+    for pin in VEHICLE_EXECUTION_INFRASTRUCTURE_PINS:
+        found |= set(_optional_library_lineage(view, pin))
+    found |= set(_optional_kernel_lineage(view, COMPUTE_NODE))
+    return frozenset(found)
+
+
+def _direct_annotations(view: ModelView) -> Mapping[str, tuple[str, ...]]:
+    """Annotated element id -> direct ``MetadataUsage`` ids (never inherited across ``:>``), once per corpus."""
+
+    def build() -> Mapping[str, tuple[str, ...]]:
+        index = view.index
+        found: dict[str, list[str]] = {}
+        for metadata in index.elements_of_type("MetadataUsage"):
+            annotated = [
+                target
+                for relationship in index.owned_relationships(metadata, "Annotation")
+                for target in reference_ids(relationship.get("annotatedElement"))
+            ]
+            owner = index.owner_of(metadata)
+            targets = annotated or ([owner] if owner else [])
+            for target in dict.fromkeys(targets):
+                found.setdefault(target, []).append(metadata)
+        return MappingProxyType({target: tuple(items) for target, items in found.items()})
+
+    return view.index.memo("direct-metadata-annotations", build)
+
+
+def annotated_with(view: ModelView, element_id: str, anchor_class: str) -> bool:
+    """True iff ``element_id`` directly carries a ``MetadataUsage`` typed in ``anchor_class`` lineage.
+
+    Per KerML non-inheritance of annotations, specialization (``:>``) of ``element_id`` is never walked.
+    Raises :class:`MethodSideInput` when ``anchor_class`` has no validated kernel binding.
+    """
+    lineage = kernel_lineage(view, anchor_class)
+    return any(view.index.typed_by(md) & lineage for md in _direct_annotations(view).get(element_id, ()))
+
+
+def _annotated_with_lineage(view: ModelView, element_id: str, lineage: frozenset[str]) -> bool:
+    if not lineage:
+        return False
+    return any(view.index.typed_by(md) & lineage for md in _direct_annotations(view).get(element_id, ()))
+
+
+def anchor_roots(view: ModelView, anchor_class: str, *, scope: Iterable[str] | None = None) -> tuple[str, ...]:
+    """All ``PartDefinition`` and ``PartUsage`` roots directly annotated with ``anchor_class`` (never
+    ``Package``, preserving System 1 / System 2 isolation), optionally filtered to ``scope``."""
+    lineage = kernel_lineage(view, anchor_class)
+    return _anchor_roots_for_lineage(view, lineage, scope=scope)
+
+
+def _anchor_roots_for_lineage(
+    view: ModelView, lineage: frozenset[str], *, scope: Iterable[str] | None = None
+) -> tuple[str, ...]:
+    if not lineage:
+        return ()
+    scope_set = set(scope) if scope is not None else None
+    found: list[str] = []
+    for kind in ("PartDefinition", "PartUsage"):
+        for candidate in view.index.elements_of_type(kind):
+            if scope_set is not None and candidate not in scope_set:
+                continue
+            if _annotated_with_lineage(view, candidate, lineage):
+                found.append(candidate)
+    return tuple(ordered(view, found))
+
+
+def _is_composite_part_usage(view: ModelView, element_id: str) -> bool:
+    """Composite owned ``PartUsage``: excludes parameters, ends, ReferenceSubsetting refs, and ``ref part``."""
+    element = view.element(element_id)
+    if str(element.get("@type") or "") != "PartUsage":
+        return False
+    if declares_no_element(view, element_id):
+        return False
+    if element.get("isReference") is True or element.get("isComposite") is False:
+        return False
+    return True
+
+
+def _is_composite_action_usage(view: ModelView, element_id: str) -> bool:
+    """Composite owned ``ActionUsage``: excludes ``PerformActionUsage``, parameters, ends and references."""
+    element = view.element(element_id)
+    if str(element.get("@type") or "") != "ActionUsage":
+        return False
+    if declares_no_element(view, element_id):
+        return False
+    if element.get("isReference") is True or element.get("isComposite") is False:
+        return False
+    return True
+
+
+def _direct_composite_child_parts(view: ModelView, holder: str) -> list[str]:
+    """Composite child ``PartUsage``s directly owned by ``holder`` or its typing ``PartDefinition``s."""
+    index = view.index
+    holders = [holder]
+    if str(view.element(holder).get("@type") or "") == "PartUsage":
+        holders.extend(defn for defn in sorted(index.typed_by(holder)) if defn not in holders)
+    found: list[str] = []
+    for owner in holders:
+        for child in index.owned_members(owner, "PartUsage"):
+            if _is_composite_part_usage(view, child) and child not in found:
+                found.append(child)
+    return found
+
+
+def composite_descendant_parts(view: ModelView, root_id: str) -> tuple[str, ...]:
+    """All composite ``PartUsage``s visited top-down beneath ``root_id`` (excluding ``root_id`` itself)."""
+    found: list[str] = []
+    seen_parts: set[str] = set()
+    seen_holders: set[str] = set()
+    frontier: list[str] = [root_id]
+    if str(view.element(root_id).get("@type") or "") == "PartUsage":
+        frontier.extend(sorted(view.index.typed_by(root_id)))
+    while frontier:
+        holder = frontier.pop(0)
+        if holder in seen_holders:
+            continue
+        seen_holders.add(holder)
+        for child in view.index.owned_members(holder, "PartUsage"):
+            if child == root_id or not _is_composite_part_usage(view, child):
+                continue
+            if child not in seen_parts:
+                seen_parts.add(child)
+                found.append(child)
+                frontier.append(child)
+                frontier.extend(sorted(view.index.typed_by(child)))
+    return tuple(found)
+
+
+def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
+    """Composite ``PartUsage`` -> frozenset of structural layer labels (``logical``, ``physical-ee``,
+    ``physical-sw``, ``physical``), walked top-down from root-only architectural layer anchors once per
+    corpus. Never includes the anchor root itself or ``ref part`` external references."""
+
+    def build() -> Mapping[str, frozenset[str]]:
+        logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+        ee_lin = _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
+        sw_lin = _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+        phys_lin = _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
+        generic_phys_lin = phys_lin - ee_lin - sw_lin
+
+        layers: dict[str, set[str]] = {}
+        for label, lineage in (
+            (_LAYER_LOGICAL, logical_lin),
+            (_LAYER_PHYSICAL_EE, ee_lin),
+            (_LAYER_PHYSICAL_SW, sw_lin),
+            (_LAYER_PHYSICAL_GENERIC, generic_phys_lin),
+        ):
+            for root in _anchor_roots_for_lineage(view, lineage):
+                for part in composite_descendant_parts(view, root):
+                    layers.setdefault(part, set()).add(label)
+        return MappingProxyType({part: frozenset(tags) for part, tags in layers.items()})
+
+    return view.index.memo("structural-layer-map", build)
+
+
+def is_logical_element(view: ModelView, element_id: str) -> bool:
+    """True iff ``element_id`` is a composite ``PartUsage`` beneath a ``#LogicalArchitecture`` root."""
+    return _LAYER_LOGICAL in structural_layer_map(view).get(element_id, frozenset())
+
+
+def is_physical_ee_element(view: ModelView, element_id: str) -> bool:
+    """True iff ``element_id`` is a composite ``PartUsage`` beneath a ``#PhysicalEERealization`` root."""
+    return _LAYER_PHYSICAL_EE in structural_layer_map(view).get(element_id, frozenset())
+
+
+def is_physical_sw_element(view: ModelView, element_id: str) -> bool:
+    """True iff ``element_id`` is a composite ``PartUsage`` beneath a ``#PhysicalSoftwareRealization`` root."""
+    return _LAYER_PHYSICAL_SW in structural_layer_map(view).get(element_id, frozenset())
+
+
+def is_physical_element(view: ModelView, element_id: str) -> bool:
+    """True iff ``element_id`` is a composite ``PartUsage`` beneath any ``#PhysicalRealization`` root."""
+    return bool(structural_layer_map(view).get(element_id, frozenset()) & _PHYSICAL_LAYERS)
+
+
+def has_overlapping_layer_anchors(view: ModelView, element_id: str) -> bool:
+    """True iff ``element_id`` sits under both ``#LogicalArchitecture`` and ``#PhysicalRealization``."""
+    tags = structural_layer_map(view).get(element_id, frozenset())
+    return _LAYER_LOGICAL in tags and bool(tags & _PHYSICAL_LAYERS)
+
+
+def structural_layer_parts(
+    view: ModelView,
+    anchor_class: str,
+    *,
+    scope: Iterable[str] | None = None,
+    leaves_only: bool = False,
+) -> tuple[str, ...]:
+    """Composite ``PartUsage``s beneath roots anchored with ``anchor_class`` (optionally scoped to
+    ``scope`` and/or restricted to leaf composite parts with zero nested composite child parts)."""
+    roots = _anchor_roots_for_lineage(view, _optional_kernel_lineage(view, anchor_class), scope=scope)
+    if not roots:
+        return ()
+    found: list[str] = []
+    for root in roots:
+        for part in composite_descendant_parts(view, root):
+            if leaves_only and _direct_composite_child_parts(view, part):
+                continue
+            if part not in found:
+                found.append(part)
+    return tuple(ordered(view, found))
+
+
+def perform_target_action(view: ModelView, perform_id: str) -> str | None:
+    """The target ``ActionUsage`` referenced by a ``PerformActionUsage`` (following authored
+    ``ReferenceSubsetting`` and ``FeatureChaining``), or ``perform_id`` itself for an inline
+    ``perform action`` with no authored reference subsetting."""
+    index = view.index
+    refs = [
+        target
+        for rel in index.owned_relationships(perform_id, "ReferenceSubsetting")
+        if not rel.get("isImplied")
+        for target in reference_ids(rel.get("referencedFeature"))
+    ]
+    if not refs:
+        return perform_id
+    try:
+        resolved = chained_feature(view, refs[0])
+    except IdentityNotFoundError:
+        return None
+    if resolved not in index.by_id:
+        return None
+    return resolved
+
+
+def leaf_actions_of(view: ModelView, action_id: str) -> tuple[str, ...]:
+    """Leaf composite ``ActionUsage``s beneath ``action_id`` (or ``(action_id,)`` when it owns none)."""
+    index = view.index
+
+    def descend(current: str, seen: set[str]) -> list[str]:
+        if current in seen:
+            return []
+        seen.add(current)
+        children: list[str] = []
+        for holder in (current, *type_lineage(view, current)):
+            for child in index.owned_members(holder, "ActionUsage"):
+                if child != current and _is_composite_action_usage(view, child) and child not in children:
+                    children.append(child)
+        if not children:
+            return [current]
+        leaves: list[str] = []
+        for child in children:
+            for leaf in descend(child, seen):
+                if leaf not in leaves:
+                    leaves.append(leaf)
+        return leaves
+
+    return tuple(descend(action_id, set()))
+
+
+def _all_subactions_of(view: ModelView, action_id: str) -> list[str]:
+    """``action_id`` and every composite ``ActionUsage`` nested beneath it (own or typing definition)."""
+    index = view.index
+    found: list[str] = []
+    seen: set[str] = set()
+    frontier = [action_id]
+    while frontier:
+        current = frontier.pop(0)
+        if current in seen:
+            continue
+        seen.add(current)
+        found.append(current)
+        for holder in (current, *type_lineage(view, current)):
+            for child in index.owned_members(holder, "ActionUsage"):
+                if child != current and _is_composite_action_usage(view, child) and child not in seen:
+                    frontier.append(child)
+    return found
+
+
+def _owned_in_non_system_case(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` is owned inside a verification, use, or analysis case."""
+    current, seen = view.index.owner_of(element_id), {element_id}
+    while current and current not in seen:
+        seen.add(current)
+        if str(view.element(current).get("@type") or "") in _NON_SYSTEM_ACTION_OWNERS:
+            return True
+        current = view.index.owner_of(current)
+    return False
+
+
+def _workflow_action_lineages(view: ModelView) -> frozenset[str]:
+    """Definitions in ``IncrementWorkflow`` or ``IncrementStep`` lineage when present in the corpus."""
+    found: set[str] = set()
+    for candidate in ("IncrementWorkflow", "IncrementStep"):
+        found |= set(_optional_kernel_lineage(view, candidate))
+    return frozenset(found)
+
+
+def system_action_usages(view: ModelView) -> frozenset[str]:
+    """Every ``ActionUsage`` performed or owned by a ``PartDefinition`` or ``PartUsage`` (including
+    nested composite sub-actions), excluding workflow steps and verification/use/analysis case actions.
+    Memoized once per corpus."""
+
+    def build() -> frozenset[str]:
+        index = view.index
+        excluded_defs = _workflow_action_lineages(view)
+        found: set[str] = set()
+        for kind in ("PartDefinition", "PartUsage"):
+            for holder in index.elements_of_type(kind):
+                for perf in index.owned_members(holder, "PerformActionUsage"):
+                    target = perform_target_action(view, perf)
+                    if target is not None and str(view.element(target).get("@type") or "") == "ActionUsage":
+                        found.update(_all_subactions_of(view, target))
+                for action in index.owned_members(holder, "ActionUsage"):
+                    if _is_composite_action_usage(view, action):
+                        found.update(_all_subactions_of(view, action))
+        return frozenset(
+            action for action in found
+            if not _owned_in_non_system_case(view, action)
+            and not (excluded_defs and (set(type_lineage(view, action)) & excluded_defs))
+        )
+
+    return view.index.memo("system-action-usages", build)
+
+
+def performed_system_functions(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
+    """Phase 6 structural function discovery: leaf composite ``ActionUsage``s performed or owned by
+    System 1 ``systemOfInterest`` part definitions/usages inside the increment's scope closure."""
+    if not increment.system_of_interest and not increment.system_of_interest_types:
+        return ()
+    index = view.index
+    closure = scope_closure(view, increment)
+    soi_usages = set(increment.system_of_interest)
+    soi_types: set[str] = set()
+    for defn in increment.system_of_interest_types:
+        soi_types |= set(index.specializations(defn))
+
+    def is_soi_holder(element_id: str) -> bool:
+        kind = str(view.element(element_id).get("@type") or "")
+        if kind == "PartDefinition":
+            return element_id in soi_types
+        if kind == "PartUsage":
+            narrowed = narrowed_features(view, element_id)
+            if soi_usages & set(narrowed):
+                return True
+            return any(index.typed_by(feat) & soi_types for feat in narrowed)
+        return False
+
+    leaves: list[str] = []
+    for element_id in closure:
+        if not is_soi_holder(element_id):
+            continue
+        for holder in (element_id, *type_lineage(view, element_id)):
+            for perf in index.owned_members(holder, "PerformActionUsage"):
+                target = perform_target_action(view, perf)
+                if target is None or str(view.element(target).get("@type") or "") != "ActionUsage":
+                    continue
+                for leaf in leaf_actions_of(view, target):
+                    if leaf not in leaves:
+                        leaves.append(leaf)
+            for action in index.owned_members(holder, "ActionUsage"):
+                if not _is_composite_action_usage(view, action):
+                    continue
+                for leaf in leaf_actions_of(view, action):
+                    if leaf not in leaves:
+                        leaves.append(leaf)
+    return tuple(ordered(view, leaves))
+
+
+def logical_performed_function_pairs(view: ModelView) -> tuple[tuple[str, str, str], ...]:
+    """Canonical Phase 7 ``F -> L`` links carried by native SysML v2 ``perform``:
+    ``(action_usage_id, logical_part_usage_id, perform_usage_id)`` for every ``PerformActionUsage``
+    owned by a composite ``PartUsage`` under ``#LogicalArchitecture`` (or by its non-root typing
+    ``PartDefinition``) whose target is an ``ActionUsage``. Memoized once per corpus."""
+
+    def build() -> tuple[tuple[str, str, str], ...]:
+        index = view.index
+        logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+        if not logical_lin:
+            return ()
+        logical_roots = set(_anchor_roots_for_lineage(view, logical_lin))
+        layer_map = structural_layer_map(view)
+        pairs: list[tuple[str, str, str]] = []
+        seen: set[tuple[str, str]] = set()
+        for part_id, tags in sorted(layer_map.items()):
+            if _LAYER_LOGICAL not in tags:
+                continue
+            holders = [part_id]
+            for defn in sorted(index.typed_by(part_id)):
+                if defn not in logical_roots and defn not in holders:
+                    holders.append(defn)
+            for holder in holders:
+                for perf in index.owned_members(holder, "PerformActionUsage"):
+                    target = perform_target_action(view, perf)
+                    if target is None or str(view.element(target).get("@type") or "") != "ActionUsage":
+                        continue
+                    if (target, part_id) not in seen:
+                        seen.add((target, part_id))
+                        pairs.append((target, part_id, perf))
+        return tuple(pairs)
+
+    return view.index.memo("logical-performed-function-pairs", build)
+
+
+def logical_perform_hops(view: ModelView, subject_id: str, *, incoming: bool = False) -> list[tuple[str, str]]:
+    """``(other_end, perform_usage_id)`` for canonical Phase 7 ``perform`` links touching ``subject_id``."""
+    hops: list[tuple[str, str]] = []
+    for action_id, part_id, perform_id in logical_performed_function_pairs(view):
+        if incoming and part_id == subject_id:
+            hops.append((action_id, perform_id))
+        elif not incoming and action_id == subject_id:
+            hops.append((part_id, perform_id))
+    return hops
+
+
+def endpoint_in_class(view: ModelView, element_id: str, ontology_class: str) -> bool:
+    """Whether ``element_id`` grounds in ``ontology_class`` through validated kernel lineage OR
+    structural root-only layer anchors / system-performed actions (with strict ADR 0011 identity)."""
+    if in_class(view, element_id, ontology_class):
+        return True
+    if ontology_class == "LogicalElement":
+        return is_logical_element(view, element_id)
+    if ontology_class == "PhysicalElement":
+        return is_physical_element(view, element_id)
+    if ontology_class == "Function":
+        return (
+            str(view.element(element_id).get("@type") or "") == "ActionUsage"
+            and element_id in system_action_usages(view)
+        )
+    return False
+
+
+def unrecognized_allocations_in_scope(
+    view: ModelView, increment: IncrementScope, relation: str = "allocatedTo"
+) -> list[tuple[str, str]]:
+    """Fail-closed check (C5): every untyped ``AllocationUsage`` inside ``scope_closure`` whose ends
+    are unreadable, overlap layer anchors, or ground in no valid ``relation`` end pair (e.g., reversed
+    ``Physical -> Logical`` or ``Requirement -> WorkflowAction``)."""
+    closure = set(scope_closure(view, increment))
+    bad: list[tuple[str, str]] = []
+    for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
+        if allocation not in closure:
+            continue
+        if view.index.typed_by(allocation):
+            continue  # explicitly typed allocations (SoftwareToNodeAssignment, signal mapping, item realization)
+        if problem:
+            bad.append((allocation, f"unreadable ends: {problem}"))
+            continue
+        if len(ends) != 2:
+            bad.append((allocation, f"{len(ends)} ends, a binary allocation has 2"))
+            continue
+        source, target = ends
+        if has_overlapping_layer_anchors(view, source) or has_overlapping_layer_anchors(view, target):
+            offending = source if has_overlapping_layer_anchors(view, source) else target
+            bad.append((allocation, f"{element_name(view, offending)} sits under overlapping layer anchors"))
+            continue
+        if not allocation_pairs(view, relation, source, target):
+            bad.append((
+                allocation,
+                f"untyped allocation {element_name(view, source)} -> {element_name(view, target)} "
+                f"grounds in no valid {relation} end pair",
+            ))
+    return bad
 
 
 def saf_domains(view: ModelView, definitions: Iterable[str], keyword: str) -> list[str]:
@@ -891,7 +1460,8 @@ def compute_node_assignments(view: ModelView, node_id: str) -> tuple[list[tuple[
         source, target = ends
         if target != node_id or source == target:
             continue
-        if in_class(view, source, "PhysicalElement") and in_class(view, target, COMPUTE_NODE):
+        node_lineage = vehicle_compute_node_lineage(view)
+        if endpoint_in_class(view, source, "PhysicalElement") and bool(view.index.typed_by(target) & node_lineage):
             if source not in (s for s, _a in hops):
                 hops.append((source, allocation))
     return hops, problems
@@ -906,16 +1476,16 @@ def compute_node_near_misses(view: ModelView, node_id: str) -> tuple[str, ...]:
         if problem or len(ends) != 2 or allocation in typed_assignments:
             continue
         source, target = ends
-        if target == node_id and source != target and in_class(view, source, "PhysicalElement"):
+        if target == node_id and source != target and endpoint_in_class(view, source, "PhysicalElement"):
             untyped_allocs += 1
     deps = 0
     for dependency in view.index.elements_of_type("Dependency"):
         element = view.index.by_id[dependency]
         sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
         targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
-        if node_id in targets and any(s != node_id and in_class(view, s, "PhysicalElement") for s in sources):
+        if node_id in targets and any(s != node_id and endpoint_in_class(view, s, "PhysicalElement") for s in sources):
             deps += 1
-        elif node_id in sources and any(t != node_id and in_class(view, t, "PhysicalElement") for t in targets):
+        elif node_id in sources and any(t != node_id and endpoint_in_class(view, t, "PhysicalElement") for t in targets):
             deps += 1
     notes: list[str] = []
     if untyped_allocs:

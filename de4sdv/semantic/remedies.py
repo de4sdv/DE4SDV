@@ -917,6 +917,7 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "verifiesIncrementRequirement": _verifies(REQUIREMENT_CLASS, "requirement of the increment"),
     "evidenceRecordOrStatus": _evidence_record_or_status,
     "receivesAllocation": lambda request: _receives_allocation(request),
+    "physicalPartNonOrphan": lambda request: _physical_part_non_orphan(request),
     "carriedByArchitecture": lambda request: _carried_by_architecture(request),
     "populationMember": lambda request: _population_member(request),
     "signalMappingRecorded": lambda request: _signal_mapping_recorded(request),
@@ -1898,4 +1899,21 @@ def _compute_node_software_assignment(request: _Request) -> Remedy:
     return lines.remedy(
         f"assign software to a compute node with a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation, "
         f"{_where(request) or 'in a package of the increment'}"
+    )
+
+
+def _physical_part_non_orphan(request: _Request) -> Remedy:
+    view = request.view
+    lines = _lines(request)
+    target = view.label(request.subject) if request.subject is not None else "<physicalPart>"
+    lines.declarations.append(f"allocation <name> allocate <logicalElement> to {target};")
+    lines.notes.append(
+        "A System 1 physical part earns its place through an incoming logical allocation, "
+        "System 1 execution-infrastructure typing (VehicleComputeNode, VehicleOperatingSystem, "
+        "VehicleExecutionRuntime), SoftwareToNodeAssignment, a structural connection or flow, "
+        "or a requirement dependency. Move System 2 testbed hosts outside the physical realization root."
+    )
+    return lines.remedy(
+        f"justify {target} with an incoming logical allocation, execution-infrastructure type, "
+        "structural connection, or requirement dependency"
     )
