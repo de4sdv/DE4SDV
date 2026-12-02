@@ -694,7 +694,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     expose nodeClockOffsetValidationPlan;
     expose faultAndUntimelyCommandValidationPlan;
     expose timedRunIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

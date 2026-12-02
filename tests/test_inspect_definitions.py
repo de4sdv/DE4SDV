@@ -39,17 +39,19 @@ METHODS = "textual-notation-of-model/packages/methods/de4sdv/"
 #: the cut records for them.
 SOURCES = {
     METHODS + "de4sdv_increment_workflow.sysml":
-        "0f276b6604072d643948aafeaf5e3f0e07dc955991a0247d3a358ad7c8b33abc",
+        "9340f00352b726d92ee51fd533c01b6f90da46b5b852bf0530abb21f8ddd7d81",
     METHODS + "de4sdv_trace_vocabulary.sysml":
-        "6a412b0f97ecb94a97b064c821c45c9c5225c3fd51f89754d7d60724744ef5a3",
+        "0f05fcfe6b99fdf357d9a5eee6fd7f5a644346a3d5b64e0a94cc32470851a7bf",
     METHODS + "de4sdv_method_process.sysml":
         "3beee790c52744b6eff94fcd4b20571a060036a204ad4c04f5d9e5fa0211961d",
-    METHODS + "de4sdv_method_context.sysml":
-        "4aed42e4ba3282c494e2cb72e785efbd4fe058a4353ddf59084179d463bdba1d",
+    METHODS + "de4sdv_increment_governance.sysml":
+        "c3b113e9106a8b54b8ff7b944e24e1f2e35cff2c1cab1f4f604a62dd56536d21",
+    METHODS + "de4sdv_requirements_kernel.sysml":
+        "1d3708a4ae8b16deba3ed25a16584fd1f1ef57ed1625463364e70e534654c695",
     "textual-notation-of-model/packages/features/aebs/aebs_visualization_needs_requirements.sysml":
-        "51b2daafb97f68f7721ff34223941cad7ba2e8e59fab3b0a197ddf20f8e63452",
+        "b801f992c73ca62c198ebe55d201e08c6fc48ee9927e5da8709cfd748c728e99",
     "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml":
-        "ed504576d49ccf1f94262f2d33cc779f0218ea536942938c89af410468b65c2e",
+        "4fd3018b3741c38684970631ab6e8ffa876039f3dbb782b7a225a5461162245a",
     ".sysand/lib/ode4hera-requirements-management_2.0.1/RequirementsManagement.sysml":
         "f7a480d6baed5b06eefb3be222608a616241eca5cf6dbde738f22ec00a9d3073",
     ".sysand/lib/mbse4u-sysmod_5.1.1/SYSMOD.sysml":
@@ -172,7 +174,7 @@ def test_a_charter_definition_is_described_as_its_source_declares(service) -> No
     answer, definition = _definition(service, "DE4SDV_IncrementWorkflow::IncrementCharter")
     element = answer["element"]
     assert (element["keyword"], element["qualified_name"]) == (
-        "part def", "DE4SDV_IncrementWorkflow::IncrementCharter")
+        "item def", "DE4SDV_IncrementWorkflow::IncrementCharter")
     assert element["owning_package"]["qualified_name"] == "DE4SDV_IncrementWorkflow"
     assert element["documentation"][0].startswith("Charter declaration of one increment")
     assert [s["qualified_name"] for s in definition["supertypes"] if s["direct"]] == [
@@ -199,9 +201,9 @@ def test_a_charter_definition_is_described_as_its_source_declares(service) -> No
         "action", "DE4SDV_IncrementWorkflow::IncrementWorkflow")
     assert "type_outside_export" not in owned["workflow"]
     inherited = _features(definition["inherited_features"])
-    # ref part increment : EngineeringIncrement; attribute applicablePhases[*] : MethodPhase;
+    # ref occurrence increment : EngineeringIncrement; attribute applicablePhases[*] : MethodPhase;
     assert (inherited["increment"]["keyword"], inherited["increment"]["type"]) == (
-        "ref part", "DE4SDV_MethodContext::EngineeringIncrement")
+        "ref occurrence", "DE4SDV_IncrementGovernance::EngineeringIncrement")
     assert inherited["applicablePhases"]["type"] == "DE4SDV_MethodProcess::MethodPhase"
     # The cut keeps the increment workflow, which declares IncrementTraceObligations, with
     # its owned members: the inherited feature has its declared multiplicity and no owned
@@ -231,8 +233,8 @@ def test_a_connection_definition_lists_its_ends(service) -> None:
     answer, definition = _definition(service, "DE4SDV_TraceVocabulary::DerivesFromNeed")
     assert answer["element"]["keyword"] == "connection def"
     # end need : StakeholderNeedCandidate; end derivedRequirement : RequirementCandidate;
-    declared = {"need": "DE4SDV_MethodContext::StakeholderNeedCandidate",
-                "derivedRequirement": "DE4SDV_MethodContext::RequirementCandidate"}
+    declared = {"need": "DE4SDV_RequirementsKernel::StakeholderNeedCandidate",
+                "derivedRequirement": "DE4SDV_RequirementsKernel::RequirementCandidate"}
     ends = _features(definition["owned_features"])
     assert set(ends) == set(declared)
     for name, entry in ends.items():
@@ -248,16 +250,16 @@ def test_a_connection_definition_lists_its_ends(service) -> None:
 
 
 def test_a_referential_usage_is_described_with_ref(service) -> None:
-    """``ref part increment : EngineeringIncrement;`` (IncrementTraceObligations in
-    DE4SDV_IncrementWorkflow): an undirected, non-end part usage that isn't composite is
-    declared with ``ref part``. Composite, directed and end features keep their own keyword."""
+    """``ref occurrence increment : EngineeringIncrement;`` (IncrementTraceObligations in
+    DE4SDV_IncrementWorkflow): an undirected, non-end occurrence usage that isn't composite is
+    declared with ``ref occurrence``. Composite, directed and end features keep their own keyword."""
     element = service.inspect_element("DE4SDV_IncrementWorkflow::IncrementTraceObligations::increment")["element"]
-    assert (element["keyword"], element["sysml_type"]) == ("ref part", "PartUsage")
+    assert (element["keyword"], element["sysml_type"]) == ("ref occurrence", "OccurrenceUsage")
     _answer, obligations = _definition(service, "DE4SDV_IncrementWorkflow::IncrementTraceObligations")
-    assert _features(obligations["owned_features"])["increment"]["keyword"] == "ref part"
+    assert _features(obligations["owned_features"])["increment"]["keyword"] == "ref occurrence"
     _answer, frame = _definition(service, "DE4SDV_IncrementWorkflow::FrameIncrement")
-    # out part increment : EngineeringIncrement; (directed: referential without ref)
-    assert _features(frame["owned_features"])["increment"]["keyword"] == "part"
+    # out occurrence increment : EngineeringIncrement; (directed: referential without ref)
+    assert _features(frame["owned_features"])["increment"]["keyword"] == "occurrence"
 
 
 def test_a_library_supertype_has_the_same_entry_keys_as_any_supertype(service) -> None:
@@ -278,7 +280,7 @@ def test_a_library_supertype_has_the_same_entry_keys_as_any_supertype(service) -
     [direct] = charter["supertypes"]
     assert set(direct) == keys
     assert (direct["qualified_name"], direct["sysml_type"], direct["direct"], direct["outside_export"]) == (
-        "DE4SDV_IncrementWorkflow::IncrementTraceObligations", "PartDefinition", True, False)
+        "DE4SDV_IncrementWorkflow::IncrementTraceObligations", "ItemDefinition", True, False)
     assert direct["relationship_id"] and direct["element_id"]
 
 
@@ -291,8 +293,8 @@ def test_a_redefinition_hides_what_it_redefines_and_values_are_described(service
     assert owned["phase"]["value"] == {"default": False, "values": [{
         "reference": "DE4SDV_MethodProcess::MethodPhase::phase0_incrementFraming",
         "element_id": owned["phase"]["value"]["values"][0]["element_id"]}]}
-    # out part increment : EngineeringIncrement; out part assumptions[1..*] : IncrementAssumption;
-    assert (owned["increment"]["direction"], owned["increment"]["keyword"]) == ("out", "part")
+    # out occurrence increment : EngineeringIncrement; out item assumptions[1..*] : IncrementAssumption;
+    assert (owned["increment"]["direction"], owned["increment"]["keyword"]) == ("out", "occurrence")
     assert owned["assumptions"]["multiplicity"] == [1, "*"]
     # out requirement problemStatement : ProblemStatement; out concern framedConcerns[1..*];
     assert owned["problemStatement"]["keyword"] == "requirement"
@@ -358,7 +360,7 @@ def test_bare_names_keep_their_resolution_and_every_answer_names_its_elements(se
 
 def test_a_name_that_resolves_nowhere_says_which_revision_was_searched(cut, service) -> None:
     with pytest.raises(IdentityNotFoundError) as raised:
-        service.inspect_element("DE4SDV_MethodContext::EngineeringIncrementt")
+        service.inspect_element("DE4SDV_IncrementGovernance::EngineeringIncrementt")
     message = str(raised.value)
     assert "no owned member named 'EngineeringIncrementt'" in message
     assert cut[0].revision.git_commit in message
@@ -369,10 +371,10 @@ def test_a_refusal_points_from_a_short_name_an_inherited_feature_or_an_import_to
     """Only ownership-qualified element names resolve; the refusal says how SysML reaches the
     segment and gives the canonical qualified name, which resolves. Read from the sources:
 
-    - ``part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`` in DE4SDV_AEBSVisualizationFraming;
-    - ``part def IncrementCharter :> IncrementTraceObligations``, whose ``ref part increment``
+    - ``occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`` in DE4SDV_AEBSVisualizationFraming;
+    - ``item def IncrementCharter :> IncrementTraceObligations``, whose ``ref occurrence increment``
       IncrementTraceObligations declares, both in DE4SDV_IncrementWorkflow;
-    - ``public import ReqStatus;`` in DE4SDV_MethodContext, for ``enum def ReqStatus`` of
+    - ``public import ReqStatus;`` in DE4SDV_RequirementsKernel, for ``enum def ReqStatus`` of
       ``library package RequirementsManagement``.
     """
     cases = {
@@ -383,8 +385,8 @@ def test_a_refusal_points_from_a_short_name_an_inherited_feature_or_an_import_to
             "'increment' is inherited by DE4SDV_IncrementWorkflow::IncrementCharter from "
             "DE4SDV_IncrementWorkflow::IncrementTraceObligations; its qualified name is",
             "DE4SDV_IncrementWorkflow::IncrementTraceObligations::increment"),
-        "DE4SDV_MethodContext::ReqStatus": (
-            "'ReqStatus' is imported into DE4SDV_MethodContext (public import); its qualified name is",
+        "DE4SDV_RequirementsKernel::ReqStatus": (
+            "'ReqStatus' is imported into DE4SDV_RequirementsKernel (public import); its qualified name is",
             "RequirementsManagement::ReqStatus"),
     }
     for identifier, (reason, canonical) in cases.items():

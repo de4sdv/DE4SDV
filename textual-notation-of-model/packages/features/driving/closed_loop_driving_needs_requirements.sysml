@@ -724,7 +724,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     expose degradedResponseValidationPlan;
     expose timeDomainValidationPlan;
     expose rerunValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

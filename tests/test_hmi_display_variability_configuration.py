@@ -57,7 +57,7 @@ PRODUCT_DEF = "HmiDisplayVisionPilotSCOREConfiguredProduct"
 IDENTITY = "HMI-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "075867c986cb59626ce41d9457ef4077e26a47abcf77d03111f945c83e1269bc"
+DIGEST = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
@@ -717,7 +717,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
   part <'HMI-CONFIG-001'> configuredProduct : HmiDisplayVisionPilotSCOREConfiguredProduct {
     doc /*…*/
     attribute receiptSha256 : ScalarValues::String =\
- "075867c986cb59626ce41d9457ef4077e26a47abcf77d03111f945c83e1269bc";
+ "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   dependency configuredDisplayRealizationTrace from configuredProduct::displayRealization to\
  DE4SDV_HmiDisplayPhysicalSoftwareRealization::hmiDisplayPhysicalSystem;
   dependency configuredProductSceneCurrencyGap from configuredProduct to\

@@ -533,7 +533,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     expose noReactionValidationPlan;
     expose driverWarningValidationPlan;
     expose candidateIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

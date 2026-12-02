@@ -103,12 +103,11 @@ package DE4SDV_AEBSVisualizationOperationalContext {
   part aebsVisualizationOperationalContext : SystemContext {
     doc /*
      * The operational context of the visualization test system, the System 2
-     * system of interest of INC-AEBS-010. The test system observes the
-     * The actors of the story are the instrumented member and the display
-     * reviewer. The evidence baseline is a referenced manifest item.
-     * The observing driver and the scenario vehicle target act on the
-     * instrumented member, not on the test system, so they are parts of the
-     * context and not actors of the story. This is the operational
+     * system of interest of INC-AEBS-010. The actors of the story are the
+     * instrumented member and the display reviewer. The evidence baseline is a
+     * referenced manifest item. The observing driver and the scenario vehicle
+     * target act on the instrumented member, not on the test system. They are
+     * parts of the context and not actors of the story. This is the operational
      * environment, not a deployment decomposition.
      */
     part visualizationTestSystem : AEBSVisualizationTestSystem :>> systemOfInterest;

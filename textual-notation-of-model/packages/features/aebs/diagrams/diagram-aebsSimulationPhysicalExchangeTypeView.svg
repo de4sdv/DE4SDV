@@ -1265,7 +1265,7 @@
   <text x="1392" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">deployment has no source-selection owner. It is therefore not the selected</tspan></text>
   <text x="1392" y="473" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">gate and carries no command-routing claim.</tspan></text>
   <text x="3623.5" y="261" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
-  <text x="3623.5" y="277" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ROS2ApplicationRuntime :&gt; VehicleExecutionRuntime</tspan></text>
+  <text x="3623.5" y="277" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">ROS2ApplicationRuntime :&gt; ExecutionRuntime</tspan></text>
   <text x="3623.5" y="295.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="3428" y="311" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rclcpp, executor, RMW/DDS, TF, diagnostics, and message runtime internal to Autoware.</tspan></text>
   <text x="787" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«comment»</tspan></text>

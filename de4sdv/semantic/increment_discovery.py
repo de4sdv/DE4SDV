@@ -1,9 +1,9 @@
 """The increments a model revision declares, found through charters and short names.
 
-An engineering increment is the part usage in the EngineeringIncrement
+An engineering increment is the occurrence usage in the EngineeringIncrement
 lineage whose declared short name is its registered identifier
 (``INC-<SUBJECT>-<SEQ>``, docs/naming/naming-conventions.md); its charter is
-the IncrementTraceObligations-lineage part usage whose ``increment`` value
+the IncrementTraceObligations-lineage item usage whose ``increment`` value
 references it (see :mod:`de4sdv.semantic.increment_scope`). Discovery reads
 both directions from validated kernel identity (ADR 0011), never from element
 names:
@@ -157,5 +157,5 @@ def _not_evaluated_reason(view: ModelView, usage: str) -> str:
     if _identifier(view.index.element(usage).get("declaredShortName")) is None:
         return ("its increment usage carries no increment identifier (INC-<SUBJECT>-<SEQ>) as its declared short "
                 "name, and the method finds an increment only by that short name")
-    return ("its increment usage carries an increment identifier but is not a part usage in the "
+    return ("its increment usage carries an increment identifier but is not an occurrence usage in the "
             "EngineeringIncrement lineage, so the method cannot evaluate it as an increment")

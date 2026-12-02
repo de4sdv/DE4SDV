@@ -370,9 +370,9 @@ def test_the_revision_method_is_the_one_workflow_its_charters_declare() -> None:
     other = increment_workflow(scenario.builder, [WorkflowStep("elaborateNeeds", P4, (
         P("needs", "Need", "RequirementUsage", bounds=(1, INFINITY)),), (
         C("needHasStatement", "requireConstraint", "needs"),))], package_name="DE4SDV_OtherWorkflow")
-    second_definition = scenario.builder.definition("PartDefinition", "OtherCharter", scenario.framing,
+    second_definition = scenario.builder.definition("ItemDefinition", "OtherCharter", scenario.framing,
                                                     [scenario.vocabulary["IncrementTraceObligations"]])
-    second = scenario.builder.usage("PartUsage", "otherCharter", scenario.framing, [second_definition])
+    second = scenario.builder.usage("ItemUsage", "otherCharter", scenario.framing, [second_definition])
     attach_workflow(scenario.builder, second, other["workflow"])
     method = read_revision_method(_view(scenario), revision_label=REVISION.git_commit)
     assert method.contract is None and "2 workflows" in method.reason
@@ -412,7 +412,7 @@ def test_a_population_failure_says_how_many_elements_of_which_type_to_keep() -> 
 def test_the_model_charter_declares_the_workflow_feature_the_reader_follows() -> None:
     """The model's IncrementCharter owns the workflow feature the reader starts from."""
     text = re.sub(r"/\*.*?\*/", "", WORKFLOW_FILE.read_text(encoding="utf-8"), flags=re.S)
-    charter = re.search(r"part def IncrementCharter\b[^{]*\{(.*?)\n  \}", text, re.S)
+    charter = re.search(r"item def IncrementCharter\b[^{]*\{(.*?)\n  \}", text, re.S)
     assert charter is not None
     assert re.search(rf"\baction\s+{WORKFLOW_FEATURE}\s*:\s*IncrementWorkflow\b", charter.group(1))
 
@@ -509,14 +509,14 @@ def test_a_tailored_step_definition_inherits_and_redefines_its_checks_and_parame
 
 def test_an_ambiguous_increment_identity_is_an_error_of_the_framing_checks() -> None:
     scenario = _scenario()
-    scenario.builder.usage("PartUsage", "incFixtureTwin", scenario.framing, [scenario.definition],
+    scenario.builder.usage("OccurrenceUsage", "incFixtureTwin", scenario.framing, [scenario.definition],
                            short=scenario.increment_id)
     evaluation = _evaluate(scenario)
     assert evaluation.status()["evaluation_state"] == me.STATE_ERROR
     assert _unit(evaluation, "incrementHasIdentifier").reason_codes == (me.SCOPE_RESOLUTION_ERROR,)
     step = evaluation.next_obligation()["next"]
     assert step["gate"] == "incrementHasIdentifier"
-    assert step["what_to_author"].startswith("keep one part usage with the declared short name INC-FIXTURE-001")
+    assert step["what_to_author"].startswith("keep one occurrence usage with the declared short name INC-FIXTURE-001")
 
 
 def test_a_charter_that_does_not_reference_the_increment_is_what_next_asks_to_author() -> None:

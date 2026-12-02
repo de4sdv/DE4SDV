@@ -2,7 +2,7 @@
 
 An engineering increment is identified only by its registered identifier
 (``INC-<SUBJECT>-<SEQ>``, docs/naming/naming-conventions.md) carried as the
-declared short name of a part usage in the EngineeringIncrement lineage.
+declared short name of an occurrence usage in the EngineeringIncrement lineage.
 Lineage is validated kernel identity (ingestion-validated kernel bindings,
 ADR 0011); element names never identify anything here.
 

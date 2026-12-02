@@ -46,11 +46,12 @@ part incMW007 : FeatureIncrement {
 - `incMW007` is the name of an existing increment usage and stays. A new
   increment declares its own occurrence definition specializing
   `EngineeringIncrement` and an occurrence usage typed by it. Give the usage a
-  descriptive lowerCamelCase name and its `INC-…` identity as the declared
-  short name: `occurrence def SensorDiagnosticsIncrement :> EngineeringIncrement;`
-  and `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`
-  (see the [naming conventions](../naming/naming-conventions.md), §8, and the
-  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md)).
+  descriptive lowerCamelCase name and set its `INC-…` identity as the declared
+  short name. For example, write
+  `occurrence def SensorDiagnosticsIncrement :> EngineeringIncrement;` and
+  `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`.
+  See [naming conventions](../naming/naming-conventions.md) (§8) and
+  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md).
 - `FeatureIncrement` (defined in `de4sdv_increment_governance.sysml`) is the
   bounded work episode that the slice serves. Specializations exist for
   needs/requirements increments and similar.
@@ -267,12 +268,11 @@ richest element set. The pattern, in order:
 6. **Acceptance criteria** — `requirement` usages (`AC-MW-010-…`) with a
    `subject bench` and a `require constraint`; they are the verifiable
    conditions the verification objectives check.
-7. **Verification cases** — `verification def`/`verification` with a
-   `subject` bench, `objective`s that `verify` acceptance criteria, and a
-   three-action pipeline `collectData → processData → evaluateData` with
-   `@VerificationMethod{ kind = (test, inspect, analyze) }` annotations
-   (from the standard library). A `verificationSystem` part `perform`s the
-   cases.
+7. **Verification cases** — `verification def`/`verification` with a `subject`
+   bench and `objective`s that `verify` acceptance criteria. A three-action
+   pipeline (`collectData → processData → evaluateData`) uses standard
+   `@VerificationMethod{ kind = (test, inspect, analyze) }` annotations. A
+   `verificationSystem` part `perform`s the cases.
 8. **Evidence artifacts** — items typed by `ExecutionEnvironmentEvidenceArtifact`
    (from `packages/architecture/execution_environments.sysml`) carrying
    orthogonal `maturity` (`ExecutionEnvironmentEvidenceMaturity`) and `method`
@@ -379,9 +379,9 @@ can be validated, queried, and rendered — and a PR can be reviewed for
 
 ## What comes from the standard library
 
-Some types are not defined in DE4SDV files: `VerdictKind`, `VerificationMethod`
-(annotation kind), `Views`, and `ScalarValues` come from the SysML v2
-standard library shipped with the pinned modeling environment. DE4SDV types
+DE4SDV files do not define every type they use. `VerdictKind`,
+`VerificationMethod` (annotation kind), `Views`, and `ScalarValues` come from
+the SysML v2 standard library shipped with the pinned modeling environment. DE4SDV types
 always specialize DE4SDV-owned seams (`DE4SDV_RequirementsKernel`,
 `DE4SDV_IncrementGovernance`, `DE4SDV_AssuranceVocabulary`, `DE4SDV_ProductLine`,
 `packages/architecture/execution_environments.sysml`) so upstream libraries

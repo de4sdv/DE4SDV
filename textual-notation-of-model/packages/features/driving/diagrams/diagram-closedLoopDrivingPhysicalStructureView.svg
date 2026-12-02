@@ -400,7 +400,7 @@
   <text x="1048" y="598" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : MiddlewareAdapterPort</tspan></text>
   <text x="1048" y="610" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^osPort : MiddlewareOSPort</tspan></text>
   <text x="1597.5" y="439" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="1597.5" y="455" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^launchManager : VehicleExecutionRuntime</tspan></text>
+  <text x="1597.5" y="455" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^launchManager : ExecutionRuntime</tspan></text>
   <text x="1597.5" y="473.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1442" y="489" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The Launch Manager of S-CORE Lifecycle v0.10.0: starts the agent,</tspan></text>
   <text x="1442" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the actuation adapter and the publisher and supervises them. It</tspan></text>

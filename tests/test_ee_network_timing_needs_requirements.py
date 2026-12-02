@@ -877,7 +877,7 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
     assert re.search(r'CT::attributeValue\s*\{\s*attribute\s+attributeName\s*=\s*"source"\s*;', needs_body)
 
     plans_body = braced_body(code, "view eeNetworkTimingNeedValidationView : TVD::TableView")
-    assert "filter @ SysML::PartUsage;" in plans_body
+    assert "filter @ SysML::OccurrenceUsage;" in plans_body
     assert re.findall(r"\bview\s+(\w+)\s*:>\s*columnViews\b", plans_body) == ["Plan", "Review"]
     assert re.search(r"\bview\s+Plan\s*:>\s*columnViews\s*\{[^}]*CT::declaredName\s*;", plans_body)
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body

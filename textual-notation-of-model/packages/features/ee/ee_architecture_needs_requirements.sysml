@@ -541,7 +541,7 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     expose commandOnEachRouteValidationPlan;
     expose networkFaultValidationPlan;
     expose runIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

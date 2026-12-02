@@ -9,10 +9,10 @@
 
 package DE4SDV_RequirementsKernel {
   doc hasRelevantArchitectureOntologyDefinition /* Reverse relevance: an incoming dependency from an architecture element (part, action,
-   * or their definitions) that is derived from or traces to the requirement. Sources
-   * grounded in the MemberProduct kernel lineage (resolved through the governed kernel
-   * mapping, never by bare name) are excluded — configured-product traces are product-line
-   * relationships, not architecture relevance. */
+   * or their definitions) that is derived from or traces to the requirement. Sources in
+   * the MemberProduct kernel lineage (resolved through the governed kernel mapping, never
+   * by bare name) are excluded. Configured-product traces are product-line relationships,
+   * not architecture relevance. */
   comment about hasRelevantArchitectureOntologyDefinition /* The incoming-dependency mapping served from the frozen
    * records stays PartUsage/PartDefinition/ActionUsage/ActionDefinition with
    * MemberProduct-lineage exclusions. No Interface widening, stronger relation or consumer
@@ -28,9 +28,9 @@ package DE4SDV_RequirementsKernel {
 
   doc derivedRequirementsOfNeedOntologyDefinition /* Inverse navigation of derivesRequirementFromNeed over the SAME discriminator witness:
    * the need N is the design-input origin of the derived requirement R. This predicate
-   * declares no new model fact; it reuses the identical DerivesFromNeed connection
-   * traversed in the reverse direction, with the same lineage grounding and fail-closed
-   * closure semantics. */
+   * declares no new model fact. It reuses the identical DerivesFromNeed connection
+   * traversed in reverse, with the same lineage grounding and fail-closed closure
+   * semantics. */
   comment about derivedRequirementsOfNeedOntologyDefinition /* The navigation served from the frozen records over the
    * identical DerivesFromNeed witness is unchanged; no additional model fact or executable
    * mapping. */

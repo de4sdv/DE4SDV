@@ -153,7 +153,7 @@ relationship UUIDs and provenance URIs of the form
 
 ## Name an element, describe a definition
 
-A tool that takes an identifier accepts an element UUID, a declared short name
+Tools that take an identifier accept an element UUID, a short name
 (`INC-AEBS-010`), a unique bare name, or a qualified name such as
 `DE4SDV_IncrementGovernance::EngineeringIncrement`. `phase_contract` and the
 Method Check print that qualified form. A qualified name is computed from the

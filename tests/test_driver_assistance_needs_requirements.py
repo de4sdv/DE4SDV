@@ -462,7 +462,7 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     assert re.search(r'attribute\s+constraintLanguage\s*=\s*"English"\s*;', needs_body)
     assert re.search(r'CT::attributeValue\s*\{\s*attribute\s+attributeName\s*=\s*"source"\s*;', needs_body)
     plans_body = braced_body(code, f"view {plans_view} : TVD::TableView")
-    assert "filter @ SysML::PartUsage;" in plans_body
+    assert "filter @ SysML::OccurrenceUsage;" in plans_body
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body
 
 

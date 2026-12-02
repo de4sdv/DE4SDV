@@ -490,7 +490,7 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     val_view = braced_body(code, "view oddMonitoringNeedValidationView : TVD::TableView")
     assert "StakeholderRequirementDefinitionViewpoint" in val_view
     assert "frame oddMonitoringNeedsConcern;" in val_view
-    assert "filter @ SysML::PartUsage;" in val_view
+    assert "filter @ SysML::OccurrenceUsage;" in val_view
     assert re.findall(r"\bexpose\s+(\w+)\s*;", val_view) == [spec[1] for spec in VALIDATION.values()]
 
     # Prose clarity, naming, and hygiene

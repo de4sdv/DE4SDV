@@ -15,9 +15,9 @@ package DE4SDV_AssuranceVocabulary {
    * claim/argument/counterclaim taxonomy. */
 
 
-  doc EvidenceStatusOntologyDefinition /* Lifecycle status for evidence and verification results. DE4SDV does not define its own
-   * status vocabulary: requirement verification status uses the upstream VVStatus enum, and
-   * bounded evidence outcomes/dispositions use slice-local enums such as
+  doc EvidenceStatusOntologyDefinition /* Lifecycle status for evidence and verification results. DE4SDV defines no own status
+   * vocabulary. Requirement verification status uses the upstream VVStatus enum. Bounded
+   * evidence outcomes and dispositions use slice-local enums such as
    * MiddlewareEvidenceOutcome and MiddlewareEvidenceDisposition. */
   comment about EvidenceStatusOntologyDefinition /* The upstream VVStatus enum and slice-local bounded outcomes/dispositions remain
    * distinct authorities. No status copy, new enum, lifecycle-result collapse or policy

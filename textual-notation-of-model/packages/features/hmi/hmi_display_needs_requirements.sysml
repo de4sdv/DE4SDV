@@ -672,7 +672,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     expose hmiOutageValidationPlan;
     expose hmiCurrencyValidationPlan;
     expose hmiDisplayIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {
