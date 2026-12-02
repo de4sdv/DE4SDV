@@ -39,9 +39,9 @@ METHODS = "textual-notation-of-model/packages/methods/de4sdv/"
 #: the cut records for them.
 SOURCES = {
     METHODS + "de4sdv_increment_workflow.sysml":
-        "e76701849c52a656c704df8b191804c633a7265b6b60de32c60ec4d7f0f508e7",
+        "512012ac68d36211c9ead51b3108c43c086ea55864e10254103adf8c4bc86cff",
     METHODS + "de4sdv_trace_vocabulary.sysml":
-        "f871d78ff19bd25ae458645037934b2e3c8cdd0efc09b2cdaac75e03287add84",
+        "feabb30b5c8368a1a8ba49fee80b5d4fa372601788ace98d777da6446ec44eee",
     METHODS + "de4sdv_method_process.sysml":
         "3beee790c52744b6eff94fcd4b20571a060036a204ad4c04f5d9e5fa0211961d",
     METHODS + "de4sdv_method_context.sysml":
