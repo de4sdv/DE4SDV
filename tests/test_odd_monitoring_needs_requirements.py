@@ -331,7 +331,7 @@ def _attr(body: str, attr_name: str) -> str:
 
 
 def _plan_doc(raw: str, plan_id: str, plan_name: str) -> str:
-    body = braced_body(raw, f"part <'{plan_id}'> {plan_name} : ValidationPlanningScenario")
+    body = braced_body(raw, f"occurrence <'{plan_id}'> {plan_name} : ValidationPlanningScenario")
     match = re.search(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
     assert match, f"{plan_id} has a doc"
     return _flat(match.group(1))
@@ -467,7 +467,7 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
 
     # Charter registration
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter_body = braced_body(framing_code, "part oddMonitoringCharter : IncrementCharter")
+    charter_body = braced_body(framing_code, "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
     assert artifacts
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -506,10 +506,10 @@ def test_phase_four_views_charter_prose_hygiene_and_unique_declarations() -> Non
     assert not NUMBER_WITH_UNIT.findall(raw), f"number with unit: {NUMBER_WITH_UNIT.findall(raw)}"
 
     # Global uniqueness of package-level declarations
-    kinds = r"(?:requirement|part|connection|dependency|concern|view)"
+    kinds = r"(?:requirement|part|occurrence|item|connection|dependency|concern|view)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", code))
     assert len(declared) >= 55
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):

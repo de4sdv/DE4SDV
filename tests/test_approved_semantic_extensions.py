@@ -19,14 +19,15 @@ KERNEL_VOCABULARY_PROJECTION = "de4sdv/semantic/contract-data/kernel-vocabulary-
 TRACE_RECORDS = ("IncrementTraceObligations",)
 TRACE_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
 RELATIONSHIP_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+RECORDS_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml"
 RELATIONSHIP_EXTENSIONS = {
     "ArchitectureLayerAnchor": "metadata def ArchitectureLayerAnchor",
     "LogicalArchitecture": "metadata def LogicalArchitecture",
     "PhysicalRealization": "metadata def PhysicalRealization",
     "PhysicalEERealization": "metadata def PhysicalEERealization",
     "PhysicalSoftwareRealization": "metadata def PhysicalSoftwareRealization",
-    "ValidationPlanningScenario": "part def ValidationPlanningScenario",
-    "RegulatorySource": "part def ControlledRegulatorySource",
+    "ValidationPlanningScenario": "occurrence def ValidationPlanningScenario",
+    "RegulatorySource": "item def ControlledRegulatorySource",
     "ValidationPlanningAssociation": "connection def ValidationPlanningAssociation",
     "RegulatorySourceAssociation": "connection def RegulatorySourceAssociation",
 }
@@ -152,7 +153,7 @@ def test_all_successor_pins_can_route_from_real_ingestion_class_names():
 def test_trace_extension_has_exact_model_mapping_without_runtime_admission(identity):
     contract = model_contract()
     assert contract.classes[identity]["kernel"] == {
-        "file": TRACE_MODEL, "declaration": f"part def {identity}"}
+        "file": TRACE_MODEL, "declaration": f"item def {identity}"}
     assert _observation(identity) == "model-owned-documentation"
     assert identity not in MIGRATED_IDENTITIES
 
@@ -237,9 +238,11 @@ def test_eight_adapted_and_seven_local_roles_remain_reusable():
 
 def _constructor_record(name, kind, **values):
     """Small synthetic construction input, never a real-model fixture."""
-    fields = "\n".join(f"    attribute :>> {key} = {json.dumps(value)};"
-                       for key, value in values.items())
-    return f"  part {name} : {kind} {{\n{fields}\n  }}\n"
+    fields = "\n".join(
+        f"    attribute :>> {key} = {value if '::' in value else json.dumps(value)};"
+        for key, value in values.items()
+    )
+    return f"  item {name} : {kind} {{\n{fields}\n  }}\n"
 
 
 @pytest.fixture
@@ -254,9 +257,11 @@ def successor_constructor_parts():
         "source_record": _class_pin("Left", RELATIONSHIP_MODEL, "part def LeftRoot"),
         "target_record": _class_pin("Right", RELATIONSHIP_MODEL, "part def RightRoot"),
         "relation": _constructor_record("relationship", "TraceRelationRecord",
-            predicate="syntheticRelation", carrier="SyntheticCarrier", mechanism="typed-connection",
-            strength="planning", sourceClass="Left", targetClass="Right",
-            sourceUsage="PartUsage", targetUsage="PartUsage", inverse=""),
+            predicate="syntheticRelation", carrier="SyntheticCarrier",
+            mechanism="TraceRelationMechanism::typedConnection",
+            strength="TraceRelationStrength::validationPlanning", sourceClass="Left", targetClass="Right",
+            sourceUsage="TraceEndpointUsageKind::PartUsage", targetUsage="TraceEndpointUsageKind::PartUsage",
+            inverse=""),
     }
 
 
@@ -316,6 +321,9 @@ def _synthetic_constructor(monkeypatch, sources, reads=None):
     pins = {pin.identity: {"file": pin.file, "declaration": pin.declaration}
             for pin in getattr(sources[RELATIONSHIP_MODEL], "pins", [])}
     sources = {path: str(text) for path, text in sources.items()}
+    if RECORDS_MODEL not in sources and RELATIONSHIP_MODEL in sources:
+        sources[RECORDS_MODEL] = sources[RELATIONSHIP_MODEL].replace(
+            "package DE4SDV_TraceVocabulary", "package DE4SDV_TraceContractData", 1)
     overlays = {ROOT / path: text for path, text in sources.items()}
 
     def read_text(path, *args, **kwargs):

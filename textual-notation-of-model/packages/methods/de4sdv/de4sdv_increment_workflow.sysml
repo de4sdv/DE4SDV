@@ -31,7 +31,9 @@ package DE4SDV_IncrementWorkflow {
 
   private import ScalarValues::*;
   private import DE4SDV_MethodProcess::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
+  private import DE4SDV_OperationalContext::SystemContext;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ProductLine::ProductLineCharacteristic;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
@@ -39,9 +41,9 @@ package DE4SDV_IncrementWorkflow {
 
   metadata def MethodCheck {
     doc /* A method rule about one parameter of a step definition. Its subjects are
-         * the increment's elements that conform to that parameter's type and scope;
-         * their number must lie within the parameter's multiplicity, and an empty
-         * population with lower bound 0 means the check does not apply. A parameter
+         * the increment's elements that conform to that parameter's type and scope.
+         * Their count must lie within the parameter's multiplicity; lower bound 0
+         * with an empty population means the check does not apply. A parameter
          * typed by a function, logical or physical element class counts the scope at
          * any depth and the elements the increment's own allocations name. Principle:
          * structural checks block; judgment checks (wording, verifiability) are advisory. */
@@ -57,7 +59,7 @@ package DE4SDV_IncrementWorkflow {
     }
   }
 
-  part def IncrementTraceObligations {
+  item def IncrementTraceObligations {
     doc /* Scope declaration of an increment's trace obligations: the increment
          * and its applicable phases. Required traces derive from the checks
          * that the workflow steps of those phases declare, not from
@@ -72,11 +74,11 @@ package DE4SDV_IncrementWorkflow {
          * disposition permits it, such as a step parameter whose multiplicity
          * allows none. Unsupported or unavailable evaluation stays UNASSESSED,
          * never synthetic PASS. */
-    ref part increment : EngineeringIncrement;
+    ref occurrence increment : EngineeringIncrement;
     attribute applicablePhases[*] : MethodPhase;
   }
 
-  part def IncrementCharter :> IncrementTraceObligations {
+  item def IncrementCharter :> IncrementTraceObligations {
     doc /* Charter declaration of one increment: the inherited increment reference and
          * applicable phases, plus the plain attributes owner, expected artifacts and
          * expected review evidence, and the system of interest by reference. The
@@ -142,14 +144,14 @@ package DE4SDV_IncrementWorkflow {
          * The expected artifacts name the packages the checks evaluate. Advisory: they
          * name every package holding increment content. */
     attribute :>> phase = MethodPhase::phase0_incrementFraming;
-    out part increment : EngineeringIncrement;
-    out part charter : IncrementCharter;
+    out occurrence increment : EngineeringIncrement;
+    out item charter : IncrementCharter;
     out requirement problemStatement : ProblemStatement;
-    out part engineeringQuestion : IncrementEngineeringQuestion;
-    out part lifecycleDecision : IncrementLifecycleDecision;
-    out part assumptions[1..*] : IncrementAssumption;
-    out part scope : IncrementScope;
-    out part outOfScopeItems[1..*] : OutOfScopeItem;
+    out item engineeringQuestion : IncrementEngineeringQuestion;
+    out item lifecycleDecision : IncrementLifecycleDecision;
+    out item assumptions[1..*] : IncrementAssumption;
+    out item scope : IncrementScope;
+    out item outOfScopeItems[1..*] : OutOfScopeItem;
     out concern framedConcerns[1..*];
 
     metadata incrementHasIdentifier : MethodCheck about increment {
@@ -486,12 +488,12 @@ package DE4SDV_IncrementWorkflow {
          * Software realizations anchor System 1 roots with #PhysicalSoftwareRealization.
          * E/E realizations anchor System 1 roots with #PhysicalEERealization.
          * System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.
-         * Each vehicle compute node specializes VehicleComputeNode and composes inside an anchored #PhysicalEERealization root once.
+         * Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.
          * Software realizations import the compute node to reference it and never declare it again.
-         * Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E VehicleComputeNode.
+         * Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.
          * SoftwareToNodeAssignment records structural placement only and claims no deployment, execution, or runtime behavior (deployedTo stays retired).
          * Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.
-         * Compute-node checks require each VehicleComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.
+         * Compute-node checks require each System 1 ComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.
          * Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.
          * An increment without E/E topology declares only a #PhysicalSoftwareRealization root.
          * No kind exists for mechanical elements until an increment has them inside its boundary. */
@@ -530,7 +532,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "computeNodeDeclaredOnce";
     }
     metadata softwareToNodeAssignmentValid : MethodCheck about nodeAssignments {
-      doc /* Each `SoftwareToNodeAssignment` assigns a `#PhysicalSoftwareRealization` part to a `VehicleComputeNode` inside `#PhysicalEERealization`. Placement structure only; no deployment claim. */
+      doc /* Each `SoftwareToNodeAssignment` assigns a `#PhysicalSoftwareRealization` part to a `ComputeNode` inside `#PhysicalEERealization`. Placement structure only; no deployment claim. */
       :>> check = "softwareToNodeAssignmentValid";
     }
     metadata computeNodeHasSoftwareAssignment : MethodCheck about computeNodes {
@@ -612,11 +614,11 @@ package DE4SDV_IncrementWorkflow {
          * rendered diagrams are judged outside the model: CI checks the diagrams
          * and the view index, review the rest. */
     attribute :>> phase = MethodPhase::phase11_baseline;
-    in part charter : IncrementCharter;
+    in item charter : IncrementCharter;
     in concern concerns[0..*];
     out view publishedViews[1..*];
-    out part baselineDecision : IncrementBaselineDecision;
-    out part openGaps[0..*] : IncrementGap;
+    out item baselineDecision : IncrementBaselineDecision;
+    out item openGaps[0..*] : IncrementGap;
 
     metadata publishedViewFramesConcern : MethodCheck about publishedViews {
       doc /* Each view of the increment has a viewpoint, of its own or of its definition, that frames a concern; no claim that the view addresses the concern. */

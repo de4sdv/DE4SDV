@@ -174,7 +174,7 @@ def _allocations() -> list[tuple[str, str, str]]:
 
 def test_the_charter_names_the_package_after_the_functional_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part driverAssistanceCharter : IncrementCharter")
+                          "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -340,7 +340,7 @@ def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
         assert phrase in commander, phrase
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for gap in ("gapCameraImageAndGeometry", "gapWarningOutput", "gapNoSeparateEmergencyFunction"):
-        assert re.search(rf"\bpart\s+{gap}\s*:\s*IncrementGap\b", framing), gap
+        assert re.search(rf"\bitem\s+{gap}\s*:\s*IncrementGap\b", framing), gap
 
 
 def test_the_package_publishes_exactly_one_view_per_question():

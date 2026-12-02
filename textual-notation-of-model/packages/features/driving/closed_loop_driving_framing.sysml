@@ -6,7 +6,8 @@
  * admission; the baseline decision states what the increment reached.
  */
 package DE4SDV_ClosedLoopDrivingFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -14,9 +15,9 @@ package DE4SDV_ClosedLoopDrivingFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def ClosedLoopDrivingIncrement :> EngineeringIncrement;
+  occurrence def ClosedLoopDrivingIncrement :> EngineeringIncrement;
 
-  part <'INC-DRIVING-001'> closedLoopDrivingIncrement : ClosedLoopDrivingIncrement {
+  occurrence <'INC-DRIVING-001'> closedLoopDrivingIncrement : ClosedLoopDrivingIncrement {
     doc /*
      * Owner-requested camera-based automated-driving capability, not a
      * middleware audit or an extension of the existing AEBS behavior.
@@ -42,7 +43,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
 
-  part closedLoopDrivingQuestion : IncrementEngineeringQuestion {
+  item closedLoopDrivingQuestion : IncrementEngineeringQuestion {
     doc /*
      * Can a real, pinned AutoE2E checkpoint influence steering and acceleration
      * in CARLA through an Eclipse S-CORE planning/control path, with actual
@@ -52,7 +53,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
 
-  part closedLoopDrivingDecision : IncrementLifecycleDecision {
+  item closedLoopDrivingDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether to retain the proposed closed-loop integration after
      * evidence for inference feasibility, observed feedback, bounded stale-plan
@@ -72,7 +73,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
   }
   part candidateDrivingSystem : ClosedLoopDrivingSystem;
 
-  part closedLoopDrivingScope : IncrementScope {
+  item closedLoopDrivingScope : IncrementScope {
     doc /*
      * One bounded closed-loop driving scenario with real model inference,
      * S-CORE on the functional planning/control path, and genuine AAOS SDV
@@ -82,26 +83,26 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
 
-  part learnedDrivingInScope : InScopeItem {
+  item learnedDrivingInScope : InScopeItem {
     doc /* Real checkpoint output influences vehicle actuation; no hidden bypass. */
   }
-  part integrationAndObservationInScope : InScopeItem {
+  item integrationAndObservationInScope : InScopeItem {
     doc /* S-CORE functional-path integration and AAOS plan/state/health observation. */
   }
-  part feedbackAndTimingInScope : InScopeItem {
+  item feedbackAndTimingInScope : InScopeItem {
     doc /* Closed-loop behavior, failure handling and separately measured time domains. */
   }
-  part closedLoopEvidenceInScope : InScopeItem {
+  item closedLoopEvidenceInScope : InScopeItem {
     doc /* CARLA scenarios, reproducible configuration, hop logs and actual capture. */
   }
 
-  part roadDeploymentOutOfScope : OutOfScopeItem {
+  item roadDeploymentOutOfScope : OutOfScopeItem {
     doc /* On-road operation, production readiness, safety approval or certification. */
   }
-  part existingAEBSBehaviorOutOfScope : OutOfScopeItem {
+  item existingAEBSBehaviorOutOfScope : OutOfScopeItem {
     doc /* Changing AEBS emergency intervention or reusing its evidence as driving proof. */
   }
-  part modelTrainingOutOfScope : OutOfScopeItem {
+  item modelTrainingOutOfScope : OutOfScopeItem {
     doc /* New training, dataset acquisition campaigns or an undisclosed checkpoint swap. */
   }
 
@@ -115,7 +116,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
 
-  part asmEngineeringUse : IncrementAssumption {
+  item asmEngineeringUse : IncrementAssumption {
     doc /*
      * The candidate driving function belongs to System 1; the simulator,
      * cloud bench and evidence instruments belong to System 2. The first
@@ -123,7 +124,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      * production-oriented in functional causality, not production-ready.
      */
   }
-  part asmSourceAuthenticity : IncrementAssumption {
+  item asmSourceAuthenticity : IncrementAssumption {
     doc /*
      * A pinned checkpoint and its compatible input geometry/history are the
      * inference source. Actual predictions, commands and observation data
@@ -136,7 +137,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      * deviation and the trigger to revisit it.
      */
   }
-  part asmCandidateReuse : IncrementAssumption {
+  item asmCandidateReuse : IncrementAssumption {
     doc /*
      * The existing S-CORE and AAOS SDV integration is a reuse candidate,
      * not trajectory transport evidence and not safety evidence. Reuse must
@@ -145,7 +146,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
   }
 
-  part gapClosedLoopPerformance : IncrementGap {
+  item gapClosedLoopPerformance : IncrementGap {
     doc /*
      * Performance is unmeasured on the combined bench. Planning objectives
      * are at least 20 fresh rendered frames per wall-clock second and a
@@ -170,7 +171,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part gapModelInputAndFeedback : IncrementGap {
+  item gapModelInputAndFeedback : IncrementGap {
     doc /*
      * A CARLA adapter is not yet realized. Camera calibration, coordinate
      * frames, image and ego-motion history, time alignment and history priming
@@ -196,7 +197,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part gapTransportAndControl : IncrementGap {
+  item gapTransportAndControl : IncrementGap {
     doc /*
      * No AutoE2E planning/control contract or AAOS trajectory consumer exists
      * in the existing AEBS path. Later architecture must realize S-CORE on
@@ -217,7 +218,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapProductLineAdmission : IncrementGap {
+  item gapProductLineAdmission : IncrementGap {
     doc /*
      * ADR 0014 bounds the existing AEBS product line. This proposal does not
      * admit a new member or change that decision. Phase 3 must classify the
@@ -234,7 +235,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapAdoptionAndRights : IncrementGap {
+  item gapAdoptionAndRights : IncrementGap {
     doc /*
      * Involve the upstream maintainers before deep adoption or vendoring.
      * Pin source, checkpoint and compatible configuration separately and
@@ -250,7 +251,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapBoundedCloudCampaign : IncrementGap {
+  item gapBoundedCloudCampaign : IncrementGap {
     doc /*
      * GPU and KVM host topology is a System 2 candidate, not a selected
      * product deployment. Before a paid run, obtain campaign authorization,
@@ -268,8 +269,8 @@ package DE4SDV_ClosedLoopDrivingFraming {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part closedLoopDrivingCharter : IncrementCharter {
-    ref part :>> increment = closedLoopDrivingIncrement;
+  item closedLoopDrivingCharter : IncrementCharter {
+    ref occurrence :>> increment = closedLoopDrivingIncrement;
     ref part :>> systemOfInterest = candidateDrivingSystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (
@@ -434,7 +435,7 @@ package DE4SDV_ClosedLoopDrivingFraming {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  part closedLoopDrivingBaselineDecision : IncrementBaselineDecision {
+  item closedLoopDrivingBaselineDecision : IncrementBaselineDecision {
     doc /*
      * BL-DRIVING-001-P11. The baseline of INC-DRIVING-001 accepts the
      * closed-loop driving integration as built: the model of phases 0 to 10

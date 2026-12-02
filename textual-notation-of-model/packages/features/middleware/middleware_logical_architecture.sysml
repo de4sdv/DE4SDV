@@ -10,7 +10,7 @@
  */
 
 package DE4SDV_MiddlewareLogicalArchitecture {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_MiddlewareOperationalContext::Features::Middleware::OperationalContext::*;
   private import DE4SDV_MiddlewareFunctionalArchitecture::Features::Middleware::FunctionalArchitecture::*;
@@ -22,7 +22,7 @@ package DE4SDV_MiddlewareLogicalArchitecture {
   private import SysideViews::**;
   private import Views::*;
 
-  part incMW007 : FeatureIncrement {
+  occurrence incMW007 : FeatureIncrement {
     doc /* INC-MW-007: middleware integration logical architecture. */
   }
 

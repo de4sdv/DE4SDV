@@ -15,7 +15,7 @@
  * of every case, is now the obligation of the shared evidence record
  * RetainedVisualizationEvidence. The claim, arguments and counter-claims are
  * assurance artifacts (the assurance argumentation kinds of
- * DE4SDV_MethodContext), outside the requirement lineage.
+ * DE4SDV_AssuranceVocabulary), outside the requirement lineage.
  *
  * It consumes the retained evidence committed by the implementation campaign
  * (implementation/aebs-aaos-sdv-visualization-bench/evidence/010/). Every
@@ -34,7 +34,8 @@
  */
 
 package DE4SDV_AEBSVisualizationVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ExecutionEnvironments::*;
@@ -349,7 +350,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
     attribute :>> claimBoundary = "Fixture-path rendering evidence only, on a build whose identity the state campaign does not record (GAP-AEBS-010-009; no re-capture planned, owner decision 2026-10-09); not live Autoware degradation evidence.";
   }
 
-  part restorationEvidencePlanned : PlannedExecutionEnvironmentEvidence {
+  item restorationEvidencePlanned : ExecutionEnvironmentEvidenceArtifact {
     doc /*
      * EVID-AEBS-S2-007 (planned). Restoration behavior after a failure
      * disposition was not exercised in any retained INC-AEBS-010 campaign.
@@ -358,6 +359,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * restored indication after the selected consecutive-valid-frame
      * criterion, without application restart.
      */
+    attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::planned;
   }
 
   /* ──────────────────────────────────────────
@@ -779,13 +781,13 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
 
   /* Assurance artifacts, not requirements: they consume the verification
    * results above and do not derive from needs. */
-  requirement def VisualizationClaim :> AssuranceClaim;
+  item def VisualizationClaim :> AssuranceClaim;
 
-  requirement def VisualizationArgument :> AssuranceArgument;
+  item def VisualizationArgument :> AssuranceArgument;
 
-  requirement def VisualizationCounterClaim :> AssuranceCounterClaim;
+  item def VisualizationCounterClaim :> AssuranceCounterClaim;
 
-  requirement visualizationInstrumentationClaim : VisualizationClaim {
+  item visualizationInstrumentationClaim : VisualizationClaim {
     doc /*
      * CLM-AEBS-S2-001: for AEBS-CONFIG-010-001 on the retained campaign
      * environment, the read-only visualization instrumentation observed the
@@ -797,9 +799,8 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * injection. The scenario-safety outcome remains deferred_not_proven:
      * this claim is about the instrumentation, never about AEBS safety.
      */
-    subject claimSubject : VisualizationVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : VisualizationVerificationBench;
+    comment /*
        * The claim requires retained EVID-AEBS-S2-001 through EVID-AEBS-S2-006
        * evidence bound to the configured test article, exact wire contract,
        * execution environment, and independent observer identities. It
@@ -808,62 +809,61 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
        * policy enforcement, post-release re-approach, safety, certification,
        * homologation, and production-readiness claims.
        */
-    }
   }
 
-  requirement chainCorrelationArgument : VisualizationArgument {
+  item chainCorrelationArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-01: argues the success criteria of REQ-AEBS-S2-011 (formerly AC-AEBS-S2-001; source-to-screen correlation with zero gaps) within the claim boundary. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement lifecycleArcArgument : VisualizationArgument {
+  item lifecycleArcArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-02: argues the success criteria of REQ-AEBS-S2-010 (formerly AC-AEBS-S2-002; one-take four-state arc with a verified zero-speed stop at release) within the claim boundary. Its evidence is contradicted by the retained data on post-release motion (CCM-AEBS-S2-05); no re-capture is planned (owner decision 2026-10-09). */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement readOnlyBoundaryArgument : VisualizationArgument {
+  item readOnlyBoundaryArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-03: argues the success criteria of REQ-AEBS-S2-005 (formerly AC-AEBS-S2-003; read-only, no vehicle command) within the claim boundary. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement provenanceSeparationArgument : VisualizationArgument {
+  item provenanceSeparationArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-04: argues the success criteria of REQ-AEBS-S2-014 (formerly AC-AEBS-S2-004; display-derived versus native separation) within the claim boundary. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement failClosedStalenessArgument : VisualizationArgument {
+  item failClosedStalenessArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-05: argues the success criteria of REQ-AEBS-S2-019 (formerly AC-AEBS-S2-005; fail-closed suppression of expired geometry) within the claim boundary. The retained take does not establish the cloud-silence trigger (CCM-AEBS-S2-05). */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement degradedRenderingArgument : VisualizationArgument {
+  item degradedRenderingArgument : VisualizationArgument {
     doc /* AGT-AEBS-S2-06: argues the success criteria of REQ-AEBS-S2-007 (formerly AC-AEBS-S2-006) bounded to the fixture path; live-chain degradation is not argued by this branch. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement counterClaimRestoration : VisualizationCounterClaim {
+  item counterClaimRestoration : VisualizationCounterClaim {
     doc /* CCM-AEBS-S2-01: bounds the claim for restoration behavior (the success criteria of REQ-AEBS-S2-009, formerly AC-AEBS-S2-007); no retained campaign exercised it. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement counterClaimLiveDegradation : VisualizationCounterClaim {
+  item counterClaimLiveDegradation : VisualizationCounterClaim {
     doc /* CCM-AEBS-S2-02: bounds the claim for live degraded dispositions (stale/unavailable/invalid) from real Autoware source conditions; retained degraded-state evidence is fixture-path only. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement counterClaimProductionBoundaries : VisualizationCounterClaim {
+  item counterClaimProductionBoundaries : VisualizationCounterClaim {
     doc /* CCM-AEBS-S2-03: bounds the claim against inter-VM transport without the bounded adb-reverse bench route, signed-policy enforcement, production HMI, and any safety or certification reading. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement counterClaimUnidentifiedBuild : VisualizationCounterClaim {
+  item counterClaimUnidentifiedBuild : VisualizationCounterClaim {
     doc /* CCM-AEBS-S2-04: bounds the claim to observations on builds that are not exactly identified (GAP-AEBS-010-009); it verifies nothing on the configured test article. By owner decision of 2026-10-09 no re-capture is planned: the retained take stands as a scoped observation (demonstrated on a build derived from 4d8dc1b, not verification of an identified configuration), and no verification claim is made. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
-  requirement counterClaimRetainedRecordContradicted : VisualizationCounterClaim {
+  item counterClaimRetainedRecordContradicted : VisualizationCounterClaim {
     doc /* CCM-AEBS-S2-05: bounds the claim where the retained records are not borne out by their own data (GAP-AEBS-010-009). The lifecycle-arc branch (AGT-AEBS-S2-02, VC-AEBS-S2-002) rests on a verified-stop reading of RELEASED that the take's frame log contradicts. The fail-closed branch (AGT-AEBS-S2-05, VC-AEBS-S2-005) cannot establish its cloud-silence trigger. The records also named an execution environment the take did not use. No re-capture is planned (owner decision 2026-10-09), and no verification claim is made. */
-    subject bench : VisualizationVerificationBench;
+    ref part :>> claimSubject : VisualizationVerificationBench;
   }
 
   dependency claimSupportedByChainArgument
@@ -933,7 +933,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
    * Gaps (deferred scope owned by this slice's successors)
    * ────────────────────────────────────────── */
 
-  part gap010RestorationUnexercised : IncrementGap {
+  item gap010RestorationUnexercised : IncrementGap {
     doc /*
      * GAP-AEBS-010-006: Restoration after a failure disposition
      * (REQ-AEBS-S2-009, success criteria formerly AC-AEBS-S2-007) was not
@@ -942,7 +942,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * live bench time. Owner: successor increment in this chain.
      */
   }
-  part gap010LiveDegradationUnproven : IncrementGap {
+  item gap010LiveDegradationUnproven : IncrementGap {
     doc /*
      * GAP-AEBS-010-007: Degraded dispositions from real Autoware source
      * conditions (stale/unavailable/invalid on the live chain) are not
@@ -963,7 +963,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * Owner: successor increment in this chain.
      */
   }
-  part gapRetainedEvidenceIntegrity : IncrementGap {
+  item gapRetainedEvidenceIntegrity : IncrementGap {
     doc /*
      * GAP-AEBS-010-009: the retained evidence EVID-AEBS-S2-001..006 cannot
      * serve as verification of the configured test article
@@ -1000,7 +1000,7 @@ package DE4SDV_AEBSVisualizationVerificationEvidence {
      * verification belongs to a successor increment in this chain.
      */
   }
-  part gapRequirementSuccessCriteriaMissing : IncrementGap {
+  item gapRequirementSuccessCriteriaMissing : IncrementGap {
     doc /*
      * GAP-AEBS-010-010: REQ-AEBS-S2-002, REQ-AEBS-S2-003, REQ-AEBS-S2-004,
      * REQ-AEBS-S2-006, REQ-AEBS-S2-008, REQ-AEBS-S2-012 and REQ-AEBS-S2-013

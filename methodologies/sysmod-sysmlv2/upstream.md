@@ -67,7 +67,7 @@ The package includes concepts that are directly relevant to DE4SDV:
 
 The DE4SDV adapter exposes local seams for `ExtendedStakeholder`,
 `ExtendedRequirement`, `SystemUseCase`, and `ConstrainedOccurrence`. The
-requirement seam is specialized by `DE4SDV_MethodContext::RequirementCandidate`;
+requirement seam is specialized by `DE4SDV_RequirementsKernel::RequirementCandidate`;
 the use-case seam is specialized by the AEBS and middleware integration use
 cases. The stakeholder and constrained-occurrence seams remain available but
 are not yet specialized by existing DE4SDV definitions.

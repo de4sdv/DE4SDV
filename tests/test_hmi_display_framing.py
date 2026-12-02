@@ -52,7 +52,7 @@ VISIONPILOT_PIN = "014e0e7a56ee8e597c2cab8175233f74edd9b856"
 
 DOC = re.compile(r"\bdoc\s*/\*(.*?)\*/", re.DOTALL)
 #: a usage declared at package level (two spaces of indent), with an optional short name
-PACKAGE_USAGE = re.compile(r"(?m)^  (part|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
+PACKAGE_USAGE = re.compile(r"(?m)^  (part|item|occurrence|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
 
 #: in-scope item -> the statement it makes
 IN_SCOPE = {
@@ -337,7 +337,7 @@ def _doc(declaration: str, source: str | None = None) -> str:
 
 def _declared(kind: str) -> set[str]:
     """The parts of the kind, with or without a short name."""
-    return set(re.findall(rf"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
+    return set(re.findall(rf"\b(?:part|item|occurrence)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
 
 
 def _row(path: Path, first_cell: str) -> str:
@@ -371,8 +371,8 @@ def test_increment_declares_the_phase_zero_shape():
     assert MODEL.is_file(), "the increment needs a framing model"
     code = _code()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
-    assert "part def HmiDisplayIncrement :> EngineeringIncrement;" in code
-    assert re.search(rf"part\s+<'{IDENTITY}'>\s+hmiDisplayIncrement\s*:\s*HmiDisplayIncrement\b", code)
+    assert "occurrence def HmiDisplayIncrement :> EngineeringIncrement;" in code
+    assert re.search(rf"occurrence\s+<'{IDENTITY}'>\s+hmiDisplayIncrement\s*:\s*HmiDisplayIncrement\b", code)
     problem = braced_body(code, "requirement hmiDisplayProblem : ProblemStatement")
     assert "subject hmiDisplaySubject : HmiDisplayIncrement;" in problem
     assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", problem) == [
@@ -385,8 +385,8 @@ def test_increment_declares_the_phase_zero_shape():
     assert re.search(
         r"dependency\s+hmiDisplayQuestionToProblem\s+from\s+hmiDisplayQuestion\s+to\s+hmiDisplayProblem\s*;", code)
 
-    charter = braced_body(code, "part hmiDisplayCharter : IncrementCharter")
-    assert "ref part :>> increment = hmiDisplayIncrement;" in charter
+    charter = braced_body(code, "item hmiDisplayCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = hmiDisplayIncrement;" in charter
     assert "ref part :>> systemOfInterest = hmiDisplaySystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
     assert re.findall(r"MethodPhase::(\w+)", charter) == [
@@ -415,7 +415,7 @@ def test_increment_declares_the_phase_zero_shape():
 
 
 def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
-    increment = _doc(f"part <'{IDENTITY}'> hmiDisplayIncrement : HmiDisplayIncrement")
+    increment = _doc(f"occurrence <'{IDENTITY}'> hmiDisplayIncrement : HmiDisplayIncrement")
     for phrase in ("The owner decided on 2026-11-17 that the display of the VisionPilot configuration of the "
                    "driver-assistance increment shows the scene that VisionPilot builds from its own perception, "
                    "beside the speed and the collision warning.",
@@ -437,7 +437,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "DE4SDV does not know what else the display has to show the driver",
                    "while Android in the IVI VM hangs, boots or restarts"):
         assert phrase in problem, phrase
-    question = _doc("part hmiDisplayQuestion : IncrementEngineeringQuestion")
+    question = _doc("item hmiDisplayQuestion : IncrementEngineeringQuestion")
     for phrase in ("the scene that the candidate application perceives, its lane, the path it fits to its lane and "
                    "the objects it detects, together with the speed and the collision warning,",
                    "with the speed and the warning drawn by the high availability renderer of AAOS SDV in an SDV "
@@ -447,7 +447,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "A recording of a display that looks right does not."):
         assert phrase in question, phrase
     assert question.count("?") == 1, "an increment answers one engineering question"
-    decision = _doc("part hmiDisplayDecision : IncrementLifecycleDecision")
+    decision = _doc("item hmiDisplayDecision : IncrementLifecycleDecision")
     for phrase in ("which of its content becomes common to the member products and which derives from a member's "
                    "driving application",
                    "whether the high availability renderer or an app in the IVI VM draws the common content",
@@ -500,13 +500,13 @@ def test_scope_items_are_the_agreed_closed_sets():
     assert _declared("InScopeItem") == set(IN_SCOPE)
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
     for name, statement in IN_SCOPE.items():
-        assert _doc(f"part {name} : InScopeItem") == statement, name
+        assert _doc(f"item {name} : InScopeItem") == statement, name
     for name, statement in OUT_OF_SCOPE.items():
-        assert _doc(f"part {name} : OutOfScopeItem") == statement, name
-    scope_body = braced_body(code, "part hmiDisplayScope : IncrementScope")
+        assert _doc(f"item {name} : OutOfScopeItem") == statement, name
+    scope_body = braced_body(code, "item hmiDisplayScope : IncrementScope")
     assert "InScopeItem" not in scope_body and "OutOfScopeItem" not in scope_body, \
         "scope items are package-level parts: a nested item is not in the scope gate's population"
-    scope = _doc("part hmiDisplayScope : IncrementScope")
+    scope = _doc("item hmiDisplayScope : IncrementScope")
     for phrase in ("What the HMI display of the VisionPilot configuration shows and which renderer draws each element "
                    "of it: the candidate's scene, the vehicle speed and the collision warning,",
                    "with faults of Android in the IVI VM added to them",
@@ -535,11 +535,11 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert _declared("IncrementGap") == set(GAPS)
     for name, phrases in ASSUMPTIONS.items():
         for phrase in phrases:
-            assert phrase in _doc(f"part {name} : IncrementAssumption"), (name, phrase)
+            assert phrase in _doc(f"item {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
-        assert phrase in _doc(f"part {name} : IncrementGap"), name
+        assert phrase in _doc(f"item {name} : IncrementGap"), name
     assert "disposition" not in code, "a gap has no disposition before the baseline decision of phase 11"
-    output = _doc("part gapHmiSceneOutput : IncrementGap")
+    output = _doc("item gapHmiSceneOutput : IncrementGap")
     for phrase in ("At the inspected revision the candidate builds a top-down scene of its lane, its path and its "
                    "detections only inside its own visualization, and only when that visualization is built with it, "
                    "which upstream's build does not do by default.",
@@ -566,34 +566,34 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
         assert phrase in driving_realization, phrase
     assert re.search(r"(?m)^  comment phase8VisualizationRecorderPlaced about ",
                      DRIVING_REALIZATION.read_text(encoding="utf-8"))
-    content = _doc("part gapHmiSceneContent : IncrementGap")
+    content = _doc("item gapHmiSceneContent : IncrementGap")
     for phrase in ("carries a distance and a speed from the candidate's fusion",
                    "labels the closest object with its projected position instead of the fused distance. Such "
                    "estimates are the display's own, which this increment leaves out."):
         assert phrase in content, phrase
     # the gap that the scene's positions rest on is a gap of the driver-assistance increment, not of this one
     assert "(gapCameraImageAndGeometry of the driver-assistance increment)" in content
-    assert re.search(r"(?m)^  part gapCameraImageAndGeometry : IncrementGap\b",
+    assert re.search(r"(?m)^  item gapCameraImageAndGeometry : IncrementGap\b",
                      strip_comments(DRIVING_FRAMING.read_text(encoding="utf-8")))
-    renderer = _doc("part gapHmiRendererCollisionWarning : IncrementGap")
+    renderer = _doc("item gapHmiRendererCollisionWarning : IncrementGap")
     for phrase in ("Its reference code draws a front-collision mark only in a scripted demonstration of a "
                    "driver-assistance scene, whose state it computes from the time alone, and its reference app has "
                    "no sound for a collision warning.",
                    "how their symbols and their sound are designed and reviewed, is open."):
         assert phrase in renderer, phrase
     assert "editable" not in renderer, "the design documents of the reference app are published"
-    integration = _doc("part gapHmiRendererIntegration : IncrementGap")
+    integration = _doc("item gapHmiRendererIntegration : IncrementGap")
     for phrase in ("Its path from the SDV Core VM to the SDV Media VM",
                    "the app in the IVI VM that tells it that Android is alive",
                    "its sound output and the capture of that sound", "are not observed."):
         assert phrase in integration, phrase
-    availability = _doc("part gapHmiWarningAvailability : IncrementGap")
+    availability = _doc("item gapHmiWarningAvailability : IncrementGap")
     assert ("the driver-assistance increment leaves the failure and unavailability signals of the warning out of its "
             "scope") in availability
     # the driver-assistance increment's own out-of-scope item says so
     assert "the failure and unavailability signals" in _doc(
-        "part furtherWarningProvisionsOutOfScope : OutOfScopeItem", DRIVING_FRAMING.read_text(encoding="utf-8"))
-    presentation = _doc("part gapHmiWarningPresentation : IncrementGap")
+        "item furtherWarningProvisionsOutOfScope : OutOfScopeItem", DRIVING_FRAMING.read_text(encoding="utf-8"))
+    presentation = _doc("item gapHmiWarningPresentation : IncrementGap")
     for phrase in ("The driver-assistance increment realizes the collision warning with an app in the IVI VM, a build "
                    "item of its bench, and allots 0.1 s of the 0.2 s from the warning request to each mode to the "
                    "path to that app and 0.1 s to the app.",
@@ -611,7 +611,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     realization = _flat(_doc("part def CollisionWarningPresentationApplication :> DriverWarningPresentation",
                              DRIVING_REALIZATION.read_text(encoding="utf-8")))
     assert "0.1 s is the path's" in realization and "0.1 s is this application's" in realization
-    layout = _doc("part gapHmiMemberGuestLayout : IncrementGap")
+    layout = _doc("item gapHmiMemberGuestLayout : IncrementGap")
     for phrase in ("ADR 0025 gives the S-CORE-integrated member of ADR 0023 a guest partition of two VMs, an SDV Core "
                    "VM and an IVI VM that runs the HMI application,",
                    "is an informational display, not the AEBS driver warning (ASM-MW-024)",
@@ -620,7 +620,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert "a guest partition of two VMs" in _flat(ADR_0025.read_text(encoding="utf-8"))
     assert "It is an informational display, not the AEBS driver warning." in _flat(
         MIDDLEWARE_FRAMING.read_text(encoding="utf-8").replace("*", ""))
-    product_line = _doc("part gapHmiDisplayInProductLine : IncrementGap")
+    product_line = _doc("item gapHmiDisplayInProductLine : IncrementGap")
     for phrase in ("The owner decided on 2026-11-13 that every member product has an HMI display (ADR 0026).",
                    "The governed scope holds the HMI display as common content of every planned member, bound "
                    "during Development, and every member configuration selects the feature hmiDisplay, which "
@@ -635,7 +635,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     for stale in ("an optional feature that requires the AAOS SDV guest", "neither governed member selects it",
                   "takes effect with a revision of the governed scope"):
         assert stale not in product_line, stale
-    standalone = _doc("part gapHmiStandaloneLinuxDisplay : IncrementGap")
+    standalone = _doc("item gapHmiStandaloneLinuxDisplay : IncrementGap")
     for phrase in ("The standalone member selects the HMI display, common content of every member product (ADR 0026).",
                    "It has no AAOS SDV guest, so its display is a Linux-side display, and no such display exists: no "
                    "shared asset implements one, and the standalone member selects a display that has no "
@@ -644,7 +644,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "This increment leaves the Linux-side display out of its scope (hmiStandaloneDisplayOutOfScope), "
                    "and its design is open."):
         assert phrase in standalone, phrase
-    guest = _doc("part gapHmiAAOSIntegratedGuestDisplay : IncrementGap")
+    guest = _doc("item gapHmiAAOSIntegratedGuestDisplay : IncrementGap")
     for phrase in ("The AAOS-integrated member, MW-CONFIG-001, selects the HMI display, which it holds in its AAOS SDV "
                    "guest (ADR 0026).",
                    "Its configured member models a headless guest: its guest middleware is a headless SDV Core "
@@ -656,7 +656,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     # the configured member that models the headless guest names this gap
     assert "(gapHmiAAOSIntegratedGuestDisplay of INC-HMI-001)" in _flat(
         MIDDLEWARE_CONFIGURATION.read_text(encoding="utf-8").replace("*", ""))
-    contact = _doc("part gapHmiUpstreamContact : IncrementGap")
+    contact = _doc("item gapHmiUpstreamContact : IncrementGap")
     for phrase in ("show them a result about their project before it is published",
                    "No upstream contact, endorsement or rights clearance is asserted."):
         assert phrase in contact, phrase
@@ -745,10 +745,10 @@ def test_the_identity_is_declared_once_and_its_subject_is_registered():
 def test_the_package_declares_no_name_that_another_model_package_declares():
     # Two packages may declare the same name, but a lookup by name then finds two elements, and a check that
     # reads a folder by name sees one increment's element as the other's.
-    kinds = r"(?:part def|part|requirement def|requirement|concern def|concern|view def|view|dependency)"
+    kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
     assert len(declared) >= 35, "the population of the check must not be vacuous"
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
@@ -767,7 +767,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
             "7 logical architecture, Phase 8 physical and software realization, Phase 9 variability and configuration "
             "and the first slice of Phase 10 verification and evidence, proposal.**") in _flat(guide)
     quoted = _flat(" ".join(line[1:].strip() for line in guide.splitlines() if line.startswith(">")))
-    assert quoted == _doc("part hmiDisplayQuestion : IncrementEngineeringQuestion"), \
+    assert quoted == _doc("item hmiDisplayQuestion : IncrementEngineeringQuestion"), \
         "the guide quotes the model's engineering question word for word"
     rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
             for line in guide.split("## What the increment judges", 1)[1].split("\n\n", 2)[1].splitlines()]
@@ -829,7 +829,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
 
 
 def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
-    order = re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
+    order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
     assert order == list(OPEN_POINTS) == list(GAPS), "one open point for each gap, in the model's order"
     guide = GUIDE.read_text(encoding="utf-8")
     open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
@@ -838,7 +838,7 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
     for _label, name, body in bullets:
         assert len(body.split()) >= 8, f"{name}: an open point says what is open"
-        assert _flat(body) in _doc(f"part {name} : IncrementGap"), \
+        assert _flat(body) in _doc(f"item {name} : IncrementGap"), \
             f"{name}: the open point is not a passage of the gap's own text"
 
 
@@ -932,7 +932,7 @@ def test_phase_one_frames_one_concern_for_each_question_of_the_scope():
     assert "private import SAF_Viewpoints::*;" in code, "the SAF concern definitions come from the catalogue"
     assert not re.search(r"\b(?:concern|viewpoint) def\b", code), \
         "concern types come from the catalogues, never the slice"
-    assert re.findall(r"\bpart def (\w+)", code) == ["HmiDisplayIncrement", "HmiDisplaySystem"], \
+    assert re.findall(r"\b(?:occurrence|part) def (\w+)", code) == ["HmiDisplayIncrement", "HmiDisplaySystem"], \
         "stakeholder roles come from the kernel, never the slice"
     saf = SAF_FILE.read_text(encoding="utf-8")
     de4sdv = DE4SDV_CATALOGUE.read_text(encoding="utf-8")
@@ -1053,7 +1053,7 @@ def test_the_split_rests_on_android_and_on_the_aebs_status_need_not_on_an_end_of
 
 
 def test_the_phase_one_concerns_claim_no_result_and_name_no_unread_record():
-    names = set(re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem|"
+    names = set(re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem|"
                            r"OutOfScopeItem)\b", _code()))
     for name, (kind, *_rest) in PHASE1_CONCERNS.items():
         doc = _concern_doc(name, kind)

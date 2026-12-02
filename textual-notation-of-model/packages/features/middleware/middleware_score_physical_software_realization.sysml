@@ -37,7 +37,7 @@
  */
 
 package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
@@ -973,7 +973,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
    * Tunnel from the SDV Core VM to the IVI VM.
    */
 
-  part <'ASM-MW-029'> asmFrameAssemblerAndIngressReusedUnchanged : IncrementAssumption {
+  item <'ASM-MW-029'> asmFrameAssemblerAndIngressReusedUnchanged : IncrementAssumption {
     doc /*
      * ASM-MW-029: The frame assembler of INC-AEBS-010 is reused unchanged on
      * the Linux host. Its ingress is reused unchanged in the IVI VM of the
@@ -1004,7 +1004,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     from asmFrameAssemblerAndIngressReusedUnchanged
     to DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::SdvGatewayIngressService;
 
-  part <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption {
+  item <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption {
     doc /*
      * ASM-MW-030: While the layer runs, the system clocks of the Linux host
      * and of the IVI VM of the AAOS SDV guest differ by less than 20 ms.
@@ -1070,7 +1070,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
      */
   }
 
-  part <'ASM-MW-031'> asmOneROS2EnvironmentOnHost : IncrementAssumption {
+  item <'ASM-MW-031'> asmOneROS2EnvironmentOnHost : IncrementAssumption {
     doc /*
      * ASM-MW-031: Every ROS 2 process on the Linux host outside the layer
      * runs in the one ROS 2 environment of adapterAbortConditions. These are
@@ -1102,7 +1102,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     from asmOneROS2EnvironmentOnHost
     to scoreTwoDomainPhysicalSystem::linuxHost::aebsSignalFrameAssembler;
 
-  part <'ASM-MW-032'> asmAAOSSDVPathKeepsOrderAndBytes : IncrementAssumption {
+  item <'ASM-MW-032'> asmAAOSSDVPathKeepsOrderAndBytes : IncrementAssumption {
     doc /*
      * ASM-MW-032: The AAOS SDV elements that the layer refers to deliver the
      * broker's frame topic to the relay in the order of publication. They
@@ -1131,7 +1131,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     from asmAAOSSDVPathKeepsOrderAndBytes
     to scoreTwoDomainPhysicalSystem::integrationLayer::sdvGateway;
 
-  part <'GAP-MW-035'> gapROS2AndSCOREInOneProcessUnproven : IncrementGap {
+  item <'GAP-MW-035'> gapROS2AndSCOREInOneProcessUnproven : IncrementGap {
     doc /*
      * Unproven on the Linux host of the member: that one adapter process
      * builds and runs there. The process links the ROS 2 client library and
@@ -1181,7 +1181,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
-  part <'GAP-MW-036'> gapSCOREGatewayOutsideReleasedBaseline : IncrementGap {
+  item <'GAP-MW-036'> gapSCOREGatewayOutsideReleasedBaseline : IncrementGap {
     doc /*
      * The layer uses the S-CORE SOME/IP gateway (owner decision of
      * 2026-10-22), but the gateway is unreleased and outside every S-CORE
@@ -1229,7 +1229,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-037'> gapInOrderFrameDeliveryNotGuaranteed : IncrementGap {
+  item <'GAP-MW-037'> gapInOrderFrameDeliveryNotGuaranteed : IncrementGap {
     doc /*
      * REQ-MW-014 is not guaranteed by design. In communication 0.5.0 an
      * mw::com skeleton cannot send an update while no sample slot is free:
@@ -1258,7 +1258,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-MW-038'> gapSOMEIPStackOnAAOSGuestUntested : IncrementGap {
+  item <'GAP-MW-038'> gapSOMEIPStackOnAAOSGuestUntested : IncrementGap {
     doc /*
      * DE4SDV has no evidence of record of the AAOS SDV SOME/IP path of this
      * member (ADR 0025). The AOSP citations of this slice refer to the
@@ -1334,7 +1334,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-039'> gapLoLaReturnsStoredSamplesOnSubscription : IncrementGap {
+  item <'GAP-MW-039'> gapLoLaReturnsStoredSamplesOnSubscription : IncrementGap {
     doc /*
      * A new LoLa subscription returns samples that the skeleton sent before
      * it. The subscription starts with a last timestamp of 0. Each read
@@ -1395,7 +1395,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-040'> gapGatewaydOnlyRestartCorruptsPayloads : IncrementGap {
+  item <'GAP-MW-040'> gapGatewaydOnlyRestartCorruptsPayloads : IncrementGap {
     doc /*
      * When gatewayd restarted while someipd kept running, the SOME/IP
      * subscriber could keep getting one event per frame, at the right rate
@@ -1421,7 +1421,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-041'> gapLoLaAbortOnSubscribedProxyDestruction : IncrementGap {
+  item <'GAP-MW-041'> gapLoLaAbortOnSubscribedProxyDestruction : IncrementGap {
     doc /*
      * A LoLa proxy that is destroyed while subscribed aborts its process.
      * The destructor of the subscription state machine is the default one
@@ -1442,7 +1442,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-042'> gapSomeipdKeepsLocalOffers : IncrementGap {
+  item <'GAP-MW-042'> gapSomeipdKeepsLocalOffers : IncrementGap {
     doc /*
      * someipd offers each local service that gatewayd hands it over the IPC
      * binding, once its vsomeip application registers. Nothing but its own
@@ -1471,7 +1471,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-MW-043'> gapGatewayFailureStopsAdapterWithNoRestart : IncrementGap {
+  item <'GAP-MW-043'> gapGatewayFailureStopsAdapterWithNoRestart : IncrementGap {
     doc /*
      * Consequences of the start-order and pair-restart guard rails under the
      * Launch Manager of lifecycle v0.6.1. The owner accepts them (owner
@@ -1510,7 +1510,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-MW-045'> gapPhaseStartDiscardBand : IncrementGap {
+  item <'GAP-MW-045'> gapPhaseStartDiscardBand : IncrementGap {
     doc /*
      * Open: the member has no time synchronization between the Linux host
      * and the AAOS SDV guest. So ASM-MW-030 holds only where the bench keeps
@@ -1552,7 +1552,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-MW-046'> gapHostPortIsolationNotAuthored : IncrementGap {
+  item <'GAP-MW-046'> gapHostPortIsolationNotAuthored : IncrementGap {
     doc /*
      * Open: the host configuration that keeps each guest domain of the layer
      * off the DDS ports of the host and off port 4721 of the frame assembler
@@ -1599,7 +1599,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
   dependency hostPortIsolationGapOnLinuxHost
     from gapHostPortIsolationNotAuthored to scoreTwoDomainPhysicalSystem::linuxHost;
 
-  part <'GAP-MW-047'> gapReferenceStackVsomeipSkewUntested : IncrementGap {
+  item <'GAP-MW-047'> gapReferenceStackVsomeipSkewUntested : IncrementGap {
     doc /*
      * Open: Google's reference stack in the SDV Core VM links the vsomeip
      * 3.1.37.1 of AOSP (METADATA:21-22 of platform/external/sdv/vsomeip:
@@ -1642,7 +1642,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
   dependency referenceStackSkewGapOnSDVCoreVM
     from gapReferenceStackVsomeipSkewUntested to scoreTwoDomainPhysicalSystem::sdvCoreGuest;
 
-  part <'GAP-MW-048'> gapSOMEIPBrokerAndStackNotRestarted : IncrementGap {
+  item <'GAP-MW-048'> gapSOMEIPBrokerAndStackNotRestarted : IncrementGap {
     doc /*
      * Open: nothing restarts the SOME/IP broker or its stack in the SDV Core
      * VM. Both are oneshot services (sdv_core_cf/init.sdv_core_cf.rc:54 and

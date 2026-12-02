@@ -82,7 +82,7 @@ package DE4SDV_MethodConformance {
      eligible types, population policy, and explicit exclusions with
      rationale (frozen baseline Section 6). Contribution set and evaluation
      scope are distinct sets. */
-  part def MethodEvaluationScope {
+  item def MethodEvaluationScope {
     doc /* An evaluation scope binding increment identity and eligible subject types. Contribution set and evaluation scope are distinct sets; membership is a reviewed scope decision, not an inferred impact claim. */
     attribute incrementId : String;
     doc /* Owning increment identifier, e.g. an INC-<SUBJECT>-<SEQ> record identity. */

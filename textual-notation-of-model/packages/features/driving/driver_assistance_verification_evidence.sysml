@@ -80,7 +80,8 @@
  * safety, compliance or certification claim, and no claim about UNECE R152.
  */
 package DE4SDV_DriverAssistanceVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_DriverAssistanceNeedsRequirements::*;
   private import DE4SDV_DriverAssistanceFraming::driverAssistanceVerificationEnvironment;
@@ -892,7 +893,7 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
 
   part driverAssistanceVerificationBench : DriverAssistanceVerificationBench;
 
-  part <'GAP-DRIVING-014'> gapAssistanceVerificationEnvironmentOpen : IncrementGap {
+  item <'GAP-DRIVING-014'> gapAssistanceVerificationEnvironmentOpen : IncrementGap {
     doc /*
      * Recorded: the System 2 test environment ran the cases in the judged
      * session S1, and what of its readiness S1 does not show stays open. Phase
@@ -2284,13 +2285,13 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
   dependency assistanceEnvironmentGapOnVerificationSystem
     from gapAssistanceVerificationEnvironmentOpen to driverAssistanceVerificationSystem;
 
-  requirement def DriverAssistanceClaim :> AssuranceClaim;
+  item def DriverAssistanceClaim :> AssuranceClaim;
 
-  requirement def DriverAssistanceArgument :> AssuranceArgument;
+  item def DriverAssistanceArgument :> AssuranceArgument;
 
-  requirement def DriverAssistanceCounterClaim :> AssuranceCounterClaim;
+  item def DriverAssistanceCounterClaim :> AssuranceCounterClaim;
 
-  requirement vehicleTargetResponseClaim : DriverAssistanceClaim {
+  item vehicleTargetResponseClaim : DriverAssistanceClaim {
     doc /*
      * Answers vehicleTargetResponseConcern. For DRIVING-CONFIG-002 on the
      * bench, in the judged runs of every setting of SC-DRIVING-012 and
@@ -2308,18 +2309,16 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * cites, which their docs state; the claim stands as it was written before
      * any run.
      */
-    subject claimSubject : DriverAssistanceVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs it cites, bound to
        * DRIVING-CONFIG-002 and its receipt; it excludes on-road behavior, the
        * test targets that the source regulation prescribes, and any statement
        * about compliance with UNECE R152.
        */
-    }
   }
 
-  requirement emergencyBrakingIndependenceClaim : DriverAssistanceClaim {
+  item emergencyBrakingIndependenceClaim : DriverAssistanceClaim {
     doc /*
      * Answers emergencyBrakingIndependenceConcern. The emergency braking of the
      * driver-assistance system leaves it in its one driving command, which
@@ -2331,9 +2330,8 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * cases its argument cites, which their docs state; the claim stands as it
      * was written before any run.
      */
-    subject claimSubject : DriverAssistanceVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
+    comment /*
        * The claim requires the records of the runs and the analysis record it
        * cites; it excludes the independence of a protected emergency command
        * path, which the candidate does not realize, any
@@ -2341,10 +2339,9 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
        * the actuation detects, which is the share of the S-CORE path and which
        * no case of this increment verifies.
        */
-    }
   }
 
-  requirement driverWarningSequenceClaim : DriverAssistanceClaim {
+  item driverWarningSequenceClaim : DriverAssistanceClaim {
     doc /*
      * Answers driverWarningSequenceConcern. In each judged run of
      * SC-DRIVING-012 and SC-DRIVING-013 in which the collision with the target
@@ -2357,19 +2354,17 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * cites, which their docs state; the claim stands as it was written before
      * any run.
      */
-    subject claimSubject : DriverAssistanceVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
+    comment /*
        * The claim requires the records of the runs it cites; it excludes the
        * 0.2 s of wall-clock time from the request to each mode of the warning,
        * the share of the S-CORE path and the AAOS SDV, which no case of this
        * slice verifies and the planned review SC-DRIVING-018 observes, and
        * whether a driver perceives the warning.
        */
-    }
   }
 
-  requirement scoreCommandAndWarningPathClaim : DriverAssistanceClaim {
+  item scoreCommandAndWarningPathClaim : DriverAssistanceClaim {
     doc /*
      * Answers scoreCommandAndWarningPathConcern. In each of the fourteen runs
      * of SC-DRIVING-012 to SC-DRIVING-015 every driving command that reaches
@@ -2385,18 +2380,16 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * verdicts of the cases its argument cites, which their docs state; the
      * claim stands as it was written before any run.
      */
-    subject claimSubject : DriverAssistanceVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
+    comment /*
        * The claim requires the communication records of the Eclipse S-CORE path
        * and the records of the runs it cites; it excludes the hand-offs inside
        * the candidate's process and any claim about S-CORE beyond the pinned
        * components.
        */
-    }
   }
 
-  requirement candidateVerdictClaim : DriverAssistanceClaim {
+  item candidateVerdictClaim : DriverAssistanceClaim {
     doc /*
      * Answers candidateVerdictConcern. Each verdict that rests on the fourteen
      * runs of SC-DRIVING-012 to SC-DRIVING-015 is bound to the candidate that
@@ -2414,18 +2407,16 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * claim follows from the verdicts of the cases its argument cites, which
      * their docs state; the claim stands as it was written before any run.
      */
-    subject claimSubject : DriverAssistanceVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
+    comment /*
        * The claim requires the candidate identity records and the retained
        * evidence records of the runs; it excludes a verdict for upstream's
        * revision without the changes, which is a different candidate, and the
        * reproduction of a run's trajectory.
        */
-    }
   }
 
-  requirement vehicleTargetResponseArgument : DriverAssistanceArgument {
+  item vehicleTargetResponseArgument : DriverAssistanceArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-036,
      * VC-DRIVING-037, VC-DRIVING-040, VC-DRIVING-041 and VC-DRIVING-042 verify,
@@ -2433,50 +2424,50 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * cited case has a pass verdict and fails with any fail; an inconclusive or
      * error verdict leaves it open.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement emergencyBrakingIndependenceArgument : DriverAssistanceArgument {
+  item emergencyBrakingIndependenceArgument : DriverAssistanceArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-038 and
      * VC-DRIVING-039 verify, each from the retained record of its runs or of
      * its analysis; the argument holds once every cited case has a pass verdict
      * and fails with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement driverWarningSequenceArgument : DriverAssistanceArgument {
+  item driverWarningSequenceArgument : DriverAssistanceArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-040 and
      * VC-DRIVING-042 verify, each from the retained record of its runs; the
      * argument holds once every cited case has a pass verdict and fails with
      * any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement scoreCommandAndWarningPathArgument : DriverAssistanceArgument {
+  item scoreCommandAndWarningPathArgument : DriverAssistanceArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-038 and
      * VC-DRIVING-043 verify, each from the retained record of its runs; the
      * argument holds once every cited case has a pass verdict and fails with
      * any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement candidateVerdictArgument : DriverAssistanceArgument {
+  item candidateVerdictArgument : DriverAssistanceArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-DRIVING-044
      * verifies, from the retained records of its runs; the argument holds once
      * every cited case has a pass verdict and fails with any fail; an
      * inconclusive or error verdict leaves it open.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimSimulatedConfigurationOnly : DriverAssistanceCounterClaim {
+  item counterClaimSimulatedConfigurationOnly : DriverAssistanceCounterClaim {
     doc /*
      * A verdict holds for the simulated vehicle, its brakes, the road surface
      * and the simulated target only; it must not be read as a statement about a
@@ -2484,10 +2475,10 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * that the source regulation prescribes
      * (asmSimulatedConfigurationStandsIn).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimRenderedCameraImages : DriverAssistanceCounterClaim {
+  item counterClaimRenderedCameraImages : DriverAssistanceCounterClaim {
     doc /*
      * The candidate sees rendered images, not images of the dataset its
      * object-detection network is trained on, and estimates distances through a
@@ -2496,10 +2487,10 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * names gapCameraImageAndGeometry, and a pass says nothing of the candidate
      * on a real camera.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimNoComplianceOrApproval : DriverAssistanceCounterClaim {
+  item counterClaimNoComplianceOrApproval : DriverAssistanceCounterClaim {
     doc /*
      * No on-road, production-readiness, safety-approval, compliance,
      * type-approval or certification claim, and none about UNECE R152: a
@@ -2508,20 +2499,20 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * candidate and its interpretation stay open with their owners
      * (onRoadOperationOutOfScope, gapVehicleTargetCriteria).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimOutsideDeclaredConditions : DriverAssistanceCounterClaim {
+  item counterClaimOutsideDeclaredConditions : DriverAssistanceCounterClaim {
     doc /*
      * The runs of SC-DRIVING-014 and SC-DRIVING-015 lie outside the operating
      * conditions that the candidate's documentation declares; their verdicts
      * are reported apart from those of the runs inside them
      * (gapDeclaredOperatingConditions).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimNoIndependentEmergencyPath : DriverAssistanceCounterClaim {
+  item counterClaimNoIndependentEmergencyPath : DriverAssistanceCounterClaim {
     doc /*
      * The candidate has no emergency function apart from its speed planner, and
      * its braking leaves in the one driving command; a pass of VC-DRIVING-039
@@ -2530,20 +2521,20 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * capability stays with the member decision
      * (gapNoSeparateEmergencyFunction).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimBuildWithUnmergedChanges : DriverAssistanceCounterClaim {
+  item counterClaimBuildWithUnmergedChanges : DriverAssistanceCounterClaim {
     doc /*
      * The verdicts hold for VisionPilot at 014e0e7a with the DE4SDV S-CORE
      * interface and the visualization recorder, changes that upstream has not
      * merged, with the recorder's delay stated in each; they are no verdicts of
      * upstream's revision (gapCandidateBehaviorUnverified).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimWarningModesNotJudgedHere : DriverAssistanceCounterClaim {
+  item counterClaimWarningModesNotJudgedHere : DriverAssistanceCounterClaim {
     doc /*
      * The cases judge the warning request at the boundary and at the AAOS SDV;
      * whether and when the display and the sound give the warning is the
@@ -2551,20 +2542,20 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * further rules on the warning signals and whether a driver perceives the
      * warning are not judged (furtherWarningProvisionsOutOfScope).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimNoMemberProduct : DriverAssistanceCounterClaim {
+  item counterClaimNoMemberProduct : DriverAssistanceCounterClaim {
     doc /*
      * DRIVING-CONFIG-002 is a valid configuration that the governed scope does
      * not admit; a case with a pass verdict makes no member product and amends
      * no scope decision; the member decision follows the evidence
      * (gapCandidateAdmission).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimNoUpstreamEndorsementOrRights : DriverAssistanceCounterClaim {
+  item counterClaimNoUpstreamEndorsementOrRights : DriverAssistanceCounterClaim {
     doc /*
      * No upstream endorsement or rights clearance is asserted: the repository
      * holds no reading of the terms of the network weights and of the data they
@@ -2574,19 +2565,19 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * upstream record (upstream.md, Upstream contact) states what DE4SDV sent
      * to the VisionPilot maintainers.
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimNoTuningToPass : DriverAssistanceCounterClaim {
+  item counterClaimNoTuningToPass : DriverAssistanceCounterClaim {
     doc /*
      * No verdict comes from training the candidate's networks, or from
      * tuning the candidate or a scenario until a case passes: a fail stays a
      * recorded result (candidateTuningOutOfScope).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimReusedBenchNotEvidence : DriverAssistanceCounterClaim {
+  item counterClaimReusedBenchNotEvidence : DriverAssistanceCounterClaim {
     doc /*
      * The bench reuses the Eclipse S-CORE command path, the actuation adapter,
      * the path to the AAOS SDV display and the evaluator structure of
@@ -2594,17 +2585,17 @@ package DE4SDV_DriverAssistanceVerificationEvidence {
      * evidence for this candidate, and each case reads only the records of
      * its own runs (asmBenchReuse).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
-  requirement counterClaimBenchOpenNoVerdict : DriverAssistanceCounterClaim {
+  item counterClaimBenchOpenNoVerdict : DriverAssistanceCounterClaim {
     doc /*
      * No verdict holds beyond the bench of the judged session S1: a verdict
      * holds for the session, the bench commit and the candidate build that its
      * records name, and the readiness items that S1 does not show stay open
      * (GAP-DRIVING-014).
      */
-    subject bench : DriverAssistanceVerificationBench;
+    ref part :>> claimSubject : DriverAssistanceVerificationBench;
   }
 
   dependency claimSupportedByVehicleTargetResponseArgument

@@ -55,7 +55,7 @@
  */
 
 package DE4SDV_MiddlewareSCOREVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_MiddlewareSCORENeedsRequirements::*;
   private import DE4SDV_MiddlewareVerificationEvidence::RetainedMiddlewareEvidence;
@@ -112,7 +112,7 @@ package DE4SDV_MiddlewareSCOREVerificationEvidence {
 
   part scoreMiddlewareVerificationBench : SCOREMiddlewareVerificationBench;
 
-  part <'GAP-MW-044'> gapSCOREVerificationEnvironmentOpen : IncrementGap {
+  item <'GAP-MW-044'> gapSCOREVerificationEnvironmentOpen : IncrementGap {
     doc /*
      * The System 2 test environment of the phase-10 runs has no model element
      * yet. By owner decision of 2026-10-28, the System 2 bench is the GCP VM

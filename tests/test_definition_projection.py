@@ -30,15 +30,16 @@ BOUND_PROGRAM_INPUTS = (
     NATIVE_GROUNDING_MODULE_PATH,
 )
 _MODEL_FILE = (
-    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml"
 )
 #: The governed model files carrying the admitted declarations of the real
-#: manifest (all four participate in the real bound-input set).
+#: manifest (all five participate in the real bound-input set).
 _MODEL_FILES = (
-    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
 )
 
 ADMITTED_ROWS = (

@@ -90,20 +90,21 @@ from .increment_scope import (
 from .method_checks import ALLOCATION_CHECKS, CHECK_MAXIMUM, COMPUTE_NODE_CHECKS, default_claim, method_checks
 from .relation_checks import (
     ALLOCATION_ADMISSION_PREFIX,
+    COMPUTE_NODE,
     LOGICAL_ARCHITECTURE_ANCHOR,
     PHYSICAL_REALIZATION_ANCHOR,
     SOFTWARE_TO_NODE_ASSIGNMENT,
-    VEHICLE_COMPUTE_NODE,
     MethodSideInput,
     allocation_ends,
     allocation_pairs,
+    compute_node_lineage,
     endpoint_in_class,
+    inside_execution_environment,
     kernel_lineage,
     native_allocation_rows,
     performed_system_functions,
     software_to_node_assignments,
     structural_layer_parts,
-    vehicle_compute_node_lineage,
 )
 from .revision_index import MultiplicityError
 
@@ -397,26 +398,33 @@ def _is_kernel_selector(view: ModelView, selector: str, ontology_class: str) -> 
 
 
 def _compute_node_subjects(view: ModelView, increment: IncrementScope) -> list[str]:
-    """Compute-node declarations of the increment: ``PartUsage``s in ``scope_closure`` typed by
-    System 1 ``VehicleComputeNode`` lineage, uninstantiated ``PartDefinition``s in ``scope_closure``
-    specializing it (excluding ``VehicleComputeNode`` itself), plus target compute nodes of
-    ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
-    lineage = vehicle_compute_node_lineage(view)
+    """System 1 compute-node declarations of the increment: ``PartUsage``s in ``scope_closure``
+    typed by ``ComputeNode`` lineage (excluding hosts owned inside an ``ExecutionEnvironment``
+    definition or usage), uninstantiated ``PartDefinition``s in ``scope_closure`` specializing it
+    (excluding library definitions in ``DE4SDV_ExecutionEnvironments``), plus target compute nodes
+    of ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
+    lineage = compute_node_lineage(view)
     excluded_roots: set[str] = set()
+    library_pkg: str | None = None
     try:
-        excluded_roots.add(view.library_element(VEHICLE_COMPUTE_NODE))
+        root_id = view.library_element(COMPUTE_NODE)
+        excluded_roots.add(root_id)
+        library_pkg = view.top_package(root_id)
     except IdentityNotFoundError:
         pass
     closure = scope_closure(view, increment)
     inside = set(closure)
     usages = [element for element in closure
               if str(view.element(element).get("@type")) != "PartDefinition"
-              and view.index.typed_by(element) & lineage]
+              and view.index.typed_by(element) & lineage
+              and not inside_execution_environment(view, element)]
     instantiated_defs = {t for usage in usages for t in view.index.typed_by(usage)}
     uninstantiated_defs = [
         element for element in closure
         if str(view.element(element).get("@type")) == "PartDefinition"
         and element in lineage and element not in excluded_roots
+        and (library_pkg is None or view.top_package(element) != library_pkg)
+        and not inside_execution_environment(view, element)
         and element not in instantiated_defs
     ]
     found = [*usages, *uninstantiated_defs]
@@ -424,7 +432,9 @@ def _compute_node_subjects(view: ModelView, increment: IncrementScope) -> list[s
         if problem or len(ends) != 2 or allocation not in inside:
             continue
         target = ends[1]
-        if target not in found and view.index.typed_by(target) & lineage:
+        if (target not in found
+                and view.index.typed_by(target) & lineage
+                and not inside_execution_environment(view, target)):
             found.append(target)
     return list(ordered(view, found))
 
@@ -457,12 +467,12 @@ def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> t
     diagnostics: list[str] = []
     if spec.predicate in COMPUTE_NODE_CHECKS:
         try:
-            view.library_element(VEHICLE_COMPUTE_NODE)
+            view.library_element(COMPUTE_NODE)
         except IdentityNotFoundError as error:
             raise me.SubjectResolutionError(
                 me.INPUT_UNAVAILABLE,
-                diagnostics=(f"method side: no validated library binding for {VEHICLE_COMPUTE_NODE}: {error}",),
-                missing=(f"library-binding:{VEHICLE_COMPUTE_NODE}",),
+                diagnostics=(f"method side: no validated library binding for {COMPUTE_NODE}: {error}",),
+                missing=(f"library-binding:{COMPUTE_NODE}",),
             )
         try:
             view.kernel_element(SOFTWARE_TO_NODE_ASSIGNMENT)
@@ -475,7 +485,7 @@ def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> t
     selector = spec.subject_selector
     is_compute_node = selector == STRUCTURAL_COMPUTE_NODE or (
         not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX))
-        and _is_library_selector(view, selector, VEHICLE_COMPUTE_NODE)
+        and _is_library_selector(view, selector, COMPUTE_NODE)
     )
     if is_compute_node:
         try:
@@ -556,7 +566,7 @@ def phase_contents(view: ModelView, increment: IncrementScope) -> tuple[Mapping[
                 if not framing and (
                     selector == STRUCTURAL_COMPUTE_NODE
                     or (not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX))
-                        and _is_library_selector(view, selector, VEHICLE_COMPUTE_NODE))
+                        and _is_library_selector(view, selector, COMPUTE_NODE))
                 ):
                     subjects = _compute_node_subjects(view, increment)
                 elif not framing and selector in STRUCTURAL_ARCHITECTURE_ROLES:
@@ -621,10 +631,10 @@ def workflow_of(view: ModelView, charter: str) -> tuple[str | None, str]:
 
 
 def _all_charters(view: ModelView) -> list[str]:
-    """Every charter declaration of the revision: an IncrementTraceObligations-lineage part usage
+    """Every charter declaration of the revision: an IncrementTraceObligations-lineage item usage
     declared in a package (never, for example, a step's ``charter`` parameter)."""
     found: list[str] = []
-    for candidate in view.index.elements_of_type("PartUsage"):
+    for candidate in view.index.elements_of_type("ItemUsage"):
         if str(view.element(view.index.owner_of(candidate)).get("@type")) not in ("Package", "LibraryPackage"):
             continue
         try:
@@ -870,7 +880,7 @@ def _check(view: ModelView, metadata: str, step_name: str, phase: str, parameter
         scope = "increment package"
     elif architecture:
         scope = ARCHITECTURE_SCOPE_LABEL
-    elif selector == STRUCTURAL_COMPUTE_NODE or (types and _is_library_selector(view, types[0], VEHICLE_COMPUTE_NODE)):
+    elif selector == STRUCTURAL_COMPUTE_NODE or (types and _is_library_selector(view, types[0], COMPUTE_NODE)):
         scope = COMPUTE_NODE_SCOPE_LABEL
     elif types and _is_kernel_selector(view, types[0], SOFTWARE_TO_NODE_ASSIGNMENT):
         scope = NODE_ASSIGNMENT_SCOPE_LABEL

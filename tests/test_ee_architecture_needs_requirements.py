@@ -338,11 +338,11 @@ def _statement(body: str) -> str:
 
 
 def _plans() -> dict[str, str]:
-    return dict(re.findall(r"\bpart\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
+    return dict(re.findall(r"\boccurrence\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
 
 
 def _plan_doc(short: str) -> str:
-    body = braced_body(_raw(), f"part <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
+    body = braced_body(_raw(), f"occurrence <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
     match = re.search(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
     assert match, f"{short} has no doc"
     return _flat(match.group(1))
@@ -571,7 +571,7 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
 
 def test_the_charter_lists_the_needs_package():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))

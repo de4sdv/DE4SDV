@@ -8,7 +8,7 @@
       "for_concept": "AcceptanceCriterion",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "owner": "requirement def AcceptanceCriterion",
         "api_metaclass": "RequirementDefinition"
       },
@@ -19,11 +19,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#ArchitectureDecisionRecord",
       "for_concept": "ArchitectureDecisionRecord",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "part def ArchitectureDecisionRecord",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "owner": "item def ArchitectureDecisionRecord",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)"
@@ -34,8 +34,8 @@
       "for_concept": "ArchitectureElement",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -60,8 +60,8 @@
       "for_concept": "AssuranceClaim",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -71,11 +71,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#Baseline",
       "for_concept": "Baseline",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-        "owner": "part def DE4SDVEvidenceBaseline",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "owner": "item def DE4SDVEvidenceBaseline",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)"
@@ -159,8 +159,8 @@
       "for_concept": "EvidenceArtifact",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -177,7 +177,7 @@
       "for_concept": "EvidenceContract",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "owner": "requirement def EvidenceContract",
         "api_metaclass": "RequirementDefinition"
       },
@@ -190,8 +190,8 @@
       "for_concept": "EvidenceStatus",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -230,8 +230,8 @@
       "for_concept": "Function",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -241,11 +241,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#IncrementBaselineDecision",
       "for_concept": "IncrementBaselineDecision",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "part def IncrementBaselineDecision",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "owner": "item def IncrementBaselineDecision",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
@@ -267,11 +267,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#IncrementTraceObligations",
       "for_concept": "IncrementTraceObligations",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml",
-        "owner": "part def IncrementTraceObligations",
-        "api_metaclass": "PartDefinition"
+        "owner": "item def IncrementTraceObligations",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
@@ -282,8 +282,8 @@
       "for_concept": "Interface",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -295,7 +295,7 @@
       "for_concept": "LifecycleDisposition",
       "representation_class": "enumeration-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
         "owner": "enum def LifecycleDisposition",
         "api_metaclass": "EnumerationDefinition"
       },
@@ -321,8 +321,8 @@
       "for_concept": "LogicalElement",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -332,11 +332,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#MethodEvaluationScope",
       "for_concept": "MethodEvaluationScope",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
-        "owner": "part def MethodEvaluationScope",
-        "api_metaclass": "PartDefinition"
+        "owner": "item def MethodEvaluationScope",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
@@ -360,8 +360,8 @@
       "for_concept": "PhysicalElement",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -425,11 +425,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#RegulatorySource",
       "for_concept": "RegulatorySource",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "part def ControlledRegulatorySource",
-        "api_metaclass": "PartDefinition"
+        "owner": "item def ControlledRegulatorySource",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
@@ -530,11 +530,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#ValidationPlanningScenario",
       "for_concept": "ValidationPlanningScenario",
-      "representation_class": "part-definition",
+      "representation_class": "occurrence-definition",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "part def ValidationPlanningScenario",
-        "api_metaclass": "PartDefinition"
+        "owner": "occurrence def ValidationPlanningScenario",
+        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
@@ -608,8 +608,8 @@
       "for_concept": "capturedInBaseline",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-        "owner": "package DE4SDV_OperationalContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "owner": "package DE4SDV_IncrementGovernance",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -640,12 +640,12 @@
       "for_concept": "constrainedBy",
       "representation_class": "successor-retirement-record",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "PartUsage"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+        "owner": "package DE4SDV_TraceContractData",
+        "api_metaclass": "ItemUsage"
       },
       "witness_forms": [
-        "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord"
+        "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord"
       ],
       "retired_resolution": {
         "successor": "hasRegulatorySource",
@@ -658,12 +658,12 @@
       "for_concept": "deployedTo",
       "representation_class": "successor-retirement-record",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "PartUsage"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+        "owner": "package DE4SDV_TraceContractData",
+        "api_metaclass": "ItemUsage"
       },
       "witness_forms": [
-        "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord"
+        "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord"
       ],
       "retired_resolution": {
         "successor": "allocatedTo",
@@ -676,8 +676,8 @@
       "for_concept": "hasAcceptanceCriterion",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -689,8 +689,8 @@
       "for_concept": "hasEvidence",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -711,8 +711,8 @@
       "for_concept": "hasEvidenceStatus",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -737,7 +737,7 @@
           "mechanism": "typed-connection",
           "carrier": "connection def RegulatorySourceAssociation",
           "source_usage": "RequirementUsage",
-          "target_usage": "PartUsage"
+          "target_usage": "ItemUsage"
         }
       ]
     },
@@ -746,8 +746,8 @@
       "for_concept": "hasRelevantEvidenceContract",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -785,7 +785,7 @@
           "mechanism": "typed-connection",
           "carrier": "connection def ValidationPlanningAssociation",
           "source_usage": "RequirementUsage",
-          "target_usage": "PartUsage"
+          "target_usage": "OccurrenceUsage"
         }
       ]
     },
@@ -807,12 +807,12 @@
       "for_concept": "realizedBy",
       "representation_class": "successor-retirement-record",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "PartUsage"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+        "owner": "package DE4SDV_TraceContractData",
+        "api_metaclass": "ItemUsage"
       },
       "witness_forms": [
-        "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord"
+        "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord"
       ],
       "retired_resolution": {
         "successor": "allocatedTo",
@@ -879,8 +879,8 @@
       "for_concept": "specifiesFunction",
       "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+        "owner": "package DE4SDV_RequirementsKernel",
         "api_metaclass": "Documentation"
       },
       "witness_forms": [
@@ -909,8 +909,8 @@
       "for_concept": "supportedByEvidence",
       "representation_class": "vocabulary-role-comment",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "owner": "package DE4SDV_MethodContext",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+        "owner": "package DE4SDV_AssuranceVocabulary",
         "api_metaclass": "Comment"
       },
       "witness_forms": [
@@ -922,12 +922,12 @@
       "for_concept": "validatedBy",
       "representation_class": "successor-retirement-record",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "PartUsage"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+        "owner": "package DE4SDV_TraceContractData",
+        "api_metaclass": "ItemUsage"
       },
       "witness_forms": [
-        "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord"
+        "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord"
       ],
       "retired_resolution": {
         "successor": "hasValidationScenario",
@@ -940,12 +940,12 @@
       "for_concept": "validatesFitnessForUse",
       "representation_class": "successor-retirement-record",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "PartUsage"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+        "owner": "package DE4SDV_TraceContractData",
+        "api_metaclass": "ItemUsage"
       },
       "witness_forms": [
-        "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord"
+        "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord"
       ],
       "retired_resolution": {
         "successor": "hasValidationScenario",

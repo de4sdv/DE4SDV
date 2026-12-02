@@ -45,7 +45,9 @@ textual-notation-of-model/packages/methods/de4sdv/
 | Package | Purpose | Source relationship |
 |---|---|---|
 | `DE4SDV_SYSMODAdapter` | Defines the sole upstream import boundary and selected DE4SDV-owned seams. | Exact package dependency; no vendored source. |
-| `DE4SDV_MethodContext` | Defines `ProblemStatement`, requirement-candidate lifecycle types, and `SystemContext` for increment anchoring. It intentionally avoids a generic `ProjectContext` layer. | DE4SDV-owned adaptation; no upstream specialization yet. |
+| `DE4SDV_IncrementGovernance` | Defines increment episodes, framing items, lifecycle decisions, gaps, ADRs, `SystemLayer` tags, and `DE4SDVEvidenceBaseline`. | DE4SDV-owned governance kernel. |
+| `DE4SDV_RequirementsKernel` | Defines `ProblemStatement`, stakeholder needs, requirement candidates, evidence contracts, and regulatory constraints. | DE4SDV-owned adaptation specializing `DE4SDV_SYSMODAdapter`. |
+| `DE4SDV_AssuranceVocabulary` | Defines `AssuranceClaim`, `AssuranceArgument`, and `AssuranceCounterClaim` items outside the requirement lineage. | DE4SDV-owned assurance vocabulary. |
 | `DE4SDV_Stakeholders` | Defines reusable stakeholder role part definitions and lightweight risk/effort/category metadata. | DE4SDV-owned roles; a later pilot may specialize the adapter seam. |
 | `DE4SDV_MethodViewpoints` | Defines DE4SDV-specific governance concerns and viewpoints with no SAF equivalent. | DE4SDV-owned; SAF definitions remain in `SAF_Viewpoints`. |
 | `DE4SDV_MethodProcess` | Models the 12-phase increment sequence, SAF domain assignment, trace chain, and recurring controls. | DE4SDV-owned process; not replaced or reordered by the package. |
@@ -82,7 +84,7 @@ Example:
 
 ```text
 SYSMOD problem-statement pattern
-  -> DE4SDV_MethodContext::ProblemStatement
+  -> DE4SDV_RequirementsKernel::ProblemStatement
   -> AEBS needs/requirements system context
 ```
 

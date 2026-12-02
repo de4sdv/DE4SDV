@@ -147,8 +147,8 @@ def test_catches_exclusion_with_empty_reason():
 def test_catches_projection_and_exclusion_overlap():
     document = _manifest()
     document["declarations"].setdefault(
-        GOVERNED_DIR + "/de4sdv_method_context.sysml", {}
-    )["part def EngineeringIncrement"] = "double bookkeeping"
+        GOVERNED_DIR + "/de4sdv_increment_governance.sysml", {}
+    )["occurrence def EngineeringIncrement"] = "double bookkeeping"
     errors = _accounting_errors(_report_with_manifest(document))
     assert any("EngineeringIncrement" in e and "is both projected" in e
                and "listed as kernel-internal" in e for e in errors), errors

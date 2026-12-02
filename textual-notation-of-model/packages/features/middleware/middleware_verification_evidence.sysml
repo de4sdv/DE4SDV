@@ -14,7 +14,9 @@
  */
 
 package DE4SDV_MiddlewareVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -29,7 +31,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part incMW010 : FeatureIncrement {
+  occurrence incMW010 : FeatureIncrement {
     doc /* INC-MW-010: middleware verification, validation, and evidence. */
   }
 
@@ -202,23 +204,26 @@ package DE4SDV_MiddlewareVerificationEvidence {
     }
   }
 
-  part boundedAAOSBootBaseline010 : InspectedExecutionEnvironmentEvidence {
+  item boundedAAOSBootBaseline010 : ExecutionEnvironmentEvidenceArtifact {
     doc /*
      * implementation/aaos-sdv-reference-interop-bench/evidence/
      * aaos-cuttlefish-cloud-proof.yaml. This is bounded x86_64 AOSP build and
      * Cuttlefish boot evidence; it is not provider, transport, ROS 2, Autoware,
      * lifecycle, update, fault, or vehicle interoperability evidence.
      */
+    attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+    attribute :>> method = ExecutionEnvironmentEvidenceMethod::inspected;
   }
 
-  part contractAndRehearsalEvidence010 : ExecutionEnvironmentEvidenceArtifact {
+  item contractAndRehearsalEvidence010 : ExecutionEnvironmentEvidenceArtifact {
     doc /*
      * Existing reference-contract and provider-neutral adapter tests support
      * contract and conversion claims only. They are not target-runtime proof.
      */
+    attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
   }
 
-  part plannedTargetRuntimeEvidence010 : PlannedExecutionEnvironmentEvidence {
+  item plannedTargetRuntimeEvidence010 : ExecutionEnvironmentEvidenceArtifact {
     doc /*
      * Planned evidence for provider binding, deployment, discovery, transport,
      * ROS 2 publication, independent Autoware observation, and lifecycle/fault
@@ -226,6 +231,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
      * plan is now retained as runtimeCampaignEvidence011; the adapter-chain
      * and lifecycle/update subset remains planned.
      */
+    attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::planned;
   }
 
   part runtimeCampaignEvidence011 : RetainedMiddlewareEvidence {
@@ -304,7 +310,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
     attribute :>> claimBoundary = "Provider-loss degraded/restored disposition only; not complete lifecycle ordering, update/OTA, reverse-path, safety, or certification evidence.";
   }
 
-  part boundedBaselineDecision010 : IncrementLifecycleDecision {
+  item boundedBaselineDecision010 : IncrementLifecycleDecision {
     doc /*
      * BL-MW-010-P12. The baseline decision accepts the bounded forward Vehicle.Speed chain,
      * direct adapter path, independent ROS 2 observation, one real Autoware
@@ -320,7 +326,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
      */
   }
 
-  part successorIncrementDecision010 : IncrementLifecycleDecision {
+  item successorIncrementDecision010 : IncrementLifecycleDecision {
     doc /*
      * Any stakeholder-visible Autoware-to-AAOS visualization and any reverse
      * transport used by it shall be framed as a separate capability increment.
@@ -630,16 +636,13 @@ package DE4SDV_MiddlewareVerificationEvidence {
    * never upgrades a verdict to pass.
    */
 
-  requirement def MiddlewareClaim
-    :> RequirementCandidate;
+  item def MiddlewareClaim :> AssuranceClaim;
 
-  requirement def MiddlewareAssuranceArgument
-    :> RequirementCandidate;
+  item def MiddlewareAssuranceArgument :> AssuranceArgument;
 
-  requirement def MiddlewareCounterClaim
-    :> RequirementCandidate;
+  item def MiddlewareCounterClaim :> AssuranceCounterClaim;
 
-  requirement mw010ReferenceContractClaim : MiddlewareClaim {
+  item mw010ReferenceContractClaim : MiddlewareClaim {
     doc /*
      * CLM-MW-010-01: for MW-CONFIG-001 on the retained two-VM execution
      * environment, the forward Vehicle.Speed slice was observed from the AAOS
@@ -648,66 +651,64 @@ package DE4SDV_MiddlewareVerificationEvidence {
      * envelopes were rejected and provider loss/restoration produced explicit
      * degraded/restored health dispositions.
      */
-    subject claimSubject : MiddlewareIntegrationVandVBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
+    comment /*
        * The claim requires retained E-MW-011 through E-MW-014 evidence bound to
        * the configured member, exact contracts, execution environment, and
        * observer identities. It excludes complete lifecycle ordering,
        * update/OTA, reverse-path, production, full-stack Autoware, safety, and
        * certification claims.
        */
-    }
   }
 
-  requirement signalTranslationArgument010 : MiddlewareAssuranceArgument {
+  item signalTranslationArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-01: argues that AC-MW-010-01 (bounded signal translation semantics) is satisfied within the accepted claim boundary. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement lifecycleCoordinationArgument010 : MiddlewareAssuranceArgument {
+  item lifecycleCoordinationArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-02: records the AC-MW-010-02 verification branch; complete lifecycle transition ordering is deferred and does not support the accepted claim. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement healthForwardingArgument010 : MiddlewareAssuranceArgument {
+  item healthForwardingArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-03: argues that AC-MW-010-03 (provider-loss health disposition without relabeling) is satisfied within the accepted claim boundary. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement vehicleStartupArgument010 : MiddlewareAssuranceArgument {
+  item vehicleStartupArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-04: argues that AC-MW-010-04 (bounded provider, registration, and discovery startup observations) is satisfied within the accepted claim boundary. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement updateCoordinationArgument010 : MiddlewareAssuranceArgument {
+  item updateCoordinationArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-05: records the AC-MW-010-05 verification branch; update/OTA contract preservation is deferred and does not support the accepted claim. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement faultDetectionArgument010 : MiddlewareAssuranceArgument {
+  item faultDetectionArgument010 : MiddlewareAssuranceArgument {
     doc /* AGT-MW-010-06: argues that AC-MW-010-06 (invalid-envelope rejection) is satisfied within the accepted claim boundary. */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement counterClaim010ProviderBinding : MiddlewareCounterClaim {
+  item counterClaim010ProviderBinding : MiddlewareCounterClaim {
     doc /* CCM-MW-010-01: bounds the claim for GAP-MW-025 scope (production adapter-chain provider binding; campaign-chain provider observed by E-MW-011). */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement counterClaim010CrossDomainTransport : MiddlewareCounterClaim {
+  item counterClaim010CrossDomainTransport : MiddlewareCounterClaim {
     doc /* CCM-MW-010-02: bounds the claim for GAP-MW-026 scope (production adapter-chain Android/KVM-to-Linux/ROS 2 transport; campaign-chain transport observed by E-MW-011). */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement counterClaim010IndependentObservation : MiddlewareCounterClaim {
+  item counterClaim010IndependentObservation : MiddlewareCounterClaim {
     doc /* CCM-MW-010-03: bounds the claim for GAP-MW-027 scope (full Autoware stack provenance; real consumer node observed by E-MW-013). */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
-  requirement counterClaim010LifecycleUpdateFault : MiddlewareCounterClaim {
+  item counterClaim010LifecycleUpdateFault : MiddlewareCounterClaim {
     doc /* CCM-MW-010-04: bounds the claim for GAP-MW-028 scope (lifecycle, update/OTA, reverse path; fault rejection observed by E-MW-011 gate 7, health disposition observed by E-MW-014). */
-    subject bench : MiddlewareIntegrationVandVBench;
+    ref part :>> claimSubject : MiddlewareIntegrationVandVBench;
   }
 
   dependency claimSupportedBySignalArgument

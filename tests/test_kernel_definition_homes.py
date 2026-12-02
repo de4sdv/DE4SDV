@@ -11,7 +11,7 @@ from model_contract_fixtures import (model_contract,
 
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
-CONTEXT = KERNEL + "de4sdv_method_context.sysml"
+REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
 MIDDLEWARE = "textual-notation-of-model/packages/features/middleware/middleware_verification_evidence.sysml"
 AEBS = "textual-notation-of-model/packages/features/aebs/"
 # D4 population (owner decision 2026-10-06): exactly these eight AEBS definitions.
@@ -28,11 +28,11 @@ AEBS_EVIDENCE_CONTRACTS = {
 
 
 def test_acceptance_criterion_has_kernel_home_and_middleware_specialization():
-    text = (ROOT / CONTEXT).read_text()
+    text = (ROOT / REQUIREMENTS_KERNEL).read_text()
     block, bodyless = declaration_block(text, "requirement def AcceptanceCriterion")
     assert block and not bodyless, "D2 requires a kernel requirement definition"
     assert model_contract().classes["AcceptanceCriterion"]["kernel"] == {
-        "file": CONTEXT, "declaration": "requirement def AcceptanceCriterion"
+        "file": REQUIREMENTS_KERNEL, "declaration": "requirement def AcceptanceCriterion"
     }
     # This cleanup retires copied-definition equality, not ownership or requirement typing.
     assert owned_definition_documentation(text, "requirement def AcceptanceCriterion").strip()
@@ -43,11 +43,11 @@ def test_acceptance_criterion_has_kernel_home_and_middleware_specialization():
 
 
 def test_evidence_contract_is_a_planning_requirement_and_slices_are_typed():
-    text = (ROOT / CONTEXT).read_text()
+    text = (ROOT / REQUIREMENTS_KERNEL).read_text()
     block, bodyless = declaration_block(text, "requirement def EvidenceContract")
     assert block and not bodyless, "D4 requires a kernel requirement definition"
     assert model_contract().classes["EvidenceContract"]["kernel"] == {
-        "file": CONTEXT, "declaration": "requirement def EvidenceContract"
+        "file": REQUIREMENTS_KERNEL, "declaration": "requirement def EvidenceContract"
     }
     # This cleanup retires copied-definition equality, not ownership or requirement typing.
     assert owned_definition_documentation(text, "requirement def EvidenceContract").strip()
@@ -56,7 +56,7 @@ def test_evidence_contract_is_a_planning_requirement_and_slices_are_typed():
         header = re.search(r"requirement\s+def\s+" + declaration + r"\s*:>\s*([^;{]+)", source)
         assert header and "EvidenceContract" in {s.strip() for s in header[1].split(",")}, declaration
         # Direct import of the owning kernel member (accepted form), no name borrowing.
-        assert re.search(r"private\s+import\s+DE4SDV_MethodContext::(?:EvidenceContract|\*)\s*;", source), path
+        assert re.search(r"private\s+import\s+DE4SDV_RequirementsKernel::(?:EvidenceContract|\*)\s*;", source), path
     # Owner decision 2026-10-06: the middleware acceptance criterion is an
     # AcceptanceCriterion only, never an evidence contract.
     source = re.sub(r"/\*.*?\*/|//[^\n]*", "", (ROOT / MIDDLEWARE).read_text(), flags=re.S)
@@ -65,14 +65,14 @@ def test_evidence_contract_is_a_planning_requirement_and_slices_are_typed():
     assert "AcceptanceCriterion" in {s.strip() for s in header[1].split(",")}
     # Claims/arguments/counterclaims do not become evidence contracts by name.
     for declaration in ("MiddlewareClaim", "MiddlewareAssuranceArgument", "MiddlewareCounterClaim"):
-        header = re.search(r"requirement\s+def\s+" + declaration + r"\s*:>\s*([^;{]+)", source)
+        header = re.search(r"item\s+def\s+" + declaration + r"\s*:>\s*([^;{]+)", source)
         assert header and "EvidenceContract" not in {s.strip() for s in header[1].split(",")}
 
 
 def test_evaluation_scope_has_no_unused_exclusion_record_definition():
     path = KERNEL + "de4sdv_method_conformance.sysml"
     text = (ROOT / path).read_text()
-    block, _ = declaration_block(text, "part def MethodEvaluationScope")
+    block, _ = declaration_block(text, "item def MethodEvaluationScope")
     active = re.sub(r"/\*.*?\*/|//[^\n]*", "", block, flags=re.S)
     assert "MethodEvaluationExclusion" not in active
     assert "item def MethodEvaluationExclusion" not in text
@@ -416,9 +416,9 @@ def test_evidence_contract_usage_population_is_exactly_the_slice_usages():
                     allowed.add(match.start(1))
                     if match[2]:
                         allowed.add(match.start(2) + len(match[2]) - len(match[2].split("::")[-1]))
-            for match in re.finditer(r"\bprivate\s+import\s+DE4SDV_MethodContext::(EvidenceContract)\s*;", source):
+            for match in re.finditer(r"\bprivate\s+import\s+DE4SDV_RequirementsKernel::(EvidenceContract)\s*;", source):
                 allowed.add(match.start(1))
-            if rel == CONTEXT:
+            if rel == REQUIREMENTS_KERNEL:
                 for match in re.finditer(r"\bcomment\s+hasRelevantEvidenceContractVocabularyRole\s+about\s+(EvidenceContract)\b", source):
                     allowed.add(match.start(1))
             for match in token.finditer(source):
@@ -438,7 +438,7 @@ def test_has_relevant_evidence_contract_discriminator_is_model_resident_vocabula
     """hasRelevantEvidenceContract is discriminated by EvidenceContract type
     lineage, stated in the kernel as vocabulary; the runtime mapping is not
     changed by this documentation."""
-    text = (ROOT / CONTEXT).read_text()
+    text = (ROOT / REQUIREMENTS_KERNEL).read_text()
     match = re.search(
         r"comment\s+hasRelevantEvidenceContractVocabularyRole\s+about\s+EvidenceContract\s*/\*(.*?)\*/", text, re.S)
     assert match, "discriminator vocabulary role must annotate the kernel EvidenceContract"
@@ -456,8 +456,8 @@ def test_named_docs_do_not_borrow_nested_or_comment_only_homes():
 
 
 def test_architecture_umbrellas_document_native_kinds_without_parallel_taxonomy():
-    text = (ROOT / CONTEXT).read_text()
-    docs = dict(_direct_documentation(text[text.index("package DE4SDV_MethodContext"):]))
+    text = (ROOT / REQUIREMENTS_KERNEL).read_text()
+    docs = dict(_direct_documentation(text[text.index("package DE4SDV_RequirementsKernel"):]))
     for name in ("ArchitectureElement", "Function", "LogicalElement", "PhysicalElement"):
         # Documentation names must not equal any model/library name: licensed
         # Syside resolves a same-named Documentation before an imported type.

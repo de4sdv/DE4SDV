@@ -337,18 +337,17 @@ Seven functions break the driving system down, in the order of one step:
   stop for observation.
 
 They are leaf actions of the functional flow
-`ClosedLoopDrivingFunctionalFlow`. The flow takes the camera images, the
-ego-motion state and the route of Phase 2 in, and gives the commands to the
-actuation and the operational state to the state observer. Inside, the
-functions exchange the checkpoint inputs, the input condition, the plan, the
-mode, the run record and, since the amendment of 2026-11-06, the actuation
-state: what the actuation applied with its time, or that its own stop is in
-force, since when and why. It goes from `applyCommands` to `publishState`
-and nowhere else, so the stop the actuation decides (REQ-DRIVING-028) is
-published with its cause (REQ-DRIVING-029) like the stop the supervision
-decides. Before the amendment the publisher saw the supervision's mode only;
-Phase 8 found the hole as GAP-DRIVING-005, and the owner decided to amend
-rather than to narrow REQ-DRIVING-029.
+`ClosedLoopDrivingFunctionalFlow`. The flow takes the camera images, ego-motion
+state, and route of Phase 2 in. It sends commands to actuation and operational
+state to the state observer. Inside, the functions exchange checkpoint inputs,
+input condition, plan, mode, and run record. Since the 2026-11-06 amendment,
+they also exchange actuation state: what actuation applied and when, or whether
+its stop holds and why. That item flows only from `applyCommands` to
+`publishState`. This publishes actuation stops (REQ-DRIVING-028) with their
+cause (REQ-DRIVING-029), matching supervision stops. Before the amendment, the
+publisher saw only the supervision mode. Phase 8 found the hole as
+GAP-DRIVING-005, so the owner amended the model instead of narrowing
+REQ-DRIVING-029.
 
 The boundary items say what the sensing gives the system, with no vehicle
 signal specification: a `CameraImageInput` is one image per position, the

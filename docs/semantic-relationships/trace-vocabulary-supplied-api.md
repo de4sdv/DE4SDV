@@ -8,7 +8,7 @@ it is part of the model-authority runtime (the only semantic authority).
 ## Model-backed scope
 
 System 1 functions are plain leaf actions performed or owned by the system of
-interest; logical elements are leaf composite parts beneath a
+interest. Logical elements are leaf composite parts beneath a
 `#LogicalArchitecture` root (ADR 0028). Seven native requirement-to-function
 allocations target the **same** `DE4SDV_AEBSLogicalArchitecture::functionalFlow`
 occurrence that the ten function-to-logical allocations use. Existing
@@ -36,19 +36,19 @@ remain required for every authored model claim.
 
 The model-built kernel contract retains the predecessor native `Function`, `LogicalElement`,
 `PhysicalElement` and `ValidationScenario` categories. `ValidationScenario` stays
-lineage-pinned (`ValidationPlanningScenario`), while `LogicalElement` and
-`PhysicalElement` bind their root-only architectural layer anchor metadata
-definitions (`LogicalArchitecture`, `PhysicalRealization`), and `Function`
-resolves structurally from system-performed actions (`de4sdv.relationship-successor/v2`).
+lineage-pinned (`ValidationPlanningScenario`). `LogicalElement` and
+`PhysicalElement` bind root-only layer anchor metadata definitions
+(`LogicalArchitecture`, `PhysicalRealization`). `Function` resolves structurally
+from system-performed actions (`de4sdv.relationship-successor/v2`).
 Two typed association definitions are separately mapped for
 ingestion. Construction-only records and native-allocation end-pair descriptors
 remain reasoned kernel exclusions; they are not extra predicates or native facts.
 Normal licensed ingestion validates those mappings using serializer source-document
 provenance and persists `kernel_bindings` with source file, declaration and API UUID.
 
-At successor construction, each pinned profile slot is pinned
-from the model-built contract's kernel mapping: the class's own `file` + `declaration`,
-or its unique file-mapped specialization or anchor pin (for example,
+At successor construction, each pinned profile slot reads from the model-built
+contract's kernel mapping. Each slot uses its own `file` and `declaration`, or
+its unique file-mapped specialization or anchor pin (for example,
 `LogicalArchitecture`, `PhysicalRealization`, or `ValidationPlanningScenario`).
 The SysML model carries no file-path records.
 `route_successor_bindings` then matches each profile slot's

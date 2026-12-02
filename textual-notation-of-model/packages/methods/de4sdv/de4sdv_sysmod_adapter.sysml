@@ -22,7 +22,7 @@ package DE4SDV_SYSMODAdapter {
   public import RequirementsManagement::VVStatus;
 
   requirement def SYSMODRequirementBase :> ExtendedRequirement {
-    doc /* Selected upstream requirement-metadata seam. Specialized by DE4SDV_MethodContext::RequirementCandidate; DE4SDV candidate lifecycle semantics remain local. */
+    doc /* Selected upstream requirement-metadata seam. Specialized by DE4SDV_RequirementsKernel::RequirementCandidate; DE4SDV candidate lifecycle semantics remain local. */
   }
 
   use case def SYSMODSystemUseCaseBase :> SystemUseCase {

@@ -61,7 +61,7 @@ def _elements_and_bindings(ec_defs=EC_DEFS):
                              source_file=source_file, declaration=declaration))
         elements.append({"@id": "root-" + name, "@type": metaclass, "declaredName": declared})
     for name, kind in [("Requirement", "RequirementUsage"), ("Need", "RequirementUsage"),
-                       ("ValidationScenario", "PartUsage"), ("RegulatorySource", "PartUsage")]:
+                       ("ValidationScenario", "OccurrenceUsage"), ("RegulatorySource", "ItemUsage")]:
         elements.append({"@id": "use-" + name, "@type": kind, "type": [{"@id": "root-" + name}]})
     from test_trace_vocabulary_traversal import _owned_member, _structural_anchor
     elements.extend([

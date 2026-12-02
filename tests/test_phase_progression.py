@@ -42,7 +42,8 @@ P4 = "phase4_needs"
 P5 = "phase5_requirements"
 P10 = "phase10_vvEvidence"
 P11 = "phase11_baseline"
-META = {"part": "PartUsage", "requirement": "RequirementUsage", "concern": "ConcernUsage",
+META = {"part": "PartUsage", "item": "ItemUsage", "occurrence": "OccurrenceUsage",
+        "requirement": "RequirementUsage", "concern": "ConcernUsage",
         "action": "ActionUsage", "view": "ViewUsage", "verification": "VerificationCaseUsage",
         "allocation": "AllocationUsage"}
 REVISION = me.RevisionIdentity("b" * 40, "project", "commit", "full-model")
@@ -75,7 +76,7 @@ def _typed_factory(builder: ModelBuilder, framing: dict, roots: dict, aliases: d
             return roots[name]
         if name == "IncrementCharter":
             obligations = roots["IncrementTraceObligations"]
-            charter = builder.definition("PartDefinition", "IncrementCharter", framing, [obligations])
+            charter = builder.definition("ItemDefinition", "IncrementCharter", framing, [obligations])
             for feature_name, bounds in (("owner", ()), ("expectedArtifacts", (1, INFINITY)),
                                          ("expectedReviewEvidence", (1, INFINITY))):
                 feature = builder.new("AttributeUsage", name=feature_name, source=builder.sources[charter["@id"]])
@@ -84,6 +85,8 @@ def _typed_factory(builder: ModelBuilder, framing: dict, roots: dict, aliases: d
                     builder.multiplicity(feature, *bounds)
         elif _mapped(name):
             charter = builder.kernel_definition(name)
+        elif name in ("IncrementScope", "OutOfScopeItem", "IncrementAssumption"):
+            charter = builder.definition("ItemDefinition", name, framing)
         else:
             charter = builder.definition("PartDefinition", name, framing)
         definitions[name] = charter
@@ -108,7 +111,7 @@ def _obligation_features(builder: ModelBuilder, roots: dict) -> dict:
     obligations = roots["IncrementTraceObligations"]
     if "increment" not in builder.members(obligations):
         for feature_name, kind, typed_by, bounds in (
-                ("increment", "PartUsage", roots["EngineeringIncrement"], ()),
+                ("increment", "OccurrenceUsage", roots["EngineeringIncrement"], ()),
                 ("applicablePhases", "AttributeUsage", builder.kernel_definition("MethodPhase"), (0, INFINITY)),
                 ("owner", "AttributeUsage", None, ()),
                 ("expectedArtifacts", "AttributeUsage", None, (1, INFINITY)),
@@ -134,19 +137,19 @@ def framing_only(applicable_phases=PHASE_LITERALS):
         "PhysicalSoftwareRealization")}
     exec_env = b.package("DE4SDV_ExecutionEnvironments",
                          source="textual-notation-of-model/packages/architecture/execution_environments.sysml")
-    b.library["DE4SDV_ExecutionEnvironments::VehicleComputeNode"] = b.definition(
-        "PartDefinition", "VehicleComputeNode", exec_env)
+    b.library["DE4SDV_ExecutionEnvironments::ComputeNode"] = b.definition(
+        "PartDefinition", "ComputeNode", exec_env)
     obligations = _obligation_features(b, roots)
     framing = b.package("DE4SDV_ProgressionFraming")
     typed = _typed_factory(b, framing, roots)
-    definition = b.definition("PartDefinition", "ProgressionIncrement", framing, [roots["EngineeringIncrement"]])
-    usage = b.usage("PartUsage", "incProgression", framing, [definition], short="INC-PROGRESSION-001")
+    definition = b.definition("OccurrenceDefinition", "ProgressionIncrement", framing, [roots["EngineeringIncrement"]])
+    usage = b.usage("OccurrenceUsage", "incProgression", framing, [definition], short="INC-PROGRESSION-001")
     role = b.definition("PartDefinition", "ProgressionEngineer", framing, [roots["Stakeholder"]])
     problem = b.usage("RequirementUsage", "progressionProblemStatement", framing, [roots["ProblemStatement"]])
     b.subject(problem, definition, name="increment")
     b.stakeholder(problem, "engineer", role)
-    b.usage("PartUsage", "progressionQuestion", framing, [roots["IncrementEngineeringQuestion"]])
-    b.usage("PartUsage", "progressionDecision", framing, [roots["IncrementLifecycleDecision"]])
+    b.usage("ItemUsage", "progressionQuestion", framing, [roots["IncrementEngineeringQuestion"]])
+    b.usage("ItemUsage", "progressionDecision", framing, [roots["IncrementLifecycleDecision"]])
     boundary = b.kernel_definition("IncrementBoundaryConcern")
     concern = b.usage("ConcernUsage", "progressionBoundary", framing, [boundary])
     b.stakeholder(concern, "engineer", role)
@@ -158,12 +161,12 @@ def framing_only(applicable_phases=PHASE_LITERALS):
     b.relationship("NamespaceExpose", view, importedNamespace=ref(framing))
     for name in ("IncrementScope", "OutOfScopeItem", "IncrementAssumption"):
         typed(name)
-    b.usage("PartUsage", "progressionScope", framing, [typed("IncrementScope")])
-    b.usage("PartUsage", "progressionOutOfScope", framing, [typed("OutOfScopeItem")])
-    b.usage("PartUsage", "progressionAssumption", framing, [typed("IncrementAssumption")])
-    charter = b.usage("PartUsage", "progressionCharter", framing, [typed("IncrementCharter")])
+    b.usage("ItemUsage", "progressionScope", framing, [typed("IncrementScope")])
+    b.usage("ItemUsage", "progressionOutOfScope", framing, [typed("OutOfScopeItem")])
+    b.usage("ItemUsage", "progressionAssumption", framing, [typed("IncrementAssumption")])
+    charter = b.usage("ItemUsage", "progressionCharter", framing, [typed("IncrementCharter")])
     b.attribute(charter, "applicablePhases", [phases[p] for p in applicable_phases])
-    b.attribute(charter, "increment", usage, kind="PartUsage")
+    b.attribute(charter, "increment", usage, kind="OccurrenceUsage")
     b.attribute(charter, "owner", "progression test")
     b.attribute(charter, "expectedArtifacts", ["DE4SDV_ProgressionFraming"])
     b.attribute(charter, "expectedReviewEvidence", ["progress test evidence"])
@@ -185,8 +188,8 @@ def with_later_slices(applicable_phases=(P0, P4, P5, P10)):
         "RequirementCandidate": definitions["ProgressionRequirement"],
         "IncrementAssumption": roots["Assumption"],
     })
-    b.usage("PartUsage", "progressionScopeWalk", framing, [typed("IncrementScope")])
-    b.usage("PartUsage", "progressionOutOfScopeWalk", framing, [typed("OutOfScopeItem")])
+    b.usage("ItemUsage", "progressionScopeWalk", framing, [typed("IncrementScope")])
+    b.usage("ItemUsage", "progressionOutOfScopeWalk", framing, [typed("OutOfScopeItem")])
     _install_live_workflow(b, scenario.charter, typed)
     return scenario
 

@@ -16,7 +16,8 @@ package DE4SDV_MiddlewareStakeholderNeeds {
       package StakeholderNeeds {
         private import Views::*;
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
+        private import DE4SDV_RequirementsKernel::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MiddlewareOperationalContext::Features::Middleware::OperationalContext::*;
         private import DE4SDV_MiddlewareFeatureClassification::Features::Middleware::FeatureClassification::*;
@@ -31,7 +32,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
         requirement def UpstreamEngagementNeed :> StakeholderNeedCandidate;
         requirement def SecurityTrustBoundaryNeed :> StakeholderNeedCandidate;
 
-        part incMW004 : NeedsRequirementsIncrement {
+        occurrence incMW004 : NeedsRequirementsIncrement {
           doc /* INC-MW-004: middleware integration stakeholder needs. */
         }
 

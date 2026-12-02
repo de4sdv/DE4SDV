@@ -133,7 +133,7 @@
  */
 package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
@@ -985,7 +985,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   /* ───────────── The gaps of the realization ───────────── */
 
-  part <'GAP-HMI-001'> gapHmiRendererJudgesSceneCurrency : IncrementGap {
+  item <'GAP-HMI-001'> gapHmiRendererJudgesSceneCurrency : IncrementGap {
     doc /*
      * The renderer has to judge the scene as drawn by the term current: from
      * the time of the scene in the newest heartbeat, against the newest time
@@ -999,7 +999,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
+  item <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
     doc /*
      * On the bench the simulator stands in for the ECU that measures the
      * vehicle speed and for the vehicle network that carries it to the central
@@ -1008,7 +1008,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : IncrementGap {
+  item <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : IncrementGap {
     doc /*
      * REQ-HMI-001 reads a frame on the display against the scene within the
      * tolerance of a drawn position that phase 8 states with the drawing. The
@@ -1019,7 +1019,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
+  item <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
     doc /*
      * REQ-HMI-003 asks the display to show the vehicle speed to the whole
      * km/h, and MAP-HMI-VEHICLE-SPEED types Vehicle.Speed in km/h. At the

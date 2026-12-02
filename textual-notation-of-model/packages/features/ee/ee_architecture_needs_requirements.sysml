@@ -65,7 +65,7 @@
  */
 
 package DE4SDV_EEArchitectureNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -103,7 +103,7 @@ package DE4SDV_EEArchitectureNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-EE-005'> commandOnEachRouteValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-005'> commandOnEachRouteValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-001, a planned stakeholder review. While the route through
      * a zone controller and the direct link run (SC-EE-001 and SC-EE-002),
@@ -132,7 +132,7 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     from commandOnEachRouteValidationPlan
     to DE4SDV_EEArchitectureOperationalContext::carryCommandOverDirectLink;
 
-  part <'SC-EE-006'> networkFaultValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-006'> networkFaultValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-002, a planned stakeholder review. While a command fault on
      * the route and a link that goes down run (SC-EE-003 and SC-EE-004), can
@@ -161,7 +161,7 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     from networkFaultValidationPlan
     to DE4SDV_EEArchitectureOperationalContext::respondToLinkDownOnTheRoute;
 
-  part <'SC-EE-007'> runIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-007'> runIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-003, a planned stakeholder review. While the route through
      * a zone controller, the direct link, a command fault on the route and a

@@ -308,9 +308,10 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   naming a VSS path is not VSS typing.
 - **Compute-node placement and software-to-node assignment (phase 8).**
   System 1 vehicle compute nodes (ECUs and controllers) specialize
-  `VehicleComputeNode` (`DE4SDV_ExecutionEnvironments`). They are counted
-  at any depth in the charter's packages, plus the targets of the increment's
-  own `SoftwareToNodeAssignment` allocations. Parameters, ends, and
+  `ComputeNode` (`DE4SDV_ExecutionEnvironments`). They are counted at any depth
+  in the charter's packages (excluding hosts composed inside an
+  `ExecutionEnvironment`), plus targets of the increment's own
+  `SoftwareToNodeAssignment` allocations. Parameters, ends, and
   `ReferenceSubsetting` references are excluded. Three blocking checks and one
   advisory check judge them (ADR 0028):
   - `computeNodeDeclaredInEERealization` (blocking): each compute node must
@@ -320,26 +321,25 @@ of an untyped parameter, not a model element (`subject_type_kind` is
     same compute node.
   - `softwareToNodeAssignmentValid` (blocking): each `SoftwareToNodeAssignment`
     must assign a `#PhysicalSoftwareRealization` source part to a distinct
-    `VehicleComputeNode` target composed inside a `#PhysicalEERealization`
-    root.
+    `ComputeNode` target composed inside a `#PhysicalEERealization` root.
   - `computeNodeHasSoftwareAssignment` (`computeNodeSoftwareAssignment`,
     advisory): separates import visibility ("can refer to", `NamespaceImport` /
     `MembershipImport`) from explicit software assignment ("is assigned to",
     `SoftwareToNodeAssignment`). It reports untyped allocations and plain
     dependencies as near misses.
 
-  Phase 8 increments without an E/E topology declare no `VehicleComputeNode`
+  Phase 8 increments without an E/E topology declare no System 1 `ComputeNode`
   or `SoftwareToNodeAssignment`. Because the `[0..*]` parameters have zero
   subjects there, those increments are not reported. `deployedTo` stays
   retired. So:
 
   ```sysml
-  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
+  private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   // in the E/E realization package:
-  part def <ComputeNode> :> VehicleComputeNode;
+  part def <ComputeNode> :> ComputeNode;
   #PhysicalEERealization part def <EESystem> {
     part <computeNode> : <ComputeNode>;
   }

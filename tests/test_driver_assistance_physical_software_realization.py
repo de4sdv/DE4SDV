@@ -793,7 +793,7 @@ def _expand(numbers: str) -> set[int]:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part driverAssistanceCharter : IncrementCharter")
+                          "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -1492,16 +1492,16 @@ def test_the_comments_record_what_phase_8_settled_on_the_framing_records():
 
 def test_the_assumption_of_the_realization_is_recorded_with_its_short_name_and_no_gap_is_added():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
+    assert dict(re.findall(r"\bitem\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
     assert not re.search(r"<'GAP-DRIVING-\d{3}'>", code), "the open points stay with the framing's records"
     assert len(re.findall(r"<'(?:ASM|GAP)-[A-Z]+-\d{3}'>", code)) == 2
-    doc = _doc("part <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption")
+    doc = _doc("item <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption")
     for statement in ASSUMPTION_STATEMENTS:
         assert statement in doc, statement
-    steering = _doc("part <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption")
+    steering = _doc("item <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption")
     for statement in STEERING_ASSUMPTION_STATEMENTS:
         assert statement in steering, statement
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
 
 
 def test_the_slice_names_no_upstream_thread_and_no_reading_the_maintainers_have_not_seen():

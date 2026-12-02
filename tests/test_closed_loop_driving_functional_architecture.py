@@ -360,7 +360,7 @@ def _requirements() -> list[tuple[str, str]]:
 
 def test_the_charter_names_the_package_after_the_needs_and_requirements():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part closedLoopDrivingCharter : IncrementCharter")
+                          "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))

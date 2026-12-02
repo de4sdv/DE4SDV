@@ -17,7 +17,7 @@ from sysml_shapes import braced_body
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
 PRODUCT_LINE = KERNEL + "de4sdv_product_line.sysml"
-CONTEXT = KERNEL + "de4sdv_method_context.sysml"
+REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
 VIEWPOINTS = KERNEL + "de4sdv_method_concerns_and_viewpoints.sysml"
 PROCESS = KERNEL + "de4sdv_method_process.sysml"
 RETIRED_RULES = KERNEL + "de4sdv_ontology_validation_rules.sysml"
@@ -36,7 +36,7 @@ VOCABULARY_ROLES = {
     "appliesToMemberProduct": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "ProductLineMemberProduct")),
     "selectsFeature": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "ProductLineFeatureCandidate")),
     "selectsVariant": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "VariantOntologyDefinition")),
-    "usesVerificationMethod": (CONTEXT, "VerificationMethodOntologyDefinition", ("VerificationCase", "VerificationMethod")),
+    "usesVerificationMethod": (REQUIREMENTS_KERNEL, "VerificationMethodOntologyDefinition", ("VerificationCase", "VerificationMethod")),
 }
 PLE_CONFIGURATION_ROLES = {"appliesToMemberProduct", "selectsFeature", "selectsVariant"}
 #: Removed at the switch of ADR 0022 (register interp-10): no gate, check, traversal or
@@ -261,8 +261,8 @@ def test_native_rows_record_library_grounding_without_copying_library_types():
     for doc_name, library_element in grounding.items():
         bodies = _anonymous_comments_about(viewpoints, doc_name)
         assert any(body.startswith("Grounding: Systems Library") and library_element in body for body in bodies), doc_name
-    context = _text(CONTEXT)
-    method_bodies = _anonymous_comments_about(context, "VerificationMethodOntologyDefinition")
+    requirements_kernel = _text(REQUIREMENTS_KERNEL)
+    method_bodies = _anonymous_comments_about(requirements_kernel, "VerificationMethodOntologyDefinition")
     record = [body for body in method_bodies if body.startswith("Grounding record")]
     assert len(record) == 1
     for phrase in ("metadata def VerificationMethod", "VerificationMethodKind", "verificationMethod",

@@ -30,13 +30,14 @@ from de4sdv.semantic.increment_evaluation import evaluate_increment
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.relation_checks import (
     ARCHITECTURE_LAYER_ANCHOR,
+    COMPUTE_NODE,
+    EXECUTION_ENVIRONMENT,
     EXECUTION_ENVIRONMENTS_FILE,
     LOGICAL_ARCHITECTURE_ANCHOR,
     PHYSICAL_EE_REALIZATION_ANCHOR,
     PHYSICAL_REALIZATION_ANCHOR,
     PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     SOFTWARE_TO_NODE_ASSIGNMENT,
-    VEHICLE_COMPUTE_NODE,
     compute_node_assignments,
     compute_node_imports,
 )
@@ -116,7 +117,7 @@ def _bind_anchors(builder: ModelBuilder) -> dict[str, dict[str, Any]]:
 
 def _attach_phase8_workflow(builder: ModelBuilder, charter: dict[str, Any]) -> None:
     increment_workflow(builder, [
-        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement"),)),
+        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement", "OccurrenceUsage"),)),
         WorkflowStep("definePhysicalRealization", P8, (
             P("logicalElements", None, "PartUsage", "in", (1, INFINITY)),
             P("physicalElements", None, "PartUsage", "out", (1, INFINITY)),
@@ -144,10 +145,12 @@ def _split_scenario(
     scenario = increment_scenario(b, applicable_phases=(P0, P8), name="Split")
     anchors = _bind_anchors(b)
     exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_FILE)
-    vcn = b.definition("PartDefinition", "VehicleComputeNode", exec_pkg)
-    lib_bindings = {VEHICLE_COMPUTE_NODE: vcn["@id"]}
+    vcn = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    env_def = b.definition("PartDefinition", "ExecutionEnvironment", exec_pkg)
+    lib_bindings = {COMPUTE_NODE: vcn["@id"], EXECUTION_ENVIRONMENT: env_def["@id"]}
     roots = {
-        VEHICLE_COMPUTE_NODE: vcn,
+        COMPUTE_NODE: vcn,
+        EXECUTION_ENVIRONMENT: env_def,
         SOFTWARE_TO_NODE_ASSIGNMENT: b.kernel_definition(SOFTWARE_TO_NODE_ASSIGNMENT),
     }
 
@@ -303,7 +306,7 @@ def test_case1_two_distinct_zonal_ecus_of_same_part_definition_in_same_ee_packag
     ``PartDefinition`` inside one ``#PhysicalEERealization`` root are two instances, not a
     duplicate declaration."""
     s = _split_scenario(label="c1-zonal-shared-def")
-    zone_def = s.builder.definition("PartDefinition", "ZonalControllerECU", s.ee_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    zone_def = s.builder.definition("PartDefinition", "ZonalControllerECU", s.ee_pkg, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "frontZoneECU", s.ee_system_def, [zone_def], membership="FeatureMembership")
     s.builder.usage("PartUsage", "rearZoneECU", s.ee_system_def, [zone_def], membership="FeatureMembership")
     ev = _evaluate(s)
@@ -316,7 +319,7 @@ def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passe
     """A shared hardware classifier declared outside realization packages (e.g. a platform library
     base) may type distinct compute nodes in separate E/E realization packages."""
     s = _split_scenario(label="c1-platform-base")
-    base_node = s.roots[VEHICLE_COMPUTE_NODE]
+    base_node = s.roots[COMPUTE_NODE]
     s.builder.usage("PartUsage", "frontZoneNode", s.ee_system_def, [base_node], membership="FeatureMembership")
     other_ee = s.builder.package("DE4SDV_OtherPhysicalEERealization")
     other_sys = s.builder.definition("PartDefinition", "OtherEEPhysicalSystem", other_ee)
@@ -327,6 +330,29 @@ def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passe
     assert _verdicts(ev, ONCE)["frontZoneNode"] == me.VERDICT_PASS
 
 
+def test_case1_shared_board_in_engineering_execution_environment_excluded_from_system1_checks() -> None:
+    """A rigid hardware ComputeNode specialization composed inside an ExecutionEnvironment
+    (System 2 engineering host) is excluded from Phase 8 System 1 compute-node checks even when
+    declared in a Phase 8 increment package, while the same hardware type composed inside
+    #PhysicalEERealization passes."""
+    s = _split_scenario(label="c1-shared-board-sys1-sys2", with_assignment=True)
+    exec_pkg = next(e for e in s.builder.elements if e.get("declaredName") == "DE4SDV_ExecutionEnvironments")
+    eng_env = s.builder.definition("PartDefinition", "EngineeringExecutionEnvironment", exec_pkg,
+                                   [s.roots[EXECUTION_ENVIRONMENT]])
+    shared_board = s.builder.definition("PartDefinition", "SharedOrinBoard", exec_pkg, [s.roots[COMPUTE_NODE]])
+    # System 1 vehicle usage inside #PhysicalEERealization
+    s.builder.usage("PartUsage", "vehicleOrinNode", s.ee_system_def, [shared_board], membership="FeatureMembership")
+    # System 2 bench host usage inside EngineeringExecutionEnvironment in the same increment package
+    bench_host = s.builder.usage("PartUsage", "benchOrinHost", s.sw_pkg, [eng_env])
+    s.builder.usage("PartUsage", "benchOrinBoard", bench_host, [shared_board], membership="FeatureMembership")
+    ev = _evaluate(s)
+    assert ev.gaps()["blocking"] == []
+    assert _phase8(ev)["phase_exit"] == "READY"
+    in_ee = _verdicts(ev, IN_EE)
+    assert in_ee["vehicleOrinNode"] == me.VERDICT_PASS
+    assert "benchOrinBoard" not in in_ee
+
+
 # ---------------------------------------------------------------------------
 # Case 2: ECU declared in a software realization is detected (blocking)
 # ---------------------------------------------------------------------------
@@ -334,7 +360,7 @@ def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passe
 
 def test_case2_ecu_usage_declared_in_software_realization_is_detected() -> None:
     s = _split_scenario(label="c2-sw-usage", with_assignment=False)
-    rogue_def = s.builder.definition("PartDefinition", "RogueSoftwareECU", s.sw_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    rogue_def = s.builder.definition("PartDefinition", "RogueSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "rogueECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
@@ -346,7 +372,7 @@ def test_case2_ecu_usage_declared_in_software_realization_is_detected() -> None:
 
 def test_case2_nested_ecu_usage_inside_software_system_is_detected() -> None:
     s = _split_scenario(label="c2-sw-nested", with_assignment=False)
-    rogue_def = s.builder.definition("PartDefinition", "EmbeddedSoftwareECU", s.sw_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    rogue_def = s.builder.definition("PartDefinition", "EmbeddedSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "embeddedECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
@@ -355,7 +381,7 @@ def test_case2_nested_ecu_usage_inside_software_system_is_detected() -> None:
 
 def test_case2_uninstantiated_ecu_definition_in_software_realization_is_detected() -> None:
     s = _split_scenario(label="c2-sw-def-only", with_assignment=False)
-    s.builder.definition("PartDefinition", "SoftwareDeclaredECUDef", s.sw_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    s.builder.definition("PartDefinition", "SoftwareDeclaredECUDef", s.sw_pkg, [s.roots[COMPUTE_NODE]])
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
     assert _verdicts(ev, IN_EE)["SoftwareDeclaredECUDef"] == me.VERDICT_FAIL
@@ -363,7 +389,7 @@ def test_case2_uninstantiated_ecu_definition_in_software_realization_is_detected
 
 def test_case2_assignment_targeting_ecu_in_software_realization_fails_both_gates() -> None:
     s = _split_scenario(label="c2-sw-target", with_assignment=False)
-    rogue_def = s.builder.definition("PartDefinition", "LocalSoftwareECU", s.sw_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    rogue_def = s.builder.definition("PartDefinition", "LocalSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
     rogue = s.builder.usage("PartUsage", "localECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     s.builder.allocation("badAssignment", s.sw_pkg, s.sw_app, rogue, typed_by=s.roots[SOFTWARE_TO_NODE_ASSIGNMENT])
     ev = _evaluate(s)
@@ -381,7 +407,7 @@ def test_case2_ecu_declared_in_non_ee_package_is_detected() -> None:
         "DE4SDV_SplitPhysicalEERealization", "DE4SDV_SplitPhysicalSoftwareRealization",
         "DE4SDV_SplitOtherPhysical",
     ])
-    other_def = s.builder.definition("PartDefinition", "MisplacedECU", other_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    other_def = s.builder.definition("PartDefinition", "MisplacedECU", other_pkg, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "misplacedECU", other_pkg, [other_def])
     ev = _evaluate(s)
     assert _verdicts(ev, IN_EE)["misplacedECU"] == me.VERDICT_FAIL
@@ -430,7 +456,7 @@ def test_case3_same_short_name_on_two_ecus_is_detected() -> None:
     s = _split_scenario(label="c3-short-name")
     s.ecu["declaredShortName"] = "ECU-ACT-01"
     other_ee = s.builder.package("DE4SDV_OtherPhysicalEERealization")
-    other_def = s.builder.definition("PartDefinition", "OtherActuationECU", other_ee, [s.roots[VEHICLE_COMPUTE_NODE]])
+    other_def = s.builder.definition("PartDefinition", "OtherActuationECU", other_ee, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "otherActuationECU", other_ee, [other_def], short="ECU-ACT-01")
     ev = _evaluate(s)
     assert _verdicts(ev, ONCE)["actuationECU"] == me.VERDICT_FAIL
@@ -438,7 +464,7 @@ def test_case3_same_short_name_on_two_ecus_is_detected() -> None:
 
 def test_case3_same_name_within_increment_scope_with_different_definitions_is_detected() -> None:
     s = _split_scenario(label="c3-same-name-in-scope")
-    alt_def = s.builder.definition("PartDefinition", "SecondActuationECUDef", s.ee_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    alt_def = s.builder.definition("PartDefinition", "SecondActuationECUDef", s.ee_pkg, [s.roots[COMPUTE_NODE]])
     s.builder.usage("PartUsage", "actuationECU", s.ee_pkg, [alt_def])
     ev = _evaluate(s)
     results = [r for r in ev.canonical.results if r.unit_id == ONCE and r.subject_id
@@ -554,7 +580,7 @@ def test_case4_private_ecu_member_hidden_from_normal_import_visible_to_import_al
     """Per KerML ``Membership.visibility`` / ``Import.isImportAll``: a private compute-node usage
     is not exposed by a normal import, and becomes visible only when ``isImportAll`` is true."""
     s = _split_scenario(label="c4-private-member", import_kind="none", with_assignment=False)
-    priv_def = s.builder.definition("PartDefinition", "PrivateZoneECU", s.ee_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    priv_def = s.builder.definition("PartDefinition", "PrivateZoneECU", s.ee_pkg, [s.roots[COMPUTE_NODE]])
     priv_ecu = s.builder.usage("PartUsage", "privateZoneECU", s.ee_system_def, [priv_def],
                                membership="FeatureMembership", membership_visibility="private")
     s.builder.namespace_import(s.sw_pkg, s.ee_pkg)
@@ -607,8 +633,8 @@ def test_case5_pre_rule_phase8_packages_are_not_reported() -> None:
     scenario = increment_scenario(b, applicable_phases=(P0, P8), name="Legacy")
     anchors = _bind_anchors(b)
     exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_FILE)
-    vcn = b.definition("PartDefinition", "VehicleComputeNode", exec_pkg)
-    lib_bindings = {VEHICLE_COMPUTE_NODE: vcn["@id"]}
+    vcn = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    lib_bindings = {COMPUTE_NODE: vcn["@id"]}
     b.kernel_definition(SOFTWARE_TO_NODE_ASSIGNMENT)
 
     logical_pkg = b.package("DE4SDV_LegacyLogicalArchitecture")
@@ -652,12 +678,12 @@ def test_missing_library_binding_fails_closed_as_method_side() -> None:
     s = _split_scenario(label="missing-binding", with_assignment=True)
     ev = evaluate_increment(_view(s.builder, {}), s.scenario.increment_id, revision=EXPORT_REVISION)
     blockers = ev.next_obligation()["method_side_blockers"]
-    assert any(VEHICLE_COMPUTE_NODE in str(item) for item in blockers), blockers
+    assert any(COMPUTE_NODE in str(item) for item in blockers), blockers
 
 
 def test_remedies_for_all_four_new_checks_are_authorable_sysml() -> None:
     s = _split_scenario(label="remedies-check", with_assignment=False)
-    rogue_def = s.builder.definition("PartDefinition", "RogueECU", s.sw_pkg, [s.roots[VEHICLE_COMPUTE_NODE]])
+    rogue_def = s.builder.definition("PartDefinition", "RogueECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
     rogue = s.builder.usage("PartUsage", "rogueECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     s.builder.usage("PartUsage", "actuationECUDup", s.ee_pkg, [s.ecu_def])
     s.builder.allocation("badAssign", s.sw_pkg, s.logical_role, rogue,

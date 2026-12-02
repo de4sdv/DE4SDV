@@ -22,7 +22,7 @@ declarations:
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml:
     metadata def MethodCheck: method-rule annotation of a workflow step parameter (check identifier, minimum,
       advisory); evaluation-policy data, not an ontology class or a result status
-    part def IncrementCharter: increment charter declaration specializing IncrementTraceObligations with owner,
+    item def IncrementCharter: increment charter declaration specializing IncrementTraceObligations with owner,
       expected artifacts and expected review evidence as plain attributes and the system of interest by
       reference; declaration helper, not an additional ontology class or completion evidence
     action def IncrementStep: abstract increment-workflow step carrying the method phase it performs; method
@@ -63,42 +63,49 @@ declarations:
     viewpoint def RegulatoryScopeViewpoint: method-specific viewpoint type
     viewpoint def ProductLineConfigurationViewpoint: method-specific viewpoint type
     viewpoint def ProductModelAssemblyViewpoint: method-specific viewpoint type
-  textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml:
-    part def System1SDVProductLine: ASELCM System 1 framing role, not reusable semantic vocabulary
-    part def System2EngineeringAndAssuranceSystem: ASELCM System 2 framing role
-    part def System3OpenSourceGovernanceEcosystem: ASELCM System 3 framing role
-    part def OperationalScopeBoundary: framing helper
-    part def InScopeItem: framing helper
-    part def OutOfScopeItem: framing helper
+  textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml:
+    part def System1SDVProductLine: ASELCM System 1 framing system kind, not reusable semantic vocabulary
+    part def System2EngineeringAndAssuranceSystem: ASELCM System 2 framing system kind
+    part def System3OpenSourceGovernanceEcosystem: ASELCM System 3 framing system kind
+    item def OperationalScopeBoundary: framing helper
+    item def InScopeItem: framing helper
+    item def OutOfScopeItem: framing helper
+    item def IncrementScope: framing helper
+    item def SourceContributionRecord: realization-evidence helper
+  textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml:
     requirement def FunctionalRequirementCandidate: concrete candidate type
-    part def IncrementScope: framing helper
-    part def SourceContributionRecord: realization-evidence helper
-    part def SystemContext: SYSMOD problem-statement pattern element consumed by feature slices
-    requirement def AssuranceClaim: assurance-argumentation kind for bounded claims framed by the
+  textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml:
+    item def AssuranceClaim: assurance-argumentation record for bounded claims framed by the
       argumentation-assurance viewpoint; outside the Requirement lineage; not a kernel class pin of the
       AssuranceClaim class at this revision
-    requirement def AssuranceArgument: assurance-argumentation kind for cited support of a claim; outside the
+    item def AssuranceArgument: assurance-argumentation record for cited support of a claim; outside the
       Requirement lineage; not an ontology class
-    requirement def AssuranceCounterClaim: assurance-argumentation kind for a disclosed limit on a claim's
+    item def AssuranceCounterClaim: assurance-argumentation record for a disclosed limit on a claim's
       scope; outside the Requirement lineage; not an ontology class
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml:
-    part def TraceRelationRecord: record of one trace relation's predicate, connection definition, mechanism,
+    enum def TraceRelationMechanism: controlled vocabulary of trace-relation carrier mechanisms used by
+      TraceRelationRecord
+    enum def TraceRelationStrength: controlled vocabulary of trace-relation semantic strengths used by
+      TraceRelationRecord
+    enum def TraceEndpointUsageKind: controlled vocabulary of SysML v2 endpoint usage metaclasses used by
+      TraceRelationRecord
+    item def TraceRelationRecord: record of one trace relation's predicate, connection definition, mechanism,
       strength, endpoint classes and inverse, read to build the trace contract; not an additional
       engineering relationship
-    part def RetiredRelationRecord: record of a retired relation name and why it is refused, read to build
+    item def RetiredRelationRecord: record of a retired relation name and why it is refused, read to build
       the trace contract; preserves the boundary against the stronger retired claims
-    part def TraceVocabularyVersionRecord: version and supersession of the trace contract; not a production
+    item def TraceVocabularyVersionRecord: version and supersession of the trace contract; not a production
       selection or acceptance
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml:
-    part def OperationalEntity: operational-context entity base
+    part def SystemContext: SYSMOD problem-statement pattern element consumed by feature slices
     part def SubjectVehicle: operational-context entity
     part def Driver: operational-context entity
     part def RoadEnvironment: operational-context entity
     part def OperationalTarget: operational-context entity
     part def VehicleTarget: operational-context entity
-    part def OperationalDesignDomain: ODD operating-envelope definition (not an OperationalEntity, projected ontology class, or runtime check target)
-    part def ODDAttributeConstraint: declarative ODD attribute-bound definition (not an OperationalEntity, projected ontology class, or runtime check target)
-    part def CurrentOperationalDomain: runtime COD observation-state definition (not an OperationalEntity, projected ontology class, or runtime check target)
+    item def OperationalDesignDomain: ODD operating-envelope definition (not a projected ontology class or runtime check target)
+    item def ODDAttributeConstraint: declarative ODD attribute-bound definition (not a projected ontology class or runtime check target)
+    item def CurrentOperationalDomain: runtime COD observation-state definition (not a projected ontology class or runtime check target)
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml:
     part def SDVProductLine: concrete product-line type; the ontology covers ProductLine
     variation part def DeferredProductLineVariation: deferred-choice variation placeholder, not ontology

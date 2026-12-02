@@ -635,7 +635,7 @@ def _body_of_definition(name: str) -> str:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part closedLoopDrivingCharter : IncrementCharter")
+                          "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -677,8 +677,8 @@ def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_p
     assert re.findall(r"^\s*part\s+(\w+)", services, re.M) == ["launchManager", *GATEWAY_PROCESSES]
     for process in GATEWAY_PROCESSES:
         assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(services, f"part {process}"))) == GATEWAY_PORTS
-    assert re.search(r"\bpart\s+launchManager\s*:\s*VehicleExecutionRuntime\b", services), \
-        "the launch manager is a VehicleExecutionRuntime and carries no logical element"
+    assert re.search(r"\bpart\s+launchManager\s*:\s*ExecutionRuntime\b", services), \
+        "the launch manager is a ExecutionRuntime and carries no logical element"
     assert "the same system as the context's drivingSystem" in _doc(f"part def {REALIZATION} :> {IDENTITY}")
     # no second specialization of the phase 7 system: realization by allocation, as INC-MW-011 does
     assert not re.search(rf":>\s*{LOGICAL_SYSTEM}\b", code)
@@ -974,24 +974,24 @@ def test_the_records_say_what_each_item_is_and_where_the_vss_typing_is():
 
 def test_the_assumptions_and_gaps_of_the_realization_are_recorded_with_short_names():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
-    assert dict(re.findall(r"\bpart\s+<'(GAP-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert dict(re.findall(r"\bitem\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
+    assert dict(re.findall(r"\bitem\s+<'(GAP-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
     raw = _raw()
     for short, name in {**ASSUMPTIONS, **GAPS}.items():
         kind = "IncrementAssumption" if short.startswith("ASM") else "IncrementGap"
-        doc = _doc(f"part <'{short}'> {name} : {kind}")
+        doc = _doc(f"item <'{short}'> {name} : {kind}")
         assert len(doc) > 120, short
         for word in GAP_MENTIONS.get(short, ()):
             assert word in doc, (short, word)
     for short in GAPS:
-        body = braced_body(code, f"part <'{short}'>")
+        body = braced_body(code, f"item <'{short}'>")
         assert "attribute :>> disposition = LifecycleDisposition::" in body, short
     for short, phrases in GAPS_THE_RUNS_ANSWERED_IN_PART.items():
-        doc = _doc(f"part <'{short}'> {GAPS[short]} : IncrementGap")
+        doc = _doc(f"item <'{short}'> {GAPS[short]} : IncrementGap")
         for phrase in phrases:
             assert phrase not in doc, (short, phrase)
-        assert "LifecycleDisposition::deferred;" in braced_body(code, f"part <'{short}'>"), short
+        assert "LifecycleDisposition::deferred;" in braced_body(code, f"item <'{short}'>"), short
     # retired and renamed on the amendment of 2026-11-09: no record, no reference left in the code
     for short, name in RETIRED.items():
         assert short not in code and name not in raw, short
@@ -1008,7 +1008,7 @@ def test_the_input_activity_gives_the_checkpoint_yaw_rate_and_curvature_as_zero(
                  "The curvature history the checkpoint takes is derived", "The\n       * curvature history is derived."):
         assert gone not in raw, gone
     assert "gives the checkpoint the history's yaw rate and curvature as zero" in _flat(raw)
-    gap = braced_body(_code(), "part <'GAP-DRIVING-010'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-010'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
 
 
@@ -1016,7 +1016,7 @@ def test_the_history_gap_hands_the_junction_to_the_route_gap():
     # The route decision of 2026-11-10: the checkpoint takes no turn from the route with the zeroed history or with
     # the recorded one (GAP-DRIVING-011), so GAP-DRIVING-010 no longer reads the missed turn as a consequence of the
     # history mask.
-    doc = _doc("part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
     for statement in HISTORY_GAP_STATEMENTS:
         assert statement in doc, statement
     for gone in ("the route does not yet steer", "trained with, and the route"):
@@ -1027,7 +1027,7 @@ def test_the_history_gap_claims_no_lane_keeping_the_readiness_probe_did_not_show
     # The readiness probe's own record: with yaw rate and curvature zero the vehicle stayed in its lane for 12 s while
     # drifting steadily to one side, with no correction back, and its speed went to zero and back every 4 to 5 s.
     # It did not keep its lane, and it made no single stop at a traffic light.
-    doc = _doc("part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
     assert "drifted steadily to one side without steering back" in doc
     for gone in ("kept its lane", "keeps its lane", "traffic light", "stopped and restarted"):
         assert gone not in doc, gone
@@ -1042,7 +1042,7 @@ def test_each_upstream_source_a_gap_cites_is_listed_in_the_provenance_record():
     assert pin in PINS, "the AutoE2E pin the package records"
     cited = set()
     for short, name in GAPS.items():
-        doc = _doc(f"part <'{short}'> {name} : IncrementGap")
+        doc = _doc(f"item <'{short}'> {name} : IncrementGap")
         cited |= set(re.findall(r"\(([A-Za-z_]+(?:/[A-Za-z0-9_.-]+)+\.(?:py|md))\)", doc))
     assert {"experiment/closed-loop/RESULTS.md", "Model/model_components/reactive_e2e.py",
             "Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md"} <= cited, cited
@@ -1074,11 +1074,11 @@ def test_the_route_gap_records_that_the_checkpoint_takes_no_turn_from_the_route(
     # The route decision of 2026-11-10 (GAP-DRIVING-011): the scenario's route needs no branch choice, and the model
     # records the limit as one gap, accepted, right after the history gap.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:2] == ["GAP-DRIVING-010", "GAP-DRIVING-011"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-011'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-011'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap")
     for statement in ROUTE_GAP_STATEMENTS:
         assert statement in doc, statement
     # the route the bench drives is bench configuration: the gap names no map, route or spawn point of it
@@ -1091,11 +1091,11 @@ def test_the_lane_gap_records_that_the_checkpoint_keeps_no_lane():
     # gap. It states the runs made after the bench's two steering errors were corrected, and names those errors. The
     # run's route and spawn point are bench configuration and stay out of the model.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:3] == ["GAP-DRIVING-010", "GAP-DRIVING-011", "GAP-DRIVING-012"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-012'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-012'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap")
     for statement in LANE_GAP_STATEMENTS:
         assert statement in doc, statement
     assert not re.search(r"\bTown\d|\bspawn", doc, re.I), doc
@@ -1115,11 +1115,11 @@ def test_the_deadline_gap_records_the_runs_that_missed_the_period_and_the_runs_t
     # both with their numbers, stays accepted, right after the lane gap, and says no more than the runs show. The
     # limit itself does not move.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:4] == ["GAP-DRIVING-010", "GAP-DRIVING-011", "GAP-DRIVING-012", "GAP-DRIVING-013"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-013'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-013'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap")
     for statement in DEADLINE_GAP_STATEMENTS:
         assert statement in doc, statement
     assert not re.search(r"\bTown\d|\bspawn", doc, re.I), doc
@@ -1665,13 +1665,13 @@ AFTER_PHASE_10 = {
         "gapModelInputAndFeedback says at the baseline decision what the runs found.",
         "designed and measured in phase 10",
     ),
-    "part <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption": (
+    "item <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption": (
         "Phase 10 ran the agent as one program in the closed loop: the planning period is kept with almost no "
         "margin and was narrowly missed in some runs (GAP-DRIVING-013). No evidence of record holds this, so it "
         "stays an assumption.",
         "unmeasured until phase 10",
     ),
-    "part <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption": (
+    "item <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption": (
         "No recorded run of phase 10 gave VC-DRIVING-002, the case that compares each plan with the reference's "
         "inference on the recorded inputs, a pass or a fail, so this stays an assumption with GAP-DRIVING-003 "
         "behind it, not a result.",
@@ -1705,7 +1705,7 @@ def test_the_texts_that_left_work_to_phase_10_say_what_phase_10_did():
         text = _text_of(declaration)
         assert now in text, (declaration, now)
         assert gone not in text, (declaration, gone)
-    gap = _doc("part gapModelInputAndFeedback : IncrementGap", FRAMING.read_text(encoding="utf-8"))
+    gap = _doc("item gapModelInputAndFeedback : IncrementGap", FRAMING.read_text(encoding="utf-8"))
     assert CONVERSION_POINTER in gap, "the gap the conversion comment points to does not say it"
     flat = " ".join(GUIDE.read_text(encoding="utf-8").split())
     assert GUIDE_PARITY in flat, "the guide's planner bullet"

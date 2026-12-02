@@ -421,7 +421,7 @@ def _doc_blocks(text: str) -> list[str]:
 
 def test_the_charter_names_the_package_after_the_ee_realization():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part eeArchitectureCharter : IncrementCharter")
+                          "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -470,9 +470,9 @@ def test_the_package_imports_compute_nodes_and_never_redeclares_them():
         "DE4SDV_VSS_Extensions::Vehicle_ADAS_Driving_Command_SteeringAngle",
     ):
         assert required in imports, required
-    assert not any("ComputeNodeAllocationElement" in imp or "VehicleComputeNode" in imp for imp in imports)
+    assert not any("ComputeNodeAllocationElement" in imp or "ComputeNode" in imp for imp in imports)
     assert "ComputeNodeAllocationElement" not in body
-    assert "VehicleComputeNode" not in body
+    assert "ComputeNode" not in body
     assert "deployedTo" not in body
 
 
@@ -657,7 +657,7 @@ def test_comments_and_gaps_record_settled_items_and_open_work():
     body = _package_body()
     comments = re.findall(r"(?m)^\s*comment\s+(\w+)\s+about\s+(\w+)\b", body)
     assert comments == COMMENTS
-    gaps = re.findall(r"(?m)^\s*part\s+(?:<'[^']+'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", body)
+    gaps = re.findall(r"(?m)^\s*item\s+(?:<'[^']+'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", body)
     assert gaps == GAPS
     # No short names on phase 8 realization gaps (matches E/E realization convention).
     assert not re.search(r"part\s+<'[^']+'>\s+gapEESw", body)

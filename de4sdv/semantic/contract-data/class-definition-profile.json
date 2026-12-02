@@ -6,11 +6,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#Assumption",
       "for_concept": "Assumption",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def IncrementAssumption",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def IncrementAssumption",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -19,11 +19,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#BlockedRealizationBranchRecord",
       "for_concept": "BlockedRealizationBranchRecord",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def BlockedRealizationBranchRecord",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def BlockedRealizationBranchRecord",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -45,11 +45,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#EngineeringIncrement",
       "for_concept": "EngineeringIncrement",
-      "representation_class": "part-definition",
+      "representation_class": "occurrence-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def EngineeringIncrement",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "occurrence def EngineeringIncrement",
+        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -58,11 +58,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#FeatureIncrement",
       "for_concept": "FeatureIncrement",
-      "representation_class": "part-definition",
+      "representation_class": "occurrence-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def FeatureIncrement",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "occurrence def FeatureIncrement",
+        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -71,11 +71,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#Gap",
       "for_concept": "Gap",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def IncrementGap",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def IncrementGap",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -84,11 +84,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#IncrementEngineeringQuestion",
       "for_concept": "IncrementEngineeringQuestion",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def IncrementEngineeringQuestion",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def IncrementEngineeringQuestion",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -97,11 +97,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#IncrementLifecycleDecision",
       "for_concept": "IncrementLifecycleDecision",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def IncrementLifecycleDecision",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def IncrementLifecycleDecision",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -136,11 +136,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#MissingRealizationRecord",
       "for_concept": "MissingRealizationRecord",
-      "representation_class": "part-definition",
+      "representation_class": "item-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def MissingRealizationRecord",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "item def MissingRealizationRecord",
+        "api_metaclass": "ItemDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -151,7 +151,7 @@
       "for_concept": "Need",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "declaration": "requirement def StakeholderNeedCandidate",
         "api_metaclass": "RequirementDefinition"
       },
@@ -162,11 +162,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#NeedsRequirementsIncrement",
       "for_concept": "NeedsRequirementsIncrement",
-      "representation_class": "part-definition",
+      "representation_class": "occurrence-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def NeedsRequirementsIncrement",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "occurrence def NeedsRequirementsIncrement",
+        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -177,7 +177,7 @@
       "for_concept": "ProblemStatement",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "declaration": "requirement def ProblemStatement",
         "api_metaclass": "RequirementDefinition"
       },
@@ -216,7 +216,7 @@
       "for_concept": "RegulatoryConstraint",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "declaration": "requirement def RegulatoryConstraintCandidate",
         "api_metaclass": "RequirementDefinition"
       },
@@ -229,7 +229,7 @@
       "for_concept": "Requirement",
       "representation_class": "requirement-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "declaration": "requirement def RequirementCandidate",
         "api_metaclass": "RequirementDefinition"
       },
@@ -240,11 +240,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#Scenario",
       "for_concept": "Scenario",
-      "representation_class": "part-definition",
+      "representation_class": "occurrence-definition",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-        "declaration": "part def Scenario",
-        "api_metaclass": "PartDefinition"
+        "declaration": "occurrence def Scenario",
+        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
@@ -266,11 +266,11 @@
     {
       "profile_identity": "de4sdv.o4-definition-profile/v1#SystemLayer",
       "for_concept": "SystemLayer",
-      "representation_class": "part-definition",
+      "representation_class": "enumeration-definition",
       "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-        "declaration": "part def SystemLayer",
-        "api_metaclass": "PartDefinition"
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+        "declaration": "enum def SystemLayer",
+        "api_metaclass": "EnumerationDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"

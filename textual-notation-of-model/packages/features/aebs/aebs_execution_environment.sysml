@@ -30,30 +30,38 @@ package DE4SDV_AEBSExecutionEnvironment {
     part executionEnvironment : INCAEBS009AJetsonExecutionEnvironment;
     bind candidateVehicleSystem1.host = executionEnvironment;
 
-    part runtimeLockEvidence : TestedExecutionEnvironmentEvidence {
+    item runtimeLockEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/runtime-lock.yaml
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part containerIdentityEvidence : TestedExecutionEnvironmentEvidence {
+    item containerIdentityEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/container-identity.json
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part readinessEvidence : TestedExecutionEnvironmentEvidence {
+    item readinessEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/readiness.json
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part environmentIdentityEvidence : InspectedExecutionEnvironmentEvidence {
+    item environmentIdentityEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/execution-environment-snapshot.json
        * Post-merge host identity supplement; it does not rewrite historical
        * 009A runtime evidence.
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::inspected;
     }
 
     dependency historicalRuntimeEvidence

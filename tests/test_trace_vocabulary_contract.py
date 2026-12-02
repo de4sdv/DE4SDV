@@ -71,9 +71,10 @@ def test_the_generator_reports_a_missing_or_stale_contract(tmp_path):
 
 def test_a_model_change_reaches_the_runtime_only_through_regeneration(tmp_path):
     root = _copy(tmp_path, CONTRACT_DATA, KERNEL)
-    model = root / generator.MODEL
+    model = root / generator.RECORDS_MODEL
     model.write_text(model.read_text(encoding="utf-8").replace(
-        'attribute :>> strength = "validation-planning";', 'attribute :>> strength = "planning";'),
+        "attribute :>> strength = TraceRelationStrength::validationPlanning;",
+        "attribute :>> strength = TraceRelationStrength::sourceProvenance;"),
         encoding="utf-8")
     # The runtime still serves the committed contract; the gate names the stale file.
     assert mc.load_trace_contract(root)["relations"]["hasValidationScenario"][0]["strength"] == \
@@ -81,7 +82,7 @@ def test_a_model_change_reaches_the_runtime_only_through_regeneration(tmp_path):
     assert any("differs from regeneration" in error for error in generator.run_check_errors(root))
     _write_document(root, mc.canonical_json(generator.build_document(root)))
     assert generator.run_check_errors(root) == []
-    assert mc.load_trace_contract(root)["relations"]["hasValidationScenario"][0]["strength"] == "planning"
+    assert mc.load_trace_contract(root)["relations"]["hasValidationScenario"][0]["strength"] == "source-provenance"
 
 
 def test_the_runtime_builds_the_contract_without_any_sysml_source(tmp_path):

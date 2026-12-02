@@ -6,7 +6,8 @@
  * no runtime result, no product-line admission and no compliance.
  */
 package DE4SDV_EENetworkTimingFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -15,9 +16,9 @@ package DE4SDV_EENetworkTimingFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def EENetworkTimingIncrement :> EngineeringIncrement;
+  occurrence def EENetworkTimingIncrement :> EngineeringIncrement;
 
-  part <'INC-EE-002'> eeNetworkTimingIncrement : EENetworkTimingIncrement {
+  occurrence <'INC-EE-002'> eeNetworkTimingIncrement : EENetworkTimingIncrement {
     doc /*
      * Owner-requested increment on timing, Ethernet traffic shaping under
      * competing load and clock synchronization for the zonal vehicle network
@@ -68,7 +69,7 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part eeNetworkTimingQuestion : IncrementEngineeringQuestion {
+  item eeNetworkTimingQuestion : IncrementEngineeringQuestion {
     doc /*
      * When competing background traffic shares the Ethernet backbone of the
      * zonal vehicle network between the central computer and an actuation ECU
@@ -91,7 +92,7 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part eeNetworkTimingDecision : IncrementLifecycleDecision {
+  item eeNetworkTimingDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether the zonal vehicle network with Ethernet traffic shaping
      * and node clock synchronization meets its bounded latency, jitter and
@@ -136,7 +137,7 @@ package DE4SDV_EENetworkTimingFraming {
   }
   part eeTimedVehicleNetworkSystem : EETimedVehicleNetworkSystem;
 
-  part eeNetworkTimingScope : IncrementScope {
+  item eeNetworkTimingScope : IncrementScope {
     doc /*
      * This scope asks whether Ethernet traffic shaping on the backbone and
      * zone-controller route keeps driving-command latency and jitter within
@@ -156,7 +157,7 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part eeTimingTopologyReuseInScope : InScopeItem {
+  item eeTimingTopologyReuseInScope : InScopeItem {
     doc /*
      * Reuse of the INC-EE-001 four-node zonal vehicle-network topology
      * (central computer network side, Ethernet backbone, two zone
@@ -164,7 +165,7 @@ package DE4SDV_EENetworkTimingFraming {
      * carrying the INC-DRIVING-002 driving command on both routes.
      */
   }
-  part eeTimingCompetingLoadInScope : InScopeItem {
+  item eeTimingCompetingLoadInScope : InScopeItem {
     doc /*
      * Defined competing background Ethernet traffic profiles sharing the
      * Ethernet backbone alongside the driving command stream, including bulk
@@ -172,7 +173,7 @@ package DE4SDV_EENetworkTimingFraming {
      * non-actuation zone.
      */
   }
-  part eeTimingTrafficShapingInScope : InScopeItem {
+  item eeTimingTrafficShapingInScope : InScopeItem {
     doc /*
      * Ethernet traffic shaping and priority separation on the backbone (such
      * as IEEE 802.1Qbv time-aware scheduling, IEEE 802.1Qav credit-based
@@ -180,7 +181,7 @@ package DE4SDV_EENetworkTimingFraming {
      * against an unshaped baseline under the same competing load.
      */
   }
-  part eeTimingClockSyncInScope : InScopeItem {
+  item eeTimingClockSyncInScope : InScopeItem {
     doc /*
      * Time synchronization across the vehicle network nodes (such as IEEE
      * 802.1AS / gPTP or bounded per-node clock-offset handling, selected in
@@ -188,7 +189,7 @@ package DE4SDV_EENetworkTimingFraming {
      * effects on command issue-time validity and end-to-end latency.
      */
   }
-  part eeTimingVerdictEvidenceInScope : InScopeItem {
+  item eeTimingVerdictEvidenceInScope : InScopeItem {
     doc /*
      * Measured pass or fail verdicts for at most thirteen requirements across
      * both routes on a reproducible software testbed. Verdicts cover
@@ -200,51 +201,51 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part eeTimingClosedLoopOutOfScope : OutOfScopeItem {
+  item eeTimingClosedLoopOutOfScope : OutOfScopeItem {
     doc /*
      * Closed-loop driving with a vehicle simulator such as CARLA through the
      * vehicle network; candidate for a later increment.
      */
   }
-  part eeTimingSensorFeedbackOutOfScope : OutOfScopeItem {
+  item eeTimingSensorFeedbackOutOfScope : OutOfScopeItem {
     doc /*
      * Upstream sensor data, such as CAN vehicle speed or perception streams,
      * from ECUs to the central computer; candidate for a later increment.
      */
   }
-  part eeTimingHardwareCalibrationOutOfScope : OutOfScopeItem {
+  item eeTimingHardwareCalibrationOutOfScope : OutOfScopeItem {
     doc /*
      * Physical Ethernet PHY, hardware NIC offload, physical CAN bit timing,
      * real microcontroller RTOS execution and hardware-in-the-loop latency
      * calibration; candidate for a later increment.
      */
   }
-  part eeTimingSafetyFFIOutOfScope : OutOfScopeItem {
+  item eeTimingSafetyFFIOutOfScope : OutOfScopeItem {
     doc /*
      * Any safety argument, ASIL allocation, freedom-from-interference proof
      * (GAP-MW-029 / gapEESafetyPathArchitecture), compliance, type approval
      * or certification claim.
      */
   }
-  part eeTimingDiagnosticsOtaOutOfScope : OutOfScopeItem {
+  item eeTimingDiagnosticsOtaOutOfScope : OutOfScopeItem {
     doc /*
      * ECU diagnostics and over-the-air software updates through the zone
      * controllers.
      */
   }
-  part eeTimingSecurityOutOfScope : OutOfScopeItem {
+  item eeTimingSecurityOutOfScope : OutOfScopeItem {
     doc /*
      * Cryptographic message authentication (SecOC/MACsec), key distribution
      * and security hardening.
      */
   }
-  part eeTimingRedundancyPowerOutOfScope : OutOfScopeItem {
+  item eeTimingRedundancyPowerOutOfScope : OutOfScopeItem {
     doc /*
      * Fail-operational zone or backbone redundancy, zone-loss failover and
      * vehicle sleep and wake power modes.
      */
   }
-  part eeTimingVariabilityOutOfScope : OutOfScopeItem {
+  item eeTimingVariabilityOutOfScope : OutOfScopeItem {
     doc /*
      * Multiple E/E topologies and governed product-line variability admission
      * (ADR 0014 change control stays outside this increment).
@@ -272,7 +273,7 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part asmEETimingBuildsOnINC001Baseline : IncrementAssumption {
+  item asmEETimingBuildsOnINC001Baseline : IncrementAssumption {
     doc /*
      * Builds directly on the baselined INC-EE-001 (BL-EE-001-P11) topology,
      * Phase 8 24-byte CAN FD driving-command frame layout (EECommandFrame),
@@ -281,7 +282,7 @@ package DE4SDV_EENetworkTimingFraming {
      * (with exact stream slice duration set in Phases 5 and 10).
      */
   }
-  part asmEETimingSoftwareTestbedBounds : IncrementAssumption {
+  item asmEETimingSoftwareTestbedBounds : IncrementAssumption {
     doc /*
      * A Linux software testbed with kernel queuing disciplines, software
      * clock-sync or clock-offset controls and software timestamping stands in
@@ -292,7 +293,7 @@ package DE4SDV_EENetworkTimingFraming {
      * verdict holds for that testbed only.
      */
   }
-  part asmEETimingControlledLoadComparison : IncrementAssumption {
+  item asmEETimingControlledLoadComparison : IncrementAssumption {
     doc /*
      * Comparing shaped and unshaped backbone configurations under the exact
      * same competing background traffic profile on the same host can isolate
@@ -305,7 +306,7 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part gapEETimingBudgetsNotSet : IncrementGap {
+  item gapEETimingBudgetsNotSet : IncrementGap {
     doc /*
      * INC-EE-001 REQ-EE-005 fixes a coarse 50 ms nominal virtual-clock
      * carriage bound without competing traffic and sets no jitter or
@@ -315,7 +316,7 @@ package DE4SDV_EENetworkTimingFraming {
      * clock-offset budgets with explicit time-domain bindings.
      */
   }
-  part gapEETimingShapingMechanismOpen : IncrementGap {
+  item gapEETimingShapingMechanismOpen : IncrementGap {
     doc /*
      * Which System 1 Ethernet traffic-shaping discipline governs the backbone
      * (IEEE 802.1Qbv time-aware gating, IEEE 802.1Qav credit-based shaping or
@@ -323,7 +324,7 @@ package DE4SDV_EENetworkTimingFraming {
      * background traffic classes are parameterized is open for Phases 6 to 8.
      */
   }
-  part gapEETimingClockSyncModelOpen : IncrementGap {
+  item gapEETimingClockSyncModelOpen : IncrementGap {
     doc /*
      * Whether System 1 node clock synchronization across the four compute
      * nodes relies on IEEE 802.1AS / gPTP or bounded per-node clock-offset
@@ -332,7 +333,7 @@ package DE4SDV_EENetworkTimingFraming {
      * and Phase 10 bench selection.
      */
   }
-  part gapEETimingTestbedOrchestrationOpen : IncrementGap {
+  item gapEETimingTestbedOrchestrationOpen : IncrementGap {
     doc /*
      * Whether the System 2 bench runs through vxedge vehicle up (subject to
      * vxedge all-container and TSN gateway readiness as documented in the
@@ -342,7 +343,7 @@ package DE4SDV_EENetworkTimingFraming {
      * probe and Phase 10 bench selection.
      */
   }
-  part gapEETimingHostJitterAndPreemptRt : IncrementGap {
+  item gapEETimingHostJitterAndPreemptRt : IncrementGap {
     doc /*
      * Standard cloud VM kernels without PREEMPT_RT and without hardware NIC
      * timestamping add host scheduling noise that can obscure
@@ -353,7 +354,7 @@ package DE4SDV_EENetworkTimingFraming {
      * host readiness probe and Phase 10.
      */
   }
-  part gapEETimingReferenceAdmissionOpen : IncrementGap {
+  item gapEETimingReferenceAdmissionOpen : IncrementGap {
     doc /*
      * Meeting software-testbed timing, shaping and clock-sync criteria in
      * INC-EE-002 leaves closed-loop driving, CAN sensor feedback,
@@ -365,8 +366,8 @@ package DE4SDV_EENetworkTimingFraming {
      */
   }
 
-  part eeNetworkTimingCharter : IncrementCharter {
-    ref part :>> increment = eeNetworkTimingIncrement;
+  item eeNetworkTimingCharter : IncrementCharter {
+    ref occurrence :>> increment = eeNetworkTimingIncrement;
     ref part :>> systemOfInterest = eeTimedVehicleNetworkSystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (

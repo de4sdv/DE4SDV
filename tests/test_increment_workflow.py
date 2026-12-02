@@ -20,7 +20,7 @@ from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
 WORKFLOW_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
 FRAMING_FILE = MODEL_ROOT / "packages/features/aebs/aebs_visualization_framing.sysml"
 WORKFLOW_DOC = MODEL_ROOT.parent / "methodologies/sysmod-sysmlv2/increment-workflow.md"
-METHOD_CONTEXT_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_method_context.sysml"
+REQUIREMENTS_KERNEL_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 
 PHASES = (
     "phase0_incrementFraming", "phase1_concernFraming", "phase2_operationalContext",
@@ -233,11 +233,11 @@ REMAINING_PARAMETERS = {
         ("in", "part", "operationalContext", "", "SystemContext"),
         ("out", "part", "characteristics", "[0..*]", "ProductLineCharacteristic")],
     "DecideBaseline": [
-        ("in", "part", "charter", "", "IncrementCharter"),
+        ("in", "item", "charter", "", "IncrementCharter"),
         ("in", "concern", "concerns", "[0..*]", ""),
         ("out", "view", "publishedViews", "[1..*]", ""),
-        ("out", "part", "baselineDecision", "", "IncrementBaselineDecision"),
-        ("out", "part", "openGaps", "[0..*]", "IncrementGap")],
+        ("out", "item", "baselineDecision", "", "IncrementBaselineDecision"),
+        ("out", "item", "openGaps", "[0..*]", "IncrementGap")],
 }
 
 
@@ -273,13 +273,13 @@ def test_method_check_is_a_light_metadata_definition() -> None:
 
 def test_the_charter_declares_the_system_of_interest_by_reference() -> None:
     """IncrementCharter owns the optional systemOfInterest reference the subject checks read."""
-    body = braced_body(_code(WORKFLOW_FILE), "part def IncrementCharter :> IncrementTraceObligations")
+    body = braced_body(_code(WORKFLOW_FILE), "item def IncrementCharter :> IncrementTraceObligations")
     assert re.search(r"\bref\s+part\s+systemOfInterest\s*\[0\.\.1\]", body)
 
 
 def test_the_requirement_type_carries_the_success_criteria_the_advisory_check_reads() -> None:
     """successCriteriaAttribute reads this attribute through the requirement's type lineage."""
-    body = braced_body(_code(METHOD_CONTEXT_FILE), "requirement def RequirementCandidate")
+    body = braced_body(_code(REQUIREMENTS_KERNEL_FILE), "requirement def RequirementCandidate")
     declared = re.findall(r"\battribute\s+(\w+)\s*:\s*([\w:]+)\s*(\[[^\]]*\])?", body)
     assert declared == [("successCriteria", "ScalarValues::String", "[0..1]")]
 
@@ -298,9 +298,9 @@ def test_workflow_is_generic_and_semantically_named() -> None:
 
 def test_inc_aebs_010_is_declared_with_identifier_and_charter() -> None:
     code = _code(FRAMING_FILE)
-    assert re.search(r"\bpart\s+<'INC-AEBS-010'>\s+incAEBS010\s*:\s*VisualizationIncrement\s*\{", code)
+    assert re.search(r"\boccurrence\s+<'INC-AEBS-010'>\s+incAEBS010\s*:\s*VisualizationIncrement\s*\{", code)
     assert "private import DE4SDV_IncrementWorkflow::IncrementCharter;" in code
-    body = braced_body(code, "part visualizationTraceObligations : IncrementCharter")
+    body = braced_body(code, "item visualizationTraceObligations : IncrementCharter")
     phases = re.search(r"attribute\s+:>>\s+applicablePhases\s*=\s*\(([^)]*)\)\s*;", body).group(1)
     assert [p.strip().removeprefix("MethodPhase::") for p in phases.split(",")] == list(PHASES[:11])
     assert re.search(r'attribute\s+:>>\s+owner\s*=\s*"[^"]+"\s*;', body)
@@ -360,12 +360,12 @@ PHASE_8_SHARED = (
     "Software realizations anchor System 1 roots with #PhysicalSoftwareRealization.",
     "E/E realizations anchor System 1 roots with #PhysicalEERealization.",
     "System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.",
-    "Each vehicle compute node specializes VehicleComputeNode and composes inside an anchored #PhysicalEERealization root once.",
+    "Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.",
     "Software realizations import the compute node to reference it and never declare it again.",
-    "Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E VehicleComputeNode.",
+    "Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.",
     "SoftwareToNodeAssignment records structural placement only and claims no deployment, execution, or runtime behavior (deployedTo stays retired).",
     "Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.",
-    "Compute-node checks require each VehicleComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.",
+    "Compute-node checks require each System 1 ComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.",
     "Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.",
     "An increment without E/E topology declares only a #PhysicalSoftwareRealization root.",
     "No kind exists for mechanical elements until an increment has them inside its boundary",

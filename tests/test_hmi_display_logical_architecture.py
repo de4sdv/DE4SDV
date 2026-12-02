@@ -426,7 +426,7 @@ def _guide_section(guide: str) -> str:
 
 def test_the_charter_names_the_package_after_the_functional_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part hmiDisplayCharter : IncrementCharter")
+                          "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))

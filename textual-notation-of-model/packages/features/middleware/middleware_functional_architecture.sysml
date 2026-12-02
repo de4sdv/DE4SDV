@@ -14,14 +14,14 @@ package DE4SDV_MiddlewareFunctionalArchitecture {
         private import Views::*;
         private import StandardViewDefinitions::*;
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MiddlewareOperationalContext::Features::Middleware::OperationalContext::*;
         private import DE4SDV_MiddlewareRequirements::Features::Middleware::Requirements::*;
         private import DE4SDV_MiddlewareStakeholderNeeds::Features::Middleware::StakeholderNeeds::System1Product::*;
         private import SAF_Viewpoints::*;
 
-        part incMW006 : FeatureIncrement {
+        occurrence incMW006 : FeatureIncrement {
           doc /* INC-MW-006: middleware integration functional architecture. */
         }
 

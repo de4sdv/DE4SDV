@@ -237,7 +237,7 @@ model_artifacts:
   purpose: SysML v2 needs/requirements model slice using an adapted DE4SDV method context, native requirement definitions/usages
     for stakeholder needs and candidate requirements, and deferred satisfaction until realization elements exist.
 - id: MODEL-DE4SDV-METHOD-CONTEXT-SYSML
-  path: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+  path: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
   status: draft
   purpose: Selective DE4SDV adaptation of the SYSMOD/SysML v2 problem-statement pattern; not a full SYSMOD implementation
     or vendored upstream library.

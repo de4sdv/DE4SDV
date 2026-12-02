@@ -319,7 +319,7 @@ LAUNCH_PHRASE = "launch" + " " + "form"
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
     "ScalarValues::*",
-    "DE4SDV_MethodContext::*",
+    "DE4SDV_IncrementGovernance::*",
     "DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate",
     "DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord",
     "DE4SDV_MethodProcess::SignalMappingDisposition",
@@ -1266,7 +1266,7 @@ def _guide_section(guide: str) -> str:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part hmiDisplayCharter : IncrementCharter")
+                          "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -1337,7 +1337,7 @@ def test_each_container_holds_exactly_its_parts_binds_and_connections(definition
 
 
 #: The member kinds each body may hold, at any indentation, with the continuation words of its multi-line members.
-ALLOWED_PACKAGE = (r"(?:private import|item def|attribute def|port def|part def|part|allocation|allocate|to|"
+ALLOWED_PACKAGE = (r"(?:private import|item def|item|attribute def|port def|part def|part|allocation|allocate|to|"
                    r"dependency|from|"
                    r"comment|concern|view)")
 ALLOWED_CONTAINER = r"(?:doc|port|part|ref part|bind|connection|interface|connect)"
@@ -1651,13 +1651,13 @@ def test_the_comments_record_what_phase_8_placed_on_the_framing_records():
 
 def test_the_gaps_of_the_realization_are_recorded_with_their_short_names_and_no_disposition():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(GAP-HMI-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
+    assert dict(re.findall(r"\bitem\s+<'(GAP-HMI-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
     assert len(re.findall(r"<'(?:ASM|GAP)-[A-Z]+-\d{3}'>", code)) == len(GAPS)
     for short, name in GAPS.items():
-        body = braced_body(code, f"part <'{short}'> {name} : IncrementGap")
+        body = braced_body(code, f"item <'{short}'> {name} : IncrementGap")
         assert body.split() == ["doc"], "open, with no disposition yet"
-        assert _doc(f"part <'{short}'> {name} : IncrementGap") == GAP_DOCS[short], short
-    assert "private import DE4SDV_MethodContext::*;" in code
+        assert _doc(f"item <'{short}'> {name} : IncrementGap") == GAP_DOCS[short], short
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
 
 
 def test_the_display_identity_gap_is_retired_once_the_term_names_the_phase_8_elements():
@@ -1685,7 +1685,7 @@ def test_d6_readiness_probe_and_har_speed_unit_gap_are_recorded_with_bounds():
                    "not on bench hardware without a graphics card",
                    "this probe is not verification evidence for any VC-HMI case"):
         assert phrase in readiness, phrase
-    gap = _doc("part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap")
+    gap = _doc("item <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap")
     for phrase in ("REQ-HMI-003", "MAP-HMI-VEHICLE-SPEED", "951af0fd", "DistanceUnit::Imperial",
                    "app_state.rs:95-99", "customizers.rs:58-65", "label_mph to MPH"):
         assert phrase in gap, phrase

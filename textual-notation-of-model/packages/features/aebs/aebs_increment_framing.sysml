@@ -17,7 +17,7 @@ package DE4SDV_AEBSIncrementFraming {
     package AEBS {
       package IncrementFraming {
         private import Views::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
         private import DE4SDV_Stakeholders::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MethodViewpoints::*;
@@ -58,7 +58,7 @@ package DE4SDV_AEBSIncrementFraming {
           stakeholder reviewer : OpenSourceReviewer;
         }
 
-        part incAEBS001 : FeatureIncrement;
+        occurrence incAEBS001 : FeatureIncrement;
 
         part system1SDVProductLine : System1SDVProductLine;
         part system2EngineeringAndAssuranceSystem : System2EngineeringAndAssuranceSystem;
@@ -89,13 +89,13 @@ package DE4SDV_AEBSIncrementFraming {
           variant part evidenceLevelChoiceDeferred;
         }
 
-        part firstSliceScope : OperationalScopeBoundary;
-        part vehicleTargetForwardCollisionRiskMitigationScope : InScopeItem;
-        part pedestrianTargetOutOfScope : OutOfScopeItem;
-        part bicycleTargetOutOfScope : OutOfScopeItem;
-        part complianceClaimOutOfScope : OutOfScopeItem;
-        part conceptualRealizationOutOfScope : OutOfScopeItem;
-        part physicalSoftwareRealizationOutOfScope : OutOfScopeItem;
+        item firstSliceScope : OperationalScopeBoundary;
+        item vehicleTargetForwardCollisionRiskMitigationScope : InScopeItem;
+        item pedestrianTargetOutOfScope : OutOfScopeItem;
+        item bicycleTargetOutOfScope : OutOfScopeItem;
+        item complianceClaimOutOfScope : OutOfScopeItem;
+        item conceptualRealizationOutOfScope : OutOfScopeItem;
+        item physicalSoftwareRealizationOutOfScope : OutOfScopeItem;
 
         view aebsIncrementFramingView {
           viewpoint selectedIncrementFramingViewpoint : IncrementFramingViewpoint {

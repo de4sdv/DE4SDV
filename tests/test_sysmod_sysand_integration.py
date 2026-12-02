@@ -29,9 +29,9 @@ AEBS_LOGICAL = (
     ROOT
     / "methodologies/sysmod-sysmlv2/pilots/aebs-logical-architecture.yaml"
 )
-METHOD_CONTEXT = (
+REQUIREMENTS_KERNEL = (
     ROOT
-    / "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+    / "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 )
 AEBS_OPERATIONAL = (
     ROOT
@@ -256,7 +256,7 @@ def test_active_method_artifacts_do_not_use_retired_saf_domain_labels() -> None:
 
 
 def test_requirement_candidate_specializes_sysmod_requirement_base() -> None:
-    text = METHOD_CONTEXT.read_text(encoding="utf-8")
+    text = REQUIREMENTS_KERNEL.read_text(encoding="utf-8")
     assert "private import DE4SDV_SYSMODAdapter::*;" in text
     assert "requirement def RequirementCandidate :> SYSMODRequirementBase" in text
 

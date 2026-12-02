@@ -188,7 +188,7 @@ class ContractMappingDirection(unittest.TestCase):
         from de4sdv.semantic.kernel_contract import KernelFileMapping
 
         errors = _run_contract({"EngineeringIncrement": KernelFileMapping(
-            GOVERNED_DIR + "/de4sdv_method_context.sysml", "part def NoLongerExists")})
+            GOVERNED_DIR + "/de4sdv_increment_governance.sysml", "part def NoLongerExists")})
         self.assertTrue(any("part def NoLongerExists" in e and "not found" in e
                             for e in errors), errors)
 
@@ -197,7 +197,7 @@ class ContractMappingDirection(unittest.TestCase):
         from de4sdv.semantic.kernel_contract import KernelFileMapping
 
         errors = _run_contract({"ProductLine": KernelFileMapping(
-            GOVERNED_DIR + "/de4sdv_method_context.sysml", "part def ProductLine")})
+            GOVERNED_DIR + "/de4sdv_increment_governance.sysml", "part def ProductLine")})
         self.assertTrue(any("'part def ProductLine'" in e and "not found" in e
                             for e in errors), errors)
 
@@ -205,21 +205,21 @@ class ContractMappingDirection(unittest.TestCase):
         from de4sdv.semantic.kernel_contract import KernelFileMapping
 
         errors = _run_contract({"EngineeringIncrement": KernelFileMapping(
-            "no/such/file.sysml", "part def EngineeringIncrement")})
+            "no/such/file.sysml", "occurrence def EngineeringIncrement")})
         self.assertTrue(any("kernel file not found" in e for e in errors), errors)
 
     def test_catches_unsafe_kernel_file(self):
         from de4sdv.semantic.kernel_contract import KernelFileMapping
 
         errors = _run_contract({"EngineeringIncrement": KernelFileMapping(
-            "../outside.sysml", "part def EngineeringIncrement")})
+            "../outside.sysml", "occurrence def EngineeringIncrement")})
         self.assertTrue(any("repository-relative" in e for e in errors), errors)
 
     def test_catches_half_specified_kernel_mapping(self):
         from de4sdv.semantic.kernel_contract import KernelFileMapping
 
         errors = _run_contract({"EngineeringIncrement": KernelFileMapping(
-            GOVERNED_DIR + "/de4sdv_method_context.sysml", " ")})
+            GOVERNED_DIR + "/de4sdv_increment_governance.sysml", " ")})
         self.assertTrue(any("needs both file and declaration" in e for e in errors), errors)
 
     def test_catches_unrecognized_kernel_mapping(self):
@@ -298,10 +298,10 @@ class ContractInventoryDirection(unittest.TestCase):
 
     def test_catches_projection_and_listing_overlap(self):
         manifest = _manifest()
-        manifest["declarations"][GOVERNED_DIR + "/de4sdv_method_context.sysml"][
-            "part def EngineeringIncrement"] = "double bookkeeping"
+        manifest["declarations"][GOVERNED_DIR + "/de4sdv_increment_governance.sysml"][
+            "occurrence def EngineeringIncrement"] = "double bookkeeping"
         errors = _run_coverage(manifest)
-        self.assertTrue(any("'part def EngineeringIncrement' is both projected" in e
+        self.assertTrue(any("'occurrence def EngineeringIncrement' is both projected" in e
                             for e in errors), errors)
 
     def test_catches_listing_outside_governed_directory(self):
@@ -404,15 +404,19 @@ class ContractSemanticsPins(unittest.TestCase):
         self.assertIn(KERNEL_VOCABULARY_PROJECTION, paths)
 
     def test_method_context_kernel_declares_pinned_declarations(self):
-        context_file = GOVERNED_DIR + "/de4sdv_method_context.sysml"
-        kernel_text = check_model_sync._read(ROOT / context_file)
-        contract = model_contract()
-        mapped = [m.declaration for m in (contract.mapping(n) for n in contract.classes)
-                  if getattr(m, "file", None) == context_file]
-        self.assertGreaterEqual(len(mapped), 5)
-        for declaration in mapped:
-            self.assertTrue(check_model_sync._declaration_exists(kernel_text, declaration),
-                            declaration)
+        for filename in (
+            "de4sdv_increment_governance.sysml",
+            "de4sdv_requirements_kernel.sysml",
+        ):
+            context_file = f"{GOVERNED_DIR}/{filename}"
+            kernel_text = check_model_sync._read(ROOT / context_file)
+            contract = model_contract()
+            mapped = [m.declaration for m in (contract.mapping(n) for n in contract.classes)
+                      if getattr(m, "file", None) == context_file]
+            self.assertGreaterEqual(len(mapped), 5, filename)
+            for declaration in mapped:
+                self.assertTrue(check_model_sync._declaration_exists(kernel_text, declaration),
+                                (filename, declaration))
 
     def test_governed_inventory_is_not_empty(self):
         """Meta-check: the scanner must actually find kernel declarations."""

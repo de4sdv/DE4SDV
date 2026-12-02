@@ -346,11 +346,11 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
         normalized = " ".join(model.replace("*", " ").split())
         required = [
             "package DE4SDV_MiddlewareVariabilityConfiguration",
-            "part incMW009 : FeatureIncrement",
+            "occurrence incMW009 : FeatureIncrement",
             "part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember",
-            "part ifexInterfaceDesignSource : SourceContributionRecord",
-            "part vehicleSpeedPropertyClassification : SourceContributionRecord",
-            "part directVSIDLToROS2Realization : MissingRealizationRecord",
+            "item ifexInterfaceDesignSource : SourceContributionRecord",
+            "item vehicleSpeedPropertyClassification : SourceContributionRecord",
+            "item directVSIDLToROS2Realization : MissingRealizationRecord",
             "part kuksaBrokeredAlternative : DeferredProductLineScope",
             "dependency configuredPhysicalBoundaryTrace",
             "dependency vssVehicleSpeedSemanticTrace",
@@ -433,7 +433,7 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
         binding sharpens the headless-or-display discrepancy of INC-AEBS-010."""
         evidence = EVIDENCE_MODEL.read_text()
         self.assertEqual(evidence.count('attribute :>> configurationIdentity = "MW-CONFIG-001";'), 4)
-        self.assertIn("subject claimSubject : MiddlewareIntegrationVandVBench;", evidence)
+        self.assertIn("ref part :>> claimSubject : MiddlewareIntegrationVandVBench;", evidence)
         self.assertIn("part system1MemberProduct : MiddlewareAutowareAAOSSDVConfiguredMember;", evidence)
         member = PHASE9_MODEL.read_text()
         usage = member[member.index("part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember"):]

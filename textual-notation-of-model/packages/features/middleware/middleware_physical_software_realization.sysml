@@ -17,7 +17,7 @@
  */
 
 package DE4SDV_MiddlewarePhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -33,7 +33,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   private import SysideViews::**;
   private import Views::*;
 
-  part incMW008 : FeatureIncrement {
+  occurrence incMW008 : FeatureIncrement {
     doc /* INC-MW-008: middleware integration physical/software realization. */
   }
 
@@ -409,7 +409,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
 
   dependency aaosBuildRuntimeEnablingSystemTrace
     from aaosBuildRuntimeEnvironmentCandidate
-    to DE4SDV_ExecutionEnvironments::EngineeringComputeNode;
+    to DE4SDV_ExecutionEnvironments::AOSPAAOSBuildRuntimeHost;
 
   /*
    * Bounded Vehicle.Speed campaign communication/deployment slice.

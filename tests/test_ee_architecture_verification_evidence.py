@@ -150,7 +150,7 @@ def _flat(text: str) -> str:
 
 
 def test_the_charter_names_phase_10_after_phase_9() -> None:
-    charter = braced_body(_code(FRAMING), "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(_code(FRAMING), "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -197,7 +197,7 @@ def test_bench_binds_ee_config_001_and_environment_gap_tracks_open_readiness() -
     assert "ref part eeVerifiedNetwork :> DE4SDV_EEArchitectureFraming::eeVehicleNetworkSystem" in bench
     assert "= eeSystem1ConfiguredProduct.eeSoftwareRealization;" in bench
     assert "part eeVehicleNetworkVerificationBench : EEVehicleNetworkVerificationBench;" in code
-    assert "part gapEEVerificationEnvironmentOpen : IncrementGap" in code
+    assert "item gapEEVerificationEnvironmentOpen : IncrementGap" in code
     for target in (
         "eeVehicleNetworkVerificationSystem",
         "gapEEBenchPlatform",
@@ -240,9 +240,9 @@ def test_ten_verification_cases_cover_all_ten_requirements_with_matching_methods
 
 def test_claims_arguments_counter_claims_and_assurance_view_are_wired() -> None:
     code = _code()
-    assert re.findall(r"(?m)^\s*requirement\s+(\w+)\s*:\s*EEArchitectureClaim\s*\{", code) == CLAIMS
-    assert re.findall(r"(?m)^\s*requirement\s+(\w+)\s*:\s*EEArchitectureArgument\s*\{", code) == ARGUMENTS
-    assert re.findall(r"(?m)^\s*requirement\s+(\w+)\s*:\s*EEArchitectureCounterClaim\s*\{", code) == [
+    assert re.findall(r"(?m)^\s*item\s+(\w+)\s*:\s*EEArchitectureClaim\s*\{", code) == CLAIMS
+    assert re.findall(r"(?m)^\s*item\s+(\w+)\s*:\s*EEArchitectureArgument\s*\{", code) == ARGUMENTS
+    assert re.findall(r"(?m)^\s*item\s+(\w+)\s*:\s*EEArchitectureCounterClaim\s*\{", code) == [
         cc[0] for cc in COUNTER_CLAIMS
     ]
     for cc_name, anchor in COUNTER_CLAIMS:

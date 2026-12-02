@@ -113,7 +113,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     # the framing test pins the whole list; later phases append their packages after this one
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
@@ -122,7 +122,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
 def test_the_system_of_interest_is_the_charter_network_as_a_black_box():
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeArchitectureCharter : IncrementCharter")
     soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
     assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing), "the charter's system is the network"
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
@@ -156,13 +156,13 @@ def test_the_boundary_drawn_in_phase_zero_holds():
     assert not re.search(rf"\bprivate\s+import\s+{DA_PACKAGE}::\*", code), "only the two names of DA phase 2"
     assert re.findall(r"\b(?:part|item|action|use case)\s+def\s+(\w+)", code) == [
         "DrivingCommandSource", OPERATION, USE_CASE_DEF], "one new role, the operation and the use case definition"
-    assert re.search(r"\bpart\s+def\s+DrivingCommandSource\s*:>\s*OperationalEntity\s*\{", code)
+    assert re.search(r"\bpart\s+def\s+DrivingCommandSource\s*\{", code)
     assert not re.search(r"\bconcern def\b", code)
 
 
 def test_the_command_source_names_its_increment_and_the_score_path_is_narrowed():
     raw = _raw()
-    source = _doc(raw, "part def DrivingCommandSource :> OperationalEntity")
+    source = _doc(raw, "part def DrivingCommandSource")
     for phrase in ("the driver-assistance candidate of INC-DRIVING-002 gives the driving command",
                    f"({BASELINE_RECORD})", "eeVerificationEnvironment"):
         assert phrase in source, phrase
@@ -360,7 +360,7 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, _, supplier in deps:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
     assert abouts == [("actuationEndComment", f"{FRAMING_PACKAGE}::gapEEActuationEnd"),
                       ("stackAndNetworkBoundaryComment", f"{FRAMING_PACKAGE}::gapEEStackAndNetworkBoundary")]

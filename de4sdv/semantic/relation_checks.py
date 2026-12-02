@@ -492,15 +492,16 @@ PHYSICAL_EE_REALIZATION_ANCHOR = "PhysicalEERealization"
 PHYSICAL_SOFTWARE_REALIZATION_ANCHOR = "PhysicalSoftwareRealization"
 #: Metatypes permitted to carry a root-only architectural layer anchor (never Package).
 ANCHOR_ROOT_TYPES = frozenset({"PartDefinition", "PartUsage"})
-#: Execution-environment domain library file and System 1 infrastructure pins.
+#: Execution-environment domain library file and rigid infrastructure pins.
 EXECUTION_ENVIRONMENTS_FILE = "textual-notation-of-model/packages/architecture/execution_environments.sysml"
-VEHICLE_COMPUTE_NODE = "DE4SDV_ExecutionEnvironments::VehicleComputeNode"
-VEHICLE_OPERATING_SYSTEM = "DE4SDV_ExecutionEnvironments::VehicleOperatingSystem"
-VEHICLE_EXECUTION_RUNTIME = "DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime"
-VEHICLE_EXECUTION_INFRASTRUCTURE_PINS = (
-    VEHICLE_COMPUTE_NODE,
-    VEHICLE_OPERATING_SYSTEM,
-    VEHICLE_EXECUTION_RUNTIME,
+COMPUTE_NODE = "DE4SDV_ExecutionEnvironments::ComputeNode"
+OPERATING_SYSTEM = "DE4SDV_ExecutionEnvironments::OperatingSystem"
+EXECUTION_RUNTIME = "DE4SDV_ExecutionEnvironments::ExecutionRuntime"
+EXECUTION_ENVIRONMENT = "DE4SDV_ExecutionEnvironments::ExecutionEnvironment"
+EXECUTION_INFRASTRUCTURE_PINS = (
+    COMPUTE_NODE,
+    OPERATING_SYSTEM,
+    EXECUTION_RUNTIME,
 )
 #: The kernel's phase-8 typed allocation assigning a physical/software element to a compute node.
 SOFTWARE_TO_NODE_ASSIGNMENT = "SoftwareToNodeAssignment"
@@ -525,15 +526,18 @@ LIBRARY_PINS: Mapping[str, KernelFileMapping] = MappingProxyType({
     VSS_SIGNAL_METADATA: KernelFileMapping(
         file="textual-notation-of-model/libraries/covesa-vss-sysmlv2/COVESA_VSS.sysml",
         declaration="metadata def VssSignalMetadata"),
-    VEHICLE_COMPUTE_NODE: KernelFileMapping(
+    COMPUTE_NODE: KernelFileMapping(
         file=EXECUTION_ENVIRONMENTS_FILE,
-        declaration="part def VehicleComputeNode"),
-    VEHICLE_OPERATING_SYSTEM: KernelFileMapping(
+        declaration="part def ComputeNode"),
+    OPERATING_SYSTEM: KernelFileMapping(
         file=EXECUTION_ENVIRONMENTS_FILE,
-        declaration="part def VehicleOperatingSystem"),
-    VEHICLE_EXECUTION_RUNTIME: KernelFileMapping(
+        declaration="part def OperatingSystem"),
+    EXECUTION_RUNTIME: KernelFileMapping(
         file=EXECUTION_ENVIRONMENTS_FILE,
-        declaration="part def VehicleExecutionRuntime"),
+        declaration="part def ExecutionRuntime"),
+    EXECUTION_ENVIRONMENT: KernelFileMapping(
+        file=EXECUTION_ENVIRONMENTS_FILE,
+        declaration="part def ExecutionEnvironment"),
     **{saf_domain_pin(domain, keyword): KernelFileMapping(
         file=SAF_CATALOGUE, declaration=f"{keyword} def {domain}Domain{keyword.capitalize()}")
        for domain in SAF_DOMAINS for keyword in ("concern", "viewpoint")},
@@ -607,20 +611,36 @@ def _optional_library_lineage(view: ModelView, pin: str) -> frozenset[str]:
         return frozenset()
 
 
-def vehicle_compute_node_lineage(view: ModelView) -> frozenset[str]:
-    """System 1 vehicle compute-node lineage from the bound
-    ``DE4SDV_ExecutionEnvironments::VehicleComputeNode`` library pin. Raises
+def compute_node_lineage(view: ModelView) -> frozenset[str]:
+    """Hardware compute-node lineage from the bound
+    ``DE4SDV_ExecutionEnvironments::ComputeNode`` library pin. Raises
     :class:`MethodSideInput` when unbound."""
-    return library_lineage(view, VEHICLE_COMPUTE_NODE)
+    return library_lineage(view, COMPUTE_NODE)
 
 
-def vehicle_execution_infrastructure_lineage(view: ModelView) -> frozenset[str]:
-    """System 1 execution-infrastructure domain lineage (``VehicleComputeNode``,
-    ``VehicleOperatingSystem``, ``VehicleExecutionRuntime``)."""
+def execution_infrastructure_lineage(view: ModelView) -> frozenset[str]:
+    """Execution-infrastructure domain lineage (``ComputeNode``,
+    ``OperatingSystem``, ``ExecutionRuntime``)."""
     found: set[str] = set()
-    for pin in VEHICLE_EXECUTION_INFRASTRUCTURE_PINS:
+    for pin in EXECUTION_INFRASTRUCTURE_PINS:
         found |= set(_optional_library_lineage(view, pin))
     return frozenset(found)
+
+
+def inside_execution_environment(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` is owned inside an ``ExecutionEnvironment`` definition or usage
+    (for example ``EngineeringExecutionEnvironment`` System 2 hosts or PLE variation templates)."""
+    env_lineage = _optional_library_lineage(view, EXECUTION_ENVIRONMENT)
+    if not env_lineage:
+        return False
+    cur = view.index.owner_of(element_id)
+    seen: set[str] = set()
+    while cur is not None and cur not in seen:
+        seen.add(cur)
+        if cur in env_lineage or (view.index.typed_by(cur) & env_lineage):
+            return True
+        cur = view.index.owner_of(cur)
+    return False
 
 
 def _direct_annotations(view: ModelView) -> Mapping[str, tuple[str, ...]]:
@@ -1449,7 +1469,7 @@ def compute_node_assignments(view: ModelView, node_id: str) -> tuple[list[tuple[
         source, target = ends
         if target != node_id or source == target:
             continue
-        node_lineage = vehicle_compute_node_lineage(view)
+        node_lineage = compute_node_lineage(view)
         if endpoint_in_class(view, source, "PhysicalElement") and bool(view.index.typed_by(target) & node_lineage):
             if source not in (s for s, _a in hops):
                 hops.append((source, allocation))

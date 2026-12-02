@@ -18,7 +18,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
   package Features {
     package AEBS {
       package FunctionalBehavior {
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
         private import DE4SDV_ProductLine::*;
         private import COVESA_VSS::**;
         private import DE4SDV_VSS_Extensions::**;
@@ -27,7 +27,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
         private import DE4SDV_Stakeholders::*;
         private import Views::*;
 
-        part incAEBS004 : FeatureIncrement;
+        occurrence incAEBS004 : FeatureIncrement;
 
         item def VehicleMotionState {
           doc /* Abstract state needed to reason about subject-vehicle motion for the AEBS vehicle-target slice. */
@@ -205,7 +205,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
 
         // ─── Functional interface ports (INC-AEBS-005) ───
 
-        part incAEBS005 : FeatureIncrement;
+        occurrence incAEBS005 : FeatureIncrement;
 
         // Inbound interface port definitions
 

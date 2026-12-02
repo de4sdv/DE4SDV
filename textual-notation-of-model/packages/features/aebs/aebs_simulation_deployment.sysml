@@ -22,7 +22,7 @@ package DE4SDV_AEBSSimulationDeployment {
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_ROS2Types::*;
   private import DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment;
-  private import DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import SysideViews::**;
@@ -198,7 +198,7 @@ package DE4SDV_AEBSSimulationDeployment {
      * gate and carries no command-routing claim.
      */
   }
-  part def ROS2ApplicationRuntime :> VehicleExecutionRuntime {
+  part def ROS2ApplicationRuntime :> ExecutionRuntime {
     doc /* rclcpp, executor, RMW/DDS, TF, diagnostics, and message runtime internal to Autoware. */
   }
 

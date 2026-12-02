@@ -521,11 +521,11 @@ _R003_DECLARATION_RE = re.compile(
 )
 
 # Matches usage declarations ``<kind> <name> : <Type> {`` for the kinds that
-# R003 origins can be modeled as (requirement usages and part usages). The
-# declared type keeps its package qualification.
+# R003 origins can be modeled as (requirement, part, item, occurrence, and
+# action usages). The declared type keeps its package qualification.
 _R003_USAGE_RE = re.compile(
     r"(?m)^[ \t]*"
-    r"(requirement|part|action)(?:[ \t]+(?:public|private|protected))?[ \t]+"
+    r"(requirement|part|item|occurrence|action)(?:[ \t]+(?:public|private|protected))?[ \t]+"
     r"([a-z][A-Za-z0-9_]*)[ \t]*:[ \t]*"
     r"([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)*)"
 )
@@ -542,6 +542,8 @@ _IMPORT_RE = re.compile(
 _R003_ORIGIN_KINDS = {
     "requirement def",
     "part def",
+    "item def",
+    "occurrence def",
 }
 
 

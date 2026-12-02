@@ -2,7 +2,7 @@
 package DE4SDV_AEBSOverrideVerification {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
-  private import DE4SDV_MethodContext::EvidenceContract;
+  private import DE4SDV_RequirementsKernel::EvidenceContract;
   private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
 
   enum def OverrideScenarioIdentity {
@@ -142,9 +142,9 @@ package DE4SDV_AEBSOverrideVerification {
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodConformance::*;
 
-  part def AebsOverridePilotScopeBase :> MethodEvaluationScope;
+  item def AebsOverridePilotScopeBase :> MethodEvaluationScope;
 
-  part <'PSC-009D'>aebsOverridePilotScope : AebsOverridePilotScopeBase {
+  item <'PSC-009D'>aebsOverridePilotScope : AebsOverridePilotScopeBase {
     attribute :>> incrementId = "INC-AEBS-009D";
     attribute :>> subjectType = "VerificationCaseUsage";
   }

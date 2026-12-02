@@ -55,11 +55,16 @@ class TestExecutionEnvironmentPle(unittest.TestCase):
         self.assertIn("zephyr", vehicle)
         self.assertNotIn("appleSiliconMac", vehicle)
 
-    def test_vehicle_compute_node_is_plain_sysml_and_separate_from_engineering_compute_node(self):
+    def test_compute_node_is_plain_sysml_and_role_separated_by_environment(self):
         model = SHARED_MODEL.read_text()
         self.assertNotIn("ComputeNodeAllocationElement", model)
-        self.assertIn("part def VehicleComputeNode :> ComputeNode {", model)
-        self.assertIn("part def EngineeringComputeNode :> ComputeNode;", model)
+        self.assertIn("part def ComputeNode {", model)
+        self.assertNotIn("part def VehicleComputeNode", model)
+        self.assertNotIn("part def EngineeringComputeNode", model)
+        self.assertNotIn("part def VehicleOperatingSystem", model)
+        self.assertNotIn("part def EngineeringOperatingSystem", model)
+        self.assertNotIn("part def VehicleExecutionRuntime", model)
+        self.assertNotIn("part def EngineeringExecutionRuntime", model)
 
     def test_committed_projections_are_reproducible_and_statuses_are_explicit(self):
         """Each committed projection regenerates from its receipt byte for byte, and the

@@ -22,14 +22,14 @@ from de4sdv.semantic.increment_scope import ModelView, resolve_increment
 from de4sdv.semantic.method_checks import NAMED_CHECKS
 from de4sdv.semantic.relation_checks import (
     ARCHITECTURE_LAYER_ANCHOR,
+    COMPUTE_NODE,
+    EXECUTION_RUNTIME,
     LOGICAL_ARCHITECTURE_ANCHOR,
+    OPERATING_SYSTEM,
     PHYSICAL_EE_REALIZATION_ANCHOR,
     PHYSICAL_REALIZATION_ANCHOR,
     PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     SOFTWARE_TO_NODE_ASSIGNMENT,
-    VEHICLE_COMPUTE_NODE,
-    VEHICLE_EXECUTION_RUNTIME,
-    VEHICLE_OPERATING_SYSTEM,
     allocation_hops,
     anchor_roots,
     annotated_with,
@@ -113,13 +113,13 @@ def _connect(builder: ModelBuilder, owner: dict, left: dict, right: dict, *, nam
 def _exec_env_pins(builder: ModelBuilder) -> tuple[dict[str, dict], dict[str, str]]:
     """Build synthetic DE4SDV_ExecutionEnvironments domain bases and return library_bindings."""
     pkg = builder.package("DE4SDV_ExecutionEnvironments", source=EXEC_ENV_SOURCE)
-    node = builder.definition("PartDefinition", "VehicleComputeNode", pkg)
-    os_def = builder.definition("PartDefinition", "VehicleOperatingSystem", pkg)
-    rt_def = builder.definition("PartDefinition", "VehicleExecutionRuntime", pkg)
+    node = builder.definition("PartDefinition", "ComputeNode", pkg)
+    os_def = builder.definition("PartDefinition", "OperatingSystem", pkg)
+    rt_def = builder.definition("PartDefinition", "ExecutionRuntime", pkg)
     bindings = {
-        VEHICLE_COMPUTE_NODE: node["@id"],
-        VEHICLE_OPERATING_SYSTEM: os_def["@id"],
-        VEHICLE_EXECUTION_RUNTIME: rt_def["@id"],
+        COMPUTE_NODE: node["@id"],
+        OPERATING_SYSTEM: os_def["@id"],
+        EXECUTION_RUNTIME: rt_def["@id"],
     }
     return {"node": node, "os": os_def, "runtime": rt_def}, bindings
 

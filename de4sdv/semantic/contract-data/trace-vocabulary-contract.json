@@ -23,22 +23,22 @@
     "classes": {
       "Need": {
         "declaration": "requirement def StakeholderNeedCandidate",
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
       },
       "RegulatorySource": {
-        "declaration": "part def ControlledRegulatorySource",
+        "declaration": "item def ControlledRegulatorySource",
         "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
       },
       "Requirement": {
         "declaration": "requirement def RequirementCandidate",
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
       },
       "ValidationScenario": {
-        "declaration": "part def ValidationPlanningScenario",
+        "declaration": "occurrence def ValidationPlanningScenario",
         "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
       }
     },
-    "id": "sha256:6cd0bfb8fe0af676c65c64d659cc4ae8939323e2270a23477ceda4ab0faa3c46",
+    "id": "sha256:551579582e3563ef861ad89b140700aa060dee31d1ab4d4fbbf7b996994319f7",
     "relations": {
       "allocatedTo": [
         {
@@ -85,7 +85,7 @@
           "sourceUsage": "RequirementUsage",
           "strength": "source-provenance",
           "targetClass": "RegulatorySource",
-          "targetUsage": "PartUsage"
+          "targetUsage": "ItemUsage"
         }
       ],
       "hasValidationScenario": [
@@ -98,7 +98,7 @@
           "sourceUsage": "RequirementUsage",
           "strength": "validation-planning",
           "targetClass": "ValidationScenario",
-          "targetUsage": "PartUsage"
+          "targetUsage": "OccurrenceUsage"
         }
       ]
     },

@@ -130,7 +130,7 @@
       "definition": {
         "documentation": "A condition used to decide whether a verification result, validation result, evidence artifact, or increment output is acceptable for its stated purpose.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "owner": "requirement def AcceptanceCriterion",
           "form": "owned-doc",
           "documentation_name": null,
@@ -140,7 +140,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def AcceptanceCriterion"
         },
         "ontology_relations": {
@@ -163,8 +163,8 @@
       "definition": {
         "documentation": "A reviewed architecture or method decision recorded as an ADR in Git that can serve as the semantic origin of a design-input requirement.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "part def ArchitectureDecisionRecord",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "owner": "item def ArchitectureDecisionRecord",
           "form": "named-doc",
           "documentation_name": "ontologyDefinition",
           "documentation_index": 0
@@ -173,8 +173,8 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def ArchitectureDecisionRecord"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def ArchitectureDecisionRecord"
         },
         "ontology_relations": {
           "sub_class_of": null,
@@ -196,8 +196,8 @@
       "definition": {
         "documentation": "Any model element used to describe system context, function, logical realization, physical/software realization, interface, or behavior.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "ArchitectureElementOntologyDefinition",
           "documentation_index": 0
@@ -259,8 +259,8 @@
       "definition": {
         "documentation": "A claim about safety, security, compliance alignment, release readiness, or fitness- for-use that requires argument and evidence before acceptance. Claims are bounded and never imply certification or homologation.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "named-doc",
           "documentation_name": "AssuranceClaimOntologyDefinition",
           "documentation_index": 0
@@ -289,8 +289,8 @@
       "definition": {
         "documentation": "A reviewed and controlled state of model, evidence, configuration, or publication artifacts.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-          "owner": "part def DE4SDVEvidenceBaseline",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "owner": "item def DE4SDVEvidenceBaseline",
           "form": "named-doc",
           "documentation_name": "ontologyDefinition",
           "documentation_index": 0
@@ -299,8 +299,8 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-          "declaration": "part def DE4SDVEvidenceBaseline"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def DE4SDVEvidenceBaseline"
         },
         "ontology_relations": {
           "sub_class_of": null,
@@ -489,8 +489,8 @@
       "definition": {
         "documentation": "A reviewable artifact that supports a verification, validation, assurance, or release decision.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "named-doc",
           "documentation_name": "EvidenceArtifactOntologyDefinition",
           "documentation_index": 0
@@ -519,7 +519,7 @@
       "definition": {
         "documentation": "A requirement usage that defines the bounded observations, acceptance boundary, and retained-evidence obligations for a verification case. An evidence contract is planning vocabulary, not proof that a product requirement is verified.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "owner": "requirement def EvidenceContract",
           "form": "owned-doc",
           "documentation_name": null,
@@ -529,7 +529,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def EvidenceContract"
         },
         "ontology_relations": {
@@ -552,8 +552,8 @@
       "definition": {
         "documentation": "Lifecycle status for evidence and verification results. DE4SDV does not define its own status vocabulary: requirement verification status uses the upstream VVStatus enum, and bounded evidence outcomes/dispositions use slice-local enums such as MiddlewareEvidenceOutcome and MiddlewareEvidenceDisposition.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "named-doc",
           "documentation_name": "EvidenceStatusOntologyDefinition",
           "documentation_index": 0
@@ -650,8 +650,8 @@
       "definition": {
         "documentation": "A behavior or transformation expected from the system or product-line architecture.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "FunctionOntologyDefinition",
           "documentation_index": 0
@@ -680,8 +680,8 @@
       "definition": {
         "documentation": "The lifecycle decision of phase 11: what the baseline of the increment accepts, defers or invalidates. It is not the framing decision of phase 0, which states the decision that the increment is to support. Its disposition states the decision. Its typing identifies it, never a name: a BL identifier in its short name names the record and does not make it a baseline decision. No check reads the baseline register, and the model does not mirror it. No acceptance under de4sdv.acceptance.maintainer-decision.v1, no compliance and no certification claim follows from it.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "part def IncrementBaselineDecision",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "owner": "item def IncrementBaselineDecision",
           "form": "owned-doc",
           "documentation_name": null,
           "documentation_index": 0
@@ -690,8 +690,8 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementBaselineDecision"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementBaselineDecision"
         },
         "ontology_relations": {
           "sub_class_of": "IncrementLifecycleDecision",
@@ -747,7 +747,7 @@
         "documentation": "Scope declaration of an increment's trace obligations: the increment and its applicable phases. Required traces derive from the checks that the workflow steps of those phases declare, not from candidate-selected easy checks. The traces themselves are the increment's native model relationships (owning membership, typing, requirement subject and stakeholder membership, framed concerns), never parallel reference slots in this declaration. Populating this declaration is not completion evidence. Reuse prior artifacts, preserve R/F/L/P, and do not invent realization or execution for early framing. Missing required traces block the exit of the phase they belong to unless an authorized visible disposition permits it, such as a step parameter whose multiplicity allows none. Unsupported or unavailable evaluation stays UNASSESSED, never synthetic PASS.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml",
-          "owner": "part def IncrementTraceObligations",
+          "owner": "item def IncrementTraceObligations",
           "form": "owned-doc",
           "documentation_name": null,
           "documentation_index": 0
@@ -757,7 +757,7 @@
       "grounding": {
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml",
-          "declaration": "part def IncrementTraceObligations"
+          "declaration": "item def IncrementTraceObligations"
         },
         "ontology_relations": {
           "sub_class_of": null,
@@ -779,8 +779,8 @@
       "definition": {
         "documentation": "A boundary or interaction point through which items, signals, services, or information are exchanged.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "InterfaceOntologyDefinition",
           "documentation_index": 0
@@ -809,7 +809,7 @@
       "definition": {
         "documentation": "The disposition that a baseline decision gives the result of an increment or an open gap (accepted, deferred, or invalidated). It is no evidence status, no verdict and no acceptance record.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
           "owner": "enum def LifecycleDisposition",
           "form": "owned-doc",
           "documentation_name": null,
@@ -819,7 +819,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
           "declaration": "enum def LifecycleDisposition"
         },
         "ontology_relations": {
@@ -875,8 +875,8 @@
       "definition": {
         "documentation": "A logical service, component, or responsibility grouping that realizes functions.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "LogicalElementOntologyDefinition",
           "documentation_index": 0
@@ -906,7 +906,7 @@
         "documentation": "An evaluation scope binding increment identity and eligible subject types. Contribution set and evaluation scope are distinct sets; membership is a reviewed scope decision, not an inferred impact claim.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
-          "owner": "part def MethodEvaluationScope",
+          "owner": "item def MethodEvaluationScope",
           "form": "owned-doc",
           "documentation_name": null,
           "documentation_index": 0
@@ -916,7 +916,7 @@
       "grounding": {
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
-          "declaration": "part def MethodEvaluationScope"
+          "declaration": "item def MethodEvaluationScope"
         },
         "ontology_relations": {
           "sub_class_of": null,
@@ -971,8 +971,8 @@
       "definition": {
         "documentation": "A physical, software, hardware, deployment, or platform element that realizes conceptual elements or functions.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "PhysicalElementOntologyDefinition",
           "documentation_index": 0
@@ -1134,7 +1134,7 @@
         "documentation": "Controlled external origin reference that informed requirement engineering. Interpretation, applicability, obligations, required conditions, evidence and authorized compliance assessment are separate.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "part def ControlledRegulatorySource",
+          "owner": "item def ControlledRegulatorySource",
           "form": "owned-doc",
           "documentation_name": null,
           "documentation_index": 0
@@ -1144,7 +1144,7 @@
       "grounding": {
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "part def ControlledRegulatorySource"
+          "declaration": "item def ControlledRegulatorySource"
         },
         "ontology_relations": {
           "sub_class_of": null,
@@ -1227,7 +1227,7 @@
       "accounting": "method-admitted",
       "boundary": "none",
       "definition": {
-        "documentation": "Assigns a System 1 software part (source) to a VehicleComputeNode (target) inside an E/E realization. Structural placement only; no deployment, execution, or compliance claim.",
+        "documentation": "Assigns a System 1 software part (source) to a ComputeNode (target) inside an E/E realization. Structural placement only; no deployment, execution, or compliance claim.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
           "owner": "allocation def SoftwareToNodeAssignment",
@@ -1392,7 +1392,7 @@
         "documentation": "Stakeholder fitness-for-use validation planning only; not a native verification case, execution, result or acceptance.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "part def ValidationPlanningScenario",
+          "owner": "occurrence def ValidationPlanningScenario",
           "form": "owned-doc",
           "documentation_name": null,
           "documentation_index": 0
@@ -1402,7 +1402,7 @@
       "grounding": {
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "part def ValidationPlanningScenario"
+          "declaration": "occurrence def ValidationPlanningScenario"
         },
         "ontology_relations": {
           "sub_class_of": "ValidationScenario",
@@ -1433,7 +1433,7 @@
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
-        "kernel_native": "Scenario parts with bounded validation outcomes (for example passBoundedValidation)",
+        "kernel_native": "Scenario occurrences with bounded validation outcomes (for example passBoundedValidation)",
         "ontology_relations": {
           "sub_class_of": null,
           "disjoint_with": []
@@ -1556,8 +1556,8 @@
       "definition": {
         "documentation": "External boundary for capturedInBaseline (EvidenceArtifact to Baseline): membership is exact inclusion of the artifact version identity in the identified immutable manifest under de4sdv.baseline-manifest-reference/v1; content external, no authority. A different revision of the same artifact is not included, inclusion never approves evidence, and no traversal is implemented.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-          "owner": "package DE4SDV_OperationalContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "owner": "package DE4SDV_IncrementGovernance",
           "form": "vocabulary-role",
           "comment_name": "capturedInBaselineVocabularyRole",
           "about": [
@@ -1628,8 +1628,8 @@
       "definition": {
         "documentation": "Historical source provenance, not native required conditions; controlled-source successor is hasRegulatorySource, not an alias.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "package DE4SDV_TraceVocabulary",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+          "owner": "package DE4SDV_TraceContractData",
           "form": "retirement-record",
           "record": "oldRegulatoryName"
         },
@@ -1669,8 +1669,8 @@
       "definition": {
         "documentation": "Retired stronger active claim; no deployment assertion is invented.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "package DE4SDV_TraceVocabulary",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+          "owner": "package DE4SDV_TraceContractData",
           "form": "retirement-record",
           "record": "oldDeployment"
         },
@@ -1710,8 +1710,8 @@
       "definition": {
         "documentation": "The criterion role in a native verification objective is distinguished by AcceptanceCriterion typing/specialization, not a criterion name. This is a test-verdict criterion, not acceptance under de4sdv.acceptance.maintainer-decision.v1. No cardinality or executable predicate mapping is introduced here.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "vocabulary-role",
           "comment_name": "hasAcceptanceCriterionVocabularyRole",
           "about": [
@@ -1746,8 +1746,8 @@
       "definition": {
         "documentation": "External boundary for hasEvidence (VerificationCase to EvidenceArtifact): artifact association only, carried by the case's typed de4sdv.evidence-reference/v1 record; content external, no authority. The association exposes no verdict, pass, approval or acceptance and implements no traversal: external data is required and an absent record is never reported as an empty hop. It is not supportedByEvidence.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "vocabulary-role",
           "comment_name": "hasEvidenceVocabularyRole",
           "about": [
@@ -1782,8 +1782,8 @@
       "definition": {
         "documentation": "Successor for the legacy hasEvidenceStatus (EvidenceArtifact to EvidenceStatus) predicate. Scoped verification and validation activity status is the unchanged adopted VVStatus, identified with the activity's subject, configuration, comparison basis and result or evidence references; EvidenceStatus resolves to that pinned VVStatus and to slice-local bounded outcome/disposition enums. Each activity is exactly one verification or one validation, applicable across needs, requirements, designs, production outputs, system elements, integrated systems and artifacts without inheriting requirement attributes; native need and requirement verificationStatus attachments stay unchanged, and native VerdictKind execution values stay distinct from the activity's status. Completed includes the necessary result approval; CompletedUnsuccessful could not complete; CompletedFailed completed with technical failure; CompletedPassed completed successfully against the activity basis only, not a broader scoped claim. No new universal status enum is introduced. Artifact maturity, evidence-set adequacy and authority acceptance stay separate, and Completed never means passed or accepted. Retirement: hasEvidenceStatus takes no new model usage; consumers move to this successor in a reviewed runtime change, which then retires the legacy predicate (the authored ontology that declared it is removed).",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "vocabulary-role",
           "comment_name": "hasEvidenceStatusVocabularyRole",
           "about": [
@@ -1854,7 +1854,7 @@
             "source_class": "Requirement",
             "target_class": "RegulatorySource",
             "source_usage": "RequirementUsage",
-            "target_usage": "PartUsage",
+            "target_usage": "ItemUsage",
             "inverse_navigation": null
           }
         ],
@@ -1875,8 +1875,8 @@
       "definition": {
         "documentation": "The hasRelevantEvidenceContract range is discriminated by type lineage: a target requirement usage is an evidence contract if and only if its definition is in the specialization closure of this kernel EvidenceContract, resolved through the governed kernel mapping, never by a name, prefix or verification-membership heuristic. AcceptanceCriterion typing, native verify memberships and EvidenceContractTraceability candidates do not qualify. Relevance only: no verification, satisfaction, evidence adequacy or acceptance. Vocabulary only at this revision; the runtime predicate keeps its existing dependency mapping until a reviewed consumer change adopts this discriminator.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "vocabulary-role",
           "comment_name": "hasRelevantEvidenceContractVocabularyRole",
           "about": [
@@ -1895,7 +1895,7 @@
           "discriminator": {
             "kind": "type-lineage",
             "lineage": {
-              "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+              "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
               "declaration": "requirement def EvidenceContract"
             },
             "closure": [
@@ -1989,7 +1989,7 @@
             "source_class": "Need",
             "target_class": "ValidationScenario",
             "source_usage": "RequirementUsage",
-            "target_usage": "PartUsage",
+            "target_usage": "OccurrenceUsage",
             "inverse_navigation": "validationScenarioFor"
           }
         ],
@@ -2045,8 +2045,8 @@
       "definition": {
         "documentation": "Retired stronger active claim; native responsibility assignments use allocatedTo without fulfillment.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "package DE4SDV_TraceVocabulary",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+          "owner": "package DE4SDV_TraceContractData",
           "form": "retirement-record",
           "record": "oldRealization"
         },
@@ -2230,8 +2230,8 @@
       "definition": {
         "documentation": "Requirement-to-function relevance: a dependency from a draft requirement candidate to the functional action or flow responsibility that addresses it. Relevance only \u2014 not satisfaction, allocation, or verification.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "owner": "package DE4SDV_RequirementsKernel",
           "form": "named-doc",
           "documentation_name": "specifiesFunctionOntologyDefinition",
           "documentation_index": 0
@@ -2263,8 +2263,8 @@
       "definition": {
         "documentation": "The supportedByEvidence relation (AssuranceClaim to EvidenceArtifact) records one citation per cited artifact: the exact scoped claim (claim, subject, configuration, conditions), the versioned evidence reference, the rationale and the known limits. This is cited support, distinct from hasEvidence artifact association. A claim is treated as established, or acceptance is sought, only after a proportionate adequacy assessment of the evidence set for the same exact scope and agreed criteria, which reuses the cases, criteria, results, references and gaps it assesses. That assessment is not a sufficiency verdict on each artifact: it keeps its coverage, confidence and rigor bases, contrary results, discrepancies, unresolved gaps, assessor and reasoning explicit; an adequate set can establish a negative conclusion; and whether the set supports the claim is the assessor's scoped conclusion, not checker truth. The designated authority's scoped acceptance stays a separate AcceptanceAttestationReference, with exceptions kept visible; neither assessment nor acceptance turns exceptions or a generic Completed status into unqualified satisfaction. Citation, adequacy and acceptance never imply each other. Vocabulary only at this revision: no runtime traversal is implemented here.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "owner": "package DE4SDV_MethodContext",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml",
+          "owner": "package DE4SDV_AssuranceVocabulary",
           "form": "vocabulary-role",
           "comment_name": "supportedByEvidenceVocabularyRole",
           "about": [
@@ -2299,8 +2299,8 @@
       "definition": {
         "documentation": "Planning successor is hasValidationScenario; no validation result implied.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "package DE4SDV_TraceVocabulary",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+          "owner": "package DE4SDV_TraceContractData",
           "form": "retirement-record",
           "record": "oldValidationForward"
         },
@@ -2340,8 +2340,8 @@
       "definition": {
         "documentation": "Inverse planning navigation is validationScenarioFor over the same association; not a fitness-for-use verdict.",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "package DE4SDV_TraceVocabulary",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml",
+          "owner": "package DE4SDV_TraceContractData",
           "form": "retirement-record",
           "record": "oldValidationInverse"
         },

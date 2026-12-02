@@ -298,7 +298,7 @@ def test_the_configured_product_traces_the_realization_and_the_three_gaps_it_inh
     assert len(re.findall(r"\bdependency\b", code)) == len(DEPENDENCIES), "the slice declares no rule-5 link"
     physical = PHYSICAL.read_text(encoding="utf-8")
     for short, name in [*PRODUCT_GAPS.items(), BENCH_GAP]:
-        assert re.search(rf"\bpart <'{short}'> {name} : IncrementGap\s*\{{", physical), short
+        assert re.search(rf"\bitem <'{short}'> {name} : IncrementGap\s*\{{", physical), short
     assert BENCH_GAP[1] not in code
     assert re.search(r"(?m)^  part hmiDisplayPhysicalSystem : HmiDisplayPhysicalSystem\s*\{", physical)
 
@@ -437,7 +437,7 @@ def test_the_owner_direction_is_one_comment_about_the_product_line_gap() -> None
     that phase 3 hangs its scope decisions on, and changes no member."""
     code = " ".join(_code(FRAMING).split())
     assert len(re.findall(r"\bcomment\b", code)) == 1
-    assert re.search(r"\bcomment about gapHmiDisplayInProductLine (?:part|requirement|concern|view|dependency)\b", code)
+    assert re.search(r"\bcomment about gapHmiDisplayInProductLine (?:part|item|requirement|concern|view|dependency)\b", code)
     raw = FRAMING.read_text(encoding="utf-8")
     match = re.search(r"\bcomment\s+about\s+gapHmiDisplayInProductLine\s*/\*(.*?)\*/", raw, re.S)
     assert match and " ".join(re.sub(r"^\s*\*\s?", "", match.group(1), flags=re.M).split()) == OWNER_DIRECTION

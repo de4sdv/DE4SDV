@@ -657,7 +657,7 @@ class TestImpactServiceConsumer:
         bindings = _kernel_bindings() if kernel_bindings is None else kernel_bindings
         full_paths = {
             "de4sdv_method_context.sysml":
-                "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+                "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
             "de4sdv_product_line.sysml":
                 "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
         }

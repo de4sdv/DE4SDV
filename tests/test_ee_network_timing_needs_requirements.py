@@ -562,11 +562,11 @@ def _statement(body: str) -> str:
 
 
 def _plans() -> dict[str, str]:
-    return dict(re.findall(r"\bpart\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
+    return dict(re.findall(r"\boccurrence\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
 
 
 def _plan_doc(short: str) -> str:
-    body = braced_body(_raw(), f"part <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
+    body = braced_body(_raw(), f"occurrence <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
     match = re.search(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
     assert match, f"{short} has no doc"
     return _flat(match.group(1))
@@ -884,7 +884,7 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
 
     # Charter lists the Phase 4 package right after Phase 3.
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeNetworkTimingCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))

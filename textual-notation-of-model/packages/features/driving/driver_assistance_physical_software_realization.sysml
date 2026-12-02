@@ -178,7 +178,7 @@
  */
 package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
@@ -1307,7 +1307,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   /* ───────────── The assumption of the realization ───────────── */
 
-  part <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption {
+  item <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption {
     doc /*
      * The actuation adapter's Ackermann control makes the simulated ego
      * vehicle follow the commanded acceleration up to a deceleration of 5.0
@@ -1321,7 +1321,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      */
   }
 
-  part <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption {
+  item <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption {
     doc /*
      * The candidate's steering, given to the simulator by the rule of
      * MAP-DRIVING-DA-COMMAND, turns the simulated ego vehicle back toward its

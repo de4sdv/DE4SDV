@@ -245,7 +245,7 @@ def resolve_increment(view: ModelView, increment_id: str) -> IncrementScope:
     rejected: list[str] = []
     try:
         for holder in holders:
-            if str(index.element(holder).get("@type")) == "PartUsage" and view.in_lineage(
+            if str(index.element(holder).get("@type")) == "OccurrenceUsage" and view.in_lineage(
                 holder, INCREMENT_CLASS
             ):
                 candidates.append(holder)
@@ -257,16 +257,16 @@ def resolve_increment(view: ModelView, increment_id: str) -> IncrementScope:
     for holder in rejected:
         diagnostics.append(
             f"{view.label(holder)} carries the declared short name "
-            f"{identifier!r} but is not a part usage in the EngineeringIncrement lineage"
+            f"{identifier!r} but is not an occurrence usage in the EngineeringIncrement lineage"
         )
     if not holders:
         diagnostics.append(
-            f"no part usage in the EngineeringIncrement lineage carries the declared "
+            f"no occurrence usage in the EngineeringIncrement lineage carries the declared "
             f"short name {identifier!r}"
         )
     usage_id = candidates[0] if len(candidates) == 1 else None
     if len(candidates) > 1:
-        detail = (f"ambiguous increment identity: {len(candidates)} part usages carry the "
+        detail = (f"ambiguous increment identity: {len(candidates)} occurrence usages carry the "
                   f"declared short name {identifier!r}")
         diagnostics.append(detail)
         problems[IDENTITY_PROBLEM] = (PROBLEM_INVALID, detail)
@@ -344,7 +344,7 @@ def _charters(view: ModelView, usage_id: str) -> tuple[tuple[str, ...], str]:
     index = view.index
     found: list[str] = []
     try:
-        for candidate in index.elements_of_type("PartUsage"):
+        for candidate in index.elements_of_type("ItemUsage"):
             values = index.feature_values(candidate, INCREMENT_ATTRIBUTE)
             if not any(leaf.kind == "reference" and leaf.value == usage_id for leaf in values):
                 continue

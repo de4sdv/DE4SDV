@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
 KERNEL = ROOT / "textual-notation-of-model/packages/methods/de4sdv"
 TRACE_VOCABULARY = KERNEL / "de4sdv_trace_vocabulary.sysml"
+TRACE_CONTRACT_DATA = KERNEL / "de4sdv_trace_contract_data.sysml"
 #: The derivation connection lives with the trace relations; it is served through the frozen
 #: derivation predicates and its own kernel class pin, not through a relation record.
 DERIVATION_CONNECTION = "DerivesFromNeed"
@@ -139,7 +140,7 @@ GOVERNED = {
 }
 # Domain bases allowed on plain SysML v2 definitions (non-marker domain specialization).
 ALLOWED_DOMAIN_BASES = {
-    EE_P: {"VehicleComputeNode"},
+    EE_P: {"ComputeNode"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
 PAIRS = {
@@ -198,7 +199,7 @@ ALLOCATION_FILES = {
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, EE_SW, KERNEL / "de4sdv_method_context.sysml")
+                 EE_L, EE_P, EE_SW, KERNEL / "de4sdv_requirements_kernel.sysml")
 AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
 
 
@@ -429,7 +430,7 @@ def validation_plan_population():
     raw = AEBS_NEEDS.read_text(encoding="utf-8")
     code = strip_comments(raw)
     plans = {}
-    for match in re.finditer(r"\bpart\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         ids = re.match(r"\s*doc\s*/\*\s*(VAL-AEBS-\d{3}),\s*(N-AEBS-\d{3}):", body)
         assert ids, (match[1], "planning doc must start with the VAL and need identifiers")
@@ -460,7 +461,7 @@ def test_every_yaml_validation_scenario_has_one_model_planning_association():
 
 def test_validation_planning_docs_claim_no_execution_result_or_acceptance():
     raw = AEBS_NEEDS.read_text(encoding="utf-8")
-    for match in re.finditer(r"\bpart\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         assert "No execution, result or acceptance." in body
         assert not re.search(r"\b(passed|validated|accepted|verdict)\b", body, re.I), body
@@ -529,6 +530,7 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
             "declaration": declaration,
         }
     records = {"TraceRelationRecord", "RetiredRelationRecord", "TraceVocabularyVersionRecord"}
+    record_enums = {"TraceRelationMechanism", "TraceRelationStrength", "TraceEndpointUsageKind"}
     assert set(re.findall(r"\bdef\s+(\w+)", code)) == (
         carriers
         | {DERIVATION_CONNECTION}
@@ -536,6 +538,7 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
         | set(phase8_compute_node_defs)
         | set(architecture_layer_anchor_defs)
         | records
+        | record_enums
     )
     assert not re.search(r"\b(?:connection|allocation|interface|flow)\s+(?!def\b)\w+", code), "carrier usage in kernel"
 
@@ -562,23 +565,23 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     """The model elements of the relationship and trace redesign stay in place:
     retirement and successor records, trace obligations and their usages. The
     transition record and plan that accounted for them are archived."""
-    assured = (KERNEL / "de4sdv_method_context.sysml").read_text(encoding="utf-8")
+    assured = (KERNEL / "de4sdv_assurance_vocabulary.sysml").read_text(encoding="utf-8")
     for role in ("hasEvidenceStatusVocabularyRole", "supportedByEvidenceVocabularyRole"):
         assert re.search(rf"\bcomment\s+{role}\s+about\b", assured), role
-    carriers = _trace_vocabulary_code()
+    contract_data = TRACE_CONTRACT_DATA.read_text(encoding="utf-8")
     for name in ("oldRealization", "oldDeployment", "oldRegulatoryName", "oldValidationForward",
                  "oldValidationInverse", "requirementAllocation", "functionAllocation", "physicalAllocation",
                  "validationPlanning", "regulatoryProvenance"):
-        assert re.search(rf"\bpart\s+{name}\s*:", carriers), name
+        assert re.search(rf"\bitem\s+{name}\s*:", contract_data), name
     # The trace obligations live in the increment-workflow package, which also
     # declares the increment charter as their specialization; a declaration is
     # typed by either.
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
-    assert re.search(r"\bpart\s+def\s+IncrementTraceObligations\b", workflow)
-    assert re.search(r"\bpart\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
+    assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
+    assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
     for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),
                            ("traceObligationsMW002", "middleware/middleware_increment_framing.sysml")):
-        assert re.search(rf"\bpart\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
+        assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
                          (FEATURES / framing).read_text())
 
 

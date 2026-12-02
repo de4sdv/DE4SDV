@@ -63,7 +63,7 @@
  */
 
 package DE4SDV_EENetworkTimingNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -110,7 +110,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-EE-013'> boundedCommandCarriageValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-013'> boundedCommandCarriageValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-004, a planned stakeholder review. While the
      * zone-controller route under shaped competing load, the direct link
@@ -158,7 +158,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from boundedCommandCarriageValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::carryCommandUnderUnshapedCompetingLoad;
 
-  part <'SC-EE-014'> nodeClockOffsetValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-014'> nodeClockOffsetValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-005, a planned stakeholder review. While node clock
      * synchronization, clock offset and drift run under competing background
@@ -182,7 +182,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from nodeClockOffsetValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::carryCommandUnderNodeClockOffset;
 
-  part <'SC-EE-015'> faultAndUntimelyCommandValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-015'> faultAndUntimelyCommandValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-006, a planned stakeholder review. While unshaped
      * competing load on the zone-controller route, node clock offset beyond
@@ -213,7 +213,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from faultAndUntimelyCommandValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::respondToFaultOrUntimelyCommandUnderLoad;
 
-  part <'SC-EE-016'> timedRunIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-016'> timedRunIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-EE-007, a planned stakeholder review. While shaped competing
      * load on the zone-controller route, concurrent backbone load on the

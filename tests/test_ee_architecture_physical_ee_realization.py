@@ -64,17 +64,17 @@ NOT_ELEMENTS = ['EECentralComputer',
                 'EEVehicleNetworkPhysicalSystem']
 #: Each part definition -> what it specializes, as written (None: nothing), in the order of the file.
 BASES = {'EECentralComputerNetworkSide': None,
-          'EEActuationZoneController': 'VehicleComputeNode',
-          'EEActuationECU': 'VehicleComputeNode',
-          'EECentralComputer': 'VehicleComputeNode',
-          'EEOtherZoneController': 'VehicleComputeNode',
+          'EEActuationZoneController': 'ComputeNode',
+          'EEActuationECU': 'ComputeNode',
+          'EECentralComputer': 'ComputeNode',
+          'EEOtherZoneController': 'ComputeNode',
           'EEEthernetBackbone': None,
           'EEActuationZoneCANFDBus': None,
           'EEOtherZoneCANFDBus': None,
           'EEDirectCANFDLink': None,
           'EEActuatedVehicle': None,
           'EEVehicleNetworkPhysicalSystem': None}
-#: The nodes that software runs on, typed by the execution environments' VehicleComputeNode (lead default C9).
+#: The nodes that software runs on, typed by the execution environments' ComputeNode (lead default C9).
 NODES = ["EEActuationZoneController", "EEActuationECU", "EECentralComputer", "EEOtherZoneController"]
 TYPING = ("Its typing as a vehicle compute node of the execution environments claims no board, no operating system "
           "and no qualification.")
@@ -401,12 +401,12 @@ CATALOGUE_CONCERNS = {"eeVehicleNetworkPhysicalAllocationConcern": ("PhysicalLog
 GRID = ("Vehicle network logical-to-physical mapping",
         "Maps the three logical elements of the vehicle network to the three nodes that carry them.",
         "logical elements (part usages)", "nodes (part usages)")
-IMPORTS = ['DE4SDV_MethodContext::*',
+IMPORTS = ['DE4SDV_IncrementGovernance::*',
            'DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate',
            'DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord',
            'DE4SDV_MethodProcess::SignalMappingDisposition',
            'DE4SDV_TraceVocabulary::PhysicalEERealization',
-           'DE4SDV_ExecutionEnvironments::VehicleComputeNode',
+           'DE4SDV_ExecutionEnvironments::ComputeNode',
            'DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload',
            'DE4SDV_EEArchitectureFraming::gapEEActuationEnd',
            'DE4SDV_EEArchitectureFraming::gapEEStackAndNetworkBoundary',
@@ -666,7 +666,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                               'realization (gapEENodeSoftwareOpen). '
                                                                               'On the bench a node of the testbed '
                                                                               'stands in for it.',
-        'part def EEActuationZoneController :> VehicleComputeNode': 'Carries the command '
+        'part def EEActuationZoneController :> ComputeNode': 'Carries the command '
                                                                                                'carrier of phase 7 '
                                                                                                'on the route through '
                                                                                                'a zone controller: '
@@ -733,7 +733,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                                'On the bench a node '
                                                                                                'of the testbed '
                                                                                                'stands in for it.',
-        'part def EEActuationECU :> VehicleComputeNode': 'Carries the actuation end of '
+        'part def EEActuationECU :> ComputeNode': 'Carries the actuation end of '
                                                                                     'phase 7: the actuation ECU on '
                                                                                     'the CAN FD bus of its zone and '
                                                                                     'at the end of the direct link, '
@@ -786,7 +786,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                     'qualification. On the bench a '
                                                                                     'node of the testbed stands in '
                                                                                     'for it.',
-        'part def EECentralComputer :> VehicleComputeNode': 'The central computer of the vehicle, declared here as a '
+        'part def EECentralComputer :> ComputeNode': 'The central computer of the vehicle, declared here as a '
                                                             'node of the vehicle network. Its typing as a vehicle '
                                                             'compute node of the execution environments claims no '
                                                             'board, no operating system and no qualification. No '
@@ -805,7 +805,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                             'computer for its own needs '
                                                             '(gapEECentralComputerHandover). On the bench a host of '
                                                             'the testbed stands in for it.',
-        'part def EEOtherZoneController :> VehicleComputeNode': 'The zone controller of the other zone: a gateway '
+        'part def EEOtherZoneController :> ComputeNode': 'The zone controller of the other zone: a gateway '
                                                                 'between the Ethernet backbone and the CAN FD bus of '
                                                                 'its zone, as the topology of REQ-EE-001 holds it. '
                                                                 'Neither route passes it, so it carries no logical '
@@ -1613,12 +1613,12 @@ GUIDE_BLOCKS = ['Phase 8 realizes the vehicle network in two packages. The first
 SKELETON = """\
 /*…*/
 package DE4SDV_EEArchitecturePhysicalEERealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
-  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
+  private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_EEArchitectureFraming::gapEEActuationEnd;
   private import DE4SDV_EEArchitectureFraming::gapEEStackAndNetworkBoundary;
@@ -1698,13 +1698,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeDirectLinkFrameOut : EECommandFrameOut;
     port eeBackboneIdentityIn : EENodeIdentityPacketIn;
     port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
-  part def EEActuationZoneController :> VehicleComputeNode {
+  part def EEActuationZoneController :> ComputeNode {
     doc /*…*/
     port eePacketIn : EECommandPacketIn;
     port eeFrameOut : EECommandFrameOut;
     port eeZoneBusIdentityIn : EENodeIdentityFrameIn;
     port eeBackboneIdentityOut : EENodeIdentityPacketOut;
-  part def EEActuationECU :> VehicleComputeNode {
+  part def EEActuationECU :> ComputeNode {
     doc /*…*/
     port eeZoneBusFrameIn : EECommandFrameIn;
     port eeDirectLinkFrameIn : EECommandFrameIn;
@@ -1712,7 +1712,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeZoneBusIdentityOut : EENodeIdentityFrameOut;
     port eeDirectLinkIdentityOut : EENodeIdentityFrameOut;
   /* ─── The central computer and the other zone controller ─── */
-  part def EECentralComputer :> VehicleComputeNode {
+  part def EECentralComputer :> ComputeNode {
     doc /*…*/
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeDirectLinkFrameOut : EECommandFrameOut;
@@ -1723,7 +1723,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     bind eeDirectLinkFrameOut = eeNetworkSide.eeDirectLinkFrameOut;
     bind eeBackboneIdentityIn = eeNetworkSide.eeBackboneIdentityIn;
     bind eeDirectLinkIdentityIn = eeNetworkSide.eeDirectLinkIdentityIn;
-  part def EEOtherZoneController :> VehicleComputeNode {
+  part def EEOtherZoneController :> ComputeNode {
     doc /*…*/
     port eeBackboneAttachment : EENetworkAttachment;
     port eeZoneBusAttachment : EENetworkAttachment;
@@ -1954,13 +1954,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   comment eePhase8StartupIdentityNotDiagnostics about eeDiagnosticsUpdateOutOfScope /*…*/
   comment eePhase8StartupIdentityNotSensorData about eeSensorDataOutOfScope /*…*/
   /* ─── The gaps of the realization ─── */
-  part gapEECentralComputerHandover : IncrementGap {
+  item gapEECentralComputerHandover : IncrementGap {
     doc /*…*/
     attribute :>> disposition = LifecycleDisposition::deferred;
-  part gapEEConfigurationNamedByRole : IncrementGap {
+  item gapEEConfigurationNamedByRole : IncrementGap {
     doc /*…*/
     attribute :>> disposition = LifecycleDisposition::invalidated;
-  part gapEENodeSoftwareOpen : IncrementGap {
+  item gapEENodeSoftwareOpen : IncrementGap {
     doc /*…*/
     attribute :>> disposition = LifecycleDisposition::invalidated;
   /* ─── Concerns and views of the phase ─── */
@@ -2230,7 +2230,7 @@ def _skeleton() -> list[str]:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part eeArchitectureCharter : IncrementCharter")
+                          "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -2354,12 +2354,12 @@ def test_the_frame_keeps_the_inherited_quantities_and_types_two_values_by_vss_be
 
 
 def test_every_node_that_software_runs_on_is_a_vehicle_compute_node_and_no_link_is():
-    nodes = [name for name, bases in BASES.items() if bases and "VehicleComputeNode" in bases]
+    nodes = [name for name, bases in BASES.items() if bases and "ComputeNode" in bases]
     assert nodes == NODES
     assert not set(LINKS) & set(nodes) and BASES["EECentralComputerNetworkSide"] is None
     for node in NODES:
         assert TYPING in _doc(_declaration(node)), node
-    assert len(re.findall(r"\bVehicleComputeNode\b", _code())) == len(NODES) + 1, "the import too"
+    assert len(re.findall(r"\bComputeNode\b", _code())) == len(NODES) + 1, "the import too"
 
 
 def test_the_central_computer_is_a_vehicle_compute_node_with_its_network_side_alone():
@@ -2368,7 +2368,7 @@ def test_the_central_computer_is_a_vehicle_compute_node_with_its_network_side_al
                                                                          "EECentralComputerNetworkSide")]
     assert re.findall(r"\bref\s+part\s+(\w+)", _code()) == ["eeActuatedVehicle"], \
         "only the context vehicle is referenced; no platform layer is referenced in the E/E realization"
-    assert "private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;" in _code()
+    assert "private import DE4SDV_ExecutionEnvironments::ComputeNode;" in _code()
     assert re.findall(r"\b(\w+)\s*:(?![:>])\s*EECentralComputer\b", _code()) == ["eeCentralComputer"]
     doc = _doc(_declaration(CENTRAL))
     assert "Of it only its network side is an element of the vehicle network" in doc
@@ -2404,7 +2404,7 @@ def test_the_system_its_usage_and_its_structure_describe_the_vehicle():
     assert re.findall(rf"^\s*part\s+(\w+)\s*:\s*{SYSTEM}\s*[{{;=]", _code(), re.M) == [SYSTEM_USAGE]
     assert braced_body(_code(), f"part {SYSTEM_USAGE} : {SYSTEM}").split() == ["doc"]
     package = _direct(braced_body(_code(), f"package {PACKAGE}"))
-    assert re.findall(r"^\s*part\s+(?!def\b)(\w+)\s*:(?!\s*IncrementGap\b)", package, re.M) == [SYSTEM_USAGE], \
+    assert re.findall(r"^\s*part\s+(?!def\b)(\w+)\s*:", package, re.M) == [SYSTEM_USAGE], \
         "the one usage of the system, beside the gaps"
 
 
@@ -2560,7 +2560,7 @@ def test_the_comments_record_what_phase_8_settled_on_the_framing_records():
 
 def test_the_gaps_of_the_realization_are_recorded_without_short_names_and_with_baseline_dispositions():
     code = _code()
-    assert re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\s*\{", code) == GAPS, "the increment's form: no short name"
+    assert re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\s*\{", code) == GAPS, "the increment's form: no short name"
     assert not re.search(r"<'", re.sub(r"\bitem\s+<'MAP-EE-[A-Z-]+'>", "", code)), "short names on the records only"
     assert len(re.findall(r"\bIncrementGap\b", code)) == len(GAPS)
     expected_dispositions = {
@@ -2569,9 +2569,9 @@ def test_the_gaps_of_the_realization_are_recorded_without_short_names_and_with_b
         "gapEENodeSoftwareOpen": "LifecycleDisposition::invalidated",
     }
     for name in GAPS:
-        body = braced_body(code, f"part {name} : IncrementGap")
+        body = braced_body(code, f"item {name} : IncrementGap")
         assert f"attribute :>> disposition = {expected_dispositions[name]};" in body, name
-        assert _doc(f"part {name} : IncrementGap") == GAP_DOCS[name], name
+        assert _doc(f"item {name} : IncrementGap") == GAP_DOCS[name], name
     handover = GAP_DOCS["gapEECentralComputerHandover"]
     assert handover.startswith("The realization of the HMI display, DE4SDV_HmiDisplayPhysicalSoftwareRealization, "
                                "declares the central computer too, as HmiDisplayCentralComputer with the VMs")

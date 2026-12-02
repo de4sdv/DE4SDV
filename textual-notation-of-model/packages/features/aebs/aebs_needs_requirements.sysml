@@ -11,7 +11,9 @@ package DE4SDV_AEBSNeedsRequirements {
     package AEBS {
       package NeedsRequirements {
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
+        private import DE4SDV_RequirementsKernel::*;
+        private import DE4SDV_OperationalContext::SystemContext;
         private import DE4SDV_TraceVocabulary::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
@@ -26,7 +28,7 @@ package DE4SDV_AEBSNeedsRequirements {
         requirement def PedestrianCollisionRiskNeed :> StakeholderNeedCandidate;
         requirement def BicycleCollisionRiskNeed :> StakeholderNeedCandidate;
 
-        part incAEBS003 : NeedsRequirementsIncrement;
+        occurrence incAEBS003 : NeedsRequirementsIncrement;
 
         part aebsNeedsRequirementsSystemContext : SystemContext {
           doc /* DE4SDV method system context for INC-AEBS-003. */
@@ -387,53 +389,53 @@ package DE4SDV_AEBSNeedsRequirements {
           allocate reqTraceRequirementVVAndGaps
           to DE4SDV_AEBSLogicalArchitecture::functionalFlow.recordEvidence;
 
-        part commonCapabilityValidationPlan : ValidationPlanningScenario {
+        occurrence commonCapabilityValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-001, N-AEBS-001: planned stakeholder scenario review from aebs-needs-requirements.yaml. Do draft requirements preserve vehicle-target collision-risk mitigation intent within the operational slice? No execution, result or acceptance. */
         }
         connection commonCapabilityValidationPlanning : ValidationPlanningAssociation
           connect needCommonAEBSCapability to commonCapabilityValidationPlan;
-        part operationalBoundaryValidationPlan : ValidationPlanningScenario {
+        occurrence operationalBoundaryValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-002, N-AEBS-002: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection operationalBoundaryValidationPlanning : ValidationPlanningAssociation
           connect needExplicitOperationalBoundary to operationalBoundaryValidationPlan;
-        part productLineClassificationValidationPlan : ValidationPlanningScenario {
+        occurrence productLineClassificationValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-003, N-AEBS-003: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection productLineClassificationValidationPlanning : ValidationPlanningAssociation
           connect needProductLineClassification to productLineClassificationValidationPlan;
-        part regulatoryAssumptionValidationPlan : ValidationPlanningScenario {
+        occurrence regulatoryAssumptionValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-004, N-AEBS-004: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection regulatoryAssumptionValidationPlanning : ValidationPlanningAssociation
           connect needVisibleRegulatoryAssumptions to regulatoryAssumptionValidationPlan;
-        part requirementVVPlanningValidationPlan : ValidationPlanningScenario {
+        occurrence requirementVVPlanningValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-005, N-AEBS-005: planned inspection from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection requirementVVPlanningValidationPlanning : ValidationPlanningAssociation
           connect needRequirementVVPlanning to requirementVVPlanningValidationPlan;
-        part pedestrianCandidateValidationPlan : ValidationPlanningScenario {
+        occurrence pedestrianCandidateValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-006, N-AEBS-006: planned pedestrian stakeholder and applicability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection pedestrianCandidateValidationPlanning : ValidationPlanningAssociation
           connect needPedestrianCollisionRiskReduction to pedestrianCandidateValidationPlan;
-        part bicycleCandidateValidationPlan : ValidationPlanningScenario {
+        occurrence bicycleCandidateValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-007, N-AEBS-007: planned cyclist stakeholder and applicability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection bicycleCandidateValidationPlanning : ValidationPlanningAssociation
           connect needBicycleCollisionRiskReduction to bicycleCandidateValidationPlan;
-        part degradedStateValidationPlan : ValidationPlanningScenario {
+        occurrence degradedStateValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-008, N-AEBS-008: planned road-user and vehicle-occupant safety/availability review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection degradedStateValidationPlanning : ValidationPlanningAssociation
           connect needBoundedDegradationAndAvailability to degradedStateValidationPlan;
-        part falseReactionValidationPlan : ValidationPlanningScenario {
+        occurrence falseReactionValidationPlan : ValidationPlanningScenario {
           doc /* VAL-AEBS-014, N-AEBS-014: planned road-user and vehicle-occupant false-reaction review from aebs-needs-requirements.yaml, which keeps the review question. No execution, result or acceptance. */
         }
         connection falseReactionValidationPlanning : ValidationPlanningAssociation
           connect needTrustworthyInterventionDecisions to falseReactionValidationPlan;
 
-        part controlledR152Revision2Source : ControlledRegulatorySource {
+        item controlledR152Revision2Source : ControlledRegulatorySource {
           doc /* Public-safe identity from aebs-regulatory-source.yaml. Applicability and interpretation remain open; this is provenance, not a required condition or compliance evidence. */
           attribute :>> sourceIdentifier = "E/ECE/TRANS/505/Rev.3/Add.151/Rev.2";
           attribute :>> sourceRevision = "02 series of amendments; 2023-06-15";

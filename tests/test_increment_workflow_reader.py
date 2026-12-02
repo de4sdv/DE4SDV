@@ -164,7 +164,7 @@ def test_the_method_lists_every_step_with_its_parameters_whether_or_not_it_has_c
     assert concerns["checks"] == ["incrementHasNonBoundaryConcern", "concernHasStakeholder", "concernFramedByViewpoint"]
     assert [(p["parameter"], p["direction"], p["sysml_type"], p["type"], p["multiplicity"])
             for p in concerns["inputs"] + concerns["outputs"]] == [
-        ("problemStatement", "in", "RequirementUsage", "DE4SDV_MethodContext::ProblemStatement", [1, 1]),
+        ("problemStatement", "in", "RequirementUsage", "DE4SDV_RequirementsKernel::ProblemStatement", [1, 1]),
         ("stakeholders", "out", "PartUsage", "DE4SDV_Stakeholders::Stakeholder", [1, "*"]),
         ("concerns", "out", "ConcernUsage", None, [1, "*"]),
     ]

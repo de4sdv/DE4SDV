@@ -208,12 +208,12 @@
  */
 package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
-  private import DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::LinuxPlatform;
   private import DE4SDV_SDVPlatformStack::KVMHypervisor;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
@@ -650,7 +650,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
        * three programs; the SOME/IP gateway of INC-MW-011 (gatewayd and
        * someipd at d9eac670) carries the operational state out of the host.
        */
-      part launchManager : VehicleExecutionRuntime {
+      part launchManager : ExecutionRuntime {
         doc /*
          * The Launch Manager of S-CORE Lifecycle v0.10.0: starts the agent,
          * the actuation adapter and the publisher and supervises them. It
@@ -1281,7 +1281,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   /* ───────────── Assumptions and gaps of the realization ───────────── */
 
-  part <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption {
+  item <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption {
     doc /*
      * The fixed-execution-order cycle of FEO v1.0.5 with DE4SDV's event
      * trigger can host the loop: four activities with startup, step and
@@ -1302,7 +1302,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
   }
 
-  part <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption {
+  item <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption {
     doc /*
      * The planning stack's output equals the unmodified reference's output
      * over the pinned checkpoint on the same recorded inputs within a
@@ -1322,7 +1322,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
   }
 
-  part <'ASM-DRIVING-003'> asmSimulatorClientsInsideSCOREApplications : IncrementAssumption {
+  item <'ASM-DRIVING-003'> asmSimulatorClientsInsideSCOREApplications : IncrementAssumption {
     doc /*
      * Two simulator clients coexist with the S-CORE applications on the
      * S-CORE host and reach the simulator host over the bench network: the
@@ -1339,7 +1339,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
   }
 
-  part <'ASM-DRIVING-004'> asmSimulatedSensorsStandForTheVehicles : IncrementAssumption {
+  item <'ASM-DRIVING-004'> asmSimulatedSensorsStandForTheVehicles : IncrementAssumption {
     doc /*
      * The simulated sensor rig stands for the vehicle's sensors: the camera
      * images are rendered by the simulator at the rig profile's geometry,
@@ -1361,7 +1361,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-DRIVING-001'> gapFEOOutsideReleasedBaseline : IncrementGap {
+  item <'GAP-DRIVING-001'> gapFEOOutsideReleasedBaseline : IncrementGap {
     doc /*
      * Open: FEO is not in the known_good.json of reference_integration
      * v0.10.0, the baseline the owner pinned (C). It is consumed as v1.0.5
@@ -1382,7 +1382,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-003'> gapPlannerStackParityUnproven : IncrementGap {
+  item <'GAP-DRIVING-003'> gapPlannerStackParityUnproven : IncrementGap {
     doc /*
      * Open: the planner runs the pinned checkpoint on PyTorch in the agent's
      * process (the engine decision of 2026-11-08); its ONNX export exhausted 64
@@ -1399,7 +1399,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-006'> gapTypedOperationalStateTopicUnproven : IncrementGap {
+  item <'GAP-DRIVING-006'> gapTypedOperationalStateTopicUnproven : IncrementGap {
     doc /*
      * Open: decision 4 takes the production path with a typed topic, a VSIDL
      * message for the driving operational state published by the Data Tunnel
@@ -1418,7 +1418,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-007'> gapThreeHostBenchUnjoined : IncrementGap {
+  item <'GAP-DRIVING-007'> gapThreeHostBenchUnjoined : IncrementGap {
     doc /*
      * Open: the bench is three hosts (owner decision of 2026-11-09): the
      * S-CORE host with the planner's GPU, the simulator host with its own GPU
@@ -1435,7 +1435,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap {
+  item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap {
     doc /*
      * Open, and accepted as a known limit: the bounded deviation of
      * asmSourceAuthenticity (owner decision of 2026-11-09). Fed its own yaw
@@ -1459,7 +1459,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap {
+  item <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10): the
      * pinned checkpoint takes no turn from the route. Given the same camera
@@ -1492,7 +1492,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap {
+  item <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10):
      * the pinned checkpoint does not keep the vehicle in its lane. Two
@@ -1540,7 +1540,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap {
+  item <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10):
      * the planning period of REQ-DRIVING-013 is kept with almost no margin,

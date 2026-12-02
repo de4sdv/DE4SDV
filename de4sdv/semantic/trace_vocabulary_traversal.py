@@ -341,21 +341,24 @@ class SuccessorTraversal(SemanticTraversal):
     def _governed_meanings(self, relationship, left, right, resolver_for):
         """Canonical predicates this exact object carries under the profile.
 
-        Endpoint lineage, usage kinds and carrier lineage are classified across
-        the whole governed profile, so a multiply typed carrier cannot acquire
-        one meaning per predicate invocation. An alternative whose identity
-        cannot be resolved is not counted as a second meaning; the queried
-        predicate still fails closed on its own bindings.
+        A typed-connection carrier grounds in every governed carrier definition
+        that types it, even when those relations expect different endpoint usage
+        kinds (e.g. OccurrenceUsage vs ItemUsage), so a multiply typed carrier
+        cannot acquire one meaning per predicate invocation. An alternative
+        whose identity cannot be resolved is not counted as a second meaning;
+        the queried predicate still fails closed on its own bindings.
         """
         meanings = set()
         for name, profile_rows in self.contract.profile["relations"].items():
             for row in profile_rows:
                 try:
+                    if row["mechanism"] == "typed-connection":
+                        if not self._endpoint_grounding(relationship, resolver_for(name)):
+                            continue
+                        meanings.add(name)
+                        break
                     if (left.get("@type") != row["sourceUsage"]
                             or right.get("@type") != row["targetUsage"]):
-                        continue
-                    if (row["mechanism"] == "typed-connection"
-                            and not self._endpoint_grounding(relationship, resolver_for(name))):
                         continue
                     if not self._endpoint_grounding(left, resolver_for(row["sourceClass"])):
                         continue

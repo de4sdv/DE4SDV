@@ -38,6 +38,8 @@ from . import model_contract as mc
 
 MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
 PACKAGE = "DE4SDV_TraceVocabulary"
+RECORDS_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml"
+RECORDS_PACKAGE = "DE4SDV_TraceContractData"
 GENERATOR = "scripts/generate_trace_vocabulary_contract.py"
 #: The record definitions the package declares, with the fields each record sets.
 RECORD_FIELDS = {
@@ -45,6 +47,32 @@ RECORD_FIELDS = {
     "TraceRelationRecord": frozenset({"predicate", "carrier", "mechanism", "strength", "sourceClass",
                                       "targetClass", "sourceUsage", "targetUsage", "inverse"}),
     "RetiredRelationRecord": frozenset({"predicate", "reason"}),
+}
+#: Typed enum literals for closed-set TraceRelationRecord fields -> canonical contract strings.
+ENUM_FIELD_VALUES = {
+    "mechanism": {
+        "TraceRelationMechanism::nativeAllocation": "native-allocation",
+        "TraceRelationMechanism::typedConnection": "typed-connection",
+    },
+    "strength": {
+        "TraceRelationStrength::responsibilityAllocation": "allocation",
+        "TraceRelationStrength::validationPlanning": "validation-planning",
+        "TraceRelationStrength::sourceProvenance": "source-provenance",
+    },
+    "sourceUsage": {
+        "TraceEndpointUsageKind::RequirementUsage": "RequirementUsage",
+        "TraceEndpointUsageKind::ActionUsage": "ActionUsage",
+        "TraceEndpointUsageKind::PartUsage": "PartUsage",
+        "TraceEndpointUsageKind::ItemUsage": "ItemUsage",
+        "TraceEndpointUsageKind::OccurrenceUsage": "OccurrenceUsage",
+    },
+    "targetUsage": {
+        "TraceEndpointUsageKind::RequirementUsage": "RequirementUsage",
+        "TraceEndpointUsageKind::ActionUsage": "ActionUsage",
+        "TraceEndpointUsageKind::PartUsage": "PartUsage",
+        "TraceEndpointUsageKind::ItemUsage": "ItemUsage",
+        "TraceEndpointUsageKind::OccurrenceUsage": "OccurrenceUsage",
+    },
 }
 VERSION_RECORD, RELATION_RECORD, RETIREMENT_RECORD = RECORD_FIELDS
 WARNING = (
@@ -242,15 +270,20 @@ def extract_contract(root: Path, *, class_pins: dict) -> dict:
     import_matches, _ = _owned_matches(
         package, r"\bimport\s+([A-Za-z_]\w*(?:::(?:[A-Za-z_]\w*|\*))+)\s*;")
     imports = {match.group(1) for match in import_matches}
+    records_text = (root / RECORDS_MODEL).read_text()
+    records_package = _live_declaration(
+        records_text, r"\bpackage\s+" + RECORDS_PACKAGE + r"(?=\s*\{)", direct_depth=0)
+    if not records_package:
+        raise ValueError("missing governed trace contract data package")
     records = {}
-    record_pattern = r"\bpart\s+(\w+)\s*:\s*(\w+Record)\s*\{"
-    owned_records, _ = _owned_matches(package, record_pattern)
+    record_pattern = r"\b(?:item|part)\s+(\w+)\s*:\s*(\w+Record)\s*\{"
+    owned_records, _ = _owned_matches(records_package, record_pattern)
     for record in owned_records:
         name, kind = record.groups()
         if kind not in RECORD_FIELDS:
             raise ValueError(f"incomplete or unsupported successor record {name}: {kind}")
         block = _live_declaration(
-            text, r"(?m)^[ \t]*part\s+" + re.escape(name) + r"\s*:\s*" + re.escape(kind) + r"\b",
+            records_text, r"(?m)^[ \t]*(?:item|part)\s+" + re.escape(name) + r"\s*:\s*" + re.escape(kind) + r"\b",
             direct_depth=1)
         if not block:
             raise ValueError(f"missing complete record {name}")
@@ -260,14 +293,24 @@ def extract_contract(root: Path, *, class_pins: dict) -> dict:
         if {attribute.start() for attribute in attributes} != {field.start() for field in fields}:
             raise ValueError(f"unsupported record field in {name}")
         for field in fields:
-            parsed = re.fullmatch(r'attribute\s+:>>\s+(\w+)\s*=\s*("(?:[^"\\]|\\.)*")\s*;',
-                                  field_code[field.start():field.end()])
-            if not parsed:
+            raw_field = field_code[field.start():field.end()]
+            parsed_str = re.fullmatch(r'attribute\s+:>>\s+(\w+)\s*=\s*("(?:[^"\\]|\\.)*")\s*;', raw_field)
+            parsed_enum = re.fullmatch(r"attribute\s+:>>\s+(\w+)\s*=\s*([A-Za-z_]\w*::[A-Za-z_]\w*)\s*;", raw_field)
+            if parsed_str:
+                key = parsed_str.group(1)
+                value = json.loads(parsed_str.group(2))
+            elif parsed_enum:
+                key = parsed_enum.group(1)
+                enum_lit = parsed_enum.group(2)
+                allowed = ENUM_FIELD_VALUES.get(key)
+                if not allowed or enum_lit not in allowed:
+                    raise ValueError(f"unsupported record field in {name}")
+                value = allowed[enum_lit]
+            else:
                 raise ValueError(f"unsupported record field in {name}")
-            key = parsed.group(1)
             if key in values:
                 raise ValueError(f"duplicate record field {name}.{key}")
-            values[key] = json.loads(parsed.group(2))
+            values[key] = value
         if set(values) != RECORD_FIELDS[kind]:
             raise ValueError(f"incomplete or unsupported successor record {name}: {kind}")
         records.setdefault(kind, []).append(values)

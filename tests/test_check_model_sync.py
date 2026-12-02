@@ -640,18 +640,19 @@ def test_check_member_correspondence_no_match():
 # ADR 0028: sync point 6 reads the R003 groundings from the model-built contract
 # ---------------------------------------------------------------------------
 
-_CONTEXT = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+_REQ_KERNEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
+_GOV_KERNEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml"
 
 
 def test_r003_groundings_come_from_the_model_contract():
     origins = check_model_sync._load_r003_origin_groundings()
     exclusions = check_model_sync._load_r003_exclusion_groundings()
     assert origins == {
-        "Need": (_CONTEXT, "requirement def StakeholderNeedCandidate"),
-        "RegulatoryConstraint": (_CONTEXT, "requirement def RegulatoryConstraintCandidate"),
-        "ArchitectureDecisionRecord": (_CONTEXT, "part def ArchitectureDecisionRecord"),
+        "Need": (_REQ_KERNEL, "requirement def StakeholderNeedCandidate"),
+        "RegulatoryConstraint": (_REQ_KERNEL, "requirement def RegulatoryConstraintCandidate"),
+        "ArchitectureDecisionRecord": (_GOV_KERNEL, "item def ArchitectureDecisionRecord"),
     }
-    assert exclusions == {"ProblemStatement": (_CONTEXT, "requirement def ProblemStatement")}
+    assert exclusions == {"ProblemStatement": (_REQ_KERNEL, "requirement def ProblemStatement")}
 
 
 def test_sync_point_6_does_not_read_the_authored_ontology():
@@ -683,7 +684,7 @@ def _tampered_contract(mutate):
         (
             lambda m: m.__setitem__(
                 "RegulatoryConstraint",
-                type(m["RegulatoryConstraint"])(_CONTEXT, "action def RegulatoryConstraintCandidate"),
+                type(m["RegulatoryConstraint"])(_REQ_KERNEL, "action def RegulatoryConstraintCandidate"),
             ),
             None,
         ),
@@ -692,7 +693,7 @@ def _tampered_contract(mutate):
         (
             lambda m: m.__setitem__(
                 "ArchitectureDecisionRecord",
-                type(m["ArchitectureDecisionRecord"])("/abs/de4sdv_method_context.sysml", "part def ArchitectureDecisionRecord"),
+                type(m["ArchitectureDecisionRecord"])("/abs/de4sdv_increment_governance.sysml", "item def ArchitectureDecisionRecord"),
             ),
             "repository-relative",
         ),

@@ -88,7 +88,7 @@ from .relation_checks import (
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
     SOFTWARE_TO_NODE_ASSIGNMENT,
-    VEHICLE_COMPUTE_NODE,
+    COMPUTE_NODE,
     MethodSideInput,
     allocation_classes,
     allocation_end_chains,
@@ -102,12 +102,15 @@ from .relation_checks import (
     composite_descendant_parts,
     compute_node_assignments,
     compute_node_imports,
+    compute_node_lineage,
     compute_node_near_misses,
     connected_peers,
     connection_ends,
     element_name,
     endpoint_in_class,
+    execution_infrastructure_lineage,
     in_class,
+    inside_execution_environment,
     is_physical_ee_element,
     is_physical_sw_element,
     kernel_lineage,
@@ -125,8 +128,6 @@ from .relation_checks import (
     type_lineage,
     ungrounded_allocations,
     unreadable_allocations,
-    vehicle_compute_node_lineage,
-    vehicle_execution_infrastructure_lineage,
 )
 
 #: Standard verification method kinds: the SysML Systems Library
@@ -601,7 +602,7 @@ VERIFIED_BY = "verifiedBy"
 #: The named checks that read native allocations (besides the relation they carry).
 ALLOCATION_CHECKS = frozenset({"receivesAllocation", "carriedByArchitecture", "signalMappingRecorded",
                                "semanticSourceNamed", "physicalPartNonOrphan"})
-#: The phase-8 checks that read VehicleComputeNode and SoftwareToNodeAssignment bindings.
+#: The phase-8 checks that read ComputeNode and SoftwareToNodeAssignment bindings.
 COMPUTE_NODE_CHECKS = frozenset({
     "computeNodeDeclaredInEERealization",
     "computeNodeDeclaredOnce",
@@ -897,14 +898,17 @@ def _in_sw_realization(view: ModelView, element_id: str) -> bool:
 
 
 def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
-    """Every ``PartUsage`` in the bound revision typed by System 1 vehicle compute-node lineage
-    (excluding parameters, ends, and ReferenceSubsetting references), once per corpus."""
-    lineage = vehicle_compute_node_lineage(view)
+    """Every System 1 ``PartUsage`` in the bound revision typed by ``ComputeNode`` lineage
+    (excluding parameters, ends, ReferenceSubsetting references, and hosts owned inside an
+    ``ExecutionEnvironment``), once per corpus."""
+    lineage = compute_node_lineage(view)
 
     def build() -> tuple[str, ...]:
         return tuple(sorted(
             usage for usage in view.index.elements_of_type("PartUsage")
-            if not declares_no_element(view, usage) and view.index.typed_by(usage) & lineage
+            if not declares_no_element(view, usage)
+            and (view.index.typed_by(usage) & lineage)
+            and not inside_execution_environment(view, usage)
         ))
 
     return view.index.memo(("all-compute-node-usages", lineage), build)
@@ -921,7 +925,7 @@ def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
 
 def _compute_node_roots(view: ModelView) -> frozenset[str]:
     try:
-        return frozenset({view.library_element(VEHICLE_COMPUTE_NODE)})
+        return frozenset({view.library_element(COMPUTE_NODE)})
     except IdentityNotFoundError:
         return frozenset()
 
@@ -956,7 +960,7 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
     - both share the same ``declaredName`` within the same increment's scope closure;
     - both share the same ``declaredName`` and one's top-level package imports the other's node/package.
     """
-    lineage = vehicle_compute_node_lineage(view)
+    lineage = compute_node_lineage(view)
     base_roots = _compute_node_roots(view)
     subject_kind = str(view.element(subject_id).get("@type") or "")
     if subject_kind == "PartDefinition":
@@ -1005,7 +1009,7 @@ def _compute_node_declared_in_ee_realization(view: ModelView, increment: Increme
     top = view.top_package(subject_id)
     pkg_name = _package_declared_name(view, top)
     if _in_ee_realization(view, subject_id):
-        lineage = vehicle_compute_node_lineage(view)
+        lineage = compute_node_lineage(view)
         base_roots = _compute_node_roots(view)
         bad_defs = [
             defn for defn in sorted(view.index.typed_by(subject_id))
@@ -1077,9 +1081,9 @@ def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScop
             f"source {_name(view, source)} lives inside #{PHYSICAL_EE_REALIZATION_ANCHOR}, not "
             f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
         )
-    node_lineage = vehicle_compute_node_lineage(view)
+    node_lineage = compute_node_lineage(view)
     if not (view.index.typed_by(target) & node_lineage):
-        problems.append(f"target {_name(view, target)} is not in the VehicleComputeNode lineage")
+        problems.append(f"target {_name(view, target)} is not in the ComputeNode lineage")
     elif not _in_ee_realization(view, target):
         target_pkg = _package_declared_name(view, view.top_package(target))
         problems.append(
@@ -1135,9 +1139,9 @@ def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subjec
     """Advisory (ADR 0021): every System 1 physical part earns its place through at least one explicit
     structural or semantic relation (no sibling-in-composite escape hatch):
     1. receives an incoming ``allocatedTo`` from a logical element;
-    2. specializes System 1 execution infrastructure (``VehicleComputeNode``,
-       ``VehicleOperatingSystem``, ``VehicleExecutionRuntime``) or owns a composite descendant that
-       receives an incoming ``allocatedTo`` or specializes that execution infrastructure;
+    2. specializes execution infrastructure (``ComputeNode``, ``OperatingSystem``,
+       ``ExecutionRuntime``) or owns a composite descendant that receives an incoming
+       ``allocatedTo`` or specializes that execution infrastructure;
     3. participates in a ``SoftwareToNodeAssignment`` (as source or target);
     4. connects via a native connector (connection, interface, flow, binding) through itself or any
        of its ports to another feature;
@@ -1153,9 +1157,9 @@ def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subjec
     if hops:
         return satisfied([src for src, _w in hops], [w for _src, w in hops])
 
-    infra = vehicle_execution_infrastructure_lineage(view)
+    infra = execution_infrastructure_lineage(view)
     if infra and (set(type_lineage(view, subject_id)) & infra):
-        return satisfied([subject_id], diagnostics=(f"{name} specializes System 1 execution infrastructure",))
+        return satisfied([subject_id], diagnostics=(f"{name} specializes execution infrastructure",))
 
     for child in composite_descendant_parts(view, subject_id):
         child_hops, child_problems = allocation_hops(view, relation, child, incoming=True)

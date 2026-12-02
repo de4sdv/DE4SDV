@@ -290,7 +290,7 @@ def test_the_at_most_once_case_bounds_messages_after_the_stop() -> None:
 def test_the_environment_gap_ends_on_the_verification_system() -> None:
     """GAP-MW-044 leaves the System 2 performer of the cases without an identity."""
     code = " ".join(_blanked(SLICE.read_text(encoding="utf-8")).split())
-    assert "part <'GAP-MW-044'> gapSCOREVerificationEnvironmentOpen : IncrementGap {" in code
+    assert "item <'GAP-MW-044'> gapSCOREVerificationEnvironmentOpen : IncrementGap {" in code
     assert ("dependency environmentGapOnVerificationSystem from gapSCOREVerificationEnvironmentOpen "
             "to scoreMiddlewareVerificationSystem;") in code
 
@@ -328,7 +328,7 @@ def test_the_cases_follow_the_broker_path_of_phase_8() -> None:
         needs = _usage_doc(case)
         for name in ("SDV Core VM", "IVI VM", "IVI frame relay"):
             assert name in needs, (case, name)
-    gap = _flat_doc(_raw_body(text, r"\bpart\s+<'GAP-MW-044'>\s*\w+\s*:\s*IncrementGap\s*\{"))
+    gap = _flat_doc(_raw_body(text, r"\bitem\s+<'GAP-MW-044'>\s*\w+\s*:\s*IncrementGap\s*\{"))
     assert ("The SDV Core VM is built with the DE4SDV SOME/IP mapping and stack configuration, and the IVI VM runs "
             "the IVI frame relay (GAP-MW-038).") in gap, gap
 
@@ -486,7 +486,7 @@ def test_the_isolation_case_inspects_the_host_and_probes_from_both_vms() -> None
                       "unreachable from the guest domain."):
         assert statement in needs, statement
     gap = _flat_doc(_raw_body(SLICE.read_text(encoding="utf-8"),
-                              r"\bpart\s+<'GAP-MW-044'>\s*\w+\s*:\s*IncrementGap\s*\{"))
+                              r"\bitem\s+<'GAP-MW-044'>\s*\w+\s*:\s*IncrementGap\s*\{"))
     assert ("The inspection cases VC-MW-018 and VC-MW-021 need no run. They need the configurations and the wiring "
             "that the execution slices author. VC-MW-017 needs them too, and a run for its reachability probe from "
             "both VMs of the guest.") in gap, gap
@@ -572,7 +572,7 @@ def test_the_discard_case_fails_a_clock_independent_violation_whatever_else_hold
     # The bound in the limit is the bound of ASM-MW-030 itself, so the two cannot drift apart.
     (bound,) = re.findall(r"The limit is the (\d+) ms bound of ASM-MW-030", case)
     assumption = _flat_doc(_raw_body(PHYSICAL.read_text(encoding="utf-8"),
-                                     r"\bpart\s+<'ASM-MW-030'>\s*\w+\s*:\s*IncrementAssumption\s*\{"))
+                                     r"\bitem\s+<'ASM-MW-030'>\s*\w+\s*:\s*IncrementAssumption\s*\{"))
     assert re.findall(r"differ by less than (\d+) ms", assumption) == [bound], (bound, assumption[:200])
 
 

@@ -983,11 +983,11 @@ def test_discriminator_pin_must_specialize_and_import_the_kernel_lineage(tmp_pat
         }
 
     manifest = _mutated(with_discriminator)
-    good = "package Contracts {\n  private import DE4SDV_MethodContext::*;\n  requirement def Member :> Lineage { doc /* m */ }\n}\n"
+    good = "package Contracts {\n  private import FixtureBatch2::*;\n  requirement def Member :> Lineage { doc /* m */ }\n}\n"
     for body, ok in (
         (good, True),
         (good.replace(":> Lineage", ":> Other"), False),
-        (good.replace("  private import DE4SDV_MethodContext::*;\n", ""), False),
+        (good.replace("  private import FixtureBatch2::*;\n", ""), False),
         (good.replace("requirement def Member :> Lineage", "// requirement def Member :> Lineage\n  requirement def Member"), False),
     ):
         root = _fixture(tmp_path / str(len(body)) / ("ok" if ok else "bad"), manifest=manifest, sysml=sysml)

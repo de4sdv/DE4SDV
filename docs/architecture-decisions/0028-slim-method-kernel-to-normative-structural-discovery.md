@@ -65,21 +65,48 @@ held by the model-built semantic contract.
    matrix cells from `AllocationUsage` and leaves `PerformActionUsage` cells
    blank, so keeping native `allocate` preserves every phase 7 traceability
    matrix while keeping `perform` for phase 6 behavioral execution.
-4. **Domain execution-infrastructure pins.** Identify System 1 compute nodes,
-   operating systems, and runtimes by validated file-mapped library pins to
-   `DE4SDV_ExecutionEnvironments` (`VehicleComputeNode`,
-   `VehicleOperatingSystem`, and `VehicleExecutionRuntime`). Remove
+4. **Rigid execution-infrastructure pins.** Identify compute nodes, operating
+   systems, and runtimes by validated file-mapped library pins to
+   `DE4SDV_ExecutionEnvironments` (`ComputeNode`, `OperatingSystem`, and
+   `ExecutionRuntime`). Delete the six role-specific supertypes
+   (`VehicleComputeNode`, `EngineeringComputeNode`, `VehicleOperatingSystem`,
+   `EngineeringOperatingSystem`, `VehicleExecutionRuntime`, and
+   `EngineeringExecutionRuntime`) and replace the phased evidence subclasses
+   with orthogonal maturity and method enums on
+   `item def ExecutionEnvironmentEvidenceArtifact`. System 1 versus System 2
+   deployment roles come from composition context (`#PhysicalEERealization`
+   versus `EngineeringExecutionEnvironment`), so the same hardware or OS family
+   can appear in both roles without duplicating definitions. Remove
    `ComputeNodeAllocationElement` and all package-name suffix heuristics.
 5. **Strict ADR 0021 physical non-orphan check.** Replace
    `physicalElementCarriesLogicalElement` with `physicalPartEarnsItsPlace`
    (`physicalPartNonOrphan`). Each System 1 physical part earns its place
-   through an incoming logical allocation, a System 1 execution-infrastructure
-   type (or composing one), a `SoftwareToNodeAssignment`, a native connector,
-   or a requirement dependency. Allow no sibling-in-composite escape hatch.
+   through an incoming logical allocation, an execution-infrastructure type
+   (`ComputeNode`, `OperatingSystem`, or `ExecutionRuntime`, or composing one),
+   a `SoftwareToNodeAssignment`, a native connector, or a requirement
+   dependency. Allow no sibling-in-composite escape hatch.
 6. **Fail-closed safety guards.** Refuse elements sitting under both
    `#LogicalArchitecture` and `#PhysicalRealization` anchors. Detect untyped
    allocations in scope that ground in no valid `allocatedTo` end pair.
-7. **Delete 47 redundant kernel declarations.** Remove the four empty marker
+7. **Normative metatypes, bounded kernel packages, and contract data split.**
+   - Split `DE4SDV_MethodContext` into focused bounded-context packages:
+     `DE4SDV_IncrementGovernance` (episodes, framing, scope, decisions, gaps,
+     ADRs, `enum def SystemLayer`, and `DE4SDVEvidenceBaseline`),
+     `DE4SDV_RequirementsKernel` (needs, requirements, evidence contracts, and
+     regulatory constraint candidates), and `DE4SDV_AssuranceVocabulary`
+     (`item def AssuranceClaim`, `AssuranceArgument`, and
+     `AssuranceCounterClaim`). Move `SystemContext` into
+     `DE4SDV_OperationalContext` and remove the `OperationalEntity` mixin.
+   - Reserve `part def` for structural system and context units. Migrate
+     `EngineeringIncrement` subtypes and `Scenario` /
+     `ValidationPlanningScenario` to `occurrence def`, and migrate passive
+     governance, ODD, regulatory-source, assurance, evidence-baseline, and
+     contract-metadata records to `item def`.
+   - Separate trace-contract schema definitions (`DE4SDV_TraceVocabulary`, using
+     controlled enums `TraceRelationMechanism`, `TraceRelationStrength`, and
+     `TraceEndpointUsageKind`) from the contract instances
+     (`DE4SDV_TraceContractData`).
+8. **Delete 47 redundant kernel declarations.** Remove the four empty marker
    supertypes, the three phantom carrier definitions, 29 unused kernel-internal
    definitions (including `MethodStack*`, retired need and requirement
    subtypes, `MethodEvaluationExclusion`, `ProductLineVariantChoice`,
@@ -87,7 +114,7 @@ held by the model-built semantic contract.
    unused SYSMOD adapters), and `de4sdv_ontology_validation_rules.sysml`.
    Upgrade the trace-vocabulary contract to `de4sdv.relationship-successor/v2`
    with explicit structural anchor pins.
-8. **Wave 3 deferrals.** Keep five projection-pinned unused classes
+9. **Wave 3 deferrals.** Keep five projection-pinned unused classes
    (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,
    `RegulatoryConstraintCandidate`, `IncrementSize`, and `hasRegulatorySource`
    with `RegulatorySourceAssociation`), the pilot-only
@@ -98,10 +125,13 @@ held by the model-built semantic contract.
 ## Consequences
 
 - **Normative SysML v2 authoring.** Contributors author plain `action` and
-  `part` elements without empty kernel supertypes. Domain inheritance stays
-  free for engineering semantics.
+  `part` elements without empty kernel supertypes. Passive records use
+  `item def`, work episodes and scenarios use `occurrence def`, and domain
+  inheritance stays free for engineering semantics.
 - **Smaller governed kernel.** Governed kernel declarations drop from 176 to
-  129 with zero projection residual and zero package-name heuristics.
+  131 (including the three controlled trace-record enums) across focused
+  bounded-context packages with zero projection residual and zero package-name
+  heuristics.
 - **Static closed-world boundary.** Structural discovery evaluates static
   containment beneath anchored roots and native allocations inside one bound
   revision. Dynamic re-binding, behavioral execution, satisfaction, deployment,
@@ -113,7 +143,7 @@ held by the model-built semantic contract.
 ## Non-decisions
 
 - Removing or refactoring the five Wave 3 projection-pinned definitions listed
-  in Decision 8.
+  in Decision 9.
 - Adopting `Metaobjects::SemanticMetadata` for `ArchitectureLayerAnchor`. Layer
   anchors intentionally do not inherit across specialization so System 2
   specializations of System 1 roots stay isolated, and JSON export of implied

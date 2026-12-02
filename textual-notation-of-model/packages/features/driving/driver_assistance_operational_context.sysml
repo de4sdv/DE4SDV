@@ -14,7 +14,6 @@
  */
 
 package DE4SDV_DriverAssistanceOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -49,7 +48,7 @@ package DE4SDV_DriverAssistanceOperationalContext {
     doc /* The collision warning the driver gets in two modes: on the display and as a sound. */
   }
 
-  part def SCORECommandAndWarningPath :> OperationalEntity {
+  part def SCORECommandAndWarningPath {
     doc /*
      * The Eclipse S-CORE path of the vehicle: it carries the candidate's
      * driving command to the actuation and its warning request to the AAOS
@@ -61,7 +60,7 @@ package DE4SDV_DriverAssistanceOperationalContext {
      */
   }
 
-  part def DriverWarningPresentation :> OperationalEntity {
+  part def DriverWarningPresentation {
     doc /*
      * What in the AAOS SDV gives the driver the collision warning on the
      * display and as a sound when the warning request arrives. It sends

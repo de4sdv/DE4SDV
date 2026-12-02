@@ -13,7 +13,6 @@
  */
 
 package DE4SDV_AEBSVisualizationFunctionalArchitecture {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationNeedsRequirements::*;

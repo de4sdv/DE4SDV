@@ -182,7 +182,7 @@ def _receipt_record() -> dict:
 
 
 def test_the_charter_names_phase_9_after_the_software_realization() -> None:
-    charter = braced_body(_code(FRAMING), "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(_code(FRAMING), "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))

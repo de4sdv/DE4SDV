@@ -114,10 +114,10 @@ class TestMWVerificationAndValidationEvidence(unittest.TestCase):
         )
 
         self.assertIn(
-            "part boundedBaselineDecision010 : IncrementLifecycleDecision", self.model
+            "item boundedBaselineDecision010 : IncrementLifecycleDecision", self.model
         )
         self.assertIn(
-            "part successorIncrementDecision010 : IncrementLifecycleDecision", self.model
+            "item successorIncrementDecision010 : IncrementLifecycleDecision", self.model
         )
         self.assertIn("runtimeAdapterPathEvidence012", self.model)
         self.assertIn("runtimeAutowareConsumerEvidence013", self.model)
@@ -326,7 +326,7 @@ class TestMWVerificationAndValidationEvidence(unittest.TestCase):
 
     def test_model_traces_configured_member_requirements_and_evidence(self):
         required = [
-            "part incMW010 : FeatureIncrement",
+            "occurrence incMW010 : FeatureIncrement",
             "MiddlewareIntegrationVandVBench",
             "acceptanceCriterion010SignalTranslation",
             "acceptanceCriterion010LifecycleCoordination",

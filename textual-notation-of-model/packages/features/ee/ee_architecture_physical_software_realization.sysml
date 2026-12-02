@@ -92,13 +92,13 @@
  * bench has shown anything.
  */
 package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
-  private import DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
@@ -191,7 +191,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── Execution runtime and local node-level HAL layers (no allocation) ─── */
 
-  part def EEEmbeddedRuntimeLayer :> VehicleExecutionRuntime {
+  part def EEEmbeddedRuntimeLayer :> ExecutionRuntime {
     doc /*
      * Abstract microcontroller embedded runtime and basic software layer for
      * the zone controller and the actuation ECU (RTOS scheduler, timer and
@@ -792,7 +792,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── Open gaps of the software realization ─── */
 
-  part gapEESwRuntimeNotSelected : IncrementGap {
+  item gapEESwRuntimeNotSelected : IncrementGap {
     doc /*
      * EECentralSoftwareStack references the generic main-side OSPlatformLayer
      * and EclipseSCORE layers, and EEZoneSoftwareStack and
@@ -809,7 +809,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part gapEESwImplementationOpen : IncrementGap {
+  item gapEESwImplementationOpen : IncrementGap {
     doc /*
      * This package defines the software elements, local HAL contracts, signal
      * mappings and compute-node assignments of INC-EE-001; no runnable

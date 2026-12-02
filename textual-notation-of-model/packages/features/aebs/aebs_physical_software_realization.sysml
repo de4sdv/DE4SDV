@@ -29,7 +29,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
   private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_ROS2Types::*;
   private import SysideViews::**;
   private import Views::*;
@@ -415,17 +415,17 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
    * absent realization, a blocked source branch, and an observable source
    * contribution from a true logical-to-physical allocation.
    */
-  part def MissingPhysicalRealizationRecord :> MissingRealizationRecord;
-  part def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;
-  part def PhysicalSourceContributionRecord :> SourceContributionRecord;
+  item def MissingPhysicalRealizationRecord :> MissingRealizationRecord;
+  item def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;
+  item def PhysicalSourceContributionRecord :> SourceContributionRecord;
 
-  part driverWarningRealizationGap : MissingPhysicalRealizationRecord {
+  item driverWarningRealizationGap : MissingPhysicalRealizationRecord {
     doc /* DriverWarningManagement has no selected physical owner in INC-AEBS-007. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::warningManagement;
     ref part requiredPhysicalRole = requiredWarningProvider;
   }
 
-  part predictedTrajectoryBranchBlocked : BlockedPhysicalRealizationBranchRecord {
+  item predictedTrajectoryBranchBlocked : BlockedPhysicalRealizationBranchRecord {
     doc /*
      * The predicted-trajectory input/path branch is blocked by DEF-AEBS-PHY-001.
      * The IMU branch remains the source-available contribution to the partial
@@ -441,7 +441,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     ref part pinnedSource = physicalSoftware.sourceArtifact;
   }
 
-  part emergencyDiagnosticContribution : PhysicalSourceContributionRecord {
+  item emergencyDiagnosticContribution : PhysicalSourceContributionRecord {
     doc /*
      * The AEB node contributes an ERROR diagnostic only. It does not realize
      * the conceptual EmergencyInterventionCoordination contract or emit the
@@ -452,13 +452,13 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     ref part requiredPhysicalRole = requiredDiagnosticBridge;
   }
 
-  part healthCoverageGap : MissingPhysicalRealizationRecord {
+  item healthCoverageGap : MissingPhysicalRealizationRecord {
     doc /* Complete valid/degraded/unavailable state ownership remains missing. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::healthSupervision;
     ref part requiredPhysicalRole = requiredHealthSupervisor;
   }
 
-  part evidenceCoverageGap : MissingPhysicalRealizationRecord {
+  item evidenceCoverageGap : MissingPhysicalRealizationRecord {
     doc /* Evidence persistence, provenance, retention, and acceptance remain missing. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording;
     ref part requiredPhysicalRole = requiredEvidenceService;

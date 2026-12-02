@@ -44,7 +44,7 @@
  */
 
 package DE4SDV_DriverAssistanceNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -90,7 +90,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-DRIVING-016'> vehicleAheadResponseValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-016'> vehicleAheadResponseValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-008, a planned stakeholder review. While the
          * stationary and the slower moving vehicle target scenarios run
          * (SC-DRIVING-012 and SC-DRIVING-013), can verification engineers and
@@ -119,7 +119,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     from vehicleAheadResponseValidationPlan
     to DE4SDV_DriverAssistanceOperationalContext::warnAndBrakeForSlowerVehicle;
 
-  part <'SC-DRIVING-017'> noReactionValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-017'> noReactionValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-009, a planned stakeholder review. While the
          * vehicle drives through the curve past the stationary vehicle beyond
          * the guard pipes (SC-DRIVING-014), and while it follows the vehicle
@@ -138,7 +138,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     from noReactionValidationPlan
     to DE4SDV_DriverAssistanceOperationalContext::noReactionToVehicleAheadTurningOff;
 
-  part <'SC-DRIVING-018'> driverWarningValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-018'> driverWarningValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-010, a planned stakeholder review. While the
          * stationary and the slower moving vehicle target scenarios run
          * (SC-DRIVING-012 and SC-DRIVING-013), can safety experts and
@@ -157,7 +157,7 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     from driverWarningValidationPlan
     to DE4SDV_DriverAssistanceOperationalContext::warnAndBrakeForSlowerVehicle;
 
-  part <'SC-DRIVING-019'> candidateIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-019'> candidateIdentityValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-011, a planned stakeholder review. After each run
          * of the four scenarios (SC-DRIVING-012, SC-DRIVING-013,
          * SC-DRIVING-014 and SC-DRIVING-015), can verification engineers and

@@ -98,13 +98,13 @@ def declared_increments(view: ModelView) -> IncrementDiscovery:
     def label(identifier: str) -> str:
         return view.label(identifier)
 
-    for usage in index.elements_of_type("PartUsage"):
+    for usage in index.elements_of_type("OccurrenceUsage"):
         identifier = _identifier(index.element(usage).get("declaredShortName"))
         if identifier is not None and view.in_lineage(usage, INCREMENT_CLASS):
             usages.setdefault(identifier, set()).add(usage)
 
     unidentified: dict[str, dict[str, list[str]]] = {}
-    for charter in _ordered(view, [c for c in index.elements_of_type("PartUsage")
+    for charter in _ordered(view, [c for c in index.elements_of_type("ItemUsage")
                                            if view.in_lineage(c, CHARTER_CLASS)]):
         referenced = [leaf.value for leaf in index.feature_values(charter, INCREMENT_ATTRIBUTE)
                       if leaf.kind == "reference" and leaf.value]
@@ -127,7 +127,7 @@ def declared_increments(view: ModelView) -> IncrementDiscovery:
         if holder not in usages.get(identifier, set()):
             notes.append(
                 f"{label(holder)} carries the increment identifier {identifier} as its declared short "
-                "name but is not a part usage in the EngineeringIncrement lineage; it is not evaluated")
+                "name but is not an occurrence usage in the EngineeringIncrement lineage; it is not evaluated")
 
     increments = []
     for identifier in sorted(usages):

@@ -466,9 +466,9 @@ They are leaf actions of the functional flow
 the vehicle speed of Phase 2 in, and gives the driving command and the warning
 request out. Inside, the functions exchange the assessment of the vehicle
 ahead, the state of the warning request and the record of the candidate
-identity. The functions state what the system has to do, not what the
-candidate does at its inspected revision, which has no warning output at its
-boundary (`gapWarningOutput`); Phase 8 maps them to its software.
+identity. The functions state what the system must do, not what the candidate does at its
+inspected revision. That revision has no warning output at its boundary
+(`gapWarningOutput`). Phase 8 maps the functions to software.
 
 Three decisions shape the functional architecture:
 

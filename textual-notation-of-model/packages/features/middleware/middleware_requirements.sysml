@@ -14,7 +14,8 @@ package DE4SDV_MiddlewareRequirements {
         private import Views::*;
         private import StandardViewDefinitions::*;
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
+        private import DE4SDV_RequirementsKernel::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MethodViewpoints::*;
         private import SAF_Viewpoints::*;
@@ -34,7 +35,7 @@ package DE4SDV_MiddlewareRequirements {
         requirement def MiddlewareBoundaryTraceabilityRequirement :> RequirementCandidate;
         requirement def MiddlewareServiceAuthenticationRequirement :> RequirementCandidate;
 
-        part incMW005 : NeedsRequirementsIncrement {
+        occurrence incMW005 : NeedsRequirementsIncrement {
           doc /* INC-MW-005: middleware integration design-input requirements. */
         }
 

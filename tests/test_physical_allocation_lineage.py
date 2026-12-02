@@ -161,17 +161,17 @@ def test_missing_realization_and_blocked_contribution_records_are_preserved():
         "PhysicalSourceContributionRecord": {"emergencyDiagnosticContribution"},
     }
     for definition, names in expected.items():
-        assert set(re.findall(rf"\bpart\s+(\w+)\s*:\s*{definition}\b", code)) == names
+        assert set(re.findall(rf"\bitem\s+(\w+)\s*:\s*{definition}\b", code)) == names
     for name, source, reference, target in (
         ("driverWarningRealizationGap", "warningManagement", "requiredPhysicalRole", "requiredWarningProvider"),
         ("healthCoverageGap", "healthSupervision", "requiredPhysicalRole", "requiredHealthSupervisor"),
         ("evidenceCoverageGap", "evidenceRecording", "requiredPhysicalRole", "requiredEvidenceService"),
         ("predictedTrajectoryBranchBlocked", "egoPathPrediction", "physicalCandidate", "physicalSoftware.aebNode"),
     ):
-        _, body = declaration(code, "part", name)
+        _, body = declaration(code, "item", name)
         assert f"ref part systemRole = {LOGICAL}::{source};" in direct_body(body)
         assert f"ref part {reference} = {target};" in direct_body(body)
-    _, contribution = declaration(code, "part", "emergencyDiagnosticContribution")
+    _, contribution = declaration(code, "item", "emergencyDiagnosticContribution")
     assert f"ref part conceptualConcern = {LOGICAL}::emergencyCoordination;" in direct_body(contribution)
     assert "ref part physicalSource = physicalSoftware.aebNode;" in direct_body(contribution)
 

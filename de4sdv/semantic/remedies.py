@@ -72,9 +72,9 @@ from .relation_checks import (
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
+    COMPUTE_NODE,
     SOFTWARE_TO_NODE_ASSIGNMENT,
     SAF_CATALOGUE,
-    VEHICLE_COMPUTE_NODE,
     MethodSideInput,
     endpoint_in_class,
     mapping_records,
@@ -1815,7 +1815,7 @@ def _disposition_stated(request: _Request) -> Remedy:
 
 def _compute_node_pin(view: ModelView) -> str | None:
     try:
-        return view.library_element(VEHICLE_COMPUTE_NODE)
+        return view.library_element(COMPUTE_NODE)
     except IdentityNotFoundError:
         return None
 
@@ -1824,7 +1824,7 @@ def _compute_node_declared_in_ee_realization(request: _Request) -> Remedy:
     view = request.view
     node_pin = _compute_node_pin(view)
     if node_pin is None:
-        return _method_side(f"{VEHICLE_COMPUTE_NODE} has no validated library binding at this revision")(request)
+        return _method_side(f"{COMPUTE_NODE} has no validated library binding at this revision")(request)
     lines = _lines(request)
     if request.subject is None:
         typed = lines.type(node_pin, _SPECIALIZING)
@@ -1859,7 +1859,7 @@ def _compute_node_declared_once(request: _Request) -> Remedy:
     view = request.view
     node_pin = _compute_node_pin(view)
     if node_pin is None:
-        return _method_side(f"{VEHICLE_COMPUTE_NODE} has no validated library binding at this revision")(request)
+        return _method_side(f"{COMPUTE_NODE} has no validated library binding at this revision")(request)
     lines = _lines(request)
     if request.subject is None:
         typed = lines.type(node_pin, _SPECIALIZING)
@@ -1895,7 +1895,7 @@ def _software_to_node_assignment_valid(request: _Request) -> Remedy:
     node_pin = _compute_node_pin(view)
     if assign_kernel is None or node_pin is None:
         return _method_side(
-            f"{SOFTWARE_TO_NODE_ASSIGNMENT} or {VEHICLE_COMPUTE_NODE} has no validated binding at this revision"
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT} or {COMPUTE_NODE} has no validated binding at this revision"
         )(request)
     lines = _lines(request)
     assign_ref = lines.type(assign_kernel, _SPECIALIZING)
@@ -1914,7 +1914,7 @@ def _software_to_node_assignment_valid(request: _Request) -> Remedy:
     if request.subject is not None:
         return lines.remedy(
             f"repair {view.label(request.subject)} so its source is a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} "
-            f"part and its target is a VehicleComputeNode inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root"
+            f"part and its target is a ComputeNode inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root"
         )
     return lines.remedy(
         f"assign software to an E/E compute node{' ' + where if where else ''} using {SOFTWARE_TO_NODE_ASSIGNMENT}"
@@ -1958,8 +1958,8 @@ def _physical_part_non_orphan(request: _Request) -> Remedy:
     lines.declarations.append(f"allocation <name> allocate <logicalElement> to {target};")
     lines.notes.append(
         "A System 1 physical part earns its place through an incoming logical allocation, "
-        "System 1 execution-infrastructure typing (VehicleComputeNode, VehicleOperatingSystem, "
-        "VehicleExecutionRuntime), SoftwareToNodeAssignment, a structural connection or flow, "
+        "execution-infrastructure typing (ComputeNode, OperatingSystem, "
+        "ExecutionRuntime), SoftwareToNodeAssignment, a structural connection or flow, "
         "or a requirement dependency. Move System 2 testbed hosts outside the physical realization root."
     )
     return lines.remedy(

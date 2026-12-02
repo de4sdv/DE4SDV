@@ -28,7 +28,7 @@
  */
 
 package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
@@ -244,24 +244,24 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
    * Source provenance records
    * ────────────────────────────────────────── */
 
-  part def VisualizationSourceContributionRecord :> SourceContributionRecord {
+  item def VisualizationSourceContributionRecord :> SourceContributionRecord {
     doc /* Records which provenance kind a physical source contributes. */
     attribute provenanceKindValue : ScalarValues::String;
   }
 
-  part nativeRssProvenance : VisualizationSourceContributionRecord {
+  item nativeRssProvenance : VisualizationSourceContributionRecord {
     doc /* Native Autoware AEB RSS distance: ~/debug/rss_distance (Float32Stamped). */
     ref part physicalSource = physicalSystem.pinnedAeb;
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part nativeObstacleProvenance : VisualizationSourceContributionRecord {
+  item nativeObstacleProvenance : VisualizationSourceContributionRecord {
     doc /* Native Autoware AEB filtered obstacle cloud: ~/debug/obstacle_pointcloud. */
     ref part physicalSource = physicalSystem.pinnedAeb;
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part nativeInterventionProvenance : VisualizationSourceContributionRecord {
+  item nativeInterventionProvenance : VisualizationSourceContributionRecord {
     doc /*
      * Native intervention: exact diagnostic tuple autonomous_emergency_braking:
      * aeb_emergency_stop / ERROR / "[AEB]: Emergency Brake".
@@ -270,7 +270,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part coordinatorStateProvenance : VisualizationSourceContributionRecord {
+  item coordinatorStateProvenance : VisualizationSourceContributionRecord {
     doc /*
      * Warning/braking/lifecycle state from the 009B coordinator is
      * DE4SDV-derived. The coordinator's combined risk-assessment object
@@ -280,7 +280,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     attribute :>> provenanceKindValue = "de4sdvAebsCoordinator";
   }
 
-  part blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {
+  item blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {
     doc /*
      * The predicted-trajectory branch stays blocked at the pinned source
      * revision (predecessor DEF-AEBS-PHY-001). It is not smuggled back in as
@@ -336,7 +336,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     doc /* PF-AEBS-010-006: Documented Gateway APIs only; any fork/patch needs maintainer involvement and approval first. */
   }
 
-  part realizationKillGate : IncrementLifecycleDecision {
+  item realizationKillGate : IncrementLifecycleDecision {
     doc /*
      * If any mandatory gate cannot be executed at the pinned revision, the
      * chain stops at Phase 8 with a blocked realization decision and a
