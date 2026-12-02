@@ -822,13 +822,11 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
 
 def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of the kernel name"
+    assert "AllocatableFunction" not in code
+    specialized = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
+    assert dict(specialized) == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert plain - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == set(FUNCTIONS.values())
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS)
     for item in ("PerceivedScene", "HmiDisplayContent"):
@@ -837,7 +835,7 @@ def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
         assert f"private import DE4SDV_DriverAssistanceOperationalContext::{item};" in code, item
     assert re.search(rf"\baction\s+{FLOW_USAGE}\s*:\s*{FLOW}\s*;", code)
     for name, parameters in FUNCTION_PARAMETERS.items():
-        body = _direct(braced_body(code, f"action def {name} :> AllocatableFunction"))
+        body = _direct(braced_body(code, f"action def {name}"))
         assert re.findall(r"\b(in|out)\s+(\w+)\s*:\s*(\w+)\s*;", body) == parameters, name
 
 
@@ -880,8 +878,8 @@ def test_the_drawing_of_the_scene_stands_apart():
     code = _code()
     assert "DrawnScene" not in braced_body(code, "action def GiveCollisionWarning"), "giveWarning takes no drawn scene"
     assert "drawnScene" not in braced_body(body, "action giveWarning : GiveCollisionWarning")
-    assert set(re.findall(r"\bdef\s+(\w+)\s*:>\s*AllocatableFunction", code)) == set(FUNCTIONS.values()), \
-        "no detection function of its own"
+    assert set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code)) - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == \
+        set(FUNCTIONS.values()), "no detection function of its own"
     header = _header()
     assert ("The drawing of the scene stands apart from the other functions: they take nothing from it but the "
             "scenes that it has drawn, and the function that gives the warning takes nothing from it at all.") in header
@@ -893,7 +891,7 @@ def test_the_drawing_of_the_scene_stands_apart():
                              ("GiveCollisionWarning", "It takes nothing from the drawing of the scene, so it goes on "
                                                       "through each outage of that drawing or of the environment that "
                                                       "hosts it.")):
-        assert phrase in _doc(f"action def {function} :> AllocatableFunction"), function
+        assert phrase in _doc(f"action def {function}"), function
 
 
 def test_no_function_waits_on_the_drawing_of_the_scene():
@@ -912,23 +910,23 @@ def test_no_function_waits_on_the_drawing_of_the_scene():
 
 @pytest.mark.parametrize("definition", sorted(FUNCTION_DOCS))
 def test_each_function_states_its_text_of_record(definition):
-    doc = _doc(f"action def {definition} :> AllocatableFunction")
+    doc = _doc(f"action def {definition}")
     assert doc == FUNCTION_DOCS[definition]
     assert not re.search(r"\bREQ-", doc), "a function doc names no requirement"
 
 
 def test_the_content_and_the_warning_follow_their_input_while_and_only_while():
     assert ("It shows each element as outdated while, and only while, it is outdated" in
-            _doc("action def ShowContent :> AllocatableFunction"))
+            _doc("action def ShowContent"))
     assert ("It shows that the collision warning is unavailable while, and only while, the warning request is "
-            "outdated." in _doc("action def ShowContent :> AllocatableFunction"))
+            "outdated." in _doc("action def ShowContent"))
     assert ("Gives the collision warning on the HMI display and as a sound while, and only while, the warning "
-            "request asks for it." in _doc("action def GiveCollisionWarning :> AllocatableFunction"))
+            "request asks for it." in _doc("action def GiveCollisionWarning"))
 
 
 def test_one_function_gives_each_output():
     code = _code()
-    functions = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*AllocatableFunction\s*\{([^}]*)\}", code))
+    functions = {name: _direct(braced_body(code, f"action def {name}")) for name in FUNCTIONS.values()}
     for item, giver in (("HmiDisplayContent", "ShowContent"), ("CollisionWarning", "GiveCollisionWarning"),
                         ("DrawnScene", "DrawScene"), ("ContentCurrency", "JudgeCurrency"),
                         ("DisplayIdentityRecord", "RecordDisplayIdentity")):
@@ -1082,7 +1080,7 @@ def test_the_speed_and_the_request_reuse_the_items_of_the_driver_assistance_incr
 
 
 def test_the_functions_name_no_technology_platform_candidate_or_claim():
-    declarations = [f"action def {d} :> AllocatableFunction" for d in FUNCTIONS.values()]
+    declarations = [f"action def {d}" for d in FUNCTIONS.values()]
     declarations += [f"action def {FLOW}"] + [f"item def {item}" for item in sorted(INTERNAL_ITEMS)]
     for declaration in declarations:
         doc = _doc(declaration)

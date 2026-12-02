@@ -120,6 +120,20 @@ class ModelBuilder:
                           subsettedFeature=ref(target), subsettingFeature=ref(holder),
                           referencedFeature=ref(target))
 
+    def annotate(self, element: dict[str, Any], metadata_def: dict[str, Any],
+                 name: str | None = None) -> dict[str, Any]:
+        """Apply ``#<metadata_def>`` directly on ``element`` (MetadataUsage + Annotation)."""
+        metadata = self.usage("MetadataUsage", name, element, [metadata_def], membership="OwningMembership")
+        self.relationship("Annotation", metadata, annotatedElement=ref(element), annotatingElement=ref(metadata))
+        return metadata
+
+    def perform(self, owner: dict[str, Any], action_usage: dict[str, Any],
+                name: str | None = None) -> dict[str, Any]:
+        """``perform <action_usage>;`` owned by ``owner`` (PerformActionUsage + ReferenceSubsetting)."""
+        perf = self.usage("PerformActionUsage", name, owner, membership="FeatureMembership")
+        self.reference_subsetting(perf, action_usage)
+        return perf
+
     # -- containers ---------------------------------------------------------
 
     def package(self, name: str, owner: dict[str, Any] | None = None,

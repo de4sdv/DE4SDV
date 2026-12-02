@@ -803,15 +803,13 @@ def test_the_charter_names_the_package_after_the_logical_architecture():
 
 def test_the_six_definitions_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\s*\{", code)
-    assert sorted(declared) == sorted(ELEMENT_DEFINITIONS) and len(declared) == 6
-    assert not re.search(r"\bpart\s+\w+\s*:\s*PhysicalAllocationElement\b", code), \
-        "the gateway processes are a share of the S-CORE path, context, and carry no logical element"
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == 1 + len(declared)
-    assert "private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;" in code
-    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "one layer meaning per file"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", code) == [REALIZATION]
+    assert "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;" in code
+    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "zero retired markers"
     for definition in ELEMENT_DEFINITIONS:
-        assert _doc(f"part def {definition} :> PhysicalAllocationElement").startswith("Carries the "), definition
+        assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), definition
+        assert _doc(f"part def {definition}").startswith("Carries the "), definition
     for name in NOT_ELEMENTS:
         header = re.search(rf"\bpart\s+def\s+{name}\b([^{{]*)\{{", code)
         assert header and "PhysicalAllocationElement" not in header.group(1), name
@@ -819,7 +817,7 @@ def test_the_six_definitions_are_the_physical_elements_and_nothing_else_is():
 
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_two_programs():
     code = _code()
-    assert re.search(rf"\bpart\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
+    assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
     assert f"private import DE4SDV_DriverAssistanceFraming::{IDENTITY};" in code
     body = _body_of_definition(REALIZATION)
     assert _owned(body) == [("identityRecording", "CandidateIdentityRecordingApplication"),
@@ -1085,7 +1083,7 @@ def test_the_warning_requester_and_the_driving_commander_share_the_planner_modul
     planner = ELEMENT_DEFINITIONS["VisionPilotSafetyGuardianPlanner"][0]
     assert {logical for logical, path in ALLOCATIONS.values() if path == planner} == {"warningRequester",
                                                                                      "drivingCommander"}
-    doc = _doc("part def VisionPilotSafetyGuardianPlanner :> PhysicalAllocationElement")
+    doc = _doc("part def VisionPilotSafetyGuardianPlanner")
     for phrase in ("two ranges of that one planned acceleration: the warning from -5.0 to -3.0 m/s², the emergency "
                    "braking below -5.0 m/s² (planning.cpp:113-121)",
                    "At the pin there is no emergency function apart from this planner",
@@ -1096,7 +1094,7 @@ def test_the_warning_requester_and_the_driving_commander_share_the_planner_modul
                    "simulation time before it falls below -5.0 m/s²; phase 10 judges it."):
         assert phrase in doc, phrase
     assert "is realized in the process as the warnings of the same plan" not in doc
-    assessor = _doc("part def VisionPilotPerceptionAndFusion :> PhysicalAllocationElement")
+    assessor = _doc("part def VisionPilotPerceptionAndFusion")
     assert ("the three networks AutoSpeed, AutoSteer and AutoDrive on ONNX Runtime with the CUDA provider in fp32 on "
             "the S-CORE host's GPU (vision_pilot.cpp:96-98, 138; onnx_engine.cpp:36-38, 63-76)") in assessor
     for phrase in ("They compute no time to collision, no needed deceleration and no imminence",
@@ -1111,11 +1109,11 @@ def test_the_two_path_requirements_are_carried_by_the_publishing_definitions():
     assert declared == PATH_DEPENDENCIES
     assert len(re.findall(r"\bdependency\b", code)) == len(PATH_DEPENDENCIES)
     for source, requirement in PATH_DEPENDENCIES.values():
-        assert re.search(rf"\bpart\s+def\s+{source}\s*:>", code), "the source is a part definition, not a connection"
+        assert re.search(rf"\bpart\s+def\s+{source}\s*\{{", code), "the source is a part definition, not a connection"
         assert f"private import DE4SDV_DriverAssistanceNeedsRequirements::{requirement};" in code
     for definition, requirement in (("SCOREVehicleInterface", "REQ-DRIVING-038"),
                                     ("SCOREWarningRequestPublisher", "REQ-DRIVING-043")):
-        assert f"the first hop of {requirement}" in _doc(f"part def {definition} :> PhysicalAllocationElement")
+        assert f"the first hop of {requirement}" in _doc(f"part def {definition}")
 
 
 def test_the_mw_com_hops_are_named_on_the_score_host_and_in_the_realization():
@@ -1262,7 +1260,7 @@ def test_the_capture_time_travels_inside_the_interface_module_and_dropped_images
     """Review R2, R3 and R4: the frame reaches the loop without a time, so the interface module keeps it; the
     candidate's fusion takes two processed frames as 0.1 s apart, so each dropped image is counted and a run with one
     in its judged window is not judged; the issue time and the world time are read on one clock."""
-    camera = _doc("part def SCORECameraInterface :> PhysicalAllocationElement")
+    camera = _doc("part def SCORECameraInterface")
     for phrase in ("drops older images and counts each image it drops, as upstream's own camera interface counts its "
                    "dropped frames",
                    "The frame goes to the loop without a time (camera_interface.hpp:18): the module keeps its capture "
@@ -1270,7 +1268,7 @@ def test_the_capture_time_travels_inside_the_interface_module_and_dropped_images
                    "interface and the warning request publisher, modules of the same interface, read it in the same "
                    "pass of the loop."):
         assert phrase in camera, phrase
-    vehicle = _doc("part def SCOREVehicleInterface :> PhysicalAllocationElement")
+    vehicle = _doc("part def SCOREVehicleInterface")
     assert ("adds the issue time, the capture simulation time of the frame the command was computed from, which the "
             "interface module keeps from the camera interface for the pass,") in vehicle
     timing = _record_value("MAP-DRIVING-DA-CAMERA-IMAGE", "timingQualityAndState")
@@ -1295,7 +1293,7 @@ def test_the_texts_place_the_seam_the_hashes_and_the_record_delivery_as_the_pinn
             "(vision_pilot.cpp:59-79), and its loop hands the plan's warnings to the warning request publisher after "
             "the write at vision_pilot.cpp:174.") in application
     hashed = "the SHA-256 of each configuration, calibration, manifest and network file that the candidate's process reads"
-    recorder = _doc("part def CandidateIdentityRecordingApplication :> PhysicalAllocationElement")
+    recorder = _doc("part def CandidateIdentityRecordingApplication")
     assert hashed in recorder and "opens" not in recorder
     assert hashed in _record_value("MAP-DRIVING-DA-CANDIDATE-RECORD", "softwareContractField")
     assert _record_value("MAP-DRIVING-DA-CANDIDATE-RECORD", "timingQualityAndState").endswith(
@@ -1463,7 +1461,7 @@ def test_the_simulator_decision_moves_the_bench_to_carla_1_0():
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     for statement in RETIRED_SIMULATOR_STATEMENTS:
         assert statement not in model and statement not in guide, statement
-    camera = _doc("part def SCORECameraInterface :> PhysicalAllocationElement")
+    camera = _doc("part def SCORECameraInterface")
     assert ("A client of the simulator, the C++ client library of CARLA 1.0, receives the front-camera images over "
             "the bench network") in camera
     assert _record_value("MAP-DRIVING-DA-CAMERA-IMAGE", "softwareContractArtifact").startswith(
@@ -1518,7 +1516,7 @@ def test_the_slice_names_no_upstream_thread_and_no_reading_the_maintainers_have_
 
 
 def test_the_element_docs_make_no_assurance_claim():
-    declarations = [f"part def {d} :> PhysicalAllocationElement" for d in ELEMENT_DEFINITIONS]
+    declarations = [f"part def {d}" for d in ELEMENT_DEFINITIONS]
     declarations += [f"part def {name}" for name in NOT_ELEMENTS]
     for declaration in declarations:
         doc = _doc(declaration)
@@ -1622,9 +1620,9 @@ def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.ASSIST_P] == (
         (trace.ASSIST_P, trace.ASSIST_L), {(trace.LOGICAL, trace.PHYSICAL): 7},
         {"SystemToSoftwareSignalMappingCandidate": 8}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.ASSIST_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.ASSIST_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.ASSIST_P] == ("PhysicalSoftwareRealization", {REALIZATION})
     assert trace.ASSIST_P in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.ASSIST_P] == set(NOT_ELEMENTS)
 
 
 def test_the_guide_describes_phase_8_and_names_the_next_work():

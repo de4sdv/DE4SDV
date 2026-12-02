@@ -63,9 +63,9 @@ NOT_ELEMENTS = ['EECentralComputer',
                 'EEActuatedVehicle',
                 'EEVehicleNetworkPhysicalSystem']
 #: Each part definition -> what it specializes, as written (None: nothing), in the order of the file.
-BASES = {'EECentralComputerNetworkSide': 'PhysicalAllocationElement',
-          'EEActuationZoneController': 'PhysicalAllocationElement, VehicleComputeNode',
-          'EEActuationECU': 'PhysicalAllocationElement, VehicleComputeNode',
+BASES = {'EECentralComputerNetworkSide': None,
+          'EEActuationZoneController': 'VehicleComputeNode',
+          'EEActuationECU': 'VehicleComputeNode',
           'EECentralComputer': 'VehicleComputeNode',
           'EEOtherZoneController': 'VehicleComputeNode',
           'EEEthernetBackbone': None,
@@ -127,7 +127,7 @@ PARTS = {'EECentralComputer': [('part', 'eeNetworkSide', 'EECentralComputerNetwo
                                             ('part', 'eeOtherZoneCANFDBus', 'EEOtherZoneCANFDBus'),
                                             ('part', 'eeDirectCANFDLink', 'EEDirectCANFDLink'),
                                             ('part', 'eeActuationECU', 'EEActuationECU'),
-                                            ('part', 'eeActuatedVehicle', 'EEActuatedVehicle')]}
+                                            ('ref part', 'eeActuatedVehicle', 'EEActuatedVehicle')]}
 BINDS = {'EECentralComputer': [('eeBackbonePacketOut', 'eeNetworkSide.eeBackbonePacketOut'),
                                ('eeDirectLinkFrameOut', 'eeNetworkSide.eeDirectLinkFrameOut'),
                                ('eeBackboneIdentityIn', 'eeNetworkSide.eeBackboneIdentityIn'),
@@ -405,7 +405,7 @@ IMPORTS = ['DE4SDV_MethodContext::*',
            'DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate',
            'DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord',
            'DE4SDV_MethodProcess::SignalMappingDisposition',
-           'DE4SDV_TraceVocabulary::PhysicalAllocationElement',
+           'DE4SDV_TraceVocabulary::PhysicalEERealization',
            'DE4SDV_ExecutionEnvironments::VehicleComputeNode',
            'DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload',
            'DE4SDV_EEArchitectureFraming::gapEEActuationEnd',
@@ -621,7 +621,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                        'drive and brakes.',
         'port def EENetworkAttachment': 'The attachment of the other zone controller to a link, which carries no '
                                         'item of the vehicle network: neither route passes it.',
-        'part def EECentralComputerNetworkSide :> PhysicalAllocationElement': 'Carries the identity recorder and the '
+        'part def EECentralComputerNetworkSide': 'Carries the identity recorder and the '
                                                                               'command carrier of phase 7: the '
                                                                               'network side of the central computer, '
                                                                               'the element of the vehicle network on '
@@ -666,7 +666,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                               'realization (gapEENodeSoftwareOpen). '
                                                                               'On the bench a node of the testbed '
                                                                               'stands in for it.',
-        'part def EEActuationZoneController :> PhysicalAllocationElement, VehicleComputeNode': 'Carries the command '
+        'part def EEActuationZoneController :> VehicleComputeNode': 'Carries the command '
                                                                                                'carrier of phase 7 '
                                                                                                'on the route through '
                                                                                                'a zone controller: '
@@ -733,7 +733,7 @@ DOCS = {'item def EECommandFrame :> EEDrivingCommandInput': 'The driving command
                                                                                                'On the bench a node '
                                                                                                'of the testbed '
                                                                                                'stands in for it.',
-        'part def EEActuationECU :> PhysicalAllocationElement, VehicleComputeNode': 'Carries the actuation end of '
+        'part def EEActuationECU :> VehicleComputeNode': 'Carries the actuation end of '
                                                                                     'phase 7: the actuation ECU on '
                                                                                     'the CAN FD bus of its zone and '
                                                                                     'at the end of the direct link, '
@@ -1617,7 +1617,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_EEArchitectureFraming::gapEEActuationEnd;
@@ -1691,20 +1691,20 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   port def EENetworkAttachment {
     doc /*…*/
   /* ─── The nodes that carry the logical elements ─── */
-  part def EECentralComputerNetworkSide :> PhysicalAllocationElement {
+  part def EECentralComputerNetworkSide {
     doc /*…*/
     port eeDrivingCommandIn : EEBoundaryCommandIn;
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeDirectLinkFrameOut : EECommandFrameOut;
     port eeBackboneIdentityIn : EENodeIdentityPacketIn;
     port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
-  part def EEActuationZoneController :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationZoneController :> VehicleComputeNode {
     doc /*…*/
     port eePacketIn : EECommandPacketIn;
     port eeFrameOut : EECommandFrameOut;
     port eeZoneBusIdentityIn : EENodeIdentityFrameIn;
     port eeBackboneIdentityOut : EENodeIdentityPacketOut;
-  part def EEActuationECU :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationECU :> VehicleComputeNode {
     doc /*…*/
     port eeZoneBusFrameIn : EECommandFrameIn;
     port eeDirectLinkFrameIn : EECommandFrameIn;
@@ -1755,7 +1755,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     doc /*…*/
     port eeAppliedCommandIn : EEAppliedCommandIn;
   /* ─── The vehicle network ─── */
-  part def EEVehicleNetworkPhysicalSystem {
+  #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {
     doc /*…*/
     part eeCentralComputer : EECentralComputer;
     part eeEthernetBackbone : EEEthernetBackbone;
@@ -1765,7 +1765,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     part eeOtherZoneCANFDBus : EEOtherZoneCANFDBus;
     part eeDirectCANFDLink : EEDirectCANFDLink;
     part eeActuationECU : EEActuationECU;
-    part eeActuatedVehicle : EEActuatedVehicle;
+    ref part eeActuatedVehicle : EEActuatedVehicle;
     connection eeBackbonePacketFromCentralComputer connect eeCentralComputer.eeBackbonePacketOut to eeEthernetBackbone.eePacketIn;
     connection eeBackbonePacketToActuationZone connect eeEthernetBackbone.eePacketOut to eeActuationZoneController.eePacketIn;
     connection eeZoneBusFrameFromZoneController connect eeActuationZoneController.eeFrameOut to eeActuationZoneCANFDBus.eeFrameIn;
@@ -2280,11 +2280,10 @@ def _declaration(definition: str) -> str:
 
 def test_the_three_nodes_that_carry_logical_elements_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*(?::>\s*([\w,\s]+?))?\s*\{", code)
+    declared = re.findall(r"(?:#PhysicalEERealization\s+)?\bpart\s+def\s+(\w+)\s*(?::>\s*([\w,\s]+?))?\s*\{", code)
     assert [(name, " ".join(bases.split()) or None) for name, bases in declared] == list(BASES.items())
-    assert [name for name, bases in BASES.items() if bases and "PhysicalAllocationElement" in bases] == \
-        ELEMENT_DEFINITIONS
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == len(ELEMENT_DEFINITIONS) + 1, "the import too"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalEERealization\s+part\s+def\s+(\w+)", code) == [SYSTEM]
     for definition in ELEMENT_DEFINITIONS:
         assert _doc(_declaration(definition)).startswith("Carries "), definition
     for definition in LINKS + ["EEOtherZoneController"]:
@@ -2357,7 +2356,7 @@ def test_the_frame_keeps_the_inherited_quantities_and_types_two_values_by_vss_be
 def test_every_node_that_software_runs_on_is_a_vehicle_compute_node_and_no_link_is():
     nodes = [name for name, bases in BASES.items() if bases and "VehicleComputeNode" in bases]
     assert nodes == NODES
-    assert not set(LINKS) & set(nodes) and BASES["EECentralComputerNetworkSide"] == "PhysicalAllocationElement"
+    assert not set(LINKS) & set(nodes) and BASES["EECentralComputerNetworkSide"] is None
     for node in NODES:
         assert TYPING in _doc(_declaration(node)), node
     assert len(re.findall(r"\bVehicleComputeNode\b", _code())) == len(NODES) + 1, "the import too"
@@ -2367,7 +2366,8 @@ def test_the_central_computer_is_a_vehicle_compute_node_with_its_network_side_al
     body = _direct(_definition(CENTRAL))
     assert re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M) == [("eeNetworkSide",
                                                                          "EECentralComputerNetworkSide")]
-    assert not re.search(r"\bref\s+part\b", _code()), "no layer is referenced in the E/E realization"
+    assert re.findall(r"\bref\s+part\s+(\w+)", _code()) == ["eeActuatedVehicle"], \
+        "only the context vehicle is referenced; no platform layer is referenced in the E/E realization"
     assert "private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;" in _code()
     assert re.findall(r"\b(\w+)\s*:(?![:>])\s*EECentralComputer\b", _code()) == ["eeCentralComputer"]
     doc = _doc(_declaration(CENTRAL))
@@ -2382,8 +2382,9 @@ def test_no_part_is_a_bench_host_a_platform_layer_or_software():
                          r"VehicleNetworkBoundary|EngineeringComputeNode|NXPVehicleComputeCandidate|"
                          r"HmiDisplayCentralComputer)\b", code)
     assert not re.search(r"\b(?:Application|Service|Adapter|Process|Software)\w*\s*[;{]", _strings_blanked(code))
-    assert not re.search(r"\b(?:deployedTo|interface|perform|action|flow|exhibit|succession|ref)\b",
+    assert not re.search(r"\b(?:deployedTo|interface|perform|action|flow|exhibit|succession)\b",
                          _strings_blanked(code))
+    assert re.findall(r"\bref\s+part\s+(\w+)", _strings_blanked(code)) == ["eeActuatedVehicle"]
     assert "DE4SDV_SDVPlatformStack" not in code and "DE4SDV_HmiDisplay" not in code
 
 
@@ -2489,7 +2490,7 @@ def test_each_logical_element_is_allocated_to_the_nodes_that_carry_it():
                        "eeCommandCarrier": ["eeNetworkSide", "eeActuationZoneController"],
                        "eeActuationEnd": ["eeActuationECU"]}
     logical = strip_comments(LOGICAL.read_text(encoding="utf-8"))
-    assert re.findall(r"^\s*part\s+(\w+)\s*:\s*\w+\s*;", braced_body(logical, f"part def {LOGICAL_SYSTEM}"),
+    assert re.findall(r"^\s*part\s+(\w+)\s*:\s*\w+\s*[;{]", braced_body(logical, f"part def {LOGICAL_SYSTEM}"),
                       re.M) == list(targets)
     ends = re.findall(r"\ballocation\s+\w+(?:\s*:\s*\w+)?\s+allocate\s+\S+\s+to\s+([^\s;{]+)", code)
     assert len(ends) == len(ALLOCATIONS) + len(MAPPINGS)
@@ -2775,9 +2776,9 @@ def test_the_allocation_file_is_governed_with_its_three_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.EE_P] == (
         (trace.EE_P, trace.EE_L), {(trace.LOGICAL, trace.PHYSICAL): len(ALLOCATIONS)},
         {"SystemToSoftwareSignalMappingCandidate": len(MAPPINGS)}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.EE_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.EE_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.EE_P] == ("PhysicalEERealization", {SYSTEM})
     assert trace.LINEAGE_FILES.index(trace.EE_P) == trace.LINEAGE_FILES.index(trace.EE_L) + 1
-    assert trace.NOT_ENDPOINTS[trace.EE_P] == set(NOT_ELEMENTS)
 
 
 def test_the_guide_has_a_phase_8_section_and_names_the_next_obligation():

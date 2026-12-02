@@ -29,10 +29,10 @@ def test_ingested_extension_pins_route_without_renaming_global_binding():
     report = service.semantic_neighbors('use-Requirement', predicates=['allocatedTo'])
     assert report['edges'][0]['api_object_id'] == 'allocation'
     assert binding.to_dict() == snapshot
-    route = next(r for r in report['semantic_authority']['binding_routes'] if r['profile_class'] == 'Function')
-    assert route['ingestion_class'] == 'AllocatableFunction'
-    assert route['element_id'] == 'root-Function'
-    assert service.binder.bind_class('Function').sysml.element_id == 'root-Function'
+    route = next(r for r in report['semantic_authority']['binding_routes'] if r['profile_class'] == 'Requirement')
+    assert route['ingestion_class'] == 'RequirementCandidate'
+    assert route['element_id'] == 'root-Requirement'
+    assert service.binder.bind_class('Requirement').sysml.element_id == 'root-Requirement'
 
 
 def test_exact_pin_ambiguity_refuses_even_same_uuid():
@@ -115,31 +115,34 @@ def test_authored_slice_wires_existing_occurrence_not_duplicate_model():
     functional = (base / 'aebs_functional_architecture.sysml').read_text()
     logical = (base / 'aebs_logical_architecture.sysml').read_text()
     needs = (base / 'aebs_needs_requirements.sysml').read_text()
-    assert 'action def AcquireVehicleAndTargetState :> AllocatableFunction' in functional
-    assert 'part def StateAcquisitionAndNormalization :> LogicalAllocationElement' in logical
-    assert 'allocate functionalFlow.acquireState' in logical
+    assert 'action def AcquireVehicleAndTargetState {' in functional
+    assert 'part def StateAcquisitionAndNormalization {' in logical
+    assert '#LogicalArchitecture' in logical
+    assert 'perform functionalFlow.acquireState;' in logical
     assert 'to DE4SDV_AEBSLogicalArchitecture::functionalFlow.acquireState;' in needs
     assert 'connection commonCapabilityValidationPlanning : ValidationPlanningAssociation' in needs
     assert 'connection pedestrianResponseSourceProvenance : RegulatorySourceAssociation' in needs
     assert 'E/ECE/TRANS/505/Rev.3/Add.151/Rev.2' in needs
     assert 'dependency reqDetectForwardCollisionRiskTracedToAcquireStateCandidate' in needs
-    assert 'action def AllocatableFunction' not in functional
+    assert 'AllocatableFunction' not in functional
+    assert 'LogicalAllocationElement' not in logical
 
 
-def test_native_end_reference_and_specialized_function_lineage():
-    """The target end's authored reference names a function typed by a specialization of the
-    validated Function root: the end grounds through that lineage."""
+def test_native_end_reference_and_specialized_requirement_lineage():
+    """The source end's authored reference names a requirement typed by a specialization of the
+    validated Requirement root, targeting a structurally discovered Function."""
     service, elements, _, _ = fixture_service()
-    function = next(e for e in elements if e['@id'] == 'use-Function')
-    function['type'] = [{'@id':'derived-function'}]
+    requirement = next(e for e in elements if e['@id'] == 'use-Requirement')
+    requirement['type'] = [{'@id': 'derived-requirement'}]
     elements.extend([
-        {'@id':'derived-function', '@type':'ActionDefinition'},
-        {'@id':'specialization', '@type':'Subclassification',
-         'subclassifier':{'@id':'derived-function'}, 'superclassifier':{'@id':'root-Function'}},
+        {'@id': 'derived-requirement', '@type': 'RequirementDefinition'},
+        {'@id': 'specialization', '@type': 'Subclassification',
+         'subclassifier': {'@id': 'derived-requirement'}, 'superclassifier': {'@id': 'root-Requirement'}},
     ])
     report = service.semantic_neighbors('use-Requirement', predicates=['allocatedTo'])
     assert report['semantic_status'] == 'complete'
     witness = report['edges'][0]['witness']
     assert witness['native_target'] == 'use-Function'
-    assert witness['target_root'] == 'root-Function'
-    assert witness['carrier'] == 'RequirementFunctionAssignment'
+    assert witness['source_root'] == 'root-Requirement'
+    assert witness['target_root'] == 'SysML::ActionUsage'
+    assert witness['carrier'] == 'Requirement->Function'

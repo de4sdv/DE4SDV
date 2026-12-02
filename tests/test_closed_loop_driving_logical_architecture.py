@@ -196,21 +196,23 @@ def test_the_charter_names_the_package_after_the_functional_architecture():
 
 def test_the_six_elements_are_logical_allocation_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*LogicalAllocationElement\s*\{", code)
+    assert "LogicalAllocationElement" not in code
+    assert re.findall(r"#LogicalArchitecture\s+part\s+def\s+(\w+)", code) == [SYSTEM]
+    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*\{", code)
     assert sorted(declared) == sorted(definition for definition, _ in ELEMENTS.values())
     assert len(declared) == 6
-    assert "private import DE4SDV_TraceVocabulary::LogicalAllocationElement;" in code
+    assert "private import DE4SDV_TraceVocabulary::LogicalArchitecture;" in code
     for definition, _ in ELEMENTS.values():
-        assert "Carries" in _doc(f"part def {definition} :> LogicalAllocationElement"), definition
+        assert "Carries" in _doc(f"part def {definition}"), definition
 
 
 def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_six_elements():
     code = _code()
     # the exact header: the logical system is the system of interest at its phase 6 boundary, not a new one
-    assert re.search(rf"\bpart\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     assert f"private import {FUNCTIONAL_PACKAGE}::{BOUNDARY};" in code
     body = _system_body()
-    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
+    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary
     assert re.findall(rf"^\s*part\s+(\w+)\s*:\s*{SYSTEM}\s*[{{;=]", code, re.M) == [SYSTEM_USAGE]
@@ -223,9 +225,9 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_six
 
 @pytest.mark.parametrize("definition", sorted(PORTS), ids=sorted(PORTS))
 def test_each_element_declares_exactly_its_ports(definition):
-    body = braced_body(_code(), f"part def {definition} :> LogicalAllocationElement")
+    body = braced_body(_code(), f"part def {definition}")
     assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body)) == PORTS[definition]
-    assert not re.search(r"\b(part|action|perform|flow)\b", body), "an element carries functions by allocation only"
+    assert not re.search(r"\b(part|action|perform|flow)\b", body), "an element definition declares its ports only"
 
 
 def test_the_internal_ports_carry_the_items_of_phase_6_in_one_direction():
@@ -271,7 +273,7 @@ def test_the_constrained_exchanges_cross_element_boundaries_and_nothing_flows_ba
     assert publisher_sources == {"egoMotionIn", "planner.planOut", "loopSupervisor.modeOut",
                                  "actuationGateway.actuationStateOut"}, "both stop deciders reach the publisher"
     for element in ("ActuationGateway", "OperationalStatePublisher"):
-        doc = _doc(f"part def {element} :> LogicalAllocationElement")
+        doc = _doc(f"part def {element}")
         assert "actuation state" in doc and "cause" in doc, element
     # the ego motion reaches the three elements that take it
     assert {target for source, target in connections if source == "egoMotionIn"} == {
@@ -279,18 +281,24 @@ def test_the_constrained_exchanges_cross_element_boundaries_and_nothing_flows_ba
 
 
 def test_each_function_is_allocated_to_its_element_once_and_each_element_carries_one():
-    rows = _allocations()
-    assert len(rows) == 7
-    expected = {f"{FLOW}::{function}": f"{SYSTEM}::{usage}"
-                for usage, (_, functions) in ELEMENTS.items() for function in functions}
-    assert {source: target for _, source, target in rows} == expected
-    assert sorted(source for _, source, _ in rows) == sorted(f"{FLOW}::{function}" for function in FUNCTIONS)
-    assert {target for _, _, target in rows} == {f"{SYSTEM}::{usage}" for usage in ELEMENTS}
-    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW};" in _code()
-    # the owner's decisions, each pinned by the allocation that records it
-    assert expected[f"{FLOW}::identifyRun"] == expected[f"{FLOW}::planTrajectory"] == f"{SYSTEM}::planner"
-    assert expected[f"{FLOW}::commandVehicle"] != expected[f"{FLOW}::applyCommands"]
-    assert expected[f"{FLOW}::publishState"] not in {expected[f"{FLOW}::{f}"] for f in FUNCTIONS if f != "publishState"}
+    assert not _allocations(), "Phase 7 binds functions to logical elements by native perform, not allocation"
+    body = _system_body()
+    performed: dict[str, str] = {}
+    for usage, (definition, _) in ELEMENTS.items():
+        part_body = braced_body(body, f"part {usage} : {definition}")
+        for fn in re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body):
+            assert fn not in performed, fn
+            performed[fn] = usage
+    assert len(re.findall(r"\bperform\b", _code())) == 7
+    expected = {function: usage for usage, (_, functions) in ELEMENTS.items() for function in functions}
+    assert performed == expected
+    assert sorted(performed) == sorted(FUNCTIONS)
+    assert set(performed.values()) == set(ELEMENTS)
+    assert f"private import {FUNCTIONAL_PACKAGE}::{FLOW_USAGE};" in _code()
+    # the owner's decisions, each pinned by the perform that records it
+    assert performed["identifyRun"] == performed["planTrajectory"] == "planner"
+    assert performed["commandVehicle"] != performed["applyCommands"]
+    assert performed["publishState"] not in {performed[f] for f in FUNCTIONS if f != "publishState"}
 
 
 def test_the_functions_allocated_are_the_seven_of_phase_6():
@@ -363,7 +371,7 @@ def test_each_phase_7_concern_is_typed_by_the_catalogue_and_held_by_the_party_it
 
 
 def test_the_elements_name_no_technology_platform_transport_or_claim():
-    declarations = [f"part def {d} :> LogicalAllocationElement" for d, _ in ELEMENTS.values()]
+    declarations = [f"part def {d}" for d, _ in ELEMENTS.values()]
     declarations += [f"part def {SYSTEM} :> {BOUNDARY}"] + [f"port def {p}" for p in INTERNAL_PORT_ITEMS]
     declarations += [f"concern {c} : {t}" for c, (t, _) in CATALOGUE_CONCERNS.items()]
     for declaration in declarations:
@@ -377,19 +385,18 @@ def test_the_package_types_no_vehicle_signal_specification():
     code = _code()
     assert "COVESA_VSS" not in code and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(ref\s+part|perform|exhibit|state\s+def)\b", code)
+    assert not re.search(r"\b(ref\s+part|exhibit|state\s+def)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
 
 
 def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
-    assert trace.ALLOCATION_FILES[trace.DRIVING_L] == (
-        (trace.DRIVING_L, trace.DRIVING_F), {(trace.FUNCTION, trace.LOGICAL): 7}, {},
-        (trace.FUNCTION, trace.LOGICAL))
-    assert trace.GOVERNED[trace.DRIVING_L] == (trace.LOGICAL, {d for d, _ in ELEMENTS.values()})
+    assert trace.DRIVING_L not in trace.ALLOCATION_FILES
+    assert trace.PHASE7_PERFORMS[trace.DRIVING_L] == 7
+    assert trace.GOVERNED[trace.DRIVING_L] == {d for d, _ in ELEMENTS.values()}
+    assert trace.LAYER_ANCHORS[trace.DRIVING_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.DRIVING_L in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.DRIVING_L] == {SYSTEM}
 
 
 def test_the_guide_describes_phase_7_and_hands_its_exchanges_to_phase_8():

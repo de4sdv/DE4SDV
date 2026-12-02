@@ -255,6 +255,7 @@ _MEMBER_FORMS = {
     "viewpoint": rf"viewpoint {_NAME} : {_REF} \{{ frame {_REF}; \}}",  # INC-TEST-001's view
     # INC-MW-011's operational context: a context part, and the part that redefines its systemOfInterest
     "part": rf"part {_NAME}(?: : {_REF})?;",
+    "perform": rf"perform {_REF};",
     "system of interest": rf"part {_NAME} : {_REF} :>> {_NAME};",
     # the bound subject and actors of a use case (INC-AEBS-002's and INC-MW-011's stories)
     "subject binding": rf"subject {_NAME}(?: : {_REF})? = {_REF};",
@@ -267,7 +268,7 @@ _MEMBER_FORMS["record"] = rf"item <'[^']*'> {_NAME} : {_REF} \{{(?: {_MEMBER_FOR
 #: member of a requirement (a concern is one; a case has a subject); a verify sits in a case's objective;
 #: a viewpoint in a view; a redefinition in the part or requirement that inherits the feature.
 _CONTAINS = {
-    "part": ("doc", "redefinition", "system of interest", "part"),
+    "part": ("doc", "redefinition", "system of interest", "part", "perform"),
     "action": ("doc",),  # the AEBS flows
     "requirement": ("doc", "subject", "stakeholder", "redefinition", "statement", "frame"),
     "concern": ("doc", "subject", "stakeholder"),

@@ -65,12 +65,11 @@ METHOD_ADMITTED_CLASSES = (DERIVATION_CLASSES | LAYER_ANCHOR_CLASSES
                            | {"ConfiguredProduct", "IncrementBaselineDecision",
                               "LifecycleDisposition",
                               "IncrementBoundaryConcern",
-                              "ComputeNodeAllocationElement",
                               "SoftwareToNodeAssignment"})
 METHOD_ADMITTED_RELATIONSHIPS = {"configuredBy"}
 METHOD_ADMITTED = METHOD_ADMITTED_CLASSES | METHOD_ADMITTED_RELATIONSHIPS
 #: Rows whose manifest-held fields were proven equal to the authored ontology.
-ONTOLOGY_COMPARED_HELD_ROWS = 48
+ONTOLOGY_COMPARED_HELD_ROWS = 45
 #: Owner decision 2026-10-06 (ADR 0020 D4 follow-up): the closure is exactly these.
 AEBS = "textual-notation-of-model/packages/features/aebs/"
 EC_CLOSURE = {
@@ -500,10 +499,13 @@ def test_successor_rows_equal_the_model_records():
     }
     for identity, pairs in expected.items():
         successor = projected[identity]["successor"]
-        assert successor["contract"] == "de4sdv.relationship-successor/v1"
+        assert successor["contract"] == "de4sdv.relationship-successor/v2"
         assert [(p["source_class"], p["target_class"]) for p in successor["end_pairs"]] == pairs
         for pair in successor["end_pairs"]:
-            assert len(pair["carrier"]["ends"]) == 2
+            if pair["mechanism"] == "native-allocation":
+                assert pair["carrier"] is None
+            else:
+                assert len(pair["carrier"]["ends"]) == 2
     assert projected["hasValidationScenario"]["successor"]["inverse_navigation"] == ["validationScenarioFor"]
 
 
@@ -530,7 +532,7 @@ _FIXTURE_CARRIERS = '''package DE4SDV_TraceVocabulary {
   }
   comment alphaLinkVocabularyRole about AlphaLink /* Successor definition for alphaLink. */
   part version : TraceVocabularyVersionRecord {
-    attribute :>> version = "de4sdv.relationship-successor/v1";
+    attribute :>> version = "de4sdv.relationship-successor/v2";
     attribute :>> supersedes = "oldAlphaLink";
   }
   part alphaRecord : TraceRelationRecord {
@@ -946,7 +948,7 @@ _NEGATIVE_MODELS = {
   }
   part oldAlpha''')),
     "carrier with one end": ("carriers", lambda s: s.replace("    end target : Alpha;\n", "")),
-    "wrong successor version": ("carriers", lambda s: s.replace("de4sdv.relationship-successor/v1", "de4sdv.relationship-successor/v0")),
+    "wrong successor version": ("carriers", lambda s: s.replace("de4sdv.relationship-successor/v2", "de4sdv.relationship-successor/v0")),
 }
 
 

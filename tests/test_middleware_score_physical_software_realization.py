@@ -77,7 +77,7 @@ def _part_doc(text: str, short_name: str) -> str:
 
 def _named_part_doc(text: str, name: str) -> str:
     """The flattened doc of the one part usage ``name`` without a short name."""
-    matches = list(re.finditer(rf"\bpart {re.escape(name)} : \w+ \{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
+    matches = list(re.finditer(rf"\bpart {re.escape(name)}(?:\s*:\s*\w+)?\s*\{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
     assert len(matches) == 1, f"expected one part {name} with a doc, found {len(matches)}"
     return _flat(matches[0][1])
 
@@ -92,7 +92,7 @@ def _comment(text: str, name: str) -> tuple[list[str], str]:
 
 def _adapter_doc(text: str) -> str:
     """The flattened doc of the adapter reference of the physical realization."""
-    matches = list(re.finditer(r"\bref part adapter : [\w, ]+ \{\s*doc /\*(.*?)\*/", text, re.DOTALL))
+    matches = list(re.finditer(r"\bref\s+(?:#PhysicalSoftwareRealization\s+)?part adapter : [\w, ]+ \{\s*doc /\*(.*?)\*/", text, re.DOTALL))
     assert len(matches) == 1, f"expected one ref part adapter with a doc, found {len(matches)}"
     return _flat(matches[0][1])
 
@@ -435,7 +435,7 @@ def test_the_relay_subscribes_through_the_gateway_and_removes_the_broker_wrapper
     assert rest != bullet, "the bullet keeps its rule against a re-creation"
     assert not re.search(r"re-?creat|creates? (the client|it) again", rest, re.IGNORECASE), rest
     # The relay's input carries the wrapped topic; its behavior unwraps it (technical review R11).
-    relay = _braced(PHYSICAL.read_text(encoding="utf-8"), r"\bpart iviFrameRelay : PhysicalAllocationElement \{")
+    relay = _braced(PHYSICAL.read_text(encoding="utf-8"), r"\bpart iviFrameRelay \{")
     assert re.search(r"\bport frameTopicIn : DataTunnelPort \{", relay)
     assert re.search(r"\bport aebsSignalFrameOut : AEBSSignalFrameOut \{", relay)
 
@@ -664,7 +664,7 @@ def test_the_layer_refers_to_the_aaos_sdv_elements_and_owns_the_relay() -> None:
     layer = " ".join(_code(_braced(PHYSICAL.read_text(encoding="utf-8"),
                                    r"\bpart def SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{")).split())
     for declaration in ("ref part sdvCore : SDVCoreBoundary {", "ref part sdvGateway : SDVGatewayOnIVIBoundary {",
-                        "part iviFrameRelay : PhysicalAllocationElement {"):
+                        "part iviFrameRelay {"):
         assert declaration in layer, declaration
     assert not re.search(r"(?<!ref )\bpart (?:sdvCore|sdvGateway)\b", layer), "the AAOS SDV elements are references"
     assert len(re.findall(r"\bconnect\b", layer)) == 7, "a further connection in the layer"

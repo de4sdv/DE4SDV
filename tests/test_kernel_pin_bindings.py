@@ -27,9 +27,6 @@ from model_contract_fixtures import binding, model_facade, model_service
 
 ROOT = Path(__file__).resolve().parents[1]
 LINEAGE_PINNED = {
-    "Function": "AllocatableFunction",
-    "LogicalElement": "LogicalAllocationElement",
-    "PhysicalElement": "PhysicalAllocationElement",
     "ValidationScenario": "ValidationPlanningScenario",
 }
 

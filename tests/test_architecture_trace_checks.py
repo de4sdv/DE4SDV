@@ -66,6 +66,7 @@ class Architecture:
     flow: dict[str, Any]
     fn_a: dict[str, Any]
     fn_b: dict[str, Any]
+    system_def: dict[str, Any]
     system: dict[str, Any]
     logical_a: dict[str, Any]
     physical_a: dict[str, Any]
@@ -78,39 +79,48 @@ class Architecture:
 
 def _architecture(*, workflow: bool = True) -> Architecture:
     """Requirements requirement0/1 (functional) and constraint0 (not functional) in the needs package, with
-    a functional flow definition owning fnA and fnB, a logical system definition owning logicalA, a
-    physical part physicalA, and the allocations requirement0 -> FixtureFlow::fnA, requirement1 ->
-    fixtureFlow.fnB, fixtureFlow.fnA -> fixtureSystem.logicalA, FixtureFlow::fnB -> logicalA and logicalA
-    -> physicalA. The charter declares phases 0 and 6 to 8."""
+    a system-of-interest part performing a functional flow owning fnA and fnB, a #LogicalArchitecture system
+    definition owning logicalA, an anchored #PhysicalSoftwareRealization part physicalA, and the allocations
+    requirement0 -> FixtureFlow::fnA, requirement1 -> fixtureFlow.fnB, fixtureFlow.fnA -> fixtureSystem.logicalA,
+    FixtureFlow::fnB -> logicalA and logicalA -> physicalA. The charter declares phases 0 and 6 to 8."""
     scenario = increment_scenario(applicable_phases=(P0, P6, P7, P8))
     b = scenario.builder
-    roots = {cls: b.kernel_definition(cls) for cls in ("Function", "LogicalElement", "PhysicalElement",
-                                                        "MemberProduct", "Requirement")}
+    roots = {cls: b.kernel_definition(cls) for cls in (
+        "LogicalArchitecture", "PhysicalRealization", "PhysicalSoftwareRealization",
+        "MemberProduct", "Requirement")}
+    b.specializes(roots["PhysicalSoftwareRealization"], roots["PhysicalRealization"])
     package = scenario.needs_package
+    soi_def = b.definition("PartDefinition", "FixtureSystemOfInterest", package)
+    soi = b.usage("PartUsage", "fixtureSystemOfInterest", package, [soi_def])
+    b.attribute(scenario.charter, "systemOfInterest", soi, kind="PartUsage")
     functional = b.definition("RequirementDefinition", "FixtureFunctionalRequirement", package,
                               [roots["Requirement"]])
     (requirement_def,) = [e for e in b.elements if e.get("declaredName") == "FixtureRequirement"]
     b.specializes(requirement_def, functional)
     constraint_def = b.definition("RequirementDefinition", "FixtureConstraint", package, [roots["Requirement"]])
     constraint = b.usage("RequirementUsage", "constraint0", package, [constraint_def])
-    function_def = b.definition("ActionDefinition", "FixtureFunction", package, [roots["Function"]])
+    function_def = b.definition("ActionDefinition", "FixtureFunction", package)
     flow_def = b.definition("ActionDefinition", "FixtureFlow", package)
     fn_a = b.usage("ActionUsage", "fnA", flow_def, [function_def], membership="FeatureMembership")
     fn_b = b.usage("ActionUsage", "fnB", flow_def, [function_def], membership="FeatureMembership")
     flow = b.usage("ActionUsage", "fixtureFlow", package, [flow_def])
-    logical_def = b.definition("PartDefinition", "FixtureLogical", package, [roots["LogicalElement"]])
+    b.perform(soi_def, flow)
+    logical_def = b.definition("PartDefinition", "FixtureLogical", package)
     system_def = b.definition("PartDefinition", "FixtureSystem", package)
-    logical_a = b.usage("PartUsage", "logicalA", system_def, [logical_def], membership="FeatureMembership")
+    b.annotate(system_def, roots["LogicalArchitecture"])
+    logical_a = b.usage("PartUsage", "logicalA", system_def, [logical_def], membership="FeatureMembership",
+                        isComposite=True)
     system = b.usage("PartUsage", "fixtureSystem", package, [system_def])
-    physical_def = b.definition("PartDefinition", "FixturePhysical", package, [roots["PhysicalElement"]])
-    physical_a = b.usage("PartUsage", "physicalA", package, [physical_def])
+    physical_def = b.definition("PartDefinition", "FixturePhysical", package)
+    physical_a = b.usage("PartUsage", "physicalA", package, [physical_def], isComposite=True)
+    b.annotate(physical_a, roots["PhysicalSoftwareRealization"])
     requirement0, requirement1 = scenario.requirements
     b.allocation("requirement0ToFnA", package, requirement0, fn_a)
     b.allocation("requirement1ToFnB", package, requirement1, [flow, fn_b])
     b.allocation("fnAToLogicalA", package, [flow, fn_a], [system, logical_a])
     b.allocation("fnBToLogicalA", package, fn_b, logical_a)
     b.allocation("logicalAToPhysicalA", package, logical_a, physical_a)
-    architecture = Architecture(scenario, functional, constraint, function_def, flow, fn_a, fn_b, system,
+    architecture = Architecture(scenario, functional, constraint, function_def, flow, fn_a, fn_b, system_def, system,
                                 logical_a, physical_a, roots)
     if workflow:
         _workflow(architecture)
@@ -123,19 +133,19 @@ def _workflow(architecture: Architecture) -> None:
         WorkflowStep("defineFunctionalArchitecture", P6, (
             P("requirements", "Requirement", "RequirementUsage", "in", (0, INFINITY)),
             P("functionalRequirements", architecture.functional, "RequirementUsage", "in", (0, INFINITY)),
-            P("functions", "Function", "ActionUsage", "out", (1, INFINITY))), (
+            P("functions", None, "ActionUsage", "out", (1, INFINITY))), (
             C(G6, "allocatedTo", "functionalRequirements"),
             C(G6_POPULATION, "populationMember", "functions"),
             C(G6_ADVISORY, "carriedByArchitecture", "requirements", advisory=True),
             C(G6B, "receivesAllocation", "functions", advisory=True))),
         WorkflowStep("defineLogicalArchitecture", P7, (
-            P("functions", "Function", "ActionUsage", "in", (1, INFINITY)),
-            P("logicalElements", "LogicalElement", "PartUsage", "out", (1, INFINITY))), (
+            P("functions", None, "ActionUsage", "in", (1, INFINITY)),
+            P("logicalElements", None, "PartUsage", "out", (1, INFINITY))), (
             C(G7, "allocatedTo", "functions"),
             C(G7B, "receivesAllocation", "logicalElements", advisory=True))),
         WorkflowStep("definePhysicalRealization", P8, (
-            P("logicalElements", "LogicalElement", "PartUsage", "in", (1, INFINITY)),
-            P("physicalElements", "PhysicalElement", "PartUsage", "out", (1, INFINITY))), (
+            P("logicalElements", None, "PartUsage", "in", (1, INFINITY)),
+            P("physicalElements", None, "PartUsage", "out", (1, INFINITY))), (
             C(G8, "allocatedTo", "logicalElements"),
             C(G8B, "receivesAllocation", "physicalElements", advisory=True))),
     ], charter=architecture.scenario.charter)
@@ -226,7 +236,7 @@ def test_an_allocation_outside_the_end_pairs_counts_for_none_and_is_a_near_miss(
     view = _view(a)
     result = check_relation(view, "allocatedTo", a.constraint["@id"])
     assert result.problem == "" and result.hops == ()
-    assert result.absent.endswith("constraint0 is allocated to no AllocatableFunction")
+    assert result.absent.endswith("constraint0 is allocated to no Function")
     assert result.near_misses == (f"1 allocation(s) between it and {view.label(a.logical_a['@id'])} ground in no "
                                   "allocatedTo end pair and do not count",)
 
@@ -234,14 +244,15 @@ def test_an_allocation_outside_the_end_pairs_counts_for_none_and_is_a_near_miss(
 def test_an_end_grounding_in_two_layer_classes_is_unreadable_never_counted() -> None:
     a = _architecture(workflow=False)
     b = a.builder
-    both = b.definition("PartDefinition", "LogicalAndPhysical", a.scenario.needs_package,
-                        [a.roots["LogicalElement"], a.roots["PhysicalElement"]])
-    holder = b.usage("PartUsage", "ambiguous", a.scenario.needs_package, [both])
+    holder = b.usage("PartUsage", "ambiguous", a.scenario.needs_package, isComposite=True)
+    b.annotate(holder, a.roots["LogicalArchitecture"])
+    b.annotate(holder, a.roots["PhysicalRealization"])
     lone = b.usage("ActionUsage", "fnLone", a.scenario.needs_package, [a.function_def])
+    b.perform(a.system, lone)
     b.allocation("fnLoneToAmbiguous", a.scenario.needs_package, lone, holder)
     result = check_relation(_view(a), "allocatedTo", lone["@id"])
     assert result.hops == () and result.problem == "model-witness:allocatedTo" and not result.method_side
-    assert "grounds in more than one of" in result.reason
+    assert "sits under both LogicalArchitecture and PhysicalRealization anchors" in result.reason
 
 
 def test_plain_dependencies_to_functions_are_near_misses_never_witnesses() -> None:
@@ -250,7 +261,7 @@ def test_plain_dependencies_to_functions_are_near_misses_never_witnesses() -> No
     result = check_relation(_view(a), "allocatedTo", a.constraint["@id"])
     assert result.hops == ()
     assert result.near_misses == (
-        "1 plain dependency(ies) to allocatableFunctions do not count; only an allocation does",)
+        "1 plain dependency(ies) to functions do not count; only an allocation does",)
 
 
 def test_a_dependency_from_a_function_to_a_functional_requirement_is_a_near_miss_of_the_blocking_check() -> None:
@@ -260,13 +271,13 @@ def test_a_dependency_from_a_function_to_a_functional_requirement_is_a_near_miss
     b = a.builder
     requirement0 = a.scenario.requirements[0]
     b.remove(next(e for e in b.elements if e.get("declaredName") == "requirement0ToFnA"))
-    b.dependency("functionRelevantToRequirement0", a.scenario.needs_package, a.function_def, requirement0)
+    b.dependency("functionRelevantToRequirement0", a.scenario.needs_package, a.fn_a, requirement0)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G6)[requirement0["@id"]] == me.VERDICT_FAIL
     assert _subjects(evaluation, G6_ADVISORY)[requirement0["@id"]] == me.VERDICT_PASS
     (gap,) = [g for g in evaluation.gaps()["blocking"] if g["gate"] == G6]
     assert _diagnostics(gap, "requirement0")[1:] == [
-        "1 dependency(ies) from allocatableFunctions to it do not count; only an allocation does"]
+        "1 dependency(ies) from functions to it do not count; only an allocation does"]
 
 
 # -- the subjects ----------------------------------------------------------
@@ -481,14 +492,17 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
     a = _architecture()
     b = a.builder
     baseline = b.package("DE4SDV_FixtureBaseline")
-    base_def = b.definition("ActionDefinition", "BaselineFunction", baseline, [a.roots["Function"]])
+    base_def = b.definition("ActionDefinition", "BaselineFunction", baseline)
     base_fn = b.usage("ActionUsage", "baselineFunction", baseline, [base_def])
+    base_soi = b.usage("PartUsage", "baselineSystem", baseline)
+    b.perform(base_soi, base_fn)
     b.allocation("constraintToBaseline", a.scenario.needs_package, a.constraint, base_fn)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G7)[base_fn["@id"]] == me.VERDICT_FAIL  # reused, with no logical element
     assert _exits(evaluation)[P7] == "BLOCKED"
-    base_logical_def = b.definition("PartDefinition", "BaselineLogical", baseline, [a.roots["LogicalElement"]])
-    base_logical = b.usage("PartUsage", "baselineLogical", baseline, [base_logical_def])
+    base_logical_def = b.definition("PartDefinition", "BaselineLogical", baseline)
+    base_logical = b.usage("PartUsage", "baselineLogical", baseline, [base_logical_def], isComposite=True)
+    b.annotate(base_logical, a.roots["LogicalArchitecture"])
     b.allocation("baselineToLogical", baseline, base_fn, base_logical)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G7)[base_fn["@id"]] == me.VERDICT_PASS
@@ -499,11 +513,11 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
 def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_population() -> None:
     scenario = increment_scenario(applicable_phases=(P0, P6, P7, P8))
     b = scenario.builder
-    for cls in ("Function", "LogicalElement", "PhysicalElement", "MemberProduct"):
+    for cls in ("LogicalArchitecture", "PhysicalRealization", "MemberProduct"):
         b.kernel_definition(cls)
     functional = b.definition("RequirementDefinition", "FixtureFunctionalRequirement", scenario.needs_package,
                               [b.kernel_definition("Requirement")])
-    architecture = Architecture(scenario, functional, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    architecture = Architecture(scenario, functional, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     _workflow(architecture)
     evaluation = _evaluate(architecture)
     assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
@@ -514,8 +528,6 @@ def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_popul
         (gap,) = [g for g in evaluation.gaps()["blocking"] if g["gate"] == gate]
         assert "POPULATION_POLICY_VIOLATION" in gap["reason_codes"], gate
         assert gap["what_to_author"].startswith("keep at least 1 "), gate
-        assert ("in the increment's packages named in the charter's expectedArtifacts, at any depth, and the "
-                "elements their allocations name") in gap["what_to_author"], gate
     assert evaluation.next_obligation()["next"]["gate"] == G6_POPULATION
 
 
@@ -534,10 +546,9 @@ def test_the_remedy_writes_the_end_pair_of_the_subject_class() -> None:
     a = _architecture(workflow=False)
     view = _view(a)
     function = check_remedy(view, "allocatedTo", subject=a.fn_a["@id"])
-    assert any(line.startswith("part <logicalElement> : ") for line in function.declarations), function.text
-    assert f"allocation <name> allocate {view.label(a.fn_a['@id'])} to <logicalElement>;" in function.declarations
+    assert any(line.startswith("part <logicalElement> { perform ") for line in function.declarations), function.text
     requirement = check_remedy(view, "allocatedTo", subject=a.constraint["@id"])
-    assert any(line.startswith("action <function> : ") for line in requirement.declarations), requirement.text
+    assert any(line.startswith("allocation <name> allocate ") for line in requirement.declarations), requirement.text
     constraint = view.label(a.constraint["@id"])
     carried = check_remedy(view, "carriedByArchitecture", subject=a.constraint["@id"])
     assert carried.declarations == (f"allocation <name> allocate {constraint} to <function>;",)
@@ -556,9 +567,10 @@ def test_a_source_remedy_declares_no_new_source_and_says_none_is_allowed() -> No
     assert f"Leaving {function} without one is allowed" in received.text
     assert "declare no new <requirement> just to close the note" in received.text
     logical_def = next(e for e in b.elements if e.get("declaredName") == "FixtureLogical")
-    logical_b = b.usage("PartUsage", "logicalB", a.scenario.needs_package, [logical_def])
+    logical_b = b.usage("PartUsage", "logicalB", a.system_def, [logical_def], membership="FeatureMembership",
+                        isComposite=True)
     _workflow(a)
     gaps = _evaluate(a).gaps()
     (note,) = [n for n in gaps["advisory"] if n["gate"] == G7B]
     assert _diagnostics(note, "logicalB") == [
-        f"{_view(a).label(logical_b['@id'])} receives no allocatedTo allocation from an AllocatableFunction"]
+        f"{_view(a).label(logical_b['@id'])} receives no allocatedTo allocation from a Function"]

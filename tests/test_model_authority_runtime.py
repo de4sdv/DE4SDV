@@ -44,6 +44,9 @@ def _elements_and_bindings(ec_defs=EC_DEFS):
     pins = {}
     for name, pin in {**contract["classes"], **contract["carriers"]}.items():
         pins.setdefault(name, (pin["file"], pin["declaration"]))
+    for pin in (contract.get("anchors") or {}).values():
+        declared, _kind = declaration_identity(pin["declaration"])
+        pins.setdefault(declared, (pin["file"], pin["declaration"]))
     ec = model.class_mapping("EvidenceContract")
     pins["EvidenceContract"] = (ec.file, ec.declaration)
     for name in model.classes:  # complete lineage roots (e.g. DerivesFromNeed)
@@ -57,11 +60,35 @@ def _elements_and_bindings(ec_defs=EC_DEFS):
         bindings.append(dict(ontology_class=name, element_id="root-" + name,
                              source_file=source_file, declaration=declaration))
         elements.append({"@id": "root-" + name, "@type": metaclass, "declaredName": declared})
-    for name, kind in [("Requirement", "RequirementUsage"), ("Function", "ActionUsage"),
-                       ("LogicalElement", "PartUsage"), ("PhysicalElement", "PartUsage"),
-                       ("Need", "RequirementUsage"), ("ValidationScenario", "PartUsage"),
-                       ("RegulatorySource", "PartUsage")]:
+    for name, kind in [("Requirement", "RequirementUsage"), ("Need", "RequirementUsage"),
+                       ("ValidationScenario", "PartUsage"), ("RegulatorySource", "PartUsage")]:
         elements.append({"@id": "use-" + name, "@type": kind, "type": [{"@id": "root-" + name}]})
+    from test_trace_vocabulary_traversal import _owned_member, _structural_anchor
+    elements.extend([
+        {"@id": "def-Function", "@type": "ActionDefinition", "declaredName": "FixtureFunction"},
+        {"@id": "def-LogicalElement", "@type": "PartDefinition", "declaredName": "FixtureLogical"},
+        {"@id": "def-PhysicalElement", "@type": "PartDefinition", "declaredName": "FixturePhysical"},
+        {"@id": "system-holder", "@type": "PartUsage", "declaredName": "fixtureSystem",
+         "ownedRelationship": [{"@id": "system-holder-owns-use-Function"}]},
+        _owned_member("system-holder", "use-Function"),
+        {"@id": "use-Function", "@type": "ActionUsage", "declaredName": "fixtureFunction",
+         "owningRelationship": {"@id": "system-holder-owns-use-Function"},
+         "type": [{"@id": "def-Function"}]},
+        {"@id": "logical-root", "@type": "PartUsage", "declaredName": "fixtureLogicalRoot",
+         "ownedRelationship": [{"@id": "logical-root-logical-md-mem"}, {"@id": "logical-root-owns-use-LogicalElement"}]},
+        *_structural_anchor("logical-root", "root-LogicalArchitecture", "logical"),
+        _owned_member("logical-root", "use-LogicalElement"),
+        {"@id": "use-LogicalElement", "@type": "PartUsage", "declaredName": "fixtureLogicalPart",
+         "isComposite": True, "owningRelationship": {"@id": "logical-root-owns-use-LogicalElement"},
+         "type": [{"@id": "def-LogicalElement"}]},
+        {"@id": "physical-root", "@type": "PartUsage", "declaredName": "fixturePhysicalRoot",
+         "ownedRelationship": [{"@id": "physical-root-physical-md-mem"}, {"@id": "physical-root-owns-use-PhysicalElement"}]},
+        *_structural_anchor("physical-root", "root-PhysicalRealization", "physical"),
+        _owned_member("physical-root", "use-PhysicalElement"),
+        {"@id": "use-PhysicalElement", "@type": "PartUsage", "declaredName": "fixturePhysicalPart",
+         "isComposite": True, "owningRelationship": {"@id": "physical-root-owns-use-PhysicalElement"},
+         "type": [{"@id": "def-PhysicalElement"}]},
+    ])
     elements.append({"@id": "context", "@type": "Package"})
     for index in range(ec_defs):
         elements.append({"@id": f"ec-def-{index}", "@type": "RequirementDefinition",
@@ -241,8 +268,8 @@ def _kernel_vocabulary_rows():
                  "hasRegulatorySource"),
         (_kernel_vocabulary_class_row("Function", kernel_native=(
             "SysML v2 action/state/behavior definitions in functional-architecture slices")), {}),
-        (_kernel_vocabulary_class_row("AllocatableFunction", kernel_binding_contract=_kbc("AllocatableFunction"),
-                                      ontology_relations={"sub_class_of": "Function", "disjoint_with": []}), {}),
+        (_kernel_vocabulary_class_row("LogicalArchitecture", kernel_binding_contract=_kbc("LogicalArchitecture"),
+                                      ontology_relations={"sub_class_of": "ArchitectureLayerAnchor", "disjoint_with": []}), {}),
         _retired("validatesFitnessForUse", "ValidationScenario", "Need", "hasValidationScenario",
                  "validationScenarioFor"),
     ]
@@ -300,11 +327,10 @@ def test_kernel_vocabulary_rows_route_through_their_layer(tmp_path):
     # The successor row corroborates the model-generated successor contract.
     assert routing.providers["allocatedTo"].layer == "successor-contract"
     assert "definition-batch2" in routing.corroborations["allocatedTo"]
-    # A natively represented successor endpoint class: the model-derived lineage
-    # pin owns the runtime mapping; the batch-2 row corroborates it.
-    assert routing.providers["Function"].layer == "successor-contract"
-    assert routing.corroborations["Function"] == ("definition-batch2",)
-    assert routing.providers["AllocatableFunction"].layer == "definition-batch2"
+    # Function is natively represented (plain ActionUsage, ADR 0028), so the
+    # batch-2 row provides it directly alongside the LogicalArchitecture anchor pin.
+    assert routing.providers["Function"].layer == "definition-batch2"
+    assert routing.providers["LogicalArchitecture"].layer == "definition-batch2"
     # Retired-name rows (D4) never become providers; they name the refusal target.
     for name, navigation in (("realizedBy", "allocatedTo"), ("constrainedBy", "hasRegulatorySource"),
                              ("validatesFitnessForUse", "validationScenarioFor")):
@@ -383,7 +409,8 @@ def _retired_without_model_record(rows):
     (lambda rows: rows[7][0]["successor"]["end_pairs"].pop(), "allocatedTo"),
     (lambda rows: rows[1][0]["grounding"].update(kernel_external="impostor"), "Interface"),
     (lambda rows: rows[0][0].update(admission_class="invented"), "admission_class"),
-    (lambda rows: rows[11][0]["grounding"]["ontology_relations"].update(sub_class_of=None), "Function"),
+    (lambda rows: rows[11][0]["grounding"]["kernel_binding_contract"].update(
+        declaration="metadata def WrongAnchor"), "LogicalArchitecture"),
     (lambda rows: rows[12][1]["retired_resolution"].update(navigation="hasValidationScenario"),
      "retired name"),
     (_retired_without_model_record, "retirement record"),

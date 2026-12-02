@@ -230,11 +230,11 @@ CONTAINER_PARTS = {
         ("part", "eeActuationControlFirmware", "EEActuationControlFirmware"),
     ],
     SYSTEM: [
-        ("part", "eeScoreCommandContext", "EEScoreCommandContext"),
+        ("ref part", "eeScoreCommandContext", "EEScoreCommandContext"),
         ("part", "eeCentralSoftware", "EECentralSoftwareStack"),
         ("part", "eeZoneSoftware", "EEZoneSoftwareStack"),
         ("part", "eeActuationSoftware", "EEActuationSoftwareStack"),
-        ("part", "eeSmartVehicleActuatorsContext", "EESmartVehicleActuatorsContext"),
+        ("ref part", "eeSmartVehicleActuatorsContext", "EESmartVehicleActuatorsContext"),
     ],
 }
 
@@ -459,7 +459,7 @@ def test_the_package_imports_compute_nodes_and_never_redeclares_them():
     body = _package_body()
     imports = re.findall(r"(?m)^\s*private\s+import\s+([^;]+);", body)
     for required in (
-        "DE4SDV_TraceVocabulary::PhysicalAllocationElement",
+        "DE4SDV_TraceVocabulary::PhysicalSoftwareRealization",
         "DE4SDV_TraceVocabulary::SoftwareToNodeAssignment",
         "DE4SDV_SDVPlatformStack::OSPlatformLayer",
         "DE4SDV_SDVPlatformStack::EclipseSCORE",
@@ -478,13 +478,13 @@ def test_the_package_imports_compute_nodes_and_never_redeclares_them():
 
 def test_the_four_software_elements_are_the_only_physical_allocation_elements():
     body = _package_body()
-    part_defs = re.findall(r"(?m)^\s*part\s+def\s+(\w+)(?:\s*:>\s*([^{;]+))?\s*\{", body)
+    part_defs = re.findall(r"(?m)^\s*(?:#PhysicalSoftwareRealization\s+)?part\s+def\s+(\w+)(?:\s*:>\s*([^{;]+))?\s*\{", body)
     names = [name for name, _ in part_defs]
     assert names == NOT_ELEMENTS[:len(LAYERS_AND_HALS)] + ELEMENT_DEFINITIONS + STACKS_AND_CONTEXT + [SYSTEM]
-    phys = [name for name, base in part_defs if base and "PhysicalAllocationElement" in base]
-    assert phys == ELEMENT_DEFINITIONS
-    non_phys = [name for name, base in part_defs if not (base and "PhysicalAllocationElement" in base)]
-    assert non_phys == NOT_ELEMENTS
+    assert "PhysicalAllocationElement" not in body
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", body) == [SYSTEM]
+    for elem in ELEMENT_DEFINITIONS:
+        assert dict(part_defs)[elem] == "", elem
     sys_base = dict(part_defs)[SYSTEM].strip()
     assert sys_base == "EEVehicleNetworkSystem"
 
@@ -517,7 +517,7 @@ def test_the_local_items_and_ports_carry_vss_typing_without_vehicle_speed():
 @pytest.mark.parametrize("definition", list(PORTS))
 def test_each_part_definition_declares_exactly_its_ports(definition):
     body = _package_body()
-    header = re.search(rf"(?m)^\s*(part\s+def\s+{definition}\b[^{{]*)", body)
+    header = re.search(rf"(?m)^\s*((?:#PhysicalSoftwareRealization\s+)?part\s+def\s+{definition}\b[^{{]*)", body)
     assert header, definition
     pbody = braced_body(body, header.group(1).strip())
     found = re.findall(r"(?m)^\s*port\s+(\w+)\s*:\s*(\w+)\s*;", pbody)
@@ -527,7 +527,7 @@ def test_each_part_definition_declares_exactly_its_ports(definition):
 @pytest.mark.parametrize("container", list(CONTAINER_PARTS))
 def test_each_container_holds_exactly_its_parts_binds_and_connections(container):
     body = _package_body()
-    header = re.search(rf"(?m)^\s*(part\s+def\s+{container}\b[^{{]*)", body)
+    header = re.search(rf"(?m)^\s*((?:#PhysicalSoftwareRealization\s+)?part\s+def\s+{container}\b[^{{]*)", body)
     assert header, container
     cbody = braced_body(body, header.group(1).strip())
     parts = re.findall(r"(?m)^\s*(ref\s+part|part)\s+(\w+)\s*:\s*(\w+)\s*;", cbody)
@@ -748,8 +748,8 @@ def test_the_allocation_file_is_governed_in_trace_allocation_completeness():
     import test_trace_allocation_completeness as trace
 
     assert trace.EE_SW == MODEL
-    assert trace.GOVERNED[trace.EE_SW] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
-    assert trace.NOT_ENDPOINTS[trace.EE_SW] == set(NOT_ELEMENTS)
+    assert trace.GOVERNED[trace.EE_SW] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.EE_SW] == ("PhysicalSoftwareRealization", {SYSTEM})
     assert trace.ALLOCATION_FILES[trace.EE_SW] == (
         (trace.EE_SW, trace.EE_L, trace.EE_P),
         {(trace.LOGICAL, trace.PHYSICAL): len(ALLOCATIONS)},

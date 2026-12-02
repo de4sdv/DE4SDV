@@ -647,16 +647,16 @@ def test_the_charter_names_the_package_after_the_logical_architecture():
 
 def test_the_six_definitions_and_the_two_gateway_processes_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\s*\{", code)
-    assert sorted(declared) == sorted(ELEMENT_DEFINITIONS)
-    assert len(declared) == 6
-    typed = re.findall(r"\bpart\s+(\w+)\s*:\s*PhysicalAllocationElement\s*\{", code)
-    assert typed == list(GATEWAY_PROCESSES)
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == 1 + len(declared) + len(typed)
-    assert "private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;" in code
-    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "one layer meaning per file"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", code) == [REALIZATION]
+    assert "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;" in code
+    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "zero retired markers"
     for definition in ELEMENT_DEFINITIONS:
-        assert "Carries" in _doc(f"part def {definition} :> PhysicalAllocationElement"), definition
+        assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), definition
+        assert "Carries" in _doc(f"part def {definition}"), definition
+    services = braced_body(code, "part scoreServices : EclipseSCORE")
+    for process in GATEWAY_PROCESSES:
+        assert re.search(rf"\bpart\s+{process}\s*\{{", services), process
     for name in NOT_ELEMENTS:
         header = re.search(rf"\bpart\s+def\s+{name}\b([^{{]*)\{{", code)
         assert header and "PhysicalAllocationElement" not in header.group(1), name
@@ -664,7 +664,7 @@ def test_the_six_definitions_and_the_two_gateway_processes_are_the_physical_elem
 
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_programs():
     code = _code()
-    assert re.search(rf"\bpart\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
+    assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
     assert f"private import DE4SDV_ClosedLoopDrivingFraming::{IDENTITY};" in code
     body = braced_body(code, f"part def {REALIZATION} :> {IDENTITY}")
     owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
@@ -676,8 +676,9 @@ def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_p
     services = braced_body(body, "part scoreServices : EclipseSCORE")
     assert re.findall(r"^\s*part\s+(\w+)", services, re.M) == ["launchManager", *GATEWAY_PROCESSES]
     for process in GATEWAY_PROCESSES:
-        assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(services, f"part {process} : PhysicalAllocationElement"))) == GATEWAY_PORTS
-    assert not re.search(r"\blaunchManager\s*:", services), "the launch manager carries no logical element"
+        assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(services, f"part {process}"))) == GATEWAY_PORTS
+    assert re.search(r"\bpart\s+launchManager\s*:\s*VehicleExecutionRuntime\b", services), \
+        "the launch manager is a VehicleExecutionRuntime and carries no logical element"
     assert "the same system as the context's drivingSystem" in _doc(f"part def {REALIZATION} :> {IDENTITY}")
     # no second specialization of the phase 7 system: realization by allocation, as INC-MW-011 does
     assert not re.search(rf":>\s*{LOGICAL_SYSTEM}\b", code)
@@ -1196,11 +1197,11 @@ def test_the_amendment_records_the_owner_decisions_of_the_readiness_probes():
     agent = _doc(f"part def {AGENT}")
     for phrase in ("Rust", "C++ libraries", "event trigger", "newest frame", "skipped"):
         assert phrase in agent, phrase
-    inference = _doc("part def PlanInferenceActivity :> PhysicalAllocationElement")
+    inference = _doc("part def PlanInferenceActivity")
     for phrase in ("PyTorch", "REQ-DRIVING-035", "REQ-DRIVING-033", "cuDNN", "capture-safe preprocessing"):
         assert phrase in inference, phrase
     assert "ONNX" not in inference and "TensorRT" not in inference
-    conditioning = _doc("part def InputConditioningActivity :> PhysicalAllocationElement")
+    conditioning = _doc("part def InputConditioningActivity")
     assert "frame index" in conditioning and "100 ms" in conditioning
     launch = _doc("part launchManager", braced_body(raw, "part scoreServices : EclipseSCORE"))
     for phrase in ("as root", "/tmp/mw_com_lola", "LmControlService"):
@@ -1295,7 +1296,7 @@ def test_the_phase_1_physical_concerns_are_framed_here_in_their_domain_and_the_l
 
 
 def test_the_element_docs_make_no_assurance_claim():
-    declarations = [f"part def {d} :> PhysicalAllocationElement" for d in ELEMENT_DEFINITIONS]
+    declarations = [f"part def {d}" for d in ELEMENT_DEFINITIONS]
     declarations += [f"part def {AGENT}", f"part def {REALIZATION} :> {IDENTITY}", f"part def {HOST}", f"part def {SYSTEM}",
                      f"part def {SIMULATOR_HOST}", f"part def {GUEST_HOST}"]
     for declaration in declarations:
@@ -1311,11 +1312,9 @@ def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.DRIVING_P] == (
         (trace.DRIVING_P, trace.DRIVING_L), {(trace.LOGICAL, trace.PHYSICAL): 8},
         {"SystemToSoftwareSignalMappingCandidate": 9}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.DRIVING_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.DRIVING_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.DRIVING_P] == ("PhysicalSoftwareRealization", {REALIZATION})
     assert trace.DRIVING_P in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.DRIVING_P] == {SYSTEM, HOST, REALIZATION, AGENT, "CARLASimulationServer",
-                                                    "ScenarioRouteProvider", "AAOSSDVCoreGuest", "AAOSIVIGuest",
-                                                    SIMULATOR_HOST, GUEST_HOST}
 
 
 def test_the_guide_describes_phase_8_and_names_the_next_work():

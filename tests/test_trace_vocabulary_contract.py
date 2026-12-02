@@ -118,7 +118,8 @@ MALFORMED = {
     "row of another predicate": (lambda c: c["relations"]["allocatedTo"][0].update(predicate="hasRegulatorySource"),
                                  "names another predicate"),
     "incomplete row": (lambda c: c["relations"]["allocatedTo"][0].pop("inverse"), "incomplete or malformed"),
-    "endpoint class without a pin": (lambda c: c["classes"].pop("Function"), "endpoint class without a pin"),
+    "endpoint class without a pin": (lambda c: c["classes"].pop("Requirement"), "endpoint class without a pin"),
+    "anchor class without a pin": (lambda c: c["anchors"].pop("LogicalElement"), "endpoint class without a pin"),
     "extra class pin": (lambda c: c["classes"].update(Extra={"file": "x.sysml", "declaration": "part def Extra"}),
                         "exactly the endpoint classes"),
     "conflicting rows": (lambda c: c["relations"]["allocatedTo"][1].update(strength="satisfaction"),
@@ -134,7 +135,7 @@ MALFORMED = {
     "retired name without a reason": (lambda c: c["retired"].update(realizedBy=" "), "has no reason"),
     "retired name still served": (lambda c: c["retired"].update(allocatedTo="retired"),
                                   "overlapping relationship identities"),
-    "malformed pin": (lambda c: c["classes"]["Function"].update(declaration="Function"), "malformed declaration"),
+    "malformed pin": (lambda c: c["classes"]["Requirement"].update(declaration="Requirement"), "malformed declaration"),
 }
 
 
@@ -159,10 +160,20 @@ def test_the_runtime_refuses_an_id_that_is_not_the_digest_of_the_meaning(tmp_pat
 def test_the_runtime_refuses_class_pins_the_layers_do_not_hold(tmp_path):
     document = _document()
     contract = document["contract"]
-    contract["classes"]["Function"] = {"file": generator.MODEL, "declaration": "action def OtherFunction"}
+    contract["classes"]["Requirement"] = {"file": generator.MODEL, "declaration": "requirement def OtherRequirement"}
     contract["id"] = mc.trace_contract_id(contract)
     _write_document(tmp_path, document)
-    with pytest.raises(mc.ModelAuthorityRefused, match="class pins differ from the projection layers: Function"):
+    with pytest.raises(mc.ModelAuthorityRefused, match="class pins differ from the projection layers: Requirement"):
+        mc.load_trace_contract(tmp_path, provisions=_provisions())
+
+
+def test_the_runtime_refuses_anchor_pins_the_layers_do_not_hold(tmp_path):
+    document = _document()
+    contract = document["contract"]
+    contract["anchors"]["LogicalElement"] = {"file": generator.MODEL, "declaration": "metadata def OtherAnchor"}
+    contract["id"] = mc.trace_contract_id(contract)
+    _write_document(tmp_path, document)
+    with pytest.raises(mc.ModelAuthorityRefused, match="class pins differ from the projection layers: LogicalElement"):
         mc.load_trace_contract(tmp_path, provisions=_provisions())
 
 

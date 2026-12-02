@@ -711,11 +711,9 @@ def test_product_line_classification_root_kept(product_line_text):
 def test_deferred_scope_distinct_from_native_variation(product_line_text):
     deferred = " ".join(_block_starting_with(product_line_text, "part def DeferredProductLineScope"))
     assert "DeferredProductLineVariation" not in deferred
-    assert "DeferredVariantChoice" not in deferred
     # The native variation mechanism remains present and untouched.
     assert "variation part def DeferredProductLineVariation {" in product_line_text
     assert "variant part deferredChoice;" in product_line_text
-    assert "part def DeferredVariantChoice :> ProductLineVariantChoice {" in product_line_text
 
 
 def test_unrelated_product_line_rows_untouched(product_line_text):
@@ -810,7 +808,6 @@ def test_product_line_characteristic_is_still_the_classification_root(product_li
         "part def CommonProductLineCapability :> ProductLineCharacteristic {",
         "part def ProductLineFeatureCandidate :> ProductLineCharacteristic {",
         "part def DeferredProductLineScope :> ProductLineCharacteristic {",
-        "part def ProductLineVariantChoice :> ProductLineCharacteristic {",
     ):
         assert branch in product_line_text, branch
     # The native variation mechanism remains present and untouched.

@@ -20,9 +20,11 @@ TRACE_RECORDS = ("IncrementTraceObligations",)
 TRACE_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
 RELATIONSHIP_MODEL = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
 RELATIONSHIP_EXTENSIONS = {
-    "AllocatableFunction": "action def AllocatableFunction",
-    "LogicalAllocationElement": "part def LogicalAllocationElement",
-    "PhysicalAllocationElement": "part def PhysicalAllocationElement",
+    "ArchitectureLayerAnchor": "metadata def ArchitectureLayerAnchor",
+    "LogicalArchitecture": "metadata def LogicalArchitecture",
+    "PhysicalRealization": "metadata def PhysicalRealization",
+    "PhysicalEERealization": "metadata def PhysicalEERealization",
+    "PhysicalSoftwareRealization": "metadata def PhysicalSoftwareRealization",
     "ValidationPlanningScenario": "part def ValidationPlanningScenario",
     "RegulatorySource": "part def ControlledRegulatorySource",
     "ValidationPlanningAssociation": "connection def ValidationPlanningAssociation",
@@ -100,15 +102,13 @@ def test_relationship_extension_is_ingestable_but_not_promoted(identity, declara
 
 
 @pytest.mark.parametrize("identity,owner", [
-    ("Function", "AllocatableFunction"),
-    ("LogicalElement", "LogicalAllocationElement"),
-    ("PhysicalElement", "PhysicalAllocationElement"),
     ("ValidationScenario", "ValidationPlanningScenario"),
 ])
 def test_successor_endpoint_class_borrows_its_extension_pin(identity, owner):
-    """Replaces the predecessor-native-mapping check: since Wave B the model
-    successor pins the natively represented endpoint class to its unique
-    extension specialization, and ingestion binds the pin under the owner only."""
+    """Replaces the predecessor-native-mapping check: the model successor pins
+    ValidationScenario to its unique extension specialization, while Function,
+    LogicalElement and PhysicalElement resolve structurally via native ActionUsage
+    and root-only ArchitectureLayerAnchor metadata."""
     contract = model_contract()
     assert contract.classes[identity]["kernel"] == contract.classes[owner]["kernel"]
     assert contract.lineage_pinned[identity] == owner
@@ -142,8 +142,6 @@ def test_all_successor_pins_can_route_from_real_ingestion_class_names():
     actual = {row["profile_class"]: row["ingestion_class"] for row in routes}
     assert actual == {
         "Need": "Need", "Requirement": "Requirement",
-        "Function": "AllocatableFunction", "LogicalElement": "LogicalAllocationElement",
-        "PhysicalElement": "PhysicalAllocationElement",
         "ValidationScenario": "ValidationPlanningScenario", "RegulatorySource": "RegulatorySource",
         "hasValidationScenario": "ValidationPlanningAssociation",
         "hasRegulatorySource": "RegulatorySourceAssociation",

@@ -148,8 +148,8 @@ CATALOGUE_CONCERNS = {
 }
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
-    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalAllocationElement",
-    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
+    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalArchitecture",
+    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
     f"{FUNCTIONAL_PACKAGE}::EEDrivingCommandInbound", f"{FUNCTIONAL_PACKAGE}::EEActuationOutbound",
     f"{FUNCTIONAL_PACKAGE}::EEElementIdentityReport",
     "DE4SDV_DriverAssistanceOperationalContext::DrivingCommand",
@@ -161,7 +161,7 @@ DECLARED_NAMES = {
     "EEElementIdentityReportOutbound", "EEElementIdentityReportInbound", "eeElementIdentityReport",
     *(d for d, _ in ELEMENTS.values()),
     SYSTEM, *ELEMENTS, *(port for ports in PORTS.values() for port, _ in ports), *(c for c, _, _ in CONNECTIONS),
-    SYSTEM_USAGE, *(a for a, _, _ in ALLOCATIONS), *CATALOGUE_CONCERNS, *VIEWS, *(v[4] for v in VIEWS.values()),
+    SYSTEM_USAGE, *CATALOGUE_CONCERNS, *VIEWS, *(v[4] for v in VIEWS.values()),
 }
 #: The usage kinds that the name test reads in every other model file, beside every definition kind.
 USAGE_KINDS = ("part", "port", "item", "action", "attribute", "state", "requirement", "constraint", "calc",
@@ -381,9 +381,8 @@ SKELETON = """\
 /*…*/
 package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalBoundary;
-  private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEDrivingCommandInbound;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEActuationOutbound;
@@ -406,26 +405,31 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     doc /*…*/
     in item eeElementIdentityReport : EEElementIdentityReport;
   /* ─── The three logical elements of the vehicle network ─── */
-  part def EEIdentityRecorder :> LogicalAllocationElement {
+  part def EEIdentityRecorder {
     doc /*…*/
     port eeCarrierIdentityIn : EEElementIdentityReportInbound;
     port eeActuationIdentityIn : EEElementIdentityReportInbound;
-  part def EECommandCarrier :> LogicalAllocationElement {
+  part def EECommandCarrier {
     doc /*…*/
     port eeCommandIn : EEDrivingCommandInbound;
     port eeCarriedCommandOut : EECarriedCommandOutbound;
     port eeCarrierIdentityOut : EEElementIdentityReportOutbound;
-  part def EEActuationEnd :> LogicalAllocationElement {
+  part def EEActuationEnd {
     doc /*…*/
     port eeCarriedCommandIn : EECarriedCommandInbound;
     port eeActuationOut : EEActuationOutbound;
     port eeActuationIdentityOut : EEElementIdentityReportOutbound;
   /* ─── The vehicle network one level inside its boundary ─── */
-  part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
+  #LogicalArchitecture part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
     doc /*…*/
-    part eeIdentityRecorder : EEIdentityRecorder;
-    part eeCommandCarrier : EECommandCarrier;
-    part eeActuationEnd : EEActuationEnd;
+    part eeIdentityRecorder : EEIdentityRecorder {
+      perform eeVehicleNetworkFunctionalFlow.recordNetworkIdentity;
+    part eeCommandCarrier : EECommandCarrier {
+      perform eeVehicleNetworkFunctionalFlow.takeDrivingCommand;
+      perform eeVehicleNetworkFunctionalFlow.carryDrivingCommand;
+    part eeActuationEnd : EEActuationEnd {
+      perform eeVehicleNetworkFunctionalFlow.checkDrivingCommand;
+      perform eeVehicleNetworkFunctionalFlow.applyDrivingCommand;
     connection eeCommandToCarrierDelegation connect drivingCommandIn to eeCommandCarrier.eeCommandIn;
     connection eeActuationFromEndDelegation connect eeActuationEnd.eeActuationOut to actuationOut;
     connection eeCommandExchange connect eeCommandCarrier.eeCarriedCommandOut to eeActuationEnd.eeCarriedCommandIn;
@@ -435,17 +439,6 @@ eeIdentityRecorder.eeCarrierIdentityIn;
 eeIdentityRecorder.eeActuationIdentityIn;
   part eeVehicleNetworkLogicalSystem : EEVehicleNetworkLogicalSystem {
     doc /*…*/
-  /* ─── Function-to-logical-element allocations (allocatedTo) ─── */
-  allocation eeRecordNetworkIdentityAllocation allocate EEVehicleNetworkFunctionalFlow::recordNetworkIdentity to \
-EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
-  allocation eeTakeDrivingCommandAllocation allocate EEVehicleNetworkFunctionalFlow::takeDrivingCommand to \
-EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-  allocation eeCarryDrivingCommandAllocation allocate EEVehicleNetworkFunctionalFlow::carryDrivingCommand to \
-EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-  allocation eeCheckDrivingCommandAllocation allocate EEVehicleNetworkFunctionalFlow::checkDrivingCommand to \
-EEVehicleNetworkLogicalSystem::eeActuationEnd;
-  allocation eeApplyDrivingCommandAllocation allocate EEVehicleNetworkFunctionalFlow::applyDrivingCommand to \
-EEVehicleNetworkLogicalSystem::eeActuationEnd;
   /* ─── Views ─── */
   concern eeVehicleNetworkLogicalStructureConcern : ConceptualStructureConcern {
     doc /*…*/
@@ -669,24 +662,25 @@ def test_the_package_imports_one_by_one():
     assert not re.search(r"\bpublic\s+import\b", _code())
 
 
-def test_the_three_elements_are_logical_allocation_elements_and_nothing_else_is():
+def test_the_three_elements_are_plain_parts_under_the_logical_anchor():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*LogicalAllocationElement\s*\{", code)
+    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*\{", code)
     assert declared == [definition for definition, _ in ELEMENTS.values()]
-    assert len(re.findall(r"\bLogicalAllocationElement\b", code)) == len(ELEMENTS) + 1, "the import and the three"
+    assert "LogicalAllocationElement" not in code
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     assert re.findall(r"\bpart\s+def\s+(\w+)", code) == declared + [SYSTEM]
     for definition, _ in ELEMENTS.values():
-        assert _doc(f"part def {definition} :> LogicalAllocationElement").startswith("Carries "), definition
+        assert _doc(f"part def {definition}").startswith("Carries "), definition
 
 
 def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_three_elements():
     code = _code()
     # the exact header: the logical system is the system of interest at its phase 6 boundary, not a new one
-    assert re.search(rf"\bpart\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     assert re.search(rf"\bpart\s+def\s+{BOUNDARY}\s*:>\s*{SOI}\s*\{{", functional), "the chain runs to the SoI"
     body = _direct(_system_body())
-    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
+    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     assert len(re.findall(r"\bpart\b", body)) == len(ELEMENTS)
     # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary or the SoI
@@ -714,15 +708,15 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_thr
 
 @pytest.mark.parametrize("definition", sorted(PORTS), ids=sorted(PORTS))
 def test_each_element_declares_exactly_its_ports(definition):
-    body = braced_body(_code(), f"part def {definition} :> LogicalAllocationElement")
+    body = braced_body(_code(), f"part def {definition}")
     assert re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body) == PORTS[definition]
     assert len(re.findall(r"\bport\b", body)) == len(PORTS[definition])
     assert not re.search(r"\b(part|action|perform|exhibit|flow|item|attribute|connection|ref)\b", body), \
-        "a logical element carries functions by allocation only, and has ports and nothing else"
+        "the logical element definition has ports and nothing else; perform links live on the system usages"
 
 
 def test_the_identity_recorder_takes_startup_identity_reports_and_gives_nothing():
-    body = braced_body(_code(), "part def EEIdentityRecorder :> LogicalAllocationElement")
+    body = braced_body(_code(), "part def EEIdentityRecorder")
     assert re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body) == PORTS["EEIdentityRecorder"]
     assert not any(source.startswith("eeIdentityRecorder.") for _, source, _ in _connections()), \
         "the identity recorder gives nothing to another logical element"
@@ -745,7 +739,7 @@ def test_the_inner_ports_carry_each_internal_item_in_one_direction():
     # the items match phase 6's driving command and startup identity report
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     for definition in ("EECarryDrivingCommand", "EECheckDrivingCommand"):
-        body = braced_body(functional, f"action def {definition} :> AllocatableFunction")
+        body = braced_body(functional, f"action def {definition}")
         assert re.search(r"\b(?:in|out)\s+\w+\s*:\s*DrivingCommand\s*;", body), definition
         assert re.search(r"\bout\s+\w+\s*:\s*EEElementIdentityReport\s*;", body), definition
     boundary = braced_body(functional, f"part def {BOUNDARY} :> {SOI}")
@@ -827,20 +821,20 @@ def test_the_carried_commands_are_the_exchange_that_the_carriage_requirements_co
     assert "The carried driving commands go from the command carrier to the actuation end" in _header()
 
 
-def test_each_function_is_allocated_to_the_element_the_owner_decided():
-    rows = _allocations()
-    assert rows == [(name, f"{FLOW}::{function}", f"{SYSTEM}::{element}") for name, function, element in ALLOCATIONS]
-    # the owner's decision of 2026-11-26: three logical elements for five functions
+def test_each_function_is_performed_by_the_element_the_owner_decided():
+    assert _allocations() == []
+    system_body = _system_body()
     carried = {}
-    for _, function, element in ALLOCATIONS:
-        carried.setdefault(element, []).append(function)
+    for usage, (definition, _) in ELEMENTS.items():
+        part_body = braced_body(system_body, f"part {usage} : {definition}")
+        carried[usage] = re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body)
     assert carried == {usage: list(functions) for usage, (_, functions) in ELEMENTS.items()}
     assert carried["eeIdentityRecorder"] == ["recordNetworkIdentity"], "the identity recorder stands alone"
     assert carried["eeCommandCarrier"] == ["takeDrivingCommand", "carryDrivingCommand"]
     assert carried["eeActuationEnd"] == ["checkDrivingCommand", "applyDrivingCommand"], \
         "the check stays with the application"
     # each function goes to one logical element, and each logical element carries a function
-    assert sorted(function for _, function, _ in ALLOCATIONS) == sorted(FUNCTIONS)
+    assert sorted(fn for fns in carried.values() for fn in fns) == sorted(FUNCTIONS)
     assert "Three logical elements for five functions (owner decision of 2026-11-26)." in _header_paragraphs()[3]
 
 
@@ -853,7 +847,7 @@ def test_the_functions_allocated_are_the_five_of_phase_6():
 
 @pytest.mark.parametrize("definition", sorted(ELEMENT_DOCS), ids=sorted(ELEMENT_DOCS))
 def test_each_element_states_its_text_of_record(definition):
-    assert _doc(f"part def {definition} :> LogicalAllocationElement") == ELEMENT_DOCS[definition]
+    assert _doc(f"part def {definition}") == ELEMENT_DOCS[definition]
 
 
 def test_the_system_its_usage_and_its_ports_state_their_texts_of_record():
@@ -956,7 +950,7 @@ def test_the_package_types_no_signal_and_holds_no_other_kind():
     code = _code()
     assert "VSS" not in _raw() and "COVESA" not in _raw() and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(item\s+def|ref\s+part|ref|perform|exhibit|state|action|dependency|satisfy|refine|"
+    assert not re.search(r"\b(item\s+def|ref\s+part|ref|exhibit|state|action|dependency|satisfy|refine|"
                          r"alias|attribute\s+def|enum|calc|constraint|requirement|occurrence)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
     assert not re.search(r":>>?\s*\w*[Cc]ontext\w*|eeArchitectureOperationalContext|\bvehicleNetwork\b", code), \
@@ -992,7 +986,7 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     declared = set(anywhere.findall(_code()))
     assert declared == DECLARED_NAMES
-    assert len(declared) == 42, "the population of the check must not be vacuous"
+    assert len(declared) == 37, "the population of the check must not be vacuous"
     assert all(name.startswith(("ee", "EE")) for name in declared - {PACKAGE}), sorted(
         name for name in declared if not name.startswith(("ee", "EE")))
     # in another file: a package, a definition of any kind, or a usage of one of these kinds (the name is read
@@ -1022,12 +1016,10 @@ def test_the_allocation_file_is_governed_with_its_three_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
     assert trace.EE_L == MODEL
-    assert trace.ALLOCATION_FILES[trace.EE_L] == (
-        (trace.EE_L, trace.EE_F), {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS)}, {},
-        (trace.FUNCTION, trace.LOGICAL))
-    assert trace.GOVERNED[trace.EE_L] == (trace.LOGICAL, {d for d, _ in ELEMENTS.values()})
+    assert trace.LAYER_ANCHORS[trace.EE_L] == ("LogicalArchitecture", {SYSTEM})
+    assert trace.PHASE7_PERFORMS[trace.EE_L] == len(ALLOCATIONS)
+    assert trace.GOVERNED[trace.EE_L] == {d for d, _ in ELEMENTS.values()}
     assert trace.LINEAGE_FILES.index(trace.EE_L) == trace.LINEAGE_FILES.index(trace.EE_F) + 1
-    assert trace.NOT_ENDPOINTS[trace.EE_L] == {SYSTEM}
 
 
 def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():

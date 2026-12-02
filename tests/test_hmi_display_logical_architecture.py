@@ -136,8 +136,8 @@ CATALOGUE_CONCERNS = {
 }
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
-    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalAllocationElement",
-    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
+    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalArchitecture",
+    f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
     f"{FUNCTIONAL_PACKAGE}::DrawnScene", *(f"{FUNCTIONAL_PACKAGE}::{p}" for p in (
         "DisplaySceneInbound", "DisplaySpeedInbound", "DisplayWarningRequestInbound", "DisplayContentOutbound",
         "DisplayWarningOutbound")),
@@ -448,22 +448,23 @@ def test_the_package_imports_one_by_one():
 
 def test_the_three_elements_are_logical_allocation_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*LogicalAllocationElement\s*\{", code)
+    assert "LogicalAllocationElement" not in code
+    assert re.findall(r"#LogicalArchitecture\s+part\s+def\s+(\w+)", code) == [SYSTEM]
+    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*\{", code)
     assert declared == [definition for definition, _ in ELEMENTS.values()]
-    assert len(re.findall(r"\bLogicalAllocationElement\b", code)) == len(ELEMENTS) + 1, "the import and the three"
     assert re.findall(r"\bpart\s+def\s+(\w+)", code) == declared + [SYSTEM]
     for definition, _ in ELEMENTS.values():
-        assert _doc(f"part def {definition} :> LogicalAllocationElement").startswith("Carries "), definition
+        assert _doc(f"part def {definition}").startswith("Carries "), definition
 
 
 def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_three_elements():
     code = _code()
     # the exact header: the logical system is the system of interest at its phase 6 boundary, not a new one
-    assert re.search(rf"\bpart\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     assert re.search(rf"\bpart\s+def\s+{BOUNDARY}\s*:>\s*{SOI}\s*\{{", functional), "the chain runs to the SoI"
     body = _direct(_system_body())
-    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
+    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     assert len(re.findall(r"\bpart\b", body)) == len(ELEMENTS)
     # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary or the SoI
@@ -488,15 +489,15 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_thr
 
 @pytest.mark.parametrize("definition", sorted(PORTS), ids=sorted(PORTS))
 def test_each_element_declares_exactly_its_ports(definition):
-    body = braced_body(_code(), f"part def {definition} :> LogicalAllocationElement")
+    body = braced_body(_code(), f"part def {definition}")
     assert re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body) == PORTS[definition]
     assert len(re.findall(r"\bport\b", body)) == len(PORTS[definition])
     assert not re.search(r"\b(part|action|perform|flow|item|attribute|connection)\b", body), \
-        "an element carries functions by allocation only, and has ports and nothing else"
+        "an element definition declares its ports and nothing else"
 
 
 def test_the_identity_recorder_has_no_port_and_no_exchange():
-    body = braced_body(_code(), "part def DisplayIdentityRecorder :> LogicalAllocationElement")
+    body = braced_body(_code(), "part def DisplayIdentityRecorder")
     assert body.split() == ["doc"], "a doc and nothing else"
     assert not any("displayIdentityRecorder" in end for _, *ends in _connections() for end in ends)
 
@@ -515,9 +516,9 @@ def test_the_inner_ports_carry_the_drawn_scenes_of_phase_6_in_one_direction():
     # the item is the one drawScene gives out and showContent and judgeCurrency take in phase 6
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     assert re.search(r"\bout\s+drawnScene\s*:\s*DrawnScene\s*;",
-                     braced_body(functional, "action def DrawScene :> AllocatableFunction"))
+                     braced_body(functional, "action def DrawScene"))
     assert re.search(r"\bin\s+drawnScene\s*:\s*DrawnScene\s*;",
-                     braced_body(functional, "action def ShowContent :> AllocatableFunction"))
+                     braced_body(functional, "action def ShowContent"))
     boundary = braced_body(functional, f"part def {BOUNDARY} :> {SOI}")
     assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", boundary)) == BOUNDARY_PORTS
 
@@ -595,18 +596,19 @@ def test_the_drawn_scenes_carry_the_two_requirements_phase_6_gave_both_their_end
 
 
 def test_each_function_is_allocated_to_the_element_the_owner_decided():
-    rows = _allocations()
-    assert rows == [(name, f"{FLOW}::{function}", f"{SYSTEM}::{element}") for name, function, element in ALLOCATIONS]
-    # the owner's decision of 2026-11-24: three elements for five functions
+    assert not _allocations(), "Phase 7 binds functions to logical elements by native perform, not allocation"
+    body = _system_body()
     carried = {}
-    for _, function, element in ALLOCATIONS:
-        carried.setdefault(element, []).append(function)
+    for usage, (definition, _) in ELEMENTS.items():
+        part_body = braced_body(body, f"part {usage} : {definition}")
+        carried[usage] = re.findall(rf"\bperform\s+{FLOW_USAGE}\.(\w+)\s*;", part_body)
+    assert len(re.findall(r"\bperform\b", _code())) == len(ALLOCATIONS)
     assert carried == {usage: list(functions) for usage, (_, functions) in ELEMENTS.items()}
     assert carried["sceneDrawer"] == ["drawScene"], "the scene drawer carries the drawing of the scene alone"
     assert carried["displayPresenter"] == ["judgeCurrency", "showContent", "giveWarning"]
     assert carried["displayIdentityRecorder"] == ["recordDisplayIdentity"]
     # each function goes to one element, and each element carries a function
-    assert sorted(function for _, function, _ in ALLOCATIONS) == sorted(FUNCTIONS)
+    assert sorted(fn for fns in carried.values() for fn in fns) == sorted(FUNCTIONS)
     assert "(owner decision of 2026-11-24)" in _header_paragraphs()[3]
 
 
@@ -619,7 +621,7 @@ def test_the_functions_allocated_are_the_five_of_phase_6():
 
 @pytest.mark.parametrize("definition", sorted(ELEMENT_DOCS), ids=sorted(ELEMENT_DOCS))
 def test_each_element_states_its_text_of_record(definition):
-    assert _doc(f"part def {definition} :> LogicalAllocationElement") == ELEMENT_DOCS[definition]
+    assert _doc(f"part def {definition}") == ELEMENT_DOCS[definition]
 
 
 def test_the_system_its_usage_and_its_ports_state_their_texts_of_record():
@@ -713,7 +715,7 @@ def test_the_package_types_no_signal_and_adds_no_trace_of_req_hmi_009():
     code = _code()
     assert "COVESA_VSS" not in code and "DE4SDV_VSS_Extensions" not in code
     assert not re.search(r":\s*Vehicle_\w+", code), "VSS typing starts at phase 8"
-    assert not re.search(r"\b(ref\s+part|perform|exhibit|state\s+def|item\s+def|flow|dependency|satisfy)\b", code)
+    assert not re.search(r"\b(ref\s+part|exhibit|state\s+def|item\s+def|flow|dependency|satisfy)\b", code)
     assert not re.search(rf"^\s*part\s+\w+\s*:\s*{SYSTEM}\s*=", code, re.M), "the usage is bound to nothing"
     assert not re.search(r":>>?\s*\w*[Cc]ontext\w*|hmiDisplayOperationalContext|\bhmiDisplay\b", code), \
         "the usage is bound to no context part"
@@ -728,9 +730,9 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     # boundary port names of phase 6, as the precedent's do, and the viewpoint usages keep the names that other
     # logical packages use too; those are left out.
     kinds = r"(?:part def|port def|part|port|concern|view|allocation|connection)"
-    declared = set(re.findall(rf"(?m)^(?:  |    ){kinds}\s+(\w+)", _code()))
+    declared = set(re.findall(rf"(?m)^(?:  |    )(?:#\w+\s+)?{kinds}\s+(\w+)", _code()))
     declared -= set(BOUNDARY_PORTS)
-    assert len(declared) >= 29, "the population of the check must not be vacuous"
+    assert len(declared) >= 24, "the population of the check must not be vacuous"
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
@@ -747,12 +749,11 @@ def test_the_allocation_file_is_governed_with_its_three_endpoint_definitions():
     import test_trace_allocation_completeness as trace
 
     assert trace.HMI_L == MODEL
-    assert trace.ALLOCATION_FILES[trace.HMI_L] == (
-        (trace.HMI_L, trace.HMI_F), {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS)}, {},
-        (trace.FUNCTION, trace.LOGICAL))
-    assert trace.GOVERNED[trace.HMI_L] == (trace.LOGICAL, {d for d, _ in ELEMENTS.values()})
+    assert trace.HMI_L not in trace.ALLOCATION_FILES
+    assert trace.PHASE7_PERFORMS[trace.HMI_L] == len(ALLOCATIONS)
+    assert trace.GOVERNED[trace.HMI_L] == {d for d, _ in ELEMENTS.values()}
+    assert trace.LAYER_ANCHORS[trace.HMI_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.LINEAGE_FILES.index(trace.HMI_L) == trace.LINEAGE_FILES.index(trace.HMI_F) + 1
-    assert trace.NOT_ENDPOINTS[trace.HMI_L] == {SYSTEM}
 
 
 def test_no_text_of_phase_7_carries_the_excluded_word():

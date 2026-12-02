@@ -84,7 +84,7 @@ def test_status_successor_adds_no_universal_status_enum_and_keeps_legacy_name():
         active = re.sub(r"/\*.*?\*/|//[^\n]*", " ", path.read_text(), flags=re.S)
         enums |= set(re.findall(r"\benum\s+def\s+(\w+)", active))
     assert enums == {"MethodPhase", "SignalMappingDisposition", "IncrementSize", "EvaluationSourceKind",
-                     "PriorityKind", "StakeholderCategoryKind", "LifecycleDisposition"}, enums
+                     "LifecycleDisposition"}, enums
     # No status vocabulary under another definition kind or name either.
     for path in sorted((ROOT / KERNEL).glob("*.sysml")):
         active = re.sub(r"/\*.*?\*/|//[^\n]*", " ", path.read_text(), flags=re.S)

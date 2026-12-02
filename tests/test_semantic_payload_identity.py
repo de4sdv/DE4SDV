@@ -68,6 +68,7 @@ EXPECTED_SUCCESSOR = {
     "schema": "synthetic.successor/v1",
     "supersedes": "synthetic prior contract",
     "classes": CLASS_PINS,
+    "anchors": {},
     "carriers": {"linksTo": {"file": successor.MODEL,
                               "declaration": "connection def SyntheticLink"}},
     "relations": {"linksTo": [{
@@ -151,7 +152,7 @@ def test_successor_field_inventory_keeps_attribute_words_inside_literal_values(s
 def test_successor_id_ignores_runtime_python_bytes(synthetic_successor_root):
     root = synthetic_successor_root
     before = _generate(root)
-    semantic_keys = {"schema", "supersedes", "classes", "carriers", "relations", "retired"}
+    semantic_keys = {"schema", "supersedes", "classes", "anchors", "carriers", "relations", "retired"}
     assert {key: before[key] for key in semantic_keys} == EXPECTED_SUCCESSOR
     expected_id = "sha256:" + hashlib.sha256(json.dumps(
         EXPECTED_SUCCESSOR, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

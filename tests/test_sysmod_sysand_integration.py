@@ -109,20 +109,16 @@ def test_adapter_is_the_only_sysmod_import_boundary() -> None:
     adapter = ADAPTER.read_text(encoding="utf-8")
     assert "package DE4SDV_SYSMODAdapter" in adapter
     expected_imports = {
-        "private import SYSMOD::ExtendedStakeholder;",
         "private import SYSMOD::ExtendedRequirement;",
         "private import SYSMOD::SystemUseCase;",
-        "private import SYSMOD::ConstrainedOccurrence;",
     }
     for expected in expected_imports:
         assert expected in adapter
     assert "private import SYSMOD::*;" not in adapter
 
     expected_seams = {
-        "part def SYSMODStakeholderBase :> ExtendedStakeholder",
         "requirement def SYSMODRequirementBase :> ExtendedRequirement",
         "use case def SYSMODSystemUseCaseBase :> SystemUseCase",
-        "occurrence def SYSMODConstrainedOccurrenceBase :> ConstrainedOccurrence",
         "requirement def RequirementsManagementAttributeBase :> NeedsRequirementsAttributes",
     }
     for expected in expected_seams:
@@ -145,7 +141,6 @@ def test_viewer_parser_exposes_supported_adapter_seams_and_source() -> None:
     parsed = parse_file(ADAPTER, ROOT)
     members = {member.name: member for member in parsed.members}
     expected = {
-        "SYSMODStakeholderBase": "part def",
         "SYSMODRequirementBase": "requirement def",
         "SYSMODSystemUseCaseBase": "use case def",
     }
@@ -154,8 +149,8 @@ def test_viewer_parser_exposes_supported_adapter_seams_and_source() -> None:
         assert members[name].doc
 
     source = ADAPTER.read_text(encoding="utf-8")
-    assert "occurrence def SYSMODConstrainedOccurrenceBase" in source
-    assert "explicit preconditions and postconditions" in source
+    assert "SYSMODStakeholderBase" not in source
+    assert "SYSMODConstrainedOccurrenceBase" not in source
 
 
 def test_upstream_source_is_not_vendored_and_project_root_is_not_adopted() -> None:

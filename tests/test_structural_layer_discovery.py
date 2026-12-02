@@ -130,10 +130,7 @@ def _setup_structural_slice(label: str = "structural"):
     scenario = increment_scenario(builder, applicable_phases=(P0, P6, P7, P8))
     anchors = _bind_anchor_hierarchy(builder)
     exec_defs, lib_bindings = _exec_env_pins(builder)
-    # Bind trace kernel definitions needed by allocation checks without using marker supertypes on elements.
-    builder.kernel_definition("Function")
-    builder.kernel_definition("LogicalElement")
-    builder.kernel_definition("PhysicalElement")
+    # Only Requirement and SoftwareToNodeAssignment need kernel bindings; zero marker supertypes!
     builder.kernel_definition("Requirement")
     sw_assign_def = builder.kernel_definition(SOFTWARE_TO_NODE_ASSIGNMENT)
 
@@ -419,3 +416,35 @@ def test_c5_fail_closed_overlapping_anchors_and_reversed_untyped_allocations() -
     # allocation_hops also reports overlapping layer anchor as a model-witness problem!
     _hops, problems = allocation_hops(v, "allocatedTo", s.part_carrier["@id"])
     assert any("LogicalArchitecture" in p and "PhysicalRealization" in p for p in problems)
+
+
+def test_anchored_leaf_part_usage_maps_to_itself_for_logical_and_physical_layers() -> None:
+    """Package-level leaf #LogicalArchitecture part (e.g. hmiFrameRelay) and leaf ref
+    #PhysicalSoftwareRealization part (e.g. adapter) with 0 composite children resolve to
+    themselves, while container anchored roots resolve only to their composite descendants."""
+    s = _setup_structural_slice("leaf_anchor")
+    leaf_log = s.builder.usage("PartUsage", "hmiFrameRelay", s.pkg_log)
+    _annotate(s.builder, leaf_log, s.anchors["logical"])
+    _perform(s.builder, leaf_log, s.act_take)
+
+    leaf_sw = s.builder.usage("PartUsage", "adapterRef", s.sw_root, membership="FeatureMembership",
+                              isReference=True, isComposite=False)
+    _annotate(s.builder, leaf_sw, s.anchors["sw"])
+    _allocate(s.builder, s.pkg_sw, leaf_log, leaf_sw, name="relayToAdapter")
+
+    v = ModelView(s.builder.elements, _traversal(s.builder), sources=s.builder.sources,
+                  library_bindings=s.lib_bindings)
+    assert is_logical_element(v, leaf_log["@id"])
+    assert is_physical_sw_element(v, leaf_sw["@id"])
+    assert is_physical_element(v, leaf_sw["@id"])
+    assert leaf_log["@id"] in structural_layer_parts(v, LOGICAL_ARCHITECTURE_ANCHOR, leaves_only=True)
+    assert leaf_sw["@id"] in structural_layer_parts(v, PHYSICAL_REALIZATION_ANCHOR)
+
+    # Canonical perform works on anchored leaf logical PartUsage
+    perf_hops = logical_perform_hops(v, s.act_take["@id"])
+    assert any(target == leaf_log["@id"] for target, _w in perf_hops)
+
+    # L -> P allocation reaches anchored leaf physical ref PartUsage
+    alloc_hops, problems = allocation_hops(v, "allocatedTo", leaf_log["@id"])
+    assert not problems
+    assert any(target == leaf_sw["@id"] for target, _w in alloc_hops)

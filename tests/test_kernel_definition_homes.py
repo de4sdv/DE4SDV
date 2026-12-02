@@ -69,18 +69,14 @@ def test_evidence_contract_is_a_planning_requirement_and_slices_are_typed():
         assert header and "EvidenceContract" not in {s.strip() for s in header[1].split(",")}
 
 
-def test_evaluation_scope_structurally_owns_exclusions_with_reference_and_rationale():
+def test_evaluation_scope_has_no_unused_exclusion_record_definition():
     path = KERNEL + "de4sdv_method_conformance.sysml"
     text = (ROOT / path).read_text()
     block, _ = declaration_block(text, "part def MethodEvaluationScope")
     active = re.sub(r"/\*.*?\*/|//[^\n]*", "", block, flags=re.S)
-    assert re.search(r"item\s+exclusions\s*:\s*MethodEvaluationExclusion\s*\[\*\]\s*;", active)
-    record, _ = declaration_block(text, "item def MethodEvaluationExclusion")
-    active = re.sub(r"/\*.*?\*/|//[^\n]*", "", record, flags=re.S)
-    assert re.search(r"ref\s+excludedElement\s*:\s*Base::Anything\s*;", active)
-    assert re.search(r"attribute\s+rationale\s*:\s*String\s*;", active)
-    assert 'rationale != ""' in active
-    assert model_contract().exclusions[path]["item def MethodEvaluationExclusion"].strip()
+    assert "MethodEvaluationExclusion" not in active
+    assert "item def MethodEvaluationExclusion" not in text
+    assert path not in model_contract().exclusions
     # Existing Python value representation remains compatible; no consumer rewiring.
     from de4sdv.semantic.method_contract import MethodEvaluationScope
     scope = MethodEvaluationScope("INC-SYNTHETIC", frozenset(), frozenset(), frozenset(), {}, {"excluded-id": "outside this slice"})

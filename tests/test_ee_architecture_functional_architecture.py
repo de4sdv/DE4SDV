@@ -588,7 +588,6 @@ SKELETON = """\
 /*…*/
 package DE4SDV_EEArchitectureFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_EEArchitectureFraming::EEVehicleNetworkSystem;
   private import DE4SDV_EEArchitectureFraming::eeNetworkFaultResponseConcern;
   private import DE4SDV_EEArchitectureOperationalContext::DrivingCommandSource;
@@ -621,26 +620,26 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     doc /*…*/
     in appliedCommand : DrivingCommand;
   /* Functions */
-  action def EERecordNetworkIdentity :> AllocatableFunction {
+  action def EERecordNetworkIdentity {
     doc /*…*/
     in carrierIdentityReport : EEElementIdentityReport;
     in actuationIdentityReport : EEElementIdentityReport;
     out identityRecord : EENetworkIdentityRecord;
-  action def EETakeDrivingCommand :> AllocatableFunction {
+  action def EETakeDrivingCommand {
     doc /*…*/
     in drivingCommand : DrivingCommand;
     out takenCommand : DrivingCommand;
-  action def EECarryDrivingCommand :> AllocatableFunction {
+  action def EECarryDrivingCommand {
     doc /*…*/
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
     out carrierIdentityReport : EEElementIdentityReport;
-  action def EECheckDrivingCommand :> AllocatableFunction {
+  action def EECheckDrivingCommand {
     doc /*…*/
     in carriedCommand : DrivingCommand;
     out validCommand : DrivingCommand;
     out actuationIdentityReport : EEElementIdentityReport;
-  action def EEApplyDrivingCommand :> AllocatableFunction {
+  action def EEApplyDrivingCommand {
     doc /*…*/
     in validCommand : DrivingCommand;
     out appliedCommand : DrivingCommand;
@@ -1031,20 +1030,18 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
     assert len(re.findall(r"(?m)^package\s+\w+", _code())) == 1
 
 
-def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
+def test_the_five_functions_are_plain_actions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of the kernel name"
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert set(FUNCTIONS.values()) <= plain
+    specialized = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code))
+    assert specialized == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    assert "AllocatableFunction" not in code
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS)
     assert re.search(rf"\baction\s+{FLOW_USAGE}\s*:\s*{FLOW}\s*;", code)
     for name, parameters in FUNCTION_PARAMETERS.items():
-        body = _direct(braced_body(code, f"action def {name} :> AllocatableFunction"))
+        body = _direct(braced_body(code, f"action def {name}"))
         assert re.findall(r"\b(in|out)\s+(\w+)\s*:\s*(\w+)\s*;", body) == parameters, name
 
 
@@ -1053,15 +1050,15 @@ def test_every_directed_feature_of_a_function_is_one_of_its_parameters():
     kind) of each function and context function, read in the code, is one of its pinned parameters, and each owns
     its doc and its parameters only, so no nested action brings an output of its own."""
     code = _code()
-    bases = {**{name: "AllocatableFunction" for name in FUNCTION_PARAMETERS},
-             **{name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}}
+    headers = {**{name: f"action def {name}" for name in FUNCTION_PARAMETERS},
+               **{name: f"action def {name} :> {CONTEXT_FUNCTION_ROOT}" for name in CONTEXT_FUNCTIONS}}
     pinned = {**FUNCTION_PARAMETERS, **{name: parameters for name, (parameters, _) in CONTEXT_FUNCTIONS.items()}}
-    assert len(bases) == len(FUNCTIONS) + len(CONTEXT_FUNCTIONS) == 8
-    for name, base in bases.items():
-        body = _direct(braced_body(code, f"action def {name} :> {base}"))
+    assert len(headers) == len(FUNCTIONS) + len(CONTEXT_FUNCTIONS) == 8
+    for name, header in headers.items():
+        body = _direct(braced_body(code, header))
         assert len(re.findall(r"\b(?:in|out|inout)\b", body)) == len(pinned[name]), \
             f"{name}: no other directed feature"
-        rest = re.sub(r"\b(?:in|out)\s+\w+\s*:\s*\w+\s*;", "", braced_body(code, f"action def {name} :> {base}"))
+        rest = re.sub(r"\b(?:in|out)\s+\w+\s*:\s*\w+\s*;", "", braced_body(code, header))
         assert rest.split() == ["doc"], f"{name}: owns its doc and its parameters only"
 
 
@@ -1110,7 +1107,7 @@ def test_the_network_identity_is_recorded_before_the_first_command_and_takes_sta
 
 @pytest.mark.parametrize("definition", sorted(FUNCTION_DOCS))
 def test_each_function_states_its_text_of_record(definition):
-    doc = _doc(f"action def {definition} :> AllocatableFunction")
+    doc = _doc(f"action def {definition}")
     assert doc == FUNCTION_DOCS[definition]
     assert not re.search(r"\bREQ-", doc), "a function doc names no requirement"
 
@@ -1124,7 +1121,7 @@ def test_the_stop_response_leaves_on_the_one_output_of_the_application():
     sources = re.findall(rf"\baction\s+(\w+)\s*:\s*\w+\s*\{{[^}}]*\bout\s+\w+\s*=\s*{FLOW}::appliedCommand\s*;", flow)
     assert sources == ["applyDrivingCommand"]
     givers = [name for name in FUNCTIONS.values()
-              if re.search(r"\bout\s+appliedCommand\b", braced_body(code, f"action def {name} :> AllocatableFunction"))]
+              if re.search(r"\bout\s+appliedCommand\b", braced_body(code, f"action def {name}"))]
     assert givers == ["EEApplyDrivingCommand"]
     assert "gives the vehicle the stop response on the same output" in FUNCTION_DOCS["EEApplyDrivingCommand"]
     assert ("it is a state of that function, not a second source of commands." in _header())
@@ -1463,7 +1460,7 @@ def test_the_network_boundary_carries_typed_functional_ports():
 def test_the_package_imports_one_by_one():
     imports = re.findall(r"(?m)^  private import ([\w:*]+);", _code())
     assert imports == [
-        "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::AllocatableFunction",
+        "DE4SDV_Stakeholders::*",
         "DE4SDV_EEArchitectureFraming::EEVehicleNetworkSystem",
         f"DE4SDV_EEArchitectureFraming::{PHASE_1_PROCESS_CONCERN}",
         "DE4SDV_EEArchitectureOperationalContext::DrivingCommandSource",

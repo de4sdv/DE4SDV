@@ -343,13 +343,11 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
 
 def test_the_four_functions_are_allocatable_functions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of the kernel name"
+    assert "AllocatableFunction" not in code
+    specialized = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
+    assert dict(specialized) == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert plain - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == set(FUNCTIONS.values())
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS)
     for item in PHASE_2_ITEMS:
@@ -380,7 +378,7 @@ def test_the_functions_exchange_exactly_these_items_in_this_order():
 
 def test_one_command_path_whose_emergency_braking_is_a_mode_of_the_command_function():
     code = _code()
-    functions = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*AllocatableFunction\s*\{([^}]*)\}", code))
+    functions = {name: _direct(braced_body(code, f"action def {name}")) for name in FUNCTIONS.values()}
     commanders = {name for name, body in functions.items() if re.search(r"\bout\s+\w+\s*:\s*DrivingCommand\b", body)}
     assert commanders == {"GiveDrivingCommand"}, "one function gives the driving command"
     requesters = {name for name, body in functions.items() if re.search(r"\bout\s+\w+\s*:\s*WarningRequest\b", body)}
@@ -391,7 +389,7 @@ def test_one_command_path_whose_emergency_braking_is_a_mode_of_the_command_funct
         assert sources == [{"drivingCommand": "commandVehicle", "warningRequest": "requestWarning"}[outer]], outer
     assert "not a second command source" in _header()
     assert "gapNoSeparateEmergencyFunction" in _header(), "the open question stays open"
-    doc = _doc("action def GiveDrivingCommand :> AllocatableFunction")
+    doc = _doc("action def GiveDrivingCommand")
     assert ("It starts the emergency braking, a command for 5.0 m/s² or more, only while a collision is imminent and "
             "only after the warning request has started, and commands at least 5.0 m/s² while the needed deceleration "
             "is at least 5.0 m/s².") in doc
@@ -409,7 +407,7 @@ def test_the_warning_request_comes_first():
     assert "in warningState : WarningRequestState;" in braced_body(code, "action def GiveDrivingCommand")
     assert "out warningState : WarningRequestState;" in braced_body(code, "action def RequestCollisionWarning")
     assert ("requestWarning.warningState", "commandVehicle.warningState") in FLOWS
-    doc = _doc("action def RequestCollisionWarning :> AllocatableFunction")
+    doc = _doc("action def RequestCollisionWarning")
     assert doc.startswith("Starts the warning request at the boundary of the system when a collision with a "
                           "vehicle ahead becomes imminent, and starts none while no collision is imminent")
     assert "in each setting at a constant approach speed the two are at least 1.11 s apart" in doc
@@ -417,7 +415,7 @@ def test_the_warning_request_comes_first():
 
 
 def test_the_assessment_works_out_the_terms_of_the_requirements():
-    doc = _doc("action def AssessVehicleAhead :> AllocatableFunction")
+    doc = _doc("action def AssessVehicleAhead")
     imminence = "a time to collision of at most 4.0 s and a needed deceleration of at least 1.0 m/s²"
     assert f"whether a collision is imminent: {imminence}." in doc
     assert imminence in _terms(), "the numbers are the term of phase 5"
@@ -433,14 +431,14 @@ def test_the_candidate_identity_is_recorded_before_the_first_command():
     assert "in candidateRecord : CandidateIdentityRecord;" in braced_body(code, "action def GiveDrivingCommand")
     assert re.findall(r"\bout\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(code, "action def IdentifyCandidate")) == [
         ("candidateRecord", "CandidateIdentityRecord")]
-    doc = _doc("action def IdentifyCandidate :> AllocatableFunction")
+    doc = _doc("action def IdentifyCandidate")
     assert doc.startswith("Before the first driving command of each run, records the candidate identity: ")
     for part in ("the upstream revision", "the difference between the source of the system and that revision",
                  "the SHA-256 of each network file", "of each file of its configuration",
                  "the settings of its launch, verbatim"):
         assert part in doc, part
     assert "It gives none before the candidate identity is recorded." in _doc(
-        "action def GiveDrivingCommand :> AllocatableFunction")
+        "action def GiveDrivingCommand")
 
 
 def test_the_driving_command_carries_the_parts_by_which_the_actuation_detects_a_failure_of_the_path():
@@ -457,7 +455,7 @@ def test_the_driving_command_carries_the_parts_by_which_the_actuation_detects_a_
         assert part in doc, part
     assert ("It gives each command with its issue time, a sequence count and a check value, the form by which the "
             "actuation can detect its loss, delay, repetition or corruption on the path.") in _doc(
-        "action def GiveDrivingCommand :> AllocatableFunction")
+        "action def GiveDrivingCommand")
     actuation = _doc(f"action def ActuateVehicle :> {CONTEXT_FUNCTION_ROOT}")
     assert "rejecting what it detects is the share of the product that holds the path (REQ-MW-006)" in actuation
 
@@ -537,7 +535,7 @@ def test_the_boundary_items_carry_isq_quantities_and_no_signal_specification():
 
 
 def test_the_functions_name_no_technology_platform_candidate_or_claim():
-    declarations = [f"action def {d} :> AllocatableFunction" for d in FUNCTIONS.values()]
+    declarations = [f"action def {d}" for d in FUNCTIONS.values()]
     declarations += [f"action def {FLOW}"] + [f"item def {item}" for item in sorted(INTERNAL_ITEMS)]
     for declaration in declarations:
         doc = _doc(declaration)

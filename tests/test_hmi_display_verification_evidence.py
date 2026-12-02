@@ -1903,7 +1903,7 @@ def test_the_identity_term_amendment_names_the_phase_8_elements_and_retires_gap_
         assert "<'GAP-HMI-004'>" not in text and "gapHmiIdentityMissesPhase8Elements" not in text, path.name
     assert "configuredProductDisplayIdentityGap" not in VARIABILITY.read_text(encoding="utf-8")
     service = _flat(_body(PHYSICAL.read_text(encoding="utf-8"),
-                          r"\bpart def DisplayIdentityRecordingService :> PhysicalAllocationElement \{"))
+                          r"\bpart def DisplayIdentityRecordingService \{"))
     assert "of the files of the builds of the vehicle data publisher, of this service and of the composition" in service
 
 

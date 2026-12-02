@@ -9,7 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
 PHYSICAL = MODEL_DIR / "aebs_physical_software_realization.sysml"
 SIMULATION = MODEL_DIR / "aebs_simulation_deployment.sysml"
-IMPORT = "private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;"
+IMPORT = "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;"
+ANCHOR_ROOTS = {
+    PHYSICAL: "VehicleTargetAEBSPhysicalSoftwareBoundary",
+    SIMULATION: "AEBSystem1CandidateDeployment",
+}
 ENDPOINTS = (
     (PHYSICAL, "VehicleTargetAEBSPhysicalSoftwareBoundary", "aebNode", "AutowareAutonomousEmergencyBrakingNode"),
     (SIMULATION, "AEBSystem1CandidateDeployment", "aeb", "DeployedAEBNode"),
@@ -51,12 +55,14 @@ def direct_body(body):
 
 
 def assert_endpoint(code, owner, usage, definition):
+    assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{re.escape(owner)}\b", code), owner
     _, body = declaration(code, "part def", owner)
     assert re.search(rf"\bpart\s+{re.escape(usage)}\s*:\s*{re.escape(definition)}\s*;", direct_body(body))
     header, _ = declaration(code, "part def", definition)
-    assert header == ":> PhysicalAllocationElement", (definition, header)
+    assert header == "", (definition, header)
     assert IMPORT in code
-    assert not re.search(r"\bpart\s+def\s+PhysicalAllocationElement\b", code)
+    assert "PhysicalAllocationElement" not in code
+    assert not re.search(r"\bmetadata\s+def\s+PhysicalSoftwareRealization\b", code)
 
 
 @pytest.mark.parametrize("path,owner,usage,definition", ENDPOINTS, ids=[row[2] for row in ENDPOINTS])
@@ -109,11 +115,12 @@ def test_exact_native_allocation_population_and_coverage_types_are_unchanged(pat
 
 
 @pytest.mark.parametrize("path", (PHYSICAL, SIMULATION), ids=("software", "deployment"))
-def test_only_actual_component_endpoint_definitions_gain_physical_lineage(path):
+def test_only_the_system1_root_carries_the_physical_layer_anchor(path):
     code = strip_comments(path.read_text(encoding="utf-8"))
-    actual = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\b", code)
-    assert sorted(actual) == sorted(row[3] for row in ENDPOINTS if row[0] == path)
+    anchored = re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)\b", code)
+    assert anchored == [ANCHOR_ROOTS[path]]
     assert code.count(IMPORT) == 1
+    assert "PhysicalAllocationElement" not in code
 
 
 def test_existing_root_usages_reach_the_actual_system1_endpoint_owners():
@@ -135,14 +142,15 @@ def test_existing_root_usages_reach_the_actual_system1_endpoint_owners():
     ("evidenceRecording", "EvidenceRecording"),
     ("emergencyCoordination", "EmergencyInterventionCoordination"),
 ))
-def test_existing_component_allocation_sources_retain_logical_lineage(usage, definition):
+def test_existing_component_allocation_sources_compose_under_logical_anchor(usage, definition):
     code = strip_comments((MODEL_DIR / "aebs_logical_architecture.sysml").read_text(encoding="utf-8"))
-    assert "private import DE4SDV_TraceVocabulary::*;" in code
+    assert "private import DE4SDV_TraceVocabulary::LogicalArchitecture;" in code
+    assert re.search(r"#LogicalArchitecture\s+part\s+def\s+VehicleTargetAEBSSystem\b", code)
     assert re.search(r"\bpart\s+system\s*:\s*VehicleTargetAEBSSystem\s*;", code)
     _, system = declaration(code, "part def", "VehicleTargetAEBSSystem")
-    assert re.search(rf"\bpart\s+{usage}\s*:\s*{definition}\s*;", direct_body(system))
+    assert re.search(rf"\bpart\s+{usage}\s*:\s*{definition}\b", direct_body(system))
     header, _ = declaration(code, "part def", definition)
-    assert header == ":> LogicalAllocationElement"
+    assert header == ""
 
 
 def test_missing_realization_and_blocked_contribution_records_are_preserved():
@@ -216,22 +224,22 @@ def test_realized_system2_composite_does_not_instantiate_planned_scenario_assets
 
 
 @pytest.mark.parametrize("mutation", (
-    "missing-import", "wrong-base", "comment-only-definition", "wrong-owner-usage",
+    "missing-import", "missing-anchor", "comment-only-definition", "wrong-owner-usage",
     "nested-owner-usage", "semicolon-definition-borrows-body",
 ))
 def test_lineage_guard_rejects_synthetic_false_closure(mutation):
     code = f"""{IMPORT}
-    part def Node :> PhysicalAllocationElement {{ port retained; }}
-    part def Owner {{ part endpoint : Node; }}
+    part def Node {{ port retained; }}
+    #PhysicalSoftwareRealization part def Owner {{ part endpoint : Node; }}
     """
     if mutation == "missing-import":
         code = code.replace(IMPORT, "")
-    elif mutation == "wrong-base":
-        code = code.replace(":> PhysicalAllocationElement", ":> Other")
+    elif mutation == "missing-anchor":
+        code = code.replace("#PhysicalSoftwareRealization ", "")
     elif mutation == "comment-only-definition":
-        code = code.replace("part def Node :> PhysicalAllocationElement { port retained; }", "/* part def Node :> PhysicalAllocationElement { port retained; } */")
+        code = code.replace("part def Node { port retained; }", "/* part def Node { port retained; } */")
     elif mutation == "wrong-owner-usage":
-        code = code.replace("part def Owner", "part def Unrelated") + "part def Owner;"
+        code = code.replace("part def Owner", "part def Unrelated") + "#PhysicalSoftwareRealization part def Owner;"
     elif mutation == "nested-owner-usage":
         code = code.replace("part def Owner { part endpoint : Node; }", "part def Owner { part def Nested { part endpoint : Node; } }")
     elif mutation == "semicolon-definition-borrows-body":

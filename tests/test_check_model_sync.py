@@ -637,17 +637,13 @@ def test_check_member_correspondence_no_match():
 
 
 # ---------------------------------------------------------------------------
-# O4 Wave C1: sync point 6 reads the R003 groundings from the model rule home
+# ADR 0028: sync point 6 reads the R003 groundings from the model-built contract
 # ---------------------------------------------------------------------------
 
-_RULES = ROOT / (
-    "textual-notation-of-model/packages/methods/de4sdv/"
-    "de4sdv_ontology_validation_rules.sysml"
-)
 _CONTEXT = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
 
 
-def test_r003_groundings_come_from_the_model_rule_home():
+def test_r003_groundings_come_from_the_model_contract():
     origins = check_model_sync._load_r003_origin_groundings()
     exclusions = check_model_sync._load_r003_exclusion_groundings()
     assert origins == {
@@ -659,52 +655,56 @@ def test_r003_groundings_come_from_the_model_rule_home():
 
 
 def test_sync_point_6_does_not_read_the_authored_ontology():
-    """SP6 reads the model rule home; the authored ontology (deleted in O4 Wave
-    C2) and its loader symbol are gone from the gate."""
+    """SP6 reads the model-built kernel contract; the authored ontology and
+    retired de4sdv_ontology_validation_rules.sysml stub file are both gone."""
     errors: list[str] = []
     check_model_sync.check_requirement_derivation_coverage(errors)
     assert errors == []
     source = Path(check_model_sync.__file__).read_text(encoding="utf-8")
     assert not hasattr(check_model_sync, "ONTOLOGY_YAML")
     assert "de4sdv-basic-ontology" not in source
+    assert "de4sdv_ontology_validation_rules.sysml" not in source
 
 
-def _rule_home_text(mutate) -> str:
-    return mutate(_RULES.read_text(encoding="utf-8"))
+def _tampered_contract(mutate):
+    from types import SimpleNamespace
+    from de4sdv.semantic.model_contract import build_model_contract
+
+    real = build_model_contract(ROOT)
+    mappings = dict(real.class_mappings)
+    mutate(mappings)
+    return SimpleNamespace(class_mappings=mappings)
 
 
 @pytest.mark.parametrize(
     "mutate, needle",
     [
-        (lambda t: t.replace("Origin groundings: Need:", "Origin groundings: Needs:"),
-         "origin groundings"),
-        (lambda t: t.replace("RegulatoryConstraint: requirement def", "RegulatoryConstraint: part def"),
-         None),
-        (lambda t: t.replace("Exclusion groundings: ProblemStatement:", "Exclusions: ProblemStatement:"),
-         "groundings"),
-        (lambda t: t.replace("constraint ontologyRuleR003 {", "constraint ontologyRuleR003x {"),
-         "ontologyRuleR003"),
-        (lambda t: t.replace(
-            "ArchitectureDecisionRecord: part def ArchitectureDecisionRecord in",
-            "ArchitectureDecisionRecord: part def ArchitectureDecisionRecord at"),
-         "malformed"),
+        (lambda m: m.pop("Need"), "origin groundings"),
+        (
+            lambda m: m.__setitem__(
+                "RegulatoryConstraint",
+                type(m["RegulatoryConstraint"])(_CONTEXT, "action def RegulatoryConstraintCandidate"),
+            ),
+            None,
+        ),
+        (lambda m: m.pop("ProblemStatement"), "exclusion groundings"),
+        (lambda m: m.__setitem__("Need", object()), "file-mapped kernel pin"),
+        (
+            lambda m: m.__setitem__(
+                "ArchitectureDecisionRecord",
+                type(m["ArchitectureDecisionRecord"])("/abs/de4sdv_method_context.sysml", "part def ArchitectureDecisionRecord"),
+            ),
+            "repository-relative",
+        ),
     ],
 )
-def test_r003_rule_home_format_drift_fails_closed(mutate, needle):
-    """Any drift in the model rule-home grounding text is an [SP6] error, never a pass."""
-    original_read = Path.read_text
-    tampered = _rule_home_text(mutate)
-    assert tampered != _RULES.read_text(encoding="utf-8")
-
-    def fake_read(self, *args, **kwargs):
-        if self == _RULES:
-            return tampered
-        return original_read(self, *args, **kwargs)
-
+def test_r003_contract_grounding_drift_fails_closed(mutate, needle):
+    """Any drift in the model-built R003 contract pins is an [SP6] error, never a pass."""
+    fake = _tampered_contract(mutate)
     errors: list[str] = []
-    with mock.patch.object(Path, "read_text", fake_read):
+    with mock.patch("de4sdv.semantic.model_contract.build_model_contract", return_value=fake):
         check_model_sync.check_requirement_derivation_coverage(errors)
-    assert errors, "rule-home drift must fail closed"
+    assert errors, "contract grounding drift must fail closed"
     assert all(error.startswith("[SP6]") for error in errors), errors
     if needle:
         assert any(needle in error for error in errors), errors

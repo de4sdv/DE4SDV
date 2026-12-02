@@ -1042,7 +1042,7 @@ def test_the_split_rests_on_android_and_on_the_aebs_status_need_not_on_an_end_of
     assert "Android is alive" in _concern_doc("hmiRendererPathConcern", "PhysicalInternalExchangeConcern")
     # the need and the requirement are those of the AEBS model, with the text the concerns rely on
     aebs = AEBS_REQUIREMENTS.read_text(encoding="utf-8")
-    need = braced_body(aebs, "requirement needBoundedDegradationAndAvailability : ProductSafetyAvailabilityNeed")
+    need = braced_body(aebs, "requirement needBoundedDegradationAndAvailability : StakeholderNeedCandidate")
     assert "N-AEBS-008" in need and "AEBS availability is apparent when required inputs or AEBS functions are not " \
         "healthy" in _flat(need)
     requirement = braced_body(aebs, "requirement reqIndicateDegradedUnavailableStatus :")
