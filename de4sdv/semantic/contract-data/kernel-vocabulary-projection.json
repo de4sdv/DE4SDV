@@ -9,6 +9,7 @@
       "AllocatableFunction",
       "ArchitectureDecisionRecord",
       "ArchitectureElement",
+      "ArchitectureLayerAnchor",
       "AssuranceClaim",
       "Baseline",
       "CommonCapability",
@@ -29,10 +30,14 @@
       "Interface",
       "LifecycleDisposition",
       "LogicalAllocationElement",
+      "LogicalArchitecture",
       "LogicalElement",
       "MethodEvaluationScope",
       "PhysicalAllocationElement",
+      "PhysicalEERealization",
       "PhysicalElement",
+      "PhysicalRealization",
+      "PhysicalSoftwareRealization",
       "ProductModelProjection",
       "ProductModelProjectionName",
       "RegulatorySource",
@@ -243,6 +248,39 @@
           "disjoint_with": []
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "ArchitectureLayerAnchor",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Marks a System 1 architectural layer root part definition or part usage. Does not apply to packages or inherit across specialization.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "metadata def ArchitectureLayerAnchor",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def ArchitectureLayerAnchor"
+        },
+        "ontology_relations": {
+          "sub_class_of": null,
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
       },
       "support": "vocabulary-only",
       "traversal": false,
@@ -898,6 +936,39 @@
       "api_identity": "unclaimed"
     },
     {
+      "identity": "LogicalArchitecture",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Marks a phase 7 technology-neutral logical architecture root part. Leaf composite parts under this root are the logical elements of the increment.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "metadata def LogicalArchitecture",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def LogicalArchitecture"
+        },
+        "ontology_relations": {
+          "sub_class_of": "ArchitectureLayerAnchor",
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
       "identity": "LogicalElement",
       "semantic_kind": "class",
       "admission_class": "definition",
@@ -994,6 +1065,39 @@
       "api_identity": "unclaimed"
     },
     {
+      "identity": "PhysicalEERealization",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Marks a phase 8 System 1 physical E/E realization root part. Vehicle compute nodes compose inside an anchored E/E root.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "metadata def PhysicalEERealization",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalEERealization"
+        },
+        "ontology_relations": {
+          "sub_class_of": "PhysicalRealization",
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
       "identity": "PhysicalElement",
       "semantic_kind": "class",
       "admission_class": "definition",
@@ -1018,6 +1122,72 @@
           "disjoint_with": []
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "PhysicalRealization",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Marks a phase 8 System 1 physical realization root part. System 2 testbed and simulation hosts stay outside this root.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "metadata def PhysicalRealization",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalRealization"
+        },
+        "ontology_relations": {
+          "sub_class_of": "ArchitectureLayerAnchor",
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "PhysicalSoftwareRealization",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "none",
+      "definition": {
+        "documentation": "Marks a phase 8 System 1 physical software realization root part. Software elements assigned to compute nodes live inside this root.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "owner": "metadata def PhysicalSoftwareRealization",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalSoftwareRealization"
+        },
+        "ontology_relations": {
+          "sub_class_of": "PhysicalRealization",
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
       },
       "support": "vocabulary-only",
       "traversal": false,

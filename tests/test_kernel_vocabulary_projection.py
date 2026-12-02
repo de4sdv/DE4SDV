@@ -52,13 +52,21 @@ MERGED_ALIASES = {"validatesFitnessForUse"}
 #: ComputeNodeAllocationElement and SoftwareToNodeAssignment so phase 8
 #: placement and software-to-node checks resolve them by validated kernel
 #: identity without changing allocatedTo or reopening retired deployedTo.
+#: The owner decision of 2026-12-02 on structural layer discovery admitted the
+#: five root-only architectural layer anchor metadata definitions so phases 7
+#: and 8 identify System 1 layers without empty marker supertypes or
+#: package-name suffix heuristics.
 DERIVATION_CLASSES = {"DerivationRule", "DerivedVariation", "ProductModelProjection",
                       "ProductModelProjectionName", "UnassignedBindingTime"}
-METHOD_ADMITTED_CLASSES = DERIVATION_CLASSES | {"ConfiguredProduct", "IncrementBaselineDecision",
-                                                "LifecycleDisposition",
-                                                "IncrementBoundaryConcern",
-                                                "ComputeNodeAllocationElement",
-                                                "SoftwareToNodeAssignment"}
+LAYER_ANCHOR_CLASSES = {"ArchitectureLayerAnchor", "LogicalArchitecture",
+                        "PhysicalRealization", "PhysicalEERealization",
+                        "PhysicalSoftwareRealization"}
+METHOD_ADMITTED_CLASSES = (DERIVATION_CLASSES | LAYER_ANCHOR_CLASSES
+                           | {"ConfiguredProduct", "IncrementBaselineDecision",
+                              "LifecycleDisposition",
+                              "IncrementBoundaryConcern",
+                              "ComputeNodeAllocationElement",
+                              "SoftwareToNodeAssignment"})
 METHOD_ADMITTED_RELATIONSHIPS = {"configuredBy"}
 METHOD_ADMITTED = METHOD_ADMITTED_CLASSES | METHOD_ADMITTED_RELATIONSHIPS
 #: Rows whose manifest-held fields were proven equal to the authored ontology.

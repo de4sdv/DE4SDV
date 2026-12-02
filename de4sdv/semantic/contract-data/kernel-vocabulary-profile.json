@@ -56,6 +56,19 @@
       ]
     },
     {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#ArchitectureLayerAnchor",
+      "for_concept": "ArchitectureLayerAnchor",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+        "owner": "metadata def ArchitectureLayerAnchor",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
+      ]
+    },
+    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#AssuranceClaim",
       "for_concept": "AssuranceClaim",
       "representation_class": "package-owned-definition-documentation",
@@ -330,6 +343,19 @@
       ]
     },
     {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#LogicalArchitecture",
+      "for_concept": "LogicalArchitecture",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+        "owner": "metadata def LogicalArchitecture",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
+      ]
+    },
+    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#LogicalElement",
       "for_concept": "LogicalElement",
       "representation_class": "package-owned-definition-documentation",
@@ -369,6 +395,19 @@
       ]
     },
     {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#PhysicalEERealization",
+      "for_concept": "PhysicalEERealization",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+        "owner": "metadata def PhysicalEERealization",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
+      ]
+    },
+    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#PhysicalElement",
       "for_concept": "PhysicalElement",
       "representation_class": "package-owned-definition-documentation",
@@ -379,6 +418,32 @@
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)"
+      ]
+    },
+    {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#PhysicalRealization",
+      "for_concept": "PhysicalRealization",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+        "owner": "metadata def PhysicalRealization",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
+      ]
+    },
+    {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#PhysicalSoftwareRealization",
+      "for_concept": "PhysicalSoftwareRealization",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+        "owner": "metadata def PhysicalSoftwareRealization",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
       ]
     },
     {

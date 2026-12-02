@@ -521,14 +521,26 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
         "ComputeNodeAllocationElement": "part def ComputeNodeAllocationElement",
         "SoftwareToNodeAssignment": "allocation def SoftwareToNodeAssignment",
     }
-    for identity, declaration in phase8_compute_node_defs.items():
+    architecture_layer_anchor_defs = {
+        "ArchitectureLayerAnchor": "metadata def ArchitectureLayerAnchor",
+        "LogicalArchitecture": "metadata def LogicalArchitecture",
+        "PhysicalRealization": "metadata def PhysicalRealization",
+        "PhysicalEERealization": "metadata def PhysicalEERealization",
+        "PhysicalSoftwareRealization": "metadata def PhysicalSoftwareRealization",
+    }
+    for identity, declaration in {**phase8_compute_node_defs, **architecture_layer_anchor_defs}.items():
         assert model_contract().classes[identity]["kernel"] == {
             "file": TRACE_VOCABULARY.relative_to(ROOT).as_posix(),
             "declaration": declaration,
         }
     records = {"TraceRelationRecord", "RetiredRelationRecord", "TraceVocabularyVersionRecord"}
     assert set(re.findall(r"\bdef\s+(\w+)", code)) == (
-        carriers | {DERIVATION_CONNECTION} | classes | set(phase8_compute_node_defs) | records
+        carriers
+        | {DERIVATION_CONNECTION}
+        | classes
+        | set(phase8_compute_node_defs)
+        | set(architecture_layer_anchor_defs)
+        | records
     )
     assert not re.search(r"\b(?:connection|allocation|interface|flow)\s+(?!def\b)\w+", code), "carrier usage in kernel"
 
