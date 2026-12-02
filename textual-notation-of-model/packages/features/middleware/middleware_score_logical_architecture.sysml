@@ -21,25 +21,24 @@
  */
 
 package DE4SDV_MiddlewareSCORELogicalArchitecture {
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_MiddlewareSCOREFunctionalArchitecture::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
 
-  part hmiFrameRelay : LogicalAllocationElement {
+  #LogicalArchitecture part hmiFrameRelay {
     doc /*
      * The logical owner of the one-way HMI path: it relays the AEBS signal
      * frames from the Linux host to the HMI in the IVI VM of the AAOS SDV
      * guest (ADR 0025). Phase 8 realizes it with the transport that
      * GAP-MW-031 selects.
      */
+    perform carryAEBSSignalFramesToHMI;
   }
 
   allocation speedTranslationAllocation
     allocate translateReferenceSpeed to DE4SDV_MiddlewareLogicalArchitecture::system::signalTranslator;
-  allocation frameRelayAllocation
-    allocate carryAEBSSignalFramesToHMI to hmiFrameRelay;
 
   comment speedTopicOwnershipProposal
     about speedTranslationAllocation, DE4SDV_MiddlewareSCORENeedsRequirements::gapSCORESpeedTopicOwnershipOpen, DE4SDV_MiddlewareLogicalArchitecture::aebsVehicleMotionDependsOnSignalTranslator

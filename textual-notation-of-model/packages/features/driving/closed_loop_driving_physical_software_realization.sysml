@@ -212,7 +212,8 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  private import DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::LinuxPlatform;
   private import DE4SDV_SDVPlatformStack::KVMHypervisor;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
@@ -428,7 +429,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   /* ───────────── The software elements: four activities of one agent, two applications ───────────── */
 
-  part def InputConditioningActivity :> PhysicalAllocationElement {
+  part def InputConditioningActivity {
     doc /*
      * Carries the input conditioner of phase 7 as the first activity of the
      * FEO cycle: a Rust shell over a C++ library. It holds the simulator
@@ -457,7 +458,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port egoMotionSampleOut : EgoMotionSampleOut;
   }
 
-  part def PlanInferenceActivity :> PhysicalAllocationElement {
+  part def PlanInferenceActivity {
     doc /*
      * Carries the planner of phase 7, run identity and planning, as the second
      * activity of the FEO cycle: a Rust shell over a C++ library that embeds
@@ -481,7 +482,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port planEventOut : DrivingPlanOut;
   }
 
-  part def LoopSupervisionActivity :> PhysicalAllocationElement {
+  part def LoopSupervisionActivity {
     doc /*
      * Carries the loop supervisor of phase 7 as the third activity of the FEO
      * cycle: a Rust shell over a C++ library. It judges the input condition
@@ -499,7 +500,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port modeEventOut : DrivingModeOut;
   }
 
-  part def VehicleCommandActivity :> PhysicalAllocationElement {
+  part def VehicleCommandActivity {
     doc /*
      * Carries the vehicle commander of phase 7 as the last activity of the FEO
      * cycle: a Rust shell over a C++ library. It computes the steering angle
@@ -567,7 +568,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     connection modeTopic connect superviseLoop.modeOut to commandVehicle.modeIn;
   }
 
-  part def ActuationAdapterApplication :> PhysicalAllocationElement {
+  part def ActuationAdapterApplication {
     doc /*
      * Carries the actuation gateway of phase 7: an S-CORE application of its
      * own, in C++, with a second simulator client over the bench network.
@@ -591,7 +592,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port actuationStateOut : ActuationStateOut;
   }
 
-  part def OperationalStatePublisherApplication :> PhysicalAllocationElement {
+  part def OperationalStatePublisherApplication {
     doc /*
      * Carries the operational-state publisher of phase 7: an S-CORE
      * application of its own, in C++, off the loop. It subscribes to the
@@ -613,7 +614,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port operationalStateOut : OperationalStateOut;
   }
 
-  part def ClosedLoopDrivingSoftwareRealization :> ClosedLoopDrivingSystem {
+  #PhysicalSoftwareRealization part def ClosedLoopDrivingSoftwareRealization :> ClosedLoopDrivingSystem {
     doc /*
      * The driving system as phase 8 realizes it: the same system as the
      * context's drivingSystem, now the three programs on the S-CORE host and
@@ -649,7 +650,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
        * three programs; the SOME/IP gateway of INC-MW-011 (gatewayd and
        * someipd at d9eac670) carries the operational state out of the host.
        */
-      part launchManager {
+      part launchManager : VehicleExecutionRuntime {
         doc /*
          * The Launch Manager of S-CORE Lifecycle v0.10.0: starts the agent,
          * the actuation adapter and the publisher and supervises them. It
@@ -661,7 +662,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
          * actions are a phase 10 configuration.
          */
       }
-      part gatewayd : PhysicalAllocationElement {
+      part gatewayd {
         doc /*
          * The gatewayd process of the S-CORE SOME/IP gateway: subscribes to
          * the operational-state event on mw::com and hands it to someipd
@@ -673,7 +674,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
         port operationalStateIn : OperationalStateIn;
         port operationalStateOut : OperationalStateOut;
       }
-      part someipd : PhysicalAllocationElement {
+      part someipd {
         doc /*
          * The someipd process of the S-CORE SOME/IP gateway: offers the
          * operational-state service on SOME/IP and sends each event over the

@@ -41,7 +41,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::*;
   private import DE4SDV_AAOSSDVMiddlewareBoundary::SDVCoreBoundary;
   private import DE4SDV_AAOSSDVMiddlewareBoundary::SDVGatewayOnIVIBoundary;
@@ -78,7 +78,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
     in item aebsSignalFrame : AEBSSignalFrame;
   }
 
-  part def SCOREMiddlewareIntegrationLayerRealization :> SCOREMiddlewareIntegrationLayer {
+  #PhysicalSoftwareRealization part def SCOREMiddlewareIntegrationLayerRealization :> SCOREMiddlewareIntegrationLayer {
     doc /*
      * The physical/software realization of the middleware integration layer,
      * the system of interest of INC-MW-011: three DE4SDV processes, the two
@@ -145,7 +145,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
      * stack configuration (phase 10).
      */
 
-    ref part adapter : PhysicalAllocationElement, AutowareToSCOREAdapter {
+    ref #PhysicalSoftwareRealization part adapter : AutowareToSCOREAdapter {
       doc /*
        * The Autoware-to-S-CORE adapter: one DE4SDV process on the Linux host
        * that is both an S-CORE application and a ROS 2 node (GAP-MW-035).
@@ -246,7 +246,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
       }
     }
 
-    part healthProxyNode : PhysicalAllocationElement {
+    part healthProxyNode {
       doc /*
        * A DE4SDV ROS 2 node on the Linux host, outside the adapter process:
        * REQ-MW-018 aborts the whole adapter process, so the stale and
@@ -269,7 +269,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
       }
     }
 
-    part iviFrameRelay : PhysicalAllocationElement {
+    part iviFrameRelay {
       doc /*
        * A DE4SDV process in the IVI VM, the guest end of the HMI frame relay
        * (ADR 0025, decision 4). It is rebuilt from the core of the DE4SDV
@@ -420,7 +420,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
       }
     }
 
-    ref part scoreServices : EclipseSCORE {
+    ref #PhysicalSoftwareRealization part scoreServices : EclipseSCORE {
       doc /*
        * The Eclipse S-CORE modules the layer uses, with their processes. The
        * layer refers to them and does not own them; the processes below are
@@ -459,7 +459,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
        * These are the selected modules of aou_req__platform__testing
        * (GAP-MW-034), the gateway included.
        */
-      part launchManager : PhysicalAllocationElement {
+      part launchManager {
         doc /*
          * The Launch Manager of lifecycle v0.6.1. It starts someipd, gatewayd,
          * the adapter and the health proxy node as Native components, which
@@ -511,7 +511,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
          */
       }
 
-      part gatewayd : PhysicalAllocationElement {
+      part gatewayd {
         doc /*
          * The gatewayd process of the S-CORE SOME/IP gateway, part of the
          * host half of the HMI frame relay. It is built from
@@ -564,7 +564,7 @@ package DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization {
         }
       }
 
-      part someipd : PhysicalAllocationElement {
+      part someipd {
         doc /*
          * The someipd process of the S-CORE SOME/IP gateway, the last process
          * of the host half of the HMI frame relay. It is built from the same

@@ -58,28 +58,17 @@ package DE4SDV_AEBSIncrementFraming {
           stakeholder reviewer : OpenSourceReviewer;
         }
 
-        concern methodStackConcern : MethodStackConcern {
-          doc /*
-           * Reviewers need to see how SAF viewpoint selection, SYSMOD method flow,
-           * DE4SDV ontology terms, SysML v2 model expression, and VSS signal
-           * catalog usage relate without collapsing them into one method blob.
-           */
-          subject;
-          stakeholder systemsEngineer : SystemsEngineer;
-          stakeholder reviewer : OpenSourceReviewer;
-        }
-
         part incAEBS001 : FeatureIncrement;
 
         part system1SDVProductLine : System1SDVProductLine;
         part system2EngineeringAndAssuranceSystem : System2EngineeringAndAssuranceSystem;
         part system3OpenSourceGovernanceEcosystem : System3OpenSourceGovernanceEcosystem;
 
-        part safViewpointSelection : SAFViewpointSelection;
-        part sysmodMethodFlow : SYSMODMethodFlow;
-        part de4sdvOntologyKernel : DE4SDVOntologyKernel;
-        part sysmlv2ModelExpression : SysMLv2ModelExpression;
-        part vssCandidateSignalCatalog : VSSCandidateSignalCatalog;
+        part safViewpointSelection;
+        part sysmodMethodFlow;
+        part de4sdvOntologyKernel;
+        part sysmlv2ModelExpression;
+        part vssCandidateSignalCatalog;
 
         part forwardCollisionRiskMitigation : CommonProductLineCapability;
         part vehicleTargetAEBSSupport : CommonProductLineCapability;
@@ -113,7 +102,6 @@ package DE4SDV_AEBSIncrementFraming {
             frame productLineCapabilityClassificationConcern;
             frame regulatoryScopeWithoutComplianceClaimConcern;
             frame incrementBoundaryConcern;
-            frame methodStackConcern;
           }
 
           expose IncrementFraming::*;

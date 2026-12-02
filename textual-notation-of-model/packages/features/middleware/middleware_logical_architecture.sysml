@@ -17,7 +17,7 @@ package DE4SDV_MiddlewareLogicalArchitecture {
   private import DE4SDV_MiddlewareRequirements::Features::Middleware::Requirements::*;
   private import DE4SDV_AEBSLogicalArchitecture::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -71,22 +71,22 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     out item safetyPathStatus : SafetyPathProtectionStatus;
   }
 
-  part def SignalTranslator :> LogicalAllocationElement {
+  part def SignalTranslator {
     doc /* Conceptual responsibility for translating and exposing vehicle-signal access without selecting a signal schema or transport. */
     port application : SignalAccessApplicationPort;
   }
 
-  part def DiagnosticProxy :> LogicalAllocationElement {
+  part def DiagnosticProxy {
     doc /* Conceptual responsibility for proxying diagnostic requests and responses across the middleware boundary. */
     port application : DiagnosticApplicationPort;
   }
 
-  part def LifecycleBridge :> LogicalAllocationElement {
+  part def LifecycleBridge {
     doc /* Conceptual responsibility for coordinating application-visible lifecycle state with middleware lifecycle state. */
     port application : LifecycleApplicationPort;
   }
 
-  part def HealthProxy :> LogicalAllocationElement {
+  part def HealthProxy {
     doc /* Conceptual responsibility for forwarding service health and availability status. */
     port application : HealthApplicationPort;
     port safetyObservation : SafetyPathObservationPort;
@@ -97,17 +97,17 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     }
   }
 
-  part def UpdateCoordinator :> LogicalAllocationElement {
+  part def UpdateCoordinator {
     doc /* Conceptual responsibility for coordinating integration updates without selecting an update mechanism. */
     port application : UpdateApplicationPort;
   }
 
-  part def ServiceBindingManager :> LogicalAllocationElement {
+  part def ServiceBindingManager {
     doc /* Conceptual responsibility for service discovery, authentication boundary handling, and service binding. */
     port application : ServiceBindingApplicationPort;
   }
 
-  part def MiddlewareSystem {
+  #LogicalArchitecture part def MiddlewareSystem {
     doc /* Technology-neutral logical composition of the middleware integration responsibilities. */
     port signalAccess : SignalAccessApplicationPort;
     port diagnosticAccess : DiagnosticApplicationPort;
@@ -117,12 +117,25 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     port serviceBinding : ServiceBindingApplicationPort;
     port safetyPathObservation : SafetyPathObservationPort;
 
-    part signalTranslator : SignalTranslator;
-    part diagnosticProxy : DiagnosticProxy;
-    part lifecycleBridge : LifecycleBridge;
-    part healthProxy : HealthProxy;
-    part updateCoordinator : UpdateCoordinator;
-    part serviceBindingManager : ServiceBindingManager;
+    part signalTranslator : SignalTranslator {
+      perform functionalFlow.translateSignal;
+    }
+    part diagnosticProxy : DiagnosticProxy {
+      perform functionalFlow.proxyDiagnostics;
+    }
+    part lifecycleBridge : LifecycleBridge {
+      perform functionalFlow.coordinateLifecycle;
+    }
+    part healthProxy : HealthProxy {
+      perform functionalFlow.forwardHealth;
+      perform functionalFlow.protectSafetyPath;
+    }
+    part updateCoordinator : UpdateCoordinator {
+      perform functionalFlow.coordinateUpdate;
+    }
+    part serviceBindingManager : ServiceBindingManager {
+      perform functionalFlow.bindService;
+    }
 
     exhibit state lifecycleStates {
       state uninitialized;
@@ -143,30 +156,6 @@ package DE4SDV_MiddlewareLogicalArchitecture {
 
   action functionalFlow : MiddlewareIntegrationFunctionalFlow;
   part system : MiddlewareSystem;
-
-  allocation def FunctionalToSystemResponsibility;
-
-  allocation signalTranslationAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::translateSignal
-    to system.signalTranslator;
-  allocation diagnosticProxyAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::proxyDiagnostics
-    to system.diagnosticProxy;
-  allocation lifecycleBridgeAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::coordinateLifecycle
-    to system.lifecycleBridge;
-  allocation healthProxyAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::forwardHealth
-    to system.healthProxy;
-  allocation updateCoordinatorAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::coordinateUpdate
-    to system.updateCoordinator;
-  allocation serviceBindingAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::bindService
-    to system.serviceBindingManager;
-  allocation safetyPathObservationAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow::protectSafetyPath
-    to system.healthProxy;
 
   dependency signalTranslatorDerivedFromRequirement
     from system::signalTranslator

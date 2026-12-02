@@ -182,7 +182,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::LinuxPlatform;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_SDVPlatformStack::AndroidHLOS;
@@ -385,7 +385,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   /* ───────────── The software elements: one recording application, five modules of one process ───────────── */
 
-  part def CandidateIdentityRecordingApplication :> PhysicalAllocationElement {
+  part def CandidateIdentityRecordingApplication {
     doc /*
      * Carries the identity recorder of phase 7, beside the software that
      * gives the commands and not inside it: an S-CORE application of its own,
@@ -405,7 +405,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port candidateRecordOut : CandidateRecordEventOut;
   }
 
-  part def SCORECameraInterface :> PhysicalAllocationElement {
+  part def SCORECameraInterface {
     doc /*
      * Carries the vehicle-ahead assessor of phase 7, together with the
      * perception and fusion: the camera input of the candidate's process, a
@@ -426,7 +426,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port imageOut : FrontCameraStreamOut;
   }
 
-  part def VisionPilotPerceptionAndFusion :> PhysicalAllocationElement {
+  part def VisionPilotPerceptionAndFusion {
     doc /*
      * Carries the vehicle-ahead assessor of phase 7: the upstream modules of
      * the candidate at the pin, unchanged, that turn the image into the
@@ -446,7 +446,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port assessmentOut : AssessmentResultOut;
   }
 
-  part def VisionPilotSafetyGuardianPlanner :> PhysicalAllocationElement {
+  part def VisionPilotSafetyGuardianPlanner {
     doc /*
      * Carries the warning requester and the driving commander of phase 7: the
      * planning module of the candidate's safety guardian at the pin,
@@ -474,7 +474,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port plannedWarningsOut : PlannedWarningsOut;
   }
 
-  part def SCOREVehicleInterface :> PhysicalAllocationElement {
+  part def SCOREVehicleInterface {
     doc /*
      * Carries the driving commander of phase 7, together with the planner:
      * the command output of the candidate's process, a module of the DE4SDV
@@ -499,7 +499,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port drivingCommandOut : DrivingCommandEventOut;
   }
 
-  part def SCOREWarningRequestPublisher :> PhysicalAllocationElement {
+  part def SCOREWarningRequestPublisher {
     doc /*
      * Carries the warning requester of phase 7, together with the planner:
      * the warning output of the candidate's process, a module of the DE4SDV
@@ -576,7 +576,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     connection plannedWarningsHandOff connect safetyGuardianPlanner.plannedWarningsOut to warningRequestPublisher.plannedWarningsIn;
   }
 
-  part def DriverAssistanceSoftwareRealization :> DriverAssistanceSystem {
+  #PhysicalSoftwareRealization part def DriverAssistanceSoftwareRealization :> DriverAssistanceSystem {
     doc /*
      * The driver-assistance system as phase 8 realizes it: the same system
      * as the context's candidateSystem, now two programs on the S-CORE host,

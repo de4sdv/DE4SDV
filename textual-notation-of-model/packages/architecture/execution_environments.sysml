@@ -1,7 +1,6 @@
 package DE4SDV_ExecutionEnvironments {
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;
   private import Views::*;
 
 
@@ -35,16 +34,13 @@ package DE4SDV_ExecutionEnvironments {
 
   part def ComputeNode;
   part def EngineeringComputeNode :> ComputeNode;
-  part def VehicleComputeNode :> ComputeNode, ComputeNodeAllocationElement {
+  part def VehicleComputeNode :> ComputeNode {
     doc /*
      * System 1 vehicle compute node (ECU or controller) that software may be
-     * assigned to in phase 8 through SoftwareToNodeAssignment (owner decision
-     * of 2026-11-29). Specializing ComputeNodeAllocationElement gives every
-     * vehicle compute node the kernel's phase 8 allocation-end base without
-     * claiming a board, operating system, software assignment, deployment,
-     * execution or qualification. EngineeringComputeNode stays outside this
-     * lineage so System 2 bench and build hosts are never mistaken for
-     * System 1 vehicle compute nodes.
+     * assigned to in phase 8 through SoftwareToNodeAssignment. This base
+     * claims no board, operating system, software assignment, deployment,
+     * execution, or qualification. EngineeringComputeNode stays outside this
+     * lineage so System 2 bench and build hosts stay separate.
      */
   }
 

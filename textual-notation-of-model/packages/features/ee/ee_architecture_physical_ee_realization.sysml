@@ -122,7 +122,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_EEArchitectureFraming::gapEEActuationEnd;
@@ -311,7 +311,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The nodes that carry the logical elements ─── */
 
-  part def EECentralComputerNetworkSide :> PhysicalAllocationElement {
+  part def EECentralComputerNetworkSide {
     doc /*
      * Carries the identity recorder and the command carrier of phase 7: the
      * network side of the central computer, the element of the vehicle
@@ -345,7 +345,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
   }
 
-  part def EEActuationZoneController :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationZoneController :> VehicleComputeNode {
     doc /*
      * Carries the command carrier of phase 7 on the route through a zone
      * controller: the zone controller of the actuation ECU's zone, a gateway
@@ -372,7 +372,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeBackboneIdentityOut : EENodeIdentityPacketOut;
   }
 
-  part def EEActuationECU :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationECU :> VehicleComputeNode {
     doc /*
      * Carries the actuation end of phase 7: the actuation ECU on the CAN FD
      * bus of its zone and at the end of the direct link, the last element
@@ -545,7 +545,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The vehicle network ─── */
 
-  part def EEVehicleNetworkPhysicalSystem {
+  #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {
     doc /*
      * The physical realization of the vehicle network in the vehicle: the
      * central computer with its network side, the Ethernet backbone, the two
@@ -577,7 +577,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     part eeOtherZoneCANFDBus : EEOtherZoneCANFDBus;
     part eeDirectCANFDLink : EEDirectCANFDLink;
     part eeActuationECU : EEActuationECU;
-    part eeActuatedVehicle : EEActuatedVehicle;
+    ref part eeActuatedVehicle : EEActuatedVehicle;
 
     // The route through a zone controller.
     connection eeBackbonePacketFromCentralComputer

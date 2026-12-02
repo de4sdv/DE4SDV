@@ -137,7 +137,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::AndroidHLOS;
   private import DE4SDV_SDVPlatformStack::AndroidSDVMiddleware;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
@@ -324,7 +324,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   /* ───────────── The software elements: four, for three logical elements ───────────── */
 
-  part def DisplayIdentityRecordingService :> PhysicalAllocationElement {
+  part def DisplayIdentityRecordingService {
     doc /*
      * Carries the identity recorder of phase 7, beside the software of the
      * scene drawing app and of the renderer and inside neither VM: a DE4SDV
@@ -351,7 +351,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part def SceneDrawingApplication :> PhysicalAllocationElement {
+  part def SceneDrawingApplication {
     doc /*
      * Carries the scene drawer of phase 7: a DE4SDV Android app in the IVI VM,
      * a build item, named here, not claimed. It subscribes to the topic of the
@@ -376,7 +376,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     port iviPlaneOut : DisplayPlaneOut;
   }
 
-  part def HighAvailabilityRenderer :> PhysicalAllocationElement {
+  part def HighAvailabilityRenderer {
     doc /*
      * Carries the presenter of phase 7, together with the composition of the
      * display: the high availability renderer of Android SDV's display safety
@@ -412,7 +412,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     port chimeOut : CollisionWarningChimeOut;
   }
 
-  part def DisplayPlaneComposition :> PhysicalAllocationElement {
+  part def DisplayPlaneComposition {
     doc /*
      * Carries the presenter of phase 7, together with the high availability
      * renderer: the composition of the one display on the central computer,
@@ -588,7 +588,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     bind displayFrameOut = planeComposition.displayFrameOut;
   }
 
-  part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
+  #PhysicalSoftwareRealization part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
     doc /*
      * The physical realization of the HMI display in the vehicle: the central
      * computer and its three VMs. Inside the display are the identity

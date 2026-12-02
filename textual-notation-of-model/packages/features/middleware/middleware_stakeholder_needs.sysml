@@ -56,7 +56,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Middleware selection must remain a product-line feature choice, not an application property.";
           }
 
-          requirement needMiddlewareAsFeature : ProductLineClassificationNeed {
+          requirement needMiddlewareAsFeature : StakeholderNeedCandidate {
             doc /* N-MW-003 draft System 1 need; derived requirements are owned by the PLE configuration increment INC-MW-009 rather than INC-MW-005. */
             subject productLine : SDVProductLine;
             stakeholder productLineEngineer : ProductLineEngineer;
@@ -97,7 +97,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> source = "Requirements QA gate review of the INC-MW-005 baseline";
             attribute :>> rationale = "Service-binding authentication needs a defined trust boundary to authenticate across; details deferred per GAP-MW-012.";
           }
-          requirement needTraceabilityToOperationalContext : EngineeringTraceabilityNeed {
+          requirement needTraceabilityToOperationalContext : StakeholderNeedCandidate {
             doc /* N-MW-006 draft System 2 need. */
             subject increment : NeedsRequirementsIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
@@ -107,7 +107,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Needs must trace to the operational scenarios that justify them.";
           }
 
-          requirement needExplicitEngineeringBoundary : EngineeringTraceabilityNeed {
+          requirement needExplicitEngineeringBoundary : StakeholderNeedCandidate {
             doc /* N-MW-007 draft System 2 need; satisfied by the increment framing and gap records rather than a derived requirement. */
             subject increment : NeedsRequirementsIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
@@ -117,7 +117,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Boundary, assumptions, and out-of-scope cases stay explicit while needs are derived.";
           }
 
-          requirement needVVPlanningAttachment : VerificationPlanningNeed {
+          requirement needVVPlanningAttachment : StakeholderNeedCandidate {
             doc /* N-MW-008 draft System 2 need; satisfied by the separate verification_planning attachment in the INC-MW-004 and INC-MW-005 artifacts rather than a derived requirement. */
             subject increment : NeedsRequirementsIncrement;
             stakeholder reviewer : OpenSourceReviewer;

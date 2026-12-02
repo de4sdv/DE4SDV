@@ -44,8 +44,8 @@
  *
  * Placement and software structure:
  *
- * - Four software elements (each a PhysicalAllocationElement) realize the
- *   three logical elements of phase 7: EENetworkIdentityRecorderService
+ * - Four software elements inside the #PhysicalSoftwareRealization root realize
+ *   the three logical elements of phase 7: EENetworkIdentityRecorderService
  *   carries eeIdentityRecorder; EENetworkGatewayService and
  *   EEZoneGatewayFirmware carry eeCommandCarrier; and
  *   EEActuationControlFirmware carries eeActuationEnd.
@@ -96,8 +96,9 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
+  private import DE4SDV_ExecutionEnvironments::VehicleExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
@@ -190,7 +191,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── Execution runtime and local node-level HAL layers (no allocation) ─── */
 
-  part def EEEmbeddedRuntimeLayer {
+  part def EEEmbeddedRuntimeLayer :> VehicleExecutionRuntime {
     doc /*
      * Abstract microcontroller embedded runtime and basic software layer for
      * the zone controller and the actuation ECU (RTOS scheduler, timer and
@@ -276,9 +277,9 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwActOutHalOut : EESwActuatorSetpointOut;
   }
 
-  /* ─── The four software elements (PhysicalAllocationElement) ─── */
+  /* ─── The four software elements ─── */
 
-  part def EENetworkIdentityRecorderService :> PhysicalAllocationElement {
+  part def EENetworkIdentityRecorderService {
     doc /*
      * Carries the identity recorder of phase 7 on the central computer: a
      * standalone DE4SDV Eclipse S-CORE service on the main-side OS, started
@@ -300,7 +301,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwRecReadyOut : EESwIdentityReadyOut;
   }
 
-  part def EENetworkGatewayService :> PhysicalAllocationElement {
+  part def EENetworkGatewayService {
     doc /*
      * Carries the command carrier of phase 7 on the central computer's
      * network side: a DE4SDV Eclipse S-CORE mw::com gateway participant on
@@ -322,7 +323,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwGwDirectTxOut : EECommandFrameOut;
   }
 
-  part def EEZoneGatewayFirmware :> PhysicalAllocationElement {
+  part def EEZoneGatewayFirmware {
     doc /*
      * Carries the command carrier of phase 7 on the actuation zone
      * controller: embedded gateway firmware running on EEEmbeddedRuntimeLayer
@@ -346,7 +347,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwZoneFwBackboneIdOut : EENodeIdentityPacketOut;
   }
 
-  part def EEActuationControlFirmware :> PhysicalAllocationElement {
+  part def EEActuationControlFirmware {
     doc /*
      * Carries the actuation end of phase 7 on the actuation ECU: embedded
      * actuation control firmware running on EEEmbeddedRuntimeLayer above
@@ -509,7 +510,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── The software realization composite system ─── */
 
-  part def EEVehicleNetworkSoftwareSystem :> EEVehicleNetworkSystem {
+  #PhysicalSoftwareRealization part def EEVehicleNetworkSoftwareSystem :> EEVehicleNetworkSystem {
     doc /*
      * The physical software realization of the vehicle network in the
      * vehicle, specializing EEVehicleNetworkSystem: the three node software
@@ -522,11 +523,11 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
      * software elements by SoftwareToNodeAssignment allocations. No part here
      * stands for an element of the bench.
      */
-    part eeScoreCommandContext : EEScoreCommandContext;
+    ref part eeScoreCommandContext : EEScoreCommandContext;
     part eeCentralSoftware : EECentralSoftwareStack;
     part eeZoneSoftware : EEZoneSoftwareStack;
     part eeActuationSoftware : EEActuationSoftwareStack;
-    part eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext;
+    ref part eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext;
 
     // Boundary ingress from the Eclipse S-CORE path (REQ-EE-002).
     connection eeSwScoreEventToCentral

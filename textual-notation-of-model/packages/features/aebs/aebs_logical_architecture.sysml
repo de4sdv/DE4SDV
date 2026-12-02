@@ -21,7 +21,7 @@
 package DE4SDV_AEBSLogicalArchitecture {
   private import DE4SDV_AEBSFunctionalArchitecture::Features::AEBS::FunctionalBehavior::*;
   private import SAF_Viewpoints::*;
-  private import DE4SDV_TraceVocabulary::*;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_Stakeholders::*;
   private import SysideViews::**;
   private import Views::*;
@@ -218,7 +218,7 @@ package DE4SDV_AEBSLogicalArchitecture {
    * Conceptual component definitions
    * ────────────────────────────────────────── */
 
-  part def StateAcquisitionAndNormalization :> LogicalAllocationElement {
+  part def StateAcquisitionAndNormalization {
     doc /*
      * Validates and normalizes vehicle-motion and target observations without
      * selecting a concrete sensor, service provider, or middleware.
@@ -230,20 +230,20 @@ package DE4SDV_AEBSLogicalArchitecture {
     port observationHealthOut : ObservationHealthOutput;
   }
 
-  part def EgoPathPrediction :> LogicalAllocationElement {
+  part def EgoPathPrediction {
     doc /* Produces a technology-neutral predicted ego path from normalized vehicle motion. */
     port vehicleMotionIn : VehicleMotionInput;
     port predictedEgoPathOut : PredictedEgoPathOutput;
   }
 
-  part def TargetProcessing :> LogicalAllocationElement {
+  part def TargetProcessing {
     doc /* Selects and characterizes targets relevant to the predicted ego path. */
     port targetStateIn : ForwardTargetInput;
     port predictedEgoPathIn : PredictedEgoPathInput;
     port relevantTargetStateOut : ForwardTargetOutput;
   }
 
-  part def CollisionRiskEvaluation :> LogicalAllocationElement {
+  part def CollisionRiskEvaluation {
     doc /*
      * Assesses forward collision risk from vehicle state, relevant target
      * state, predicted path, and explicitly open braking assumptions.
@@ -254,7 +254,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     port collisionRiskOut : CollisionRiskOutput;
   }
 
-  part def InterventionDecisionAndArbitration :> LogicalAllocationElement {
+  part def InterventionDecisionAndArbitration {
     doc /*
      * Decides emergency-intervention intent while considering intervention
      * eligibility/inhibition context, driver override, degradation, and other
@@ -272,7 +272,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     }
   }
 
-  part def DriverWarningManagement :> LogicalAllocationElement {
+  part def DriverWarningManagement {
     doc /* Produces a conceptual driver-warning request without prescribing HMI technology. */
     port collisionRiskIn : CollisionRiskInput;
     port driverWarningRequestOut : DriverWarningRequestOutput;
@@ -284,7 +284,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     }
   }
 
-  part def EmergencyInterventionCoordination :> LogicalAllocationElement {
+  part def EmergencyInterventionCoordination {
     doc /*
      * Issues and retains a conceptual emergency-intervention request only from an
      * affirmative arbitrated decision. Physical emergency supervision, command
@@ -304,7 +304,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     }
   }
 
-  part def HealthAndDegradationSupervision :> LogicalAllocationElement {
+  part def HealthAndDegradationSupervision {
     doc /*
      * Sole conceptual owner of valid, degraded, and unavailable AEBS operation;
      * reconciles input and subsystem health and requests failure indication.
@@ -321,7 +321,7 @@ package DE4SDV_AEBSLogicalArchitecture {
     }
   }
 
-  part def EvidenceRecording :> LogicalAllocationElement {
+  part def EvidenceRecording {
     doc /*
      * Observes risk, decision, degradation, warning, intervention, and failure
      * events and emits a conceptual evidence event. Storage technology, retention,
@@ -340,7 +340,7 @@ package DE4SDV_AEBSLogicalArchitecture {
    * Conceptual system composition and exchanges
    * ────────────────────────────────────────── */
 
-  part def VehicleTargetAEBSSystem :> LogicalAllocationElement {
+  #LogicalArchitecture part def VehicleTargetAEBSSystem {
     doc /*
      * Technology-neutral conceptual realization of the vehicle-target AEBS
      * functional baseline. Conceptual elements own responsibilities and exchange
@@ -359,15 +359,25 @@ package DE4SDV_AEBSLogicalArchitecture {
     port failureIndicationRequestOut : FailureIndicationOutput;
     port evidenceEventOut : AEBSEvidenceEventOutput;
 
-    part stateAcquisition : StateAcquisitionAndNormalization;
+    part stateAcquisition : StateAcquisitionAndNormalization {
+      perform functionalFlow.acquireState;
+    }
     part egoPathPrediction : EgoPathPrediction;
     part targetProcessing : TargetProcessing;
     part collisionRiskEvaluation : CollisionRiskEvaluation;
-    part interventionDecision : InterventionDecisionAndArbitration;
-    part warningManagement : DriverWarningManagement;
+    part interventionDecision : InterventionDecisionAndArbitration {
+      perform functionalFlow.evaluateOverride;
+    }
+    part warningManagement : DriverWarningManagement {
+      perform functionalFlow.requestWarning;
+    }
     part emergencyCoordination : EmergencyInterventionCoordination;
-    part healthSupervision : HealthAndDegradationSupervision;
-    part evidenceRecording : EvidenceRecording;
+    part healthSupervision : HealthAndDegradationSupervision {
+      perform functionalFlow.monitorFailure;
+    }
+    part evidenceRecording : EvidenceRecording {
+      perform functionalFlow.recordEvidence;
+    }
 
     exhibit state lifecycleStates {
       doc /*
@@ -438,48 +448,26 @@ package DE4SDV_AEBSLogicalArchitecture {
   part system : VehicleTargetAEBSSystem;
 
   /*
-   * Functional-to-conceptual responsibility allocation. One functional action may
-   * allocate to multiple conceptual elements when the conceptual decomposition makes
-   * previously combined responsibilities explicit.
+   * Preliminary 1:N coarse splits: one functional action allocates to multiple
+   * conceptual elements where conceptual decomposition splits a combined
+   * function. Single-owner functions use native perform above.
    */
-  allocation def FunctionalToSystemResponsibility;
-
-  allocation acquireStateAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.acquireState
-    to system.stateAcquisition;
-
-  allocation assessRiskPathAllocation : FunctionalToSystemResponsibility
+  allocation assessRiskPathAllocation
     allocate functionalFlow.assessRisk
     to system.egoPathPrediction;
-  allocation assessRiskTargetAllocation : FunctionalToSystemResponsibility
+  allocation assessRiskTargetAllocation
     allocate functionalFlow.assessRisk
     to system.targetProcessing;
-  allocation assessRiskEvaluationAllocation : FunctionalToSystemResponsibility
+  allocation assessRiskEvaluationAllocation
     allocate functionalFlow.assessRisk
     to system.collisionRiskEvaluation;
 
-  allocation requestWarningAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.requestWarning
-    to system.warningManagement;
-
-  allocation evaluateOverrideAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.evaluateOverride
-    to system.interventionDecision;
-
-  allocation requestBrakingDecisionAllocation : FunctionalToSystemResponsibility
+  allocation requestBrakingDecisionAllocation
     allocate functionalFlow.requestBraking
     to system.interventionDecision;
-  allocation requestBrakingCoordinationAllocation : FunctionalToSystemResponsibility
+  allocation requestBrakingCoordinationAllocation
     allocate functionalFlow.requestBraking
     to system.emergencyCoordination;
-
-  allocation monitorFailureAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.monitorFailure
-    to system.healthSupervision;
-
-  allocation recordEvidenceAllocation : FunctionalToSystemResponsibility
-    allocate functionalFlow.recordEvidence
-    to system.evidenceRecording;
 
   /* ──────────────────────────────────────────
    * Concerns and human-reviewable views

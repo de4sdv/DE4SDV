@@ -26,7 +26,7 @@
 
 package DE4SDV_AEBSPhysicalSoftwareRealization {
   private import DE4SDV_AEBSLogicalArchitecture::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_MethodContext::*;
@@ -165,7 +165,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      */
   }
 
-  part def AutowareAutonomousEmergencyBrakingNode :> PhysicalAllocationElement {
+  part def AutowareAutonomousEmergencyBrakingNode {
     doc /*
      * Concrete rclcpp node class AEB from include/autoware/
      * autonomous_emergency_braking/node.hpp and src/node.cpp.
@@ -294,7 +294,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      */
   }
 
-  part def VehicleTargetAEBSPhysicalSoftwareBoundary {
+  #PhysicalSoftwareRealization part def VehicleTargetAEBSPhysicalSoftwareBoundary {
     doc /*
      * INC-AEBS-007 physical software boundary. Only the Autoware source artifact
      * and AEB node are selected realizations. Runtime, HMI, emergency handling,
@@ -302,7 +302,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * required boundaries for later increments.
      */
 
-    part sourceArtifact : AutowareAEBSourceArtifact;
+    ref part sourceArtifact : AutowareAEBSourceArtifact;
     part aebNode : AutowareAutonomousEmergencyBrakingNode;
 
     // These are the public ports of the selected physical-software boundary.

@@ -39,7 +39,6 @@
 
 package DE4SDV_DriverAssistanceFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_DriverAssistanceFraming::driverWarningSequenceConcern;
   private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
@@ -156,7 +155,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   /* ─────────────────────────────── Functions ─────────────────────────────── */
 
-  action def IdentifyCandidate :> AllocatableFunction {
+  action def IdentifyCandidate {
     doc /*
      * Before the first driving command of each run, records the candidate
      * identity: the upstream revision, the difference between the source of
@@ -167,7 +166,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     out candidateRecord : CandidateIdentityRecord;
   }
 
-  action def AssessVehicleAhead :> AllocatableFunction {
+  action def AssessVehicleAhead {
     doc /*
      * Perceives from the front-camera image the lane of the vehicle and the
      * closest vehicle ahead in it, and estimates, with the speed of the
@@ -182,7 +181,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     out assessment : VehicleAheadAssessment;
   }
 
-  action def RequestCollisionWarning :> AllocatableFunction {
+  action def RequestCollisionWarning {
     doc /*
      * Starts the warning request at the boundary of the system when a
      * collision with a vehicle ahead becomes imminent, and starts none while
@@ -198,7 +197,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     out warningState : WarningRequestState;
   }
 
-  action def GiveDrivingCommand :> AllocatableFunction {
+  action def GiveDrivingCommand {
     doc /*
      * Gives the one driving command of the system, the steering and the
      * acceleration, from the assessment of the vehicle ahead and the speed of

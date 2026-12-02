@@ -29,10 +29,10 @@ package DE4SDV_MiddlewareRequirements {
         requirement def MiddlewareLifecycleCoordinationRequirement :> FunctionalRequirementCandidate;
         requirement def MiddlewareHealthMonitoringRequirement :> FunctionalRequirementCandidate;
         requirement def MiddlewareUpdateCoordinationRequirement :> FunctionalRequirementCandidate;
-        requirement def MiddlewareSafetyPathIsolationRequirement :> SafetyConstraintRequirementCandidate;
+        requirement def MiddlewareSafetyPathIsolationRequirement :> RequirementCandidate;
         requirement def MiddlewareServiceDiscoveryRequirement :> FunctionalRequirementCandidate;
-        requirement def MiddlewareBoundaryTraceabilityRequirement :> TraceabilityConstraintRequirementCandidate;
-        requirement def MiddlewareServiceAuthenticationRequirement :> SecurityConstraintRequirementCandidate;
+        requirement def MiddlewareBoundaryTraceabilityRequirement :> RequirementCandidate;
+        requirement def MiddlewareServiceAuthenticationRequirement :> RequirementCandidate;
 
         part incMW005 : NeedsRequirementsIncrement {
           doc /* INC-MW-005: middleware integration design-input requirements. */

@@ -19,7 +19,7 @@
 
 package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
   private import COVESA_VSS::**;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
+  private import DE4SDV_MiddlewareSCOREFraming::SCOREMiddlewareIntegrationLayer;
   private import DE4SDV_MiddlewareFunctionalArchitecture::Features::Middleware::FunctionalArchitecture::*;
   private import DE4SDV_MiddlewareSCOREOperationalContext::AEBSSignalFrame;
   private import DE4SDV_MiddlewareSCORENeedsRequirements::*;
@@ -40,7 +40,7 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
     in speedSample : Vehicle_Speed;
   }
 
-  action carryAEBSSignalFramesToHMI : AllocatableFunction {
+  action carryAEBSSignalFramesToHMI {
     doc /*
      * Carries the AEBS signal frames of the AEBS stack on the Linux host one
      * way to the HMI application in the AAOS SDV guest; it takes no input
@@ -48,6 +48,12 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
      */
     in aebsSignalFrame : AEBSSignalFrame;
     out deliveredFrame : AEBSSignalFrame;
+  }
+
+  part def SCOREMiddlewareFunctionalBoundary :> SCOREMiddlewareIntegrationLayer {
+    doc /* Functional boundary of the S-CORE middleware integration layer. */
+    perform translateReferenceSpeed;
+    perform carryAEBSSignalFramesToHMI;
   }
 
   /* Requirement-to-function allocations: the reference vehicle speed. */

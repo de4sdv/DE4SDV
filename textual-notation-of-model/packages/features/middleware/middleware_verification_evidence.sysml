@@ -144,7 +144,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
   }
 
   requirement def MiddlewareAcceptanceCriterion
-    :> EvidenceContractTraceabilityRequirementCandidate, AcceptanceCriterion;
+    :> RequirementCandidate;
 
   requirement acceptanceCriterion010SignalTranslation : MiddlewareAcceptanceCriterion {
     doc /* AC-MW-010-01; bounded verification of the selected Vehicle.Speed slice. */
@@ -631,13 +631,13 @@ package DE4SDV_MiddlewareVerificationEvidence {
    */
 
   requirement def MiddlewareClaim
-    :> EvidenceContractTraceabilityRequirementCandidate;
+    :> RequirementCandidate;
 
   requirement def MiddlewareAssuranceArgument
-    :> EvidenceContractTraceabilityRequirementCandidate;
+    :> RequirementCandidate;
 
   requirement def MiddlewareCounterClaim
-    :> EvidenceContractTraceabilityRequirementCandidate;
+    :> RequirementCandidate;
 
   requirement mw010ReferenceContractClaim : MiddlewareClaim {
     doc /*
