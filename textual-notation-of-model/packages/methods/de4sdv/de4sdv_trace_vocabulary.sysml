@@ -8,9 +8,9 @@
  * - hasValidationScenario: a stakeholder need has a planned validation
  *   scenario.
  * - hasRegulatorySource: a requirement has a controlled regulatory source.
- * - ComputeNodeAllocationElement and SoftwareToNodeAssignment: phase 8
- *   compute-node (ECU/controller) placement and software-to-node assignment
- *   vocabulary (structural assignment only, not deployment or execution).
+ * - SoftwareToNodeAssignment and architectural layer anchors: phase 7/8
+ *   structural discovery and phase 8 compute-node software assignment
+ *   vocabulary (structural placement only, not deployment or execution).
  *
  * The relation records declare each relationship's predicate, connection
  * definition, mechanism, strength, endpoint classes and inverse; the
@@ -24,6 +24,7 @@
  */
 package DE4SDV_TraceVocabulary {
   private import ScalarValues::*;
+  private import Parts::Part;
   private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
 
@@ -72,22 +73,10 @@ package DE4SDV_TraceVocabulary {
     doc /* Marks a phase 8 System 1 physical software realization root part. Software elements assigned to compute nodes live inside this root. */
   }
 
-  action def AllocatableFunction {
-    doc /* Functional responsibility identity for this versioned allocation profile. */
-  }
-  part def LogicalAllocationElement {
-    doc /* Technology-neutral logical responsibility grouping. */
-  }
-  part def PhysicalAllocationElement {
-    doc /* Concrete software, hardware or platform realization element; allocation is not deployment. */
-  }
-  part def ComputeNodeAllocationElement {
-    doc /* Hardware compute node (ECU or controller) that software may be assigned to in phase 8. Declared in an E/E realization package (PhysicalEERealization), never in a software realization (PhysicalSoftwareRealization). Typing alone asserts no software assignment, deployment, execution or compliance. */
-  }
   allocation def SoftwareToNodeAssignment {
-    end source : PhysicalAllocationElement;
-    end target : ComputeNodeAllocationElement;
-    doc /* Assigns a physical/software realization element (source) to a compute node (target) declared in an E/E realization. Distinct from importing the node, which only grants visibility to refer to it. Responsibility/placement structure only: no deployment, execution, runtime scheduling, safety isolation or compliance claim; deployedTo stays retired. */
+    end source : Part;
+    end target : Part;
+    doc /* Assigns a System 1 software part (source) to a VehicleComputeNode (target) inside an E/E realization. Structural placement only; no deployment, execution, or compliance claim. */
   }
   part def ValidationPlanningScenario :> Scenario {
     doc /* Stakeholder fitness-for-use validation planning only; not a native verification case, execution, result or acceptance. */
@@ -99,21 +88,6 @@ package DE4SDV_TraceVocabulary {
     attribute sourceLocation : String;
   }
 
-  connection def RequirementFunctionAssignment {
-    end source : RequirementCandidate;
-    end target : AllocatableFunction;
-    doc /* Profile end-pair carrier only. Executable allocatedTo facts require actual native AllocationUsage responsibility assignments. No redundant dependency is required. */
-  }
-  connection def FunctionLogicalAssignment {
-    end source : AllocatableFunction;
-    end target : LogicalAllocationElement;
-    doc /* Profile end-pair carrier only; actual native allocations supply the witness. */
-  }
-  connection def LogicalPhysicalAssignment {
-    end source : LogicalAllocationElement;
-    end target : PhysicalAllocationElement;
-    doc /* Responsibility assignment only, not deployment or observed operation. */
-  }
   connection def ValidationPlanningAssociation {
     end source : StakeholderNeedCandidate;
     end target : ValidationPlanningScenario;
@@ -125,16 +99,17 @@ package DE4SDV_TraceVocabulary {
     doc /* Source provenance only. Does not add a required satisfaction condition or establish applicability, correct interpretation, fulfillment, certification or homologation. Historical constrainedBy was provenance, never a native required constraint. */
   }
 
-  comment allocatedToVocabularyRole about RequirementFunctionAssignment, FunctionLogicalAssignment, LogicalPhysicalAssignment /* Successor
+  comment allocatedToVocabularyRole about ArchitectureLayerAnchor /* Successor
    * definition: one canonical allocatedTo predicate. A native AllocationUsage
-   * assigns responsibility from its source usage to its target usage for
-   * exactly one governed end pair: requirement to function, function to
-   * logical element, or logical element to physical element. Endpoint
-   * classes come from the validated kernel bindings of the endpoint lineage,
-   * never from usage or allocation names. Allocation proves no satisfaction,
-   * execution, deployment, fulfillment or transitivity; it is not a
-   * composed requirement-to-architecture realization. The superseded names
-   * are realizedBy and deployedTo, and the former Function-to-LogicalElement
+   * or phase 7 PerformActionUsage assigns responsibility for one governed end
+   * pair: requirement to function, function to logical element, or logical
+   * element to physical element. Functions are plain actions performed by the
+   * system of interest; logical and physical elements are plain composite
+   * parts beneath validated architectural layer anchors, never read from
+   * names. Allocation proves no satisfaction, execution, deployment,
+   * fulfillment or transitivity; it is not a composed
+   * requirement-to-architecture realization. The superseded names are
+   * realizedBy and deployedTo, and the former Function-to-LogicalElement
    * signature is the second end pair of this version. */
 
   comment hasValidationScenarioVocabularyRole about ValidationPlanningAssociation /* Successor
@@ -173,13 +148,13 @@ package DE4SDV_TraceVocabulary {
     attribute supersedes : String;
   }
   part version : TraceVocabularyVersionRecord {
-    attribute :>> version = "de4sdv.relationship-successor/v1";
-    attribute :>> supersedes = "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims";
+    attribute :>> version = "de4sdv.relationship-successor/v2";
+    attribute :>> supersedes = "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes";
   }
 
   part requirementAllocation : TraceRelationRecord {
     attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "RequirementFunctionAssignment";
+    attribute :>> carrier = "";
     attribute :>> mechanism = "native-allocation";
     attribute :>> strength = "allocation";
     attribute :>> sourceClass = "Requirement";
@@ -190,7 +165,7 @@ package DE4SDV_TraceVocabulary {
   }
   part functionAllocation : TraceRelationRecord {
     attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "FunctionLogicalAssignment";
+    attribute :>> carrier = "";
     attribute :>> mechanism = "native-allocation";
     attribute :>> strength = "allocation";
     attribute :>> sourceClass = "Function";
@@ -201,7 +176,7 @@ package DE4SDV_TraceVocabulary {
   }
   part physicalAllocation : TraceRelationRecord {
     attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "LogicalPhysicalAssignment";
+    attribute :>> carrier = "";
     attribute :>> mechanism = "native-allocation";
     attribute :>> strength = "allocation";
     attribute :>> sourceClass = "LogicalElement";

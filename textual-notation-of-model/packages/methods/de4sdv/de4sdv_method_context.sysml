@@ -162,16 +162,6 @@ package DE4SDV_MethodContext {
     doc /* Open innovation ecosystem that governs, evolves, reviews, and improves DE4SDV. */
   }
 
-  part def MethodStackElement {
-    doc /* Method/tooling layer participating in a DE4SDV increment. */
-  }
-
-  part def SAFViewpointSelection :> MethodStackElement;
-  part def SYSMODMethodFlow :> MethodStackElement;
-  part def DE4SDVOntologyKernel :> MethodStackElement;
-  part def SysMLv2ModelExpression :> MethodStackElement;
-  part def VSSCandidateSignalCatalog :> MethodStackElement;
-
   part def OperationalScopeBoundary {
     doc /* Boundary separating in-scope and out-of-scope content for an increment. */
   }
@@ -195,29 +185,6 @@ package DE4SDV_MethodContext {
     doc /* Stakeholder-expressed problem-space intent, before conversion into design-input requirements. Inherits the NRM Chapter 15 attribute set adopted via ADR 0009. */
   }
 
-  requirement def ProductLineCommonCapabilityNeed :> StakeholderNeedCandidate {
-    doc /* Need for a common product-line capability required across member products. */
-  }
-  requirement def EngineeringTraceabilityNeed :> StakeholderNeedCandidate {
-    doc /* Need for engineering traceability, boundary visibility, and controlled scope. */
-  }
-
-  requirement def ProductLineClassificationNeed :> StakeholderNeedCandidate {
-    doc /* Need for explicit feature/common-capability classification and variation modeling. */
-  }
-
-  requirement def RegulatoryVisibilityNeed :> StakeholderNeedCandidate {
-    doc /* Need for visible regulatory assumptions without compliance claims. */
-  }
-
-  requirement def VerificationPlanningNeed :> StakeholderNeedCandidate {
-    doc /* Need for separate controlled V&V planning attachments. */
-  }
-
-  requirement def ProductSafetyAvailabilityNeed :> StakeholderNeedCandidate {
-    doc /* Need for bounded degradation and availability indication. */
-  }
-
   requirement def RequirementCandidate :> SYSMODRequirementBase, RequirementsManagementAttributeBase {
     private doc ontologyDefinition /* A verifiable design input obligation or constraint derived from needs, standards, or
      * architecture decisions. The kernel models requirement candidates on the SYSMOD
@@ -235,22 +202,6 @@ package DE4SDV_MethodContext {
 
   requirement def FunctionalRequirementCandidate :> RequirementCandidate {
     doc /* Candidate requirement for functional behavior. */
-  }
-
-  requirement def SafetyConstraintRequirementCandidate :> RequirementCandidate {
-    doc /* Candidate requirement for safety constraints and non-activation. */
-  }
-
-  requirement def SecurityConstraintRequirementCandidate :> RequirementCandidate {
-    doc /* Candidate requirement for security and trust-boundary constraints. */
-  }
-
-  requirement def ProductLineConstraintRequirementCandidate :> RequirementCandidate {
-    doc /* Candidate requirement for product-line classification and variability constraints. */
-  }
-
-  requirement def TraceabilityConstraintRequirementCandidate :> RequirementCandidate {
-    doc /* Candidate requirement for traceability and V&V planning constraints. */
   }
 
   comment hasAcceptanceCriterionVocabularyRole about AcceptanceCriterion /* The criterion
@@ -303,10 +254,6 @@ package DE4SDV_MethodContext {
    * evidence adequacy or acceptance. Vocabulary only at this revision; the
    * runtime predicate keeps its existing dependency mapping until a reviewed
    * consumer change adopts this discriminator. */
-
-  requirement def EvidenceContractTraceabilityRequirementCandidate :> RequirementCandidate {
-    doc /* Candidate requirement for evidence-contract traceability to controlled boundaries. */
-  }
 
   requirement def RegulatoryConstraintCandidate :> RequirementsManagementAttributeBase {
     private doc ontologyDefinition /* A constraint or reference derived from a standard, regulation, or homologation-

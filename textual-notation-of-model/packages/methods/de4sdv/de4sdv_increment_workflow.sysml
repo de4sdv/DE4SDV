@@ -34,10 +34,6 @@ package DE4SDV_IncrementWorkflow {
   private import DE4SDV_MethodContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ProductLine::ProductLineCharacteristic;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
-  private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
 
@@ -429,153 +425,115 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def DefineFunctionalArchitecture :> IncrementStep {
-    doc /* What functions, flows, states, and interfaces are needed? Rules: the
-         * increment has at least one function, and each functional requirement of
-         * the increment is allocated to at least one function by a native allocation
-         * (allocatedTo); plain dependencies do not count. Advisory: each requirement
-         * of the increment, functional or not, is allocated to a function or named as
-         * relevant by an architecture element (hasRelevantArchitecture); one that is
-         * neither is reported with what else holds it, an allocation that does not
-         * count or its verification; each function carries a requirement. The
-         * increment's functions are the AllocatableFunction usages its packages own
-         * at any depth and the functions its own allocations name. An allocation
-         * assigns responsibility only; flows, states and interfaces are not checked. */
+    doc /* What functions, flows, states, and interfaces are needed? The increment has
+         * at least one function. Each functional requirement allocates to at least
+         * one function by a native allocation (`allocatedTo`). Plain dependencies do
+         * not count. Advisory: each requirement is allocated to a function or named
+         * as relevant by an architecture element. Advisory: each function carries a
+         * requirement. The increment's functions are the leaf actions performed by
+         * the system of interest and the actions its own allocations name. An
+         * allocation assigns responsibility only. */
     attribute :>> phase = MethodPhase::phase6_functionalArchitecture;
     in requirement requirements[0..*] : RequirementCandidate;
     in requirement functionalRequirements[0..*] : FunctionalRequirementCandidate;
-    out action functions[1..*] : AllocatableFunction;
+    out action functions[1..*];
 
     metadata functionalRequirementAllocatedToFunction : MethodCheck about functionalRequirements {
-      doc /* Each functional requirement of the increment is allocated to at least one function; a responsibility assignment only, no satisfaction, realization or verification claim. */
+      doc /* Each functional requirement of the increment allocates to at least one function. Responsibility assignment only; no satisfaction, realization, or verification claim. */
       :>> check = "allocatedTo";
     }
     metadata incrementHasFunction : MethodCheck about functions {
-      doc /* The increment has at least one function; the count is the rule, no completeness or necessity claim. */
+      doc /* The increment has at least one function. The count is the rule; no completeness or necessity claim. */
       :>> check = "populationMember";
     }
     metadata requirementCarriedByArchitecture : MethodCheck about requirements {
-      doc /* Advisory: each requirement of the increment, functional or not, is allocated to a function or named as relevant by an architecture element (hasRelevantArchitecture); one that is neither is reported with what else holds it: an allocation that grounds in no end pair, its verification alone, or no verification case yet. No satisfaction claim. */
+      doc /* Advisory: each requirement allocates to a function or has a relevant architecture dependency. Uncarried requirements report what else holds them. No satisfaction claim. */
       :>> check = "carriedByArchitecture";
       :>> advisory = true;
     }
     metadata functionCarriesRequirement : MethodCheck about functions {
-      doc /* Advisory: each function of the increment receives an allocation from a requirement; no necessity or completeness claim. */
+      doc /* Advisory: each function of the increment receives an allocation from a requirement. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
       :>> advisory = true;
     }
   }
 
   action def DefineLogicalArchitecture :> IncrementStep {
-    doc /* What technology-independent logical elements realize the functions? Rules:
-         * each function of the increment is allocated to at least one logical element
-         * (allocatedTo). The increment's logical elements are the
-         * LogicalAllocationElement usages its packages own at any depth and the ones
-         * its own allocations name. Advisory: each logical element carries a function.
-         * Exchanges and interfaces are not checked. */
+    doc /* What technology-independent logical elements realize the functions? Each
+         * function of the increment maps to at least one logical element through
+         * native `perform` or untyped `allocate`. Logical elements are the leaf
+         * composite parts under a `#LogicalArchitecture` root and the targets of
+         * in-scope allocations. Advisory: each logical element carries a function. */
     attribute :>> phase = MethodPhase::phase7_logicalArchitecture;
-    in action functions[1..*] : AllocatableFunction;
-    out part logicalElements[1..*] : LogicalAllocationElement;
+    in action functions[1..*];
+    out part logicalElements[1..*];
 
     metadata functionAllocatedToLogicalElement : MethodCheck about functions {
-      doc /* Each function of the increment is allocated to at least one logical element; a responsibility assignment only, no realization or transitivity claim. */
+      doc /* Each function of the increment maps to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
       :>> check = "allocatedTo";
     }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
-      doc /* Advisory: each logical element of the increment receives an allocation from a function; no necessity or completeness claim. */
+      doc /* Advisory: each logical element of the increment receives a function through `perform` or `allocate`. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
       :>> advisory = true;
     }
   }
 
   action def DefinePhysicalRealization :> IncrementStep {
-    doc /* What software, hardware, deployment, or tool elements realize the system
-         * design? Phase 8 has two kinds of realization package. The software
-         * realization, a package whose name ends in PhysicalSoftwareRealization, holds
-         * the software, the platforms it runs on (operating systems, hypervisors,
-         * virtual machines, bench hosts) and its deployment. The E/E realization, a
-         * package whose name ends in PhysicalEERealization, holds the vehicle's
-         * electrical/electronic topology: ECUs and controllers as network nodes, buses
-         * and links, the frames on them, connectors and I/O. The physical/software
-         * realization is phase 8 with both kinds. An ECU or controller that software
-         * runs on is declared in the E/E realization; the software realization imports
-         * it and does not declare it again. An import lets the software realization
-         * refer to the ECU. It does not assign software to the ECU: assigning a
-         * physical/software realization element to a compute node uses a typed
-         * SoftwareToNodeAssignment allocation (source PhysicalAllocationElement to
-         * target ComputeNodeAllocationElement), which records responsibility/placement
-         * structure only and claims no deployment, execution or runtime behavior
-         * (deployedTo stays retired). The allocation checks of phase 8 read physical
-         * elements from both kinds alike, by their type in the packages the charter
-         * names and among the targets of the increment's own allocations. The
-         * compute-node checks read ComputeNodeAllocationElement declarations at any
-         * depth in the charter's packages and among the targets of the increment's own
-         * SoftwareToNodeAssignment allocations (owner decision of 2026-11-28): each
-         * compute node is declared in a package whose name ends in
-         * PhysicalEERealization (never in PhysicalSoftwareRealization) and is declared
-         * once (both blocking); each SoftwareToNodeAssignment has a
-         * PhysicalAllocationElement source and a ComputeNodeAllocationElement target
-         * declared in a PhysicalEERealization package (blocking); advisory, each
-         * compute node reports whether a SoftwareToNodeAssignment assigns software to
-         * it or whether software realizations only import it to refer to it. Phase 8
-         * packages merged before this rule keep their names and their content. An
-         * increment with no E/E topology has only a software realization. No kind
-         * exists for mechanical elements until an increment has them inside its
-         * boundary. Rules: each logical element of the increment is allocated to at
-         * least one physical element (allocatedTo). The increment's physical elements
-         * are the PhysicalAllocationElement usages its packages own at any depth and
-         * the ones its own allocations name. Advisory: each physical element carries a
-         * logical element. Advisory, the system-to-software signal-mapping control: a
-         * physical element that realizes a logical element and has a port with a
-         * directed feature, of its own, of its definition, of a feature it narrows or
-         * of a connected port, is a crossing, and each logical element it realizes has
-         * a SystemToSoftwareSignalMappingCandidate allocation, owned by a package of
-         * the increment, to a physical element of the increment that realizes it or a
-         * port of one, whose LogicalToSoftwareSignalMappingRecords each state a
-         * disposition, an owner and a next action, and when notApplicable why; each
-         * record of a signal mapping states the semantic source, or the item at its
-         * port is VSS-typed. An allocation is no deployment, execution or runtime
-         * claim, and a mapping no runtime-interoperability claim; the
-         * realization-readiness control stays with review. */
+    doc /* What software, hardware, deployment, or tool elements realize the system design?
+         * Phase 8 has two kinds of realization package.
+         * Software realizations anchor System 1 roots with #PhysicalSoftwareRealization.
+         * E/E realizations anchor System 1 roots with #PhysicalEERealization.
+         * System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.
+         * Each vehicle compute node specializes VehicleComputeNode and composes inside an anchored #PhysicalEERealization root once.
+         * Software realizations import the compute node to reference it and never declare it again.
+         * Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E VehicleComputeNode.
+         * SoftwareToNodeAssignment records structural placement only and claims no deployment, execution, or runtime behavior (deployedTo stays retired).
+         * Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.
+         * Compute-node checks require each VehicleComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.
+         * Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.
+         * An increment without E/E topology declares only a #PhysicalSoftwareRealization root.
+         * No kind exists for mechanical elements until an increment has them inside its boundary. */
     attribute :>> phase = MethodPhase::phase8_physicalRealization;
-    in part logicalElements[1..*] : LogicalAllocationElement;
-    out part physicalElements[1..*] : PhysicalAllocationElement;
+    in part logicalElements[1..*];
+    out part physicalElements[1..*];
     out allocation signalMappings[0..*] : SystemToSoftwareSignalMappingCandidate;
-    out part computeNodes[0..*] : ComputeNodeAllocationElement;
+    out part computeNodes[0..*];
     out allocation nodeAssignments[0..*] : SoftwareToNodeAssignment;
 
     metadata logicalElementAllocatedToPhysicalElement : MethodCheck about logicalElements {
-      doc /* Each logical element of the increment is allocated to at least one physical element; a responsibility assignment only, no deployment, execution or runtime claim. */
+      doc /* Each logical element allocates to at least one physical element. Responsibility assignment only; no deployment, execution, or runtime claim. */
       :>> check = "allocatedTo";
     }
-    metadata physicalElementCarriesLogicalElement : MethodCheck about physicalElements {
-      doc /* Advisory: each physical element of the increment receives an allocation from a logical element; no necessity or completeness claim. */
-      :>> check = "receivesAllocation";
+    metadata physicalPartEarnsItsPlace : MethodCheck about physicalElements {
+      doc /* Advisory: each System 1 physical part receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to System 1 peers, or traces to a requirement. */
+      :>> check = "physicalPartNonOrphan";
       :>> advisory = true;
     }
     metadata crossingHasSignalMapping : MethodCheck about physicalElements {
-      doc /* Advisory: each crossing has a system-to-software signal mapping whose record states a disposition, an owner and a next action; a control record, no runtime-interoperability claim. */
+      doc /* Advisory: each crossing has a system-to-software signal mapping with disposition, owner, and next action. Control record only; no runtime-interoperability claim. */
       :>> check = "signalMappingRecorded";
       :>> advisory = true;
     }
     metadata signalMappingNamesSemanticSource : MethodCheck about signalMappings {
-      doc /* Advisory: each record of a signal mapping states the semantic source, or the item at the mapping's port is typed by a VSS signal (COVESA VSS or the DE4SDV extensions); no claim that the item is or is not a vehicle signal. */
+      doc /* Advisory: each signal mapping states its semantic source or carries a VSS-typed signal at its port. No vehicle-signal claim. */
       :>> check = "semanticSourceNamed";
       :>> advisory = true;
     }
     metadata computeNodeDeclaredInEERealization : MethodCheck about computeNodes {
-      doc /* Each compute node is declared in an E/E realization package (whose name ends in PhysicalEERealization), never in a software realization; structural placement only, no deployment or runtime claim. */
+      doc /* Each compute node composes inside a `#PhysicalEERealization` root and never inside `#PhysicalSoftwareRealization`. Structural placement only; no deployment claim. */
       :>> check = "computeNodeDeclaredInEERealization";
     }
     metadata computeNodeDeclaredOnce : MethodCheck about computeNodes {
-      doc /* Each compute node is declared once; a second declaration of the same node is refused; structural uniqueness only, no completeness claim. */
+      doc /* Each compute node is declared once. A second declaration of the same node fails. Structural uniqueness only; no completeness claim. */
       :>> check = "computeNodeDeclaredOnce";
     }
     metadata softwareToNodeAssignmentValid : MethodCheck about nodeAssignments {
-      doc /* Each SoftwareToNodeAssignment assigns a PhysicalAllocationElement (source) to a ComputeNodeAllocationElement (target) declared in a PhysicalEERealization package; placement structure only, no deployment, execution or runtime claim. */
+      doc /* Each `SoftwareToNodeAssignment` assigns a `#PhysicalSoftwareRealization` part to a `VehicleComputeNode` inside `#PhysicalEERealization`. Placement structure only; no deployment claim. */
       :>> check = "softwareToNodeAssignmentValid";
     }
     metadata computeNodeHasSoftwareAssignment : MethodCheck about computeNodes {
-      doc /* Advisory: each compute node reports whether a SoftwareToNodeAssignment assigns a physical/software element to it or whether software realizations only import it to refer to it; an import grants visibility only and is not software assignment. */
+      doc /* Advisory: each compute node reports whether `SoftwareToNodeAssignment` assigns software to it or whether software realizations only import it. */
       :>> check = "computeNodeSoftwareAssignment";
       :>> advisory = true;
     }

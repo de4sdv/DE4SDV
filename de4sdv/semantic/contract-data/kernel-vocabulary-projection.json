@@ -6,14 +6,12 @@
     "admission": "kernel-vocabulary admission (kernel-vocabulary-admission.yaml)",
     "admitted": [
       "AcceptanceCriterion",
-      "AllocatableFunction",
       "ArchitectureDecisionRecord",
       "ArchitectureElement",
       "ArchitectureLayerAnchor",
       "AssuranceClaim",
       "Baseline",
       "CommonCapability",
-      "ComputeNodeAllocationElement",
       "ConfiguredProduct",
       "DerivationRule",
       "DerivedVariation",
@@ -29,11 +27,9 @@
       "IncrementTraceObligations",
       "Interface",
       "LifecycleDisposition",
-      "LogicalAllocationElement",
       "LogicalArchitecture",
       "LogicalElement",
       "MethodEvaluationScope",
-      "PhysicalAllocationElement",
       "PhysicalEERealization",
       "PhysicalElement",
       "PhysicalRealization",
@@ -149,39 +145,6 @@
         },
         "ontology_relations": {
           "sub_class_of": null,
-          "disjoint_with": []
-        },
-        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "AllocatableFunction",
-      "semantic_kind": "class",
-      "admission_class": "definition",
-      "register_wave": null,
-      "accounting": "unregistered",
-      "boundary": "none",
-      "definition": {
-        "documentation": "Functional responsibility identity for this versioned allocation profile.",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "action def AllocatableFunction",
-          "form": "owned-doc",
-          "documentation_name": null,
-          "documentation_index": 0
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "action def AllocatableFunction"
-        },
-        "ontology_relations": {
-          "sub_class_of": "Function",
           "disjoint_with": []
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
@@ -379,39 +342,6 @@
           ]
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "ComputeNodeAllocationElement",
-      "semantic_kind": "class",
-      "admission_class": "definition",
-      "register_wave": null,
-      "accounting": "method-admitted",
-      "boundary": "none",
-      "definition": {
-        "documentation": "Hardware compute node (ECU or controller) that software may be assigned to in phase 8. Declared in an E/E realization package (PhysicalEERealization), never in a software realization (PhysicalSoftwareRealization). Typing alone asserts no software assignment, deployment, execution or compliance.",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "part def ComputeNodeAllocationElement",
-          "form": "owned-doc",
-          "documentation_name": null,
-          "documentation_index": 0
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "part def ComputeNodeAllocationElement"
-        },
-        "ontology_relations": {
-          "sub_class_of": null,
-          "disjoint_with": []
-        },
-        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
       },
       "support": "vocabulary-only",
       "traversal": false,
@@ -903,39 +833,6 @@
       "api_identity": "unclaimed"
     },
     {
-      "identity": "LogicalAllocationElement",
-      "semantic_kind": "class",
-      "admission_class": "definition",
-      "register_wave": null,
-      "accounting": "unregistered",
-      "boundary": "none",
-      "definition": {
-        "documentation": "Technology-neutral logical responsibility grouping.",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "part def LogicalAllocationElement",
-          "form": "owned-doc",
-          "documentation_name": null,
-          "documentation_index": 0
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "part def LogicalAllocationElement"
-        },
-        "ontology_relations": {
-          "sub_class_of": "LogicalElement",
-          "disjoint_with": []
-        },
-        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
       "identity": "LogicalArchitecture",
       "semantic_kind": "class",
       "admission_class": "definition",
@@ -1006,7 +903,7 @@
       "accounting": "retained",
       "boundary": "none",
       "definition": {
-        "documentation": "An evaluation scope binding increment identity, eligible subject types, and explicit exclusions. Contribution set and evaluation scope are distinct sets; membership in evaluation scope is a reviewed scope decision, not an inferred impact claim.",
+        "documentation": "An evaluation scope binding increment identity and eligible subject types. Contribution set and evaluation scope are distinct sets; membership is a reviewed scope decision, not an inferred impact claim.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
           "owner": "part def MethodEvaluationScope",
@@ -1023,39 +920,6 @@
         },
         "ontology_relations": {
           "sub_class_of": null,
-          "disjoint_with": []
-        },
-        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "PhysicalAllocationElement",
-      "semantic_kind": "class",
-      "admission_class": "definition",
-      "register_wave": null,
-      "accounting": "unregistered",
-      "boundary": "none",
-      "definition": {
-        "documentation": "Concrete software, hardware or platform realization element; allocation is not deployment.",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "owner": "part def PhysicalAllocationElement",
-          "form": "owned-doc",
-          "documentation_name": null,
-          "documentation_index": 0
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-          "declaration": "part def PhysicalAllocationElement"
-        },
-        "ontology_relations": {
-          "sub_class_of": "PhysicalElement",
           "disjoint_with": []
         },
         "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; authored-ontology parity proven before its deletion: https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/closure/contract-equivalence.json"
@@ -1363,7 +1227,7 @@
       "accounting": "method-admitted",
       "boundary": "none",
       "definition": {
-        "documentation": "Assigns a physical/software realization element (source) to a compute node (target) declared in an E/E realization. Distinct from importing the node, which only grants visibility to refer to it. Responsibility/placement structure only: no deployment, execution, runtime scheduling, safety isolation or compliance claim; deployedTo stays retired.",
+        "documentation": "Assigns a System 1 software part (source) to a VehicleComputeNode (target) inside an E/E realization. Structural placement only; no deployment, execution, or compliance claim.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
           "owner": "allocation def SoftwareToNodeAssignment",
@@ -1588,41 +1452,26 @@
       "accounting": "retained",
       "boundary": "none",
       "definition": {
-        "documentation": "Successor definition: one canonical allocatedTo predicate. A native AllocationUsage assigns responsibility from its source usage to its target usage for exactly one governed end pair: requirement to function, function to logical element, or logical element to physical element. Endpoint classes come from the validated kernel bindings of the endpoint lineage, never from usage or allocation names. Allocation proves no satisfaction, execution, deployment, fulfillment or transitivity; it is not a composed requirement-to-architecture realization. The superseded names are realizedBy and deployedTo, and the former Function-to-LogicalElement signature is the second end pair of this version.",
+        "documentation": "Successor definition: one canonical allocatedTo predicate. A native AllocationUsage or phase 7 PerformActionUsage assigns responsibility for one governed end pair: requirement to function, function to logical element, or logical element to physical element. Functions are plain actions performed by the system of interest; logical and physical elements are plain composite parts beneath validated architectural layer anchors, never read from names. Allocation proves no satisfaction, execution, deployment, fulfillment or transitivity; it is not a composed requirement-to-architecture realization. The superseded names are realizedBy and deployedTo, and the former Function-to-LogicalElement signature is the second end pair of this version.",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
           "owner": "package DE4SDV_TraceVocabulary",
           "form": "vocabulary-role",
           "comment_name": "allocatedToVocabularyRole",
           "about": [
-            "RequirementFunctionAssignment",
-            "FunctionLogicalAssignment",
-            "LogicalPhysicalAssignment"
+            "ArchitectureLayerAnchor"
           ],
           "about_imports": {}
         },
         "documentation_observation": "model-owned-vocabulary-role"
       },
       "successor": {
-        "contract": "de4sdv.relationship-successor/v1",
-        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims",
+        "contract": "de4sdv.relationship-successor/v2",
+        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes",
         "end_pairs": [
           {
             "record": "requirementAllocation",
-            "carrier": {
-              "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-              "declaration": "connection def RequirementFunctionAssignment",
-              "ends": [
-                {
-                  "name": "source",
-                  "type": "RequirementCandidate"
-                },
-                {
-                  "name": "target",
-                  "type": "AllocatableFunction"
-                }
-              ]
-            },
+            "carrier": null,
             "mechanism": "native-allocation",
             "semantic_strength": "allocation",
             "source_class": "Requirement",
@@ -1633,20 +1482,7 @@
           },
           {
             "record": "functionAllocation",
-            "carrier": {
-              "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-              "declaration": "connection def FunctionLogicalAssignment",
-              "ends": [
-                {
-                  "name": "source",
-                  "type": "AllocatableFunction"
-                },
-                {
-                  "name": "target",
-                  "type": "LogicalAllocationElement"
-                }
-              ]
-            },
+            "carrier": null,
             "mechanism": "native-allocation",
             "semantic_strength": "allocation",
             "source_class": "Function",
@@ -1657,20 +1493,7 @@
           },
           {
             "record": "physicalAllocation",
-            "carrier": {
-              "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-              "declaration": "connection def LogicalPhysicalAssignment",
-              "ends": [
-                {
-                  "name": "source",
-                  "type": "LogicalAllocationElement"
-                },
-                {
-                  "name": "target",
-                  "type": "PhysicalAllocationElement"
-                }
-              ]
-            },
+            "carrier": null,
             "mechanism": "native-allocation",
             "semantic_strength": "allocation",
             "source_class": "LogicalElement",
@@ -1867,7 +1690,7 @@
       "retired": {
         "successor": "allocatedTo",
         "successor_navigation": "allocatedTo",
-        "successor_carrier": "LogicalPhysicalAssignment",
+        "successor_record": "physicalAllocation",
         "direction": "forward",
         "refusal": "retired; use allocatedTo",
         "retirement_record": "oldDeployment",
@@ -2007,8 +1830,8 @@
         "documentation_observation": "model-owned-vocabulary-role"
       },
       "successor": {
-        "contract": "de4sdv.relationship-successor/v1",
-        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims",
+        "contract": "de4sdv.relationship-successor/v2",
+        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes",
         "end_pairs": [
           {
             "record": "regulatoryProvenance",
@@ -2142,8 +1965,8 @@
         "documentation_observation": "model-owned-vocabulary-role"
       },
       "successor": {
-        "contract": "de4sdv.relationship-successor/v1",
-        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims",
+        "contract": "de4sdv.relationship-successor/v2",
+        "version_supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes",
         "end_pairs": [
           {
             "record": "validationPlanning",
@@ -2243,7 +2066,7 @@
       "retired": {
         "successor": "allocatedTo",
         "successor_navigation": "allocatedTo",
-        "successor_carrier": "RequirementFunctionAssignment",
+        "successor_record": "requirementAllocation",
         "direction": "forward",
         "refusal": "retired; use allocatedTo",
         "retirement_record": "oldRealization",

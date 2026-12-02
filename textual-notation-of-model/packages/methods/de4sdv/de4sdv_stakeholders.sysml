@@ -24,30 +24,11 @@
  */
 
 package DE4SDV_Stakeholders {
-  enum def PriorityKind :> ScalarValues::Real {
-    none = 0.0;
-    low = 0.25;
-    medium = 0.5;
-    high = 0.75;
-    critical = 1.0;
-  }
-
-  enum def StakeholderCategoryKind {
-    Expert;
-    RequirementOwner;
-    User;
-    Other;
-  }
-
   part def Stakeholder {
     private doc ontologyDefinition /* A role, person, organization, or community with concerns about the system or
      * increment. */
     doc /* Reusable role of a party participating in or affected by engineering.
          * Not one identified individual or a grant of acceptance authority. */
-    attribute risk : PriorityKind;
-    attribute effort : PriorityKind;
-    attribute contact : ScalarValues::String;
-    attribute categories[*] : StakeholderCategoryKind;
   }
 
   // ─── DE4SDV-originated roles ───

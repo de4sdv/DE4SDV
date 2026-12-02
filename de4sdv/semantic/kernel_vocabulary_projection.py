@@ -93,7 +93,7 @@ EXTERNAL_REFERENCE_PROFILE_PATH = "de4sdv/semantic/contract-data/external-refere
 ADMISSION_SCHEMA = "de4sdv.o4-definition-admission-batch2/v1"
 PROJECTION_SCHEMA = "de4sdv.o4-definition-batch2-projection/v1"
 PROFILE_SCHEMA = "de4sdv.o4-definition-batch2-profile/v1"
-SUCCESSOR_CONTRACT = "de4sdv.relationship-successor/v1"
+SUCCESSOR_CONTRACT = "de4sdv.relationship-successor/v2"
 
 WARNING = (
     "no traversal proof, no API element identity, no authority retirement; the "
@@ -677,10 +677,13 @@ def _validate_row(row: Any) -> str:
                  f"{identity}: successor.records must list unique record usage names")
     if has["retired"]:
         retired = row["retired"]
-        _require(isinstance(retired, dict) and set(retired) == {"successor", "successor_carrier", "direction"}
-                 and _IDENT.match(str(retired["successor"])) and _IDENT.match(str(retired["successor_carrier"]))
+        _require(isinstance(retired, dict)
+                 and set(retired) in ({"successor", "successor_carrier", "direction"},
+                                      {"successor", "successor_record", "direction"})
+                 and _IDENT.match(str(retired["successor"]))
+                 and _IDENT.match(str(retired.get("successor_carrier") or retired.get("successor_record") or ""))
                  and retired["direction"] in ("forward", "inverse"),
-                 f"{identity}: retired carries successor, successor_carrier and direction")
+                 f"{identity}: retired carries successor, successor_carrier or successor_record, and direction")
     if row["boundary"] == "ple-no-configurator-authority":
         _require(admission in ("definition", "relationship-vocabulary"),
                  f"{identity}: PLE configuration rows stay vocabulary-only")
@@ -826,12 +829,16 @@ def _representation(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def _end_pair(model: _Model, record_name: str, record: dict[str, str]) -> dict[str, Any]:
-    source = model.source(SUCCESSOR_FILE)
-    carrier = f"connection def {record['carrier']}"
-    ends = source.carrier_ends(carrier)
+    if record["mechanism"] == "native-allocation" and not record["carrier"]:
+        carrier_record: dict[str, Any] | None = None
+    else:
+        source = model.source(SUCCESSOR_FILE)
+        carrier = f"connection def {record['carrier']}"
+        ends = source.carrier_ends(carrier)
+        carrier_record = {"source_file": SUCCESSOR_FILE, "declaration": carrier, "ends": ends}
     return {
         "record": record_name,
-        "carrier": {"source_file": SUCCESSOR_FILE, "declaration": carrier, "ends": ends},
+        "carrier": carrier_record,
         "mechanism": record["mechanism"],
         "semantic_strength": record["strength"],
         "source_class": record["sourceClass"],
@@ -928,8 +935,8 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
         }
         profile["successor_mechanics"] = [
             {"record": pair["record"], "mechanism": pair["mechanism"],
-             "carrier": pair["carrier"]["declaration"], "source_usage": pair["source_usage"],
-             "target_usage": pair["target_usage"]}
+             "carrier": pair["carrier"]["declaration"] if pair["carrier"] else None,
+             "source_usage": pair["source_usage"], "target_usage": pair["target_usage"]}
             for pair in pairs
         ]
     elif row["semantic_kind"] == "relationship":
@@ -987,10 +994,21 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
     if admission == "retired-name":
         retired = row["retired"]
         relations = successors["relations"]
-        pairs = [r for r in relations.values() if r["predicate"] == retired["successor"]
-                 and r["carrier"] == retired["successor_carrier"]]
-        _require(len(pairs) == 1,
-                 f"{identity}: successor {retired['successor']} has no unique record over {retired['successor_carrier']}")
+        if "successor_record" in retired:
+            rec_name = retired["successor_record"]
+            rec = relations.get(rec_name)
+            pairs = [rec] if rec is not None and rec["predicate"] == retired["successor"] else []
+            _require(len(pairs) == 1,
+                     f"{identity}: successor {retired['successor']} has no unique record {rec_name}")
+            ref_key, ref_val = "successor_record", rec_name
+            profile_ref = {"record": rec_name}
+        else:
+            pairs = [r for r in relations.values() if r["predicate"] == retired["successor"]
+                     and r["carrier"] == retired["successor_carrier"]]
+            _require(len(pairs) == 1,
+                     f"{identity}: successor {retired['successor']} has no unique record over {retired['successor_carrier']}")
+            ref_key, ref_val = "successor_carrier", retired["successor_carrier"]
+            profile_ref = {"carrier": retired["successor_carrier"]}
         navigation = retired["successor"]
         if retired["direction"] == "inverse":
             _require(bool(pairs[0]["inverse"]), f"{identity}: an inverse retired name needs a successor inverse navigation")
@@ -998,7 +1016,7 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
         projection["retired"] = {
             "successor": retired["successor"],
             "successor_navigation": navigation,
-            "successor_carrier": retired["successor_carrier"],
+            ref_key: ref_val,
             "direction": retired["direction"],
             "refusal": f"retired; use {navigation}",
             "retirement_record": row["home"]["name"],
@@ -1008,7 +1026,7 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
             ),
         }
         profile["retired_resolution"] = {"successor": retired["successor"], "navigation": navigation,
-                                         "carrier": retired["successor_carrier"]}
+                                         **profile_ref}
     if "external_reference" in row:
         entry = external.get(identity)
         _require(entry is not None, f"{identity}: not an entry of the accepted external-reference profile")

@@ -17,19 +17,6 @@
       ]
     },
     {
-      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#AllocatableFunction",
-      "for_concept": "AllocatableFunction",
-      "representation_class": "action-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "action def AllocatableFunction",
-        "api_metaclass": "ActionDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
-      ]
-    },
-    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#ArchitectureDecisionRecord",
       "for_concept": "ArchitectureDecisionRecord",
       "representation_class": "part-definition",
@@ -110,19 +97,6 @@
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)"
-      ]
-    },
-    {
-      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#ComputeNodeAllocationElement",
-      "for_concept": "ComputeNodeAllocationElement",
-      "representation_class": "part-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "part def ComputeNodeAllocationElement",
-        "api_metaclass": "PartDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
       ]
     },
     {
@@ -330,19 +304,6 @@
       ]
     },
     {
-      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#LogicalAllocationElement",
-      "for_concept": "LogicalAllocationElement",
-      "representation_class": "part-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "part def LogicalAllocationElement",
-        "api_metaclass": "PartDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
-      ]
-    },
-    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#LogicalArchitecture",
       "for_concept": "LogicalArchitecture",
       "representation_class": "metadata-definition",
@@ -375,19 +336,6 @@
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
         "owner": "part def MethodEvaluationScope",
-        "api_metaclass": "PartDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
-      ]
-    },
-    {
-      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#PhysicalAllocationElement",
-      "for_concept": "PhysicalAllocationElement",
-      "representation_class": "part-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "owner": "part def PhysicalAllocationElement",
         "api_metaclass": "PartDefinition"
       },
       "witness_forms": [
@@ -621,21 +569,21 @@
         {
           "record": "requirementAllocation",
           "mechanism": "native-allocation",
-          "carrier": "connection def RequirementFunctionAssignment",
+          "carrier": null,
           "source_usage": "RequirementUsage",
           "target_usage": "ActionUsage"
         },
         {
           "record": "functionAllocation",
           "mechanism": "native-allocation",
-          "carrier": "connection def FunctionLogicalAssignment",
+          "carrier": null,
           "source_usage": "ActionUsage",
           "target_usage": "PartUsage"
         },
         {
           "record": "physicalAllocation",
           "mechanism": "native-allocation",
-          "carrier": "connection def LogicalPhysicalAssignment",
+          "carrier": null,
           "source_usage": "PartUsage",
           "target_usage": "PartUsage"
         }
@@ -720,7 +668,7 @@
       "retired_resolution": {
         "successor": "allocatedTo",
         "navigation": "allocatedTo",
-        "carrier": "LogicalPhysicalAssignment"
+        "record": "physicalAllocation"
       }
     },
     {
@@ -869,7 +817,7 @@
       "retired_resolution": {
         "successor": "allocatedTo",
         "navigation": "allocatedTo",
-        "carrier": "RequirementFunctionAssignment"
+        "record": "requirementAllocation"
       }
     },
     {

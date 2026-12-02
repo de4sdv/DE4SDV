@@ -27,16 +27,17 @@
 #     declarations manifest: the phase 1 gate needs the canonical identity of
 #     the increment-boundary concern, and its support stays vocabulary-only
 #     (no traversal claim, no second definition). The owner decision of
-#     2026-11-28 on phase 8 compute-node placement admitted the classes
-#     ComputeNodeAllocationElement and SoftwareToNodeAssignment so the phase 8
-#     placement and software-to-node checks resolve compute nodes and
+#     2026-11-28 on phase 8 compute-node placement admitted
+#     SoftwareToNodeAssignment so phase 8 software-to-node checks resolve
 #     assignments by validated kernel identity without altering allocatedTo or
 #     reopening retired deployedTo. The owner decision of 2026-12-02 on
 #     structural layer discovery admitted the five root-only architectural layer
 #     anchor metadata definitions ArchitectureLayerAnchor, LogicalArchitecture,
 #     PhysicalRealization, PhysicalEERealization and PhysicalSoftwareRealization
-#     so phases 7 and 8 identify System 1 layers without empty marker supertypes
-#     or package-name suffix heuristics.
+#     and retired the four empty marker supertypes AllocatableFunction,
+#     LogicalAllocationElement, PhysicalAllocationElement and
+#     ComputeNodeAllocationElement in favor of normative SysML v2 actions,
+#     parts, root-only layer anchors, and DE4SDV_ExecutionEnvironments::VehicleComputeNode.
 # Rows whose register entry is gated name, per gate, the governance record that
 # resolved it (approved semantic decisions, ADR 0020, the October 2026 owner
 # record, the W6 transition plan). Gates resolved here unblock ADMISSION
@@ -192,26 +193,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d2
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: AllocatableFunction
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: unregistered
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: action def AllocatableFunction
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: action def AllocatableFunction
-    sub_class_of: Function
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: ArchitectureDecisionRecord
   semantic_kind: class
   admission_class: definition
@@ -334,26 +315,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#decision-7
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: ComputeNodeAllocationElement
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: method-admitted
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def ComputeNodeAllocationElement
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def ComputeNodeAllocationElement
-    sub_class_of: null
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: ConfiguredProduct
   semantic_kind: class
   admission_class: definition
@@ -674,26 +635,6 @@ admitted:
     disjoint_with: []
   gates: []
   forward_obligations: []
-- identity: LogicalAllocationElement
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: unregistered
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def LogicalAllocationElement
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def LogicalAllocationElement
-    sub_class_of: LogicalElement
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: LogicalArchitecture
   semantic_kind: class
   admission_class: definition
@@ -768,26 +709,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d3
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: PhysicalAllocationElement
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: unregistered
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def PhysicalAllocationElement
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def PhysicalAllocationElement
-    sub_class_of: PhysicalElement
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: PhysicalElement
   semantic_kind: class
   admission_class: definition
@@ -1637,9 +1558,7 @@ admitted:
     owner: package DE4SDV_TraceVocabulary
     name: allocatedToVocabularyRole
     about:
-    - RequirementFunctionAssignment
-    - FunctionLogicalAssignment
-    - LogicalPhysicalAssignment
+    - ArchitectureLayerAnchor
     about_imports: {}
   successor:
     records:
@@ -1787,7 +1706,7 @@ admitted:
     semantic_strength: null
   retired:
     successor: allocatedTo
-    successor_carrier: LogicalPhysicalAssignment
+    successor_record: physicalAllocation
     direction: forward
   gates:
   - gate: decision-1
@@ -1817,7 +1736,7 @@ admitted:
     semantic_strength: allocation
   retired:
     successor: allocatedTo
-    successor_carrier: RequirementFunctionAssignment
+    successor_record: requirementAllocation
     direction: forward
   gates:
   - gate: decision-1

@@ -1,5 +1,15 @@
 {
   "contract": {
+    "anchors": {
+      "LogicalElement": {
+        "declaration": "metadata def LogicalArchitecture",
+        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+      },
+      "PhysicalElement": {
+        "declaration": "metadata def PhysicalRealization",
+        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+      }
+    },
     "carriers": {
       "hasRegulatorySource": {
         "declaration": "connection def RegulatorySourceAssociation",
@@ -11,21 +21,9 @@
       }
     },
     "classes": {
-      "Function": {
-        "declaration": "action def AllocatableFunction",
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
-      },
-      "LogicalElement": {
-        "declaration": "part def LogicalAllocationElement",
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
-      },
       "Need": {
         "declaration": "requirement def StakeholderNeedCandidate",
         "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
-      },
-      "PhysicalElement": {
-        "declaration": "part def PhysicalAllocationElement",
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
       },
       "RegulatorySource": {
         "declaration": "part def ControlledRegulatorySource",
@@ -40,11 +38,11 @@
         "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
       }
     },
-    "id": "sha256:7456e4cfaed013a06c6ba2fb2a70b818f488e1ffa7042819ce39918cb60b1d6a",
+    "id": "sha256:6cd0bfb8fe0af676c65c64d659cc4ae8939323e2270a23477ceda4ab0faa3c46",
     "relations": {
       "allocatedTo": [
         {
-          "carrier": "RequirementFunctionAssignment",
+          "carrier": "",
           "inverse": "",
           "mechanism": "native-allocation",
           "predicate": "allocatedTo",
@@ -55,7 +53,7 @@
           "targetUsage": "ActionUsage"
         },
         {
-          "carrier": "FunctionLogicalAssignment",
+          "carrier": "",
           "inverse": "",
           "mechanism": "native-allocation",
           "predicate": "allocatedTo",
@@ -66,7 +64,7 @@
           "targetUsage": "PartUsage"
         },
         {
-          "carrier": "LogicalPhysicalAssignment",
+          "carrier": "",
           "inverse": "",
           "mechanism": "native-allocation",
           "predicate": "allocatedTo",
@@ -111,8 +109,8 @@
       "validatedBy": "Planning successor is hasValidationScenario; no validation result implied.",
       "validatesFitnessForUse": "Inverse planning navigation is validationScenarioFor over the same association; not a fitness-for-use verdict."
     },
-    "schema": "de4sdv.relationship-successor/v1",
-    "supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims"
+    "schema": "de4sdv.relationship-successor/v2",
+    "supersedes": "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes"
   },
   "schema": "de4sdv.trace-vocabulary-contract/v1",
   "warning": "Generated from the trace-vocabulary package of the method kernel by scripts/generate_trace_vocabulary_contract.py; do not edit. The runtime reads this file to serve the trace relations and never parses the model."

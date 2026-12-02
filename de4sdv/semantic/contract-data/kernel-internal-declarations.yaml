@@ -19,10 +19,6 @@
 schema: de4sdv.kernel-internal-declarations/v1
 governed_directory: textual-notation-of-model/packages/methods/de4sdv
 declarations:
-  textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml:
-    item def MethodEvaluationExclusion: scope-internal structured exclusion record (excluded element reference
-      plus rationale), owned by MethodEvaluationScope; not an additional ontology class or contribution
-      membership
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml:
     metadata def MethodCheck: method-rule annotation of a workflow step parameter (check identifier, minimum,
       advisory); evaluation-policy data, not an ontology class or a result status
@@ -60,7 +56,6 @@ declarations:
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml:
     concern def ProductLineCapabilityClassificationConcern: method-specific concern type
     concern def RegulatoryScopeWithoutComplianceClaimConcern: method-specific concern type
-    concern def MethodStackConcern: method-specific concern type
     concern def ProductLineConfigurationConcern: method-specific concern type
     concern def ProductModelAssemblyConcern: method-specific concern type
     viewpoint def IncrementFramingViewpoint: method-specific viewpoint type
@@ -72,27 +67,10 @@ declarations:
     part def System1SDVProductLine: ASELCM System 1 framing role, not reusable semantic vocabulary
     part def System2EngineeringAndAssuranceSystem: ASELCM System 2 framing role
     part def System3OpenSourceGovernanceEcosystem: ASELCM System 3 framing role
-    part def MethodStackElement: method-stack framing helper
-    part def SAFViewpointSelection: method-stack element
-    part def SYSMODMethodFlow: method-stack element
-    part def DE4SDVOntologyKernel: method-stack element
-    part def SysMLv2ModelExpression: method-stack element
-    part def VSSCandidateSignalCatalog: method-stack element
     part def OperationalScopeBoundary: framing helper
     part def InScopeItem: framing helper
     part def OutOfScopeItem: framing helper
-    requirement def ProductLineCommonCapabilityNeed: concrete need type
-    requirement def EngineeringTraceabilityNeed: concrete need type
-    requirement def ProductLineClassificationNeed: concrete need type
-    requirement def RegulatoryVisibilityNeed: concrete need type
-    requirement def VerificationPlanningNeed: concrete need type
-    requirement def ProductSafetyAvailabilityNeed: concrete need type
     requirement def FunctionalRequirementCandidate: concrete candidate type
-    requirement def SafetyConstraintRequirementCandidate: concrete candidate type
-    requirement def SecurityConstraintRequirementCandidate: concrete candidate type
-    requirement def ProductLineConstraintRequirementCandidate: concrete candidate type
-    requirement def TraceabilityConstraintRequirementCandidate: concrete candidate type
-    requirement def EvidenceContractTraceabilityRequirementCandidate: concrete candidate type
     part def IncrementScope: framing helper
     part def SourceContributionRecord: realization-evidence helper
     part def SystemContext: SYSMOD problem-statement pattern element consumed by feature slices
@@ -104,12 +82,6 @@ declarations:
     requirement def AssuranceCounterClaim: assurance-argumentation kind for a disclosed limit on a claim's
       scope; outside the Requirement lineage; not an ontology class
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml:
-    connection def RequirementFunctionAssignment: allocatedTo end-pair descriptor (requirement to function);
-      a native AllocationUsage supplies the witness, not this definition or an additional ontology class
-    connection def FunctionLogicalAssignment: allocatedTo end-pair descriptor (function to logical element);
-      not a redundant relevance dependency or additional ontology class
-    connection def LogicalPhysicalAssignment: allocatedTo end-pair descriptor (logical to physical element);
-      not a deployment or observed-execution relationship
     part def TraceRelationRecord: record of one trace relation's predicate, connection definition, mechanism,
       strength, endpoint classes and inverse, read to build the trace contract; not an additional
       engineering relationship
@@ -129,13 +101,9 @@ declarations:
     part def CurrentOperationalDomain: runtime COD observation-state definition (not an OperationalEntity, projected ontology class, or runtime check target)
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml:
     part def SDVProductLine: concrete product-line type; the ontology covers ProductLine
-    part def ProductLineVariantChoice: descriptive vocabulary, not an accepted configuration choice
-    part def DeferredVariantChoice: descriptive vocabulary for unresolved choices
     variation part def DeferredProductLineVariation: deferred-choice variation placeholder, not ontology
       vocabulary
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml:
-    enum def PriorityKind: stakeholder metadata attribute type
-    enum def StakeholderCategoryKind: stakeholder metadata attribute type
     part def RoadUser: concrete stakeholder role
     part def VehicleOccupant: concrete stakeholder role
     part def SystemsEngineer: concrete stakeholder role
@@ -152,8 +120,6 @@ declarations:
     part def Supplier: concrete stakeholder role
     part def ProjectManager: concrete stakeholder role
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_sysmod_adapter.sysml:
-    part def SYSMODStakeholderBase: upstream seam adapter
     requirement def SYSMODRequirementBase: upstream seam adapter
     use case def SYSMODSystemUseCaseBase: upstream seam adapter
-    occurrence def SYSMODConstrainedOccurrenceBase: upstream seam adapter
     requirement def RequirementsManagementAttributeBase: upstream seam adapter

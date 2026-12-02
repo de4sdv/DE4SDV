@@ -284,14 +284,25 @@ def extract_contract(root: Path, *, class_pins: dict) -> dict:
     class_pin_map = {name: dict(pin) for name, pin in class_pins.items()}
     profile_classes = sorted({row[key] for row in records.get(RELATION_RECORD, [])
                               for key in ("sourceClass", "targetClass")})
-    missing = [name for name in profile_classes if name not in class_pin_map]
+    pinned_classes = [name for name in profile_classes
+                      if name not in mc.STRUCTURAL_ENDPOINT_ANCHORS
+                      and name not in mc.STRUCTURAL_USAGE_ENDPOINTS]
+    anchor_classes = [name for name in profile_classes if name in mc.STRUCTURAL_ENDPOINT_ANCHORS]
+    missing = [name for name in pinned_classes if name not in class_pin_map]
+    missing.extend(
+        f"{name} ({mc.STRUCTURAL_ENDPOINT_ANCHORS[name]})"
+        for name in anchor_classes
+        if mc.STRUCTURAL_ENDPOINT_ANCHORS[name] not in class_pin_map
+    )
     if missing:
         raise ValueError("missing endpoint class pin: " + ", ".join(missing))
-    # Known pinned identities: the profile classes plus every class pin that
+    # Known pinned identities: the pinned classes, structural anchor pins, plus every class pin that
     # declares the same short name (bounded homonym competition, no resolver).
-    wanted = {class_pin_map[name]["declaration"].split()[-1] for name in profile_classes}
+    anchor_pin_names = {mc.STRUCTURAL_ENDPOINT_ANCHORS[name] for name in anchor_classes}
+    required_pin_names = set(pinned_classes) | anchor_pin_names
+    wanted = {class_pin_map[name]["declaration"].split()[-1] for name in required_pin_names}
     known = {name: pin for name, pin in class_pin_map.items()
-             if name in profile_classes or pin["declaration"].split()[-1] in wanted}
+             if name in required_pin_names or pin["declaration"].split()[-1] in wanted}
     known_pins, known_types = {}, {}
     for name in sorted(known):
         pin = known[name]
@@ -307,42 +318,52 @@ def extract_contract(root: Path, *, class_pins: dict) -> dict:
             raise ValueError(f"class pin outside governed successor package: {name}")
         known_pins[name] = dict(file=file, declaration=pin["declaration"])
         known_types[name] = (owner, pin["declaration"].split()[-1])
-    classes = {name: known_pins[name] for name in profile_classes}
-    class_types = {name: known_types[name] for name in profile_classes}
+    classes = {name: known_pins[name] for name in pinned_classes}
+    class_types = {name: known_types[name] for name in pinned_classes}
+    anchors = {name: known_pins[mc.STRUCTURAL_ENDPOINT_ANCHORS[name]] for name in anchor_classes}
     relations, carriers = {}, {}
     for row in records.get(RELATION_RECORD, []):
         if set(row) != RECORD_FIELDS[RELATION_RECORD]:
             raise ValueError("incomplete relation profile record")
         if row["mechanism"] not in {"native-allocation", "typed-connection"}:
             raise ValueError("unsupported profile mechanism")
-        carrier = _live_declaration(
-            text, r"(?m)^[ \t]*connection\s+def\s+" + re.escape(row["carrier"]) + r"\b",
-            direct_depth=1)
-        if not carrier:
-            raise ValueError("missing typed carrier")
-        if _definition_owner(text, "connection def " + row["carrier"]) != PACKAGE:
-            raise ValueError("carrier outside governed successor package")
-        ends, _ = _owned_matches(carrier, r"\bend\s+(\w+)\s*:\s*([A-Za-z_][\w:]*)\s*;")
-        declared_ends = {}
-        for end in ends:
-            if end.group(1) in declared_ends:
-                raise ValueError(f"duplicate carrier end: {row['carrier']}.{end.group(1)}")
-            declared_ends[end.group(1)] = end.group(2)
-        for end, class_key in [("source", "sourceClass"), ("target", "targetClass")]:
-            if row[class_key] not in class_types:
-                raise ValueError("missing endpoint class pin: " + row[class_key])
-            owner, expected = class_types[row[class_key]]
-            canonical = owner + "::" + expected
-            pin = classes[row[class_key]]
-            local_definitions, _ = _owned_matches(package, r"\bdef\s+" + re.escape(expected) + r"\b")
-            homonyms = _competing_known_homonyms(known_types, known_pins, imports,
-                                                row[class_key], expected, canonical)
-            admitted_types = {canonical} if canonical not in homonyms else set()
-            if canonical not in homonyms and (pin["file"] == MODEL or
-                    (not local_definitions and not homonyms and {canonical, owner + "::*"} & imports)):
-                admitted_types.add(expected)
-            if declared_ends.get(end, "") not in admitted_types:
-                raise ValueError(f"carrier endpoint pin mismatch: {row['carrier']}.{end}")
+        if row["mechanism"] == "native-allocation" and not row["carrier"]:
+            for class_key, usage_key in (("sourceClass", "sourceUsage"), ("targetClass", "targetUsage")):
+                endpoint_cls = row[class_key]
+                if endpoint_cls in mc.STRUCTURAL_USAGE_ENDPOINTS:
+                    if row[usage_key] != mc.STRUCTURAL_USAGE_ENDPOINTS[endpoint_cls]:
+                        raise ValueError(f"structural endpoint usage mismatch: {endpoint_cls} != {row[usage_key]}")
+                elif endpoint_cls not in classes and endpoint_cls not in anchors:
+                    raise ValueError("missing endpoint class pin: " + endpoint_cls)
+        else:
+            carrier = _live_declaration(
+                text, r"(?m)^[ \t]*connection\s+def\s+" + re.escape(row["carrier"]) + r"\b",
+                direct_depth=1)
+            if not carrier:
+                raise ValueError("missing typed carrier")
+            if _definition_owner(text, "connection def " + row["carrier"]) != PACKAGE:
+                raise ValueError("carrier outside governed successor package")
+            ends, _ = _owned_matches(carrier, r"\bend\s+(\w+)\s*:\s*([A-Za-z_][\w:]*)\s*;")
+            declared_ends = {}
+            for end in ends:
+                if end.group(1) in declared_ends:
+                    raise ValueError(f"duplicate carrier end: {row['carrier']}.{end.group(1)}")
+                declared_ends[end.group(1)] = end.group(2)
+            for end, class_key in [("source", "sourceClass"), ("target", "targetClass")]:
+                if row[class_key] not in class_types:
+                    raise ValueError("missing endpoint class pin: " + row[class_key])
+                owner, expected = class_types[row[class_key]]
+                canonical = owner + "::" + expected
+                pin = classes[row[class_key]]
+                local_definitions, _ = _owned_matches(package, r"\bdef\s+" + re.escape(expected) + r"\b")
+                homonyms = _competing_known_homonyms(known_types, known_pins, imports,
+                                                    row[class_key], expected, canonical)
+                admitted_types = {canonical} if canonical not in homonyms else set()
+                if canonical not in homonyms and (pin["file"] == MODEL or
+                        (not local_definitions and not homonyms and {canonical, owner + "::*"} & imports)):
+                    admitted_types.add(expected)
+                if declared_ends.get(end, "") not in admitted_types:
+                    raise ValueError(f"carrier endpoint pin mismatch: {row['carrier']}.{end}")
         name = row["predicate"]
         if name in relations and any(relations[name][0][k] != row[k] for k in ("mechanism", "strength", "inverse")):
             raise ValueError("conflicting relation rows")
@@ -360,7 +381,8 @@ def extract_contract(root: Path, *, class_pins: dict) -> dict:
     if len(inverse_names) != len(set(inverse_names)) or set(inverse_names) & (set(relations) | set(retirements)) or set(relations) & set(retirements):
         raise ValueError("overlapping relationship identities")
     contract: dict = dict(schema=versions[0]["version"], supersedes=versions[0]["supersedes"],
-                          classes=classes, carriers=carriers, relations=relations, retired=retirements)
+                          classes=classes, anchors=anchors, carriers=carriers, relations=relations,
+                          retired=retirements)
     contract["id"] = mc.trace_contract_id(contract)
     return contract
 

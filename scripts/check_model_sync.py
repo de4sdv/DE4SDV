@@ -23,9 +23,8 @@ Checks repository contracts using text extraction from SysML textual notation:
    outgoing dependency whose target resolves — through the model-wide
    declaration index and specialization closure — to a semantic type grounding
    Need, RegulatoryConstraint, or ArchitectureDecisionRecord. Identifier
-   prefixes are never consulted; the permitted origin groundings are read
-   from the model rule home ``constraint ontologyRuleR003`` in
-   ``de4sdv_ontology_validation_rules.sysml`` (O4 Wave C1).
+   prefixes are never consulted; the permitted origin and exclusion groundings
+   are read from the model-built kernel contract.
 
 Exit code 0 on success, 1 on any mismatch.
 """
@@ -37,6 +36,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 MODEL_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
 BENCH_SRC = (
     ROOT
@@ -548,96 +549,43 @@ class _R003ScopeError(RuntimeError):
     """A governed model text could not be resolved unambiguously (fail closed)."""
 
 
-# O4 Wave C1: the R003 groundings are read from their model rule home (the
-# third owned documentation of ``constraint ontologyRuleR003``), never from the
-# authored ontology YAML. The format is fixed; any drift fails closed.
-R003_RULE_HOME = (
-    ROOT
-    / "textual-notation-of-model/packages/methods/de4sdv"
-    / "de4sdv_ontology_validation_rules.sysml"
-)
+# Sync Point 6: R003 groundings come directly from the model-built kernel
+# contract (no hand-maintained rule file or ontology YAML).
 _R003_ORIGIN_CONCEPTS = ("Need", "RegulatoryConstraint", "ArchitectureDecisionRecord")
 _R003_EXCLUSION_CONCEPTS = ("ProblemStatement",)
-_R003_GROUNDING_ENTRY = re.compile(
-    r"^([A-Za-z][A-Za-z0-9]*): ((?:requirement|part) def [A-Za-z][A-Za-z0-9_]*) "
-    r"in ([A-Za-z0-9_./-]+\.sysml)$"
-)
 
 
 class _R003GroundingError(ValueError):
-    """The model rule home does not state the R003 groundings exactly."""
+    """The model-built kernel contract does not state the R003 groundings."""
 
 
 def _r003_rule_home_groundings() -> tuple[
     dict[str, tuple[str, str]], dict[str, tuple[str, str]]
 ]:
-    """Parse ``(origin, exclusion)`` groundings from the R003 model rule home.
+    """Resolve ``(origin, exclusion)`` groundings from the model-built kernel contract."""
+    from de4sdv.semantic.kernel_contract import KernelFileMapping
+    from de4sdv.semantic.model_contract import build_model_contract
 
-    Fail closed: exactly one ``constraint ontologyRuleR003`` block, at least
-    three owned ``doc`` comments, the third reading exactly
-    ``Origin groundings: <entries>. Exclusion groundings: <entries>.`` with
-    ``Concept: <kind> def <Name> in <repository-relative .sysml path>``
-    entries separated by ``; ``, and exactly the expected concept sets.
-    """
-    text = R003_RULE_HOME.read_text(encoding="utf-8")
-    heads = list(re.finditer(r"\bconstraint\s+ontologyRuleR003\s*\{", text))
-    if len(heads) != 1:
-        raise _R003GroundingError(
-            f"R003 rule home must declare exactly one constraint ontologyRuleR003 "
-            f"in {R003_RULE_HOME.relative_to(ROOT)} (found {len(heads)})"
-        )
-    depth = 0
-    body = None
-    for token in re.finditer(r"/\*.*?\*/|[{}]", text[heads[0].end() - 1:], re.S):
-        if token[0] == "{":
-            depth += 1
-        elif token[0] == "}":
-            depth -= 1
-            if depth == 0:
-                body = text[heads[0].end():heads[0].end() - 1 + token.start()]
-                break
-    if body is None:
-        raise _R003GroundingError("R003 rule home block is not closed")
-    docs = re.findall(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
-    if len(docs) < 3:
-        raise _R003GroundingError("R003 rule home has no grounding documentation")
-    flat = " ".join(
-        line.strip().lstrip("*").strip() for line in docs[2].splitlines()
-    )
-    flat = " ".join(flat.split())
-    match = re.fullmatch(r"Origin groundings: (.+)\. Exclusion groundings: (.+)\.", flat)
-    if not match:
-        raise _R003GroundingError(
-            "R003 rule home grounding documentation must read 'Origin groundings: "
-            "...; .... Exclusion groundings: ....'"
-        )
+    contract = build_model_contract(ROOT)
 
-    def _entries(part: str, expected: tuple[str, ...], label: str):
+    def _resolve(expected: tuple[str, ...], label: str) -> dict[str, tuple[str, str]]:
         result: dict[str, tuple[str, str]] = {}
-        for entry in part.split("; "):
-            parsed = _R003_GROUNDING_ENTRY.fullmatch(entry)
-            if not parsed:
+        for concept in expected:
+            mapping = contract.class_mappings.get(concept)
+            if not isinstance(mapping, KernelFileMapping):
                 raise _R003GroundingError(
-                    f"R003 rule home {label} entry is malformed: {entry!r}"
+                    f"R003 {label} concept {concept!r} lacks a file-mapped kernel pin"
                 )
-            concept, declaration, file_name = parsed.groups()
-            if Path(file_name).is_absolute() or ".." in Path(file_name).parts:
+            if Path(mapping.file).is_absolute() or ".." in Path(mapping.file).parts:
                 raise _R003GroundingError(
-                    f"R003 rule home {label} file must be repository-relative: {file_name}"
+                    f"R003 {label} file must be repository-relative: {mapping.file}"
                 )
-            if concept in result:
-                raise _R003GroundingError(f"R003 rule home {label} repeats {concept!r}")
-            result[concept] = (file_name, declaration)
-        if set(result) != set(expected):
-            raise _R003GroundingError(
-                f"R003 rule home {label} must name exactly {list(expected)} "
-                f"(got {sorted(result)})"
-            )
+            result[concept] = (mapping.file, mapping.declaration)
         return result
 
     return (
-        _entries(match.group(1), _R003_ORIGIN_CONCEPTS, "origin groundings"),
-        _entries(match.group(2), _R003_EXCLUSION_CONCEPTS, "exclusion groundings"),
+        _resolve(_R003_ORIGIN_CONCEPTS, "origin groundings"),
+        _resolve(_R003_EXCLUSION_CONCEPTS, "exclusion groundings"),
     )
 
 

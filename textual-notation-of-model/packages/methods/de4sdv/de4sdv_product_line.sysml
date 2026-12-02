@@ -232,14 +232,6 @@ package DE4SDV_ProductLine {
     doc /* Product-line scope deliberately deferred from the current increment, including recorded gaps. */
   }
 
-  part def ProductLineVariantChoice :> ProductLineCharacteristic {
-    doc /* Descriptive project vocabulary for variant choices in YAML/Markdown traces. Concrete SysML variant usages should be represented with native `variant` membership and should not rely on this type as a substitute for variation semantics. */
-  }
-
-  part def DeferredVariantChoice :> ProductLineVariantChoice {
-    doc /* Descriptive vocabulary for unresolved variant choices outside a concrete SysML variation body; not an accepted product configuration choice. */
-  }
-
   /*
    * Generic native variation definition for unresolved product-line choices.
    *

@@ -77,8 +77,6 @@ from .increment_scope import (
     scope_closure,
 )
 from .relation_checks import (
-    COMPUTE_NODE,
-    EE_REALIZATION_SUFFIX,
     EVALUATION_INPUT_PREFIX,
     LOGICAL_ARCHITECTURE_ANCHOR,
     MODEL_WITNESS_PREFIX,
@@ -89,7 +87,6 @@ from .relation_checks import (
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
-    SOFTWARE_REALIZATION_SUFFIX,
     SOFTWARE_TO_NODE_ASSIGNMENT,
     VEHICLE_COMPUTE_NODE,
     MethodSideInput,
@@ -604,7 +601,7 @@ VERIFIED_BY = "verifiedBy"
 #: The named checks that read native allocations (besides the relation they carry).
 ALLOCATION_CHECKS = frozenset({"receivesAllocation", "carriedByArchitecture", "signalMappingRecorded",
                                "semanticSourceNamed", "physicalPartNonOrphan"})
-#: The phase-8 checks that read ComputeNodeAllocationElement and SoftwareToNodeAssignment bindings.
+#: The phase-8 checks that read VehicleComputeNode and SoftwareToNodeAssignment bindings.
 COMPUTE_NODE_CHECKS = frozenset({
     "computeNodeDeclaredInEERealization",
     "computeNodeDeclaredOnce",
@@ -875,8 +872,7 @@ def _package_has_anchor(view: ModelView, package_id: str | None, anchor_class: s
 
 def _in_ee_realization(view: ModelView, element_id: str) -> bool:
     """True when ``element_id`` lives inside a ``#PhysicalEERealization`` root (or, for an
-    uninstantiated ``PartDefinition``, in a package owning such a root; falling back to the legacy
-    ``*PhysicalEERealization`` package-name suffix only when the package carries no layer anchors)."""
+    uninstantiated ``PartDefinition``, in a package owning such a root)."""
     if is_physical_ee_element(view, element_id):
         return True
     if is_physical_sw_element(view, element_id):
@@ -884,15 +880,12 @@ def _in_ee_realization(view: ModelView, element_id: str) -> bool:
     top = view.top_package(element_id)
     if _package_has_anchor(view, top, PHYSICAL_EE_REALIZATION_ANCHOR):
         return str(view.element(element_id).get("@type") or "") == "PartDefinition"
-    if _package_has_anchor(view, top, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
-        return False
-    return top is not None and _package_declared_name(view, top).endswith(EE_REALIZATION_SUFFIX)
+    return False
 
 
 def _in_sw_realization(view: ModelView, element_id: str) -> bool:
     """True when ``element_id`` lives inside a ``#PhysicalSoftwareRealization`` root (or, for an
-    uninstantiated ``PartDefinition``, in a package owning such a root; falling back to the legacy
-    ``*PhysicalSoftwareRealization`` package-name suffix only when the package carries no layer anchors)."""
+    uninstantiated ``PartDefinition``, in a package owning such a root)."""
     if is_physical_sw_element(view, element_id):
         return True
     if is_physical_ee_element(view, element_id):
@@ -900,9 +893,7 @@ def _in_sw_realization(view: ModelView, element_id: str) -> bool:
     top = view.top_package(element_id)
     if _package_has_anchor(view, top, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
         return str(view.element(element_id).get("@type") or "") == "PartDefinition"
-    if _package_has_anchor(view, top, PHYSICAL_EE_REALIZATION_ANCHOR):
-        return False
-    return top is not None and _package_declared_name(view, top).endswith(SOFTWARE_REALIZATION_SUFFIX)
+    return False
 
 
 def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
@@ -929,13 +920,10 @@ def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
 
 
 def _compute_node_roots(view: ModelView) -> frozenset[str]:
-    roots: set[str] = set()
-    for getter, key in ((view.library_element, VEHICLE_COMPUTE_NODE), (view.kernel_element, COMPUTE_NODE)):
-        try:
-            roots.add(getter(key))
-        except IdentityNotFoundError:
-            pass
-    return frozenset(roots)
+    try:
+        return frozenset({view.library_element(VEHICLE_COMPUTE_NODE)})
+    except IdentityNotFoundError:
+        return frozenset()
 
 
 def _realization_specific_types(view: ModelView, usage_id: str, lineage: frozenset[str],
@@ -1083,7 +1071,7 @@ def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScop
     if not endpoint_in_class(view, source, "PhysicalElement"):
         problems.append(
             f"source {_name(view, source)} is not inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} / "
-            f"#{PHYSICAL_REALIZATION_ANCHOR} root or PhysicalAllocationElement lineage"
+            f"#{PHYSICAL_REALIZATION_ANCHOR} root"
         )
     elif is_physical_ee_element(view, source) and not is_physical_sw_element(view, source):
         problems.append(
@@ -1092,7 +1080,7 @@ def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScop
         )
     node_lineage = vehicle_compute_node_lineage(view)
     if not (view.index.typed_by(target) & node_lineage):
-        problems.append(f"target {_name(view, target)} is not in the VehicleComputeNode / {COMPUTE_NODE} lineage")
+        problems.append(f"target {_name(view, target)} is not in the VehicleComputeNode lineage")
     elif not _in_ee_realization(view, target):
         target_pkg = _package_declared_name(view, view.top_package(target))
         problems.append(
@@ -1119,12 +1107,10 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
     sw_importers = sorted({
         _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
         if _package_has_anchor(view, pkg, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
-        or _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX)
     })
     other_importers = sorted({
         _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
-        if not (_package_has_anchor(view, pkg, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
-                or _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX))
+        if not _package_has_anchor(view, pkg, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
     })
     near_misses = compute_node_near_misses(view, subject_id)
     if sw_importers:

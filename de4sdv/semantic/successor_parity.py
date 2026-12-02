@@ -28,12 +28,14 @@ from typing import Any, Mapping
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 
 from .increment_scope import ModelView
+from .model_contract import STRUCTURAL_ENDPOINT_ANCHORS, STRUCTURAL_USAGE_ENDPOINTS
 from .relation_checks import (
     MethodSideInput,
     allocation_ends,
     allocation_pairs,
     check_relation,
     connection_ends,
+    logical_performed_function_pairs,
     native_allocation_rows,
 )
 from .trace_vocabulary_traversal import unreadable_ends
@@ -67,19 +69,24 @@ def connectors(view: ModelView, relation: str) -> dict[str, tuple[tuple[str, ...
 
 
 def end_pair(view: ModelView, relation: str, source: str, target: str) -> str:
-    """The end pair (profile carrier) a fact grounds in; refuses anything but exactly one."""
+    """The end pair a fact grounds in; refuses anything but exactly one."""
     if relation == ALLOCATED_TO:
         rows = allocation_pairs(view, relation, source, target)
     else:
         rows = list((view.contract.profile.get("relations") or {}).get(relation) or ())
     if len(rows) != 1:
         raise IdentityNotFoundError(f"{relation} {source} -> {target} grounds in {len(rows)} end pairs")
-    return str(rows[0]["carrier"])
+    return str(rows[0]["carrier"] or f"{rows[0]['sourceClass']}->{rows[0]['targetClass']}")
 
 
 def _subjects(view: ModelView, relation: str) -> list[str]:
-    """Every end of every connector the method reads for ``relation`` (sorted)."""
-    return sorted({end for ends, _problem in connectors(view, relation).values() for end in ends})
+    """Every end of every connector (and canonical phase-7 perform link) the method reads for ``relation``."""
+    subjects = {end for ends, _problem in connectors(view, relation).values() for end in ends}
+    if relation == ALLOCATED_TO:
+        for action_id, part_id, _perf_id in logical_performed_function_pairs(view):
+            subjects.add(action_id)
+            subjects.add(part_id)
+    return sorted(subjects)
 
 
 def method_facts(view: ModelView, relation: str) -> tuple[frozenset[Fact], tuple[str, ...]]:
@@ -120,6 +127,14 @@ def method_facts(view: ModelView, relation: str) -> tuple[frozenset[Fact], tuple
                 found.add((subject, other, end_pair(view, relation, subject, other), connector))
             except (IdentityNotFoundError, MethodSideInput) as error:
                 problems.append(f"{view.label(connector)}: {error}")
+    if relation == ALLOCATED_TO:
+        for action_id, part_id, perf_id in logical_performed_function_pairs(view):
+            if part_id not in targets_of(action_id):
+                continue
+            try:
+                found.add((action_id, part_id, end_pair(view, relation, action_id, part_id), perf_id))
+            except (IdentityNotFoundError, MethodSideInput) as error:
+                problems.append(f"{view.label(perf_id)}: {error}")
     return frozenset(found), tuple(problems)
 
 
@@ -193,22 +208,28 @@ def allocation_end_closure(export_view: ModelView, api_view: ModelView, *,
     bindings name; and every native allocation the API revision serves is readable and binary, with the
     ends the export gives it, and the typing evidence of its ends decides (``incomplete`` is empty)."""
     pins = (api_view.contract.profile.get("classes") or {})
+    anchor_pins = (api_view.contract.profile.get("anchors") or {})
     classes = sorted({str(row[key]) for _name, row in native_allocation_rows(api_view, ALLOCATED_TO)
                       for key in ("sourceClass", "targetClass")})
     bindings = {b.ontology_class: b for b in getattr(api_view.traversal.kernel_bindings, "bindings", ())}
     end_classes: dict[str, dict[str, Any]] = {}
     for name in classes:
-        record: dict[str, Any] = {"pin": dict(pins.get(name) or {})}
-        bound = bindings.get(name)
+        if name in STRUCTURAL_USAGE_ENDPOINTS:
+            end_classes[name] = {"native_usage": STRUCTURAL_USAGE_ENDPOINTS[name], "closed": True}
+            continue
+        binding_class = STRUCTURAL_ENDPOINT_ANCHORS.get(name, name)
+        pin_source = anchor_pins if name in STRUCTURAL_ENDPOINT_ANCHORS else pins
+        record: dict[str, Any] = {"pin": dict(pin_source.get(name) or {})}
+        bound = bindings.get(binding_class)
         if bound is not None:
             record.update(element_id=bound.element_id, source_file=bound.source_file,
                           declaration=bound.declaration)
         try:
-            record["served"] = api_view.kernel_element(name)
+            record["served"] = api_view.kernel_element(binding_class)
         except IdentityNotFoundError as error:
             record["served_error"] = str(error)
         try:
-            record["export_element_id"] = export_view.kernel_element(name)
+            record["export_element_id"] = export_view.kernel_element(binding_class)
         except IdentityNotFoundError as error:
             record["export_error"] = str(error)
         record["closed"] = (bound is not None and record.get("served") == bound.element_id
@@ -271,8 +292,12 @@ def export_allocation_closure(view: ModelView) -> dict[str, Any]:
                       for key in ("sourceClass", "targetClass")})
     end_classes: dict[str, dict[str, Any]] = {}
     for name in classes:
+        if name in STRUCTURAL_USAGE_ENDPOINTS:
+            end_classes[name] = {"native_usage": STRUCTURAL_USAGE_ENDPOINTS[name], "resolved": True}
+            continue
+        binding_class = STRUCTURAL_ENDPOINT_ANCHORS.get(name, name)
         try:
-            end_classes[name] = {"element_id": view.kernel_element(name), "resolved": True}
+            end_classes[name] = {"element_id": view.kernel_element(binding_class), "resolved": True}
         except IdentityNotFoundError as error:
             end_classes[name] = {"error": str(error), "resolved": False}
     allocations = allocation_ends(view)

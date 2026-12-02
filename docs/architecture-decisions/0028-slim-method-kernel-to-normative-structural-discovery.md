@@ -1,0 +1,112 @@
+# ADR 0028: Slim the method kernel to normative structural discovery
+
+## Status
+
+Proposed
+
+Decision date: 2026-12-02. This record documents the two-stage kernel slimming
+adopted across `feat/kernel-structural-discovery` and `feat/kernel-slim-migration`.
+
+## Context
+
+The DE4SDV method kernel previously required empty marker supertypes for
+architectural traceability. Every system function specialized
+`AllocatableFunction`, every logical part specialized `LogicalAllocationElement`,
+every physical part specialized `PhysicalAllocationElement`, and every vehicle
+compute node specialized `ComputeNodeAllocationElement`.
+
+That pattern created three problems. First, marker supertypes hijacked domain
+inheritance and duplicated native SysML v2 concepts (`action`, `part`, and
+`perform`). Second, `DE4SDV_TraceVocabulary` carried three phantom carrier
+connection definitions that no model element instantiated. Third, phase 8
+compute-node placement relied on package-name suffix heuristics
+(`*PhysicalEERealization` and `*PhysicalSoftwareRealization`), which conflicts
+with [ADR 0011](0011-import-reviewed-sysml-baseline-into-api.md) identity
+discipline.
+
+The method kernel also accumulated unused helper definitions, six single-use
+need subtypes, five unused requirement subtypes, and a prose-only rule file
+(`de4sdv_ontology_validation_rules.sysml`) that duplicated kernel pins already
+held by the model-built semantic contract.
+
+## Decision
+
+1. **Root-only architectural layer anchors.** Admit five non-semantic metadata
+   definitions in `DE4SDV_TraceVocabulary`: abstract `ArchitectureLayerAnchor`,
+   `LogicalArchitecture`, abstract `PhysicalRealization`,
+   `PhysicalEERealization`, and `PhysicalSoftwareRealization`. Restrict their
+   `annotatedElement` targets to `SysML::PartDefinition` and `SysML::PartUsage`.
+   Never annotate packages, because System 1 and System 2 parts share packages.
+   Per KerML annotation rules, annotations do not inherit across specialization.
+2. **Structural discovery for phases 6, 7, and 8.**
+   - **Phase 6 functions**: discover leaf composite `ActionUsage` elements
+     performed or owned by the charter's `systemOfInterest` inside the
+     increment scope closure. Exclude workflow steps and verification, use, or
+     analysis case actions.
+   - **Phase 7 logical elements**: discover leaf composite `PartUsage` elements
+     beneath `#LogicalArchitecture` roots. An anchored leaf `PartUsage` with no
+     composite children resolves to itself.
+   - **Phase 8 physical elements**: discover composite `PartUsage` elements
+     beneath `#PhysicalEERealization`, `#PhysicalSoftwareRealization`, or
+     `#PhysicalRealization` roots. An anchored leaf `PartUsage` with no
+     composite children resolves to itself. External `ref part` usages stay
+     outside unless explicitly anchored. System 2 hosts stay outside anchored
+     roots.
+3. **Canonical Phase 7 `perform` for `F -> L`.** Use native SysML v2 `perform`
+   inside `#LogicalArchitecture` parts as the canonical mapping from functions
+   to logical elements. Keep untyped `allocate` accepted as a fallback for
+   preliminary 1:N splits where one function spans several logical elements.
+   Both mechanisms surface through the single `allocatedTo` trace predicate.
+4. **Domain execution-infrastructure pins.** Identify System 1 compute nodes,
+   operating systems, and runtimes by validated file-mapped library pins to
+   `DE4SDV_ExecutionEnvironments` (`VehicleComputeNode`,
+   `VehicleOperatingSystem`, and `VehicleExecutionRuntime`). Remove
+   `ComputeNodeAllocationElement` and all package-name suffix heuristics.
+5. **Strict ADR 0021 physical non-orphan check.** Replace
+   `physicalElementCarriesLogicalElement` with `physicalPartEarnsItsPlace`
+   (`physicalPartNonOrphan`). Each System 1 physical part earns its place
+   through an incoming logical allocation, a System 1 execution-infrastructure
+   type (or composing one), a `SoftwareToNodeAssignment`, a native connector,
+   or a requirement dependency. Allow no sibling-in-composite escape hatch.
+6. **Fail-closed safety guards.** Refuse elements sitting under both
+   `#LogicalArchitecture` and `#PhysicalRealization` anchors. Detect untyped
+   allocations in scope that ground in no valid `allocatedTo` end pair.
+7. **Delete 47 redundant kernel declarations.** Remove the four empty marker
+   supertypes, the three phantom carrier definitions, 29 unused kernel-internal
+   definitions (including `MethodStack*`, retired need and requirement
+   subtypes, `MethodEvaluationExclusion`, `ProductLineVariantChoice`,
+   `DeferredVariantChoice`, `PriorityKind`, `StakeholderCategoryKind`, and two
+   unused SYSMOD adapters), and `de4sdv_ontology_validation_rules.sysml`.
+   Upgrade the trace-vocabulary contract to `de4sdv.relationship-successor/v2`
+   with explicit structural anchor pins.
+8. **Wave 3 deferrals.** Keep five projection-pinned unused classes
+   (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,
+   `RegulatoryConstraintCandidate`, `IncrementSize`, and `hasRegulatorySource`
+   with `RegulatorySourceAssociation`), the pilot-only
+   `de4sdv_method_conformance.sysml`, and historical projection doc comments
+   unchanged in this wave. Consolidate them separately when revising the
+   projection contract layer.
+
+## Consequences
+
+- **Normative SysML v2 authoring.** Contributors author plain `action` and
+  `part` elements without empty kernel supertypes. Domain inheritance stays
+  free for engineering semantics.
+- **Smaller governed kernel.** Governed kernel declarations drop from 176 to
+  129 with zero projection residual and zero package-name heuristics.
+- **Static closed-world boundary.** Structural discovery evaluates static
+  containment beneath anchored roots and `perform` links inside one bound
+  revision. Dynamic re-binding, behavioral execution, satisfaction, deployment,
+  and certification claims remain strictly outside this contract.
+- **Migration hygiene.** Existing increments migrate to plain actions, parts,
+  canonical `perform`, and root anchors. Follow-up increments (such as
+  `INC-EE-002`) author directly in the slimmed form.
+
+## Non-decisions
+
+- Removing or refactoring the five Wave 3 projection-pinned definitions listed
+  in Decision 8.
+- Adopting `Metaobjects::SemanticMetadata` before SysIDE supports normative
+  semantic metadata export reliably.
+- Reopening retired predicates (`realizedBy`, `deployedTo`, `constrainedBy`,
+  `validatedBy`, and `validatesFitnessForUse`), which remain refused.
