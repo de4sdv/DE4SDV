@@ -265,6 +265,7 @@ def test_architecture_steps_declare_structural_parameters_and_typed_records() ->
 
 def test_method_check_is_a_light_metadata_definition() -> None:
     body = braced_body(_code(WORKFLOW_FILE), "metadata def MethodCheck")
+    assert ":> annotatedElement : SysML::Usage;" in body
     declared = re.findall(r"\battribute\s+(\w+)\s*:\s*(\w+)(?:\s+default\s+(\w+))?", body)
     assert declared == [("check", "String", ""), ("minimum", "Natural", "1"),
                         ("advisory", "Boolean", "false")]

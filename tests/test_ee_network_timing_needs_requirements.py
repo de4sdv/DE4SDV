@@ -468,7 +468,7 @@ GUIDE_NEXT_PHASE6 = (
     "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
     "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
     "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
-    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "technology-independent functional action usages, conceptual exchanges, process flow, modes and "
     "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
     "`eeTimingClockBehaviorConcern`."
 )

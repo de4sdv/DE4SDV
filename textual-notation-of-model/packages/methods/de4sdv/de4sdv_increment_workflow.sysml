@@ -45,6 +45,7 @@ package DE4SDV_IncrementWorkflow {
          * typed by a function, logical or physical element class counts the scope at
          * any depth and the elements the increment's own allocations name. Principle:
          * structural checks block; judgment checks (wording, verifiability) are advisory. */
+    :> annotatedElement : SysML::Usage;
     attribute check : String {
       doc /* Check identifier in the evaluation registry; an unknown identifier fails closed. */
     }

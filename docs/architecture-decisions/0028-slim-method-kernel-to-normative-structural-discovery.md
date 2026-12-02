@@ -38,7 +38,11 @@ held by the model-built semantic contract.
    `PhysicalEERealization`, and `PhysicalSoftwareRealization`. Restrict their
    `annotatedElement` targets to `SysML::PartDefinition` and `SysML::PartUsage`.
    Never annotate packages, because System 1 and System 2 parts share packages.
-   Per KerML annotation rules, annotations do not inherit across specialization.
+   A non-owned `ref part` inside an anchored root stays outside unless
+   explicitly anchored. Per KerML annotation rules, annotations do not inherit
+   across specialization. Structural traversal expands slice-local typing
+   definitions inside the root's top-level package only, so cross-package
+   shared definitions never receive global layer tags.
 2. **Structural discovery for phases 6, 7, and 8.**
    - **Phase 6 functions**: discover leaf composite `ActionUsage` elements
      performed or owned by the charter's `systemOfInterest` inside the
@@ -110,7 +114,10 @@ held by the model-built semantic contract.
 
 - Removing or refactoring the five Wave 3 projection-pinned definitions listed
   in Decision 8.
-- Adopting `Metaobjects::SemanticMetadata` before SysIDE supports normative
-  semantic metadata export reliably.
+- Adopting `Metaobjects::SemanticMetadata` for `ArchitectureLayerAnchor`. Layer
+  anchors intentionally do not inherit across specialization so System 2
+  specializations of System 1 roots stay isolated, and JSON export of implied
+  `SemanticMetadata` specializations has not been verified across the ingestion
+  pipeline.
 - Reopening retired predicates (`realizedBy`, `deployedTo`, `constrainedBy`,
   `validatedBy`, and `validatesFitnessForUse`), which remain refused.

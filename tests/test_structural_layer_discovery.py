@@ -40,6 +40,7 @@ from de4sdv.semantic.relation_checks import (
     is_physical_element,
     is_physical_sw_element,
     performed_system_functions,
+    structural_layer_map,
     structural_layer_parts,
     system_action_usages,
     unrecognized_allocations_in_scope,
@@ -393,11 +394,11 @@ def test_c5_fail_closed_overlapping_anchors_and_reversed_untyped_allocations() -
     bad_rev = _allocate(s.builder, s.pkg_sw, s.part_svc, s.part_carrier, name="badReversed")
     bad_act = _allocate(s.builder, s.pkg_func, s.req, s.act_standalone, name="badStandaloneReqAlloc")
 
-    # Overlapping layer anchor: instantiate a shared PartDef under both #LogicalArchitecture and #PhysicalSW
-    shared_def = s.builder.definition("PartDefinition", "SharedCrossLayer", s.pkg_sw)
-    shared_child = s.builder.usage("PartUsage", "sharedLeaf", shared_def, membership="FeatureMembership")
-    s.builder.usage("PartUsage", "inLogical", s.log_root, [shared_def], membership="FeatureMembership")
-    s.builder.usage("PartUsage", "inPhysical", s.sw_root, [shared_def], membership="FeatureMembership")
+    # Overlapping layer anchor: a root annotated with both #LogicalArchitecture and #PhysicalSW
+    dual_root = s.builder.definition("PartDefinition", "DualAnchoredRoot", s.pkg_sw)
+    _annotate(s.builder, dual_root, s.anchors["logical"])
+    _annotate(s.builder, dual_root, s.anchors["sw"])
+    shared_child = s.builder.usage("PartUsage", "overlapLeaf", dual_root, membership="FeatureMembership")
     bad_overlap = _allocate(s.builder, s.pkg_sw, s.part_carrier, shared_child, name="badOverlapAlloc")
 
     v = ModelView(s.builder.elements, _traversal(s.builder), sources=s.builder.sources,
@@ -414,6 +415,35 @@ def test_c5_fail_closed_overlapping_anchors_and_reversed_untyped_allocations() -
     # allocation_hops also reports overlapping layer anchor as a model-witness problem!
     _hops, problems = allocation_hops(v, "allocatedTo", s.part_carrier["@id"])
     assert any("LogicalArchitecture" in p and "PhysicalRealization" in p for p in problems)
+
+
+def test_cross_package_shared_part_definition_does_not_leak_layer_tags() -> None:
+    """Composing a cross-package shared library PartDefinition inside both #LogicalArchitecture
+    and #PhysicalSoftwareRealization keeps each usage in its own layer and never stamps global
+    layer tags onto the library definition's owned PartUsage."""
+    s = _setup_structural_slice("shared_lib_guard")
+    pkg_shared = s.builder.package("DE4SDV_SharedLibraryFixture")
+    shared_def = s.builder.definition("PartDefinition", "SharedClockModule", pkg_shared)
+    shared_inner = s.builder.usage("PartUsage", "oscillator", shared_def, membership="FeatureMembership")
+
+    in_logical = s.builder.usage("PartUsage", "logicalClock", s.log_root, [shared_def],
+                                 membership="FeatureMembership")
+    in_physical = s.builder.usage("PartUsage", "physicalClock", s.sw_root, [shared_def],
+                                  membership="FeatureMembership")
+    _allocate(s.builder, s.pkg_sw, in_logical, in_physical, name="clockLogToPhys")
+
+    v = ModelView(s.builder.elements, _traversal(s.builder), sources=s.builder.sources,
+                  library_bindings=s.lib_bindings)
+    lmap = structural_layer_map(v)
+    assert shared_inner["@id"] not in lmap
+    assert not has_overlapping_layer_anchors(v, shared_inner["@id"])
+    assert is_logical_element(v, in_logical["@id"]) and not is_physical_element(v, in_logical["@id"])
+    assert is_physical_sw_element(v, in_physical["@id"]) and not is_logical_element(v, in_physical["@id"])
+    assert in_logical["@id"] in structural_layer_parts(v, LOGICAL_ARCHITECTURE_ANCHOR, leaves_only=True)
+
+    hops, problems = allocation_hops(v, "allocatedTo", in_logical["@id"])
+    assert not problems
+    assert any(target == in_physical["@id"] for target, _w in hops)
 
 
 def test_anchored_leaf_part_usage_maps_to_itself_for_logical_and_physical_layers() -> None:

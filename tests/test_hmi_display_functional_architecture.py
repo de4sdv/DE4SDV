@@ -632,7 +632,7 @@ GUIDE_OPENING_PARAGRAPH = (
     "breaks the HMI display down into five functions:")
 #: The guide's paragraph of the flow, after the function bullets.
 GUIDE_FLOW_PARAGRAPH = (
-    "They are `AllocatableFunction` actions of the functional flow `HmiDisplayFunctionalFlow`. The flow takes the "
+    "They are leaf actions of the functional flow `HmiDisplayFunctionalFlow`. The flow takes the "
     "scene, the vehicle speed and the warning request in, and gives what the display shows and the collision warning "
     "out. Inside, the functions exchange the drawn scenes and the currency of the content, and the display identity is "
     "recorded before the display gives its first frame. The functions state what the display has to do, not what any "

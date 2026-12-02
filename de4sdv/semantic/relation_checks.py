@@ -572,7 +572,7 @@ def library_lineage(view: ModelView, pin: str) -> frozenset[str]:
 
 
 # ---------------------------------------------------------------------------
-# Structural layer discovery, canonical perform F->L and domain pins
+# Structural layer discovery and domain infrastructure pins
 # ---------------------------------------------------------------------------
 
 _LAYER_LOGICAL = "logical"
@@ -707,12 +707,33 @@ def _is_composite_action_usage(view: ModelView, element_id: str) -> bool:
     return True
 
 
-def _direct_composite_child_parts(view: ModelView, holder: str) -> list[str]:
-    """Composite child ``PartUsage``s directly owned by ``holder`` or its typing ``PartDefinition``s."""
+def _same_package_types(view: ModelView, root_pkg: str | None, element_id: str) -> list[str]:
+    """Typing definitions of ``element_id`` owned inside ``root_pkg`` (excluding cross-package
+    shared definitions so layer discovery never stamps global layer tags onto reusable types)."""
+    return [
+        defn
+        for defn in sorted(view.index.typed_by(element_id))
+        if root_pkg is None or view.top_package(defn) == root_pkg
+    ]
+
+
+def _direct_composite_child_parts(
+    view: ModelView, holder: str, *, same_package_only: bool = False
+) -> list[str]:
+    """Composite child ``PartUsage``s directly owned by ``holder`` or its typing ``PartDefinition``s.
+
+    When ``same_package_only`` is true, only typing definitions in ``holder``'s top-level package
+    are expanded, keeping leaf checks consistent with :func:`composite_descendant_parts`.
+    """
     index = view.index
     holders = [holder]
     if str(view.element(holder).get("@type") or "") == "PartUsage":
-        holders.extend(defn for defn in sorted(index.typed_by(holder)) if defn not in holders)
+        types = (
+            _same_package_types(view, view.top_package(holder), holder)
+            if same_package_only
+            else sorted(index.typed_by(holder))
+        )
+        holders.extend(defn for defn in types if defn not in holders)
     found: list[str] = []
     for owner in holders:
         for child in index.owned_members(owner, "PartUsage"):
@@ -721,14 +742,26 @@ def _direct_composite_child_parts(view: ModelView, holder: str) -> list[str]:
     return found
 
 
-def composite_descendant_parts(view: ModelView, root_id: str) -> tuple[str, ...]:
-    """All composite ``PartUsage``s visited top-down beneath ``root_id`` (excluding ``root_id`` itself)."""
+def composite_descendant_parts(
+    view: ModelView, root_id: str, *, same_package_only: bool = False
+) -> tuple[str, ...]:
+    """All composite ``PartUsage``s visited top-down beneath ``root_id`` (excluding ``root_id`` itself).
+
+    When ``same_package_only`` is true, traversal descends into a child's typing ``PartDefinition``
+    only when that definition lives in the same top-level package as ``root_id``, preventing
+    cross-package shared definitions from receiving global layer tags.
+    """
     found: list[str] = []
     seen_parts: set[str] = set()
     seen_holders: set[str] = set()
+    root_pkg = view.top_package(root_id) if same_package_only else None
     frontier: list[str] = [root_id]
     if str(view.element(root_id).get("@type") or "") == "PartUsage":
-        frontier.extend(sorted(view.index.typed_by(root_id)))
+        frontier.extend(
+            _same_package_types(view, root_pkg, root_id)
+            if same_package_only
+            else sorted(view.index.typed_by(root_id))
+        )
     while frontier:
         holder = frontier.pop(0)
         if holder in seen_holders:
@@ -741,7 +774,11 @@ def composite_descendant_parts(view: ModelView, root_id: str) -> tuple[str, ...]
                 seen_parts.add(child)
                 found.append(child)
                 frontier.append(child)
-                frontier.extend(sorted(view.index.typed_by(child)))
+                frontier.extend(
+                    _same_package_types(view, root_pkg, child)
+                    if same_package_only
+                    else sorted(view.index.typed_by(child))
+                )
     return tuple(found)
 
 
@@ -750,9 +787,9 @@ def _anchored_layer_members(view: ModelView, root: str) -> tuple[str, ...]:
     leaf ``PartUsage`` with zero composite descendant parts. For an anchored ``PartDefinition``,
     also includes composite children declared directly on same-package ``PartUsage`` instances
     explicitly typed by ``root`` (e.g. ``part :>> ecu`` refinements), without crossing
-    specialization (``:>``)."""
+    specialization (``:>``) or descending into cross-package shared definitions."""
     root_kind = str(view.element(root).get("@type") or "")
-    descendants = list(composite_descendant_parts(view, root))
+    descendants = list(composite_descendant_parts(view, root, same_package_only=True))
     if root_kind == "PartDefinition":
         root_pkg = view.top_package(root)
         for inst in view.index.typed_usages(root):
@@ -760,7 +797,7 @@ def _anchored_layer_members(view: ModelView, root: str) -> tuple[str, ...]:
                 continue
             if view.top_package(inst) != root_pkg:
                 continue
-            for part in composite_descendant_parts(view, inst):
+            for part in composite_descendant_parts(view, inst, same_package_only=True):
                 if part not in descendants:
                     descendants.append(part)
     if descendants:
@@ -839,7 +876,7 @@ def structural_layer_parts(
     found: list[str] = []
     for root in roots:
         for part in _anchored_layer_members(view, root):
-            if leaves_only and _direct_composite_child_parts(view, part):
+            if leaves_only and _direct_composite_child_parts(view, part, same_package_only=True):
                 continue
             if part not in found:
                 found.append(part)

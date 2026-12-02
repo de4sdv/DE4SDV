@@ -215,9 +215,13 @@ of an untyped parameter, not a model element (`subject_type_kind` is
 - **Allocations (phases 6 to 8).** `allocatedTo` counts an
   `allocation <name> allocate <source> to <target>;`, typed or not, when its
   two ends ground in one valid end pair:
-  - requirement to function (`AllocatableFunction` lineage);
-  - function to logical element (`LogicalAllocationElement` lineage); or
-  - logical element to physical element (`PhysicalAllocationElement` lineage).
+  - requirement to function (leaf composite `ActionUsage` performed or owned by
+    the charter's `systemOfInterest`);
+  - function to logical element (leaf composite `PartUsage` beneath a
+    `#LogicalArchitecture` root); or
+  - logical element to physical element (composite `PartUsage` beneath a
+    `#PhysicalEERealization`, `#PhysicalSoftwareRealization`, or
+    `#PhysicalRealization` root).
 
   An end written as a feature chain (`fixtureFlow.fnA`) counts as its last
   feature. Near misses are reported with the gap and never counted as the
@@ -234,11 +238,18 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   first open check of each phase:
 
   ```sysml
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
-  action <function> : <a definition specializing AllocatableFunction>;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  action <function>; // performed or owned by the system of interest
+  #LogicalArchitecture part def <LogicalSystem> {
+    part <logicalElement>;
+  }
+  #PhysicalSoftwareRealization part def <PhysicalSystem> {
+    part <physicalElement>;
+  }
   allocation <name> allocate <functional requirement> to <function>;
-  allocation <name> allocate <function> to <logical element>;
-  allocation <name> allocate <logical element> to <physical element>;
+  allocation <name> allocate <function> to <LogicalSystem>::<logicalElement>;
+  allocation <name> allocate <LogicalSystem>::<logicalElement> to <PhysicalSystem>::<physicalElement>;
   ```
 
   The other end may be an existing element, of the increment or a baseline.
@@ -296,41 +307,49 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   in the payload). VSS typing is read at a port, never at an element. Text
   naming a VSS path is not VSS typing.
 - **Compute-node placement and software-to-node assignment (phase 8).**
-  Compute nodes (ECUs and controllers) are typed by
-  `ComputeNodeAllocationElement` (`DE4SDV_TraceVocabulary`). They are counted
+  System 1 vehicle compute nodes (ECUs and controllers) specialize
+  `VehicleComputeNode` (`DE4SDV_ExecutionEnvironments`). They are counted
   at any depth in the charter's packages, plus the targets of the increment's
   own `SoftwareToNodeAssignment` allocations. Parameters, ends, and
   `ReferenceSubsetting` references are excluded. Three blocking checks and one
-  advisory check judge them (owner decision of 2026-11-28):
-  - `computeNodeDeclaredInEERealization` (blocking): each compute node must be
-    declared in a package whose name ends in `PhysicalEERealization`, never in
-    `PhysicalSoftwareRealization`.
+  advisory check judge them (ADR 0028):
+  - `computeNodeDeclaredInEERealization` (blocking): each compute node must
+    compose inside a `#PhysicalEERealization` root, never inside a
+    `#PhysicalSoftwareRealization` root.
   - `computeNodeDeclaredOnce` (blocking): refuses a second declaration of the
     same compute node.
   - `softwareToNodeAssignmentValid` (blocking): each `SoftwareToNodeAssignment`
-    must assign a `PhysicalAllocationElement` source to a distinct
-    `ComputeNodeAllocationElement` target declared in a `PhysicalEERealization`
-    package.
+    must assign a `#PhysicalSoftwareRealization` source part to a distinct
+    `VehicleComputeNode` target composed inside a `#PhysicalEERealization`
+    root.
   - `computeNodeHasSoftwareAssignment` (`computeNodeSoftwareAssignment`,
     advisory): separates import visibility ("can refer to", `NamespaceImport` /
     `MembershipImport`) from explicit software assignment ("is assigned to",
     `SoftwareToNodeAssignment`). It reports untyped allocations and plain
     dependencies as near misses.
 
-  Phase 8 packages merged before this rule declare no
-  `ComputeNodeAllocationElement` or `SoftwareToNodeAssignment`. Because the
-  `[0..*]` parameters have zero subjects there, those packages are not
-  reported. `deployedTo` stays retired. So:
+  Phase 8 increments without an E/E topology declare no `VehicleComputeNode`
+  or `SoftwareToNodeAssignment`. Because the `[0..*]` parameters have zero
+  subjects there, those increments are not reported. `deployedTo` stays
+  retired. So:
 
   ```sysml
-  private import DE4SDV_TraceVocabulary::*;
-  // in DE4SDV_<Subject>PhysicalEERealization:
-  part def <ComputeNode> :> ComputeNodeAllocationElement;
-  part <computeNode> : <ComputeNode>;
-  // in DE4SDV_<Subject>PhysicalSoftwareRealization:
+  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
+  // in the E/E realization package:
+  part def <ComputeNode> :> VehicleComputeNode;
+  #PhysicalEERealization part def <EESystem> {
+    part <computeNode> : <ComputeNode>;
+  }
+  // in the software realization package:
   private import DE4SDV_<Subject>PhysicalEERealization::*;
+  #PhysicalSoftwareRealization part def <SoftwareSystem> {
+    part <softwareElement>;
+  }
   allocation <assignment> : SoftwareToNodeAssignment
-    allocate <physicalElement> to <computeNode>;
+    allocate <SoftwareSystem>::<softwareElement> to <EESystem>::<computeNode>;
   ```
 - **Concerns (phase 1).** At least one concern owned by the increment's
   packages must not be typed by `IncrementBoundaryConcern` or a specialization

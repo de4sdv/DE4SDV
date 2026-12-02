@@ -94,10 +94,11 @@ package DE4SDV_MethodContext {
   doc PhysicalElementOntologyDefinition /* A physical, software, hardware, deployment, or platform element that realizes
    * conceptual elements or functions. */
   comment about PhysicalElementOntologyDefinition /* Native SysML kinds: PartDefinition/PartUsage in physical/software realization slices,
-   * describing concrete software, hardware, deployment or platform roles. No additional
-   * PhysicalElement specialization taxonomy is introduced beyond the method's allocation-end
-   * bases (PhysicalAllocationElement and ComputeNodeAllocationElement, owner decision of
-   * 2026-11-28); typing does not prove deployment or execution. */
+   * describing concrete software, hardware, deployment or platform roles. Phase 8 discovers
+   * System 1 physical elements beneath #PhysicalEERealization, #PhysicalSoftwareRealization, or
+   * #PhysicalRealization roots and resolves vehicle compute nodes through
+   * DE4SDV_ExecutionEnvironments::VehicleComputeNode; typing does not prove deployment or
+   * execution. */
 
 
   doc LogicalElementOntologyDefinition /* A logical service, component, or responsibility grouping that realizes functions. */

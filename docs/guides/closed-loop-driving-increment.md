@@ -336,7 +336,7 @@ Seven functions break the driving system down, in the order of one step:
 - **`publishState`** publishes the plans, the vehicle state, the health and a
   stop for observation.
 
-They are `AllocatableFunction` actions of the functional flow
+They are leaf actions of the functional flow
 `ClosedLoopDrivingFunctionalFlow`. The flow takes the camera images, the
 ego-motion state and the route of Phase 2 in, and gives the commands to the
 actuation and the operational state to the state observer. Inside, the

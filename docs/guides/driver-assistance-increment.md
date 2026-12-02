@@ -461,7 +461,7 @@ order of one step:
   is recorded, lane and speed following below 5.0 m/s² of deceleration, and
   the emergency braking.
 
-They are `AllocatableFunction` actions of the functional flow
+They are leaf actions of the functional flow
 `DriverAssistanceFunctionalFlow`. The flow takes the front-camera image and
 the vehicle speed of Phase 2 in, and gives the driving command and the warning
 request out. Inside, the functions exchange the assessment of the vehicle

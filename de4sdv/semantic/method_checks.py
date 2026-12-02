@@ -999,9 +999,8 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
 
 def _compute_node_declared_in_ee_realization(view: ModelView, increment: IncrementScope,
                                              subject_id: str) -> me.PredicateOutcome:
-    """Each compute node (ECU or controller) is composed inside a ``#PhysicalEERealization`` root
-    (or, during transition, an unanchored ``*PhysicalEERealization`` package), never inside a
-    software realization."""
+    """Each compute node (ECU or controller) composes inside a ``#PhysicalEERealization`` root,
+    never inside a ``#PhysicalSoftwareRealization`` root."""
     name = _name(view, subject_id)
     top = view.top_package(subject_id)
     pkg_name = _package_declared_name(view, top)

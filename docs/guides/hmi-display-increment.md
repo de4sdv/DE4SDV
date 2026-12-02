@@ -478,7 +478,7 @@ breaks the HMI display down into five functions:
 - **`giveWarning`** gives the collision warning on the display and as a sound
   while, and only while, the warning request asks for it.
 
-They are `AllocatableFunction` actions of the functional flow
+They are leaf actions of the functional flow
 `HmiDisplayFunctionalFlow`. The flow takes the scene, the vehicle speed and the
 warning request in, and gives what the display shows and the collision warning
 out. Inside, the functions exchange the drawn scenes and the currency of the
