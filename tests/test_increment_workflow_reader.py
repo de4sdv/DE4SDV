@@ -56,14 +56,14 @@ C = WorkflowCheck
 ADVISORY = {"expectedArtifactsCoverIncrementContent", "needSubjectIsSystemOfInterest",
             "requirementSubjectIsSystemOfInterest", "requirementStatesSuccessCriteria",
             "requirementCarriedByArchitecture", "functionCarriesRequirement", "logicalElementCarriesFunction",
-            "physicalElementCarriesLogicalElement", "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
+            "physicalPartEarnsItsPlace", "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
             "computeNodeHasSoftwareAssignment",
             "verificationCaseHasEvidenceRecordOrStatus", "applicablePhaseContentPublished",
             "concernAnsweredInItsDomain"}
 #: The checks of the architecture steps, which the fixture's charter does not declare applicable.
 ARCHITECTURE = {"functionalRequirementAllocatedToFunction", "incrementHasFunction", "requirementCarriedByArchitecture",
                 "functionCarriesRequirement", "functionAllocatedToLogicalElement", "logicalElementCarriesFunction",
-                "logicalElementAllocatedToPhysicalElement", "physicalElementCarriesLogicalElement",
+                "logicalElementAllocatedToPhysicalElement", "physicalPartEarnsItsPlace",
                 "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
                 "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
                 "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment"}

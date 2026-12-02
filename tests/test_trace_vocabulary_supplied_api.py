@@ -118,7 +118,8 @@ def test_authored_slice_wires_existing_occurrence_not_duplicate_model():
     assert 'action def AcquireVehicleAndTargetState {' in functional
     assert 'part def StateAcquisitionAndNormalization {' in logical
     assert '#LogicalArchitecture' in logical
-    assert 'perform functionalFlow.acquireState;' in logical
+    assert 'allocate functionalFlow.acquireState' in logical
+    assert 'to system.stateAcquisition;' in logical
     assert 'to DE4SDV_AEBSLogicalArchitecture::functionalFlow.acquireState;' in needs
     assert 'connection commonCapabilityValidationPlanning : ValidationPlanningAssociation' in needs
     assert 'connection pedestrianResponseSourceProvenance : RegulatorySourceAssociation' in needs

@@ -296,12 +296,12 @@ def test_the_frozen_cut_traces_its_allocation_chain_through_chained_ends_and_def
     assert {gate: (len(found), sum(v == me.VERDICT_PASS for v in found.values()))
             for gate, found in results.items() if gate in (
                 "incrementHasFunction", "functionAllocatedToLogicalElement", "logicalElementAllocatedToPhysicalElement",
-                "physicalElementCarriesLogicalElement", "functionCarriesRequirement",
+                "physicalPartEarnsItsPlace", "functionCarriesRequirement",
                 "logicalElementCarriesFunction", "requirementCarriedByArchitecture")} == {
         "incrementHasFunction": (8, 8),
         "functionAllocatedToLogicalElement": (8, 8),
         "logicalElementAllocatedToPhysicalElement": (9, 9),
-        "physicalElementCarriesLogicalElement": (8, 8),
+        "physicalPartEarnsItsPlace": (10, 10),
         "functionCarriesRequirement": (8, 6),
         "logicalElementCarriesFunction": (9, 6),
         "requirementCarriedByArchitecture": (20, 10),
@@ -326,9 +326,13 @@ def test_the_frozen_cut_has_crossings_without_a_signal_mapping(tmp_path: Path) -
     _snapshot, evaluation = _evaluated(tmp_path)
     crossings = {evaluation.view.index.name_of(r.subject_id): r.verdict for r in evaluation.canonical.results
                  if r.unit_id == "crossingHasSignalMapping" and r.subject_id}
-    assert crossings == {name: me.VERDICT_FAIL for name in (
-        "evidenceRecorder", "dataTunnel", "displayApp", "gatewayIngress", "sourceAdapter", "transport",
-        "coordinator", "pinnedAeb")}
+    assert crossings == {
+        **{name: me.VERDICT_FAIL for name in (
+            "evidenceRecorder", "dataTunnel", "displayApp", "gatewayIngress", "sourceAdapter", "transport",
+            "coordinator", "pinnedAeb")},
+        "instrument": me.VERDICT_NOT_APPLICABLE,
+        "iviGuest": me.VERDICT_NOT_APPLICABLE,
+    }
     mappings = next(u for u in evaluation.canonical.units if u.unit_id == "signalMappingNamesSemanticSource")
     assert mappings.verdict == me.VERDICT_NOT_APPLICABLE  # no signal mapping in the increment
     phase = next(p for p in evaluation.status()["phases"] if p["phase"] == "phase8_physicalRealization")

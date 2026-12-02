@@ -129,7 +129,13 @@ def framing_only(applicable_phases=PHASE_LITERALS):
     phases = b.enumeration("MethodPhase", PHASE_LITERALS)
     roots = {name: b.kernel_definition(name) for name in (
         "EngineeringIncrement", "IncrementTraceObligations", "ProblemStatement",
-        "IncrementEngineeringQuestion", "IncrementLifecycleDecision", "Stakeholder")}
+        "IncrementEngineeringQuestion", "IncrementLifecycleDecision", "Stakeholder",
+        "LogicalArchitecture", "PhysicalRealization", "PhysicalEERealization",
+        "PhysicalSoftwareRealization")}
+    exec_env = b.package("DE4SDV_ExecutionEnvironments",
+                         source="textual-notation-of-model/packages/architecture/execution_environments.sysml")
+    b.library["DE4SDV_ExecutionEnvironments::VehicleComputeNode"] = b.definition(
+        "PartDefinition", "VehicleComputeNode", exec_env)
     obligations = _obligation_features(b, roots)
     framing = b.package("DE4SDV_ProgressionFraming")
     typed = _typed_factory(b, framing, roots)
@@ -186,7 +192,9 @@ def with_later_slices(applicable_phases=(P0, P4, P5, P10)):
 
 
 def evaluate(builder: ModelBuilder):
-    return evaluate_increment(ModelView(builder.elements, _traversal(builder), sources=builder.sources),
+    library_bindings = {name: item["@id"] for name, item in builder.library.items() if "::" in name}
+    return evaluate_increment(ModelView(builder.elements, _traversal(builder), sources=builder.sources,
+                                        library_bindings=library_bindings),
                               "INC-PROGRESSION-001" if builder.label == "progression-framing"
                               else "INC-FIXTURE-001", revision=REVISION)
 

@@ -55,10 +55,10 @@ class TestExecutionEnvironmentPle(unittest.TestCase):
         self.assertIn("zephyr", vehicle)
         self.assertNotIn("appleSiliconMac", vehicle)
 
-    def test_vehicle_compute_node_specializes_kernel_compute_node_allocation_element(self):
+    def test_vehicle_compute_node_is_plain_sysml_and_separate_from_engineering_compute_node(self):
         model = SHARED_MODEL.read_text()
-        self.assertIn("private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;", model)
-        self.assertIn("part def VehicleComputeNode :> ComputeNode, ComputeNodeAllocationElement", model)
+        self.assertNotIn("ComputeNodeAllocationElement", model)
+        self.assertIn("part def VehicleComputeNode :> ComputeNode {", model)
         self.assertIn("part def EngineeringComputeNode :> ComputeNode;", model)
 
     def test_committed_projections_are_reproducible_and_statuses_are_explicit(self):

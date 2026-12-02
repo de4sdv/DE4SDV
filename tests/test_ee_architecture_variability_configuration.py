@@ -58,7 +58,7 @@ PRODUCT_DEF = "EEVehicleNetworkVisionPilotSCOREConfiguredProduct"
 IDENTITY = "EE-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7"
+DIGEST = "075867c986cb59626ce41d9457ef4077e26a47abcf77d03111f945c83e1269bc"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 LAYERS = {
