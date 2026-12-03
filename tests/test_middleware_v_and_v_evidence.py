@@ -326,7 +326,7 @@ class TestMWVerificationAndValidationEvidence(unittest.TestCase):
 
     def test_model_traces_configured_member_requirements_and_evidence(self):
         required = [
-            "occurrence incMW010 : FeatureIncrement",
+            "occurrence incMW010 : EngineeringIncrement",
             "MiddlewareIntegrationVandVBench",
             "acceptanceCriterion010SignalTranslation",
             "acceptanceCriterion010LifecycleCoordination",

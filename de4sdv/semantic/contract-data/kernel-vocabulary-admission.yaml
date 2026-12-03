@@ -140,6 +140,18 @@ exceptions:
     from the selections and their correspondences, with no ontology relation. Its vocabulary-role comment and its
     generated projection were deleted from the method kernel, so it has no model home. The runtime refuses the name
     with its register disposition.'
+- identity: FeatureIncrement
+  accounting: merged
+  reason: 'Merged register row (successor EngineeringIncrement). FeatureIncrement was an empty subtype of EngineeringIncrement
+    whose scope and phases live in the increment charter. Its legacy usages migrated to EngineeringIncrement, its
+    definition and projection were deleted from the method kernel, and the runtime refuses the name with its register
+    disposition.'
+- identity: NeedsRequirementsIncrement
+  accounting: merged
+  reason: 'Merged register row (successor EngineeringIncrement). NeedsRequirementsIncrement was an empty subtype of
+    EngineeringIncrement that modeled workflow phases as an increment subclass; phases live in the increment charter
+    (applicablePhases). Its legacy usages migrated to EngineeringIncrement, its definition and projection were deleted
+    from the method kernel, and the runtime refuses the name with its register disposition.'
 admitted:
 - identity: AcceptanceCriterion
   semantic_kind: class

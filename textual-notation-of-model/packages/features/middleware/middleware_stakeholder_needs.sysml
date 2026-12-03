@@ -32,7 +32,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
         requirement def UpstreamEngagementNeed :> StakeholderNeedCandidate;
         requirement def SecurityTrustBoundaryNeed :> StakeholderNeedCandidate;
 
-        occurrence incMW004 : NeedsRequirementsIncrement {
+        occurrence incMW004 : EngineeringIncrement {
           doc /* INC-MW-004: middleware integration stakeholder needs. */
         }
 
@@ -81,7 +81,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
         package System2EngineeringAssurance {
           requirement needUpstreamEngagement : UpstreamEngagementNeed {
             doc /* N-MW-005 draft System 2 need; moved from System 1 because upstream engagement is a DE4SDV project obligation, not a product-line capability. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder maintainer : Maintainer;
             require constraint statement { language "English" /* Maintainers need the DE4SDV middleware increment to engage upstream middleware maintainers before deeper integration, vendoring, or presenting borrowed methods as settled DE4SDV practice. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -91,7 +91,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
 
           requirement needSecurityTrustBoundary : SecurityTrustBoundaryNeed {
             doc /* N-MW-009 draft System 2 need; parents REQ-MW-008, trust-boundary details remain deferred per GAP-MW-012. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder securityExpert : SecurityExpert;
             require constraint statement { language "English" /* Security experts need the DE4SDV middleware increment to define the trust boundary that middleware service bindings must authenticate across before the ADAS application accepts service data or commands. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -100,7 +100,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
           }
           requirement needTraceabilityToOperationalContext : StakeholderNeedCandidate {
             doc /* N-MW-006 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
             require constraint statement { language "English" /* Systems engineers need the DE4SDV middleware increment to maintain trace links from stakeholder needs to the operational context scenarios defined in INC-MW-002 and the feature classifications defined in INC-MW-003. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -110,7 +110,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
 
           requirement needExplicitEngineeringBoundary : StakeholderNeedCandidate {
             doc /* N-MW-007 draft System 2 need; satisfied by the increment framing and gap records rather than a derived requirement. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
             require constraint statement { language "English" /* Systems engineers need the DE4SDV middleware increment to keep its engineering boundary, assumptions, source constraints, and out-of-scope cases explicit while needs are derived. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -120,7 +120,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
 
           requirement needVVPlanningAttachment : StakeholderNeedCandidate {
             doc /* N-MW-008 draft System 2 need; satisfied by the separate verification_planning attachment in the INC-MW-004 and INC-MW-005 artifacts rather than a derived requirement. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder reviewer : OpenSourceReviewer;
             require constraint statement { language "English" /* Reviewers need the DE4SDV middleware increment to maintain a separate controlled V&V planning attachment for each stakeholder need without changing the product obligation. */ }
             attribute :>> status = ReqStatus::InDevelopment;

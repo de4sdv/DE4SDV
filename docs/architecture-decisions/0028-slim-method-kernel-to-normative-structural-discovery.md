@@ -119,13 +119,16 @@ duplicated kernel pins already held by the model-built semantic contract.
      controlled enums `TraceRelationMechanism`, `TraceRelationStrength`, and
      `TraceEndpointUsageKind`) from the contract instances
      (`DE4SDV_TraceContractData`).
-8. **Slim kernel and execution-environment declarations.** Delete 34 declarations
+8. **Slim kernel and execution-environment declarations.** Delete 36 declarations
    from the governed method kernel: four empty marker supertypes, three phantom
-   carrier definitions, and 27 redundant kernel-internal definitions (including
-   `MethodStack*`, retired need and requirement subtypes,
-   `MethodEvaluationExclusion`, `DeferredProductLineVariation`,
-   `ProductLineVariantChoice`, `DeferredVariantChoice`, `PriorityKind`,
-   `StakeholderCategoryKind`, and two unused SYSMOD adapters). Deleting
+   carrier definitions, two empty increment subtypes (`FeatureIncrement` and
+   `NeedsRequirementsIncrement`, merged into `EngineeringIncrement` on
+   2026-12-04 because charters declare `applicablePhases`), and 27 redundant
+   kernel-internal definitions (including `MethodStack*`, retired need and
+   requirement subtypes, `MethodEvaluationExclusion`,
+   `DeferredProductLineVariation`, `ProductLineVariantChoice`,
+   `DeferredVariantChoice`, `PriorityKind`, `StakeholderCategoryKind`, and two
+   unused SYSMOD adapters). Deleting
    `MethodEvaluationExclusion` retires decision D3 of
    [ADR 0020](0020-give-ontology-definitions-model-resident-kernel-homes.md)
    because no model element used the definition on `main` and no code read it.
@@ -138,7 +141,7 @@ duplicated kernel pins already held by the model-built semantic contract.
    `"review"`, or `"none"`), checked by
    `scripts/check_ontology_validation_rules.py`. In
    `execution_environments.sysml`, delete ten role and phase subclasses and add
-   two orthogonal enums (44 declarations deleted and 11 added across both
+   two orthogonal enums (46 declarations deleted and 11 added across both
    areas). Upgrade the trace-vocabulary contract to
    `de4sdv.relationship-successor/v2` with explicit structural anchor pins.
 9. **Wave 3 deferrals and breaking-rename freeze.** Keep five projection-pinned
@@ -163,7 +166,7 @@ duplicated kernel pins already held by the model-built semantic contract.
   `item def`, work episodes and scenarios use `occurrence def`, and domain
   inheritance stays free for engineering semantics.
 - **Smaller governed kernel.** Governed kernel declarations measured by
-  `scripts/check_model_projection_coverage.py` drop from 156 to 131 (34 deleted
+  `scripts/check_model_projection_coverage.py` drop from 156 to 129 (36 deleted
   and 9 added, zero residual) across focused bounded-context packages with zero
   package-name heuristics. Execution-environment library declarations drop from
   33 to 25 (10 deleted and 2 added).

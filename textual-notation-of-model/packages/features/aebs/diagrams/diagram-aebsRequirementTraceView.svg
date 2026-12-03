@@ -1173,7 +1173,7 @@
   <text x="1307" y="558" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "DE4SDV method increment workflow"</tspan></text>
   <text x="1307" y="570" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "Boundary and assumption visibility is a review precondition for derived requirements."</tspan></text>
   <text x="1737.5" y="588.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="1307" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="1307" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="1737.5" y="622.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
   <text x="1307" y="638" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemsEngineer : SystemsEngineer</tspan></text>
   <text x="1737.5" y="656.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
@@ -1188,7 +1188,7 @@
   <text x="3506" y="558" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "DE4SDV method increment workflow; MBPLE feature-model conventions"</tspan></text>
   <text x="3506" y="570" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "Common-capability vs variant classification must stay explicit for product-line derivation."</tspan></text>
   <text x="4006" y="588.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="3506" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="3506" y="604" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="4006" y="622.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
   <text x="3506" y="638" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">productLineEngineer : ProductLineEngineer</tspan></text>
   <text x="4006" y="656.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
@@ -1203,7 +1203,7 @@
   <text x="1387" y="2161" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "DE4SDV compliance workflow; SRC-UNECE-R152 controlled source identity"</tspan></text>
   <text x="1387" y="2173" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "Regulatory applicability must be visible and unresolved without implying compliance."</tspan></text>
   <text x="1882.5" y="2191.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="1387" y="2207" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="1387" y="2207" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="1882.5" y="2225.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
   <text x="1387" y="2241" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">complianceEngineer : ComplianceEngineer</tspan></text>
   <text x="1882.5" y="2259.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
@@ -1218,7 +1218,7 @@
   <text x="1387" y="1901" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source = "DE4SDV verification and assurance workflow"</tspan></text>
   <text x="1387" y="1913" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">rationale :&gt;&gt; rationale = "V&amp;V planning attachments are kept separate from normative requirement text."</tspan></text>
   <text x="1818.5" y="1931.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="1387" y="1947" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="1387" y="1947" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="1818.5" y="1965.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">stakeholders</tspan></text>
   <text x="1387" y="1981" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationEngineer : VerificationEngineer</tspan></text>
   <text x="1818.5" y="1999.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
@@ -1236,7 +1236,7 @@
   <text x="2203" y="593" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
   <text x="2203" y="605" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationStatus :&gt;&gt; verificationStatus = VVStatus::NotStarted</tspan></text>
   <text x="2649.5" y="623.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="2203" y="639" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="2203" y="639" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="2649.5" y="657.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="2203" y="673" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The DE4SDV AEBS increment shall keep common-capability, feature, and native SysML v2 variation and variant classifications explicit for each AEBS behavior or scope element in its model baseline.</tspan></text>
   <text x="2203" y="685" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
@@ -1252,7 +1252,7 @@
   <text x="36" y="2155" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
   <text x="36" y="2167" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationStatus :&gt;&gt; verificationStatus = VVStatus::NotStarted</tspan></text>
   <text x="512.5" y="2185.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="36" y="2201" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="36" y="2201" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="512.5" y="2219.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="36" y="2235" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The DE4SDV AEBS increment shall maintain separate trace links from each draft AEBS requirement to its source, stakeholder need, unresolved gaps, validation reference, and controlled V&amp;V planning attachment.</tspan></text>
   <text x="36" y="2247" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
@@ -1268,7 +1268,7 @@
   <text x="36" y="593" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
   <text x="36" y="605" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationStatus :&gt;&gt; verificationStatus = VVStatus::NotStarted</tspan></text>
   <text x="441.5" y="623.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
-  <text x="36" y="639" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : NeedsRequirementsIncrement</tspan></text>
+  <text x="36" y="639" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment : EngineeringIncrement</tspan></text>
   <text x="441.5" y="657.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="36" y="673" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The DE4SDV AEBS increment shall maintain trace links from each AEBS evidence contract to its controlled operational boundary, assumptions, source constraints, and exclusions.</tspan></text>
   <text x="36" y="685" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>

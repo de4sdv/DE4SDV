@@ -76,16 +76,6 @@ admitted:
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
-- identity: FeatureIncrement
-  semantic_kind: class
-  wave: W2
-  stage: o4-w2 pilot 1 (definitions parity)
-  declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
-    declaration: occurrence def FeatureIncrement
-  evidence_state: repository-evidenced
-  authority_current: legacy-yaml
-  required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
 - identity: Gap
   semantic_kind: class
   wave: W2
@@ -153,16 +143,6 @@ admitted:
   declaration:
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     declaration: requirement def StakeholderNeedCandidate
-  evidence_state: repository-evidenced
-  authority_current: legacy-yaml
-  required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
-- identity: NeedsRequirementsIncrement
-  semantic_kind: class
-  wave: W2
-  stage: o4-w2 pilot 1 (definitions parity)
-  declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
-    declaration: occurrence def NeedsRequirementsIncrement
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)

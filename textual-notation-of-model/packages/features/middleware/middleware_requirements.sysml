@@ -35,7 +35,7 @@ package DE4SDV_MiddlewareRequirements {
         requirement def MiddlewareBoundaryTraceabilityRequirement :> RequirementCandidate;
         requirement def MiddlewareServiceAuthenticationRequirement :> RequirementCandidate;
 
-        occurrence incMW005 : NeedsRequirementsIncrement {
+        occurrence incMW005 : EngineeringIncrement {
           doc /* INC-MW-005: middleware integration design-input requirements. */
         }
 
@@ -116,7 +116,7 @@ package DE4SDV_MiddlewareRequirements {
         package System2EngineeringAssurance {
           requirement reqMaintainMiddlewareBoundaryTraceability : MiddlewareBoundaryTraceabilityRequirement {
             doc /* REQ-MW-009 System 2 traceability requirement. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             require constraint statement { language "English" /* The DE4SDV middleware increment shall maintain trace links from each middleware requirement to its stakeholder need, operational-context source, feature/common-capability classification, unresolved gap, and planned verification record. */ }
             attribute :>> status = ReqStatus::ReadyForReview;
             attribute :>> source = "Derived from N-MW-006";

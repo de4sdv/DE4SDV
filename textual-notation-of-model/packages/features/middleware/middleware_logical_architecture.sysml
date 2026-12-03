@@ -22,7 +22,7 @@ package DE4SDV_MiddlewareLogicalArchitecture {
   private import SysideViews::**;
   private import Views::*;
 
-  occurrence incMW007 : FeatureIncrement {
+  occurrence incMW007 : EngineeringIncrement {
     doc /* INC-MW-007: middleware integration logical architecture. */
   }
 

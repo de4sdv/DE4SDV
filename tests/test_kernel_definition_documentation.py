@@ -54,8 +54,6 @@ FROZEN_PROJECTION_ROWS = {
 #: Increment definitions in the increment-governance package.
 INCREMENT_DEFINITIONS: dict[str, str] = {
     "EngineeringIncrement": "occurrence def EngineeringIncrement",
-    "FeatureIncrement": "occurrence def FeatureIncrement",
-    "NeedsRequirementsIncrement": "occurrence def NeedsRequirementsIncrement",
 }
 
 #: Increment framing definitions in the increment-governance and requirements-kernel packages.

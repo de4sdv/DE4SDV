@@ -185,9 +185,11 @@ def test_every_retained_row_and_ontology_identity_has_exactly_one_provider():
     assert all(entry["accounting"] != "retained" for entry in exceptions.values())
     for identity, entry in exceptions.items():
         assert register[identity]["accounting_status"] == entry["accounting"]
-    assert set(exceptions) == {"IncrementTraceabilityShell", "derivesNeedFromConcern", "addressesConcern",
-                               "producesView", "recordsAssumption", "recordsGap", "selectedViewpoint",
-                               "hasStakeholder", "includesCommonCapability"}
+    assert set(exceptions) == {"FeatureIncrement", "IncrementTraceabilityShell",
+                               "NeedsRequirementsIncrement", "derivesNeedFromConcern",
+                               "addressesConcern", "producesView", "recordsAssumption",
+                               "recordsGap", "selectedViewpoint", "hasStakeholder",
+                               "includesCommonCapability"}
     retained = {i for i, r in register.items() if r["accounting_status"] == "retained"}
     assert retained <= set().union(*layers.values())
 

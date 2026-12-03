@@ -239,7 +239,8 @@ def test_any_residual_blocks_even_when_the_baseline_lists_it():
 
 def test_refused_and_retired_identities_are_ratcheted():
     report = coverage.build_report(ROOT)
-    assert report["refused"] == sorted(["IncrementTraceabilityShell", "derivesNeedFromConcern",
+    assert report["refused"] == sorted(["FeatureIncrement", "IncrementTraceabilityShell",
+                                        "NeedsRequirementsIncrement", "derivesNeedFromConcern",
                                         "addressesConcern", "producesView", "recordsAssumption",
                                         "recordsGap", "selectedViewpoint", "hasStakeholder",
                                         "includesCommonCapability"])

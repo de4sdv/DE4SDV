@@ -47,7 +47,6 @@ ADMITTED_ROWS = (
     "BlockedRealizationBranchRecord",
     "DeferredProductLineScope",
     "EngineeringIncrement",
-    "FeatureIncrement",
     "Gap",
     "IncrementEngineeringQuestion",
     "IncrementLifecycleDecision",
@@ -55,7 +54,6 @@ ADMITTED_ROWS = (
     "MemberProduct",
     "MissingRealizationRecord",
     "Need",
-    "NeedsRequirementsIncrement",
     "ProblemStatement",
     "ProductLine",
     "ProductLineCharacteristic",
@@ -139,7 +137,7 @@ def test_manifest_scope_is_exactly_the_admitted_family():
     document = load_document(REPO_ROOT)
     admitted = [row["identity"] for row in document["admitted"]]
     assert sorted(admitted) == list(ADMITTED_ROWS)
-    assert len(admitted) == 22
+    assert len(admitted) == 20
 
 
 def test_family_invariant_from_canonical_governance():
@@ -180,7 +178,7 @@ def test_every_admitted_row_resolves_to_authoritative_model_documentation():
 
     document = load_document(REPO_ROOT)
     outputs = build_outputs(REPO_ROOT, document)
-    assert len(outputs["projection_rows"]) == 22
+    assert len(outputs["projection_rows"]) == 20
     assert {row["identity"] for row in outputs["projection_rows"]} == set(ADMITTED_ROWS)
     for row in outputs["projection_rows"]:
         definition = row["definition"]
@@ -203,8 +201,8 @@ def test_generated_rows_stay_vocabulary_only_and_free_of_governance_fields():
     )
 
     outputs = build_outputs(REPO_ROOT, load_document(REPO_ROOT))
-    assert len(outputs["projection_rows"]) == 22
-    assert len(outputs["profile_entries"]) == 22
+    assert len(outputs["projection_rows"]) == 20
+    assert len(outputs["profile_entries"]) == 20
     for row in outputs["projection_rows"]:
         assert row["support"] == "vocabulary-only"
         assert row["traversal"] is False

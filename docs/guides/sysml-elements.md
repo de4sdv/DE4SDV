@@ -38,7 +38,7 @@ naming collisions and unintended coupling out.
 Every slice begins with an occurrence that names the increment and its scope:
 
 ```sysml
-occurrence incMW007 : FeatureIncrement {
+occurrence incMW007 : EngineeringIncrement {
   doc /* INC-MW-007: middleware integration logical architecture. */
 }
 ```
@@ -52,9 +52,9 @@ occurrence incMW007 : FeatureIncrement {
   `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`.
   See [naming conventions](../naming/naming-conventions.md) (§8) and
   [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md).
-- `FeatureIncrement` (defined in `de4sdv_increment_governance.sysml`) is the
-  bounded work episode that the slice serves. Specializations exist for
-  needs/requirements increments and similar.
+- `EngineeringIncrement` (defined in `de4sdv_increment_governance.sysml`) is
+  the bounded work episode that the slice serves. Phases belong in the
+  increment charter (`applicablePhases`), not in increment subtypes.
 - `doc /* ... */` blocks carry the rationale and identifier (INC-…), which
   is how the model keeps traceability to the increment workflow.
 - Framing files additionally use `ProblemStatement` requirements plus

@@ -56,19 +56,6 @@
       ]
     },
     {
-      "profile_identity": "de4sdv.o4-definition-profile/v1#FeatureIncrement",
-      "for_concept": "FeatureIncrement",
-      "representation_class": "occurrence-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-        "declaration": "occurrence def FeatureIncrement",
-        "api_metaclass": "OccurrenceDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
-      ]
-    },
-    {
       "profile_identity": "de4sdv.o4-definition-profile/v1#Gap",
       "for_concept": "Gap",
       "representation_class": "item-definition",
@@ -154,19 +141,6 @@
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "declaration": "requirement def StakeholderNeedCandidate",
         "api_metaclass": "RequirementDefinition"
-      },
-      "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"
-      ]
-    },
-    {
-      "profile_identity": "de4sdv.o4-definition-profile/v1#NeedsRequirementsIncrement",
-      "for_concept": "NeedsRequirementsIncrement",
-      "representation_class": "occurrence-definition",
-      "binding_contract_echo": {
-        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-        "declaration": "occurrence def NeedsRequirementsIncrement",
-        "api_metaclass": "OccurrenceDefinition"
       },
       "witness_forms": [
         "ownedRelationship -> OwningMembership -> Documentation (definition documentation, authored source order)"

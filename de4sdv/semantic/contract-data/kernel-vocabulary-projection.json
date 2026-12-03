@@ -72,9 +72,19 @@
     ],
     "exceptions": [
       {
+        "identity": "FeatureIncrement",
+        "accounting": "merged",
+        "reason": "Merged register row (successor EngineeringIncrement). FeatureIncrement was an empty subtype of EngineeringIncrement whose scope and phases live in the increment charter. Its legacy usages migrated to EngineeringIncrement, its definition and projection were deleted from the method kernel, and the runtime refuses the name with its register disposition."
+      },
+      {
         "identity": "IncrementTraceabilityShell",
         "accounting": "merged",
         "reason": "Merged register row (successor IncrementTraceObligations, admitted in this batch). Its historical documentation stays in DE4SDV_IncrementWorkflow; no projection row is generated for a merged trace shell. Since O4 Wave C2 the runtime refuses the name with its register disposition (owner decision D5)."
+      },
+      {
+        "identity": "NeedsRequirementsIncrement",
+        "accounting": "merged",
+        "reason": "Merged register row (successor EngineeringIncrement). NeedsRequirementsIncrement was an empty subtype of EngineeringIncrement that modeled workflow phases as an increment subclass; phases live in the increment charter (applicablePhases). Its legacy usages migrated to EngineeringIncrement, its definition and projection were deleted from the method kernel, and the runtime refuses the name with its register disposition."
       },
       {
         "identity": "addressesConcern",

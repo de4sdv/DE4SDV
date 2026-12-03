@@ -28,7 +28,7 @@ package DE4SDV_AEBSNeedsRequirements {
         requirement def PedestrianCollisionRiskNeed :> StakeholderNeedCandidate;
         requirement def BicycleCollisionRiskNeed :> StakeholderNeedCandidate;
 
-        occurrence incAEBS003 : NeedsRequirementsIncrement;
+        occurrence incAEBS003 : EngineeringIncrement;
 
         part aebsNeedsRequirementsSystemContext : SystemContext {
           doc /* DE4SDV method system context for INC-AEBS-003. */
@@ -44,7 +44,7 @@ package DE4SDV_AEBSNeedsRequirements {
 
           requirement aebsNeedsRequirementsProblemStatement : ProblemStatement {
             doc /* How can DE4SDV define partitioned AEBS product and assurance needs and draft requirements while preserving boundaries, gaps, and controlled source constraints without making realization or compliance claims? */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder roadUser : RoadUser;
             stakeholder occupant : VehicleOccupant;
             stakeholder systemsEngineer : SystemsEngineer;
@@ -239,7 +239,7 @@ package DE4SDV_AEBSNeedsRequirements {
         package System2EngineeringAssurance {
           requirement needExplicitOperationalBoundary : StakeholderNeedCandidate {
             doc /* N-AEBS-002 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
             require constraint statement { language "English" /* Systems engineers need the DE4SDV AEBS increment to keep its operational boundary, assumptions, source constraints, and out-of-scope cases explicit while draft requirements are derived. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -248,7 +248,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement needProductLineClassification : StakeholderNeedCandidate {
             doc /* N-AEBS-003 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder productLineEngineer : ProductLineEngineer;
             require constraint statement { language "English" /* Product-line engineers need the DE4SDV AEBS increment to keep AEBS classified as a common capability, with native SysML v2 variation and variant choices modeled separately without weakening the System 1 capability. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -257,7 +257,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement needVisibleRegulatoryAssumptions : StakeholderNeedCandidate {
             doc /* N-AEBS-004 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder complianceEngineer : ComplianceEngineer;
             require constraint statement { language "English" /* Compliance engineers need the DE4SDV AEBS increment to keep regulatory assumptions, controlled source references, and open applicability and interpretation gaps visible without implying compliance or type approval. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -266,7 +266,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement needRequirementVVPlanning : StakeholderNeedCandidate {
             doc /* N-AEBS-005 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder verificationEngineer : VerificationEngineer;
             require constraint statement { language "English" /* Verification engineers need the DE4SDV AEBS increment to maintain a separate controlled V&V planning attachment for each draft AEBS requirement without changing the product obligation. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -275,7 +275,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement reqKeepProductLineClassificationExplicit : RequirementCandidate {
             doc /* REQ-AEBS-006 System 2 candidate. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             require constraint statement { language "English" /* The DE4SDV AEBS increment shall keep common-capability, feature, and native SysML v2 variation and variant classifications explicit for each AEBS behavior or scope element in its model baseline. */ }
             attribute :>> status = ReqStatus::ReadyForReview;
             attribute :>> source = "Derived from N-AEBS-003";
@@ -285,7 +285,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement reqTraceRequirementVVAndGaps : RequirementCandidate {
             doc /* REQ-AEBS-007 System 2 candidate. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             require constraint statement { language "English" /* The DE4SDV AEBS increment shall maintain separate trace links from each draft AEBS requirement to its source, stakeholder need, unresolved gaps, validation reference, and controlled V&V planning attachment. */ }
             attribute :>> status = ReqStatus::ReadyForReview;
             attribute :>> source = "Derived from N-AEBS-004 and N-AEBS-005";
@@ -295,7 +295,7 @@ package DE4SDV_AEBSNeedsRequirements {
           }
           requirement reqTraceEvidenceContractsToControlledBoundary : RequirementCandidate {
             doc /* REQ-AEBS-S2-001 System 2 evidence-contract candidate derived only from N-AEBS-002. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             require constraint statement { language "English" /* The DE4SDV AEBS increment shall maintain trace links from each AEBS evidence contract to its controlled operational boundary, assumptions, source constraints, and exclusions. */ }
             attribute :>> status = ReqStatus::ReadyForReview;
             attribute :>> source = "Derived from N-AEBS-002";

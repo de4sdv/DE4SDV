@@ -31,7 +31,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  occurrence incMW010 : FeatureIncrement {
+  occurrence incMW010 : EngineeringIncrement {
     doc /* INC-MW-010: middleware verification, validation, and evidence. */
   }
 

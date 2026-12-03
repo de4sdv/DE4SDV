@@ -346,7 +346,7 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
         normalized = " ".join(model.replace("*", " ").split())
         required = [
             "package DE4SDV_MiddlewareVariabilityConfiguration",
-            "occurrence incMW009 : FeatureIncrement",
+            "occurrence incMW009 : EngineeringIncrement",
             "part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember",
             "item ifexInterfaceDesignSource : SourceContributionRecord",
             "item vehicleSpeedPropertyClassification : SourceContributionRecord",

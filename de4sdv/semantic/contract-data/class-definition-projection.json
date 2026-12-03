@@ -9,7 +9,6 @@
       "BlockedRealizationBranchRecord",
       "DeferredProductLineScope",
       "EngineeringIncrement",
-      "FeatureIncrement",
       "Gap",
       "IncrementEngineeringQuestion",
       "IncrementLifecycleDecision",
@@ -17,7 +16,6 @@
       "MemberProduct",
       "MissingRealizationRecord",
       "Need",
-      "NeedsRequirementsIncrement",
       "ProblemStatement",
       "ProductLine",
       "ProductLineCharacteristic",
@@ -117,29 +115,6 @@
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
           "declaration": "occurrence def EngineeringIncrement"
-        }
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "FeatureIncrement",
-      "semantic_kind": "class",
-      "wave": "W2",
-      "definition": {
-        "documentation": " An engineering increment focused on a product-line feature, common capability, or native SysML v2 variation/variant choice. ",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-          "declaration": "occurrence def FeatureIncrement",
-          "doc_count": 1
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-          "declaration": "occurrence def FeatureIncrement"
         }
       },
       "support": "vocabulary-only",
@@ -301,29 +276,6 @@
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def StakeholderNeedCandidate"
-        }
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "NeedsRequirementsIncrement",
-      "semantic_kind": "class",
-      "wave": "W2",
-      "definition": {
-        "documentation": " An engineering increment focused on needs, draft requirements, traceability, and V&V planning. ",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-          "declaration": "occurrence def NeedsRequirementsIncrement",
-          "doc_count": 1
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
-          "declaration": "occurrence def NeedsRequirementsIncrement"
         }
       },
       "support": "vocabulary-only",

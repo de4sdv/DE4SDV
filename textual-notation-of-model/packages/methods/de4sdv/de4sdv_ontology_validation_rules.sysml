@@ -34,7 +34,7 @@ package DE4SDV_OntologyValidationRules {
          * checks concern framing, while out-of-scope viewpoints remain in
          * framing review. */
     attribute :>> ruleId = "DE4SDV-ONT-R002";
-    attribute :>> statement = "Every FeatureIncrement shall identify selected SAF viewpoints and out-of-scope viewpoints.";
+    attribute :>> statement = "Every EngineeringIncrement shall identify selected SAF viewpoints and out-of-scope viewpoints.";
     attribute :>> enforcedBy = "review";
   }
 

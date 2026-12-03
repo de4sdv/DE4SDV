@@ -2,7 +2,7 @@ schema: de4sdv.needs-requirements.v0
 id: INC-AEBS-003
 name: AEBS needs and draft requirements
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-002
 owner: DE4SDV maintainers
 purpose: 'Convert the accepted AEBS operational slice into a small problem-statement, draft needs, and design-input requirements

@@ -24,7 +24,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
   private import DE4SDV_MiddlewarePhysicalSoftwareRealization::*;
   private import Views::*;
 
-  occurrence incMW009 : FeatureIncrement {
+  occurrence incMW009 : EngineeringIncrement {
     doc /* INC-MW-009: middleware variability and configured AAOS SDV member. */
   }
 

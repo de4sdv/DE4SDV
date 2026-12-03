@@ -58,7 +58,7 @@ package DE4SDV_AEBSIncrementFraming {
           stakeholder reviewer : OpenSourceReviewer;
         }
 
-        occurrence incAEBS001 : FeatureIncrement;
+        occurrence incAEBS001 : EngineeringIncrement;
 
         part system1SDVProductLine : System1SDVProductLine;
         part system2EngineeringAndAssuranceSystem : System2EngineeringAndAssuranceSystem;

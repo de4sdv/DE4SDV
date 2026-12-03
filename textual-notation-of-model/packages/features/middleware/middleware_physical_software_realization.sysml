@@ -33,7 +33,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   private import SysideViews::**;
   private import Views::*;
 
-  occurrence incMW008 : FeatureIncrement {
+  occurrence incMW008 : EngineeringIncrement {
     doc /* INC-MW-008: middleware integration physical/software realization. */
   }
 

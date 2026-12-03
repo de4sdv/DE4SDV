@@ -10,14 +10,6 @@ package DE4SDV_IncrementGovernance {
     doc /* A bounded DE4SDV work episode that changes, tests, or publishes engineering knowledge. */
   }
 
-  occurrence def FeatureIncrement :> EngineeringIncrement {
-    doc /* An engineering increment focused on a product-line feature, common capability, or native SysML v2 variation/variant choice. */
-  }
-
-  occurrence def NeedsRequirementsIncrement :> EngineeringIncrement {
-    doc /* An engineering increment focused on needs, draft requirements, traceability, and V&V planning. */
-  }
-
   enum def SystemLayer {
     doc /* Coarse ASELCM-style layer tag used to frame DE4SDV increments and their environments. */
     system1SDVProductLine {

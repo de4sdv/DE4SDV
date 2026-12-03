@@ -2,7 +2,7 @@ schema: de4sdv.aebs-010-visualization-configuration.v0
 id: INC-AEBS-010
 name: AEBS visualization on AAOS SDV — configured test article (Phase 9)
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-010
 owner: DE4SDV maintainers
 

@@ -21,7 +21,7 @@ package DE4SDV_MiddlewareFunctionalArchitecture {
         private import DE4SDV_MiddlewareStakeholderNeeds::Features::Middleware::StakeholderNeeds::System1Product::*;
         private import SAF_Viewpoints::*;
 
-        occurrence incMW006 : FeatureIncrement {
+        occurrence incMW006 : EngineeringIncrement {
           doc /* INC-MW-006: middleware integration functional architecture. */
         }
 
