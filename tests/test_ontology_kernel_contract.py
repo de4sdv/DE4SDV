@@ -161,13 +161,17 @@ class ContractCleanRepo(unittest.TestCase):
                 self.assertTrue(reason.strip(), f"{rel_file}: '{declaration}' has no reason")
 
     def test_scan_breadth_covers_two_word_kinds(self):
-        """The scanner must inventory forms like 'variation part def'."""
+        """The scanner must inventory multi-word kinds like 'use case def' and 'variation part def'."""
         found = check_model_sync._sysml_definitions(
-            _kernel_path("de4sdv_product_line.sysml").read_text(encoding="utf-8")
+            _kernel_path("de4sdv_sysmod_adapter.sysml").read_text(encoding="utf-8")
         )
         self.assertTrue(
-            any(declaration.startswith("variation part def ") for declaration in found)
+            any(declaration.startswith("use case def ") for declaration in found)
         )
+        synthetic = check_model_sync._sysml_definitions(
+            "package Demo {\n  variation part def SampleVariation {\n    variant part optionA;\n  }\n}\n"
+        )
+        self.assertIn("variation part def SampleVariation", synthetic)
 
 
 class ContractMappingDirection(unittest.TestCase):

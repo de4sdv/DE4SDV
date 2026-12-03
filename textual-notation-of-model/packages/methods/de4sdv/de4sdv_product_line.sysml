@@ -231,14 +231,4 @@ package DE4SDV_ProductLine {
   part def DeferredProductLineScope :> ProductLineCharacteristic {
     doc /* Product-line scope deliberately deferred from the current increment, including recorded gaps. */
   }
-
-  /*
-   * Generic native variation definition for unresolved product-line choices.
-   *
-   * SysML v2 requires the owned members of a variation definition/usage to be
-   * variant usages. Keep the body limited to `variant` usages.
-   */
-  variation part def DeferredProductLineVariation {
-    variant part deferredChoice;
-  }
 }

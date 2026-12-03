@@ -41,8 +41,8 @@
         "exact_fit": "retained: native variation construct carries the concept; do not model as a part taxonomy.",
         "standard_construct": "SysML v2 variation definition/usage (native notation; owned members limited to variant usages)",
         "witness": {
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
-          "contains": "variation part def DeferredProductLineVariation {",
+          "file": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
+          "contains": "variation part vehicleApplication : VehicleApplicationLayer {",
           "found": true
         }
       },
@@ -66,8 +66,8 @@
         "exact_fit": "retained: native variant usage owned by a variation point.",
         "standard_construct": "SysML v2 variant usage (owned member of a variation definition/usage)",
         "witness": {
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
-          "contains": "variant part deferredChoice;",
+          "file": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
+          "contains": "variant part autoware : AutowareStack;",
           "found": true
         }
       },

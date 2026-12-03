@@ -725,9 +725,11 @@ def test_product_line_classification_root_kept(product_line_text):
 def test_deferred_scope_distinct_from_native_variation(product_line_text):
     deferred = " ".join(_block_starting_with(product_line_text, "part def DeferredProductLineScope"))
     assert "DeferredProductLineVariation" not in deferred
-    # The native variation mechanism remains present and untouched.
-    assert "variation part def DeferredProductLineVariation {" in product_line_text
-    assert "variant part deferredChoice;" in product_line_text
+    # Unused DeferredProductLineVariation was removed; native variation lives on concrete stack parts.
+    assert "variation part def DeferredProductLineVariation {" not in product_line_text
+    stack_text = (REPO_ROOT / "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml").read_text(encoding="utf-8")
+    assert "variation part vehicleApplication : VehicleApplicationLayer {" in stack_text
+    assert "variant part autoware : AutowareStack;" in stack_text
 
 
 def test_unrelated_product_line_rows_untouched(product_line_text):
@@ -824,6 +826,4 @@ def test_product_line_characteristic_is_still_the_classification_root(product_li
         "part def DeferredProductLineScope :> ProductLineCharacteristic {",
     ):
         assert branch in product_line_text, branch
-    # The native variation mechanism remains present and untouched.
-    assert "variation part def DeferredProductLineVariation {" in product_line_text
-    assert "variant part deferredChoice;" in product_line_text
+    assert "variation part def DeferredProductLineVariation {" not in product_line_text

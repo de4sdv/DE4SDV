@@ -2,7 +2,7 @@
  * Reusable DE4SDV stakeholder role definitions.
  *
  * Native `stakeholder` parameters are PartUsages. Explicit item definitions
- * are not forbidden as their types (OMG SysML v2 Part 1, 7.11.2). Local roles
+ * are not forbidden as their types in SysML v2. Local roles
  * remain reusable non-individual part definitions specializing Stakeholder;
  * `individual` identifies one unique real or perceived entity, not a reusable
  * role. This package keeps role vocabulary out of feature-specific slices.
@@ -12,7 +12,7 @@
  * Stakeholders/stakeholders_library.sysml. Attribution: GfSE SAF contributors.
  * Upstream `individual item def` declarations specializing Stakeholders are
  * structurally modified into reusable local `part def` specializations of
- * Stakeholder, with local risk/effort/contact/categories. HardwareDeveloper's
+ * Stakeholder. HardwareDeveloper's
  * description is narrowed to hardware; Supplier's description is shortened.
  * Descriptions below express role responsibilities, not achieved obligations.
  * These are adaptations, not unchanged imports, full SAF adoption or upstream

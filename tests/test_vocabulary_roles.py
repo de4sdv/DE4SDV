@@ -350,7 +350,7 @@ def test_removed_ple_configuration_relation_is_refused_and_unused():
 PRODUCT_LINE_DEFINITIONS = {
     "ProductLine", "SDVProductLine", "ProductLineMemberProduct", "ProductLineConfiguredProduct",
     "ProductLineCharacteristic", "CommonProductLineCapability", "ProductLineFeatureCandidate",
-    "DeferredProductLineScope", "DeferredProductLineVariation",
+    "DeferredProductLineScope",
 }
 #: The configured product (owner decision of 2026-10-28, Q1) is a selectable class too: a kernel
 #: feature typed by it would hold a configured product, so only its phase-9 exemption may.

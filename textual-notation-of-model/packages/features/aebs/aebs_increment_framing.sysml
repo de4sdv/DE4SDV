@@ -64,12 +64,6 @@ package DE4SDV_AEBSIncrementFraming {
         part system2EngineeringAndAssuranceSystem : System2EngineeringAndAssuranceSystem;
         part system3OpenSourceGovernanceEcosystem : System3OpenSourceGovernanceEcosystem;
 
-        part safViewpointSelection;
-        part sysmodMethodFlow;
-        part de4sdvOntologyKernel;
-        part sysmlv2ModelExpression;
-        part vssCandidateSignalCatalog;
-
         part forwardCollisionRiskMitigation : CommonProductLineCapability;
         part vehicleTargetAEBSSupport : CommonProductLineCapability;
         part pedestrianTargetAEBSScope : DeferredProductLineScope;

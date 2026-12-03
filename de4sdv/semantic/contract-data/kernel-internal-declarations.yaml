@@ -112,8 +112,6 @@ declarations:
     item def CurrentOperationalDomain: runtime COD observation-state definition (not a projected ontology class or runtime check target)
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml:
     part def SDVProductLine: concrete product-line type; the ontology covers ProductLine
-    variation part def DeferredProductLineVariation: deferred-choice variation placeholder, not ontology
-      vocabulary
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml:
     part def RoadUser: concrete stakeholder role
     part def VehicleOccupant: concrete stakeholder role
