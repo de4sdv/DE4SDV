@@ -126,7 +126,7 @@ duplicated kernel pins already held by the model-built semantic contract.
    trace-record enums, and `item def OntologyValidationRule`. Replace the ten
    empty `constraint` stubs in `de4sdv_ontology_validation_rules.sysml` with
    `OntologyValidationRule` item records binding each rule identifier,
-   statement, and verified enforcement target (workflow check identifier,
+   statement, and named enforcement target (workflow check identifier,
    `"review"`, or `"none"`), checked by
    `scripts/check_ontology_validation_rules.py`. In
    `execution_environments.sysml`, delete ten role and phase subclasses and add

@@ -73,12 +73,12 @@ package DE4SDV_OntologyValidationRules {
   }
 
   item <'DE4SDV-ONT-R007'> ontologyRuleR007 : OntologyValidationRule {
-    doc /* Blocking phase 4 check enforces ValidationPlanningAssociation from
-         * each need. Orphan validation scenarios without a linked need remain
-         * in V&V review. */
+    doc /* Blocking phase 4 check hasValidationScenario covers the opposite
+         * direction from each need to a scenario. Checking every validation
+         * scenario for a linked need remains in V&V review. */
     attribute :>> ruleId = "DE4SDV-ONT-R007";
     attribute :>> statement = "Every ValidationScenario shall identify the Need or stakeholder concern whose fitness-for-use it evaluates.";
-    attribute :>> enforcedBy = "hasValidationScenario";
+    attribute :>> enforcedBy = "review";
   }
 
   item <'DE4SDV-ONT-R008'> ontologyRuleR008 : OntologyValidationRule {

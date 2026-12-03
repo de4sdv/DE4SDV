@@ -16,9 +16,9 @@ def test_committed_ontology_validation_rules_pass_gate() -> None:
     assert rules_gate.run_check_errors(ROOT) == []
 
     by_id = {r.rule_id: r for r in records}
-    # Verified live workflow checks vs honest review and visible none entries.
+    # Named live workflow check vs honest review and visible none entries.
     assert by_id["DE4SDV-ONT-R003"].enforced_by == "derivesRequirementFromNeed"
-    assert by_id["DE4SDV-ONT-R007"].enforced_by == "hasValidationScenario"
+    assert by_id["DE4SDV-ONT-R007"].enforced_by == "review"
     assert by_id["DE4SDV-ONT-R001"].enforced_by == "review"
     assert by_id["DE4SDV-ONT-R002"].enforced_by == "review"
     assert by_id["DE4SDV-ONT-R006"].enforced_by == "review"
