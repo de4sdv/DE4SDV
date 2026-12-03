@@ -57,9 +57,12 @@ that way. `expectedArtifacts` names top-level packages by their declared names.
   - what those packages own at any depth, such as the actions of a
     functional-flow definition or the parts of a logical system's definition;
     and
-  - the elements the increment's own allocations name. A reused baseline
-    function enters through the increment's allocation, and its baseline chain
-    is read where it is.
+  - the elements the increment's own allocations name. For a function, an
+    allocation adds an action only when the increment's system of interest
+    performs or owns it. The system can do so itself, through a composite part
+    inside it, or through a definition it specializes. For example, `INC-MW-011`
+    declares `perform middlewareIntegrationFunctionalFlow.forwardHealth;` inside
+    its boundary so the reused baseline chain stays readable.
 
   A parameter, an end (`direction` set or `isEnd`), or a reference to another
   feature (such as a `perform` usage) declares no element of its own. Therefore

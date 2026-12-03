@@ -6,10 +6,12 @@ logical element, logical element to physical element) its two ends ground in
 through the validated kernel bindings, and a feature-chain end (``a.b``) reads
 as its last chaining feature. ``receivesAllocation`` reads the same
 allocations from their target end, and ``carriedByArchitecture`` accepts an
-allocation to a function or a ``hasRelevantArchitecture`` dependency. A step
-parameter typed by a function, logical or physical element class counts the
-charter's packages at any depth and the elements the increment's own
-allocations name. The scenarios declare a synthetic workflow with these checks, so
+allocation to a function or a ``hasRelevantArchitecture`` dependency. Step
+parameters for functions, logical elements, and physical elements resolve
+structurally from the charter's packages at any depth plus valid in-scope
+allocation targets; an allocation adds a function only when the increment's
+system of interest performs or owns it (directly, through a composite part,
+or through a definition it specializes). The scenarios declare a synthetic workflow with these checks, so
 each test controls the parameters it reads; the genuine-shape evaluation of the
 same checks is in ``test_genuine_export_evaluation.py``.
 """
@@ -830,3 +832,19 @@ def test_a_source_remedy_declares_no_new_source_and_says_none_is_allowed() -> No
     (note,) = [n for n in gaps["advisory"] if n["gate"] == G7B]
     assert _diagnostics(note, "logicalB") == [
         f"{_view(a).label(logical_b['@id'])} receives no allocatedTo allocation from a Function"]
+
+
+def test_baseline_function_reuse_docs_match_soi_perform_rule() -> None:
+    """R14: docs and module docstring reflect that an allocation adds a reused baseline function
+    only when the increment's system of interest performs or owns it (directly, via a composite
+    part, or through specialization), never by allocation alone."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    guide = (root / "docs/guides/drive-an-increment-with-the-method-tools.md").read_text(encoding="utf-8")
+    workflow_doc = (root / "methodologies/sysmod-sysmlv2/increment-workflow.md").read_text(encoding="utf-8")
+    assert "perform middlewareIntegrationFunctionalFlow.forwardHealth;" in guide
+    assert "A reused baseline\n    function enters through the increment's allocation" not in guide
+    assert "the system of interest and actions named by allocations." not in workflow_doc
+    assert "performed or owned by the" in workflow_doc
+    assert "system of interest" in (__doc__ or "")

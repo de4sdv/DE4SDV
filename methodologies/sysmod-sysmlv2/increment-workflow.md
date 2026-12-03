@@ -49,20 +49,20 @@ this shape, which the method checks read:
   owner, the expected artifacts and the expected review evidence.
 - **Scope:** the checks evaluate the packages named in the charter's
   `expectedArtifacts`. Each value is the declared name of exactly one
-  top-level package, and everything those packages own, through nested
-  packages, is in scope; the framing checks read the package that owns the
-  increment usage and its charter. Nothing else puts content in scope: a
-  subject typed by the increment or a `references` to the increment usage
-  does not. Content in a package that is not named is never evaluated, so an
-  advisory check reports a package that holds increment content but is not
-  named: the increment usage itself, elements connected by `DerivesFromNeed`
-  to an element in scope, verification cases that verify an in-scope
-  requirement, requirements verified by an in-scope verification case,
-  allocations from an element of the named packages, and elements that
-  reference the increment usage (a reference to any other increment element
-  does not count). The architecture checks of phases 6 to 8 also count what
-  those packages own at any depth and the elements their allocations name
-  (rule 12).
+  top-level package. Everything those packages own, through nested packages,
+  is in scope. The framing checks read the package that owns the increment
+  usage and its charter. Nothing else puts content in scope: a subject typed
+  by the increment or a `references` to the increment usage does not. Content
+  in an unnamed package is never evaluated. An advisory check reports any
+  unnamed package that holds increment content. That covers the increment
+  usage itself and elements connected by `DerivesFromNeed` to an in-scope
+  element. It also covers verification cases verifying an in-scope requirement
+  and requirements verified by an in-scope verification case. It further
+  covers allocations from a named package and elements referencing the
+  increment usage (references to other increment elements do not count). The
+  architecture checks of phases 6 to 8 also count what those packages own at
+  any depth and valid allocation targets (rule 12). For functions, an
+  allocation adds only actions performed or owned by the system of interest.
 - **System of interest:** the charter names it by reference to a usage,
   `ref part :>> systemOfInterest = <usage>;`, such as the test system or the
   product line the increment specifies, or by type,
@@ -248,15 +248,21 @@ These method rules apply to every increment:
     in uncovered-element gaps and fail the blocking allocation check.
     If any allocation is unreadable, checks report unreadable rather than a
     missing trace.
-    Phase 6 discovers functions structurally as leaf actions performed by
-    the system of interest and actions named by allocations.
+    Phase 6 discovers functions structurally as leaf actions performed or
+    owned by the system of interest.
+    The system can perform or own them itself, through a composite part, or
+    through a specialized definition.
+    An allocation adds a function only within that same system-of-interest
+    boundary.
     Phase 7 discovers logical elements as leaf composite parts under
     `#LogicalArchitecture` roots and allocation targets.
     Phase 8 discovers physical elements as leaf composite parts under
     `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots and
     allocation targets.
-    Reused baseline elements enter through in-scope allocations so baseline
-    chains stay readable where declared.
+    Reused baseline logical and physical elements enter through in-scope
+    allocations so baseline chains stay readable.
+    A reused baseline function also requires the increment's system of
+    interest to perform or own it.
     A declared phase 6 or 7 without a function, or phase 8 without a logical
     element, blocks.
     Advisory: each requirement allocates to a function or carries a
