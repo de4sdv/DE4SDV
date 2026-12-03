@@ -317,7 +317,7 @@ def test_vocabulary_role_names_are_unique_and_kernel_resident():
     for path in _model_files():
         for name in re.findall(r"\bcomment\s+(?!about\b)(\w+VocabularyRole)\b", _blank_comment_bodies(path.read_text())):
             homes.setdefault(name, []).append(path.relative_to(ROOT).as_posix())
-    assert len(homes) >= 21, "the scan must see the kernel's vocabulary roles"
+    assert len(homes) >= 20, "the scan must see the kernel's vocabulary roles"
     duplicated = {name: files for name, files in homes.items() if len(files) != 1}
     assert not duplicated, duplicated
     assert all(files[0].startswith(KERNEL) for files in homes.values()), homes

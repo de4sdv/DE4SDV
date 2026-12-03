@@ -487,8 +487,11 @@ ROLE_NON_CLAIMS = {
 
 def _role_bodies():
     text = re.sub(r"//[^\n]*", "", _trace_vocabulary_code())
-    return {m[1]: " ".join(m[2].replace("*", " ").split())
-            for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+[\w\s,]+?\s*/\*(.*?)\*/", text, re.S)}
+    bodies = {m[1]: " ".join(m[2].replace("*", " ").split())
+              for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+[\w\s,]+?\s*/\*(.*?)\*/", text, re.S)}
+    for m in re.finditer(r"\bdoc\s+(\w+)OntologyDefinition\s*/\*(.*?)\*/", text, re.S):
+        bodies[m[1]] = " ".join(m[2].replace("*", " ").split())
+    return bodies
 
 
 def test_successor_vocabulary_roles_keep_their_exact_non_claims():
@@ -549,13 +552,20 @@ def test_each_successor_predicate_owns_one_vocabulary_role_definition():
     text = re.sub(r"//[^\n]*", "", _trace_vocabulary_code())
     roles = {m[1]: (set(re.split(r"\s*,\s*", m[2].strip())), m[3])
              for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+([\w\s,]+?)\s*/\*(.*?)\*/", text, re.S)}
-    assert set(roles) == set(contract["relations"])
+    named_docs = {m[1]: m[2]
+                  for m in re.finditer(r"\bdoc\s+(\w+)OntologyDefinition\s*/\*(.*?)\*/", text, re.S)}
+    assert "allocatedToVocabularyRole" not in text
+    assert set(roles) | set(named_docs) == set(contract["relations"])
+    assert not (set(roles) & set(named_docs))
     retired = set(contract["retired"])
     mentioned = set()
     for predicate, rows in contract["relations"].items():
-        about, body = roles[predicate]
-        expected_about = {row["carrier"] for row in rows if row.get("carrier")} or {"ArchitectureLayerAnchor"}
-        assert about == expected_about, predicate
+        carriers = {row["carrier"] for row in rows if row.get("carrier")}
+        if carriers:
+            about, body = roles[predicate]
+            assert about == carriers, predicate
+        else:
+            body = named_docs[predicate]
         assert "Successor" in body and "definition" in body
         mentioned |= {name for name in retired if re.search(rf"\b{name}\b", body)}
     assert mentioned == retired, "every retired name must name its successor definition"

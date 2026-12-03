@@ -1456,14 +1456,11 @@
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
           "owner": "package DE4SDV_TraceVocabulary",
-          "form": "vocabulary-role",
-          "comment_name": "allocatedToVocabularyRole",
-          "about": [
-            "ArchitectureLayerAnchor"
-          ],
-          "about_imports": {}
+          "form": "named-doc",
+          "documentation_name": "allocatedToOntologyDefinition",
+          "documentation_index": 0
         },
-        "documentation_observation": "model-owned-vocabulary-role"
+        "documentation_observation": "model-owned-documentation"
       },
       "successor": {
         "contract": "de4sdv.relationship-successor/v2",

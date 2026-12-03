@@ -1525,13 +1525,11 @@ admitted:
     accounting: retained
   boundary: none
   home:
-    form: vocabulary-role
+    form: named-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
     owner: package DE4SDV_TraceVocabulary
-    name: allocatedToVocabularyRole
-    about:
-    - ArchitectureLayerAnchor
-    about_imports: {}
+    name: allocatedToOntologyDefinition
+    index: 0
   successor:
     records:
     - requirementAllocation

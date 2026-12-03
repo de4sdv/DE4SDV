@@ -556,14 +556,14 @@
     {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#allocatedTo",
       "for_concept": "allocatedTo",
-      "representation_class": "vocabulary-role-comment",
+      "representation_class": "package-owned-definition-documentation",
       "binding_contract_echo": {
         "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
         "owner": "package DE4SDV_TraceVocabulary",
-        "api_metaclass": "Comment"
+        "api_metaclass": "Documentation"
       },
       "witness_forms": [
-        "ownedRelationship -> OwningMembership -> Comment (named, annotating the about targets)"
+        "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)"
       ],
       "successor_mechanics": [
         {

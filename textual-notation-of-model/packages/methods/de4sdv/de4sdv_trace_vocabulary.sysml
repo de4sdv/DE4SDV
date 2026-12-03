@@ -99,16 +99,16 @@ package DE4SDV_TraceVocabulary {
     doc /* Source provenance only. Does not add a required satisfaction condition or establish applicability, correct interpretation, fulfillment, certification or homologation. Historical constrainedBy was provenance, never a native required constraint. */
   }
 
-  comment allocatedToVocabularyRole about ArchitectureLayerAnchor /* Successor
-   * definition: one canonical allocatedTo predicate. A native AllocationUsage
-   * assigns responsibility for one governed end pair: requirement to function,
-   * function to logical element, or logical element to physical element.
-   * Increment-scoped Method Check gates require a function performed or owned
-   * by that increment's system of interest or a composite part inside it.
-   * Corpus-wide MCP traversal and parity checks accept any non-case,
-   * non-workflow part-performed action. Logical and physical elements are
-   * plain composite parts beneath validated architectural layer anchors, never
-   * read from names. Allocation proves no satisfaction, execution, deployment,
+  doc allocatedToOntologyDefinition /* Successor definition: one canonical
+   * allocatedTo predicate. A native AllocationUsage assigns responsibility
+   * for one governed end pair: requirement to function, function to logical
+   * element, or logical element to physical element. Increment-scoped Method
+   * Check gates require a function performed or owned by that increment's
+   * system of interest or a composite part inside it. Corpus-wide MCP
+   * traversal and parity checks accept any non-case, non-workflow
+   * part-performed action. Logical and physical elements are plain composite
+   * parts beneath validated architectural layer anchors, never read from
+   * names. Allocation proves no satisfaction, execution, deployment,
    * fulfillment or transitivity; it is not a composed
    * requirement-to-architecture realization. The superseded names are
    * realizedBy and deployedTo, and the former Function-to-LogicalElement
