@@ -128,6 +128,8 @@ from .relation_checks import (
     type_lineage,
     ungrounded_allocations,
     unreadable_allocations,
+    unrecognized_allocations_in_scope,
+    unrecognized_allocations_summary,
 )
 
 #: Standard verification method kinds: the SysML Systems Library
@@ -188,7 +190,22 @@ def with_increment(name: str, function: CheckFunction) -> me.Predicate:
             return outcome("error", codes=(me.EVALUATOR_FAILURE,),
                            diagnostics=(f"check {spec.predicate!r} needs an increment evaluation context",))
         try:
-            return function(view, increment, subject_id)
+            result = function(view, increment, subject_id)
+            if (
+                spec.required
+                and spec.predicate == "populationMember"
+                and spec.subject_selector == "structural:Function"
+                and result.status == "satisfied"
+            ):
+                relation = allocation_relation(view)
+                if relation is not None:
+                    unrecognized = unrecognized_allocations_in_scope(view, increment, relation)
+                    if unrecognized:
+                        return indeterminate(
+                            MODEL_WITNESS_PREFIX + relation,
+                            unrecognized_allocations_summary(view, unrecognized),
+                        )
+            return result
         except MethodSideInput as missing:
             return indeterminate(missing.marker, missing.detail)
 

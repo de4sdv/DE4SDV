@@ -1196,37 +1196,80 @@ def endpoint_in_class(
     return in_class(view, element_id, ontology_class)
 
 
+#: Kernel allocation definitions exempt from ``allocatedTo`` end-pair validation (they carry
+#: dedicated Phase 8 placement or signal-mapping semantics validated by their own checks).
+KERNEL_EXEMPT_ALLOCATION_CLASSES = (
+    SOFTWARE_TO_NODE_ASSIGNMENT,
+    SIGNAL_MAPPING,
+)
+
+
+def _kernel_exempt_allocation_lineage(view: ModelView) -> frozenset[str]:
+    """AllocationDefinition lineage of validated kernel allocation definitions exempt from
+    ``allocatedTo`` end-pair checks."""
+    found: set[str] = set()
+    for cls in KERNEL_EXEMPT_ALLOCATION_CLASSES:
+        found |= set(_optional_kernel_lineage(view, cls))
+    return frozenset(found)
+
+
+def unrecognized_allocations_summary(view: ModelView, bad: Iterable[tuple[str, str]]) -> str:
+    """Why an increment's allocations fail closed: the unrecognized allocations in scope (first three named)."""
+    items = list(bad)
+    count = len(items)
+    details = "; ".join(f"{element_name(view, alloc)}: {why}" for alloc, why in items[:3])
+    return f"{count} allocation{'' if count == 1 else 's'} in scope ground in no valid end pair: {details}"
+
+
 def unrecognized_allocations_in_scope(
     view: ModelView, increment: IncrementScope, relation: str = "allocatedTo"
 ) -> list[tuple[str, str]]:
-    """Fail-closed check (C5): every untyped ``AllocationUsage`` inside ``scope_closure`` whose ends
-    are unreadable, overlap layer anchors, or ground in no valid ``relation`` end pair (e.g., reversed
-    ``Physical -> Logical`` or ``Requirement -> WorkflowAction``)."""
-    closure = set(scope_closure(view, increment))
-    bad: list[tuple[str, str]] = []
-    for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
-        if allocation not in closure:
-            continue
-        if view.index.typed_by(allocation):
-            continue  # explicitly typed allocations (SoftwareToNodeAssignment, signal mapping, item realization)
-        if problem:
-            bad.append((allocation, f"unreadable ends: {problem}"))
-            continue
-        if len(ends) != 2:
-            bad.append((allocation, f"{len(ends)} ends, a binary allocation has 2"))
-            continue
-        source, target = ends
-        if has_overlapping_layer_anchors(view, source) or has_overlapping_layer_anchors(view, target):
-            offending = source if has_overlapping_layer_anchors(view, source) else target
-            bad.append((allocation, f"{element_name(view, offending)} sits under overlapping layer anchors"))
-            continue
-        if not allocation_pairs(view, relation, source, target, increment=increment):
-            bad.append((
-                allocation,
-                f"untyped allocation {element_name(view, source)} -> {element_name(view, target)} "
-                f"grounds in no valid {relation} end pair",
-            ))
-    return bad
+    """Fail-closed check (C5): every ``AllocationUsage`` inside ``scope_closure`` — untyped or
+    typed by a non-kernel ``AllocationDefinition`` — whose ends are unreadable, overlap layer
+    anchors, or ground in no valid ``relation`` end pair (e.g., reversed ``Physical -> Logical``,
+    ``Requirement -> ExternalActorAction``, or ``Requirement -> WorkflowAction``). Only allocations
+    typed in a validated kernel allocation-definition lineage (``SoftwareToNodeAssignment``,
+    ``SystemToSoftwareSignalMappingCandidate``) are exempt."""
+    key = (
+        "unrecognized-allocations-in-scope",
+        increment.increment_id,
+        tuple(increment.scope_packages),
+        tuple(increment.system_of_interest),
+        tuple(increment.system_of_interest_types),
+        relation,
+    )
+
+    def build() -> tuple[tuple[str, str], ...]:
+        closure = set(scope_closure(view, increment))
+        exempt = _kernel_exempt_allocation_lineage(view)
+        bad: list[tuple[str, str]] = []
+        for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
+            if allocation not in closure:
+                continue
+            typed = view.index.typed_by(allocation)
+            if typed and (typed & exempt):
+                continue
+            if problem:
+                bad.append((allocation, f"unreadable ends: {problem}"))
+                continue
+            if len(ends) != 2:
+                bad.append((allocation, f"{len(ends)} ends, a binary allocation has 2"))
+                continue
+            source, target = ends
+            if has_overlapping_layer_anchors(view, source) or has_overlapping_layer_anchors(view, target):
+                offending = source if has_overlapping_layer_anchors(view, source) else target
+                bad.append((allocation, f"{element_name(view, offending)} sits under overlapping layer anchors"))
+                continue
+            if not allocation_pairs(view, relation, source, target, increment=increment):
+                kind_label = "typed allocation" if typed else "untyped allocation"
+                bad.append((
+                    allocation,
+                    f"{kind_label} {element_name(view, source)} -> {element_name(view, target)} "
+                    f"grounds in no valid {relation} end pair",
+                ))
+        return tuple(bad)
+
+    return list(view.index.memo(key, build))
 
 
 def saf_domains(view: ModelView, definitions: Iterable[str], keyword: str) -> list[str]:
@@ -1760,7 +1803,9 @@ def connection_carried_check(relation: str) -> RelationCheck:
 def allocation_carried_check(relation: str) -> RelationCheck:
     """A successor relation carried by native allocations: the subject is the source end of an
     allocation that grounds one of the relation's end pairs. Without one, an unreadable allocation
-    anywhere makes the result a model-witness problem (absence is not established)."""
+    anywhere makes the result a model-witness problem (absence is not established). When evaluated
+    for an increment, any unrecognized non-kernel allocation inside the increment's scope closure
+    also fails closed as a model-witness problem."""
 
     def check(view: ModelView, subject_id: str, *, increment: IncrementScope | None = None) -> RelationResult:
         name = element_name(view, subject_id)
@@ -1770,10 +1815,19 @@ def allocation_carried_check(relation: str) -> RelationCheck:
             near_misses = () if hops else allocation_near_misses(
                 view, relation, subject_id, classes, increment=increment
             )
+            unrecognized = (
+                unrecognized_allocations_in_scope(view, increment, relation)
+                if increment is not None
+                else []
+            )
         except MethodSideInput as missing:
             return RelationResult(relation, subject_id, problem=missing.marker, detail=missing.detail)
         if not hops and problems:
             reason = unreadable_allocations(problems)
+            return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
+                                  detail=reason, reason=reason)
+        if hops and unrecognized:
+            reason = unrecognized_allocations_summary(view, unrecognized)
             return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
                                   detail=reason, reason=reason)
         reached = " or ".join(class_declaration(view, c) for c in classes)

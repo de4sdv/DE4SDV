@@ -390,8 +390,13 @@ def test_c5_fail_closed_overlapping_anchors_and_reversed_untyped_allocations() -
     # Clean slice has 0 unrecognized untyped allocations (typed SoftwareToNodeAssignment ignored).
     assert unrecognized_allocations_in_scope(s.view, s.scope) == []
 
-    # Reversed untyped allocation (Physical -> Logical) and R -> standalone action are caught!
+    # Reversed untyped allocation (Physical -> Logical), slice-typed reversed allocation, and R -> standalone action are caught!
     bad_rev = _allocate(s.builder, s.pkg_sw, s.part_svc, s.part_carrier, name="badReversed")
+    slice_alloc_def = s.builder.definition("AllocationDefinition", "SliceLocalMapping", s.pkg_sw)
+    bad_slice_typed = _allocate(s.builder, s.pkg_sw, s.part_svc, s.part_carrier, name="badSliceTyped",
+                                typed_by=(slice_alloc_def,))
+    good_slice_typed = _allocate(s.builder, s.pkg_sw, s.part_carrier, s.part_svc, name="goodSliceTyped",
+                                 typed_by=(slice_alloc_def,))
     bad_act = _allocate(s.builder, s.pkg_func, s.req, s.act_standalone, name="badStandaloneReqAlloc")
 
     # Overlapping layer anchor: a root annotated with both #LogicalArchitecture and #PhysicalSW
@@ -409,6 +414,8 @@ def test_c5_fail_closed_overlapping_anchors_and_reversed_untyped_allocations() -
 
     unrecognized = dict(unrecognized_allocations_in_scope(v, scope))
     assert bad_rev["@id"] in unrecognized
+    assert bad_slice_typed["@id"] in unrecognized
+    assert good_slice_typed["@id"] not in unrecognized
     assert bad_act["@id"] in unrecognized
     assert bad_overlap["@id"] in unrecognized
 

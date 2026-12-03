@@ -534,18 +534,68 @@ def test_requirement_allocated_to_external_actor_action_blocks_phase_6() -> None
     assert driver_brakes["@id"] not in _subjects(evaluation, G7)
 
     # Positive bound: an action performed by a composite part inside the system of interest counts.
-    soi_def = next(e for e in b.elements if e.get("declaredName") == "FixtureSystemOfInterest")
-    sub_def = b.definition("PartDefinition", "FixtureBrakeActuator", pkg)
-    b.usage("PartUsage", "brakeActuator", soi_def, [sub_def], membership="FeatureMembership", isComposite=True)
-    sys_brakes = b.usage("ActionUsage", "systemBrakes", pkg, [a.function_def])
-    b.perform(sub_def, sys_brakes)
-    b.allocation("requirement2ToSystemBrakes", pkg, req2, sys_brakes)
-    b.allocation("systemBrakesToLogicalA", pkg, sys_brakes, a.logical_a)
+    a_ok = _architecture()
+    b_ok = a_ok.builder
+    pkg_ok = a_ok.scenario.needs_package
+    req2_ok = b_ok.usage("RequirementUsage", "requirement2", pkg_ok, [a_ok.functional])
+    soi_def = next(e for e in b_ok.elements if e.get("declaredName") == "FixtureSystemOfInterest")
+    sub_def = b_ok.definition("PartDefinition", "FixtureBrakeActuator", pkg_ok)
+    b_ok.usage("PartUsage", "brakeActuator", soi_def, [sub_def], membership="FeatureMembership", isComposite=True)
+    sys_brakes = b_ok.usage("ActionUsage", "systemBrakes", pkg_ok, [a_ok.function_def])
+    b_ok.perform(sub_def, sys_brakes)
+    b_ok.allocation("requirement2ToSystemBrakes", pkg_ok, req2_ok, sys_brakes)
+    b_ok.allocation("systemBrakesToLogicalA", pkg_ok, sys_brakes, a_ok.logical_a)
 
-    evaluation_ok = _evaluate(a)
-    assert _subjects(evaluation_ok, G6)[req2["@id"]] == me.VERDICT_PASS
+    evaluation_ok = _evaluate(a_ok)
+    assert _subjects(evaluation_ok, G6)[req2_ok["@id"]] == me.VERDICT_PASS
     assert _exits(evaluation_ok)[P6] == "READY"
     assert sys_brakes["@id"] in _subjects(evaluation_ok, G7)
+
+
+def test_reversed_untyped_allocation_in_scope_blocks_phases_6_to_8() -> None:
+    """R2 gate-level regression: an untyped reversed allocation (Physical -> Logical) inside the
+    increment's scope fails closed and blocks phases 6 to 8."""
+    a = _architecture()
+    a.builder.allocation("reversedPhysicalToLogical", a.scenario.needs_package, a.physical_a, a.logical_a)
+    evaluation = _evaluate(a)
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert {G6, G7, G8} <= set(blocking)
+    for gate in (G6, G7, G8):
+        assert any("reversedPhysicalToLogical" in d for s in blocking[gate]["subjects"] for d in s["diagnostics"]), gate
+    step = evaluation.next_obligation()["next"]
+    assert step is not None and step["kind"] == "input-problem"
+
+
+def test_reversed_slice_typed_allocation_blocks_phases_6_to_8_while_kernel_allocation_stays_exempt() -> None:
+    """R2 gate-level regression: a slice-local allocation definition does NOT exempt a reversed
+    allocation from end-pair checks, whereas kernel allocation definitions stay exempt."""
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    slice_alloc_def = b.definition("AllocationDefinition", "SliceLocalMapping", pkg)
+    b.allocation("badSliceTyped", pkg, a.physical_a, a.logical_a, typed_by=slice_alloc_def)
+    evaluation = _evaluate(a)
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert {G6, G7, G8} <= set(blocking)
+    for gate in (G6, G7, G8):
+        assert any("badSliceTyped" in d for s in blocking[gate]["subjects"] for d in s["diagnostics"]), gate
+
+    # Kernel allocation definitions (e.g. SoftwareToNodeAssignment, SystemToSoftwareSignalMappingCandidate)
+    # remain exempt even when their ends are not an allocatedTo end pair.
+    a_ok = _architecture()
+    b_ok = a_ok.builder
+    pkg_ok = a_ok.scenario.needs_package
+    sw_assign = b_ok.kernel_definition("SoftwareToNodeAssignment")
+    sig_map = b_ok.kernel_definition("SystemToSoftwareSignalMappingCandidate")
+    b_ok.allocation("kernelNodeAssign", pkg_ok, a_ok.physical_a, a_ok.logical_a, typed_by=sw_assign)
+    b_ok.allocation("kernelSigMap", pkg_ok, a_ok.logical_a, a_ok.physical_a, typed_by=sig_map)
+    evaluation_ok = _evaluate(a_ok)
+    assert {p: s for p, s in _exits(evaluation_ok).items() if p in (P6, P7, P8)} == {
+        P6: "READY", P7: "READY", P8: "READY"}
 
 
 def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_population() -> None:
