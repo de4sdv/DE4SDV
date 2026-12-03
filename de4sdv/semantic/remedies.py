@@ -76,8 +76,10 @@ from .relation_checks import (
     SOFTWARE_TO_NODE_ASSIGNMENT,
     SAF_CATALOGUE,
     MethodSideInput,
+    allocation_ends,
     endpoint_in_class,
     mapping_records,
+    performed_system_actions,
     saf_domain_pin,
     signal_mappings,
     stated_texts,
@@ -928,6 +930,7 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "computeNodeDeclaredInEERealization": lambda request: _compute_node_declared_in_ee_realization(request),
     "computeNodeDeclaredOnce": lambda request: _compute_node_declared_once(request),
     "softwareToNodeAssignmentValid": lambda request: _software_to_node_assignment_valid(request),
+    "architectureAllocationValid": lambda request: _architecture_allocation_valid(request),
     "computeNodeSoftwareAssignment": lambda request: _compute_node_software_assignment(request),
     "framedByViewpoint": _framed_by_increment_view,
     "contextSystemOfInterest": lambda request: _context_system_of_interest(request),
@@ -1887,6 +1890,55 @@ def _compute_node_declared_once(request: _Request) -> Remedy:
         "software realizations."
     )
     return lines.remedy(f"keep one declaration of the compute node and remove the duplicate {target}")
+
+
+def _architecture_allocation_valid(request: _Request) -> Remedy:
+    view = request.view
+    lines = _lines(request)
+    valid_pairs_note = (
+        "Valid allocatedTo end pairs: requirement to function (action performed or owned by the "
+        f"system of interest), function to logical element (#{LOGICAL_ARCHITECTURE_ANCHOR}), or "
+        f"logical element to physical element (#{PHYSICAL_EE_REALIZATION_ANCHOR} or "
+        f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR})."
+    )
+    if request.subject is None:
+        lines.declarations.append("allocation <name> allocate <source> to <target>;")
+        lines.notes.append(valid_pairs_note)
+        lines.notes.append("Records allocation structure only; claims no realization, deployment, execution, or runtime behavior.")
+        return lines.remedy("ensure each non-kernel allocation in scope uses one valid allocatedTo end pair")
+    alloc_label = view.label(request.subject)
+    ends, problem = allocation_ends(view).get(request.subject, ((), ""))
+    unperformed_action: str | None = None
+    if not problem and len(ends) == 2 and request.scope is not None:
+        performed = performed_system_actions(view, request.scope)
+        for end in (ends[1], ends[0]):
+            if str(view.element(end).get("@type") or "") == "ActionUsage" and end not in performed:
+                unperformed_action = end
+                break
+    if unperformed_action is not None:
+        action_label = view.label(unperformed_action)
+        perform_line = f"perform {action_label};"
+        lines.declarations.append(perform_line)
+        soi_id = (
+            request.scope.system_of_interest_types[0]
+            if request.scope and request.scope.system_of_interest_types
+            else (request.scope.system_of_interest[0] if request.scope and request.scope.system_of_interest else None)
+        )
+        if soi_id is not None:
+            lines.placed[perform_line] = f"in the existing {view.label(soi_id)}:"
+        lines.notes.append(
+            f"{action_label} is not performed or owned by this increment's systemOfInterest; "
+            f"adding {perform_line} makes it a function of this increment."
+        )
+        lines.notes.append(valid_pairs_note)
+        return lines.remedy(
+            f"repair {alloc_label} so that its ends form one valid allocatedTo end pair, remove it, "
+            f"or have the system of interest perform {action_label}"
+        )
+    lines.notes.append(valid_pairs_note)
+    return lines.remedy(
+        f"repair {alloc_label} so that its ends form one valid allocatedTo end pair, or remove it"
+    )
 
 
 def _software_to_node_assignment_valid(request: _Request) -> Remedy:

@@ -85,12 +85,18 @@ duplicated kernel pins already held by the model-built semantic contract.
    (`ComputeNode`, `OperatingSystem`, or `ExecutionRuntime`, or composing one),
    a `SoftwareToNodeAssignment`, a native connector, or a requirement
    dependency. Allow no sibling-in-composite escape hatch.
-6. **Fail-closed safety guards.** Refuse elements sitting under both
-   `#LogicalArchitecture` and a concrete `PhysicalRealization` anchor
-   (`#PhysicalEERealization` or `#PhysicalSoftwareRealization`). Report any
-   root carrying abstract `PhysicalRealization` or an unrecognized
-   slice-declared specialization of it. Detect unrecognized non-kernel
-   allocations in scope that ground in no valid `allocatedTo` end pair.
+6. **Fail-closed allocation check.** By owner decision of 2026-12-03, a
+   non-kernel allocation in scope outside the three `allocatedTo` end pairs
+   blocks phases 6 to 8. Three declared checks carry that block with
+   `architectureAllocationValid`: `functionalArchitectureAllocationValid`,
+   `logicalArchitectureAllocationValid`, and
+   `physicalArchitectureAllocationValid`. The check judges that allocation as
+   its own subject and never withdraws verdicts of other checks. It fails on
+   overlapping layer anchors, an unrecognized `PhysicalRealization` anchor, or
+   ends that fit no valid end pair. An unreferenced root carrying abstract
+   `PhysicalRealization` or a slice-declared specialization leaves other checks
+   unchanged. The check reports that root once an allocation names a part
+   beneath it.
 7. **Normative metatypes, bounded kernel packages, and contract data split.**
    - Split `DE4SDV_MethodContext` into focused bounded-context packages:
      `DE4SDV_IncrementGovernance` (episodes, framing, scope, decisions, gaps,

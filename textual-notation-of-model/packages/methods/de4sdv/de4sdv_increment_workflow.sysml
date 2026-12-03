@@ -443,6 +443,7 @@ package DE4SDV_IncrementWorkflow {
     in requirement requirements[0..*] : RequirementCandidate;
     in requirement functionalRequirements[0..*] : FunctionalRequirementCandidate;
     out action functions[1..*];
+    in allocation architectureAllocations[0..*];
 
     metadata functionalRequirementAllocatedToFunction : MethodCheck about functionalRequirements {
       doc /* Each functional requirement of the increment allocates to at least one function. Responsibility assignment only; no satisfaction, realization, or verification claim. */
@@ -451,6 +452,10 @@ package DE4SDV_IncrementWorkflow {
     metadata incrementHasFunction : MethodCheck about functions {
       doc /* The increment has at least one function. The count is the rule; no completeness or necessity claim. */
       :>> check = "populationMember";
+    }
+    metadata functionalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
     }
     metadata requirementCarriedByArchitecture : MethodCheck about requirements {
       doc /* Advisory: each requirement allocates to a function or has a relevant architecture dependency. Uncarried requirements report what else holds them. No satisfaction claim. */
@@ -473,10 +478,15 @@ package DE4SDV_IncrementWorkflow {
     attribute :>> phase = MethodPhase::phase7_logicalArchitecture;
     in action functions[1..*];
     out part logicalElements[1..*];
+    in allocation architectureAllocations[0..*];
 
     metadata functionAllocatedToLogicalElement : MethodCheck about functions {
       doc /* Each function of the increment allocates to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
       :>> check = "allocatedTo";
+    }
+    metadata logicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
     }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
       doc /* Advisory: each logical element of the increment receives an allocation from a function. No necessity or completeness claim. */
@@ -506,10 +516,15 @@ package DE4SDV_IncrementWorkflow {
     out allocation signalMappings[0..*] : SystemToSoftwareSignalMappingCandidate;
     out part computeNodes[0..*];
     out allocation nodeAssignments[0..*] : SoftwareToNodeAssignment;
+    in allocation architectureAllocations[0..*];
 
     metadata logicalElementAllocatedToPhysicalElement : MethodCheck about logicalElements {
       doc /* Each logical element allocates to at least one physical element. Responsibility assignment only; no deployment, execution, or runtime claim. */
       :>> check = "allocatedTo";
+    }
+    metadata physicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
     }
     metadata physicalPartEarnsItsPlace : MethodCheck about physicalElements {
       doc /* Advisory: each System 1 physical part receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to System 1 peers, or traces to a requirement. */

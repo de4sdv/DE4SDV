@@ -54,12 +54,17 @@ CHECKS_BY_STEP = {
         "requirementStatesSuccessCriteria",
     },
     "DefineFunctionalArchitecture": {
-        "functionalRequirementAllocatedToFunction", "incrementHasFunction", "requirementCarriedByArchitecture",
+        "functionalRequirementAllocatedToFunction", "incrementHasFunction",
+        "functionalArchitectureAllocationValid", "requirementCarriedByArchitecture",
         "functionCarriesRequirement",
     },
-    "DefineLogicalArchitecture": {"functionAllocatedToLogicalElement", "logicalElementCarriesFunction"},
+    "DefineLogicalArchitecture": {
+        "functionAllocatedToLogicalElement", "logicalArchitectureAllocationValid",
+        "logicalElementCarriesFunction",
+    },
     "DefinePhysicalRealization": {
-        "logicalElementAllocatedToPhysicalElement", "physicalPartEarnsItsPlace",
+        "logicalElementAllocatedToPhysicalElement", "physicalArchitectureAllocationValid",
+        "physicalPartEarnsItsPlace",
         "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
         "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
         "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment",
@@ -106,7 +111,8 @@ CHECK_REGISTRY = {
     "derivesRequirementFromNeed", "oneNativeSubject",
     "subjectIsSystemOfInterest", "charterExpectedArtifactsCoverContent",
     "oneVerificationMethodKind", "successCriteriaAttribute",
-    "allocatedTo", "populationMember", "carriedByArchitecture", "receivesAllocation", "physicalPartNonOrphan",
+    "allocatedTo", "populationMember", "architectureAllocationValid", "carriedByArchitecture",
+    "receivesAllocation", "physicalPartNonOrphan",
     "signalMappingRecorded", "semanticSourceNamed",
     "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
     "softwareToNodeAssignmentValid", "computeNodeSoftwareAssignment",
@@ -205,16 +211,19 @@ ARCHITECTURE_PARAMETERS = {
     "DefineFunctionalArchitecture": [
         ("in", "requirement", "requirements", "[0..*]", "RequirementCandidate"),
         ("in", "requirement", "functionalRequirements", "[0..*]", "FunctionalRequirementCandidate"),
-        ("out", "action", "functions", "[1..*]", "")],
+        ("out", "action", "functions", "[1..*]", ""),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
     "DefineLogicalArchitecture": [
         ("in", "action", "functions", "[1..*]", ""),
-        ("out", "part", "logicalElements", "[1..*]", "")],
+        ("out", "part", "logicalElements", "[1..*]", ""),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
     "DefinePhysicalRealization": [
         ("in", "part", "logicalElements", "[1..*]", ""),
         ("out", "part", "physicalElements", "[1..*]", ""),
         ("out", "allocation", "signalMappings", "[0..*]", "SystemToSoftwareSignalMappingCandidate"),
         ("out", "part", "computeNodes", "[0..*]", ""),
-        ("out", "allocation", "nodeAssignments", "[0..*]", "SoftwareToNodeAssignment")],
+        ("out", "allocation", "nodeAssignments", "[0..*]", "SoftwareToNodeAssignment"),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
 }
 
 

@@ -223,12 +223,21 @@ of an untyped parameter, not a model element (`subject_type_kind` is
     concrete `#PhysicalEERealization` or `#PhysicalSoftwareRealization` root).
 
   An end written as a feature chain (`fixtureFlow.fnA`) counts as its last
-  feature. Near misses are reported with the gap and never counted as the
-  trace:
-  - a plain dependency from the subject to an element of the target class;
-  - a dependency from such an element back to the subject; or
-  - an allocation whose ends ground in no valid end pair, such as a
-    requirement allocated directly to a logical element.
+  feature. Near misses never block and appear with the gap without counting
+  as the trace:
+  - a plain dependency from the subject to an element of the target class; or
+  - a dependency from such an element back to the subject.
+
+  An allocation in scope outside valid end pairs also appears in
+  uncovered-element gaps. It blocks phases 6 to 8 on
+  `functionalArchitectureAllocationValid`,
+  `logicalArchitectureAllocationValid`, and
+  `physicalArchitectureAllocationValid` (`architectureAllocationValid`). That
+  check fails on overlapping layer anchors, unrecognized `PhysicalRealization`
+  anchors, or ends outside valid end pairs. Its remedy tells you to repair or
+  remove the named allocation. When an end is an action outside the
+  increment's `systemOfInterest`, the remedy names the `perform` statement
+  that makes it a function.
 
   Absence is not established while any allocation is unreadable. In that case,
   the subject is reported as unreadable ("N allocations cannot be read, so

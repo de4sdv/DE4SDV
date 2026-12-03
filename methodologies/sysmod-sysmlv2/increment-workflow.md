@@ -243,8 +243,9 @@ These method rules apply to every increment:
     Each logical element allocates to at least one physical element.
     The trace uses `allocatedTo`: native `allocate <source> to <target>;`.
     A feature-chain end (`a.b`) resolves to its last feature.
-    Plain dependencies and allocations outside approved end pairs do not
-    count; checks report them as near misses.
+    Plain dependencies do not count; checks report them as near misses.
+    Non-kernel allocations in scope outside approved end pairs also appear
+    in uncovered-element gaps and fail the blocking allocation check.
     If any allocation is unreadable, checks report unreadable rather than a
     missing trace.
     Phase 6 discovers functions structurally as leaf actions performed by

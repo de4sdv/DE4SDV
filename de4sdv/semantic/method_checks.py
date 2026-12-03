@@ -128,9 +128,7 @@ from .relation_checks import (
     type_lineage,
     ungrounded_allocations,
     unreadable_allocations,
-    unrecognized_allocations_in_scope,
-    unrecognized_allocations_summary,
-    unrecognized_physical_anchor_roots,
+    validate_architecture_allocation,
 )
 
 #: Standard verification method kinds: the SysML Systems Library
@@ -191,28 +189,7 @@ def with_increment(name: str, function: CheckFunction) -> me.Predicate:
             return outcome("error", codes=(me.EVALUATOR_FAILURE,),
                            diagnostics=(f"check {spec.predicate!r} needs an increment evaluation context",))
         try:
-            result = function(view, increment, subject_id)
-            if (
-                spec.required
-                and spec.predicate == "populationMember"
-                and spec.subject_selector == "structural:Function"
-                and result.status == "satisfied"
-            ):
-                bad_phys_roots = unrecognized_physical_anchor_roots(view, scope=scope_closure(view, increment))
-                if bad_phys_roots:
-                    return indeterminate(
-                        MODEL_WITNESS_PREFIX + PHYSICAL_REALIZATION_ANCHOR,
-                        "; ".join(detail for _root, detail in bad_phys_roots[:3]),
-                    )
-                relation = allocation_relation(view)
-                if relation is not None:
-                    unrecognized = unrecognized_allocations_in_scope(view, increment, relation)
-                    if unrecognized:
-                        return indeterminate(
-                            MODEL_WITNESS_PREFIX + relation,
-                            unrecognized_allocations_summary(view, unrecognized),
-                        )
-            return result
+            return function(view, increment, subject_id)
         except MethodSideInput as missing:
             return indeterminate(missing.marker, missing.detail)
 
@@ -626,7 +603,7 @@ RELEVANT_ARCHITECTURE = "hasRelevantArchitecture"
 VERIFIED_BY = "verifiedBy"
 #: The named checks that read native allocations (besides the relation they carry).
 ALLOCATION_CHECKS = frozenset({"receivesAllocation", "carriedByArchitecture", "signalMappingRecorded",
-                               "semanticSourceNamed", "physicalPartNonOrphan"})
+                               "semanticSourceNamed", "physicalPartNonOrphan", "architectureAllocationValid"})
 #: The phase-8 checks that read ComputeNode and SoftwareToNodeAssignment bindings.
 COMPUTE_NODE_CHECKS = frozenset({
     "computeNodeDeclaredInEERealization",
@@ -1078,6 +1055,25 @@ def _compute_node_declared_once(view: ModelView, increment: IncrementScope,
             witnesses=[other for other, _why in duplicates],
         )
     return satisfied([subject_id])
+
+
+def _architecture_allocation_valid(view: ModelView, increment: IncrementScope,
+                                   subject_id: str) -> me.PredicateOutcome:
+    """Each non-kernel allocation in scope has readable binary ends that ground in one valid
+    ``allocatedTo`` end pair without overlapping or unrecognized layer anchors."""
+    relation = allocation_relation(view)
+    if relation is None:
+        return indeterminate(
+            "governed-relation:native-allocation",
+            "method side: the served contract has not exactly one relation carried by native allocations",
+        )
+    judgment = validate_architecture_allocation(view, increment, subject_id, relation=relation)
+    if judgment.status == "indeterminate":
+        return indeterminate(judgment.marker, judgment.diagnostic)
+    if judgment.status == "violated":
+        return violated(judgment.diagnostic, witnesses=[subject_id])
+    assert judgment.target is not None
+    return satisfied([judgment.target], witnesses=[subject_id])
 
 
 def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScope,
@@ -2150,6 +2146,7 @@ NAMED_CHECKS: Mapping[str, CheckFunction] = MappingProxyType({
     "verifiesIncrementRequirement": _verifies_increment_requirement,
     "evidenceRecordOrStatus": _evidence_record_or_status,
     "receivesAllocation": _receives_allocation,
+    "architectureAllocationValid": _architecture_allocation_valid,
     "physicalPartNonOrphan": _physical_part_non_orphan,
     "carriedByArchitecture": _carried_by_architecture,
     "populationMember": _population_member,
@@ -2178,7 +2175,7 @@ CHECK_MAXIMUM: Mapping[str, int] = MappingProxyType({
                            "charterOwner", "sourceAttribute", "rationaleAttribute", "oneNativeSubject",
                            "oneVerificationMethodKind", "successCriteriaAttribute", "configuredByOneConfiguration",
                            "dispositionStated", "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
-                           "softwareToNodeAssignmentValid")
+                           "softwareToNodeAssignmentValid", "architectureAllocationValid")
 })
 
 

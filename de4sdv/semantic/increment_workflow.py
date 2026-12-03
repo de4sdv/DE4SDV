@@ -97,6 +97,7 @@ from .relation_checks import (
     MethodSideInput,
     allocation_ends,
     allocation_pairs,
+    architecture_allocations_in_scope,
     compute_node_lineage,
     endpoint_in_class,
     inside_execution_environment,
@@ -144,6 +145,7 @@ STRUCTURAL_FUNCTION = "structural:Function"
 STRUCTURAL_LOGICAL = "structural:LogicalElement"
 STRUCTURAL_PHYSICAL = "structural:PhysicalElement"
 STRUCTURAL_COMPUTE_NODE = "structural:ComputeNode"
+STRUCTURAL_ARCHITECTURE_ALLOCATION = "structural:ArchitectureAllocation"
 STRUCTURAL_ARCHITECTURE_ROLES: Mapping[str, str] = MappingProxyType({
     STRUCTURAL_FUNCTION: "Function",
     STRUCTURAL_LOGICAL: "LogicalElement",
@@ -161,6 +163,10 @@ COMPUTE_NODE_SCOPE_LABEL = ("packages named in the charter's expectedArtifacts, 
                             "their SoftwareToNodeAssignment allocations name")
 #: ... and of the node-assignment parameter in phase 8.
 NODE_ASSIGNMENT_SCOPE_LABEL = "packages named in the charter's expectedArtifacts, at any depth"
+#: ... and of the architecture-allocation parameter in phases 6 to 8.
+ARCHITECTURE_ALLOCATION_SCOPE_LABEL = (
+    "packages named in the charter's expectedArtifacts, at any depth, excluding kernel-typed allocations"
+)
 DEFAULT_MINIMUM = 1
 _DIRECTIONS = {"in", "out", "inout"}
 _SUCCESSION_TYPES = ("SuccessionAsUsage", "Succession")
@@ -259,6 +265,12 @@ def _structural_selector(phase: str, direction: str, kind: str, check_id: str) -
     using only native SysML v2 phase literal, parameter direction, usage metaclass, and check id."""
     if kind == "ActionUsage" and phase in ("phase6_functionalArchitecture", "phase7_logicalArchitecture"):
         return STRUCTURAL_FUNCTION
+    if kind == "AllocationUsage" and phase in (
+        "phase6_functionalArchitecture",
+        "phase7_logicalArchitecture",
+        "phase8_physicalRealization",
+    ) and check_id == "architectureAllocationValid":
+        return STRUCTURAL_ARCHITECTURE_ALLOCATION
     if kind == "PartUsage":
         if (phase == "phase7_logicalArchitecture" and direction == "out") or (
             phase == "phase8_physicalRealization" and direction == "in"
@@ -510,6 +522,8 @@ def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> t
             raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(withheld,),
                                             missing=tuple(f"{ALLOCATION_ADMISSION_PREFIX}{name}"
                                                           for name in sorted(allocated)))
+    if selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+        return list(architecture_allocations_in_scope(view, increment)), diagnostics
     if role:
         try:
             return _architecture_subjects_for_role(view, increment, role, rows), diagnostics
@@ -571,6 +585,8 @@ def phase_contents(view: ModelView, increment: IncrementScope) -> tuple[Mapping[
                         and _is_library_selector(view, selector, COMPUTE_NODE))
                 ):
                     subjects = _compute_node_subjects(view, increment)
+                elif not framing and selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+                    subjects = list(architecture_allocations_in_scope(view, increment))
                 elif not framing and selector in STRUCTURAL_ARCHITECTURE_ROLES:
                     subjects = _architecture_subjects_for_role(
                         view, increment, STRUCTURAL_ARCHITECTURE_ROLES[selector]
@@ -884,6 +900,8 @@ def _check(view: ModelView, metadata: str, step_name: str, phase: str, parameter
         scope = ARCHITECTURE_SCOPE_LABEL
     elif selector == STRUCTURAL_COMPUTE_NODE or (types and _is_library_selector(view, types[0], COMPUTE_NODE)):
         scope = COMPUTE_NODE_SCOPE_LABEL
+    elif selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+        scope = ARCHITECTURE_ALLOCATION_SCOPE_LABEL
     elif types and _is_kernel_selector(view, types[0], SOFTWARE_TO_NODE_ASSIGNMENT):
         scope = NODE_ASSIGNMENT_SCOPE_LABEL
     else:
