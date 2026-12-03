@@ -44,6 +44,7 @@ from de4sdv.semantic.relation_checks import (
     structural_layer_parts,
     system_action_usages,
     unrecognized_allocations_in_scope,
+    unrecognized_physical_anchor_roots,
 )
 from increment_model_fixtures import ModelBuilder, increment_scenario, ref
 from test_revision_index import _traversal
@@ -484,3 +485,33 @@ def test_anchored_leaf_part_usage_maps_to_itself_for_logical_and_physical_layers
     alloc_hops, problems = allocation_hops(v, "allocatedTo", leaf_log["@id"])
     assert not problems
     assert any(target == leaf_sw["@id"] for target, _w in alloc_hops)
+
+
+def test_r3_slice_declared_physical_realization_specialization_fails_closed() -> None:
+    """R3: a slice-declared specialization of abstract PhysicalRealization outside
+    PhysicalEERealization and PhysicalSoftwareRealization is reported, never silently dropped."""
+    s = _setup_structural_slice("r3_custom_phys")
+    custom_anchor = s.builder.definition("MetadataDefinition", "CustomPhysicalRealization", s.pkg_sw,
+                                         [s.anchors["physical"]])
+    custom_root = s.builder.definition("PartDefinition", "CustomHardwareRoot", s.pkg_sw)
+    _annotate(s.builder, custom_root, custom_anchor)
+    custom_part = s.builder.usage("PartUsage", "customBoard", custom_root, membership="FeatureMembership")
+    alloc_to_custom = _allocate(s.builder, s.pkg_sw, s.part_carrier, custom_part, name="allocToCustomBoard")
+
+    v = ModelView(s.builder.elements, _traversal(s.builder), sources=s.builder.sources,
+                  library_bindings=s.lib_bindings)
+    scope = resolve_increment(v, s.scope.increment_id)
+
+    assert not is_physical_element(v, custom_part["@id"])
+    assert custom_part["@id"] not in structural_layer_parts(v, PHYSICAL_REALIZATION_ANCHOR)
+
+    bad_roots = dict(unrecognized_physical_anchor_roots(v))
+    assert custom_root["@id"] in bad_roots
+    assert "CustomPhysicalRealization" in bad_roots[custom_root["@id"]]
+
+    _hops, problems = allocation_hops(v, "allocatedTo", s.part_carrier["@id"])
+    assert any("CustomPhysicalRealization" in p for p in problems)
+
+    unrecognized = dict(unrecognized_allocations_in_scope(v, scope))
+    assert alloc_to_custom["@id"] in unrecognized
+    assert "CustomPhysicalRealization" in unrecognized[alloc_to_custom["@id"]]

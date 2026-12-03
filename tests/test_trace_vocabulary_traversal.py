@@ -52,17 +52,23 @@ def fixture_service():
         declaration_identity(row["declaration"])[0]: row
         for row in (contract.get("anchors") or {}).values()
     }
+    phys_file = anchor_pins["PhysicalRealization"]["file"]
+    for concrete in ("PhysicalEERealization", "PhysicalSoftwareRealization"):
+        anchor_pins.setdefault(concrete, {"file": phys_file, "declaration": f"metadata def {concrete}"})
     for name, row in {**contract["classes"], **contract["carriers"], **anchor_pins}.items():
         declared, metaclass = declaration_identity(row["declaration"])
         bindings.append(dict(ontology_class=name, element_id="root-" + name,
                              source_file=row["file"], declaration=row["declaration"]))
-        elements.append({"@id": "root-" + name, "@type": metaclass, "declaredName": declared})
+        elem = {"@id": "root-" + name, "@type": metaclass, "declaredName": declared}
+        if name in ("PhysicalEERealization", "PhysicalSoftwareRealization"):
+            elem["superclassifier"] = [{"@id": "root-PhysicalRealization"}]
+        elements.append(elem)
     for name, kind in [("Requirement", "RequirementUsage"), ("Need", "RequirementUsage"),
                        ("ValidationScenario", "OccurrenceUsage"), ("RegulatorySource", "ItemUsage")]:
         elements.append({"@id": "use-" + name, "@type": kind,
                          "type": [{"@id": "root-" + name}]})
     # Structural architecture layer fixtures (ADR 0028): plain ActionUsage owned by a system part,
-    # and composite PartUsages beneath #LogicalArchitecture / #PhysicalRealization roots.
+    # and composite PartUsages beneath #LogicalArchitecture / #PhysicalSoftwareRealization roots.
     elements.extend([
         {"@id": "def-Function", "@type": "ActionDefinition", "declaredName": "FixtureFunction"},
         {"@id": "def-LogicalElement", "@type": "PartDefinition", "declaredName": "FixtureLogical"},
@@ -82,7 +88,7 @@ def fixture_service():
          "type": [{"@id": "def-LogicalElement"}]},
         {"@id": "physical-root", "@type": "PartUsage", "declaredName": "fixturePhysicalRoot",
          "ownedRelationship": [{"@id": "physical-root-physical-md-mem"}, {"@id": "physical-root-owns-use-PhysicalElement"}]},
-        *_structural_anchor("physical-root", "root-PhysicalRealization", "physical"),
+        *_structural_anchor("physical-root", "root-PhysicalSoftwareRealization", "physical"),
         _owned_member("physical-root", "use-PhysicalElement"),
         {"@id": "use-PhysicalElement", "@type": "PartUsage", "declaredName": "fixturePhysicalPart",
          "isComposite": True, "owningRelationship": {"@id": "physical-root-owns-use-PhysicalElement"},
@@ -541,7 +547,7 @@ def test_a_planning_end_the_reader_refuses_is_incomplete_for_the_traversal_and_t
 def test_an_end_grounding_in_two_layer_classes_is_incomplete_for_the_traversal_and_the_method():
     def mutate(elements):
         _element(elements, "logical-root")["ownedRelationship"].append({"@id": "logical-root-phys-md-mem"})
-        elements.extend(_structural_anchor("logical-root", "root-PhysicalRealization", "phys"))
+        elements.extend(_structural_anchor("logical-root", "root-PhysicalSoftwareRealization", "phys"))
         elements.extend(edge("AllocationUsage", "use-Function", "use-LogicalElement", name="layered"))
     report, method = _with_method(mutate, source="use-Function")
     assert report["edges"] == [] and report["semantic_status"] == "incomplete"

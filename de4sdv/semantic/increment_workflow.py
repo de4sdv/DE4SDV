@@ -307,7 +307,8 @@ def _architecture_subjects_for_role(
 ) -> list[str]:
     """The increment's elements for a structural architecture role (``Function``, ``LogicalElement``,
     ``PhysicalElement``): resolves via ``systemOfInterest`` ``perform`` leaf traversal or root-only
-    layer anchors (``#LogicalArchitecture``, ``#PhysicalRealization``), plus targets of in-scope
+    layer anchors (``#LogicalArchitecture``, ``#PhysicalEERealization``, ``#PhysicalSoftwareRealization``),
+    plus targets of in-scope
     allocations."""
     closure = scope_closure(view, increment)
     inside = set(closure)

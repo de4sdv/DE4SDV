@@ -246,7 +246,7 @@ def test_an_end_grounding_in_two_layer_classes_is_unreadable_never_counted() -> 
     b = a.builder
     holder = b.usage("PartUsage", "ambiguous", a.scenario.needs_package, isComposite=True)
     b.annotate(holder, a.roots["LogicalArchitecture"])
-    b.annotate(holder, a.roots["PhysicalRealization"])
+    b.annotate(holder, a.roots["PhysicalSoftwareRealization"])
     lone = b.usage("ActionUsage", "fnLone", a.scenario.needs_package, [a.function_def])
     b.perform(a.system, lone)
     b.allocation("fnLoneToAmbiguous", a.scenario.needs_package, lone, holder)
@@ -596,6 +596,28 @@ def test_reversed_slice_typed_allocation_blocks_phases_6_to_8_while_kernel_alloc
     evaluation_ok = _evaluate(a_ok)
     assert {p: s for p, s in _exits(evaluation_ok).items() if p in (P6, P7, P8)} == {
         P6: "READY", P7: "READY", P8: "READY"}
+
+
+def test_slice_declared_physical_realization_specialization_is_reported_not_silently_ignored() -> None:
+    """R3 gate-level regression: after removing generic PhysicalRealization application, a
+    slice-declared specialization of PhysicalRealization outside PhysicalEERealization and
+    PhysicalSoftwareRealization must be explicitly reported, never silently left without a layer."""
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    custom_phys_anchor = b.definition("MetadataDefinition", "CustomPhysicalAnchor", pkg,
+                                      [a.roots["PhysicalRealization"]])
+    custom_root = b.definition("PartDefinition", "CustomPhysicalRoot", pkg)
+    b.annotate(custom_root, custom_phys_anchor)
+    b.usage("PartUsage", "customPhysicalLeaf", custom_root, membership="FeatureMembership", isComposite=True)
+
+    evaluation = _evaluate(a)
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert {G6, G7, G8} <= set(blocking)
+    for gate in (G6, G7, G8):
+        assert any("CustomPhysicalAnchor" in d for s in blocking[gate]["subjects"] for d in s["diagnostics"]), gate
 
 
 def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_population() -> None:

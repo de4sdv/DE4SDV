@@ -416,6 +416,11 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
                 f"{LOGICAL_ARCHITECTURE_ANCHOR} and {PHYSICAL_REALIZATION_ANCHOR} anchors"
             )
             continue
+        bad_phys = _unrecognized_physical_anchor_members(view)
+        bad_phys_ends = [end for end in ends if end in bad_phys]
+        if bad_phys_ends:
+            problems.append(f"{element_name(view, allocation)}: {bad_phys[bad_phys_ends[0]]}")
+            continue
         overlapping = [end for end in ends
                        if sum(1 for c in classes if endpoint_in_class(view, end, c, increment=increment)) > 1]
         if overlapping:
@@ -615,8 +620,7 @@ def library_lineage(view: ModelView, pin: str) -> frozenset[str]:
 _LAYER_LOGICAL = "logical"
 _LAYER_PHYSICAL_EE = "physical-ee"
 _LAYER_PHYSICAL_SW = "physical-sw"
-_LAYER_PHYSICAL_GENERIC = "physical"
-_PHYSICAL_LAYERS = frozenset({_LAYER_PHYSICAL_EE, _LAYER_PHYSICAL_SW, _LAYER_PHYSICAL_GENERIC})
+_PHYSICAL_LAYERS = frozenset({_LAYER_PHYSICAL_EE, _LAYER_PHYSICAL_SW})
 _NON_SYSTEM_ACTION_OWNERS = frozenset({
     "VerificationCaseDefinition",
     "VerificationCaseUsage",
@@ -862,7 +866,7 @@ def _anchored_layer_members(view: ModelView, root: str) -> tuple[str, ...]:
 
 def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
     """``PartUsage`` -> frozenset of structural layer labels (``logical``, ``physical-ee``,
-    ``physical-sw``, ``physical``), walked top-down from root-only architectural layer anchors once per
+    ``physical-sw``), walked top-down from concrete root-only architectural layer anchors once per
     corpus. Container roots are excluded; an anchored leaf ``PartUsage`` with no composite descendants
     maps to itself."""
 
@@ -870,15 +874,12 @@ def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
         logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
         ee_lin = _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
         sw_lin = _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
-        phys_lin = _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
-        generic_phys_lin = phys_lin - ee_lin - sw_lin
 
         layers: dict[str, set[str]] = {}
         for label, lineage in (
             (_LAYER_LOGICAL, logical_lin),
             (_LAYER_PHYSICAL_EE, ee_lin),
             (_LAYER_PHYSICAL_SW, sw_lin),
-            (_LAYER_PHYSICAL_GENERIC, generic_phys_lin),
         ):
             for root in _anchor_roots_for_lineage(view, lineage):
                 for part in _anchored_layer_members(view, root):
@@ -886,6 +887,61 @@ def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
         return MappingProxyType({part: frozenset(tags) for part, tags in layers.items()})
 
     return view.index.memo("structural-layer-map", build)
+
+
+def unrecognized_physical_anchor_roots(
+    view: ModelView, *, scope: Iterable[str] | None = None
+) -> list[tuple[str, str]]:
+    """``(root_id, detail)`` for every ``PartDefinition`` or ``PartUsage`` directly annotated with
+    abstract ``PhysicalRealization`` or a slice-declared specialization of ``PhysicalRealization``
+    outside ``PhysicalEERealization`` and ``PhysicalSoftwareRealization``. Such roots fail closed
+    instead of being silently left without a layer."""
+
+    def build() -> tuple[tuple[str, str], ...]:
+        phys_lin = _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
+        if not phys_lin:
+            return ()
+        ee_lin = _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
+        sw_lin = _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+        unrecognized_lin = phys_lin - ee_lin - sw_lin
+        if not unrecognized_lin:
+            return ()
+        found: list[tuple[str, str]] = []
+        for root in _anchor_roots_for_lineage(view, unrecognized_lin):
+            bad_defs = sorted({
+                defn
+                for md in _direct_annotations(view).get(root, ())
+                for defn in view.index.typed_by(md)
+                if defn in unrecognized_lin
+            })
+            named = ", ".join(element_name(view, d) for d in bad_defs) or PHYSICAL_REALIZATION_ANCHOR
+            found.append((
+                root,
+                f"{element_name(view, root)} is annotated with {named} outside "
+                f"{PHYSICAL_EE_REALIZATION_ANCHOR} and {PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}",
+            ))
+        return tuple(found)
+
+    all_bad = view.index.memo("unrecognized-physical-anchor-roots", build)
+    if scope is None:
+        return list(all_bad)
+    scope_set = set(scope)
+    return [(root, detail) for root, detail in all_bad if root in scope_set]
+
+
+def _unrecognized_physical_anchor_members(view: ModelView) -> Mapping[str, str]:
+    """Member element id -> diagnostic detail for parts beneath an unrecognized
+    ``PhysicalRealization`` specialization (or abstract ``PhysicalRealization``) root."""
+
+    def build() -> Mapping[str, str]:
+        found: dict[str, str] = {}
+        for root, detail in unrecognized_physical_anchor_roots(view):
+            found.setdefault(root, detail)
+            for part in _anchored_layer_members(view, root):
+                found.setdefault(part, detail)
+        return MappingProxyType(found)
+
+    return view.index.memo("unrecognized-physical-anchor-members", build)
 
 
 def is_logical_element(view: ModelView, element_id: str) -> bool:
@@ -904,12 +960,14 @@ def is_physical_sw_element(view: ModelView, element_id: str) -> bool:
 
 
 def is_physical_element(view: ModelView, element_id: str) -> bool:
-    """True iff ``element_id`` is a composite ``PartUsage`` beneath any ``#PhysicalRealization`` root."""
+    """True iff ``element_id`` is a composite ``PartUsage`` beneath a concrete
+    ``#PhysicalEERealization`` or ``#PhysicalSoftwareRealization`` root."""
     return bool(structural_layer_map(view).get(element_id, frozenset()) & _PHYSICAL_LAYERS)
 
 
 def has_overlapping_layer_anchors(view: ModelView, element_id: str) -> bool:
-    """True iff ``element_id`` sits under both ``#LogicalArchitecture`` and ``#PhysicalRealization``."""
+    """True iff ``element_id`` sits under both ``#LogicalArchitecture`` and a concrete
+    ``PhysicalRealization`` anchor (``#PhysicalEERealization`` or ``#PhysicalSoftwareRealization``)."""
     tags = structural_layer_map(view).get(element_id, frozenset())
     return _LAYER_LOGICAL in tags and bool(tags & _PHYSICAL_LAYERS)
 
@@ -923,7 +981,14 @@ def structural_layer_parts(
 ) -> tuple[str, ...]:
     """Composite ``PartUsage``s beneath roots anchored with ``anchor_class`` (optionally scoped to
     ``scope`` and/or restricted to leaf composite parts with zero nested composite child parts)."""
-    roots = _anchor_roots_for_lineage(view, _optional_kernel_lineage(view, anchor_class), scope=scope)
+    if anchor_class == PHYSICAL_REALIZATION_ANCHOR:
+        lineage = (
+            _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
+            | _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+        )
+    else:
+        lineage = _optional_kernel_lineage(view, anchor_class)
+    roots = _anchor_roots_for_lineage(view, lineage, scope=scope)
     if not roots:
         return ()
     found: list[str] = []
@@ -1259,6 +1324,11 @@ def unrecognized_allocations_in_scope(
             if has_overlapping_layer_anchors(view, source) or has_overlapping_layer_anchors(view, target):
                 offending = source if has_overlapping_layer_anchors(view, source) else target
                 bad.append((allocation, f"{element_name(view, offending)} sits under overlapping layer anchors"))
+                continue
+            bad_phys = _unrecognized_physical_anchor_members(view)
+            if source in bad_phys or target in bad_phys:
+                offending = source if source in bad_phys else target
+                bad.append((allocation, bad_phys[offending]))
                 continue
             if not allocation_pairs(view, relation, source, target, increment=increment):
                 kind_label = "typed allocation" if typed else "untyped allocation"
@@ -1800,6 +1870,53 @@ def connection_carried_check(relation: str) -> RelationCheck:
     return check
 
 
+def _check_allocation_relation(
+    view: ModelView,
+    relation: str,
+    subject_id: str,
+    *,
+    increment: IncrementScope | None = None,
+) -> RelationResult:
+    name = element_name(view, subject_id)
+    try:
+        hops, problems = allocation_hops(view, relation, subject_id, increment=increment)
+        classes = allocation_classes(view, relation, subject_id, increment=increment)
+        near_misses = () if hops else allocation_near_misses(
+            view, relation, subject_id, classes, increment=increment
+        )
+        unrecognized = (
+            unrecognized_allocations_in_scope(view, increment, relation)
+            if increment is not None
+            else []
+        )
+        bad_phys_roots = (
+            unrecognized_physical_anchor_roots(view, scope=scope_closure(view, increment))
+            if increment is not None
+            else []
+        )
+    except MethodSideInput as missing:
+        return RelationResult(relation, subject_id, problem=missing.marker, detail=missing.detail)
+    if not hops and problems:
+        reason = unreadable_allocations(problems)
+        return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
+                              detail=reason, reason=reason)
+    if hops and bad_phys_roots:
+        reason = "; ".join(detail for _root, detail in bad_phys_roots[:3])
+        return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + PHYSICAL_REALIZATION_ANCHOR,
+                              detail=reason, reason=reason)
+    if hops and unrecognized:
+        reason = unrecognized_allocations_summary(view, unrecognized)
+        return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
+                              detail=reason, reason=reason)
+    reached = " or ".join(class_declaration(view, c) for c in classes)
+    return RelationResult(
+        relation, subject_id, hops=tuple(hops),
+        absent=(f"{name} is allocated to no {reached}" if reached
+                else f"{name} grounds in no source class of the {relation} end pairs"),
+        near_misses=near_misses,
+    )
+
+
 def allocation_carried_check(relation: str) -> RelationCheck:
     """A successor relation carried by native allocations: the subject is the source end of an
     allocation that grounds one of the relation's end pairs. Without one, an unreadable allocation
@@ -1807,39 +1924,11 @@ def allocation_carried_check(relation: str) -> RelationCheck:
     for an increment, any unrecognized non-kernel allocation inside the increment's scope closure
     also fails closed as a model-witness problem."""
 
-    def check(view: ModelView, subject_id: str, *, increment: IncrementScope | None = None) -> RelationResult:
-        name = element_name(view, subject_id)
-        try:
-            hops, problems = allocation_hops(view, relation, subject_id, increment=increment)
-            classes = allocation_classes(view, relation, subject_id, increment=increment)
-            near_misses = () if hops else allocation_near_misses(
-                view, relation, subject_id, classes, increment=increment
-            )
-            unrecognized = (
-                unrecognized_allocations_in_scope(view, increment, relation)
-                if increment is not None
-                else []
-            )
-        except MethodSideInput as missing:
-            return RelationResult(relation, subject_id, problem=missing.marker, detail=missing.detail)
-        if not hops and problems:
-            reason = unreadable_allocations(problems)
-            return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
-                                  detail=reason, reason=reason)
-        if hops and unrecognized:
-            reason = unrecognized_allocations_summary(view, unrecognized)
-            return RelationResult(relation, subject_id, problem=MODEL_WITNESS_PREFIX + relation,
-                                  detail=reason, reason=reason)
-        reached = " or ".join(class_declaration(view, c) for c in classes)
-        return RelationResult(
-            relation, subject_id, hops=tuple(hops),
-            absent=(f"{name} is allocated to no {reached}" if reached
-                    else f"{name} grounds in no source class of the {relation} end pairs"),
-            near_misses=near_misses,
-        )
+    def check(view: ModelView, subject_id: str) -> RelationResult:
+        return _check_allocation_relation(view, relation, subject_id)
 
     check.__name__ = f"allocation_{relation}"
-    check._accepts_increment = True  # type: ignore[attr-defined]
+    check._allocation_relation = relation  # type: ignore[attr-defined]
     return check
 
 
@@ -1926,6 +2015,6 @@ def check_relation(
     composite part inside it).
     """
     check = relation_checks(view)[relation]
-    if increment is not None and getattr(check, "_accepts_increment", False):
-        return check(view, subject_id, increment=increment)  # type: ignore[call-arg]
+    if increment is not None and getattr(check, "_allocation_relation", None) == relation:
+        return _check_allocation_relation(view, relation, subject_id, increment=increment)
     return check(view, subject_id)

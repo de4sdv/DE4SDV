@@ -52,11 +52,11 @@ held by the model-built semantic contract.
      beneath `#LogicalArchitecture` roots. An anchored leaf `PartUsage` with no
      composite children resolves to itself.
    - **Phase 8 physical elements**: discover composite `PartUsage` elements
-     beneath `#PhysicalEERealization`, `#PhysicalSoftwareRealization`, or
-     `#PhysicalRealization` roots. An anchored leaf `PartUsage` with no
-     composite children resolves to itself. External `ref part` usages stay
-     outside unless explicitly anchored. System 2 hosts stay outside anchored
-     roots.
+     beneath concrete `#PhysicalEERealization` or
+     `#PhysicalSoftwareRealization` roots (`PhysicalRealization` stays
+     abstract). An anchored leaf `PartUsage` with no composite children
+     resolves to itself. External `ref part` usages stay outside unless
+     explicitly anchored. System 2 hosts stay outside anchored roots.
 3. **Uniform native `allocate` across phases 6, 7, and 8.** Keep native SysML v2
    `AllocationUsage` (`allocate <source> to <target>;`) as the canonical
    `allocatedTo` mechanism across all three cross-layer transitions
@@ -86,7 +86,10 @@ held by the model-built semantic contract.
    a `SoftwareToNodeAssignment`, a native connector, or a requirement
    dependency. Allow no sibling-in-composite escape hatch.
 6. **Fail-closed safety guards.** Refuse elements sitting under both
-   `#LogicalArchitecture` and `#PhysicalRealization` anchors. Detect untyped
+   `#LogicalArchitecture` and a concrete `PhysicalRealization` anchor
+   (`#PhysicalEERealization` or `#PhysicalSoftwareRealization`). Report any
+   root carrying abstract `PhysicalRealization` or an unrecognized
+   slice-declared specialization of it. Detect unrecognized non-kernel
    allocations in scope that ground in no valid `allocatedTo` end pair.
 7. **Normative metatypes, bounded kernel packages, and contract data split.**
    - Split `DE4SDV_MethodContext` into focused bounded-context packages:

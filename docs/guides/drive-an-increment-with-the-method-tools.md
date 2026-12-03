@@ -220,8 +220,7 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   - function to logical element (leaf composite `PartUsage` beneath a
     `#LogicalArchitecture` root); or
   - logical element to physical element (composite `PartUsage` beneath a
-    `#PhysicalEERealization`, `#PhysicalSoftwareRealization`, or
-    `#PhysicalRealization` root).
+    concrete `#PhysicalEERealization` or `#PhysicalSoftwareRealization` root).
 
   An end written as a feature chain (`fixtureFlow.fnA`) counts as its last
   feature. Near misses are reported with the gap and never counted as the

@@ -59,7 +59,10 @@ def _elements_and_bindings(ec_defs=EC_DEFS):
         declared, metaclass = declaration_identity(declaration)
         bindings.append(dict(ontology_class=name, element_id="root-" + name,
                              source_file=source_file, declaration=declaration))
-        elements.append({"@id": "root-" + name, "@type": metaclass, "declaredName": declared})
+        elem = {"@id": "root-" + name, "@type": metaclass, "declaredName": declared}
+        if name in ("PhysicalEERealization", "PhysicalSoftwareRealization"):
+            elem["superclassifier"] = [{"@id": "root-PhysicalRealization"}]
+        elements.append(elem)
     for name, kind in [("Requirement", "RequirementUsage"), ("Need", "RequirementUsage"),
                        ("ValidationScenario", "OccurrenceUsage"), ("RegulatorySource", "ItemUsage")]:
         elements.append({"@id": "use-" + name, "@type": kind, "type": [{"@id": "root-" + name}]})
@@ -83,7 +86,7 @@ def _elements_and_bindings(ec_defs=EC_DEFS):
          "type": [{"@id": "def-LogicalElement"}]},
         {"@id": "physical-root", "@type": "PartUsage", "declaredName": "fixturePhysicalRoot",
          "ownedRelationship": [{"@id": "physical-root-physical-md-mem"}, {"@id": "physical-root-owns-use-PhysicalElement"}]},
-        *_structural_anchor("physical-root", "root-PhysicalRealization", "physical"),
+        *_structural_anchor("physical-root", "root-PhysicalSoftwareRealization", "physical"),
         _owned_member("physical-root", "use-PhysicalElement"),
         {"@id": "use-PhysicalElement", "@type": "PartUsage", "declaredName": "fixturePhysicalPart",
          "isComposite": True, "owningRelationship": {"@id": "physical-root-owns-use-PhysicalElement"},

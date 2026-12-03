@@ -25,7 +25,8 @@ location are taken from `aebs-regulatory-source.yaml`, not invented applicabilit
 No obligation, satisfaction condition, certification or homologation is established.
 
 Native logical-to-physical allocations are visible only when their actual endpoints
-sit beneath validated `#LogicalArchitecture` and `#PhysicalRealization` roots.
+sit beneath validated `#LogicalArchitecture` and concrete `#PhysicalEERealization`
+or `#PhysicalSoftwareRealization` roots.
 Existing source-available/partial allocations, missing owners and blocked branches
 retain their separate meanings; typing cannot upgrade their coverage. System 2
 simulator/evidence assets and item-schema mappings are not physical responsibility

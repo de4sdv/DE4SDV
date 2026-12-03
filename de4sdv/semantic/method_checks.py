@@ -130,6 +130,7 @@ from .relation_checks import (
     unreadable_allocations,
     unrecognized_allocations_in_scope,
     unrecognized_allocations_summary,
+    unrecognized_physical_anchor_roots,
 )
 
 #: Standard verification method kinds: the SysML Systems Library
@@ -197,6 +198,12 @@ def with_increment(name: str, function: CheckFunction) -> me.Predicate:
                 and spec.subject_selector == "structural:Function"
                 and result.status == "satisfied"
             ):
+                bad_phys_roots = unrecognized_physical_anchor_roots(view, scope=scope_closure(view, increment))
+                if bad_phys_roots:
+                    return indeterminate(
+                        MODEL_WITNESS_PREFIX + PHYSICAL_REALIZATION_ANCHOR,
+                        "; ".join(detail for _root, detail in bad_phys_roots[:3]),
+                    )
                 relation = allocation_relation(view)
                 if relation is not None:
                     unrecognized = unrecognized_allocations_in_scope(view, increment, relation)
@@ -1092,8 +1099,7 @@ def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScop
     problems: list[str] = []
     if not endpoint_in_class(view, source, "PhysicalElement"):
         problems.append(
-            f"source {_name(view, source)} is not inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} / "
-            f"#{PHYSICAL_REALIZATION_ANCHOR} root"
+            f"source {_name(view, source)} is not inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root"
         )
     elif is_physical_ee_element(view, source) and not is_physical_sw_element(view, source):
         problems.append(

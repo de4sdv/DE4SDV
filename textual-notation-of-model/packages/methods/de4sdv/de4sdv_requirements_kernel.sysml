@@ -90,8 +90,8 @@ package DE4SDV_RequirementsKernel {
    * conceptual elements or functions. */
   comment about PhysicalElementOntologyDefinition /* Native SysML kinds: PartDefinition/PartUsage in physical/software realization slices,
    * describing concrete software, hardware, deployment or platform roles. Phase 8 discovers
-   * System 1 physical elements beneath #PhysicalEERealization, #PhysicalSoftwareRealization, or
-   * #PhysicalRealization roots and resolves compute nodes through
+   * System 1 physical elements beneath concrete #PhysicalEERealization or
+   * #PhysicalSoftwareRealization roots and resolves compute nodes through
    * DE4SDV_ExecutionEnvironments::ComputeNode; typing does not prove deployment or
    * execution. */
 
