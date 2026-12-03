@@ -77,7 +77,11 @@ duplicated kernel pins already held by the model-built semantic contract.
    deployment roles come from composition context (`#PhysicalEERealization`
    versus `EngineeringExecutionEnvironment`), so the same hardware or OS family
    can appear in both roles without duplicating definitions. Remove
-   `ComputeNodeAllocationElement` and all package-name suffix heuristics.
+   `ComputeNodeAllocationElement` and all package-name suffix heuristics. This
+   keeps the placement rule of the owner decision of 2026-11-28 and replaces how
+   checks evaluate it. An anchored root replaces the package-name suffix and
+   `PhysicalAllocationElement`, while `ComputeNode` replaces
+   `ComputeNodeAllocationElement`.
 5. **Strict ADR 0021 physical non-orphan check.** Replace
    `physicalElementCarriesLogicalElement` with `physicalPartEarnsItsPlace`
    (`physicalPartNonOrphan`). Each System 1 physical part earns its place
@@ -121,7 +125,11 @@ duplicated kernel pins already held by the model-built semantic contract.
    `MethodStack*`, retired need and requirement subtypes,
    `MethodEvaluationExclusion`, `DeferredProductLineVariation`,
    `ProductLineVariantChoice`, `DeferredVariantChoice`, `PriorityKind`,
-   `StakeholderCategoryKind`, and two unused SYSMOD adapters). Add nine
+   `StakeholderCategoryKind`, and two unused SYSMOD adapters). Deleting
+   `MethodEvaluationExclusion` retires decision D3 of
+   [ADR 0020](0020-give-ontology-definitions-model-resident-kernel-homes.md)
+   because no model element used the definition on `main` and no code read it.
+   Add nine
    governed kernel declarations: five layer-anchor metadata definitions, three
    trace-record enums, and `item def OntologyValidationRule`. Replace the ten
    empty `constraint` stubs in `de4sdv_ontology_validation_rules.sysml` with
@@ -136,9 +144,11 @@ duplicated kernel pins already held by the model-built semantic contract.
 9. **Wave 3 deferrals and breaking-rename freeze.** Keep five projection-pinned
    unused classes (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,
    `RegulatoryConstraintCandidate`, `IncrementSize`, and `hasRegulatorySource`
-   with `RegulatorySourceAssociation`), the pilot-only
-   `de4sdv_method_conformance.sysml`, and historical projection doc comments
-   unchanged in this wave. Keep `*Candidate` declaration names
+   with `RegulatorySourceAssociation`) and historical projection doc comments
+   unchanged in this wave. Decisions 7 and 8 update
+   `de4sdv_method_conformance.sysml` only to migrate `MethodEvaluationScope` to
+   `item def` and remove `MethodEvaluationExclusion`; deeper conformance
+   refactoring stays deferred. Keep `*Candidate` declaration names
    (`RequirementCandidate`, `StakeholderNeedCandidate`, and the eight
    execution-environment candidate types) as accepted naming debt while no
    accepted sibling type exists and lifecycle state stays on `ReqStatus`.
@@ -178,3 +188,17 @@ duplicated kernel pins already held by the model-built semantic contract.
   pipeline.
 - Reopening retired predicates (`realizedBy`, `deployedTo`, `constrainedBy`,
   `validatedBy`, and `validatesFitnessForUse`), which remain refused.
+- Moving where the grounding of `Function`, `LogicalElement`, and
+  `PhysicalElement` lives. Today `de4sdv/semantic/model_contract.py` and
+  class-name strings of `TraceRelationRecord` state that grounding.
+- Consolidating evidence vocabularies into one enum.
+  `ExecutionEnvironmentEvidenceMethod` stands beside the library's
+  `VerificationMethodKind`, and slices declare their own status enumerations.
+- Introducing kernel allocation definitions for the three governed end pairs.
+  Nine slice-local allocation definitions carry no kernel base, and two slices
+  declare one shared name.
+- Introducing a kernel allocation definition for item-to-item realization. The
+  four `LogicalToPhysicalItemRealization` usages in
+  `aebs_simulation_deployment.sysml` fit no end pair and sit outside any
+  chartered scope. Under the owner decision of 2026-12-03, that slice cannot
+  enter a charter before such a definition exists.
