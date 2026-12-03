@@ -35,10 +35,10 @@ naming collisions and unintended coupling out.
 
 ## The increment shell (every file starts here)
 
-Every slice begins with a part that names the increment and its scope:
+Every slice begins with an occurrence that names the increment and its scope:
 
 ```sysml
-part incMW007 : FeatureIncrement {
+occurrence incMW007 : FeatureIncrement {
   doc /* INC-MW-007: middleware integration logical architecture. */
 }
 ```

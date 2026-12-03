@@ -120,7 +120,7 @@ onto `FeatureConfiguration`. So the kernel imports no PLEML package: the
 relationship is a DE4SDV derived fact over the product-model projection that
 the configuration generates. The baseline decision of phase 11 maps to
 `IncrementBaselineDecision`, a specialization of `IncrementLifecycleDecision`
-in `DE4SDV_MethodContext`. The enumeration `LifecycleDisposition` (`accepted`,
+in `DE4SDV_IncrementGovernance`. The enumeration `LifecycleDisposition` (`accepted`,
 `deferred`, `invalidated`) types its disposition and the optional disposition
 of an `IncrementGap`. The typing identifies a baseline decision, never a name.
 No check reads the baseline register, and a disposition is no acceptance

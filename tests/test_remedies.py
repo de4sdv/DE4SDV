@@ -185,7 +185,7 @@ def test_the_kernel_scenario_declares_the_live_workflow_and_passes_its_blocking_
 
 
 def test_a_new_increment_is_told_to_declare_its_definition_then_its_usage() -> None:
-    """``out part increment : EngineeringIncrement``: the method's form. The increment's own definition
+    """``out occurrence increment : EngineeringIncrement``: the method's form. The increment's own definition
     specializes the qualified kernel definition (its keyword and import), and the usage is typed by it."""
     scenario, _steps, _types = _kernel_scenario()
     step = _evaluate(scenario, NEW).next_obligation()["next"]

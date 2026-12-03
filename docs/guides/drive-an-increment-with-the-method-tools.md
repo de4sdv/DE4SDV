@@ -127,7 +127,7 @@ of an untyped parameter, not a model element (`subject_type_kind` is
 
 ## How the answers are built
 
-- **Identity.** The increment is the part usage in the `EngineeringIncrement`
+- **Identity.** The increment is the occurrence usage in the `EngineeringIncrement`
   lineage whose declared short name is the identifier. Its charter
   declaration states the applicable phases; checks of undeclared optional
   steps are not applicable, which is reported as such, never as passed.
@@ -324,7 +324,8 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   `ExecutionEnvironment`), plus targets of the increment's own
   `SoftwareToNodeAssignment` allocations. Parameters, ends, and
   `ReferenceSubsetting` references are excluded. Three blocking checks and one
-  advisory check judge them (ADR 0028):
+  advisory check come from the owner decision of 2026-11-28. ADR 0028 changes
+  only how the checks recognize E/E realization:
   - `computeNodeDeclaredInEERealization` (blocking): each compute node must
     compose inside a `#PhysicalEERealization` root, never inside a
     `#PhysicalSoftwareRealization` root.
@@ -489,10 +490,10 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   phase 0 from a new engineering question. So:
 
   ```sysml
-  part <baselineDecision> : IncrementBaselineDecision {
+  item <baselineDecision> : IncrementBaselineDecision {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part <gap> : IncrementGap {
+  item <gap> : IncrementGap {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   ```
