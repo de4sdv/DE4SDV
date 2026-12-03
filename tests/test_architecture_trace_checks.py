@@ -494,7 +494,9 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
     baseline = b.package("DE4SDV_FixtureBaseline")
     base_def = b.definition("ActionDefinition", "BaselineFunction", baseline)
     base_fn = b.usage("ActionUsage", "baselineFunction", baseline, [base_def])
-    base_soi = b.usage("PartUsage", "baselineSystem", baseline)
+    base_soi = b.definition("PartDefinition", "BaselineSystem", baseline)
+    soi_def = next(e for e in b.elements if e.get("declaredName") == "FixtureSystemOfInterest")
+    b.specializes(soi_def, base_soi)
     b.perform(base_soi, base_fn)
     b.allocation("constraintToBaseline", a.scenario.needs_package, a.constraint, base_fn)
     evaluation = _evaluate(a)
@@ -508,6 +510,42 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
     assert _subjects(evaluation, G7)[base_fn["@id"]] == me.VERDICT_PASS
     # One hop only: the baseline's own allocation names no element of this increment.
     assert base_logical["@id"] not in _subjects(evaluation, G8)
+
+
+def test_requirement_allocated_to_external_actor_action_blocks_phase_6() -> None:
+    """R1 (A2 gate-level regression): an action performed by an external actor (FixtureDriver),
+    not the increment's system of interest or a composite part inside it, is not a Function for
+    this increment — allocating a functional requirement only to it blocks phase 6."""
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    req2 = b.usage("RequirementUsage", "requirement2", pkg, [a.functional])
+    driver_def = b.definition("PartDefinition", "FixtureDriver", pkg)
+    b.usage("PartUsage", "fixtureDriver", pkg, [driver_def])
+    driver_brakes = b.usage("ActionUsage", "driverBrakes", pkg, [a.function_def])
+    b.perform(driver_def, driver_brakes)
+    b.allocation("requirement2ToDriverBrakes", pkg, req2, driver_brakes)
+    b.allocation("driverBrakesToLogicalA", pkg, driver_brakes, a.logical_a)
+
+    evaluation = _evaluate(a)
+    assert _subjects(evaluation, G6)[req2["@id"]] == me.VERDICT_FAIL
+    assert _exits(evaluation)[P6] == "BLOCKED"
+    assert driver_brakes["@id"] not in _subjects(evaluation, G6_POPULATION)
+    assert driver_brakes["@id"] not in _subjects(evaluation, G7)
+
+    # Positive bound: an action performed by a composite part inside the system of interest counts.
+    soi_def = next(e for e in b.elements if e.get("declaredName") == "FixtureSystemOfInterest")
+    sub_def = b.definition("PartDefinition", "FixtureBrakeActuator", pkg)
+    b.usage("PartUsage", "brakeActuator", soi_def, [sub_def], membership="FeatureMembership", isComposite=True)
+    sys_brakes = b.usage("ActionUsage", "systemBrakes", pkg, [a.function_def])
+    b.perform(sub_def, sys_brakes)
+    b.allocation("requirement2ToSystemBrakes", pkg, req2, sys_brakes)
+    b.allocation("systemBrakesToLogicalA", pkg, sys_brakes, a.logical_a)
+
+    evaluation_ok = _evaluate(a)
+    assert _subjects(evaluation_ok, G6)[req2["@id"]] == me.VERDICT_PASS
+    assert _exits(evaluation_ok)[P6] == "READY"
+    assert sys_brakes["@id"] in _subjects(evaluation_ok, G7)
 
 
 def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_population() -> None:

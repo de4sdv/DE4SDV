@@ -332,9 +332,10 @@ def _architecture_subjects_for_role(
         source, target = ends
         if target in found:
             continue
-        if not any(endpoint_in_class(view, target, cls) for cls in target_classes):
+        if not any(endpoint_in_class(view, target, cls, increment=increment) for cls in target_classes):
             continue
-        grounded = [row for relation in relations for row in allocation_pairs(view, relation, source, target)]
+        grounded = [row for relation in relations
+                    for row in allocation_pairs(view, relation, source, target, increment=increment)]
         if any(row in wanted for row in grounded):
             found.append(target)
     return list(ordered(view, found))

@@ -43,9 +43,11 @@ package DE4SDV_IncrementWorkflow {
     doc /* A method rule about one parameter of a step definition. Its subjects are
          * the increment's elements that conform to that parameter's type and scope.
          * Their count must lie within the parameter's multiplicity; lower bound 0
-         * with an empty population means the check does not apply. A parameter
-         * typed by a function, logical or physical element class counts the scope at
-         * any depth and the elements the increment's own allocations name. Principle:
+         * with an empty population means the check does not apply. A function,
+         * logical, or physical parameter counts structural elements in scope and
+         * qualifying targets of the increment's allocations. A function endpoint
+         * must be performed or owned by the increment's system of interest or a
+         * composite part inside it. Principle:
          * structural checks block; judgment checks (wording, verifiability) are advisory. */
     :> annotatedElement : SysML::Usage;
     attribute check : String {
@@ -433,9 +435,10 @@ package DE4SDV_IncrementWorkflow {
          * one function by a native allocation (`allocatedTo`). Plain dependencies do
          * not count. Advisory: each requirement is allocated to a function or named
          * as relevant by an architecture element. Advisory: each function carries a
-         * requirement. The increment's functions are the leaf actions performed by
-         * the system of interest and the actions its own allocations name. An
-         * allocation assigns responsibility only. */
+         * requirement. The increment's functions are the leaf actions performed or
+         * owned by its system of interest or a composite part inside it.
+         * Allocations in scope add only actions performed or owned by that same
+         * boundary. An allocation assigns responsibility only. */
     attribute :>> phase = MethodPhase::phase6_functionalArchitecture;
     in requirement requirements[0..*] : RequirementCandidate;
     in requirement functionalRequirements[0..*] : FunctionalRequirementCandidate;

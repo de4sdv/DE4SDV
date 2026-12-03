@@ -1112,7 +1112,7 @@ def _end_pair(request: _Request, rows: Sequence[Mapping[str, Any]], *, inverse: 
         for row in rows:
             cls = str(row.get(key) or "")
             try:
-                if endpoint_in_class(request.view, request.subject, cls):
+                if endpoint_in_class(request.view, request.subject, cls, increment=request.scope):
                     return row
             except MethodSideInput:
                 continue

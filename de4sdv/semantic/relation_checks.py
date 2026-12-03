@@ -362,17 +362,26 @@ def _end_classes(rows: list[tuple[str, Mapping[str, Any]]]) -> list[str]:
     return list(dict.fromkeys(str(row[key]) for _name, row in rows for key in ("sourceClass", "targetClass")))
 
 
-def allocation_pairs(view: ModelView, relation: str, source: str, target: str) -> list[Mapping[str, Any]]:
+def allocation_pairs(
+    view: ModelView,
+    relation: str,
+    source: str,
+    target: str,
+    *,
+    increment: IncrementScope | None = None,
+) -> list[Mapping[str, Any]]:
     """The end pairs of ``relation`` an allocation from ``source`` to ``target`` grounds in (validated
-    kernel lineage or structural layer anchors). Raises :class:`MethodSideInput` when a class has no
-    validated kernel binding."""
+    kernel lineage or structural layer anchors). When ``increment`` is given, ``Function`` endpoints
+    must be performed or owned by that increment's ``systemOfInterest`` (or a composite part inside it).
+    Raises :class:`MethodSideInput` when a class has no validated kernel binding."""
     return [row for _name, row in native_allocation_rows(view, relation)
-            if endpoint_in_class(view, source, str(row["sourceClass"]))
-            and endpoint_in_class(view, target, str(row["targetClass"]))]
+            if endpoint_in_class(view, source, str(row["sourceClass"]), increment=increment)
+            and endpoint_in_class(view, target, str(row["targetClass"]), increment=increment)]
 
 
 def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
-                    incoming: bool = False) -> tuple[list[tuple[str, str]], list[str]]:
+                    incoming: bool = False,
+                    increment: IncrementScope | None = None) -> tuple[list[tuple[str, str]], list[str]]:
     """``(other end, witness)`` of the allocations of ``relation`` from (or, ``incoming``, to) the
     subject, and the allocations that cannot be read.
 
@@ -407,24 +416,32 @@ def allocation_hops(view: ModelView, relation: str, subject_id: str, *,
                 f"{LOGICAL_ARCHITECTURE_ANCHOR} and {PHYSICAL_REALIZATION_ANCHOR} anchors"
             )
             continue
-        overlapping = [end for end in ends if sum(1 for c in classes if endpoint_in_class(view, end, c)) > 1]
+        overlapping = [end for end in ends
+                       if sum(1 for c in classes if endpoint_in_class(view, end, c, increment=increment)) > 1]
         if overlapping:
             problems.append(f"{element_name(view, allocation)}: {element_name(view, overlapping[0])} grounds in "
                             f"more than one of {', '.join(classes)}")
             continue
         other = source if incoming else target
-        if allocation_pairs(view, relation, source, target) and other not in (o for o, _a in hops):
+        if allocation_pairs(view, relation, source, target, increment=increment) and other not in (o for o, _a in hops):
             hops.append((other, allocation))
     return hops, problems
 
 
-def allocation_classes(view: ModelView, relation: str, subject_id: str, *, incoming: bool = False) -> list[str]:
+def allocation_classes(
+    view: ModelView,
+    relation: str,
+    subject_id: str,
+    *,
+    incoming: bool = False,
+    increment: IncrementScope | None = None,
+) -> list[str]:
     """The classes the subject's allocations of ``relation`` reach: the target classes of the end pairs
     whose source class the subject grounds in (or, ``incoming``, the source classes of the end pairs
     whose target class it grounds in)."""
     near, far = ("targetClass", "sourceClass") if incoming else ("sourceClass", "targetClass")
     return list(dict.fromkeys(str(row[far]) for _name, row in native_allocation_rows(view, relation)
-                              if endpoint_in_class(view, subject_id, str(row[near]))))
+                              if endpoint_in_class(view, subject_id, str(row[near]), increment=increment)))
 
 
 def unreadable_allocations(problems: list[str]) -> str:
@@ -434,7 +451,13 @@ def unreadable_allocations(problems: list[str]) -> str:
             + "; ".join(problems[:3]))
 
 
-def ungrounded_allocations(view: ModelView, relation: str, subject_id: str) -> list[str]:
+def ungrounded_allocations(
+    view: ModelView,
+    relation: str,
+    subject_id: str,
+    *,
+    increment: IncrementScope | None = None,
+) -> list[str]:
     """The other ends of the readable binary allocations between the subject and another element, in
     either direction, that ground in none of the end pairs of ``relation`` (model order)."""
     others: list[str] = []
@@ -442,12 +465,19 @@ def ungrounded_allocations(view: ModelView, relation: str, subject_id: str) -> l
         if problem or len(ends) != 2 or subject_id not in ends or ends[0] == ends[1]:
             continue
         other = ends[1] if ends[0] == subject_id else ends[0]
-        if not allocation_pairs(view, relation, *ends) and other not in others:
+        if not allocation_pairs(view, relation, *ends, increment=increment) and other not in others:
             others.append(other)
     return others
 
 
-def allocation_near_misses(view: ModelView, relation: str, subject_id: str, classes: list[str]) -> tuple[str, ...]:
+def allocation_near_misses(
+    view: ModelView,
+    relation: str,
+    subject_id: str,
+    classes: list[str],
+    *,
+    increment: IncrementScope | None = None,
+) -> tuple[str, ...]:
     """What stands in for an allocation of ``relation`` from the subject and does not count: plain
     dependencies from the subject to an element of ``classes``, dependencies from such an element to the
     subject (the ``hasRelevantArchitecture`` shape), and allocations between the subject and another
@@ -458,16 +488,19 @@ def allocation_near_misses(view: ModelView, relation: str, subject_id: str, clas
         sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
         targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
         if subject_id in sources:
-            outgoing += sum(1 for target in targets if any(endpoint_in_class(view, target, c) for c in classes))
+            outgoing += sum(1 for target in targets
+                            if any(endpoint_in_class(view, target, c, increment=increment) for c in classes))
         if subject_id in targets:
-            incoming += sum(1 for source in sources if any(endpoint_in_class(view, source, c) for c in classes))
+            incoming += sum(1 for source in sources
+                            if any(endpoint_in_class(view, source, c, increment=increment) for c in classes))
     named = " or ".join(_plural(class_declaration(view, c)) for c in classes)
     found = []
     if outgoing:
         found.append(f"{outgoing} plain dependency(ies) to {named} do not count; only an allocation does")
     if incoming:
         found.append(f"{incoming} dependency(ies) from {named} to it do not count; only an allocation does")
-    others = [element_name(view, other) for other in ungrounded_allocations(view, relation, subject_id)]
+    others = [element_name(view, other)
+              for other in ungrounded_allocations(view, relation, subject_id, increment=increment)]
     if others:
         found.append(f"{len(others)} allocation(s) between it and {', '.join(others[:3])} ground in no {relation} "
                      "end pair and do not count")
@@ -1016,9 +1049,9 @@ def system_action_usages(view: ModelView) -> frozenset[str]:
     return view.index.memo("system-action-usages", build)
 
 
-def performed_system_functions(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
-    """Phase 6 structural function discovery: leaf composite ``ActionUsage``s performed or owned by
-    System 1 ``systemOfInterest`` part definitions/usages inside the increment's scope closure."""
+def _soi_action_holders(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
+    """The increment's ``systemOfInterest`` part definitions/usages (including supertypes and
+    in-scope specializations) and every composite descendant part inside them."""
     if not increment.system_of_interest and not increment.system_of_interest_types:
         return ()
     index = view.index
@@ -1039,31 +1072,112 @@ def performed_system_functions(view: ModelView, increment: IncrementScope) -> tu
             return any(index.typed_by(feat) & soi_types for feat in narrowed)
         return False
 
-    leaves: list[str] = []
-    for element_id in closure:
+    holders: list[str] = []
+    seen: set[str] = set()
+
+    def add_holder(holder_id: str) -> None:
+        if holder_id not in seen:
+            seen.add(holder_id)
+            holders.append(holder_id)
+
+    for element_id in (*closure, *increment.system_of_interest, *increment.system_of_interest_types):
         if not is_soi_holder(element_id):
             continue
-        for holder in (element_id, *type_lineage(view, element_id)):
+        kind = str(view.element(element_id).get("@type") or "")
+        roots = (
+            tuple(index.generals(element_id))
+            if kind == "PartDefinition"
+            else (element_id, *type_lineage(view, element_id))
+        )
+        for holder in roots:
+            add_holder(holder)
+            for desc in composite_descendant_parts(view, holder):
+                add_holder(desc)
+                for defn in type_lineage(view, desc):
+                    add_holder(defn)
+    return tuple(holders)
+
+
+def performed_system_actions(view: ModelView, increment: IncrementScope) -> frozenset[str]:
+    """Every ``ActionUsage`` performed or owned by ``increment``'s ``systemOfInterest`` or a
+    composite part inside it (including nested composite sub-actions), excluding workflow steps
+    and verification/use/analysis case actions. Memoized per increment scope."""
+    key = (
+        "performed-system-actions",
+        increment.increment_id,
+        tuple(increment.scope_packages),
+        tuple(increment.system_of_interest),
+        tuple(increment.system_of_interest_types),
+    )
+
+    def build() -> frozenset[str]:
+        index = view.index
+        excluded_defs = _workflow_action_lineages(view)
+        found: set[str] = set()
+        for holder in _soi_action_holders(view, increment):
             for perf in index.owned_members(holder, "PerformActionUsage"):
                 target = perform_target_action(view, perf)
-                if target is None or str(view.element(target).get("@type") or "") not in ("ActionUsage", "PerformActionUsage"):
-                    continue
-                for leaf in leaf_actions_of(view, target):
-                    if str(view.element(leaf).get("@type") or "") == "ActionUsage" and leaf not in leaves:
-                        leaves.append(leaf)
+                if target is not None and str(view.element(target).get("@type") or "") in ("ActionUsage", "PerformActionUsage"):
+                    found.update(_all_subactions_of(view, target))
             for action in index.owned_members(holder, "ActionUsage"):
-                if not _is_composite_action_usage(view, action):
-                    continue
-                for leaf in leaf_actions_of(view, action):
-                    if str(view.element(leaf).get("@type") or "") == "ActionUsage" and leaf not in leaves:
-                        leaves.append(leaf)
+                if _is_composite_action_usage(view, action):
+                    found.update(_all_subactions_of(view, action))
+        return frozenset(
+            action for action in found
+            if str(view.element(action).get("@type") or "") == "ActionUsage"
+            and not _owned_in_non_system_case(view, action)
+            and not (excluded_defs and (set(type_lineage(view, action)) & excluded_defs))
+        )
+
+    return view.index.memo(key, build)
+
+
+def performed_system_functions(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
+    """Phase 6 structural function discovery: leaf composite ``ActionUsage``s performed or owned by
+    System 1 ``systemOfInterest`` part definitions/usages (or composite parts inside them)."""
+    index = view.index
+    excluded_defs = _workflow_action_lineages(view)
+    leaves: list[str] = []
+
+    def accept(leaf: str) -> None:
+        if (
+            str(view.element(leaf).get("@type") or "") == "ActionUsage"
+            and not _owned_in_non_system_case(view, leaf)
+            and not (excluded_defs and (set(type_lineage(view, leaf)) & excluded_defs))
+            and leaf not in leaves
+        ):
+            leaves.append(leaf)
+
+    for holder in _soi_action_holders(view, increment):
+        for perf in index.owned_members(holder, "PerformActionUsage"):
+            target = perform_target_action(view, perf)
+            if target is None or str(view.element(target).get("@type") or "") not in ("ActionUsage", "PerformActionUsage"):
+                continue
+            for leaf in leaf_actions_of(view, target):
+                accept(leaf)
+        for action in index.owned_members(holder, "ActionUsage"):
+            if not _is_composite_action_usage(view, action):
+                continue
+            for leaf in leaf_actions_of(view, action):
+                accept(leaf)
     return tuple(ordered(view, leaves))
 
 
-def endpoint_in_class(view: ModelView, element_id: str, ontology_class: str) -> bool:
+def endpoint_in_class(
+    view: ModelView,
+    element_id: str,
+    ontology_class: str,
+    *,
+    increment: IncrementScope | None = None,
+) -> bool:
     """Whether ``element_id`` grounds in ``ontology_class`` through structural root-only layer
     anchors / system-performed actions (for ``Function``, ``LogicalElement``, ``PhysicalElement``)
-    or validated kernel lineage (for ``Requirement`` and other pinned classes)."""
+    or validated kernel lineage (for ``Requirement`` and other pinned classes).
+
+    When ``increment`` is supplied, ``Function`` requires an ``ActionUsage`` performed or owned by
+    that increment's ``systemOfInterest`` or a composite part inside it. Without ``increment``,
+    corpus-wide part-performed actions apply.
+    """
     if ontology_class == "LogicalElement":
         kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
         return is_logical_element(view, element_id)
@@ -1071,10 +1185,14 @@ def endpoint_in_class(view: ModelView, element_id: str, ontology_class: str) -> 
         kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
         return is_physical_element(view, element_id)
     if ontology_class == "Function":
-        return (
-            str(view.element(element_id).get("@type") or "") == "ActionUsage"
-            and element_id in system_action_usages(view)
+        if str(view.element(element_id).get("@type") or "") != "ActionUsage":
+            return False
+        actions = (
+            performed_system_actions(view, increment)
+            if increment is not None
+            else system_action_usages(view)
         )
+        return element_id in actions
     return in_class(view, element_id, ontology_class)
 
 
@@ -1102,7 +1220,7 @@ def unrecognized_allocations_in_scope(
             offending = source if has_overlapping_layer_anchors(view, source) else target
             bad.append((allocation, f"{element_name(view, offending)} sits under overlapping layer anchors"))
             continue
-        if not allocation_pairs(view, relation, source, target):
+        if not allocation_pairs(view, relation, source, target, increment=increment):
             bad.append((
                 allocation,
                 f"untyped allocation {element_name(view, source)} -> {element_name(view, target)} "
@@ -1644,12 +1762,14 @@ def allocation_carried_check(relation: str) -> RelationCheck:
     allocation that grounds one of the relation's end pairs. Without one, an unreadable allocation
     anywhere makes the result a model-witness problem (absence is not established)."""
 
-    def check(view: ModelView, subject_id: str) -> RelationResult:
+    def check(view: ModelView, subject_id: str, *, increment: IncrementScope | None = None) -> RelationResult:
         name = element_name(view, subject_id)
         try:
-            hops, problems = allocation_hops(view, relation, subject_id)
-            classes = allocation_classes(view, relation, subject_id)
-            near_misses = () if hops else allocation_near_misses(view, relation, subject_id, classes)
+            hops, problems = allocation_hops(view, relation, subject_id, increment=increment)
+            classes = allocation_classes(view, relation, subject_id, increment=increment)
+            near_misses = () if hops else allocation_near_misses(
+                view, relation, subject_id, classes, increment=increment
+            )
         except MethodSideInput as missing:
             return RelationResult(relation, subject_id, problem=missing.marker, detail=missing.detail)
         if not hops and problems:
@@ -1665,6 +1785,7 @@ def allocation_carried_check(relation: str) -> RelationCheck:
         )
 
     check.__name__ = f"allocation_{relation}"
+    check._accepts_increment = True  # type: ignore[attr-defined]
     return check
 
 
@@ -1737,6 +1858,20 @@ def relation_checks(view: ModelView) -> Mapping[str, RelationCheck]:
     return view.index.memo_bound(("relation-checks",), (view.contract,), build)
 
 
-def check_relation(view: ModelView, relation: str, subject_id: str) -> RelationResult:
-    """What ``relation`` reaches from one subject element."""
-    return relation_checks(view)[relation](view, subject_id)
+def check_relation(
+    view: ModelView,
+    relation: str,
+    subject_id: str,
+    *,
+    increment: IncrementScope | None = None,
+) -> RelationResult:
+    """What ``relation`` reaches from one subject element.
+
+    When ``increment`` is given and ``relation`` is carried by native allocations, ``Function``
+    endpoints require actions performed or owned by that increment's ``systemOfInterest`` (or a
+    composite part inside it).
+    """
+    check = relation_checks(view)[relation]
+    if increment is not None and getattr(check, "_accepts_increment", False):
+        return check(view, subject_id, increment=increment)  # type: ignore[call-arg]
+    return check(view, subject_id)

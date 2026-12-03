@@ -205,7 +205,7 @@ def relation_holds(relation: str) -> CheckFunction:
     """The subject reaches targets through ``relation`` (a relation check)."""
 
     def check(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
-        result = check_relation(view, relation, subject_id)
+        result = check_relation(view, relation, subject_id, increment=increment)
         if result.problem:
             return indeterminate(result.problem, result.detail)
         if not result.hops:
@@ -583,12 +583,13 @@ def _receives_allocation(view: ModelView, increment: IncrementScope, subject_id:
         return indeterminate("governed-relation:native-allocation",
                              "method side: the served contract has not exactly one relation carried by native "
                              "allocations")
-    hops, problems = allocation_hops(view, relation, subject_id, incoming=True)
+    hops, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
     if not hops:
         if problems:
             return indeterminate(MODEL_WITNESS_PREFIX + relation, unreadable_allocations(problems))
         sources = " or ".join(class_declaration(view, c)
-                              for c in allocation_classes(view, relation, subject_id, incoming=True))
+                              for c in allocation_classes(view, relation, subject_id, incoming=True,
+                                                          increment=increment))
         sources = sources or "source class of its end pairs"
         return violated(f"{_name(view, subject_id)} receives no {relation} allocation from "
                         f"{'an' if sources[:1] in 'AEIOUaeiou' else 'a'} {sources}")
@@ -618,7 +619,7 @@ def _carried_by_architecture(view: ModelView, increment: IncrementScope, subject
     neither is reported with what else holds it: an allocation that grounds in no end pair, or else its
     verification (``verifiedBy``, as phase 10 reads it), which then alone covers it."""
     relation = allocation_relation(view)
-    allocated, problems = allocation_hops(view, relation, subject_id) if relation else ([], [])
+    allocated, problems = allocation_hops(view, relation, subject_id, increment=increment) if relation else ([], [])
     if allocated:
         return satisfied([t for t, _a in allocated], [a for _t, a in allocated])
     relevant = check_relation(view, RELEVANT_ARCHITECTURE, subject_id)
@@ -633,7 +634,7 @@ def _carried_by_architecture(view: ModelView, increment: IncrementScope, subject
     if relevant.problem:
         return indeterminate(relevant.problem, relevant.detail)
     name = _name(view, subject_id)
-    others = [_name(view, other) for other in ungrounded_allocations(view, relation, subject_id)]
+    others = [_name(view, other) for other in ungrounded_allocations(view, relation, subject_id, increment=increment)]
     if others:
         return violated(f"{name} is allocated to no function and named as relevant by no architecture element "
                         f"({RELEVANT_ARCHITECTURE}); its allocation(s) with {', '.join(others[:3])} ground in no "
@@ -725,7 +726,7 @@ def crossing_coverage(view: ModelView, increment: IncrementScope, subject_id: st
         raise MethodSideInput("governed-relation:native-allocation",
                               "method side: the served contract has not exactly one relation carried by native "
                               "allocations")
-    realized, problems = allocation_hops(view, relation, subject_id, incoming=True)
+    realized, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
     ports, unreadable = port_reading(view, subject_id)
     physical = set(increment_architecture_elements(view, increment, "PhysicalElement"))
     in_scope = set(increment.scope_elements)
@@ -734,7 +735,8 @@ def crossing_coverage(view: ModelView, increment: IncrementScope, subject_id: st
     incomplete: dict[str, list[tuple[str, str | None, tuple[str, ...]]]] = {}
     notes: list[str] = []
     for logical, _allocation in realized:
-        realizing = {target for target, _a in allocation_hops(view, relation, logical)[0] if target in physical}
+        realizing = {target for target, _a in allocation_hops(view, relation, logical, increment=increment)[0]
+                     if target in physical}
         found: list[tuple[str, tuple[str, ...]]] = []
         pending: list[tuple[str, str | None, tuple[str, ...]]] = []
         for mapping, (ends, problem) in mappings.items():
@@ -1153,7 +1155,7 @@ def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subjec
         return indeterminate("governed-relation:native-allocation",
                              "method side: the served contract has not exactly one relation carried by native "
                              "allocations")
-    hops, problems = allocation_hops(view, relation, subject_id, incoming=True)
+    hops, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
     if hops:
         return satisfied([src for src, _w in hops], [w for _src, w in hops])
 
@@ -1162,7 +1164,7 @@ def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subjec
         return satisfied([subject_id], diagnostics=(f"{name} specializes execution infrastructure",))
 
     for child in composite_descendant_parts(view, subject_id):
-        child_hops, child_problems = allocation_hops(view, relation, child, incoming=True)
+        child_hops, child_problems = allocation_hops(view, relation, child, incoming=True, increment=increment)
         problems.extend(child_problems)
         if child_hops:
             return satisfied([child], [w for _src, w in child_hops],

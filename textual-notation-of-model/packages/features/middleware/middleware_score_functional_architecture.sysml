@@ -52,6 +52,7 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
 
   part def SCOREMiddlewareFunctionalBoundary :> SCOREMiddlewareIntegrationLayer {
     doc /* Functional boundary of the S-CORE middleware integration layer. */
+    perform middlewareIntegrationFunctionalFlow.forwardHealth;
     perform translateReferenceSpeed;
     perform carryAEBSSignalFramesToHMI;
   }
