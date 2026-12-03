@@ -109,25 +109,36 @@ duplicated kernel pins already held by the model-built semantic contract.
      controlled enums `TraceRelationMechanism`, `TraceRelationStrength`, and
      `TraceEndpointUsageKind`) from the contract instances
      (`DE4SDV_TraceContractData`).
-8. **Delete 47 redundant kernel declarations.** Remove the four empty marker
-   supertypes, the three phantom carrier definitions, 29 unused kernel-internal
-   definitions (including `MethodStack*`, retired need and requirement
-   subtypes, `MethodEvaluationExclusion`, `ProductLineVariantChoice`,
-   `DeferredVariantChoice`, `PriorityKind`, `StakeholderCategoryKind`, and two
-   unused SYSMOD adapters). Replace the ten empty `constraint` stubs in
-   `de4sdv_ontology_validation_rules.sysml` with `OntologyValidationRule` item
-   records binding each rule identifier, statement, and verified enforcement
-   target (workflow check identifier, `"review"`, or `"none"`), checked by
-   `scripts/check_ontology_validation_rules.py`. Upgrade the trace-vocabulary
-   contract to `de4sdv.relationship-successor/v2`
-   with explicit structural anchor pins.
-9. **Wave 3 deferrals.** Keep five projection-pinned unused classes
-   (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,
+8. **Slim kernel and execution-environment declarations.** Delete 34 declarations
+   from the governed method kernel: four empty marker supertypes, three phantom
+   carrier definitions, and 27 redundant kernel-internal definitions (including
+   `MethodStack*`, retired need and requirement subtypes,
+   `MethodEvaluationExclusion`, `DeferredProductLineVariation`,
+   `ProductLineVariantChoice`, `DeferredVariantChoice`, `PriorityKind`,
+   `StakeholderCategoryKind`, and two unused SYSMOD adapters). Add nine
+   governed kernel declarations: five layer-anchor metadata definitions, three
+   trace-record enums, and `item def OntologyValidationRule`. Replace the ten
+   empty `constraint` stubs in `de4sdv_ontology_validation_rules.sysml` with
+   `OntologyValidationRule` item records binding each rule identifier,
+   statement, and verified enforcement target (workflow check identifier,
+   `"review"`, or `"none"`), checked by
+   `scripts/check_ontology_validation_rules.py`. In
+   `execution_environments.sysml`, delete ten role and phase subclasses and add
+   two orthogonal enums (44 declarations deleted and 11 added across both
+   areas). Upgrade the trace-vocabulary contract to
+   `de4sdv.relationship-successor/v2` with explicit structural anchor pins.
+9. **Wave 3 deferrals and breaking-rename freeze.** Keep five projection-pinned
+   unused classes (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,
    `RegulatoryConstraintCandidate`, `IncrementSize`, and `hasRegulatorySource`
    with `RegulatorySourceAssociation`), the pilot-only
    `de4sdv_method_conformance.sysml`, and historical projection doc comments
-   unchanged in this wave. Consolidate them separately when revising the
-   projection contract layer.
+   unchanged in this wave. Keep `*Candidate` declaration names
+   (`RequirementCandidate`, `StakeholderNeedCandidate`, and the eight
+   execution-environment candidate types) as accepted naming debt while no
+   accepted sibling type exists and lifecycle state stays on `ReqStatus`.
+   Freeze kernel declarations against breaking renames after this wave; any
+   future consolidation rename must introduce compatibility aliases for one
+   release.
 
 ## Consequences
 
@@ -135,10 +146,11 @@ duplicated kernel pins already held by the model-built semantic contract.
   `part` elements without empty kernel supertypes. Passive records use
   `item def`, work episodes and scenarios use `occurrence def`, and domain
   inheritance stays free for engineering semantics.
-- **Smaller governed kernel.** Governed kernel declarations drop from 176 to
-  131 (including the three controlled trace-record enums) across focused
-  bounded-context packages with zero projection residual and zero package-name
-  heuristics.
+- **Smaller governed kernel.** Governed kernel declarations measured by
+  `scripts/check_model_projection_coverage.py` drop from 156 to 131 (34 deleted
+  and 9 added, zero residual) across focused bounded-context packages with zero
+  package-name heuristics. Execution-environment library declarations drop from
+  33 to 25 (10 deleted and 2 added).
 - **Static closed-world boundary.** Structural discovery evaluates static
   containment beneath anchored roots and native allocations inside one bound
   revision. Dynamic re-binding, behavioral execution, satisfaction, deployment,
@@ -151,6 +163,8 @@ duplicated kernel pins already held by the model-built semantic contract.
 
 - Removing or refactoring the five Wave 3 projection-pinned definitions listed
   in Decision 9.
+- Renaming `*Candidate` kernel declarations to match ontology identities; kept
+  as documented naming debt under the post-wave breaking-rename freeze.
 - Adopting `Metaobjects::SemanticMetadata` for `ArchitectureLayerAnchor`. Layer
   anchors intentionally do not inherit across specialization so System 2
   specializations of System 1 roots stay isolated, and JSON export of implied
