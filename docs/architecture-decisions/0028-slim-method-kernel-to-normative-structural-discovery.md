@@ -26,9 +26,9 @@ with [ADR 0011](0011-import-reviewed-sysml-baseline-into-api.md) identity
 discipline.
 
 The method kernel also accumulated unused helper definitions, six single-use
-need subtypes, five unused requirement subtypes, and a prose-only rule file
-(`de4sdv_ontology_validation_rules.sysml`) that duplicated kernel pins already
-held by the model-built semantic contract.
+need subtypes, five unused requirement subtypes, and empty `constraint` rule
+stubs in `de4sdv_ontology_validation_rules.sysml` whose R003 text block
+duplicated kernel pins already held by the model-built semantic contract.
 
 ## Decision
 
@@ -114,8 +114,12 @@ held by the model-built semantic contract.
    definitions (including `MethodStack*`, retired need and requirement
    subtypes, `MethodEvaluationExclusion`, `ProductLineVariantChoice`,
    `DeferredVariantChoice`, `PriorityKind`, `StakeholderCategoryKind`, and two
-   unused SYSMOD adapters), and `de4sdv_ontology_validation_rules.sysml`.
-   Upgrade the trace-vocabulary contract to `de4sdv.relationship-successor/v2`
+   unused SYSMOD adapters). Replace the ten empty `constraint` stubs in
+   `de4sdv_ontology_validation_rules.sysml` with `OntologyValidationRule` item
+   records binding each rule identifier, statement, and verified enforcement
+   target (workflow check identifier, `"review"`, or `"none"`), checked by
+   `scripts/check_ontology_validation_rules.py`. Upgrade the trace-vocabulary
+   contract to `de4sdv.relationship-successor/v2`
    with explicit structural anchor pins.
 9. **Wave 3 deferrals.** Keep five projection-pinned unused classes
    (`AcceptanceCriterion`, `ArchitectureDecisionRecord`,

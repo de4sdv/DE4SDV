@@ -52,7 +52,7 @@ delete at closure, no generated YAML copy). There is one semantic authority:
 | Class and relationship mappings (identity → kernel declaration, native construct or external artifact; domain/range; mechanics) | the generated projection/profile pairs in `de4sdv/semantic/contract-data/`, plus the frozen records in `de4sdv/semantic/contract-data/frozen-records/` |
 | The runtime kernel contract built from them | `KernelContract.from_layers` (`de4sdv/semantic/model_contract.py`) |
 | Kernel declarations that are deliberately not projected vocabulary, each with a reason | `de4sdv/semantic/contract-data/kernel-internal-declarations.yaml` |
-| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (one model home per rule) |
+| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (`OntologyValidationRule` item records binding rule ID, statement, and enforcement; checked by `scripts/check_ontology_validation_rules.py`) |
 | Kernel accounting gate | `de4sdv/semantic/model_projection_coverage.py` |
 
 The vocabulary stays intentionally lightweight: no OWL/OML/openCAESAR

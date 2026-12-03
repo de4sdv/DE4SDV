@@ -20,7 +20,7 @@ PRODUCT_LINE = KERNEL + "de4sdv_product_line.sysml"
 REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
 VIEWPOINTS = KERNEL + "de4sdv_method_concerns_and_viewpoints.sysml"
 PROCESS = KERNEL + "de4sdv_method_process.sysml"
-RETIRED_RULES = KERNEL + "de4sdv_ontology_validation_rules.sysml"
+RULES = KERNEL + "de4sdv_ontology_validation_rules.sysml"
 PILOT_FIXTURE = "tests/fixtures/ontology/pilot_queries.yaml"
 
 #: The boundary every PLE configuration role states. It holds before and after the
@@ -277,16 +277,16 @@ def test_native_rows_record_library_grounding_without_copying_library_types():
 def test_increment_size_stays_vocabulary_only_guidance():
     text = _text(PROCESS)
     assert "enum def IncrementSize {" in text
-    assert not (ROOT / RETIRED_RULES).exists()
 
 
-def test_empty_ontology_rule_stubs_are_retired():
-    """ADR 0028 retires de4sdv_ontology_validation_rules.sysml and its 10
-    empty ontologyRuleR001..R010 constraint stubs."""
-    assert not (ROOT / RETIRED_RULES).exists()
-    for root in ("textual-notation-of-model", "model-based-product-line-engineering"):
-        for path in (ROOT / root).rglob("*.sysml"):
-            assert "ontologyRule" not in path.read_text(), path
+def test_ontology_validation_rules_use_item_records_not_empty_constraint_stubs():
+    """ADR 0028 replaces the 10 empty constraint stubs with checked
+    OntologyValidationRule item records in de4sdv_ontology_validation_rules.sysml."""
+    text = _text(RULES)
+    assert "item def OntologyValidationRule {" in text
+    assert not re.search(r"\bconstraint\s+ontologyRule", _active(text))
+    for i in range(1, 11):
+        assert f"item <'DE4SDV-ONT-R{i:03d}'> ontologyRuleR{i:03d} : OntologyValidationRule" in text
 
 
 def test_pilot_query_fixture_is_the_pilot_query_home():

@@ -96,6 +96,10 @@ declarations:
       the trace contract; preserves the boundary against the stronger retired claims
     item def TraceVocabularyVersionRecord: version and supersession of the trace contract; not a production
       selection or acceptance
+  textual-notation-of-model/packages/methods/de4sdv/de4sdv_ontology_validation_rules.sysml:
+    item def OntologyValidationRule: passive validation-rule record binding rule identifier, statement, and
+      current enforcement target (workflow check identifier, review, or none); governance record, not an
+      ontology class
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml:
     part def SystemContext: SYSMOD problem-statement pattern element consumed by feature slices
     part def SubjectVehicle: operational-context entity
