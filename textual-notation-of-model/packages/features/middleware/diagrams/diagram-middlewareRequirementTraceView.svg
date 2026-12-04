@@ -298,10 +298,10 @@
   <text x="1510.5" y="168.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">objective</tspan></text>
   <text x="1358" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">Coordinate vehicle startup and shutdown lifecycle transitions via</tspan></text>
   <text x="1358" y="196" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">middleware-managed lifecycle commands.</tspan></text>
-  <text x="1358" y="208" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">VSS-related lifecycle state and mode transitions are represented</tspan></text>
-  <text x="1358" y="220" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">through the operational handoff between the ADAS application and</tspan></text>
-  <text x="1358" y="232" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the vehicle platform, including init, running, suspend, resume,</tspan></text>
-  <text x="1358" y="244" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">and shutdown coordination.</tspan></text>
+  <text x="1358" y="208" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The operational handoff between the ADAS application and the</tspan></text>
+  <text x="1358" y="220" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicle platform represents VSS-related lifecycle state and mode</tspan></text>
+  <text x="1358" y="232" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">transitions. This handoff includes init, running, suspend,</tspan></text>
+  <text x="1358" y="244" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">resume, and shutdown coordination.</tspan></text>
   <text x="1510.5" y="262.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">actors</tspan></text>
   <text x="1358" y="278" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">adasApplication : ADASApplicationStack</tspan></text>
   <text x="1358" y="290" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicleMiddleware : VehiclePlatformMiddleware</tspan></text>

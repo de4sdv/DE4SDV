@@ -35,7 +35,7 @@
   <path d="M 3357,205 H 4433 A 6,6 0 0 1 4439,211 V 454 A 6,6 0 0 1 4433,460 H 3357 A 6,6 0 0 1 3351,454 V 211 A 6,6 0 0 1 3357,205 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2197,4892 H 3330 A 6,6 0 0 1 3336,4898 V 5129 A 6,6 0 0 1 3330,5135 H 2197 A 6,6 0 0 1 2191,5129 V 4898 A 6,6 0 0 1 2197,4892 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2197,4367 H 2873 A 6,6 0 0 1 2879,4373 V 4604 A 6,6 0 0 1 2873,4610 H 2197 A 6,6 0 0 1 2191,4604 V 4373 A 6,6 0 0 1 2197,4367 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2197,4093 H 4145 A 6,6 0 0 1 4151,4099 V 4342 A 6,6 0 0 1 4145,4348 H 2197 A 6,6 0 0 1 2191,4342 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2197,4093 H 4210 A 6,6 0 0 1 4216,4099 V 4342 A 6,6 0 0 1 4210,4348 H 2197 A 6,6 0 0 1 2191,4342 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1536,1266 H 2618 A 6,6 0 0 1 2624,1272 V 1515 A 6,6 0 0 1 2618,1521 H 1536 A 6,6 0 0 1 1530,1515 V 1272 A 6,6 0 0 1 1536,1266 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1536,741 H 2898 A 6,6 0 0 1 2904,747 V 978 A 6,6 0 0 1 2898,984 H 1536 A 6,6 0 0 1 1530,978 V 747 A 6,6 0 0 1 1536,741 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1536,1004 H 2137 A 6,6 0 0 1 2143,1010 V 1241 A 6,6 0 0 1 2137,1247 H 1536 A 6,6 0 0 1 1530,1241 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -65,7 +65,7 @@
   <path d="M 3357,205 H 4433 A 6,6 0 0 1 4439,211 V 241 H 3351 V 211 A 6,6 0 0 1 3357,205 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2197,4892 H 3330 A 6,6 0 0 1 3336,4898 V 4928 H 2191 V 4898 A 6,6 0 0 1 2197,4892 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2197,4367 H 2873 A 6,6 0 0 1 2879,4373 V 4403 H 2191 V 4373 A 6,6 0 0 1 2197,4367 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2197,4093 H 4145 A 6,6 0 0 1 4151,4099 V 4129 H 2191 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2197,4093 H 4210 A 6,6 0 0 1 4216,4099 V 4129 H 2191 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1536,1266 H 2618 A 6,6 0 0 1 2624,1272 V 1302 H 1530 V 1272 A 6,6 0 0 1 1536,1266 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1536,741 H 2898 A 6,6 0 0 1 2904,747 V 777 H 1530 V 747 A 6,6 0 0 1 1536,741 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1536,1004 H 2137 A 6,6 0 0 1 2143,1010 V 1040 H 1530 V 1010 A 6,6 0 0 1 1536,1004 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -185,11 +185,11 @@
   <polyline points="2191,4531 2879,4531" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2191,4565 2879,4565" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2197,4367 H 2873 A 6,6 0 0 1 2879,4373 V 4604 A 6,6 0 0 1 2873,4610 H 2197 A 6,6 0 0 1 2191,4604 V 4373 A 6,6 0 0 1 2197,4367 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2191,4129 4151,4129" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2191,4163 4151,4163" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2191,4269 4151,4269" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2191,4303 4151,4303" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2197,4093 H 4145 A 6,6 0 0 1 4151,4099 V 4342 A 6,6 0 0 1 4145,4348 H 2197 A 6,6 0 0 1 2191,4342 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2191,4129 4216,4129" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2191,4163 4216,4163" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2191,4269 4216,4269" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2191,4303 4216,4303" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2197,4093 H 4210 A 6,6 0 0 1 4216,4099 V 4342 A 6,6 0 0 1 4210,4348 H 2197 A 6,6 0 0 1 2191,4342 V 4099 A 6,6 0 0 1 2197,4093 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1530,1302 2624,1302" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1530,1336 2624,1336" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1530,1442 2624,1442" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -783,11 +783,11 @@
   <text x="2535" y="4575.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="2199" y="4591" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The visualization test system shall not present any display-derived scalar as a native Autoware decision metric.</tspan></text>
   <text x="2199" y="4603" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
-  <text x="3171" y="4105" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
-  <text x="3171" y="4121" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqDecisionDistanceExclusionStatement : VisualizationInstrumentRequirementCandidate</tspan></text>
-  <text x="3171" y="4139.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2199" y="4155" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-018 System 2 candidate derived from N-AEBS-010. Reworded for owner review to the HMI contract (VISUALIZATION-CONTRACT.md section 13.4), which removed the former "AEB decision distances not visualized" row on purpose; the earlier wording required that row. Labeling the displayed obstacle range as derived from the filtered point cloud is the design means of REQ-AEBS-S2-017 and needs no requirement of its own.</tspan></text>
-  <text x="3171" y="4173.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
+  <text x="3203.5" y="4105" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
+  <text x="3203.5" y="4121" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">reqDecisionDistanceExclusionStatement : VisualizationInstrumentRequirementCandidate</tspan></text>
+  <text x="3203.5" y="4139.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2199" y="4155" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">REQ-AEBS-S2-018 System 2 candidate derived from N-AEBS-010. Reworded for owner review to match the HMI contract (VISUALIZATION-CONTRACT.md section 13.4). That contract removed the former "AEB decision distances not visualized" row on purpose; the earlier wording required that row. Labeling the displayed obstacle range as derived from the filtered point cloud is the design means of REQ-AEBS-S2-017 and needs no requirement of its own.</tspan></text>
+  <text x="3203.5" y="4173.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="2199" y="4189" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">status :&gt;&gt; status = ReqStatus::ReadyForReview</tspan></text>
   <text x="2199" y="4201" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">source :&gt;&gt; source =</tspan></text>
   <text x="2199" y="4213" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Derived from N-AEBS-010; obligation formerly stated in AC-AEBS-S2-004; reworded to VISUALIZATION-CONTRACT.md section 13.4"</tspan></text>
@@ -795,9 +795,9 @@
   <text x="2199" y="4237" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationMethod :&gt;&gt; verificationMethod = "inspect"</tspan></text>
   <text x="2199" y="4249" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">successCriteria :&gt;&gt; successCriteria =</tspan></text>
   <text x="2199" y="4261" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">        "Met when no retained screen capture and no retained user-interface dump of the rendered display presents a native AEB decision distance."</tspan></text>
-  <text x="3171" y="4279.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
+  <text x="3203.5" y="4279.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">subject</tspan></text>
   <text x="2199" y="4295" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">visualizationTestSystem :&gt; system2VisualizationInstrument</tspan></text>
-  <text x="3171" y="4313.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
+  <text x="3203.5" y="4313.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="2199" y="4329" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">The visualization test system shall present no native AEB decision distance on its rendered display.</tspan></text>
   <text x="2199" y="4341" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">statement { language "English" }</tspan></text>
   <text x="2077" y="1278" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«requirement»</tspan></text>
