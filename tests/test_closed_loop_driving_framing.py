@@ -21,18 +21,18 @@ EVIDENCE_PACKAGE = "DE4SDV_ClosedLoopDrivingVerificationEvidence"
 def test_increment_has_its_own_phase_zero_contract():
     assert MODEL.is_file(), "the owner's closed-loop question needs a framing model"
     code = strip_comments(MODEL.read_text(encoding="utf-8"))
-    assert "part def ClosedLoopDrivingIncrement :> EngineeringIncrement" in code
+    assert "occurrence def ClosedLoopDrivingIncrement :> EngineeringIncrement" in code
     assert re.search(
-        r"part\s+<'INC-DRIVING-001'>\s+closedLoopDrivingIncrement\s*:\s*ClosedLoopDrivingIncrement",
+        r"occurrence\s+<'INC-DRIVING-001'>\s+closedLoopDrivingIncrement\s*:\s*ClosedLoopDrivingIncrement",
         code,
     )
     problem = braced_body(code, "requirement closedLoopDrivingProblem : ProblemStatement")
     assert "subject closedLoopDrivingSubject : ClosedLoopDrivingIncrement;" in problem
-    charter = braced_body(code, "part closedLoopDrivingCharter : IncrementCharter")
-    assert "ref part :>> increment = closedLoopDrivingIncrement;" in charter
+    charter = braced_body(code, "item closedLoopDrivingCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = closedLoopDrivingIncrement;" in charter
     assert "ref part :>> systemOfInterest = candidateDrivingSystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
-    assert "part closedLoopDrivingScope : IncrementScope" in code
+    assert "item closedLoopDrivingScope : IncrementScope" in code
     assert re.search(
         r"dependency\s+scopeToDrivingQuestion\s+from\s+closedLoopDrivingScope\s+to\s+closedLoopDrivingQuestion\s*;",
         code,
@@ -71,21 +71,21 @@ def test_phase_zero_keeps_risks_and_nonclaims_visible():
         "gapBoundedCloudCampaign": ("IncrementGap", ("authorization", "shutdown", "credit")),
     }
     for name, (kind, phrases) in expected.items():
-        declaration = f"part {name} : {kind}"
+        declaration = f"item {name} : {kind}"
         assert declaration in code, f"missing framing record: {name}"
         documentation = braced_body(raw, declaration)
         normalized = " ".join(re.sub(r"(?m)^\s*\*\s?", "", documentation).split())
         for phrase in phrases:
             assert phrase in normalized, (name, phrase)
     assert "part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
-    assert "OutOfScopeItem" not in braced_body(code, "part closedLoopDrivingScope : IncrementScope")
+    assert "OutOfScopeItem" not in braced_body(code, "item closedLoopDrivingScope : IncrementScope")
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
 
 
 def test_framing_view_exposes_scope_and_deferred_scope():
     code = strip_comments(MODEL.read_text(encoding="utf-8"))
     scope_items = set(re.findall(
-        r"\bpart\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", code
+        r"\bitem\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", code
     ))
     assert scope_items, "the scope-coverage assertion must not be vacuous"
     view = braced_body(code, "view closedLoopDrivingFramingView")
@@ -143,7 +143,7 @@ def test_phase_one_frames_a_concern_for_every_in_scope_question():
         documentation = " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(raw, f"concern {name} : {kind}")).split())
         assert scope_item in documentation, f"{name} does not name the in-scope item it answers"
         answered.add(scope_item)
-    in_scope = set(re.findall(r"\bpart\s+(\w+)\s*:\s*InScopeItem\b", code))
+    in_scope = set(re.findall(r"\bitem\s+(\w+)\s*:\s*InScopeItem\b", code))
     assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
 
 
@@ -216,7 +216,7 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
 #: the checks of this increment read these files and not every file of the folder.
 INCREMENT_FILES = charter_package_files(MODEL, "closedLoopDrivingCharter")
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
-BASELINE = "part closedLoopDrivingBaselineDecision : IncrementBaselineDecision"
+BASELINE = "item closedLoopDrivingBaselineDecision : IncrementBaselineDecision"
 #: The disposition the baseline decision gives each gap record of the increment: the six framing gaps by name, the
 #: others by short name. An accepted gap stays open as a known limit; a deferred one moves to a later increment.
 GAP_DISPOSITIONS = {
@@ -362,8 +362,8 @@ def _gap_records() -> dict[str, str]:
     records = {}
     for path in INCREMENT_FILES:
         code = strip_comments(path.read_text(encoding="utf-8"))
-        for short, name in re.findall(r"\bpart\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
-            declaration = f"part <'{short}'> {name} : IncrementGap" if short else f"part {name} : IncrementGap"
+        for short, name in re.findall(r"\bitem\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
+            declaration = f"item <'{short}'> {name} : IncrementGap" if short else f"item {name} : IncrementGap"
             assert (short or name) not in records, short or name
             records[short or name] = braced_body(code, declaration)
     return records
@@ -372,15 +372,15 @@ def _gap_records() -> dict[str, str]:
 def test_the_increment_has_one_baseline_decision_beside_its_framing_decision():
     codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in INCREMENT_FILES}
     declared = [(name, found) for name, code in codes.items()
-                for found in re.findall(r"\bpart\s+(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b", code)]
+                for found in re.findall(r"\bitem\s+(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b", code)]
     assert declared == [(MODEL.name, "closedLoopDrivingBaselineDecision")], "exactly one, in the framing package"
     code = codes[MODEL.name]
     body = braced_body(code, BASELINE)
     assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == ["accepted"]
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
     assert not re.search(r"\bpart def \w*(?:Baseline|Lifecycle)Decision\b", code), "the type comes from the kernel"
     # the framing decision of phase 0 names the decision the increment supports; it is no baseline decision
-    assert "disposition" not in braced_body(code, "part closedLoopDrivingDecision : IncrementLifecycleDecision")
+    assert "disposition" not in braced_body(code, "item closedLoopDrivingDecision : IncrementLifecycleDecision")
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", braced_body(code, "view closedLoopDrivingFramingView"))
     assert exposed.index("closedLoopDrivingBaselineDecision") == exposed.index("closedLoopDrivingDecision") + 1, \
         "the framing view shows the baseline decision beside the framing decision"
@@ -424,7 +424,7 @@ def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open()
     closing = {"accepted": "Accepted as a known limit; the gap stays open.", "deferred": "Deferred"}
     assert set(FRAMING_GAP_BASELINE_STATEMENTS) == {key for key in GAP_DISPOSITIONS if not key.startswith("GAP-")}
     for name, statements in FRAMING_GAP_BASELINE_STATEMENTS.items():
-        doc = _flat_body(raw, f"part {name} : IncrementGap")
+        doc = _flat_body(raw, f"item {name} : IncrementGap")
         assert statements[0].startswith("At the baseline decision: "), name
         assert statements[-1].startswith(closing[GAP_DISPOSITIONS[name]]), (name, statements[-1])
         _in_order(statements, doc, name)

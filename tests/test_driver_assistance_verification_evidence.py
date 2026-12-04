@@ -789,7 +789,7 @@ def test_no_validation_case_is_added_and_the_phase_4_reviews_stay_planned() -> N
     assert ("The validation of the needs stays planned in phase 4 (SC-DRIVING-016 to SC-DRIVING-019). This slice "
             "adds no validation case.") in docs
     for plan in ("SC-DRIVING-016", "SC-DRIVING-017", "SC-DRIVING-018", "SC-DRIVING-019"):
-        assert re.search(rf"part <'{plan}'> \w+ : ValidationPlanningScenario \{{", REQUIREMENTS.read_text(encoding="utf-8"))
+        assert re.search(rf"occurrence <'{plan}'> \w+ : ValidationPlanningScenario \{{", REQUIREMENTS.read_text(encoding="utf-8"))
 
 
 # -- the vocabulary, the records and the bench ------------------------------------------------------------------
@@ -926,7 +926,7 @@ def test_the_environment_gap_records_what_s1_shows_of_the_readiness_items_and_st
     sound and the showing to the VisionPilot maintainers stay open; B1 and B3 are open bench items; the gap stays a
     record and states the disposition of the baseline, deferred to a later increment (review Q6 of 2026-11-21)."""
     raw = SLICE.read_text(encoding="utf-8")
-    gap = _body(raw, rf"\bpart <'{GAP}'> {GAP_NAME} : IncrementGap \{{")
+    gap = _body(raw, rf"\bitem <'{GAP}'> {GAP_NAME} : IncrementGap \{{")
     assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap
     doc = _flat(gap)
     assert doc.startswith("{ doc /* Recorded: the System 2 test environment ran the cases in the judged session "
@@ -1009,17 +1009,17 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     assert sorted(c for c, _ in phase1 if c != "driverAssistanceBoundary") == sorted(
         [concern for concern, _ in CLAIMS.values()] + [UNCLAIMED_CONCERN])
     for stem, (concern, numbers) in CLAIMS.items():
-        claim = _flat(_body(raw, rf"\brequirement {stem}Claim : DriverAssistanceClaim \{{"))
+        claim = _flat(_body(raw, rf"\bitem {stem}Claim : DriverAssistanceClaim \{{"))
         assert f"doc /* Answers {concern}. " in claim, stem
-        head, tail = claim.split(f"subject claimSubject : {BENCH_DEF}; require constraint {{", 1)
+        head, tail = claim.split(f"ref part :>> claimSubject : {BENCH_DEF}; comment /*", 1)
         assert head.rstrip(" /").endswith(CLAIM_STATE), stem
         assert "no case has started" not in claim, stem
-        assert tail.startswith(" doc /* The claim requires "), stem
+        assert tail.startswith(" The claim requires "), stem
         assert "; it excludes " in tail, stem
         cites = re.search(rf"dependency {stem}ArgumentCitesCases\s+from {stem}Argument\s+to ([^;]+);", code)
         assert cites, stem
         assert re.findall(r"\w+", cites[1]) == [usages[n] for n in numbers], stem
-        argument = _flat(_body(raw, rf"\brequirement {stem}Argument : DriverAssistanceArgument \{{"))
+        argument = _flat(_body(raw, rf"\bitem {stem}Argument : DriverAssistanceArgument \{{"))
         assert re.findall(r"VC-DRIVING-0(\d\d)", argument) == [str(n) for n in numbers], stem
         assert "the argument holds once every cited case has a pass verdict and fails with any fail" in argument
         assert ("or of its analysis" in argument) is (39 in numbers), stem
@@ -1031,8 +1031,8 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     # stop run in; the stop run comes in only beside a stop clause, and in candidateVerdictClaim as its stated limit
     assert list(CLAIM_RUN_SCOPES) == list(CLAIMS)
     for stem in CLAIMS:
-        claim = _flat(_body(raw, rf"\brequirement {stem}Claim : DriverAssistanceClaim \{{"))
-        head = claim.split(f"subject claimSubject : {BENCH_DEF};", 1)[0]
+        claim = _flat(_body(raw, rf"\bitem {stem}Claim : DriverAssistanceClaim \{{"))
+        head = claim.split(f"ref part :>> claimSubject : {BENCH_DEF};", 1)[0]
         positions = []
         for scope in CLAIM_RUN_SCOPES[stem]:
             assert head.count(scope) == 1, (stem, scope)
@@ -1041,12 +1041,12 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
         assert not re.search(r"\b(?:every|each|all) runs?\b|\bstop run\b|\bfifteen\b", head), stem
         stop_mentions = head.count("the further run of SC-DRIVING-012 with the path stopped")
         assert stop_mentions == (stem in STOP_RUN_CLAIMS), stem
-    vehicle_target = _flat(_body(raw, r"\brequirement vehicleTargetResponseClaim : DriverAssistanceClaim \{"))
+    vehicle_target = _flat(_body(raw, r"\bitem vehicleTargetResponseClaim : DriverAssistanceClaim \{"))
     assert ("commands a deceleration of at least 5.0 m/s² at each instant of the functional part at which the "
             "needed deceleration to the target is at least 5.0 m/s²") in vehicle_target
     assert ("gives a warning request at its boundary at least 1.0 s of simulation time before the start of the "
             "first emergency braking of the run") in vehicle_target
-    assert re.findall(r"\brequirement (\w+)Claim : DriverAssistanceClaim \{", code) == list(CLAIMS)
+    assert re.findall(r"\bitem (\w+)Claim : DriverAssistanceClaim \{", code) == list(CLAIMS)
     assert UNCLAIMED_CONCERN not in " ".join(re.findall(r"Answers (\w+)\.", raw))
     assert ("vehicleTargetCriteriaConcern is answered by the requirement definition table of phase 5, and no run "
             "answers it.") in _docs(SLICE)
@@ -1054,7 +1054,7 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     for definition, kind in [("DriverAssistanceClaim", "AssuranceClaim"),
                              ("DriverAssistanceArgument", "AssuranceArgument"),
                              ("DriverAssistanceCounterClaim", "AssuranceCounterClaim")]:
-        assert f"requirement def {definition} :> {kind};" in code
+        assert f"item def {definition} :> {kind};" in code
     assert "RequirementCandidate" not in code, "the assurance elements specialize the kernel's assurance kinds"
     assert not re.search(r"\bsatisfy\b", code)
 
@@ -1063,18 +1063,18 @@ def test_each_counter_claim_restates_a_non_claim_of_the_framing_and_is_tied_to_i
     code = _code(SLICE)
     raw = SLICE.read_text(encoding="utf-8")
     for stem, (targets, home) in COUNTER_CLAIMS.items():
-        doc = _flat(_body(raw, rf"\brequirement counterClaim{stem} : DriverAssistanceCounterClaim \{{"))
+        doc = _flat(_body(raw, rf"\bitem counterClaim{stem} : DriverAssistanceCounterClaim \{{"))
         ties = re.findall(rf"dependency (counterClaim{stem}BoundTo\w*)\s+from counterClaim{stem} to (\w+);", code)
         assert ties == [(f"counterClaim{stem}BoundTo{suffix}", target)
                         for suffix, target in zip(TIE_SUFFIXES.get(stem, [""]), targets)], stem
         for target in targets:
-            assert re.search(rf"\bpart (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
+            assert re.search(rf"\b(?:part|item) (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
             named = target if home is not SLICE else GAP
             assert f"{named})." in doc or f"{named}, " in doc or f", {named})" in doc or f"names {named}" in doc, \
                 (stem, named)
             if home is not SLICE:
                 assert f"private import DE4SDV_DriverAssistanceFraming::{target};" in code, target
-    assert re.findall(r"\brequirement counterClaim(\w+) : DriverAssistanceCounterClaim \{", code) == list(COUNTER_CLAIMS)
+    assert re.findall(r"\bitem counterClaim(\w+) : DriverAssistanceCounterClaim \{", code) == list(COUNTER_CLAIMS)
     docs = _docs(SLICE)
     assert ("No on-road, production-readiness, safety-approval, compliance, type-approval or certification claim, and "
             "none about UNECE R152") in docs
@@ -1087,7 +1087,7 @@ def test_each_counter_claim_restates_a_non_claim_of_the_framing_and_is_tied_to_i
     assert "No case has started and no evidence record exists" not in docs
     # the upstream comment decision of 2026-11-22: the counter-claim asserts no endorsement and no rights clearance,
     # and points to the record of what DE4SDV sent upstream instead of asserting that nothing was sent
-    upstream = _flat(_body(raw, r"\brequirement counterClaimNoUpstreamEndorsementOrRights : "
+    upstream = _flat(_body(raw, r"\bitem counterClaimNoUpstreamEndorsementOrRights : "
                                 r"DriverAssistanceCounterClaim \{"))
     for phrase in ("No upstream endorsement or rights clearance is asserted:",
                    # the terms were read in a draft of 2026-11-18 that the repository does not hold
@@ -1165,11 +1165,11 @@ def test_the_views_per_phase_list_names_the_assurance_viewpoint_for_phase_10() -
 
 
 def test_the_package_declares_no_name_that_another_model_package_declares() -> None:
-    kinds = (r"(?:part def|part|item def|enum def|calc def|verification def|verification|requirement def|requirement|"
+    kinds = (r"(?:part def|part|item def|item|enum def|calc def|verification def|verification|requirement def|requirement|"
              r"concern|view|dependency)")
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code(SLICE)))
     assert len(declared) >= 70, "the population of the check must not be vacuous"
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):

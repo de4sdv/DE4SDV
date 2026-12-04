@@ -319,11 +319,11 @@ LAUNCH_PHRASE = "launch" + " " + "form"
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
     "ScalarValues::*",
-    "DE4SDV_MethodContext::*",
+    "DE4SDV_IncrementGovernance::*",
     "DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate",
     "DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord",
     "DE4SDV_MethodProcess::SignalMappingDisposition",
-    "DE4SDV_TraceVocabulary::PhysicalAllocationElement",
+    "DE4SDV_TraceVocabulary::PhysicalSoftwareRealization",
     "DE4SDV_SDVPlatformStack::AndroidHLOS",
     "DE4SDV_SDVPlatformStack::AndroidSDVMiddleware",
     "DE4SDV_SDVPlatformStack::OSPlatformLayer",
@@ -501,7 +501,7 @@ DOCS = {
         "The frames of the one display leaving the composition for the driver.",
     "port def CollisionWarningChimeOut":
         "The chime of the collision warning leaving the renderer for the driver.",
-    "part def DisplayIdentityRecordingService :> PhysicalAllocationElement":
+    "part def DisplayIdentityRecordingService":
         "Carries the identity recorder of phase 7, beside the software of the scene drawing app and of the renderer "
         "and inside neither VM: a DE4SDV service on the computer that starts the VMs, which starts them (owner "
         "decision of 2026-11-25). In the vehicle that computer is the central computer; on the bench the guest host "
@@ -516,7 +516,7 @@ DOCS = {
         "first. The record is a self-report of System 1, a file of the run that System 2 only reads into the evidence "
         "of the run. It sends nothing to another element of the display, so it has no port. How long the recording "
         "delays the start of the two VMs is not measured. A build item, named here, not claimed.",
-    "part def SceneDrawingApplication :> PhysicalAllocationElement":
+    "part def SceneDrawingApplication":
         "Carries the scene drawer of phase 7: a DE4SDV Android app in the IVI VM, a build item, named here, not "
         "claimed. It subscribes to the topic of the scene through the SDV Gateway and draws each scene that reaches "
         "it, or a newer one, with the object that the system acts on, when the scene has one, as an element of its "
@@ -528,7 +528,7 @@ DOCS = {
         "renderer covers the scene area. Of the display's 0.1 s it has 0.05 s, from the arrival of a scene to its "
         "first frame on the display, unmeasured. How a drawn position is read against the scene is not set yet "
         "(gapHmiDrawingToleranceUnset). The look of the scene stays out of scope (hmiHumanFactorsOutOfScope).",
-    "part def HighAvailabilityRenderer :> PhysicalAllocationElement":
+    "part def HighAvailabilityRenderer":
         "Carries the presenter of phase 7, together with the composition of the display: the high availability "
         "renderer of Android SDV's display safety with its app, in the SDV Media VM, at the commits that the "
         "upstream record names (upstream.md), with DE4SDV changes that its project has not taken "
@@ -547,7 +547,7 @@ DOCS = {
         "it goes on through each outage in the IVI VM (REQ-HMI-008). Of the display's 0.1 s it has 0.05 s, from the "
         "arrival of a value to the first frame on the display that shows it and to the start of the chime, "
         "unmeasured. The symbols and the chime stay with their design (gapHmiRendererCollisionWarning).",
-    "part def DisplayPlaneComposition :> PhysicalAllocationElement":
+    "part def DisplayPlaneComposition":
         "Carries the presenter of phase 7, together with the high availability renderer: the composition of the one "
         "display on the central computer, which puts the renderer's plane over the IVI plane, as Android SDV's "
         "design places them (upstream.md), and gives the frames on the display. It adds nothing of its own and "
@@ -1266,7 +1266,7 @@ def _guide_section(guide: str) -> str:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part hmiDisplayCharter : IncrementCharter")
+                          "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -1303,20 +1303,18 @@ def test_the_package_imports_one_by_one():
 
 def test_the_four_software_elements_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\s*\{", code)
-    assert declared == ELEMENT_DEFINITIONS
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == len(ELEMENT_DEFINITIONS) + 1, \
-        "the import and the four"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", code) == [SYSTEM]
     assert re.findall(r"\bpart\s+def\s+(\w+)", code) == ELEMENT_DEFINITIONS + NOT_ELEMENTS
-    for name in NOT_ELEMENTS:
+    for name in ELEMENT_DEFINITIONS + NOT_ELEMENTS:
         if name == SYSTEM:
             # since phase 10 the realization specializes the system of interest of the framing, and nothing else
-            assert re.search(rf"\bpart\s+def\s+{name}\s*:>\s*DE4SDV_HmiDisplayFraming::HmiDisplaySystem\s*\{{",
+            assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{name}\s*:>\s*DE4SDV_HmiDisplayFraming::HmiDisplaySystem\s*\{{",
                              code), f"{name} specializes the system of interest"
             continue
         assert re.search(rf"\bpart\s+def\s+{name}\s*\{{", code), f"{name} specializes nothing"
     for definition in ELEMENT_DEFINITIONS:
-        assert _doc(f"part def {definition} :> PhysicalAllocationElement").startswith("Carries "), definition
+        assert _doc(f"part def {definition}").startswith("Carries "), definition
 
 
 @pytest.mark.parametrize("definition", list(PORTS), ids=list(PORTS))
@@ -1339,7 +1337,7 @@ def test_each_container_holds_exactly_its_parts_binds_and_connections(definition
 
 
 #: The member kinds each body may hold, at any indentation, with the continuation words of its multi-line members.
-ALLOWED_PACKAGE = (r"(?:private import|item def|attribute def|port def|part def|part|allocation|allocate|to|"
+ALLOWED_PACKAGE = (r"(?:private import|item def|item|attribute def|port def|part def|part|allocation|allocate|to|"
                    r"dependency|from|"
                    r"comment|concern|view)")
 ALLOWED_CONTAINER = r"(?:doc|port|part|ref part|bind|connection|interface|connect)"
@@ -1389,12 +1387,12 @@ def test_the_items_and_the_port_definitions_carry_one_item_each_in_one_direction
 
 
 def test_the_recorder_has_no_port_records_before_the_vms_start_and_names_every_part_of_the_term():
-    body = braced_body(_code(), "part def DisplayIdentityRecordingService :> PhysicalAllocationElement")
+    body = braced_body(_code(), "part def DisplayIdentityRecordingService")
     assert body.split() == ["doc"], "a doc and nothing else"
     assert re.findall(r"\b(\w+)\s*:(?![:>])\s*DisplayIdentityRecordingService\b", _code()) == [
         "identityRecordingService"]
     assert ("part", "identityRecordingService", "DisplayIdentityRecordingService") in PARTS[CENTRAL]
-    doc = _doc("part def DisplayIdentityRecordingService :> PhysicalAllocationElement")
+    doc = _doc("part def DisplayIdentityRecordingService")
     for phrase in ("before it starts the IVI and SDV Media VMs, it records the display identity",
                    "the files of the build of the high availability renderer", "the build of the scene drawing app",
                    "the files of the builds of the vehicle data publisher, of this service and of the composition",
@@ -1514,7 +1512,7 @@ def test_the_ivi_vm_holds_the_gateway_and_the_app_and_no_other_warning_presentat
     assert not re.search(r"\b(?:CollisionWarningPresentationApplication|DriverAssistanceIVIGuest)\b", code)
     assert [typ for _, _, typ in PARTS["HmiDisplayIVIGuest"]] == ["AndroidHLOS", "SDVGatewayOnIVIBoundary",
                                                                    "SceneDrawingApplication"]
-    doc = _doc("part def SceneDrawingApplication :> PhysicalAllocationElement")
+    doc = _doc("part def SceneDrawingApplication")
     assert "It draws neither the vehicle speed nor the collision warning and gives no sound (REQ-HMI-009)." in doc
 
 
@@ -1553,7 +1551,7 @@ def test_each_logical_element_is_allocated_to_the_software_that_carries_it():
     assert targets == {"displayIdentityRecorder": ["identityRecordingService"], "sceneDrawer": ["sceneDrawingApp"],
                        "displayPresenter": ["highAvailabilityRenderer", "planeComposition"]}
     logical = strip_comments(LOGICAL.read_text(encoding="utf-8"))
-    assert re.findall(r"^\s*part\s+(\w+)\s*:\s*\w+\s*;", braced_body(logical, f"part def {LOGICAL_SYSTEM}"),
+    assert re.findall(r"^\s*part\s+(\w+)\s*:\s*\w+\s*[;{]", braced_body(logical, f"part def {LOGICAL_SYSTEM}"),
                       re.M) == list(targets)
 
 
@@ -1610,7 +1608,7 @@ def test_the_time_of_the_display_is_split_and_unmeasured():
                                ("HighAvailabilityRenderer", "Of the display's 0.1 s it has 0.05 s, from the arrival "
                                 "of a value to the first frame on the display that shows it and to the start of the "
                                 "chime, unmeasured.")):
-        assert phrase in _doc(f"part def {definition} :> PhysicalAllocationElement"), definition
+        assert phrase in _doc(f"part def {definition}"), definition
     assert "0.05 s is for the hop from the SDV Core VM to the renderer or to the app, and 0.05 s for the drawing" \
         in " ".join(_header_paragraphs())
 
@@ -1620,7 +1618,7 @@ def test_the_looks_of_an_outdated_element_are_this_phases():
     assert rule == ("an outdated scene shows as the renderer's placeholder over the scene area (an opaque dark-grey "
                     "bordered panel in the pinned reference cluster design); an outdated speed "
                     "shows no number; an unavailable warning shows one fixed symbol; a current element shows as given")
-    doc = _doc("part def HighAvailabilityRenderer :> PhysicalAllocationElement")
+    doc = _doc("part def HighAvailabilityRenderer")
     for phrase in ("it draws the vehicle speed to the whole km/h and no number while the speed is outdated",
                    "and one fixed symbol while the warning is unavailable",
                    "covers it with its placeholder (an opaque dark-grey bordered panel in the pinned reference "
@@ -1653,13 +1651,13 @@ def test_the_comments_record_what_phase_8_placed_on_the_framing_records():
 
 def test_the_gaps_of_the_realization_are_recorded_with_their_short_names_and_no_disposition():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(GAP-HMI-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
+    assert dict(re.findall(r"\bitem\s+<'(GAP-HMI-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
     assert len(re.findall(r"<'(?:ASM|GAP)-[A-Z]+-\d{3}'>", code)) == len(GAPS)
     for short, name in GAPS.items():
-        body = braced_body(code, f"part <'{short}'> {name} : IncrementGap")
+        body = braced_body(code, f"item <'{short}'> {name} : IncrementGap")
         assert body.split() == ["doc"], "open, with no disposition yet"
-        assert _doc(f"part <'{short}'> {name} : IncrementGap") == GAP_DOCS[short], short
-    assert "private import DE4SDV_MethodContext::*;" in code
+        assert _doc(f"item <'{short}'> {name} : IncrementGap") == GAP_DOCS[short], short
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
 
 
 def test_the_display_identity_gap_is_retired_once_the_term_names_the_phase_8_elements():
@@ -1687,7 +1685,7 @@ def test_d6_readiness_probe_and_har_speed_unit_gap_are_recorded_with_bounds():
                    "not on bench hardware without a graphics card",
                    "this probe is not verification evidence for any VC-HMI case"):
         assert phrase in readiness, phrase
-    gap = _doc("part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap")
+    gap = _doc("item <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap")
     for phrase in ("REQ-HMI-003", "MAP-HMI-VEHICLE-SPEED", "951af0fd", "DistanceUnit::Imperial",
                    "app_state.rs:95-99", "customizers.rs:58-65", "label_mph to MPH"):
         assert phrase in gap, phrase
@@ -1713,7 +1711,7 @@ def test_every_plain_comment_is_a_section_heading_that_names_no_bench():
 
 
 def test_the_element_docs_make_no_assurance_claim():
-    for declaration in [f"part def {d} :> PhysicalAllocationElement" for d in ELEMENT_DEFINITIONS] + \
+    for declaration in [f"part def {d}" for d in ELEMENT_DEFINITIONS] + \
             [f"part def {name}" for name in NOT_ELEMENTS]:
         doc = _doc(declaration)
         assert not [word for word in CLAIM_WORDS if word in doc.lower()], declaration
@@ -1863,9 +1861,9 @@ def test_the_allocation_file_is_governed_with_its_four_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.HMI_P] == (
         (trace.HMI_P, trace.HMI_L), {(trace.LOGICAL, trace.PHYSICAL): len(ALLOCATIONS)},
         {"SystemToSoftwareSignalMappingCandidate": len(MAPPINGS)}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.HMI_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.HMI_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.HMI_P] == ("PhysicalSoftwareRealization", {SYSTEM})
     assert trace.LINEAGE_FILES.index(trace.HMI_P) == trace.LINEAGE_FILES.index(trace.HMI_L) + 1
-    assert trace.NOT_ENDPOINTS[trace.HMI_P] == set(NOT_ELEMENTS)
 
 
 def test_the_guide_has_a_phase_8_section_and_names_the_next_obligation():

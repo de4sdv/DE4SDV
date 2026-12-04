@@ -35,32 +35,33 @@ naming collisions and unintended coupling out.
 
 ## The increment shell (every file starts here)
 
-Every slice begins with a part that names the increment and its scope:
+Every slice begins with an occurrence that names the increment and its scope:
 
 ```sysml
-part incMW007 : FeatureIncrement {
+occurrence incMW007 : EngineeringIncrement {
   doc /* INC-MW-007: middleware integration logical architecture. */
 }
 ```
 
 - `incMW007` is the name of an existing increment usage and stays. A new
-  increment declares its own definition specializing `EngineeringIncrement`
-  and a usage typed by it, with a descriptive lowerCamelCase name and its
-  `INC-…` identity as the declared short name:
-  `part def SensorDiagnosticsIncrement :> EngineeringIncrement;` and
-  `part <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`
-  (see the [naming conventions](../naming/naming-conventions.md), §8, and the
-  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md)).
-- `FeatureIncrement` (defined in `de4sdv_method_context.sysml`) is the
-  bounded work package that the slice serves. Specializations exist for
-  needs/requirements increments and similar.
+  increment declares its own occurrence definition specializing
+  `EngineeringIncrement` and an occurrence usage typed by it. Give the usage a
+  descriptive lowerCamelCase name and set its `INC-…` identity as the declared
+  short name. For example, write
+  `occurrence def SensorDiagnosticsIncrement :> EngineeringIncrement;` and
+  `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`.
+  See [naming conventions](../naming/naming-conventions.md) (§8) and
+  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md).
+- `EngineeringIncrement` (defined in `de4sdv_increment_governance.sysml`) is
+  the bounded work episode that the slice serves. Phases belong in the
+  increment charter (`applicablePhases`), not in increment subtypes.
 - `doc /* ... */` blocks carry the rationale and identifier (INC-…), which
   is how the model keeps traceability to the increment workflow.
-- Framing files additionally use `ProblemStatement`, `IncrementScope`,
-  `IncrementEngineeringQuestion`, and `IncrementLifecycleDecision` parts.
-  Trace obligations are declared with an `IncrementTraceObligations` part
-  (the increment and its applicable phases); the traces themselves are the
-  slice's native relationships. The
+- Framing files additionally use `ProblemStatement` requirements plus
+  `IncrementScope`, `IncrementEngineeringQuestion`, and
+  `IncrementLifecycleDecision` items. Declare trace obligations with an
+  `IncrementTraceObligations` or `IncrementCharter` item (the increment and its
+  applicable phases). Native relationships carry the traces themselves. The
   former `IncrementTraceabilityShell` string shell is retired (see
   [W6 transition record](https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/w6-transition-record.md)).
 
@@ -267,18 +268,17 @@ richest element set. The pattern, in order:
 6. **Acceptance criteria** — `requirement` usages (`AC-MW-010-…`) with a
    `subject bench` and a `require constraint`; they are the verifiable
    conditions the verification objectives check.
-7. **Verification cases** — `verification def`/`verification` with a
-   `subject` bench, `objective`s that `verify` acceptance criteria, and a
-   three-action pipeline `collectData → processData → evaluateData` with
-   `@VerificationMethod{ kind = (test, inspect, analyze) }` annotations
-   (from the standard library). A `verificationSystem` part `perform`s the
-   cases.
-8. **Evidence artifacts** — parts typed by the execution-environment
-   evidence hierarchy (`ExecutionEnvironmentEvidenceArtifact` →
-   `InspectedExecutionEnvironmentEvidence`, `PlannedExecutionEnvironmentEvidence`)
-   from `packages/architecture/execution_environments.sysml`. A planned
-   artifact is visibly planned, and its doc comment names the evidence path
-   and its limits (`boundedAAOSBootBaseline010`).
+7. **Verification cases** — `verification def`/`verification` with a `subject`
+   bench and `objective`s that `verify` acceptance criteria. A three-action
+   pipeline (`collectData → processData → evaluateData`) uses standard
+   `@VerificationMethod{ kind = (test, inspect, analyze) }` annotations. A
+   `verificationSystem` part `perform`s the cases.
+8. **Evidence artifacts** — items typed by `ExecutionEnvironmentEvidenceArtifact`
+   (from `packages/architecture/execution_environments.sysml`) carrying
+   orthogonal `maturity` (`ExecutionEnvironmentEvidenceMaturity`) and `method`
+   (`ExecutionEnvironmentEvidenceMethod`) attributes. A planned artifact is
+   visibly marked `planned`. Its doc comment names the evidence path and its
+   limits (`boundedAAOSBootBaseline010`).
 9. **Gaps** — `DeferredProductLineScope` parts (`GAP-MW-025..028`) record
    exactly which evidence does not exist yet.
 
@@ -324,9 +324,9 @@ requirements:
   obligation of the shared evidence record (`RetainedVisualizationEvidence`),
   not an attribute of a requirement. This home was chosen during the
   INC-AEBS-010 walk and is open to owner review.
-- Claims, arguments and counter-claims specialize the kernel
-  `AssuranceClaim`, `AssuranceArgument` and `AssuranceCounterClaim`
-  (`DE4SDV_MethodContext`) and stay outside the requirement lineage.
+- Claims, arguments, and counter-claims are items specializing the kernel
+  `AssuranceClaim`, `AssuranceArgument`, and `AssuranceCounterClaim`
+  (`DE4SDV_AssuranceVocabulary`). They stay outside the requirement lineage.
 
 The middleware slice described above is the immutable closure record of
 INC-MW-010 and keeps its original typing.
@@ -379,12 +379,13 @@ can be validated, queried, and rendered — and a PR can be reviewed for
 
 ## What comes from the standard library
 
-Some types are not defined in DE4SDV files: `VerdictKind`, `VerificationMethod`
-(annotation kind), `Views`, and `ScalarValues` come from the SysML v2
-standard library shipped with the pinned modeling environment. DE4SDV types
-always specialize DE4SDV-owned seams (`DE4SDV_MethodContext`,
-`DE4SDV_ProductLine`, `packages/architecture/execution_environments.sysml`)
-so upstream libraries stay behind controlled boundaries — see
+DE4SDV files do not define every type they use. `VerdictKind`,
+`VerificationMethod` (annotation kind), `Views`, and `ScalarValues` come from
+the SysML v2 standard library shipped with the pinned modeling environment. DE4SDV types
+always specialize DE4SDV-owned seams (`DE4SDV_RequirementsKernel`,
+`DE4SDV_IncrementGovernance`, `DE4SDV_AssuranceVocabulary`, `DE4SDV_ProductLine`,
+`packages/architecture/execution_environments.sysml`) so upstream libraries
+stay behind controlled boundaries — see
 [`methodologies/sysmod-sysmlv2/de4sdv-tailoring.md`](../../methodologies/sysmod-sysmlv2/de4sdv-tailoring.md).
 
 ## Where this fits

@@ -615,7 +615,8 @@ def check_identifier_tokens() -> list[str]:
 _DECLARATION_NAME = re.compile(
     r"\b(?:dependency|part|item|enum|concern|view|viewpoint|requirement|"
     r"verification|calc|action|port|flow|attribute|ref|package|constraint|"
-    r"connection|allocation|interface|state|analysis|use\s+case)\s+"
+    r"connection|allocation|interface|state|analysis|use\s+case|"
+    r"occurrence|metadata)\s+"
     r"(?:def\s+)?(?P<name>'(?:\\.|[^'\\])*'|[A-Za-z_][A-Za-z0-9_]*)"
 )
 _NAMING_PROSE = re.compile(

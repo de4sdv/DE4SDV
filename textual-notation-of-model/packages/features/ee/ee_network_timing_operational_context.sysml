@@ -20,7 +20,6 @@
  */
 
 package DE4SDV_EENetworkTimingOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -33,7 +32,7 @@ package DE4SDV_EENetworkTimingOperationalContext {
 
   /* ───────────────────── Phase 2: what happens in the world ───────────────────── */
 
-  part def VehicleDomainBackgroundTrafficSource :> OperationalEntity {
+  part def VehicleDomainBackgroundTrafficSource {
     doc /*
      * External vehicle-domain applications outside the timed vehicle network
      * that offer competing non-safety background traffic (bulk-burst and
@@ -46,7 +45,7 @@ package DE4SDV_EENetworkTimingOperationalContext {
      */
   }
 
-  part def NonActuationTrafficDestination :> OperationalEntity {
+  part def NonActuationTrafficDestination {
     doc /*
      * External non-actuation consumer outside the timed vehicle network that
      * receives only the competing non-safety background traffic carried away

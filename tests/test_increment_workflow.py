@@ -20,7 +20,7 @@ from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
 WORKFLOW_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
 FRAMING_FILE = MODEL_ROOT / "packages/features/aebs/aebs_visualization_framing.sysml"
 WORKFLOW_DOC = MODEL_ROOT.parent / "methodologies/sysmod-sysmlv2/increment-workflow.md"
-METHOD_CONTEXT_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_method_context.sysml"
+REQUIREMENTS_KERNEL_FILE = MODEL_ROOT / "packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 
 PHASES = (
     "phase0_incrementFraming", "phase1_concernFraming", "phase2_operationalContext",
@@ -54,12 +54,17 @@ CHECKS_BY_STEP = {
         "requirementStatesSuccessCriteria",
     },
     "DefineFunctionalArchitecture": {
-        "functionalRequirementAllocatedToFunction", "incrementHasFunction", "requirementCarriedByArchitecture",
+        "functionalRequirementAllocatedToFunction", "incrementHasFunction",
+        "functionalArchitectureAllocationValid", "requirementCarriedByArchitecture",
         "functionCarriesRequirement",
     },
-    "DefineLogicalArchitecture": {"functionAllocatedToLogicalElement", "logicalElementCarriesFunction"},
+    "DefineLogicalArchitecture": {
+        "functionAllocatedToLogicalElement", "logicalArchitectureAllocationValid",
+        "logicalElementCarriesFunction",
+    },
     "DefinePhysicalRealization": {
-        "logicalElementAllocatedToPhysicalElement", "physicalElementCarriesLogicalElement",
+        "logicalElementAllocatedToPhysicalElement", "physicalArchitectureAllocationValid",
+        "physicalPartEarnsItsPlace",
         "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
         "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
         "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment",
@@ -88,7 +93,7 @@ ADVISORY = {
     "requirementCarriedByArchitecture",
     "functionCarriesRequirement",
     "logicalElementCarriesFunction",
-    "physicalElementCarriesLogicalElement",
+    "physicalPartEarnsItsPlace",
     "crossingHasSignalMapping",
     "signalMappingNamesSemanticSource",
     "computeNodeHasSoftwareAssignment",
@@ -106,7 +111,8 @@ CHECK_REGISTRY = {
     "derivesRequirementFromNeed", "oneNativeSubject",
     "subjectIsSystemOfInterest", "charterExpectedArtifactsCoverContent",
     "oneVerificationMethodKind", "successCriteriaAttribute",
-    "allocatedTo", "populationMember", "carriedByArchitecture", "receivesAllocation",
+    "allocatedTo", "populationMember", "architectureAllocationValid", "carriedByArchitecture",
+    "receivesAllocation", "physicalPartNonOrphan",
     "signalMappingRecorded", "semanticSourceNamed",
     "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
     "softwareToNodeAssignmentValid", "computeNodeSoftwareAssignment",
@@ -198,22 +204,26 @@ def test_structural_checks_block_and_the_named_trace_checks_are_advisory() -> No
     assert advisory == ADVISORY
 
 
-#: The architecture steps' parameters (direction, keyword, name, multiplicity, type): the trace profile
-#: classes the allocation end pairs reach, the functional requirements the blocking phase-6 check reads.
+#: The architecture steps' parameters (direction, keyword, name, multiplicity, type): architecture
+#: layer parameters stay untyped (resolved structurally through anchors and perform) while
+#: requirements, signal mappings and software-to-node assignments keep their governed types.
 ARCHITECTURE_PARAMETERS = {
     "DefineFunctionalArchitecture": [
         ("in", "requirement", "requirements", "[0..*]", "RequirementCandidate"),
         ("in", "requirement", "functionalRequirements", "[0..*]", "FunctionalRequirementCandidate"),
-        ("out", "action", "functions", "[1..*]", "AllocatableFunction")],
+        ("out", "action", "functions", "[1..*]", ""),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
     "DefineLogicalArchitecture": [
-        ("in", "action", "functions", "[1..*]", "AllocatableFunction"),
-        ("out", "part", "logicalElements", "[1..*]", "LogicalAllocationElement")],
+        ("in", "action", "functions", "[1..*]", ""),
+        ("out", "part", "logicalElements", "[1..*]", ""),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
     "DefinePhysicalRealization": [
-        ("in", "part", "logicalElements", "[1..*]", "LogicalAllocationElement"),
-        ("out", "part", "physicalElements", "[1..*]", "PhysicalAllocationElement"),
+        ("in", "part", "logicalElements", "[1..*]", ""),
+        ("out", "part", "physicalElements", "[1..*]", ""),
         ("out", "allocation", "signalMappings", "[0..*]", "SystemToSoftwareSignalMappingCandidate"),
-        ("out", "part", "computeNodes", "[0..*]", "ComputeNodeAllocationElement"),
-        ("out", "allocation", "nodeAssignments", "[0..*]", "SoftwareToNodeAssignment")],
+        ("out", "part", "computeNodes", "[0..*]", ""),
+        ("out", "allocation", "nodeAssignments", "[0..*]", "SoftwareToNodeAssignment"),
+        ("in", "allocation", "architectureAllocations", "[0..*]", "")],
 }
 
 
@@ -232,11 +242,11 @@ REMAINING_PARAMETERS = {
         ("in", "part", "operationalContext", "", "SystemContext"),
         ("out", "part", "characteristics", "[0..*]", "ProductLineCharacteristic")],
     "DecideBaseline": [
-        ("in", "part", "charter", "", "IncrementCharter"),
+        ("in", "item", "charter", "", "IncrementCharter"),
         ("in", "concern", "concerns", "[0..*]", ""),
         ("out", "view", "publishedViews", "[1..*]", ""),
-        ("out", "part", "baselineDecision", "", "IncrementBaselineDecision"),
-        ("out", "part", "openGaps", "[0..*]", "IncrementGap")],
+        ("out", "item", "baselineDecision", "", "IncrementBaselineDecision"),
+        ("out", "item", "openGaps", "[0..*]", "IncrementGap")],
 }
 
 
@@ -249,20 +259,22 @@ def test_remaining_steps_declare_the_parameters_their_checks_are_about() -> None
     assert "ProductLineFeatureCandidate" not in code
 
 
-def test_architecture_steps_type_their_parameters_by_the_trace_profile_classes() -> None:
-    """Typed parameters select the increment's functions, logical and physical elements; a declared but
-    unauthored phase 7 or 8 finds no subjects and blocks (lower bound 1), never passes vacuously."""
+def test_architecture_steps_declare_structural_parameters_and_typed_records() -> None:
+    """Architecture layer parameters are untyped (discovered structurally through anchors and perform);
+    a declared but unauthored phase 7 or 8 finds no subjects and blocks (lower bound 1), never passes vacuously."""
     for definition, expected in ARCHITECTURE_PARAMETERS.items():
-        found = re.findall(r"\b(in|out)\s+(\w+)\s+(\w+)(\[[^\]]*\])\s*:\s*(\w+)\s*;", _step_body(definition))
+        found = re.findall(r"\b(in|out)\s+(\w+)\s+(\w+)(\[[^\]]*\])\s*(?::\s*(\w+))?\s*;", _step_body(definition))
         assert found == expected, definition
     code = _code(WORKFLOW_FILE)
-    for name in ("AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement",
-                 "ComputeNodeAllocationElement", "SoftwareToNodeAssignment"):
-        assert code.count(f"private import DE4SDV_TraceVocabulary::{name};") == 1, name
+    assert code.count("private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;") == 1
+    for retired in ("AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement",
+                    "ComputeNodeAllocationElement"):
+        assert retired not in code, retired
 
 
 def test_method_check_is_a_light_metadata_definition() -> None:
     body = braced_body(_code(WORKFLOW_FILE), "metadata def MethodCheck")
+    assert ":> annotatedElement : SysML::Usage;" in body
     declared = re.findall(r"\battribute\s+(\w+)\s*:\s*(\w+)(?:\s+default\s+(\w+))?", body)
     assert declared == [("check", "String", ""), ("minimum", "Natural", "1"),
                         ("advisory", "Boolean", "false")]
@@ -270,13 +282,13 @@ def test_method_check_is_a_light_metadata_definition() -> None:
 
 def test_the_charter_declares_the_system_of_interest_by_reference() -> None:
     """IncrementCharter owns the optional systemOfInterest reference the subject checks read."""
-    body = braced_body(_code(WORKFLOW_FILE), "part def IncrementCharter :> IncrementTraceObligations")
+    body = braced_body(_code(WORKFLOW_FILE), "item def IncrementCharter :> IncrementTraceObligations")
     assert re.search(r"\bref\s+part\s+systemOfInterest\s*\[0\.\.1\]", body)
 
 
 def test_the_requirement_type_carries_the_success_criteria_the_advisory_check_reads() -> None:
     """successCriteriaAttribute reads this attribute through the requirement's type lineage."""
-    body = braced_body(_code(METHOD_CONTEXT_FILE), "requirement def RequirementCandidate")
+    body = braced_body(_code(REQUIREMENTS_KERNEL_FILE), "requirement def RequirementCandidate")
     declared = re.findall(r"\battribute\s+(\w+)\s*:\s*([\w:]+)\s*(\[[^\]]*\])?", body)
     assert declared == [("successCriteria", "ScalarValues::String", "[0..1]")]
 
@@ -295,9 +307,9 @@ def test_workflow_is_generic_and_semantically_named() -> None:
 
 def test_inc_aebs_010_is_declared_with_identifier_and_charter() -> None:
     code = _code(FRAMING_FILE)
-    assert re.search(r"\bpart\s+<'INC-AEBS-010'>\s+incAEBS010\s*:\s*VisualizationIncrement\s*\{", code)
+    assert re.search(r"\boccurrence\s+<'INC-AEBS-010'>\s+incAEBS010\s*:\s*VisualizationIncrement\s*\{", code)
     assert "private import DE4SDV_IncrementWorkflow::IncrementCharter;" in code
-    body = braced_body(code, "part visualizationTraceObligations : IncrementCharter")
+    body = braced_body(code, "item visualizationTraceObligations : IncrementCharter")
     phases = re.search(r"attribute\s+:>>\s+applicablePhases\s*=\s*\(([^)]*)\)\s*;", body).group(1)
     assert [p.strip().removeprefix("MethodPhase::") for p in phases.split(",")] == list(PHASES[:11])
     assert re.search(r'attribute\s+:>>\s+owner\s*=\s*"[^"]+"\s*;', body)
@@ -354,34 +366,20 @@ def _flat(text: str) -> str:
 #: which the phase contract serves as the step's documentation (owner decision of 2026-11-19).
 PHASE_8_SHARED = (
     "Phase 8 has two kinds of realization package.",
-    "The software realization, a package whose name ends in PhysicalSoftwareRealization, holds the software, the "
-    "platforms it runs on (operating systems, hypervisors, virtual machines, bench hosts) and its deployment.",
-    "The E/E realization, a package whose name ends in PhysicalEERealization, holds the vehicle's "
-    "electrical/electronic topology: ECUs and controllers as network nodes, buses and links, the frames on them, "
-    "connectors and I/O.",
-    "The physical/software realization is phase 8 with both kinds.",
-    "An ECU or controller that software runs on is declared in the E/E realization; the software realization "
-    "imports it and does not declare it again. An import lets the software realization refer to the ECU. It does not "
-    "assign software to the ECU: assigning a physical/software realization element to a compute node uses a typed "
-    "SoftwareToNodeAssignment allocation (source PhysicalAllocationElement to target ComputeNodeAllocationElement), "
-    "which records responsibility/placement structure only and claims no deployment, execution or runtime behavior "
-    "(deployedTo stays retired).",
-    "The allocation checks of phase 8 read physical elements from both kinds alike, by their type in the packages "
-    "the charter names and among the targets of the increment's own allocations.",
-    "The compute-node checks read ComputeNodeAllocationElement declarations at any depth in the charter's packages "
-    "and among the targets of the increment's own SoftwareToNodeAssignment allocations (owner decision of "
-    "2026-11-28): each compute node is declared in a package whose name ends in PhysicalEERealization (never in "
-    "PhysicalSoftwareRealization) and is declared once (both blocking); each SoftwareToNodeAssignment has a "
-    "PhysicalAllocationElement source and a ComputeNodeAllocationElement target declared in a "
-    "PhysicalEERealization package (blocking); advisory, each compute node reports whether a "
-    "SoftwareToNodeAssignment assigns software to it or whether software realizations only import it to refer to it.",
-    "Phase 8 packages merged before this rule keep their names and their content.",
-    "An increment with no E/E topology has only a software realization.",
+    "Software realizations anchor roots of the increment's system of interest with #PhysicalSoftwareRealization.",
+    "E/E realizations anchor System 1 roots with #PhysicalEERealization.",
+    "Hosts that are not part of the increment's system of interest stay outside anchored roots.",
+    "Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.",
+    "Software realizations import the compute node to reference it and never declare it again.",
+    "Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.",
+    "SoftwareToNodeAssignment records structural placement only and claims no deployment, execution, or runtime behavior (deployedTo stays retired).",
+    "Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.",
+    "Compute-node checks require each System 1 ComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.",
+    "Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.",
+    "An increment without E/E topology declares only a #PhysicalSoftwareRealization root.",
     "No kind exists for mechanical elements until an increment has them inside its boundary",
 )
-#: Phrases neither home states again: the method document no longer says what the kernel means, an import assigns no
-#: software to an ECU, the scope of the checks and what merged packages keep are stated in full, and #554 gave
-#: compute-node placement and software-to-node assignment executable checks.
+#: Phrases neither home states again: marker bases and package-name suffix heuristics are retired.
 PHASE_8_RETIRED = (
     "Wherever this document or the kernel speaks",
     "imports it to deploy software on it",
@@ -389,6 +387,8 @@ PHASE_8_RETIRED = (
     "rule keep their content",
     "defines no relation for that yet",
     "They do not check which kind holds an element, where an ECU is declared, or what a package imports.",
+    "ComputeNodeAllocationElement",
+    "PhysicalAllocationElement",
 )
 
 
@@ -443,12 +443,12 @@ def test_phase_8_states_its_two_kinds_of_realization_in_both_homes() -> None:
 def test_the_phase_8_home_in_the_kernel_is_the_steps_own_doc() -> None:
     """The phase contract serves the doc the step owns; a doc moved onto one of its features is not the step's."""
     own = (f"{STEP_8} {{\n    doc /* The rule. */\n"
-           "    in part logicalElements[1..*] : LogicalAllocationElement { doc /* A feature's doc. */ }\n"
+           "    in part logicalElements[1..*] { doc /* A feature's doc. */ }\n"
            "    metadata allocated : MethodCheck about logicalElements {\n      doc /* A check's doc. */\n"
            "      :>> check = \"allocatedTo\";\n    }\n  }\n")
     assert _owned_docs(own, STEP_8) == [" The rule. "]
-    for feature in ("in part logicalElements[1..*] : LogicalAllocationElement",
-                    "out part physicalElements[1..*] : PhysicalAllocationElement"):
+    for feature in ("in part logicalElements[1..*]",
+                    "out part physicalElements[1..*]"):
         moved = f"{STEP_8} {{\n    attribute :>> phase = MethodPhase::phase8_physicalRealization;\n" \
                 f"    {feature} {{ doc /* The rule. */ }}\n  }}\n"
         assert _owned_docs(moved, STEP_8) == [], feature

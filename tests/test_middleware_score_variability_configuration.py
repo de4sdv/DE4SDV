@@ -154,7 +154,7 @@ def test_the_layer_refers_to_its_s_core_services_and_its_adapter() -> None:
     (owner decision of 2026-10-23). The phase-8 physical context composes each of them exactly once, in
     the Linux host, and binds the layer's references to them."""
     realization = _heads(_body(_code(PHYSICAL), r"\bpart\s+def\s+SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{"))
-    layered = [(match[1], match[2]) for match in re.finditer(r"\b(ref\s+)?part\s+(\w+)\s*:\s*([^{;]*)", realization)
+    layered = [(match[1], match[2]) for match in re.finditer(r"\b(ref\s+)?(?:#PhysicalSoftwareRealization\s+)?part\s+(\w+)\s*:\s*([^{;]*)", realization)
                if {name.strip().rsplit("::", 1)[-1] for name in match[3].split(",")} & set(LAYER_DEFINITIONS)]
     assert layered == [("ref ", "adapter"), ("ref ", "scoreServices")]
     context = _body(_code(PHYSICAL), r"\bpart\s+def\s+SCORETwoDomainPhysicalSystem\s*\{")
@@ -338,7 +338,7 @@ def test_the_receipt_records_what_the_configured_product_states() -> None:
 def test_the_layer_adapter_is_typed_by_the_derived_adapter_variant() -> None:
     """The process that REQ-MW-018 names is typed by the definition of the derived variant."""
     realization = _body(_code(PHYSICAL), r"\bpart\s+def\s+SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{")
-    assert re.search(r"\bref part adapter : PhysicalAllocationElement, AutowareToSCOREAdapter\s*\{", realization)
+    assert re.search(r"\bref\s+#PhysicalSoftwareRealization\s+part\s+adapter\s*:\s*AutowareToSCOREAdapter\s*\{", realization)
 
 
 def test_the_hmi_path_requirements_depend_on_the_hmi_display() -> None:

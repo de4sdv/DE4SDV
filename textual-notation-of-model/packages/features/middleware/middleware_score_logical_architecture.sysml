@@ -21,13 +21,13 @@
  */
 
 package DE4SDV_MiddlewareSCORELogicalArchitecture {
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_MiddlewareSCOREFunctionalArchitecture::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
 
-  part hmiFrameRelay : LogicalAllocationElement {
+  #LogicalArchitecture part hmiFrameRelay {
     doc /*
      * The logical owner of the one-way HMI path: it relays the AEBS signal
      * frames from the Linux host to the HMI in the IVI VM of the AAOS SDV

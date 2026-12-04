@@ -76,6 +76,8 @@ class Realization:
     frame_out: dict[str, Any]
     process_def: dict[str, Any]
     logical_def: dict[str, Any]
+    logical_root: dict[str, Any]
+    physical_root: dict[str, Any]
     relay: dict[str, Any]
     translator: dict[str, Any]
     lifecycle: dict[str, Any]
@@ -137,8 +139,9 @@ def _realization(*, workflow: bool = True) -> Realization:
     b = scenario.builder
     package = scenario.needs_package
     roots = {cls: b.kernel_definition(cls) for cls in (
-        "Function", "LogicalElement", "PhysicalElement", "SystemToSoftwareSignalMappingCandidate",
-        "LogicalToSoftwareSignalMappingRecord")}
+        "LogicalArchitecture", "PhysicalRealization", "PhysicalSoftwareRealization",
+        "SystemToSoftwareSignalMappingCandidate", "LogicalToSoftwareSignalMappingRecord")}
+    b.specializes(roots["PhysicalSoftwareRealization"], roots["PhysicalRealization"])
     literals = b.enumeration("SignalMappingDisposition", DISPOSITIONS)
     covesa = b.package("COVESA_VSS", source=VSS_FILE)
     vss_metadata = b.definition("MetadataDefinition", "VssSignalMetadata",
@@ -151,18 +154,22 @@ def _realization(*, workflow: bool = True) -> Realization:
     frame_out = _port_definition(b, package, "FrameOut", "out", frame_def)
     frame_in = _port_definition(b, package, "FrameIn", "in", frame_def)
     speed_in = _port_definition(b, package, "SpeedIn", "in", payload)
-    logical_def = b.definition("PartDefinition", "FixtureLogicalRole", package, [roots["LogicalElement"]])
-    relay = b.usage("PartUsage", "frameRelay", package, [logical_def])
-    translator = b.usage("PartUsage", "speedTranslator", package, [logical_def])
-    lifecycle = b.usage("PartUsage", "lifecycleBridge", package, [logical_def])
-    process_def = b.definition("PartDefinition", "FixtureProcess", package, [roots["PhysicalElement"]])
-    host = b.usage("PartUsage", "hostProcess", package, [process_def])
+    logical_root = b.definition("PartDefinition", "FixtureLogicalRoot", package)
+    b.annotate(logical_root, roots["LogicalArchitecture"])
+    logical_def = b.definition("PartDefinition", "FixtureLogicalRole", package)
+    relay = b.usage("PartUsage", "frameRelay", logical_root, [logical_def], membership="FeatureMembership", isComposite=True)
+    translator = b.usage("PartUsage", "speedTranslator", logical_root, [logical_def], membership="FeatureMembership", isComposite=True)
+    lifecycle = b.usage("PartUsage", "lifecycleBridge", logical_root, [logical_def], membership="FeatureMembership", isComposite=True)
+    physical_root = b.definition("PartDefinition", "FixturePhysicalRoot", package)
+    b.annotate(physical_root, roots["PhysicalSoftwareRealization"])
+    process_def = b.definition("PartDefinition", "FixtureProcess", package)
+    host = b.usage("PartUsage", "hostProcess", physical_root, [process_def], membership="FeatureMembership", isComposite=True)
     host_port = b.usage("PortUsage", "frameOut", host, [frame_out], membership="FeatureMembership")
-    guest = b.usage("PartUsage", "guestProcess", package, [process_def])
+    guest = b.usage("PartUsage", "guestProcess", physical_root, [process_def], membership="FeatureMembership", isComposite=True)
     b.usage("PortUsage", "frameIn", guest, [frame_in], membership="FeatureMembership")
-    speed = b.usage("PartUsage", "speedProcess", package, [process_def])
+    speed = b.usage("PartUsage", "speedProcess", physical_root, [process_def], membership="FeatureMembership", isComposite=True)
     speed_port = b.usage("PortUsage", "speedIn", speed, [speed_in], membership="FeatureMembership")
-    launcher = b.usage("PartUsage", "launcher", package, [process_def])
+    launcher = b.usage("PartUsage", "launcher", physical_root, [process_def], membership="FeatureMembership", isComposite=True)
     for name, logical, physical in (("relayToHost", relay, host), ("relayToGuest", relay, guest),
                                     ("translatorToSpeed", translator, speed), ("lifecycleToLauncher", lifecycle,
                                                                                 launcher)):
@@ -174,8 +181,8 @@ def _realization(*, workflow: bool = True) -> Realization:
     speed_mapping = b.allocation("speedSignalMapping", package, translator, speed_port, typed_by=mapping_def)
     speed_record = _record(b, speed_mapping, record_def, literals["candidate"], "MAP-FIXTURE-SPEED")
     realization = Realization(scenario, package, roots, literals, vss_metadata, frame_def, frame_out, process_def,
-                              logical_def, relay, translator, lifecycle, host, guest, speed, launcher, frame_mapping,
-                              frame_record, speed_mapping, speed_record)
+                              logical_def, logical_root, physical_root, relay, translator, lifecycle, host, guest, speed,
+                              launcher, frame_mapping, frame_record, speed_mapping, speed_record)
     if workflow:
         _workflow(realization)
     return realization
@@ -185,8 +192,8 @@ def _workflow(r: Realization) -> None:
     increment_workflow(r.builder, [
         WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement"),)),
         WorkflowStep("definePhysicalRealization", P8, (
-            P("logicalElements", "LogicalElement", "PartUsage", "in", (1, INFINITY)),
-            P("physicalElements", "PhysicalElement", "PartUsage", "out", (1, INFINITY)),
+            P("logicalElements", None, "PartUsage", "in", (1, INFINITY)),
+            P("physicalElements", None, "PartUsage", "out", (1, INFINITY)),
             P("signalMappings", "SystemToSoftwareSignalMappingCandidate", "AllocationUsage", "out", (0, INFINITY))), (
             C("logicalElementAllocatedToPhysicalElement", "allocatedTo", "logicalElements"),
             C(CROSSING, RECORDED, "physicalElements", advisory=True),
@@ -440,8 +447,8 @@ def _coordinator(r: Realization) -> tuple[dict[str, Any], dict[str, Any]]:
     (``connect coordinatorProcess.requestOut to speedProcess.speedIn;``, chained ends as the export writes
     them), realizing a request source."""
     b = r.builder
-    source = b.usage("PartUsage", "requestSource", r.package, [r.logical_def])
-    coordinator = b.usage("PartUsage", "coordinatorProcess", r.package, [r.process_def])
+    source = b.usage("PartUsage", "requestSource", r.logical_root, [r.logical_def], membership="FeatureMembership", isComposite=True)
+    coordinator = b.usage("PartUsage", "coordinatorProcess", r.physical_root, [r.process_def], membership="FeatureMembership", isComposite=True)
     request_out = b.usage("PortUsage", "requestOut", coordinator, [], membership="FeatureMembership")
     b.allocation("sourceToCoordinator", r.package, source, coordinator)
     connection = b.usage("ConnectionUsage", "requestFlow", r.package)
@@ -575,10 +582,10 @@ def _service(r: Realization) -> tuple[dict[str, Any], dict[str, Any], dict[str, 
     """A telemetry service whose information port is its definition's (``part def FixtureServiceDef { port
     frameOut : FrameOut; }``), realizing a telemetry role."""
     b = r.builder
-    role = b.usage("PartUsage", "telemetryRole", r.package, [r.logical_def])
-    service_def = b.definition("PartDefinition", "FixtureServiceDef", r.package, [r.roots["PhysicalElement"]])
+    role = b.usage("PartUsage", "telemetryRole", r.logical_root, [r.logical_def], membership="FeatureMembership", isComposite=True)
+    service_def = b.definition("PartDefinition", "FixtureServiceDef", r.package)
     port = b.usage("PortUsage", "frameOut", service_def, [r.frame_out], membership="FeatureMembership")
-    service = b.usage("PartUsage", "telemetryService", r.package, [service_def])
+    service = b.usage("PartUsage", "telemetryService", r.physical_root, [service_def], membership="FeatureMembership", isComposite=True)
     b.allocation("roleToService", r.package, role, service)
     return role, service, port
 

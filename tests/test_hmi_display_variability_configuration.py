@@ -57,7 +57,7 @@ PRODUCT_DEF = "HmiDisplayVisionPilotSCOREConfiguredProduct"
 IDENTITY = "HMI-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7"
+DIGEST = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 #: projection selection -> (variation, variant, the definition the variant is typed by)
@@ -298,7 +298,7 @@ def test_the_configured_product_traces_the_realization_and_the_three_gaps_it_inh
     assert len(re.findall(r"\bdependency\b", code)) == len(DEPENDENCIES), "the slice declares no rule-5 link"
     physical = PHYSICAL.read_text(encoding="utf-8")
     for short, name in [*PRODUCT_GAPS.items(), BENCH_GAP]:
-        assert re.search(rf"\bpart <'{short}'> {name} : IncrementGap\s*\{{", physical), short
+        assert re.search(rf"\bitem <'{short}'> {name} : IncrementGap\s*\{{", physical), short
     assert BENCH_GAP[1] not in code
     assert re.search(r"(?m)^  part hmiDisplayPhysicalSystem : HmiDisplayPhysicalSystem\s*\{", physical)
 
@@ -437,7 +437,7 @@ def test_the_owner_direction_is_one_comment_about_the_product_line_gap() -> None
     that phase 3 hangs its scope decisions on, and changes no member."""
     code = " ".join(_code(FRAMING).split())
     assert len(re.findall(r"\bcomment\b", code)) == 1
-    assert re.search(r"\bcomment about gapHmiDisplayInProductLine (?:part|requirement|concern|view|dependency)\b", code)
+    assert re.search(r"\bcomment about gapHmiDisplayInProductLine (?:part|item|requirement|concern|view|dependency)\b", code)
     raw = FRAMING.read_text(encoding="utf-8")
     match = re.search(r"\bcomment\s+about\s+gapHmiDisplayInProductLine\s*/\*(.*?)\*/", raw, re.S)
     assert match and " ".join(re.sub(r"^\s*\*\s?", "", match.group(1), flags=re.M).split()) == OWNER_DIRECTION
@@ -717,7 +717,7 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
   part <'HMI-CONFIG-001'> configuredProduct : HmiDisplayVisionPilotSCOREConfiguredProduct {
     doc /*…*/
     attribute receiptSha256 : ScalarValues::String =\
- "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+ "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   dependency configuredDisplayRealizationTrace from configuredProduct::displayRealization to\
  DE4SDV_HmiDisplayPhysicalSoftwareRealization::hmiDisplayPhysicalSystem;
   dependency configuredProductSceneCurrencyGap from configuredProduct to\

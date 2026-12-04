@@ -6,7 +6,8 @@
  * no compliance.
  */
 package DE4SDV_EEArchitectureFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -14,9 +15,9 @@ package DE4SDV_EEArchitectureFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def EEArchitectureIncrement :> EngineeringIncrement;
+  occurrence def EEArchitectureIncrement :> EngineeringIncrement;
 
-  part <'INC-EE-001'> eeArchitectureIncrement : EEArchitectureIncrement {
+  occurrence <'INC-EE-001'> eeArchitectureIncrement : EEArchitectureIncrement {
     doc /*
      * Owner-requested increment on a first part of the electrical/electronic
      * (E/E) architecture of the product line: the vehicle network between the
@@ -58,7 +59,7 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part eeArchitectureQuestion : IncrementEngineeringQuestion {
+  item eeArchitectureQuestion : IncrementEngineeringQuestion {
     doc /*
      * When the actuation is an ECU on a CAN bus at the edge of a zonal
      * vehicle network, does the path of the driving command keep, across that
@@ -81,7 +82,7 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part eeArchitectureDecision : IncrementLifecycleDecision {
+  item eeArchitectureDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether the product line admits this zonal vehicle network, with
      * the route that the driving command takes, as its reference vehicle
@@ -115,7 +116,7 @@ package DE4SDV_EEArchitectureFraming {
   }
   part eeVehicleNetworkSystem : EEVehicleNetworkSystem;
 
-  part eeArchitectureScope : IncrementScope {
+  item eeArchitectureScope : IncrementScope {
     doc /*
      * Whether the path of the driving command keeps, across a zonal vehicle
      * network, the properties that the model asks of the command paths of
@@ -134,7 +135,7 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part eeTopologyInScope : InScopeItem {
+  item eeTopologyInScope : InScopeItem {
     doc /*
      * One topology of the vehicle network: one central computer, two zone
      * controllers, one Ethernet backbone between them, a CAN bus at the edge
@@ -142,26 +143,26 @@ package DE4SDV_EEArchitectureFraming {
      * actuation ECU that passes no zone controller.
      */
   }
-  part eeCommandFlowInScope : InScopeItem {
+  item eeCommandFlowInScope : InScopeItem {
     doc /*
      * The driving command of the driver-assistance increment, down from its
      * source on the central computer to an actuation ECU on CAN.
      */
   }
-  part eeCommandRouteInScope : InScopeItem {
+  item eeCommandRouteInScope : InScopeItem {
     doc /*
      * Two routes of the driving command to the actuation ECU: through the
      * Ethernet backbone and a zone controller, and over the direct link.
      */
   }
-  part eeNetworkFaultsInScope : InScopeItem {
+  item eeNetworkFaultsInScope : InScopeItem {
     doc /*
      * Faults of the vehicle network on the route of the command: one link of
      * that route that goes down, and a command that is lost, delayed,
      * repeated or corrupted on its way.
      */
   }
-  part eeVerdictEvidenceInScope : InScopeItem {
+  item eeVerdictEvidenceInScope : InScopeItem {
     doc /*
      * A pass or a fail for each requirement of the increment on each route,
      * on a virtual vehicle, from the replay of a recorded command stream,
@@ -170,52 +171,52 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part eeTimingOutOfScope : OutOfScopeItem {
+  item eeTimingOutOfScope : OutOfScopeItem {
     doc /*
      * Claims on the timing of the vehicle network, such as latency and jitter
      * budgets, and time synchronisation between its nodes.
      */
   }
-  part eeTrafficShapingOutOfScope : OutOfScopeItem {
+  item eeTrafficShapingOutOfScope : OutOfScopeItem {
     doc /*
      * Traffic shaping, and the behavior of the command under competing load
      * on the network.
      */
   }
-  part eeDiagnosticsUpdateOutOfScope : OutOfScopeItem {
+  item eeDiagnosticsUpdateOutOfScope : OutOfScopeItem {
     doc /* Diagnostics and software update of the ECUs through the zone controllers. */
   }
-  part eeSecurityOutOfScope : OutOfScopeItem {
+  item eeSecurityOutOfScope : OutOfScopeItem {
     doc /* Security hardening: segmentation, authenticated messages and link protection. */
   }
-  part eeRedundancyOutOfScope : OutOfScopeItem {
+  item eeRedundancyOutOfScope : OutOfScopeItem {
     doc /*
      * Redundancy, the operation of the vehicle after the loss of a whole
      * zone, and power modes such as sleep and wake.
      */
   }
-  part eeVariabilityOutOfScope : OutOfScopeItem {
+  item eeVariabilityOutOfScope : OutOfScopeItem {
     doc /*
      * A second topology, and any variability of the E/E architecture in the
      * product line.
      */
   }
-  part eeSensorDataOutOfScope : OutOfScopeItem {
+  item eeSensorDataOutOfScope : OutOfScopeItem {
     doc /*
      * Sensor data, such as the vehicle speed, up from an ECU on CAN to the
      * central computer.
      */
   }
-  part eeClosedLoopOutOfScope : OutOfScopeItem {
+  item eeClosedLoopOutOfScope : OutOfScopeItem {
     doc /* Closed loop with a driving simulator through the vehicle network. */
   }
-  part eeHardwareEffectsOutOfScope : OutOfScopeItem {
+  item eeHardwareEffectsOutOfScope : OutOfScopeItem {
     doc /*
      * Effects of hardware: the physical layer, bit timing on CAN and the
      * timing of microcontrollers.
      */
   }
-  part eeSafetyClaimOutOfScope : OutOfScopeItem {
+  item eeSafetyClaimOutOfScope : OutOfScopeItem {
     doc /*
      * Any safety argument, including freedom from interference, and any
      * compliance, type approval or certification claim.
@@ -238,7 +239,7 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part asmEECommandFromDrivingBaseline : IncrementAssumption {
+  item asmEECommandFromDrivingBaseline : IncrementAssumption {
     doc /*
      * The form of the driving command is the one that the driver-assistance
      * increment, INC-DRIVING-002, fixes at its baseline. That baseline states
@@ -247,14 +248,14 @@ package DE4SDV_EEArchitectureFraming {
      * simulation.
      */
   }
-  part asmEESoftwareTestbedStandsIn : IncrementAssumption {
+  item asmEESoftwareTestbedStandsIn : IncrementAssumption {
     doc /*
      * A software testbed stands for the vehicle network in function. It gives
      * no hardware timing: a time that it measures is the testbed's, not that
      * of a vehicle network. A verdict holds for that testbed only.
      */
   }
-  part asmEEScoreCommandSource : IncrementAssumption {
+  item asmEEScoreCommandSource : IncrementAssumption {
     doc /*
      * The driving command enters the vehicle network from the Eclipse S-CORE
      * path of the existing increments on the central computer. A readiness
@@ -263,7 +264,7 @@ package DE4SDV_EEArchitectureFraming {
      */
   }
 
-  part gapEESafetyPathArchitecture : IncrementGap {
+  item gapEESafetyPathArchitecture : IncrementGap {
     doc /*
      * REQ-MW-006 asks each member product to keep a failure of the non-safety
      * middleware integration path from causing an uncontrolled emergency
@@ -285,7 +286,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapEEZoneRouteInVehicles : IncrementGap {
+  item gapEEZoneRouteInVehicles : IncrementGap {
     doc /*
      * The public sources in the folder's upstream record describe zone
      * controllers as gateways or aggregators of input and output between the
@@ -305,7 +306,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part gapEEActuationEnd : IncrementGap {
+  item gapEEActuationEnd : IncrementGap {
     doc /*
      * In the driving benches the actuation end is an actuation adapter on the
      * host that runs Eclipse S-CORE. The adapter of the closed-loop driving
@@ -332,7 +333,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
-  part gapEEBrakeHandoff : IncrementGap {
+  item gapEEBrakeHandoff : IncrementGap {
     doc /*
      * The AEBS realization records the hand-off from the vehicle interface to
      * the brake ECU and actuator as an open integration obligation, and
@@ -350,7 +351,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapEEStackAndNetworkBoundary : IncrementGap {
+  item gapEEStackAndNetworkBoundary : IncrementGap {
     doc /*
      * The platform stack describes one SoC and keeps its hardware layer
      * abstract, the execution-environment shared asset and its feature model
@@ -370,7 +371,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
-  part gapEENetworkInProductLine : IncrementGap {
+  item gapEENetworkInProductLine : IncrementGap {
     doc /*
      * The governed product-line scope has no element for the vehicle network.
      * This increment admits no member and changes no scope decision. Phase 3
@@ -383,7 +384,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapEEBenchPlatform : IncrementGap {
+  item gapEEBenchPlatform : IncrementGap {
     doc /*
      * No bench of the repository runs a vehicle network with zone
      * controllers, a backbone or CAN; the driving benches carry the vehicle
@@ -400,7 +401,7 @@ package DE4SDV_EEArchitectureFraming {
      */
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
-  part gapEERecordedCommandStream : IncrementGap {
+  item gapEERecordedCommandStream : IncrementGap {
     doc /*
      * The evidence replays a recorded stream of driving commands in the form
      * that the driver-assistance increment fixes. Which recording gives that
@@ -416,8 +417,8 @@ package DE4SDV_EEArchitectureFraming {
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
-  part eeArchitectureCharter : IncrementCharter {
-    ref part :>> increment = eeArchitectureIncrement;
+  item eeArchitectureCharter : IncrementCharter {
+    ref occurrence :>> increment = eeArchitectureIncrement;
     ref part :>> systemOfInterest = eeVehicleNetworkSystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (
@@ -586,7 +587,7 @@ package DE4SDV_EEArchitectureFraming {
     stakeholder verificationEngineer : VerificationEngineer;
   }
 
-  part eeArchitectureBaselineDecision : IncrementBaselineDecision {
+  item eeArchitectureBaselineDecision : IncrementBaselineDecision {
     doc /*
      * BL-EE-001-P11. The baseline of INC-EE-001 accepts the E/E vehicle-network
      * increment as built: the SysML model of phases 0 to 10 (configured product

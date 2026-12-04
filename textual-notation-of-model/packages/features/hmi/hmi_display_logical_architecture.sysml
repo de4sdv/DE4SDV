@@ -40,7 +40,7 @@
  */
 package DE4SDV_HmiDisplayLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::HmiDisplayFunctionalBoundary;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::HmiDisplayFunctionalFlow;
   private import DE4SDV_HmiDisplayFunctionalArchitecture::hmiDisplayFunctionalFlow;
@@ -73,7 +73,7 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
 
   /* ─── The three logical elements of the HMI display ─── */
 
-  part def DisplayIdentityRecorder :> LogicalAllocationElement {
+  part def DisplayIdentityRecorder {
     doc /*
      * Carries the recording of the display identity: before the first frame of
      * the HMI display in each run, it records the display identity, whose
@@ -86,7 +86,7 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
      */
   }
 
-  part def SceneDrawer :> LogicalAllocationElement {
+  part def SceneDrawer {
     doc /*
      * Carries the drawing of the scene: it draws each scene that reaches the
      * HMI display, or a newer one, with the object that the system acts on,
@@ -103,7 +103,7 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
     port drawnSceneOut : DrawnSceneOutbound;
   }
 
-  part def DisplayPresenter :> LogicalAllocationElement {
+  part def DisplayPresenter {
     doc /*
      * Carries what the driver gets from the HMI display: it judges the
      * currency of each element and of the warning request, shows the drawn
@@ -128,7 +128,7 @@ package DE4SDV_HmiDisplayLogicalArchitecture {
 
   /* ─── The HMI display one level inside its boundary ─── */
 
-  part def HmiDisplayLogicalSystem :> HmiDisplayFunctionalBoundary {
+  #LogicalArchitecture part def HmiDisplayLogicalSystem :> HmiDisplayFunctionalBoundary {
     doc /*
      * The HMI display of phase 2, one level inside the functional boundary of
      * phase 6: the same system, now with its three logical elements and the

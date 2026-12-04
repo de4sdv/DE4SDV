@@ -23,7 +23,7 @@ def _seed_minimal_repo(tmp: Path) -> None:
     (tmp / "textual-notation-of-model" / "packages" / "features" / "demo").mkdir(parents=True)
     (tmp / "textual-notation-of-model" / "packages" / "features" / "demo" / "demo.sysml").write_text(
         "package Demo {\n"
-        "  part <'INC-DEMO-001'> demoInc;\n"
+        "  occurrence <'INC-DEMO-001'> demoInc;\n"
         "  part <'GAP-DEMO-001'> demoGap;\n"
         "}\n",
         encoding="utf-8",

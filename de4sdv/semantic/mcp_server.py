@@ -29,7 +29,7 @@ def create_mcp_server(service: SemanticQueryService) -> FastMCP:
             "Read-only, revision-bound SysML v2 semantic queries. Results use "
             "ontology-declared mappings and preserve UUID/revision provenance. "
             "An identifier is an element UUID, a declared short name, an exact "
-            "qualified name such as DE4SDV_MethodContext::EngineeringIncrement (element "
+            "qualified name such as DE4SDV_IncrementGovernance::EngineeringIncrement (element "
             "names along ownership), or a unique bare name; inspect_element describes a "
             "definition's features. "
             "The method tools evaluate the bound revision only and state what "
@@ -49,7 +49,7 @@ def create_mcp_server(service: SemanticQueryService) -> FastMCP:
         identifier: str, expected_type: str | None = None
     ) -> dict[str, Any]:
         """Resolve one exact API identity, failing closed on ambiguity. `identifier` is a UUID, a
-        declared short name (`INC-AEBS-010`), a qualified name (`DE4SDV_MethodContext::EngineeringIncrement`,
+        declared short name (`INC-AEBS-010`), a qualified name (`DE4SDV_IncrementGovernance::EngineeringIncrement`,
         as phase_contract and the Method Check print it; matched by every segment, never by a bare name)
         or a unique bare name. A qualified name resolves only through element names along ownership: a path
         through a short name, an alias, an inherited or an imported member is refused, and the refusal gives

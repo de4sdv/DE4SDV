@@ -55,7 +55,7 @@ IDENTITY = "INC-EE-001"
 
 DOC = re.compile(r"\bdoc\s*/\*(.*?)\*/", re.DOTALL)
 #: a usage declared at package level (two spaces of indent), with an optional short name
-PACKAGE_USAGE = re.compile(r"(?m)^  (part|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
+PACKAGE_USAGE = re.compile(r"(?m)^  (part|item|occurrence|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
 
 #: in-scope item -> the statement it makes
 IN_SCOPE = {
@@ -286,7 +286,7 @@ def _doc(declaration: str, source: str | None = None) -> str:
 
 def _declared(kind: str) -> set[str]:
     """The parts of the kind, with or without a short name."""
-    return set(re.findall(rf"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
+    return set(re.findall(rf"\b(?:part|item|occurrence)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
 
 
 def _row(path: Path, first_cell: str) -> str:
@@ -315,8 +315,8 @@ def test_increment_declares_the_phase_zero_shape():
     assert MODEL.is_file(), "the increment needs a framing model"
     code = _code()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
-    assert "part def EEArchitectureIncrement :> EngineeringIncrement;" in code
-    assert re.search(rf"part\s+<'{IDENTITY}'>\s+eeArchitectureIncrement\s*:\s*EEArchitectureIncrement\b", code)
+    assert "occurrence def EEArchitectureIncrement :> EngineeringIncrement;" in code
+    assert re.search(rf"occurrence\s+<'{IDENTITY}'>\s+eeArchitectureIncrement\s*:\s*EEArchitectureIncrement\b", code)
     problem = braced_body(code, "requirement eeArchitectureProblem : ProblemStatement")
     assert "subject eeArchitectureSubject : EEArchitectureIncrement;" in problem
     assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", problem) == [
@@ -331,8 +331,8 @@ def test_increment_declares_the_phase_zero_shape():
         r"dependency\s+eeArchitectureQuestionToProblem\s+from\s+eeArchitectureQuestion\s+to\s+eeArchitectureProblem"
         r"\s*;", code)
 
-    charter = braced_body(code, "part eeArchitectureCharter : IncrementCharter")
-    assert "ref part :>> increment = eeArchitectureIncrement;" in charter
+    charter = braced_body(code, "item eeArchitectureCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = eeArchitectureIncrement;" in charter
     assert "ref part :>> systemOfInterest = eeVehicleNetworkSystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
     assert re.findall(r"MethodPhase::(\w+)", charter) == [
@@ -363,7 +363,7 @@ def test_increment_declares_the_phase_zero_shape():
 
 
 def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
-    increment = _doc(f"part <'{IDENTITY}'> eeArchitectureIncrement : EEArchitectureIncrement")
+    increment = _doc(f"occurrence <'{IDENTITY}'> eeArchitectureIncrement : EEArchitectureIncrement")
     for phrase in ("Owner-requested increment on a first part of the electrical/electronic (E/E) architecture of the "
                    "product line: the vehicle network between the central computer and an actuation ECU on CAN.",
                    *PHASES_BEFORE_BASELINE,
@@ -388,7 +388,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "Nothing in the model says how a command reaches an actuator across a vehicle network, or what "
                    "happens when that network fails."):
         assert phrase in problem, phrase
-    question = _doc("part eeArchitectureQuestion : IncrementEngineeringQuestion")
+    question = _doc("item eeArchitectureQuestion : IncrementEngineeringQuestion")
     for phrase in ("When the actuation is an ECU on a CAN bus at the edge of a zonal vehicle network, does the path "
                    "of the driving command keep, across that network, the properties that the model asks of the "
                    "command paths of earlier increments,",
@@ -411,7 +411,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
     assert question.count("?") == 1, "an increment answers one engineering question"
     assert not re.search(r"(?i)\balready\b|\bstill\b", question), \
         "the question does not say that the model asks these properties of this path today"
-    decision = _doc("part eeArchitectureDecision : IncrementLifecycleDecision")
+    decision = _doc("item eeArchitectureDecision : IncrementLifecycleDecision")
     for phrase in ("whether the product line admits this zonal vehicle network, with the route that the driving "
                    "command takes, as its reference vehicle network, from which later topologies vary, admits it "
                    "with named changes, or does not admit it.",
@@ -453,7 +453,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
 
 
 def test_the_requirements_that_the_framing_names_say_what_it_relies_on():
-    question = _doc("part eeArchitectureQuestion : IncrementEngineeringQuestion")
+    question = _doc("item eeArchitectureQuestion : IncrementEngineeringQuestion")
     named = re.findall(r"REQ-[A-Z]+-\d{3}", question)
     assert named == list(CITED_REQUIREMENTS), "the question names the three requirements, in this order"
     for identity, (path, element, statement) in CITED_REQUIREMENTS.items():
@@ -497,13 +497,13 @@ def test_scope_items_are_the_agreed_closed_sets():
     assert _declared("InScopeItem") == set(IN_SCOPE)
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
     for name, statement in IN_SCOPE.items():
-        assert _doc(f"part {name} : InScopeItem") == statement, name
+        assert _doc(f"item {name} : InScopeItem") == statement, name
     for name, statement in OUT_OF_SCOPE.items():
-        assert _doc(f"part {name} : OutOfScopeItem") == statement, name
-    scope_body = braced_body(code, "part eeArchitectureScope : IncrementScope")
+        assert _doc(f"item {name} : OutOfScopeItem") == statement, name
+    scope_body = braced_body(code, "item eeArchitectureScope : IncrementScope")
     assert "InScopeItem" not in scope_body and "OutOfScopeItem" not in scope_body, \
         "scope items are package-level parts: a nested item is not in the scope gate's population"
-    scope = _doc("part eeArchitectureScope : IncrementScope")
+    scope = _doc("item eeArchitectureScope : IncrementScope")
     for phrase in ("Whether the path of the driving command keeps, across a zonal vehicle network, the properties "
                    "that the model asks of the command paths of earlier increments, on each of two routes:",
                    "one topology that holds both routes, with one central computer, two zone controllers and one "
@@ -521,7 +521,7 @@ def test_scope_items_are_the_agreed_closed_sets():
         assert phrase in scope, phrase
     # the owner decided on 2026-11-18 that the increment carries the driving command only; the speed is out of scope
     carried = {"the scope": scope, "the System 1 boundary": _doc("part def EEVehicleNetworkSystem")}
-    carried.update({name: _doc(f"part {name} : InScopeItem") for name in IN_SCOPE})
+    carried.update({name: _doc(f"item {name} : InScopeItem") for name in IN_SCOPE})
     assert not [name for name, text in carried.items() if re.search(r"(?i)\bspeeds?\b", text)], \
         "the increment carries no vehicle speed"
 
@@ -532,15 +532,15 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert _declared("IncrementGap") == set(GAPS)
     for name, phrases in ASSUMPTIONS.items():
         for phrase in phrases:
-            assert phrase in _doc(f"part {name} : IncrementAssumption"), (name, phrase)
+            assert phrase in _doc(f"item {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
-        assert phrase in _doc(f"part {name} : IncrementGap"), name
+        assert phrase in _doc(f"item {name} : IncrementGap"), name
     assert "LifecycleDisposition::" in code, "phase 11 records a disposition on every framing gap"
-    assert _doc("part asmEECommandFromDrivingBaseline : IncrementAssumption") == " ".join(
+    assert _doc("item asmEECommandFromDrivingBaseline : IncrementAssumption") == " ".join(
         ASSUMPTIONS["asmEECommandFromDrivingBaseline"]), "the assumption is the premise only, no plan of phases"
-    assert _doc("part asmEEScoreCommandSource : IncrementAssumption") == " ".join(
+    assert _doc("item asmEEScoreCommandSource : IncrementAssumption") == " ".join(
         ASSUMPTIONS["asmEEScoreCommandSource"]), "the premise, the probe that tests it and the owner's fallback"
-    route = _doc("part gapEEZoneRouteInVehicles : IncrementGap")
+    route = _doc("item gapEEZoneRouteInVehicles : IncrementGap")
     for phrase in ("The public sources in the folder's upstream record describe zone controllers as gateways or "
                    "aggregators of input and output between the central computer and the sensors and actuators of "
                    "their zone.",
@@ -553,7 +553,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
         assert phrase in route, phrase
     assert not re.search(r"(?i)\bunverified\b|\bassum", route), "what the sources leave open is a gap, not a premise"
 
-    safety = _doc("part gapEESafetyPathArchitecture : IncrementGap")
+    safety = _doc("item gapEESafetyPathArchitecture : IncrementGap")
     for phrase in ("REQ-MW-006 asks each member product to keep a failure of the non-safety middleware integration "
                    "path from causing an uncontrolled emergency intervention command, by a middleware partition "
                    "with a safety certification or by a direct vehicle-command path, and leaves that choice and its "
@@ -581,7 +581,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert "ASM-MW-028: The AEBS emergency intervention command path stays inside the Linux host" in _flat(
         MIDDLEWARE_SCORE_FRAMING.read_text(encoding="utf-8").replace("*", ""))
 
-    actuation = _doc("part gapEEActuationEnd : IncrementGap")
+    actuation = _doc("item gapEEActuationEnd : IncrementGap")
     for phrase in ("In the driving benches the actuation end is an actuation adapter on the host that runs Eclipse "
                    "S-CORE.",
                    "The adapter of the closed-loop driving increment applies the stop response of REQ-DRIVING-028.",
@@ -617,7 +617,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert "REQ-DRIVING-028 counts its 200 ms on this clock at the actuation adapter." in _flat(
         CLOSED_LOOP_REALIZATION.read_text(encoding="utf-8").replace("*", ""))
 
-    handoff = _doc("part gapEEBrakeHandoff : IncrementGap")
+    handoff = _doc("item gapEEBrakeHandoff : IncrementGap")
     for phrase in ("records the hand-off from the vehicle interface to the brake ECU and actuator as an open "
                    "integration obligation, and deferred the boundary of the brake ECU and actuator to "
                    "INC-AEBS-008.",
@@ -636,7 +636,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert "It is a vehicle-dynamics test double, not a brake ECU, actuator, vehicle interface, or HardwareLayer " \
            "member." in deployment
 
-    stack = _doc("part gapEEStackAndNetworkBoundary : IncrementGap")
+    stack = _doc("item gapEEStackAndNetworkBoundary : IncrementGap")
     for phrase in ("The platform stack describes one SoC and keeps its hardware layer abstract,",
                    "the execution-environment shared asset and its feature model describe one vehicle compute "
                    "target, with an NXP and Zephyr candidate,",
@@ -660,7 +660,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert not re.search(r"\bpart\b", network), "the boundary declares no part"
     for phrase in ("VLAN-capable Ethernet switch", "Optional DMZ", "Telematics control unit (TCU)", "legacy ECUs"):
         assert phrase in boundary_text, phrase
-    product_line = _doc("part gapEENetworkInProductLine : IncrementGap")
+    product_line = _doc("item gapEENetworkInProductLine : IncrementGap")
     for phrase in ("This increment admits no member and changes no scope decision.",
                    "Phase 3 classifies the vehicle network against the scope as it then stands."):
         assert phrase in product_line, phrase
@@ -670,12 +670,12 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     for path in swept:
         assert not re.search(r"(?i)\b(?:vehicle ?network|zonal|zone|CAN bus|ethernet|ECUs?\b|gateway|backbone)",
                              path.read_text(encoding="utf-8")), path.relative_to(ROOT).as_posix()
-    bench = _doc("part gapEEBenchPlatform : IncrementGap")
+    bench = _doc("item gapEEBenchPlatform : IncrementGap")
     for phrase in ("No bench of the repository runs a vehicle network with zone controllers, a backbone or CAN; the "
                    "driving benches carry the vehicle control and the speed between hosts over a bench network.",
                    "Its readiness probe, its cost, its host and whether it runs on one host are open."):
         assert phrase in bench, phrase
-    stream = _doc("part gapEERecordedCommandStream : IncrementGap")
+    stream = _doc("item gapEERecordedCommandStream : IncrementGap")
     assert "in the form that the driver-assistance increment fixes" in stream
     assert "how the stream is bound to the revision that made it, is open." in stream
 
@@ -774,10 +774,10 @@ def test_the_identity_is_declared_once_and_its_subject_is_registered():
 def test_the_package_declares_no_name_that_another_model_package_declares():
     # Two packages may declare the same name, but a lookup by name then finds two elements, and a check that
     # reads a folder by name sees one increment's element as the other's.
-    kinds = r"(?:part def|part|requirement def|requirement|concern def|concern|view def|view|dependency)"
+    kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
     assert len(declared) >= 35, "the population of the check must not be vacuous"
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
@@ -799,7 +799,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert "Phase 6 functional architecture and Phase 7 logical architecture, proposal.**" not in _flat(guide)
     assert "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**" not in _flat(guide)
     quoted = _flat(" ".join(line[1:].strip() for line in guide.splitlines() if line.startswith(">")))
-    assert quoted == _doc("part eeArchitectureQuestion : IncrementEngineeringQuestion"), \
+    assert quoted == _doc("item eeArchitectureQuestion : IncrementEngineeringQuestion"), \
         "the guide quotes the model's engineering question word for word"
     rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
             for line in guide.split("## What the increment judges", 1)[1].split("\n\n", 2)[1].splitlines()]
@@ -860,7 +860,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     assert "The next model obligation is **Phase 8**: the E/E and software realization" not in flat, \
         "the E/E realization moved the next obligation; the phase 8 test pins its new wording"
     assert "The next model obligation is" not in flat, "phase 11 closed the increment"
-    decision = _doc("part eeArchitectureDecision : IncrementLifecycleDecision")
+    decision = _doc("item eeArchitectureDecision : IncrementLifecycleDecision")
     assert decision.startswith("Decide whether the product line admits ")
     assert "The increment supports one decision: " + decision[len("Decide "):] in flat, \
         "the guide states the model's lifecycle decision word for word"
@@ -882,7 +882,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
 
 
 def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
-    order = re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
+    order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
     assert order == list(OPEN_POINTS) == list(GAPS), "one open point for each gap, in the model's order"
     guide = GUIDE.read_text(encoding="utf-8")
     open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
@@ -891,7 +891,7 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
     for _label, name, body in bullets:
         assert len(body.split()) >= 8, f"{name}: an open point says what is open"
-        assert _flat(body) in _doc(f"part {name} : IncrementGap"), \
+        assert _flat(body) in _doc(f"item {name} : IncrementGap"), \
             f"{name}: the open point is not a passage of the gap's own text"
 
 
@@ -1035,7 +1035,7 @@ def test_phase_one_frames_one_concern_for_each_question_of_the_scope():
     assert "private import SAF_Viewpoints::*;" in code, "the SAF concern definitions come from the catalogue"
     assert not re.search(r"\b(?:concern|viewpoint) def\b", code), \
         "concern types come from the catalogue, never the slice"
-    assert re.findall(r"\bpart def (\w+)", code) == ["EEArchitectureIncrement", "EEVehicleNetworkSystem"], \
+    assert re.findall(r"\b(?:occurrence|part) def (\w+)", code) == ["EEArchitectureIncrement", "EEVehicleNetworkSystem"], \
         "stakeholder roles come from the kernel, never the slice"
     catalogue = SAF_FILE.read_text(encoding="utf-8")
     answered = set()
@@ -1091,7 +1091,7 @@ def test_every_stakeholder_of_the_problem_holds_a_phase_one_concern_and_the_bene
 
 
 def test_the_phase_one_concerns_claim_no_result_and_name_no_unread_record():
-    names = set(re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem)\b",
+    names = set(re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem)\b",
                            _code()))
     for name, (kind, *_rest) in PHASE1_CONCERNS.items():
         doc = _concern_doc(name, kind)

@@ -38,7 +38,7 @@ PACKAGE = "DE4SDV_EENetworkTimingFraming"
 IDENTITY = "INC-EE-002"
 
 DOC = re.compile(r"\bdoc\s*/\*(.*?)\*/", re.DOTALL)
-PACKAGE_USAGE = re.compile(r"(?m)^  (part|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
+PACKAGE_USAGE = re.compile(r"(?m)^  (part|item|occurrence|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
 
 PAST_BEHAVIOR = re.compile(
     r"(?i)\b(?:braked|stopped|rejected|detected|routed|forwarded|passed|failed|"
@@ -389,7 +389,7 @@ def _concern_doc(name: str, kind: str) -> str:
 
 
 def _declared(kind: str) -> set[str]:
-    return set(re.findall(rf"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
+    return set(re.findall(rf"\b(?:part|item|occurrence)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
 
 
 def _answers(doc: str) -> set[tuple[int, str]]:
@@ -417,23 +417,23 @@ def _definition_and_holders(name: str) -> str:
 def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     code = _code()
     assert f"package {PACKAGE}" in code
-    assert "part def EENetworkTimingIncrement :> EngineeringIncrement;" in code
-    assert f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement" in code
+    assert "occurrence def EENetworkTimingIncrement :> EngineeringIncrement;" in code
+    assert f"occurrence <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement" in code
     assert "requirement eeNetworkTimingProblem : ProblemStatement" in code
-    assert "part eeNetworkTimingQuestion : IncrementEngineeringQuestion" in code
-    assert "part eeNetworkTimingDecision : IncrementLifecycleDecision" in code
+    assert "item eeNetworkTimingQuestion : IncrementEngineeringQuestion" in code
+    assert "item eeNetworkTimingDecision : IncrementLifecycleDecision" in code
     assert "part def EETimedVehicleNetworkSystem" in code
     assert "part eeTimedVehicleNetworkSystem : EETimedVehicleNetworkSystem;" in code
-    assert "part eeNetworkTimingScope : IncrementScope" in code
-    scope_doc = _doc("part eeNetworkTimingScope : IncrementScope")
+    assert "item eeNetworkTimingScope : IncrementScope" in code
+    scope_doc = _doc("item eeNetworkTimingScope : IncrementScope")
     assert "at most thirteen requirements" in scope_doc
     assert "(REQ-EE-001 to REQ-EE-010)" in scope_doc
     assert "controlled shaped versus unshaped runs" in scope_doc
     assert "part eeNetworkTimingVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
     assert "IncrementBaselineDecision" not in code, "framing package holds no baseline decision before phase 11"
 
-    charter = braced_body(code, "part eeNetworkTimingCharter : IncrementCharter")
-    assert "ref part :>> increment = eeNetworkTimingIncrement;" in charter
+    charter = braced_body(code, "item eeNetworkTimingCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = eeNetworkTimingIncrement;" in charter
     assert "ref part :>> systemOfInterest = eeTimedVehicleNetworkSystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
     assert re.findall(r"MethodPhase::\w+", charter) == APPLICABLE_PHASES
@@ -450,7 +450,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
     for name, expected in {**IN_SCOPE, **OUT_OF_SCOPE}.items():
         kind = "InScopeItem" if name in IN_SCOPE else "OutOfScopeItem"
-        assert _doc(f"part {name} : {kind}") == expected, name
+        assert _doc(f"item {name} : {kind}") == expected, name
 
     # System 1 boundary must not leak System 2 tools or unmodeled switch nodes or FFI claims.
     s1_doc = _doc("part def EETimedVehicleNetworkSystem")
@@ -476,17 +476,17 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
 def test_assumptions_and_gaps_are_undisposed_and_grounded() -> None:
     code = _code()
     assert _declared("IncrementAssumption") == set(ASSUMPTIONS)
-    gap_order = re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", code)
+    gap_order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", code)
     assert gap_order == list(GAPS) == list(OPEN_POINTS)
     for name, phrases in ASSUMPTIONS.items():
-        doc = _doc(f"part {name} : IncrementAssumption")
+        doc = _doc(f"item {name} : IncrementAssumption")
         for phrase in phrases:
             assert phrase in doc, (name, phrase)
     for name, phrase in GAPS.items():
-        assert phrase in _doc(f"part {name} : IncrementGap"), name
+        assert phrase in _doc(f"item {name} : IncrementGap"), name
     # System 1 shaping and clock-sync gaps stay free of Linux System 2 tools.
     for sys1_gap in ("gapEETimingShapingMechanismOpen", "gapEETimingClockSyncModelOpen"):
-        gap_doc = _doc(f"part {sys1_gap} : IncrementGap")
+        gap_doc = _doc(f"item {sys1_gap} : IncrementGap")
         for tool in ("tc taprio", "tc cbs", "linuxptp", "vxedge"):
             assert tool not in gap_doc, (sys1_gap, tool)
     assert "disposition" not in code, "framing gaps carry no disposition before phase 11"
@@ -525,7 +525,7 @@ def test_phase_one_frames_one_concern_for_each_question_of_the_scope() -> None:
     assert "private import SAF_Viewpoints::*;" in code, "SAF concern definitions come from the catalogue"
     assert not re.search(r"\b(?:concern|viewpoint) def\b", code), \
         "concern types come from the catalogue, never the slice"
-    assert re.findall(r"\bpart def (\w+)", code) == ["EENetworkTimingIncrement", "EETimedVehicleNetworkSystem"], \
+    assert re.findall(r"\b(?:occurrence|part) def (\w+)", code) == ["EENetworkTimingIncrement", "EETimedVehicleNetworkSystem"], \
         "stakeholder roles come from the kernel, never the slice"
 
     catalogue = SAF_FILE.read_text(encoding="utf-8")
@@ -583,7 +583,7 @@ def test_every_stakeholder_of_the_problem_holds_a_phase_one_concern_and_benefici
 def test_phase_one_concerns_are_bounded_domain_clean_and_reference_real_records() -> None:
     names = set(
         re.findall(
-            r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*"
+            r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*"
             r"(?:IncrementGap|IncrementAssumption|InScopeItem|OutOfScopeItem)\b",
             _code(),
         )
@@ -670,10 +670,10 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
     assert IDENTITY.split("-")[1] in check_naming.REGISTERED_SUBJECTS
     assert check_naming.check_identifier_tokens_in_text(_raw(), display_path=MODEL.name, suffix=".sysml") == []
 
-    kinds = r"(?:part def|part|requirement def|requirement|concern def|concern|view def|view|dependency)"
+    kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
     assert len(declared) >= 42
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
@@ -700,7 +700,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
-    inc_doc = _doc(f"part <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
+    inc_doc = _doc(f"occurrence <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
     assert "Owner-requested increment on timing, Ethernet traffic shaping under competing load and clock synchronization" in inc_doc
     assert "Phase 2 onward and any testbed readiness probe wait for a further decision of the owner." in inc_doc
     assert "This package holds Phase 0 and the Phase 1 concerns." in inc_doc
@@ -718,9 +718,9 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
         assert phrase in intro, phrase
 
     quoted = _flat(" ".join(line[1:].strip() for line in guide.splitlines() if line.startswith(">")))
-    assert quoted == _doc("part eeNetworkTimingQuestion : IncrementEngineeringQuestion")
+    assert quoted == _doc("item eeNetworkTimingQuestion : IncrementEngineeringQuestion")
 
-    decision = _doc("part eeNetworkTimingDecision : IncrementLifecycleDecision")
+    decision = _doc("item eeNetworkTimingDecision : IncrementLifecycleDecision")
     assert decision.startswith("Decide ")
     assert "The increment supports one decision: " + decision[len("Decide "):] in flat, \
         "guide must quote all three sentences of eeNetworkTimingDecision verbatim"
@@ -768,7 +768,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     bullets = re.findall(r"(?ms)^- \*\*(.+?)\*\*\s+\(`(\w+)`\)\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", open_points)
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
     for _label, name, body in bullets:
-        assert _flat(body) == _doc(f"part {name} : IncrementGap"), name
+        assert _flat(body) == _doc(f"item {name} : IncrementGap"), name
 
     boundaries = _flat(guide.split("## Boundaries", 1)[1].split("\n## ", 1)[0])
     for phrase in (

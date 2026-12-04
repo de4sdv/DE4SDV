@@ -13,7 +13,7 @@
 package DE4SDV_AEBSNominalEvidence {
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
-  private import DE4SDV_MethodContext::EvidenceContract;
+  private import DE4SDV_RequirementsKernel::EvidenceContract;
   private import DE4SDV_AEBSNeedsRequirements::Features::AEBS::NeedsRequirements::*;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;

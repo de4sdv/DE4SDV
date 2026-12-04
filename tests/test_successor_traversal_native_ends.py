@@ -131,8 +131,8 @@ def test_allocated_to_parity_between_the_method_reader_and_the_successor_travers
     two workflow parameters have no ends."""
     method = method_facts(view, ALLOCATED_TO)
     assert sorted(pair for _s, _t, pair, _w in method) == (
-        ["FunctionLogicalAssignment"] * 8 + ["LogicalPhysicalAssignment"] * 9
-        + ["RequirementFunctionAssignment"] * 10)
+        ["Function->LogicalElement"] * 8 + ["LogicalElement->PhysicalElement"] * 9
+        + ["Requirement->Function"] * 10)
     no_fact = set(rc.allocation_ends(view)) - {witness for *_rest, witness in method}
     assert {view.label(a) for a in no_fact} == SIGNAL_MAPPINGS | WORKFLOW_ALLOCATION_PARAMETERS
     assert traversal_facts(view.traversal, view, ALLOCATED_TO) == method
@@ -148,7 +148,7 @@ FF = F + "AebsVisualizationFunctionalFlow::"
 LI, LS = L + "AEBSVisualizationLogicalInstrument::", L + "AEBSVisualizationLogicalSystem::"
 PI, PS = P + "AEBSVisualizationInstrumentRealization::", P + "AEBSVisualizationPhysicalSystem::"
 NR, NN = N + "VisualizationRequirements::", N + "VisualizationNeeds::"
-RF, FL, LP, VP = ("RequirementFunctionAssignment", "FunctionLogicalAssignment", "LogicalPhysicalAssignment",
+RF, FL, LP, VP = ("Requirement->Function", "Function->LogicalElement", "LogicalElement->PhysicalElement",
                   "ValidationPlanningAssociation")
 PINNED_ALLOCATIONS = {
     (FF + "assemble", LI + "sourceAdapter", FL, L + "assembleByAdapter"),
@@ -239,7 +239,7 @@ def test_the_mcp_tools_answer_allocated_to_and_trace_the_allocation_chain(snapsh
     neighbors = call("semantic_neighbors", identifier=REQUIREMENT, predicates=[ALLOCATED_TO])
     assert neighbors["semantic_status"] == "complete", neighbors["unsupported_predicates"]
     assert [(e["source"], e["target"], e["api_object_id"], e["witness"]["carrier"]) for e in neighbors["edges"]] == [
-        (*chain[0], "RequirementFunctionAssignment")]
+        (*chain[0], "Requirement->Function")]
     trace = call("trace", source_identifier=REQUIREMENT, target_identifier=PHYSICAL, max_depth=3)
     assert [(step["predicate"], step["source"], step["target"], step["api_object_id"]) for step in trace["path"]] == [
         (ALLOCATED_TO, *hop) for hop in chain]
@@ -266,7 +266,7 @@ def test_a_broken_shared_reader_breaks_the_method_checks_and_the_traversal_alike
     traversal = export_view(snapshot).traversal
     broken = ModelView(list(snapshot.elements), traversal)  # a fresh corpus: nothing read before the plant
     method = method_facts(broken, ALLOCATED_TO)
-    assert sorted(pair for _s, _t, pair, _w in method) == ["RequirementFunctionAssignment"] * 10
+    assert sorted(pair for _s, _t, pair, _w in method) == ["Requirement->Function"] * 10
     assert traversal_facts(traversal, broken, ALLOCATED_TO) == method
 
 
@@ -310,10 +310,10 @@ def test_the_parity_report_fails_closed_when_the_api_loses_an_allocation_end(sna
 
 
 def test_the_parity_report_fails_closed_on_an_end_pair_class_the_api_does_not_serve(snapshot, view) -> None:
-    function_root = view.kernel_element("Function")
-    report = sp.parity_report(view, _api_view(snapshot, _without(snapshot.elements, {function_root})))
+    requirement_root = view.kernel_element("Requirement")
+    report = sp.parity_report(view, _api_view(snapshot, _without(snapshot.elements, {requirement_root})))
     assert not report["passed"]
-    record = report["allocation_end_closure"]["end_pair_classes"]["Function"]
+    record = report["allocation_end_closure"]["end_pair_classes"]["Requirement"]
     assert not record["closed"] and "does not exist in the bound revision" in record["served_error"]
     assert not report["relations"][ALLOCATED_TO]["passed"]
 
@@ -438,7 +438,7 @@ def test_a_duplicate_allocation_and_an_untyped_connection_from_a_need_pass_the_p
     export_side, api_side = _changed_cut(tmp_path, view, change)
     report = sp.parity_report(export_side, api_side)
     assert report["passed"], json.dumps({n: r["checks"] for n, r in report["relations"].items()})
-    witnesses = [fact for fact in report["relations"][ALLOCATED_TO]["facts"] if fact[2] == "RequirementFunctionAssignment"
+    witnesses = [fact for fact in report["relations"][ALLOCATED_TO]["facts"] if fact[2] == "Requirement->Function"
                  and fact[0] == _resolve(view, REQUIREMENT)]
     assert len(witnesses) == 2 and len({tuple(fact[:3]) for fact in witnesses}) == 1
     assert len(report["relations"][ALLOCATED_TO]["facts"]) == 28

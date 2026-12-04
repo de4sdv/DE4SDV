@@ -178,7 +178,7 @@ def _kernel_index(
                 "element_id": "kernel-requirement",
                 "source_file": (
                     "textual-notation-of-model/packages/methods/de4sdv/"
-                    "de4sdv_method_context.sysml"
+                    "de4sdv_requirements_kernel.sysml"
                 ),
                 "declaration": "requirement def RequirementCandidate",
             }
@@ -202,7 +202,7 @@ def _kernel_index(
                 "element_id": "kernel-need",
                 "source_file": (
                     "textual-notation-of-model/packages/methods/de4sdv/"
-                    "de4sdv_method_context.sysml"
+                    "de4sdv_requirements_kernel.sysml"
                 ),
                 "declaration": "requirement def StakeholderNeedCandidate",
             }
@@ -1068,7 +1068,7 @@ class TestImpactServiceBoundary:
                         "element_id": "kernel-requirement",
                         "source_file": (
                             "textual-notation-of-model/packages/methods/de4sdv/"
-                            "de4sdv_method_context.sysml"
+                            "de4sdv_requirements_kernel.sysml"
                         ),
                         "declaration": "requirement def RequirementCandidate",
                     },

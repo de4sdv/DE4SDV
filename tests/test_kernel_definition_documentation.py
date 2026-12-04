@@ -25,7 +25,9 @@ from model_contract_fixtures import admission_row, owned_definition_documentatio
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
-METHOD_CONTEXT = REPO_ROOT / KERNEL / "de4sdv_method_context.sysml"
+INCREMENT_GOVERNANCE = REPO_ROOT / KERNEL / "de4sdv_increment_governance.sysml"
+REQUIREMENTS_KERNEL = REPO_ROOT / KERNEL / "de4sdv_requirements_kernel.sysml"
+ASSURANCE_VOCABULARY = REPO_ROOT / KERNEL / "de4sdv_assurance_vocabulary.sysml"
 METHOD_PROCESS = REPO_ROOT / KERNEL / "de4sdv_method_process.sysml"
 PRODUCT_LINE = REPO_ROOT / KERNEL / "de4sdv_product_line.sysml"
 OPERATIONAL_CONTEXT = REPO_ROOT / KERNEL / "de4sdv_operational_context.sysml"
@@ -49,21 +51,23 @@ FROZEN_PROJECTION_ROWS = {
 # Definition families (identity -> model declaration)
 # ---------------------------------------------------------------------------
 
-#: Increment definitions in the method context.
+#: Increment definitions in the increment-governance package.
 INCREMENT_DEFINITIONS: dict[str, str] = {
-    "EngineeringIncrement": "part def EngineeringIncrement",
-    "FeatureIncrement": "part def FeatureIncrement",
-    "NeedsRequirementsIncrement": "part def NeedsRequirementsIncrement",
+    "EngineeringIncrement": "occurrence def EngineeringIncrement",
 }
 
-#: Increment framing definitions in the method context.
+#: Increment framing definitions in the increment-governance and requirements-kernel packages.
 FRAMING_DEFINITIONS: dict[str, str] = {
-    "IncrementEngineeringQuestion": "part def IncrementEngineeringQuestion",
-    "IncrementLifecycleDecision": "part def IncrementLifecycleDecision",
-    "SystemLayer": "part def SystemLayer",
+    "IncrementEngineeringQuestion": "item def IncrementEngineeringQuestion",
+    "IncrementLifecycleDecision": "item def IncrementLifecycleDecision",
+    "SystemLayer": "enum def SystemLayer",
     "ProblemStatement": "requirement def ProblemStatement",
-    "Assumption": "part def IncrementAssumption",
-    "Gap": "part def IncrementGap",
+    "Assumption": "item def IncrementAssumption",
+    "Gap": "item def IncrementGap",
+}
+FRAMING_FILES: dict[str, Path] = {
+    identity: (REQUIREMENTS_KERNEL if identity == "ProblemStatement" else INCREMENT_GOVERNANCE)
+    for identity in FRAMING_DEFINITIONS
 }
 
 #: The signal-mapping record's attribute surface. The phase-8 signal-mapping
@@ -95,22 +99,22 @@ CANDIDATE_DEFINITIONS = {
     "RegulatoryConstraint": "requirement def RegulatoryConstraintCandidate",
 }
 
-#: Bounded realization records in the method context.
+#: Bounded realization records in the increment-governance package.
 REALIZATION_RECORD_ROWS = ("MissingRealizationRecord", "BlockedRealizationBranchRecord")
 REALIZATION_RECORD_DEFINITIONS = {
-    "MissingRealizationRecord": "part def MissingRealizationRecord",
-    "BlockedRealizationBranchRecord": "part def BlockedRealizationBranchRecord",
+    "MissingRealizationRecord": "item def MissingRealizationRecord",
+    "BlockedRealizationBranchRecord": "item def BlockedRealizationBranchRecord",
 }
 REALIZATION_RECORD_USAGES = {
     "textual-notation-of-model/packages/features/middleware/middleware_variability_configuration.sysml": [
-        "part directVSIDLToROS2Realization : MissingRealizationRecord {",
+        "item directVSIDLToROS2Realization : MissingRealizationRecord {",
     ],
     "textual-notation-of-model/packages/features/aebs/aebs_physical_software_realization.sysml": [
-        "part def MissingPhysicalRealizationRecord :> MissingRealizationRecord;",
-        "part def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;",
+        "item def MissingPhysicalRealizationRecord :> MissingRealizationRecord;",
+        "item def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;",
     ],
     "textual-notation-of-model/packages/features/aebs/aebs_visualization_physical_software_realization.sysml": [
-        "part blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {",
+        "item blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {",
     ],
 }
 
@@ -138,12 +142,12 @@ PRODUCT_LINE_USAGES = {
 EXTERNAL_BOUNDARY_ROWS = ("ArchitectureDecisionRecord", "Baseline")
 EXTERNAL_BOUNDARY_DEFINITIONS = {
     "ArchitectureDecisionRecord": (
-        "part def ArchitectureDecisionRecord",
-        "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "item def ArchitectureDecisionRecord",
+        "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
     ),
     "Baseline": (
-        "part def DE4SDVEvidenceBaseline",
-        "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
+        "item def DE4SDVEvidenceBaseline",
+        "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
     ),
 }
 EXTERNAL_BOUNDARY_USAGES = {
@@ -151,12 +155,12 @@ EXTERNAL_BOUNDARY_USAGES = {
         "(Need, RegulatoryConstraint, ArchitectureDecisionRecord)",
     ],
     "textual-notation-of-model/packages/features/aebs/aebs_operational_context.sysml": [
-        "actor evidenceBaseline : DE4SDVEvidenceBaseline;",
-        "part de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;",
+        "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
+        "item de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;",
     ],
     "textual-notation-of-model/packages/features/aebs/aebs_visualization_operational_context.sysml": [
-        "actor evidenceBaseline : DE4SDVEvidenceBaseline;",
-        "part visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;",
+        "ref item evidenceBaseline : DE4SDVEvidenceBaseline;",
+        "item visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;",
     ],
 }
 
@@ -256,8 +260,13 @@ def _sync_module():
 
 
 @pytest.fixture(scope="module")
-def method_context_text() -> str:
-    return METHOD_CONTEXT.read_text()
+def increment_governance_text() -> str:
+    return INCREMENT_GOVERNANCE.read_text()
+
+
+@pytest.fixture(scope="module")
+def requirements_kernel_text() -> str:
+    return REQUIREMENTS_KERNEL.read_text()
 
 
 @pytest.fixture(scope="module")
@@ -294,21 +303,21 @@ def ontology() -> dict:
 #: family -> {identity: (model file, declaration)} whose owned documentation is checked.
 OWNED_DOCUMENTATION = {
     "increment": {
-        identity: (METHOD_CONTEXT, declaration)
+        identity: (INCREMENT_GOVERNANCE, declaration)
         for identity, declaration in INCREMENT_DEFINITIONS.items()
     },
     "framing": {
-        identity: (METHOD_CONTEXT, declaration)
+        identity: (FRAMING_FILES[identity], declaration)
         for identity, declaration in FRAMING_DEFINITIONS.items()
     },
     "signal-mapping": {
         "SignalMappingDisposition": (METHOD_PROCESS, "enum def SignalMappingDisposition"),
     },
     "need-and-requirement-candidates": {
-        identity: (METHOD_CONTEXT, CANDIDATE_DEFINITIONS[identity]) for identity in CANDIDATE_ROWS
+        identity: (REQUIREMENTS_KERNEL, CANDIDATE_DEFINITIONS[identity]) for identity in CANDIDATE_ROWS
     },
     "realization-records": {
-        identity: (METHOD_CONTEXT, REALIZATION_RECORD_DEFINITIONS[identity])
+        identity: (INCREMENT_GOVERNANCE, REALIZATION_RECORD_DEFINITIONS[identity])
         for identity in REALIZATION_RECORD_ROWS
     },
     "product-line": {
@@ -410,8 +419,9 @@ def test_admission_manifest_has_locators_not_copied_definition_oracles(family) -
     # This cleanup retired the unchanged copied-definition subject, not admission scope.
     for identity, declaration in ADMISSION_LOCATORS[family].items():
         row = admission_row(identity)
+        owner_file = FRAMING_FILES[identity] if family == "framing" else INCREMENT_GOVERNANCE
         assert row["declaration"] == {
-            "file": METHOD_CONTEXT.relative_to(REPO_ROOT).as_posix(),
+            "file": owner_file.relative_to(REPO_ROOT).as_posix(),
             "declaration": declaration,
         }, identity
         assert not {
@@ -470,9 +480,9 @@ def test_framing_definitions_keep_their_register_classification() -> None:
 
 def test_boundary_increment_lifecycle_decision_has_no_state_model() -> None:
     # The reviewed value-boundary wording only: the declaration stays a
-    # doc-only part definition and no enum/state machinery is introduced for it.
-    file_text = METHOD_CONTEXT.read_text(encoding="utf-8")
-    block = _block_to_first_close(file_text, "part def IncrementLifecycleDecision")
+    # doc-only item definition and no enum/state machinery is introduced for it.
+    file_text = INCREMENT_GOVERNANCE.read_text(encoding="utf-8")
+    block = _block_to_first_close(file_text, "item def IncrementLifecycleDecision")
     inner = [line for line in block[1:-1] if line.strip()]
     assert all(
         line.strip().startswith("doc /*") and line.strip().endswith("*/")
@@ -483,17 +493,19 @@ def test_boundary_increment_lifecycle_decision_has_no_state_model() -> None:
 
 
 def test_boundary_system_layer_leaves_adr_0004_framing_intact() -> None:
-    file_text = METHOD_CONTEXT.read_text(encoding="utf-8")
-    for specialization in (
-        "System1SDVProductLine",
-        "System2EngineeringAndAssuranceSystem",
-        "System3OpenSourceGovernanceEcosystem",
+    file_text = INCREMENT_GOVERNANCE.read_text(encoding="utf-8")
+    assert "enum def SystemLayer {" in file_text
+    for system_def, literal in (
+        ("System1SDVProductLine", "system1SDVProductLine"),
+        ("System2EngineeringAndAssuranceSystem", "system2EngineeringAndAssuranceSystem"),
+        ("System3OpenSourceGovernanceEcosystem", "system3OpenSourceGovernanceEcosystem"),
     ):
-        assert f"part def {specialization} :> SystemLayer" in file_text, specialization
+        assert f"part def {system_def} {{" in file_text, system_def
+        assert f"attribute layer : SystemLayer = SystemLayer::{literal};" in file_text, system_def
 
 
 def test_boundary_problem_statement_remains_a_requirement_definition() -> None:
-    file_text = METHOD_CONTEXT.read_text(encoding="utf-8")
+    file_text = REQUIREMENTS_KERNEL.read_text(encoding="utf-8")
     assert "requirement def ProblemStatement {" in file_text
     block = _block_to_first_close(file_text, "requirement def ProblemStatement")
     inner = [line for line in block[1:-1] if line.strip()]
@@ -510,10 +522,10 @@ GAP_DISPOSITION = "attribute disposition : LifecycleDisposition[0..1] {"
 
 
 def test_boundary_gap_stays_distinct_from_realization_records() -> None:
-    file_text = METHOD_CONTEXT.read_text(encoding="utf-8")
+    file_text = INCREMENT_GOVERNANCE.read_text(encoding="utf-8")
     for realization_class in ("MissingRealizationRecord", "BlockedRealizationBranchRecord"):
-        assert f"part def {realization_class}" in file_text, realization_class
-    block = _block_with_exact_header(file_text, "part def IncrementGap")
+        assert f"item def {realization_class}" in file_text, realization_class
+    block = _block_with_exact_header(file_text, "item def IncrementGap")
     inner = [line.strip() for line in block[1:-1] if line.strip()]
     assert [line for line in inner if not (line.startswith("doc /*") and line.endswith("*/"))] == [
         GAP_DISPOSITION, "}"]
@@ -521,13 +533,13 @@ def test_boundary_gap_stays_distinct_from_realization_records() -> None:
 
 
 def test_framing_definitions_are_doc_only() -> None:
-    # Documentation only: every framing declaration keeps a single doc
-    # statement and no other members. IncrementGap also holds its optional
-    # disposition (GAP_DISPOSITION, checked above).
-    file_text = METHOD_CONTEXT.read_text(encoding="utf-8")
+    # Documentation only: every doc-only framing declaration keeps a single doc
+    # statement and no other members. IncrementGap holds its optional
+    # disposition (checked above), and SystemLayer is an enum def of layer tags.
     for identity, declaration in FRAMING_DEFINITIONS.items():
-        if identity == "Gap":
+        if identity in ("Gap", "SystemLayer"):
             continue
+        file_text = FRAMING_FILES[identity].read_text(encoding="utf-8")
         block = _block_to_first_close(file_text, declaration)
         inner = [line for line in block[1:-1] if line.strip()]
         assert len(inner) == 1, identity
@@ -601,10 +613,10 @@ def test_signal_mapping_candidate_boundaries_hold() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_candidate_lineages_remain_distinct(method_context_text):
-    need_block = " ".join(_block_starting_with(method_context_text, CANDIDATE_DEFINITIONS["Need"]))
+def test_candidate_lineages_remain_distinct(requirements_kernel_text):
+    need_block = " ".join(_block_starting_with(requirements_kernel_text, CANDIDATE_DEFINITIONS["Need"]))
     requirement_block = " ".join(
-        _block_starting_with(method_context_text, CANDIDATE_DEFINITIONS["Requirement"]))
+        _block_starting_with(requirements_kernel_text, CANDIDATE_DEFINITIONS["Requirement"]))
     assert "requirement def StakeholderNeedCandidate :> RequirementsManagementAttributeBase {" in need_block
     assert (
         "requirement def RequirementCandidate :> SYSMODRequirementBase, RequirementsManagementAttributeBase {"
@@ -615,8 +627,8 @@ def test_candidate_lineages_remain_distinct(method_context_text):
     assert "StakeholderNeedCandidate" not in requirement_block.split("doc /*")[0]
 
 
-def test_requirement_seam_unchanged(method_context_text):
-    block = _block_starting_with(method_context_text, CANDIDATE_DEFINITIONS["Requirement"])
+def test_requirement_seam_unchanged(requirements_kernel_text):
+    block = _block_starting_with(requirements_kernel_text, CANDIDATE_DEFINITIONS["Requirement"])
     header = block[0]
     assert "SYSMODRequirementBase, RequirementsManagementAttributeBase" in header
     joined = _flat(" ".join(block))
@@ -625,9 +637,9 @@ def test_requirement_seam_unchanged(method_context_text):
     assert "DE4SDV candidate lifecycle semantics remain local." in joined
 
 
-def test_regulatory_no_compliance_boundary(method_context_text):
+def test_regulatory_no_compliance_boundary(requirements_kernel_text):
     block = _flat(" ".join(
-        _block_starting_with(method_context_text, CANDIDATE_DEFINITIONS["RegulatoryConstraint"])))
+        _block_starting_with(requirements_kernel_text, CANDIDATE_DEFINITIONS["RegulatoryConstraint"])))
     assert "with controlled source identity and no compliance claim" in block
     assert "Grounds the ontology RegulatoryConstraint class and R003 derivation targets." in block
     lowered = block.lower()
@@ -635,8 +647,8 @@ def test_regulatory_no_compliance_boundary(method_context_text):
         assert forbidden not in lowered
 
 
-def test_no_constrainedby_redesign(method_context_text):
-    assert "constrainedBy" not in method_context_text
+def test_no_constrainedby_redesign(requirements_kernel_text):
+    assert "constrainedBy" not in requirements_kernel_text
 
 
 def test_candidates_are_ungated_and_not_frozen_projection_rows(register_rows):
@@ -658,36 +670,36 @@ def test_candidates_are_ungated_and_not_frozen_projection_rows(register_rows):
 # ---------------------------------------------------------------------------
 
 
-def test_missing_record_distinct_from_gap(method_context_text):
+def test_missing_record_distinct_from_gap(increment_governance_text):
     block = " ".join(_block_starting_with(
-        method_context_text, REALIZATION_RECORD_DEFINITIONS["MissingRealizationRecord"]))
-    assert "part def MissingRealizationRecord {" in block
+        increment_governance_text, REALIZATION_RECORD_DEFINITIONS["MissingRealizationRecord"]))
+    assert "item def MissingRealizationRecord {" in block
     assert ":>" not in block.split("doc /*")[0]
     assert "IncrementGap" not in block
-    assert "part def IncrementGap {" in method_context_text
+    assert "item def IncrementGap {" in increment_governance_text
 
 
-def test_blocked_record_distinct_from_gap(method_context_text):
+def test_blocked_record_distinct_from_gap(increment_governance_text):
     block = " ".join(_block_starting_with(
-        method_context_text, REALIZATION_RECORD_DEFINITIONS["BlockedRealizationBranchRecord"]))
-    assert "part def BlockedRealizationBranchRecord {" in block
+        increment_governance_text, REALIZATION_RECORD_DEFINITIONS["BlockedRealizationBranchRecord"]))
+    assert "item def BlockedRealizationBranchRecord {" in block
     assert ":>" not in block.split("doc /*")[0]
     assert "IncrementGap" not in block
 
 
-def test_realization_records_distinct_from_one_another(method_context_text):
+def test_realization_records_distinct_from_one_another(increment_governance_text):
     for identity in REALIZATION_RECORD_ROWS:
-        block = " ".join(_block_starting_with(method_context_text, REALIZATION_RECORD_DEFINITIONS[identity]))
+        block = " ".join(_block_starting_with(increment_governance_text, REALIZATION_RECORD_DEFINITIONS[identity]))
         assert ":>" not in block.split("doc /*")[0], identity
     assert "MissingRealizationRecord" not in _block_starting_with(
-        method_context_text, REALIZATION_RECORD_DEFINITIONS["BlockedRealizationBranchRecord"])[0]
+        increment_governance_text, REALIZATION_RECORD_DEFINITIONS["BlockedRealizationBranchRecord"])[0]
     assert "BlockedRealizationBranchRecord" not in _block_starting_with(
-        method_context_text, REALIZATION_RECORD_DEFINITIONS["MissingRealizationRecord"])[0]
+        increment_governance_text, REALIZATION_RECORD_DEFINITIONS["MissingRealizationRecord"])[0]
 
 
-def test_no_realizedby_redesign_or_allocated_to_architecture(method_context_text):
-    assert "realizedBy" not in method_context_text
-    assert "allocatedToArchitecture" not in method_context_text
+def test_no_realizedby_redesign_or_allocated_to_architecture(increment_governance_text):
+    assert "realizedBy" not in increment_governance_text
+    assert "allocatedToArchitecture" not in increment_governance_text
 
 
 # ---------------------------------------------------------------------------
@@ -711,11 +723,11 @@ def test_product_line_classification_root_kept(product_line_text):
 def test_deferred_scope_distinct_from_native_variation(product_line_text):
     deferred = " ".join(_block_starting_with(product_line_text, "part def DeferredProductLineScope"))
     assert "DeferredProductLineVariation" not in deferred
-    assert "DeferredVariantChoice" not in deferred
-    # The native variation mechanism remains present and untouched.
-    assert "variation part def DeferredProductLineVariation {" in product_line_text
-    assert "variant part deferredChoice;" in product_line_text
-    assert "part def DeferredVariantChoice :> ProductLineVariantChoice {" in product_line_text
+    # Unused DeferredProductLineVariation was removed; native variation lives on concrete stack parts.
+    assert "variation part def DeferredProductLineVariation {" not in product_line_text
+    stack_text = (REPO_ROOT / "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml").read_text(encoding="utf-8")
+    assert "variation part vehicleApplication : VehicleApplicationLayer {" in stack_text
+    assert "variant part autoware : AutowareStack;" in stack_text
 
 
 def test_unrelated_product_line_rows_untouched(product_line_text):
@@ -757,7 +769,7 @@ def test_baseline_non_claim_boundary_kept():
     flat = _external_boundary_flat("Baseline")
     assert "referenced without implying accepted evidence" in flat
     # No rename: the declaration name stays DE4SDVEvidenceBaseline.
-    assert "part def DE4SDVEvidenceBaseline :> OperationalEntity {" in (
+    assert "item def DE4SDVEvidenceBaseline {" in (
         REPO_ROOT / EXTERNAL_BOUNDARY_DEFINITIONS["Baseline"][1]
     ).read_text()
 
@@ -768,11 +780,11 @@ def test_baseline_non_claim_boundary_kept():
 
 
 def test_scenario_definition_home_is_model_resident(ontology):
-    # The definition home is part def Scenario in the operational context; the
+    # The definition home is occurrence def Scenario in the operational context; the
     # ontology class maps to that declaration (no native mapping).
     kernel = ontology["classes"]["Scenario"]["kernel"]
     assert "native" not in kernel
-    assert kernel["declaration"] == "part def Scenario"
+    assert kernel["declaration"] == "occurrence def Scenario"
     assert kernel["file"] == (
         "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml"
     )
@@ -794,12 +806,12 @@ def test_sync_point1_binds_the_aeb_scenario_enums():
 
 def test_scenario_operational_context_pattern_anchored():
     text = OPERATIONAL_CONTEXT.read_text()
-    assert "part def OperationalEntity {" in text
-    assert "part def SubjectVehicle :> OperationalEntity {" in text
+    assert "part def OperationalEntity {" not in text
+    assert "part def SubjectVehicle {" in text
     # The scenario's definition home in the operational context.
-    assert "part def Scenario {" in text
+    assert "occurrence def Scenario {" in text
     # This cleanup retires the copied Scenario definition sentence; keep owned docs.
-    assert owned_definition_documentation(text, "part def Scenario").strip()
+    assert owned_definition_documentation(text, "occurrence def Scenario").strip()
 
 
 def test_product_line_characteristic_is_still_the_classification_root(product_line_text):
@@ -810,9 +822,6 @@ def test_product_line_characteristic_is_still_the_classification_root(product_li
         "part def CommonProductLineCapability :> ProductLineCharacteristic {",
         "part def ProductLineFeatureCandidate :> ProductLineCharacteristic {",
         "part def DeferredProductLineScope :> ProductLineCharacteristic {",
-        "part def ProductLineVariantChoice :> ProductLineCharacteristic {",
     ):
         assert branch in product_line_text, branch
-    # The native variation mechanism remains present and untouched.
-    assert "variation part def DeferredProductLineVariation {" in product_line_text
-    assert "variant part deferredChoice;" in product_line_text
+    assert "variation part def DeferredProductLineVariation {" not in product_line_text
