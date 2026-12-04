@@ -39,11 +39,9 @@ INTERFACE_README = BENCH / "score-interface" / "README.md"
 # P5: from the 16 launch_manager.log files of S1
 WARM_START = "2 passes, 678.3 to 706.8 ms"
 # P1: the stop run's drops after the stop instant, as both READMEs give them (bench README in the present tense)
-STOP_RUN_DROPS = ("drops 24 in its first 5 s and then 8 in a row right after the stop instant (sim 2870.36 to "
-                  "2871.06 s): the interface keeps receiving images and drops them, because the candidate that takes "
-                  "them is stopped.")
-FOURTEEN_RUNS = ("the 14 runs of SC-DRIVING-012 to SC-DRIVING-015 (6 of them judged runs; SC-DRIVING-014 and "
-                 "SC-DRIVING-015 have no judged-run term)")
+STOP_RUN_DROPS = ("drops 24 images in its first 5 s. It then drops 8 in a row right after the stop instant "
+                  "(sim 2870.36 to 2871.06 s). After the stop instant, the interface keeps receiving images and "
+                  "drops them because the candidate that takes them is stopped.")
 # P2: (SID, the bullet's opening, its exit code and step) of each session.json under phase10/sessions
 STANDING = [
     ("20261119T130414Z", "p10-3 run 2", "exit 0;"),
@@ -59,9 +57,9 @@ OTHERS = [
                                         "failed, C5 and C8 not run)."),
     ("20261119T174606Z", "p10-2 attempt 1", "`414fff5f`): exit 5 at the step `rec_run1`."),
     ("20261119T203947Z", "p10-2 attempt 2", "`39a964a2`): exit 5 at the step `app_restart_run1`."),
-    ("20261121T011350Z", "The `s1` rehearsal", "`f03e3af9`): exit 6 at the S-CORE host's start: the simulator host "
-                                               "started, the S-CORE host did not (no capacity in 8 rounds, then a "
-                                               "quota error on NVIDIA_L4_GPUS), and no step ran."),
+    ("20261121T011350Z", "The `s1` rehearsal", "`f03e3af9`): exit 6 at the S-CORE host's start. The simulator host "
+                                               "started, and the S-CORE host did not (no capacity in 8 rounds, then a "
+                                               "quota error on NVIDIA_L4_GPUS). No step ran."),
 ]
 
 
@@ -148,20 +146,23 @@ def test_p2_the_bench_readme_counts_the_sessions_that_started_bench_hosts() -> N
 def test_p1_the_bench_readme_scopes_the_drops_to_the_runs_they_hold_for() -> None:
     text = _flat(BENCH_README)
     assert "each run drops" not in text
-    assert f"(SID 20261121T014447Z, 2026-11-21, `508649ba`): {FOURTEEN_RUNS} and the stop run, exit 0." in text
-    assert ("VC-DRIVING-038, -040, -041, -043 and -044 are inconclusive, although the warm start of D-S1-1 ran in all "
-            f"16 runs, the steering calibration run among them ({WARM_START}): each of the 14 runs drops 23 or 24 "
-            "camera images in its first 5 s and 0 to 2 isolated images later, up to the run's end (its last tick). "
-            "The stop run " + STOP_RUN_DROPS) in text
+    assert ("(SID 20261121T014447Z, 2026-11-21, `508649ba`), exit 0: 14 runs of SC-DRIVING-012 to SC-DRIVING-015 "
+            "plus the stop run. Six of those 14 runs are judged runs; SC-DRIVING-014 and SC-DRIVING-015 have no "
+            "judged-run term.") in text
+    assert ("VC-DRIVING-038, -040, -041, -043, and -044 are inconclusive because of dropped camera images. The warm "
+            f"start of D-S1-1 ran in all 16 runs, including the steering calibration run ({WARM_START}). Even so, "
+            "each of the 14 runs drops 23 or 24 camera images in its first 5 s. Later, up to its last tick (run end), "
+            "each of those 14 runs drops 0 to 2 isolated images. The stop run " + STOP_RUN_DROPS) in text
 
 
 def test_p1_the_interface_readme_states_the_calibration_and_the_stop_run_apart() -> None:
     text = _flat(INTERFACE_README)
     assert "each run still dropped" not in text
-    assert (f"In S1 the warm start of patch 0005 ran in all 16 runs ({WARM_START}). Each of {FOURTEEN_RUNS} still "
-            "drops 23 or 24 camera images in its first 5 s and 0 to 2 isolated images later, up to the run's end "
-            "(its last tick). The steering calibration run drops 34 in its first 5 s and 4 later, up to its end. "
-            "The stop run " + STOP_RUN_DROPS) in text
+    assert (f"In S1 the warm start of patch 0005 ran in all 16 runs ({WARM_START}). S1 includes 14 runs of "
+            "SC-DRIVING-012 to SC-DRIVING-015; 6 are judged runs, and SC-DRIVING-014 and SC-DRIVING-015 have no "
+            "judged-run term. Each of those 14 runs still drops 23 or 24 camera images in its first 5 s. Later, up to "
+            "its last tick (run end), each drops 0 to 2 isolated images. The steering calibration run drops 34 in its "
+            "first 5 s and 4 later, up to its end. The stop run " + STOP_RUN_DROPS) in text
 
 
 def test_p5_every_bench_markdown_file_gives_the_warm_start_s1_logged() -> None:
@@ -189,6 +190,6 @@ def test_c1_no_readme_counts_ten_runs_that_meet_their_entry_conditions() -> None
     for path in markdown:
         assert "10 of them meet their entry conditions" not in _flat(path), path
     evaluators = _flat(bench / "case-evaluators" / "README.md")
-    assert ("Of the 14 runs, 6 are judged runs: four runs of SC-DRIVING-012 and SC-DRIVING-013 miss their entry "
-            "conditions (`012_20_r2`, `013_30_r2`, `013_60_r1`, `013_60_r2`), and SC-DRIVING-014 and SC-DRIVING-015 "
+    assert ("Of the 14 runs, 6 are judged runs. Four runs of SC-DRIVING-012 and SC-DRIVING-013 miss their entry "
+            "conditions (`012_20_r2`, `013_30_r2`, `013_60_r1`, `013_60_r2`). SC-DRIVING-014 and SC-DRIVING-015 "
             "have no judged-run term.") in evaluators
