@@ -19,7 +19,8 @@
 
 package DE4SDV_AEBSVisualizationNeedsRequirements {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
@@ -352,7 +353,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
    * them. Planning only: no execution, result, fitness-for-use verdict or
    * acceptance. Production driver-HMI and human-factors validation stay out
    * of scope. */
-  part liveVisualizationOnAAOSValidationPlan : ValidationPlanningScenario {
+  occurrence liveVisualizationOnAAOSValidationPlan : ValidationPlanningScenario {
     doc /* SC-AEBS-010-07, N-AEBS-009: planned stakeholder review. While the
          * instrumented member runs the healthy-monitoring and
          * warning-intervention-release scenarios, can systems engineers and
@@ -364,7 +365,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   dependency liveVisualizationOnAAOSValidationFromHealthyMonitoring from liveVisualizationOnAAOSValidationPlan to scenarioHealthyMonitoring;
   dependency liveVisualizationOnAAOSValidationFromWarningInterventionRelease from liveVisualizationOnAAOSValidationPlan to scenarioWarningInterventionRelease;
 
-  part preservedSourceProvenanceValidationPlan : ValidationPlanningScenario {
+  occurrence preservedSourceProvenanceValidationPlan : ValidationPlanningScenario {
     doc /* SC-AEBS-010-08, N-AEBS-010: planned stakeholder review. In the
          * healthy-monitoring and warning-intervention-release scenarios, can
          * systems engineers and verification engineers attribute each
@@ -378,7 +379,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   dependency preservedSourceProvenanceValidationFromHealthyMonitoring from preservedSourceProvenanceValidationPlan to scenarioHealthyMonitoring;
   dependency preservedSourceProvenanceValidationFromWarningInterventionRelease from preservedSourceProvenanceValidationPlan to scenarioWarningInterventionRelease;
 
-  part failClosedDegradationValidationPlan : ValidationPlanningScenario {
+  occurrence failClosedDegradationValidationPlan : ValidationPlanningScenario {
     doc /* SC-AEBS-010-09, N-AEBS-011: planned stakeholder review. Across the
          * stale-source, unavailable-source, invalid-envelope, and restoration
          * scenarios, can systems engineers and maintainers recognize from the
@@ -392,7 +393,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   dependency failClosedDegradationValidationFromInvalidEnvelope from failClosedDegradationValidationPlan to scenarioInvalidEnvelope;
   dependency failClosedDegradationValidationFromRestoration from failClosedDegradationValidationPlan to scenarioRestoration;
 
-  part correlatableEvidenceValidationPlan : ValidationPlanningScenario {
+  occurrence correlatableEvidenceValidationPlan : ValidationPlanningScenario {
     doc /* SC-AEBS-010-10, N-AEBS-012: planned stakeholder review. After a
          * warning-intervention-release run, can verification engineers trace
          * each displayed state to its observed source event, in source order,
@@ -402,7 +403,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
   connection correlatableEvidenceValidationPlanning : ValidationPlanningAssociation connect needCorrelatableEvidence to correlatableEvidenceValidationPlan;
   dependency correlatableEvidenceValidationFromWarningInterventionRelease from correlatableEvidenceValidationPlan to scenarioWarningInterventionRelease;
 
-  part nonInterferenceValidationPlan : ValidationPlanningScenario {
+  occurrence nonInterferenceValidationPlan : ValidationPlanningScenario {
     doc /* SC-AEBS-010-11, N-AEBS-013: planned stakeholder review. In the
          * warning-intervention-release scenario, can systems engineers and
          * verification engineers confirm that the visualization neither
@@ -418,14 +419,14 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
    * (DE4SDV_AEBSVisualizationFraming) is the single increment identity. */
 
 
-  part gapAaosTargetUnproven : IncrementGap {
+  item gapAaosTargetUnproven : IncrementGap {
     doc /*
      * GAP-AEBS-010-004: A display-capable AAOS SDV target with a working
      * application surface is required by REQ-AEBS-S2-010 but is not yet
      * proven at a pinned revision; realization selection stays deferred.
      */
   }
-  part gapFreshnessParametersOpen : IncrementGap {
+  item gapFreshnessParametersOpen : IncrementGap {
     doc /*
      * GAP-AEBS-010-005: The bounded timeout, consecutive-valid-frame count,
      * and restoration indication duration referenced by REQ-AEBS-S2-006 and

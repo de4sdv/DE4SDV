@@ -20,7 +20,7 @@
  */
 
 package DE4SDV_ClosedLoopDrivingNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -94,7 +94,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-001, a planned stakeholder review that
          * verification engineers and open-source reviewers carry out for the
          * occupants. While the driving system runs the closed-loop scenario
@@ -112,7 +112,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from checkpointAuthorityValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-006'> scoreCommandPathValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-006'> scoreCommandPathValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-002, a planned stakeholder review. While the
          * closed-loop scenario runs (SC-DRIVING-001), can system architects,
          * software developers and maintainers confirm that every plan and
@@ -126,7 +126,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from scoreCommandPathValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-007'> liveStateValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-007'> liveStateValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-003, a planned stakeholder review. While the
          * observation scenario runs (SC-DRIVING-002), can verification
          * engineers and open-source reviewers confirm that each plan, vehicle
@@ -141,7 +141,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from liveStateValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::showLiveStateOnAAOS;
 
-  part <'SC-DRIVING-008'> aaosIndependenceValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-008'> aaosIndependenceValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-004, a planned stakeholder review. While AAOS
          * SDV, its application or the path to it is down or late
          * (SC-DRIVING-004), can verification engineers and open-source
@@ -155,7 +155,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from aaosIndependenceValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::continueWithoutAAOS;
 
-  part <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-005, a planned stakeholder review. In the
          * degraded input or plan scenario (SC-DRIVING-003), can safety
          * experts and system architects confirm for each injected case
@@ -170,7 +170,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from degradedResponseValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::respondToDegradedInputOrPlan;
 
-  part <'SC-DRIVING-010'> timeDomainValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-010'> timeDomainValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-006, a planned stakeholder review. While the
          * closed-loop scenario runs (SC-DRIVING-001), can verification
          * engineers and systems engineers measure the age of the inputs at
@@ -185,7 +185,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from timeDomainValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-011'> rerunValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-011'> rerunValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-007, a planned stakeholder review. After a
          * bounded closed-loop run, can verification engineers, maintainers
          * and open-source reviewers rerun it from the checkpoint and the
@@ -724,7 +724,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     expose degradedResponseValidationPlan;
     expose timeDomainValidationPlan;
     expose rerunValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

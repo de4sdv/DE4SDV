@@ -308,7 +308,7 @@ class IncrementEvaluation:
             if me.POPULATION_POLICY_VIOLATION in unit.reason_codes:
                 remedy = self._population_remedy(gate, unit)
             elif me.SCOPE_RESOLUTION_ERROR in unit.reason_codes:  # an ambiguous increment identity
-                remedy = Remedy(f"keep one part usage with the declared short name {self.increment_id}"
+                remedy = Remedy(f"keep one occurrence usage with the declared short name {self.increment_id}"
                                 f" ({'; '.join(unit.diagnostics)})")
             else:
                 remedy = self._remedy(gate, _element_subject(first, self.view))

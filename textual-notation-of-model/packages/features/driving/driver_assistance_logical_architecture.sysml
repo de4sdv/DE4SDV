@@ -35,7 +35,7 @@
  */
 package DE4SDV_DriverAssistanceLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::DriverAssistanceFunctionalBoundary;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::DriverAssistanceFunctionalFlow;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::driverAssistanceFunctionalFlow;
@@ -79,7 +79,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   /* ──────────── The four logical elements of the driver-assistance system ──────────── */
 
-  part def CandidateIdentityRecorder :> LogicalAllocationElement {
+  part def CandidateIdentityRecorder {
     doc /*
      * Carries the identification of the candidate: before the first driving
      * command of each run, it records the candidate identity, as the terms of
@@ -92,7 +92,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
     port candidateRecordOut : CandidateIdentityRecordOutbound;
   }
 
-  part def VehicleAheadAssessor :> LogicalAllocationElement {
+  part def VehicleAheadAssessor {
     doc /*
      * Carries the assessment of the vehicle ahead: from each front-camera
      * image and the speed of the vehicle, it perceives the lane and the
@@ -109,7 +109,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
     port assessmentOut : VehicleAheadAssessmentOutbound;
   }
 
-  part def CollisionWarningRequester :> LogicalAllocationElement {
+  part def CollisionWarningRequester {
     doc /*
      * Carries the request of the collision warning: it starts the warning
      * request at the boundary of the system when the assessment shows an
@@ -125,7 +125,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
     port warningStateOut : WarningRequestStateOutbound;
   }
 
-  part def DrivingCommander :> LogicalAllocationElement {
+  part def DrivingCommander {
     doc /*
      * Carries the commanding of the vehicle: it gives the driving command,
      * the steering and the acceleration, from the assessment and the speed of
@@ -146,7 +146,7 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   /* ──────────── The driver-assistance system one level inside its boundary ──────────── */
 
-  part def DriverAssistanceLogicalSystem :> DriverAssistanceFunctionalBoundary {
+  #LogicalArchitecture part def DriverAssistanceLogicalSystem :> DriverAssistanceFunctionalBoundary {
     doc /*
      * The candidate driver-assistance system of phase 2, one level inside the
      * functional boundary of phase 6: the same system, now with its four

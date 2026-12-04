@@ -133,11 +133,11 @@
  */
 package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::AndroidHLOS;
   private import DE4SDV_SDVPlatformStack::AndroidSDVMiddleware;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
@@ -324,7 +324,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   /* ───────────── The software elements: four, for three logical elements ───────────── */
 
-  part def DisplayIdentityRecordingService :> PhysicalAllocationElement {
+  part def DisplayIdentityRecordingService {
     doc /*
      * Carries the identity recorder of phase 7, beside the software of the
      * scene drawing app and of the renderer and inside neither VM: a DE4SDV
@@ -351,7 +351,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part def SceneDrawingApplication :> PhysicalAllocationElement {
+  part def SceneDrawingApplication {
     doc /*
      * Carries the scene drawer of phase 7: a DE4SDV Android app in the IVI VM,
      * a build item, named here, not claimed. It subscribes to the topic of the
@@ -376,7 +376,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     port iviPlaneOut : DisplayPlaneOut;
   }
 
-  part def HighAvailabilityRenderer :> PhysicalAllocationElement {
+  part def HighAvailabilityRenderer {
     doc /*
      * Carries the presenter of phase 7, together with the composition of the
      * display: the high availability renderer of Android SDV's display safety
@@ -412,7 +412,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     port chimeOut : CollisionWarningChimeOut;
   }
 
-  part def DisplayPlaneComposition :> PhysicalAllocationElement {
+  part def DisplayPlaneComposition {
     doc /*
      * Carries the presenter of phase 7, together with the high availability
      * renderer: the composition of the one display on the central computer,
@@ -588,7 +588,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     bind displayFrameOut = planeComposition.displayFrameOut;
   }
 
-  part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
+  #PhysicalSoftwareRealization part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
     doc /*
      * The physical realization of the HMI display in the vehicle: the central
      * computer and its three VMs. Inside the display are the identity
@@ -985,7 +985,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   /* ───────────── The gaps of the realization ───────────── */
 
-  part <'GAP-HMI-001'> gapHmiRendererJudgesSceneCurrency : IncrementGap {
+  item <'GAP-HMI-001'> gapHmiRendererJudgesSceneCurrency : IncrementGap {
     doc /*
      * The renderer has to judge the scene as drawn by the term current: from
      * the time of the scene in the newest heartbeat, against the newest time
@@ -999,7 +999,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
+  item <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
     doc /*
      * On the bench the simulator stands in for the ECU that measures the
      * vehicle speed and for the vehicle network that carries it to the central
@@ -1008,7 +1008,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : IncrementGap {
+  item <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : IncrementGap {
     doc /*
      * REQ-HMI-001 reads a frame on the display against the scene within the
      * tolerance of a drawn position that phase 8 states with the drawing. The
@@ -1019,7 +1019,7 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      */
   }
 
-  part <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
+  item <'GAP-HMI-006'> gapHmiRendererSpeedUnitImperial : IncrementGap {
     doc /*
      * REQ-HMI-003 asks the display to show the vehicle speed to the whole
      * km/h, and MAP-HMI-VEHICLE-SPEED types Vehicle.Speed in km/h. At the

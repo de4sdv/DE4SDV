@@ -160,10 +160,10 @@ relationship UUIDs and provenance URIs of the form
 
 A tool that takes an identifier accepts an element UUID, a declared short name
 (`INC-AEBS-010`), a unique bare name, or a qualified name. For example,
-`DE4SDV_MethodContext::EngineeringIncrement` is the qualified-name form that
-`phase_contract` and the Method Check print. A qualified name is computed from
-the model's ownership (the package, then each owning element). It is matched
-segment by segment and never falls back to a bare name. A name that matches no
+`DE4SDV_IncrementGovernance::EngineeringIncrement` is the qualified-name form
+that `phase_contract` and the Method Check print. A qualified name is computed
+from the model's ownership (the package, then each owning element). It is
+matched segment by segment and never falls back to a bare name. A name that matches no
 element is refused with the revision searched. A name that matches several is
 refused with the candidates. A bare name can match several elements
 (`Stakeholder` does); use the qualified name then.
@@ -173,11 +173,11 @@ a short name, an alias, an inherited feature, or an import. However, a qualified
 name that takes such a path is refused. That refusal gives the canonical
 qualified name to use instead. For example,
 `DE4SDV_IncrementWorkflow::IncrementCharter::increment` is refused because
-`IncrementCharter` inherits `increment`; the refusal names
+`IncrementCharter` inherits `increment`. The refusal names
 `DE4SDV_IncrementWorkflow::IncrementTraceObligations::increment`, where it is
-declared. When the name reaches several elements, it is ambiguous there, and the
+declared. When the name reaches several elements, it is ambiguous there. The
 refusal lists every canonical name:
-`DE4SDV_MethodContext::RequirementCandidate::priority` names both
+`DE4SDV_RequirementsKernel::RequirementCandidate::priority` names both
 `RequirementsManagement::NeedsRequirementsAttributes::priority` and
 `SYSMOD::ExtendedConcern::priority`. The refusal explanation follows one import
 level (the imported namespace's own members, not what it imports) and

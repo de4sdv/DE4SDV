@@ -34,7 +34,7 @@ from sysml_shapes import braced_body, strip_comments
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
 PRODUCT_LINE = KERNEL + "de4sdv_product_line.sysml"
-METHOD_CONTEXT = KERNEL + "de4sdv_method_context.sysml"
+INCREMENT_GOVERNANCE = KERNEL + "de4sdv_increment_governance.sysml"
 WORKFLOW = KERNEL + "de4sdv_increment_workflow.sysml"
 PROJECTION = "de4sdv/semantic/contract-data/kernel-vocabulary-projection.json"
 ADMISSION = "de4sdv/semantic/contract-data/kernel-vocabulary-admission.yaml"
@@ -42,8 +42,8 @@ ADMISSION = "de4sdv/semantic/contract-data/kernel-vocabulary-admission.yaml"
 #: classes of the owner decisions, each a method-admitted class bound like the kernel.
 CLASSES = {
     "ConfiguredProduct": (PRODUCT_LINE, "part def ProductLineConfiguredProduct", "ple-no-configurator-authority"),
-    "IncrementBaselineDecision": (METHOD_CONTEXT, "part def IncrementBaselineDecision", "none"),
-    "LifecycleDisposition": (METHOD_CONTEXT, "enum def LifecycleDisposition", "none"),
+    "IncrementBaselineDecision": (INCREMENT_GOVERNANCE, "item def IncrementBaselineDecision", "none"),
+    "LifecycleDisposition": (INCREMENT_GOVERNANCE, "enum def LifecycleDisposition", "none"),
 }
 DISPOSITIONS = ["accepted", "deferred", "invalidated"]
 
@@ -159,13 +159,13 @@ def test_the_member_product_is_a_product_variant_not_a_configured_product():
 
 
 def test_the_baseline_decision_specializes_the_lifecycle_decision_with_one_disposition():
-    code = strip_comments(_text(METHOD_CONTEXT))
-    assert re.search(r"\bpart\s+def\s+IncrementBaselineDecision\s*:>\s*IncrementLifecycleDecision\s*\{", code)
-    assert _members(METHOD_CONTEXT, "part def IncrementBaselineDecision") == [
+    code = strip_comments(_text(INCREMENT_GOVERNANCE))
+    assert re.search(r"\bitem\s+def\s+IncrementBaselineDecision\s*:>\s*IncrementLifecycleDecision\s*\{", code)
+    assert _members(INCREMENT_GOVERNANCE, "item def IncrementBaselineDecision") == [
         "attribute disposition : LifecycleDisposition"]
     # The framing decision stays doc-only: phase 0 keeps its type.
-    assert _members(METHOD_CONTEXT, "part def IncrementLifecycleDecision") == []
-    doc = _first_doc(METHOD_CONTEXT, "part def IncrementBaselineDecision")
+    assert _members(INCREMENT_GOVERNANCE, "item def IncrementLifecycleDecision") == []
+    doc = _first_doc(INCREMENT_GOVERNANCE, "item def IncrementBaselineDecision")
     for clause in ("The lifecycle decision of phase 11",
                    "It is not the framing decision of phase 0",
                    "Its disposition states the decision",
@@ -176,16 +176,16 @@ def test_the_baseline_decision_specializes_the_lifecycle_decision_with_one_dispo
 
 
 def test_the_disposition_enumeration_has_the_three_literals_of_the_owner_decision():
-    body = strip_comments(braced_body(_text(METHOD_CONTEXT), "enum def LifecycleDisposition"))
+    body = strip_comments(braced_body(_text(INCREMENT_GOVERNANCE), "enum def LifecycleDisposition"))
     assert re.findall(r"^\s{4}(\w+)\s*\{", body, re.M) == DISPOSITIONS
-    doc = _first_doc(METHOD_CONTEXT, "enum def LifecycleDisposition")
+    doc = _first_doc(INCREMENT_GOVERNANCE, "enum def LifecycleDisposition")
     assert "(accepted, deferred, or invalidated)" in doc
     assert "It is no evidence status, no verdict and no acceptance record" in doc
 
 
 def test_the_gap_carries_an_optional_disposition_of_the_same_enumeration():
     """A gap is recorded in any phase; the baseline decision of phase 11 gives it its disposition."""
-    assert _members(METHOD_CONTEXT, "part def IncrementGap") == [
+    assert _members(INCREMENT_GOVERNANCE, "item def IncrementGap") == [
         "attribute disposition : LifecycleDisposition[0..1]"]
 
 
@@ -242,11 +242,11 @@ PARAMETERS = {
         ("out", "part", "variationPoints", "[0..*]", ""),
         ("out", "part", "configuredProducts", "[1..*]", "ProductLineConfiguredProduct")],
     "DecideBaseline": [
-        ("in", "part", "charter", "", "IncrementCharter"),
+        ("in", "item", "charter", "", "IncrementCharter"),
         ("in", "concern", "concerns", "[0..*]", ""),
         ("out", "view", "publishedViews", "[1..*]", ""),
-        ("out", "part", "baselineDecision", "", "IncrementBaselineDecision"),
-        ("out", "part", "openGaps", "[0..*]", "IncrementGap")],
+        ("out", "item", "baselineDecision", "", "IncrementBaselineDecision"),
+        ("out", "item", "openGaps", "[0..*]", "IncrementGap")],
 }
 #: Step -> the parameters its checks are about: the typed outputs, and for the baseline the published views
 #: (moved from the retired publication step), the charter (the advisory visibility check) and the concerns

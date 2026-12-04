@@ -47,6 +47,8 @@ REPRESENTATION_CLASSES = {
     "part": "part-definition",
     "requirement": "requirement-definition",
     "item": "item-definition",
+    "occurrence": "occurrence-definition",
+    "constraint": "constraint-definition",
     "allocation": "allocation-definition",
     "enum": "enumeration-definition",
 }
@@ -54,6 +56,8 @@ API_METACLASSES = {
     "part": "PartDefinition",
     "requirement": "RequirementDefinition",
     "item": "ItemDefinition",
+    "occurrence": "OccurrenceDefinition",
+    "constraint": "ConstraintDefinition",
     "allocation": "AllocationDefinition",
     "enum": "EnumerationDefinition",
 }

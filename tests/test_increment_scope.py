@@ -119,11 +119,11 @@ def test_unknown_identifier_resolves_to_no_increment() -> None:
 def test_two_increments_with_one_identifier_are_ambiguous() -> None:
     scenario = increment_scenario()
     builder = scenario.builder
-    builder.usage("PartUsage", "duplicateIncrement", scenario.framing, [scenario.definition],
+    builder.usage("OccurrenceUsage", "duplicateIncrement", scenario.framing, [scenario.definition],
                   short=scenario.increment_id)
     scope = resolve_increment(_view(scenario), scenario.increment_id)
     assert scope.usage_id is None
-    assert any("ambiguous" in d and "2 part usages" in d for d in scope.diagnostics)
+    assert any("ambiguous" in d and "2 occurrence usages" in d for d in scope.diagnostics)
 
 
 def test_charter_count_other_than_one_leaves_phases_and_scope_unresolved() -> None:

@@ -28,7 +28,6 @@
  */
 
 package DE4SDV_HmiDisplayOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;

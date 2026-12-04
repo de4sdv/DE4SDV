@@ -38,27 +38,30 @@ EXPECTED_FROZEN_RECORD_RELATIONSHIPS = (
     "hasRelevantArchitecture",
 )
 # Small invented construction inputs, not snapshots of governed model files.
-SUCCESSOR_SOURCE = '''package DE4SDV_TraceVocabulary {
+SUCCESSOR_SCHEMA_SOURCE = '''package DE4SDV_TraceVocabulary {
   connection def SyntheticLink {
     end source : SyntheticEndpoints::Origin;
     end target : SyntheticEndpoints::Destination;
   }
-  part version : TraceVocabularyVersionRecord {
+}
+'''
+SUCCESSOR_RECORDS_SOURCE = '''package DE4SDV_TraceContractData {
+  item version : TraceVocabularyVersionRecord {
     attribute :>> version = "synthetic.successor/v1";
     attribute :>> supersedes = "synthetic prior contract";
   }
-  part link : TraceRelationRecord {
+  item link : TraceRelationRecord {
     attribute :>> predicate = "linksTo";
     attribute :>> carrier = "SyntheticLink";
-    attribute :>> mechanism = "typed-connection";
-    attribute :>> strength = "trace-only";
+    attribute :>> mechanism = TraceRelationMechanism::typedConnection;
+    attribute :>> strength = TraceRelationStrength::validationPlanning;
     attribute :>> sourceClass = "Origin";
     attribute :>> targetClass = "Destination";
-    attribute :>> sourceUsage = "origin";
-    attribute :>> targetUsage = "destination";
+    attribute :>> sourceUsage = TraceEndpointUsageKind::PartUsage;
+    attribute :>> targetUsage = TraceEndpointUsageKind::ItemUsage;
     attribute :>> inverse = "linkedFrom";
   }
-  part retired : RetiredRelationRecord {
+  item retired : RetiredRelationRecord {
     attribute :>> predicate = "oldLink";
     attribute :>> reason = "retired; use linksTo";
   }
@@ -68,13 +71,14 @@ EXPECTED_SUCCESSOR = {
     "schema": "synthetic.successor/v1",
     "supersedes": "synthetic prior contract",
     "classes": CLASS_PINS,
+    "anchors": {},
     "carriers": {"linksTo": {"file": successor.MODEL,
                               "declaration": "connection def SyntheticLink"}},
     "relations": {"linksTo": [{
         "predicate": "linksTo", "carrier": "SyntheticLink",
-        "mechanism": "typed-connection", "strength": "trace-only",
+        "mechanism": "typed-connection", "strength": "validation-planning",
         "sourceClass": "Origin", "targetClass": "Destination",
-        "sourceUsage": "origin", "targetUsage": "destination",
+        "sourceUsage": "PartUsage", "targetUsage": "ItemUsage",
         "inverse": "linkedFrom",
     }]},
     "retired": {"oldLink": "retired; use linksTo"},
@@ -89,7 +93,8 @@ def _write(root: Path, relative: str, text: str) -> None:
 
 @pytest.fixture
 def synthetic_successor_root(tmp_path):
-    _write(tmp_path, successor.MODEL, SUCCESSOR_SOURCE)
+    _write(tmp_path, successor.MODEL, SUCCESSOR_SCHEMA_SOURCE)
+    _write(tmp_path, successor.RECORDS_MODEL, SUCCESSOR_RECORDS_SOURCE)
     _write(tmp_path, PIN_FILE,
            "package SyntheticEndpoints {\n  part def Origin {}\n"
            "  part def Destination {}\n}\n")
@@ -118,10 +123,10 @@ def _write_trace_contract(root):
 def test_successor_refuses_unsupported_direct_owned_attributes(synthetic_successor_root, field):
     root = synthetic_successor_root
     assert mc.trace_contract_payload(_generate(root)) == EXPECTED_SUCCESSOR
-    marker = "part link : TraceRelationRecord {"
-    assert SUCCESSOR_SOURCE.count(marker) == 1
-    changed = SUCCESSOR_SOURCE.replace(marker, marker + "\n    " + field)
-    _write(root, successor.MODEL, changed)
+    marker = "item link : TraceRelationRecord {"
+    assert SUCCESSOR_RECORDS_SOURCE.count(marker) == 1
+    changed = SUCCESSOR_RECORDS_SOURCE.replace(marker, marker + "\n    " + field)
+    _write(root, successor.RECORDS_MODEL, changed)
     with pytest.raises(ValueError, match="unsupported record field"):
         _generate(root)
 
@@ -133,16 +138,16 @@ def test_successor_refuses_unsupported_direct_owned_attributes(synthetic_success
 ])
 def test_successor_field_inventory_ignores_nonowned_or_commented_attributes(synthetic_successor_root, noise):
     root = synthetic_successor_root
-    marker = "part link : TraceRelationRecord {"
-    _write(root, successor.MODEL, SUCCESSOR_SOURCE.replace(marker, marker + "\n    " + noise))
+    marker = "item link : TraceRelationRecord {"
+    _write(root, successor.RECORDS_MODEL, SUCCESSOR_RECORDS_SOURCE.replace(marker, marker + "\n    " + noise))
     assert mc.trace_contract_payload(_generate(root)) == EXPECTED_SUCCESSOR
 
 
 def test_successor_field_inventory_keeps_attribute_words_inside_literal_values(synthetic_successor_root):
     root = synthetic_successor_root
     reason = 'retired; use linksTo; attribute unknownSemanticRule : String = "policy";'
-    changed = SUCCESSOR_SOURCE.replace('"retired; use linksTo"', json.dumps(reason))
-    _write(root, successor.MODEL, changed)
+    changed = SUCCESSOR_RECORDS_SOURCE.replace('"retired; use linksTo"', json.dumps(reason))
+    _write(root, successor.RECORDS_MODEL, changed)
     observed = mc.trace_contract_payload(_generate(root))
     expected = {**EXPECTED_SUCCESSOR, "retired": {"oldLink": reason}}
     assert observed == expected
@@ -151,7 +156,7 @@ def test_successor_field_inventory_keeps_attribute_words_inside_literal_values(s
 def test_successor_id_ignores_runtime_python_bytes(synthetic_successor_root):
     root = synthetic_successor_root
     before = _generate(root)
-    semantic_keys = {"schema", "supersedes", "classes", "carriers", "relations", "retired"}
+    semantic_keys = {"schema", "supersedes", "classes", "anchors", "carriers", "relations", "retired"}
     assert {key: before[key] for key in semantic_keys} == EXPECTED_SUCCESSOR
     expected_id = "sha256:" + hashlib.sha256(json.dumps(
         EXPECTED_SUCCESSOR, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -350,10 +355,13 @@ def test_authority_id_covers_successor_endpoint_usage(synthetic_layers_root):
     root = synthetic_layers_root
     before = mc.build_model_contract(root)
     first_successor = mc.load_trace_contract(root)
-    source = (root / successor.MODEL).read_text()
-    changed = source.replace('sourceUsage = "origin"', 'sourceUsage = "otherOrigin"')
+    source = (root / successor.RECORDS_MODEL).read_text()
+    changed = source.replace(
+        "sourceUsage = TraceEndpointUsageKind::PartUsage",
+        "sourceUsage = TraceEndpointUsageKind::ActionUsage",
+    )
     assert changed != source
-    _write(root, successor.MODEL, changed)
+    _write(root, successor.RECORDS_MODEL, changed)
     _write_trace_contract(root)
     after = mc.build_model_contract(root)
     second_successor = mc.load_trace_contract(root)
@@ -422,9 +430,9 @@ def test_incidental_changes_preserve_both_identities_and_cache_key(synthetic_lay
 @pytest.mark.parametrize("old,new", [
     ('version = "synthetic.successor/v1"', 'version = "synthetic.successor/v2"'),
     ('supersedes = "synthetic prior contract"', 'supersedes = "different prior contract"'),
-    ('targetUsage = "destination"', 'targetUsage = "otherDestination"'),
-    ('strength = "trace-only"', 'strength = "native"'),
-    ('mechanism = "typed-connection"', 'mechanism = "native-allocation"'),
+    ("targetUsage = TraceEndpointUsageKind::ItemUsage", "targetUsage = TraceEndpointUsageKind::OccurrenceUsage"),
+    ("strength = TraceRelationStrength::validationPlanning", "strength = TraceRelationStrength::sourceProvenance"),
+    ("mechanism = TraceRelationMechanism::typedConnection", "mechanism = TraceRelationMechanism::nativeAllocation"),
     ("SyntheticLink", "RenamedLink"),
     ('reason = "retired; use linksTo"', 'reason = "never serve the retired name"'),
 ])
@@ -434,10 +442,14 @@ def test_successor_semantic_changes_alter_both_ids(synthetic_layers_root, old, n
     root = synthetic_layers_root
     before = mc.build_model_contract(root)
     first_successor = mc.load_trace_contract(root)
-    source = (root / successor.MODEL).read_text()
-    changed = source.replace(old, new)
-    assert changed != source
-    _write(root, successor.MODEL, changed)
+    changed_any = False
+    for target_file in (successor.MODEL, successor.RECORDS_MODEL):
+        source = (root / target_file).read_text()
+        changed = source.replace(old, new)
+        if changed != source:
+            _write(root, target_file, changed)
+            changed_any = True
+    assert changed_any
     _write_trace_contract(root)
     after = mc.build_model_contract(root)
     second_successor = mc.load_trace_contract(root)

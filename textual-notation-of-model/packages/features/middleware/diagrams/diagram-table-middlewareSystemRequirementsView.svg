@@ -128,7 +128,6 @@
   <rect x="352" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="364" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="364" dy="0">MiddlewareSafetyPathIsolationRequirement,</tspan>
-    <tspan x="364" dy="20">SafetyConstraintRequirementCandidate,</tspan>
     <tspan x="364" dy="20">RequirementCandidate,</tspan>
     <tspan x="364" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="364" dy="20">RequirementsManagementAttributeBase</tspan>
@@ -171,7 +170,6 @@
   <rect x="352" y="1054" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="364" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="364" dy="0">MiddlewareServiceAuthenticationRequirement,</tspan>
-    <tspan x="364" dy="20">SecurityConstraintRequirementCandidate,</tspan>
     <tspan x="364" dy="20">RequirementCandidate,</tspan>
     <tspan x="364" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="364" dy="20">RequirementsManagementAttributeBase</tspan>
@@ -191,7 +189,6 @@
   <rect x="352" y="1174" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="364" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="364" dy="0">MiddlewareBoundaryTraceabilityRequirement,</tspan>
-    <tspan x="364" dy="20">TraceabilityConstraintRequirementCandidate,</tspan>
     <tspan x="364" dy="20">RequirementCandidate,</tspan>
     <tspan x="364" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="364" dy="20">RequirementsManagementAttributeBase</tspan>

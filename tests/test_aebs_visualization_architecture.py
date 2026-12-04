@@ -145,7 +145,7 @@ def test_all_six_preflight_gates_modeled() -> None:
 
 def test_kill_gate_forbids_fallbacks() -> None:
     phys = _read(PHYS)
-    assert "part realizationKillGate : IncrementLifecycleDecision" in phys
+    assert "item realizationKillGate : IncrementLifecycleDecision" in phys
     for forbidden in ("host webpage", "screenshot mock", "unreviewed upstream fork"):
         assert forbidden in phys
 

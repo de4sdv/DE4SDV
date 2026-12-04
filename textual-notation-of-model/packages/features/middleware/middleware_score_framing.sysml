@@ -24,7 +24,8 @@
  */
 
 package DE4SDV_MiddlewareSCOREFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -32,9 +33,9 @@ package DE4SDV_MiddlewareSCOREFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def SCOREMiddlewareIntegrationIncrement :> EngineeringIncrement;
+  occurrence def SCOREMiddlewareIntegrationIncrement :> EngineeringIncrement;
 
-  part <'INC-MW-011'> scoreMiddlewareIntegrationIncrement : SCOREMiddlewareIntegrationIncrement {
+  occurrence <'INC-MW-011'> scoreMiddlewareIntegrationIncrement : SCOREMiddlewareIntegrationIncrement {
     doc /*
      * INC-MW-011: middleware integration on Eclipse S-CORE, in a member
      * product with two execution domains under a hypervisor: Autoware,
@@ -70,7 +71,7 @@ package DE4SDV_MiddlewareSCOREFraming {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  part scoreMiddlewareEngineeringQuestion : IncrementEngineeringQuestion {
+  item scoreMiddlewareEngineeringQuestion : IncrementEngineeringQuestion {
     doc /*
      * Can Eclipse S-CORE, pinned at v0.9.0, realize DE4SDV's middleware
      * integration layer (the six logical components of MiddlewareSystem) on
@@ -83,7 +84,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      */
   }
 
-  part scoreMiddlewareLifecycleDecision : IncrementLifecycleDecision {
+  item scoreMiddlewareLifecycleDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether Eclipse S-CORE is a viable realization of the middleware
      * feature for the two-domain member product (Autoware on S-CORE on a
@@ -96,12 +97,12 @@ package DE4SDV_MiddlewareSCOREFraming {
      */
   }
 
-  part scoreMiddlewareScope : IncrementScope {
+  item scoreMiddlewareScope : IncrementScope {
     doc /* The scope of INC-MW-011: the engineering question and the charter set its realization, member-product and platform scope; the nested parts are the two signal paths later slices trace to; the OutOfScopeItem parts of this package bound it. */
-    part referenceVehicleSpeedPathInScope : InScopeItem {
+    item referenceVehicleSpeedPathInScope : InScopeItem {
       doc /* The reference vehicle-speed path (VSS Vehicle.Speed) over S-CORE communication into the same Autoware consumer, like for like with the AAOS SDV realization of INC-MW-008 over the same reference signal, with evidence comparable with the retained evidence of INC-MW-010. */
     }
-    part hmiPathInScope : InScopeItem {
+    item hmiPathInScope : InScopeItem {
       doc /*
        * The one-way cross-domain HMI path from S-CORE on the Linux host into
        * the AAOS SDV guest, as a product interface of the member product. It
@@ -141,7 +142,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      */
   }
 
-  part scoreMiddlewareCharter : IncrementCharter {
+  item scoreMiddlewareCharter : IncrementCharter {
     doc /*
      * Charter declaration of the increment; traces are the native
      * relationships of this package. The applicable phases cover framing,
@@ -165,7 +166,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      * as their subject, the problem statement keeps the increment.
      */
     attribute :>> applicablePhases = (MethodPhase::phase0_incrementFraming, MethodPhase::phase1_concernFraming, MethodPhase::phase2_operationalContext, MethodPhase::phase3_capabilityClassification, MethodPhase::phase4_needs, MethodPhase::phase5_requirements, MethodPhase::phase6_functionalArchitecture, MethodPhase::phase7_logicalArchitecture, MethodPhase::phase8_physicalRealization, MethodPhase::phase9_variabilityConfiguration, MethodPhase::phase10_vvEvidence, MethodPhase::phase11_baseline);
-    ref part :>> increment = DE4SDV_MiddlewareSCOREFraming::scoreMiddlewareIntegrationIncrement;
+    ref occurrence :>> increment = DE4SDV_MiddlewareSCOREFraming::scoreMiddlewareIntegrationIncrement;
     ref part :>> systemOfInterest = DE4SDV_MiddlewareSCOREFraming::scoreMiddlewareIntegrationLayer;
     attribute :>> owner = "DE4SDV maintainers";
     attribute :>> expectedArtifacts = ("DE4SDV_MiddlewareSCOREFraming", "DE4SDV_MiddlewareSCOREOperationalContext", "DE4SDV_MiddlewareSCOREFeatureClassification", "DE4SDV_MiddlewareSCORENeedsRequirements", "DE4SDV_MiddlewareSCOREFunctionalArchitecture", "DE4SDV_MiddlewareSCORELogicalArchitecture", "DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization", "DE4SDV_MiddlewareSCOREVariabilityConfiguration", "DE4SDV_MiddlewareSCOREVerificationEvidence");
@@ -183,7 +184,7 @@ package DE4SDV_MiddlewareSCOREFraming {
   dependency scoreLayerOnAutowareToSCOREAdapter
     from scoreMiddlewareIntegrationLayer to DE4SDV_SDVPlatformStack::AutowareToSCOREAdapter;
 
-  part complianceClaimOutOfScope : OutOfScopeItem {
+  item complianceClaimOutOfScope : OutOfScopeItem {
     doc /*
      * ISO 26262, ISO 21434, UN R152, UN R155 and UN R156 conformance or
      * compliance claims. The safety and security process of the S-CORE
@@ -191,19 +192,19 @@ package DE4SDV_MiddlewareSCOREFraming {
      * AAOS SDV guest is not claimed as the AEBS driver warning.
      */
   }
-  part qnxAndHardwareTargetsOutOfScope : OutOfScopeItem {
+  item qnxAndHardwareTargetsOutOfScope : OutOfScopeItem {
     doc /* QNX and hardware targets; the proof runs on Linux x86_64. */
   }
-  part scoreSourceVendoringOutOfScope : OutOfScopeItem {
+  item scoreSourceVendoringOutOfScope : OutOfScopeItem {
     doc /* Copying (vendoring) S-CORE code into DE4SDV. */
   }
-  part otherStackVariantsOutOfScope : OutOfScopeItem {
+  item otherStackVariantsOutOfScope : OutOfScopeItem {
     doc /* The Apollo, Openpilot and AUTOSAR Adaptive variants of the platform stack. */
   }
-  part closedMiddlewareBaselineOutOfScope : OutOfScopeItem {
+  item closedMiddlewareBaselineOutOfScope : OutOfScopeItem {
     doc /* Reopening the closed INC-MW-010 baseline or extending its retained evidence. */
   }
-  part scoreUpstreamEngagementOutOfScope : OutOfScopeItem {
+  item scoreUpstreamEngagementOutOfScope : OutOfScopeItem {
     doc /*
      * Engagement with the Eclipse S-CORE project beyond defect reports, and
      * endorsement by it; the increment claims neither. With the owner's
@@ -213,7 +214,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      */
   }
 
-  part asmSCOREBaselinePinned : IncrementAssumption {
+  item asmSCOREBaselinePinned : IncrementAssumption {
     doc /*
      * ASM-MW-021: Eclipse S-CORE v0.9.0 is the pinned baseline:
      * eclipse-score/reference_integration tag v0.9.0, commit
@@ -246,14 +247,14 @@ package DE4SDV_MiddlewareSCOREFraming {
      * GAP-MW-036 records the deviation and the trigger to revisit it.
      */
   }
-  part asmAutowareApplicationUnchanged : IncrementAssumption {
+  item asmAutowareApplicationUnchanged : IncrementAssumption {
     doc /*
      * ASM-MW-022: The Autoware application is unchanged; only the adapter
      * binds to S-CORE. The adapter is a common capability of the product
      * line, not a feature.
      */
   }
-  part asmMiddlewareBaselineHolds : IncrementAssumption {
+  item asmMiddlewareBaselineHolds : IncrementAssumption {
     doc /*
      * ASM-MW-023: The concerns, operational context and story, capability
      * classification, needs, requirements, and functional and logical
@@ -261,7 +262,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      * unless phases 1 to 7 of this increment show otherwise.
      */
   }
-  part asmVisualizationApplicationReusedAsHMI : IncrementAssumption {
+  item asmVisualizationApplicationReusedAsHMI : IncrementAssumption {
     doc /*
      * ASM-MW-024: The HMI application of the member product is the AAOS SDV
      * visualization application of INC-AEBS-010, reused unchanged in the
@@ -271,14 +272,14 @@ package DE4SDV_MiddlewareSCOREFraming {
      * warning.
      */
   }
-  part asmBoundedBenchDemonstration : IncrementAssumption {
+  item asmBoundedBenchDemonstration : IncrementAssumption {
     doc /*
      * ASM-MW-025: The runnable proof is a bounded bench demonstration, not a
      * product, fleet or on-road claim. The bench observes the signal path and
      * the HMI read-only and retains the evidence.
      */
   }
-  part asmLinuxHostUbuntuThenAutoSD : IncrementAssumption {
+  item asmLinuxHostUbuntuThenAutoSD : IncrementAssumption {
     doc /*
      * ASM-MW-026: The Linux host of the first runnable proof is Ubuntu
      * x86_64, where the linux-x86_64 configuration of S-CORE v0.9.0 and
@@ -287,7 +288,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      * upstream, and Autoware would run in an Ubuntu container on it.
      */
   }
-  part asmKVMHypervisorWithAAOSSDVGuest : IncrementAssumption {
+  item asmKVMHypervisorWithAAOSSDVGuest : IncrementAssumption {
     doc /*
      * ASM-MW-027: The hypervisor is KVM on the Linux host, with the AAOS SDV
      * guest, as in the AAOS-integrated reference member (middleware
@@ -300,7 +301,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      * isolates the VMs of the informational HMI guest from the host.
      */
   }
-  part asmEmergencyCommandPathStaysOnLinuxHost : IncrementAssumption {
+  item asmEmergencyCommandPathStaysOnLinuxHost : IncrementAssumption {
     doc /*
      * ASM-MW-028: The AEBS emergency intervention command path stays inside
      * the Linux host, within the Autoware-based AEBS stack: it is not carried
@@ -316,7 +317,7 @@ package DE4SDV_MiddlewareSCOREFraming {
      */
   }
 
-  part gapHMITransportUnselected : IncrementGap {
+  item gapHMITransportUnselected : IncrementGap {
     doc /*
      * GAP-MW-031: The transport that carries the AEBS signals from S-CORE on
      * the Linux host across the domain boundary, through the hypervisor,
@@ -394,7 +395,7 @@ package DE4SDV_MiddlewareSCOREFraming {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  part scoreMiddlewareBaselineDecision011 : IncrementBaselineDecision {
+  item scoreMiddlewareBaselineDecision011 : IncrementBaselineDecision {
     doc /*
      * BL-MW-011-P12. The baseline of INC-MW-011 accepts the demonstrated
      * S-CORE path: the Autoware-based AEBS stack on the Linux host, its

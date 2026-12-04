@@ -17,7 +17,7 @@
  */
 
 package DE4SDV_MiddlewarePhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -27,13 +27,13 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   private import DE4SDV_AAOSSDVMiddlewareBoundary::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import DE4SDV_ROS2Types::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import COVESA_VSS::**;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
 
-  part incMW008 : FeatureIncrement {
+  occurrence incMW008 : EngineeringIncrement {
     doc /* INC-MW-008: middleware integration physical/software realization. */
   }
 
@@ -232,32 +232,32 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
      */
   }
 
-  part def SignalAccessClient :> PhysicalAllocationElement {
+  part def SignalAccessClient {
     doc /* Candidate generic physical/software client for vehicle signal access through the selected adapter and platform boundary. Concrete signal slices specialize the adapter endpoint and retain their own mapping records. */
     port vehicleSignal : VehicleSignalAccessPort;
   }
 
-  part def DiagnosticAccessClient :> PhysicalAllocationElement {
+  part def DiagnosticAccessClient {
     doc /* Candidate physical/software client for diagnostic access through the selected adapter and platform boundary. */
     port diagnostics : DiagnosticAccessPort;
   }
 
-  part def LifecycleClient :> PhysicalAllocationElement {
+  part def LifecycleClient {
     doc /* Candidate physical/software client for lifecycle coordination. */
     port lifecycle : LifecycleCoordinationPort;
   }
 
-  part def HealthClient :> PhysicalAllocationElement {
+  part def HealthClient {
     doc /* Candidate physical/software client for health status observation and forwarding. */
     port health : HealthStatusPort;
   }
 
-  part def UpdateClient :> PhysicalAllocationElement {
+  part def UpdateClient {
     doc /* Candidate physical/software client for update coordination. */
     port update : UpdateCoordinationPort;
   }
 
-  part def ServiceDiscoveryClient :> PhysicalAllocationElement {
+  part def ServiceDiscoveryClient {
     doc /* Candidate physical/software client for service discovery and authorization boundary handling. */
     port discovery : ServiceDiscoveryPort;
   }
@@ -311,7 +311,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     port velocityReportIn : VelocityReportSubscription;
   }
 
-  part def MiddlewarePhysicalSoftwareBoundary {
+  #PhysicalSoftwareRealization part def MiddlewarePhysicalSoftwareBoundary {
     doc /*
      * Candidate physical/software integration boundary for an Autoware-to-AAOS
      * SDV configuration. The AAOS model is a boundary reference; no internal
@@ -409,7 +409,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
 
   dependency aaosBuildRuntimeEnablingSystemTrace
     from aaosBuildRuntimeEnvironmentCandidate
-    to DE4SDV_ExecutionEnvironments::EngineeringComputeNode;
+    to DE4SDV_ExecutionEnvironments::AOSPAAOSBuildRuntimeHost;
 
   /*
    * Bounded Vehicle.Speed campaign communication/deployment slice.

@@ -118,7 +118,7 @@ def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     assert re.search(r"\bpackage\s+DE4SDV_DriverAssistanceFraming\s*\{", framing)
     for gap in ("gapCandidateAdmission", "gapDriverHmiInProductLine", "gapNoSeparateEmergencyFunction"):
-        assert re.search(rf"\bpart\s+{gap}\s*:\s*IncrementGap\b", framing), gap
+        assert re.search(rf"\bitem\s+{gap}\s*:\s*IncrementGap\b", framing), gap
 
 
 def test_no_dependency_points_to_an_element_the_model_does_not_hold():
@@ -215,7 +215,7 @@ def test_a_view_frames_the_classification_concern_and_exposes_only_the_candidate
 
 def test_the_charter_names_the_classification_package():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part driverAssistanceCharter : IncrementCharter")
+                          "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \
         "the charter's expected artifacts must name the package that now holds phase 3 content"

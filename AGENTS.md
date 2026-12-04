@@ -81,9 +81,11 @@ these gates to make a change pass:
 - **Mapping direction** — `scripts/check_model_sync.py` sync point 5
   (`[ONTOLOGY-KERNEL]` errors). Every class of the model-built kernel contract
   has one well-formed mapping. Every file mapping resolves in its kernel file.
-- **R003 groundings** — sync point 6 reads them from
-  `constraint ontologyRuleR003` in `de4sdv_ontology_validation_rules.sysml`;
-  keep their text format exact.
+- **R003 groundings and validation rules** — sync point 6 reads R003 groundings
+  from the model-built kernel contract. `de4sdv_ontology_validation_rules.sysml`
+  holds `OntologyValidationRule` item records for `DE4SDV-ONT-R001` through
+  `DE4SDV-ONT-R010`; `scripts/check_ontology_validation_rules.py` checks every
+  cited rule identifier and every named workflow check identifier.
 
 When a change touches the method kernel:
 

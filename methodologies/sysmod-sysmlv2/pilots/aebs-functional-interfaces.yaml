@@ -2,7 +2,7 @@ schema: de4sdv.functional-interfaces.v0
 id: INC-AEBS-005
 name: AEBS functional interface refinement
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-004
 owner: DE4SDV maintainers
 

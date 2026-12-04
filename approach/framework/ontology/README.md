@@ -52,7 +52,7 @@ delete at closure, no generated YAML copy). There is one semantic authority:
 | Class and relationship mappings (identity → kernel declaration, native construct or external artifact; domain/range; mechanics) | the generated projection/profile pairs in `de4sdv/semantic/contract-data/`, plus the frozen records in `de4sdv/semantic/contract-data/frozen-records/` |
 | The runtime kernel contract built from them | `KernelContract.from_layers` (`de4sdv/semantic/model_contract.py`) |
 | Kernel declarations that are deliberately not projected vocabulary, each with a reason | `de4sdv/semantic/contract-data/kernel-internal-declarations.yaml` |
-| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (one model home per rule) |
+| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (`OntologyValidationRule` item records binding rule ID, statement, and enforcement; checked by `scripts/check_ontology_validation_rules.py`) |
 | Kernel accounting gate | `de4sdv/semantic/model_projection_coverage.py` |
 
 The vocabulary stays intentionally lightweight: no OWL/OML/openCAESAR
@@ -120,7 +120,7 @@ onto `FeatureConfiguration`. So the kernel imports no PLEML package: the
 relationship is a DE4SDV derived fact over the product-model projection that
 the configuration generates. The baseline decision of phase 11 maps to
 `IncrementBaselineDecision`, a specialization of `IncrementLifecycleDecision`
-in `DE4SDV_MethodContext`. The enumeration `LifecycleDisposition` (`accepted`,
+in `DE4SDV_IncrementGovernance`. The enumeration `LifecycleDisposition` (`accepted`,
 `deferred`, `invalidated`) types its disposition and the optional disposition
 of an `IncrementGap`. The typing identifies a baseline decision, never a name.
 No check reads the baseline register, and a disposition is no acceptance

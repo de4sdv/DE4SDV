@@ -394,7 +394,7 @@
   <text x="907" y="532" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">modelRevision : ScalarValues::String</tspan></text>
   <text x="907" y="544" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">scoreReferenceIntegrationCommit : ScalarValues::String</tspan></text>
   <text x="907" y="556" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">scoreSOMEIPGatewayCommit : ScalarValues::String</tspan></text>
-  <text x="697.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="697.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="697.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">&lt;GAP-MW-044&gt; gapSCOREVerificationEnvironmentOpen : IncrementGap</tspan></text>
   <text x="697.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="523" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The System 2 test environment of the phase-10 runs has no model element</tspan></text>

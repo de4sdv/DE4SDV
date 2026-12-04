@@ -118,12 +118,12 @@
  * anything.
  */
 package DE4SDV_EEArchitecturePhysicalEERealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
-  private import DE4SDV_ExecutionEnvironments::VehicleComputeNode;
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
+  private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_EEArchitectureFraming::gapEEActuationEnd;
   private import DE4SDV_EEArchitectureFraming::gapEEStackAndNetworkBoundary;
@@ -311,7 +311,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The nodes that carry the logical elements ─── */
 
-  part def EECentralComputerNetworkSide :> PhysicalAllocationElement {
+  part def EECentralComputerNetworkSide {
     doc /*
      * Carries the identity recorder and the command carrier of phase 7: the
      * network side of the central computer, the element of the vehicle
@@ -345,7 +345,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeDirectLinkIdentityIn : EENodeIdentityFrameIn;
   }
 
-  part def EEActuationZoneController :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationZoneController :> ComputeNode {
     doc /*
      * Carries the command carrier of phase 7 on the route through a zone
      * controller: the zone controller of the actuation ECU's zone, a gateway
@@ -372,7 +372,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     port eeBackboneIdentityOut : EENodeIdentityPacketOut;
   }
 
-  part def EEActuationECU :> PhysicalAllocationElement, VehicleComputeNode {
+  part def EEActuationECU :> ComputeNode {
     doc /*
      * Carries the actuation end of phase 7: the actuation ECU on the CAN FD
      * bus of its zone and at the end of the direct link, the last element
@@ -406,7 +406,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The central computer and the other zone controller ─── */
 
-  part def EECentralComputer :> VehicleComputeNode {
+  part def EECentralComputer :> ComputeNode {
     doc /*
      * The central computer of the vehicle, declared here as a node of the
      * vehicle network. Its typing as a vehicle compute node of the execution
@@ -435,7 +435,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     bind eeDirectLinkIdentityIn = eeNetworkSide.eeDirectLinkIdentityIn;
   }
 
-  part def EEOtherZoneController :> VehicleComputeNode {
+  part def EEOtherZoneController :> ComputeNode {
     doc /*
      * The zone controller of the other zone: a gateway between the Ethernet
      * backbone and the CAN FD bus of its zone, as the topology of REQ-EE-001
@@ -545,7 +545,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The vehicle network ─── */
 
-  part def EEVehicleNetworkPhysicalSystem {
+  #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {
     doc /*
      * The physical realization of the vehicle network in the vehicle: the
      * central computer with its network side, the Ethernet backbone, the two
@@ -577,7 +577,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     part eeOtherZoneCANFDBus : EEOtherZoneCANFDBus;
     part eeDirectCANFDLink : EEDirectCANFDLink;
     part eeActuationECU : EEActuationECU;
-    part eeActuatedVehicle : EEActuatedVehicle;
+    ref part eeActuatedVehicle : EEActuatedVehicle;
 
     // The route through a zone controller.
     connection eeBackbonePacketFromCentralComputer
@@ -999,7 +999,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   /* ─── The gaps of the realization ─── */
 
-  part gapEECentralComputerHandover : IncrementGap {
+  item gapEECentralComputerHandover : IncrementGap {
     doc /*
      * The realization of the HMI display,
      * DE4SDV_HmiDisplayPhysicalSoftwareRealization, declares the central
@@ -1020,7 +1020,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part gapEEConfigurationNamedByRole : IncrementGap {
+  item gapEEConfigurationNamedByRole : IncrementGap {
     doc /*
      * REQ-EE-010 reads the network identity over the files of the
      * configuration that phase 8 names. This realization names them by role
@@ -1042,7 +1042,7 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
-  part gapEENodeSoftwareOpen : IncrementGap {
+  item gapEENodeSoftwareOpen : IncrementGap {
     doc /*
      * This realization places the logical elements on the nodes and the
      * command and startup identity frames on the links; it places no

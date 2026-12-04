@@ -111,6 +111,8 @@ Each record's own Status section is authoritative.
   product](0026-hmi-display-in-every-member-product.md)
 - [ADR 0027: Bind varying elements to features in the feature
   models](0027-bind-varying-elements-in-the-feature-models.md)
+- [ADR 0028: Slim the method kernel to normative structural
+  discovery](0028-slim-method-kernel-to-normative-structural-discovery.md)
 
 ## Template
 

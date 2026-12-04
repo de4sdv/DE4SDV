@@ -30,7 +30,8 @@ from de4sdv.sysml_api.repository import element_id, reference_ids
 from .increment_scope import ModelView
 from .kernel_binding_index import KernelBindingIndex
 from .query import SemanticQueryService
-from .relation_checks import (MethodSideInput, allocation_ends, allocation_hops, allocation_pairs,
+from .relation_checks import (LOGICAL_ARCHITECTURE_ANCHOR, PHYSICAL_REALIZATION_ANCHOR,
+                              MethodSideInput, allocation_ends, allocation_hops, allocation_pairs,
                               connection_ends)
 from .traversal import SemanticTraversal, TraversalHop
 from .model_edges import (is_subsumption_hop, is_typing_hop,
@@ -41,6 +42,31 @@ from .relationships import build_relationship_graph, is_family
 
 #: What an allocatedTo or planning hop never claims.
 CLAIM_BOUNDARY = "no satisfaction, execution, result, fulfillment, deployment or compliance"
+
+_STRUCTURAL_ROOT_ANCHORS = {
+    "LogicalElement": LOGICAL_ARCHITECTURE_ANCHOR,
+    "PhysicalElement": PHYSICAL_REALIZATION_ANCHOR,
+}
+
+
+def _allocation_endpoint_root(view: ModelView, class_name: str) -> str:
+    if class_name in _STRUCTURAL_ROOT_ANCHORS:
+        return view.kernel_element(_STRUCTURAL_ROOT_ANCHORS[class_name])
+    if class_name == "Function":
+        return "SysML::ActionUsage"
+    return view.kernel_element(class_name)
+
+
+def _allocation_endpoint_lineage(view: ModelView, element_id_str: str, class_name: str) -> str:
+    if class_name in _STRUCTURAL_ROOT_ANCHORS:
+        return "structural-anchor"
+    if class_name == "Function":
+        return "structural-action"
+    return view.grounding(element_id_str, class_name) or "structural-anchor"
+
+
+def _end_pair_carrier(row: Mapping[str, Any]) -> str:
+    return str(row.get("carrier") or f"{row['sourceClass']}->{row['targetClass']}")
 
 
 def unreadable_ends(view: ModelView, connector: str, ends: tuple[str, ...], problem: str, *,
@@ -315,21 +341,24 @@ class SuccessorTraversal(SemanticTraversal):
     def _governed_meanings(self, relationship, left, right, resolver_for):
         """Canonical predicates this exact object carries under the profile.
 
-        Endpoint lineage, usage kinds and carrier lineage are classified across
-        the whole governed profile, so a multiply typed carrier cannot acquire
-        one meaning per predicate invocation. An alternative whose identity
-        cannot be resolved is not counted as a second meaning; the queried
-        predicate still fails closed on its own bindings.
+        A typed-connection carrier grounds in every governed carrier definition
+        that types it, even when those relations expect different endpoint usage
+        kinds (e.g. OccurrenceUsage vs ItemUsage), so a multiply typed carrier
+        cannot acquire one meaning per predicate invocation. An alternative
+        whose identity cannot be resolved is not counted as a second meaning;
+        the queried predicate still fails closed on its own bindings.
         """
         meanings = set()
         for name, profile_rows in self.contract.profile["relations"].items():
             for row in profile_rows:
                 try:
+                    if row["mechanism"] == "typed-connection":
+                        if not self._endpoint_grounding(relationship, resolver_for(name)):
+                            continue
+                        meanings.add(name)
+                        break
                     if (left.get("@type") != row["sourceUsage"]
                             or right.get("@type") != row["targetUsage"]):
-                        continue
-                    if (row["mechanism"] == "typed-connection"
-                            and not self._endpoint_grounding(relationship, resolver_for(name))):
                         continue
                     if not self._endpoint_grounding(left, resolver_for(row["sourceClass"])):
                         continue
@@ -470,14 +499,15 @@ class SuccessorTraversal(SemanticTraversal):
                     if len(pairs) != 1:
                         raise IdentityNotFoundError("overlapping endpoint identity routing")
                     row = pairs[0]
+                    src_cls, tgt_cls = str(row["sourceClass"]), str(row["targetClass"])
                     result.append(TraversalHop(predicate, "allocation", row["strength"],
                         right if inverse else left, left if inverse else right, rel,
-                        dict(source_lineage=view.grounding(sources[0], str(row["sourceClass"])),
-                             target_lineage=view.grounding(targets[0], str(row["targetClass"])),
-                             source_root=view.kernel_element(str(row["sourceClass"])),
-                             target_root=view.kernel_element(str(row["targetClass"])),
+                        dict(source_lineage=_allocation_endpoint_lineage(view, sources[0], src_cls),
+                             target_lineage=_allocation_endpoint_lineage(view, targets[0], tgt_cls),
+                             source_root=_allocation_endpoint_root(view, src_cls),
+                             target_root=_allocation_endpoint_root(view, tgt_cls),
                              native_source=sources[0], native_target=targets[0], context_id=context,
-                             carrier=row["carrier"], canonical_predicate=canonical,
+                             carrier=_end_pair_carrier(row), canonical_predicate=canonical,
                              claim_boundary=CLAIM_BOUNDARY)))
                     continue
                 if len(self._governed_meanings(rel, left, right, resolver_for)) > 1:
@@ -640,8 +670,14 @@ def route_successor_bindings(contract, binding):
     """
     from dataclasses import replace
     from types import SimpleNamespace
+    from de4sdv.semantic.kernel_contract import declaration_identity
+
     original = KernelBindingIndex.from_binding(binding)
-    pins = {**contract["classes"], **contract["carriers"]}
+    anchor_pins = {
+        declaration_identity(pin["declaration"])[0]: pin
+        for pin in (contract.get("anchors") or {}).values()
+    }
+    pins = {**contract["classes"], **contract["carriers"], **anchor_pins}
     routed = [b for b in binding.kernel_bindings if b.ontology_class not in pins]
     routes = []
     for name, pin in pins.items():

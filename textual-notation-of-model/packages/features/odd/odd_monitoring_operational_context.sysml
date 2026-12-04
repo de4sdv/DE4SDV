@@ -18,7 +18,6 @@
  */
 
 package DE4SDV_ODDMonitoringOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -42,7 +41,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      */
   }
 
-  part def EnvironmentalConditionSource :> OperationalEntity {
+  part def EnvironmentalConditionSource {
     doc /*
      * External System 1 operational role supplying roadway class, authorized
      * zone status, precipitation, visibility range and ambient illumination
@@ -53,7 +52,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      */
   }
 
-  part def ODDStatusPresentation :> OperationalEntity {
+  part def ODDStatusPresentation {
     doc /*
      * Presentation role inside the AAOS SDV guest that informs the driver of
      * ODD availability, inhibition reason and exit cause. It stays distinct
@@ -63,7 +62,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      */
   }
 
-  part def ProtectedAEBSPath :> OperationalEntity {
+  part def ProtectedAEBSPath {
     doc /*
      * Independent protected emergency braking application and emergency
      * command path sitting outside the ODD monitor boundary. The ODD monitor
@@ -74,7 +73,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
 
   /* Declarative highway ODD specification and runtime COD anchor (kernel types). */
 
-  part def HighwayCorridorODD :> OperationalDesignDomain {
+  item def HighwayCorridorODD :> OperationalDesignDomain {
     doc /*
      * Restrictive highway Operational Design Domain (ODD) specification for
      * the INC-DRIVING-002 candidate in INC-ODD-001. Each bound covers one
@@ -83,7 +82,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
      * deadlines and recovery hysteresis rules wait for phase 5
      * (gapODDNumericBoundsAndDeadlinesOpen).
      */
-    part roadwayClassBound : ODDAttributeConstraint {
+    item roadwayClassBound : ODDAttributeConstraint {
       doc /*
        * Scenery roadway class bound: divided multi-lane motorway or highway
        * corridor with no junctions or off-ramps. Observability: external
@@ -92,7 +91,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * exit on corridor departure.
        */
     }
-    part laneMarkingBound : ODDAttributeConstraint {
+    item laneMarkingBound : ODDAttributeConstraint {
       doc /*
        * Scenery lane-marking bound: clear lane markings present on the active
        * lane. Observability: onboard vehicle perception stream. Exit strategy:
@@ -100,7 +99,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * disappear.
        */
     }
-    part authorizedZoneBound : ODDAttributeConstraint {
+    item authorizedZoneBound : ODDAttributeConstraint {
       doc /*
        * Scenery spatial-zone bound: vehicle operates inside the geofenced
        * authorized highway corridor. Observability: localization and map-zone
@@ -109,7 +108,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * zone.
        */
     }
-    part precipitationBound : ODDAttributeConstraint {
+    item precipitationBound : ODDAttributeConstraint {
       doc /*
        * Environmental precipitation bound: dry or light fair-weather
        * conditions without heavy rain, snow or sleet. Observability: external
@@ -118,7 +117,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * precipitation exceeds fair-weather bounds.
        */
     }
-    part visibilityBound : ODDAttributeConstraint {
+    item visibilityBound : ODDAttributeConstraint {
       doc /*
        * Environmental visibility bound: clear forward visibility range along
        * the highway corridor. Concrete range threshold waits for phase 5
@@ -128,7 +127,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * visibility.
        */
     }
-    part illuminationBound : ODDAttributeConstraint {
+    item illuminationBound : ODDAttributeConstraint {
       doc /*
        * Environmental illumination bound: daylight conditions without night or
        * severe low-sun glare. Observability: external illumination condition
@@ -137,7 +136,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * degrades vision.
        */
     }
-    part egoSpeedBound : ODDAttributeConstraint {
+    item egoSpeedBound : ODDAttributeConstraint {
       doc /*
        * Dynamic subject-vehicle speed bound: ego speed stays within the
        * declared highway speed ceiling. Concrete speed threshold waits for
@@ -146,7 +145,7 @@ package DE4SDV_ODDMonitoringOperationalContext {
        * trigger bounded exit above the speed ceiling.
        */
     }
-    part perceptionHealthPrecondition : ODDAttributeConstraint {
+    item perceptionHealthPrecondition : ODDAttributeConstraint {
       doc /*
        * Internal observability precondition (not an external OD attribute):
        * perception input stream must remain valid and fresh. Startup warm-up
@@ -158,9 +157,9 @@ package DE4SDV_ODDMonitoringOperationalContext {
     }
   }
 
-  part highwayCorridorODD : HighwayCorridorODD;
+  item highwayCorridorODD : HighwayCorridorODD;
 
-  part highwayCurrentOperationalDomain : CurrentOperationalDomain {
+  item highwayCurrentOperationalDomain : CurrentOperationalDomain {
     doc /*
      * Runtime Current Operational Domain (COD) observed along the European
      * divided highway corridor for evaluation against highwayCorridorODD.

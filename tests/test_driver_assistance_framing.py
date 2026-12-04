@@ -44,7 +44,7 @@ AUTOSPEED_PIN = "b62e55b93ba728787cb1152347463030443634c4"
 
 DOC = re.compile(r"\bdoc\s*/\*(.*?)\*/", re.DOTALL)
 #: a usage declared at package level (two spaces of indent), with an optional short name
-PACKAGE_USAGE = re.compile(r"(?m)^  (part|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
+PACKAGE_USAGE = re.compile(r"(?m)^  (part|item|occurrence|requirement|concern)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(\w+)")
 
 #: in-scope item -> the statement it makes
 IN_SCOPE = {
@@ -240,7 +240,7 @@ def _doc(declaration: str) -> str:
 
 def _declared(kind: str) -> set[str]:
     """The parts of the kind, with or without a short name."""
-    return set(re.findall(rf"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
+    return set(re.findall(rf"\b(?:part|item|occurrence)\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*{kind}\b", _code()))
 
 
 def _row(path: Path, first_cell: str) -> str:
@@ -269,9 +269,9 @@ def test_increment_declares_the_phase_zero_shape():
     assert MODEL.is_file(), "the increment needs a framing model"
     code = _code()
     assert re.findall(r"(?m)^package\s+(\w+)\s*\{", code) == [PACKAGE], "one global package per file"
-    assert "part def DriverAssistanceIncrement :> EngineeringIncrement;" in code
+    assert "occurrence def DriverAssistanceIncrement :> EngineeringIncrement;" in code
     assert re.search(
-        rf"part\s+<'{IDENTITY}'>\s+driverAssistanceIncrement\s*:\s*DriverAssistanceIncrement\b", code)
+        rf"occurrence\s+<'{IDENTITY}'>\s+driverAssistanceIncrement\s*:\s*DriverAssistanceIncrement\b", code)
     problem = braced_body(code, "requirement driverAssistanceProblem : ProblemStatement")
     assert "subject driverAssistanceSubject : DriverAssistanceIncrement;" in problem
     assert re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", problem) == [
@@ -286,8 +286,8 @@ def test_increment_declares_the_phase_zero_shape():
         r"dependency\s+driverAssistanceQuestionToProblem\s+from\s+driverAssistanceQuestion\s+to\s+"
         r"driverAssistanceProblem\s*;", code)
 
-    charter = braced_body(code, "part driverAssistanceCharter : IncrementCharter")
-    assert "ref part :>> increment = driverAssistanceIncrement;" in charter
+    charter = braced_body(code, "item driverAssistanceCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = driverAssistanceIncrement;" in charter
     assert "ref part :>> systemOfInterest = candidateDriverAssistanceSystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
     assert re.findall(r"MethodPhase::(\w+)", charter) == [
@@ -317,7 +317,7 @@ def test_increment_declares_the_phase_zero_shape():
 
 
 def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
-    increment = _doc(f"part <'{IDENTITY}'> driverAssistanceIncrement : DriverAssistanceIncrement")
+    increment = _doc(f"occurrence <'{IDENTITY}'> driverAssistanceIncrement : DriverAssistanceIncrement")
     for phrase in ("VisionPilot of the Autoware Foundation is the application that the owner named.",
                    "The increment judges the candidate's warning request and braking for a vehicle target, and the "
                    "collision warning that the AAOS SDV then gives the driver on its display and as a sound.",
@@ -331,7 +331,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "DE4SDV does not know whether its warning and braking meet those requirements",
                    "the model holds no regulation-derived criteria for a vehicle target"):
         assert phrase in problem, phrase
-    question = _doc("part driverAssistanceQuestion : IncrementEngineeringQuestion")
+    question = _doc("item driverAssistanceQuestion : IncrementEngineeringQuestion")
     for phrase in ("with its commands on the Eclipse S-CORE command path",
                    "request the collision warning and command the braking that the product line requires for a "
                    "vehicle target, with the warning shown on the AAOS SDV display and sounded,",
@@ -340,7 +340,7 @@ def test_the_question_the_decision_and_the_boundary_say_what_was_agreed():
                    "A recording of a run that looks right does not."):
         assert phrase in question, phrase
     assert question.count("?") == 1, "an increment answers one engineering question"
-    decision = _doc("part driverAssistanceDecision : IncrementLifecycleDecision")
+    decision = _doc("item driverAssistanceDecision : IncrementLifecycleDecision")
     for phrase in ("whose own warning and braking stand for the common capability",
                    "a candidate that needs named additions from the platform, or not at all",
                    "executed cases with a pass or a fail for each requirement of the increment",
@@ -390,13 +390,13 @@ def test_scope_items_are_the_agreed_closed_sets():
     assert _declared("InScopeItem") == set(IN_SCOPE)
     assert _declared("OutOfScopeItem") == set(OUT_OF_SCOPE)
     for name, statement in IN_SCOPE.items():
-        assert _doc(f"part {name} : InScopeItem") == statement, name
+        assert _doc(f"item {name} : InScopeItem") == statement, name
     for name, statement in OUT_OF_SCOPE.items():
-        assert _doc(f"part {name} : OutOfScopeItem") == statement, name
-    scope_body = braced_body(code, "part driverAssistanceScope : IncrementScope")
+        assert _doc(f"item {name} : OutOfScopeItem") == statement, name
+    scope_body = braced_body(code, "item driverAssistanceScope : IncrementScope")
     assert "InScopeItem" not in scope_body and "OutOfScopeItem" not in scope_body, \
         "scope items are package-level parts: a nested item is not in the scope gate's population"
-    scope = _doc("part driverAssistanceScope : IncrementScope")
+    scope = _doc("item driverAssistanceScope : IncrementScope")
     for phrase in ("The warning request and the braking of the candidate for a vehicle target ahead in its lane, and "
                    "the collision warning that the AAOS SDV then gives the driver on its display and as a sound,",
                    "in closed loop with a rendered camera image",
@@ -426,15 +426,15 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     assert _declared("IncrementGap") == set(GAPS)
     for name, phrases in ASSUMPTIONS.items():
         for phrase in phrases:
-            assert phrase in _doc(f"part {name} : IncrementAssumption"), (name, phrase)
+            assert phrase in _doc(f"item {name} : IncrementAssumption"), (name, phrase)
     for name, phrase in GAPS.items():
-        assert phrase in _doc(f"part {name} : IncrementGap"), name
+        assert phrase in _doc(f"item {name} : IncrementGap"), name
     assert len(re.findall(r"\battribute\s*:>>\s*disposition\b", code)) == len(GAPS) + 1, \
         "each gap and the baseline decision state one disposition, the one the baseline decision of phase 11 gives"
     # the two premises that a readiness probe discharges say so
     for name in ("asmSimulatorPathUsable", "asmProcessorInferenceSufficient"):
-        assert "readiness probe" in _doc(f"part {name} : IncrementAssumption"), name
-    criteria = _doc("part gapVehicleTargetCriteria : IncrementGap")
+        assert "readiness probe" in _doc(f"item {name} : IncrementAssumption"), name
+    criteria = _doc("item gapVehicleTargetCriteria : IncrementGap")
     for phrase in ("cover the pedestrian and the bicycle target",
                    "its detection criteria for a vehicle target, the timing, modality and observability of its "
                    "collision warning, the activation conditions and the braking demand profile of its emergency "
@@ -443,14 +443,14 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "gives their parameters as guidance, not as a test",
                    "It also has to state whose obligation each criterion is."):
         assert phrase in criteria, phrase
-    emergency = _doc("part gapNoSeparateEmergencyFunction : IncrementGap")
+    emergency = _doc("item gapNoSeparateEmergencyFunction : IncrementGap")
     for phrase in ("At the inspected revision",
                    "Whether the candidate's braking can stand for the common capability, or the platform has to "
                    "add an independent function, is open. The lifecycle decision turns on it.",
                    "The product line also holds the independence of the protected emergency command path as "
                    "common content."):
         assert phrase in emergency, phrase
-    warning = _doc("part gapWarningOutput : IncrementGap")
+    warning = _doc("item gapWarningOutput : IncrementGap")
     for phrase in ("At the inspected revision",
                    "writes its steering and its acceleration to its vehicle interface",
                    "The warnings go to the application's own visualization and to its own data log, each only "
@@ -461,8 +461,8 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "The data log can give the evaluators a record of the warnings, not the warning for the driver."):
         assert phrase in warning, phrase
     assert "How its driving command, its warning request and its state enter the S-CORE path without a bypass is " \
-           "open." in _doc("part gapScoreIntegration : IncrementGap")
-    hmi = _doc("part gapDriverHmiInProductLine : IncrementGap")
+           "open." in _doc("item gapScoreIntegration : IncrementGap")
+    hmi = _doc("item gapDriverHmiInProductLine : IncrementGap")
     for phrase in ("The feature model holds the HMI display as an optional feature that requires the AAOS SDV guest, "
                    "and neither governed member selects it, while the product line requires every member product to "
                    "warn the driver.",
@@ -476,7 +476,7 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
                    "visualization.",
                    "Phase 3 classifies the candidate's display and sound against the scope as it then stands."):
         assert phrase in hmi, phrase
-    unverified = _doc("part gapCandidateBehaviorUnverified : IncrementGap")
+    unverified = _doc("item gapCandidateBehaviorUnverified : IncrementGap")
     for phrase in ("No closed-loop result of the application exists on the DE4SDV bench, and DE4SDV has run "
                    "neither the inspected revision nor a change to it.",
                    "is a different candidate, and its verdicts are reported apart"):
@@ -485,19 +485,19 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
     # project, and forecasts no result
     for phrase in ("still has", "relative speed", "wrong sign", "open changes", "likely first result"):
         assert phrase not in _flat(_raw()), phrase
-    admission = _doc("part gapCandidateAdmission : IncrementGap")
+    admission = _doc("item gapCandidateAdmission : IncrementGap")
     for phrase in ("The governed scope holds two planned reference members.",
                    "and the independence of the protected emergency command path",
                    "does not fit that content"):
         assert phrase in admission, phrase
-    rights = _doc("part gapUpstreamContactAndRights : IncrementGap")
+    rights = _doc("item gapUpstreamContactAndRights : IncrementGap")
     for phrase in ("show them a result about their project before it is published",
                    "No upstream contact, endorsement or rights clearance is asserted."):
         assert phrase in rights, phrase
 
 
 def test_the_declared_operating_conditions_place_the_four_scenarios():
-    gap = _doc("part gapDeclaredOperatingConditions : IncrementGap")
+    gap = _doc("item gapDeclaredOperatingConditions : IncrementGap")
     for phrase in ("The candidate's documentation declares its hands-free mode only for highways and motorways with "
                    "clearly marked lane lines, in fair weather and visibility, at up to 70 mph (about 113 km/h) and "
                    "away from construction zones and roadwork, with a human driver supervising it at all times.",
@@ -615,10 +615,10 @@ def test_the_identity_is_declared_once_and_its_subject_is_registered():
 def test_the_package_declares_no_name_that_another_model_package_declares():
     # Two packages may declare the same name, but a lookup by name then finds two elements, and a check that
     # reads a folder by name sees one increment's element as the other's.
-    kinds = r"(?:part def|part|requirement def|requirement|concern def|concern|view def|view|dependency)"
+    kinds = r"(?:part def|part|item def|item|occurrence def|occurrence|requirement def|requirement|concern def|concern|view def|view|dependency)"
     declared = set(re.findall(rf"(?m)^  {kinds}\s+(?:<'[^']*'>\s*)?(\w+)", _code()))
     assert len(declared) >= 35, "the population of the check must not be vacuous"
-    anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
+    anywhere = re.compile(rf"(?m)^\s*{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
@@ -634,7 +634,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
     guide = GUIDE.read_text(encoding="utf-8")
     assert "**Status: baselined (Phase 11).**" in _flat(guide)
     quoted = _flat(" ".join(line[1:].strip() for line in guide.splitlines() if line.startswith(">")))
-    assert quoted == _doc("part driverAssistanceQuestion : IncrementEngineeringQuestion"), \
+    assert quoted == _doc("item driverAssistanceQuestion : IncrementEngineeringQuestion"), \
         "the guide quotes the model's engineering question word for word"
     rows = [[cell.strip() for cell in line.strip().strip("|").split("|")]
             for line in guide.split("## What the increment judges", 1)[1].split("\n\n", 2)[1].splitlines()]
@@ -673,7 +673,7 @@ def test_the_guide_states_the_models_question_and_scope_and_no_more():
 
 
 def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
-    order = re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
+    order = re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*IncrementGap\b", _code())
     assert order == list(OPEN_POINTS) == list(GAPS), "one open point for each gap, in the model's order"
     guide = GUIDE.read_text(encoding="utf-8")
     open_points = guide.split("## What the framing already records as open", 1)[1].split("\n## ", 1)[0]
@@ -682,7 +682,7 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
     for _label, name, body in bullets:
         assert len(body.split()) >= 8, f"{name}: an open point says what is open"
-        assert _flat(body) in _doc(f"part {name} : IncrementGap"), \
+        assert _flat(body) in _doc(f"item {name} : IncrementGap"), \
             f"{name}: the open point is not a passage of the gap's own text"
 
 
@@ -829,7 +829,7 @@ def test_the_upstream_record_states_the_comment_of_2026_11_22_once():
 def test_the_gap_records_the_comment_of_2026_11_22_after_its_baseline_paragraph():
     """The older paragraphs of the gap stay as they were written; a dated paragraph after them points to the upstream
     record and states what stays open. The disposition stays deferred."""
-    doc = _flat_body(_raw(), "part gapUpstreamContactAndRights : IncrementGap")
+    doc = _flat_body(_raw(), "item gapUpstreamContactAndRights : IncrementGap")
     _in_order(GAP_AFTER_BASELINE, doc, "gap after the baseline")
     for sentence in GAP_AFTER_BASELINE:
         assert doc.count(sentence) == 1, sentence
@@ -920,7 +920,7 @@ def test_every_stakeholder_of_the_problem_holds_a_phase_one_concern_and_the_bene
 
 
 def test_the_phase_one_concerns_claim_no_result_and_name_no_unread_record():
-    names = set(re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem)\b",
+    names = set(re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:IncrementGap|IncrementAssumption|InScopeItem)\b",
                            _code()))
     for name, (kind, *_rest) in PHASE1_CONCERNS.items():
         doc = _concern_doc(name, kind)
@@ -961,7 +961,7 @@ def test_each_phase_one_concern_is_answered_by_a_view_of_its_phase_in_its_saf_do
 
 # -- phase 11: the baseline decision ------------------------------------------------------------------------------
 
-BASELINE = "part driverAssistanceBaselineDecision : IncrementBaselineDecision"
+BASELINE = "item driverAssistanceBaselineDecision : IncrementBaselineDecision"
 #: the slice files of this increment; the driving folder holds INC-DRIVING-001's files too
 SLICES = sorted(DRIVING.glob("driver_assistance_*.sysml"))
 #: The disposition the baseline decision gives each gap record of the increment: the ten framing gaps by name, the
@@ -1266,8 +1266,8 @@ def _gap_records() -> dict[str, str]:
     records = {}
     for path in SLICES:
         code = strip_comments(path.read_text(encoding="utf-8"))
-        for short, name in re.findall(r"\bpart\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
-            declaration = f"part <'{short}'> {name} : IncrementGap" if short else f"part {name} : IncrementGap"
+        for short, name in re.findall(r"\bitem\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
+            declaration = f"item <'{short}'> {name} : IncrementGap" if short else f"item {name} : IncrementGap"
             assert (short or name) not in records, short or name
             records[short or name] = braced_body(code, declaration)
     return records
@@ -1277,16 +1277,16 @@ def test_the_increment_has_one_baseline_decision_beside_its_framing_decision():
     codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in SLICES}
     assert len(codes) == 9, "the nine packages of the charter"
     declared = [(name, found) for name, code in codes.items()
-                for found in re.findall(r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b",
+                for found in re.findall(r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b",
                                         code)]
     assert declared == [(MODEL.name, "driverAssistanceBaselineDecision")], "exactly one, in the framing package"
     code = codes[MODEL.name]
     body = braced_body(code, BASELINE)
     assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == ["accepted"]
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
     assert not re.search(r"\bpart def \w*(?:Baseline|Lifecycle)Decision\b", code), "the type comes from the kernel"
     # the framing decision of phase 0 names the decision the increment supports; it is no baseline decision
-    assert "disposition" not in braced_body(code, "part driverAssistanceDecision : IncrementLifecycleDecision")
+    assert "disposition" not in braced_body(code, "item driverAssistanceDecision : IncrementLifecycleDecision")
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", braced_body(code, "view driverAssistanceFramingView"))
     assert exposed.index("driverAssistanceBaselineDecision") == exposed.index("driverAssistanceDecision") + 1, \
         "the framing view shows the baseline decision beside the framing decision"
@@ -1331,7 +1331,7 @@ def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open()
     closing = {"accepted": "Accepted as a known limit; the gap stays open.", "deferred": "Deferred"}
     assert set(FRAMING_GAP_BASELINE_STATEMENTS) == {key for key in GAP_DISPOSITIONS if not key.startswith("GAP-")}
     for name, statements in FRAMING_GAP_BASELINE_STATEMENTS.items():
-        doc = _flat_body(raw, f"part {name} : IncrementGap")
+        doc = _flat_body(raw, f"item {name} : IncrementGap")
         assert statements[0].startswith("At the baseline decision: "), name
         assert statements[-1].startswith(closing[GAP_DISPOSITIONS[name]]), (name, statements[-1])
         _in_order(statements, doc, name)

@@ -122,20 +122,20 @@ def _item(text: str, marker: str) -> str:
 
 
 def _gaps() -> set[str]:
-    return set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8")))
+    return set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8")))
 
 
 def _names() -> dict[str, str]:
     """The element names the text cites, read from the models that declare them."""
     context = CONTEXT.read_text(encoding="utf-8")
-    source = re.search(r"\bpart\s+def\s+(\w+)\s*:>\s*OperationalEntity\b", context)
+    source = re.search(r"\bpart\s+def\s+(DrivingCommandSource)\b", context)
     path = re.search(r"\bpart\s+scorePath\s*:\s*(\w+)", context)
     score = re.search(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(\w+)\[", FEATURES.read_text(encoding="utf-8"))
     boundary = re.search(r"\b(?:port|part)\s+def\s+(VehicleNetworkBoundary)\b", (
         ROOT / "textual-notation-of-model/packages/architecture/aaos_sdv_middleware_boundary.sysml").read_text(
         encoding="utf-8"))
-    handoff = re.search(r"\bpart\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8"))
-    assumption = re.search(r"\bpart\s+(asmEEScoreCommandSource)\s*:\s*IncrementAssumption\b",
+    handoff = re.search(r"\bitem\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8"))
+    assumption = re.search(r"\bitem\s+(asmEEScoreCommandSource)\s*:\s*IncrementAssumption\b",
                            FRAMING.read_text(encoding="utf-8"))
     assert source and path and score and boundary and handoff and assumption, \
         "the cited elements are declared where they live"

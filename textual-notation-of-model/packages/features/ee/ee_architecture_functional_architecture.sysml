@@ -57,7 +57,6 @@
 
 package DE4SDV_EEArchitectureFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_EEArchitectureFraming::EEVehicleNetworkSystem;
   private import DE4SDV_EEArchitectureFraming::eeNetworkFaultResponseConcern;
   private import DE4SDV_EEArchitectureOperationalContext::DrivingCommandSource;
@@ -129,7 +128,7 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   /* Functions */
 
-  action def EERecordNetworkIdentity :> AllocatableFunction {
+  action def EERecordNetworkIdentity {
     doc /*
      * Records the network identity of the vehicle network before it takes the
      * first driving command of each run, taking the startup identity reports
@@ -143,7 +142,7 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     out identityRecord : EENetworkIdentityRecord;
   }
 
-  action def EETakeDrivingCommand :> AllocatableFunction {
+  action def EETakeDrivingCommand {
     doc /*
      * Takes each driving command at the boundary interface as the Eclipse
      * S-CORE path gives it there, at the simulation time at which the path
@@ -153,7 +152,7 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     out takenCommand : DrivingCommand;
   }
 
-  action def EECarryDrivingCommand :> AllocatableFunction {
+  action def EECarryDrivingCommand {
     doc /*
      * Carries each driving command taken at the boundary interface to the
      * actuation ECU, once, in its order and with each part as the path gave
@@ -170,7 +169,7 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     out carrierIdentityReport : EEElementIdentityReport;
   }
 
-  action def EECheckDrivingCommand :> AllocatableFunction {
+  action def EECheckDrivingCommand {
     doc /*
      * Decides, by the term valid driving command, whether each driving
      * command that reaches the actuation ECU is valid: its check value, its
@@ -186,7 +185,7 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     out actuationIdentityReport : EEElementIdentityReport;
   }
 
-  action def EEApplyDrivingCommand :> AllocatableFunction {
+  action def EEApplyDrivingCommand {
     doc /*
      * Applies each valid driving command at the actuation ECU when it reaches
      * it, and gives the vehicle the steering angle and the acceleration of

@@ -5,7 +5,8 @@
  * admission and no compliance.
  */
 package DE4SDV_HmiDisplayFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -13,9 +14,9 @@ package DE4SDV_HmiDisplayFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def HmiDisplayIncrement :> EngineeringIncrement;
+  occurrence def HmiDisplayIncrement :> EngineeringIncrement;
 
-  part <'INC-HMI-001'> hmiDisplayIncrement : HmiDisplayIncrement {
+  occurrence <'INC-HMI-001'> hmiDisplayIncrement : HmiDisplayIncrement {
     doc /*
      * Owner-requested increment on what the HMI display shows the driver. The
      * owner decided on 2026-11-17 that the display of the VisionPilot
@@ -56,7 +57,7 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part hmiDisplayQuestion : IncrementEngineeringQuestion {
+  item hmiDisplayQuestion : IncrementEngineeringQuestion {
     doc /*
      * Can the HMI display of the VisionPilot configuration show the driver the
      * scene that the candidate application perceives, its lane, the path it
@@ -72,7 +73,7 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part hmiDisplayDecision : IncrementLifecycleDecision {
+  item hmiDisplayDecision : IncrementLifecycleDecision {
     doc /*
      * Decide what the product line takes from this display: which of its
      * content becomes common to the member products and which derives from a
@@ -129,7 +130,7 @@ package DE4SDV_HmiDisplayFraming {
     from hmiDisplaySystem
     to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
 
-  part hmiDisplayScope : IncrementScope {
+  item hmiDisplayScope : IncrementScope {
     doc /*
      * What the HMI display of the VisionPilot configuration shows and which
      * renderer draws each element of it: the candidate's scene, the vehicle
@@ -147,104 +148,104 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part hmiSceneInScope : InScopeItem {
+  item hmiSceneInScope : InScopeItem {
     doc /*
      * The scene as the candidate builds it from its own perception: its lane,
      * the path it fits to that lane, the objects it detects, and the closest
      * object in its path with the distance that its fusion gives.
      */
   }
-  part hmiSpeedInScope : InScopeItem {
+  item hmiSpeedInScope : InScopeItem {
     doc /* The vehicle speed that the candidate is given. */
   }
-  part hmiCollisionWarningInScope : InScopeItem {
+  item hmiCollisionWarningInScope : InScopeItem {
     doc /*
      * The collision warning on the display and as a sound, when the
      * candidate's warning request asks for it and within the time that the
      * driver-assistance increment allots from the request to each mode.
      */
   }
-  part hmiRendererSplitInScope : InScopeItem {
+  item hmiRendererSplitInScope : InScopeItem {
     doc /*
      * Which elements the high availability renderer in an SDV Media VM draws
      * and which an app in the IVI VM draws, and the paths that bring their
      * inputs from the SDV Core VM.
      */
   }
-  part hmiAndroidOutageInScope : InScopeItem {
+  item hmiAndroidOutageInScope : InScopeItem {
     doc /*
      * What the display shows while the app that draws the scene hangs or ends,
      * and while Android in the IVI VM hangs, boots or restarts: the speed and
      * the warning, or the fact that the warning is unavailable.
      */
   }
-  part hmiStaleContentInScope : InScopeItem {
+  item hmiStaleContentInScope : InScopeItem {
     doc /*
      * What the display shows when an input is late or missing, so that no
      * element is shown as current when it is not.
      */
   }
-  part hmiVerdictEvidenceInScope : InScopeItem {
+  item hmiVerdictEvidenceInScope : InScopeItem {
     doc /*
      * A pass or a fail for each requirement and scenario, bound to the
      * candidate revision, the display build and the configuration that ran.
      */
   }
 
-  part hmiSimulatorTruthOutOfScope : OutOfScopeItem {
+  item hmiSimulatorTruthOutOfScope : OutOfScopeItem {
     doc /*
      * Objects that the candidate does not give: the simulator's own record of
      * the scene, and any estimate of objects that the display would make
      * itself.
      */
   }
-  part hmiPerceptionQualityOutOfScope : OutOfScopeItem {
+  item hmiPerceptionQualityOutOfScope : OutOfScopeItem {
     doc /*
      * How well the candidate perceives: whether it finds an object, and how
      * far its positions and its distances are from the simulator's. The
      * display shows what the candidate gives, right or wrong.
      */
   }
-  part hmiOtherDrivingApplicationsOutOfScope : OutOfScopeItem {
+  item hmiOtherDrivingApplicationsOutOfScope : OutOfScopeItem {
     doc /*
      * The scenes of other driving applications, those of the Autoware-based
      * members and of the closed-loop driving increment among them, and
      * adapters that would bring them to the display.
      */
   }
-  part hmiDriverInteractionOutOfScope : OutOfScopeItem {
+  item hmiDriverInteractionOutOfScope : OutOfScopeItem {
     doc /*
      * Driver interaction: engagement, override, driving modes and controls on
      * the display.
      */
   }
-  part hmiFurtherContentOutOfScope : OutOfScopeItem {
+  item hmiFurtherContentOutOfScope : OutOfScopeItem {
     doc /*
      * Gear, set speed, speed limit and the other telltales, unless a need of
      * Phase 4 asks for one; media, navigation, maps, telephony and camera
      * views.
      */
   }
-  part hmiHumanFactorsOutOfScope : OutOfScopeItem {
+  item hmiHumanFactorsOutOfScope : OutOfScopeItem {
     doc /*
      * How a driver perceives and reads the display, with glance time,
      * comprehension and distraction, and the display's visual design.
      */
   }
-  part hmiCandidateChangeOutOfScope : OutOfScopeItem {
+  item hmiCandidateChangeOutOfScope : OutOfScopeItem {
     doc /*
      * Changing what the candidate perceives, plans, requests or commands, its
      * camera geometry included, and the criteria and the verdicts of the
      * driver-assistance increment.
      */
   }
-  part hmiStandaloneDisplayOutOfScope : OutOfScopeItem {
+  item hmiStandaloneDisplayOutOfScope : OutOfScopeItem {
     doc /*
      * The display of a member product without an AAOS SDV guest, the
      * Linux-side display of the standalone member among them.
      */
   }
-  part hmiOnRoadOperationOutOfScope : OutOfScopeItem {
+  item hmiOnRoadOperationOutOfScope : OutOfScopeItem {
     doc /*
      * On-road operation, production readiness, a safety approval of the
      * display or of the renderer's monitor, compliance, type approval or
@@ -265,7 +266,7 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part asmHmiDrivingBenchReuse : IncrementAssumption {
+  item asmHmiDrivingBenchReuse : IncrementAssumption {
     doc /*
      * The bench of the driver-assistance increment, its candidate build and
      * the path that brings the candidate's warning request into the AAOS SDV
@@ -273,7 +274,7 @@ package DE4SDV_HmiDisplayFraming {
      * increment are not evidence for this one.
      */
   }
-  part asmHmiRendererWithoutGraphicsCard : IncrementAssumption {
+  item asmHmiRendererWithoutGraphicsCard : IncrementAssumption {
     doc /*
      * The high availability renderer draws on a guest host without a graphics
      * card, with the SDV Core, IVI and SDV Media VMs running on it together. A
@@ -281,7 +282,7 @@ package DE4SDV_HmiDisplayFraming {
      * how the increment goes on.
      */
   }
-  part asmHmiSimulationStandsIn : IncrementAssumption {
+  item asmHmiSimulationStandsIn : IncrementAssumption {
     doc /*
      * The simulated road, vehicle and targets, and the vehicle speed that the
      * simulator gives, stand in for the road, the vehicle and its speed
@@ -289,7 +290,7 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part gapHmiSceneOutput : IncrementGap {
+  item gapHmiSceneOutput : IncrementGap {
     doc /*
      * At the inspected revision the candidate builds a top-down scene of its
      * lane, its path and its detections only inside its own visualization, and
@@ -309,7 +310,7 @@ package DE4SDV_HmiDisplayFraming {
      * driver-assistance increment judges.
      */
   }
-  part gapHmiSceneContent : IncrementGap {
+  item gapHmiSceneContent : IncrementGap {
     doc /*
      * The candidate's detections carry a level of their place relative to its
      * path, such as in its lane or in the next, not a type of object. The
@@ -325,7 +326,7 @@ package DE4SDV_HmiDisplayFraming {
      * is for Phase 4 to state; what the candidate gives bounds it.
      */
   }
-  part gapHmiRendererCollisionWarning : IncrementGap {
+  item gapHmiRendererCollisionWarning : IncrementGap {
     doc /*
      * The vehicle data of the high availability renderer holds the vehicle
      * speed but no collision warning. Its reference code draws a
@@ -337,7 +338,7 @@ package DE4SDV_HmiDisplayFraming {
      * and reviewed, is open.
      */
   }
-  part gapHmiRendererIntegration : IncrementGap {
+  item gapHmiRendererIntegration : IncrementGap {
     doc /*
      * No high availability renderer has run on the DE4SDV bench. Its path from
      * the SDV Core VM to the SDV Media VM, its drawing over the display of the
@@ -346,7 +347,7 @@ package DE4SDV_HmiDisplayFraming {
      * and the IVI image that this takes are not observed.
      */
   }
-  part gapHmiWarningPresentation : IncrementGap {
+  item gapHmiWarningPresentation : IncrementGap {
     doc /*
      * The driver-assistance increment realizes the collision warning with an
      * app in the IVI VM, a build item of its bench, and allots 0.1 s of the
@@ -359,7 +360,7 @@ package DE4SDV_HmiDisplayFraming {
      * and the verdicts of the driver-assistance increment stay as they are.
      */
   }
-  part gapHmiWarningAvailability : IncrementGap {
+  item gapHmiWarningAvailability : IncrementGap {
     doc /*
      * At the inspected revision the candidate gives no indication that its
      * warning is unavailable, and the driver-assistance increment leaves the
@@ -370,7 +371,7 @@ package DE4SDV_HmiDisplayFraming {
      * of its own is open.
      */
   }
-  part gapHmiMemberGuestLayout : IncrementGap {
+  item gapHmiMemberGuestLayout : IncrementGap {
     doc /*
      * ADR 0025 gives the S-CORE-integrated member of ADR 0023 a guest
      * partition of two VMs, an SDV Core VM and an IVI VM that runs the HMI
@@ -381,7 +382,7 @@ package DE4SDV_HmiDisplayFraming {
      * assumption is open, and it is settled outside this increment.
      */
   }
-  part gapHmiStandaloneLinuxDisplay : IncrementGap {
+  item gapHmiStandaloneLinuxDisplay : IncrementGap {
     doc /*
      * The standalone member selects the HMI display, common content of every
      * member product (ADR 0026). It has no AAOS SDV guest, so its display is
@@ -393,7 +394,7 @@ package DE4SDV_HmiDisplayFraming {
      * design is open.
      */
   }
-  part gapHmiAAOSIntegratedGuestDisplay : IncrementGap {
+  item gapHmiAAOSIntegratedGuestDisplay : IncrementGap {
     doc /*
      * The AAOS-integrated member, MW-CONFIG-001, selects the HMI display,
      * which it holds in its AAOS SDV guest (ADR 0026). Its configured member
@@ -405,7 +406,7 @@ package DE4SDV_HmiDisplayFraming {
      * against the earlier content and are not edited.
      */
   }
-  part gapHmiDisplayInProductLine : IncrementGap {
+  item gapHmiDisplayInProductLine : IncrementGap {
     doc /*
      * The owner decided on 2026-11-13 that every member product has an HMI
      * display (ADR 0026). The governed scope holds the HMI display as common
@@ -440,7 +441,7 @@ package DE4SDV_HmiDisplayFraming {
    * hmiDisplayContentScopeDecisions lists, for the AEBS requirements on the
    * warning and for the message type of the scene; it changes no member here.
    */
-  part gapHmiUpstreamContact : IncrementGap {
+  item gapHmiUpstreamContact : IncrementGap {
     doc /*
      * The maintainers of the display safety of AAOS SDV and of the candidate
      * application are not yet involved. A collision warning in the renderer's
@@ -451,8 +452,8 @@ package DE4SDV_HmiDisplayFraming {
      */
   }
 
-  part hmiDisplayCharter : IncrementCharter {
-    ref part :>> increment = hmiDisplayIncrement;
+  item hmiDisplayCharter : IncrementCharter {
+    ref occurrence :>> increment = hmiDisplayIncrement;
     ref part :>> systemOfInterest = hmiDisplaySystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (
