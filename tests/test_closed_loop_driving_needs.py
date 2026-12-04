@@ -162,8 +162,9 @@ def test_the_route_review_names_the_checkpoint_limits_that_bear_on_its_answer():
     # not state the answer.
     plan = _flat(braced_body(_raw(), "occurrence <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario"))
     assert "does the vehicle follow the route the driver chose" in plan
-    assert ("Known limits that bear on the answer: the pinned checkpoint takes no turn from the route "
-            "(GAP-DRIVING-011) and does not keep the vehicle in its lane (GAP-DRIVING-012).") in plan
+    assert ("Two known limits bear on the answer: "
+            "- the pinned checkpoint takes no turn from the route (GAP-DRIVING-011); "
+            "- it does not keep the vehicle in its lane (GAP-DRIVING-012).") in plan
     for verdict in ("will find", "does not follow the route", "is not met", "fails"):
         assert verdict not in plan, verdict
 

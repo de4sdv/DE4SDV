@@ -399,7 +399,7 @@ def test_the_configured_product_binds_nothing_because_the_realization_composes_n
     assert re.search(r"(?<!ref )\bpart scoreServices : EclipseSCORE\b", host), "the host composes the S-CORE services"
     assert not re.search(r"\bbind(?:ing)?\b", _product_body()), "no binding in the configured product"
     docs = _docs(SLICE)
-    for phrase in ("No binding.", "the platform stack is the only composer of it in this product",
+    for phrase in ("No binding.", "In this product, the platform stack is the only composer of the selected middleware.",
                    "no part of the realization is the adapter either"):
         assert phrase in docs, phrase
 
@@ -457,10 +457,11 @@ def test_driving_config_002_is_bound_to_the_exact_receipt() -> None:
     (header,) = re.findall(r"\* Receipt SHA-256: ([0-9a-f]{64})", PRODUCT_MODEL.read_text(encoding="utf-8"))
     assert header == digest, "the committed projection was generated from another receipt"
     assert ("The pull request that rebinds it states whether the configuration's own receipt record changed. By "
-            "the decision of 2026-11-17, the record has not changed when its only difference is added states omitted "
-            "for features that it does not select, and every other entry is the same: validity, reasons, derived "
-            "variants with their variant ids, admission, the selected features, projection name, source, description "
-            "and element id."
+            "the decision of 2026-11-17, the record has not changed when two conditions hold: "
+            "- its only difference is added states omitted for features that it does not select; "
+            "- every other entry is the same. "
+            "Those entries are validity, reasons, derived variants with their variant ids, admission, the selected "
+            "features, projection name, source, description, and element id."
             ) in _docs(SLICE), "DRIVING-CONFIG-002 no longer states what counts as a change of its own receipt record"
 
 
@@ -653,8 +654,8 @@ def test_the_guide_describes_phase_9_and_its_decisions() -> None:
     for text in (IDENTITY, "`visionPilot`", "C014", "C015", "`androidSDV`", "`autosarAdaptive`", "`noMiddleware`",
                  "`visionPilotToSCORE`", "valid, and the governed scope does not admit it", "`hmiDisplay`",
                  "receipt", "2026-11-06", "It selects adaptive cruise control and lane-keep assist",
-                 "it realizes the S-CORE-integrated alternative, but the driving stack is deferred variability",
-                 "adaptive cruise control and lane-keep assist are outside the governed scope",
+                 "It realizes the S-CORE-integrated alternative, but the driving stack is deferred variability",
+                 "adaptive cruise control and lane-keep assist lie outside the governed scope",
                  "2026-11-14", "`assistanceSystemOnVisionPilotFeature`", "`eclipseSCORE`", "No check reads them",
                  "(../../textual-notation-of-model/packages/features/driving/"
                  "driver_assistance_variability_configuration.sysml)",

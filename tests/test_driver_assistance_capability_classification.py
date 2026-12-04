@@ -99,8 +99,8 @@ def test_the_candidate_defers_the_adapter_and_its_other_functions_and_waits_for_
     assert "speed-following and a lane-keeping function, which no case of this increment judges" in doc
     assert "Phase 9 decides whether the configuration selects them." in doc
     assert "It raises lane-departure warnings as well, which no case judges either." in doc
-    assert ("Its documentation also describes a lane-departure avoidance, an intelligent speed assistance and a "
-            "hands-free highway mode, which come with it and which no case judges either.") in doc
+    assert ("Its documentation also describes a lane-departure avoidance, an intelligent speed assistance, and a "
+            "hands-free highway mode. All three come with the application, and no case judges them either.") in doc
     assert "Acceptance waits for the member decision." in doc
 
 
@@ -236,10 +236,11 @@ def test_the_guide_states_the_classification_and_admits_nothing():
     for phrase in ("`visionPilotDrivingStack`", "Three items are open.", "This increment admits nothing.",
                    "only that build carries steering and acceleration to a vehicle",
                    "characterizes exactly one planned member",
-                   "the feature model keeps `hmiDisplay` optional only so that configurations which are not members "
-                   "can leave it out",
-                   "Nor do the application's lane-departure warning and avoidance, its intelligent speed assistance "
-                   "and its hands-free mode, which come with it and which no case judges either."):
+                   "The feature model keeps `hmiDisplay` optional only so that configurations which are not members "
+                   "can leave it out.",
+                   "The application's lane-departure warning and avoidance, intelligent speed assistance, and "
+                   "hands-free mode get no record of their own either. They come with the application, and no case "
+                   "judges them."):
         assert phrase in flat, phrase
     for wrong in ("admits the candidate", "needs no new", "needs neither ROS 2"):
         assert wrong not in flat, wrong
@@ -253,8 +254,8 @@ def test_the_upstream_record_holds_the_vehicle_interface_reading_at_the_pin():
     assert "Read for the classification of INC-DRIVING-002 on 2026-11-14, at the same commit:" in section
     assert ("vision_pilot/tree/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/sensing/vehicle_interface/"
             "src") in section
-    for phrase in ("the CAN implementation, which the application pairs with its live camera source, is a placeholder "
-                   "that reads a speed of zero and writes nothing.",
+    for phrase in ("the CAN implementation is a placeholder that reads a speed of zero and writes nothing. The "
+                   "application pairs this CAN implementation with its live camera source.",
                    "The file implementation writes nothing either.",
                    "Only the build with the ROS 2 interface carries the steering and the acceleration to a vehicle."):
         assert phrase in section, phrase

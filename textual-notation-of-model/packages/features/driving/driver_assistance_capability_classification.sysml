@@ -41,9 +41,9 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
      * increment judges. Phase 9 decides whether the configuration selects
      * them. It raises lane-departure warnings as well, which no case judges
      * either. Its documentation also describes a lane-departure avoidance, an
-     * intelligent speed assistance and a hands-free highway mode, which come
-     * with it and which no case judges either. Acceptance waits for the member
-     * decision.
+     * intelligent speed assistance, and a hands-free highway mode. All three
+     * come with the application, and no case judges them either. Acceptance
+     * waits for the member decision.
      */
   }
   dependency visionPilotCandidateOfDeferredDrivingStackVariability
@@ -109,8 +109,9 @@ package DE4SDV_DriverAssistanceCapabilityClassification {
     doc /*
      * Product-line engineers and systems engineers need VisionPilot
      * identified as the feature candidate that distinguishes a camera-only
-     * driver-assistance member, with what it requires of the sensing and the
-     * runtime, and the deferred scope it turns into variability.
+     * driver-assistance member. They also need what it requires of the
+     * sensing and the runtime, and the deferred scope it turns into
+     * variability.
      */
     subject;
     stakeholder productLineEngineer : ProductLineEngineer;

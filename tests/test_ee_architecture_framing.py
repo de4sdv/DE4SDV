@@ -474,7 +474,7 @@ def test_the_requirements_that_the_framing_names_say_what_it_relies_on():
                                    "requirement <'REQ-DRIVING-039'> reqDetectableDrivingCommand :"))
     assert "rejecting what the actuation detects is the share of the product that holds the path, under REQ-MW-006" \
         in detectable
-    assert "the share of REQ-MW-006 placed here is not applying the rejected command" in _flat(
+    assert "The share of REQ-MW-006 placed here is not applying the rejected command." in _flat(
         DRIVER_ASSISTANCE_REALIZATION.read_text(encoding="utf-8").replace("*", ""))
     assert "Each SDV product-line member product shall prevent" in _flat(middleware)
     assert "deferred to INC-MW-005" in _flat(MIDDLEWARE_NEEDS.read_text(encoding="utf-8").replace("*", ""))
@@ -600,11 +600,11 @@ def test_assumptions_are_premises_and_gaps_are_open_points():
         assert phrase in actuation, phrase
     assistance = _flat(DRIVER_ASSISTANCE_REALIZATION.read_text(encoding="utf-8").replace("*", ""))
     for phrase in ("It has no stop response of its own.",
-                   "no requirement of this increment asks for a stop response",
+                   "No requirement of this increment asks for a stop response.",
                    # the three fields the gap names, in the adapter's order (the adapter counting decision of
                    # 2026-11-18)
-                   "The adapter checks the check value first, then the sequence count, then the issue time.",
-                   "A command whose check value fails is rejected (a corruption)",
+                   "The adapter checks the check value first, then the sequence count, then the issue time:",
+                   "- Check value fails: reject the command (corruption) and leave the reference count unchanged.",
                    # the speed at the actuation end that the gap names
                    "An accepted command becomes the simulator's Ackermann control by the rule of "
                    "MAP-DRIVING-DA-COMMAND. Its simulator client takes the simulation time and the speed of the ego "

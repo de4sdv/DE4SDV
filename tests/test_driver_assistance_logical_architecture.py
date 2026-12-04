@@ -325,8 +325,8 @@ def test_the_functions_allocated_are_the_four_of_phase_6():
 
 def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
     recorder = _element_doc("identityRecorder")
-    assert "before the first driving command of each run" in recorder
-    assert "phase 8 realizes it beside the software that gives the commands, not inside it" in recorder
+    assert "Before the first driving command of each run" in recorder
+    assert "Phase 8 realizes it beside the software that gives the commands, not inside it." in recorder
     assessor = _element_doc("vehicleAheadAssessor")
     assert "the one producer of the assessment that both decisions take" in assessor
     assert "(gapCameraImageAndGeometry)" in assessor
@@ -335,7 +335,7 @@ def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
     assert "(gapWarningOutput)" in requester
     commander = _element_doc("drivingCommander")
     for phrase in ("It is the one command source of the system",
-                   "The emergency braking is a mode of this one command function, not an element of its own",
+                   "Emergency braking is a mode of this one command function, not an element of its own",
                    "stays open (gapNoSeparateEmergencyFunction)"):
         assert phrase in commander, phrase
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))

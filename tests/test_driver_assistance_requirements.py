@@ -260,7 +260,7 @@ HEADER_FRAGMENTS = ("Phase 5: the requirements derived from these needs", "SRC-U
 GUIDE_FACTS = (
     "There are nine, within the scope's cap of ten.",
     "Five are functional; Phase 6 allocates each of those to a function.",
-    "when the vehicle is at most 4.0 s from a vehicle ahead in its lane",
+    "the *time to collision* is at most 4.0 s from that vehicle ahead in its lane",
     "would have to brake at 1.0 m/s² or more",
     "both values are the owner's decision of 2026-11-14",
     "at least 1.11 s before 5.0 m/s² is needed",
@@ -272,16 +272,16 @@ GUIDE_FACTS = (
     "its centre line within 0.2 m of that of the target, for at least 2 s",
     "with a time to collision of at least 4 s",
     "A setting is judged when both of its runs are",
-    "The further run of `SC-DRIVING-012` that stops the Eclipse S-CORE path, which `REQ-DRIVING-038` and "
-    "`REQ-DRIVING-043` name, is no run of a setting and no judged run; only the stop clauses of those two requirements "
-    "read it (the stop-run decision of 2026-11-18).",
-    "and so at least 0.8 s before the start of the emergency braking",
+    "`REQ-DRIVING-038` and `REQ-DRIVING-043` name a further run of `SC-DRIVING-012` that stops the Eclipse S-CORE "
+    "path. That run is no run of a setting and no judged run; only their stop clauses read it (the stop-run "
+    "decision of 2026-11-18).",
+    "each mode comes at least 0.8 s before the start of the emergency braking",
     "0.2 s of the lead of 1.0 s is the share of the S-CORE path and the AAOS SDV",
-    "the regulation asks for the warning to the driver at the latest 0.8 s before the start of the emergency braking",
+    "The regulation asks for the driver warning at the latest 0.8 s before emergency braking starts.",
     "the regulation would count the lead from it",
-    "the regulation takes the test speed",
+    "The regulation takes the test speed.",
     "the requirement follows the need",
-    "the regulation allows one repeat",
+    "The regulation allows one repeat.",
 )
 #: The decisions of phase 5 that the guide lists, one item each.
 GUIDE_DECISIONS = 12
@@ -300,18 +300,20 @@ RECORD_ANCHORS = {
 #: What the upstream record says that each cited line does, whole.
 RECORD_FACTS = (
     "lines 59 to 64 build the ROS 2 interfaces",
-    "in a build without ROS 2, lines 65 to 78 choose the source of the camera image and the speed from the key `source.mode` at run time",
+    "In a build without ROS 2, lines 65 to 78 choose the source of camera image and speed from `source.mode` at run time",
     "Line 138 lets a pass of the loop plan only when the inference gives a result",
     "line 157 plans and line 174 writes the steering and the acceleration",
     "Lines 177 to 185 pass the plan to the visualization and to the data log, each when it is switched on",
-    "lines 113 to 121 add to the plan the forward-collision warning for a planned acceleration from -5.0 to -3.0 m/s² and the emergency braking for one below -5.0 m/s²",
+    "lines 113 to 121 add the forward-collision warning to the plan for a planned acceleration from -5.0 to -3.0 m/s². "
+    "Those lines add the emergency braking to the plan for a planned acceleration below -5.0 m/s²",
     "lines 13 and 14 lower the speed limit in curves",
-    "line 34 adds the car-following term only while an object in the path is tracked",
-    "line 36 returns the configured acceleration times one less the free-road term and the car-following term; both terms are zero or more, so the result is at most the configured acceleration",
+    "Line 34 adds the car-following term only while an object in the path is tracked",
+    "Line 36 returns the configured acceleration times one less the free-road term and the car-following term. "
+    "Both terms are zero or more, so the result is at most the configured acceleration",
     "line 20 sets a speed limit of 33.3 m/s",
     "lines 25 and 26 create its only two publishers, for the steering and the acceleration",
-    "lines 4 to 8 return a speed of 0.0, and lines 10 to 12 take the steering and the acceleration in a function with an empty body",
-    "lines 37 to 57 return the next speed read from a file, and lines 59 to 61 take the steering and the acceleration in a function with an empty body",
+    "lines 4 to 8 return a speed of 0.0. Lines 10 to 12 take the steering and the acceleration in a function with an empty body",
+    "lines 37 to 57 return the next speed read from a file. Lines 59 to 61 take the steering and the acceleration in a function with an empty body",
 )
 
 #: Wording that belongs to the review of the answer, carried by a statement of none.

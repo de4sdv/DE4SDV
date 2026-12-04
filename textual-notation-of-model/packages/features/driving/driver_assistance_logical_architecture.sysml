@@ -81,12 +81,12 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   part def CandidateIdentityRecorder {
     doc /*
-     * Carries the identification of the candidate: before the first driving
+     * Carries the identification of the candidate. Before the first driving
      * command of each run, it records the candidate identity, as the terms of
-     * the requirements define it, and provides the record to the driving
-     * commander. The record covers the network and configuration files of
-     * the other elements and comes before any of them commands, so it is a
-     * responsibility of its own: phase 8 realizes it beside the software that
+     * the requirements define it. It then provides that record to the driving
+     * commander. The record covers the network and configuration files of the
+     * other elements and comes before any of them commands. It is therefore a
+     * responsibility of its own. Phase 8 realizes it beside the software that
      * gives the commands, not inside it.
      */
     port candidateRecordOut : CandidateIdentityRecordOutbound;
@@ -94,15 +94,15 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   part def VehicleAheadAssessor {
     doc /*
-     * Carries the assessment of the vehicle ahead: from each front-camera
+     * Carries the assessment of the vehicle ahead. From each front-camera
      * image and the speed of the vehicle, it perceives the lane and the
-     * closest vehicle ahead in it, estimates the distance and the closing
-     * speed, and provides the time to collision, the needed deceleration and
-     * whether a collision is imminent. It is the one producer of the
-     * assessment that both decisions take, and the only element that reads
-     * the front-camera image, whose distance estimate depends on the camera
-     * calibration (gapCameraImageAndGeometry). Phase 8 realizes it on the
-     * perception software.
+     * closest vehicle ahead in it. It estimates the distance and the closing
+     * speed. It then provides the time to collision, the needed deceleration,
+     * and whether a collision is imminent. It is the one producer of the
+     * assessment that both decisions take. It is also the only element that
+     * reads the front-camera image, whose distance estimate depends on the
+     * camera calibration (gapCameraImageAndGeometry). Phase 8 realizes it on
+     * the perception software.
      */
     port frontCameraImageIn : FrontCameraImageInbound;
     port vehicleSpeedIn : VehicleSpeedInbound;
@@ -111,14 +111,14 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   part def CollisionWarningRequester {
     doc /*
-     * Carries the request of the collision warning: it starts the warning
-     * request at the boundary of the system when the assessment shows an
-     * imminent collision, starts none while none is imminent, and reports
-     * whether the request has started, and when, to the driving commander. It
-     * stands alone so that phase 8 can place the request on a realization of
-     * its own, since how the candidate gives a warning request at its
-     * boundary is open (gapWarningOutput). It is the only source of the
-     * warning request.
+     * Carries the request of the collision warning. When the assessment shows
+     * an imminent collision, it starts the warning request at the boundary of
+     * the system. While none is imminent, it starts no warning request. It
+     * reports to the driving commander whether the request has started, and
+     * when. How the candidate gives a warning request at its boundary is open
+     * (gapWarningOutput). This element therefore stands alone so that phase 8
+     * can place the request on a realization of its own. It is the only
+     * source of the warning request.
      */
     port assessmentIn : VehicleAheadAssessmentInbound;
     port warningRequestOut : WarningRequestOutbound;
@@ -127,15 +127,16 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
 
   part def DrivingCommander {
     doc /*
-     * Carries the commanding of the vehicle: it gives the driving command,
-     * the steering and the acceleration, from the assessment and the speed of
-     * the vehicle, none before it has the candidate record, and the emergency
-     * braking only after the warning state shows that the request has
-     * started. The emergency braking is a mode of this one command function,
-     * not an element of its own; whether the candidate's braking can stand
-     * for the common capability stays open (gapNoSeparateEmergencyFunction),
-     * and phase 8 answers it. It is the one command source of the system, and
-     * nothing it provides goes to another element.
+     * Carries the commanding of the vehicle. From the assessment and the
+     * speed of the vehicle, it gives the driving command: steering and
+     * acceleration. Before it has the candidate record, it gives no driving
+     * command. It gives emergency braking only after the warning state shows
+     * that the request has started. Emergency braking is a mode of this one
+     * command function, not an element of its own. Whether the candidate's
+     * braking can stand for the common capability stays open
+     * (gapNoSeparateEmergencyFunction). Phase 8 answers that question. It is
+     * the one command source of the system, and nothing it provides goes to
+     * another element.
      */
     port assessmentIn : VehicleAheadAssessmentInbound;
     port vehicleSpeedIn : VehicleSpeedInbound;
@@ -149,20 +150,27 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   #LogicalArchitecture part def DriverAssistanceLogicalSystem :> DriverAssistanceFunctionalBoundary {
     doc /*
      * The candidate driver-assistance system of phase 2, one level inside the
-     * functional boundary of phase 6: the same system, now with its four
-     * logical elements and the exchanges between them. The boundary ports are
-     * inherited and delegated to the elements that take or provide their
-     * items: the front-camera image goes to the vehicle-ahead assessor, the
-     * vehicle speed to the assessor and to the driving commander alike, the
-     * driving command leaves from the driving commander and the warning
-     * request from the warning requester. Inside, the assessment goes from
-     * the assessor to the warning requester and to the driving commander, the
-     * warning state from the warning requester to the driving commander, and
-     * the candidate record from the identity recorder to the driving
-     * commander. The warning state carries the order of REQ-DRIVING-042
-     * across two elements, and the candidate record that of REQ-DRIVING-044.
-     * No exchange runs from the driving commander to another element. This
-     * definition names no computer, process, transport or technology.
+     * functional boundary of phase 6. It is the same system, now with its
+     * four logical elements and the exchanges between them. It inherits the
+     * boundary ports and delegates them to the elements that take or provide
+     * their items:
+     * - the front-camera image goes to the vehicle-ahead assessor;
+     * - the vehicle speed goes to both the assessor and the driving commander;
+     * - the driving command leaves from the driving commander;
+     * - the warning request leaves from the warning requester.
+     *
+     * Inside the system:
+     * - the assessment goes from the assessor to the warning requester and to
+     *   the driving commander;
+     * - the warning state goes from the warning requester to the driving
+     *   commander;
+     * - the candidate record goes from the identity recorder to the driving
+     *   commander.
+     *
+     * The warning state carries the order of REQ-DRIVING-042 across two
+     * elements, and the candidate record that of REQ-DRIVING-044. No exchange
+     * runs from the driving commander to another element. This definition
+     * names no computer, process, transport or technology.
      * driverAssistanceLogicalSystem is its usage for the views, which draw
      * usages; it is the same system as the context's candidateSystem, not a
      * second one.
@@ -215,9 +223,9 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   concern driverAssistanceLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
      * System architects and software developers need the logical elements of
-     * the driver-assistance system, one level inside its functional boundary,
-     * each with the responsibility it carries and its ports, before phase 8
-     * places software on them: which elements there are, and why each stands
+     * the driver-assistance system, one level inside its functional boundary.
+     * Before phase 8 places software on them, they need each element's
+     * responsibility, its ports, which elements exist, and why each stands
      * alone.
      */
     subject;
@@ -241,9 +249,9 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   concern driverAssistanceFunctionMappingConcern : ConceptualFunctionMappingConcern {
     doc /*
      * System architects and verification engineers need each function of
-     * phase 6 allocated to the logical element that carries it, and each
-     * element carrying a function: phase 8 places the elements, and phase 10
-     * verifies each requirement on the functions of its element.
+     * phase 6 allocated to the logical element that carries it. They also
+     * need each element carrying a function. Phase 8 places the elements, and
+     * phase 10 verifies each requirement on the functions of its element.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -279,14 +287,17 @@ package DE4SDV_DriverAssistanceLogicalArchitecture {
   concern driverAssistanceInternalExchangeConcern : ConceptualInternalExchangeConcern {
     doc /*
      * Systems engineers and software developers need the exchanges between
-     * the logical elements of the driver-assistance system, the item each
-     * carries and its direction: the warning state, across which
-     * REQ-DRIVING-042 orders the warning request before the emergency
-     * braking; the candidate record, across which REQ-DRIVING-044 orders the
-     * identity record before the first driving command; the assessment that
-     * both decisions take; and the boundary items delegated to the elements
-     * that take or provide them. Phase 8 places each exchange on a
-     * technology.
+     * the logical elements of the driver-assistance system, with each item
+     * and its direction:
+     * - the warning state, across which REQ-DRIVING-042 orders the warning
+     *   request before the emergency braking;
+     * - the candidate record, across which REQ-DRIVING-044 orders the
+     *   identity record before the first driving command;
+     * - the assessment that both decisions take;
+     * - the boundary items delegated to the elements that take or provide
+     *   them.
+     *
+     * Phase 8 places each exchange on a technology.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
