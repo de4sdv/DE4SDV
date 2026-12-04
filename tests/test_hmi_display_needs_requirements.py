@@ -83,47 +83,51 @@ REVIEWED_CONCERNS = {
     "hmiDisplayInputsConcern": (
         "needPerceivedSceneOnTheDisplay",
         "Can systems engineers and safety experts tell",
-        "which items cross into the HMI display from outside its boundary, the lane of the driver-assistance system, "
-        "the path it fits to that lane, the objects it detects with their level relative to its path, the closest "
-        "object in its path with the distance and the speed that its fusion gives, the vehicle speed that the system "
-        "is given and its warning request, and whether each reaches the display as its source gives it?"),
+        "which items cross into the HMI display from outside its boundary? Those items are the lane of the "
+        "driver-assistance system and the path it fits to that lane. They are also the objects it detects with their "
+        "level relative to its path. They are also the closest object in its path with the distance and the speed "
+        "that its fusion gives. Finally, they are the vehicle speed that the system is given and its warning "
+        "request. Can systems engineers and safety experts tell whether each item reaches the display as its source "
+        "gives it?"),
     "hmiContentVarianceConcern": (
         "needPerceivedSceneOnTheDisplay",
-        "And can product-line engineers tell",
+        "Can product-line engineers tell",
         "which content of the HMI display is common to the member products and which derives from a member's driving "
         "application?"),
     "hmiWarningSequenceConcern": (
         "needCollisionWarningOnRequest",
-        "And can safety experts and systems engineers follow",
-        "the sequence from the warning request of the driver-assistance system to the collision warning on the "
-        "display and to its sound, and the time of each step within the time that the driver-assistance increment "
-        "allots from the request to each mode, independent of the elements that realize it?"),
+        "Can safety experts and systems engineers follow",
+        "the sequence from the driver-assistance system's warning request to the displayed collision warning and to "
+        "its sound? Can they also follow the time of each step within the time that the driver-assistance increment "
+        "allots from the request to each mode? Can they follow both the sequence and the step times independent of "
+        "the elements that realize them?"),
     "hmiAndroidOutageConcern": (
         "needSpeedAndWarningThroughOutages",
         "Can safety experts and systems engineers follow",
-        "the sequence from each outage of the drawing of the scene and of the environment that hosts it, the drawing "
-        "hanging or ending and its host hanging, booting or restarting, to its detection and to what the display "
-        "shows then, independent of the elements that realize it?"),
+        "the sequence from each outage to its detection and to what the display shows then? Those outages are the "
+        "drawing of the scene hanging or ending, and the environment that hosts it hanging, booting or restarting. "
+        "Can they follow the sequence independent of the elements that realize it?"),
     "hmiRendererAllocationConcern": (
         "needSpeedAndWarningThroughOutages",
         "Can product-line engineers and safety experts tell",
-        "which renderer realizes the drawing of each element of the HMI display, and whether the split that the owner "
-        "decided on 2026-11-17, the high availability renderer in an SDV Media VM for the speed, the collision "
-        "warning and its sound and an app in the IVI VM for the scene, keeps what the driver sees while Android in "
-        "the IVI VM hangs, boots or restarts?"),
+        "which renderer realizes the drawing of each element of the HMI display? On 2026-11-17, the owner decided "
+        "on a renderer split. That split assigns the speed, the collision warning and its sound to the high "
+        "availability renderer in an SDV Media VM. It assigns the scene to an app in the IVI VM. Can they tell "
+        "whether that split keeps what the driver sees while Android in the IVI VM hangs, boots or restarts?"),
     "hmiRendererPathConcern": (
         "needSpeedAndWarningThroughOutages",
-        "And can system architects and systems engineers tell",
-        "which elements exchange each input of the HMI display on its way from the SDV Core VM to the high "
-        "availability renderer in the SDV Media VM and to the app in the IVI VM that draws the scene, by which "
-        "exchange that app tells the renderer that Android is alive, and by which boundary interface each input "
-        "enters the display?"),
+        "Can system architects and systems engineers tell",
+        "which elements exchange each input of the HMI display on its way from the SDV Core VM? That covers the path "
+        "to the high availability renderer in the SDV Media VM. It also covers the path to the app in the IVI VM "
+        "that draws the scene. Can they tell by which exchange that app tells the renderer that Android is alive? "
+        "Can they also tell by which boundary interface each input enters the display?"),
     "hmiContentCurrencyConcern": (
         "needNoElementShownAsCurrentWhenItIsNot",
         "can safety experts and verification engineers tell",
-        "the states that each element of the HMI display can be in, current, late or missing, and the state in which "
-        "the collision warning is unavailable, what the display shows in each, and whether the display showed any "
-        "element as current when it was not, or the warning as available when it could not be given?"),
+        "the states of each element of the HMI display: current, late or missing? Can they also tell the state in "
+        "which the collision warning is unavailable, and what the display shows in each state? In these scenarios, "
+        "can they tell whether the display showed any element as current when it was not? Can they also tell whether "
+        "the display showed the warning as available when it could not be given?"),
 }
 #: a stakeholder definition -> how a review question or the guide names its members
 ROLE_WORDS = {
@@ -214,33 +218,47 @@ OUTAGE_PURPOSE = (
     "the vehicle, and the driver still needs the speed and the warning then, or to know that the warning cannot "
     "come.")
 
-#: the first question of the outage review: the unavailability only where the warning cannot be given
+#: the first questions of the outage review: the unavailability only where the warning cannot be given
 OUTAGE_REVIEW = (
-    "While the app that draws the scene is out and while Android in the IVI VM boots, hangs and restarts "
-    "(SC-HMI-003 to SC-HMI-006), can verification engineers and safety experts confirm whether the driver saw the "
-    "vehicle speed throughout and got the collision warning for each warning request, or, where the warning could "
-    "not be given, saw that it was unavailable?")
+    "The app that draws the scene is out, or Android in the IVI VM boots, hangs and restarts (SC-HMI-003 to "
+    "SC-HMI-006). During those outages, can verification engineers and safety experts confirm whether the driver saw "
+    "the vehicle speed throughout? During those outages, can they confirm whether the driver got the collision "
+    "warning for each warning request? Where the warning could not be given during those outages, can they confirm "
+    "whether the driver saw that it was unavailable?")
 
 #: the one sentence of a need that names the simulation
 SIMULATED_ONLY = (
     "A verdict holds for the simulated configuration only (asmHmiSimulationStandsIn).")
 
-#: the one sentence of a review that names the simulator: no object that the system did not give
+#: the review sentences on the scene, ending with the one sentence that names the simulator: no object that the system did not give
+SCENE_NO_ESTIMATE_SENTENCE = (
+    "In particular, did it show any object from the simulator's record of the scene or from an estimate of the "
+    "display's own?")
 SCENE_NO_ESTIMATE = (
-    "While the warning scenarios and the no-reaction scenarios of the driver-assistance increment run on the "
-    "display (SC-HMI-001 and SC-HMI-002), can verification engineers and systems engineers confirm whether the "
-    "lane, the path, the objects with their level and the closest object in the path with its distance and its "
-    "speed that the display shows are those that the driver-assistance system gave, whether the display marked the "
-    "closest object in the path apart from the other objects, and whether the display showed any object that the "
-    "system did not give, from the simulator's record of the scene or from an estimate of the display's own?")
+    "The warning scenarios and the no-reaction scenarios of the driver-assistance increment run on the display "
+    "(SC-HMI-001 and SC-HMI-002). While they run, can verification engineers and systems engineers confirm whether "
+    "the display shows the lane and path that the driver-assistance system gave? While they run, can they confirm "
+    "whether the displayed objects with their level are those the driver-assistance system gave? Can they confirm "
+    "whether the closest object in the path, with its distance and speed, matches what the driver-assistance system "
+    "gave? Can they confirm whether the display marked the closest object in the path apart from the other objects? "
+    "Can they confirm whether the display showed any object that the system did not give? "
+    + SCENE_NO_ESTIMATE_SENTENCE)
 
-#: the review sentence on the states of each element
+#: the review sentences on the states of each element
+CURRENCY_REVIEW_STATE_SENTENCE = (
+    "In these scenarios, can safety experts and verification engineers tell the states of each element of the HMI "
+    "display: current, late or missing?")
+CURRENCY_REVIEW_CURRENT_SENTENCE = (
+    "In these scenarios, can they tell whether the display showed any element as current when it was not?")
 CURRENCY_REVIEW = (
-    "While the app that draws the scene is out, while Android in the IVI VM boots, hangs and restarts, and while the "
-    "warning request stops reaching the display (SC-HMI-003 to SC-HMI-007), can safety experts and verification "
-    "engineers tell the states that each element of the HMI display can be in, current, late or missing, and the "
-    "state in which the collision warning is unavailable, what the display shows in each, and whether the display "
-    "showed any element as current when it was not, or the warning as available when it could not be given?")
+    "This review covers SC-HMI-003 to SC-HMI-007. In these scenarios, the app that draws the scene is out, or "
+    "Android in the IVI VM boots, hangs and restarts. They also cover the case where the warning request stops "
+    "reaching the display. "
+    + CURRENCY_REVIEW_STATE_SENTENCE
+    + " Can they also tell the state in which the collision warning is unavailable, and what the display shows in "
+    "each state? "
+    + CURRENCY_REVIEW_CURRENT_SENTENCE
+    + " Can they also tell whether the display showed the warning as available when it could not be given?")
 
 #: the sentences of the requirements of phase 5, their terms, the header and the comments that name the simulation:
 #: each counts a time or a limit in simulation time, or keeps the simulator's record off the display
@@ -322,7 +340,7 @@ PHASE_FIVE_TRUTH_SENTENCES = (
 
 #: the sentences that may name the simulator: each keeps the simulator's record off the display, binds a
 #: verdict to the simulated configuration, or counts in simulation time
-TRUTH_SENTENCES = (SCENE_NO_ESTIMATE, SIMULATED_ONLY, *PHASE_FIVE_TRUTH_SENTENCES)
+TRUTH_SENTENCES = (SCENE_NO_ESTIMATE_SENTENCE, SIMULATED_ONLY, *PHASE_FIVE_TRUTH_SENTENCES)
 
 #: the statement that no element is shown as current when it is not
 CURRENCY_STATEMENT = (
@@ -429,8 +447,8 @@ PHASE_FIVE_CURRENCY_SENTENCES = (
 )
 
 #: the sentences that may name current, live, stale or outdated content: each shows no late element as current
-CURRENCY_SENTENCES = (CURRENCY_STATEMENT, CURRENCY_PURPOSE, CURRENCY_STATES, CURRENCY_REVIEW,
-                      *PHASE_FIVE_CURRENCY_SENTENCES)
+CURRENCY_SENTENCES = (CURRENCY_STATEMENT, CURRENCY_PURPOSE, CURRENCY_STATES, CURRENCY_REVIEW_STATE_SENTENCE,
+                      CURRENCY_REVIEW_CURRENT_SENTENCE, *PHASE_FIVE_CURRENCY_SENTENCES)
 
 # The reviewed texts, pinned whole (whitespace flattened). A change to a need, a review or a contract comment is a
 # change of the reviewed content: update the pin in the same commit, on purpose.
@@ -550,27 +568,31 @@ PLAN_DOCS = {
         "For NEED-HMI-001, a planned stakeholder review.", SCENE_NO_ESTIMATE, _ask("hmiDisplayInputsConcern"),
         _ask("hmiContentVarianceConcern"))),
     "SC-HMI-009": (
-        "For NEED-HMI-002, a planned stakeholder review. While the warning scenarios and the no-reaction scenarios of "
-        "the driver-assistance increment run on the display (SC-HMI-001 and SC-HMI-002), can verification engineers "
-        "and systems engineers confirm whether the speed that the display shows is the vehicle speed that the "
-        "driver-assistance system was given, and whether any other source of the speed reached the display?"),
+        "For NEED-HMI-002, a planned stakeholder review. The warning scenarios and the no-reaction scenarios of the "
+        "driver-assistance increment run on the display (SC-HMI-001 and SC-HMI-002). While they run, can "
+        "verification engineers and systems engineers confirm whether the displayed speed is the vehicle speed that "
+        "the driver-assistance system was given? While they run, can they also confirm whether any other source of "
+        "the speed reached the display?"),
     "SC-HMI-010": " ".join((
-        ("For NEED-HMI-003, a planned stakeholder review. While the warning scenarios and the no-reaction scenarios "
-         "of the driver-assistance increment run on the display (SC-HMI-001 and SC-HMI-002), can verification "
-         "engineers and safety experts confirm whether the display gave the collision warning on the display and as a "
-         "sound for each warning request of the driver-assistance system, whether it gave one without a request, and "
-         "when each mode began relative to the request, with no recording or overlay in place of either mode?"),
+        ("For NEED-HMI-003, a planned stakeholder review. The warning scenarios and the no-reaction scenarios of the "
+         "driver-assistance increment run on the display (SC-HMI-001 and SC-HMI-002). While they run, can "
+         "verification engineers and safety experts confirm whether the display gave the collision warning for each "
+         "warning request of the driver-assistance system? Did it give each warning on the display and as a sound, "
+         "with no recording or overlay in place of either mode? While they run, can they also confirm whether the "
+         "display gave a collision warning without a request? Can they confirm when each mode began relative to the "
+         "request, with no recording or overlay in place of either mode?"),
         _ask("hmiWarningSequenceConcern"))),
     "SC-HMI-011": " ".join((
         "For NEED-HMI-004, a planned stakeholder review.", OUTAGE_REVIEW,
         _ask("hmiAndroidOutageConcern"), _ask("hmiRendererAllocationConcern"), _ask("hmiRendererPathConcern"))),
     "SC-HMI-012": "For NEED-HMI-005, a planned stakeholder review. " + CURRENCY_REVIEW,
     "SC-HMI-013": (
-        "For NEED-HMI-006, a planned stakeholder review. While the seven scenarios run (SC-HMI-001 to SC-HMI-007), "
-        "can verification engineers and product-line engineers tell from each run which build and which configuration "
-        "of the HMI display ran and which candidate revision the run of the driver-assistance system identifies, "
-        "whether each verdict is bound to them, and whether a display with a changed build or setting identifies "
-        "itself as a different one?"),
+        "For NEED-HMI-006, a planned stakeholder review. This review covers runs of the seven scenarios (SC-HMI-001 "
+        "to SC-HMI-007). From each run, can verification engineers and product-line engineers tell which build and "
+        "which configuration of the HMI display ran? From each run, can they also tell which candidate revision the "
+        "run of the driver-assistance system identifies? Can they tell whether each verdict is bound to that build, "
+        "configuration, and candidate revision? Can they also tell whether a display with a changed build or setting "
+        "identifies itself as a different one?"),
 }
 #: the comments of phase 4 on the input contracts, which phase 5 states as requirements and rationales
 REMOVED_CONTRACTS = ("perceivedSceneContract", "warningRequestContract")
@@ -661,9 +683,9 @@ HEADER_NON_CLAIM = (
 
 #: the doc of the concern that the two tables frame
 NEEDS_CONCERN_DOC = (
-    "Systems engineers and product-line engineers need the stakeholder needs of the HMI display with their statements "
-    "and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase "
-    "1.")
+    "Systems engineers and product-line engineers need the stakeholder needs of the HMI display, with their "
+    "statements and sources. They also need the planned stakeholder review of each need to judge whether the needs "
+    "cover the concerns of phase 1.")
 
 #: the guide's link to the model
 GUIDE_LINK = (
@@ -672,19 +694,20 @@ GUIDE_LINK = (
 #: need -> the guide's Phase 4 bullet, pinned whole (whitespace flattened)
 GUIDE_BULLETS = {
     "NEED-HMI-001": (
-        "the display shows the driver the scene as the driver-assistance system gives it from its own perception, "
-        "with the object that the system acts on marked. Vehicle occupants. Reviewed by `SC-HMI-008` on "
-        "`SC-HMI-001` and `SC-HMI-002`."),
+        "the display shows the driver the scene as the driver-assistance system gives it from its own perception. "
+        "It marks the object that the system acts on. Vehicle occupants. Reviewed by `SC-HMI-008` on `SC-HMI-001` "
+        "and `SC-HMI-002`."),
     "NEED-HMI-002": (
         "the display shows the driver the vehicle speed that the driver-assistance system is given. Vehicle "
         "occupants. Reviewed by `SC-HMI-009` on `SC-HMI-001` and `SC-HMI-002`."),
     "NEED-HMI-003": (
-        "the display gives the collision warning on the display and as a sound when the warning request asks for it, "
-        "and none without a request. Vehicle occupants. Reviewed by `SC-HMI-010` on `SC-HMI-001` and `SC-HMI-002`."),
+        "when the warning request asks for it, the display gives the collision warning on the display and as a "
+        "sound. Without a request, it gives none. Vehicle occupants. Reviewed by `SC-HMI-010` on `SC-HMI-001` and "
+        "`SC-HMI-002`."),
     "NEED-HMI-004": (
-        "the speed and the warning, or, when the warning cannot be given, the fact that it is unavailable, stay on "
-        "the display while the app that draws the scene or Android in the IVI VM is out. Vehicle occupants. "
-        "Reviewed by `SC-HMI-011` on `SC-HMI-003` to `SC-HMI-006`."),
+        "while the app that draws the scene or Android in the IVI VM is out, the speed stays on the display. In that "
+        "outage, either the warning or, when it cannot be given, the fact that it is unavailable stays on the "
+        "display. Vehicle occupants. Reviewed by `SC-HMI-011` on `SC-HMI-003` to `SC-HMI-006`."),
     "NEED-HMI-005": (
         "the display shows no element as current when it is not, and shows when the collision warning is unavailable. "
         "Vehicle occupants. Reviewed by `SC-HMI-012` on `SC-HMI-003` to `SC-HMI-007`."),
@@ -700,23 +723,23 @@ GUIDE_PARAGRAPHS = (
     "say what the parties of the Phase 1 concerns expect of the HMI display. Each need is held by the parties it "
     "serves and leads its source with the concern it comes from. Each has one planned stakeholder review on the Phase "
     "2 scenarios it covers, carried out by the roles that check the answer.",
-    "On 2026-11-22 the owner decided that the display shows what the driver-assistance system perceives, right or "
-    "wrong, with the object that the system acts on marked, and not only what reaches the control of the vehicle: "
-    "the display-rule decision of 2026-11-22. `NEED-HMI-001` and `SC-HMI-008` carry it.",
-    "Seven concerns get no need of their own: the items that cross into the display, its common content, the "
-    "warning's sequence, the outages of the scene's drawing, which renderer draws what, the paths to the renderers, "
-    "and the late and missing content. Their roles check the answer rather than use it, as in the stakeholder needs "
-    "of the driver-assistance and the E/E architecture increments, so each is a question for a planned review: "
-    "`NEED-HMI-001` names the first two in its source and `SC-HMI-008` asks them, `NEED-HMI-003` names the third and "
-    "`SC-HMI-010` asks it, `NEED-HMI-004` names the next three and `SC-HMI-011` asks them, and `NEED-HMI-005` names "
-    "the last and `SC-HMI-012` asks it.",
-    "No need states a number or names a drawing: Phase 5 derives the requirements and their limits, how the app in "
-    "the IVI VM draws the scene is a choice of Phase 8, and no need asks for gear, set speed, speed limit or "
-    "another telltale. Phase 5 states in its requirements what the scene of the pinned driver-assistance system "
-    "carries and what the warning request asks for and carries.",
+    "On 2026-11-22, the owner made the display-rule decision. The display shows what the driver-assistance system "
+    "perceives, right or wrong, with the object that the system acts on marked. It does not show only what reaches "
+    "the control of the vehicle. `NEED-HMI-001` and `SC-HMI-008` carry the display-rule decision of 2026-11-22.",
+    "Seven concerns get no need of their own. They cover the items that cross into the display, its common content, "
+    "the warning's sequence, and the outages of the scene's drawing. They also cover which renderer draws what, the "
+    "paths to the renderers, and late and missing content. Their roles check the answer rather than use it, as in "
+    "the driver-assistance and E/E architecture increments. Therefore, each becomes a question for a planned review. "
+    "`NEED-HMI-001` names the first two in its source, and `SC-HMI-008` asks them. `NEED-HMI-003` names the third, "
+    "and `SC-HMI-010` asks it. `NEED-HMI-004` names the next three, and `SC-HMI-011` asks them. `NEED-HMI-005` "
+    "names the last, and `SC-HMI-012` asks it.",
+    "No need states a number or names a drawing. Phase 5 derives the requirements and their limits. Phase 8 chooses "
+    "how the app in the IVI VM draws the scene. No need asks for gear, set speed, speed limit or another telltale. "
+    "Phase 5 states in its requirements what the scene of the pinned driver-assistance system carries and what the "
+    "warning request asks for and carries.",
     "`SC-DRIVING-018` of the driver-assistance increment watches the collision warning in `SC-DRIVING-012` and "
-    "`SC-DRIVING-013`, which `SC-HMI-010` watches too, for another subject: its need, `NEED-DRIVING-010`, asks the "
-    "candidate to give the warning request, and `NEED-HMI-003` asks the display to give the warning from it.",
+    "`SC-DRIVING-013`. `SC-HMI-010` watches those same scenarios for another subject. `NEED-DRIVING-010` asks the "
+    "candidate to give the warning request, while `NEED-HMI-003` asks the display to give the warning from it.",
     "`tests/test_hmi_display_needs_requirements.py` pins the needs, their holders and sources, the planned reviews "
     "and their scenarios, and the wording a need may not use. The Phase 4 gates check that each need has a statement, "
     "a stakeholder, a source, a rationale and a planned review. Review judges whether the needs are the right ones.",
@@ -732,19 +755,19 @@ GUIDE_HOLDERS = {
 }
 #: the guide's status line
 STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
-    "Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 logical architecture, "
-    "Phase 8 physical and software realization, Phase 9 variability and configuration and the first slice of Phase 10 "
-    "verification and evidence, proposal.**")
+    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
+    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
+    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
+    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
 
 #: the guide's next obligation
 NEXT_OBLIGATION = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which follows the "
-    "readiness probes and adds the bench, the runs, the retained records and the statuses. The first slice holds the "
-    "cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` read; "
-    "`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, the "
-    "first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the "
-    "cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
+    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
+    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
+    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
+    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
+    "from the cases to implementation before the probes, and claim no runtime gate.")
 
 
 

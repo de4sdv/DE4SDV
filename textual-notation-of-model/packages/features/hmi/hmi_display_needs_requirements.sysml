@@ -142,25 +142,30 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-008'> hmiSceneValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-001, a planned stakeholder review. While the warning
-     * scenarios and the no-reaction scenarios of the driver-assistance
-     * increment run on the display (SC-HMI-001 and SC-HMI-002), can
-     * verification engineers and systems engineers confirm whether the lane,
-     * the path, the objects with their level and the closest object in the
-     * path with its distance and its speed that the display shows are those
-     * that the driver-assistance system gave, whether the display marked the
-     * closest object in the path apart from the other objects, and whether the
-     * display showed any object that the system did not give, from the
+     * For NEED-HMI-001, a planned stakeholder review. The warning scenarios
+     * and the no-reaction scenarios of the driver-assistance increment run on
+     * the display (SC-HMI-001 and SC-HMI-002). While they run, can
+     * verification engineers and systems engineers confirm whether the display
+     * shows the lane and path that the driver-assistance system gave? While
+     * they run, can they confirm whether the displayed objects with their
+     * level are those the driver-assistance system gave? Can they confirm
+     * whether the closest object in the path, with its distance and speed,
+     * matches what the driver-assistance system gave? Can they confirm whether
+     * the display marked the closest object in the path apart from the other
+     * objects? Can they confirm whether the display showed any object that the
+     * system did not give? In particular, did it show any object from the
      * simulator's record of the scene or from an estimate of the display's
      * own? Can systems engineers and safety experts tell which items cross
-     * into the HMI display from outside its boundary, the lane of the
-     * driver-assistance system, the path it fits to that lane, the objects it
-     * detects with their level relative to its path, the closest object in its
-     * path with the distance and the speed that its fusion gives, the vehicle
-     * speed that the system is given and its warning request, and whether each
-     * reaches the display as its source gives it? And can product-line
-     * engineers tell which content of the HMI display is common to the member
-     * products and which derives from a member's driving application?
+     * into the HMI display from outside its boundary? Those items are the lane
+     * of the driver-assistance system and the path it fits to that lane. They
+     * are also the objects it detects with their level relative to its path.
+     * They are also the closest object in its path with the distance and the
+     * speed that its fusion gives. Finally, they are the vehicle speed that
+     * the system is given and its warning request. Can systems engineers and
+     * safety experts tell whether each item reaches the display as its source
+     * gives it? Can product-line engineers tell which content of the HMI
+     * display is common to the member products and which derives from a
+     * member's driving application?
      */
   }
   connection hmiSceneValidationPlanning : ValidationPlanningAssociation
@@ -174,13 +179,13 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-009'> hmiSpeedValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-002, a planned stakeholder review. While the warning
-     * scenarios and the no-reaction scenarios of the driver-assistance
-     * increment run on the display (SC-HMI-001 and SC-HMI-002), can
-     * verification engineers and systems engineers confirm whether the speed
-     * that the display shows is the vehicle speed that the driver-assistance
-     * system was given, and whether any other source of the speed reached the
-     * display?
+     * For NEED-HMI-002, a planned stakeholder review. The warning scenarios
+     * and the no-reaction scenarios of the driver-assistance increment run on
+     * the display (SC-HMI-001 and SC-HMI-002). While they run, can
+     * verification engineers and systems engineers confirm whether the
+     * displayed speed is the vehicle speed that the driver-assistance system
+     * was given? While they run, can they also confirm whether any other
+     * source of the speed reached the display?
      */
   }
   connection hmiSpeedValidationPlanning : ValidationPlanningAssociation
@@ -194,19 +199,22 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-010'> hmiWarningValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-003, a planned stakeholder review. While the warning
-     * scenarios and the no-reaction scenarios of the driver-assistance
-     * increment run on the display (SC-HMI-001 and SC-HMI-002), can
-     * verification engineers and safety experts confirm whether the display
-     * gave the collision warning on the display and as a sound for each
-     * warning request of the driver-assistance system, whether it gave one
-     * without a request, and when each mode began relative to the request,
-     * with no recording or overlay in place of either mode? And can safety
-     * experts and systems engineers follow the sequence from the warning
-     * request of the driver-assistance system to the collision warning on the
-     * display and to its sound, and the time of each step within the time that
-     * the driver-assistance increment allots from the request to each mode,
-     * independent of the elements that realize it?
+     * For NEED-HMI-003, a planned stakeholder review. The warning scenarios
+     * and the no-reaction scenarios of the driver-assistance increment run on
+     * the display (SC-HMI-001 and SC-HMI-002). While they run, can
+     * verification engineers and safety experts confirm whether the display gave
+     * the collision warning for each warning request of the driver-assistance
+     * system? Did it give each warning on the display and as a sound, with no
+     * recording or overlay in place of either mode? While they run, can they
+     * also confirm whether the display gave a collision warning without a
+     * request? Can they confirm when each mode began relative to the request,
+     * with no recording or overlay in place of either mode? Can safety experts
+     * and systems engineers follow the sequence from the driver-assistance
+     * system's warning request to the displayed collision warning and to its
+     * sound? Can they also follow the time of each step within the time that
+     * the driver-assistance increment allots from the request to each mode?
+     * Can they follow both the sequence and the step times independent of the
+     * elements that realize them?
      */
   }
   connection hmiWarningValidationPlanning : ValidationPlanningAssociation
@@ -220,28 +228,32 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-011'> hmiOutageValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-004, a planned stakeholder review. While the app that draws
-     * the scene is out and while Android in the IVI VM boots, hangs and
-     * restarts (SC-HMI-003 to SC-HMI-006), can verification engineers and
-     * safety experts confirm whether the driver saw the vehicle speed
-     * throughout and got the collision warning for each warning request, or,
-     * where the warning could not be given, saw that it was unavailable? Can
-     * safety experts and systems engineers follow the sequence from each
-     * outage of the drawing of the scene and of the environment that hosts it,
-     * the drawing hanging or ending and its host hanging, booting or
-     * restarting, to its detection and to what the display shows then,
-     * independent of the elements that realize it? Can product-line engineers
-     * and safety experts tell which renderer realizes the drawing of each
-     * element of the HMI display, and whether the split that the owner decided
-     * on 2026-11-17, the high availability renderer in an SDV Media VM for the
-     * speed, the collision warning and its sound and an app in the IVI VM for
-     * the scene, keeps what the driver sees while Android in the IVI VM hangs,
-     * boots or restarts? And can system architects and systems engineers tell
-     * which elements exchange each input of the HMI display on its way from
-     * the SDV Core VM to the high availability renderer in the SDV Media VM
-     * and to the app in the IVI VM that draws the scene, by which exchange
-     * that app tells the renderer that Android is alive, and by which boundary
-     * interface each input enters the display?
+     * For NEED-HMI-004, a planned stakeholder review. The app that draws the
+     * scene is out, or Android in the IVI VM boots, hangs and restarts
+     * (SC-HMI-003 to SC-HMI-006). During those outages, can verification
+     * engineers and safety experts confirm whether the driver saw the vehicle
+     * speed throughout? During those outages, can they confirm whether the
+     * driver got the collision warning for each warning request? Where the
+     * warning could not be given during those outages, can they confirm
+     * whether the driver saw that it was unavailable? Can safety experts and
+     * systems engineers follow the sequence from each outage to its detection
+     * and to what the display shows then? Those outages are the drawing of the
+     * scene hanging or ending, and the environment that hosts it hanging,
+     * booting or restarting. Can they follow the sequence independent of the
+     * elements that realize it? Can product-line engineers and safety experts
+     * tell which renderer realizes the drawing of each element of the HMI
+     * display? On 2026-11-17, the owner decided on a renderer split. That
+     * split assigns the speed, the collision warning and its sound to the high
+     * availability renderer in an SDV Media VM. It assigns the scene to an app
+     * in the IVI VM. Can they tell whether that split keeps what the driver
+     * sees while Android in the IVI VM hangs, boots or restarts? Can system
+     * architects and systems engineers tell which elements exchange each input
+     * of the HMI display on its way from the SDV Core VM? That covers the path
+     * to the high availability renderer in the SDV Media VM. It also covers
+     * the path to the app in the IVI VM that draws the scene. Can they tell by
+     * which exchange that app tells the renderer that Android is alive? Can
+     * they also tell by which boundary interface each input enters the
+     * display?
      */
   }
   connection hmiOutageValidationPlanning : ValidationPlanningAssociation
@@ -261,15 +273,17 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-012'> hmiCurrencyValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-005, a planned stakeholder review. While the app that draws
-     * the scene is out, while Android in the IVI VM boots, hangs and restarts,
-     * and while the warning request stops reaching the display (SC-HMI-003 to
-     * SC-HMI-007), can safety experts and verification engineers tell the
-     * states that each element of the HMI display can be in, current, late or
-     * missing, and the state in which the collision warning is unavailable,
-     * what the display shows in each, and whether the display showed any
-     * element as current when it was not, or the warning as available when it
-     * could not be given?
+     * For NEED-HMI-005, a planned stakeholder review. This review covers
+     * SC-HMI-003 to SC-HMI-007. In these scenarios, the app that draws the
+     * scene is out, or Android in the IVI VM boots, hangs and restarts. They
+     * also cover the case where the warning request stops reaching the
+     * display. In these scenarios, can safety experts and verification
+     * engineers tell the states of each element of the HMI display: current,
+     * late or missing? Can they also tell the state in which the collision
+     * warning is unavailable, and what the display shows in each state? In
+     * these scenarios, can they tell whether the display showed any element as
+     * current when it was not? Can they also tell whether the display showed
+     * the warning as available when it could not be given?
      */
   }
   connection hmiCurrencyValidationPlanning : ValidationPlanningAssociation
@@ -292,13 +306,15 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   occurrence <'SC-HMI-013'> hmiDisplayIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-HMI-006, a planned stakeholder review. While the seven
-     * scenarios run (SC-HMI-001 to SC-HMI-007), can verification engineers and
-     * product-line engineers tell from each run which build and which
-     * configuration of the HMI display ran and which candidate revision the
-     * run of the driver-assistance system identifies, whether each verdict is
-     * bound to them, and whether a display with a changed build or setting
-     * identifies itself as a different one?
+     * For NEED-HMI-006, a planned stakeholder review. This review covers runs
+     * of the seven scenarios (SC-HMI-001 to SC-HMI-007). From each run, can
+     * verification engineers and product-line engineers tell which build and
+     * which configuration of the HMI display ran? From each run, can they also
+     * tell which candidate revision the run of the driver-assistance system
+     * identifies? Can they tell whether each verdict is bound to that build,
+     * configuration, and candidate revision? Can they also tell whether a
+     * display with a changed build or setting identifies itself as a different
+     * one?
      */
   }
   connection hmiDisplayIdentityValidationPlanning : ValidationPlanningAssociation
@@ -618,9 +634,9 @@ package DE4SDV_HmiDisplayNeedsRequirements {
   concern hmiDisplayNeedsConcern : StakeholderNeedsConcern {
     doc /*
      * Systems engineers and product-line engineers need the stakeholder needs
-     * of the HMI display with their statements and sources, and the planned
-     * stakeholder review of each, to judge whether the needs cover the
-     * concerns of phase 1.
+     * of the HMI display, with their statements and sources. They also need
+     * the planned stakeholder review of each need to judge whether the needs
+     * cover the concerns of phase 1.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -686,12 +702,12 @@ package DE4SDV_HmiDisplayNeedsRequirements {
   concern hmiDisplayRequirementTraceConcern : RequirementTraceConcern {
     doc /*
      * Verification engineers and open-source reviewers need each requirement
-     * of the HMI display traced to the need it derives from, with its source,
-     * its rationale, its verification method and its success criteria, to
-     * judge whether the requirements answer the needs and can be verified. No
-     * concern of the framing names this table: hmiDisplayVerdictConcern asks a
-     * verdict for each requirement and scenario, and the table gives those
-     * requirements.
+     * of the HMI display traced to the need it derives from. They also need
+     * each requirement's source, rationale, verification method, and success
+     * criteria to judge whether the requirements answer the needs and can be
+     * verified. No concern of the framing names this table:
+     * hmiDisplayVerdictConcern asks a verdict for each requirement and
+     * scenario, and the table gives those requirements.
      */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;
