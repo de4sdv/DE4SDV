@@ -39,9 +39,9 @@
   <text x="755.5" y="262.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">objective</tspan></text>
   <text x="36" y="278" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">Operate the timed zonal vehicle network under competing background</tspan></text>
   <text x="36" y="290" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">traffic and node clock-offset conditions without selecting shaping or</tspan></text>
-  <text x="36" y="302" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">clock-synchronization mechanisms and without any hardware timing,</tspan></text>
-  <text x="36" y="314" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safety, freedom-from-interference, compliance or product-line</tspan></text>
-  <text x="36" y="326" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">admission claim.</tspan></text>
+  <text x="36" y="302" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">clock-synchronization mechanisms. No hardware timing, safety,</tspan></text>
+  <text x="36" y="314" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">freedom-from-interference, compliance or product-line admission claim</tspan></text>
+  <text x="36" y="326" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">is made.</tspan></text>
   <text x="755.5" y="344.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">actors</tspan></text>
   <text x="36" y="360" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">commandSource : DrivingCommandSource = eeNetworkTimingOperationalContext::commandSource</tspan></text>
   <text x="36" y="372" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">scorePath : SCORECommandAndWarningPath = eeNetworkTimingOperationalContext::scorePath</tspan></text>
