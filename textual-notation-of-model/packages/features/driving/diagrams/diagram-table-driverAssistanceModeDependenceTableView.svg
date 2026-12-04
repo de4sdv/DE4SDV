@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="754" viewBox="0 0 512 754" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="794" viewBox="0 0 512 794" role="img" aria-labelledby="title description">
   <title id="title">Driver-assistance system modes</title>
   <desc id="description">The modes of the driver-assistance system and the functions whose behavior differs in each.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -31,44 +31,46 @@
   <rect x="152" y="174" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="164" y="198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="164" dy="0">No collision with a vehicle ahead is</tspan>
-    <tspan x="164" dy="20">imminent: requestWarning starts no warning</tspan>
-    <tspan x="164" dy="20">request (REQ-DRIVING-040), and</tspan>
-    <tspan x="164" dy="20">commandVehicle follows the lane and keeps</tspan>
-    <tspan x="164" dy="20">the speed and the distance to the vehicle</tspan>
-    <tspan x="164" dy="20">ahead with a deceleration below 5.0 m/s²</tspan>
-    <tspan x="164" dy="20">and starts no emergency braking (REQ-</tspan>
-    <tspan x="164" dy="20">DRIVING-041).</tspan>
+    <tspan x="164" dy="20">imminent. In this mode, requestWarning</tspan>
+    <tspan x="164" dy="20">starts no warning request (REQ-</tspan>
+    <tspan x="164" dy="20">DRIVING-040). Also, commandVehicle follows</tspan>
+    <tspan x="164" dy="20">the lane and keeps the speed and the</tspan>
+    <tspan x="164" dy="20">distance to the vehicle ahead with</tspan>
+    <tspan x="164" dy="20">deceleration below 5.0 m/s². It starts no</tspan>
+    <tspan x="164" dy="20">emergency braking (REQ-DRIVING-041).</tspan>
   </text>
-  <rect x="0" y="354" width="152" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="354" width="152" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">warning</tspan>
   </text>
-  <rect x="152" y="354" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="152" y="354" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="164" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="164" dy="0">A collision with a vehicle ahead is</tspan>
     <tspan x="164" dy="20">imminent and no emergency braking has</tspan>
-    <tspan x="164" dy="20">started: requestWarning gives the warning</tspan>
-    <tspan x="164" dy="20">request from the start of the imminence</tspan>
-    <tspan x="164" dy="20">(REQ-DRIVING-042), and commandVehicle</tspan>
-    <tspan x="164" dy="20">starts the emergency braking once the</tspan>
-    <tspan x="164" dy="20">needed deceleration reaches 5.0 m/s²,</tspan>
-    <tspan x="164" dy="20">after the request has started.</tspan>
+    <tspan x="164" dy="20">started. In this mode, requestWarning</tspan>
+    <tspan x="164" dy="20">gives the warning request from the start</tspan>
+    <tspan x="164" dy="20">of the imminence (REQ-DRIVING-042). Once</tspan>
+    <tspan x="164" dy="20">the needed deceleration reaches 5.0 m/s²</tspan>
+    <tspan x="164" dy="20">and after the request has started,</tspan>
+    <tspan x="164" dy="20">commandVehicle starts the emergency</tspan>
+    <tspan x="164" dy="20">braking.</tspan>
   </text>
-  <rect x="0" y="534" width="152" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="554" width="152" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">emergencyBraking</tspan>
   </text>
-  <rect x="152" y="534" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="164" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="164" dy="0">From the first command for 5.0 m/s² or</tspan>
-    <tspan x="164" dy="20">more until the collision is no longer</tspan>
-    <tspan x="164" dy="20">imminent: commandVehicle commands a</tspan>
-    <tspan x="164" dy="20">deceleration of at least 5.0 m/s² while</tspan>
-    <tspan x="164" dy="20">the needed deceleration is at least 5.0</tspan>
-    <tspan x="164" dy="20">m/s² (REQ-DRIVING-036), and brakes the</tspan>
-    <tspan x="164" dy="20">vehicle to a relative impact speed of at</tspan>
-    <tspan x="164" dy="20">most the maximum relative impact speed for</tspan>
-    <tspan x="164" dy="20">the relative approach speed (REQ-</tspan>
-    <tspan x="164" dy="20">DRIVING-037).</tspan>
+  <rect x="152" y="554" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="164" y="578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="164" dy="0">This mode runs from the first command for</tspan>
+    <tspan x="164" dy="20">5.0 m/s² or more until the collision is no</tspan>
+    <tspan x="164" dy="20">longer imminent. While the needed</tspan>
+    <tspan x="164" dy="20">deceleration is at least 5.0 m/s²,</tspan>
+    <tspan x="164" dy="20">commandVehicle commands a deceleration of</tspan>
+    <tspan x="164" dy="20">at least 5.0 m/s² (REQ-DRIVING-036). In</tspan>
+    <tspan x="164" dy="20">this mode, it brakes the vehicle within</tspan>
+    <tspan x="164" dy="20">the relative impact speed limit (REQ-</tspan>
+    <tspan x="164" dy="20">DRIVING-037). That limit is the maximum</tspan>
+    <tspan x="164" dy="20">relative impact speed for the relative</tspan>
+    <tspan x="164" dy="20">approach speed.</tspan>
   </text>
 </svg>

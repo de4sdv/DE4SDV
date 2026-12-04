@@ -98,8 +98,8 @@ def test_the_receipt_sha256_is_that_of_the_committed_receipt_the_configuration_n
     assert rec["model_bound_sha256"] == "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a"
     assert rec["equal_to_model"] is (rec["model_bound_sha256"] == c["configuration_receipt_sha256"])
     # each value names its source, file and line, at the commit
-    assert f"{CONFIG_SYSML}:106" in rec["sources"]["configuration_identity"]
-    assert f"{CONFIG_SYSML}:137" in rec["sources"]["model_bound_sha256"]
+    assert f"{CONFIG_SYSML}:110" in rec["sources"]["configuration_identity"]
+    assert f"{CONFIG_SYSML}:147" in rec["sources"]["model_bound_sha256"]
     binds, _ = _sentence_lines(_text(EVIDENCE_SYSML), "It binds DRIVING-CONFIG-002 as its configurationIdentity")
     assert rec["sources"]["evidence_binding"] == f"{EVIDENCE_SYSML}:{binds} at {COMMIT}"
 

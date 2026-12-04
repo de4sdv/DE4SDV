@@ -37,10 +37,10 @@ SCENARIOS = {
         "SC-DRIVING-013", "movingVehicleTarget", "slower moving vehicle target ahead in its lane", None),
     "noReactionToStationaryVehicleBeyondTheCurve": (
         "SC-DRIVING-014", "stationaryVehicleTarget",
-        "a stationary vehicle stands just outside the guard pipes, on the extension of the centre of the lane",
+        "A stationary vehicle stands just outside the guard pipes, on the extension of the centre of the lane",
         "a curved road with guard pipes and a stationary object"),
     "noReactionToVehicleAheadTurningOff": (
-        "SC-DRIVING-015", "movingVehicleTarget", "turns off at a corner, while the vehicle goes straight on",
+        "SC-DRIVING-015", "movingVehicleTarget", "turns off at a corner while the vehicle goes straight on",
         "a right or left turn of a forward vehicle"),
 }
 WARNING_ACTORS = {"scorePath", "aaosSDVGuest::warningPresentation", "driver"}
@@ -185,7 +185,7 @@ def test_the_story_holds_the_four_scenarios_with_their_targets_and_conditions():
         bound = set(re.findall(rf"=\s*{CONTEXT}::([\w:]+)\s*;", body))
         if regulation_scenario is None:
             assert doc.endswith("The scenario is set on a highway-type road with clearly marked lanes, in fair "
-                                "weather and away from roadwork: inside the conditions that the candidate's "
+                                "weather and away from roadwork. That lies inside the conditions that the candidate's "
                                 "documentation declares (gapDeclaredOperatingConditions)."), name
             assert "requests the warning" in doc and "brakes the vehicle" in doc, name
             assert WARNING_ACTORS <= bound, f"{name}: the warning reaches the driver"
@@ -195,7 +195,7 @@ def test_the_story_holds_the_four_scenarios_with_their_targets_and_conditions():
             assert "Phase 2 proposes it; phase 5 confirms the selection and states the criterion " \
                 "(gapVehicleTargetCriteria)." in doc, f"{name}: phase 5 makes the selection that phase 0 gives it"
             assert not (bound & {"aaosSDVGuest::warningPresentation", "driver"}), f"{name}: no warning is due"
-            assert doc.endswith("is no highway situation: the scenario lies outside the conditions that the "
+            assert doc.endswith("is no highway situation. The scenario lies outside the conditions that the "
                                 "candidate's documentation declares, and phase 10 reports its runs apart "
                                 "(gapDeclaredOperatingConditions)."), name
     ids = re.findall(r"SC-DRIVING-\d{3}", raw)
@@ -275,9 +275,9 @@ def test_the_guide_places_each_scenario_in_the_declared_conditions():
     assert section, "the guide has a Phase 2 section"
     flat = " ".join(section.group(1).split())
     for phrase in ("**Declared conditions:** the candidate's documentation declares its hands-free mode only for "
-                   "highways and motorways with clearly marked lane lines, in fair weather and visibility, at up to "
-                   "70 mph and away from construction zones and roadwork, with a human driver supervising it at all "
-                   "times.",
+                   "highways and motorways with clearly marked lane lines, in fair weather and visibility. Those "
+                   "conditions apply at up to 70 mph, away from construction zones and roadwork, with a human driver "
+                   "supervising it at all times.",
                    "`SC-DRIVING-012` and `SC-DRIVING-013` are set on a highway-type road in fair weather, inside these "
                    "conditions.",
                    "`SC-DRIVING-014` and `SC-DRIVING-015` lie outside them, since a tight curve and a turn at a corner "

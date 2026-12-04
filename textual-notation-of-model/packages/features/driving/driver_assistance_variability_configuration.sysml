@@ -57,28 +57,32 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * interest of INC-DRIVING-002. The local parts compose the projection
      * and the phase-8 realization. They choose no variant. The context parts
      * of phase 8 stay in the physical context DriverAssistancePhysicalSystem:
-     * the S-CORE host with its Linux, the S-CORE services and the actuation
-     * adapter, the simulator host, the guest host with KVM, and the SDV Core
-     * and IVI guests. As in INC-DRIVING-001 and INC-MW-011, this product does
-     * not compose that context. The guide of the increment and a test keep
-     * the host and guest layers of the context typed by the definitions of
-     * the selected variants: Linux, Eclipse S-CORE, KVM, Android and the
-     * AAOS SDV middleware.
+     * - the S-CORE host with its Linux, the S-CORE services, and the actuation
+     *   adapter;
+     * - the simulator host;
+     * - the guest host with KVM, and the SDV Core and IVI guests.
+     *
+     * As in INC-DRIVING-001 and INC-MW-011, this product does not compose that
+     * context. The increment guide and a test keep the host and guest layers
+     * of the context typed by the definitions of the selected variants. Those
+     * variants are Linux, Eclipse S-CORE, KVM, Android, and the AAOS SDV
+     * middleware.
      *
      * No binding. Phase 8 kept the Eclipse S-CORE path outside the boundary
-     * of phase 0, so the S-CORE services sit on the S-CORE host beside the
-     * realization, not in it. No part of the realization is the selected
-     * middleware, and the platform stack is the only composer of it in this
-     * product, unlike INC-DRIVING-001, whose realization composes its S-CORE
-     * services. The derived adapter of the platform stack is the DE4SDV
-     * S-CORE interface module of the candidate's process: its camera
-     * interface, its vehicle interface and its warning request publisher,
-     * three modules of one process and no program of their own, so no part
-     * of the realization is the adapter either. A dependency records which
-     * parts carry it. The perception and fusion module and the planner
-     * module run the selected vehicle application, VisionPilot at its pinned
-     * revision; a dependency records that too, because the application layer
-     * of the stack is the whole VisionPilot application.
+     * of phase 0. Therefore, the S-CORE services sit on the S-CORE host beside
+     * the realization, not in it. No part of the realization is the selected
+     * middleware. In this product, the platform stack is the only composer of
+     * the selected middleware. By contrast, the INC-DRIVING-001 realization
+     * composes its S-CORE services. The derived adapter of the platform stack
+     * is the DE4SDV S-CORE interface module of the candidate's process. It
+     * consists of the camera interface, the vehicle interface, and the warning
+     * request publisher. Those are three modules of one process and no program
+     * of their own. Therefore, no part of the realization is the adapter
+     * either. A dependency records which parts carry it. The perception and
+     * fusion module and the planner module run the selected vehicle
+     * application, VisionPilot at its pinned revision. A dependency records
+     * that too, because the application layer of the stack is the whole
+     * VisionPilot application.
      *
      * No shared asset implements the HMI display, so no feature binding
      * resolves the hmiDisplay selection. The projection lists it among the
@@ -89,9 +93,9 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * adds no requirement dependency on hmiDisplay.
      * Adaptive cruise control and lane-keep assist have no shared asset
      * either, and the projection lists them too. VisionPilot runs a
-     * speed-following and a lane-keeping function, which no case of
-     * INC-DRIVING-002 judges and no requirement of the increment names, so
-     * no requirement depends on those two features.
+     * speed-following function and a lane-keeping function. No case of
+     * INC-DRIVING-002 judges them, and no requirement of the increment names
+     * them. Therefore, no requirement depends on those two features.
      *
      * The definition specializes no member-product type, because the
      * configuration is not admitted. If the member decision after phase 10
@@ -115,21 +119,27 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
      * driverAssistanceVisionPilotSCOREReference. A receipt re-cut keeps this
      * identity and rebinds receiptSha256 here. The pull request that rebinds
      * it states whether the configuration's own receipt record changed.
-     * By the decision of 2026-11-17, the record has not changed when its
-     * only difference is added states omitted for features that it does
-     * not select, and every other entry is the same: validity, reasons,
-     * derived variants with their variant ids, admission, the selected
-     * features, projection name, source, description and element id.
-     * Evidence that binds DRIVING-CONFIG-002 also records the receipt
-     * SHA-256 it ran against.
+     * By the decision of 2026-11-17, the record has not changed when two
+     * conditions hold:
+     * - its only difference is added states omitted for features that it does
+     *   not select;
+     * - every other entry is the same.
      *
-     * The bench of phase 8: the S-CORE host runs the candidate's process and
-     * the identity recording application under the Launch Manager of S-CORE
-     * Lifecycle, with the actuation adapter and the S-CORE gateways; the
-     * guest host holds two VMs, the SDV Core VM and the display-capable IVI
-     * VM with the collision warning presentation; the simulator host runs
-     * CARLA with the front camera. The pins of the programs, the images and
-     * the simulator are phase-10 content.
+     * Those entries are validity, reasons, derived variants with their
+     * variant ids, admission, the selected features, projection name, source,
+     * description, and element id. Evidence that binds DRIVING-CONFIG-002
+     * also records the receipt SHA-256 it ran against.
+     *
+     * In the bench of phase 8:
+     * - The S-CORE host runs the candidate's process and the identity
+     *   recording application under the Launch Manager of S-CORE Lifecycle.
+     *   It also hosts the actuation adapter and the S-CORE gateways.
+     * - The guest host holds two VMs: the SDV Core VM and the display-capable
+     *   IVI VM with the collision warning presentation.
+     * - The simulator host runs CARLA with the front camera.
+     *
+     * The pins of the programs, the images and the simulator are phase-10
+     * content.
      *
      * Configuration evidence only. This usage proves no candidate, adapter,
      * gateway or presentation behavior and no requirement satisfaction.
@@ -188,14 +198,15 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
 
   concern assistanceProductModelAssemblyConcern : ProductModelAssemblyConcern {
     doc /*
-     * System architects, verification engineers and open-source reviewers
-     * need the assembly of DRIVING-CONFIG-002: the platform-stack projection
-     * and the realization of the driver-assistance system, with no binding,
-     * because the realization composes no platform layer. The derived
-     * adapter is the S-CORE interface module of the candidate's process, and
-     * its perception and planner modules run the selected application; both
-     * are dependencies, not parts. Phase 10 then verifies one product. This
-     * concern is about assembled assets, not the variation space.
+     * System architects, verification engineers, and open-source reviewers
+     * need the assembly of DRIVING-CONFIG-002. That assembly pairs the
+     * platform-stack projection and the realization of the driver-assistance
+     * system. No binding joins them, because the realization composes no
+     * platform layer. The derived adapter is the S-CORE interface module of
+     * the candidate's process. The process's perception and planner modules
+     * run the selected application. Both links are dependencies, not parts.
+     * Phase 10 then verifies one product. This concern is about assembled
+     * assets, not the variation space.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -244,9 +255,9 @@ package DE4SDV_DriverAssistanceVariabilityConfiguration {
       frame assistanceProductModelAssemblyConcern;
     }
     doc /*
-     * The configured product: its definition with the two parts and no
-     * binding, because the realization composes no platform layer, and the
-     * usage DRIVING-CONFIG-002 that the phase-10 evidence binds. The view
+     * The configured product definition holds the two parts with no binding,
+     * because the realization composes no platform layer. The view also shows
+     * the usage DRIVING-CONFIG-002 that the phase-10 evidence binds. The view
      * filters out the phase-8 allocations, which target the usages of the
      * physical context, not this product.
      */

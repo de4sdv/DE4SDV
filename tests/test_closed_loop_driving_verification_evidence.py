@@ -90,10 +90,10 @@ def test_the_ego_motion_history_case_checks_yaw_rate_and_curvature_as_zero():
     text = _docs(SLICE)
     for phrase in ("the poses the simulator records for the commanded vehicle at every step, and the origin of its "
                    "camera rig.",
-                   "processData moves the poses to that origin, works speed and acceleration out of the 66 that end "
-                   "at the plan's step the source's way, compares the 64 samples, oldest first and the newest 100 ms "
-                   "before the step, with them within 0.05 m/s and 0.1 m/s², and checks that yaw rate and curvature "
-                   "are 0."):
+                   "processData moves those poses to that origin and computes speed and acceleration from the 66 "
+                   "poses ending at the plan's step the source's way. It compares the 64 samples, oldest first and "
+                   "newest 100 ms before the step, with them within 0.05 m/s and 0.1 m/s². It also checks that yaw "
+                   "rate and curvature are 0."):
         assert phrase in text, phrase
     assert "compares speed and acceleration with the simulator's values" not in text
     assert "the speed and acceleration the simulator reports for the commanded vehicle" not in text
@@ -314,9 +314,9 @@ def test_the_run_record_binds_the_identities_and_the_bench_recording() -> None:
                    "the display of the IVI VM with the observer application, recorded on the guest",
                    "the terminal sessions of the bench, recorded as terminal sessions",
                    "Each recording shows its clocks",
-                   "A public cut may place them side by side, aligned by the clocks the run record names; nothing is "
+                   "A public cut may place them side by side, aligned by the clocks the run record names. Nothing is "
                    "retimed and nothing is rendered after the run (owner decision of 2026-11-09, which supersedes the "
-                   "single capture of 2026-11-06)",
+                   "single capture of 2026-11-06).",
                    "the public cut of the increment comes from these recordings and from nothing else",
                    "A missing or partial record gives inconclusive, never pass. No record exists yet."]:
         assert phrase in docs, phrase
