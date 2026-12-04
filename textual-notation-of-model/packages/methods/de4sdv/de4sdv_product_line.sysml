@@ -189,7 +189,7 @@ package DE4SDV_ProductLine {
   }
 
   part def ProductLineCharacteristic {
-    doc /* The product-line classification base: a characteristic is a common capability, a feature candidate, deferred scope, or a native SysML v2 variation choice. */
+    doc /* The product-line classification base: a characteristic is a common capability, a feature candidate, or deferred scope. */
   }
 
   part def CommonProductLineCapability :> ProductLineCharacteristic {

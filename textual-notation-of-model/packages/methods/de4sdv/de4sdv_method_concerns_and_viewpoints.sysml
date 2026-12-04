@@ -117,8 +117,8 @@ package DE4SDV_MethodViewpoints {
     require constraint {
       doc /*
        * An increment framing view shall show the selected stakeholder
-       * concerns, system layers, method-stack elements, scope boundary,
-       * deferred scope, and decision guardrails for the current increment.
+       * concerns, system layers, scope boundary, deferred scope, and
+       * decision guardrails for the current increment.
        */
     }
   }

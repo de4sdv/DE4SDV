@@ -333,7 +333,7 @@
       "semantic_kind": "class",
       "wave": "W2",
       "definition": {
-        "documentation": " The product-line classification base: a characteristic is a common capability, a feature candidate, deferred scope, or a native SysML v2 variation choice. ",
+        "documentation": " The product-line classification base: a characteristic is a common capability, a feature candidate, or deferred scope. ",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
           "declaration": "part def ProductLineCharacteristic",
