@@ -140,7 +140,7 @@ Reviewers need AEBS scope elements to distinguish common product-line capabiliti
 
 ### `aebsRegulatoryScopeView`
 
-Reviewers need the UNECE R152 regulatory anchor and open compliance assumptions to be visible without treating this increment as evidence of compliance, certification, or type approval.
+Reviewers need the UNECE R152 regulatory anchor and open compliance assumptions visible, without treating this increment as compliance, certification, or type-approval evidence.
 
 - **Source:** `aebs_increment_framing.sysml`
 - **Viewpoint:** `selectedRegulatoryScopeViewpoint` (`RegulatoryScopeViewpoint`)
@@ -469,7 +469,7 @@ Maps logical information items to the physical exchange items that carry them.
 
 ### `aebsVisualizationFramingView`
 
-Product-line engineers, systems engineers and open-source reviewers need the visualization classified as System 2 engineering and evidence instrumentation, not as a product feature or production HMI.
+Product-line engineers, systems engineers and open-source reviewers need the visualization classified as System 2 engineering and evidence instrumentation, not a product feature or production HMI.
 
 - **Source:** `aebs_visualization_framing.sysml`
 - **Viewpoint:** `selectedFramingViewpoint` (`IncrementFramingViewpoint`)
@@ -593,7 +593,7 @@ Shows how visualization requirements trace to needs and downstream architecture.
 
 ### `aebsVisualizationOperationalContextView`
 
-Systems engineers, verification engineers and open-source reviewers need the operational context of the visualization test system, the visualization observation scenarios, their fail-closed dispositions, and their separation from the unchanged System 1 AEBS story to be visible.
+Systems engineers, verification engineers and open-source reviewers need the visualization context, observation scenarios, fail-closed dispositions, and unchanged System 1 AEBS separation visible.
 
 - **Source:** `aebs_visualization_operational_context.sysml`
 - **Viewpoint:** `selectedOperationalViewpoint` (`OperationalContextDefinitionViewpoint`)

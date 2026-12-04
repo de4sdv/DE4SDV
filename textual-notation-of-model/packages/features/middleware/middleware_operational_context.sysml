@@ -192,10 +192,10 @@ package DE4SDV_MiddlewareOperationalContext {
              * Coordinate vehicle startup and shutdown lifecycle transitions via
              * middleware-managed lifecycle commands.
              *
-             * VSS-related lifecycle state and mode transitions are represented
-             * through the operational handoff between the ADAS application and
-             * the vehicle platform, including init, running, suspend, resume,
-             * and shutdown coordination.
+             * The operational handoff between the ADAS application and the
+             * vehicle platform represents VSS-related lifecycle state and mode
+             * transitions. This handoff includes init, running, suspend,
+             * resume, and shutdown coordination.
              */
           }
 
@@ -373,12 +373,18 @@ package DE4SDV_MiddlewareOperationalContext {
 
         concern operationalCapabilityConcern : OperationalCapabilityConcern {
           doc /*
-           * Reviewers need the operational capability expected from the
-           * middleware integration to be described: the system shall be able
-           * to exchange vehicle signals, diagnostics, lifecycle coordination,
-           * health status, and software updates between an ADAS application
-           * and a vehicle-level platform middleware, while presenting both
-           * emergency intervention options instead of pre-deciding the path.
+           * Reviewers need the middleware integration's operational capability
+           * described, including both emergency intervention options without
+           * pre-deciding the path. Between an ADAS application and a
+           * vehicle-level platform middleware, the system shall be able to
+           * exchange:
+           * - vehicle signals;
+           * - diagnostics;
+           * - lifecycle coordination;
+           * - health status;
+           * - software updates.
+           * The system shall also present both emergency intervention options
+           * instead of pre-deciding the path.
            */
           subject;
           stakeholder systemsEngineer : SystemsEngineer;

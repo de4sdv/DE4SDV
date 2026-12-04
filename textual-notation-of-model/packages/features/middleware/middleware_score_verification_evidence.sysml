@@ -565,8 +565,8 @@ package DE4SDV_MiddlewareSCOREVerificationEvidence {
      * inside a library that the adapter links, such as the ROS 2 client
      * library. The adapter of the member has no ROS 2 parameter services
      * (phase 8). So the case triggers each throw through the fault-injection
-     * interface of the adapter (phase 8): one real-time signal per throw, to
-     * the binary and the start configuration that the member runs. For the
+     * interface of the adapter (phase 8). It sends one real-time signal per
+     * throw to the binary and the start configuration that the member runs. For the
      * throw inside the ROS 2 client library, the adapter calls get_parameter
      * with an undeclared name, and rclcpp throws inside librclcpp.so. The
      * record names the trigger. The run uses the ROS 2 environment that
@@ -782,7 +782,7 @@ package DE4SDV_MiddlewareSCOREVerificationEvidence {
   }
 
   verification <'VC-MW-019'> adapterAbortOnExceptionVerification : AdapterAbortOnExceptionVerification {
-    doc /* Not started. Bench: the Linux host only, with the adapter process in the ROS 2 environment of phase 8 and a way to throw an exception in it. */
+    doc /* Not started. Bench: the Linux host only, with the adapter process in the ROS 2 environment of phase 8. The bench also needs a way to throw an exception in the adapter. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }

@@ -139,7 +139,7 @@ package DE4SDV_AEBSOperationalContext {
             doc /*
              * Establish the operational story for vehicle-target forward
              * collision risk mitigation in the AEBS pilot. This use case
-             * frames the operational context only; requirements, functional
+             * frames the operational context only. Requirements, functional
              * interfaces, VSS signal candidates, conceptual realization,
              * physical/software realization, and compliance evidence are
              * intentionally deferred to later increments.

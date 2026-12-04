@@ -273,7 +273,7 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
       attribute :>> successCriteria = "Met when no retained screen capture and no retained user-interface dump presents a display-derived scalar as a native Autoware decision metric.";
     }
     requirement reqDecisionDistanceExclusionStatement : VisualizationInstrumentRequirementCandidate {
-      doc /* REQ-AEBS-S2-018 System 2 candidate derived from N-AEBS-010. Reworded for owner review to the HMI contract (VISUALIZATION-CONTRACT.md section 13.4), which removed the former "AEB decision distances not visualized" row on purpose; the earlier wording required that row. Labeling the displayed obstacle range as derived from the filtered point cloud is the design means of REQ-AEBS-S2-017 and needs no requirement of its own. */
+      doc /* REQ-AEBS-S2-018 System 2 candidate derived from N-AEBS-010. Reworded for owner review to match the HMI contract (VISUALIZATION-CONTRACT.md section 13.4). That contract removed the former "AEB decision distances not visualized" row on purpose; the earlier wording required that row. Labeling the displayed obstacle range as derived from the filtered point cloud is the design means of REQ-AEBS-S2-017 and needs no requirement of its own. */
       subject visualizationTestSystem :> system2VisualizationInstrument;
       require constraint statement { language "English" /* The visualization test system shall present no native AEB decision distance on its rendered display. */ }
       attribute :>> status = ReqStatus::ReadyForReview;
@@ -354,38 +354,40 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
    * acceptance. Production driver-HMI and human-factors validation stay out
    * of scope. */
   occurrence liveVisualizationOnAAOSValidationPlan : ValidationPlanningScenario {
-    doc /* SC-AEBS-010-07, N-AEBS-009: planned stakeholder review. While the
+    doc /* SC-AEBS-010-07, N-AEBS-009: planned stakeholder review. The
          * instrumented member runs the healthy-monitoring and
-         * warning-intervention-release scenarios, can systems engineers and
-         * reviewers review live AEBS threat and intervention state on the
-         * actual AAOS SDV display, without a host-side substitute?
-         * No execution, result or acceptance. */
+         * warning-intervention-release scenarios. During these runs, can
+         * systems engineers and reviewers review live AEBS threat and
+         * intervention state on the actual AAOS SDV display? The review uses
+         * no host-side substitute. No execution, result or acceptance. */
   }
   connection liveVisualizationOnAAOSValidationPlanning : ValidationPlanningAssociation connect needLiveVisualizationOnAAOS to liveVisualizationOnAAOSValidationPlan;
   dependency liveVisualizationOnAAOSValidationFromHealthyMonitoring from liveVisualizationOnAAOSValidationPlan to scenarioHealthyMonitoring;
   dependency liveVisualizationOnAAOSValidationFromWarningInterventionRelease from liveVisualizationOnAAOSValidationPlan to scenarioWarningInterventionRelease;
 
   occurrence preservedSourceProvenanceValidationPlan : ValidationPlanningScenario {
-    doc /* SC-AEBS-010-08, N-AEBS-010: planned stakeholder review. In the
-         * healthy-monitoring and warning-intervention-release scenarios, can
-         * systems engineers and verification engineers attribute each
-         * displayed value or state to native Autoware output, DE4SDV AEBS
-         * coordination state, or display-derived presentation, together with
-         * its units, coordinate frame, timestamp, rate, freshness, validity,
-         * and bounded displayed cardinality?
-         * No execution, result or acceptance. */
+    doc /* SC-AEBS-010-08, N-AEBS-010: planned stakeholder review. This review
+         * covers the healthy-monitoring and warning-intervention-release
+         * scenarios. In those scenarios, can systems engineers and verification
+         * engineers attribute each displayed value or state to its source? Each
+         * displayed value or state belongs to native Autoware output, DE4SDV
+         * AEBS coordination state, or display-derived presentation. In those
+         * scenarios, can they also confirm its units, coordinate frame,
+         * timestamp, rate, freshness, validity, and bounded displayed
+         * cardinality? No execution, result or acceptance. */
   }
   connection preservedSourceProvenanceValidationPlanning : ValidationPlanningAssociation connect needPreservedSourceProvenance to preservedSourceProvenanceValidationPlan;
   dependency preservedSourceProvenanceValidationFromHealthyMonitoring from preservedSourceProvenanceValidationPlan to scenarioHealthyMonitoring;
   dependency preservedSourceProvenanceValidationFromWarningInterventionRelease from preservedSourceProvenanceValidationPlan to scenarioWarningInterventionRelease;
 
   occurrence failClosedDegradationValidationPlan : ValidationPlanningScenario {
-    doc /* SC-AEBS-010-09, N-AEBS-011: planned stakeholder review. Across the
-         * stale-source, unavailable-source, invalid-envelope, and restoration
-         * scenarios, can systems engineers and maintainers recognize from the
-         * display that no lost or invalid source is presented as current AEBS
-         * state, and see when the current source state is restored?
-         * No execution, result or acceptance. */
+    doc /* SC-AEBS-010-09, N-AEBS-011: planned stakeholder review. This review
+         * spans the stale-source, unavailable-source, invalid-envelope, and
+         * restoration scenarios. In those scenarios, can systems engineers and
+         * maintainers recognize from the display that no lost or invalid source
+         * is presented as current AEBS state? In those scenarios, can they also
+         * see when the current source state is restored? No execution, result
+         * or acceptance. */
   }
   connection failClosedDegradationValidationPlanning : ValidationPlanningAssociation connect needFailClosedDegradation to failClosedDegradationValidationPlan;
   dependency failClosedDegradationValidationFromStaleSource from failClosedDegradationValidationPlan to scenarioStaleSource;
@@ -397,8 +399,8 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
     doc /* SC-AEBS-010-10, N-AEBS-012: planned stakeholder review. After a
          * warning-intervention-release run, can verification engineers trace
          * each displayed state to its observed source event, in source order,
-         * from the retained records, and repeat that correlation by replay?
-         * No execution, result or acceptance. */
+         * from the retained records? After that run, can they also repeat that
+         * correlation by replay? No execution, result or acceptance. */
   }
   connection correlatableEvidenceValidationPlanning : ValidationPlanningAssociation connect needCorrelatableEvidence to correlatableEvidenceValidationPlan;
   dependency correlatableEvidenceValidationFromWarningInterventionRelease from correlatableEvidenceValidationPlan to scenarioWarningInterventionRelease;
@@ -407,9 +409,9 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
     doc /* SC-AEBS-010-11, N-AEBS-013: planned stakeholder review. In the
          * warning-intervention-release scenario, can systems engineers and
          * verification engineers confirm that the visualization neither
-         * commands nor modifies the unchanged System 1 AEBS detection,
-         * warning, intervention, and release behavior it shows?
-         * No execution, result or acceptance. */
+         * commands nor modifies System 1 AEBS behavior? That unchanged behavior
+         * covers the detection, warning, intervention, and release behavior it
+         * shows. No execution, result or acceptance. */
   }
   connection nonInterferenceValidationPlanning : ValidationPlanningAssociation connect needNonInterference to nonInterferenceValidationPlan;
   dependency nonInterferenceValidationFromWarningInterventionRelease from nonInterferenceValidationPlan to scenarioWarningInterventionRelease;
@@ -421,9 +423,9 @@ package DE4SDV_AEBSVisualizationNeedsRequirements {
 
   item gapAaosTargetUnproven : IncrementGap {
     doc /*
-     * GAP-AEBS-010-004: A display-capable AAOS SDV target with a working
-     * application surface is required by REQ-AEBS-S2-010 but is not yet
-     * proven at a pinned revision; realization selection stays deferred.
+     * GAP-AEBS-010-004: REQ-AEBS-S2-010 requires a display-capable AAOS SDV
+     * target with a working application surface. That target is not yet proven
+     * at a pinned revision, so realization selection stays deferred.
      */
   }
   item gapFreshnessParametersOpen : IncrementGap {

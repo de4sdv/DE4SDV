@@ -171,10 +171,10 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * autonomous_emergency_braking/node.hpp and src/node.cpp.
      *
      * Source-backed behavior includes input polling/transformation, IMU and
-     * control-trajectory path branches, target extraction from point clouds or
-     * predicted objects, RSS-distance collision checking, and an ERROR-level
-     * diagnostic when collision state is active. Branch acceptance and conceptual
-     * coverage are represented separately below.
+     * control-trajectory path branches, and target extraction from point clouds
+     * or predicted objects. It also includes RSS-distance collision checking and
+     * an ERROR-level diagnostic when collision state is active. Branch
+     * acceptance and conceptual coverage are represented separately below.
      */
 
     port pointCloudIn : PointCloud2Subscription {
@@ -234,12 +234,12 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     doc /*
      * Required physical HMI/warning realization. The pinned Autoware AEB node
      * does not realize DriverWarningManagement. The proposed realization is a
-     * separate HMI warning adapter that consumes a typed AEBS warning request
-     * produced before emergency intervention and presents the selected visual,
-     * audible, or haptic warning. Do not derive this warning from the AEB ERROR
-     * diagnostic: that diagnostic reports emergency-stop activation and is too
-     * late and too coarse to represent the warning contract. A typed warning
-     * output or upstream AEB extension remains required.
+     * separate HMI warning adapter. This adapter consumes a typed AEBS warning
+     * request produced before emergency intervention and presents the selected
+     * visual, audible, or haptic warning. Do not derive this warning from the
+     * AEB ERROR diagnostic. That diagnostic reports emergency-stop activation
+     * and is too late and too coarse to represent the warning contract. A typed
+     * warning output or upstream AEB extension remains required.
      */
   }
 
@@ -429,12 +429,12 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     doc /*
      * The predicted-trajectory input/path branch is blocked by DEF-AEBS-PHY-001.
      * The IMU branch remains the source-available contribution to the partial
-     * EgoPathPrediction allocation. Resolve this by either moving to a reviewed
-     * upstream revision where the empty-path access is fixed, or by proposing an
-     * upstream patch that initializes the path before path.back() and adds a
-     * regression test. Until that fix is reviewed, the simulation configuration
-     * keeps use_predicted_trajectory false; disabling the branch is containment,
-     * not resolution.
+     * EgoPathPrediction allocation. To resolve this, choose one of two options.
+     * Move to a reviewed upstream revision where the empty-path access is fixed.
+     * Alternatively, propose an upstream patch that initializes the path before
+     * path.back() and adds a regression test. Until that fix is reviewed, the
+     * simulation configuration keeps use_predicted_trajectory false; disabling
+     * the branch is containment, not resolution.
      */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::egoPathPrediction;
     ref part physicalCandidate = physicalSoftware.aebNode;

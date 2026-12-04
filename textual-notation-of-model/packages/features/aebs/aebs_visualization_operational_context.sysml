@@ -94,7 +94,7 @@ package DE4SDV_AEBSVisualizationOperationalContext {
       doc /*
        * Frame the visualization observation scenarios only. The System 1
        * AEBS collision-risk mitigation story in the AEBS operational context
-       * remains authoritative and unchanged; this use case adds observation,
+       * remains authoritative and unchanged. This use case adds observation,
        * presentation, and fail-closed behavior around it.
        */
     }
@@ -155,10 +155,10 @@ package DE4SDV_AEBSVisualizationOperationalContext {
   concern visualizationScenarioConcern : OperationalContextConcern {
     doc /*
      * Systems engineers, verification engineers and open-source reviewers
-     * need the operational context of the visualization test system, the
-     * visualization observation scenarios, their fail-closed dispositions,
-     * and their separation from the unchanged System 1 AEBS story to be
-     * visible.
+     * need the visualization context, observation scenarios, fail-closed
+     * dispositions, and unchanged System 1 AEBS separation visible. This
+     * covers the visualization test system's operational context and keeps
+     * its scenarios separate from the unchanged System 1 AEBS story.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

@@ -224,10 +224,11 @@ package DE4SDV_AEBSVisualizationFunctionalArchitecture {
 
   state def VisualizationPresentationMachine {
     doc /*
-     * Explicit presentation/health state machine. The repository's accepted
-     * state-usage form (transition source then target, per the middleware
-     * functional architecture slice) is used; the guarded health semantics
-     * are documented per transition and enforced by SuperviseHealth.
+     * Explicit presentation/health state machine. This state machine uses the
+     * repository's accepted state-usage form (transition source then target,
+     * per the middleware functional architecture slice). Guarded health
+     * semantics are documented per transition, and SuperviseHealth enforces
+     * them.
      */
 
     state unavailable;

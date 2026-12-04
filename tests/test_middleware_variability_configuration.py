@@ -456,10 +456,10 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
                      "the binding makes the guest middleware of this member a headless SDV Core boundary",
                      # ADR 0026: the member now selects the HMI display; INC-HMI-001 records the gap
                      # (owner decision of 2026-11-21)
-                     "Until the scope revision of ADR 0026 that matched MW-CONFIG-001: it selected no HMI display, "
+                     "Until the scope revision of ADR 0026, that matched MW-CONFIG-001. It selected no HMI display, "
                      "and its runtime evidence names the headless sdv_core_cf image (E-MW-011, E-MW-013).",
-                     "Since that revision MW-CONFIG-001 selects the HMI display, which it holds in its AAOS SDV "
-                     "guest, while this guest middleware models no display (gapHmiAAOSIntegratedGuestDisplay of "
+                     "Since that revision, MW-CONFIG-001 selects the HMI display and holds it in its AAOS SDV guest. "
+                     "However, this guest middleware models no display (gapHmiAAOSIntegratedGuestDisplay of "
                      "INC-HMI-001).",
                      "It also composes a second AAOS SDV guest: the display-capable sdv_ivi_cf guest of its System 2 "
                      "instrument (iviGuest : SdvIviCfGuestTarget). Its evidence ran that image.",

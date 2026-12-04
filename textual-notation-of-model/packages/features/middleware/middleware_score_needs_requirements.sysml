@@ -77,15 +77,15 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
   }
 
   occurrence <'SC-MW-006'> referenceVehicleSpeedValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-MW-001, a planned stakeholder review. While the member
-         * runs the speed-path scenario (SC-MW-001) and the provider-loss
-         * scenario (SC-MW-003), can software developers, system architects
-         * and product-line engineers confirm that the non-braking velocity
-         * consumers of Autoware receive the reference vehicle speed with its
-         * meaning and unit intact, that its
-         * loss shows as stale rather than as a frozen value, and that the
-         * result compares like for like with the AAOS SDV realization of the
-         * same signal? */
+    doc /* For NEED-MW-001, a planned stakeholder review. The member runs the
+         * speed-path scenario (SC-MW-001) and the provider-loss scenario
+         * (SC-MW-003). During those runs, can software developers, system
+         * architects and product-line engineers confirm three outcomes?
+         * - The non-braking velocity consumers of Autoware receive the
+         *   reference vehicle speed with its meaning and unit intact.
+         * - Speed loss shows as stale rather than as a frozen value.
+         * - The result compares like for like with the AAOS SDV realization of
+         *   the same signal. */
   }
   connection referenceVehicleSpeedValidationPlanning : ValidationPlanningAssociation
     connect needReferenceVehicleSpeedForAutoware to referenceVehicleSpeedValidationPlan;
@@ -97,13 +97,14 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     to DE4SDV_MiddlewareSCOREOperationalContext::degradeOnSpeedProviderLoss;
 
   occurrence <'SC-MW-007'> aebsSignalPathToHMIValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-MW-002, a planned stakeholder review. While the member
-         * runs the AEBS-event scenario (SC-MW-002) and the HMI-guest loss
-         * scenario (SC-MW-004), can system architects, safety experts and
-         * verification engineers confirm that the HMI receives the AEBS
-         * signals in source order with each field attributed to its source,
-         * and that nothing from the guest reaches the AEBS stack or the
-         * middleware, whether the guest runs, stalls or is down? */
+    doc /* For NEED-MW-002, a planned stakeholder review. The member runs the
+         * AEBS-event scenario (SC-MW-002) and the HMI-guest loss scenario
+         * (SC-MW-004). During those runs, can system architects, safety
+         * experts and verification engineers confirm two outcomes?
+         * - The HMI receives the AEBS signals in source order with each field
+         *   attributed to its source.
+         * - Nothing from the guest reaches the AEBS stack or the middleware,
+         *   whether the guest runs, stalls or is down. */
   }
   connection aebsSignalPathToHMIValidationPlanning : ValidationPlanningAssociation
     connect needOneWayAEBSSignalPathToHMI to aebsSignalPathToHMIValidationPlan;
@@ -117,12 +118,13 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
   occurrence <'SC-MW-008'> emergencyPathValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-MW-003, a planned stakeholder review. In the AEBS-event
          * scenario (SC-MW-002), can safety experts and system architects
-         * confirm that the AEB node takes its velocity from a source that
-         * does not pass through the middleware integration layer, and that
-         * its emergency intervention command goes to the vehicle command
-         * gate on the Linux host without passing through the middleware
-         * integration layer or the AAOS SDV guest? No
-         * freedom-from-interference claim. */
+         * confirm two outcomes?
+         * - The AEB node takes its velocity from a source that does not pass
+         *   through the middleware integration layer.
+         * - Its emergency intervention command goes to the vehicle command
+         *   gate on the Linux host. That command does not pass through the
+         *   middleware integration layer or the AAOS SDV guest.
+         * No freedom-from-interference claim. */
   }
   connection emergencyPathValidationPlanning : ValidationPlanningAssociation
     connect needEmergencyPathWithoutMiddleware to emergencyPathValidationPlan;
@@ -131,13 +133,14 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     to DE4SDV_MiddlewareSCOREOperationalContext::showAEBSEventOnHMI;
 
   occurrence <'SC-MW-009'> scoreAssumptionsOfUseValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-MW-004, a planned stakeholder review. With the S-CORE
-         * services started and the adapter bound on the Linux host
-         * (SC-MW-005), can software developers, system architects and
-         * product-line engineers confirm, against the S-CORE v0.9.0
-         * assumptions of use, that the integration stays within those that
-         * apply to it, and see the ones that stay open (GAP-MW-034)? No
-         * conformance claim. */
+    doc /* For NEED-MW-004, a planned stakeholder review. In SC-MW-005, the
+         * S-CORE services are started and the adapter is bound on the Linux
+         * host. Against the S-CORE v0.9.0 assumptions of use, can software
+         * developers, system architects and product-line engineers confirm two
+         * points?
+         * - The integration stays within the assumptions that apply to it.
+         * - The assumptions that stay open are visible (GAP-MW-034).
+         * No conformance claim. */
   }
   connection scoreAssumptionsOfUseValidationPlanning : ValidationPlanningAssociation
     connect needWithinSCOREAssumptionsOfUse to scoreAssumptionsOfUseValidationPlan;
@@ -296,31 +299,33 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
 
   item <'GAP-MW-033'> gapSCORESpeedTopicOwnershipOpen : IncrementGap {
     doc /*
-     * By owner decision (2026-10-18) the velocity input of the Autoware AEB
-     * node keeps a speed source that does not pass through the middleware
-     * integration layer, and the reference vehicle speed carried over S-CORE
-     * goes to the non-braking consumers of Autoware (REQ-MW-010,
-     * REQ-MW-020). Open: the name and the ownership of the topic that
-     * carries the S-CORE speed to the vehicle velocity converter, with its
-     * health topic (REQ-MW-012), and the publishers of
-     * /vehicle/status/velocity_status, the velocity input of the AEB node,
-     * where the simulator of the INC-AEBS-009B bench is a second publisher.
-     * Phase 7 proposes the owners of the speed and health topics, and that no
+     * By owner decision (2026-10-18), the Autoware AEB node's velocity input
+     * keeps a speed source that does not pass through the middleware
+     * integration layer. Under that decision, the reference vehicle speed
+     * carried over S-CORE goes to the non-braking consumers of Autoware
+     * (REQ-MW-010, REQ-MW-020). Open items:
+     * - the name and ownership of the topic that carries the S-CORE speed to
+     *   the vehicle velocity converter, with its health topic (REQ-MW-012);
+     * - the publishers of /vehicle/status/velocity_status, the velocity input
+     *   of the AEB node, where the INC-AEBS-009B bench simulator is a second
+     *   publisher.
+     * Phase 7 proposes the owners of the speed and health topics
+     * (speedTopicOwnershipProposal in
+     * DE4SDV_MiddlewareSCORELogicalArchitecture). It also proposes that no
      * element of the integration layer publishes
-     * /vehicle/status/velocity_status (speedTopicOwnershipProposal in
-     * DE4SDV_MiddlewareSCORELogicalArchitecture); the topic names and the
-     * member product's publisher of that input stay open. By owner decision
-     * of 2026-10-18, phase 8 settles the topic names, and the safety expert's
-     * review is held until after phase 8. For that review, which is due
-     * before this gap closes together with the assumptions-of-use split of
-     * GAP-MW-034: in a full Autoware stack the S-CORE speed would still
-     * reach the vehicle command gate and the MRM handler indirectly, from the
-     * vehicle velocity converter through the EKF localizer to
-     * /localization/kinematic_state, the topic that aebs_009b_bench.launch.py
-     * of INC-AEBS-009B maps to the kinematics input of the gate and that the
-     * INC-AEBS-008 simulation deployment binds to the kinematic-state input
-     * of the MRM handler. That route is absent on the
-     * INC-AEBS-009B bench, where the simulator publishes the kinematic
+     * /vehicle/status/velocity_status. The topic names and the member
+     * product's publisher of that input stay open. By owner decision of
+     * 2026-10-18, phase 8 settles the topic names, and the safety expert's
+     * review is held until after phase 8. That review is due before this gap
+     * closes, together with the assumptions-of-use split of GAP-MW-034. For
+     * that review, note an indirect path in a full Autoware stack. There, the
+     * S-CORE speed would still reach the vehicle command gate and the MRM
+     * handler. It travels from the vehicle velocity converter through the EKF
+     * localizer to /localization/kinematic_state. In INC-AEBS-009B,
+     * aebs_009b_bench.launch.py maps that topic to the kinematics input of
+     * the gate. The INC-AEBS-008 simulation deployment binds that topic to
+     * the kinematic-state input of the MRM handler. That route is absent on
+     * the INC-AEBS-009B bench, where the simulator publishes the kinematic
      * state and the predicted-trajectory input of the AEB node is blocked.
      * No safety or freedom-from-interference claim is made.
      */
@@ -332,16 +337,18 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
 
   item <'GAP-MW-034'> gapSCOREAssumptionsOfUseOpen : IncrementGap {
     doc /*
-     * What the requirements of this increment leave open: the Eclipse S-CORE
-     * assumptions of use (doc__platform_assumptions, version 1,
-     * eclipse-score/score v0.7.2) that no requirement discharges, and the
-     * middleware baseline items listed last.
+     * The requirements of this increment leave two groups of items open.
+     * First are the Eclipse S-CORE assumptions of use
+     * (doc__platform_assumptions, version 1, eclipse-score/score v0.7.2) that
+     * no requirement discharges. Second are the middleware baseline items
+     * listed last.
      * aou_req__platform__no_heap_alloc_after_init is a
      * recommendation for applications; phase 8 records whether the adapter
      * allocates heap memory after initialization. aou_req__platform__testing
      * asks the integrator to run the S-CORE tests of the selected modules on
-     * the selected operating system, hypervisor and hardware, or to argue
-     * equivalence; phase 10 does so for the Linux host.
+     * the selected operating system, hypervisor and hardware. Alternatively,
+     * the integrator may argue equivalence. Phase 10 runs those tests or
+     * argues equivalence for the Linux host.
      * aou_req__platform__bug_report asks the integrator to report
      * integration bugs to the supplier and to S-CORE. It is not met yet,
      * because the integration happens in phase 10. On 2026-10-22, DE4SDV
@@ -349,37 +356,37 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
      * (GAP-MW-036).
      * aou_req__platform__posix_operating_system holds only as far as the
      * Linux host of ASM-MW-026 runs a configuration that S-CORE v0.9.0
-     * supports; its conformance to IEEE Std 1003.1 is not established. The
+     * supports. Its conformance to IEEE Std 1003.1 is not established. The
      * assumptions for systems with safety goals (the certifiable level, the
-     * safety applications and the safety system) are not applied, because no
-     * safety goal is allocated to the integration layer and no safety claim
-     * is made; a safety expert reviews this split before GAP-MW-033 closes.
-     * The supplier assumptions address the suppliers of the
-     * external software elements S-CORE uses, such as the operating system
-     * of the Linux host; this increment does not assess them. The
-     * vehicle-speed provider, a context part outside the system of
-     * interest, also uses S-CORE communication; the assumptions on
-     * applications apply to it too and are not discharged here.
+     * safety applications and the safety system) are not applied. No safety
+     * goal is allocated to the integration layer, and no safety claim is
+     * made. A safety expert reviews this split before GAP-MW-033 closes.
+     * The supplier assumptions address the suppliers of the external software
+     * elements S-CORE uses, such as the operating system of the Linux host.
+     * This increment does not assess them. The vehicle-speed provider, a
+     * context part outside the system of interest, also uses S-CORE
+     * communication. The assumptions on applications apply to it too and are
+     * not discharged here.
      * Feasibility risk for phase 8: REQ-MW-018 aborts the adapter process on
-     * every thrown exception, including exceptions thrown inside the ROS 2
-     * client library and the Autoware interface helpers the adapter links,
-     * so every such error stops the adapter; the unavailable indication of
-     * REQ-MW-004 must therefore come from outside the adapter.
+     * every thrown exception. This includes exceptions thrown inside the ROS
+     * 2 client library and the Autoware interface helpers the adapter links.
+     * Every such error stops the adapter. Therefore, the unavailable
+     * indication of REQ-MW-004 must come from outside the adapter.
      * Middleware baseline items that face this member without being acted
      * on here: N-MW-005 (engagement with upstream maintainers) holds.
      * Outside this slice, its only action for S-CORE is the defect reports
      * of 2026-10-22 (GAP-MW-036). Deeper engagement stays out of scope
-     * (scoreUpstreamEngagementOutOfScope). REQ-MW-008 and N-MW-009
-     * (authenticated service binding across a trust boundary, GAP-MW-012)
-     * now face the hypervisor boundary between the Linux host and the AAOS
-     * SDV guest, whose trust boundary stays undefined. No security claim is
-     * made.
+     * (scoreUpstreamEngagementOutOfScope). REQ-MW-008 and N-MW-009 cover
+     * authenticated service binding across a trust boundary (GAP-MW-012).
+     * They now face the hypervisor boundary between the Linux host and the
+     * AAOS SDV guest. That trust boundary stays undefined. No security claim
+     * is made.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
   concern scoreMiddlewareRequirementTraceConcern : RequirementTraceConcern {
-    doc /* Verification engineers and open-source reviewers need each requirement of the middleware integration layer traced to the need it derives from, with the planned validation of each need, the verification method, success criteria and verification status of each requirement, and the gaps that stay open. */
+    doc /* Verification engineers and open-source reviewers need each middleware integration layer requirement traced to its need, with validation plans, verification status, criteria, and open gaps. This includes the planned validation of each need, each requirement's verification method, success criteria and verification status, and the gaps that stay open. */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder reviewer : OpenSourceReviewer;
