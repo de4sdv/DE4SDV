@@ -227,69 +227,71 @@ HEADER_PARAGRAPHS = [
 #: Each inner port definition -> its doc.
 PORT_DOCS = {
     "EECarriedCommandOutbound": (
-        "The output port of the carried driving commands: the command carrier gives the actuation end each driving "
-        "command that it carries, with each part as the path gave it."),
+        "Output port for carried driving commands. The command carrier gives the actuation end each driving command "
+        "that it carries. Each part stays as the path gave it."),
     "EECarriedCommandInbound": (
-        "The input port of the carried driving commands: the actuation end takes each driving command that reaches "
-        "it and judges it there by the term valid driving command."),
+        "Input port for carried driving commands. The actuation end takes each driving command that reaches it. It "
+        "judges each command there by the term valid driving command."),
     "EEElementIdentityReportOutbound": (
-        "The output port of a startup identity report: a logical element gives its startup identity report to the "
-        "identity recorder before the first driving command of each run is taken (the startup identity readback "
-        "decision of 2026-11-29)."),
+        "Output port for a startup identity report. A logical element gives its startup identity report to the "
+        "identity recorder. It gives this report before the first driving command of each run is taken (the startup "
+        "identity readback decision of 2026-11-29)."),
     "EEElementIdentityReportInbound": (
-        "The input port of a startup identity report: the identity recorder takes the startup identity report of "
-        "another logical element before the first driving command of each run is taken (the startup identity readback "
-        "decision of 2026-11-29)."),
+        "Input port for a startup identity report. The identity recorder takes the startup identity report of "
+        "another logical element. It takes this report before the first driving command of each run is taken (the "
+        "startup identity readback decision of 2026-11-29)."),
 }
 #: Each logical element definition -> its doc.
 ELEMENT_DOCS = {
     "EEIdentityRecorder": (
-        "Carries the recording of the network identity: before the first driving command of each run is taken, it "
-        "records the network identity, whose parts phase 5 names one by one, so that each verdict binds the route, "
-        "the commit with its difference, the configuration and the settings that ran. The record covers the software "
-        "and the configuration of the command carrier and of the actuation end alike, so it is a responsibility of "
-        "its own: phase 8 realizes it, and its order before the first driving command, in the software of the "
-        "vehicle network. By the startup identity readback decision of 2026-11-29, it takes startup identity reports "
-        "from the command carrier and from the actuation end before the first driving command of each run is taken, "
-        "and gives nothing to another logical element."),
+        "Carries the recording of the network identity. Before the first driving command of each run is taken, this "
+        "element records the network identity. Phase 5 names the parts of that network identity one by one. Each "
+        "verdict then binds the route, the commit with its difference, the configuration and the settings that ran. "
+        "The record covers the software and the configuration of both the command carrier and the actuation end. "
+        "Recording is therefore a responsibility of its own. Phase 8 realizes this element, and its order before "
+        "the first driving command, in the software of the vehicle network. By the startup identity readback "
+        "decision of 2026-11-29, it takes startup identity reports from the command carrier and the actuation end. "
+        "It takes those reports before the first driving command of each run is taken. It gives nothing to another "
+        "logical element."),
     "EECommandCarrier": (
-        "Carries the taking and the carriage of the driving commands: it takes each driving command at the boundary "
-        "interface as the path that carries it there gives it, at the simulation time at which the path gives it, "
-        "and from nowhere else, and carries it to the actuation end once, in its order and with each part as the "
-        "path gave it, handing its detection parts on as it received them and computing none of them anew. In a run "
-        "without a fault each driving command reaches the actuation end within 50 ms of simulation time after it is "
-        "taken; around a fault the carrier goes on carrying each driving command that the fault does not affect. "
-        "Nothing asks the taking and the carrying to be placed apart, so they share one logical element. It takes "
-        "nothing from another logical element. By the startup identity readback decision of 2026-11-29, it gives its "
-        "startup identity report to the identity recorder before the first driving command of each run is taken. "
-        "Phase 8 realizes it on the elements that each route passes, which REQ-EE-001 and REQ-EE-003 constrain."),
+        "Carries the taking and the carriage of the driving commands. At the boundary interface, it takes each "
+        "driving command as given by the path that carries it there. It takes each command at the simulation time "
+        "at which that path gives it, and from nowhere else. It carries each driving command to the actuation end "
+        "once, in order, with each part as the path gave it. It hands on the detection parts as it received them "
+        "and computes none of them anew. In a run without a fault, each driving command reaches the actuation end "
+        "within 50 ms of simulation time after it is taken. Around a fault, the carrier goes on carrying each "
+        "driving command that the fault does not affect. Nothing asks the taking and the carrying to be placed "
+        "apart, so they share one logical element. It takes nothing from another logical element. By the startup "
+        "identity readback decision of 2026-11-29, it gives its startup identity report to the identity recorder. "
+        "It gives this report before the first driving command of each run is taken. Phase 8 realizes it on the "
+        "elements that each route passes, which REQ-EE-001 and REQ-EE-003 constrain."),
     "EEActuationEnd": (
-        "Carries what the vehicle gets from the vehicle network: it decides, by the term valid driving command, "
-        "whether each driving command that reaches it is valid, applies each valid one when it reaches it and "
-        "nothing in place of an invalid one, and gives the vehicle the steering angle and the acceleration of the "
-        "last valid driving command that it applied, and nothing before the first. Once more than 200 ms of "
-        "simulation time pass with no valid driving command reaching it, counted from the last one or from the start "
-        "of the run when none did, it applies no driving command that reaches it after that, and gives the vehicle "
-        "the stop response on the same output, from no later than 300 ms of simulation time after that last valid "
-        "driving command or the start of the run until the run ends. The check and the application share REQ-EE-006 "
-        "and REQ-EE-008, and phase 5 judges a driving command valid as it reaches the end of its route, so they "
-        "share one logical element. It stands apart from the command carrier because it keeps working when the "
-        "carriage delivers nothing. By the startup identity readback decision of 2026-11-29, it gives its startup "
-        "identity report to the identity recorder before the first driving command of each run is taken, and gives "
-        "nothing else to another logical element. Phase 8 realizes it on the last element that a driving command "
-        "reaches."),
+        "Carries what the vehicle gets from the vehicle network. By the term valid driving command, it decides "
+        "whether each driving command that reaches it is valid. It applies each valid command when it reaches it, "
+        "and applies nothing in place of an invalid one. It gives the vehicle the steering angle and acceleration "
+        "of the last valid driving command it applied, and nothing before the first. It counts elapsed simulation "
+        "time without a valid driving command from the last valid one, or from run start when none arrived. Once "
+        "more than 200 ms of simulation time pass with no valid driving command reaching it, it applies no later "
+        "driving command. In that case, it gives the vehicle the stop response on the same output until the run "
+        "ends. That stop response starts no later than 300 ms of simulation time after that last valid driving "
+        "command or run start. The check and the application share REQ-EE-006 and REQ-EE-008. Phase 5 judges a "
+        "driving command valid as it reaches the end of its route, so both functions share one logical element. It "
+        "stands apart from the command carrier because it keeps working when the carriage delivers nothing. By the "
+        "startup identity readback decision of 2026-11-29, it gives its startup identity report to the identity "
+        "recorder. It gives that report before the first driving command of each run is taken, and gives nothing "
+        "else to another logical element. Phase 8 realizes it on the last element that a driving command reaches."),
 }
 SYSTEM_DOC = (
     "The vehicle network of phase 2, one level inside the functional boundary of phase 6, with its three logical "
     "elements and the exchanges between them. The boundary ports are inherited and delegated to the logical elements "
-    "that take or provide their items: the driving command goes to the command carrier, and the applied command "
-    "leaves from the actuation end. Inside, the carried driving commands go from the command carrier to the "
-    "actuation end, and by the startup identity readback decision of 2026-11-29 the command carrier and the actuation "
-    "end each send their startup identity report to the identity recorder before the first driving command of each "
-    "run is taken. Nothing runs into the command carrier from another logical element, and the identity recorder "
-    "gives nothing to another logical element. This definition names no computer, process, transport or technology. "
-    "eeVehicleNetworkLogicalSystem is its usage for the views, which draw usages. It depicts the context's "
-    "vehicleNetwork, whose definition EEVehicleNetworkLogicalSystem specializes, and is bound to nothing.")
+    "that take or provide their items. The driving command goes to the command carrier, and the applied command "
+    "leaves from the actuation end. Inside, carried driving commands go from the command carrier to the actuation "
+    "end. By the startup identity readback decision of 2026-11-29, the command carrier and actuation end each send a "
+    "startup identity report to the identity recorder. Each sends that report before the first driving command of "
+    "each run is taken. Nothing runs into the command carrier from another logical element, and the identity "
+    "recorder gives nothing to another logical element. This definition names no computer, process, transport or "
+    "technology. eeVehicleNetworkLogicalSystem is its usage for the views, which draw usages. It depicts the "
+    "context's vehicleNetwork, whose definition EEVehicleNetworkLogicalSystem specializes, and is bound to nothing.")
 USAGE_DOC = (
     "The vehicle network as the views draw it: the one usage of the logical definition. It depicts the context's "
     "vehicleNetwork and is bound to nothing.")
@@ -297,21 +299,22 @@ USAGE_DOC = (
 CONCERN_DOCS = {
     "eeVehicleNetworkLogicalStructureConcern": (
         "System architects and software developers need the logical elements of the vehicle network, one level "
-        "inside its functional boundary, each with the responsibility it carries and its ports, before phase 8 "
-        "allocates each of them to a physical element: which logical elements there are, and why each stands alone."),
+        "inside its functional boundary. Before phase 8 allocates each logical element to a physical element, they "
+        "need to see which logical elements exist. They also need each element's responsibility, its ports, and why "
+        "each stands alone."),
     "eeVehicleNetworkFunctionMappingConcern": (
         "System architects and verification engineers need each function of phase 6 allocated to the logical element "
-        "that carries it, and each logical element carrying a function: phase 8 allocates each logical element to a "
-        "physical element, and phase 10 verifies the requirements that their functions carry."),
+        "that carries it. They also need each logical element to carry a function. Phase 8 allocates each logical "
+        "element to a physical element, and phase 10 verifies the requirements that their functions carry."),
     "eeVehicleNetworkInternalExchangeConcern": (
         "Systems engineers and software developers need the exchanges of the vehicle network between its logical "
-        "elements, the item each carries and its direction: the carried driving commands, which REQ-EE-004, "
-        "REQ-EE-005 and REQ-EE-007 constrain and whose lack of a valid driving command for more than 200 ms of "
-        "simulation time starts the stop response of REQ-EE-009; the startup identity reports that the command "
-        "carrier and the actuation end give the identity recorder before the first driving command of each run is "
-        "taken for REQ-EE-010 (the startup identity readback decision of 2026-11-29); and the boundary items "
-        "delegated to the logical element that takes or provides them, the driving command by the one input that "
-        "REQ-EE-002 keeps. Phase 8 places the exchanges on the routes."),
+        "elements, each carried item, and its direction. One exchange is carried driving commands, which REQ-EE-004, "
+        "REQ-EE-005 and REQ-EE-007 constrain. Lack of a valid driving command for more than 200 ms of simulation "
+        "time starts the stop response of REQ-EE-009. Another exchange is startup identity reports from the command "
+        "carrier and the actuation end to the identity recorder for REQ-EE-010. Those reports are given before the "
+        "first driving command of each run is taken (the startup identity readback decision of 2026-11-29). A third "
+        "group is the boundary items delegated to the logical element that takes or provides them. That includes the "
+        "driving command through the one input that REQ-EE-002 keeps. Phase 8 places the exchanges on the routes."),
 }
 
 #: The guide: its Status line and the next obligation, as phase 10a moves them.
@@ -321,20 +324,22 @@ GUIDE_STATUS_PHASE_7 = "Phase 6 functional architecture and Phase 7 logical arch
 #: The paragraph of the next obligation: the goes up to phase 11 with their dates, and the baseline closure.
 GUIDE_NEXT_PARAGRAPH = (
     "The increment ended at its baseline decision. Use the Method Check of the reviewed pull request to see the "
-    "state of the model-content gates; it is not proof that earlier engineering work is complete. Phase 3, the "
-    "capability classification, records no feature-model delta, and review judges it: its one blocking check has "
-    "nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review. The owner "
-    "decided on 2026-11-18 to carry out Phases 1 to 3 of this increment before the baseline of the "
-    "driver-assistance increment, whose driving command it carries. After that baseline, the owner decided on "
-    "2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, on "
-    "2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 "
-    "to amend Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, proceed "
-    "with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained "
-    "candidate without reference vehicle-network admission. A later increment takes up what the baseline defers: "
-    "a productive E/E simulation (Ethernet timing, latency and jitter budgets, clock synchronization, traffic "
-    "shaping and competing load, sensor feedback and closed-loop driving), the safety-path containment choice, "
-    "the AEBS brake ECU hand-off, the HMI central-computer import handover, System 1 runtime selection and any "
-    "product-line scope ADR following ADR 0014 change control.")
+    "state of the model-content gates. It is not proof that earlier engineering work is complete. Phase 3, the "
+    "capability classification, records no feature-model delta, and review judges it. Its one blocking check has "
+    "nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review. On 2026-11-18, "
+    "the owner decided to run Phases 1 to 3 before the baseline of the driver-assistance increment. This increment "
+    "carries that increment's driving command. After that baseline, the owner decided on 2026-11-21 to start Phase 4 "
+    "and on 2026-11-22 to go on with Phase 5. The owner decided to go on with Phase 6 on 2026-11-24 and Phase 7 on "
+    "2026-11-25. On 2026-11-26, the owner decided to go on with Phase 8 in three pull requests. On 2026-11-29, the "
+    "owner decided to amend Phases 6 to 8 for startup identity readback and author the software realization of "
+    "Phase 8. That 2026-11-29 decision also proceeded with Phase 9 and completed Phase 10 (slices 10a and 10b). On "
+    "2026-11-30, the owner decided to close Phase 11 as a retained candidate without reference vehicle-network "
+    "admission. Later increments take up what the baseline defers, including a productive E/E simulation. That "
+    "simulation covers Ethernet timing, latency and jitter budgets, clock synchronization, traffic shaping and "
+    "competing load. That simulation also covers sensor feedback and closed-loop driving. Later increments also "
+    "take up the safety-path containment choice, the AEBS brake ECU hand-off and the HMI central-computer import "
+    "handover. They also take up System 1 runtime selection and any product-line scope ADR following ADR 0014 "
+    "change control.")
 #: The next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one.
 GUIDE_NEXT_PHASE_7 = (
     "The next model obligation is **Phase 8**: the E/E and software realization, which allocates each logical "
@@ -343,33 +348,34 @@ GUIDE_NEXT_PHASE_7 = (
 #: element, the exchanges and the views.
 GUIDE_OPENING = (
     "Phase 7 gives the vehicle network three logical elements in DE4SDV_EEArchitectureLogicalArchitecture. "
-    "EEVehicleNetworkLogicalSystem specializes the functional boundary of Phase 6, so it keeps its two ports, and "
-    "each of the five functions is allocated to the logical element that carries it. On 2026-11-26 the owner chose "
-    "three logical elements for the five functions: functions share a logical element when nothing requires them to "
-    "be separately placeable, and split where a requirement constrains the exchange between them or demands that one "
+    "EEVehicleNetworkLogicalSystem specializes the functional boundary of Phase 6, so it keeps its two ports. Each "
+    "of the five functions is allocated to the logical element that carries it. On 2026-11-26 the owner chose three "
+    "logical elements for the five functions. Functions share a logical element when nothing requires them to be "
+    "separately placeable. They split where a requirement constrains the exchange between them, or demands that one "
     "keeps working when the other does not.")
 GUIDE_ELEMENTS = [
-    "eeIdentityRecorder carries recordNetworkIdentity (REQ-EE-010). The record covers the software and the "
-    "configuration of both other logical elements and comes before the first driving command of each run is taken, "
-    "so it stands alone. By the startup identity readback decision of 2026-11-29, it takes startup identity reports "
-    "from the command carrier and from the actuation end before the first driving command of each run is taken.",
+    "eeIdentityRecorder carries recordNetworkIdentity (REQ-EE-010). The record covers the software and configuration "
+    "of both other logical elements. It also comes before the first driving command of each run is taken. For both "
+    "reasons, it stands alone. By the startup identity readback decision of 2026-11-29, it takes startup identity "
+    "reports from the command carrier and the actuation end. It collects them before the first driving command of "
+    "each run is taken.",
     "eeCommandCarrier carries takeDrivingCommand and carryDrivingCommand (REQ-EE-002, REQ-EE-004, REQ-EE-005 and "
     "REQ-EE-007). Nothing asks the taking and the carrying to be placed apart.",
     "eeActuationEnd carries checkDrivingCommand and applyDrivingCommand (REQ-EE-006, REQ-EE-008 and REQ-EE-009). It "
-    "keeps working when the carriage delivers nothing: by REQ-EE-009 the stop response starts there once more than "
+    "keeps working when the carriage delivers nothing. By REQ-EE-009, the stop response starts there once more than "
     "200 ms of simulation time pass with no valid driving command reaching it. So it stands apart from the command "
-    "carrier. The check stays with the application: Phase 5 judges a driving command valid as it reaches the end of "
-    "its route, and both functions share REQ-EE-006 and REQ-EE-008.",
+    "carrier. The check stays with the application because Phase 5 judges a driving command valid as it reaches the "
+    "end of its route. Both functions also share REQ-EE-006 and REQ-EE-008.",
 ]
 GUIDE_EXCHANGES = (
-    "The driving command enters by one delegation, to the command carrier, the one input that REQ-EE-002 keeps; the "
-    "carried driving commands go from the command carrier to the actuation end, which REQ-EE-004, REQ-EE-005 and "
-    "REQ-EE-007 constrain; by the startup identity readback decision of 2026-11-29, the command carrier and the "
-    "actuation end each give a startup identity report to the identity recorder before the first driving command of "
-    "each run is taken; and the applied command leaves from the actuation end. REQ-EE-001 and REQ-EE-003 constrain "
-    "the topology and the routes, so Phase 8 carries them by the elements that it places on the routes. Of the two "
-    "questions that Phase 6 left open, Phase 7 settles which element checks a driving command: the actuation end. "
-    "Where each element of the routes takes the simulation time stays with Phase 8.")
+    "The driving command enters by one delegation to the command carrier, the one input that REQ-EE-002 keeps. "
+    "Carried driving commands go from the command carrier to the actuation end, constrained by REQ-EE-004, REQ-EE-005 "
+    "and REQ-EE-007. By the startup identity readback decision of 2026-11-29, the command carrier and actuation end "
+    "each give a startup identity report. They send those reports to the identity recorder before the first driving "
+    "command of each run is taken. The applied command leaves from the actuation end. REQ-EE-001 and REQ-EE-003 "
+    "constrain the topology and the routes, so Phase 8 carries them by the elements that it places on the routes. Of "
+    "the two questions that Phase 6 left open, Phase 7 settles which element checks a driving command: the actuation "
+    "end. Where each element of the routes takes the simulation time stays with Phase 8.")
 GUIDE_VIEWS = (
     "Three views show it: the logical structure, the function by logical element matrix and the internal exchange.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"

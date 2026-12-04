@@ -50,28 +50,30 @@ DATED = re.compile(r"(?i)\b(?:already|still|yet|today|currently|settled?)\b")
 IN_SCOPE = {
     "eeTimingTopologyReuseInScope": (
         "Reuse of the INC-EE-001 four-node zonal vehicle-network topology "
-        "(central computer network side, Ethernet backbone, two zone "
-        "controllers, zone CAN FD buses, direct CAN FD link and actuation ECU) "
-        "carrying the INC-DRIVING-002 driving command on both routes."
+        "carrying the INC-DRIVING-002 driving command on both routes. That "
+        "topology comprises the central computer network side, Ethernet "
+        "backbone, two zone controllers, zone CAN FD buses, direct CAN FD "
+        "link and actuation ECU."
     ),
     "eeTimingCompetingLoadInScope": (
         "Defined competing background Ethernet traffic profiles sharing the "
-        "Ethernet backbone alongside the driving command stream, including "
-        "bulk burst and steady non-actuation flows across the backbone and "
-        "non-actuation zone."
+        "Ethernet backbone alongside the driving command stream. Profiles "
+        "include bulk burst and steady non-actuation flows across the "
+        "backbone and non-actuation zone."
     ),
     "eeTimingTrafficShapingInScope": (
-        "Ethernet traffic shaping and priority separation on the backbone "
-        "(such as IEEE 802.1Qbv time-aware scheduling, IEEE 802.1Qav "
-        "credit-based shaping or strict-priority queuing, selected in Phases "
-        "6 to 8) compared against an unshaped baseline under the same "
-        "competing load."
+        "Ethernet traffic shaping and priority separation on the backbone, "
+        "compared against an unshaped baseline under the same competing load. "
+        "Phases 6 to 8 select the mechanism, such as IEEE 802.1Qbv time-aware "
+        "scheduling, IEEE 802.1Qav credit-based shaping or strict-priority "
+        "queuing."
     ),
     "eeTimingClockSyncInScope": (
-        "Time synchronization across the vehicle network nodes (such as IEEE "
-        "802.1AS / gPTP or bounded per-node clock-offset handling, selected in "
-        "Phases 6 to 8) and explicit measurement of clock-offset and drift "
-        "effects on command issue-time validity and end-to-end latency."
+        "Time synchronization across the vehicle network nodes, selected in "
+        "Phases 6 to 8 (such as IEEE 802.1AS / gPTP or bounded per-node "
+        "clock-offset handling). Scope also includes explicit measurement of "
+        "clock-offset and drift effects on command issue-time validity and "
+        "end-to-end latency."
     ),
     "eeTimingVerdictEvidenceInScope": (
         "Measured pass or fail verdicts for at most thirteen requirements "
@@ -131,10 +133,11 @@ ASSUMPTIONS = {
     "asmEETimingSoftwareTestbedBounds": (
         "A Linux software testbed with kernel queuing disciplines, software clock-sync or clock-offset controls",
         "It gives no hardware NIC, PHY, hardware PTP clock or MCU timing",
-        "every measured latency and jitter figure belongs to that software testbed",
+        "Every measured latency and jitter figure belongs to that software testbed",
     ),
     "asmEETimingControlledLoadComparison": (
-        "Comparing shaped and unshaped backbone configurations under the exact same competing background traffic profile",
+        "A paired run compares shaped and unshaped backbone configurations on the same host under the exact same competing background traffic profile.",
+        "That comparison can isolate queuing-discipline effects above host scheduling jitter without hardware timestamps.",
         "A readiness probe tests both host kernel support",
         "whether shaping effects remain separable from host noise first.",
         "If it does not hold, the owner decides how the increment goes on.",
@@ -144,10 +147,14 @@ ASSUMPTIONS = {
 GAPS = {
     "gapEETimingBudgetsNotSet": "Phase 5 derives explicit latency, jitter and clock-offset budgets",
     "gapEETimingShapingMechanismOpen": "is open for Phases 6 to 8.",
-    "gapEETimingClockSyncModelOpen": "is open for Phases 6 to 8; how the Linux host testbed emulates or runs that synchronization belongs to the readiness probe and Phase 10 bench selection.",
+    "gapEETimingClockSyncModelOpen": (
+        "is open for Phases 6 to 8. Those phases decide whether it relies on IEEE 802.1AS / gPTP or bounded "
+        "per-node clock-offset tolerance. How the Linux host testbed emulates or runs that synchronization "
+        "belongs to the readiness probe and Phase 10 bench selection."
+    ),
     "gapEETimingTestbedOrchestrationOpen": "is open until the host readiness probe and Phase 10 bench selection.",
     "gapEETimingHostJitterAndPreemptRt": "is open for Phase 5 measurement criteria, the host readiness probe and Phase 10.",
-    "gapEETimingReferenceAdmissionOpen": "reference vehicle-network admission stays open for the owner decision",
+    "gapEETimingReferenceAdmissionOpen": "Reference vehicle-network admission stays open for the owner decision",
 }
 
 OPEN_POINTS = {
@@ -168,10 +175,10 @@ PHASE1_CONCERNS = {
         "operational",
         [("occupant", "VehicleOccupant"), ("roadUser", "RoadUser")],
         (
-            "Vehicle occupants and road users need the vehicle to act in time on the driving command that its "
-            "central computer gives across the vehicle network, whichever route the command takes, even while "
-            "other vehicle domains share the network with competing background traffic, and to apply no untimely "
-            "or invalid command.",
+            "Vehicle occupants and road users need the vehicle to act in time on driving commands from its central "
+            "computer across the vehicle network.",
+            "This applies on every route even while other vehicle domains share the network with competing "
+            "background traffic, applying no untimely or invalid command.",
             "It states what they expect, not how well the network meets it: no hardware timing, safety, "
             "freedom-from-interference or product-line admission claim follows from it.",
         ),
@@ -184,12 +191,13 @@ PHASE1_CONCERNS = {
         [("systemsEngineer", "SystemsEngineer"), ("safetyExpert", "SafetyExpert")],
         (
             "Systems engineers and safety experts need to see which external vehicle-domain applications exchange "
-            "competing non-safety background traffic across the system boundary alongside the driving command, and "
-            "which conceptual bulk-burst and steady non-safety background traffic flows enter the vehicle network "
-            "and leave toward their non-actuation destination separately from the actuation output to the vehicle, "
-            "with no freedom-from-interference claim.",
-            "Concrete competing-load latency and jitter budgets are open for phase 5 (gapEETimingBudgetsNotSet), "
-            "and how competing background traffic classes are parameterized is open for phases 6 to 8 "
+            "competing non-safety background traffic across the system boundary alongside the driving command.",
+            "They also need to see which conceptual bulk-burst and steady non-safety background traffic flows "
+            "enter the vehicle network.",
+            "Those flows leave toward their non-actuation destination separately from the actuation output to the "
+            "vehicle, with no freedom-from-interference claim.",
+            "Concrete competing-load latency and jitter budgets are open for phase 5 (gapEETimingBudgetsNotSet).",
+            "How competing background traffic classes are parameterized is open for phases 6 to 8 "
             "(gapEETimingShapingMechanismOpen).",
         ),
         ((6, "SystemProcessViewpoint"),),
@@ -201,13 +209,15 @@ PHASE1_CONCERNS = {
         [("safetyExpert", "SafetyExpert"), ("systemsEngineer", "SystemsEngineer")],
         (
             "Safety experts and systems engineers need to see the temporal ordering and sequence from "
-            "driving-command issue through transit under competing load to arrival check and actuation response, "
-            "including how clock offset and drift affect command issue-time validity, end-to-end latency and "
-            "jitter bounds, and preservation of the command-detection and stop-response behavior of INC-EE-001, "
-            "independent of the elements and protocols that realize synchronization.",
+            "driving-command issue through transit under competing load.",
+            "That sequence continues through arrival check to actuation response, independent of the elements and "
+            "protocols that realize synchronization.",
+            "It covers how clock offset and drift affect command issue-time validity, end-to-end latency and "
+            "jitter bounds, and preserved INC-EE-001 command-detection and stop-response behavior.",
             "Concrete latency, jitter and clock-offset budgets with explicit time-domain bindings are open for "
-            "phase 5 (gapEETimingBudgetsNotSet), and the choice of clock-synchronization mechanism is open for "
-            "phases 6 to 8 (gapEETimingClockSyncModelOpen).",
+            "phase 5 (gapEETimingBudgetsNotSet).",
+            "The choice of clock-synchronization mechanism is open for phases 6 to 8 "
+            "(gapEETimingClockSyncModelOpen).",
             "No safety argument or hardware timing claim follows from it.",
         ),
         ((6, "SystemProcessViewpoint"),),
@@ -219,14 +229,14 @@ PHASE1_CONCERNS = {
         [("systemArchitect", "SystemArchitect"), ("productLineEngineer", "ProductLineEngineer")],
         (
             "System architects and product-line engineers need to see which physical and software elements extend "
-            "the reused INC-EE-001 four-node zonal vehicle-network topology (the network side of the central "
-            "computer, the Ethernet backbone, the two zone controllers, the zone CAN FD buses, the direct CAN FD "
-            "link and the actuation ECU) to provide Ethernet traffic shaping, priority queuing and node clock "
-            "synchronization, and in which internal role each element is used "
-            "(asmEETimingBuildsOnINC001Baseline).",
+            "the reused INC-EE-001 four-node zonal vehicle-network topology (asmEETimingBuildsOnINC001Baseline).",
+            "That topology includes the central computer's network side, Ethernet backbone, two zone controllers, "
+            "zone CAN FD buses, direct CAN FD link and actuation ECU.",
+            "They need to see how those elements provide Ethernet traffic shaping, priority queuing and node "
+            "clock synchronization, plus each element's internal role.",
             "Which System 1 traffic-shaping discipline and node clock-synchronization mechanism govern those "
-            "elements is open for phases 6 to 8 (gapEETimingShapingMechanismOpen, gapEETimingClockSyncModelOpen), "
-            "and reference vehicle-network admission stays open beyond this increment "
+            "elements is open for phases 6 to 8 (gapEETimingShapingMechanismOpen, gapEETimingClockSyncModelOpen).",
+            "Reference vehicle-network admission stays open beyond this increment "
             "(gapEETimingReferenceAdmissionOpen).",
         ),
         ((8, "PhysicalStructureDefinitionViewpoint"),),
@@ -238,16 +248,19 @@ PHASE1_CONCERNS = {
         [("systemArchitect", "SystemArchitect"), ("systemsEngineer", "SystemsEngineer")],
         (
             "System architects and systems engineers need to see which internal physical roles exchange the "
-            "driving command (entering across the Eclipse S-CORE boundary interface and traversing either the "
-            "zone-controller route across the shared Ethernet backbone or the direct CAN FD link that bypasses "
-            "the backbone and zone controllers under concurrent backbone load) alongside competing background "
-            "flows (entering across the competing-load boundary interface and leaving across the non-actuation "
-            "boundary interface via the Ethernet backbone and non-actuation zone), where Ethernet traffic shaping "
-            "and priority separation govern backbone and node egress queuing while keeping actuation routes "
-            "isolated from competing traffic and the non-actuation zone free of actuation commands.",
+            "driving command alongside competing background flows.",
+            "The driving command enters across the Eclipse S-CORE boundary interface.",
+            "It traverses either the zone-controller route across the shared Ethernet backbone or the direct CAN "
+            "FD link.",
+            "That direct link bypasses the backbone and zone controllers under concurrent backbone load.",
+            "Competing background flows enter across the competing-load boundary interface and leave across the "
+            "non-actuation boundary interface via the Ethernet backbone and non-actuation zone.",
+            "Ethernet traffic shaping and priority separation govern backbone and node egress queuing.",
+            "They keep actuation routes isolated from competing traffic and keep the non-actuation zone free of "
+            "actuation commands.",
             "Which System 1 shaping discipline governs the backbone and how competing background traffic classes "
-            "are parameterized is open for phases 6 to 8 (gapEETimingShapingMechanismOpen), and no hardware NIC, "
-            "PHY or MCU timing claim follows from it.",
+            "are parameterized is open for phases 6 to 8 (gapEETimingShapingMechanismOpen).",
+            "No hardware NIC, PHY or MCU timing claim follows from it.",
         ),
         ((8, "PhysicalInternalExchangeViewpoint"),),
     ),
@@ -258,11 +271,13 @@ PHASE1_CONCERNS = {
         [("systemArchitect", "SystemArchitect"), ("systemsEngineer", "SystemsEngineer")],
         (
             "System architects and systems engineers need to see which physical and software element roles across "
-            "the four compute nodes (the network side of the central computer, the two zone controllers on the "
-            "Ethernet backbone and the actuation ECU on CAN FD) realize the conceptual node clock-synchronization "
-            "and clock-offset-handling roles (gapEETimingClockSyncModelOpen), while keeping System 1 "
-            "synchronization roles distinct from System 2 software testbed clock controls "
-            "(asmEETimingSoftwareTestbedBounds).",
+            "the four compute nodes realize the conceptual roles.",
+            "Those conceptual roles are node clock-synchronization and clock-offset-handling roles "
+            "(gapEETimingClockSyncModelOpen).",
+            "The four compute nodes are the central computer network side, two zone controllers on the Ethernet "
+            "backbone, and the actuation ECU on CAN FD.",
+            "They also need to see System 1 synchronization roles kept distinct from System 2 software testbed "
+            "clock controls (asmEETimingSoftwareTestbedBounds).",
             "No hardware PTP clock, NIC or MCU timing claim follows from it.",
         ),
         ((8, "PhysicalLogicalMappingViewpoint"),),
@@ -274,16 +289,18 @@ PHASE1_CONCERNS = {
         [("productLineEngineer", "ProductLineEngineer"), ("verificationEngineer", "VerificationEngineer")],
         (
             "Product-line engineers and verification engineers need the lifecycle decision to rest on a measured "
-            "pass or fail verdict for each requirement of the increment on both the zone-controller route and the "
-            "direct link under paired unshaped and shaped competing-load profiles and clock-offset conditions, "
-            "each bound to topology, shaping configuration, load profile, clock configuration and commit revision "
-            "(asmEETimingControlledLoadComparison).",
-            "Every measured latency and jitter figure holds for the software testbed on its host kernel only and "
-            "makes no hardware timing, safety, compliance or reference vehicle-network admission claim "
-            "(asmEETimingSoftwareTestbedBounds, gapEETimingReferenceAdmissionOpen); testbed orchestration "
-            "(gapEETimingTestbedOrchestrationOpen) and separation of host scheduling noise from "
-            "queuing-discipline latency (gapEETimingHostJitterAndPreemptRt) stay open for phase 5 measurement "
-            "criteria, the host readiness probe and phase 10, and a fail stays a recorded result.",
+            "pass or fail verdict for each increment requirement.",
+            "Verdicts cover both the zone-controller route and the direct link under paired unshaped and shaped "
+            "competing-load profiles and clock-offset conditions (asmEETimingControlledLoadComparison).",
+            "Each verdict binds to topology, shaping configuration, load profile, clock configuration and commit "
+            "revision.",
+            "Every measured latency and jitter figure holds for the software testbed on its host kernel only.",
+            "Those figures make no hardware timing, safety, compliance or reference vehicle-network admission "
+            "claim (asmEETimingSoftwareTestbedBounds, gapEETimingReferenceAdmissionOpen).",
+            "Testbed orchestration (gapEETimingTestbedOrchestrationOpen) and separation of host scheduling noise "
+            "from queuing-discipline latency (gapEETimingHostJitterAndPreemptRt) stay open.",
+            "Both stay open for phase 5 measurement criteria, the host readiness probe and phase 10, and a fail "
+            "stays a recorded result.",
         ),
         ((10, "ArgumentationAssuranceViewpoint"),),
     ),
@@ -300,7 +317,8 @@ GUIDE_CONCERNS = {
     "eeCompetingLoadExchangeConcern": (
         "Competing background traffic at the boundary",
         (
-            "separately from the actuation output to the vehicle, with no freedom-from-interference claim.",
+            "Those background flows stay separate from the actuation output to the vehicle, with no "
+            "freedom-from-interference claim.",
         ),
     ),
     "eeTimingClockBehaviorConcern": (
@@ -319,23 +337,23 @@ GUIDE_CONCERNS = {
     "eeTrafficShapingPathConcern": (
         "Ethernet traffic shaping along the command path",
         (
-            "the direct CAN FD link that bypasses the backbone and zone controllers under concurrent backbone load",
-            "keeping actuation routes isolated from competing traffic and the non-actuation zone free of actuation commands.",
+            "the direct CAN FD link that bypasses the backbone and zone controllers.",
+            "keep actuation routes isolated from competing traffic and the non-actuation zone free of actuation commands.",
             "No hardware NIC, PHY or MCU timing claim follows from it.",
         ),
     ),
     "eeClockSyncAllocationConcern": (
         "Node clock-synchronization realization across compute nodes",
         (
-            "keeping System 1 synchronization roles distinct from System 2 software testbed clock controls.",
+            "It also asks whether System 1 synchronization roles stay distinct from System 2 software testbed clock controls.",
             "No hardware PTP clock, NIC or MCU timing claim follows from it.",
         ),
     ),
     "eeTimingVerdictConcern": (
         "Paired timing verdicts",
         (
-            "Every measured latency and jitter figure holds for the software testbed on its host kernel only "
-            "and makes no hardware timing, safety, compliance or reference vehicle-network admission claim.",
+            "Every measured latency and jitter figure holds for the software testbed on its host kernel only.",
+            "Those figures make no hardware timing, safety, compliance or reference vehicle-network admission claim.",
         ),
     ),
 }
@@ -772,10 +790,10 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
 
     boundaries = _flat(guide.split("## Boundaries", 1)[1].split("\n## ", 1)[0])
     for phrase in (
-        "with no freedom-from-interference claim.",
-        "command-stream replay, fault injection, records and evaluators are **System 2** enablers",
+        "That scope makes no freedom-from-interference claim.",
+        "Command-stream replay, fault injection, records and evaluators are also **System 2** enablers",
         "Testbed orchestration is chosen after a readiness probe; this framing selects none.",
-        "never to production automotive Ethernet hardware, hardware PTP clocks or MCUs.",
+        "Those figures never belong to production automotive Ethernet hardware, hardware PTP clocks or MCUs.",
     ):
         assert phrase in boundaries, phrase
 

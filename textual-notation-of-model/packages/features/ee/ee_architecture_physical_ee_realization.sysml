@@ -152,22 +152,22 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   item def EECommandFrame :> EEDrivingCommandInput {
     doc /*
      * The driving command as the realization types it on the links: one
-     * CAN FD frame per driving command, which the network side of the central
-     * computer builds from the parts as it takes them, and which reaches the
-     * actuation ECU with the same bytes on both routes. It keeps the five
-     * parts of the boundary item of phase 6 as it inherits them: the steering
-     * angle, the acceleration, and the issue time, the sequence count and the
-     * check value, the detection parts. Beside the inherited steering angle
-     * and acceleration it carries their values typed by the two
-     * DE4SDV_VSS_Extensions command signals: eeSteeringAngleSignal, the value
-     * in degrees of the inherited steeringAngle, positive to the left, and
-     * eeAccelerationSignal, the value in m/s² of the inherited acceleration,
+     * CAN FD frame per driving command. The central computer's network side
+     * builds this frame from the parts as it takes them. The frame reaches
+     * the actuation ECU with the same bytes on both routes. It inherits and
+     * keeps the five parts of the phase 6 boundary item: steering angle,
+     * acceleration, and three detection parts. Those three detection parts
+     * are the issue time, the sequence count and the check value. Beside the
+     * inherited steering angle and acceleration, it carries values typed by
+     * two DE4SDV_VSS_Extensions command signals. eeSteeringAngleSignal holds
+     * the inherited steeringAngle in degrees, positive to the left.
+     * eeAccelerationSignal holds the inherited acceleration in m/s²,
      * negative to decelerate. The issue time counts in seconds on the
-     * vehicle's clock, the sequence count is an unsigned 32-bit count from 1
-     * in each run, and the check value is the CRC-32 over the other parts;
-     * these three are protocol fields, no vehicle signal. The five parts fit
-     * the data of one CAN FD frame; the frame's identifier and the layout of
-     * its bytes are set by the frame layout of the configuration
+     * vehicle's clock, and the sequence count is an unsigned 32-bit count
+     * from 1 in each run. The check value is the CRC-32 over the other
+     * parts; these three are protocol fields, no vehicle signal. The five
+     * parts fit the data of one CAN FD frame. The configuration's frame
+     * layout sets the frame's identifier and byte layout
      * (gapEEConfigurationNamedByRole).
      */
     attribute eeSteeringAngleSignal : Vehicle_ADAS_Driving_Command_SteeringAngle;
@@ -176,13 +176,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   item def EECommandPacket {
     doc /*
-     * The packet in which the Ethernet backbone carries the command frame
-     * from the network side of the central computer to the zone controller of
-     * the actuation ECU's zone: an IEEE 1722 packet, which carries a CAN
-     * frame over Ethernet as one encapsulated bus frame (upstream.md). It
-     * holds the one CAN FD frame as the network side built it. Nothing in the
-     * packet changes or adds a part of the driving command. Its stream and
-     * its address are set by the frame layout of the configuration
+     * The IEEE 1722 packet that carries the command frame over the Ethernet
+     * backbone from the central computer's network side to the actuation
+     * ECU's zone controller. IEEE 1722 carries a CAN frame over Ethernet as
+     * one encapsulated bus frame (upstream.md). It holds the one CAN FD
+     * frame as the network side built it. Nothing in the packet changes or
+     * adds a part of the driving command. Its stream and its address are set
+     * by the frame layout of the configuration
      * (gapEEConfigurationNamedByRole). A frame of the vehicle network, no
      * vehicle signal (MAP-EE-ZONE-ROUTE-PACKET).
      */
@@ -192,11 +192,11 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   item def EENodeIdentityFrame :> EEElementIdentityReport {
     doc /*
      * The startup identity frame of a remote vehicle compute node on CAN FD
-     * or the direct link (the startup identity readback decision of
-     * 2026-11-29): one CAN FD frame sent once before the network side of the
-     * central computer takes the first driving command of a run, carrying the
-     * build commit, source difference digest, configuration file SHA-256 and
-     * external settings of that node for REQ-EE-010. Its identifier and
+     * or the direct link (startup identity readback decision of 2026-11-29).
+     * The node sends one CAN FD frame once before the central computer's
+     * network side takes the first driving command of a run. For REQ-EE-010,
+     * it carries that node's build commit, source difference digest,
+     * configuration file SHA-256 and external settings. Its identifier and
      * layout are set by the frame layout of the configuration
      * (gapEEConfigurationNamedByRole). It is startup configuration metadata,
      * no vehicle signal and no sensor datum (eeSensorDataOutOfScope).
@@ -205,11 +205,10 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   item def EENodeIdentityPacket {
     doc /*
-     * The packet in which the Ethernet backbone carries a startup identity
-     * frame from the zone controller of the actuation ECU's zone to the
-     * network side of the central computer before the first driving command
-     * of a run (the startup identity readback decision of 2026-11-29): an
-     * IEEE 1722 packet holding one EENodeIdentityFrame. Its stream and its
+     * An IEEE 1722 packet holding one EENodeIdentityFrame (startup identity
+     * readback decision of 2026-11-29). The Ethernet backbone carries it
+     * from the actuation ECU's zone controller to the central computer's
+     * network side before a run's first driving command. Its stream and its
      * address are set by the frame layout of the configuration
      * (gapEEConfigurationNamedByRole). Startup configuration metadata of the
      * vehicle network, no vehicle signal (MAP-EE-ZONE-IDENTITY-PACKET).
@@ -221,9 +220,9 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   port def EEBoundaryCommandIn {
     doc /*
-     * The boundary interface of the vehicle network: each driving command as
-     * the mw::com event of the driver-assistance increment gives it to the
-     * network side of the central computer.
+     * The boundary interface of the vehicle network. It receives each
+     * driving command as the driver-assistance increment's mw::com event
+     * gives it to the central computer's network side.
      */
     in item eeDrivingCommand : DrivingCommandEventPayload;
   }
@@ -258,8 +257,9 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   port def EENodeIdentityPacketOut {
     doc /*
      * The startup identity packet leaving the actuation zone controller onto
-     * the Ethernet backbone, or the backbone towards the central computer
-     * (the startup identity readback decision of 2026-11-29).
+     * the Ethernet backbone, or leaving the backbone towards the central
+     * computer. This follows the startup identity readback decision of
+     * 2026-11-29.
      */
     out item eeNodeIdentityPacket : EENodeIdentityPacket;
   }
@@ -273,18 +273,19 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   }
   port def EENodeIdentityFrameOut {
     doc /*
-     * The startup identity frame leaving the actuation ECU onto the CAN FD
-     * bus of its zone or the direct link, or such a link towards a node (the
-     * startup identity readback decision of 2026-11-29).
+     * The startup identity frame leaving the actuation ECU onto its zone's
+     * CAN FD bus or the direct link. It also covers that frame leaving such
+     * a link towards a node (startup identity readback decision of
+     * 2026-11-29).
      */
     out item eeNodeIdentityFrame : EENodeIdentityFrame;
   }
   port def EENodeIdentityFrameIn {
     doc /*
-     * The startup identity frame entering the CAN FD bus of the actuation
-     * ECU's zone, the direct link, the actuation zone controller or the
-     * network side of the central computer (the startup identity readback
-     * decision of 2026-11-29).
+     * The startup identity frame entering the actuation ECU's zone CAN FD
+     * bus, the direct link, the actuation zone controller or the central
+     * computer's network side. This follows the startup identity readback
+     * decision of 2026-11-29.
      */
     in item eeNodeIdentityFrame : EENodeIdentityFrame;
   }
@@ -313,30 +314,29 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EECentralComputerNetworkSide {
     doc /*
-     * Carries the identity recorder and the command carrier of phase 7: the
-     * network side of the central computer, the element of the vehicle
-     * network on that computer. Its boundary interface is the port at which
-     * it takes each driving command from the Eclipse S-CORE path on the
-     * central computer (asmEEScoreCommandSource), as the mw::com event of the
-     * driver-assistance increment gives it; it takes driving commands from
-     * nowhere else (REQ-EE-002). When it takes a driving command it reads the
-     * vehicle's clock. It puts the five parts, as it takes them, into one
-     * CAN FD frame and computes none of the detection parts anew
-     * (REQ-EE-007); no element sits between the take and the frame (owner
-     * decision of 2026-11-26). By the route of the run, which the route
-     * setting of the configuration sets, it sends the frame on the direct
-     * link, or inside an IEEE 1722 packet on the Ethernet backbone. Before it
-     * takes the first driving command of each run, it receives the startup
-     * identity reports of the actuation zone controller over the Ethernet
-     * backbone and of the actuation ECU over the route of the run (the
-     * startup identity readback decision of 2026-11-29) and records the
-     * network identity as the term of phase 5 names it (REQ-EE-010): the
-     * route of the run, the commit with its difference, the SHA-256 of each
-     * file of the configuration and each setting read from outside a file.
-     * The record is a self-report of System 1, a file of the run that System
-     * 2 only reads. Its software comes with the software realization
-     * (gapEENodeSoftwareOpen). On the bench a node of the testbed stands in
-     * for it.
+     * Carries the identity recorder and the command carrier of phase 7. It
+     * is the vehicle-network element on the central computer. Its
+     * boundary-interface port takes each driving command from the Eclipse
+     * S-CORE path on the central computer (asmEEScoreCommandSource). It
+     * receives that command as the driver-assistance increment's mw::com
+     * event and takes driving commands from nowhere else (REQ-EE-002). When
+     * it takes a driving command, it reads the vehicle's clock. It puts the
+     * five parts as taken into one CAN FD frame and computes none of the
+     * detection parts anew (REQ-EE-007). No element sits between the take
+     * and the frame (owner decision of 2026-11-26). The configuration's
+     * route setting selects the run's route. Accordingly, it sends the frame
+     * on the direct link or inside an IEEE 1722 packet on the Ethernet
+     * backbone. Before taking a run's first driving command, it receives
+     * startup identity reports (startup identity readback decision of
+     * 2026-11-29). It receives the actuation zone controller's report over
+     * the Ethernet backbone and the actuation ECU's report over the run's
+     * route. It then records the network identity as phase 5 defines that
+     * term (REQ-EE-010). That record captures the route, the commit with its
+     * difference, each configuration file's SHA-256 and each external
+     * setting. The record is a self-report of System 1, a file of the run
+     * that System 2 only reads. Its software comes with the software
+     * realization (gapEENodeSoftwareOpen). On the bench a node of the
+     * testbed stands in for it.
      */
     port eeDrivingCommandIn : EEBoundaryCommandIn;
     port eeBackbonePacketOut : EECommandPacketOut;
@@ -347,24 +347,24 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EEActuationZoneController :> ComputeNode {
     doc /*
-     * Carries the command carrier of phase 7 on the route through a zone
-     * controller: the zone controller of the actuation ECU's zone, a gateway
-     * between the Ethernet backbone and the CAN FD bus of its zone. It takes
-     * each IEEE 1722 packet of the command's stream from the backbone and
-     * puts the frame that the packet holds onto the CAN FD bus of its zone as
-     * it is, by its routing entry of the configuration. It unpacks the frame
-     * and repacks nothing, so it gives the actuation ECU the bytes that the
-     * network side built and computes no detection part anew (REQ-EE-007). It
-     * reads no clock for the driving command. Before the first driving
-     * command of each run, by the startup identity readback decision of
-     * 2026-11-29, it sends its own startup identity frame and, on the route
-     * through a zone controller, the actuation ECU's startup identity frame
-     * received on its zone bus each inside an IEEE 1722 packet onto the
-     * Ethernet backbone to the network side of the central computer. Its
-     * typing as a vehicle compute node of the execution environments claims
-     * no board, no operating system and no qualification. Its software comes
-     * with the software realization (gapEENodeSoftwareOpen). On the bench a
-     * node of the testbed stands in for it.
+     * Carries the phase 7 command carrier on the route through a zone
+     * controller. It is a gateway between the Ethernet backbone and its
+     * zone's CAN FD bus. It takes each IEEE 1722 packet of the command's
+     * stream from the backbone. By its configuration routing entry, it puts
+     * the carried frame onto its zone's CAN FD bus as it is. It unpacks the
+     * frame and repacks nothing, giving the actuation ECU the bytes the
+     * network side built. It computes no detection part anew (REQ-EE-007).
+     * It reads no clock for the driving command. Before each run's first
+     * driving command, it reports startup identity to the central computer's
+     * network side (startup identity readback decision of 2026-11-29). It
+     * sends its own startup identity frame inside an IEEE 1722 packet onto
+     * the Ethernet backbone. On the zone-controller route, it also forwards
+     * the actuation ECU's startup identity frame from its zone bus inside an
+     * IEEE 1722 packet. Its typing as a vehicle compute node of the
+     * execution environments claims no board, no operating system and no
+     * qualification. Its software comes with the software realization
+     * (gapEENodeSoftwareOpen). On the bench a node of the testbed stands in
+     * for it.
      */
     port eePacketIn : EECommandPacketIn;
     port eeFrameOut : EECommandFrameOut;
@@ -374,28 +374,28 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EEActuationECU :> ComputeNode {
     doc /*
-     * Carries the actuation end of phase 7: the actuation ECU on the CAN FD
-     * bus of its zone and at the end of the direct link, the last element
-     * that a driving command reaches on both routes. It takes each command
-     * frame from the CAN FD bus of its zone or from the direct link, by the
-     * route of the run, and reads the vehicle's clock when one arrives. It
-     * judges each by the term valid driving command: its check value over the
-     * other parts as they arrive, its sequence count against the reference
-     * count, and its issue time against the time of its arrival. It applies
-     * each valid one and nothing in place of an invalid one, gives the
-     * vehicle the steering angle and the acceleration of the last valid
-     * driving command that it applied, and gives the stop response once more
-     * than 200 ms pass on that clock with no valid driving command reaching
-     * it (REQ-EE-006, REQ-EE-008, REQ-EE-009). The stop response needs no
-     * vehicle speed. Before the first driving command of each run, by the
-     * startup identity readback decision of 2026-11-29, it sends its startup
-     * identity frame onto the CAN FD bus of its zone or onto the direct link,
-     * by the route of the run, for the network side of the central computer.
-     * How it turns the steering angle and the acceleration into the
-     * set-points of the vehicle's actuators is set with its software
-     * (gapEENodeSoftwareOpen). Its typing as a vehicle compute node of the
-     * execution environments claims no board, no operating system and no
-     * qualification. On the bench a node of the testbed stands in for it.
+     * Carries the phase 7 actuation end on its zone's CAN FD bus and at the
+     * end of the direct link. It is the last element a driving command
+     * reaches on both routes. By the run's route, it takes each command
+     * frame from its zone's CAN FD bus or the direct link. When a frame
+     * arrives, it reads the vehicle's clock. It judges each frame by the
+     * term valid driving command. It verifies the check value over the other
+     * arriving parts, the sequence count against the reference count, and
+     * the issue time against arrival time. It applies each valid command and
+     * nothing in place of an invalid one (REQ-EE-006). It gives the vehicle
+     * the steering angle and acceleration of the last valid driving command
+     * it applied (REQ-EE-008). Once more than 200 ms pass on that clock with
+     * no valid driving command reaching it, it gives the stop response
+     * (REQ-EE-009). The stop response needs no vehicle speed. Before each
+     * run's first driving command, it sends its startup identity frame for
+     * the central computer's network side (startup identity readback
+     * decision of 2026-11-29). By the run's route, it sends that frame onto
+     * its zone's CAN FD bus or onto the direct link. How it turns the
+     * steering angle and the acceleration into the set-points of the
+     * vehicle's actuators is set with its software (gapEENodeSoftwareOpen).
+     * Its typing as a vehicle compute node of the execution environments
+     * claims no board, no operating system and no qualification. On the
+     * bench a node of the testbed stands in for it.
      */
     port eeZoneBusFrameIn : EECommandFrameIn;
     port eeDirectLinkFrameIn : EECommandFrameIn;
@@ -411,16 +411,16 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
      * The central computer of the vehicle, declared here as a node of the
      * vehicle network. Its typing as a vehicle compute node of the execution
      * environments claims no board, no operating system and no qualification.
-     * No platform layer is claimed either. Of it only its network side is an
-     * element of the vehicle network; the rest of the computer, where the
-     * command source and the Eclipse S-CORE path run, lies outside the
-     * boundary and holds no part here. Its ports to the Ethernet backbone and
-     * to the direct link, for outbound driving commands and for inbound
-     * startup identity readback (the startup identity readback decision of
-     * 2026-11-29), are those of its network side, to which they are bound.
-     * The software that it runs and the layers that it runs on come with the
-     * software realization (gapEENodeSoftwareOpen). The realization of the
-     * HMI display declares the same computer for its own needs
+     * No platform layer is claimed either. Only its network side is an
+     * element of the vehicle network. The rest of the computer, where the
+     * command source and Eclipse S-CORE path run, lies outside the boundary
+     * and holds no part here. Its ports to the Ethernet backbone and direct
+     * link are bound to those of its network side. Those ports carry
+     * outbound driving commands and inbound startup identity readback
+     * (startup identity readback decision of 2026-11-29). The software that
+     * it runs and the layers that it runs on come with the software
+     * realization (gapEENodeSoftwareOpen). The realization of the HMI
+     * display declares the same computer for its own needs
      * (gapEECentralComputerHandover). On the bench a host of the testbed
      * stands in for it.
      */
@@ -437,14 +437,14 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EEOtherZoneController :> ComputeNode {
     doc /*
-     * The zone controller of the other zone: a gateway between the Ethernet
-     * backbone and the CAN FD bus of its zone, as the topology of REQ-EE-001
-     * holds it. Neither route passes it, so it carries no logical element:
-     * the backbone gives it no command packet, and its attachments to the
-     * backbone and to the CAN FD bus of its zone carry no item of the vehicle
-     * network (REQ-EE-003). Its typing as a vehicle compute node of the
-     * execution environments claims no board, no operating system and no
-     * qualification. On the bench a node of the testbed stands in for it.
+     * The other zone's controller is a gateway between the Ethernet backbone
+     * and its zone's CAN FD bus, per the REQ-EE-001 topology. Neither route
+     * passes it, so it carries no logical element. The backbone gives it no
+     * command packet (REQ-EE-003). Its attachments to the backbone and to
+     * its zone's CAN FD bus carry no vehicle-network item (REQ-EE-003). Its
+     * typing as a vehicle compute node of the execution environments claims
+     * no board, no operating system and no qualification. On the bench a
+     * node of the testbed stands in for it.
      */
     port eeBackboneAttachment : EENetworkAttachment;
     port eeZoneBusAttachment : EENetworkAttachment;
@@ -456,21 +456,20 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     doc /*
      * The Ethernet backbone between the central computer and the two zone
      * controllers, a link of the vehicle network on the route through a zone
-     * controller. It carries each IEEE 1722 packet of the command's stream
-     * from the network side of the central computer to the zone controller of
-     * the actuation ECU's zone, as the network side sent it, and computes
-     * nothing: it changes no part of the driving command and computes none
-     * (REQ-EE-007). Before the first driving command of each run, by the
-     * startup identity readback decision of 2026-11-29, it also carries the
-     * startup identity packets from that zone controller to the network side
-     * of the central computer (MAP-EE-ZONE-IDENTITY-PACKET). To the other
-     * zone controller it carries no command packet and no startup identity
-     * packet: the destination address of the command's stream, which the
-     * frame layout of the configuration sets, names only the zone controller
-     * of the actuation ECU's zone. It receives no allocation; the mapping of
-     * the route through a zone controller names it
-     * (MAP-EE-ZONE-ROUTE-PACKET). On the bench a virtual link of the testbed
-     * stands in for it.
+     * controller. It carries each command-stream IEEE 1722 packet from the
+     * central computer's network side to the actuation ECU's zone controller
+     * as sent. It computes nothing: it changes no part of the driving
+     * command and computes none (REQ-EE-007). Before each run's first
+     * driving command, it carries startup identity packets from that zone
+     * controller to the central computer's network side
+     * (MAP-EE-ZONE-IDENTITY-PACKET). That readback follows the startup
+     * identity readback decision of 2026-11-29. It carries no command packet
+     * and no startup identity packet to the other zone controller. The
+     * command stream's destination address, set by the configuration's frame
+     * layout, names only the actuation ECU's zone controller. It receives no
+     * allocation; the mapping of the route through a zone controller names
+     * it (MAP-EE-ZONE-ROUTE-PACKET). On the bench a virtual link of the
+     * testbed stands in for it.
      */
     port eePacketIn : EECommandPacketIn;
     port eePacketOut : EECommandPacketOut;
@@ -482,15 +481,15 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   part def EEActuationZoneCANFDBus {
     doc /*
      * The CAN FD bus of the actuation ECU's zone, a link of the vehicle
-     * network on the route through a zone controller. It carries each command
-     * frame from the zone controller of its zone to the actuation ECU as the
-     * zone controller put it on the bus, and computes nothing (REQ-EE-007).
-     * Before the first driving command of each run, by the startup identity
-     * readback decision of 2026-11-29, it also carries the actuation ECU's
-     * startup identity frame to that zone controller
-     * (MAP-EE-ACTUATION-IDENTITY-FRAME). It receives no allocation; the
-     * mapping of the zone's bus names it (MAP-EE-ZONE-BUS-FRAME). On the
-     * bench a virtual CAN FD bus of the testbed stands in for it.
+     * network on the route through a zone controller. It carries each
+     * command frame from its zone controller to the actuation ECU as placed
+     * on the bus, and computes nothing (REQ-EE-007). Before each run's first
+     * driving command, it carries the actuation ECU's startup identity frame
+     * to that zone controller (MAP-EE-ACTUATION-IDENTITY-FRAME). That
+     * readback follows the startup identity readback decision of 2026-11-29.
+     * It receives no allocation; the mapping of the zone's bus names it
+     * (MAP-EE-ZONE-BUS-FRAME). On the bench a virtual CAN FD bus of the
+     * testbed stands in for it.
      */
     port eeFrameIn : EECommandFrameIn;
     port eeFrameOut : EECommandFrameOut;
@@ -510,18 +509,17 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EEDirectCANFDLink {
     doc /*
-     * The direct link from the central computer to the actuation ECU, which
-     * passes no zone controller: a CAN FD link, the medium that phase 8
-     * decides for it (owner decision of 2026-11-26). It carries each command
-     * frame from the network side of the central computer to the actuation
-     * ECU as the network side sent it, and computes nothing (REQ-EE-007).
-     * Before the first driving command of each run on the direct route, by
-     * the startup identity readback decision of 2026-11-29, it also carries
-     * the actuation ECU's startup identity frame to the network side of the
-     * central computer (MAP-EE-RECORDER-DIRECT-IDENTITY). It receives no
-     * allocation; the mapping of the direct route names it
-     * (MAP-EE-DIRECT-LINK-FRAME). On the bench a virtual CAN FD link of the
-     * testbed stands in for it.
+     * The direct link connects the central computer to the actuation ECU
+     * without passing a zone controller. Phase 8 selects a CAN FD link as
+     * its medium (owner decision of 2026-11-26). It carries each command
+     * frame from the central computer's network side to the actuation ECU as
+     * sent, and computes nothing (REQ-EE-007). Before the first driving
+     * command on the direct route, it carries the actuation ECU's startup
+     * identity frame to the central computer's network side
+     * (MAP-EE-RECORDER-DIRECT-IDENTITY). That readback follows the startup
+     * identity readback decision of 2026-11-29. It receives no allocation;
+     * the mapping of the direct route names it (MAP-EE-DIRECT-LINK-FRAME).
+     * On the bench a virtual CAN FD link of the testbed stands in for it.
      */
     port eeFrameIn : EECommandFrameIn;
     port eeFrameOut : EECommandFrameOut;
@@ -533,12 +531,12 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   part def EEActuatedVehicle {
     doc /*
-     * The vehicle that the actuation ECU drives, as context: its steering,
-     * drive and brakes take the steering angle and the acceleration that the
-     * actuation ECU applies, and send nothing back. It realizes the context's
-     * vehicle so that the applied command has an end; it is no element of the
-     * vehicle network and carries no logical element. On the bench the
-     * vehicle model of the testbed stands in for it.
+     * The vehicle driven by the actuation ECU, modeled as context. Its
+     * steering, drive and brakes take the steering angle and acceleration
+     * the actuation ECU applies and send nothing back. It realizes the
+     * context's vehicle so that the applied command has an end. It is no
+     * element of the vehicle network and carries no logical element. On the
+     * bench the vehicle model of the testbed stands in for it.
      */
     port eeAppliedCommandIn : EEAppliedCommandIn;
   }
@@ -547,27 +545,27 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {
     doc /*
-     * The physical realization of the vehicle network in the vehicle: the
-     * central computer with its network side, the Ethernet backbone, the two
-     * zone controllers, the CAN FD bus of each zone, the direct link and the
-     * actuation ECU, in the one topology of REQ-EE-001, with the vehicle that
-     * the actuation ECU drives as context. Of the central computer only its
-     * network side is an element of the vehicle network. Each driving command
-     * is one CAN FD frame: on the route through a zone controller it goes
-     * from the network side over the Ethernet backbone inside an IEEE 1722
-     * packet to the zone controller of the actuation ECU's zone, which puts
-     * it on the CAN FD bus of its zone; on the direct route it goes over the
-     * direct link. The actuation ECU gets the same bytes on both routes and
-     * gives the vehicle the applied command. Before the first driving command
-     * of each run, by the startup identity readback decision of 2026-11-29,
-     * the actuation zone controller and the actuation ECU send their startup
-     * identity reports back to the network side over the existing links of
-     * the topology for REQ-EE-010; no driving command and no sensor datum
-     * crosses back to the network side, nothing crosses back from the
-     * vehicle, and no item of the vehicle network reaches the other zone
-     * controller or its CAN FD bus. It carries REQ-EE-001 and REQ-EE-003 by
-     * the elements that it places on the routes. No part here stands for an
-     * element of the bench.
+     * The physical realization of the vehicle network in the REQ-EE-001
+     * topology, with the actuated vehicle as context. It includes the
+     * central computer with its network side, the Ethernet backbone and two
+     * zone controllers. It also includes a CAN FD bus in each zone, the
+     * direct link and the actuation ECU. Of the central computer only its
+     * network side is an element of the vehicle network. Each driving
+     * command is one CAN FD frame. On the zone-controller route, the network
+     * side sends it inside an IEEE 1722 packet over the Ethernet backbone to
+     * the actuation ECU's zone controller. That zone controller then puts
+     * the frame onto its zone's CAN FD bus. On the direct route, the frame
+     * goes over the direct link. The actuation ECU gets the same bytes on
+     * both routes and gives the vehicle the applied command. Before each
+     * run's first driving command, the actuation zone controller and
+     * actuation ECU report startup identity to the network side for
+     * REQ-EE-010. They send these reports over the existing topology links
+     * (startup identity readback decision of 2026-11-29). No driving command
+     * and no sensor datum crosses back to the network side, and nothing
+     * crosses back from the vehicle. No item of the vehicle network reaches
+     * the other zone controller or its CAN FD bus. It carries REQ-EE-001 and
+     * REQ-EE-003 by the elements that it places on the routes. No part here
+     * stands for an element of the bench.
      */
     part eeCentralComputer : EECentralComputer;
     part eeEthernetBackbone : EEEthernetBackbone;
@@ -680,10 +678,10 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackbonePacketOut {
     item <'MAP-EE-ZONE-ROUTE-PACKET'> eeZoneRoutePacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The command frame inside an IEEE 1722 packet, from the network side
-       * of the central computer over the Ethernet backbone to the zone
-       * controller of the actuation ECU's zone, on the route through a zone
-       * controller. A frame of the vehicle network, no vehicle signal.
+       * The command frame inside an IEEE 1722 packet on the zone-controller
+       * route. It travels from the central computer's network side over the
+       * Ethernet backbone to the actuation ECU's zone controller. A frame of
+       * the vehicle network, no vehicle signal.
        */
       attribute :>> semanticSource = "the command frame as the network side built it, held unchanged in a packet of the backbone: a frame of the vehicle network, no vehicle signal; the steering angle and the acceleration in it keep their typing by the two DE4SDV_VSS_Extensions signals of the frame";
       attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame and the IEEE 1722 stream that carries it on the backbone to the zone controller of the actuation ECU's zone, candidate";
@@ -752,10 +750,10 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem::eeActuationECU {
     item <'MAP-EE-ACTUATION-FRAME'> eeActuationFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The command frame as the actuation ECU takes it, from the CAN FD bus
-       * of its zone or from the direct link, by the route of the run, with
-       * the same bytes on both routes. The owning allocation targets the
-       * element, which the frame enters at two ports.
+       * The command frame as the actuation ECU takes it from its zone's
+       * CAN FD bus or the direct link, by route. It carries the same bytes on
+       * both routes. The owning allocation targets the element, which the
+       * frame enters at two ports.
        */
       attribute :>> semanticSource = "the command frame of the vehicle network, typed at the two ports of the actuation ECU by EECommandFrame, whose two signal values are the DE4SDV_VSS_Extensions command signals; the issue time, the sequence count and the check value are protocol fields, no vehicle signal";
       attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the frame layout of the command frame as the actuation ECU reads it, candidate";
@@ -777,9 +775,9 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     item <'MAP-EE-APPLIED-COMMAND'> eeAppliedCommandMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * The applied command from the actuation ECU to the vehicle's steering,
-       * drive and brakes: the steering angle and the acceleration of the last
-       * valid driving command that it applied, or those of the stop response.
-       * It carries no detection part.
+       * drive and brakes. It carries the steering angle and acceleration of
+       * the last valid driving command applied, or those of the stop
+       * response. It carries no detection part.
        */
       attribute :>> semanticSource = "the steering angle and the acceleration that the actuation ECU gives the vehicle, typed by the item of phase 6, EEActuationOutput, with its quantities; they are the values that the frame carries as Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration, or those of the stop response";
       attribute :>> softwareContractArtifact = "the actuator interfaces of the vehicle's steering, drive and brakes, by role, set with the design of the actuation ECU; on the bench the vehicle model of the testbed stands in for them, candidate";
@@ -800,11 +798,11 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide {
     item <'MAP-EE-IDENTITY-RECORD'> eeIdentityRecordMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The record of the network identity that the network side of the
-       * central computer writes before it takes the first driving command of
-       * each run, a file of the run that System 2 only reads. A record of
-       * files and settings, no vehicle signal. The owning allocation targets
-       * the element: the record crosses no port.
+       * The network identity record written by the central computer's network
+       * side before it takes a run's first driving command. It is a run file
+       * that System 2 only reads. A record of files and settings, no vehicle
+       * signal. The owning allocation targets the element: the record crosses
+       * no port.
        */
       attribute :>> semanticSource = "the network identity of the run as the term of phase 5 names it: a record of files and settings, no vehicle signal";
       attribute :>> softwareContractArtifact = "the record file of the network identity of each run, written on the central computer, candidate";
@@ -825,10 +823,10 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem::eeActuationECU {
     item <'MAP-EE-ACTUATION-IDENTITY-FRAME'> eeActuationIdentityFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The startup identity frame that the actuation ECU sends once before
-       * the first driving command of each run onto the CAN FD bus of its zone
-       * or onto the direct link, by the route of the run (the startup identity
-       * readback decision of 2026-11-29). The owning allocation targets the
+       * The startup identity frame sent once by the actuation ECU before a
+       * run's first driving command (startup identity readback decision of
+       * 2026-11-29). By the run's route, it goes onto the actuation ECU's
+       * zone CAN FD bus or the direct link. The owning allocation targets the
        * element, which sends the frame from two ports.
        */
       attribute :>> semanticSource = "the startup identity report of the actuation ECU for REQ-EE-010, typed at the two ports of the actuation ECU by EENodeIdentityFrame: startup build and configuration metadata, no vehicle signal";
@@ -850,13 +848,13 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeBackboneIdentityOut {
     item <'MAP-EE-ZONE-IDENTITY-PACKET'> eeZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The startup identity packet from the zone controller of the actuation
-       * ECU's zone onto the Ethernet backbone to the network side of the
-       * central computer before the first driving command of each run (the
-       * startup identity readback decision of 2026-11-29), carrying the zone
-       * controller's own startup identity frame and, on the route through a
-       * zone controller, the actuation ECU's startup identity frame from its
-       * zone bus. Startup configuration metadata, no vehicle signal.
+       * The startup identity packet sent from the actuation ECU's zone
+       * controller over the Ethernet backbone to the central computer's
+       * network side. It is sent before each run's first driving command
+       * (startup identity readback decision of 2026-11-29). It carries the
+       * zone controller's own startup identity frame. On the zone-controller
+       * route, it also carries the actuation ECU's startup identity frame
+       * from its zone bus. Startup configuration metadata, no vehicle signal.
        */
       attribute :>> semanticSource = "the startup identity frame of the actuation zone controller and, on the route through a zone controller, that of the actuation ECU, each held in an EENodeIdentityPacket on the Ethernet backbone for REQ-EE-010: startup build and configuration metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the startup identity IEEE 1722 stream on the Ethernet backbone from the actuation zone controller to the central computer, candidate";
@@ -877,10 +875,10 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackboneIdentityIn {
     item <'MAP-EE-RECORDER-ZONE-IDENTITY'> eeRecorderZoneIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The startup identity packet as the network side of the central
-       * computer takes it from the Ethernet backbone before the first driving
-       * command of each run (the startup identity readback decision of
-       * 2026-11-29). Startup configuration metadata, no vehicle signal.
+       * The startup identity packet taken by the central computer's network
+       * side from the Ethernet backbone before a run's first driving command.
+       * This follows the startup identity readback decision of 2026-11-29.
+       * Startup configuration metadata, no vehicle signal.
        */
       attribute :>> semanticSource = "the startup identity packet entering the network side of the central computer from the Ethernet backbone for REQ-EE-010, typed at the port by EENodeIdentityPacket: startup build and configuration metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "the communication matrix of the vehicle network, by role: the startup identity IEEE 1722 stream read by the identity recorder on the network side of the central computer, candidate";
@@ -901,9 +899,9 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkIdentityIn {
     item <'MAP-EE-RECORDER-DIRECT-IDENTITY'> eeRecorderDirectIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The startup identity frame as the network side of the central computer
-       * takes it from the direct link on the direct route before the first
-       * driving command of each run (the startup identity readback decision of
+       * The startup identity frame taken by the central computer's network
+       * side from the direct link on the direct route. It arrives before each
+       * run's first driving command (startup identity readback decision of
        * 2026-11-29). Startup configuration metadata, no vehicle signal.
        */
       attribute :>> semanticSource = "the startup identity frame entering the network side of the central computer from the direct link on the direct route for REQ-EE-010, typed at the port by EENodeIdentityFrame: startup build and configuration metadata, no vehicle signal";
@@ -1001,16 +999,15 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   item gapEECentralComputerHandover : IncrementGap {
     doc /*
-     * The realization of the HMI display,
-     * DE4SDV_HmiDisplayPhysicalSoftwareRealization, declares the central
-     * computer too, as HmiDisplayCentralComputer with the VMs that it hosts,
-     * and its doc says that it imports the declaration of an E/E realization
-     * once one exists. This realization declares the central computer as a
-     * node, the declaration that the realization of the HMI display is to
-     * import. The realization of the HMI display keeps its own declaration
-     * until the method can place software on a node, and its file is changed
-     * in its own increment, not here. Until then the model holds two
-     * declarations of one computer.
+     * The HMI display realization,
+     * DE4SDV_HmiDisplayPhysicalSoftwareRealization, also declares the
+     * central computer as HmiDisplayCentralComputer with its hosted VMs. Its
+     * doc states that it imports the E/E realization's declaration once one
+     * exists. This realization declares the central computer as a node, the
+     * declaration that the realization of the HMI display is to import. The
+     * HMI display realization keeps its own declaration until the method can
+     * place software on a node. Its file changes in its own increment, not
+     * here. Until then the model holds two declarations of one computer.
      *
      * At the baseline decision: deferred to the HMI display increment. The
      * method now supports SoftwareToNodeAssignment, and updating the HMI
@@ -1023,19 +1020,19 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
   item gapEEConfigurationNamedByRole : IncrementGap {
     doc /*
      * REQ-EE-010 reads the network identity over the files of the
-     * configuration that phase 8 names. This realization names them by role
-     * only: the frame layout of the command frame, with the IEEE 1722 stream
-     * of its packet; the routing entry of the zone controller of the
-     * actuation ECU's zone; the route setting of the network side; and the
-     * files that set the software of each element. Their paths come with the
-     * implementation, so phase 8 does not name the files yet, and REQ-EE-010
-     * cannot be verified as worded until they are named, which is due before
-     * phase 10.
+     * configuration that phase 8 names. This realization names those
+     * configuration files by role only. They are the command frame layout
+     * with its packet's IEEE 1722 stream, and the actuation zone
+     * controller's routing entry. They also include the network side's route
+     * setting and the files that configure each element's software. Their
+     * paths come with the implementation, so phase 8 does not name the files
+     * yet. REQ-EE-010 cannot be verified as worded until they are named,
+     * which is due before phase 10.
      *
      * At the baseline decision: withdrawn because the premise no longer holds.
      * Phase 10 binds all seven source configuration paths and six ephemeral
      * SysML-projected runtime artifacts by SHA-256 digest in
-     * eeBenchRuntimeTopology and records a pass verdict for VC-EE-010
+     * eeBenchRuntimeTopology. It records a pass verdict for VC-EE-010
      * (EVID-EE-018 and EVID-EE-019). The record stays so existing phase 8, 9
      * and 10 references keep their subject.
      */
@@ -1046,15 +1043,14 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
     doc /*
      * This realization places the logical elements on the nodes and the
      * command and startup identity frames on the links; it places no
-     * software. The software of the network side of the central computer,
-     * which takes the event, builds the command frame and collects the
-     * startup identity reports, of the zone controller, which unpacks the
-     * command frame and encapsulates startup identity frames, and of the
-     * actuation ECU, which reports its startup identity and checks and
-     * applies each command frame, the layers that each node runs on, and the
-     * typing by VSS at their software ports come with the software
-     * realization of this phase, after the change to the method that relates
-     * software to a node. The startup identity readback decision of
+     * software. Node software, execution layers and VSS typing at software
+     * ports come with this phase's software realization, after the method
+     * change relating software to a node. The central computer's
+     * network-side software takes the event, builds the command frame and
+     * collects startup identity reports. The zone-controller software
+     * unpacks the command frame and encapsulates startup identity frames.
+     * The actuation ECU software reports its startup identity and checks and
+     * applies each command frame. The startup identity readback decision of
      * 2026-11-29 settles the exchange between logical elements for
      * REQ-EE-010; its software realization stays open here.
      *
@@ -1092,15 +1088,14 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   concern eeVehicleNetworkPhysicalAllocationConcern : PhysicalLogicalMappingConcern {
     doc /*
-     * System architects and verification engineers need each logical element
-     * of phase 7 allocated to the nodes of the vehicle network that carry it,
-     * and each node that carries one: the network side of the central
-     * computer, which carries the identity recorder and the command carrier,
-     * the zone controller of the actuation ECU's zone, which carries the
-     * command carrier, and the actuation ECU, which carries the actuation
-     * end. The links, the other zone controller and its CAN FD bus carry no
-     * logical element. An allocation is a responsibility assignment, no
-     * deployment or runtime claim.
+     * System architects and verification engineers need each phase 7 logical
+     * element allocated to the vehicle-network nodes that carry it, and each
+     * carrying node identified. The central computer's network side carries
+     * the identity recorder and the command carrier. The actuation ECU's
+     * zone controller carries the command carrier, and the actuation ECU
+     * carries the actuation end. The links, the other zone controller and
+     * its CAN FD bus carry no logical element. An allocation is a
+     * responsibility assignment, no deployment or runtime claim.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1133,25 +1128,26 @@ package DE4SDV_EEArchitecturePhysicalEERealization {
 
   view eeVehicleNetworkRouteExchangeView {
     doc /*
-     * The two routes of a driving command inside the vehicle network
-     * (eeCommandRouteExchangeConcern) and the item on each part of its way
-     * (eeCommandItemConcern): from the network side of the central computer,
-     * the command frame inside an IEEE 1722 packet over the Ethernet backbone
-     * to the zone controller of the actuation ECU's zone, and as the frame on
-     * the CAN FD bus of that zone to the actuation ECU; or the frame over the
-     * direct link to the actuation ECU; and the applied command from the
-     * actuation ECU to the vehicle. Before the first driving command of each
-     * run, by the startup identity readback decision of 2026-11-29, startup
-     * identity frames and packets also return over those links from the
-     * actuation ECU and the actuation zone controller to the network side of
-     * the central computer for REQ-EE-010. The other zone controller and its
+     * This view shows both driving-command routes inside the vehicle network
+     * (eeCommandRouteExchangeConcern) and the item on each leg
+     * (eeCommandItemConcern). On the zone-controller route, the command
+     * frame leaves the central computer's network side inside an IEEE 1722
+     * packet over the Ethernet backbone. It reaches the actuation ECU's zone
+     * controller and continues as a CAN FD frame on that zone's bus to the
+     * actuation ECU. On the direct route, the command frame goes over the
+     * direct link to the actuation ECU. The actuation ECU then sends the
+     * applied command to the vehicle. Before each run's first driving
+     * command, startup identity frames and packets return over those links
+     * for REQ-EE-010 (startup identity readback decision of 2026-11-29).
+     * They travel from the actuation ECU and actuation zone controller to
+     * the central computer's network side. The other zone controller and its
      * CAN FD bus are drawn with their attachments, which carry no item. Each
      * edge joins two ports, and each port definition on a route carries the
      * one item that its exchange moves; the attachments carry none. The
-     * boundary interface of the network side takes the payload of the
-     * driver-assistance increment; nothing is drawn into it here, since the
-     * Eclipse S-CORE path on the central computer is placed with the software
-     * realization.
+     * network side's boundary interface takes the driver-assistance
+     * increment's payload. Nothing is drawn into it here, because the
+     * Eclipse S-CORE path on the central computer is placed with the
+     * software realization.
      */
     viewpoint eeRouteExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame eeCommandRouteExchangeConcern;

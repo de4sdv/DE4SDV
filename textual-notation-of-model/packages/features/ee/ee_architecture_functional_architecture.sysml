@@ -75,19 +75,20 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   item def EENetworkIdentityRecord {
     doc /*
-     * The record of the network identity of one run, by the term network
-     * identity, made before the vehicle network takes the first driving
-     * command of the run.
+     * The network identity record of one run, using the term network
+     * identity. The vehicle network makes this record before it takes the
+     * first driving command of the run.
      */
   }
 
   item def EEElementIdentityReport {
     doc /*
-     * The startup identity report of an element of the vehicle network, sent
-     * to recordNetworkIdentity before the vehicle network takes the first
-     * driving command of a run (the startup identity readback decision of
-     * 2026-11-29). It carries the build and configuration identity of that
-     * element for the run's network identity record and is no vehicle signal.
+     * The startup identity report of a vehicle-network element (startup
+     * identity readback decision of 2026-11-29). Each element sends this
+     * report to recordNetworkIdentity before the vehicle network takes the
+     * first driving command of a run. It carries the build and configuration
+     * identity of that element for the run's network identity record and is
+     * no vehicle signal.
      */
   }
 
@@ -130,12 +131,12 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   action def EERecordNetworkIdentity {
     doc /*
-     * Records the network identity of the vehicle network before it takes the
-     * first driving command of each run, taking the startup identity reports
-     * of the carrying element and of the actuation ECU (the startup identity
-     * readback decision of 2026-11-29), so that each verdict binds the route,
-     * the commit with its difference, the configuration and the settings that
-     * ran.
+     * Records the network identity of the vehicle network before it takes
+     * the first driving command of each run. It takes the startup identity
+     * reports of the carrying element and the actuation ECU (startup
+     * identity readback decision of 2026-11-29). Each verdict thereby binds
+     * the route, the commit with its difference, the configuration and the
+     * settings that ran.
      */
     in carrierIdentityReport : EEElementIdentityReport;
     in actuationIdentityReport : EEElementIdentityReport;
@@ -145,8 +146,8 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EETakeDrivingCommand {
     doc /*
      * Takes each driving command at the boundary interface as the Eclipse
-     * S-CORE path gives it there, at the simulation time at which the path
-     * gives it, and takes driving commands from nowhere else.
+     * S-CORE path gives it, at that same simulation time. It takes driving
+     * commands from nowhere else.
      */
     in drivingCommand : DrivingCommand;
     out takenCommand : DrivingCommand;
@@ -155,14 +156,14 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EECarryDrivingCommand {
     doc /*
      * Carries each driving command taken at the boundary interface to the
-     * actuation ECU, once, in its order and with each part as the path gave
-     * it, and hands its detection parts on as it received them, computing
-     * none of them anew. In a run without a fault each command reaches the
-     * actuation ECU within 50 ms of simulation time after it is taken. Around
-     * a fault it goes on carrying each command that the fault does not
-     * affect. Before the first driving command of a run is taken, it gives
-     * its startup identity report to recordNetworkIdentity (the startup
-     * identity readback decision of 2026-11-29).
+     * actuation ECU once, in order, with each part as the path gave it. It
+     * hands the detection parts on as received and computes none of them
+     * anew. In a run without a fault each command reaches the actuation ECU
+     * within 50 ms of simulation time after it is taken. Around a fault it
+     * goes on carrying each command that the fault does not affect. Before
+     * the first driving command of a run is taken, it gives its startup
+     * identity report to recordNetworkIdentity (the startup identity
+     * readback decision of 2026-11-29).
      */
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
@@ -172,13 +173,14 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EECheckDrivingCommand {
     doc /*
      * Decides, by the term valid driving command, whether each driving
-     * command that reaches the actuation ECU is valid: its check value, its
-     * sequence count against the reference count, and its issue time against
-     * the simulation time at which it reaches the actuation ECU. It passes
-     * each valid command on to be applied, and nothing in place of an invalid
-     * one. Before the first driving command of a run is taken, it gives the
-     * actuation ECU's startup identity report to recordNetworkIdentity (the
-     * startup identity readback decision of 2026-11-29).
+     * command reaching the actuation ECU is valid. It checks the check
+     * value, the sequence count against the reference count, and the issue
+     * time against arrival simulation time at the actuation ECU. It passes
+     * each valid command on to be applied, and nothing in place of an
+     * invalid one. Before the first driving command of a run is taken, it
+     * sends the actuation ECU's startup identity report to
+     * recordNetworkIdentity. This follows the startup identity readback
+     * decision of 2026-11-29.
      */
     in carriedCommand : DrivingCommand;
     out validCommand : DrivingCommand;
@@ -187,15 +189,17 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   action def EEApplyDrivingCommand {
     doc /*
-     * Applies each valid driving command at the actuation ECU when it reaches
-     * it, and gives the vehicle the steering angle and the acceleration of
-     * the last valid command that it applied, and nothing before the first.
-     * Once more than 200 ms of simulation time pass with no valid driving
-     * command reaching the actuation ECU, counted from the last one or from
-     * the start of the run when none did, it applies no driving command that
-     * reaches it after that, and gives the vehicle the stop response on the
-     * same output, from no later than 300 ms of simulation time after that
-     * last valid command or the start of the run until the run ends.
+     * Applies each valid driving command at the actuation ECU when it
+     * arrives. It gives the vehicle the steering angle and acceleration of
+     * the last valid command it applied, and nothing before the first. The
+     * timeout runs when more than 200 ms of simulation time pass with no
+     * valid driving command reaching the actuation ECU. That interval counts
+     * from the last valid command, or from the start of the run when none
+     * reached the actuation ECU. After that timeout, it applies no driving
+     * command that reaches it. Instead, it gives the vehicle the stop
+     * response on the same output until the run ends. That stop response
+     * starts no later than 300 ms of simulation time after that last valid
+     * command, or after the start of the run.
      */
     in validCommand : DrivingCommand;
     out appliedCommand : DrivingCommand;
@@ -206,14 +210,14 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EEVehicleNetworkFunctionalFlow {
     doc /*
      * The vehicle network broken into its functions, and the items they
-     * exchange. The driving command comes from the Eclipse S-CORE path at the
-     * boundary interface, and what the actuation ECU gives goes to the
-     * vehicle: the steering angle and the acceleration of the last valid
-     * driving command, or the stop response. Only what applyDrivingCommand
-     * gives leaves the network. The network identity is recorded before the
-     * network takes the first driving command of each run, from the startup
-     * identity reports of carryDrivingCommand and checkDrivingCommand (the
-     * startup identity readback decision of 2026-11-29).
+     * exchange. The driving command comes from the Eclipse S-CORE path at
+     * the boundary interface. The actuation ECU gives the vehicle the
+     * steering angle and acceleration of the last valid driving command, or
+     * the stop response. Only what applyDrivingCommand gives leaves the
+     * network. The network records its network identity before it takes the
+     * first driving command of each run. It uses the startup identity
+     * reports of carryDrivingCommand and checkDrivingCommand (startup
+     * identity readback decision of 2026-11-29).
      */
     in item drivingCommand : DrivingCommand;
     out item appliedCommand : DrivingCommand;
@@ -260,43 +264,44 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   action def EEVehicleNetworkSystemProcess {
     doc /*
      * One run of the vehicle network in operation, as a process. The
-     * participants are the context parts of phase 2 themselves and the system
-     * of interest, bound by reference: the process declares no part of its
-     * own, so the increment has one context. Each participant owns and
-     * performs its functions, as the swim lane of its functions: the command
-     * source gives each driving command, and the Eclipse S-CORE path hands it
-     * to the vehicle network at the boundary interface. The vehicle network
-     * records its network identity, takes the command, carries it to the
-     * actuation ECU, checks it, and applies it at the actuation ECU, as one
-     * action of the process. The vehicle moves by what the actuation ECU
-     * gives it and sends nothing back. The functions of the context elements
-     * are outside the scope of the vehicle network; its functional scope is
-     * the one functional flow usage it performs. The items that cross its
-     * boundary are the flows of the process, each chained through the
-     * participant that gives and the one that takes.
+     * participants are the phase 2 context parts and the system of interest,
+     * bound by reference. The process declares no part of its own, so the
+     * increment has one context. Each participant owns and performs its
+     * functions as its swim lane. The command source gives each driving
+     * command, and the Eclipse S-CORE path hands it to the vehicle network
+     * at the boundary interface. As one process action, the vehicle network
+     * records its network identity, takes the command and carries it to the
+     * actuation ECU. Inside that same action, it checks the command and
+     * applies it at the actuation ECU. The vehicle moves by what the
+     * actuation ECU gives it and sends nothing back. The functions of the
+     * context elements are outside the scope of the vehicle network; its
+     * functional scope is the one functional flow usage it performs. The
+     * items that cross its boundary are the flows of the process, each
+     * chained through the participant that gives and the one that takes.
      *
-     * The sequence from a fault to the response: a fault, made from outside
-     * the vehicle network, loses a driving command on the route of the run,
-     * holds it so that it reaches the actuation ECU more than 100 ms of
-     * simulation time after its issue time, repeats it or corrupts it, or
-     * takes a link of that route down for the rest of the run. The carriage
-     * goes on with each command that the fault does not affect. The check
-     * decides by the term valid driving command which of the commands that
-     * reach the actuation ECU are valid, and nothing is applied in place of
-     * an invalid one, so the vehicle keeps the steering angle and the
-     * acceleration of the last valid command. Once more than 200 ms of
+     * A fault from outside the vehicle network begins the fault-to-response
+     * sequence. The fault can lose a driving command on the run's route,
+     * repeat it or corrupt it. It can also hold a command so it reaches the
+     * actuation ECU more than 100 ms of simulation time after its issue
+     * time. Alternatively, it can take a route link down for the rest of the
+     * run. The carriage goes on with each command that the fault does not
+     * affect. The check decides, by the term valid driving command, which
+     * commands reaching the actuation ECU are valid. Nothing is applied in
+     * place of an invalid command, so the vehicle keeps the steering angle
+     * and acceleration of the last valid command. When more than 200 ms of
      * simulation time pass with no valid driving command reaching the
-     * actuation ECU, the actuation ECU applies no driving command that
-     * reaches it after that and gives the vehicle the stop response itself: a
-     * deceleration of 4 m/s², within the tolerance of REQ-DRIVING-020, with
-     * the steering angle of the last valid driving command that it applied,
-     * or 0° when it applied none, from no later than 300 ms after the last
-     * valid command, or after the start of the run when none reached it,
-     * until the run ends. In SC-EE-004 a link of the route goes down, so no
-     * valid command reaches the actuation ECU after it, and the vehicle gets
-     * the stop response, as phase 2 states for that scenario. Every time
-     * counts on the one clock of the virtual vehicle that the testbed gives
-     * every element. No element, transport or technology is fixed here.
+     * actuation ECU, the actuation ECU enters stop response. From then on,
+     * it applies no driving command that reaches it and gives the vehicle
+     * the stop response itself until the run ends. The stop response is a
+     * deceleration of 4 m/s², within the tolerance of REQ-DRIVING-020. It
+     * uses the steering angle of the last valid driving command it applied,
+     * or 0° when it applied none. It starts no later than 300 ms after the
+     * last valid command, or after the start of the run when none reached
+     * it. In SC-EE-004, a route link goes down, so no valid command reaches
+     * the actuation ECU afterward. The vehicle then gets the stop response,
+     * as phase 2 states for that scenario. Every time counts on the one
+     * clock of the virtual vehicle that the testbed gives every element. No
+     * element, transport or technology is fixed here.
      */
     ref part commandSource : DrivingCommandSource = eeArchitectureOperationalContext::commandSource {
       doc /*
@@ -316,16 +321,16 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     ref part vehicleNetwork : EEVehicleNetworkSystem = eeArchitectureOperationalContext::vehicleNetwork {
       doc /*
        * The system of interest of phase 2: it performs its whole functional
-       * flow, the one usage its functional boundary performs. Around a fault it
-       * goes on carrying each driving command that the fault does not affect,
-       * and at the actuation ECU it applies only the valid ones, so the vehicle
-       * keeps the steering angle and the acceleration of the last valid
-       * command. Once more than 200 ms of simulation time pass with no valid
-       * driving command reaching the actuation ECU, it applies no driving
-       * command that reaches the actuation ECU after that and gives the vehicle
-       * the stop response there, from no later than 300 ms of simulation time
-       * after the last valid command, or after the start of the run when none
-       * reached the actuation ECU, until the run ends.
+       * flow, the one usage its functional boundary performs. Around a fault,
+       * it goes on carrying each driving command that the fault does not
+       * affect. At the actuation ECU, it applies only valid commands, so the
+       * vehicle keeps the steering angle and acceleration of the last valid
+       * command. When more than 200 ms of simulation time pass with no valid
+       * driving command reaching the actuation ECU, it applies no later
+       * command. It gives the vehicle the stop response at the actuation ECU
+       * until the run ends. The stop response starts no later than 300 ms of
+       * simulation time after the last valid command, or after run start when
+       * none arrived.
        */
       perform eeVehicleNetworkFunctionalFlow;
     }
@@ -351,8 +356,8 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     doc /*
      * The states of the actuation ECU in a run, by the valid driving commands
      * that reach it. It has no valid command from the start of each run until
-     * the first one reaches it, and once it gives the stop response it gives
-     * it until the run ends.
+     * the first valid command reaches it. Once it gives the stop response, it
+     * gives it until the run ends.
      */
     state noValidCommandYet {
       doc /*
@@ -362,26 +367,27 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     }
     state applyingValidCommands {
       doc /*
-       * applyDrivingCommand applies each valid driving command that reaches the
-       * actuation ECU and gives the vehicle the steering angle and the
-       * acceleration of the last one that it applied (REQ-EE-006, REQ-EE-008).
-       * An invalid command changes nothing.
+       * applyDrivingCommand applies each valid driving command that reaches
+       * the actuation ECU (REQ-EE-006). It gives the vehicle the steering
+       * angle and acceleration of the last valid command it applied
+       * (REQ-EE-008). An invalid command changes nothing.
        */
     }
     state givingStopResponse {
       doc /*
        * Entered once more than 200 ms of simulation time pass with no valid
-       * driving command reaching the actuation ECU. From then on
+       * driving command reaching the actuation ECU. From then on,
        * applyDrivingCommand applies no driving command that reaches the
-       * actuation ECU. Until the stop response starts, it gives the vehicle the
-       * steering angle and the acceleration of the last valid driving command
-       * that it applied, or nothing when it applied none (REQ-EE-008). From no
-       * later than 300 ms of simulation time after the last valid command, or
-       * after the start of the run when none reached the actuation ECU, until
-       * the run ends, it gives the vehicle the stop response: a deceleration of
-       * 4 m/s², within the tolerance of REQ-DRIVING-020, with the steering
-       * angle of that last valid driving command, or 0° when it applied none
-       * (REQ-EE-009).
+       * actuation ECU. Until the stop response starts, it gives the vehicle
+       * the steering angle and acceleration of the last valid command it
+       * applied (REQ-EE-008). In that interval, it gives nothing when it
+       * applied no valid command (REQ-EE-008). It gives the vehicle the stop
+       * response until the run ends (REQ-EE-009). The stop response starts
+       * no later than 300 ms of simulation time after the last valid command,
+       * or after run start when none arrived. The stop response is a
+       * deceleration of 4 m/s², within the tolerance of REQ-DRIVING-020. It
+       * holds the steering angle of that last valid driving command, or 0°
+       * when it applied none.
        */
     }
     transition first noValidCommandYet then applyingValidCommands;  // the first valid driving command reaches the
@@ -412,19 +418,18 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   item def EEDrivingCommandInput :> DrivingCommandOutput {
     doc /*
      * The driving command as it reaches the boundary interface of the vehicle
-     * network: the command that the driver-assistance system gives at its
-     * boundary, its steering angle and its acceleration with its detection
-     * parts.
+     * network. It is the command the driver-assistance system gives at its
+     * boundary: steering angle, acceleration and detection parts.
      */
   }
 
   item def EEActuationOutput :> DrivingCommand {
     doc /*
-     * What the actuation ECU gives the vehicle: the steering angle and the
-     * acceleration of the last valid driving command that it applied, or,
-     * during the stop response, the steering angle of the stop response and
-     * its deceleration as an acceleration below zero. It carries no detection
-     * part.
+     * What the actuation ECU gives the vehicle. Normally, it gives the
+     * steering angle and acceleration of the last valid driving command it
+     * applied. During the stop response, it gives the stop-response steering
+     * angle and its deceleration as an acceleration below zero. It carries no
+     * detection part.
      */
     attribute steeringAngle : ISQ::AngularMeasureValue;
     attribute acceleration : ISQ::AccelerationValue;
@@ -448,11 +453,12 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   part def EEVehicleNetworkFunctionalBoundary :> EEVehicleNetworkSystem {
     doc /*
-     * The vehicle network as a functional boundary: one input port and one
-     * output port, each with the item of one exchange of phase 2, typed by an
-     * item definition of this package that specializes the driving command of
-     * phase 2 or the item that the driver-assistance increment defines for
-     * it. It performs the functional flow of the network.
+     * The vehicle network as a functional boundary with one input port and
+     * one output port. Each port carries the item of one phase 2 exchange,
+     * typed by an item definition of this package. Those item definitions
+     * specialize the phase 2 driving command or the item that the
+     * driver-assistance increment defines for it. It performs the functional
+     * flow of the network.
      */
     port drivingCommandIn : EEDrivingCommandInbound;
     port actuationOut : EEActuationOutbound;
@@ -519,10 +525,10 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
 
   concern eeVehicleNetworkFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
-     * System architects and verification engineers need the functions of the
-     * vehicle network and each requirement of phase 5 mapped to the functions
-     * that carry it: phase 7 gives the functions to logical elements, and
-     * phase 10 verifies each requirement on its functions.
+     * System architects and verification engineers need the vehicle-network
+     * functions and each phase 5 requirement mapped to the functions that
+     * carry it. Phase 7 assigns the functions to logical elements, and phase
+     * 10 verifies each requirement on its functions.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -590,11 +596,11 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
   concern eeActuationStatesConcern : SystemStateConcern {
     doc /*
      * Safety experts and systems engineers need the states of the actuation
-     * ECU in a run, by the valid driving commands that reach it, and the
-     * function whose behavior differs in each: before the first valid
-     * command, while it applies valid commands, and once more than 200 ms of
-     * simulation time pass without a valid driving command, until the run
-     * ends.
+     * ECU in a run, by the valid driving commands that reach it. They also
+     * need the function whose behavior differs across those states. Those
+     * states cover before the first valid command and while the ECU applies
+     * valid commands. They also cover once more than 200 ms of simulation
+     * time pass without a valid driving command, until the run ends.
      */
     subject;
     stakeholder safetyExpert : SafetyExpert;
@@ -625,10 +631,10 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     doc /*
      * Systems engineers and software developers need the conceptual
      * interfaces of the vehicle network before phase 7 allocates its
-     * functions and phase 8 places elements and software on them: the port at
-     * its boundary for each item that crosses it, the direction of that item,
-     * and the item that the port's item specializes. Signal typing at a
-     * software contract belongs to phase 8.
+     * functions. They need them before phase 8 places elements and software
+     * on those functions. This covers each boundary port for a crossing
+     * item, the item's direction, and the item that the port's item
+     * specializes. Signal typing at a software contract belongs to phase 8.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

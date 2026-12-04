@@ -38,19 +38,19 @@ package DE4SDV_EEArchitectureOperationalContext {
 
   part eeArchitectureOperationalContext : SystemContext {
     doc /*
-     * The operational context of the vehicle network. Inside the system of
-     * interest, as phase 0 draws it: the network side of the central
-     * computer, the Ethernet backbone, the two zone controllers, a CAN bus in
-     * each zone, the direct link and the actuation ECU on CAN that receives
-     * the command and acts on it; it stays a black box until the architecture
-     * phases. The source of the driving command on the central computer and
-     * the Eclipse S-CORE path are System 1 parts outside the vehicle network
-     * and no enabling systems; the central computer lies across the boundary.
-     * Around it the vehicle only takes the command that the actuation ECU
-     * applies. System 1 roles only: the testbed, the replay, the fault
-     * injection, the vehicle model, the records and the evaluators stay in
-     * eeVerificationEnvironment. This is the operational environment, not a
-     * deployment decomposition.
+     * The operational context of the vehicle network. As phase 0 draws it,
+     * the system of interest stays a black box until the architecture phases.
+     * Inside it are the network side of the central computer, the Ethernet
+     * backbone, the two zone controllers, and a CAN bus in each zone. It also
+     * includes the direct link and the actuation ECU on CAN, which receives
+     * the command and acts on it. The source of the driving command on the
+     * central computer and the Eclipse S-CORE path are System 1 parts outside
+     * the vehicle network. Neither is an enabling system, and the central
+     * computer lies across the boundary. Around it the vehicle only takes the
+     * command that the actuation ECU applies. System 1 roles only: the
+     * testbed, the replay, the fault injection, the vehicle model, the
+     * records and the evaluators stay in eeVerificationEnvironment. This is
+     * the operational environment, not a deployment decomposition.
      */
     part vehicleNetwork : EEVehicleNetworkSystem :>> systemOfInterest;
     part commandSource : DrivingCommandSource {
@@ -61,9 +61,9 @@ package DE4SDV_EEArchitectureOperationalContext {
     part scorePath : SCORECommandAndWarningPath {
       doc /*
        * The Eclipse S-CORE path of the existing increments on the central
-       * computer: it hands the driving command to the network side of the
-       * central computer (asmEEScoreCommandSource); the scope holds one flow,
-       * so it carries no warning request in this increment.
+       * computer. It hands the driving command to the network side of the
+       * central computer (asmEEScoreCommandSource). The scope holds one flow,
+       * so this path carries no warning request in this increment.
        */
     }
     part vehicle : SubjectVehicle {
@@ -77,11 +77,11 @@ package DE4SDV_EEArchitectureOperationalContext {
   /* Operational behavior: the command crosses the boundary once in and once out; nothing flows back. */
   action def VehicleNetworkCommandOperation {
     doc /*
-     * One command in the world: the source gives it, the Eclipse S-CORE path
-     * hands it to the vehicle network, the network carries it on one of its
-     * two routes to the actuation ECU, which applies it to the vehicle or,
-     * when it detects a fault, applies nothing; nothing flows back from the
-     * vehicle.
+     * One command in the world: the source gives it, and the Eclipse S-CORE
+     * path hands it to the vehicle network. The network carries it on one of
+     * its two routes to the actuation ECU. The actuation ECU applies it to
+     * the vehicle, or applies nothing when it detects a fault. Nothing flows
+     * back from the vehicle.
      */
     action giveDrivingCommand {
       doc /*
@@ -103,10 +103,10 @@ package DE4SDV_EEArchitectureOperationalContext {
 
     action carryAndApplyCommand {
       doc /*
-       * The vehicle network: carries the command on a route to the actuation
-       * ECU, which applies a command that reaches it whole and applies none
-       * that it rejects. Where the requirements ask for a stop response, the
-       * stop response reaches the vehicle on the same flow.
+       * The vehicle network carries the command on a route to the actuation
+       * ECU. The actuation ECU applies a command that reaches it whole and
+       * applies none that it rejects. Where the requirements ask for a stop
+       * response, the stop response reaches the vehicle on the same flow.
        */
       in drivingCommand : DrivingCommand;
       out appliedCommand : DrivingCommand;
@@ -131,10 +131,10 @@ package DE4SDV_EEArchitectureOperationalContext {
   /* Operational story on the SYSMOD seam. */
   use case def CarryDrivingCommandToActuation :> SYSMODSystemUseCaseBase {
     doc /*
-     * The vehicle network in operation: it carries the driving command to the
-     * actuation ECU on each of its two routes, applies no command that a
-     * fault has made invalid, and leaves the vehicle the stop response when
-     * no valid command reaches the actuation.
+     * The vehicle network in operation carries the driving command to the
+     * actuation ECU on each of its two routes. It applies no command that a
+     * fault has made invalid. When no valid command reaches the actuation, it
+     * leaves the vehicle the stop response.
      */
     attribute redefines ucMotivation = "The product line needs a vehicle network that carries the driving command from the central computer to an actuation ECU on CAN and keeps, on each of two routes, the properties that the model asks of the command paths of earlier increments.";
     attribute redefines ucTrigger = "The command source on the central computer gives driving commands, and the Eclipse S-CORE path hands each one to the vehicle network.";
@@ -144,8 +144,8 @@ package DE4SDV_EEArchitectureOperationalContext {
       doc /*
        * Frame the two routes, the command fault and the link that goes down,
        * only. The criteria and their limits are fixed with the requirements
-       * (phase 5); a time limit counts on the clock of the virtual vehicle and
-       * makes no timing claim for a vehicle network.
+       * (phase 5). A time limit counts on the clock of the virtual vehicle
+       * and makes no timing claim for a vehicle network.
        */
     }
   }
@@ -181,10 +181,10 @@ package DE4SDV_EEArchitectureOperationalContext {
     objective {
       doc /*
        * SC-EE-001 (route through a zone controller): the command enters the
-       * vehicle network from the Eclipse S-CORE path, crosses the Ethernet
-       * backbone and a zone controller, which passes it to CAN, reaches the
-       * actuation ECU, and the actuation ECU applies it to the vehicle. No
-       * timing claim for a vehicle network is made.
+       * vehicle network from the Eclipse S-CORE path. It crosses the Ethernet
+       * backbone and a zone controller, which passes it to CAN. The command
+       * reaches the actuation ECU, and the actuation ECU applies it to the
+       * vehicle. No timing claim for a vehicle network is made.
        */
     }
 
@@ -201,10 +201,11 @@ package DE4SDV_EEArchitectureOperationalContext {
     objective {
       doc /*
        * SC-EE-002 (direct link): the command enters the vehicle network from
-       * the Eclipse S-CORE path, goes over the direct link from the central
-       * computer, which passes no zone controller, reaches the actuation ECU,
-       * and the actuation ECU applies it to the vehicle. Phases 6 to 8 decide
-       * what the link is. No timing claim for a vehicle network is made.
+       * the Eclipse S-CORE path. It goes over the direct link from the
+       * central computer, passing no zone controller. The command reaches the
+       * actuation ECU, and the actuation ECU applies it to the vehicle.
+       * Phases 6 to 8 decide what the link is. No timing claim for a vehicle
+       * network is made.
        */
     }
 
@@ -221,10 +222,11 @@ package DE4SDV_EEArchitectureOperationalContext {
     objective {
       doc /*
        * SC-EE-003 (command fault on the route): on either route a command is
-       * lost, delayed, repeated or corrupted on its way; the actuation detects
-       * it and applies no command that it rejects. How it detects the fault is
-       * fixed with the requirements (phase 5) and decided in the architecture
-       * phases. No timing claim for a vehicle network is made.
+       * lost, delayed, repeated or corrupted on its way. The actuation
+       * detects the fault and applies no command that it rejects. How it
+       * detects the fault is fixed with the requirements (phase 5) and
+       * decided in the architecture phases. No timing claim for a vehicle
+       * network is made.
        */
     }
 
@@ -240,13 +242,14 @@ package DE4SDV_EEArchitectureOperationalContext {
 
     objective {
       doc /*
-       * SC-EE-004 (link down): on either route one link of the route goes down;
-       * no valid command reaches the actuation, and the vehicle gets the stop
-       * response that the engineering question names, after REQ-DRIVING-028 of
-       * INC-DRIVING-001, not from the driver-assistance increment, whose
-       * adapter has no stop response (gapEEActuationEnd). As there, the
-       * response and its time limit are fixed with the requirements (phase 5).
-       * No timing claim for a vehicle network is made.
+       * SC-EE-004 (link down): on either route one link of the route goes
+       * down, and no valid command reaches the actuation. In that case, the
+       * vehicle gets the stop response named in the engineering question,
+       * after REQ-DRIVING-028 of INC-DRIVING-001. That response does not come
+       * from the driver-assistance increment, whose adapter has no stop
+       * response (gapEEActuationEnd). As there, the response and its time
+       * limit are fixed with the requirements (phase 5). No timing claim for
+       * a vehicle network is made.
        */
     }
 
@@ -290,11 +293,11 @@ package DE4SDV_EEArchitectureOperationalContext {
   concern eeArchitectureContextConcern : OperationalContextConcern {
     doc /*
      * System architects, systems engineers and open-source reviewers need to
-     * see what is inside the vehicle network and what is around it: the
-     * source of the driving command, the Eclipse S-CORE path and the vehicle,
-     * and which item crosses the boundary in which direction. The actuation
-     * ECU is inside; the source and the S-CORE path are outside; the vehicle
-     * only receives.
+     * see what is inside the vehicle network and what is around it. Around it
+     * are the source of the driving command, the Eclipse S-CORE path and the
+     * vehicle. They also need to see which item crosses the boundary in which
+     * direction. The actuation ECU is inside; the source and the S-CORE path
+     * are outside; the vehicle only receives.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -318,9 +321,9 @@ package DE4SDV_EEArchitectureOperationalContext {
   concern eeArchitectureStoryConcern : OperationalStoryConcern {
     doc /*
      * Systems engineers, verification engineers and open-source reviewers
-     * need the vehicle network told in stakeholder language: the driving
-     * command on each of its two routes, a command that a fault makes
-     * invalid, and a link of the route that goes down.
+     * need the vehicle network told in stakeholder language. The story covers
+     * the driving command on each of its two routes. It also covers a command
+     * that a fault makes invalid and a link of the route that goes down.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

@@ -128,28 +128,30 @@ GUIDE_PARTS = (
     "The increment adds no characteristic that distinguishes member products. Its "
     f"[capability classification]({GUIDE_MODEL_LINK}) records no feature candidate and no deferred scope. "
     "Core elements are common by default and get no record.",
-    "Reused topology and two routes:** one four-node zonal topology for one configuration; multiple E/E "
-    "topologies and product-line variability admission are out of scope (`eeTimingVariabilityOutOfScope`), "
-    "and no member differs by its route.",
+    "Reused topology and two routes:** one four-node zonal topology for one configuration. Multiple E/E "
+    "topologies and product-line variability admission are out of scope (`eeTimingVariabilityOutOfScope`). No "
+    "member differs by its route.",
     "Ethernet traffic shaping, competing background traffic and node clock synchronization:** design behavior, "
-    "operational context roles and internal timing mechanisms of that one timed vehicle-network candidate "
-    "(with concrete mechanisms open for Phases 6 to 8), not selectable member features.",
+    "operational context roles and internal timing mechanisms of that one timed vehicle-network candidate. "
+    "They are not selectable member features. Concrete mechanisms stay open for Phases 6 to 8.",
     "Driving command, Eclipse S-CORE path and subject vehicle:** the driving command comes from "
-    "`INC-DRIVING-002`, Eclipse S-CORE is a feature of the feature model (`eclipseSCORE`), and this increment "
+    "`INC-DRIVING-002`. Eclipse S-CORE is a feature of the feature model (`eclipseSCORE`). This increment "
     "changes no feature and varies nothing of the subject vehicle.",
     "Timing budgets, faults, verdicts, software testbed and compute targets:** end-to-end timing and "
-    "clock-offset budgets (`gapEETimingBudgetsNotSet`) and command faults, untimely commands, link loss and the "
-    "stop response (`SC-EE-012`) are Phase 5 requirements and constraints that Phase 10 judges; Phase 10 "
-    "System 2 verdicts and the software testbed stay outside product variability; and this increment selects no "
-    "concrete OS, RTOS, NIC, PHY or MCU target from the deferred vehicle-target compute family.",
-    "Scope decisions** (`gapEETimingReferenceAdmissionOpen`): whether a future scope decision under ADR 0014 "
-    "takes the timed zonal vehicle network as common content of every member beside Vehicle-Target AEBS, the "
-    "independence of the protected emergency command path and the HMI display (ADR 0014, ADR 0023 and "
-    "ADR 0026), what that means for `gapEESafetyPathArchitecture` and `gapEEBrakeHandoff`, and whether later "
-    "E/E topologies or timing tiers enter as deferred variability stay open beyond this increment. This "
-    "increment admits nothing. The one blocking check of Phase 3 evaluates the characteristics recorded, and this "
-    "phase records none, so the Method Check reports Phase 3 as having nothing to evaluate. Review judges the "
-    "classification.",
+    "clock-offset budgets (`gapEETimingBudgetsNotSet`) are Phase 5 requirements and constraints that Phase 10 "
+    "judges. Command faults, untimely commands, link loss and the stop response (`SC-EE-012`) are also Phase "
+    "5 requirements and constraints that Phase 10 judges. Phase 10 System 2 verdicts and the software testbed "
+    "stay outside product variability. This increment selects no concrete OS, RTOS, NIC, PHY or MCU target from "
+    "the deferred vehicle-target compute family.",
+    "Scope decisions** (`gapEETimingReferenceAdmissionOpen`): several product-line questions stay open beyond "
+    "this increment. One is whether a future scope decision under ADR 0014 takes the timed zonal vehicle "
+    "network as common content of every member. That includes how it sits beside Vehicle-Target AEBS, the "
+    "independence of the protected emergency command path and the HMI display. Those existing scope decisions "
+    "come from ADR 0014, ADR 0023 and ADR 0026. What that means for `gapEESafetyPathArchitecture` and "
+    "`gapEEBrakeHandoff` also stays open, along with whether later E/E topologies or timing tiers enter as "
+    "deferred variability. This increment admits nothing. The one blocking check of Phase 3 evaluates the "
+    "characteristics recorded. Because this phase records none, the Method Check reports Phase 3 as having "
+    "nothing to evaluate. Review judges the classification.",
 )
 
 
