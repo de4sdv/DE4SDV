@@ -65,12 +65,11 @@ The package includes concepts that are directly relevant to DE4SDV:
 - `ObligationKind`,
 - `StabilityKind`.
 
-The DE4SDV adapter exposes local seams for `ExtendedStakeholder`,
-`ExtendedRequirement`, `SystemUseCase`, and `ConstrainedOccurrence`. The
-requirement seam is specialized by `DE4SDV_RequirementsKernel::RequirementCandidate`;
-the use-case seam is specialized by the AEBS and middleware integration use
-cases. The stakeholder and constrained-occurrence seams remain available but
-are not yet specialized by existing DE4SDV definitions.
+The DE4SDV adapter exposes local seams for `ExtendedRequirement` and
+`SystemUseCase`. `DE4SDV_RequirementsKernel::RequirementCandidate`
+specializes the requirement seam, and the AEBS and middleware use cases
+specialize the use-case seam. `ExtendedStakeholder` and
+`ConstrainedOccurrence` are deferred with no adapter seam declared.
 
 The upstream `Project` concept links a fixed context and architecture artifact
 chain. DE4SDV does not adopt it as a project, program, increment, or product-line
