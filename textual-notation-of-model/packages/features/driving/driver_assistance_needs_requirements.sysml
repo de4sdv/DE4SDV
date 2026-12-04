@@ -91,33 +91,24 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
   occurrence <'SC-DRIVING-016'> vehicleAheadResponseValidationPlan : ValidationPlanningScenario {
-    doc /*
-         * For NEED-DRIVING-008, a planned stakeholder review. It watches
-         * SC-DRIVING-012 (stationary vehicle target) and SC-DRIVING-013
-         * (slower moving vehicle target):
-         * - By the criteria for a vehicle target that phase 5 derives, can
-         *   verification engineers and compliance engineers confirm that the
-         *   candidate requests the warning?
-         * - By those same criteria, can they confirm that its driving command
-         *   brakes the vehicle?
-         * - In those runs, can they confirm that no autopilot, replay, or
-         *   overlay acts instead of the candidate?
-         * - Can they trace each criterion to the UNECE R152 provision it
-         *   derives from, the product-line requirement it judges, and whose
-         *   obligation it is?
+    doc /* For NEED-DRIVING-008, a planned stakeholder review. It watches SC-DRIVING-012 (stationary
+         * vehicle target) and SC-DRIVING-013 (slower moving vehicle target):
+         * - By the criteria for a vehicle target that phase 5 derives, can verification engineers
+         *   and compliance engineers confirm that the candidate requests the warning?
+         * - By those same criteria, can they confirm that its driving command brakes the vehicle?
+         * - In those runs, can they confirm that no autopilot, replay, or overlay acts instead of
+         *   the candidate?
+         * - Can they trace each criterion to the UNECE R152 provision it derives from, the
+         *   product-line requirement it judges, and whose obligation it is?
          * - Can they also name what the runs cannot show of each criterion?
-         * - Can systems engineers and product-line engineers confirm that
-         *   every driving command passed through Eclipse S-CORE to the
-         *   actuation?
-         * - Can they also confirm that every warning request passed through
-         *   S-CORE to the AAOS SDV, and no other exchange carried either?
-         * - Can safety experts and product-line engineers tell which element
-         *   of the candidate gave the braking command?
-         * - Can they tell whether it left the candidate in the driving
-         *   command or apart from it?
-         * - Can they tell whether that command keeps the independence of the
-         *   protected emergency command path?
-         */
+         * - Can systems engineers and product-line engineers confirm that every driving command
+         *   passed through Eclipse S-CORE to the actuation?
+         * - Can they also confirm that every warning request passed through S-CORE to the AAOS
+         *   SDV, and no other exchange carried either?
+         * - Can safety experts and product-line engineers tell which element of the candidate gave
+         *   the braking command?
+         * - Can they tell whether it left the candidate in the driving command or apart from it?
+         * - Can they tell whether that command keeps the independence of the protected emergency command path? */
   }
   connection vehicleAheadResponseValidationPlanning : ValidationPlanningAssociation
     connect needWarnAndBrakeForVehicleAhead to vehicleAheadResponseValidationPlan;
@@ -129,22 +120,14 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     to DE4SDV_DriverAssistanceOperationalContext::warnAndBrakeForSlowerVehicle;
 
   occurrence <'SC-DRIVING-017'> noReactionValidationPlan : ValidationPlanningScenario {
-    doc /*
-         * For NEED-DRIVING-009, a planned stakeholder review. It watches two
-         * scenarios:
-         * - SC-DRIVING-014: the vehicle drives through the curve past the
-         *   stationary vehicle beyond the guard pipes.
-         * - SC-DRIVING-015: the vehicle follows the vehicle ahead that turns
-         *   off.
-         *
-         * In both scenarios, can verification engineers and compliance
-         * engineers confirm these results by the criterion that phase 5
-         * states for each scenario?
-         * - The candidate requests no warning and commands no emergency
-         *   braking.
-         * - The candidate's own driving command moved the vehicle throughout
-         *   each run.
-         */
+    doc /* For NEED-DRIVING-009, a planned stakeholder review. It watches two scenarios:
+         * - SC-DRIVING-014: the vehicle drives through the curve past the stationary vehicle
+         *   beyond the guard pipes.
+         * - SC-DRIVING-015: the vehicle follows the vehicle ahead that turns off.
+         * In both scenarios, can verification engineers and compliance engineers confirm these
+         * results by the criterion that phase 5 states for each scenario?
+         * - The candidate requests no warning and commands no emergency braking.
+         * - The candidate's own driving command moved the vehicle throughout each run. */
   }
   connection noReactionValidationPlanning : ValidationPlanningAssociation
     connect needNoReactionWithoutImminentCollision to noReactionValidationPlan;
@@ -156,17 +139,13 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     to DE4SDV_DriverAssistanceOperationalContext::noReactionToVehicleAheadTurningOff;
 
   occurrence <'SC-DRIVING-018'> driverWarningValidationPlan : ValidationPlanningScenario {
-    doc /*
-         * For NEED-DRIVING-010, a planned stakeholder review. It watches
-         * SC-DRIVING-012 (stationary vehicle target) and SC-DRIVING-013
-         * (slower moving vehicle target):
-         * - Can safety experts and verification engineers confirm that the
-         *   AAOS SDV gave each candidate-requested warning on its display and
-         *   as a sound?
-         * - Can they confirm when each mode began relative to the warning
-         *   request and to the start of the emergency braking?
-         * - Can they confirm that no recording or overlay stood in place of
-         *   either mode?
+    doc /* For NEED-DRIVING-010, a planned stakeholder review. It watches SC-DRIVING-012 (stationary
+         * vehicle target) and SC-DRIVING-013 (slower moving vehicle target):
+         * - Can safety experts and verification engineers confirm that the AAOS SDV gave each
+         *   candidate-requested warning on its display and as a sound?
+         * - Can they confirm when each mode began relative to the warning request and to the start
+         *   of the emergency braking?
+         * - Can they confirm that no recording or overlay stood in place of either mode?
          */
   }
   connection driverWarningValidationPlanning : ValidationPlanningAssociation
@@ -179,15 +158,12 @@ package DE4SDV_DriverAssistanceNeedsRequirements {
     to DE4SDV_DriverAssistanceOperationalContext::warnAndBrakeForSlowerVehicle;
 
   occurrence <'SC-DRIVING-019'> candidateIdentityValidationPlan : ValidationPlanningScenario {
-    doc /*
-         * For NEED-DRIVING-011, a planned stakeholder review. It checks each
-         * run of SC-DRIVING-012, SC-DRIVING-013, SC-DRIVING-014, and
-         * SC-DRIVING-015:
-         * - Can verification engineers and product-line engineers bind each
-         *   verdict to the candidate revision and configuration that the run
-         *   identifies?
-         * - Can they confirm that a build with a change that upstream has not
-         *   merged identifies itself as a different candidate?
+    doc /* For NEED-DRIVING-011, a planned stakeholder review. It checks each run of SC-DRIVING-012,
+         * SC-DRIVING-013, SC-DRIVING-014, and SC-DRIVING-015:
+         * - Can verification engineers and product-line engineers bind each verdict to the
+         *   candidate revision and configuration that the run identifies?
+         * - Can they confirm that a build with a change that upstream has not merged identifies
+         *   itself as a different candidate?
          */
   }
   connection candidateIdentityValidationPlanning : ValidationPlanningAssociation
