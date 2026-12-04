@@ -73,20 +73,21 @@ evidence, not a member that may be discarded before cardinality or lineage check
 `trace_vocabulary_contract.py` extracts and verifies the records at build time
 and `scripts/generate_trace_vocabulary_contract.py` writes them to
 `de4sdv/semantic/contract-data/trace-vocabulary-contract.json`; `check_repo.py`
-refuses a stale file. The runtime reads that file
-(`model_contract.load_trace_contract`, called by the deployed runtime's startup
-check and facade) and never parses SysML text (ADR 0011): it checks the file's
-shape, that its `id` is the digest of its meaning, and that its class pins
-equal those of the projection layers. The live relationship service cannot
-import the source-reading extractor; queries consume the generated profile and
-API binding only. The repository layering guard enforces this split.
-Extraction masks comments and both quoted-token forms together; comment markers
-inside a literal remain literal content. Required record fields are checked before
-use. These bounded lexical checks do not replace licensed SysML validation.
-Declaration location and owned-body matching run through that same scan, so a
-commented or quoted duplicate cannot move a record boundary, and a duplicated live
-declaration refuses instead of silently supplying the first match.
-Records and carriers must themselves belong directly to the governed package;
+refuses a stale file. The runtime reads that file via
+`model_contract.load_trace_contract` (called by the deployed runtime's startup
+check and facade) and never parses SysML text (ADR 0011). It checks the file's
+shape and verifies that its `id` is the digest of its meaning. It also verifies
+that its class pins equal those of the projection layers. The live relationship
+service cannot import the source-reading extractor; queries consume the
+generated profile and API binding only. The repository layering guard enforces
+this split. Extraction masks comments and both quoted-token forms together;
+comment markers inside a literal remain literal content. Required record fields
+are checked before use. These bounded lexical checks do not replace licensed
+SysML validation. Declaration location and owned-body matching run through that
+same scan. A commented or quoted duplicate therefore cannot move a record
+boundary. A duplicated live declaration refuses instead of silently supplying
+the first match.
+Records and carriers must themselves belong directly to their governed packages;
 correct fields inside a foreign owner's block do not establish authority. Carrier
 end qualifications must identify the pinned declaration in its exact source file
 and owning namespace. A same-named foreign or unresolved type cannot satisfy a pin.
@@ -99,23 +100,24 @@ qualified spelling cannot choose a file and construction refuses.
 
 O4 Wave C2 retired the separate non-production sidecar CLI
 (`scripts/relationship_successor.py`) together with its `legacy` and
-`o3+definitions` predecessors: the successor relations are served by the
-model-authority runtime as default predicates, and the retired names
-(`realizedBy`, `deployedTo`, `validatedBy`, `validatesFitnessForUse`,
-`constrainedBy`) are refused as `retired; use <successor>`. Query them
-through the semantic MCP server (`scripts/semantic_mcp_server.py --api-url URL
---binding BINDING --expected-git-revision SHA`) or the impact CLI
+`o3+definitions` predecessors. The model-authority runtime serves the successor
+relations as default predicates. It refuses the retired names (`realizedBy`,
+`deployedTo`, `validatedBy`, `validatesFitnessForUse`, `constrainedBy`) as
+`retired; use <successor>`. Query them through the semantic MCP server
+(`scripts/semantic_mcp_server.py --api-url URL --binding BINDING
+--expected-git-revision SHA`) or the impact CLI
 (`scripts/query_model_impact.py --backend api`), both read-only. See
 `docs/references/model-authority-runtime.md`.
 
 ## Evidence boundary
 
-`tests/test_trace_vocabulary_supplied_api.py` reads a local **synthetic** supplied
-HTTP API through the read-only service, and calls the MCP `semantic_neighbors`
-tool in-process on that same service; it starts no subprocess and does no stdio
-handshake. It proves exact-pin routing over HTTP and that the MCP tool answers
-from the same read-only service, not licensed model closure or a production
-current-baseline observation. Model wiring tests are lexical.
+`tests/test_trace_vocabulary_supplied_api.py` reads a local **synthetic**
+supplied HTTP API through the read-only service and calls the MCP
+`semantic_neighbors` tool in-process on that same service. It starts no
+subprocess and does no stdio handshake. It proves exact-pin routing over HTTP
+and confirms that the MCP tool answers from the same read-only service. It does
+not prove licensed model closure or a production current-baseline observation.
+Model wiring tests are lexical.
 Request maintainer-run privileged Syside validation and API ingestion/readback at
 the reviewed exact head before promoting the model slice beyond draft. Parent owns
 aggregate generation, frozen O3/projection/profile preservation proofs and W6.

@@ -135,10 +135,11 @@ The local rehearsal is useful preparation, but it is not runtime evidence. The c
 
 ## Autoware-side consumption (provenance) — E-MW-013
 
-Beyond the independent observer, real Autoware consumption is evidenced by running the
-`autoware_vehicle_velocity_converter` node from a source build of
-[autowarefoundation/autoware](https://github.com/autowarefoundation/autoware) (humble branch)
-against the published topic:
+Beyond the independent observer, real Autoware consumption is evidenced by
+running the `autoware_vehicle_velocity_converter` node against the published
+topic. Use a source build of
+[autowarefoundation/autoware](https://github.com/autowarefoundation/autoware)
+(humble branch):
 
 ```bash
 # On the ROS 2 host (Ubuntu 22.04 / Humble), from the autoware workspace:
@@ -164,6 +165,6 @@ The node subscribes to `autoware_vehicle_msgs/msg/VelocityReport` on
 `geometry_msgs/msg/TwistWithCovarianceStamped` with `linear.x = 10.0 m/s` and
 `covariance[0] = velocity_stddev_xx^2`. Retained evidence: `E-MW-013`.
 
-**Important**: `ROS_LOCALHOST_ONLY=1` must be set identically on the bridge and
-the consumer; a mismatch silently breaks DDS discovery on cloud VMs (topics
+**Important**: Set `ROS_LOCALHOST_ONLY=1` identically on the bridge and the
+consumer. A mismatch silently breaks DDS discovery on cloud VMs (topics
 visible, no data flow).
