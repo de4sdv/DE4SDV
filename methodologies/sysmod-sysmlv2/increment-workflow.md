@@ -256,7 +256,7 @@ These method rules apply to every increment:
     boundary.
     Phase 7 discovers logical elements as leaf composite parts under
     `#LogicalArchitecture` roots and allocation targets.
-    Phase 8 discovers physical elements as leaf composite parts under
+    Phase 8 discovers physical elements as composite parts under
     `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots and
     allocation targets.
     Reused baseline logical and physical elements enter through in-scope
