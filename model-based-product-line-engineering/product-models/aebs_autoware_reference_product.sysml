@@ -117,19 +117,19 @@ package DE4SDV_AEBSAutowareReferenceProduct {
      * DE4SDV_AEBSPhysicalSoftwareRealization::physicalSoftware. The
      * explicit dependencies below record this product's instances as bound
      * to those canonical elements. These are model-native reference
-     * dependencies only: no executable semantic query maps them yet, so
-     * reachability through the revision-bound API is not claimed by this
-     * binding, and the composite does not own the canonical records.
+     * dependencies only, and no executable semantic query maps them yet.
+     * Accordingly, reachability through the revision-bound API is not claimed
+     * by this binding, and the composite does not own the canonical records.
      *
      * Bounded projection limitation (unchanged): importing the packages
-     * does not transfer instance-level identity, and the explicit reference
+     * does not transfer instance-level identity. The explicit reference
      * dependencies do not restate the canonical allocations at product
      * level. Platform-stack variant selections are resolved only in the
      * generated projection (aebs_autoware_linux_lidar_camera.sysml), and
      * sensing-boundary perception-sensor selections live in the
      * feature configuration, not in this composite. Product-level trace claims
-     * must still cite the canonical allocation records; these dependencies
-     * make the binding path explicit, they do not make this composite a
+     * must still cite the canonical allocation records. These dependencies
+     * make the binding path explicit, and they do not make this composite a
      * resolved configured product.
      */
     dependency aebsLogicalSystemBindingToCanonicalSystem

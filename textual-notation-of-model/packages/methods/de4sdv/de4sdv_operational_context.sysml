@@ -42,7 +42,7 @@ package DE4SDV_OperationalContext {
   }
 
   item def OperationalDesignDomain {
-    doc /* System-specific operating-condition subset of an Operational Domain within which a System 1 capability or product is designed to function, holding the declarative ODDAttributeConstraint bounds of its ODD specification; distinct from the GfSE SAF Operational Domain grid row and from runtime verification or compliance claims. */
+    doc /* System-specific operating-condition subset of an Operational Domain within which a System 1 capability or product is designed to function. It holds the declarative ODDAttributeConstraint bounds of its ODD specification. It is distinct from the GfSE SAF Operational Domain grid row and from runtime verification or compliance claims. */
   }
 
   item def ODDAttributeConstraint {
@@ -50,6 +50,6 @@ package DE4SDV_OperationalContext {
   }
 
   item def CurrentOperationalDomain {
-    doc /* Runtime observed state of measurable Operational Domain attributes at a given time and location (COD), evaluated against an ODD specification rather than assumed from design-time intent. */
+    doc /* Runtime observed state of measurable Operational Domain attributes at a given time and location (COD). It is evaluated against an ODD specification rather than assumed from design-time intent. */
   }
 }

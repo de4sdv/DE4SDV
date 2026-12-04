@@ -100,7 +100,7 @@ package DE4SDV_MethodProcess {
      * mapping ID.
      */
     attribute semanticSource : ScalarValues::String {
-      doc /* For an item that is no VSS-typed vehicle signal: what it is, and why no VSS signal applies. A vehicle signal names its source by its VSS typing instead; the owning mapping's target, the typed ports and the connections give the endpoints and the direction. */
+      doc /* For an item that is no VSS-typed vehicle signal: what it is, and why no VSS signal applies. A vehicle signal names its source by its VSS typing instead. The owning mapping's target, the typed ports, and the connections give the endpoints and the direction. */
     }
     attribute softwareContractArtifact : ScalarValues::String;
     attribute softwareContractMessage : ScalarValues::String;

@@ -87,15 +87,15 @@ package DE4SDV_OperationalDomain {
   item def OperationalDomainSample {
     doc /*
      * One timestamped, technology-independent Current Operational Domain (COD)
-     * observation sample pairing measurable ISO 34503 Operational Domain (OD)
-     * attributes (scenery: roadwayClass, laneMarkingState, zoneStatus;
-     * environmental conditions: precipitation, visibilityRange, illumination;
-     * dynamic elements / subject vehicle: egoSpeed) with COD observation and
-     * observability metadata required for fail-closed evaluation
-     * (perceptionHealth, sampleTime, sampleValid — not ISO 34503 OD
-     * attributes). Quantities use SysML v2 ISQ value types with no
-     * signal-catalogue coupling; software contract and VSS typing start in
-     * Phase 8.
+     * observation sample. It pairs measurable ISO 34503 Operational Domain (OD)
+     * attributes with COD observation and observability metadata required for
+     * fail-closed evaluation. The OD attributes cover scenery (roadwayClass,
+     * laneMarkingState, zoneStatus), environmental conditions (precipitation,
+     * visibilityRange, illumination), and dynamic elements / subject vehicle
+     * (egoSpeed). The COD metadata fields (perceptionHealth, sampleTime,
+     * sampleValid) are not ISO 34503 OD attributes. Quantities use SysML v2
+     * ISQ value types with no signal-catalogue coupling; software contract and
+     * VSS typing start in Phase 8.
      */
     /* Scenery (ISO 34503) */
     attribute roadwayClass : RoadwayClass;

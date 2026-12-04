@@ -44,13 +44,13 @@ package DE4SDV_MethodConformance {
      baseline Section 7 schema exactly; status conditions bind to explicit
      allowed-value vocabularies (no example literals such as 'approved'). */
   item def MethodContractObligation {
-    doc /* A typed model-resident method-contract obligation: stable explicit
-           identifier, phase reference, typed subject selector, restricted
-           applicability, population policy, pinned predicate with declared
-           input/output types, target filters, per-subject cardinality bounds,
-           requiredness, evaluation source, optional attestation-policy
-           reference, and exact claim boundary. Model materialization of the
-           frozen baseline Section 7 schema. */
+    doc /* A typed model-resident method-contract obligation. It carries a
+           stable explicit identifier, phase reference, typed subject selector,
+           restricted applicability, population policy, and pinned predicate
+           with declared input/output types. It also carries target filters,
+           per-subject cardinality bounds, requiredness, evaluation source,
+           optional attestation-policy reference, and exact claim boundary.
+           Model materialization of the frozen baseline Section 7 schema. */
     attribute obligationId : String;
     doc /* Stable explicit identifier; unique in the selected method. */
     attribute phase : MethodPhase;
