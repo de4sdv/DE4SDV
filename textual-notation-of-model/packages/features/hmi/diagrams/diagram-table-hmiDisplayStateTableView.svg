@@ -20,14 +20,14 @@
   </text>
   <rect x="112" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">The element shows no current value: its</tspan>
-    <tspan x="124" dy="20">value came late or never, no value of its</tspan>
-    <tspan x="124" dy="20">input has reached the display yet, or, for</tspan>
-    <tspan x="124" dy="20">the scene, the drawing of the scene or the</tspan>
-    <tspan x="124" dy="20">environment that hosts it is out and the</tspan>
-    <tspan x="124" dy="20">scene shown is no longer current.</tspan>
-    <tspan x="124" dy="20">showContent shows the element as outdated</tspan>
-    <tspan x="124" dy="20">(REQ-HMI-006).</tspan>
+    <tspan x="124" dy="0">The element shows no current value. Its</tspan>
+    <tspan x="124" dy="20">value came late or never, or no input</tspan>
+    <tspan x="124" dy="20">value has reached the display yet. For the</tspan>
+    <tspan x="124" dy="20">scene, scene drawing or its hosting</tspan>
+    <tspan x="124" dy="20">environment may also be out so the shown</tspan>
+    <tspan x="124" dy="20">scene is no longer current. showContent</tspan>
+    <tspan x="124" dy="20">shows the element as outdated (REQ-</tspan>
+    <tspan x="124" dy="20">HMI-006).</tspan>
   </text>
   <rect x="0" y="274" width="112" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -46,12 +46,12 @@
   </text>
   <rect x="112" y="374" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">The warning request is outdated:</tspan>
+    <tspan x="124" dy="0">The warning request is outdated.</tspan>
     <tspan x="124" dy="20">giveWarning gives no collision warning,</tspan>
     <tspan x="124" dy="20">and showContent shows that the warning is</tspan>
-    <tspan x="124" dy="20">unavailable (REQ-HMI-007), through each</tspan>
-    <tspan x="124" dy="20">outage of the drawing of the scene as well</tspan>
-    <tspan x="124" dy="20">(REQ-HMI-008).</tspan>
+    <tspan x="124" dy="20">unavailable (REQ-HMI-007). This holds</tspan>
+    <tspan x="124" dy="20">through each outage of the drawing of the</tspan>
+    <tspan x="124" dy="20">scene as well (REQ-HMI-008).</tspan>
   </text>
   <rect x="0" y="514" width="112" height="80" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -69,13 +69,13 @@
   </text>
   <rect x="112" y="594" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">The warning request asks: giveWarning</tspan>
+    <tspan x="124" dy="0">The warning request asks. giveWarning</tspan>
     <tspan x="124" dy="20">gives the collision warning on the display</tspan>
-    <tspan x="124" dy="20">and as a sound, each mode starting within</tspan>
-    <tspan x="124" dy="20">0.1 s of wall-clock time after the start</tspan>
-    <tspan x="124" dy="20">of a request reaches the display (REQ-</tspan>
-    <tspan x="124" dy="20">HMI-004, REQ-HMI-005), through each outage</tspan>
-    <tspan x="124" dy="20">of the drawing of the scene as well (REQ-</tspan>
+    <tspan x="124" dy="20">and as a sound (REQ-HMI-004). Each mode</tspan>
+    <tspan x="124" dy="20">starts within 0.1 s of wall-clock time</tspan>
+    <tspan x="124" dy="20">after the start of a request reaches the</tspan>
+    <tspan x="124" dy="20">display (REQ-HMI-005). This holds through</tspan>
+    <tspan x="124" dy="20">each outage of scene drawing as well (REQ-</tspan>
     <tspan x="124" dy="20">HMI-008).</tspan>
   </text>
 </svg>
