@@ -153,30 +153,32 @@ relationship UUIDs and provenance URIs of the form
 
 ## Name an element, describe a definition
 
-A tool that takes an identifier accepts an element UUID, a declared short name
+Tools that take an identifier accept an element UUID, a short name
 (`INC-AEBS-010`), a unique bare name, or a qualified name such as
-`DE4SDV_MethodContext::EngineeringIncrement`, the form `phase_contract` and the
-Method Check print. A qualified name is computed from the model's ownership
-(the package, then each owning element) and matched exactly, every segment; it
-never falls back to a bare name. A name that matches no element is refused with
-the revision searched; a name that matches several is refused with the
-candidates. A bare name can match several elements (`Stakeholder` does); use the
-qualified name then.
+`DE4SDV_IncrementGovernance::EngineeringIncrement`. `phase_contract` and the
+Method Check print that qualified form. A qualified name is computed from the
+model's ownership (the package, then each owning element) and matched exactly,
+every segment. It never falls back to a bare name. A name that matches no
+element is refused with the revision searched. A name that matches several is
+refused with the candidates. A bare name can match several elements
+(`Stakeholder` does); use the qualified name then.
 
 Only element names along ownership resolve. SysML also reaches a member through
-a short name, an alias, an inherited feature or an import, but a qualified name
-that takes such a path is refused, and the refusal gives the canonical qualified
-name to use instead. For example, `DE4SDV_IncrementWorkflow::IncrementCharter::increment`
-is refused because `IncrementCharter` inherits `increment`; the refusal names
+a short name, an alias, an inherited feature, or an import. A qualified name
+that takes such a path is refused. The refusal gives the canonical qualified
+name to use instead. For example,
+`DE4SDV_IncrementWorkflow::IncrementCharter::increment` is refused because
+`IncrementCharter` inherits `increment`. The refusal names
 `DE4SDV_IncrementWorkflow::IncrementTraceObligations::increment`, where it is
-declared. When the name reaches several elements, it is ambiguous there, and the
-refusal lists every canonical name: `DE4SDV_MethodContext::RequirementCandidate::priority`
-names both `RequirementsManagement::NeedsRequirementsAttributes::priority` and
+declared. When the name reaches several elements, it is ambiguous there. The
+refusal lists every canonical name:
+`DE4SDV_RequirementsKernel::RequirementCandidate::priority` names both
+`RequirementsManagement::NeedsRequirementsAttributes::priority` and
 `SYSMOD::ExtendedConcern::priority`. The explanation follows one import level
-(the imported namespace's own members, not what it imports) and inheritance
-through authored specializations only; past that, the refusal says only which
-prefix resolved. A name that isn't a basic name, or is a SysML reserved word, is
-quoted (`'end'`). A declared name that contains `::` must be quoted as one segment.
+and inheritance through authored specializations only. Past that, the refusal
+says only which prefix resolved. A name that is not a basic name, or is a SysML
+reserved word, is quoted (`'end'`). A declared name that contains `::` must be
+quoted as one segment.
 
 `inspect_element` gives an element's qualified name, its `keyword` (the SysML
 v2 keyword that declares it, such as `part def`, `attribute`, `ref part`, `ref`

@@ -6,10 +6,12 @@ logical element, logical element to physical element) its two ends ground in
 through the validated kernel bindings, and a feature-chain end (``a.b``) reads
 as its last chaining feature. ``receivesAllocation`` reads the same
 allocations from their target end, and ``carriedByArchitecture`` accepts an
-allocation to a function or a ``hasRelevantArchitecture`` dependency. A step
-parameter typed by a function, logical or physical element class counts the
-charter's packages at any depth and the elements the increment's own
-allocations name. The scenarios declare a synthetic workflow with these checks, so
+allocation to a function or a ``hasRelevantArchitecture`` dependency. Step
+parameters for functions, logical elements, and physical elements resolve
+structurally from the charter's packages at any depth plus valid in-scope
+allocation targets; an allocation adds a function only when the increment's
+system of interest performs or owns it (directly, through a composite part,
+or through a definition it specializes). The scenarios declare a synthetic workflow with these checks, so
 each test controls the parameters it reads; the genuine-shape evaluation of the
 same checks is in ``test_genuine_export_evaluation.py``.
 """
@@ -48,11 +50,16 @@ P, C = WorkflowParameter, WorkflowCheck
 G6, G6_ADVISORY, G6B = ("functionalRequirementAllocatedToFunction", "requirementCarriedByArchitecture",
                         "functionCarriesRequirement")
 G6_POPULATION = "incrementHasFunction"
+G6_ALLOC, G7_ALLOC, G8_ALLOC = (
+    "functionalArchitectureAllocationValid",
+    "logicalArchitectureAllocationValid",
+    "physicalArchitectureAllocationValid",
+)
 G7, G7B, G8, G8B = ("functionAllocatedToLogicalElement", "logicalElementCarriesFunction",
                     "logicalElementAllocatedToPhysicalElement", "physicalElementCarriesLogicalElement")
 VERIFICATION_ONLY = "is carried by no architecture element and is covered by verification only"
 NO_VERIFICATION_YET = "is carried by no architecture element and has no verification case yet"
-ARCHITECTURE_GATES = (G6, G6_POPULATION, G6_ADVISORY, G6B, G7, G7B, G8, G8B)
+ARCHITECTURE_GATES = (G6, G6_POPULATION, G6_ALLOC, G6_ADVISORY, G6B, G7, G7_ALLOC, G7B, G8, G8_ALLOC, G8B)
 
 
 @dataclass
@@ -66,6 +73,7 @@ class Architecture:
     flow: dict[str, Any]
     fn_a: dict[str, Any]
     fn_b: dict[str, Any]
+    system_def: dict[str, Any]
     system: dict[str, Any]
     logical_a: dict[str, Any]
     physical_a: dict[str, Any]
@@ -78,39 +86,48 @@ class Architecture:
 
 def _architecture(*, workflow: bool = True) -> Architecture:
     """Requirements requirement0/1 (functional) and constraint0 (not functional) in the needs package, with
-    a functional flow definition owning fnA and fnB, a logical system definition owning logicalA, a
-    physical part physicalA, and the allocations requirement0 -> FixtureFlow::fnA, requirement1 ->
-    fixtureFlow.fnB, fixtureFlow.fnA -> fixtureSystem.logicalA, FixtureFlow::fnB -> logicalA and logicalA
-    -> physicalA. The charter declares phases 0 and 6 to 8."""
+    a system-of-interest part performing a functional flow owning fnA and fnB, a #LogicalArchitecture system
+    definition owning logicalA, an anchored #PhysicalSoftwareRealization part physicalA, and the allocations
+    requirement0 -> FixtureFlow::fnA, requirement1 -> fixtureFlow.fnB, fixtureFlow.fnA -> fixtureSystem.logicalA,
+    FixtureFlow::fnB -> logicalA and logicalA -> physicalA. The charter declares phases 0 and 6 to 8."""
     scenario = increment_scenario(applicable_phases=(P0, P6, P7, P8))
     b = scenario.builder
-    roots = {cls: b.kernel_definition(cls) for cls in ("Function", "LogicalElement", "PhysicalElement",
-                                                        "MemberProduct", "Requirement")}
+    roots = {cls: b.kernel_definition(cls) for cls in (
+        "LogicalArchitecture", "PhysicalRealization", "PhysicalSoftwareRealization",
+        "MemberProduct", "Requirement")}
+    b.specializes(roots["PhysicalSoftwareRealization"], roots["PhysicalRealization"])
     package = scenario.needs_package
+    soi_def = b.definition("PartDefinition", "FixtureSystemOfInterest", package)
+    soi = b.usage("PartUsage", "fixtureSystemOfInterest", package, [soi_def])
+    b.attribute(scenario.charter, "systemOfInterest", soi, kind="PartUsage")
     functional = b.definition("RequirementDefinition", "FixtureFunctionalRequirement", package,
                               [roots["Requirement"]])
     (requirement_def,) = [e for e in b.elements if e.get("declaredName") == "FixtureRequirement"]
     b.specializes(requirement_def, functional)
     constraint_def = b.definition("RequirementDefinition", "FixtureConstraint", package, [roots["Requirement"]])
     constraint = b.usage("RequirementUsage", "constraint0", package, [constraint_def])
-    function_def = b.definition("ActionDefinition", "FixtureFunction", package, [roots["Function"]])
+    function_def = b.definition("ActionDefinition", "FixtureFunction", package)
     flow_def = b.definition("ActionDefinition", "FixtureFlow", package)
     fn_a = b.usage("ActionUsage", "fnA", flow_def, [function_def], membership="FeatureMembership")
     fn_b = b.usage("ActionUsage", "fnB", flow_def, [function_def], membership="FeatureMembership")
     flow = b.usage("ActionUsage", "fixtureFlow", package, [flow_def])
-    logical_def = b.definition("PartDefinition", "FixtureLogical", package, [roots["LogicalElement"]])
+    b.perform(soi_def, flow)
+    logical_def = b.definition("PartDefinition", "FixtureLogical", package)
     system_def = b.definition("PartDefinition", "FixtureSystem", package)
-    logical_a = b.usage("PartUsage", "logicalA", system_def, [logical_def], membership="FeatureMembership")
+    b.annotate(system_def, roots["LogicalArchitecture"])
+    logical_a = b.usage("PartUsage", "logicalA", system_def, [logical_def], membership="FeatureMembership",
+                        isComposite=True)
     system = b.usage("PartUsage", "fixtureSystem", package, [system_def])
-    physical_def = b.definition("PartDefinition", "FixturePhysical", package, [roots["PhysicalElement"]])
-    physical_a = b.usage("PartUsage", "physicalA", package, [physical_def])
+    physical_def = b.definition("PartDefinition", "FixturePhysical", package)
+    physical_a = b.usage("PartUsage", "physicalA", package, [physical_def], isComposite=True)
+    b.annotate(physical_a, roots["PhysicalSoftwareRealization"])
     requirement0, requirement1 = scenario.requirements
     b.allocation("requirement0ToFnA", package, requirement0, fn_a)
     b.allocation("requirement1ToFnB", package, requirement1, [flow, fn_b])
     b.allocation("fnAToLogicalA", package, [flow, fn_a], [system, logical_a])
     b.allocation("fnBToLogicalA", package, fn_b, logical_a)
     b.allocation("logicalAToPhysicalA", package, logical_a, physical_a)
-    architecture = Architecture(scenario, functional, constraint, function_def, flow, fn_a, fn_b, system,
+    architecture = Architecture(scenario, functional, constraint, function_def, flow, fn_a, fn_b, system_def, system,
                                 logical_a, physical_a, roots)
     if workflow:
         _workflow(architecture)
@@ -123,20 +140,26 @@ def _workflow(architecture: Architecture) -> None:
         WorkflowStep("defineFunctionalArchitecture", P6, (
             P("requirements", "Requirement", "RequirementUsage", "in", (0, INFINITY)),
             P("functionalRequirements", architecture.functional, "RequirementUsage", "in", (0, INFINITY)),
-            P("functions", "Function", "ActionUsage", "out", (1, INFINITY))), (
+            P("functions", None, "ActionUsage", "out", (1, INFINITY)),
+            P("architectureAllocations", None, "AllocationUsage", "in", (0, INFINITY))), (
             C(G6, "allocatedTo", "functionalRequirements"),
             C(G6_POPULATION, "populationMember", "functions"),
+            C(G6_ALLOC, "architectureAllocationValid", "architectureAllocations"),
             C(G6_ADVISORY, "carriedByArchitecture", "requirements", advisory=True),
             C(G6B, "receivesAllocation", "functions", advisory=True))),
         WorkflowStep("defineLogicalArchitecture", P7, (
-            P("functions", "Function", "ActionUsage", "in", (1, INFINITY)),
-            P("logicalElements", "LogicalElement", "PartUsage", "out", (1, INFINITY))), (
+            P("functions", None, "ActionUsage", "in", (1, INFINITY)),
+            P("logicalElements", None, "PartUsage", "out", (1, INFINITY)),
+            P("architectureAllocations", None, "AllocationUsage", "in", (0, INFINITY))), (
             C(G7, "allocatedTo", "functions"),
+            C(G7_ALLOC, "architectureAllocationValid", "architectureAllocations"),
             C(G7B, "receivesAllocation", "logicalElements", advisory=True))),
         WorkflowStep("definePhysicalRealization", P8, (
-            P("logicalElements", "LogicalElement", "PartUsage", "in", (1, INFINITY)),
-            P("physicalElements", "PhysicalElement", "PartUsage", "out", (1, INFINITY))), (
+            P("logicalElements", None, "PartUsage", "in", (1, INFINITY)),
+            P("physicalElements", None, "PartUsage", "out", (1, INFINITY)),
+            P("architectureAllocations", None, "AllocationUsage", "in", (0, INFINITY))), (
             C(G8, "allocatedTo", "logicalElements"),
+            C(G8_ALLOC, "architectureAllocationValid", "architectureAllocations"),
             C(G8B, "receivesAllocation", "physicalElements", advisory=True))),
     ], charter=architecture.scenario.charter)
 
@@ -226,7 +249,7 @@ def test_an_allocation_outside_the_end_pairs_counts_for_none_and_is_a_near_miss(
     view = _view(a)
     result = check_relation(view, "allocatedTo", a.constraint["@id"])
     assert result.problem == "" and result.hops == ()
-    assert result.absent.endswith("constraint0 is allocated to no AllocatableFunction")
+    assert result.absent.endswith("constraint0 is allocated to no Function")
     assert result.near_misses == (f"1 allocation(s) between it and {view.label(a.logical_a['@id'])} ground in no "
                                   "allocatedTo end pair and do not count",)
 
@@ -234,14 +257,15 @@ def test_an_allocation_outside_the_end_pairs_counts_for_none_and_is_a_near_miss(
 def test_an_end_grounding_in_two_layer_classes_is_unreadable_never_counted() -> None:
     a = _architecture(workflow=False)
     b = a.builder
-    both = b.definition("PartDefinition", "LogicalAndPhysical", a.scenario.needs_package,
-                        [a.roots["LogicalElement"], a.roots["PhysicalElement"]])
-    holder = b.usage("PartUsage", "ambiguous", a.scenario.needs_package, [both])
+    holder = b.usage("PartUsage", "ambiguous", a.scenario.needs_package, isComposite=True)
+    b.annotate(holder, a.roots["LogicalArchitecture"])
+    b.annotate(holder, a.roots["PhysicalSoftwareRealization"])
     lone = b.usage("ActionUsage", "fnLone", a.scenario.needs_package, [a.function_def])
+    b.perform(a.system, lone)
     b.allocation("fnLoneToAmbiguous", a.scenario.needs_package, lone, holder)
     result = check_relation(_view(a), "allocatedTo", lone["@id"])
     assert result.hops == () and result.problem == "model-witness:allocatedTo" and not result.method_side
-    assert "grounds in more than one of" in result.reason
+    assert "sits under both LogicalArchitecture and PhysicalRealization anchors" in result.reason
 
 
 def test_plain_dependencies_to_functions_are_near_misses_never_witnesses() -> None:
@@ -250,7 +274,7 @@ def test_plain_dependencies_to_functions_are_near_misses_never_witnesses() -> No
     result = check_relation(_view(a), "allocatedTo", a.constraint["@id"])
     assert result.hops == ()
     assert result.near_misses == (
-        "1 plain dependency(ies) to allocatableFunctions do not count; only an allocation does",)
+        "1 plain dependency(ies) to functions do not count; only an allocation does",)
 
 
 def test_a_dependency_from_a_function_to_a_functional_requirement_is_a_near_miss_of_the_blocking_check() -> None:
@@ -260,13 +284,13 @@ def test_a_dependency_from_a_function_to_a_functional_requirement_is_a_near_miss
     b = a.builder
     requirement0 = a.scenario.requirements[0]
     b.remove(next(e for e in b.elements if e.get("declaredName") == "requirement0ToFnA"))
-    b.dependency("functionRelevantToRequirement0", a.scenario.needs_package, a.function_def, requirement0)
+    b.dependency("functionRelevantToRequirement0", a.scenario.needs_package, a.fn_a, requirement0)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G6)[requirement0["@id"]] == me.VERDICT_FAIL
     assert _subjects(evaluation, G6_ADVISORY)[requirement0["@id"]] == me.VERDICT_PASS
     (gap,) = [g for g in evaluation.gaps()["blocking"] if g["gate"] == G6]
     assert _diagnostics(gap, "requirement0")[1:] == [
-        "1 dependency(ies) from allocatableFunctions to it do not count; only an allocation does"]
+        "1 dependency(ies) from functions to it do not count; only an allocation does"]
 
 
 # -- the subjects ----------------------------------------------------------
@@ -402,7 +426,8 @@ def test_allocation_checks_are_withheld_while_an_obligation_is_open(monkeypatch)
     assert _withheld(export) == {}
     answer = api.next_obligation()
     assert answer["next"] is None
-    assert [blocker["gate"] for blocker in answer["method_side_blockers"]] == [G6, G6_POPULATION, G7, G8]
+    assert [blocker["gate"] for blocker in answer["method_side_blockers"]] == [
+        G6, G6_POPULATION, G6_ALLOC, G7, G7_ALLOC, G8, G8_ALLOC]
     assert _exits(api) == {P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
     assert _exits(export) == {P6: "READY", P7: "READY", P8: "READY"}
 
@@ -481,14 +506,19 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
     a = _architecture()
     b = a.builder
     baseline = b.package("DE4SDV_FixtureBaseline")
-    base_def = b.definition("ActionDefinition", "BaselineFunction", baseline, [a.roots["Function"]])
+    base_def = b.definition("ActionDefinition", "BaselineFunction", baseline)
     base_fn = b.usage("ActionUsage", "baselineFunction", baseline, [base_def])
+    base_soi = b.definition("PartDefinition", "BaselineSystem", baseline)
+    soi_def = next(e for e in b.elements if e.get("declaredName") == "FixtureSystemOfInterest")
+    b.specializes(soi_def, base_soi)
+    b.perform(base_soi, base_fn)
     b.allocation("constraintToBaseline", a.scenario.needs_package, a.constraint, base_fn)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G7)[base_fn["@id"]] == me.VERDICT_FAIL  # reused, with no logical element
     assert _exits(evaluation)[P7] == "BLOCKED"
-    base_logical_def = b.definition("PartDefinition", "BaselineLogical", baseline, [a.roots["LogicalElement"]])
-    base_logical = b.usage("PartUsage", "baselineLogical", baseline, [base_logical_def])
+    base_logical_def = b.definition("PartDefinition", "BaselineLogical", baseline)
+    base_logical = b.usage("PartUsage", "baselineLogical", baseline, [base_logical_def], isComposite=True)
+    b.annotate(base_logical, a.roots["LogicalArchitecture"])
     b.allocation("baselineToLogical", baseline, base_fn, base_logical)
     evaluation = _evaluate(a)
     assert _subjects(evaluation, G7)[base_fn["@id"]] == me.VERDICT_PASS
@@ -496,14 +526,256 @@ def test_a_function_reused_through_an_own_allocation_is_a_subject_and_its_baseli
     assert base_logical["@id"] not in _subjects(evaluation, G8)
 
 
+def test_requirement_allocated_to_external_actor_action_blocks_phase_6() -> None:
+    """R1 (A2 gate-level regression): an action performed by an external actor (FixtureDriver),
+    not the increment's system of interest or a composite part inside it, is not a Function for
+    this increment — allocating a functional requirement only to it blocks phase 6."""
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    req2 = b.usage("RequirementUsage", "requirement2", pkg, [a.functional])
+    driver_def = b.definition("PartDefinition", "FixtureDriver", pkg)
+    b.usage("PartUsage", "fixtureDriver", pkg, [driver_def])
+    driver_brakes = b.usage("ActionUsage", "driverBrakes", pkg, [a.function_def])
+    b.perform(driver_def, driver_brakes)
+    b.allocation("requirement2ToDriverBrakes", pkg, req2, driver_brakes)
+    b.allocation("driverBrakesToLogicalA", pkg, driver_brakes, a.logical_a)
+
+    evaluation = _evaluate(a)
+    assert _subjects(evaluation, G6)[req2["@id"]] == me.VERDICT_FAIL
+    assert _exits(evaluation)[P6] == "BLOCKED"
+    assert driver_brakes["@id"] not in _subjects(evaluation, G6_POPULATION)
+    assert driver_brakes["@id"] not in _subjects(evaluation, G7)
+
+    # Positive bound: an action performed by a composite part inside the system of interest counts.
+    a_ok = _architecture()
+    b_ok = a_ok.builder
+    pkg_ok = a_ok.scenario.needs_package
+    req2_ok = b_ok.usage("RequirementUsage", "requirement2", pkg_ok, [a_ok.functional])
+    soi_def = next(e for e in b_ok.elements if e.get("declaredName") == "FixtureSystemOfInterest")
+    sub_def = b_ok.definition("PartDefinition", "FixtureBrakeActuator", pkg_ok)
+    b_ok.usage("PartUsage", "brakeActuator", soi_def, [sub_def], membership="FeatureMembership", isComposite=True)
+    sys_brakes = b_ok.usage("ActionUsage", "systemBrakes", pkg_ok, [a_ok.function_def])
+    b_ok.perform(sub_def, sys_brakes)
+    b_ok.allocation("requirement2ToSystemBrakes", pkg_ok, req2_ok, sys_brakes)
+    b_ok.allocation("systemBrakesToLogicalA", pkg_ok, sys_brakes, a_ok.logical_a)
+
+    evaluation_ok = _evaluate(a_ok)
+    assert _subjects(evaluation_ok, G6)[req2_ok["@id"]] == me.VERDICT_PASS
+    assert _exits(evaluation_ok)[P6] == "READY"
+    assert sys_brakes["@id"] in _subjects(evaluation_ok, G7)
+
+
+def test_stray_allocation_blocks_only_allocation_check_without_erasing_other_verdicts() -> None:
+    """R12 reproduction: one stray allocation (constraint0 -> logicalA) keeps every verdict of
+    G6, G6_POPULATION, G7, and G8 identical to the clean baseline and blocks only through the
+    declared allocation check whose single failing subject is that allocation."""
+    baseline = _evaluate(_architecture())
+    a = _architecture()
+    stray = a.builder.allocation("constraintToLogicalA", a.scenario.needs_package, a.constraint, a.logical_a)
+    evaluation = _evaluate(a)
+    for gate in (G6, G6_POPULATION, G7, G8):
+        assert _subjects(evaluation, gate) == _subjects(baseline, gate), gate
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        verdicts = _subjects(evaluation, gate)
+        assert verdicts[stray["@id"]] == me.VERDICT_FAIL, gate
+        assert [sid for sid, verdict in verdicts.items() if verdict != me.VERDICT_PASS] == [stray["@id"]], gate
+    step = evaluation.next_obligation()["next"]
+    assert step is not None
+    assert (step["gate"], step["kind"]) == (G6_ALLOC, "violation")
+    assert [s["element_id"] for s in step["subjects"]] == [stray["@id"]]
+    assert "constraintToLogicalA" in step["what_to_author"]
+    assert "requirement0" not in step["what_to_author"]
+    assert "constraint0" not in step["what_to_author"]
+    assert "logicalA" not in step["what_to_author"]
+
+
+def test_reversed_untyped_allocation_in_scope_blocks_phases_6_to_8() -> None:
+    """R12/R2 gate-level regression: an untyped reversed allocation (Physical -> Logical) inside the
+    increment's scope keeps G6, G6_POPULATION, G7, and G8 intact and fails only the declared
+    allocation check on that allocation."""
+    baseline = _evaluate(_architecture())
+    a = _architecture()
+    bad = a.builder.allocation("reversedPhysicalToLogical", a.scenario.needs_package, a.physical_a, a.logical_a)
+    evaluation = _evaluate(a)
+    for gate in (G6, G6_POPULATION, G7, G8):
+        assert _subjects(evaluation, gate) == _subjects(baseline, gate), gate
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert set(blocking) == {G6_ALLOC, G7_ALLOC, G8_ALLOC}
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        verdicts = _subjects(evaluation, gate)
+        assert [sid for sid, verdict in verdicts.items() if verdict != me.VERDICT_PASS] == [bad["@id"]], gate
+        (subject,) = blocking[gate]["subjects"]
+        assert subject["element_id"] == bad["@id"]
+        assert any("reversedPhysicalToLogical" in d and "physicalA" in d and "logicalA" in d
+                   for d in subject["diagnostics"]), gate
+    step = evaluation.next_obligation()["next"]
+    assert step is not None and (step["gate"], step["kind"]) == (G6_ALLOC, "violation")
+    assert [s["element_id"] for s in step["subjects"]] == [bad["@id"]]
+    assert "reversedPhysicalToLogical" in step["what_to_author"]
+
+
+def test_reversed_slice_typed_allocation_blocks_phases_6_to_8_while_kernel_allocation_stays_exempt() -> None:
+    """R12/R2 gate-level regression: a slice-local allocation definition does NOT exempt a reversed
+    allocation from the declared allocation check, whereas kernel allocation definitions are not
+    subjects of it."""
+    baseline = _evaluate(_architecture())
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    slice_alloc_def = b.definition("AllocationDefinition", "SliceLocalMapping", pkg)
+    bad = b.allocation("badSliceTyped", pkg, a.physical_a, a.logical_a, typed_by=slice_alloc_def)
+    evaluation = _evaluate(a)
+    for gate in (G6, G6_POPULATION, G7, G8):
+        assert _subjects(evaluation, gate) == _subjects(baseline, gate), gate
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert set(blocking) == {G6_ALLOC, G7_ALLOC, G8_ALLOC}
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        verdicts = _subjects(evaluation, gate)
+        assert [sid for sid, verdict in verdicts.items() if verdict != me.VERDICT_PASS] == [bad["@id"]], gate
+        (subject,) = blocking[gate]["subjects"]
+        assert subject["element_id"] == bad["@id"]
+        assert any("badSliceTyped" in d and "physicalA" in d and "logicalA" in d
+                   for d in subject["diagnostics"]), gate
+
+    # Kernel allocation definitions (e.g. SoftwareToNodeAssignment, SystemToSoftwareSignalMappingCandidate)
+    # remain exempt and are never subjects of the architecture allocation check.
+    a_ok = _architecture()
+    b_ok = a_ok.builder
+    pkg_ok = a_ok.scenario.needs_package
+    sw_assign = b_ok.kernel_definition("SoftwareToNodeAssignment")
+    sig_map = b_ok.kernel_definition("SystemToSoftwareSignalMappingCandidate")
+    kernel_node = b_ok.allocation("kernelNodeAssign", pkg_ok, a_ok.physical_a, a_ok.logical_a, typed_by=sw_assign)
+    kernel_sig = b_ok.allocation("kernelSigMap", pkg_ok, a_ok.logical_a, a_ok.physical_a, typed_by=sig_map)
+    evaluation_ok = _evaluate(a_ok)
+    assert {p: s for p, s in _exits(evaluation_ok).items() if p in (P6, P7, P8)} == {
+        P6: "READY", P7: "READY", P8: "READY"}
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        subjects = _subjects(evaluation_ok, gate)
+        assert kernel_node["@id"] not in subjects and kernel_sig["@id"] not in subjects, gate
+
+
+def test_slice_declared_physical_realization_specialization_is_reported_not_silently_ignored() -> None:
+    """R12/R3 gate-level regression: a slice-declared specialization of PhysicalRealization outside
+    PhysicalEERealization and PhysicalSoftwareRealization is reported on any allocation naming a
+    part under it, while an unreferenced root leaves every baseline verdict and phase exit READY."""
+    baseline = _evaluate(_architecture())
+
+    # Case 1: without any allocation naming the custom-anchored root, every verdict matches baseline.
+    a_unused = _architecture()
+    b_u = a_unused.builder
+    pkg_u = a_unused.scenario.needs_package
+    custom_anchor_u = b_u.definition("MetadataDefinition", "CustomPhysicalAnchor", pkg_u,
+                                     [a_unused.roots["PhysicalRealization"]])
+    custom_root_u = b_u.definition("PartDefinition", "CustomPhysicalRoot", pkg_u)
+    b_u.annotate(custom_root_u, custom_anchor_u)
+    b_u.usage("PartUsage", "customPhysicalLeaf", custom_root_u, membership="FeatureMembership", isComposite=True)
+    eval_unused = _evaluate(a_unused)
+    assert {p: s for p, s in _exits(eval_unused).items() if p in (P6, P7, P8)} == {
+        P6: "READY", P7: "READY", P8: "READY"}
+    for gate in ARCHITECTURE_GATES:
+        assert _subjects(eval_unused, gate) == _subjects(baseline, gate), gate
+
+    # Case 2: with an allocation from logicalA to customPhysicalLeaf, only the declared allocation
+    # check fails on that allocation and its diagnostic names CustomPhysicalAnchor.
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    custom_phys_anchor = b.definition("MetadataDefinition", "CustomPhysicalAnchor", pkg,
+                                      [a.roots["PhysicalRealization"]])
+    custom_root = b.definition("PartDefinition", "CustomPhysicalRoot", pkg)
+    b.annotate(custom_root, custom_phys_anchor)
+    custom_leaf = b.usage("PartUsage", "customPhysicalLeaf", custom_root,
+                          membership="FeatureMembership", isComposite=True)
+    bad_alloc = b.allocation("logicalAToCustomLeaf", pkg, a.logical_a, custom_leaf)
+
+    evaluation = _evaluate(a)
+    for gate in (G6, G6_POPULATION, G7, G8):
+        assert _subjects(evaluation, gate) == _subjects(baseline, gate), gate
+    assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
+        P6: "BLOCKED", P7: "BLOCKED", P8: "BLOCKED"}
+    blocking = {g["gate"]: g for g in evaluation.gaps()["blocking"]}
+    assert set(blocking) == {G6_ALLOC, G7_ALLOC, G8_ALLOC}
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        verdicts = _subjects(evaluation, gate)
+        assert [sid for sid, verdict in verdicts.items() if verdict != me.VERDICT_PASS] == [bad_alloc["@id"]], gate
+        (subject,) = blocking[gate]["subjects"]
+        assert subject["element_id"] == bad_alloc["@id"]
+        assert any("CustomPhysicalAnchor" in d and "logicalAToCustomLeaf" in d
+                   for d in subject["diagnostics"]), gate
+
+
+def test_unreadable_allocation_in_scope_gives_input_problem_on_allocation_check() -> None:
+    """An allocation in scope whose feature-chain end cannot be read gives an input-problem on the
+    declared allocation check for that allocation alone, without erasing verdicts of other checks."""
+    baseline = _evaluate(_architecture())
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    holder = b.definition("PartDefinition", "BrokenHolder", pkg)
+    x = b.usage("PartUsage", "brokenX", pkg, [holder])
+    y = b.usage("PartUsage", "brokenY", holder, membership="FeatureMembership")
+    broken = b.allocation("inScopeUnreadable", pkg, [x, y], b.usage("PartUsage", "brokenZ", pkg))
+    b.remove(y)
+
+    evaluation = _evaluate(a)
+    for gate in (G6, G6_POPULATION, G7, G8):
+        assert _subjects(evaluation, gate) == _subjects(baseline, gate), gate
+    for gate in (G6_ALLOC, G7_ALLOC, G8_ALLOC):
+        results = {r.subject_id: r for r in evaluation.canonical.results if r.unit_id == gate and r.subject_id}
+        assert results[broken["@id"]].verdict is None, gate
+        assert results[broken["@id"]].missing == ("model-witness:allocatedTo",), gate
+        assert [sid for sid, r in results.items() if r.verdict != me.VERDICT_PASS] == [broken["@id"]], gate
+    step = evaluation.next_obligation()["next"]
+    assert step is not None and (step["gate"], step["kind"]) == (G6_ALLOC, "input-problem")
+    assert [s["element_id"] for s in step["subjects"]] == [broken["@id"]]
+
+
+def test_phase_contract_lists_architecture_allocation_check_in_phases_6_to_8() -> None:
+    """phase_contract lists the declared blocking allocation check in phases 6, 7, and 8."""
+    contract = _evaluate(_architecture()).phase_contract()
+    by_id = {gate["obligation_id"]: gate for gate in contract["gates"]}
+    for gate, phase in ((G6_ALLOC, P6), (G7_ALLOC, P7), (G8_ALLOC, P8)):
+        assert gate in by_id, gate
+        assert by_id[gate]["phase"] == phase
+        assert by_id[gate]["check"] == "architectureAllocationValid"
+        assert by_id[gate]["required"] is True
+
+
+def test_allocation_check_remedy_names_perform_when_target_action_is_unperformed_by_soi() -> None:
+    """When an allocation targets an ActionUsage not performed by the increment's system of interest,
+    the architectureAllocationValid remedy names the perform that makes it a function of this increment."""
+    a = _architecture()
+    b = a.builder
+    pkg = a.scenario.needs_package
+    driver_def = b.definition("PartDefinition", "FixtureDriver", pkg)
+    b.usage("PartUsage", "fixtureDriver", pkg, [driver_def])
+    driver_brakes = b.usage("ActionUsage", "driverBrakes", pkg, [a.function_def])
+    b.perform(driver_def, driver_brakes)
+    bad = b.allocation("constraintToDriverBrakes", pkg, a.constraint, driver_brakes)
+
+    evaluation = _evaluate(a)
+    step = evaluation.next_obligation()["next"]
+    assert step is not None and (step["gate"], step["kind"]) == (G6_ALLOC, "violation")
+    assert [s["element_id"] for s in step["subjects"]] == [bad["@id"]]
+    assert f"perform {_view(a).label(driver_brakes['@id'])};" in step["what_to_author"]
+    assert "constraintToDriverBrakes" in step["what_to_author"]
+
+
 def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_population() -> None:
     scenario = increment_scenario(applicable_phases=(P0, P6, P7, P8))
     b = scenario.builder
-    for cls in ("Function", "LogicalElement", "PhysicalElement", "MemberProduct"):
+    for cls in ("LogicalArchitecture", "PhysicalRealization", "MemberProduct"):
         b.kernel_definition(cls)
     functional = b.definition("RequirementDefinition", "FixtureFunctionalRequirement", scenario.needs_package,
                               [b.kernel_definition("Requirement")])
-    architecture = Architecture(scenario, functional, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    architecture = Architecture(scenario, functional, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     _workflow(architecture)
     evaluation = _evaluate(architecture)
     assert {p: s for p, s in _exits(evaluation).items() if p in (P6, P7, P8)} == {
@@ -514,8 +786,6 @@ def test_a_declared_phase_without_architecture_elements_blocks_on_an_empty_popul
         (gap,) = [g for g in evaluation.gaps()["blocking"] if g["gate"] == gate]
         assert "POPULATION_POLICY_VIOLATION" in gap["reason_codes"], gate
         assert gap["what_to_author"].startswith("keep at least 1 "), gate
-        assert ("in the increment's packages named in the charter's expectedArtifacts, at any depth, and the "
-                "elements their allocations name") in gap["what_to_author"], gate
     assert evaluation.next_obligation()["next"]["gate"] == G6_POPULATION
 
 
@@ -534,10 +804,9 @@ def test_the_remedy_writes_the_end_pair_of_the_subject_class() -> None:
     a = _architecture(workflow=False)
     view = _view(a)
     function = check_remedy(view, "allocatedTo", subject=a.fn_a["@id"])
-    assert any(line.startswith("part <logicalElement> : ") for line in function.declarations), function.text
     assert f"allocation <name> allocate {view.label(a.fn_a['@id'])} to <logicalElement>;" in function.declarations
     requirement = check_remedy(view, "allocatedTo", subject=a.constraint["@id"])
-    assert any(line.startswith("action <function> : ") for line in requirement.declarations), requirement.text
+    assert any(line.startswith("allocation <name> allocate ") for line in requirement.declarations), requirement.text
     constraint = view.label(a.constraint["@id"])
     carried = check_remedy(view, "carriedByArchitecture", subject=a.constraint["@id"])
     assert carried.declarations == (f"allocation <name> allocate {constraint} to <function>;",)
@@ -556,9 +825,26 @@ def test_a_source_remedy_declares_no_new_source_and_says_none_is_allowed() -> No
     assert f"Leaving {function} without one is allowed" in received.text
     assert "declare no new <requirement> just to close the note" in received.text
     logical_def = next(e for e in b.elements if e.get("declaredName") == "FixtureLogical")
-    logical_b = b.usage("PartUsage", "logicalB", a.scenario.needs_package, [logical_def])
+    logical_b = b.usage("PartUsage", "logicalB", a.system_def, [logical_def], membership="FeatureMembership",
+                        isComposite=True)
     _workflow(a)
     gaps = _evaluate(a).gaps()
     (note,) = [n for n in gaps["advisory"] if n["gate"] == G7B]
     assert _diagnostics(note, "logicalB") == [
-        f"{_view(a).label(logical_b['@id'])} receives no allocatedTo allocation from an AllocatableFunction"]
+        f"{_view(a).label(logical_b['@id'])} receives no allocatedTo allocation from a Function"]
+
+
+def test_baseline_function_reuse_docs_match_soi_perform_rule() -> None:
+    """R14: docs and module docstring reflect that an allocation adds a reused baseline function
+    only when the increment's system of interest performs or owns it (directly, via a composite
+    part, or through specialization), never by allocation alone."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    guide = (root / "docs/guides/drive-an-increment-with-the-method-tools.md").read_text(encoding="utf-8")
+    workflow_doc = (root / "methodologies/sysmod-sysmlv2/increment-workflow.md").read_text(encoding="utf-8")
+    assert "perform middlewareIntegrationFunctionalFlow.forwardHealth;" in guide
+    assert "A reused baseline\n    function enters through the increment's allocation" not in guide
+    assert "the system of interest and actions named by allocations." not in workflow_doc
+    assert "performed or owned by the" in workflow_doc
+    assert "system of interest" in (__doc__ or "")

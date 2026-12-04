@@ -16,7 +16,8 @@ package DE4SDV_MiddlewareStakeholderNeeds {
       package StakeholderNeeds {
         private import Views::*;
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
+        private import DE4SDV_RequirementsKernel::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MiddlewareOperationalContext::Features::Middleware::OperationalContext::*;
         private import DE4SDV_MiddlewareFeatureClassification::Features::Middleware::FeatureClassification::*;
@@ -31,7 +32,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
         requirement def UpstreamEngagementNeed :> StakeholderNeedCandidate;
         requirement def SecurityTrustBoundaryNeed :> StakeholderNeedCandidate;
 
-        part incMW004 : NeedsRequirementsIncrement {
+        occurrence incMW004 : EngineeringIncrement {
           doc /* INC-MW-004: middleware integration stakeholder needs. */
         }
 
@@ -56,7 +57,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Middleware selection must remain a product-line feature choice, not an application property.";
           }
 
-          requirement needMiddlewareAsFeature : ProductLineClassificationNeed {
+          requirement needMiddlewareAsFeature : StakeholderNeedCandidate {
             doc /* N-MW-003 draft System 1 need; derived requirements are owned by the PLE configuration increment INC-MW-009 rather than INC-MW-005. */
             subject productLine : SDVProductLine;
             stakeholder productLineEngineer : ProductLineEngineer;
@@ -80,7 +81,7 @@ package DE4SDV_MiddlewareStakeholderNeeds {
         package System2EngineeringAssurance {
           requirement needUpstreamEngagement : UpstreamEngagementNeed {
             doc /* N-MW-005 draft System 2 need; moved from System 1 because upstream engagement is a DE4SDV project obligation, not a product-line capability. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder maintainer : Maintainer;
             require constraint statement { language "English" /* Maintainers need the DE4SDV middleware increment to engage upstream middleware maintainers before deeper integration, vendoring, or presenting borrowed methods as settled DE4SDV practice. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -90,16 +91,16 @@ package DE4SDV_MiddlewareStakeholderNeeds {
 
           requirement needSecurityTrustBoundary : SecurityTrustBoundaryNeed {
             doc /* N-MW-009 draft System 2 need; parents REQ-MW-008, trust-boundary details remain deferred per GAP-MW-012. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder securityExpert : SecurityExpert;
             require constraint statement { language "English" /* Security experts need the DE4SDV middleware increment to define the trust boundary that middleware service bindings must authenticate across before the ADAS application accepts service data or commands. */ }
             attribute :>> status = ReqStatus::InDevelopment;
             attribute :>> source = "Requirements QA gate review of the INC-MW-005 baseline";
             attribute :>> rationale = "Service-binding authentication needs a defined trust boundary to authenticate across; details deferred per GAP-MW-012.";
           }
-          requirement needTraceabilityToOperationalContext : EngineeringTraceabilityNeed {
+          requirement needTraceabilityToOperationalContext : StakeholderNeedCandidate {
             doc /* N-MW-006 draft System 2 need. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
             require constraint statement { language "English" /* Systems engineers need the DE4SDV middleware increment to maintain trace links from stakeholder needs to the operational context scenarios defined in INC-MW-002 and the feature classifications defined in INC-MW-003. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -107,9 +108,9 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Needs must trace to the operational scenarios that justify them.";
           }
 
-          requirement needExplicitEngineeringBoundary : EngineeringTraceabilityNeed {
+          requirement needExplicitEngineeringBoundary : StakeholderNeedCandidate {
             doc /* N-MW-007 draft System 2 need; satisfied by the increment framing and gap records rather than a derived requirement. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder systemsEngineer : SystemsEngineer;
             require constraint statement { language "English" /* Systems engineers need the DE4SDV middleware increment to keep its engineering boundary, assumptions, source constraints, and out-of-scope cases explicit while needs are derived. */ }
             attribute :>> status = ReqStatus::InDevelopment;
@@ -117,9 +118,9 @@ package DE4SDV_MiddlewareStakeholderNeeds {
             attribute :>> rationale = "Boundary, assumptions, and out-of-scope cases stay explicit while needs are derived.";
           }
 
-          requirement needVVPlanningAttachment : VerificationPlanningNeed {
+          requirement needVVPlanningAttachment : StakeholderNeedCandidate {
             doc /* N-MW-008 draft System 2 need; satisfied by the separate verification_planning attachment in the INC-MW-004 and INC-MW-005 artifacts rather than a derived requirement. */
-            subject increment : NeedsRequirementsIncrement;
+            subject increment : EngineeringIncrement;
             stakeholder reviewer : OpenSourceReviewer;
             require constraint statement { language "English" /* Reviewers need the DE4SDV middleware increment to maintain a separate controlled V&V planning attachment for each stakeholder need without changing the product obligation. */ }
             attribute :>> status = ReqStatus::InDevelopment;

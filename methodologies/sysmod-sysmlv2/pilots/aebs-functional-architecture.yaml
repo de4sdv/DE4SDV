@@ -2,7 +2,7 @@ schema: de4sdv.functional-behavior.v0
 id: INC-AEBS-004
 name: AEBS functional behavior and VSS candidate signals
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-003
 owner: DE4SDV maintainers
 

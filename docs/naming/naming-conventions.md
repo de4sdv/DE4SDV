@@ -411,8 +411,8 @@ new work must never follow it.
   that lifecycle record.
 - **Usages/instances:** lowerCamelCase (`memberProduct`). A new increment
   usage is named for what the increment is about and carries its `INC-…`
-  identity as its declared short name —
-  `part <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement`,
+  identity as its declared short name. Write
+  `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement`,
   not `incEXAMPLE001`. Existing increment usages (`incMW002`, `incAEBS010`)
   keep their names (owner decision D15, 2026-10-15).
 - **IDs:** a new model element's registered ID is its SysML short name, as
@@ -505,7 +505,7 @@ Artifact-aware rules (small and explicit, no heuristic parser):
 
 - **SysML**: comments, doc blocks, and quoted strings are scrubbed before
   scanning — SysML prose is not a governed identifier surface; code tokens
-  are. A short name (`part <'INC-AEBS-010'> incAEBS010`) is a code token that
+  are. A short name (`occurrence <'INC-AEBS-010'> incAEBS010`) is a code token that
   carries the element's identity, so it is scanned like a YAML value. Other
   governed IDs appear in YAML/MD companions, not SysML prose.
 - **YAML**: scanned raw — identifiers inside normal scalar values, including

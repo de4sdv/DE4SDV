@@ -24,8 +24,7 @@
   </text>
   <rect x="360" y="94" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">ProductLineCommonCapabilityNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="94" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -79,8 +78,7 @@
   </text>
   <rect x="360" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">ProductSafetyAvailabilityNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
@@ -98,8 +96,7 @@
   </text>
   <rect x="360" y="614" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">ProductSafetyAvailabilityNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="614" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -199,8 +196,7 @@
   </text>
   <rect x="360" y="1354" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="1378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">SafetyConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -217,8 +213,7 @@
   </text>
   <rect x="360" y="1454" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">SafetyConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -237,8 +232,7 @@
   </text>
   <rect x="360" y="1594" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="1618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">SafetyConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -296,8 +290,7 @@
   </text>
   <rect x="360" y="1994" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">SafetyConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -316,8 +309,7 @@
   </text>
   <rect x="360" y="2134" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2158" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">SafetyConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -375,8 +367,7 @@
   </text>
   <rect x="360" y="2534" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">EngineeringTraceabilityNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="2534" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -393,8 +384,7 @@
   </text>
   <rect x="360" y="2654" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">ProductLineClassificationNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="2654" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
@@ -412,8 +402,7 @@
   </text>
   <rect x="360" y="2794" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">RegulatoryVisibilityNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="2794" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -431,8 +420,7 @@
   </text>
   <rect x="360" y="2934" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="2958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">VerificationPlanningNeed,</tspan>
-    <tspan x="372" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="372" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="720" y="2934" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
@@ -449,8 +437,7 @@
   </text>
   <rect x="360" y="3054" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="3078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">ProductLineConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -469,8 +456,7 @@
   </text>
   <rect x="360" y="3194" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="3218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">TraceabilityConstraintRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
@@ -489,8 +475,7 @@
   </text>
   <rect x="360" y="3334" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="3358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="372" dy="0">EvidenceContractTraceabilityRequirementCandidate,</tspan>
-    <tspan x="372" dy="20">RequirementCandidate,</tspan>
+    <tspan x="372" dy="0">RequirementCandidate,</tspan>
     <tspan x="372" dy="20">SYSMODRequirementBase,</tspan>
     <tspan x="372" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>

@@ -63,7 +63,7 @@ def test_framing_declares_successor_dependency_to_mw010_decision() -> None:
 
 def test_predecessor_decision_exists_in_mw010_evidence_model() -> None:
     mw = _read(MW_EVIDENCE)
-    assert "part successorIncrementDecision010 : IncrementLifecycleDecision" in mw
+    assert "item successorIncrementDecision010 : IncrementLifecycleDecision" in mw
 
 
 def test_framing_records_no_retroactive_mw010_claim() -> None:
@@ -279,7 +279,7 @@ def test_need_subject_is_the_visualization_test_system() -> None:
 
 def test_charter_declares_the_visualization_test_system_as_system_of_interest() -> None:
     framing = _read(FRAMING)
-    charter = framing.split("part visualizationTraceObligations : IncrementCharter")[1].split("\n  }")[0]
+    charter = framing.split("item visualizationTraceObligations : IncrementCharter")[1].split("\n  }")[0]
     assert ("ref part :>> systemOfInterest = DE4SDV_AEBSVisualizationFraming::system2VisualizationInstrument;"
             in charter)
 
@@ -326,7 +326,7 @@ def test_operational_context_declares_bounded_scenario_set() -> None:
         "scenarioInvalidEnvelope",
         "scenarioRestoration",
     ):
-        assert f"part {scenario} : InScopeItem" in operational
+        assert f"item {scenario} : InScopeItem" in operational
 
 
 def test_yaml_need_and_requirement_indexes_match_model() -> None:
@@ -372,7 +372,7 @@ def test_framing_keeps_visualization_out_of_bof() -> None:
     bill of features. Phase 3 keeps no classification record: CLS-AEBS-010-001 and CLS-AEBS-010-002 are
     retired, and the pilot YAML keeps no classification index."""
     framing = _read(FRAMING)
-    block = re.search(r"part visualizationAsProductFeatureOutOfScope : OutOfScopeItem \{.*?\n  \}", framing, re.S)
+    block = re.search(r"item visualizationAsProductFeatureOutOfScope : OutOfScopeItem \{.*?\n  \}", framing, re.S)
     assert block
     assert "bill of features" in block.group(0)
     data = yaml.safe_load(_read(PILOT_YAML))
@@ -428,7 +428,7 @@ def _brace_block(text: str, open_index: int) -> str:
 def _s2_validation_plan_population():
     raw = _read(NEEDS)
     plans = {}
-    for match in re.finditer(r"\bpart\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = _brace_block(raw, match.end() - 1)
         ids = re.match(r"\s*doc\s*/\*\s*(SC-AEBS-010-\d{2}),\s*(N-AEBS-\d{3}):", body)
         assert ids, (match[1], "planning doc must start with the SC and need identifiers")

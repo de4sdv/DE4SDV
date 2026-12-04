@@ -1,5 +1,5 @@
 {
-  "description": "Contract fields the kernel-vocabulary admission manifest holds itself instead of the model (owner decision D9): kernel mapping, subclass and disjointness pins, relation domain/range/direction/strength and mechanics. Extracted once from the comparison that proved them equal to the authored ontology before its deletion; definition text is excluded (the model owns it). Changing a value needs a reviewed update of this file. The kernel_mapping file of DerivesFromNeed and the trace-relation classes follows their move to de4sdv_trace_vocabulary.sysml, and that of the trace-obligation class IncrementTraceObligations its move to de4sdv_increment_workflow.sysml. The rows of the removed classes ApprovedTraceMethod, EvidenceSupportCitation, ScopedEvidenceAdequacyAssessment and ScopedVVActivityRecord, and of the removed relations hasStakeholder and includesCommonCapability, were dropped with them; no other value changed. The rows of the five method-admitted product-line derivation classes (DerivationRule, DerivedVariation, ProductModelProjection, ProductModelProjectionName and UnassignedBindingTime) were added after the deletion: they record the reviewed values of their admission, not an authored-ontology comparison. The rows of the classes ConfiguredProduct, IncrementBaselineDecision and LifecycleDisposition and of the relationship configuredBy, method-admitted by the owner decisions of 2026-10-28 on phases 9 and 12, were added in the same way: they record the reviewed values of their admission, not an authored-ontology comparison. The row of the class IncrementBoundaryConcern, promoted from the kernel-internal declarations manifest to a projected class for the owner-approved phase 1 concern contract, was added the same way. The rows of the classes ComputeNodeAllocationElement and SoftwareToNodeAssignment, method-admitted by the owner decision of 2026-11-28 on phase 8 compute-node placement, were added the same way.",
+  "description": "Contract fields the kernel-vocabulary admission manifest holds itself instead of the model (owner decision D9): kernel mapping, subclass and disjointness pins, relation domain/range/direction/strength and mechanics. Extracted once from the comparison that proved them equal to the authored ontology before its deletion; definition text is excluded (the model owns it). Changing a value needs a reviewed update of this file. The kernel_mapping file of DerivesFromNeed and the trace-relation classes follows their move to de4sdv_trace_vocabulary.sysml, and that of the trace-obligation class IncrementTraceObligations its move to de4sdv_increment_workflow.sysml. The rows of the removed classes ApprovedTraceMethod, EvidenceSupportCitation, ScopedEvidenceAdequacyAssessment and ScopedVVActivityRecord, and of the removed relations hasStakeholder and includesCommonCapability, were dropped with them; no other value changed. The rows of the five method-admitted product-line derivation classes (DerivationRule, DerivedVariation, ProductModelProjection, ProductModelProjectionName and UnassignedBindingTime) were added after the deletion: they record the reviewed values of their admission, not an authored-ontology comparison. The rows of the classes ConfiguredProduct, IncrementBaselineDecision and LifecycleDisposition and of the relationship configuredBy, method-admitted by the owner decisions of 2026-10-28 on phases 9 and 12, were added in the same way: they record the reviewed values of their admission, not an authored-ontology comparison. The row of the class IncrementBoundaryConcern, promoted from the kernel-internal declarations manifest to a projected class for the owner-approved phase 1 concern contract, was added the same way. The row of SoftwareToNodeAssignment was method-admitted by the owner decision of 2026-11-28 on phase 8 compute-node placement. The rows of the five root-only architectural layer anchor metadata classes (ArchitectureLayerAnchor, LogicalArchitecture, PhysicalRealization, PhysicalEERealization and PhysicalSoftwareRealization) were method-admitted by the owner decision of 2026-12-02 on structural layer discovery, and the four retired empty marker supertypes (AllocatableFunction, LogicalAllocationElement, PhysicalAllocationElement and ComputeNodeAllocationElement) were dropped.",
   "source": {
     "tag": "release-2026-10-11",
     "commit": "063c4fb1f2763a366874118f3b78d9841e0d11b4",
@@ -8,31 +8,20 @@
     "sha256": "2d24c4b1c642738c3857f33552042fe2189cf9b255cd19d5bc71e717cc8058ee",
     "section": "manifest_held_fields"
   },
-  "rows": 63,
-  "rows_with_manifest_held_contract_fields": 60,
+  "rows": 64,
+  "rows_with_manifest_held_contract_fields": 61,
   "relation_rows": 20,
-  "kernel_mapping_rows": 40,
+  "kernel_mapping_rows": 41,
   "entries": {
     "AcceptanceCriterion": {
       "admission_class": "definition",
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "requirement def AcceptanceCriterion",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "declaration": "requirement def AcceptanceCriterion"
         },
         "sub_class_of": null
-      }
-    },
-    "AllocatableFunction": {
-      "admission_class": "definition",
-      "manifest": {
-        "disjoint_with": [],
-        "kernel_mapping": {
-          "declaration": "action def AllocatableFunction",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
-        },
-        "sub_class_of": "Function"
       }
     },
     "ArchitectureDecisionRecord": {
@@ -40,8 +29,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def ArchitectureDecisionRecord",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def ArchitectureDecisionRecord"
         },
         "sub_class_of": null
       }
@@ -52,6 +41,17 @@
         "disjoint_with": [],
         "kernel_mapping": {
           "native": "part def, port def, and behavior definitions in feature and architecture slices"
+        },
+        "sub_class_of": null
+      }
+    },
+    "ArchitectureLayerAnchor": {
+      "admission_class": "definition",
+      "manifest": {
+        "disjoint_with": [],
+        "kernel_mapping": {
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def ArchitectureLayerAnchor"
         },
         "sub_class_of": null
       }
@@ -71,8 +71,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def DE4SDVEvidenceBaseline",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def DE4SDVEvidenceBaseline"
         },
         "sub_class_of": null
       }
@@ -84,19 +84,8 @@
           "Feature"
         ],
         "kernel_mapping": {
-          "declaration": "part def CommonProductLineCapability",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml"
-        },
-        "sub_class_of": null
-      }
-    },
-    "ComputeNodeAllocationElement": {
-      "admission_class": "definition",
-      "manifest": {
-        "disjoint_with": [],
-        "kernel_mapping": {
-          "declaration": "part def ComputeNodeAllocationElement",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
+          "declaration": "part def CommonProductLineCapability"
         },
         "sub_class_of": null
       }
@@ -106,8 +95,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def ProductLineConfiguredProduct",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
+          "declaration": "part def ProductLineConfiguredProduct"
         },
         "sub_class_of": null
       }
@@ -117,8 +106,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "metadata def DerivationRule",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def DerivationRule"
         },
         "sub_class_of": null
       }
@@ -128,8 +117,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "metadata def DerivedVariation",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def DerivedVariation"
         },
         "sub_class_of": null
       }
@@ -139,8 +128,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "connection def DerivesFromNeed",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "connection def DerivesFromNeed"
         },
         "sub_class_of": null
       }
@@ -160,8 +149,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "requirement def EvidenceContract",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
+          "declaration": "requirement def EvidenceContract"
         },
         "sub_class_of": "Requirement"
       }
@@ -183,8 +172,8 @@
           "CommonCapability"
         ],
         "kernel_mapping": {
-          "declaration": "part def ProductLineFeatureCandidate",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
+          "declaration": "part def ProductLineFeatureCandidate"
         },
         "sub_class_of": null
       }
@@ -194,8 +183,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "occurrence def FeatureConfiguration",
-          "file": ".sysand/lib/mbse4u-pleml_1.1.1/PLEML.sysml"
+          "file": ".sysand/lib/mbse4u-pleml_1.1.1/PLEML.sysml",
+          "declaration": "occurrence def FeatureConfiguration"
         },
         "sub_class_of": null
       }
@@ -215,8 +204,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def IncrementBaselineDecision",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementBaselineDecision"
         },
         "sub_class_of": "IncrementLifecycleDecision"
       }
@@ -237,8 +226,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def IncrementTraceObligations",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml",
+          "declaration": "item def IncrementTraceObligations"
         },
         "sub_class_of": null
       }
@@ -258,21 +247,21 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "enum def LifecycleDisposition",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "enum def LifecycleDisposition"
         },
         "sub_class_of": null
       }
     },
-    "LogicalAllocationElement": {
+    "LogicalArchitecture": {
       "admission_class": "definition",
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def LogicalAllocationElement",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def LogicalArchitecture"
         },
-        "sub_class_of": "LogicalElement"
+        "sub_class_of": "ArchitectureLayerAnchor"
       }
     },
     "LogicalElement": {
@@ -290,21 +279,10 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def MethodEvaluationScope",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml",
+          "declaration": "item def MethodEvaluationScope"
         },
         "sub_class_of": null
-      }
-    },
-    "PhysicalAllocationElement": {
-      "admission_class": "definition",
-      "manifest": {
-        "disjoint_with": [],
-        "kernel_mapping": {
-          "declaration": "part def PhysicalAllocationElement",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
-        },
-        "sub_class_of": "PhysicalElement"
       }
     },
     "PhysicalElement": {
@@ -317,13 +295,46 @@
         "sub_class_of": "ArchitectureElement"
       }
     },
+    "PhysicalEERealization": {
+      "admission_class": "definition",
+      "manifest": {
+        "disjoint_with": [],
+        "kernel_mapping": {
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalEERealization"
+        },
+        "sub_class_of": "PhysicalRealization"
+      }
+    },
+    "PhysicalRealization": {
+      "admission_class": "definition",
+      "manifest": {
+        "disjoint_with": [],
+        "kernel_mapping": {
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalRealization"
+        },
+        "sub_class_of": "ArchitectureLayerAnchor"
+      }
+    },
+    "PhysicalSoftwareRealization": {
+      "admission_class": "definition",
+      "manifest": {
+        "disjoint_with": [],
+        "kernel_mapping": {
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "metadata def PhysicalSoftwareRealization"
+        },
+        "sub_class_of": "PhysicalRealization"
+      }
+    },
     "ProductModelProjection": {
       "admission_class": "definition",
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "metadata def ProductModelProjection",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def ProductModelProjection"
         },
         "sub_class_of": null
       }
@@ -333,8 +344,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "metadata def ProductModelProjectionName",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def ProductModelProjectionName"
         },
         "sub_class_of": null
       }
@@ -344,8 +355,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def ControlledRegulatorySource",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "item def ControlledRegulatorySource"
         },
         "sub_class_of": null
       }
@@ -355,8 +366,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "connection def RegulatorySourceAssociation",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "connection def RegulatorySourceAssociation"
         },
         "sub_class_of": null
       }
@@ -376,8 +387,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "allocation def SoftwareToNodeAssignment",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "allocation def SoftwareToNodeAssignment"
         },
         "sub_class_of": null
       }
@@ -387,8 +398,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def Stakeholder",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml",
+          "declaration": "part def Stakeholder"
         },
         "sub_class_of": null
       }
@@ -408,8 +419,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "metadata def UnassignedBindingTime",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def UnassignedBindingTime"
         },
         "sub_class_of": null
       }
@@ -419,8 +430,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "connection def ValidationPlanningAssociation",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "connection def ValidationPlanningAssociation"
         },
         "sub_class_of": null
       }
@@ -430,8 +441,8 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "declaration": "part def ValidationPlanningScenario",
-          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
+          "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+          "declaration": "occurrence def ValidationPlanningScenario"
         },
         "sub_class_of": "ValidationScenario"
       }
@@ -441,7 +452,7 @@
       "manifest": {
         "disjoint_with": [],
         "kernel_mapping": {
-          "native": "Scenario parts with bounded validation outcomes (for example passBoundedValidation)"
+          "native": "Scenario occurrences with bounded validation outcomes (for example passBoundedValidation)"
         },
         "sub_class_of": null
       }

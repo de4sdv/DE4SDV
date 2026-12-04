@@ -14,14 +14,15 @@ package DE4SDV_MiddlewareIncrementFraming {
       package IncrementFraming {
         private import Views::*;
         private import DE4SDV_Stakeholders::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
+        private import DE4SDV_RequirementsKernel::*;
         private import DE4SDV_IncrementWorkflow::IncrementTraceObligations;
         private import DE4SDV_MethodProcess::*;
         private import SAF_Viewpoints::*;
 
-        part def MiddlewareIncrement :> EngineeringIncrement;
+        occurrence def MiddlewareIncrement :> EngineeringIncrement;
 
-        part incMW002 : MiddlewareIncrement {
+        occurrence incMW002 : MiddlewareIncrement {
           doc /*
            * INC-MW-002: middleware integration operational context and framing
            * shell.
@@ -40,7 +41,7 @@ package DE4SDV_MiddlewareIncrementFraming {
           stakeholder reviewer : OpenSourceReviewer;
         }
 
-        part scopeMW002 : IncrementScope {
+        item scopeMW002 : IncrementScope {
           doc /*
            * Scope: vehicle signals, lifecycle coordination, health monitoring,
            * diagnostics, update coordination, and the explicit emergency
@@ -48,13 +49,13 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part traceObligationsMW002 : IncrementTraceObligations {
+        item traceObligationsMW002 : IncrementTraceObligations {
           doc /* Scope declaration only; traces are the native relationships of this package. */
           attribute :>> applicablePhases = (MethodPhase::phase0_incrementFraming, MethodPhase::phase1_concernFraming, MethodPhase::phase2_operationalContext);
-          ref part :>> increment = DE4SDV_MiddlewareIncrementFraming::Features::Middleware::IncrementFraming::incMW002;
+          ref occurrence :>> increment = DE4SDV_MiddlewareIncrementFraming::Features::Middleware::IncrementFraming::incMW002;
         }
 
-        part engineeringQuestionMW002 : IncrementEngineeringQuestion {
+        item engineeringQuestionMW002 : IncrementEngineeringQuestion {
           doc /*
            * What operational scenarios require middleware integration between an
            * ADAS application and the vehicle platform, and who are the
@@ -62,14 +63,14 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part lifecycleDecisionMW002 : IncrementLifecycleDecision {
+        item lifecycleDecisionMW002 : IncrementLifecycleDecision {
           doc /*
            * Decide whether the middleware operational context is correctly scoped
            * before deriving requirements or functional architecture.
            */
         }
 
-        part asmMW005 : IncrementAssumption {
+        item asmMW005 : IncrementAssumption {
           doc /*
            * ASM-MW-005: The operational scenarios assume the ADAS application is
            * already functionally complete. The middleware integration does not
@@ -78,7 +79,7 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part asmMW006 : IncrementAssumption {
+        item asmMW006 : IncrementAssumption {
           doc /*
            * ASM-MW-006: The middleware provides vehicle signals, diagnostics,
            * lifecycle, health, and update coordination as distributed services.
@@ -87,7 +88,7 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part asmMW007 : IncrementAssumption {
+        item asmMW007 : IncrementAssumption {
           doc /*
            * ASM-MW-007: Multiple SDV Core instances may operate together (as
            * separate VMs on one SoC, on different SoCs, or across the vehicle
@@ -96,7 +97,7 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part gapMW006 : IncrementGap {
+        item gapMW006 : IncrementGap {
           doc /*
            * GAP-MW-006: The specific vehicle signals that the ADAS application
            * needs from the middleware are not yet enumerated. This is deferred to
@@ -104,7 +105,7 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part gapMW007 : IncrementGap {
+        item gapMW007 : IncrementGap {
           doc /*
            * GAP-MW-007: The mapping between ROS 2 topics and middleware service
            * interfaces is not yet defined. This is deferred to INC-MW-006
@@ -112,7 +113,7 @@ package DE4SDV_MiddlewareIncrementFraming {
            */
         }
 
-        part gapMW008 : IncrementGap {
+        item gapMW008 : IncrementGap {
           doc /*
            * GAP-MW-008: The security and trust boundary for middleware
            * communication (DICE identity, attestation, VLAN segmentation) is not

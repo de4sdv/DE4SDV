@@ -10,7 +10,7 @@ activation: none
 # what was accepted).
 acceptance_document:
   path: docs/method-conformance/o4/external-reference-acceptance-review.md
-  sha256: sha256:7a2f61afb6398a932715f4c7cae1ff7e738e1d2570011ed54efb36653a61e330
+  sha256: sha256:307493473b50f801d552e8514493410908c2b8f3d9c918d03448f5b4379f445a
 source:
   review: docs/method-conformance/o4/ontology-review/integrated-review.json
   register: docs/method-conformance/o4/o4-execution-register.json
@@ -105,12 +105,12 @@ profile_entries:
     representation_class: model-resident-boundary-identity
     accepted_ref: docs/method-conformance/o4/external-reference-acceptance-review.md#Baseline
     mechanics: >-
-      Existing model-resident boundary identity `part def DE4SDVEvidenceBaseline`
+      Existing model-resident boundary identity `item def DE4SDVEvidenceBaseline`
       (parity of the reference documentation only; no rename, no second mutable
       baseline list). The declaration describes what is referenced, not who
       grants approval.
     declaration:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
       name: DE4SDVEvidenceBaseline
 remaining_integration:
   - 'Delivered: the run_check_errors gate is wired into scripts/check_repo.py (fail-closed).'

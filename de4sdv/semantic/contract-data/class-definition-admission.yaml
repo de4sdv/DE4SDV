@@ -41,8 +41,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def IncrementAssumption
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def IncrementAssumption
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -51,8 +51,8 @@ admitted:
   wave: W2
   stage: o4-w2 batch 5 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def BlockedRealizationBranchRecord
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def BlockedRealizationBranchRecord
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -71,18 +71,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 1 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def EngineeringIncrement
-  evidence_state: repository-evidenced
-  authority_current: legacy-yaml
-  required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
-- identity: FeatureIncrement
-  semantic_kind: class
-  wave: W2
-  stage: o4-w2 pilot 1 (definitions parity)
-  declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def FeatureIncrement
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: occurrence def EngineeringIncrement
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -91,8 +81,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def IncrementGap
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def IncrementGap
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -101,8 +91,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def IncrementEngineeringQuestion
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def IncrementEngineeringQuestion
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -111,8 +101,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def IncrementLifecycleDecision
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def IncrementLifecycleDecision
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -141,8 +131,8 @@ admitted:
   wave: W2
   stage: o4-w2 batch 5 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def MissingRealizationRecord
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: item def MissingRealizationRecord
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -151,18 +141,8 @@ admitted:
   wave: W2
   stage: o4-w2 batch 4 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     declaration: requirement def StakeholderNeedCandidate
-  evidence_state: repository-evidenced
-  authority_current: legacy-yaml
-  required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
-- identity: NeedsRequirementsIncrement
-  semantic_kind: class
-  wave: W2
-  stage: o4-w2 pilot 1 (definitions parity)
-  declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def NeedsRequirementsIncrement
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -171,7 +151,7 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     declaration: requirement def ProblemStatement
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
@@ -201,7 +181,7 @@ admitted:
   wave: W2
   stage: o4-w2 batch 4 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     declaration: requirement def RegulatoryConstraintCandidate
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
@@ -211,7 +191,7 @@ admitted:
   wave: W2
   stage: o4-w2 batch 4 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     declaration: requirement def RequirementCandidate
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
@@ -222,7 +202,7 @@ admitted:
   stage: o4-w2 batch 7 (bounded pattern grounding)
   declaration:
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml
-    declaration: part def Scenario
+    declaration: occurrence def Scenario
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)
@@ -241,8 +221,8 @@ admitted:
   wave: W2
   stage: o4-w2 pilot 2 (definitions parity)
   declaration:
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    declaration: part def SystemLayer
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    declaration: enum def SystemLayer
   evidence_state: repository-evidenced
   authority_current: legacy-yaml
   required_runtime_support_target: runtime-queryable (post-migration, exact-revision evidence required)

@@ -287,7 +287,7 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
 
 
 def _extract_increment_and_config(framing_code: str, config_code: str) -> tuple[str, str]:
-    inc_matches = re.findall(r"\bpart\s+<'([^']+)'>\s+eeArchitectureIncrement\b", framing_code)
+    inc_matches = re.findall(r"\boccurrence\s+<'([^']+)'>\s+eeArchitectureIncrement\b", framing_code)
     if len(inc_matches) != 1:
         raise GenerationError(f"Expected 1 INC-EE short name in framing, found {inc_matches}")
     cfg_matches = re.findall(r"\bpart\s+<'([^']+)'>\s+configuredProduct\b", config_code)

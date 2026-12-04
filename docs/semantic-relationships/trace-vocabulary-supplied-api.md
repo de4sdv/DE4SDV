@@ -7,10 +7,11 @@ it is part of the model-authority runtime (the only semantic authority).
 
 ## Model-backed scope
 
-Existing AEBS function definitions specialize `AllocatableFunction`; existing logical
-parts specialize `LogicalAllocationElement`. Seven new native requirement-to-function
+System 1 functions are plain leaf actions performed or owned by the system of
+interest. Logical elements are leaf composite parts beneath a
+`#LogicalArchitecture` root (ADR 0028). Seven native requirement-to-function
 allocations target the **same** `DE4SDV_AEBSLogicalArchitecture::functionalFlow`
-occurrence that the ten existing function-to-logical allocations use. Existing
+occurrence that the ten function-to-logical allocations use. Existing
 specification dependencies stay weaker specification/change-impact facts; no duplicate
 relevance link is required for an allocation. A path is individual witnessed edges,
 not an inferred/transitive allocation or a mandatory architecture chain.
@@ -24,7 +25,8 @@ location are taken from `aebs-regulatory-source.yaml`, not invented applicabilit
 No obligation, satisfaction condition, certification or homologation is established.
 
 Native logical-to-physical allocations are visible only when their actual endpoints
-have validated `LogicalAllocationElement` and `PhysicalAllocationElement` lineage.
+sit beneath validated `#LogicalArchitecture` and concrete `#PhysicalEERealization`
+or `#PhysicalSoftwareRealization` roots.
 Existing source-available/partial allocations, missing owners and blocked branches
 retain their separate meanings; typing cannot upgrade their coverage. System 2
 simulator/evidence assets and item-schema mappings are not physical responsibility
@@ -34,17 +36,22 @@ remain required for every authored model claim.
 ## Exact-pin ingestion and routing
 
 The model-built kernel contract retains the predecessor native `Function`, `LogicalElement`,
-`PhysicalElement` and `ValidationScenario` categories (lineage-pinned since O4 Wave C2). The explicit successor
-lineage roots and two typed association definitions are separately mapped for
+`PhysicalElement` and `ValidationScenario` categories. `ValidationScenario` stays
+lineage-pinned (`ValidationPlanningScenario`). `LogicalElement` and
+`PhysicalElement` bind root-only layer anchor metadata definitions
+(`LogicalArchitecture`, `PhysicalRealization`). `Function` resolves structurally
+from system-performed actions (`de4sdv.relationship-successor/v2`).
+Two typed association definitions are separately mapped for
 ingestion. Construction-only records and native-allocation end-pair descriptors
 remain reasoned kernel exclusions; they are not extra predicates or native facts.
 Normal licensed ingestion validates those mappings using serializer source-document
 provenance and persists `kernel_bindings` with source file, declaration and API UUID.
 
-At successor construction, each profile endpoint class (e.g. `Function`) is pinned
-from the model-built contract's kernel mapping: the class's own `file` + `declaration`,
-or, for a natively represented class, its unique file-mapped specialization (e.g.
-`AllocatableFunction`). The SysML model carries no file-path records.
+At successor construction, each pinned profile slot reads from the model-built
+contract's kernel mapping. Each slot uses its own `file` and `declaration`, or
+its unique file-mapped specialization or anchor pin (for example,
+`LogicalArchitecture`, `PhysicalRealization`, or `ValidationPlanningScenario`).
+The SysML model carries no file-path records.
 `route_successor_bindings` then matches each profile slot's
 **exact file + declaration** against those already validated tuples. The matching
 UUID is installed in a successor-only binding index under the slot (e.g. `Function`).

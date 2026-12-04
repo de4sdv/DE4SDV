@@ -45,11 +45,11 @@
   <path d="M 1538,88 H 1888 A 6,6 0 0 1 1894,94 V 152 A 6,6 0 0 1 1888,158 H 1538 A 6,6 0 0 1 1532,152 V 94 A 6,6 0 0 1 1538,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 908,88 H 1188 A 6,6 0 0 1 1194,94 V 164 A 6,6 0 0 1 1188,170 H 908 A 6,6 0 0 1 902,164 V 94 A 6,6 0 0 1 908,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2261,88 H 2575 A 6,6 0 0 1 2581,94 V 164 A 6,6 0 0 1 2575,170 H 2261 A 6,6 0 0 1 2255,164 V 94 A 6,6 0 0 1 2261,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 34,1328 H 620 A 6,6 0 0 1 626,1334 V 1829 A 6,6 0 0 1 620,1835 H 34 A 6,6 0 0 1 28,1829 V 1334 A 6,6 0 0 1 34,1328 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1093,315 H 1483 A 6,6 0 0 1 1489,321 V 439 A 6,6 0 0 1 1483,445 H 1093 A 6,6 0 0 1 1087,439 V 321 A 6,6 0 0 1 1093,315 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 34,1328 H 620 A 6,6 0 0 1 626,1334 V 1851 A 6,6 0 0 1 620,1857 H 34 A 6,6 0 0 1 28,1851 V 1334 A 6,6 0 0 1 34,1328 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1455,315 H 1845 A 6,6 0 0 1 1851,321 V 473 A 6,6 0 0 1 1845,479 H 1455 A 6,6 0 0 1 1449,473 V 321 A 6,6 0 0 1 1455,315 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2823,189 H 3139 A 6,6 0 0 1 3145,195 V 289 A 6,6 0 0 1 3139,295 H 2823 A 6,6 0 0 1 2817,289 V 195 A 6,6 0 0 1 2823,189 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2150,189 H 2451 A 6,6 0 0 1 2457,195 V 289 A 6,6 0 0 1 2451,295 H 2150 A 6,6 0 0 1 2144,289 V 195 A 6,6 0 0 1 2150,189 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1515,315 H 1846 A 6,6 0 0 1 1852,321 V 463 A 6,6 0 0 1 1846,469 H 1515 A 6,6 0 0 1 1509,463 V 321 A 6,6 0 0 1 1515,315 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1093,315 H 1424 A 6,6 0 0 1 1430,321 V 463 A 6,6 0 0 1 1424,469 H 1093 A 6,6 0 0 1 1087,463 V 321 A 6,6 0 0 1 1093,315 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2483,189 H 2791 A 6,6 0 0 1 2797,195 V 289 A 6,6 0 0 1 2791,295 H 2483 A 6,6 0 0 1 2477,289 V 195 A 6,6 0 0 1 2483,189 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1178,928 H 1507 A 6,6 0 0 1 1513,934 V 1278 A 6,6 0 0 1 1507,1284 H 1178 A 6,6 0 0 1 1172,1278 V 934 A 6,6 0 0 1 1178,928 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2327,928 H 2684 A 6,6 0 0 1 2690,934 V 1278 A 6,6 0 0 1 2684,1284 H 2327 A 6,6 0 0 1 2321,1278 V 934 A 6,6 0 0 1 2327,928 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -93,10 +93,10 @@
   <path d="M 908,88 H 1188 A 6,6 0 0 1 1194,94 V 124 H 902 V 94 A 6,6 0 0 1 908,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2261,88 H 2575 A 6,6 0 0 1 2581,94 V 124 H 2255 V 94 A 6,6 0 0 1 2261,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,1328 H 620 A 6,6 0 0 1 626,1334 V 1364 H 28 V 1334 A 6,6 0 0 1 34,1328 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1093,315 H 1483 A 6,6 0 0 1 1489,321 V 351 H 1087 V 321 A 6,6 0 0 1 1093,315 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1455,315 H 1845 A 6,6 0 0 1 1851,321 V 351 H 1449 V 321 A 6,6 0 0 1 1455,315 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2823,189 H 3139 A 6,6 0 0 1 3145,195 V 225 H 2817 V 195 A 6,6 0 0 1 2823,189 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2150,189 H 2451 A 6,6 0 0 1 2457,195 V 225 H 2144 V 195 A 6,6 0 0 1 2150,189 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1515,315 H 1846 A 6,6 0 0 1 1852,321 V 351 H 1509 V 321 A 6,6 0 0 1 1515,315 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1093,315 H 1424 A 6,6 0 0 1 1430,321 V 351 H 1087 V 321 A 6,6 0 0 1 1093,315 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2483,189 H 2791 A 6,6 0 0 1 2797,195 V 225 H 2477 V 195 A 6,6 0 0 1 2483,189 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1178,928 H 1507 A 6,6 0 0 1 1513,934 V 964 H 1172 V 934 A 6,6 0 0 1 1178,928 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2327,928 H 2684 A 6,6 0 0 1 2690,934 V 964 H 2321 V 934 A 6,6 0 0 1 2327,928 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -195,16 +195,18 @@
   <polyline points="28,1364 626,1364" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,1410 626,1410" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,1732 626,1732" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,1802 626,1802" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,1328 H 620 A 6,6 0 0 1 626,1334 V 1829 A 6,6 0 0 1 620,1835 H 34 A 6,6 0 0 1 28,1829 V 1334 A 6,6 0 0 1 34,1328 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1087,351 1489,351" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1093,315 H 1483 A 6,6 0 0 1 1489,321 V 439 A 6,6 0 0 1 1483,445 H 1093 A 6,6 0 0 1 1087,439 V 321 A 6,6 0 0 1 1093,315 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,1778 626,1778" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,1824 626,1824" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 34,1328 H 620 A 6,6 0 0 1 626,1334 V 1851 A 6,6 0 0 1 620,1857 H 34 A 6,6 0 0 1 28,1851 V 1334 A 6,6 0 0 1 34,1328 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1449,351 1851,351" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1449,445 1851,445" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1455,315 H 1845 A 6,6 0 0 1 1851,321 V 473 A 6,6 0 0 1 1845,479 H 1455 A 6,6 0 0 1 1449,473 V 321 A 6,6 0 0 1 1455,315 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2817,225 3145,225" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2823,189 H 3139 A 6,6 0 0 1 3145,195 V 289 A 6,6 0 0 1 3139,295 H 2823 A 6,6 0 0 1 2817,289 V 195 A 6,6 0 0 1 2823,189 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2144,225 2457,225" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2150,189 H 2451 A 6,6 0 0 1 2457,195 V 289 A 6,6 0 0 1 2451,295 H 2150 A 6,6 0 0 1 2144,289 V 195 A 6,6 0 0 1 2150,189 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1509,351 1852,351" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1515,315 H 1846 A 6,6 0 0 1 1852,321 V 463 A 6,6 0 0 1 1846,469 H 1515 A 6,6 0 0 1 1509,463 V 321 A 6,6 0 0 1 1515,315 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1087,351 1430,351" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1093,315 H 1424 A 6,6 0 0 1 1430,321 V 463 A 6,6 0 0 1 1424,469 H 1093 A 6,6 0 0 1 1087,463 V 321 A 6,6 0 0 1 1093,315 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2477,225 2797,225" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2483,189 H 2791 A 6,6 0 0 1 2797,195 V 289 A 6,6 0 0 1 2791,295 H 2483 A 6,6 0 0 1 2477,289 V 195 A 6,6 0 0 1 2483,189 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1172,964 1513,964" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -299,9 +301,9 @@
   <text x="2931" y="3128" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose gapCandidateAdmission</tspan></text>
   <text x="2931" y="3140" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose gapUpstreamContactAndRights</tspan></text>
   <text x="2931" y="3152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose gapDriverHmiInProductLine</tspan></text>
-  <text x="2397.5" y="684" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part def»</tspan></text>
+  <text x="2397.5" y="684" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«occurrence def»</tspan></text>
   <text x="2397.5" y="700" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">DriverAssistanceIncrement :&gt; EngineeringIncrement</tspan></text>
-  <text x="2071" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2071" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«occurrence»</tspan></text>
   <text x="2071" y="629" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">&lt;INC-DRIVING-002&gt; driverAssistanceIncrement : DriverAssistanceIncrement</tspan></text>
   <text x="2071" y="647.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1898" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Owner-requested increment on a camera-only driver-assistance application</tspan></text>
@@ -333,7 +335,7 @@
   <text x="1728" y="1566" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">safetyExpert : SafetyExpert</tspan></text>
   <text x="1728" y="1578" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verificationEngineer : VerificationEngineer</tspan></text>
   <text x="1728" y="1590" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">complianceEngineer : ComplianceEngineer</tspan></text>
-  <text x="1348.5" y="1403" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1348.5" y="1403" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1348.5" y="1419" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceQuestion : IncrementEngineeringQuestion</tspan></text>
   <text x="1348.5" y="1437.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1188" y="1453" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Does a camera-only driver-assistance application, with its commands on</tspan></text>
@@ -343,7 +345,7 @@
   <text x="1188" y="1501" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">criteria derived from UNECE R152 judge its closed-loop behavior in</tspan></text>
   <text x="1188" y="1513" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">simulation? A verdict for each requirement and scenario answers this. A</tspan></text>
   <text x="1188" y="1525" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">recording of a run that looks right does not.</tspan></text>
-  <text x="898.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="898.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="898.5" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceDecision : IncrementLifecycleDecision</tspan></text>
   <text x="898.5" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="737" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Decide how the candidate goes forward: as a member-product candidate</tspan></text>
@@ -354,7 +356,7 @@
   <text x="737" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">requirements that fail and from the gaps of this increment; the</tspan></text>
   <text x="737" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment builds none of them. A fail is a result to record. It is no</tspan></text>
   <text x="737" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reason to change a scenario or a criterion until the candidate passes.</tspan></text>
-  <text x="2270" y="1340" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2270" y="1340" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2270" y="1356" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceBaselineDecision : IncrementBaselineDecision</tspan></text>
   <text x="2270" y="1374.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2095" y="1390" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">BL-DRIVING-002-P11. The baseline of INC-DRIVING-002 accepts the</tspan></text>
@@ -457,7 +459,7 @@
   <text x="2095" y="2564" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^disposition</tspan></text>
   <text x="172.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="172.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">candidateDriverAssistanceSystem : DriverAssistanceSystem</tspan></text>
-  <text x="816" y="1373" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="816" y="1373" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="816" y="1389" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceScope : IncrementScope</tspan></text>
   <text x="816" y="1407.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="653" y="1423" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The warning request and the braking of the candidate for a vehicle</tspan></text>
@@ -614,69 +616,69 @@
   <text x="2730.5" y="869.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">require constraints</tspan></text>
   <text x="2551" y="885" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^doc </tspan><tspan fill="#1A1A1A" fill-opacity="1.000">Reviewers need claims, arguments, evidence, and gaps linked</tspan></text>
   <text x="2551" y="897" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">in an assurance argument for the increment.</tspan></text>
-  <text x="2075" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2075" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2075" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">vehicleTargetResponseInScope : InScopeItem</tspan></text>
   <text x="2075" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1922" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The warning request and the braking for a stationary and for a slower</tspan></text>
   <text x="1922" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">moving vehicle target ahead.</tspan></text>
-  <text x="193.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="193.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="193.5" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverWarningInScope : InScopeItem</tspan></text>
   <text x="193.5" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="36" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The collision warning that the AAOS SDV gives the driver in two modes,</tspan></text>
   <text x="36" y="389" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">on its display and as a sound: whether each mode is given, and when,</tspan></text>
   <text x="36" y="401" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">relative to the warning request and to the start of the emergency</tspan></text>
   <text x="36" y="413" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">braking.</tspan></text>
-  <text x="546" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="546" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="546" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">noReactionInScope : InScopeItem</tspan></text>
   <text x="546" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="387" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Two scenarios in which neither a warning nor braking is due, taken from</tspan></text>
   <text x="387" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the false-reaction scenarios of the regulation.</tspan></text>
-  <text x="194" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="194" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="194" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">vehicleTargetCriteriaInScope : InScopeItem</tspan></text>
   <text x="194" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="36" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Criteria for a vehicle target derived from UNECE R152, each with what a</tspan></text>
   <text x="36" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">simulation cannot show.</tspan></text>
-  <text x="900" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="900" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="900" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">scoreCommandPathInScope : InScopeItem</tspan></text>
   <text x="900" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="740" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The candidate's commands reach the simulated vehicle, and its warning</tspan></text>
   <text x="740" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">request reaches the AAOS SDV, through Eclipse S-CORE; no bypass.</tspan></text>
-  <text x="1363" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1363" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1363" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">verdictEvidenceInScope : InScopeItem</tspan></text>
   <text x="1363" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1222" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">A pass or a fail for each requirement and scenario, bound to the</tspan></text>
   <text x="1222" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">candidate revision that ran.</tspan></text>
-  <text x="739.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="739.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="739.5" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">pedestrianAndBicycleTargetsOutOfScope : OutOfScopeItem</tspan></text>
   <text x="739.5" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="604" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Pedestrian and bicycle targets.</tspan></text>
-  <text x="1255" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1255" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1255" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">cruiseAndLaneKeepingQualityOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1255" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1095" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">How well the candidate holds speed, distance and lane. These functions</tspan></text>
   <text x="1095" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">run; no case judges them.</tspan></text>
-  <text x="2765" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2765" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2765" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">laneDepartureFunctionsOutOfScope : OutOfScopeItem</tspan></text>
   <text x="2765" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2609" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The candidate's lane-departure warning and lane-departure avoidance.</tspan></text>
   <text x="2609" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">They come with the application; no case judges them.</tspan></text>
-  <text x="1606.5" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1606.5" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1606.5" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">speedAssistanceOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1606.5" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1451" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The candidate's intelligent speed assistance, which its documentation</tspan></text>
   <text x="1451" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">bases on speed-limit map data. No run of this increment gives it map</tspan></text>
   <text x="1451" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">data, and no case judges it.</tspan></text>
-  <text x="1957" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1957" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1957" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">handsFreeModeOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1957" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1797" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The candidate's hands-free mode as a product function: driving one lane</tspan></text>
   <text x="1797" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">of a highway without the driver's hands. The candidate drives the</tspan></text>
   <text x="1797" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicle in the runs, but no case judges the mode.</tspan></text>
-  <text x="456" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="456" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="456" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverInteractionOutOfScope : OutOfScopeItem</tspan></text>
   <text x="456" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="344" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Driver monitoring, driver override and deactivation.</tspan></text>
-  <text x="543.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="543.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="543.5" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">furtherWarningProvisionsOutOfScope : OutOfScopeItem</tspan></text>
   <text x="543.5" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="386" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The haptic mode of the collision warning, the regulation's further rules</tspan></text>
@@ -687,21 +689,21 @@
   <text x="386" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the warning on the display and the sound, by whether and when each is</tspan></text>
   <text x="386" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">given. The product line's requirement of a collision warning to the</tspan></text>
   <text x="386" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver is answered that far and no further.</tspan></text>
-  <text x="1713" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1713" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1713" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">existingAEBSOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1713" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1540" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Changing the Autoware-based AEBS or reusing its evidence for this candidate.</tspan></text>
-  <text x="1048" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1048" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1048" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">candidateTuningOutOfScope : OutOfScopeItem</tspan></text>
   <text x="1048" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="910" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Training the candidate's networks, or tuning the candidate or a</tspan></text>
   <text x="910" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">scenario until a case passes.</tspan></text>
-  <text x="2418" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2418" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2418" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">onRoadOperationOutOfScope : OutOfScopeItem</tspan></text>
   <text x="2418" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2263" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">On-road operation, production readiness, safety approval, compliance,</tspan></text>
   <text x="2263" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">type approval or certification.</tspan></text>
-  <text x="327" y="1340" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="327" y="1340" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="327" y="1356" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceCharter : IncrementCharter</tspan></text>
   <text x="327" y="1374.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="36" y="1390" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Expected artifacts name only content present now, not future packages.</tspan></text>
@@ -732,55 +734,58 @@
   <text x="36" y="1700" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicablePhases</tspan></text>
   <text x="36" y="1712" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^expectedArtifacts</tspan></text>
   <text x="36" y="1724" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^expectedReviewEvidence</tspan></text>
-  <text x="327" y="1742.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
+  <text x="327" y="1742.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">occurrences</tspan></text>
   <text x="36" y="1758" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">increment :&gt;&gt; increment = driverAssistanceIncrement</tspan></text>
-  <text x="36" y="1770" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemOfInterest :&gt;&gt; systemOfInterest = candidateDriverAssistanceSystem</tspan></text>
-  <text x="36" y="1782" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^increment</tspan></text>
-  <text x="36" y="1794" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^systemOfInterest</tspan></text>
-  <text x="327" y="1812.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">actions</tspan></text>
-  <text x="36" y="1828" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^workflow : IncrementWorkflow</tspan></text>
-  <text x="1288" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="1288" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem</tspan></text>
-  <text x="1288" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1095" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">CARLA renders the camera image and moves the vehicle and the targets.</tspan></text>
-  <text x="1095" y="389" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Cloud hosts, the scenario runner, the evaluators, the capture of the</tspan></text>
-  <text x="1095" y="401" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">display and of the sound, and the recordings enable engineering and</tspan></text>
-  <text x="1095" y="413" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verification. They are not vehicle features and not contents of the</tspan></text>
-  <text x="1095" y="425" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">candidate System 1 boundary. The capture observes the AAOS SDV and is no</tspan></text>
-  <text x="1095" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">part of it.</tspan></text>
-  <text x="2981" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="36" y="1770" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^increment</tspan></text>
+  <text x="327" y="1788.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
+  <text x="36" y="1804" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">systemOfInterest :&gt;&gt; systemOfInterest = candidateDriverAssistanceSystem</tspan></text>
+  <text x="36" y="1816" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^systemOfInterest</tspan></text>
+  <text x="327" y="1834.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">actions</tspan></text>
+  <text x="36" y="1850" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^workflow : IncrementWorkflow</tspan></text>
+  <text x="1650" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1650" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">driverAssistanceVerificationEnvironment : System2EngineeringAndAssuranceSystem</tspan></text>
+  <text x="1650" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1457" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">CARLA renders the camera image and moves the vehicle and the targets.</tspan></text>
+  <text x="1457" y="389" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Cloud hosts, the scenario runner, the evaluators, the capture of the</tspan></text>
+  <text x="1457" y="401" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">display and of the sound, and the recordings enable engineering and</tspan></text>
+  <text x="1457" y="413" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verification. They are not vehicle features and not contents of the</tspan></text>
+  <text x="1457" y="425" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">candidate System 1 boundary. The capture observes the AAOS SDV and is no</tspan></text>
+  <text x="1457" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">part of it.</tspan></text>
+  <text x="1650" y="455.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
+  <text x="1457" y="471" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^layer : SystemLayer = SystemLayer::system2EngineeringAndAssuranceSystem</tspan></text>
+  <text x="2981" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2981" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmSimulatorPathUsable : IncrementAssumption</tspan></text>
   <text x="2981" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2825" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The closed-loop simulator path that the application documents works</tspan></text>
   <text x="2825" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">with the simulator release of the driving bench, and the application's</tspan></text>
   <text x="2825" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">commands can be taken from it without a change to its decision logic.</tspan></text>
   <text x="2825" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">A readiness probe tests this first.</tspan></text>
-  <text x="2300.5" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2300.5" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2300.5" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmProcessorInferenceSufficient : IncrementAssumption</tspan></text>
   <text x="2300.5" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2152" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The application's networks run on a processor alone, without a</tspan></text>
   <text x="2152" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">graphics card, fast enough for its control cycle in closed loop. A</tspan></text>
   <text x="2152" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">readiness probe measures this on the bench host before the bench</tspan></text>
   <text x="2152" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">topology rests on it.</tspan></text>
-  <text x="1680.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="1680.5" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmBenchReuse : IncrementAssumption</tspan></text>
-  <text x="1680.5" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1517" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The Eclipse S-CORE command path, the actuation adapter and the path to</tspan></text>
-  <text x="1517" y="389" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the AAOS SDV display of the closed-loop driving increment, and the</tspan></text>
-  <text x="1517" y="401" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evaluator structure of its bench, can carry a second application. They</tspan></text>
-  <text x="1517" y="413" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are reuse candidates. Their results for the first application are not</tspan></text>
-  <text x="1517" y="425" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence for this one. That increment built its path to the display to</tspan></text>
-  <text x="1517" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">show the driving state, with no deadline for its delivery; whether the</tspan></text>
-  <text x="1517" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">path carries a warning in time is for a readiness probe or Phase 7 to</tspan></text>
-  <text x="1517" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">show.</tspan></text>
-  <text x="2637" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1258.5" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="1258.5" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmBenchReuse : IncrementAssumption</tspan></text>
+  <text x="1258.5" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1095" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The Eclipse S-CORE command path, the actuation adapter and the path to</tspan></text>
+  <text x="1095" y="389" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the AAOS SDV display of the closed-loop driving increment, and the</tspan></text>
+  <text x="1095" y="401" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evaluator structure of its bench, can carry a second application. They</tspan></text>
+  <text x="1095" y="413" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">are reuse candidates. Their results for the first application are not</tspan></text>
+  <text x="1095" y="425" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">evidence for this one. That increment built its path to the display to</tspan></text>
+  <text x="1095" y="437" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">show the driving state, with no deadline for its delivery; whether the</tspan></text>
+  <text x="1095" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">path carries a warning in time is for a readiness probe or Phase 7 to</tspan></text>
+  <text x="1095" y="461" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">show.</tspan></text>
+  <text x="2637" y="201" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2637" y="217" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmSimulatedConfigurationStandsIn : IncrementAssumption</tspan></text>
   <text x="2637" y="235.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2485" y="251" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The simulated vehicle, its brakes, the road surface and the simulated</tspan></text>
   <text x="2485" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">target stand in for the vehicle, the surface and the test target that</tspan></text>
   <text x="2485" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the source regulation prescribes. A verdict holds for that simulated</tspan></text>
   <text x="2485" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">configuration only.</tspan></text>
-  <text x="1342.5" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1342.5" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1342.5" y="956" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapVehicleTargetCriteria : IncrementGap</tspan></text>
   <text x="1342.5" y="974.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1180" y="990" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The regulation-derived criteria of record cover the pedestrian and the</tspan></text>
@@ -807,7 +812,7 @@
   <text x="1342.5" y="1248.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1180" y="1264" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
   <text x="1180" y="1276" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^disposition</tspan></text>
-  <text x="2505.5" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2505.5" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2505.5" y="956" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapNoSeparateEmergencyFunction : IncrementGap</tspan></text>
   <text x="2505.5" y="974.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2329" y="990" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">At the inspected revision the application marks its forward-collision</tspan></text>
@@ -834,7 +839,7 @@
   <text x="2329" y="1242" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">decision.</tspan></text>
   <text x="2505.5" y="1260.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="2329" y="1276" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="935" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="935" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="935" y="629" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapWarningOutput : IncrementGap</tspan></text>
   <text x="935" y="647.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="770" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">At the inspected revision the application writes its steering and its</tspan></text>
@@ -856,7 +861,7 @@
   <text x="770" y="855" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">draft (gapUpstreamContactAndRights). Deferred to a later increment.</tspan></text>
   <text x="935" y="873.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="770" y="889" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="2058" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2058" y="327" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2058" y="343" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapCandidateBehaviorUnverified : IncrementGap</tspan></text>
   <text x="2058" y="361.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1879" y="377" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">No closed-loop result of the application exists on the DE4SDV bench, and</tspan></text>
@@ -873,7 +878,7 @@
   <text x="1879" y="509" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">as a known limit; the gap stays open.</tspan></text>
   <text x="2058" y="527.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1879" y="543" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::accepted</tspan></text>
-  <text x="1692" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1692" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1692" y="629" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapScoreIntegration : IncrementGap</tspan></text>
   <text x="1692" y="647.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1521" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The application is one process with its own loop. At the inspected</tspan></text>
@@ -896,7 +901,7 @@
   <text x="1521" y="867" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">later increment: its take-up upstream.</tspan></text>
   <text x="1692" y="885.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1521" y="901" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="561.5" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="561.5" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="561.5" y="629" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapCameraImageAndGeometry : IncrementGap</tspan></text>
   <text x="561.5" y="647.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="388" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The README of the application's object-detection network names the</tspan></text>
@@ -915,7 +920,7 @@
   <text x="388" y="819" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">a later increment: which of the two explains the fails, if either.</tspan></text>
   <text x="561.5" y="837.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="388" y="853" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="979" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="979" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="979" y="956" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapDeclaredOperatingConditions : IncrementGap</tspan></text>
   <text x="979" y="974.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="813" y="990" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The candidate's documentation declares its hands-free mode only for</tspan></text>
@@ -941,7 +946,7 @@
   <text x="813" y="1230" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">dropped images. Accepted as a known limit; the gap stays open.</tspan></text>
   <text x="979" y="1248.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="813" y="1264" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::accepted</tspan></text>
-  <text x="1310.5" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1310.5" y="613" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1310.5" y="629" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapCandidateAdmission : IncrementGap</tspan></text>
   <text x="1310.5" y="647.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1136" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The governed scope holds two planned reference members. Its common</tspan></text>
@@ -962,7 +967,7 @@
   <text x="1136" y="843" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">0014 has not been made. Deferred to a later increment.</tspan></text>
   <text x="1310.5" y="861.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1136" y="877" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="2882" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="2882" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2882" y="956" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapUpstreamContactAndRights : IncrementGap</tspan></text>
   <text x="2882" y="974.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="2717" y="990" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The upstream maintainers are not yet involved. Involve them before</tspan></text>
@@ -991,7 +996,7 @@
   <text x="2717" y="1266" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">deferred to a later increment.</tspan></text>
   <text x="2882" y="1284.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="2717" y="1300" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">disposition :&gt;&gt; disposition = LifecycleDisposition::deferred</tspan></text>
-  <text x="211" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="211" y="940" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="211" y="956" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">gapDriverHmiInProductLine : IncrementGap</tspan></text>
   <text x="211" y="974.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="36" y="990" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The feature model holds the HMI display as an optional feature that</tspan></text>

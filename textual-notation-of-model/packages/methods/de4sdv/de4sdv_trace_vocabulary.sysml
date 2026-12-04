@@ -8,9 +8,9 @@
  * - hasValidationScenario: a stakeholder need has a planned validation
  *   scenario.
  * - hasRegulatorySource: a requirement has a controlled regulatory source.
- * - ComputeNodeAllocationElement and SoftwareToNodeAssignment: phase 8
- *   compute-node (ECU/controller) placement and software-to-node assignment
- *   vocabulary (structural assignment only, not deployment or execution).
+ * - SoftwareToNodeAssignment and architectural layer anchors: phase 7/8
+ *   structural discovery and phase 8 compute-node software assignment
+ *   vocabulary (structural placement only, not deployment or execution).
  *
  * The relation records declare each relationship's predicate, connection
  * definition, mechanism, strength, endpoint classes and inverse; the
@@ -24,7 +24,8 @@
  */
 package DE4SDV_TraceVocabulary {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import Parts::Part;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_OperationalContext::*;
 
   /* Requirement derivation discriminator: DE4SDV application connection
@@ -54,48 +55,39 @@ package DE4SDV_TraceVocabulary {
          * allocation, verification, evidence, or acceptance claim). */
   }
 
-  action def AllocatableFunction {
-    doc /* Functional responsibility identity for this versioned allocation profile. */
+  abstract metadata def ArchitectureLayerAnchor {
+    doc /* Marks an architectural layer root part definition or part usage of the increment's system of interest. Does not apply to packages or inherit across specialization. */
+    :> annotatedElement : SysML::PartDefinition;
+    :> annotatedElement : SysML::PartUsage;
   }
-  part def LogicalAllocationElement {
-    doc /* Technology-neutral logical responsibility grouping. */
+  metadata def LogicalArchitecture :> ArchitectureLayerAnchor {
+    doc /* Marks a phase 7 technology-neutral logical architecture root part. Leaf composite parts under this root are the logical elements of the increment. */
   }
-  part def PhysicalAllocationElement {
-    doc /* Concrete software, hardware or platform realization element; allocation is not deployment. */
+  abstract metadata def PhysicalRealization :> ArchitectureLayerAnchor {
+    doc /* Marks a phase 8 physical realization root part of the increment's system of interest. Hosts that are not part of the system of interest stay outside this root. */
   }
-  part def ComputeNodeAllocationElement {
-    doc /* Hardware compute node (ECU or controller) that software may be assigned to in phase 8. Declared in an E/E realization package (PhysicalEERealization), never in a software realization (PhysicalSoftwareRealization). Typing alone asserts no software assignment, deployment, execution or compliance. */
+  metadata def PhysicalEERealization :> PhysicalRealization {
+    doc /* Marks a phase 8 System 1 physical E/E realization root part. Vehicle compute nodes compose inside an anchored E/E root. */
   }
+  metadata def PhysicalSoftwareRealization :> PhysicalRealization {
+    doc /* Marks a phase 8 physical software realization root part of the increment's system of interest. Software elements assigned to compute nodes live inside this root. */
+  }
+
   allocation def SoftwareToNodeAssignment {
-    end source : PhysicalAllocationElement;
-    end target : ComputeNodeAllocationElement;
-    doc /* Assigns a physical/software realization element (source) to a compute node (target) declared in an E/E realization. Distinct from importing the node, which only grants visibility to refer to it. Responsibility/placement structure only: no deployment, execution, runtime scheduling, safety isolation or compliance claim; deployedTo stays retired. */
+    end source : Part;
+    end target : Part;
+    doc /* Assigns a System 1 software part (source) to a ComputeNode (target) inside an E/E realization. Structural placement only; no deployment, execution, or compliance claim. */
   }
-  part def ValidationPlanningScenario :> Scenario {
+  occurrence def ValidationPlanningScenario :> Scenario {
     doc /* Stakeholder fitness-for-use validation planning only; not a native verification case, execution, result or acceptance. */
   }
-  part def ControlledRegulatorySource {
+  item def ControlledRegulatorySource {
     doc /* Controlled external origin reference that informed requirement engineering. Interpretation, applicability, obligations, required conditions, evidence and authorized compliance assessment are separate. */
     attribute sourceIdentifier : String;
     attribute sourceRevision : String;
     attribute sourceLocation : String;
   }
 
-  connection def RequirementFunctionAssignment {
-    end source : RequirementCandidate;
-    end target : AllocatableFunction;
-    doc /* Profile end-pair carrier only. Executable allocatedTo facts require actual native AllocationUsage responsibility assignments. No redundant dependency is required. */
-  }
-  connection def FunctionLogicalAssignment {
-    end source : AllocatableFunction;
-    end target : LogicalAllocationElement;
-    doc /* Profile end-pair carrier only; actual native allocations supply the witness. */
-  }
-  connection def LogicalPhysicalAssignment {
-    end source : LogicalAllocationElement;
-    end target : PhysicalAllocationElement;
-    doc /* Responsibility assignment only, not deployment or observed operation. */
-  }
   connection def ValidationPlanningAssociation {
     end source : StakeholderNeedCandidate;
     end target : ValidationPlanningScenario;
@@ -107,16 +99,19 @@ package DE4SDV_TraceVocabulary {
     doc /* Source provenance only. Does not add a required satisfaction condition or establish applicability, correct interpretation, fulfillment, certification or homologation. Historical constrainedBy was provenance, never a native required constraint. */
   }
 
-  comment allocatedToVocabularyRole about RequirementFunctionAssignment, FunctionLogicalAssignment, LogicalPhysicalAssignment /* Successor
-   * definition: one canonical allocatedTo predicate. A native AllocationUsage
-   * assigns responsibility from its source usage to its target usage for
-   * exactly one governed end pair: requirement to function, function to
-   * logical element, or logical element to physical element. Endpoint
-   * classes come from the validated kernel bindings of the endpoint lineage,
-   * never from usage or allocation names. Allocation proves no satisfaction,
-   * execution, deployment, fulfillment or transitivity; it is not a
-   * composed requirement-to-architecture realization. The superseded names
-   * are realizedBy and deployedTo, and the former Function-to-LogicalElement
+  doc allocatedToOntologyDefinition /* Successor definition: one canonical
+   * allocatedTo predicate. A native AllocationUsage assigns responsibility
+   * for one governed end pair: requirement to function, function to logical
+   * element, or logical element to physical element. Increment-scoped Method
+   * Check gates require a function performed or owned by that increment's
+   * system of interest or a composite part inside it. Corpus-wide MCP
+   * traversal and parity checks accept any non-case, non-workflow
+   * part-performed action. Logical and physical elements are plain composite
+   * parts beneath validated architectural layer anchors, never read from
+   * names. Allocation proves no satisfaction, execution, deployment,
+   * fulfillment or transitivity; it is not a composed
+   * requirement-to-architecture realization. The superseded names are
+   * realizedBy and deployedTo, and the former Function-to-LogicalElement
    * signature is the second end pair of this version. */
 
   comment hasValidationScenarioVocabularyRole about ValidationPlanningAssociation /* Successor
@@ -135,104 +130,56 @@ package DE4SDV_TraceVocabulary {
    * makes an applicable obligation optional nor proves compliance.
    * Supersedes constrainedBy. */
 
-  part def TraceRelationRecord {
+  enum def TraceRelationMechanism {
+    doc /* Carrier mechanism of a governed trace relation (native allocation or typed connection). */
+    nativeAllocation {
+      doc /* Carried by a native SysML v2 AllocationUsage. */
+    }
+    typedConnection {
+      doc /* Carried by a ConnectionUsage typed by a governed connection definition. */
+    }
+  }
+  enum def TraceRelationStrength {
+    doc /* Semantic claim boundary of a governed trace relation. */
+    responsibilityAllocation {
+      doc /* Responsibility assignment without satisfaction, execution, or deployment claim. */
+    }
+    validationPlanning {
+      doc /* Planned stakeholder validation link without execution or verdict claim. */
+    }
+    sourceProvenance {
+      doc /* Controlled external source provenance without compliance or satisfaction claim. */
+    }
+  }
+  enum def TraceEndpointUsageKind {
+    doc /* Expected SysML v2 usage metaclass for an endpoint of a governed trace relation. */
+    RequirementUsage;
+    ActionUsage;
+    PartUsage;
+    ItemUsage;
+    OccurrenceUsage;
+  }
+
+  item def TraceRelationRecord {
+    doc /* Contract-record schema for one active trace relation entry in DE4SDV_TraceContractData. */
     attribute predicate : String;
     attribute carrier : String;
-    attribute mechanism : String;
-    attribute strength : String;
+    attribute mechanism : TraceRelationMechanism;
+    attribute strength : TraceRelationStrength;
     attribute sourceClass : String;
     attribute targetClass : String;
-    attribute sourceUsage : String;
-    attribute targetUsage : String;
+    attribute sourceUsage : TraceEndpointUsageKind;
+    attribute targetUsage : TraceEndpointUsageKind;
     attribute inverse : String;
   }
-  part def RetiredRelationRecord {
+  item def RetiredRelationRecord {
+    doc /* Contract-record schema for one retired trace relation name in DE4SDV_TraceContractData. */
     attribute predicate : String;
     attribute reason : String;
   }
-  part def TraceVocabularyVersionRecord {
+  item def TraceVocabularyVersionRecord {
+    doc /* Contract-record schema for the schema version and supersession note in DE4SDV_TraceContractData. */
     attribute version : String;
     attribute supersedes : String;
-  }
-  part version : TraceVocabularyVersionRecord {
-    attribute :>> version = "de4sdv.relationship-successor/v1";
-    attribute :>> supersedes = "Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims";
-  }
-
-  part requirementAllocation : TraceRelationRecord {
-    attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "RequirementFunctionAssignment";
-    attribute :>> mechanism = "native-allocation";
-    attribute :>> strength = "allocation";
-    attribute :>> sourceClass = "Requirement";
-    attribute :>> targetClass = "Function";
-    attribute :>> sourceUsage = "RequirementUsage";
-    attribute :>> targetUsage = "ActionUsage";
-    attribute :>> inverse = "";
-  }
-  part functionAllocation : TraceRelationRecord {
-    attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "FunctionLogicalAssignment";
-    attribute :>> mechanism = "native-allocation";
-    attribute :>> strength = "allocation";
-    attribute :>> sourceClass = "Function";
-    attribute :>> targetClass = "LogicalElement";
-    attribute :>> sourceUsage = "ActionUsage";
-    attribute :>> targetUsage = "PartUsage";
-    attribute :>> inverse = "";
-  }
-  part physicalAllocation : TraceRelationRecord {
-    attribute :>> predicate = "allocatedTo";
-    attribute :>> carrier = "LogicalPhysicalAssignment";
-    attribute :>> mechanism = "native-allocation";
-    attribute :>> strength = "allocation";
-    attribute :>> sourceClass = "LogicalElement";
-    attribute :>> targetClass = "PhysicalElement";
-    attribute :>> sourceUsage = "PartUsage";
-    attribute :>> targetUsage = "PartUsage";
-    attribute :>> inverse = "";
-  }
-  part validationPlanning : TraceRelationRecord {
-    attribute :>> predicate = "hasValidationScenario";
-    attribute :>> carrier = "ValidationPlanningAssociation";
-    attribute :>> mechanism = "typed-connection";
-    attribute :>> strength = "validation-planning";
-    attribute :>> sourceClass = "Need";
-    attribute :>> targetClass = "ValidationScenario";
-    attribute :>> sourceUsage = "RequirementUsage";
-    attribute :>> targetUsage = "PartUsage";
-    attribute :>> inverse = "validationScenarioFor";
-  }
-  part regulatoryProvenance : TraceRelationRecord {
-    attribute :>> predicate = "hasRegulatorySource";
-    attribute :>> carrier = "RegulatorySourceAssociation";
-    attribute :>> mechanism = "typed-connection";
-    attribute :>> strength = "source-provenance";
-    attribute :>> sourceClass = "Requirement";
-    attribute :>> targetClass = "RegulatorySource";
-    attribute :>> sourceUsage = "RequirementUsage";
-    attribute :>> targetUsage = "PartUsage";
-    attribute :>> inverse = "";
-  }
-
-  part oldRealization : RetiredRelationRecord {
-    attribute :>> predicate = "realizedBy";
-    attribute :>> reason = "Retired stronger active claim; native responsibility assignments use allocatedTo without fulfillment.";
-  }
-  part oldDeployment : RetiredRelationRecord {
-    attribute :>> predicate = "deployedTo";
-    attribute :>> reason = "Retired stronger active claim; no deployment assertion is invented.";
-  }
-  part oldRegulatoryName : RetiredRelationRecord {
-    attribute :>> predicate = "constrainedBy";
-    attribute :>> reason = "Historical source provenance, not native required conditions; controlled-source successor is hasRegulatorySource, not an alias.";
-  }
-  part oldValidationForward : RetiredRelationRecord {
-    attribute :>> predicate = "validatedBy";
-    attribute :>> reason = "Planning successor is hasValidationScenario; no validation result implied.";
-  }
-  part oldValidationInverse : RetiredRelationRecord {
-    attribute :>> predicate = "validatesFitnessForUse";
-    attribute :>> reason = "Inverse planning navigation is validationScenarioFor over the same association; not a fitness-for-use verdict.";
   }
 }

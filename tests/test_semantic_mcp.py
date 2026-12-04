@@ -251,7 +251,7 @@ def semantic_service():
                     "element_id": "kernel-requirement",
                     "source_file": (
                         "textual-notation-of-model/packages/methods/de4sdv/"
-                        "de4sdv_method_context.sysml"
+                        "de4sdv_requirements_kernel.sysml"
                     ),
                     "declaration": "requirement def RequirementCandidate",
                 },
@@ -269,7 +269,7 @@ def semantic_service():
                     "element_id": "kernel-need",
                     "source_file": (
                         "textual-notation-of-model/packages/methods/de4sdv/"
-                        "de4sdv_method_context.sysml"
+                        "de4sdv_requirements_kernel.sysml"
                     ),
                     "declaration": "requirement def StakeholderNeedCandidate",
                 },
@@ -278,7 +278,7 @@ def semantic_service():
                     "element_id": "kernel-requirement-derivation",
                     "source_file": (
                         "textual-notation-of-model/packages/methods/de4sdv/"
-                        "de4sdv_method_context.sysml"
+                        "de4sdv_requirements_kernel.sysml"
                     ),
                     "declaration": "connection def DerivesFromNeed",
                 },

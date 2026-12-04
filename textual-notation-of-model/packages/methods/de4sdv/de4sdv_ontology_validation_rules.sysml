@@ -1,115 +1,107 @@
-/*
- * DE4SDV ontology validation-rule homes.
- *
- * Each validation rule of the former basic ontology (validation rules
- * DE4SDV-ONT-R001 to DE4SDV-ONT-R010) has one model-resident home. Each home
- * is a package-owned constraint usage whose first owned documentation is the
- * rule statement (normalized-exact) and whose second is its enforcement note.
- *
- * The constraint usages are rule declarations only: they carry no Boolean
- * expression, are not asserted on any element, and evaluate nothing. Rule
- * enforcement stays where each enforcement note says it is (scripts, tests and
- * reviews). The authored ontology is deleted, so these homes are the only
- * record of the rules. The R003 origin and exclusion groundings are read from
- * the ontologyRuleR003 home below (see its reader comment). No compliance,
- * certification or acceptance claim is made.
- *
- * This package also records the vocabulary-only role of IncrementSize. It
- * lives here, not in DE4SDV_MethodProcess, so the method-process view, which
- * exposes every DE4SDV_MethodProcess member, is not changed by this note.
- */
+/* DE4SDV ontology validation rules (DE4SDV-ONT-R001 to DE4SDV-ONT-R010).
+ * Each rule is a passive item record binding a rule identifier, statement,
+ * and current enforcement status (workflow check identifier, "review", or
+ * "none"). The repository gate verifies every cited rule identifier and
+ * every named workflow check identifier. */
 
 package DE4SDV_OntologyValidationRules {
-  private import DE4SDV_MethodProcess::*;
+  doc /* Model-resident validation rule records for DE4SDV. Each record states
+       * one rule and its current enforcement target without claiming
+       * conformance, compliance, or acceptance. */
 
-  constraint ontologyRuleR001 {
-    doc /* Every Feature shall distinguish at least one member product from another member
-     * product. */
-    doc /* Rule DE4SDV-ONT-R001. Enforced by: Kernel rule (a feature stays a
-     * ProductLineFeatureCandidate until variability is shown) plus feature-catalogue
-     * review. */
+  private import ScalarValues::*;
+
+  item def OntologyValidationRule {
+    doc /* Passive validation-rule record with identifier, statement, and
+         * enforcement target (a workflow check identifier, "review", or
+         * "none"). */
+    attribute ruleId : String;
+    attribute statement : String;
+    attribute enforcedBy : String;
   }
 
-  constraint ontologyRuleR002 {
-    doc /* Every FeatureIncrement shall identify selected SAF viewpoints and out-of-scope
-     * viewpoints. */
-    doc /* Rule DE4SDV-ONT-R002. Enforced by: Increment framing review against the kernel
-     * viewpoint selections. */
+  item <'DE4SDV-ONT-R001'> ontologyRuleR001 : OntologyValidationRule {
+    doc /* Feature-catalogue review judges whether a candidate distinguishes
+         * member products. Phase 3 featureDeltaOnly makes no variability
+         * claim. */
+    attribute :>> ruleId = "DE4SDV-ONT-R001";
+    attribute :>> statement = "Every Feature shall distinguish at least one member product from another member product.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR003 {
-    doc /* Every Requirement in a feature increment shall trace to at least one Need,
-     * RegulatoryConstraint, or ArchitectureDecisionRecord. */
-    doc /* Rule DE4SDV-ONT-R003. Enforced by: scripts/check_model_sync.py sync point 6 resolves
-     * each derivation target to its modeled type (including specialization closure) and
-     * accepts only targets whose semantic type grounds Need (StakeholderNeedCandidate
-     * specializations), RegulatoryConstraint (RegulatoryConstraintCandidate
-     * specializations), or ArchitectureDecisionRecord (ArchitectureDecisionRecord
-     * specializations); identifier prefixes are never consulted. Remaining
-     * semantic-strength questions stay with requirements QA review. */
-    doc /* Origin groundings: Need: requirement def StakeholderNeedCandidate in
-     * textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml;
-     * RegulatoryConstraint: requirement def RegulatoryConstraintCandidate in
-     * textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml;
-     * ArchitectureDecisionRecord: part def ArchitectureDecisionRecord in
-     * textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml.
-     * Exclusion groundings: ProblemStatement: requirement def ProblemStatement in
-     * textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml. */
-    comment /* Reader: scripts/check_model_sync.py sync point 6 reads the origin and
-     * exclusion groundings above from this rule home. Their text format is fixed and drift
-     * fails closed. */
+  item <'DE4SDV-ONT-R002'> ontologyRuleR002 : OntologyValidationRule {
+    doc /* Kernel viewpoint selections no longer exist. Phase 1 framedByViewpoint
+         * checks concern framing, while out-of-scope viewpoints remain in
+         * framing review. */
+    attribute :>> ruleId = "DE4SDV-ONT-R002";
+    attribute :>> statement = "Every EngineeringIncrement shall identify selected SAF viewpoints and out-of-scope viewpoints.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR004 {
-    doc /* Every compliance-oriented claim shall be marked as draft, planned, example,
-     * verified, or accepted. */
-    doc /* Rule DE4SDV-ONT-R004. Enforced by: Verification-model invariant tests (product-claim
-     * bans) and evidence-register status review. */
+  item <'DE4SDV-ONT-R003'> ontologyRuleR003 : OntologyValidationRule {
+    doc /* Blocking phase 5 check enforces DerivesFromNeed to a need. Model
+         * sync point 6 also checks regulatory-constraint and ADR origins. */
+    attribute :>> ruleId = "DE4SDV-ONT-R003";
+    attribute :>> statement = "Every Requirement in a feature increment shall trace to at least one Need, RegulatoryConstraint, or ArchitectureDecisionRecord.";
+    attribute :>> enforcedBy = "derivesRequirementFromNeed";
   }
 
-  constraint ontologyRuleR005 {
-    doc /* Common capabilities shall not be modeled as Features unless they distinguish member
-     * products. */
-    doc /* Rule DE4SDV-ONT-R005. Enforced by: Kernel ProductLineCharacteristic specialization
-     * structure plus product-line classification review. */
+  item <'DE4SDV-ONT-R004'> ontologyRuleR004 : OntologyValidationRule {
+    doc /* No workflow check inspects compliance-claim maturity. Evidence-register
+         * review and slice-level claim tests enforce this rule. */
+    attribute :>> ruleId = "DE4SDV-ONT-R004";
+    attribute :>> statement = "Every compliance-oriented claim shall be marked as draft, planned, example, verified, or accepted.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR006 {
-    doc /* Every VerificationCase shall identify a verification method and at least one
-     * acceptance criterion or open gap. */
-    doc /* Rule DE4SDV-ONT-R006. Enforced by: ADR 0009 amendment attributes (VerificationMethod
-     * metadata, verificationStatus) plus capability-agnostic verification-model invariant
-     * tests. */
+  item <'DE4SDV-ONT-R005'> ontologyRuleR005 : OntologyValidationRule {
+    doc /* Phase 3 featureDeltaOnly rejects CommonProductLineCapability records.
+         * Product-line review judges whether a feature candidate is actually
+         * common. */
+    attribute :>> ruleId = "DE4SDV-ONT-R005";
+    attribute :>> statement = "Common capabilities shall not be modeled as Features unless they distinguish member products.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR007 {
-    doc /* Every ValidationScenario shall identify the Need or stakeholder concern whose
-     * fitness-for-use it evaluates. */
-    doc /* Rule DE4SDV-ONT-R007. Enforced by: V&V planning review. */
+  item <'DE4SDV-ONT-R006'> ontologyRuleR006 : OntologyValidationRule {
+    doc /* Phase 5 oneVerificationMethodKind checks requirements, not
+         * VerificationCase declarations. Slice verification tests and V&V
+         * review check verification cases. */
+    attribute :>> ruleId = "DE4SDV-ONT-R006";
+    attribute :>> statement = "Every VerificationCase shall identify a verification method and at least one acceptance criterion or open gap.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR008 {
-    doc /* Every EvidenceArtifact shall carry an explicit status value. */
-    doc /* Rule DE4SDV-ONT-R008. Enforced by: ADR 0009 amendment (VVStatus in the model);
-     * evidence YAML records no longer duplicate method or evidence_status columns. */
+  item <'DE4SDV-ONT-R007'> ontologyRuleR007 : OntologyValidationRule {
+    doc /* Blocking phase 4 check hasValidationScenario covers the opposite
+         * direction from each need to a scenario. Checking every validation
+         * scenario for a linked need remains in V&V review. */
+    attribute :>> ruleId = "DE4SDV-ONT-R007";
+    attribute :>> statement = "Every ValidationScenario shall identify the Need or stakeholder concern whose fitness-for-use it evaluates.";
+    attribute :>> enforcedBy = "review";
   }
 
-  constraint ontologyRuleR009 {
-    doc /* Every AssuranceClaim shall be supported by evidence or recorded as an open gap. */
-    doc /* Rule DE4SDV-ONT-R009. Enforced by: Argumentation-assurance viewpoint review. */
+  item <'DE4SDV-ONT-R008'> ontologyRuleR008 : OntologyValidationRule {
+    doc /* No workflow check inspects status attributes on EvidenceArtifact
+         * records. Advisory evidenceRecordOrStatus checks VerificationCase
+         * through external hasEvidence. */
+    attribute :>> ruleId = "DE4SDV-ONT-R008";
+    attribute :>> statement = "Every EvidenceArtifact shall carry an explicit status value.";
+    attribute :>> enforcedBy = "none";
   }
 
-  constraint ontologyRuleR010 {
-    doc /* Product-line variation points represented in SysML v2 shall use native variation
-     * with owned variant usages; do not substitute a generic variation-point part
-     * taxonomy. */
-    doc /* Rule DE4SDV-ONT-R010. Enforced by: Kernel guard doc plus variability-configuration
-     * tests. */
+  item <'DE4SDV-ONT-R009'> ontologyRuleR009 : OntologyValidationRule {
+    doc /* No executable workflow check evaluates AssuranceClaim evidence support
+         * or open-gap coverage. */
+    attribute :>> ruleId = "DE4SDV-ONT-R009";
+    attribute :>> statement = "Every AssuranceClaim shall be supported by evidence or recorded as an open gap.";
+    attribute :>> enforcedBy = "none";
   }
 
-  comment IncrementSizeVocabularyRole about IncrementSize /* Vocabulary only.
-   * IncrementSize and its literals XS, S, M and L stay model-resident as
-   * size-guidance labels for increment planning. They are never
-   * promoted to semantic authority: no sizing rule, gate, completion claim or runtime
-   * traversal is derived from them. */
+  item <'DE4SDV-ONT-R010'> ontologyRuleR010 : OntologyValidationRule {
+    doc /* No executable workflow check reads variation-point declarations yet. */
+    attribute :>> ruleId = "DE4SDV-ONT-R010";
+    attribute :>> statement = "Product-line variation points represented in SysML v2 shall use native variation with owned variant usages; do not substitute a generic variation-point part taxonomy.";
+    attribute :>> enforcedBy = "none";
+  }
 }

@@ -25,7 +25,7 @@ GUIDE = ROOT / "docs/guides/ee-architecture-increment.md"
 BENCH_README = ROOT / "implementation/ee-architecture-bench/README.md"
 IMPL_README = ROOT / "implementation/README.md"
 
-BASELINE_DECL = "part eeArchitectureBaselineDecision : IncrementBaselineDecision"
+BASELINE_DECL = "item eeArchitectureBaselineDecision : IncrementBaselineDecision"
 SLICES = sorted(EE_DIR.glob("ee_architecture_*.sysml"))
 
 EXPECTED_DISPOSITIONS: dict[str, str] = {
@@ -69,9 +69,9 @@ def _all_gap_bodies() -> dict[str, tuple[Path, str, str]]:
     for path in SLICES:
         raw = path.read_text(encoding="utf-8")
         code = strip_comments(raw)
-        for match in re.finditer(r"\bpart\s+(?:<'([^']*)'>\s*)?(\w+)\s*:\s*IncrementGap\s*\{", code):
+        for match in re.finditer(r"\bitem\s+(?:<'([^']*)'>\s*)?(\w+)\s*:\s*IncrementGap\s*\{", code):
             short, name = match.group(1), match.group(2)
-            decl = f"part <'{short}'> {name} : IncrementGap" if short else f"part {name} : IncrementGap"
+            decl = f"item <'{short}'> {name} : IncrementGap" if short else f"item {name} : IncrementGap"
             assert name not in records, f"duplicate gap {name}"
             records[name] = (path, braced_body(code, decl), braced_body(raw, decl))
     return records
@@ -84,7 +84,7 @@ def test_increment_has_exactly_one_baseline_decision_beside_framing_decision() -
         (name, found)
         for name, code in codes.items()
         for found in re.findall(
-            r"\bpart\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b",
+            r"\bitem\s+(?:<'[^']*'>\s*)?(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b",
             code,
         )
     ]
@@ -95,9 +95,9 @@ def test_increment_has_exactly_one_baseline_decision_beside_framing_decision() -
     assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == [
         "accepted"
     ]
-    assert "private import DE4SDV_MethodContext::*;" in framing_code
+    assert "private import DE4SDV_IncrementGovernance::*;" in framing_code
     assert not re.search(r"\bpart def \w*(?:Baseline|Lifecycle)Decision\b", framing_code)
-    assert "disposition" not in braced_body(framing_code, "part eeArchitectureDecision : IncrementLifecycleDecision")
+    assert "disposition" not in braced_body(framing_code, "item eeArchitectureDecision : IncrementLifecycleDecision")
 
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", braced_body(framing_code, "view eeArchitectureFramingView"))
     assert exposed.index("eeArchitectureBaselineDecision") == exposed.index("eeArchitectureDecision") + 1

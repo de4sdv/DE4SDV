@@ -27,11 +27,17 @@
 #     declarations manifest: the phase 1 gate needs the canonical identity of
 #     the increment-boundary concern, and its support stays vocabulary-only
 #     (no traversal claim, no second definition). The owner decision of
-#     2026-11-28 on phase 8 compute-node placement admitted the classes
-#     ComputeNodeAllocationElement and SoftwareToNodeAssignment so the phase 8
-#     placement and software-to-node checks resolve compute nodes and
+#     2026-11-28 on phase 8 compute-node placement admitted
+#     SoftwareToNodeAssignment so phase 8 software-to-node checks resolve
 #     assignments by validated kernel identity without altering allocatedTo or
-#     reopening retired deployedTo.
+#     reopening retired deployedTo. The owner decision of 2026-12-02 on
+#     structural layer discovery admitted the five root-only architectural layer
+#     anchor metadata definitions ArchitectureLayerAnchor, LogicalArchitecture,
+#     PhysicalRealization, PhysicalEERealization and PhysicalSoftwareRealization
+#     and retired the four empty marker supertypes AllocatableFunction,
+#     LogicalAllocationElement, PhysicalAllocationElement and
+#     ComputeNodeAllocationElement in favor of normative SysML v2 actions,
+#     parts, root-only layer anchors, and DE4SDV_ExecutionEnvironments::ComputeNode.
 # Rows whose register entry is gated name, per gate, the governance record that
 # resolved it (approved semantic decisions, ADR 0020, the October 2026 owner
 # record, the W6 transition plan). Gates resolved here unblock ADMISSION
@@ -81,84 +87,71 @@
 
 schema: de4sdv.o4-definition-admission-batch2/v1
 status: admitted
-warning: >-
-  Admission is bounded to definition/representation generation from the
-  model-resident homes. No traversal proof, no authority retirement, no
-  external-content absorption, no configurator authority.
-
+warning: Admission is bounded to definition/representation generation from the model-resident homes. No traversal
+  proof, no authority retirement, no external-content absorption, no configurator authority.
 exceptions:
 - identity: IncrementTraceabilityShell
   accounting: merged
-  reason: >-
-    Merged register row (successor IncrementTraceObligations, admitted in this
-    batch). Its historical documentation stays in DE4SDV_IncrementWorkflow; no
-    projection row is generated for a merged trace shell. Since O4 Wave C2 the
-    runtime refuses the name with its register disposition (owner decision D5).
+  reason: Merged register row (successor IncrementTraceObligations, admitted in this batch). Its historical documentation
+    stays in DE4SDV_IncrementWorkflow; no projection row is generated for a merged trace shell. Since O4 Wave C2
+    the runtime refuses the name with its register disposition (owner decision D5).
 - identity: derivesNeedFromConcern
   accounting: removed
-  reason: >-
-    Removed register row (O1 c4: retired without replacement). It has no model
-    home by design. Since O4 Wave C2 the runtime refuses the name with its
-    register disposition (owner decision D5; an intentional migration from the
-    former preserved gap).
+  reason: 'Removed register row (O1 c4: retired without replacement). It has no model home by design. Since O4 Wave
+    C2 the runtime refuses the name with its register disposition (owner decision D5; an intentional migration from
+    the former preserved gap).'
 - identity: addressesConcern
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no model element
-    used. Its connection definition and its generated projection were
-    deleted from the method kernel, so it has no model home. The runtime
-    refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no model element used. Its connection definition
+    and its generated projection were deleted from the method kernel, so it has no model home. The runtime refuses
+    the name with its register disposition.'
 - identity: producesView
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no model element
-    used. Its connection definition and its generated projection were
-    deleted from the method kernel, so it has no model home. The runtime
-    refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no model element used. Its connection definition
+    and its generated projection were deleted from the method kernel, so it has no model home. The runtime refuses
+    the name with its register disposition.'
 - identity: recordsAssumption
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no model element
-    used. Its connection definition and its generated projection were
-    deleted from the method kernel, so it has no model home. The runtime
-    refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no model element used. Its connection definition
+    and its generated projection were deleted from the method kernel, so it has no model home. The runtime refuses
+    the name with its register disposition.'
 - identity: recordsGap
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no model element
-    used. Its connection definition and its generated projection were
-    deleted from the method kernel, so it has no model home. The runtime
-    refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no model element used. Its connection definition
+    and its generated projection were deleted from the method kernel, so it has no model home. The runtime refuses
+    the name with its register disposition.'
 - identity: selectedViewpoint
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no model element
-    used. Its connection definition and its generated projection were
-    deleted from the method kernel, so it has no model home. The runtime
-    refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no model element used. Its connection definition
+    and its generated projection were deleted from the method kernel, so it has no model home. The runtime refuses
+    the name with its register disposition.'
 - identity: hasStakeholder
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no gate, check or
-    traversal read. Its two framing usages linked an increment to one
-    stakeholder of its problem statement, which the problem statement's
-    native stakeholder membership already carries. The usages, the
-    connection definition, its vocabulary-role comment and its generated
-    projection were deleted from the model, so it has no model home. The
-    runtime refuses the name with its register disposition.
+  reason: 'Removed register row: a vocabulary-only relation that no gate, check or traversal read. Its two framing
+    usages linked an increment to one stakeholder of its problem statement, which the problem statement''s native
+    stakeholder membership already carries. The usages, the connection definition, its vocabulary-role comment and
+    its generated projection were deleted from the model, so it has no model home. The runtime refuses the name
+    with its register disposition.'
 - identity: includesCommonCapability
   accounting: removed
-  reason: >-
-    Removed register row: a vocabulary-only relation that no gate, check,
-    traversal or consumer read (ADR 0021). From the switch, common content
-    is not a configuration selection (ADR 0022 decision 2). Whether a
-    configuration's selections represent each governed common element is a
-    result that the governed-scope admission check derives from the
-    selections and their correspondences, with no ontology relation. Its
-    vocabulary-role comment and its generated projection were deleted from
-    the method kernel, so it has no model home. The runtime refuses the name
-    with its register disposition.
-
+  reason: 'Removed register row: a vocabulary-only relation that no gate, check, traversal or consumer read (ADR
+    0021). From the switch, common content is not a configuration selection (ADR 0022 decision 2). Whether a configuration''s
+    selections represent each governed common element is a result that the governed-scope admission check derives
+    from the selections and their correspondences, with no ontology relation. Its vocabulary-role comment and its
+    generated projection were deleted from the method kernel, so it has no model home. The runtime refuses the name
+    with its register disposition.'
+- identity: FeatureIncrement
+  accounting: merged
+  reason: 'Merged register row (successor EngineeringIncrement). FeatureIncrement was an empty subtype of EngineeringIncrement
+    whose scope and phases live in the increment charter. Its legacy usages migrated to EngineeringIncrement, its
+    definition and projection were deleted from the method kernel, and the runtime refuses the name with its register
+    disposition.'
+- identity: NeedsRequirementsIncrement
+  accounting: merged
+  reason: 'Merged register row (successor EngineeringIncrement). NeedsRequirementsIncrement was an empty subtype of
+    EngineeringIncrement that modeled workflow phases as an increment subclass; phases live in the increment charter
+    (applicablePhases). Its legacy usages migrated to EngineeringIncrement, its definition and projection were deleted
+    from the method kernel, and the runtime refuses the name with its register disposition.'
 admitted:
 - identity: AcceptanceCriterion
   semantic_kind: class
@@ -169,12 +162,12 @@ admitted:
   boundary: none
   home:
     form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     owner: requirement def AcceptanceCriterion
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
       declaration: requirement def AcceptanceCriterion
     sub_class_of: null
     disjoint_with: []
@@ -187,26 +180,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d2
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: AllocatableFunction
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: unregistered
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: action def AllocatableFunction
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: action def AllocatableFunction
-    sub_class_of: Function
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: ArchitectureDecisionRecord
   semantic_kind: class
   admission_class: definition
@@ -216,14 +189,14 @@ admitted:
   boundary: external-content
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: part def ArchitectureDecisionRecord
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    owner: item def ArchitectureDecisionRecord
     name: ontologyDefinition
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-      declaration: part def ArchitectureDecisionRecord
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+      declaration: item def ArchitectureDecisionRecord
     sub_class_of: null
     disjoint_with: []
   gates: []
@@ -237,8 +210,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: ArchitectureElementOntologyDefinition
     index: 0
   grounding:
@@ -255,6 +228,26 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d1
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
+- identity: ArchitectureLayerAnchor
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: metadata def ArchitectureLayerAnchor
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: metadata def ArchitectureLayerAnchor
+    sub_class_of: null
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
 - identity: AssuranceClaim
   semantic_kind: class
   admission_class: definition
@@ -264,8 +257,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: AssuranceClaimOntologyDefinition
     index: 0
   grounding:
@@ -309,26 +302,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#decision-7
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: ComputeNodeAllocationElement
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: method-admitted
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def ComputeNodeAllocationElement
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def ComputeNodeAllocationElement
-    sub_class_of: null
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: ConfiguredProduct
   semantic_kind: class
   admission_class: definition
@@ -420,12 +393,12 @@ admitted:
   boundary: none
   home:
     form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
     owner: requirement def EvidenceContract
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
       declaration: requirement def EvidenceContract
     sub_class_of: Requirement
     disjoint_with: []
@@ -445,14 +418,13 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: EvidenceStatusOntologyDefinition
     index: 0
   grounding:
     kernel_mapping:
-      external: ODE4HERA requirements-management library VVStatus (NRM A13+A14) via the DE4SDV method-context
-        adapter
+      external: ODE4HERA requirements-management library VVStatus (NRM A13+A14) via the DE4SDV method-context adapter
     sub_class_of: null
     disjoint_with: []
   gates:
@@ -487,8 +459,8 @@ admitted:
     - release-2026-10-11:docs/method-conformance/o4/owner-decisions-2026-10.md#2026-10-05-7
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#decision-7
   forward_obligations:
-  - a feature usage of a PLEML feature model is never typed by a ProductLineCharacteristic
-    specialization; the evaluator (S2) refuses one, and the feature models (S3) declare none
+  - a feature usage of a PLEML feature model is never typed by a ProductLineCharacteristic specialization; the evaluator
+    (S2) refuses one, and the feature models (S3) declare none
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: FeatureConfiguration
   semantic_kind: class
@@ -519,8 +491,8 @@ admitted:
     resolved_by:
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-1
   forward_obligations:
-  - exact-revision evidence that the privileged binding of the switch's ingestion (ADR 0022, step S6)
-    resolves the class to the pinned PLEML declaration, cited by the pull request that records it
+  - exact-revision evidence that the privileged binding of the switch's ingestion (ADR 0022, step S6) resolves the
+    class to the pinned PLEML declaration, cited by the pull request that records it
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: Function
   semantic_kind: class
@@ -531,8 +503,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: FunctionOntologyDefinition
     index: 0
   grounding:
@@ -558,13 +530,13 @@ admitted:
   boundary: none
   home:
     form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: part def IncrementBaselineDecision
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    owner: item def IncrementBaselineDecision
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-      declaration: part def IncrementBaselineDecision
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+      declaration: item def IncrementBaselineDecision
     sub_class_of: IncrementLifecycleDecision
     disjoint_with: []
   gates: []
@@ -599,12 +571,12 @@ admitted:
   home:
     form: owned-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml
-    owner: part def IncrementTraceObligations
+    owner: item def IncrementTraceObligations
     index: 0
   grounding:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml
-      declaration: part def IncrementTraceObligations
+      declaration: item def IncrementTraceObligations
     sub_class_of: null
     disjoint_with: []
   gates: []
@@ -618,8 +590,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: InterfaceOntologyDefinition
     index: 0
   grounding:
@@ -638,34 +610,34 @@ admitted:
   boundary: none
   home:
     form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
     owner: enum def LifecycleDisposition
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
       declaration: enum def LifecycleDisposition
     sub_class_of: null
     disjoint_with: []
   gates: []
   forward_obligations: []
-- identity: LogicalAllocationElement
+- identity: LogicalArchitecture
   semantic_kind: class
   admission_class: definition
   register:
     wave: null
-    accounting: unregistered
+    accounting: method-admitted
   boundary: none
   home:
     form: owned-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def LogicalAllocationElement
+    owner: metadata def LogicalArchitecture
     index: 0
   grounding:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def LogicalAllocationElement
-    sub_class_of: LogicalElement
+      declaration: metadata def LogicalArchitecture
+    sub_class_of: ArchitectureLayerAnchor
     disjoint_with: []
   gates: []
   forward_obligations: []
@@ -678,8 +650,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: LogicalElementOntologyDefinition
     index: 0
   grounding:
@@ -706,12 +678,12 @@ admitted:
   home:
     form: owned-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml
-    owner: part def MethodEvaluationScope
+    owner: item def MethodEvaluationScope
     index: 0
   grounding:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml
-      declaration: part def MethodEvaluationScope
+      declaration: item def MethodEvaluationScope
     sub_class_of: null
     disjoint_with: []
   gates:
@@ -723,26 +695,6 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d3
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-- identity: PhysicalAllocationElement
-  semantic_kind: class
-  admission_class: definition
-  register:
-    wave: null
-    accounting: unregistered
-  boundary: none
-  home:
-    form: owned-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def PhysicalAllocationElement
-    index: 0
-  grounding:
-    kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def PhysicalAllocationElement
-    sub_class_of: PhysicalElement
-    disjoint_with: []
-  gates: []
-  forward_obligations: []
 - identity: PhysicalElement
   semantic_kind: class
   admission_class: definition
@@ -752,8 +704,8 @@ admitted:
   boundary: native-grounding
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: PhysicalElementOntologyDefinition
     index: 0
   grounding:
@@ -770,6 +722,66 @@ admitted:
     - docs/architecture-decisions/0020-give-ontology-definitions-model-resident-kernel-homes.md#d1
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
+- identity: PhysicalEERealization
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: metadata def PhysicalEERealization
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: metadata def PhysicalEERealization
+    sub_class_of: PhysicalRealization
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
+- identity: PhysicalRealization
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: metadata def PhysicalRealization
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: metadata def PhysicalRealization
+    sub_class_of: ArchitectureLayerAnchor
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
+- identity: PhysicalSoftwareRealization
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: none
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+    owner: metadata def PhysicalSoftwareRealization
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
+      declaration: metadata def PhysicalSoftwareRealization
+    sub_class_of: PhysicalRealization
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
 - identity: ProductModelProjection
   semantic_kind: class
   admission_class: definition
@@ -820,12 +832,12 @@ admitted:
   home:
     form: owned-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def ControlledRegulatorySource
+    owner: item def ControlledRegulatorySource
     index: 0
   grounding:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def ControlledRegulatorySource
+      declaration: item def ControlledRegulatorySource
     sub_class_of: null
     disjoint_with: []
   gates: []
@@ -865,8 +877,8 @@ admitted:
     index: 0
   grounding:
     kernel_mapping:
-      external: Historical pre-Topic-5 universal-chain vocabulary retained for compatibility; not a successor
-        completion policy
+      external: Historical pre-Topic-5 universal-chain vocabulary retained for compatibility; not a successor completion
+        policy
     sub_class_of: null
     disjoint_with: []
   gates:
@@ -938,8 +950,8 @@ admitted:
     index: 0
   grounding:
     kernel_mapping:
-      external: Historical pre-Topic-5 string-endpoint record; successor source-reference witnesses require
-        identified owning references, not category strings
+      external: Historical pre-Topic-5 string-endpoint record; successor source-reference witnesses require identified
+        owning references, not category strings
     sub_class_of: null
     disjoint_with: []
   gates:
@@ -1001,12 +1013,12 @@ admitted:
   home:
     form: owned-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: part def ValidationPlanningScenario
+    owner: occurrence def ValidationPlanningScenario
     index: 0
   grounding:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-      declaration: part def ValidationPlanningScenario
+      declaration: occurrence def ValidationPlanningScenario
     sub_class_of: ValidationScenario
     disjoint_with: []
   gates: []
@@ -1026,7 +1038,7 @@ admitted:
     index: 0
   grounding:
     kernel_mapping:
-      native: Scenario parts with bounded validation outcomes (for example passBoundedValidation)
+      native: Scenario occurrences with bounded validation outcomes (for example passBoundedValidation)
     sub_class_of: null
     disjoint_with: []
   gates: []
@@ -1041,14 +1053,14 @@ admitted:
   boundary: external-content
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml
-    owner: part def DE4SDVEvidenceBaseline
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    owner: item def DE4SDVEvidenceBaseline
     name: ontologyDefinition
     index: 0
   grounding:
     kernel_mapping:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml
-      declaration: part def DE4SDVEvidenceBaseline
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+      declaration: item def DE4SDVEvidenceBaseline
     sub_class_of: null
     disjoint_with: []
   external_reference:
@@ -1064,14 +1076,14 @@ admitted:
   boundary: external-content
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: EvidenceArtifactOntologyDefinition
     index: 0
   grounding:
     kernel_mapping:
-      external: Evidence registers and retained-evidence items referenced by verification slices (for
-        example RetainedMiddlewareEvidence) and bench evidence YAML records
+      external: Evidence registers and retained-evidence items referenced by verification slices (for example RetainedMiddlewareEvidence)
+        and bench evidence YAML records
     sub_class_of: null
     disjoint_with: []
   external_reference:
@@ -1087,8 +1099,8 @@ admitted:
   boundary: external-content
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml
-    owner: package DE4SDV_OperationalContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml
+    owner: package DE4SDV_IncrementGovernance
     name: capturedInBaselineVocabularyRole
     about:
     - DE4SDVEvidenceBaseline
@@ -1110,8 +1122,8 @@ admitted:
   boundary: external-content
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: hasEvidenceVocabularyRole
     about:
     - EvidenceArtifactOntologyDefinition
@@ -1152,11 +1164,11 @@ admitted:
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-1
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-8
   forward_obligations:
-  - a reviewed derived realization over the configuration's owned ProductModelProjectionName and the
-    member product that types a usage by the generated part definition, before any runtime claim
-  - the realization binds the generated part definition through validated identity (the evaluation
-    receipt, or its metatype, declared name and generated product-model document), never by the
-    partDefinitionName string alone (ADR 0011; ADR 0022 decision 3)
+  - a reviewed derived realization over the configuration's owned ProductModelProjectionName and the member product
+    that types a usage by the generated part definition, before any runtime claim
+  - the realization binds the generated part definition through validated identity (the evaluation receipt, or its
+    metatype, declared name and generated product-model document), never by the partDefinitionName string alone
+    (ADR 0011; ADR 0022 decision 3)
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: configuredBy
   semantic_kind: relationship
@@ -1179,17 +1191,16 @@ admitted:
     semantic_strength: null
   gates: []
   forward_obligations:
-  - a reviewed derived realization over the configuration's owned ProductModelProjectionName and the
-    effective part usages of the configured product (its own usages and the inherited usages that it
-    does not redefine), before any check or runtime claim reads the relationship
-  - exactly one feature configuration configures a configured product; the realization reports none
-    or several as a refusal and never chooses one
-  - a specialization that adds System 2 instrumentation counts for the phase 9 of its increment, but it
-    never becomes a product-line member; the realization never infers membership from specializing a
-    member definition
-  - the realization binds the generated part definition through validated identity (the evaluation
-    receipt, or its metatype, declared name and generated product-model document), never by the
-    partDefinitionName string alone (ADR 0011; ADR 0022 decision 3)
+  - a reviewed derived realization over the configuration's owned ProductModelProjectionName and the effective part
+    usages of the configured product (its own usages and the inherited usages that it does not redefine), before
+    any check or runtime claim reads the relationship
+  - exactly one feature configuration configures a configured product; the realization reports none or several as
+    a refusal and never chooses one
+  - a specialization that adds System 2 instrumentation counts for the phase 9 of its increment, but it never becomes
+    a product-line member; the realization never infers membership from specializing a member definition
+  - the realization binds the generated part definition through validated identity (the evaluation receipt, or its
+    metatype, declared name and generated product-model document), never by the partDefinitionName string alone
+    (ADR 0011; ADR 0022 decision 3)
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: hasAcceptanceCriterion
   semantic_kind: relationship
@@ -1200,8 +1211,8 @@ admitted:
   boundary: none
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: hasAcceptanceCriterionVocabularyRole
     about:
     - AcceptanceCriterion
@@ -1229,8 +1240,8 @@ admitted:
   boundary: historical-redesign
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: hasEvidenceStatusVocabularyRole
     about:
     - EvidenceStatusOntologyDefinition
@@ -1302,8 +1313,8 @@ admitted:
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-1
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-8
   forward_obligations:
-  - a reviewed derived realization over the selected options and their correspondences to the governed
-    scope before any runtime claim
+  - a reviewed derived realization over the selected options and their correspondences to the governed scope before
+    any runtime claim
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: selectsVariant
   semantic_kind: relationship
@@ -1331,8 +1342,8 @@ admitted:
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-1
     - docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md#decision-8
   forward_obligations:
-  - a reviewed derived realization over the selected features, their feature bindings and the
-    derivation rules (ADR 0022 decision 4) before any runtime claim
+  - a reviewed derived realization over the selected features, their feature bindings and the derivation rules (ADR
+    0022 decision 4) before any runtime claim
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
 - identity: specifiesCommonCapability
   semantic_kind: relationship
@@ -1385,8 +1396,8 @@ admitted:
   boundary: none
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml
+    owner: package DE4SDV_AssuranceVocabulary
     name: supportedByEvidenceVocabularyRole
     about:
     - AssuranceClaimOntologyDefinition
@@ -1426,8 +1437,7 @@ admitted:
   gates: []
   forward_obligations:
   - exact-revision traversal evidence (exact-SHA privileged run) before any runtime-queryable claim
-  - native variant-membership witness (a feature usage in a variation's variant membership) before any
-    runtime claim
+  - native variant-membership witness (a feature usage in a variation's variant membership) before any runtime claim
 - identity: hasRelevantEvidenceContract
   semantic_kind: relationship
   admission_class: relationship-runtime
@@ -1437,8 +1447,8 @@ admitted:
   boundary: none
   home:
     form: vocabulary-role
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: hasRelevantEvidenceContractVocabularyRole
     about:
     - EvidenceContract
@@ -1459,7 +1469,7 @@ admitted:
   range_discriminator:
     kind: type-lineage
     lineage:
-      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
       declaration: requirement def EvidenceContract
     closure:
     - file: textual-notation-of-model/packages/features/aebs/aebs_bicycle_verification.sysml
@@ -1493,8 +1503,8 @@ admitted:
   boundary: none
   home:
     form: named-doc
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml
-    owner: package DE4SDV_MethodContext
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml
+    owner: package DE4SDV_RequirementsKernel
     name: specifiesFunctionOntologyDefinition
     index: 0
   relation:
@@ -1527,15 +1537,11 @@ admitted:
     accounting: retained
   boundary: none
   home:
-    form: vocabulary-role
+    form: named-doc
     file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
     owner: package DE4SDV_TraceVocabulary
-    name: allocatedToVocabularyRole
-    about:
-    - RequirementFunctionAssignment
-    - FunctionLogicalAssignment
-    - LogicalPhysicalAssignment
-    about_imports: {}
+    name: allocatedToOntologyDefinition
+    index: 0
   successor:
     records:
     - requirementAllocation
@@ -1640,8 +1646,8 @@ admitted:
   boundary: none
   home:
     form: retirement-record
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: package DE4SDV_TraceVocabulary
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml
+    owner: package DE4SDV_TraceContractData
     name: oldRegulatoryName
   relation:
     domain: Requirement
@@ -1673,8 +1679,8 @@ admitted:
   boundary: none
   home:
     form: retirement-record
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: package DE4SDV_TraceVocabulary
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml
+    owner: package DE4SDV_TraceContractData
     name: oldDeployment
   relation:
     domain: LogicalElement
@@ -1682,7 +1688,7 @@ admitted:
     semantic_strength: null
   retired:
     successor: allocatedTo
-    successor_carrier: LogicalPhysicalAssignment
+    successor_record: physicalAllocation
     direction: forward
   gates:
   - gate: decision-1
@@ -1703,8 +1709,8 @@ admitted:
   boundary: none
   home:
     form: retirement-record
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: package DE4SDV_TraceVocabulary
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml
+    owner: package DE4SDV_TraceContractData
     name: oldRealization
   relation:
     domain: Requirement
@@ -1712,7 +1718,7 @@ admitted:
     semantic_strength: allocation
   retired:
     successor: allocatedTo
-    successor_carrier: RequirementFunctionAssignment
+    successor_record: requirementAllocation
     direction: forward
   gates:
   - gate: decision-1
@@ -1733,8 +1739,8 @@ admitted:
   boundary: none
   home:
     form: retirement-record
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: package DE4SDV_TraceVocabulary
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml
+    owner: package DE4SDV_TraceContractData
     name: oldValidationForward
   relation:
     domain: Need
@@ -1763,8 +1769,8 @@ admitted:
   boundary: none
   home:
     form: retirement-record
-    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml
-    owner: package DE4SDV_TraceVocabulary
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml
+    owner: package DE4SDV_TraceContractData
     name: oldValidationInverse
   relation:
     domain: ValidationScenario
