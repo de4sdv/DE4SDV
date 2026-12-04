@@ -329,7 +329,8 @@ ADR_0027 = "0027-bind-varying-elements-in-the-feature-models.md"
 # What rule 5 states in both homes, in words the two share once whitespace and comment stars are flattened.
 RULE_5_SHARED = (
     "By the owner's decision of 2026-11-14 (rule-5 option A)",
-    "the shared assets are one superset: an element is in every member product unless one link",
+    "the shared assets are one superset.",
+    "An element is in every member product unless one link",
     "The element carries nothing",
     "FeatureBinding",
     "Bind the system of interest once; its requirements follow it.",
@@ -545,10 +546,10 @@ STEP_2 = "action def SpecifyOperationalContext :> IncrementStep"
 PHASE_2_ODD_SHARED = (
     "Phase 2 may also publish operational states when an increment specifies an operating envelope such as an "
     "operational design domain (ODD).",
-    "When an increment defines solution-independent operational states or operating-envelope transitions (such as "
-    "operation within the intended envelope, boundary exit and assistance unavailable), it may add an "
-    "OperationalStateViewpoint table in phase 2 alongside the context and story views; internal system modes and "
-    "fail-closed monitor state machines belong to SystemStateViewpoint in phase 6.",
+    "An increment may define solution-independent operational states or operating-envelope transitions, such as "
+    "operation within the intended envelope, boundary exit, and assistance unavailable.",
+    "In that case, phase 2 may add an OperationalStateViewpoint table alongside the context and story views.",
+    "Internal system modes and fail-closed monitor state machines belong to SystemStateViewpoint in phase 6.",
     "The existing phase 2 checks do not evaluate operational-state completeness or ODD attribute coverage; review "
     "judges applicability and adequacy.",
     "Increments that define no operational states keep the two phase 2 views unchanged.",

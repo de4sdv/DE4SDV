@@ -20,9 +20,9 @@ package SAF_Viewpoints {
 
   abstract concern def ArchitectureManagementDomainConcern {
     doc /*
-     * A concern of the SAF Architecture Management Domain: content that spans
-     * the architecture, such as terms, applicable standards, the assurance
-     * argument and the traceability between the architecture's artifacts.
+     * A concern of the SAF Architecture Management Domain. It covers content
+     * spanning the architecture, such as terms, applicable standards, the
+     * assurance argument, and traceability between architecture artifacts.
      */
   }
 
@@ -32,10 +32,10 @@ package SAF_Viewpoints {
 
   abstract concern def OperationalDomainConcern {
     doc /*
-     * A concern of the SAF Operational Domain: the concept phase, that is the
-     * mission, the stakeholders and their needs, and the operational context,
-     * capabilities, stories and processes of the organization or operational
-     * entity, before a system solution is chosen.
+     * A concern of the SAF Operational Domain covering the concept phase before
+     * a system solution is chosen. It addresses mission, stakeholders and their
+     * needs, and the operational context, capabilities, stories, and processes
+     * of the organization or operational entity.
      */
   }
 
@@ -45,11 +45,12 @@ package SAF_Viewpoints {
 
   abstract concern def ConceptualDomainConcern {
     doc /*
-     * A concern of the SAF Conceptual Domain: the functional and logical
-     * architecture of the system, that is its behavior at the system boundary,
-     * its functions, logical elements, exchanges, interfaces and requirements,
-     * and its security analysis. A question about a concrete platform, product
-     * or component that realizes the system is a Physical Domain concern.
+     * A concern of the SAF Conceptual Domain covering the functional and
+     * logical architecture of the system. It addresses system-boundary
+     * behavior, functions, logical elements, exchanges, interfaces,
+     * requirements, and security analysis. A question about a concrete
+     * platform, product or component that realizes the system is a Physical
+     * Domain concern.
      */
   }
 
@@ -59,10 +60,11 @@ package SAF_Viewpoints {
 
   abstract concern def PhysicalDomainConcern {
     doc /*
-     * A concern of the SAF Physical Domain: the design definition of the
-     * system, that is its physical and software elements, including reused and
-     * off-the-shelf products and platforms, their physical interfaces and
-     * exchanges, and the mapping of functional and logical elements to them.
+     * A concern of the SAF Physical Domain covering the design definition of
+     * the system. It addresses physical and software elements, including reused
+     * and off-the-shelf products and platforms. It also covers their physical
+     * interfaces, exchanges, and the mapping of functional and logical elements
+     * to them.
      */
   }
 
