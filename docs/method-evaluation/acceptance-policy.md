@@ -13,9 +13,10 @@ applies_to: acceptance obligations of deterministic method-conformance
             contracts (attestation_policy_ref references)
 ```
 
-An evaluation that references a policy identity it cannot resolve to this
-definition (unknown id, unparseable definition, version mismatch) is a
-**contract validation ERROR** (`INVALID_CONTRACT`) — never INDETERMINATE.
+If an evaluation references a policy identity that cannot resolve to this
+definition, that is a **contract validation ERROR** (`INVALID_CONTRACT`), never
+INDETERMINATE. Unresolvable cases include an unknown id, an unparseable
+definition, or a version mismatch.
 
 ## Authority
 
@@ -42,10 +43,14 @@ supersedes: [ decision_id, ... ]          (optional)
 reason: short rationale
 ```
 
-A record whose `outcome` is neither `accepted` nor `rejected`, that lacks
-`decider`/`decision_date`, or that references an unknown campaign scope does
-not count as a decision (it is an invalid record — obligation-level
-`BINDING_MISMATCH` diagnostic, not acceptance).
+A record does not count as a decision if any of these holds:
+
+- its `outcome` is neither `accepted` nor `rejected`;
+- it lacks `decider` or `decision_date`; or
+- it references an unknown campaign scope.
+
+Such a record is invalid. It produces an obligation-level `BINDING_MISMATCH`
+diagnostic, not acceptance.
 
 ## Evidence binding
 
@@ -62,8 +67,8 @@ it (`EVIDENCE_SCOPE_MISMATCH` diagnostic on the matching attempt).
 - Each profile's acceptance obligation is satisfied only by a covering
   `accepted` decision; profiles outside every decision's enumeration have no
   acceptance.
-- A `rejected` decision covering a profile means the acceptance obligation
-  for that profile FAILs with the decision as retained reason — it is a
+- If a `rejected` decision covers a profile, that profile's acceptance
+  obligation FAILs with the decision as retained reason. A rejection is a
   decision, not an absence.
 
 ### Registry completeness (independent of profile completeness)
@@ -75,15 +80,15 @@ Two distinct completeness questions must not be conflated:
    tested-scope manifest.
 2. **Registry completeness** — does the evaluated decision registry contain
    every decision that exists? The evaluator cannot prove a negative about
-   the world; a decision may exist outside the scanned registry location
-   (uncommitted, misfiled, forgotten).
+   the world. A decision may exist outside the scanned registry location
+   (uncommitted, misfiled, or forgotten).
 
 The registry is the machine-declared location bound by this policy (the
 pinned registry path/pattern below, evaluated against the candidate
-revision). Registry completeness is an **evaluation precondition**: the
-evaluation asserts, per profile-acceptance obligation, that the registry was
-scanned completely and successfully — bounded listing, readable records,
-schema-valid entries, no traversal truncation.
+revision). Registry completeness is an **evaluation precondition**. Per
+profile-acceptance obligation, the evaluation asserts that the registry was
+scanned completely and successfully. A complete scan requires a bounded
+listing, readable records, schema-valid entries, and no traversal truncation.
 
 | Registry scan condition | Consequence for obligation 11 |
 |---|---|
@@ -93,9 +98,9 @@ schema-valid entries, no traversal truncation.
 | Registry resolvable and completely scanned, profile uncovered | `ASSESSED`/`COMPLETE`/`FAIL` (`ACCEPTANCE_AUTHORITY_MISSING`) |
 
 A FAIL for an uncovered profile is therefore sound **only under a proven
-complete registry scan** — the closed profile universe answers "which
-profiles need decisions"; the proven-complete registry scan answers "no
-decision for them exists in the record".
+complete registry scan**. The closed profile universe answers "which profiles
+need decisions". The proven-complete registry scan answers "no decision for
+them exists in the record".
 
 ### Registry binding (machine-declared)
 
@@ -111,11 +116,11 @@ scan_completeness_assertion: bounded recursive listing of registry_path with
 
 - Two or more valid decisions covering the same profile with conflicting
   `outcome` values are **unresolved** unless one explicitly `supersedes` the
-  other(s): unresolved conflict ⇒ the profile's acceptance obligation is
-  `ASSESSED`/`INDETERMINATE`/null with `ACCEPTANCE_AUTHORITY_MISSING` plus a
-  `diagnostics` entry naming the conflicting decision ids (MC-20: no
-  timestamp-based winner). `INDETERMINATE` here is the evaluation state —
-  the conflict is a real, completed observation that prevents a verdict.
+  other(s). For an unresolved conflict, the profile's acceptance obligation is
+  `ASSESSED`/`INDETERMINATE`/null with `ACCEPTANCE_AUTHORITY_MISSING`. It also
+  carries a `diagnostics` entry naming the conflicting decision ids (MC-20: no
+  timestamp-based winner). `INDETERMINATE` here is the evaluation state — the
+  conflict is a real, completed observation that prevents a verdict.
 - A valid `supersedes` edge resolves the conflict in favor of the superseding
   decision.
 - Supersession cycles (A supersedes B, B supersedes A) are a policy-integrity

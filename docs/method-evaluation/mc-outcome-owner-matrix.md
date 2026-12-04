@@ -71,14 +71,14 @@ identified in [pilot-scope.md](pilot-scope.md).
 
 ## A-exit annotations (specification, not implementation)
 
-- Every case above has a defined outcome and a single owning package;
-  A's exit gate ("all MC cases have defined outcomes/owners; pilot scope
-  and acceptance authority identified") is satisfied by this document plus
-  [pilot-scope.md](pilot-scope.md) and the [result-algebra](result-algebra.md)
-  spelling fixed below.
+- Every case above has a defined outcome and a single owning package. This
+  document, [pilot-scope.md](pilot-scope.md), and the
+  [result-algebra](result-algebra.md) spelling satisfy A's exit gate ("all MC
+  cases have defined outcomes/owners; pilot scope and acceptance authority
+  identified").
 - A approves this specification; B/C/D implement their assigned cases;
   no case is demanded of A at its exit.
-- Any conflict between this matrix and the frozen baseline is resolved in
-  favor of the frozen baseline; changes require a separate reviewed
-  amendment (unified plan §13).
+- Any conflict between this matrix and the frozen baseline resolves in favor
+  of the frozen baseline. Changes require a separate reviewed amendment
+  (unified plan §13).
 

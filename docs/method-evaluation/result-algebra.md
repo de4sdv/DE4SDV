@@ -65,12 +65,13 @@ EXPLICIT_DISPOSITION      a reviewed model-resident or policy disposition declar
 
 ## State/reason compatibility table (normative)
 
-`reason_codes` is a non-empty array exactly when the row requires it below; it
-carries at least one code from the Reason column and may carry additional
-**diagnostic codes** from the same finite vocabulary, provided each is legal
-for that state (diagnostic rules below). An empty `reason_codes` array is legal
-only where the table shows `[]`. Diagnostic detail beyond the finite vocabulary
-belongs in a separate `diagnostics` field, never in `reason_codes`.
+`reason_codes` is a non-empty array exactly when the row requires it below.
+In that case, it carries at least one code from the Reason column. It may also
+carry additional **diagnostic codes** from the same finite vocabulary, provided
+each is legal for that state (diagnostic rules below). An empty `reason_codes`
+array is legal only where the table shows `[]`. Diagnostic detail beyond the
+finite vocabulary belongs in a separate `diagnostics` field, never in
+`reason_codes`.
 
 | assessment_coverage | evaluation_state | conformance_verdict | reason_codes (required content) | Additional diagnostic codes permitted |
 |---|---|---|---|---|
@@ -90,13 +91,14 @@ decision exists for the retained 009D campaign) resolves as follows:
 
 - **COMPLETE / FAIL** with `ACCEPTANCE_AUTHORITY_MISSING` when the evaluation
   could establish everything the obligation requires EXCEPT the attributable
-  decision — execution records, tested scope, and acceptance records all
-  available and complete; the missing element is precisely the authorized
-  decision. The obligation is answered: it is not satisfied.
+  decision. This applies when execution records, tested scope, and acceptance
+  records are all available and complete. In that case, the missing element is
+  precisely the authorized decision. The obligation is answered: it is not
+  satisfied.
 - **INDETERMINATE / null** with `ACCEPTANCE_AUTHORITY_MISSING` (plus
   `INPUT_UNAVAILABLE` as a permitted diagnostic) when the evaluation cannot
-  establish the evidence basis itself — required execution or acceptance
-  records unavailable, incomplete, or out of export closure.
+  establish the evidence basis itself. This applies when required execution or
+  acceptance records are unavailable, incomplete, or out of export closure.
 
 The discriminator is **evidence availability**, not severity: authorization
 absent + evidence present = FAIL; authorization unprovable + evidence
@@ -116,8 +118,8 @@ special-cased Python.
 
 The State/reason compatibility table above is the **single normative source**
 for legal reason combinations. Where any earlier rule text or example appears
-to restrict reasons differently, the table governs; contradictory
-restatements elsewhere in the repository are superseded by this table.
+to restrict reasons differently, the table governs. This table supersedes
+contradictory restatements elsewhere in the repository.
 5. `COMPLETE` + `FAIL` is a valid, expected outcome (completed evaluation,
    violated obligation); reasons carry the violated-condition class.
 6. `NOT_APPLICABLE` requires a retained reason (explicit supported
@@ -126,11 +128,12 @@ restatements elsewhere in the repository are superseded by this table.
    evaluation (`ASSESSED`/`ERROR`), never disguised as "no contract".
 8. Result-schema validation rejects illegal field combinations BEFORE
    serialization; no client invents interpretation rules.
-9. **Obligation prerequisites are not applicability.** A failed or unresolved
-   prerequisite obligation leaves each dependent required obligation
-   `UNASSESSED`/null/null with reason `NOT_ATTEMPTED` and a `diagnostics`
-   entry naming the failed prerequisite — never `NOT_APPLICABLE` and never a
-   silent skip. Dependent children stay individually listed; aggregate
+9. **Obligation prerequisites are not applicability.** If a prerequisite
+   obligation fails or is unresolved, each dependent required obligation
+   becomes `UNASSESSED`/null/null with reason `NOT_ATTEMPTED`. Each dependent
+   obligation is never `NOT_APPLICABLE` and never silently skipped. Each
+   dependent obligation also carries a `diagnostics` entry naming the failed
+   prerequisite. Dependent children stay individually listed. Aggregate
    coverage is `UNASSESSED` while any required child is unassessed, and known
    child failures remain visible. Only a supported explicit applicability
    expression (typed condition over pinned model/configuration data) can make
@@ -139,9 +142,9 @@ restatements elsewhere in the repository are superseded by this table.
 ## Aggregation (unchanged from frozen baseline)
 
 - Return every required unit with its individual fields plus explicit
-  assessed/unassessed ID lists and counts; contract inventories list phases
-  with no executable contract (`CONTRACT_UNAVAILABLE`), which never disappear
-  from method-level coverage.
+  assessed/unassessed ID lists and counts. Contract inventories list phases
+  with no executable contract (`CONTRACT_UNAVAILABLE`). Those phases never
+  disappear from method-level coverage.
 - Aggregate `assessment_coverage = ASSESSED` only when every required unit was
   attempted; otherwise `UNASSESSED` (partial assessment shown by lists/counts
   and completed individual results).
@@ -150,12 +153,12 @@ restatements elsewhere in the repository are superseded by this table.
 - All required units attempted => aggregate `evaluation_state` precedence:
   `ERROR` (any required child errored) > `INDETERMINATE` (any required child
   indeterminate) > `COMPLETE`.
-- Verdict for a COMPLETE aggregate: `FAIL` if any required child fails;
-  `NOT_APPLICABLE` if all required children are explicitly not applicable;
-  otherwise `PASS` when every required child passes or is explicitly not
-  applicable.
-- An empty assessment inventory is `UNASSESSED`/null/null, not a vacuous pass;
-  this differs from a valid obligation whose subject population is empty under
+- Verdict for a COMPLETE aggregate: `FAIL` if any required child fails, and
+  `NOT_APPLICABLE` if all required children are explicitly not applicable.
+  Otherwise, the verdict is `PASS` when every required child passes or is
+  explicitly not applicable.
+- An empty assessment inventory is `UNASSESSED`/null/null, not a vacuous pass.
+  This differs from a valid obligation whose subject population is empty under
   its explicit population policy.
 - Known child failures stay visible in every summary state.
 
@@ -165,8 +168,8 @@ restatements elsewhere in the repository are superseded by this table.
 - Task-entry: READY when that task's prerequisites are established
   (corrective work may be READY while conformance is failing).
 - Scoped phase-exit: READY only when all required obligations for the exit
-  target are COMPLETE `PASS` or explicitly permitted `NOT_APPLICABLE` and
-  blocking prerequisites are satisfied; otherwise BLOCKED.
+  target are COMPLETE `PASS` or explicitly permitted `NOT_APPLICABLE`, and
+  blocking prerequisites are satisfied. Otherwise, readiness is BLOCKED.
 - PR-merge readiness: produced only by the delivery projection (Package D);
   a model query cannot grant it.
 - Stale inputs are blocking reasons (`STALE_INPUT`), not a third readiness
@@ -189,8 +192,8 @@ attestation_policy_ref   required when acceptance/approval is part of the obliga
 claim_boundary           exact claim supported when this obligation passes
 ```
 
-Status conditions bind to specific vocabulary + target property; V1 uses
-explicit allowed-value membership with rejection of unknown values at contract
-validation; no global ordering; no example literals hard-coded into
-vocabularies that do not contain them. Predicate implementations must not hide
-phase rules or branch on phase numbers (MC-33).
+Status conditions bind to a specific vocabulary and target property. V1 uses
+explicit allowed-value membership and rejects unknown values at contract
+validation. There is no global ordering, and no example literals are
+hard-coded into vocabularies that do not contain them. Predicate
+implementations must not hide phase rules or branch on phase numbers (MC-33).

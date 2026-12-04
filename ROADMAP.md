@@ -6,9 +6,9 @@ duplicate a ticket list.
 
 - **Live execution status** (active tasks, pull-request triage, open questions)
   lives in GitHub pull requests, issues, milestones, and the project board.
-- **Authoritative engineering state** (increment charters, Phases 0–11
-  readiness, open technical `GAP-*` records, and Phase 11 baseline dispositions)
-  lives in the SysML v2 model and revision-bound Semantic API.
+- **Authoritative engineering state** lives in the SysML v2 model and
+  revision-bound Semantic API. It covers increment charters, Phases 0–11
+  readiness, open technical `GAP-*` records, and Phase 11 baseline dispositions.
 - **Durable architecture and governance decisions** live in ADRs and
   [GOVERNANCE](GOVERNANCE.md#9-recording-decisions).
 - **Authorized release and acceptance decisions** live under
@@ -25,8 +25,8 @@ DE4SDV has not yet published a versioned release. The next release milestone is
 `v0.1.0 — first reviewable engineering baseline`.
 
 Since 2026-10-11, fifteen production releases have deployed an exact `main`
-commit to the public SysML v2 API, viewer, and Ask viewer (most recently
-`65061b20` on 2026-11-25). The
+commit to the public SysML v2 API, viewer, and Ask viewer. The most recent
+release deployed `65061b20` on 2026-11-25. The
 [baseline register](configuration-management/baseline-register.md#production-releases)
 records each one and is verified by `scripts/sync_baseline_register.py`. A
 production release has no semantic-version tag, so it is not a versioned release
@@ -36,24 +36,24 @@ production release has no semantic-version tag, so it is not a versioned release
 
 ### 1. Trustworthy change control
 
-A contributor can identify and claim work, submit a focused pull request,
-obtain the appropriate independent review, and find the resulting decision in
-the public project record. Administrator review bypasses are exceptional and
-recorded rather than treated as the default workflow
+A contributor can identify and claim work, submit a focused pull request, and
+obtain the appropriate independent review. The contributor can find the
+resulting decision in the public project record. Administrator review bypasses
+are exceptional and recorded rather than treated as the default workflow
 ([GOVERNANCE](GOVERNANCE.md#8-pull-request-review-and-merge-process)).
 
 ### 2. Coherent multi-increment SDV product-line thread
 
 Governed product-line members (`ADR 0014`, `ADR 0023`, `ADR 0026`) are
-traversable from operational context through needs, requirements, conceptual
-architecture, PLEML configuration (`ADR 0022`, `ADR 0027`), physical/software
-realization, verification, and bounded evidence without overclaiming
-compliance.
+traversable from operational context through needs, requirements, and
+conceptual architecture. The thread continues through PLEML configuration
+(`ADR 0022`, `ADR 0027`), physical/software realization, verification, and
+bounded evidence without overclaiming compliance.
 
 ### 3. Reproducible public baseline
 
 A clean checkout can run every public project-owned check. Licensed validation
-is separately bound to the exact reviewed commit, production deployments are
+is separately bound to the exact reviewed commit. Production deployments are
 recorded automatically in the baseline register, and published viewer/API
 outputs identify their source revision (`ADR 0012`, `ADR 0016`).
 
@@ -76,7 +76,7 @@ model and `Method Check` runs.
 | `INC-DRIVING-001` | System 1 + System 2 | Outcome 2 | Closed-loop driving with AutoE2E; Phases 0–11 baselined (`BL-DRIVING-001-P11`); open gaps carried explicitly (`GAP-DRIVING-001`, `GAP-DRIVING-003`, `GAP-DRIVING-006`, `GAP-DRIVING-007`, `GAP-DRIVING-009`–`GAP-DRIVING-013`) | Consumes `INC-MW-011` S-CORE execution path; future software-to-node assignment depends on `INC-EE-001` compute nodes | Close deferred bench follow-ups or hold for next wave |
 | `INC-DRIVING-002` | System 1 + System 2 | Outcome 2 | Driver assistance with VisionPilot; Phases 0–11 baselined (`BL-DRIVING-002-P11`); open gap `GAP-DRIVING-014` | Shares S-CORE visualization recorder seam with `INC-DRIVING-001` and `INC-MW-011` | Target-runtime verification in follow-up slice |
 | `INC-EE-001` | System 1 | Outcome 2 | Vehicle E/E topology and compute nodes; Phases 0–8 merged (`#581`) and Phase 8 compute-node placement / software-to-node assignment checks merged (`#584`) | Supplies canonical `ComputeNode` declarations inside `#PhysicalEERealization` referenced by software-to-node assignments in other increments | Phases 9–11 (variability, V&V, baseline) |
-| `INC-HMI-001` | System 1 + System 2 | Outcome 2 | Common HMI display across all governed members (`ADR 0026`); Phases 0–10a and slice 10b scene-drawing core, scene contract, AAOS IVI wrapper, and HAR customization merged (`#580`, `#582`, `#583`, `#585`); open gaps `GAP-HMI-001`–`GAP-HMI-003`, `GAP-HMI-005`, `GAP-HMI-006` | Depends on `INC-MW-011` IVI transport and `INC-EE-001` compute-node placement for future hardware assignment | Phase 10b target runtime and Phase 11 baseline |
+| `INC-HMI-001` | System 1 + System 2 | Outcome 2 | Common HMI display across all governed members (`ADR 0026`). Phases 0–10a and slice 10b scene-drawing core, scene contract, AAOS IVI wrapper, and HAR customization merged (`#580`, `#582`, `#583`, `#585`). Open gaps: `GAP-HMI-001`–`GAP-HMI-003`, `GAP-HMI-005`, `GAP-HMI-006`. | Depends on `INC-MW-011` IVI transport and `INC-EE-001` compute-node placement for future hardware assignment | Phase 10b target runtime and Phase 11 baseline |
 
 ## Program risk register
 

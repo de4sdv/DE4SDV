@@ -1,9 +1,9 @@
 # Method Conformance — deterministic engine specification (Packages A–D)
 
 This directory holds the governing specification for the deterministic
-method-conformance subsystem: the frozen planning baseline, the normative
-result-algebra spelling, the extracted MC acceptance matrix, and the declared
-Phase-10 pilot.
+method-conformance subsystem. It contains the frozen planning baseline, the
+normative result-algebra spelling, the extracted MC acceptance matrix, and the
+declared Phase-10 pilot.
 
 ## Status — 2026-10-05
 
@@ -37,17 +37,25 @@ tag. The data the runtime reads, including the frozen records and the
 identity register, is in
 [`de4sdv/semantic/contract-data/`](../../de4sdv/semantic/contract-data/README.md).
 
-Ownership: A approves this specification (this branch); B implements the
-minimum normative API slice for B-owned cases and encodes the pilot obligation
-table (`pilot-scope.md`) verbatim; C the evaluator and discovery; D snapshots
-and delivery. Method owner: Orkun Yilmaz; independent V&V per package.
+Ownership by package:
+
+- A approves this specification (this branch).
+- B implements the minimum normative API slice for B-owned cases and encodes
+  the pilot obligation table (`pilot-scope.md`) verbatim.
+- C covers the evaluator and discovery.
+- D covers snapshots and delivery.
+
+Method owner: Orkun Yilmaz; independent V&V per package.
 Implementation files proposed by later packages:
 `de4sdv/method_conformance/` (`method_contract.py`, `method_evaluator.py`),
 tests under `tests/test_method_contract_binding.py`,
 `tests/test_method_conformance.py`, `tests/test_method_snapshot.py`,
 `tests/test_method_delivery_gate.py`.
 
-Review-amendment record: the independent R0 review (findings R1–R4) was
-addressed on this branch — completed reason vocabulary with state/reason
-compatibility table, instantiated pilot contract, candidate-revision rebinding
-rule, and hardened integrity tests with verified mutation probes.
+Review-amendment record: this branch addressed findings R1–R4 of the
+independent R0 review. The amendments cover:
+
+- the completed reason vocabulary with the state/reason compatibility table;
+- the instantiated pilot contract;
+- the candidate-revision rebinding rule; and
+- hardened integrity tests with verified mutation probes.

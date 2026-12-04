@@ -1,10 +1,10 @@
 # Frozen records
 
 The model-built kernel contract still serves 13 identities from six
-historical records: the Semantic Projection and API Representation Profile
-records v1, v1.1 and v1.2 in [`frozen-records/`](frozen-records/). They were
-generated from the authored ontology, which no longer exists, so they can
-never be regenerated.
+historical records in [`frozen-records/`](frozen-records/). These are the
+Semantic Projection and API Representation Profile records v1, v1.1, and v1.2.
+They were generated from the authored ontology, which no longer exists, so they
+can never be regenerated.
 They are frozen: pinned by digest and never edited. Their revision bindings
 are checked at their own historical revisions, never against the live tree.
 
@@ -19,12 +19,17 @@ tag.
 
 [frozen-records.json](frozen-records.json) (`de4sdv.frozen-records/v2`) has no
 `binding` block and no top-level `source_revision`, so it is not
-revision-bound evidence itself. It records the decision, `frozen_at_revision`
-(the `main` commit the freeze was taken from), `historical_directory` (where
-the records were at that commit; their own `extends` blocks still name those
-paths), `directories`, and one record per file: `path`, `sha256`, `kind`,
-`binding_source_revision` and `live_consumer`. Every digest refers to bytes
-already on `main`, so the manifest is squash-safe.
+revision-bound evidence itself. It records:
+
+- the decision;
+- `frozen_at_revision`, the `main` commit the freeze was taken from;
+- `historical_directory`, where the records were at that commit (their own
+  `extends` blocks still name those paths);
+- `directories`; and
+- one record per file: `path`, `sha256`, `kind`, `binding_source_revision`,
+  and `live_consumer`.
+
+Every digest refers to bytes already on `main`, so the manifest is squash-safe.
 
 ## Gate
 
@@ -39,11 +44,11 @@ The frozen lane of `scripts/verify_generated_chain.py`, which
    a file fails, with or without a manifest edit.
 3. Each file's bytes match its recorded `sha256`. Editing or regenerating a
    frozen record fails.
-4. For a record with a `binding` block: `source_revision` exists and is an
-   ancestor of `HEAD`, and every `bound_inputs` entry exists at that revision
-   (`git show <rev>:<path>`) with the recorded digest. The working-tree bytes
-   of the inputs are not consulted, so a bound input may be edited or deleted
-   at `HEAD` without breaking the record.
+4. If a record has a `binding` block, `source_revision` must exist and be an
+   ancestor of `HEAD`. In that case, every `bound_inputs` entry must exist at
+   that revision (`git show <rev>:<path>`) with the recorded digest. The check
+   ignores working-tree bytes of the inputs. A bound input may therefore be
+   edited or deleted at `HEAD` without breaking the record.
 5. `extends` blocks reference frozen records only, at their frozen digests.
 
 Live projection/profile freshness is a separate check: each generator's check
