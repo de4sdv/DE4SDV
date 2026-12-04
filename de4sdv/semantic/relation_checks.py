@@ -896,8 +896,9 @@ def unrecognized_physical_anchor_roots(
 ) -> list[tuple[str, str]]:
     """``(root_id, detail)`` for every ``PartDefinition`` or ``PartUsage`` directly annotated with
     abstract ``PhysicalRealization`` or a slice-declared specialization of ``PhysicalRealization``
-    outside ``PhysicalEERealization`` and ``PhysicalSoftwareRealization``. Such roots fail closed
-    instead of being silently left without a layer."""
+    outside ``PhysicalEERealization`` and ``PhysicalSoftwareRealization``. An unreferenced root
+    leaves other checks unchanged; ``architectureAllocationValid`` reports it once an allocation
+    names a part beneath it."""
 
     def build() -> tuple[tuple[str, str], ...]:
         phys_lin = _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
