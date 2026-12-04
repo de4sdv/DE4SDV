@@ -1,9 +1,9 @@
 # Model-authority runtime
 
 Status: **draft.** This record describes the runtime that serves the
-model-built kernel contract: Wave B and the Wave C closure decisions
-(2026-10-07/08), and the retirement of the model-authority bundle, closure
-and activation ceremony (owner decision 2026-10-11). It claims no
+model-built kernel contract. It reflects Wave B and the Wave C closure
+decisions (2026-10-07/08), and the retirement of the model-authority bundle,
+closure, and activation ceremony (owner decision 2026-10-11). It claims no
 compliance or certification. Deployment, release and rollback are in
 [`deployment/README.md`](../../deployment/README.md).
 
@@ -13,7 +13,7 @@ Under the O3 authority only 13 identities came from projection artifacts;
 every other identity came from the authored ontology YAML. Wave B cut the
 runtime over to one bundle that binds every model projection layer and made
 the remaining authored-YAML use an explicit residual. Wave C2 removed that
-residual and the YAML itself: the model-built kernel contract is the only
+residual and the YAML itself. The model-built kernel contract is now the only
 semantic authority, and nothing at runtime reads an authored ontology.
 
 ## Model-built kernel contract
@@ -31,9 +31,9 @@ built by `de4sdv/semantic/model_contract.py`) assembles the contract from:
   and their profiles), which never change;
 - the trace-vocabulary contract (`trace-vocabulary-contract.json`, written
   by `scripts/generate_trace_vocabulary_contract.py` from
-  `de4sdv_trace_vocabulary.sysml`); the runtime reads it with
+  `de4sdv_trace_vocabulary.sysml`). The runtime reads it with
   `model_contract.load_trace_contract`, checks its class pins against the
-  layers and never parses the model;
+  layers, and never parses the model;
 - the kernel-internal declarations manifest
   ([kernel-internal-declarations.yaml](../../de4sdv/semantic/contract-data/kernel-internal-declarations.yaml),
   owner decision D3), the governed-directory accounting.
@@ -60,8 +60,8 @@ as `semantic_authority`; old authored-ontology bindings remain refused.
 
 The contract also carries:
 
-- `refused`: every identity answered only with its disposition — the
-  registered non-retained rows (`IncrementTraceabilityShell` MERGE,
+- `refused`: every identity answered only with its disposition. This includes
+  the registered non-retained rows (`IncrementTraceabilityShell` MERGE,
   `derivesNeedFromConcern` REMOVE, owner decision D5, refused with the
   register disposition) and the retired names (D4, below). A refused
   identity raises `RetiredIdentityError` with `<name>: <disposition>`;
@@ -78,36 +78,36 @@ proven before the deletion and is committed as evidence:
 served contract differs from the authored one in exactly seven identities:
 the two refused exceptions and the five retired names. The 54
 kernel-vocabulary contract fields held by the admission manifest
-(domain/range/strength, mechanics, kernel mapping kind, ontology relations),
-which the model does not carry structurally, are recorded there with their
+(domain/range/strength, mechanics, kernel mapping kind, ontology relations)
+are not carried structurally by the model. They are recorded there with their
 pre-deletion equality.
 
 ## Runtime construction
 
 `de4sdv/semantic/deployment_runtime.py` builds the production runtime of the
-Ask viewer, the semantic MCP server and the batteries from four inputs: a
-clean checkout of the deployed commit, the deployment's revision binding, the
+Ask viewer, the semantic MCP server, and the batteries. It takes four inputs:
+a clean checkout of the deployed commit, the deployment's revision binding, the
 deployed API, and one startup check (`verify_startup`). The check refuses
 unless:
 
-- **right commit:** the checkout HEAD is the application revision, the
-  binding is a passed full-model binding of the expected model revision, and
-  the application revision descends from it;
+- **right commit:** the checkout HEAD is the application revision, and the
+  binding is a passed full-model binding of the expected model revision. The
+  application revision descends from that model revision;
 - **clean tree:** `git status --porcelain` is empty;
 - **same semantic authority:** the `sai-` identity that
   `build_model_contract` recomputes from the checkout equals the binding's;
 - **served model = validated export:** the binding records the served model
   (`served_model`: export file digest, element count, content digest; written
-  by the importer after its full-payload read-back), and the service accepts
-  a corpus only when its content digest is exactly that record's
+  by the importer after full-payload read-back). The service accepts a corpus
+  only when its content digest equals that record's
   (`de4sdv/sysml_api/served_model.py`). This runs when a corpus loads, from
   the API or from a snapshot. A refused snapshot is a miss; a refused API
-  corpus raises `ServedModelMismatchError` on every call. When the binding
-  also records the export documents (`export_documents`: the source document
-  of each element and the external references of the same export,
-  `de4sdv/sysml_api/export_documents.py`), the corpus must hold exactly the
-  elements they list. The method view reads them, so the method checks
-  over the API read the export's documents. A binding without them still
+  corpus raises `ServedModelMismatchError` on every call. The binding may also
+  record the export documents (`export_documents`: each element's source
+  document and external references from the same export,
+  `de4sdv/sysml_api/export_documents.py`). In that case, the corpus must hold
+  exactly the elements they list. The method view reads them, so the method
+  checks over the API read the export's documents. A binding without them still
   starts; the checks that need them are then method side. The startup
   report names the record's digest (`export_documents`); the deploy and
   the public verifiers compare it with the privileged import's record and
@@ -161,9 +161,10 @@ The impact surface's requirement-to-architecture hop traverses
 end pair applies, exactly what the `realizedBy` alias served).
 
 The successor traversal reads a connector's ends as the method checks do
-(`de4sdv/semantic/relation_checks.py`): each end's EndFeatureMembership, then
-the end's authored ReferenceSubsetting, and an allocation end written as a
-feature chain as its last chaining feature. It never reads derived `source`
+(`de4sdv/semantic/relation_checks.py`). It reads each end's
+EndFeatureMembership, then its authored ReferenceSubsetting. An allocation end
+written as a feature chain is read as its last chaining feature. It never reads
+derived `source`
 or `target` keys; the licensed export has no `source`. The end pair of an
 allocation is the method's too: the one pair both ends ground in through the
 validated kernel bindings. The viewer's Ask reads `allocatedTo` the same way.
@@ -182,45 +183,47 @@ An answer is `incomplete`, never an absence, in these cases:
   carrier, one whose typing cannot be decided, or an untyped one whose ends
   cannot be read.
 - `hasValidationScenario` or its inverse, from either end of an untyped
-  connection written need first, need to validation scenario (its ends ground
-  in the planning end pair in that order): it could be a planning connection
+  connection written need first (need to validation scenario). Its ends ground
+  in the planning end pair in that order, so it could be a planning connection
   without its typing. An untyped connection written the other way or between
   other elements carries no planning fact, and neither does one with readable
   ends other than two.
 - Any successor relation, from a subject: a witness's owning context cannot be
-  decided (its owning relationship must be in the revision and name one
-  owner), or its typing evidence cannot be decided.
+  decided, or its typing evidence cannot be decided. Deciding the owning
+  context requires its owning relationship to be in the revision and name one
+  owner.
 
 The reader still accepts some malformed end shapes that a validated binding
-does not produce: an unidentified member, a ReferenceSubsetting that names
-its feature only as `referencedFeature`, and a chained end of a typed
+does not produce. Examples are an unidentified member, a ReferenceSubsetting
+naming its feature only as `referencedFeature`, and a chained end of a typed
 connection. The method's checks, and with them the Ask, also still answer an
-absence for a subject whose own end membership an allocation lost, where the
-traversal answers `incomplete`. Hardening the reader is method work, outside
-the traversal.
+absence for a subject whose own end membership an allocation lost. In that
+case, the traversal answers `incomplete`. Hardening the reader is method work,
+outside the traversal.
 
 A typing or specialization relationship that names no target is a reference
 the export leaves out, to the standard library, and carries no meaning. The
-import asserts this for every such relationship: an external-reference row
-must record its target with a standard-library URI, or the import fails
-closed (`targetless_check` in `de4sdv/semantic/trace_vocabulary_traversal.py`,
-recorded as `targetless_relationship_check` in the import report). A named
-target that is not in the revision leaves the answer `incomplete`.
+import asserts this for every such relationship. An external-reference row
+must record its target with a standard-library URI, or the import fails closed.
+This check is `targetless_check` in
+`de4sdv/semantic/trace_vocabulary_traversal.py`, recorded as
+`targetless_relationship_check` in the import report. A named target that is
+not in the revision leaves the answer `incomplete`.
 
 The privileged run checks this reading on the API revision it imported. With
 `--export`, `scripts/validate_full_model_semantic_queries.py` compares the
-`allocatedTo` and `hasValidationScenario` facts the production runtime serves
-with the imported export's, read as the PR Method Check and the method read
-them. It also checks the API closure of the typed allocation ends: one
-validated kernel binding per end-pair class, equal to the profile pin and
-served, and every served allocation readable and binary, with the export's
-ends (`de4sdv/semantic/successor_parity.py`). An allocation without ends of
-its own fails it: DE4SDV allocations are authored
+`allocatedTo` and `hasValidationScenario` facts served by the production
+runtime with the imported export's. It reads them as the PR Method Check and
+the method read them. It also checks the API closure of the typed allocation
+ends: one validated kernel binding per end-pair class, equal to the profile pin
+and served. Every served allocation must be readable and binary, with the
+export's ends (`de4sdv/semantic/successor_parity.py`). An allocation without
+ends of its own fails it: DE4SDV allocations are authored
 `allocate <source> to <target>`, and the diagnostic says so. A directed
 feature typed as an allocation and without ends of its own is a parameter of
-a behavior, not an allocation between two elements, and passes; the method workflow's
-`out allocation signalMappings` is one. A failure fails the run, and the
-release evidence requires the passing report. This is the evidence the
+a behavior, not an allocation between two elements. It passes; the method
+workflow's `out allocation signalMappings` is one. A failure fails the run,
+and the release evidence requires the passing report. This is the evidence the
 `allocatedTo` forward obligations ask for; the admission records them until
 a run at the exact SHA produces it.
 
@@ -239,10 +242,10 @@ would refuse for its content fails on the pull request first.
 
 The range is the authored type closure of the validated `EvidenceContract`
 kernel root. It must hold as many specializing requirement definitions as the
-closure the contract declares, which lists the evidence contracts the model
-declares (the eight AEBS evidence contracts at this revision); the release
-evidence check compares the two sets by element id. Members are the usages
-explicitly typed by the root or by one of those definitions. An empty
+closure the contract declares. That closure lists the evidence contracts
+declared by the model (the eight AEBS evidence contracts at this revision).
+The release evidence check compares the two sets by element id. Members are the
+usages explicitly typed by the root or by one of those definitions. An empty
 population or a different number fails closed with
 `MODEL_EVIDENCE_CONTRACT_BLOCKED_REASON`.
 `traversal.py` is untouched; the discriminator is a subclass override.
@@ -255,10 +258,10 @@ row, every model identity and every governed kernel declaration as
 projected (layer + digest), refused, retired or residual. Mode `blocking`
 (O4 Wave C2): any residual identity, any residual governed declaration and
 any kernel-accounting error fails regardless of the baseline. Kernel
-accounting: every governed declaration is projected by a model-generated
-layer or listed in the D3 manifest with a reason, as a disjoint union (a
-listed declaration that is also projected fails); a stale, reason-less or
-out-of-directory entry fails; a feature slice must not re-declare a
+accounting: every governed declaration is projected by a model-generated layer
+or listed in the D3 manifest with a reason, as a disjoint union. A listed
+declaration that is also projected fails. A stale, reason-less, or
+out-of-directory entry fails. A feature slice must not re-declare a
 class-mapped kernel name.
 
 It compares the result with `model-authority-coverage-baseline.yaml`, which

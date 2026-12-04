@@ -184,11 +184,10 @@ Run `sysand sync` first: the pinned libraries, PLEML among them, come from the
 committed `sysand-lock.toml`.
 
 1. Licensed validation in CI. The `Privileged Syside Validation` workflow runs
-   on pushes to `main` that change model files. It also runs on such pull
-   requests when they come from a branch of this repository and a maintainer
-   opened them. For any other pull request, a maintainer runs the workflow from
-   GitHub Actions after initial review, with the reviewed branch, tag, or
-   commit SHA.
+   on pushes to `main` that change model files. When a maintainer opens such a
+   pull request from a repository branch, CI runs it automatically. For any
+   other pull request, a maintainer runs the workflow after initial review. They
+   trigger it from GitHub Actions with the reviewed branch, tag, or commit SHA.
 
 If validation fails, keep the modeling work in draft state and document the
 failure instead of presenting the SysML v2 textual notation as complete.

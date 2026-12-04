@@ -32,8 +32,8 @@ renders from them.
 ## How DE4SDV uses viewpoints
 
 DE4SDV uses the GfSE System Architecture Framework (SAF) as the viewpoint
-layer around its SYSMOD-style method flow, plus a small set of DE4SDV-owned
-governance viewpoints that have no SAF equivalent.
+layer around its SYSMOD-style method flow. It also defines a small set of
+DE4SDV-owned governance viewpoints that have no SAF equivalent.
 
 | Source | Package | Viewpoints |
 |---|---|---|
@@ -54,12 +54,11 @@ exposures are scoped to the elements needed to answer those concerns.
 4. Record omitted viewpoints as out of scope.
 5. Add trace links where relevant.
 
-The
-[`saf-viewpoint-map.md`](../../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md)
-groups viewpoints into practical subsets (increment framing, operational
-feature, system behavior and requirements, safety/security, logical
-realization, physical/software realization) and shows the AEBS pilot
-selection. The
+The [`saf-viewpoint-map.md`](../../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md)
+file groups viewpoints into practical subsets and shows the AEBS pilot
+selection. Those subsets cover increment framing, operational feature, system
+behavior and requirements, safety/security, logical realization, and
+physical/software realization. The
 [`process-mapping.md`](../../../methodologies/sysmod-sysmlv2/process-mapping.md#viewpoint-flow-per-phase)
 table shows which viewpoints each of the 12 phases typically produces.
 

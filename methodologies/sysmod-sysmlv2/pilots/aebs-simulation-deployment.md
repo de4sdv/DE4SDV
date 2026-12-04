@@ -7,7 +7,7 @@
 
 ## Decision requested
 
-Review a simulation-only deployment candidate that carries the pinned Autoware AEB diagnostic through MRM and the selected stock vehicle command gate to a vehicle-dynamics test double. INC-AEBS-008 intentionally contains no runnable ROS launch.
+Review a simulation-only deployment candidate carrying the pinned Autoware AEB diagnostic through MRM. It routes through the selected stock vehicle command gate to a vehicle-dynamics test double. INC-AEBS-008 intentionally contains no runnable ROS launch.
 
 ## Pinned baseline and boundary
 
@@ -83,9 +83,9 @@ The simulator setup must load the intended map, set an initial pose, provide a t
 
 ## Evidence, blockers, and non-claims
 
-INC-AEBS-009A proves selected-source build, map-enabled launch including the simulator, exact diagnostic receipt, and live typed endpoint readiness through MRM and gate outputs on the ARM64 target. INC-AEBS-009B separately retains a nominal moving-target warning/direct-braking observed chain. INC-AEBS-009C retains an explicitly partial stationary-target native-intervention-to-MRM/gate observed chain. These runs do not establish VSS transformations, physical braking behavior, complete nominal behavior, or later negative/fault/road-user matrices. `DEF-AEBS-PHY-002` continues to block physical-behavior acceptance. The provisional timeout/hysteresis values need review, and the alternative control-command-gate route still lacks a source-selection service owner.
+INC-AEBS-009A proves selected-source build, map-enabled launch including the simulator, and exact diagnostic receipt. It also proves live typed endpoint readiness through MRM and gate outputs on the ARM64 target. INC-AEBS-009B separately retains a nominal moving-target warning/direct-braking observed chain. INC-AEBS-009C retains an explicitly partial stationary-target native-intervention-to-MRM/gate observed chain. These runs do not establish VSS transformations, physical braking behavior, complete nominal behavior, or later negative/fault/road-user matrices. `DEF-AEBS-PHY-002` continues to block physical-behavior acceptance. The provisional timeout/hysteresis values need review, and the alternative control-command-gate route still lacks a source-selection service owner.
 
-No complete stationary-target nominal AEBS behavior, physical braking response, raw command conversion, VSS execution, S-CORE integration, hardware/brake ECU/actuator behavior, safety acceptance, compliance, certification, homologation, production readiness, upstream contact, or upstream acceptance is claimed. The 009C diagnostic-caused emergency-path observation remains limited to its exact replay-validated fixture.
+No complete stationary-target nominal AEBS behavior, physical braking response, raw command conversion, VSS execution, or S-CORE integration is claimed. No hardware/brake ECU/actuator behavior, safety acceptance, compliance, certification, homologation, production readiness, upstream contact, or upstream acceptance is claimed. The 009C diagnostic-caused emergency-path observation remains limited to its exact replay-validated fixture.
 
 ## Validation
 

@@ -66,27 +66,29 @@ package DE4SDV_IncrementWorkflow {
          * and its applicable phases. Required traces derive from the checks
          * that the workflow steps of those phases declare, not from
          * candidate-selected easy checks. The traces themselves are the
-         * increment's native model relationships (owning membership, typing,
-         * requirement subject and stakeholder membership, framed concerns),
-         * never parallel reference slots in this declaration. Populating this
-         * declaration is not completion evidence.
+         * increment's native model relationships, never parallel reference
+         * slots in this declaration. Those relationships include owning
+         * membership, typing, requirement subject and stakeholder membership,
+         * and framed concerns. Populating this declaration is not completion
+         * evidence.
          * Reuse prior artifacts, preserve R/F/L/P, and do not invent realization
          * or execution for early framing. Missing required traces block the
-         * exit of the phase they belong to unless an authorized visible
-         * disposition permits it, such as a step parameter whose multiplicity
-         * allows none. Unsupported or unavailable evaluation stays UNASSESSED,
-         * never synthetic PASS. */
+         * exit of their phase unless an authorized visible disposition permits
+         * exit. An example is a step parameter whose multiplicity allows none.
+         * Unsupported or unavailable evaluation stays UNASSESSED, never
+         * synthetic PASS. */
     ref occurrence increment : EngineeringIncrement;
     attribute applicablePhases[*] : MethodPhase;
   }
 
   item def IncrementCharter :> IncrementTraceObligations {
-    doc /* Charter declaration of one increment: the inherited increment reference and
-         * applicable phases, plus the plain attributes owner, expected artifacts and
-         * expected review evidence, and the system of interest by reference. The
-         * expected artifacts name the top-level packages the checks evaluate; content
-         * elsewhere is never evaluated. The rest of the charter is native content of
-         * the increment package. */
+    doc /* Charter declaration of one increment. It inherits the increment
+         * reference and applicable phases, and adds the system of interest by
+         * reference. It also carries the plain attributes owner, expected
+         * artifacts, and expected review evidence. The expected artifacts name
+         * the top-level packages the checks evaluate; content elsewhere is
+         * never evaluated. The rest of the charter is native content of the
+         * increment package. */
     attribute owner : String;
     attribute expectedArtifacts : String[1..*];
     attribute expectedReviewEvidence : String[1..*];
@@ -96,8 +98,8 @@ package DE4SDV_IncrementWorkflow {
            * reference to a usage (ref part :>> systemOfInterest = <usage>;) or by type
            * (ref part :>> systemOfInterest : <Definition>;). A subject matches it when
            * it is, narrows, or is typed by that usage's definition or a specialization
-           * of it: the match is type-level, so another usage of the definition also
-           * matches. */
+           * of it. Because the match is type-level, another usage of the definition
+           * also matches. */
     }
     action workflow : IncrementWorkflow {
       doc /* The workflow this increment follows; an increment may tailor it later by redefinition. */
@@ -138,13 +140,14 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def FrameIncrement :> IncrementStep {
-    doc /* What are we changing or learning? Rule: every increment is declared with a
-         * short identifier and a charter: problem statement, engineering question,
-         * lifecycle decision, at least one assumption, stakeholder and viewpoint-framed
-         * concern, scope and out-of-scope, and owner; it declares which phases apply.
-         * Owner, expected artifacts and expected review evidence are plain attributes.
-         * The expected artifacts name the packages the checks evaluate. Advisory: they
-         * name every package holding increment content. */
+    doc /* What are we changing or learning? Rule: declare every increment with a
+         * short identifier and a charter. The charter states which phases apply and
+         * carries problem statement, engineering question, lifecycle decision, scope,
+         * out-of-scope, and owner. It also carries at least one assumption,
+         * stakeholder, and viewpoint-framed concern. Owner, expected artifacts, and
+         * expected review evidence are plain attributes. The expected artifacts name
+         * the packages the checks evaluate. Advisory: they name every package
+         * holding increment content. */
     attribute :>> phase = MethodPhase::phase0_incrementFraming;
     out occurrence increment : EngineeringIncrement;
     out item charter : IncrementCharter;
@@ -213,11 +216,11 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "charterExpectedReviewEvidence";
     }
     metadata expectedArtifactsCoverIncrementContent : MethodCheck about charter {
-      doc /* Advisory: the expected artifacts name every top-level package holding increment content:
-           * the increment usage, elements connected by DerivesFromNeed to an element in scope,
-           * verification cases verifying an in-scope requirement, requirements verified by an
-           * in-scope verification case, allocations from an element in scope, and elements
-           * referencing the increment usage. Content in a package they do not name is never
+      doc /* Advisory: the expected artifacts name every top-level package holding increment content.
+           * That covers the increment usage, elements connected by DerivesFromNeed to an in-scope
+           * element, and elements referencing the increment usage. It also covers verification cases
+           * verifying an in-scope requirement, requirements verified by an in-scope verification case,
+           * and allocations from an in-scope element. Content in a package they do not name is never
            * evaluated. No completeness claim. */
       :>> check = "charterExpectedArtifactsCoverContent";
       :>> advisory = true;
@@ -228,16 +231,16 @@ package DE4SDV_IncrementWorkflow {
     doc /* Who cares and why? Rules: at least one concern of the increment is
          * not typed by IncrementBoundaryConcern or a specialization of it. A
          * boundary concern alone is insufficient. Each concern has a native
-         * stakeholder member, and a viewpoint of a view of the increment frames
-         * it, by its own frame or by a frame of the viewpoint definition it is
-         * typed by. A concern names as its stakeholders the parties whose
-         * interest it states, not only the reviewers who will inspect the views
-         * that answer it. The views of the increment are the views its packages
-         * own, as in phase 11. The stakeholders are the native stakeholder
-         * members of the concerns, the problem statement and the needs; no
-         * check counts stakeholder parts. These are structural gates, not a
-         * completeness or adequacy assessment of stakeholder coverage or
-         * viewpoint selection. */
+         * stakeholder member. A viewpoint of an increment view frames each
+         * concern. That framing uses its own frame or a frame of the viewpoint
+         * definition it is typed by. A concern names as its stakeholders the
+         * parties whose interest it states, not only the reviewers who will
+         * inspect the views that answer it. The views of the increment are the
+         * views its packages own, as in phase 11. The stakeholders are the
+         * native stakeholder members of the concerns, the problem statement and
+         * the needs; no check counts stakeholder parts. These are structural
+         * gates, not a completeness or adequacy assessment of stakeholder
+         * coverage or viewpoint selection. */
     attribute :>> phase = MethodPhase::phase1_concernFraming;
     in requirement problemStatement : ProblemStatement;
     out part stakeholders[1..*] : Stakeholder;
@@ -273,16 +276,16 @@ package DE4SDV_IncrementWorkflow {
          *
          * Phase 2 may also publish operational states when an increment
          * specifies an operating envelope such as an operational design domain
-         * (ODD). When an increment defines solution-independent operational
-         * states or operating-envelope transitions (such as operation within
-         * the intended envelope, boundary exit and assistance unavailable), it
-         * may add an OperationalStateViewpoint table in phase 2 alongside the
-         * context and story views; internal system modes and fail-closed
-         * monitor state machines belong to SystemStateViewpoint in phase 6. The
-         * existing phase 2 checks do not evaluate operational-state
-         * completeness or ODD attribute coverage; review judges applicability
-         * and adequacy. Increments that define no operational states keep the
-         * two phase 2 views unchanged. */
+         * (ODD). An increment may define solution-independent operational
+         * states or operating-envelope transitions, such as operation within
+         * the intended envelope, boundary exit, and assistance unavailable. In
+         * that case, phase 2 may add an OperationalStateViewpoint table
+         * alongside the context and story views. Internal system modes and
+         * fail-closed monitor state machines belong to SystemStateViewpoint in
+         * phase 6. The existing phase 2 checks do not evaluate
+         * operational-state completeness or ODD attribute coverage; review
+         * judges applicability and adequacy. Increments that define no
+         * operational states keep the two phase 2 views unchanged. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
     in requirement problemStatement : ProblemStatement;
     out part operationalContext : SystemContext;
@@ -300,7 +303,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "storySubjectBound";
     }
     metadata storyBindsActorsToContextParts : MethodCheck about operationalContext {
-      doc /* Each actor of each use case of the increment is bound to a part of the operational context around its system of interest; no claim that a role is a System 1 role. */
+      doc /* Each actor of each use case of the increment is bound to a part of the operational context around its system of interest. This makes no claim that a role is a System 1 role. */
       :>> check = "storyActorsBound";
     }
   }
@@ -332,10 +335,10 @@ package DE4SDV_IncrementWorkflow {
          * approves the need does not hold it; that role belongs to the need's
          * planned validation. An engineering role holds a need when the system
          * of interest provides something the role uses in its own work. A need
-         * doesn't frame a concern: it would then be satisfied only when the
-         * whole concern is addressed, while a need usually covers only part of
-         * one. Advisory: a need takes the system of interest the charter
-         * declares as subject, never the increment. */
+         * does not frame a concern. If it did, it would be satisfied only when
+         * the whole concern is addressed. In contrast, a need usually covers
+         * only part of one. Advisory: a need takes the system of interest the
+         * charter declares as subject, never the increment. */
     attribute :>> phase = MethodPhase::phase4_needs;
     in requirement problemStatement : ProblemStatement;
     in concern concerns[0..*];
@@ -362,7 +365,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "hasValidationScenario";
     }
     metadata needSubjectIsSystemOfInterest : MethodCheck about needs {
-      doc /* Advisory: each need's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment; no satisfaction claim. */
+      doc /* Advisory: each need's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment. No satisfaction claim. */
       :>> check = "subjectIsSystemOfInterest";
       :>> advisory = true;
     }
@@ -370,33 +373,34 @@ package DE4SDV_IncrementWorkflow {
 
   action def SpecifyRequirements :> IncrementStep {
     doc /* What shall the system or product line do and how will those requirements be
-         * verified? Rules: only DerivesFromNeed traces a requirement to a need, plain
-         * dependencies do not count; a requirement has a statement, exactly one native
-         * subject and one primary verification method of the standard kinds. Advisory:
+         * verified? Rules: only DerivesFromNeed traces a requirement to a need; plain
+         * dependencies do not count. A requirement has a statement, exactly one native
+         * subject, and one primary verification method of the standard kinds. Advisory:
          * a requirement's subject is the system of interest the charter declares, never
          * the increment; a requirement states its success criteria. A requirement
          * varies with the features that bring its system of interest into a member
          * product. By the owner's decision of 2026-11-14 (rule-5 option A), the shared
-         * assets are one superset: an element is in every member product unless one
-         * link, owned in the feature-model document, binds it. The element carries
+         * assets are one superset. An element is in every member product unless one
+         * link binds it. The feature-model document owns that link. The element carries
          * nothing.
          * A PLEML FeatureBinding binds an element that one feature brings, the element
          * as client. Bind the system of interest once; its requirements follow it. A
-         * requirement gets its own link only for what its subject does not bring, and
-         * a link that repeats its subject's does not earn its place. An element that
+         * requirement gets its own link only for what its subject does not bring. A
+         * link that repeats its subject's does not earn its place. An element that
          * by itself needs an application and a middleware follows the adapter that
          * the derivation rules derive for the pair. This is the owner's decision of
          * 2026-11-15: one link of the derivation vocabulary names the derived variant,
          * which names every premise of its rule. An element carries at most one link,
          * and a combination that neither form covers goes to the owner. A requirement
          * whose subject has no link, and that has none of its own, is core. The
-         * configuration evaluator reads both forms. Until it does and the existing
-         * links have moved, the dependency form governs: a dependency of the
-         * requirement or of its system of interest on the feature, on a variant bound
-         * to it or derived from it, or on that variant's definition, or the typing of
-         * the system of interest by such a definition, declared outside the
-         * feature-model and configuration documents. Several of them name all their
-         * features, and no check reads them. */
+         * configuration evaluator reads both forms. Until the evaluator reads both
+         * forms and the existing links have moved, the dependency form governs. In
+         * that form, a dependency of the requirement or its system of interest names
+         * a feature. Its target is the feature, a variant bound to or derived from it,
+         * or that variant's definition. Typing the system of interest by such a
+         * definition also counts. Declare those dependencies outside the feature-model
+         * and configuration documents. Several of them name all their features, and no
+         * check reads them. */
     attribute :>> phase = MethodPhase::phase5_requirements;
     in requirement needs[0..*] : StakeholderNeedCandidate;
     out requirement requirements[1..*] : RequirementCandidate;
@@ -414,7 +418,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "oneNativeSubject";
     }
     metadata requirementSubjectIsSystemOfInterest : MethodCheck about requirements {
-      doc /* Advisory: each requirement's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment; no satisfaction claim. */
+      doc /* Advisory: each requirement's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment. No satisfaction claim. */
       :>> check = "subjectIsSystemOfInterest";
       :>> advisory = true;
     }
@@ -563,15 +567,16 @@ package DE4SDV_IncrementWorkflow {
   action def DefineVariabilityAndConfiguration :> IncrementStep {
     doc /* How does this vary across member products or configurations? Rules:
          * the increment declares at least one configured product, and exactly
-         * one feature configuration configures each. A configuration
-         * configures it when one of its part usages, its own or inherited and
-         * not redefined, is typed by the part definition of that
-         * configuration's product-model projection, bound by validated
-         * identity, or by a specialization of it. A redefining part without a
-         * type of its own keeps the type it redefines. A specialization that
-         * adds System 2 instrumentation, such as a test article, is a
-         * configured product of its own increment and never a member. No
-         * check reads the variation points yet. */
+         * one feature configuration configures each. A configuration configures
+         * a configured product through one of its effective part usages (its own
+         * or inherited and not redefined). That usage is typed by the part
+         * definition of the configuration's product-model projection, or by a
+         * specialization of it. The derivation binds that part definition by
+         * validated identity. A redefining part without a type of its own keeps
+         * the type it redefines. A specialization that adds System 2
+         * instrumentation, such as a test article, is a configured product of
+         * its own increment and never a member. No check reads the variation
+         * points yet. */
     attribute :>> phase = MethodPhase::phase9_variabilityConfiguration;
     in part physicalElements[0..*];
     out part variationPoints[0..*];
@@ -613,9 +618,9 @@ package DE4SDV_IncrementWorkflow {
 
   action def DecideBaseline :> IncrementStep {
     doc /* What is accepted, deferred, or invalidated, and which published views show
-         * it? Rules: the increment publishes at least one view; each view of the
-         * increment has a viewpoint that frames a concern, and the view, or a view
-         * it owns, exposes model content. The views of the increment are the views
+         * it? Rules: the increment publishes at least one view. Each view of the
+         * increment has a viewpoint that frames a concern. Each view, or a view it
+         * owns, exposes model content. The views of the increment are the views
          * its packages own, not views that a part or another view owns. The
          * increment has exactly one baseline decision, and it states its
          * disposition. Each open gap of the increment states the disposition that
@@ -624,10 +629,10 @@ package DE4SDV_IncrementWorkflow {
          * resolved gap leaves the model, so every gap of the increment is open.
          * The typing identifies the baseline decision, never a name, and no check
          * reads the baseline register. Advisory: each applicable phase with
-         * content has at least one of its elements in a view of the increment,
-         * and each concern typed by an SAF concern definition is framed by a
-         * viewpoint of a view of the increment whose definition is an SAF
-         * viewpoint definition of the concern's SAF domain. The checks judge
+         * content has at least one of its elements in a view of the increment.
+         * Also advisory: each concern typed by an SAF concern definition is framed
+         * by a viewpoint of an increment view. That viewpoint's definition is an
+         * SAF viewpoint definition of the concern's SAF domain. The checks judge
          * the model only. The pull request, its review and the
          * rendered diagrams are judged outside the model: CI checks the diagrams
          * and the view index, review the rest. */
@@ -639,7 +644,7 @@ package DE4SDV_IncrementWorkflow {
     out item openGaps[0..*] : IncrementGap;
 
     metadata publishedViewFramesConcern : MethodCheck about publishedViews {
-      doc /* Each view of the increment has a viewpoint, of its own or of its definition, that frames a concern; no claim that the view addresses the concern. */
+      doc /* Each view of the increment has a viewpoint, of its own or of its definition, that frames a concern. This makes no claim that the view addresses the concern. */
       :>> check = "viewpointFramesConcern";
     }
     metadata publishedViewExposesContent : MethodCheck about publishedViews {
@@ -659,17 +664,17 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "dispositionStated";
     }
     metadata applicablePhaseContentPublished : MethodCheck about charter {
-      doc /* Advisory: each applicable phase whose checks have subjects among its outputs has at least one of them in a
-           * view of the increment: exposed by the view or a view it owns, or the view itself. Exposure is read from the
-           * expose relationships, without filters; no rendering, review or completeness claim. */
+      doc /* Advisory: each applicable phase whose checks have subjects among its outputs has at least one of them in an
+           * increment view. That element is exposed by the view, by a view it owns, or is the view itself. Exposure is
+           * read from the expose relationships, without filters; no rendering, review or completeness claim. */
       :>> check = "phaseContentPublished";
       :>> advisory = true;
     }
     metadata concernAnsweredInItsDomain : MethodCheck about concerns {
-      doc /* Advisory: a concern typed by an SAF concern definition is framed by a viewpoint of a view of the increment
-           * whose definition is an SAF viewpoint definition of the same SAF domain. The domain is the specialization of
-           * the abstract domain definitions of SAF_Viewpoints, read by identity. A frame by a viewpoint of another
-           * domain or of none is not refused; no claim that a view answers its concern adequately. */
+      doc /* Advisory: a concern typed by an SAF concern definition is framed by a viewpoint of an increment view. That
+           * viewpoint's definition is an SAF viewpoint definition of the same SAF domain. The domain is the
+           * specialization of the abstract domain definitions of SAF_Viewpoints, read by identity. A frame by a
+           * viewpoint of another domain or of none is not refused; no claim that a view answers its concern adequately. */
       :>> check = "concernAnsweredInDomain";
       :>> advisory = true;
     }

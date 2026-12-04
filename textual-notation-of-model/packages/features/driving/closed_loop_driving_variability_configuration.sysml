@@ -50,41 +50,44 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * INC-DRIVING-001. The local parts compose the projection and the
      * phase-8 realization. They choose no variant. The context parts of
      * phase 8 stay in the physical context ClosedLoopDrivingPhysicalSystem:
-     * the Linux host with its operating system and hypervisor, the SDV Core
-     * guest, the IVI guest with the observer, the simulation server with
-     * its sensor rig and the navigation. For the same reason as INC-MW-011,
-     * this product does not compose that context. The guide of the
-     * increment and a test keep the host and guest layers of the context
-     * typed by the definitions of the selected variants: Linux, KVM, Android
-     * and the AAOS SDV middleware.
+     * - the Linux host with its operating system and hypervisor;
+     * - the SDV Core guest;
+     * - the IVI guest with the observer;
+     * - the simulation server with its sensor rig;
+     * - the navigation.
+     * For the same reason as INC-MW-011, this product does not compose that
+     * context. The guide of the increment and a test keep the host and guest
+     * layers of the context typed by the selected variant definitions. Those
+     * selected variants are Linux, KVM, Android, and the AAOS SDV middleware.
      *
-     * One binding. The realization composes the S-CORE services it uses,
-     * one instance on the host, because phase 8 put the two gateway
-     * processes of those services on the observation path of the driving
-     * system. The binding makes those services the same thing as the
-     * selected middleware of the platform stack. So, unlike INC-MW-011,
-     * where the integration layer only refers to its S-CORE services and the
-     * platform stack is their only owner, this product has two composers of
-     * one middleware instance: the realization by the phase-8 decision, the
-     * platform stack by the projection. The product states it rather than
-     * hides it.
+     * One binding. The realization composes the S-CORE services it uses as
+     * one instance on the host. It composes them because phase 8 put the two
+     * gateway processes of those services on the observation path of the
+     * driving system. The binding makes those services the same thing as the
+     * selected middleware of the platform stack. In INC-MW-011, the
+     * integration layer only refers to its S-CORE services, and the platform
+     * stack is their only owner. Unlike INC-MW-011, this product has two
+     * composers of one middleware instance. The realization composes it by
+     * the phase-8 decision, and the platform stack composes it by the
+     * projection. The product states it rather than hides it.
      *
      * No second binding. The derived adapter of the platform stack is the
-     * mw::com binding code of the three programs of the realization, no
-     * program of its own, so no part of the realization is the adapter. A
-     * dependency records which parts carry it. The driving agent runs the
-     * pinned checkpoint of the selected vehicle application in its own
-     * process (phase 8's engine decision of 2026-11-08); a dependency records
-     * that too, because the application layer of the stack is the whole
-     * AutoE2E stack, and the agent is the program DE4SDV writes around it.
+     * mw::com binding code of the three programs of the realization. Because
+     * it is no program of its own, no part of the realization is the
+     * adapter. A dependency records which parts carry it. The driving agent
+     * runs the pinned checkpoint of the selected vehicle application in its
+     * own process (phase 8's engine decision of 2026-11-08). A dependency
+     * records that relationship too. The application layer of the stack is
+     * the whole AutoE2E stack, and the agent is the program DE4SDV writes
+     * around it.
      *
      * No shared asset implements the HMI display, so no feature binding
      * resolves the hmiDisplay selection. The projection lists it among the
      * selections that SysML does not resolve. The observer application of
      * the IVI guest is the display of this product, context content of
-     * phase 8. No requirement of the increment names the display: the
-     * publication requirements hold without it, so this package adds no
-     * requirement dependency on hmiDisplay, where INC-MW-011 added four.
+     * phase 8. No requirement of the increment names the display, and the
+     * publication requirements hold without it. Therefore, this package adds
+     * no requirement dependency on hmiDisplay, where INC-MW-011 added four.
      *
      * The definition specializes no member-product type, because the
      * configuration is not admitted. If the owner admits the member after
@@ -110,19 +113,21 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
      * adapter autoE2EToSCORE, and not admitted. A receipt re-cut keeps this
      * identity and rebinds receiptSha256 here. The pull request that rebinds
      * it states whether the configuration's own receipt record changed.
-     * By the decision of 2026-11-17, the record has not changed when its
-     * only difference is added states omitted for features that it does
-     * not select, and every other entry is the same: validity, reasons,
-     * derived variants with their variant ids, admission, the selected
-     * features, projection name, source, description and element id.
+     * By the decision of 2026-11-17, the record has not changed if its only
+     * difference is added states omitted for features that it does not
+     * select. Under that decision, every other entry must stay the same:
+     * - validity, reasons, and admission;
+     * - derived variants with their variant ids;
+     * - the selected features, projection name, source, description, and
+     *   element id.
      * Evidence that binds DRIVING-CONFIG-001 also records the receipt
      * SHA-256 it ran against.
      *
-     * The bench of phase 8: the Linux host runs the three programs under
-     * the Launch Manager of S-CORE Lifecycle and the SOME/IP gateway; the
-     * guest side holds two VMs, the headless SDV Core VM and the
-     * display-capable IVI VM with the observer; the CARLA server with its
-     * simulated sensor rig and the navigation are the simulated vehicle
+     * The bench of phase 8 spans three areas. The Linux host runs the three
+     * programs under the Launch Manager of S-CORE Lifecycle and the SOME/IP
+     * gateway. The guest side holds two VMs: the headless SDV Core VM and
+     * the display-capable IVI VM with the observer. The CARLA server with
+     * its simulated sensor rig and the navigation form the simulated vehicle
      * and its context. The pins of the programs, the images and the
      * simulator are phase-10 content.
      *
@@ -193,13 +198,13 @@ package DE4SDV_ClosedLoopDrivingVariabilityConfiguration {
 
   concern drivingProductModelAssemblyConcern : ProductModelAssemblyConcern {
     doc /*
-     * System architects, verification engineers and open-source reviewers
-     * need the assembly of DRIVING-CONFIG-001: the platform-stack projection
-     * and the realization of the driving system, and the one binding that
-     * makes the S-CORE services of the realization the selected middleware.
-     * The derived adapter is the binding code of the three programs, and
-     * the driving agent runs the selected application; both are
-     * dependencies, not parts. Phase 10 then verifies one product. This
+     * System architects, verification engineers, and open-source reviewers
+     * need the assembly of DRIVING-CONFIG-001. That assembly combines the
+     * platform-stack projection and the realization of the driving system.
+     * One binding makes the S-CORE services of the realization the selected
+     * middleware. The derived adapter is the binding code of the three
+     * programs, and the driving agent runs the selected application; both
+     * are dependencies, not parts. Phase 10 then verifies one product. This
      * concern is about assembled assets, not the variation space.
      */
     subject;

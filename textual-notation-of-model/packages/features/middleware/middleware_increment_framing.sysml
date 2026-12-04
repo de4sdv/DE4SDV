@@ -30,7 +30,7 @@ package DE4SDV_MiddlewareIncrementFraming {
         }
 
         requirement middlewareIntegrationProblemStatement : ProblemStatement {
-          doc /* How can DE4SDV model middleware integration between a domain-specific ADAS application and a vehicle platform so that platform decoupling, product-line variability, safety-path boundaries, upstream engagement, and evidence traceability remain explicit without selecting a concrete realization? */
+          doc /* How can DE4SDV model middleware integration between a domain-specific ADAS application and a vehicle platform without selecting a concrete realization? How can it keep platform decoupling, product-line variability, safety-path boundaries, upstream engagement, and evidence traceability explicit? */
           subject increment : MiddlewareIncrement;
           stakeholder platformEngineer : SystemsEngineer;
           stakeholder systemsEngineer : SystemsEngineer;

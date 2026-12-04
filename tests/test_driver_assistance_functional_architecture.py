@@ -390,9 +390,9 @@ def test_one_command_path_whose_emergency_braking_is_a_mode_of_the_command_funct
     assert "not a second command source" in _header()
     assert "gapNoSeparateEmergencyFunction" in _header(), "the open question stays open"
     doc = _doc("action def GiveDrivingCommand")
-    assert ("It starts the emergency braking, a command for 5.0 m/s² or more, only while a collision is imminent and "
-            "only after the warning request has started, and commands at least 5.0 m/s² while the needed deceleration "
-            "is at least 5.0 m/s².") in doc
+    assert ("Emergency braking is a command for 5.0 m/s² or more. It starts emergency braking only while a "
+            "collision is imminent and only after the warning request has started. While the needed deceleration "
+            "is at least 5.0 m/s², it commands at least 5.0 m/s².") in doc
     assert "Until an emergency braking starts, it follows the lane" in doc
     assert "with a deceleration below 5.0 m/s²" in doc
     # the bound is the term of phase 5, not a number of this phase
@@ -408,22 +408,23 @@ def test_the_warning_request_comes_first():
     assert "out warningState : WarningRequestState;" in braced_body(code, "action def RequestCollisionWarning")
     assert ("requestWarning.warningState", "commandVehicle.warningState") in FLOWS
     doc = _doc("action def RequestCollisionWarning")
-    assert doc.startswith("Starts the warning request at the boundary of the system when a collision with a "
-                          "vehicle ahead becomes imminent, and starts none while no collision is imminent")
-    assert "in each setting at a constant approach speed the two are at least 1.11 s apart" in doc
+    assert doc.startswith("When a collision with a vehicle ahead becomes imminent, starts the warning request at the "
+                          "boundary of the system. While no collision is imminent, starts no warning request.")
+    assert "In each setting at a constant approach speed, the two are at least 1.11 s apart." in doc
     assert "the collision becomes imminent at least 1.11 s before a needed deceleration of 5.0 m/s²" in _terms()
 
 
 def test_the_assessment_works_out_the_terms_of_the_requirements():
     doc = _doc("action def AssessVehicleAhead")
     imminence = "a time to collision of at most 4.0 s and a needed deceleration of at least 1.0 m/s²"
-    assert f"whether a collision is imminent: {imminence}." in doc
+    assert ("A collision is imminent when time to collision is at most 4.0 s and needed deceleration is at least "
+            "1.0 m/s².") in doc
     assert imminence in _terms(), "the numbers are the term of phase 5"
     for word in ("lane", "closest vehicle ahead", "distance", "closes on it", "time to collision",
                  "needed deceleration"):
         assert word in doc, word
     assessment = _doc("item def VehicleAheadAssessment")
-    assert "the time to collision, which has no value while the vehicle does not close on it" in assessment
+    assert "the time to collision (which has no value while the vehicle does not close on it)" in assessment
 
 
 def test_the_candidate_identity_is_recorded_before_the_first_command():
@@ -437,7 +438,7 @@ def test_the_candidate_identity_is_recorded_before_the_first_command():
                  "the SHA-256 of each network file", "of each file of its configuration",
                  "the settings of its launch, verbatim"):
         assert part in doc, part
-    assert "It gives none before the candidate identity is recorded." in _doc(
+    assert "Before the candidate identity is recorded, it gives no driving command." in _doc(
         "action def GiveDrivingCommand")
 
 
@@ -453,11 +454,11 @@ def test_the_driving_command_carries_the_parts_by_which_the_actuation_detects_a_
                  "a sequence count, one more than that of the command before it, by which a loss or a repetition "
                  "shows", "a check value over the other parts, by which a corruption shows", "REQ-DRIVING-039"):
         assert part in doc, part
-    assert ("It gives each command with its issue time, a sequence count and a check value, the form by which the "
-            "actuation can detect its loss, delay, repetition or corruption on the path.") in _doc(
+    assert ("It gives each command with its issue time, a sequence count, and a check value. By that form, the "
+            "actuation can detect its loss, delay, repetition, or corruption on the path.") in _doc(
         "action def GiveDrivingCommand")
     actuation = _doc(f"action def ActuateVehicle :> {CONTEXT_FUNCTION_ROOT}")
-    assert "rejecting what it detects is the share of the product that holds the path (REQ-MW-006)" in actuation
+    assert "Rejecting what it detects is the share of the product that holds the path (REQ-MW-006)." in actuation
 
 
 def test_the_modes_follow_from_the_requirements():
@@ -530,7 +531,7 @@ def test_the_boundary_items_carry_isq_quantities_and_no_signal_specification():
     for scalar in ("Boolean", "Natural"):
         assert f"private import ScalarValues::{scalar};" in code, scalar
     camera = _doc("item def FrontCameraImageInput :> FrontCameraImage")
-    assert "the system builds no calibration of its own" in camera
+    assert "The system builds no calibration of its own." in camera
     assert "A request starts when it begins to ask." in _doc("item def CollisionWarningRequestOutput :> WarningRequest")
 
 
@@ -603,7 +604,7 @@ def test_the_process_binds_its_participants_to_the_context_parts_of_phase_2():
     assert "allocate" not in body, "the process assigns no responsibility"
     doc = _doc(f"action def {PROCESS}")
     for phrase in ("the context parts of phase 2 themselves", "declares no part of its own",
-                   "outside the scope of the driver-assistance system", "nothing flows back from the driver"):
+                   "outside the scope of the driver-assistance system", "Nothing flows back from the driver."):
         assert phrase in doc, phrase
 
 
@@ -612,12 +613,13 @@ def test_the_process_states_the_sequence_and_the_times_of_the_warning():
     the warning and to the start of the emergency braking, and the time between them, independent of the software.
     The times are those of REQ-DRIVING-042 and of the share phase 5 allots to the path and the AAOS SDV."""
     doc = _doc(f"action def {PROCESS}")
-    for phrase in ("the system gives its warning request at its boundary at least 1.0 s of simulation time before "
-                   "the start of its emergency braking, which leaves in its driving command (REQ-DRIVING-042)",
-                   "the path and the warning presentation start each mode of the warning within 0.2 s of wall-clock "
-                   "time after the request",
-                   "so that each mode starts at least 0.8 s before the emergency braking while the simulation runs "
-                   "no faster than wall-clock time, which is the obligation of System 2",
+    for phrase in ("The system gives its warning request at its boundary at least 1.0 s of simulation time before "
+                   "its emergency braking starts (REQ-DRIVING-042). That emergency braking leaves in its driving "
+                   "command.",
+                   "Within that lead, the path and the warning presentation start each warning mode within 0.2 s "
+                   "of wall-clock time after the request.",
+                   "While the simulation runs no faster than wall-clock time (System 2's obligation), each mode "
+                   "therefore starts at least 0.8 s before emergency braking.",
                    "Phase 8 divides the 0.2 s between the path and the warning presentation."):
         assert phrase in doc, phrase
     terms = _terms()
@@ -650,8 +652,8 @@ def test_the_modes_name_the_functions_that_depend_on_them():
     assert "starts no emergency braking (REQ-DRIVING-041)" in assisting
     assert "requestWarning gives the warning request from the start of the imminence" in _doc("state warning")
     braking = _doc("state emergencyBraking")
-    assert ("commandVehicle commands a deceleration of at least 5.0 m/s² while the needed deceleration is at least "
-            "5.0 m/s² (REQ-DRIVING-036)") in braking
+    assert ("While the needed deceleration is at least 5.0 m/s², commandVehicle commands a deceleration of at least "
+            "5.0 m/s² (REQ-DRIVING-036).") in braking
 
 
 def test_the_system_boundary_carries_typed_functional_ports():
@@ -772,10 +774,10 @@ def test_the_guide_has_a_phase_6_section_and_names_phase_7_next():
     # the guide states the answer to the phase 1 concern with the model's times
     for phrase in ("the warning request at the boundary at least 1.0 s of simulation time before the start of the "
                    "emergency braking (`REQ-DRIVING-042`);",
-                   "each mode of the warning within 0.2 s of wall-clock time after the request, the share of the "
-                   "S-CORE path and the AAOS SDV, which Phase 8 divides between them;",
-                   "so each mode at least 0.8 s before the emergency braking, while the simulation runs no faster "
-                   "than wall-clock time, which is the obligation of System 2.",
+                   "each mode of the warning within 0.2 s of wall-clock time after the request. This 0.2 s budget "
+                   "is the share of the S-CORE path and the AAOS SDV, which Phase 8 divides between them;",
+                   "while the simulation runs no faster than wall-clock time, each mode comes at least 0.8 s "
+                   "before the emergency braking. Keeping that simulation pace is the obligation of System 2.",
                    "Rejecting what it detects is the share of the product that holds the path (`REQ-MW-006`), "
                    "which Phase 8 allocates."):
         assert phrase in section, phrase

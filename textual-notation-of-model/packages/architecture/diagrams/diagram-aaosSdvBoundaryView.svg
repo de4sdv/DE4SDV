@@ -284,7 +284,7 @@
   <text x="749" y="639" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The SDV Gateway on IVI: the boundary through which IVI applications and</tspan></text>
   <text x="749" y="651" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">native IVI services reach SDV services. It runs in an IVI VM, not in SDV</tspan></text>
   <text x="749" y="663" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Core. In android17-release it is the sdv_gateway service of the IVI</tspan></text>
-  <text x="749" y="675" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">image, which also runs the Data Tunnel agent of that VM</tspan></text>
+  <text x="749" y="675" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">image. That service also runs the Data Tunnel agent of that VM</tspan></text>
   <text x="749" y="687" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">(sdv_ivi_base/sdv.agents.rc:33-35 of device/google/sdv at f4bfa128,</tspan></text>
   <text x="749" y="699" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">manifest ad156f32). Native services use it through libsdvgatewayclient,</tspan></text>
   <text x="749" y="711" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">and Java applications through its Java client. A subscriber can</tspan></text>

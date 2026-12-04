@@ -175,10 +175,11 @@ def test_driving_config_001_is_bound_to_the_exact_receipt() -> None:
     (header,) = re.findall(r"\* Receipt SHA-256: ([0-9a-f]{64})", PRODUCT_MODEL.read_text(encoding="utf-8"))
     assert header == digest, "the committed projection was generated from another receipt"
     assert ("The pull request that rebinds it states whether the configuration's own receipt record changed. By "
-            "the decision of 2026-11-17, the record has not changed when its only difference is added states omitted "
-            "for features that it does not select, and every other entry is the same: validity, reasons, derived "
-            "variants with their variant ids, admission, the selected features, projection name, source, description "
-            "and element id."
+            "the decision of 2026-11-17, the record has not changed if its only difference is added states omitted "
+            "for features that it does not select. Under that decision, every other entry must stay the same: "
+            "- validity, reasons, and admission; "
+            "- derived variants with their variant ids; "
+            "- the selected features, projection name, source, description, and element id."
             ) in _docs(SLICE), "DRIVING-CONFIG-001 no longer states what counts as a change of its own receipt record"
 
 
@@ -368,9 +369,9 @@ def test_the_guide_states_the_verdict_the_receipt_records() -> None:
         assert gone not in reasons, gone
     guide = GUIDE.read_text(encoding="utf-8")
     section = " ".join(guide.split("## Variability and configuration (Phase 9)")[1].split("\n## ")[0].split())
-    assert ("The receipt records the configuration as **valid and not admitted**: it realizes the S-CORE-integrated "
-            "alternative, but the driving stack is deferred variability, and the configuration does not represent "
-            "the common content (no Autoware, no LiDAR).") in section
+    assert ("The receipt records the configuration as **valid and not admitted**. It realizes the "
+            "S-CORE-integrated alternative, but the driving stack is deferred variability. Also, the configuration "
+            "does not represent the common content (no Autoware, no LiDAR).") in section
     assert ("The re-cut of the scope revision of ADR 0023 and ADR 0026 changed the records of both configurations "
             "and rebound both digests.") in section
     for stale in ("Eclipse S-CORE is reference-only", "the display is outside the governed scope",

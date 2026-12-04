@@ -29,9 +29,9 @@ package DE4SDV_MiddlewareSCORELogicalArchitecture {
 
   #LogicalArchitecture part hmiFrameRelay {
     doc /*
-     * The logical owner of the one-way HMI path: it relays the AEBS signal
-     * frames from the Linux host to the HMI in the IVI VM of the AAOS SDV
-     * guest (ADR 0025). Phase 8 realizes it with the transport that
+     * This part is the logical owner of the one-way HMI path. It relays the
+     * AEBS signal frames from the Linux host to the HMI in the IVI VM of the
+     * AAOS SDV guest (ADR 0025). Phase 8 realizes it with the transport that
      * GAP-MW-031 selects.
      */
   }
@@ -70,10 +70,10 @@ package DE4SDV_MiddlewareSCORELogicalArchitecture {
   concern scoreMiddlewareLogicalAllocationConcern : ConceptualFunctionMappingConcern {
     doc /*
      * System architects, open-source reviewers and the safety expert who
-     * reviews GAP-MW-033 need each function that carries a requirement of the
-     * S-CORE member mapped to the logical element it is allocated to: the
-     * proposed owners of the speed topic and its health topic, and the relay of
-     * the HMI path.
+     * reviews GAP-MW-033 need a mapping from each S-CORE member function to
+     * its allocated logical element. Those functions carry requirements of the
+     * S-CORE member. The logical elements are the proposed owners of the speed
+     * topic and its health topic, and the relay of the HMI path.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;

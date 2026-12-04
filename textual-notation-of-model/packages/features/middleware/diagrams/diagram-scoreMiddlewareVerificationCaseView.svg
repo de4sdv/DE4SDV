@@ -291,7 +291,7 @@
   <text x="2844" y="1206" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«verification»</tspan></text>
   <text x="2844" y="1222" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">&lt;VC-MW-019&gt; adapterAbortOnExceptionVerification : AdapterAbortOnExceptionVerification</tspan></text>
   <text x="2844" y="1240.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="36" y="1256" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Not started. Bench: the Linux host only, with the adapter process in the ROS 2 environment of phase 8 and a way to throw an exception in it.</tspan></text>
+  <text x="36" y="1256" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Not started. Bench: the Linux host only, with the adapter process in the ROS 2 environment of phase 8. The bench also needs a way to throw an exception in the adapter.</tspan></text>
   <text x="2844" y="1274.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">actions</tspan></text>
   <text x="36" y="1290" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^collectData</tspan></text>
   <text x="36" y="1302" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^processData</tspan></text>

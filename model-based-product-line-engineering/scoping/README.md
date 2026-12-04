@@ -25,9 +25,9 @@ Portfolio membership is not an implementation maturity claim. Local increment,
 configuration, implementation, and evidence statuses retain their own meanings.
 
 This scope model is not a PLEML feature tree or configuration. It is the
-admission authority (ADR 0014): the features of the PLEML feature models
-correspond to its elements, and the evaluation receipts decide each
-configuration's admission against it, apart from its validity
+admission authority (ADR 0014), and the features of the PLEML feature models
+correspond to its elements. The evaluation receipts decide each configuration's
+admission against it, apart from its validity
 ([ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md)).
 Future portfolio changes require a reviewed scope decision and a corresponding
 update to this model.

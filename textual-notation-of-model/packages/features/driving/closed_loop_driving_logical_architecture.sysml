@@ -108,11 +108,11 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   part def InputConditioner {
     doc /*
-     * Carries the assembly of the checkpoint inputs: it takes the camera
-     * images, the ego motion and the route at the boundary of the driving
-     * system and provides, for each step, the inputs the checkpoint takes and
-     * the condition of those inputs. It is the ingress of the driving system;
-     * the element that supplies it with the inputs of phase 2 stays outside.
+     * Carries the assembly of the checkpoint inputs. It takes the camera
+     * images, the ego motion, and the route at the driving system boundary.
+     * For each step, it provides the checkpoint inputs and the condition of
+     * those inputs. It is the ingress of the driving system; the element that
+     * supplies it with the inputs of phase 2 stays outside.
      */
     port cameraImagesIn : CameraImagesInbound;
     port egoMotionIn : EgoMotionInbound;
@@ -124,10 +124,10 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   part def TrajectoryPlanner {
     doc /*
      * Carries the identification of the run and the planning of the
-     * trajectory: it holds the pinned checkpoint, refuses to plan when the
-     * checkpoint is not the one the configuration names, records the run
-     * identity, and makes the plans from the checkpoint inputs.
-     * The identity check is on the checkpoint this element loads, so the two
+     * trajectory. It holds the pinned checkpoint and refuses to plan if the
+     * checkpoint differs from the one the configuration names. It records the
+     * run identity and makes the plans from the checkpoint inputs. The
+     * identity check is on the checkpoint this element loads, so the two
      * functions share it.
      */
     port checkpointInputsIn : CheckpointInputsInbound;
@@ -136,10 +136,10 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   part def LoopSupervisor {
     doc /*
-     * Carries the supervision of the loop: it detects degraded inputs and
-     * plans, sets the mode, priming, driving or stopped with its cause, and
-     * passes the newest valid plan on. It is the one authority on the mode;
-     * it issues no command of its own.
+     * Carries the supervision of the loop. It detects degraded inputs and
+     * plans, and passes the newest valid plan on. It sets the mode: priming,
+     * driving, or stopped with its cause. It is the one authority on the
+     * mode; it issues no command of its own.
      */
     port inputConditionIn : InputConditionInbound;
     port planIn : DrivingPlanInbound;
@@ -149,12 +149,12 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   part def VehicleCommander {
     doc /*
-     * Carries the commanding of the vehicle: it computes the steering and
-     * acceleration commands from the newest valid plan, the mode and the
-     * current motion of the vehicle, within the limits of the vehicle its
-     * configuration names, and the stop response as a mode of that one
-     * command computation. It is the one command source of the driving
-     * system.
+     * Carries the commanding of the vehicle. It computes steering and
+     * acceleration commands from the newest valid plan, the mode, and the
+     * vehicle's current motion. Those commands stay within the limits of the
+     * vehicle its configuration names. It computes the stop response as a
+     * mode of that one command computation. It is the one command source of
+     * the driving system.
      */
     port validPlanIn : DrivingPlanInbound;
     port modeIn : DrivingModeInbound;
@@ -164,14 +164,14 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   part def ActuationGateway {
     doc /*
-     * Carries the application of the commands at the actuation: it gives
-     * each command to the actuation of the vehicle at the boundary of the
-     * driving system and applies the stop response itself when no valid
-     * command reaches it in the limit of REQ-DRIVING-028. It is separate from
-     * the vehicle commander so that the vehicle stops also when the command
-     * path between them does not deliver. It reports its actuation state,
-     * the applied command with its time or its own stop with the cause, to
-     * the publisher, which is off the loop; nothing of it flows back.
+     * Carries the application of the commands at the actuation. It gives each
+     * command to the vehicle's actuation at the driving system boundary. If
+     * no valid command reaches it within the limit of REQ-DRIVING-028, it
+     * applies the stop response itself. It is separate from the vehicle
+     * commander so that the vehicle stops also when the command path between
+     * them does not deliver. It reports its actuation state to the publisher,
+     * which is off the loop. That state carries either the applied command
+     * with its time or its own stop with the cause. Nothing of it flows back.
      */
     port commandIn : MotionCommandInbound;
     port vehicleCommandOut : VehicleCommandOutbound;
@@ -180,12 +180,13 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   part def OperationalStatePublisher {
     doc /*
-     * Carries the publication of the operational state: each plan, the motion
-     * of each step, the health and the stop with its cause, whether the loop
-     * supervisor decided it (the mode) or the actuation gateway did (the
-     * actuation state), one way, for the state observer outside the driving
-     * system. Nothing it provides flows back into the loop, so it is separate
-     * from the elements of the loop.
+     * Carries the one-way publication of operational state for the state
+     * observer outside the driving system. It publishes each plan, the motion
+     * of each step, the health, and the stop with its cause. The published
+     * stop covers both stops decided by the loop supervisor (the mode) and
+     * stops decided by the actuation gateway (the actuation state). Nothing
+     * it provides flows back into the loop, so it is separate from the
+     * elements of the loop.
      */
     port planIn : DrivingPlanInbound;
     port egoMotionIn : EgoMotionInbound;
@@ -199,19 +200,19 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   #LogicalArchitecture part def ClosedLoopDrivingLogicalSystem :> ClosedLoopDrivingFunctionalBoundary {
     doc /*
      * The driving system of phase 2, one level inside the functional boundary
-     * of phase 6: the same system, now with its six logical elements and the
-     * exchanges between them. The boundary ports are inherited and delegated
-     * to the elements that take or provide their items: the ego motion goes
-     * to the input conditioner, the vehicle commander and the state publisher
-     * alike. Inside, the plan goes from the planner to the loop supervisor
-     * and, as the newest valid plan, on to the vehicle commander; the command
-     * goes from the vehicle commander to the actuation gateway. Those are the
-     * exchanges REQ-DRIVING-014 constrains and phase 8 places. No exchange
-     * runs from the state publisher or the actuation gateway back into the
-     * loop. This definition names no computer, process, transport or
-     * technology. closedLoopDrivingLogicalSystem is its usage for the views,
-     * which draw usages; it is the same system as the context's
-     * drivingSystem, not a second one.
+     * of phase 6. It is the same system, now with its six logical elements
+     * and the exchanges between them. The boundary ports are inherited and
+     * delegated to the elements that take or provide their items. The ego
+     * motion goes to the input conditioner, the vehicle commander, and the
+     * state publisher alike. Inside, the plan goes from the planner to the
+     * loop supervisor and, as the newest valid plan, on to the vehicle
+     * commander. The command goes from the vehicle commander to the actuation
+     * gateway. Those are the exchanges REQ-DRIVING-014 constrains and phase 8
+     * places. No exchange runs from the state publisher or the actuation
+     * gateway back into the loop. This definition names no computer, process,
+     * transport or technology. closedLoopDrivingLogicalSystem is its usage
+     * for the views, which draw usages; it is the same system as the
+     * context's drivingSystem, not a second one.
      */
     part inputConditioner : InputConditioner;
     part planner : TrajectoryPlanner;
@@ -282,10 +283,10 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   concern closedLoopDrivingLogicalStructureConcern : ConceptualStructureConcern {
     doc /*
-     * System architects and software developers need the logical elements of
-     * the driving system, one level inside its functional boundary, each with
-     * the responsibility it carries and its ports, before phase 8 places
-     * software on them: which elements there are, and why each stands alone.
+     * System architects and software developers need the driving system's
+     * logical elements, one level inside its functional boundary, before
+     * phase 8 places software on them. They need to see which elements exist,
+     * why each stands alone, what responsibility each carries, and its ports.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -309,10 +310,10 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   concern closedLoopDrivingFunctionMappingConcern : ConceptualFunctionMappingConcern {
     doc /*
-     * System architects and verification engineers need each function of
-     * phase 6 allocated to the logical element that carries it, and each
-     * element carrying at least one function: phase 8 places the elements,
-     * and phase 10 verifies each requirement on the functions of its element.
+     * System architects and verification engineers need each phase 6 function
+     * allocated to the logical element that carries it. They also need every
+     * element to carry at least one function. Phase 8 places the elements,
+     * and phase 10 verifies each requirement on its element's functions.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -353,12 +354,14 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   concern closedLoopDrivingInternalExchangeConcern : ConceptualInternalExchangeConcern {
     doc /*
      * Systems engineers and software developers need the exchanges between
-     * the logical elements of the driving system, the item each carries and
-     * its direction: the plan and the command exchanges that REQ-DRIVING-014
-     * and REQ-DRIVING-028 constrain, the actuation state exchange that
-     * REQ-DRIVING-029 times, and the boundary items delegated to the elements
-     * that take or provide them. Phase 8 places each exchange on a
-     * technology.
+     * the driving system's logical elements, with each carried item and its
+     * direction:
+     * - the plan and command exchanges constrained by REQ-DRIVING-014 and
+     *   REQ-DRIVING-028;
+     * - the actuation state exchange timed by REQ-DRIVING-029;
+     * - the boundary items delegated to the elements that take or provide
+     *   them.
+     * Phase 8 places each exchange on a technology.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

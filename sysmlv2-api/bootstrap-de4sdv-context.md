@@ -1,10 +1,10 @@
 # Bootstrap DE4SDV context in the SysML v2 API repository
 
 This note describes the first implementation step after
-[ADR 0005](../docs/architecture-decisions/0005-use-sysml-v2-api-repository-as-live-model-store.md):
-create or reuse a live SysML v2 API project named `DE4SDV`, create an initial
-ASELCM-aligned context commit if needed, and sync the real project/commit IDs
-back into GitHub-tracked view manifests.
+[ADR 0005](../docs/architecture-decisions/0005-use-sysml-v2-api-repository-as-live-model-store.md).
+Create or reuse a live SysML v2 API project named `DE4SDV` and create an
+initial ASELCM-aligned context commit if needed. Then sync the real
+project/commit IDs back into GitHub-tracked view manifests.
 
 ## Scope
 

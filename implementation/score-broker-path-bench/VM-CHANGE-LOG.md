@@ -1,10 +1,10 @@
 # VM change log — AAOS SDV broker-path bench (INC-MW-011 phase 10)
 
-Every change the bench scripts make on the System 2 bench VM (GAP-MW-044), and
-how to undo it. The table below is the reference of what each change is and its
-undo; it is the tracked template. Per-session dated entries are written by the
+This log lists every change the bench scripts make on the System 2 bench VM
+(`GAP-MW-044`) and how to undo it. The table below is the tracked template
+showing each change and its undo. Per-session dated entries are written by the
 scripts to `RUN_DIR/vm-change-log.session.txt` (in the run directory, not this
-tracked file), as the spike's change log did, so a later session can see the
+tracked file), matching the spike's change log. That lets a later session see the
 VM's state without editing a committed file.
 
 The bench runs on the VM only. Nothing in this repository starts, stops or
@@ -35,8 +35,8 @@ power state and the recovery steps.
 - The SD agent of the IVI VM reads the ACLs only at its start, and a second
   ACL file for one subject makes it exit. `provision_ivi_relay.sh` installs
   exactly one and reboots.
-- A failure of the IVI SD agent or of the gateway client needs an IVI VM
-  reboot (`launch_two_vms.sh reboot-ivi`), which also restarts the relay and
-  the ingress and needs a new clock setting.
-- Check `df -h /` before a build or a capture; the SDV Core build needs tens
-  of GB and the disk guard floor is in the plan.
+- A failure of the IVI SD agent or gateway client needs an IVI VM reboot
+  (`launch_two_vms.sh reboot-ivi`). That reboot also restarts the relay and
+  ingress and needs a new clock setting.
+- Check `df -h /` before a build or a capture. The SDV Core build needs tens of
+  GB, and the disk guard floor is in the plan.

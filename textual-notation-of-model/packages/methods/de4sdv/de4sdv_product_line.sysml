@@ -176,11 +176,11 @@ package DE4SDV_ProductLine {
   }
 
   part def ProductLineConfiguredProduct {
-    doc /* A product that a feature configuration configures, the main output of phase 9. It
-         * composes, by its own part or by a part it inherits, the product-model projection
-         * that the configurator generates from the evaluation receipt of the configuration,
-         * and it adds the shared assets and the realizations that the projection does not
-         * own. The selections stay in the feature configuration and in the projection: the
+    doc /* A product that a feature configuration configures, the main output of phase 9. By
+         * its own part or an inherited part, it composes the product-model projection that
+         * the configurator generates from the evaluation receipt of the configuration. It
+         * also adds the shared assets and the realizations that the projection does not own.
+         * The selections stay in the feature configuration and in the projection: the
          * configured product records none. A configured product whose configuration is
          * admitted also specializes the definition of its member in the governed scope. A
          * configured product that is not admitted specializes no member definition.

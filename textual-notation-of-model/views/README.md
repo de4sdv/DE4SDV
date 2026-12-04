@@ -1,11 +1,13 @@
 # Model views
 
-This directory holds DE4SDV publication views generated from the live SysML v2
-model repository.
+This directory holds two manual SysON spike export placeholders (`status:
+syson-spike-exported` in `manifest.json`). Automated SysON and SysML v2 API
+view sync is not connected yet (`../sync/last-synced-commit.json`).
 
-The Markdown files in this repository should embed stable image paths from this
-directory. A sync pipeline should update the generated images and manifests when
-the SysML v2 repository changes, then open a draft pull request for review.
+Privileged validation renders package-level model views into
+`../packages/**/diagrams/` and indexes them in `../packages/**/VIEWS.md`. The planned
+sync pipeline in ADR 0005 would update images and manifests here through a draft
+pull request.
 
 ## Pilot views
 
@@ -20,7 +22,8 @@ Files named `*.svg`, `*.png`, and `manifest.json` in each view directory are
 publication artifacts. Do not hand-edit them except during an explicitly marked
 bootstrap placeholder step.
 
-The intended steady-state update path is:
+Current files use manual SysON UI exports. The intended automated steady-state
+update path is:
 
 ```text
 SysON diagram SVG export or view renderer

@@ -31,7 +31,7 @@ Shows the model elements selected to address the hmi display boundary concern.
 
 ### `hmiDisplayFunctionBreakdownView`
 
-System architects and verification engineers need the functions of the HMI display and each requirement of phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase 10 verifies each requirement on its functions.
+System architects and verification engineers need the HMI display functions and the phase 5 requirements mapped to the functions that carry them.
 
 - **Source:** `hmi_display_functional_architecture.sysml`
 - **Viewpoint:** `selectedFunctionalBreakdownViewpoint` (`SystemFunctionalBreakdownStructureViewpoint`)
@@ -46,7 +46,7 @@ System architects and verification engineers need the functions of the HMI displ
 
 ### `hmiDisplayRequirementFunctionMatrixView`
 
-System architects and verification engineers need the functions of the HMI display and each requirement of phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase 10 verifies each requirement on its functions.
+System architects and verification engineers need the HMI display functions and the phase 5 requirements mapped to the functions that carry them.
 
 - **Source:** `hmi_display_functional_architecture.sysml`
 - **Viewpoint:** `selectedRequirementFunctionViewpoint` (`SystemRequirementTraceabilityViewpoint`)
@@ -89,7 +89,7 @@ Shows the model elements selected to address the hmi content currency concern.
 
 ### `hmiDisplayFunctionalInterfaceView`
 
-Systems engineers and software developers need the conceptual interfaces of the HMI display before phase 7 allocates the functions and phase 8 places software on them: the port of the functional chain for each item that crosses its boundary, and the direction of that item.
+Systems engineers and software developers need the HMI display's conceptual interfaces before phase 7 allocates functions and phase 8 places software on them.
 
 - **Source:** `hmi_display_functional_architecture.sysml`
 - **Viewpoint:** `selectedFunctionalInterfaceViewpoint` (`SystemInterfaceDefinitionViewpoint`)
@@ -105,7 +105,7 @@ Systems engineers and software developers need the conceptual interfaces of the 
 
 ### `hmiDisplayLogicalStructureView`
 
-System architects and software developers need the logical elements of the HMI display, one level inside its functional boundary, each with the responsibility it carries and its ports, before phase 8 places software on them: which elements there are, and why each stands alone.
+System architects and software developers need the logical elements of the HMI display, one level inside its functional boundary.
 
 - **Source:** `hmi_display_logical_architecture.sysml`
 - **Viewpoint:** `selectedLogicalStructureViewpoint` (`SystemStructureDefinitionViewpoint`)
@@ -119,7 +119,7 @@ System architects and software developers need the logical elements of the HMI d
 
 ### `hmiDisplayFunctionMappingView`
 
-System architects and verification engineers need each function of phase 6 allocated to the logical element that carries it, and each element carrying a function: phase 8 places the elements, and phase 10 verifies each requirement on the functions of its element.
+System architects and verification engineers need each function of phase 6 allocated to the logical element that carries it.
 
 - **Source:** `hmi_display_logical_architecture.sysml`
 - **Viewpoint:** `selectedFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
@@ -133,7 +133,7 @@ System architects and verification engineers need each function of phase 6 alloc
 
 ### `hmiDisplayInternalExchangeView`
 
-Systems engineers and software developers need the exchanges between the logical elements of the HMI display, the item each carries and its direction: the drawn scenes, the one exchange between elements, which carries REQ-HMI-001 and REQ-HMI-002 across two elements and whose stop leaves the vehicle speed and the warning going (REQ-HMI-008); and the boundary items delegated to the elements that take or provide them, on paths that REQ-HMI-009 keeps inside the boundary.
+Systems engineers and software developers need the exchanges between the logical elements of the HMI display, with each item and its direction.
 
 - **Source:** `hmi_display_logical_architecture.sysml`
 - **Viewpoint:** `selectedInternalExchangeViewpoint` (`SystemInternalExchangeViewpoint`)
@@ -150,7 +150,7 @@ Systems engineers and software developers need the exchanges between the logical
 
 ### `hmiDisplayNeedsView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the HMI display with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the HMI display, with their statements and sources.
 
 - **Source:** `hmi_display_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -164,7 +164,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the H
 
 ### `hmiDisplayNeedValidationView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the HMI display with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the HMI display, with their statements and sources.
 
 - **Source:** `hmi_display_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedValidationViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -178,7 +178,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the H
 
 ### `hmiDisplayRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it derives from, with its source, its rationale, its verification method and its success criteria, to judge whether the requirements answer the needs and can be verified.
+Verification engineers and open-source reviewers need each requirement of the HMI display traced to the need it derives from.
 
 - **Source:** `hmi_display_needs_requirements.sysml`
 - **Viewpoint:** `selectedHmiRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
@@ -194,7 +194,7 @@ Verification engineers and open-source reviewers need each requirement of the HM
 
 ### `hmiDisplayOperationalContextView`
 
-System architects, systems engineers and open-source reviewers need to see what is inside the HMI display and what is around it: the candidate application, the Eclipse S-CORE path, the vehicle and the driver, and which item crosses the boundary in which direction.
+System architects, systems engineers and open-source reviewers need to see what is inside the HMI display and what is around it.
 
 - **Source:** `hmi_display_operational_context.sysml`
 - **Viewpoint:** `hmiDisplayContextViewpoint` (`OperationalContextDefinitionViewpoint`)
@@ -209,7 +209,7 @@ System architects, systems engineers and open-source reviewers need to see what 
 
 ### `hmiDisplayOperationalStoryView`
 
-Systems engineers, verification engineers and open-source reviewers need the HMI display told in stakeholder language: what the driver sees in the scenarios of the driver-assistance increment, with and without a warning, while the app that draws the scene or Android in the IVI VM is out, and while the warning request stops reaching the display.
+Systems engineers, verification engineers and open-source reviewers need the HMI display told in stakeholder language.
 
 - **Source:** `hmi_display_operational_context.sysml`
 - **Viewpoint:** `hmiDisplayStoryViewpoint` (`OperationalStoryViewpoint`)
@@ -226,7 +226,7 @@ Systems engineers, verification engineers and open-source reviewers need the HMI
 
 ### `hmiDisplayPhysicalStructureView`
 
-System architects and software developers need the software and platform elements that realize the HMI display, as they nest: the central computer with the identity recording service and the composition of the display, the SDV Core VM with the vehicle data publisher, the IVI VM with the scene drawing app and no other warning presentation, and the SDV Media VM with the high availability renderer.
+System architects and software developers need the nested software and platform elements that realize the HMI display: - The central computer with the identity recording service and the display composition.
 
 - **Source:** `hmi_display_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
@@ -241,7 +241,7 @@ System architects and software developers need the software and platform element
 
 ### `hmiDisplayPhysicalLogicalMappingView`
 
-System architects and verification engineers need each logical element of phase 7 allocated to the software elements that carry it, and each software element carrying one: the identity recording service, the scene drawing app, and the high availability renderer and the composition of the display, which carry the presenter together.
+System architects and verification engineers need each phase 7 logical element allocated to its software elements, and each carrying software element shown.
 
 - **Source:** `hmi_display_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
@@ -273,7 +273,7 @@ Shows the model elements selected to address the hmi renderer path concern.
 
 ### `hmiDisplayProductLineConfigurationView`
 
-Product-line engineers, system architects and open-source reviewers need the variant selections of HMI-CONFIG-001 in the platform-stack projection that the configurator generates from its receipt, the projection of the VisionPilot configuration.
+Product-line engineers, system architects and open-source reviewers need the variant selections of HMI-CONFIG-001 in its platform-stack projection.
 
 - **Source:** `hmi_display_variability_configuration.sysml`
 - **Viewpoint:** `selectedProductLineConfigurationViewpoint` (`ProductLineConfigurationViewpoint`)
@@ -287,7 +287,7 @@ Product-line engineers, system architects and open-source reviewers need the var
 
 ### `hmiDisplayProductModelAssemblyView`
 
-System architects, verification engineers and open-source reviewers need the assembly of HMI-CONFIG-001: the platform-stack projection and the realization of the HMI display, with the two bindings that make the platform and the hypervisor of the central computer the selected operating system and the selected hypervisor, and the guest layers that the VMs of the realization own.
+System architects, verification engineers and open-source reviewers need the assembly of HMI-CONFIG-001: the platform-stack projection and the realization of the HMI display.
 
 - **Source:** `hmi_display_variability_configuration.sysml`
 - **Viewpoint:** `selectedProductModelAssemblyViewpoint` (`ProductModelAssemblyViewpoint`)

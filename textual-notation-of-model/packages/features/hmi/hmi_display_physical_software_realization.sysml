@@ -172,17 +172,17 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   item def DisplaySceneMessage :> DisplaySceneInput {
     doc /*
-     * The scene as the realization types it on the Data Tunnel topic of the
-     * SDV Core VM and through the SDV Gateway into the scene drawing app: the
-     * scene of one result pass with its capture time in simulation time, in a
+     * The realized scene message on the SDV Core VM Data Tunnel topic and
+     * through the SDV Gateway into the scene drawing app. It holds the scene
+     * of one result pass with its capture time in simulation time. It uses a
      * form of the display's own (the scene-form amendment of phase 10). It
-     * carries the lane points, the points of the path and the objects, each
-     * with its position and its level, and, from DisplaySceneInput, the
-     * capture time and, when the scene has an object that the system acts on,
-     * its distance and the speed of the closest object. A scene is no vehicle
-     * signal, except the distance to the object that the system acts on:
-     * COVESA VSS types it at the port as obstacleDistance
-     * (Vehicle_ADAS_ObstacleDetection_Distance, m), the value in m of the
+     * carries the lane points, the path points, and the objects, each with its
+     * position and level. From DisplaySceneInput, it inherits captureTime.
+     * When the scene has an object that the system acts on, it also carries
+     * that object's distance and the speed of the closest object. A scene is
+     * no vehicle signal, except the distance to the object that the system
+     * acts on. At the port, COVESA VSS types that distance as obstacleDistance
+     * (Vehicle_ADAS_ObstacleDetection_Distance, m), the value in m of
      * inherited actedOnObjectDistance (MAP-HMI-SCENE).
      */
     attribute obstacleDistance : Vehicle_ADAS_ObstacleDetection_Distance[0..1];
@@ -202,9 +202,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   attribute def DisplaySceneObject {
     doc /*
-     * An object of the scene: its position and its level, 1 for the same
-     * lane, 2 for the adjacent lane, and any other class as the scene gives
-     * it.
+     * An object of the scene, carrying its position and level. Level is 1 for
+     * the same lane, 2 for the adjacent lane, and any other class as the scene
+     * gives it.
      */
     attribute objectPosition : DisplayScenePoint;
     attribute level : ScalarValues::Integer;
@@ -212,11 +212,11 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   item def DisplayVehicleSpeedSample :> VehicleSpeed {
     doc /*
-     * The vehicle speed as the realization types it from the vehicle data of
-     * the SDV Core VM to the speed message of the renderer's vehicle data. The
-     * speed is typed by COVESA VSS at the port (Vehicle_Speed, km/h); the
-     * sample time is the time that its source gives it, on the bench the
-     * simulation time of the world snapshot (MAP-HMI-VEHICLE-SPEED).
+     * The realized vehicle speed message from SDV Core VM vehicle data to the
+     * renderer's vehicle-data speed message. At the port, COVESA VSS types the
+     * speed as Vehicle_Speed in km/h. The sample time is the time its source
+     * gives; on the bench, it is the world snapshot's simulation time
+     * (MAP-HMI-VEHICLE-SPEED).
      */
     attribute speed : Vehicle_Speed;
     attribute sampleTime : Real;
@@ -224,21 +224,21 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   item def DisplaySceneTime {
     doc /*
-     * The time of a scene that has reached the HMI display, the capture time
-     * in simulation time of the camera image of its result pass, as the
-     * vehicle data publisher gives it to the renderer to judge the currency of
-     * the scene. The rest of the scene does not go to the renderer. No vehicle
-     * signal (MAP-HMI-SCENE-TIME).
+     * The time of a scene reaching the HMI display: the capture time in
+     * simulation time of its result pass's camera image. The vehicle data
+     * publisher gives this time to the renderer so the renderer can judge
+     * scene currency. The rest of the scene does not go to the renderer. No
+     * vehicle signal (MAP-HMI-SCENE-TIME).
      */
     attribute captureTime : Real;
   }
 
   item def DrawnSceneHeartbeat {
     doc /*
-     * The heartbeat that the scene drawing app sends the renderer with each
-     * frame that it draws, in the place of the heartbeats of Android SDV's
-     * design (upstream.md), carrying the time of the scene in that frame. With
-     * the IVI plane it realizes the drawn scenes of phase 7. No vehicle signal
+     * The heartbeat the scene drawing app sends the renderer with each drawn
+     * frame, carrying that frame's scene time. It takes the place of the
+     * heartbeats in Android SDV's design (upstream.md). With the IVI plane it
+     * realizes the drawn scenes of phase 7. No vehicle signal
      * (MAP-HMI-DRAWN-SCENE-HEARTBEAT).
      */
     attribute sceneCaptureTime : Real;
@@ -246,9 +246,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   item def DisplayPlane {
     doc /*
-     * The frames of one plane of the display: the IVI plane, on which the
-     * scene drawing app draws the scene, or the renderer's plane, which lies
-     * over it. Pixels, no vehicle signal (MAP-HMI-IVI-PLANE).
+     * The frames of one plane of the display. This is either the IVI plane, on
+     * which the scene drawing app draws the scene, or the renderer's plane
+     * above it. Pixels, no vehicle signal (MAP-HMI-IVI-PLANE).
      */
   }
 
@@ -326,50 +326,55 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def DisplayIdentityRecordingService {
     doc /*
-     * Carries the identity recorder of phase 7, beside the software of the
-     * scene drawing app and of the renderer and inside neither VM: a DE4SDV
-     * service on the computer that starts the VMs, which starts them (owner
-     * decision of 2026-11-25). In the vehicle that computer is the central
-     * computer; on the bench the guest host stands in for it. In each run,
-     * before it starts the IVI and SDV Media VMs, it records the display
-     * identity as the term of the requirements defines it: the SHA-256 of the
-     * files of the build of the high availability renderer, of the files of
-     * the build of the scene drawing app, of the files of the builds of the
-     * vehicle data publisher, of this service and of the composition, of the
-     * image of the SDV Core VM, of the IVI VM and of the SDV Media VM, and of
-     * the sound file of the collision warning; the SHA-256 of each
-     * configuration file that the HMI display reads at its start; and the
-     * settings of its start, verbatim. Only then does it start the two VMs, so
-     * the record comes before the first frame of the display (REQ-HMI-010). It
-     * follows the pattern of the identity recording application of the
-     * driver-assistance increment, which the platform's launcher starts first.
-     * The record is a self-report of System 1, a file of the run that System 2
-     * only reads into the evidence of the run. It sends nothing to another
-     * element of the display, so it has no port. How long the recording delays
-     * the start of the two VMs is not measured. A build item, named here, not
-     * claimed.
+     * Carries the identity recorder of phase 7, beside the scene drawing app
+     * and renderer software and inside neither VM. It is a DE4SDV service on
+     * the computer that starts the VMs, and it starts them (owner decision of
+     * 2026-11-25). In the vehicle that computer is the central computer; on
+     * the bench the guest host stands in for it.
+     *
+     * In each run, before it starts the IVI and SDV Media VMs, it records the
+     * display identity as the requirements define it:
+     * - The SHA-256 of the files of the build of the high availability
+     *   renderer.
+     * - The SHA-256 of the files of the build of the scene drawing app.
+     * - The SHA-256 of the files of the builds of the vehicle data publisher,
+     *   of this service and of the composition.
+     * - The SHA-256 of the image of the SDV Core VM, of the IVI VM and of the
+     *   SDV Media VM.
+     * - The SHA-256 of the sound file of the collision warning, and of each
+     *   configuration file that the HMI display reads at its start.
+     * - It also records the settings of its start, verbatim.
+     *
+     * Only then does it start the two VMs, so the record comes before the
+     * first frame of the display (REQ-HMI-010). It follows the pattern of the
+     * identity recording application of the driver-assistance increment, which
+     * the platform's launcher starts first. The record is a self-report of
+     * System 1, a file of the run that System 2 only reads into the evidence
+     * of the run. It sends nothing to another element of the display, so it
+     * has no port. How long the recording delays the start of the two VMs is
+     * not measured. A build item, named here, not claimed.
      */
   }
 
   part def SceneDrawingApplication {
     doc /*
      * Carries the scene drawer of phase 7: a DE4SDV Android app in the IVI VM,
-     * a build item, named here, not claimed. It subscribes to the topic of the
-     * scene through the SDV Gateway and draws each scene that reaches it, or a
-     * newer one, with the object that the system acts on, when the scene has
-     * one, as an element of its own, in the scene area of the display of the
-     * IVI VM, the IVI plane. With each frame that it draws, it sends the
-     * renderer a heartbeat that carries the time of the scene in that frame.
-     * It takes the place that Android SDV's design gives DriverUI, the app in
-     * the IVI VM whose heartbeats tell the renderer that Android is alive
-     * (upstream.md), for the scene area only. It draws neither the vehicle
-     * speed nor the collision warning and gives no sound (REQ-HMI-009). While
-     * it, or Android in the IVI VM, is out, no heartbeat comes, and the
-     * renderer covers the scene area. Of the display's 0.1 s it has 0.05 s,
-     * from the arrival of a scene to its first frame on the display,
-     * unmeasured. How a drawn position is read against the scene is not set
-     * yet (gapHmiDrawingToleranceUnset). The look of the scene stays out of
-     * scope (hmiHumanFactorsOutOfScope).
+     * a build item, named here, not claimed. It subscribes to the scene topic
+     * through the SDV Gateway. It draws each arriving scene, or a newer one,
+     * in the scene area of the IVI VM display (the IVI plane). When the scene
+     * has an object that the system acts on, it draws that object as an
+     * element of its own. With each frame that it draws, it sends the renderer
+     * a heartbeat that carries the time of the scene in that frame. In Android
+     * SDV's design (upstream.md), DriverUI is the IVI VM app whose heartbeats
+     * tell the renderer that Android is alive. This app takes that place for
+     * the scene area only. It draws neither the vehicle speed nor the
+     * collision warning and gives no sound (REQ-HMI-009). While it, or Android
+     * in the IVI VM, is out, no heartbeat comes, and the renderer covers the
+     * scene area. Of the display's 0.1 s it has 0.05 s, from the arrival of a
+     * scene to its first frame on the display, unmeasured. How a drawn
+     * position is read against the scene is not set yet
+     * (gapHmiDrawingToleranceUnset). The look of the scene stays out of scope
+     * (hmiHumanFactorsOutOfScope).
      */
     port sceneMessageIn : DisplaySceneMessageIn;
     port heartbeatOut : DrawnSceneHeartbeatOut;
@@ -378,31 +383,35 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def HighAvailabilityRenderer {
     doc /*
-     * Carries the presenter of phase 7, together with the composition of the
-     * display: the high availability renderer of Android SDV's display safety
-     * with its app, in the SDV Media VM, at the commits that the upstream
-     * record names (upstream.md), with DE4SDV changes that its project has not
-     * taken (gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency,
-     * gapHmiRendererSpeedUnitImperial).
-     * From its vehicle data it takes the vehicle speed, each event of the
-     * warning request and the time of each scene that reaches the display,
-     * which the vehicle data publisher of the SDV Core VM gives it; from the
-     * scene drawing app it takes a heartbeat with each drawn frame. It judges by
-     * the term current whether the scene as drawn, the vehicle speed and the
-     * warning request are current. On its plane, which lies over the IVI plane
-     * on the one display, it draws the vehicle speed to the whole km/h and no
-     * number while the speed is outdated; the collision warning while the
-     * warning request asks for it; and one fixed symbol while the warning is
-     * unavailable. It keeps the scene area transparent while the scene as drawn
-     * is current and covers it with its placeholder (an opaque dark-grey
-     * bordered panel in the pinned reference cluster design, with no
-     * placeholder tiles or dashes) while it is outdated. It
+     * Carries the presenter of phase 7 together with the composition of the
+     * display. It is the high availability renderer of Android SDV's display
+     * safety with its app, running in the SDV Media VM. It starts from the
+     * commits named in upstream.md, with DE4SDV changes that its project has
+     * not taken (gapHmiRendererCollisionWarning,
+     * gapHmiRendererJudgesSceneCurrency, gapHmiRendererSpeedUnitImperial).
+     *
+     * Through its vehicle data, it takes the vehicle speed, each
+     * warning-request event, and each arriving scene's time from the SDV Core
+     * VM publisher. From the scene drawing app, it takes a heartbeat with each
+     * drawn frame. It judges by the term current whether the scene as drawn,
+     * the vehicle speed, and the warning request are current.
+     *
+     * Its plane lies over the IVI plane on the one display. On that plane, it
+     * draws the vehicle speed to the whole km/h and no number while the speed
+     * is outdated. It also draws the collision warning while the warning
+     * request asks for it, and one fixed symbol while the warning is
+     * unavailable.
+     *
+     * While the drawn scene is current, it keeps the scene area transparent.
+     * While the drawn scene is outdated, it covers the area with its
+     * placeholder: an opaque dark-grey bordered panel in the pinned reference
+     * cluster design. That placeholder has no placeholder tiles or dashes. It
      * gives the collision warning as a sound, its chime. It takes nothing from
      * the IVI VM but the heartbeats, so it goes on through each outage in the
-     * IVI VM (REQ-HMI-008). Of the display's 0.1 s it has 0.05 s, from the
-     * arrival of a value to the first frame on the display that shows it and to
-     * the start of the chime, unmeasured. The symbols and the chime stay with
-     * their design (gapHmiRendererCollisionWarning).
+     * IVI VM (REQ-HMI-008). Of the display's 0.1 s, it has 0.05 s, unmeasured.
+     * That 0.05 s runs from a value's arrival to the first frame on the
+     * display showing it and the chime start. The symbols and the chime stay
+     * with their design (gapHmiRendererCollisionWarning).
      */
     port speedSampleIn : DisplayVehicleSpeedSampleIn;
     port warningEventIn : WarningRequestEventIn;
@@ -414,18 +423,18 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def DisplayPlaneComposition {
     doc /*
-     * Carries the presenter of phase 7, together with the high availability
-     * renderer: the composition of the one display on the central computer,
-     * which puts the renderer's plane over the IVI plane, as Android SDV's
-     * design places them (upstream.md), and gives the frames on the display.
+     * Carries the presenter of phase 7 together with the high availability
+     * renderer. It is the composition of the one display on the central
+     * computer. Following Android SDV's design (upstream.md), it puts the
+     * renderer's plane over the IVI plane and gives the frames on the display.
      * It adds nothing of its own and chooses nothing: of the IVI plane the
      * driver sees what the renderer's plane leaves transparent. The presenter
      * is allocated to it because the drawn scene reaches the display only
-     * through it; carrying no logical element, it would be a way from the
-     * scene drawer to the driver beside the presenter. It is outside the IVI
-     * VM, so it goes on through each outage there. In the vehicle the central
-     * computer composes its display; on the bench the guest host stands in for
-     * it, and whether it composes the two planes there is not observed
+     * through it. Carrying no logical element, it would bypass the presenter
+     * from the scene drawer to the driver. It is outside the IVI VM, so it
+     * goes on through each outage there. In the vehicle the central computer
+     * composes its display; on the bench the guest host stands in for it.
+     * Whether the bench composes the two planes is not observed
      * (gapHmiRendererIntegration).
      */
     port iviPlaneIn : DisplayPlaneIn;
@@ -437,18 +446,19 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def RendererVehicleDataPublisher {
     doc /*
-     * The vehicle data publisher of the display: a DE4SDV service in the SDV
-     * Core VM, inside the boundary of the display, a build item named here, not
+     * The vehicle data publisher of the display is a DE4SDV service in the SDV
+     * Core VM inside the display boundary. It is a build item named here, not
      * claimed. It carries no logical element: it is a hop of the paths that
-     * bring the presenter its inputs (REQ-HMI-009). It reads the vehicle speed
-     * from the vehicle data of the SDV Core VM and subscribes to the Data
-     * Tunnel topics of the warning request and of the scene. Over the
-     * platform's messaging between the VMs it publishes each vehicle speed to
-     * the speed message of the renderer's vehicle data, and each event of the
-     * warning request and the time of each scene, which are new to that vehicle
-     * data (gapHmiRendererCollisionWarning, gapHmiRendererJudgesSceneCurrency).
-     * It changes no value and no time. How a producer in the SDV Core VM
-     * reaches the renderer's topics is open (gapHmiRendererIntegration).
+     * bring the presenter its inputs (REQ-HMI-009). It reads vehicle speed
+     * from SDV Core VM vehicle data. It also subscribes to the Data Tunnel
+     * topics of the warning request and the scene. Over inter-VM platform
+     * messaging, it publishes each vehicle speed to the renderer's vehicle-data
+     * speed message. Over that same messaging, it publishes each
+     * warning-request event and each scene time, which are new to that vehicle
+     * data (gapHmiRendererCollisionWarning,
+     * gapHmiRendererJudgesSceneCurrency). It changes no value and no time. How
+     * a producer in the SDV Core VM reaches the renderer's topics is open
+     * (gapHmiRendererIntegration).
      */
     port speedSampleIn : DisplayVehicleSpeedSampleIn;
     port warningEventIn : WarningRequestEventIn;
@@ -463,20 +473,20 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   part def HmiDisplaySDVCoreGuest {
     doc /*
      * The SDV Core VM of the display's runs, where the inputs reach the HMI
-     * display: Android under the hypervisor of the central computer, with the
-     * SDV Core middleware. Its SOME/IP interop receives the warning request
-     * from the Eclipse S-CORE path of the driver-assistance increment, outside
-     * the display, and its broker publishes it as the Data Tunnel topic of
-     * that increment. The vehicle speed reaches it as vehicle data: in the
-     * vehicle from the ECU that measures it, over the vehicle network; on the
-     * bench from the simulator, which stands in for both
-     * (gapHmiBenchSpeedFeed). The scene reaches it as a Data Tunnel topic that
-     * a context stand-in publishes, since the scene's way out of the candidate
-     * is open (gapHmiSceneOutput). The Data Tunnel carries the scene on to the
-     * IVI VM, and the vehicle data publisher of the display gives the speed,
-     * the warning request and the time of each scene to the SDV Media VM. The
-     * SDV Core boundary model of packages/architecture is referenced and bound
-     * to the middleware layer; nothing of the platform is built by DE4SDV.
+     * display. It runs Android under the central computer's hypervisor, with
+     * the SDV Core middleware. Its SOME/IP interop receives the warning
+     * request from the driver-assistance increment's Eclipse S-CORE path,
+     * outside the display. Its broker publishes that request as that
+     * increment's Data Tunnel topic. Vehicle speed reaches this VM as vehicle
+     * data: in the vehicle, from the measuring ECU over the vehicle network.
+     * On the bench, the simulator stands in for both (gapHmiBenchSpeedFeed).
+     * The scene reaches it as a Data Tunnel topic that a context stand-in
+     * publishes, since the scene's way out of the candidate is open
+     * (gapHmiSceneOutput). The Data Tunnel carries the scene on to the IVI VM.
+     * The display's vehicle data publisher gives the speed, warning request,
+     * and each scene time to the SDV Media VM. The SDV Core boundary model of
+     * packages/architecture is referenced and bound to the middleware layer;
+     * nothing of the platform is built by DE4SDV.
      */
     port warningSomeIpIn : WarningRequestEventIn;
     port speedSampleIn : DisplayVehicleSpeedSampleIn;
@@ -509,12 +519,12 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def HmiDisplayIVIGuest {
     doc /*
-     * The IVI VM of the display's runs, inside the display: Android under the
-     * hypervisor of the central computer, with the SDV Gateway and the scene
-     * drawing app. It runs no other warning presentation: the warning
-     * presentation of the driver-assistance increment does not run in the
-     * display's runs, so no element of this VM draws the vehicle speed or the
-     * collision warning (owner decision of 2026-11-25, REQ-HMI-009). It is a
+     * The IVI VM of the display's runs, inside the display. It runs Android
+     * under the central computer's hypervisor, with the SDV Gateway and the
+     * scene drawing app. It runs no other warning presentation: the
+     * driver-assistance increment's warning presentation does not run here
+     * (owner decision of 2026-11-25). Therefore, no element of this VM draws
+     * the vehicle speed or the collision warning (REQ-HMI-009). It is a
      * definition of its own, not a specialization of that increment's IVI VM,
      * which owns that presentation. The app subscribes to the topic of the
      * scene through the SDV Gateway. The VM gives the renderer the heartbeats,
@@ -534,16 +544,16 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def HmiDisplaySDVMediaGuest {
     doc /*
-     * The SDV Media VM, inside the display: a guest of its own under the
-     * hypervisor of the central computer, which Android SDV's documentation
-     * also calls the rapid boot VM (upstream.md), with the high availability
-     * renderer. Its operating system is typed by the platform stack's
-     * operating-system layer only: no source that DE4SDV keeps names it. It
-     * takes the speed, the warning request and the time of each scene from the
-     * SDV Core VM and the heartbeats from the IVI VM, and gives its plane to
-     * the composition and the chime to the driver. The boundary model of the
-     * AAOS SDV middleware leaves this VM out of its scope; this realization
-     * models only what the display needs of it.
+     * The SDV Media VM, inside the display, is its own guest under the central
+     * computer's hypervisor and hosts the high availability renderer. Android
+     * SDV's documentation also calls it the rapid boot VM (upstream.md). Its
+     * operating system is typed by the platform stack's operating-system layer
+     * only: no source that DE4SDV keeps names it. From the SDV Core VM, it
+     * takes vehicle speed, the warning request, and each scene time; from the
+     * IVI VM, it takes heartbeats. It gives its plane to the composition and
+     * the chime to the driver. The boundary model of the AAOS SDV middleware
+     * leaves this VM out of its scope; this realization models only what the
+     * display needs of it.
      */
     port speedSampleIn : DisplayVehicleSpeedSampleIn;
     port warningEventIn : WarningRequestEventIn;
@@ -563,18 +573,17 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   part def HmiDisplayCentralComputer {
     doc /*
-     * The central computer of the vehicle as the HMI display needs it: the
-     * computer that hosts the SDV Core, IVI and SDV Media VMs under its
-     * hypervisor. Beside the VMs it holds two elements of the display: the
-     * identity recording service, which records the display identity and then
-     * starts the IVI and SDV Media VMs, and the composition of the display, to
-     * whose ports its own are bound. Its own platform and its hypervisor are
-     * typed by the generic layers of the platform stack only. On the bench the
-     * guest host of INC-DRIVING-001 stands in for it, with the SDV Media VM as
-     * a third guest (asmHmiRendererWithoutGraphicsCard); no element of the
-     * bench is modeled here. No E/E realization declares the central computer
-     * yet; once one does, this realization imports it and no longer declares
-     * it.
+     * The vehicle's central computer as the HMI display needs it. It hosts the
+     * SDV Core, IVI and SDV Media VMs under its hypervisor. Beside those VMs,
+     * it holds two display elements. The identity recording service records
+     * the display identity and then starts the IVI and SDV Media VMs. The
+     * display composition has its ports bound to this computer's ports. Its
+     * own platform and its hypervisor are typed by the generic layers of the
+     * platform stack only. On the bench, the guest host of INC-DRIVING-001
+     * stands in for it, with the SDV Media VM as a third guest
+     * (asmHmiRendererWithoutGraphicsCard). No element of the bench is modeled
+     * here. No E/E realization declares the central computer yet; once one
+     * does, this realization imports it and no longer declares it.
      */
     port iviPlaneIn : DisplayPlaneIn;
     port rendererPlaneIn : DisplayPlaneIn;
@@ -591,23 +600,32 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
   #PhysicalSoftwareRealization part def HmiDisplayPhysicalSystem :> DE4SDV_HmiDisplayFraming::HmiDisplaySystem {
     doc /*
      * The physical realization of the HMI display in the vehicle: the central
-     * computer and its three VMs. Inside the display are the identity
-     * recording service and the composition on the central computer, the IVI
-     * VM with the scene drawing app, the SDV Media VM with the high
-     * availability renderer, and the paths from the SDV Core VM, with the
-     * vehicle data publisher in it. The platform of the SDV Core VM, where the
-     * inputs reach the display, is shared with the Eclipse S-CORE path outside
-     * it. The candidate, the S-CORE path and the simulator stay in the
-     * realization of the driver-assistance increment, and no part here stands
-     * for them or for an element of the bench. Between the VMs, the scene goes
-     * from the SDV Core VM to the IVI VM on the Data Tunnel; the speed, the
-     * warning request and the time of each scene go from the SDV Core VM to
-     * the SDV Media VM over the platform's messaging; and the heartbeats go
-     * from the IVI VM to the SDV Media VM. The two planes go to the
-     * composition on the central computer, the renderer's over the IVI plane.
-     * Nothing crosses back to the SDV Core VM or to the IVI VM. It carries
-     * REQ-HMI-009 by the elements that it places on those paths. It
-     * specializes the framing's HmiDisplaySystem, the system of interest.
+     * computer and its three VMs.
+     *
+     * Inside the display are:
+     * - The identity recording service and the composition on the central
+     *   computer.
+     * - The IVI VM with the scene drawing app.
+     * - The SDV Media VM with the high availability renderer.
+     * - The paths from the SDV Core VM, with the vehicle data publisher in it.
+     *
+     * The platform of the SDV Core VM, where the inputs reach the display, is
+     * shared with the Eclipse S-CORE path outside it. The candidate, the
+     * S-CORE path, and the simulator stay in the driver-assistance increment's
+     * realization. No part here stands for them or for an element of the
+     * bench.
+     *
+     * Between the VMs:
+     * - The scene goes from the SDV Core VM to the IVI VM on the Data Tunnel.
+     * - The speed, warning request, and each scene time go from the SDV Core
+     *   VM to the SDV Media VM over the platform's messaging.
+     * - The heartbeats go from the IVI VM to the SDV Media VM.
+     *
+     * The two planes go to the composition on the central computer, the
+     * renderer's over the IVI plane. Nothing crosses back to the SDV Core VM
+     * or to the IVI VM. It carries REQ-HMI-009 by the elements that it places
+     * on those paths. It specializes the framing's HmiDisplaySystem, the
+     * system of interest.
      */
     part centralComputer : HmiDisplayCentralComputer;
     part hmiSDVCoreGuest : HmiDisplaySDVCoreGuest;
@@ -634,31 +652,30 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     }
     connection warningToRendererAcrossVMs connect hmiSDVCoreGuest.warningEventOut to hmiSDVMediaGuest.warningEventIn {
       doc /*
-       * Each event of the warning request from the vehicle data publisher to
-       * the renderer's vehicle data, over the platform's messaging between the
-       * VMs; new to that vehicle data (gapHmiRendererCollisionWarning).
+       * Each warning-request event from the vehicle data publisher to the
+       * renderer's vehicle data over inter-VM platform messaging. This message
+       * is new to that vehicle data (gapHmiRendererCollisionWarning).
        */
     }
     connection sceneTimeToRendererAcrossVMs connect hmiSDVCoreGuest.sceneTimeOut to hmiSDVMediaGuest.sceneTimeIn {
       doc /*
-       * The time of each scene that reaches the display, from the vehicle data
-       * publisher to the renderer, over the platform's messaging between the
-       * VMs; new to the renderer's vehicle data
-       * (gapHmiRendererJudgesSceneCurrency).
+       * The time of each scene reaching the display, from the vehicle data
+       * publisher to the renderer over inter-VM platform messaging. It is new
+       * to the renderer's vehicle data (gapHmiRendererJudgesSceneCurrency).
        */
     }
     connection drawnSceneHeartbeatToRenderer connect hmiIVIGuest.heartbeatOut to hmiSDVMediaGuest.heartbeatIn {
       doc /*
-       * One heartbeat for each frame that the scene drawing app draws, with the
-       * time of the scene in it, from the IVI VM to the renderer: with the IVI
-       * plane, the drawn scenes of phase 7.
+       * One heartbeat per frame drawn by the scene drawing app, carrying that
+       * frame's scene time from the IVI VM to the renderer. With the IVI
+       * plane, it realizes the drawn scenes of phase 7.
        */
     }
     connection iviPlaneToComposition connect hmiIVIGuest.iviPlaneOut to centralComputer.iviPlaneIn {
       doc /*
-       * The IVI plane, on which the scene drawing app draws the scene, into the
-       * composition of the display, under the renderer's plane: with the
-       * heartbeats, the drawn scenes of phase 7.
+       * The IVI plane, where the scene drawing app draws the scene, entering
+       * display composition under the renderer's plane. With the heartbeats,
+       * it realizes the drawn scenes of phase 7.
        */
     }
     connection rendererPlaneToComposition connect hmiSDVMediaGuest.rendererPlaneOut to centralComputer.rendererPlaneIn {
@@ -733,9 +750,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     to hmiDisplayPhysicalSystem.hmiIVIGuest.sceneDrawingApp.heartbeatOut {
     item <'MAP-HMI-DRAWN-SCENE-HEARTBEAT'> drawnSceneHeartbeatMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The heartbeat of each drawn frame from the scene drawing app in the
-       * IVI VM to the renderer in the SDV Media VM: with the IVI plane, the
-       * drawn scenes of phase 7. No vehicle signal.
+       * The heartbeat of each drawn frame from the IVI VM scene drawing app to
+       * the SDV Media VM renderer. With the IVI plane, it realizes the drawn
+       * scenes of phase 7. No vehicle signal.
        */
       attribute :>> semanticSource = "the time of the scene that the scene drawing app has drawn in a frame, sent with that frame in the place of the heartbeats of Android SDV's design: a liveness message, no vehicle signal";
       attribute :>> softwareContractArtifact = "the heartbeat by which the renderer learns that the app in the IVI VM is alive, extended with the time of the drawn scene, candidate";
@@ -756,9 +773,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     to hmiDisplayPhysicalSystem.hmiIVIGuest.sceneDrawingApp.iviPlaneOut {
     item <'MAP-HMI-IVI-PLANE'> iviPlaneMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The IVI plane, on which the scene drawing app draws the scene, into the
-       * composition of the display under the renderer's plane: with the
-       * heartbeats, the drawn scenes of phase 7. Pixels, no vehicle signal.
+       * The IVI plane, where the scene drawing app draws the scene, into the
+       * display composition under the renderer's plane. With the heartbeats,
+       * it realizes the drawn scenes of phase 7. Pixels, no vehicle signal.
        */
       attribute :>> semanticSource = "the frames of the display of the IVI VM, on which the scene drawing app draws the scene in the scene area: pixels, no vehicle signal";
       attribute :>> softwareContractArtifact = "the display of the IVI VM as a plane of the one display, composed under the renderer's plane on the central computer, candidate";
@@ -779,9 +796,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     to hmiDisplayPhysicalSystem.hmiSDVMediaGuest.highAvailabilityRenderer.speedSampleIn {
     item <'MAP-HMI-VEHICLE-SPEED'> displaySpeedMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The vehicle speed from the vehicle data of the SDV Core VM through the
-       * vehicle data publisher to the speed message of the renderer's vehicle
-       * data. The owning allocation targets the typed port; its item
+       * The vehicle speed from SDV Core VM vehicle data through the vehicle
+       * data publisher to the renderer's vehicle-data speed message. The
+       * owning allocation targets the typed port; its item
        * DisplayVehicleSpeedSample types the speed by COVESA VSS.
        */
       attribute :>> semanticSource = "the speed of the vehicle as vehicle data of the SDV Core VM, typed at the port by COVESA VSS Vehicle_Speed [km/h]; on the bench the simulator's speed of the ego vehicle stands in for it";
@@ -803,10 +820,10 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     to hmiDisplayPhysicalSystem.hmiSDVMediaGuest.highAvailabilityRenderer.warningEventIn {
     item <'MAP-HMI-WARNING-REQUEST'> rendererWarningRequestMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The warning request from the Data Tunnel topic that the SOME/IP interop
-       * of the SDV Core VM publishes, through the vehicle data publisher, to
-       * the renderer's vehicle data. The item is the payload of the
-       * driver-assistance increment, unchanged.
+       * The warning request from the SDV Core VM SOME/IP interop's Data Tunnel
+       * topic, through the vehicle data publisher, to the renderer's vehicle
+       * data. The item is the payload of the driver-assistance increment,
+       * unchanged.
        */
       attribute :>> semanticSource = "the warning request of the candidate, typed at the port by Vehicle_ADAS_AEBS_DriverWarning_IsActive in the payload of the driver-assistance increment, WarningRequestEventPayload; the issue time is no vehicle signal";
       attribute :>> softwareContractArtifact = "in: the Data Tunnel topic of the warning request that the driver-assistance increment publishes in the SDV Core VM, candidate; out: a message of the renderer's vehicle data that its catalogue does not hold yet, published over the platform's messaging between the VMs, candidate";
@@ -827,10 +844,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     to hmiDisplayPhysicalSystem.hmiSDVMediaGuest.highAvailabilityRenderer.sceneTimeIn {
     item <'MAP-HMI-SCENE-TIME'> sceneTimeMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The time of each scene that reaches the display, from the Data Tunnel
-       * topic of the scene in the SDV Core VM through the vehicle data
-       * publisher to the renderer, which judges the currency of the scene from
-       * it. No vehicle signal.
+       * The time of each arriving scene, from the SDV Core VM scene Data
+       * Tunnel topic through the vehicle data publisher to the renderer. The
+       * renderer judges scene currency from this time. No vehicle signal.
        */
       attribute :>> semanticSource = "the capture time in simulation time of the camera image of the result pass of each scene that reaches the display: a time, no vehicle signal";
       attribute :>> softwareContractArtifact = "in: the Data Tunnel topic of the scene in the SDV Core VM, candidate; out: a message of the renderer's vehicle data that its catalogue does not hold yet, published over the platform's messaging between the VMs, candidate";
@@ -987,24 +1003,24 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   item <'GAP-HMI-001'> gapHmiRendererJudgesSceneCurrency : IncrementGap {
     doc /*
-     * The renderer has to judge the scene as drawn by the term current: from
-     * the time of the scene in the newest heartbeat, against the newest time
-     * of a value that has reached the display, and from when the newest
-     * heartbeat came. Android SDV's design keeps the scene area transparent
-     * while the heartbeats arrive (upstream.md), whatever scene the app has
-     * drawn. The time in the heartbeat and in the renderer's vehicle data, and
-     * the judging by the term current, are changes to the renderer's project.
-     * How the renderer learns when the newest value of each input reached the
-     * SDV Core VM, where the values reach the display, is open.
+     * The renderer has to judge the scene as drawn by the term current. It
+     * judges from the newest heartbeat's scene time, against the newest time
+     * of a value reaching the display, and from when that heartbeat came.
+     * Android SDV's design keeps the scene area transparent while the
+     * heartbeats arrive (upstream.md), whatever scene the app has drawn. The
+     * time in the heartbeat and in the renderer's vehicle data, and the
+     * judging by the term current, are changes to the renderer's project. How
+     * the renderer learns when the newest value of each input reached the SDV
+     * Core VM, where the values reach the display, is open.
      */
   }
 
   item <'GAP-HMI-002'> gapHmiBenchSpeedFeed : IncrementGap {
     doc /*
-     * On the bench the simulator stands in for the ECU that measures the
-     * vehicle speed and for the vehicle network that carries it to the central
-     * computer. No element of the bench feeds the simulator's speed into the
-     * vehicle data of the SDV Core VM yet, and which element does is open.
+     * On the bench, the simulator stands in for the ECU that measures vehicle
+     * speed and the vehicle network to the central computer. No element of the
+     * bench feeds the simulator's speed into the vehicle data of the SDV Core
+     * VM yet, and which element does is open.
      */
   }
 
@@ -1013,9 +1029,9 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
      * REQ-HMI-001 reads a frame on the display against the scene within the
      * tolerance of a drawn position that phase 8 states with the drawing. The
      * scale of the scene area and the drawing of the scene drawing app are
-     * not built, so the tolerance is not set. It is set with the app's drawing;
-     * until then the gap stays open, and it goes to the baseline open if the
-     * drawing does not set it before.
+     * not built, so the tolerance is not set. It is set with the app's
+     * drawing; until then the gap stays open. If the drawing does not set it
+     * first, it goes to the baseline open.
      */
   }
 
@@ -1023,15 +1039,18 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
     doc /*
      * REQ-HMI-003 asks the display to show the vehicle speed to the whole
      * km/h, and MAP-HMI-VEHICLE-SPEED types Vehicle.Speed in km/h. At the
-     * pinned revision of display_safety (951af0fd, upstream.md), the reference
-     * app hardcodes DistanceUnit::Imperial at startup (app_state.rs:95-99),
-     * assumes incoming VehicleSpeed in mph (customizers.rs:58-65), exposes no
-     * configuration, RPC, vehicle-data or input switch to metric, and maps
-     * label_mph to MPH across all three locale bundles (default, fr, fr-CA)
-     * with no km/h label. Switching the renderer to km/h requires changes to
-     * the reference app code and to the cluster design and localization
-     * assets, which stay open alongside gapHmiRendererCollisionWarning and
-     * GAP-HMI-001.
+     * pinned display_safety revision (951af0fd, upstream.md), the reference
+     * app has four metric blockers:
+     * - It hardcodes DistanceUnit::Imperial at startup (app_state.rs:95-99).
+     * - It assumes incoming VehicleSpeed in mph (customizers.rs:58-65).
+     * - It exposes no configuration, RPC, vehicle-data, or input switch to
+     *   metric.
+     * - It maps label_mph to MPH across all three locale bundles (default, fr,
+     *   fr-CA), with no km/h label.
+     *
+     * Switching the renderer to km/h requires changes to the reference app
+     * code, cluster design, and localization assets. Those changes stay open
+     * alongside gapHmiRendererCollisionWarning and GAP-HMI-001.
      */
   }
 
@@ -1039,12 +1058,14 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   concern hmiDisplayPhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
-     * System architects and software developers need the software and platform
-     * elements that realize the HMI display, as they nest: the central
-     * computer with the identity recording service and the composition of the
-     * display, the SDV Core VM with the vehicle data publisher, the IVI VM
-     * with the scene drawing app and no other warning presentation, and the
-     * SDV Media VM with the high availability renderer.
+     * System architects and software developers need the nested software and
+     * platform elements that realize the HMI display:
+     * - The central computer with the identity recording service and the
+     *   display composition.
+     * - The SDV Core VM with the vehicle data publisher.
+     * - The IVI VM with the scene drawing app and no other warning
+     *   presentation.
+     * - The SDV Media VM with the high availability renderer.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1080,13 +1101,12 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   concern hmiDisplayPhysicalAllocationConcern : PhysicalLogicalMappingConcern {
     doc /*
-     * System architects and verification engineers need each logical element
-     * of phase 7 allocated to the software elements that carry it, and each
-     * software element carrying one: the identity recording service, the
-     * scene drawing app, and the high availability renderer and the
-     * composition of the display, which carry the presenter together. An
-     * allocation is a responsibility assignment, no deployment or runtime
-     * claim.
+     * System architects and verification engineers need each phase 7 logical
+     * element allocated to its software elements, and each carrying software
+     * element shown. Those elements are the identity recording service and the
+     * scene drawing app. The high availability renderer and the composition of
+     * the display carry the presenter together. An allocation is a
+     * responsibility assignment, no deployment or runtime claim.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1121,21 +1141,24 @@ package DE4SDV_HmiDisplayPhysicalSoftwareRealization {
 
   view hmiDisplayRendererPathView {
     doc /*
-     * The paths of the inputs inside the display (hmiRendererPathConcern): the
-     * scene from the SDV Core VM over the Data Tunnel and the SDV Gateway to
-     * the scene drawing app in the IVI VM; the vehicle speed, the warning
-     * request and the time of each scene from the vehicle data publisher in
-     * the SDV Core VM to the high availability renderer in the SDV Media VM;
-     * the heartbeat of each drawn frame from the app to the renderer, by which
-     * the app tells the renderer that Android is alive; and the two planes
-     * into the composition on the central computer. No other port leads to the
-     * renderer, and nothing leads back. Each edge between the VMs and the
-     * central computer is labelled with the ports at its ends, and each port
-     * definition carries the one item that its exchange moves. The platform of
-     * the SDV Core VM is listed by name only; where a path enters or leaves it,
-     * its binds and connections are drawn as boxes that name their two ends.
-     * The hypervisor interfaces are drawn in no view of this phase; the
-     * structure tree shows the hypervisor and each VM's operating system.
+     * The paths of the inputs inside the display (hmiRendererPathConcern):
+     * - The scene from the SDV Core VM over the Data Tunnel and SDV Gateway to
+     *   the IVI VM scene drawing app.
+     * - Vehicle speed, warning request, and each scene time from the SDV Core
+     *   VM vehicle data publisher to the high availability renderer (SDV Media
+     *   VM).
+     * - Each drawn frame's heartbeat from the app to the renderer, telling the
+     *   renderer that Android is alive.
+     * - The two planes into the composition on the central computer.
+     *
+     * No other port leads to the renderer, and nothing leads back. Each edge
+     * between the VMs and the central computer is labelled with the ports at
+     * its ends. Each port definition carries the one item that its exchange
+     * moves. The SDV Core VM platform is listed by name only. Where a path
+     * enters or leaves it, its binds and connections appear as boxes naming
+     * their two ends. The hypervisor interfaces are drawn in no view of this
+     * phase; the structure tree shows the hypervisor and each VM's operating
+     * system.
      */
     viewpoint selectedPhysicalInternalExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame hmiRendererPathConcern;

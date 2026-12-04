@@ -383,8 +383,8 @@ def test_r5_rd_a_loss_found_in_the_trap_after_an_operator_term_keeps_the_signal_
 
 def test_r5_the_readme_says_to_read_hosts_lost_and_not_fetched_first() -> None:
     text = re.sub(r"\s+", " ", (HERE.parent / "README.md").read_text())
-    assert ("after a signal or the cap, `exit_code` and `ended_by` stay the signal's or the cap's; a host found lost "
-            "in the trap is in `hosts_lost` and `not_fetched`: read those two first") in text
+    assert ("After a signal or the cap, `exit_code` and `ended_by` stay the signal's or the cap's. A host found lost "
+            "in the trap is in `hosts_lost` and `not_fetched`: read those two first.") in text
 
 
 def test_r1_r5_the_readme_says_the_trap_fetches_a_cut_healthy_host_again() -> None:

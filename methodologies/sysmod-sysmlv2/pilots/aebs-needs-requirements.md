@@ -25,9 +25,9 @@ Functional decomposition and VSS signal selection start only in the next increme
 
 This increment adapts the SYSMOD/SysML v2 problem-statement pattern into a DE4SDV method context. It does not implement or vendor the full upstream method library.
 
-> How can DE4SDV define an AEBS needs and draft requirements baseline for the SDV product-line common AEBS capability required across member products that preserves the vehicle-target collision-risk mitigation intent, keeps operational boundaries and regulatory assumptions visible, and exposes requirement quality gaps without claiming functional realization, VSS signal mapping, or UNECE R152 compliance/type-approval fulfillment?
+> How can DE4SDV define an AEBS needs and draft requirements baseline for the SDV product-line common AEBS capability required across member products? The baseline must preserve the vehicle-target collision-risk mitigation intent, keep operational boundaries and regulatory assumptions visible, and expose requirement quality gaps. It must not claim functional realization, VSS signal mapping, or UNECE R152 compliance/type-approval fulfillment.
 
-The SysML v2 model represents this as a `ProblemStatement` requirement inside a DE4SDV `SystemContext` with stakeholder roles and the SDV product line as the system of interest for this common-capability slice.
+The SysML v2 model represents this as a `ProblemStatement` requirement inside a DE4SDV `SystemContext`. That context includes stakeholder roles and the SDV product line as the system of interest for this common-capability slice.
 
 ## Scope
 
@@ -156,9 +156,9 @@ No quantified regulatory System 1 candidate is added in this increment. The repo
 
 Methods, candidate criteria, and evidence status are maintained in the separate `verification_planning` section of the YAML artifact. They do not form part of the normative requirement statements. All unsettled criteria remain explicit gaps; this increment assigns no pass result or product compliance conclusion.
 
-Records whose requirement relates to an implemented or executed INC-AEBS-009 evidence contract carry a `bounded_evidence` field pointing at the owning increment status and evidence artifact. These links record System 2 evidence-contract work only; they do not verify or satisfy any System 1 product requirement, and pending increments (INC-AEBS-009E through INC-AEBS-009I) remain explicitly executed-pending.
+Records whose requirement relates to an implemented or executed INC-AEBS-009 evidence contract carry a `bounded_evidence` field pointing at the owning increment status and evidence artifact. These links record System 2 evidence-contract work only; they do not verify or satisfy any System 1 product requirement. Pending increments (INC-AEBS-009E through INC-AEBS-009I) remain explicitly executed-pending.
 
-Per-requirement verification methods (`verificationMethod`, NRM A8) and verification status (`verificationStatus` via the ODE4HERA `VVStatus` enum, NRM A13/A14) are native ODE4HERA attributes on each requirement usage in the SysML slice, per the ADR 0009 amendment; this file no longer duplicates them.
+Per the ADR 0009 amendment, each requirement usage in the SysML slice carries native ODE4HERA verification attributes. These are `verificationMethod` (NRM A8) and `verificationStatus` via the ODE4HERA `VVStatus` enum (NRM A13/A14). This file no longer duplicates them.
 
 | ID | Validates | Method | Question |
 |---|---|---|---|
@@ -211,7 +211,7 @@ Per-requirement verification methods (`verificationMethod`, NRM A8) and verifica
 textual-notation-of-model/packages/features/aebs/aebs_needs_requirements.sysml
 ```
 
-The SysML v2 slice models the adapted DE4SDV method context, problem statement, stakeholder needs, and draft requirements with native SysML v2 constructs. Stakeholder needs are specified only as requirement-like usages typed by `StakeholderNeedCandidate` specializations; they are not duplicated as concerns. Stakeholder parameters use shared DE4SDV stakeholder role definitions, draft requirements carry required constraint bodies, and satisfaction links are intentionally deferred until a later functional/logical realization model contains concrete satisfying features. V&V planning, evidence status, gaps, and quality findings remain in the Markdown/YAML reviewer artifacts for this PR; they are not modeled as generic SysML part taxonomies in the needs/requirements slice. The slice intentionally does not introduce functional decomposition or VSS signal references.
+The SysML v2 slice models the adapted DE4SDV method context, problem statement, stakeholder needs, and draft requirements with native SysML v2 constructs. Stakeholder needs are specified only as requirement-like usages typed by `StakeholderNeedCandidate` specializations; they are not duplicated as concerns. Stakeholder parameters use shared DE4SDV stakeholder role definitions, and draft requirements carry required constraint bodies. Satisfaction links are intentionally deferred until a later functional/logical realization model contains concrete satisfying features. V&V planning, evidence status, gaps, and quality findings remain in the Markdown/YAML reviewer artifacts for this PR. The needs/requirements slice does not model them as generic SysML part taxonomies. It also intentionally omits functional decomposition and VSS signal references.
 
 ## Acceptance criteria
 

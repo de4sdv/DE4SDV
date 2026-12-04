@@ -1,16 +1,16 @@
 # Observables of the S1 verification cases (INC-DRIVING-002)
 
 The evaluators of VC-DRIVING-036 to -038 and -040 to -044 read the records of one S1 session. This file is the
-contract between the evaluators and the producers. It names every record, field and clock that a case reads, the
-terms that the cases compute from them, and the text that a case writes when a field is missing. VC-DRIVING-039 is an
+contract between the evaluators and the producers. It names every record, field, and clock that a case reads.
+It also names the terms computed from them and the text written when a field is missing. VC-DRIVING-039 is an
 analysis of the realization and reads no run (`driver_assistance_verification_evidence.sysml:1128-1159`); it has no
 evaluator here.
 
 Paths: `M/` = `textual-notation-of-model/packages/features/driving/`, `B/` =
 `implementation/driver-assistance-bench/`. The model files are read-only for the bench.
 
-The names below are the producers' own where the lead's merge contracts of 2026-11-20 pin them (decisions file of
-the increment, entry of 2026-11-20 about 16:40 CET), read at the named commits:
+Where the lead's merge contracts of 2026-11-20 pin them (increment decisions entry of 2026-11-20 about 16:40 CET),
+the names below match the producers' own. They were read at these named commits:
 
 | Contract | Producer, commit | What the readers take |
 |---|---|---|
@@ -18,7 +18,7 @@ the increment, entry of 2026-11-20 about 16:40 CET), read at the named commits:
 | 2. stop run | `B/world-side/scenarios.py` `STOP_RUN = "stop"` (:45, :122), lane/da-s1-world db6bf573; `B/session/da_session.sh` run list (:1269-1290), lane/da-s1-session a0bd4bd7 | run id `stop`, setting `stop`; its setting record says kind `run` (`da_world_side.py` `cmd_run`) |
 | 3. stop instant | `B/score-path/scripts/path_stop.sh` (its one JSON line), lane/da-s1-score a9384a0c; `B/session/da_session.sh` `path_stop` (:1658-1685) and the s1 block of session.json (:1105-1121), a0bd4bd7 | session.json `s1.stop_instant`, else the line in `s1.path_stop.line` |
 | 4. rehearsal | the session (lane I-S adds it) | session.json `rehearsal` |
-| 5. Ackermann gains | lanes I-S and I-W; names not fixed yet | any key naming Ackermann gains, at any depth (below) |
+| 5. Ackermann gains | `session.json` records `ackermann_gains`; `setting_record.json` and `calibration_*.json` record `ackermannGains` | any key matching `"ackermann"` and `"gain"`, at any depth (below) |
 
 ## Outcomes
 
@@ -34,10 +34,10 @@ and its verdict by `MapAssistanceEvidenceOutcomeToVerdict` (`:164-172`):
 | `blockedTargetRuntime` | inconclusive | the bench could not perform the run (the stop run's `path_stop` with `rc` not 0) |
 | `errorEvidence` | error | a record that cannot be read (a line that is not JSON, a field of the wrong type) |
 
-Campaign rule (`evaluate_da_campaign.py`): a fail on any run read gives fail; otherwise an error gives error;
-otherwise a blocked run gives blocked; otherwise any missing evidence gives inconclusive; otherwise pass. An
-observed failure is evidence on its own: a setting with one judged run that fails gives fail even when its other run
-is not judged. A setting that is not judged never gives pass (VC-DRIVING-036 doc `:1027-1029`).
+Campaign rule (`evaluate_da_campaign.py`): a fail on any run read gives fail. Otherwise, an error gives error, a
+blocked run gives blocked, and any missing evidence gives inconclusive; otherwise pass. An observed failure is
+evidence on its own. A setting with one judged run that fails gives fail even when its other run is not judged. A
+setting that is not judged never gives pass (VC-DRIVING-036 doc `:1027-1029`).
 
 ## Records
 
@@ -69,14 +69,13 @@ session root by its name pattern; two different copies of one file are an `error
 | `targetContact` | 037 and the functional part | |
 | `vehiclesAhead[]` | 040, 041 | **shared contract 1 (lane A6)**: per vehicle up to 300 m ahead in the direction of travel `{actorId, role, gapM, closingMps, ttcS, neededDecelMps2, inLane, overlapRatio}`. The cases read `inLane`, `gapM`, `closingMps`, and recompute the time to collision and the needed deceleration |
 | `control` `{throttle, steer, brake, handBrake}` | 038 stop clause, a note only | `hero.get_control()`: the output of the simulator's Ackermann controller at the tick, which changes under a held target with no command; never the criterion |
-| `worldSideControlCalls` | 038 and its stop clause | the world side's control calls on the vehicle since the run began: 0 on every tick of the 14 runs; no rise after the stop in the stop run |
+| `worldSideControlCalls` | 038 and its stop clause | the world side's control calls on the vehicle since the run began: 0 on every tick of the 14 runs. No rise occurs after the stop in the stop run |
 
-W-set: `setting.setting_id` (the run's setting; `stop` for the stop run), `setting.scenario`, `kind` (`run` for
-every run of `run_scenario.sh`, the stop run included), `controlOfTheHero` (the world's statement that no autopilot
-and no Traffic Manager controls the hero; 038), `simulator.versions.server` (lane D), and `site` (014 and 015 only:
-`SiteSpec.as_record()`, contract 1). 040 and 041 read `site.guidance`, the speeds and times to collision that the
-record must hold for 014 and 015 (`M/driver_assistance_verification_evidence.sysml:1168-1170`), by the keys of
-`sites.py`:
+W-set holds `setting.setting_id` (the run's setting; `stop` for the stop run), `setting.scenario`, and `kind` (`run` for
+every `run_scenario.sh` run, stop run included). It also holds `controlOfTheHero` (no autopilot or Traffic Manager
+controls the hero; 038) and `simulator.versions.server` (lane D). For 014 and 015 only, it holds `site`
+(`SiteSpec.as_record()`, contract 1). Cases 040 and 041 read `site.guidance`, the required speeds and times to
+collision for 014 and 015 (`M/driver_assistance_verification_evidence.sysml:1168-1170`), using these `sites.py` keys:
 
 | Scenario | Keys of `site.guidance` that must hold a value |
 |---|---|
@@ -107,10 +106,9 @@ A key without a value gives inconclusive and the text names it. The guidance is 
 
 `receipt`: `seq`, `requested` (0 or 1), `issue_time_sim_ms`, `t_real_ns`. `lifecycle`: `message` (the message type
 of the warning request on the guests, `de4sdv.driving.v1.CollisionWarningRequest` in attempt 3), `unit`,
-`translation` (lane D, contractIdentity). The file holds the whole session; the
-receipts of a run are those whose `issue_time_sim_ms` lies in the run's sim span or whose `t_real_ns` lies in the
-run's wall span (from the S `start` line to its last line). C: the line `after_second_set` (else the last line),
-`offset_s` and `bound_s` (guest minus host).
+`translation` (lane D, contractIdentity). The file holds the whole session. A run's receipts are those with
+`issue_time_sim_ms` in its sim span or `t_real_ns` in its wall span (S `start` to last line). C: the line
+`after_second_set` (else the last line), `offset_s` and `bound_s` (guest minus host).
 
 ### P: the stop instant (lead contract 3)
 
@@ -128,23 +126,25 @@ as the stop instant. `stopInstantMonoNs` is on the S-CORE host's monotonic clock
 
 ### J: session.json
 
-Per run, as `da_session.sh` (a0bd4bd7) writes `score_runs.<run>` for kind s1: `setting` (cross-checked against
-W-set), `run_id`, `runIdentity` (`SC-DRIVING-012@20/r1`, the stop run `stop/further`), `scenario`,
-`simulatedConfiguration` `{sha256, files, rule}`. The run labels are the run list's (`012_20_r1`, `stop`). The
-evaluators do not need `runIdentity` to place a run: the two runs of a setting are taken in the order of their first
-world tick.
+Per run, `da_session.sh` (`a0bd4bd7`) writes `score_runs.<run>` for kind s1. It holds `setting` (checked against
+W-set), `run_id`, `runIdentity` (`SC-DRIVING-012@20/r1`, stop run `stop/further`), `scenario`, and
+`simulatedConfiguration` `{sha256, files, rule}`. The run labels are the run list's (`012_20_r1`, `stop`).
+Evaluators do not need `runIdentity` to place a run. They take the two runs of a setting in the order of their
+first world tick.
 
-Session level: `rehearsal` (contract 4): any value other than absent, `null` or `false` makes the campaign refuse the
-session; the output names the reason, holds no case, and the command exits 3. `bench_commit`, `candidate`
+Session level: `rehearsal` (contract 4): any value other than absent, `null`, or `false` makes the campaign
+refuse the session. The output names the reason, holds no case, and exits 3. `bench_commit`, `candidate`
 `{name, bundle}`, `internal_ips_from_gcloud` `{sim, score, guest}` (lane D).
 
 ### The Ackermann gains (contract 5)
 
-The field names are not fixed. The campaign reports, in the measured values of VC-DRIVING-036 and -037 beside the
-calib-decel summary (`calibrationDecel`), `ackermannGains`: `requested`, every key of session.json whose name holds
-"ackermann" and "gain" (any case, any depth, `DA_ACKERMANN_GAINS` included), and `readBack`, every such key of each
-`setting_record.json` and each `calibration_*.json` of the session, each as `{file, key, value}`. Either is
-`"unrecorded"` when no such key exists. The gains are reported, not judged.
+`session.json` records `ackermann_gains`, while `setting_record.json` and `calibration_*.json` record
+`ackermannGains` (camelCase). The evaluator matches any key containing both `"ackermann"` and `"gain"` (any case,
+any depth, `DA_ACKERMANN_GAINS` included). The campaign reports
+`ackermannGains` in the measured values of VC-DRIVING-036 and -037 beside `calibrationDecel`. It records
+`requested` from matching keys of `session.json`. It also records `readBack` as `{file, key, value}` from
+matching keys of each `setting_record.json` and `calibration_*.json`. Either is `"unrecorded"` when no such key
+exists. The gains are reported, not judged.
 
 ## Terms (`terms.py`)
 
@@ -156,7 +156,7 @@ Every number below is a model number, except those marked EVALUATOR READING.
 | Time to collision | `gapM / closingMps`, no value while `closingMps <= 0` | `:220-223` |
 | Needed deceleration | `closingMps^2 / (2 gapM)`, no value while not closing | `:224-228` |
 | Imminent | a vehicle ahead in the lane with TTC <= 4.0 s and needed >= 1.0 m/s2 | `:229-233`, `:191` (vehicle ahead: in its lane) |
-| Functional part | from the latest tick in the band with TTC >= 4 s, to the end: the first `targetContact`, or the vehicle at the target's speed (stationary target: `closingMps <= 0.05`, `B/world-side/scenarios.py:33-34`; moving target: `closingMps <= 0`, plan A2). EVALUATOR READING: the end search starts at the first tick in the band that closes on the target | `:204-208` |
+| Functional part | from the latest tick in the band with TTC >= 4 s to the end: first `targetContact` or vehicle at target speed. Target speed means `closingMps <= 0.05` (stationary, `B/world-side/scenarios.py:33-34`) or `closingMps <= 0` (moving, plan A2). EVALUATOR READING: the end search starts at the first tick in the band that closes on the target | `:204-208` |
 | Judged run | 2 s before the functional part with `|centerLineOffsetM| <= 0.2` and `|headingDiffDeg| <= 2.0` (BENCH READING, `scenarios.py:29-31`) on every tick | `:209-219` |
 | Warning start | an `out.warning_request` with `requested` true whose predecessor is false, or the first one when it is true; at `issueTime_sim_s` | `:240-242` |
 | Emergency braking start | an `out.driving_command` (in `seq` order) with `acceleration <= -5.0` whose predecessor is `> -5.0`, or the first one when it is `<= -5.0` | `:243-250` |
@@ -169,10 +169,11 @@ Every number below is a model number, except those marked EVALUATOR READING.
 ## Judged window and the dropped-image rule
 
 A run is not judged for a criterion when its judged window holds a `drop.camera_image` whose `sim_s` lies in it
-(`M/driver_assistance_verification_evidence.sysml:30-34` and `:227-231`;
+(`M/driver_assistance_verification_evidence.sysml:30-34`, `:227-231`;
 `M/driver_assistance_physical_software_realization.sysml:1193-1194`). The case gives `inconclusiveMissingEvidence`
-for that run and names the drops. The model fixes the window as the whole run only for a criterion over every run
-(`:30-34`, `:230-231`); for 036, 037 and 042 the window is the case's own, by the lead decision of 2026-11-20.
+for that run and names the drops. The model fixes the window as the whole run only for a criterion over every
+run (`:30-34`, `:230-231`). For 036, 037, and 042 the window is the case's own, by the lead decision of
+2026-11-20.
 
 | Cases | Judged window |
 |---|---|
@@ -185,26 +186,25 @@ for that run and names the drops. The model fixes the window as the whole run on
 |---|---|---|---|
 | 036 | judged runs of 012@20/42/60, 013@30/60 | at each functional-part tick with needed >= 5.0, the last command has `acceleration <= -5.0`; a tick with no command before it is a miss | `M/driver_assistance_needs_requirements.sysml:286` |
 | 037 | as 036 | impact (km/h) <= the limit at the approach speed; never imminent and no contact is met | `:296` |
-| 038 | the 14 runs, and the stop run's stop clause | every A `out.ackermann_control` has an A `in.driving_command` of its `seq` with `crc_ok` and an S `out.driving_command` of that `seq` whose `crc` equals `checkValue`; `controlSource` is `actuationAdapter`; `worldSideControlCalls` 0 on every tick; W-set `controlOfTheHero` present. Stop clause (no driving command reaches the actuation after the stop): no `out.ackermann_control` with `t_mono_ns` after `stopInstantMonoNs`, and no rise of `worldSideControlCalls` on the ticks from the frame after the last control applied before the stop; the changes of W `control` on those ticks are reported as `controlChangesAfterStop`, a note | `:306` |
+| 038 | the 14 runs, and the stop run's stop clause | every A `out.ackermann_control` has an A `in.driving_command` of its `seq` with `crc_ok` and a matching S `out.driving_command`. That S command's `crc` must equal `checkValue`; `controlSource` is `actuationAdapter`; `worldSideControlCalls` is 0 on every tick; W-set `controlOfTheHero` is present. Stop clause (no driving command reaches actuation after stop): no `out.ackermann_control` has `t_mono_ns` after `stopInstantMonoNs`. Also, `worldSideControlCalls` does not rise from the tick after the last pre-stop control; W `control` changes on those ticks are noted as `controlChangesAfterStop` | `:306` |
 | 040 | the 14 runs | every warning start falls on a tick with an imminent vehicle ahead in the lane (`vehiclesAhead`); 014/015 runs hold `guidance` | `:326` |
 | 041 | the 14 runs | as 040, for every emergency braking start | `:336` |
-| 042 | as 036 | a judged run with an imminent tick in its functional part has a warning start at or before the functional part's end; when the run has an emergency braking start, a warning start at least 1.0 s of sim time before the first one (a lead of 0.99 s fails, 1.0 s passes); a run with no emergency braking needs the warning start only. A warning still on at the braking is not asked | `:346` |
-| 043 | the 10 runs of 012/013, and the stop run's stop clause | every R receipt of the run equals an S `out.warning_request` with `sent` true, byte for byte (`requested`, `issue_time_sim_ms` encoded as S `bytes`). Stop clause: no receipt whose `issue_time_sim_ms` is after the newest image the candidate took before the stop, and none whose IVI `t_real_ns`, less the clock offset, is later than `stopInstantRealNs` by more than the clock bound | `:356` |
-| 044 | the 14 runs | the S `in.candidate_record` with `accepted` comes (S-CORE mono) before the first `out.driving_command`; its `diffBytes` > 0 (a build with changes upstream has not merged records a non-empty difference). The reproduction by another engineer is a desk step (plan lane F2): without a desk record `reproduction_044.json` the case gives inconclusive | `:366` |
+| 042 | as 036 | a judged run with an imminent tick in its functional part has a warning start at or before the functional part's end. With an emergency braking start, a warning start occurs at least 1.0 s of sim time before the first braking start. A 0.99 s lead fails; 1.0 s passes. Without emergency braking, only the warning start is needed. A warning still on at braking is not asked | `:346` |
+| 043 | the 10 runs of 012/013, and the stop run's stop clause | every R receipt of the run equals an S `out.warning_request` with `sent` true, byte for byte (`requested`, `issue_time_sim_ms` as S `bytes`). Stop clause: no receipt has `issue_time_sim_ms` after the newest image the candidate took before stop. Also, no receipt has IVI `t_real_ns` minus clock offset later than `stopInstantRealNs` plus clock bound | `:356` |
+| 044 | the 14 runs | S `in.candidate_record` with `accepted` arrives (S-CORE mono) before the first `out.driving_command`, with `diffBytes` > 0. Builds with unmerged upstream changes record a non-empty difference. Independent engineer reproduction is a desk step (plan lane F2): without `reproduction_044.json` the case gives inconclusive | `:366` |
 
 ## Lane D: the evidence record (RetainedAssistanceRunEvidence)
 
 `evidence_record.py` fills each attribute of `RetainedAssistanceRunEvidence`
 (`M/driver_assistance_verification_evidence.sysml:174-268`) for every run, the stop run included, from one record.
-An attribute that its record does not fill stays empty, and the record names it with the file and the field
-(`<attribute>: <text>`); the record's outcome is then `inconclusiveMissingEvidence`, otherwise `complete`. The
-campaign puts each run's record into its output (`evidenceRecords`). A run whose record is partial gives
-`inconclusiveMissingEvidence` for that run, never pass and never fail ("A missing or partial record gives
-inconclusive, never pass", `:235-236`; "missing or partial evidence gives inconclusiveMissingEvidence", `:150-151`;
-the lead's reading of 2026-11-21). The case is combined again from the runs' outcomes so read: a fail stands only
-when a run that shows it has a complete record, and a pass with any partial record read becomes inconclusive. The
-outcomes of the clauses that no run shows (044's desk reproduction, `measured.outcomesWithoutRun`) are kept. A note
-names the outcome observed before the rule. `setting` is left empty for the stop run (`:206-207`).
+An attribute left empty by its record stays empty, and the record names its file and field (`<attribute>: <text>`).
+That record's outcome is `inconclusiveMissingEvidence`, otherwise `complete`. The campaign puts each run's record
+into `evidenceRecords`. A run with a partial record gives `inconclusiveMissingEvidence`, never pass and never fail.
+Model sources (`:235-236`, `:150-151`) and the lead's 2026-11-21 reading state that missing or partial evidence
+gives `inconclusiveMissingEvidence`, never pass. The case combines those run outcomes: a fail stands only when shown
+by a run with a complete record. Any pass that read a partial record becomes inconclusive. Outcomes of clauses
+without a run (044's desk reproduction, `measured.outcomesWithoutRun`) are kept. A note names the outcome
+observed before the rule. `setting` is left empty for the stop run (`:206-207`).
 
 PROPOSAL marks a field that no producer writes yet: its name is this contract's proposal to lanes I-S and I-W.
 
@@ -219,7 +219,7 @@ PROPOSAL marks a field that no producer writes yet: its name is this contract's 
 | `networkFileSha256`, `configurationFileSha256` | I `candidate_record.json` `network_files[]`, `configuration_files[]` (`role`, `path`, `sha256`) |
 | `launchSettings` | I `candidate_record.json` `launch_settings`: its SHA-256 as canonical JSON (verbatim in that record) |
 | `candidateBuild` | session.json `candidate.bundle` (else `score_<run>/staging.json` `bundle`), with the upstream revision and the patch names |
-| `visualizationRecorderDelay` | the run's own: session.json `score_runs.<run>.visualization_recorder_delay` when a run states it; else the model's sentence (`evidence_config.json` `model_delay`) when every GPU in `score_runs.<run>.score_gpu` is the model's; else, the run's GPU unread, session.json `visualization_recorder_delay` (`session/evidence_fields.py`) |
+| `visualizationRecorderDelay` | the run's `score_runs.<run>.visualization_recorder_delay` in `session.json` when stated. Else `evidence_config.json` `model_delay` when every GPU in `score_runs.<run>.score_gpu` is the model's. Else, when the run's GPU is unread, `session.json` `visualization_recorder_delay` (`session/evidence_fields.py`) |
 | `scoreLifecycleVersion`, `scoreCommunicationVersion`, `scoreSOMEIPGatewayCommit` | session.json `score_runs.<run>.score_platform.lifecycle_version`, `.communication_version`, `.someip_gateway_commit` (the run's own start), else the session's `score_platform.*` (`session/evidence_fields.py`, absent when any started run lacks its line) |
 | `simulatorBuild` | W-set `simulator.versions.server` |
 | `scenario` | W-set `setting.scenario`, else session.json `score_runs.<run>.scenario` |
@@ -230,14 +230,15 @@ PROPOSAL marks a field that no producer writes yet: its name is this contract's 
 | `executionEnvironmentIdentity` | session.json `internal_ips_from_gcloud.sim`, `.score`, `.guest`, the run's own `score_runs.<run>.score_gpu` (else `execution_environment.score_gpu`), and `execution_environment.sdv_core_image`, `.ivi_image` (`session/evidence_fields.py`) |
 | `contractIdentity` | R `lifecycle` `message`, `unit`, `translation` |
 | `criteriaRecordIdentity`, `evaluatorRevision` | the campaign's own (`evaluate_da_campaign.py`) |
-| `rawObservationArtifact` | the SHA-256 of `candidate_record.json`, `identityRecorder.jsonl`, `score_interface.jsonl`, `actuationAdapter.jsonl` (with S: the communication records of the S-CORE path, EVALUATOR READING), `world.jsonl`, `app_record_warning.jsonl`, and the `.rrd` named in `score_<run>/candidate_rrd.json` |
-| `benchRecordingArtifact` | `rec_<run>/chase_view.mp4` (its SHA-256) and the candidate's visualization recording, session.json `score_runs.<run>.visualization_recording.sha256` (`da_session.sh` write_record, from the S-CORE stop's `visualization_recording.json`); without a sha256 the record quotes the entry's own `reason` |
+| `rawObservationArtifact` | SHA-256 of `candidate_record.json`, `identityRecorder.jsonl`, `score_interface.jsonl`, and `actuationAdapter.jsonl` (with S: S-CORE communication records, EVALUATOR READING). Also `world.jsonl`, `app_record_warning.jsonl`, and the `.rrd` in `score_<run>/candidate_rrd.json` |
+| `benchRecordingArtifact` | `rec_<run>/chase_view.mp4` (SHA-256) and candidate visualization recording (`session.json` `score_runs.<run>.visualization_recording.sha256` from `da_session.sh` `write_record` via `visualization_recording.json`). Without a sha256, the record quotes the entry's `reason` |
 | `independentEngineerIdentity` | `reproduction_044.json` `engineer` (plan lane F2) |
 | `claimBoundary` | written by the record: the run's case outcomes, and what the record does not prove |
 
 ## Missing-evidence texts
 
-Each `missing` entry names the file, the field and its producer, for example: `world_run1/simulator/world.jsonl
-tick data.vehiclesAhead (shared contract 1, lane A6)`, `score_run1 score_interface.jsonl drop.camera_image at sim
-601.161 s inside the judged window 601.111-634.511 s (MAP-DRIVING-DA-CAMERA-IMAGE)`, `setting SC-DRIVING-012@42:
-no run`. B7 reads every such text of attempt 3 (lane README).
+Each `missing` entry names the file, field, and producer. Examples:
+- `world_run1/simulator/world.jsonl tick data.vehiclesAhead (shared contract 1, lane A6)`
+- `score_run1 score_interface.jsonl drop.camera_image at sim 601.161 s inside the judged window 601.111-634.511 s (MAP-DRIVING-DA-CAMERA-IMAGE)`
+- `setting SC-DRIVING-012@42: no run`
+B7 reads every such text of attempt 3 (lane README).

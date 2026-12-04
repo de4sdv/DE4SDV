@@ -140,10 +140,10 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
 
   part def AEBSVisualizationInstrumentRealization :> AEBSVisualizationTestSystem {
     doc /*
-     * Selected realization of the visualization test system (System 2): the
-     * read-only ROS 2 source adapter, the bounded transport, the IVI guest
-     * with gateway ingress, data tunnel and display application, and the
-     * evidence recorder. It contains no System 1 part; it observes the
+     * Selected realization of the visualization test system (System 2). It
+     * comprises the read-only ROS 2 source adapter, bounded transport,
+     * evidence recorder, and IVI guest with gateway ingress, data tunnel, and
+     * display application. It contains no System 1 part; it observes the
      * pinned native AEB node and the coordinator through the adapter's
      * read-only source ports.
      */
@@ -172,10 +172,10 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
 
   #PhysicalSoftwareRealization part def AEBSVisualizationPhysicalSystem {
     doc /*
-     * Observation context across both hosts: the observed System 1
+     * Observation context across both hosts. It contains the observed System 1
      * executions (pinned native Autoware AEB node, existing 009B coordinator)
-     * and the realization of the visualization test system (instrument) that
-     * observes them read-only.
+     * and the visualization test system realization (instrument). That
+     * instrument observes them read-only.
      */
 
     part pinnedAeb : PinnedAutowareAEBExecution;
@@ -339,9 +339,10 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
   item realizationKillGate : IncrementLifecycleDecision {
     doc /*
      * If any mandatory gate cannot be executed at the pinned revision, the
-     * chain stops at Phase 8 with a blocked realization decision and a
-     * separate enabling slice. No host webpage, screenshot mock, direct host
-     * rendering, or unreviewed upstream fork is an acceptable fallback.
+     * chain stops at Phase 8. In that case, the outcome is a blocked
+     * realization decision and a separate enabling slice. No host webpage,
+     * screenshot mock, direct host rendering, or unreviewed upstream fork is
+     * an acceptable fallback.
      */
   }
 

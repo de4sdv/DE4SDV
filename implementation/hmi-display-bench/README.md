@@ -4,20 +4,9 @@ Status: draft, not yet validated.
 
 ## The problem
 
-The driver-facing HMI display draws the scene that the driving candidate
-gives: the lane points, the path, the objects with their levels and, when
-the scene has one, the object that the system acts on, with its distance and
-the speed of the closest object. In the car's design the scene drawing app,
-`SceneDrawingApplication`
-(`hmi_display_physical_software_realization.sysml:348-371`), draws it in the
-scene area of the display of the IVI VM.
+The driver-facing HMI display draws the scene that the driving candidate gives. It draws the lane points, the path, and the objects with their levels. When the scene has an object that the system acts on, the display also draws that object's distance and the closest object's speed. In the vehicle design, `SceneDrawingApplication` (`hmi_display_physical_software_realization.sysml:348-371`) draws that scene in the scene area of the IVI VM display.
 
-The bench that runs the app in the IVI VM does not exist yet. Before it, the
-first look of slice 10b shows the app's own drawing on a test host: scenes
-in the display's own form, drawn by the app's view code and saved as
-images, so that the drawing can be seen and judged early. The look of the
-scene is out of the model's scope
-(`hmi_display_framing.sysml:228-233`).
+Host- and contract-tested bench parts for the IVI VM exist (`scene-contract/`, `scene-drawing-app/`, `har-customization/`, `bench-session/`). However, AOSP compilation, on-guest Cuttlefish execution, and phase 11 validation remain pending. Alongside this, the first look of slice 10b shows the app's own drawing on a test host. It renders scenes in the display's own form through the app's view code and saves images. Reviewers can therefore inspect and judge the drawing early. The look of the scene is out of the model's scope (`hmi_display_framing.sysml:228-233`).
 
 The model files named here lie in
 `textual-notation-of-model/packages/features/hmi/`.
@@ -31,12 +20,13 @@ Now:
   harness. A validator, a loader and one canonical writer, with tests.
 - [`scene-contract/`](scene-contract/README.md): the additive SOME/IP and
   SDV Gateway Data Tunnel contract (`0x4df2` `DisplaySceneMessage` and
-  `0x4df3` renderer vehicle-data ext topics), strict binary wire codecs,
-  generated VSIDL, ACL policies, and host staging scripts, with tests.
-- [`scene-drawing-app/`](scene-drawing-app/README.md): the scene drawing
-  app's drawing core (`org.de4sdv.hmidisplay.scene`) plus the AAOS IVI
-  guest wrapper (`org.de4sdv.hmidisplay.ivi`, `Android.bp`, manifest,
-  SEPolicy, and staging script) for SDV Gateway subscription, frame-commit
+  `0x4df3` renderer vehicle-data ext topics). It holds strict binary wire
+  codecs, generated VSIDL, ACL policies, and host staging scripts, with
+  tests.
+- [`scene-drawing-app/`](scene-drawing-app/README.md): the drawing core
+  (`org.de4sdv.hmidisplay.scene`) and the AAOS IVI guest wrapper
+  (`org.de4sdv.hmidisplay.ivi`, `Android.bp`, manifest, SEPolicy, staging
+  script). The wrapper handles SDV Gateway subscription, frame-commit
   logging, and HAR heartbeat forwarding, with host JVM and staging tests.
 - [`scene-drawing-app/host-render/`](scene-drawing-app/host-render/README.md):
   the harness that renders the app's view on a test host into images, each
@@ -44,21 +34,22 @@ Now:
 - [`scene-stand-in/`](scene-stand-in/README.md): the scripted stand-in
   scenes of the first look, one file in the scene file form.
 - [`scene-replay/`](scene-replay/README.md): the replay extractor, frame
-  selector and translator from a recorded run of the candidate into the
-  same scene file form, with committed replay scene files and tests.
+  selector, and translator from a recorded candidate run into the scene
+  file form. Includes committed replay scene files and tests.
 - [`har-customization/`](har-customization/README.md): the OEM patch series
   and localized string bundle (`default.protobuf`) for the pinned AAOS
-  Display Safety reference HAR app (`km/h` speed display, collision warning
-  banner + chime, and warning-unavailable notice on external SOME/IP topics,
-  without modifying `framework/`), with patch-hygiene and locale tests.
+  Display Safety reference HAR app. It adds a `km/h` speed display,
+  collision warning banner + chime, and warning-unavailable notice on
+  external SOME/IP topics. It never modifies `framework/` and includes
+  patch-hygiene and locale tests.
 - [`bench-session/`](bench-session/README.md): the live SOME/IP-SD + TCP
-  feeder (`0x4df2` scene, `0x4df3` speed/collision-warning/warning-unavailable),
-  3-guest Cuttlefish HAR-over-IVI overlay generator and boot/capture scripts,
-  and time-aligned CARLA + cluster video composer, with loopback and alignment
-  tests.
+  feeder (`0x4df2` scene, `0x4df3` speed, collision-warning, and
+  warning-unavailable). It also holds the 3-guest Cuttlefish HAR-over-IVI
+  overlay generator, boot and capture scripts, and time-aligned CARLA +
+  cluster video composer, with loopback and alignment tests.
 
 The AAOS IVI guest wrapper, SOME/IP interop assets, and HAR patch series
-are host- and contract-tested only; AOSP image compilation and on-guest
+are host- and contract-tested only. AOSP image compilation and on-guest
 execution on the Cuttlefish bench are not yet performed.
 
 The suite `hmi-display-bench (INC-HMI-001)` in
@@ -67,10 +58,10 @@ the runner skips each folder that holds no tracked test yet.
 
 ## What it is, and what it is not
 
-- The folder holds System 2 tooling (the scene form, the render harness,
-  the stand-in scenes, the replay) and one build item of System 1 that the
-  model names: the scene drawing app, "a build item, named here, not
-  claimed" (`hmi_display_physical_software_realization.sysml:350-351`).
+- The folder holds System 2 tooling (the scene form, render harness,
+  stand-in scenes, and replay) and one System 1 build item. That item is
+  the scene drawing app, "a build item, named here, not claimed"
+  (`hmi_display_physical_software_realization.sysml:350-351`).
 - It is no evidence. No verification case has started and no evidence
   record exists; every claim of the slice is a claim to be proven
   (`hmi_display_verification_evidence.sysml:1166-1172`). An image of the

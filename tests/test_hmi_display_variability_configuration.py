@@ -124,17 +124,17 @@ ASSEMBLY_EXPOSES = [PRODUCT_DEF, f"{PRODUCT_DEF}::platformStack", f"{PRODUCT_DEF
 
 GUIDE_HEADING = "## Variability and configuration (Phase 9)"
 GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
-    "Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 logical architecture, "
-    "Phase 8 physical and software realization, Phase 9 variability and configuration and the first slice of Phase 10 "
-    "verification and evidence, proposal.**")
+    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, "
+    "Phase 3 capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers "
+    "Phase 6 functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, "
+    "and Phase 9 variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which follows the "
-    "readiness probes and adds the bench, the runs, the retained records and the statuses. The first slice holds the "
-    "cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` read; "
-    "`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, the "
-    "first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the "
-    "cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
+    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
+    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
+    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
+    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
+    "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_variability_configuration.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML variability and configuration]({GUIDE_LINK}): the Phase 9 configured product of the "
                     "HMI display.")
@@ -243,9 +243,9 @@ def test_the_configured_product_binds_the_central_computer_layers_and_nothing_el
     docs = _docs(SLICE)
     for phrase in ("KVM runs in the kernel of the main-side operating system, so the platform of the central "
                    "computer is the main side.",
-                   "The SDV Media VM refers to an operating system that no source that DE4SDV keeps names, and the "
-                   "platform stack has no layer for a VM of the guest (ADR 0025), so this product leaves that "
-                   "reference unbound."):
+                   "The SDV Media VM refers to an unnamed operating system; no source that DE4SDV keeps names it. "
+                   "Also, the platform stack has no layer for a VM of the guest (ADR 0025), so this product leaves "
+                   "that reference unbound."):
         assert phrase in docs, phrase
 
 
@@ -267,8 +267,8 @@ def test_the_phase_8_layers_are_referenced_or_owned_as_the_product_binds_them() 
             assert re.search(rf"(?<!ref )\bpart {layer} : {typed};", body), f"{definition}.{layer} is not a {typed}"
     docs = _docs(SLICE)
     assert "The guest side departs from one instance and one owner per layer." in docs
-    assert ("Those parts stay owned and unbound, so the platform stack is not the only owner of the guest operating "
-            "system and the guest middleware in this product.") in docs
+    assert ("Those parts stay owned and unbound. As a result, the platform stack is not the only owner of the guest "
+            "operating system and the guest middleware in this product.") in docs
 
 
 def test_the_slice_types_no_part_by_a_platform_layer_definition() -> None:
@@ -531,52 +531,54 @@ GUIDE_BLOCKS: list[str] = [
     ("[`hmi_display_variability_configuration.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_disp"
      "lay_variability_configuration.sysml) answers which configured product the HMI display belongs to, and with "
      "which selections. Phase 3 recorded no feature-model delta and placed the display in the VisionPilot "
-     "configuration, so Phase 9 adds no feature, constraint, shared asset, configuration, receipt or projection."),
-    ("- **The configuration.** The framing names the display of the VisionPilot configuration of the "
-     "driver-assistance increment (owner decision of 2026-11-17), so the configured product reuses that "
-     "configuration, `driverAssistanceVisionPilotSCOREReference`: VisionPilot, Eclipse S-CORE, Linux and KVM on the "
-     "main side, Android with the AAOS SDV middleware in the guest, the camera and the HMI display. It also selects "
-     "adaptive cruise control and lane-keep assist, which this increment does not judge (Phase 3); they come with "
-     "the configuration, and this increment claims nothing of them. The receipt records the configuration as "
-     "**valid, and the governed scope does not admit it**, for the reasons that the driver-assistance increment "
-     "states. The same configuration configures DRIVING-CONFIG-002: a configuration can configure more than one "
-     "configured product. No feature model, configuration, receipt or projection changes, so the privileged PLE "
-     "authority run does not start."),
+     "configuration. Therefore, Phase 9 adds no feature, constraint, shared asset, configuration, receipt or "
+     "projection."),
+    ("- **The configuration.** The framing names the display of the driver-assistance increment's VisionPilot "
+     "configuration (owner decision of 2026-11-17), so the configured product reuses "
+     "`driverAssistanceVisionPilotSCOREReference`. That configuration selects VisionPilot, Eclipse S-CORE, Linux "
+     "and KVM on the main side, and Android with the AAOS SDV middleware in the guest. It also selects the camera "
+     "and the HMI display. It selects adaptive cruise control and lane-keep assist, which this increment does not "
+     "judge (Phase 3). They come with the configuration, and this increment claims nothing of them. The receipt "
+     "records the configuration as **valid, and the governed scope does not admit it**, for the reasons that the "
+     "driver-assistance increment states. The same configuration configures DRIVING-CONFIG-002: a configuration "
+     "can configure more than one configured product. No feature model, configuration, receipt or projection "
+     "changes, so the privileged PLE authority run does not start."),
     ("- **The configured product.** `HMI-CONFIG-001` types its platform stack by the projection "
      "`DriverAssistanceVisionPilotSCOREReference` and composes the Phase 8 realization `HmiDisplayPhysicalSystem`. "
-     "Two bindings make the platform and the hypervisor of the central computer, which Phase 8 references, the "
-     "selected Linux and KVM: KVM runs in the kernel of the main-side operating system. The operating system of the "
-     "SDV Media VM stays unbound: no source that DE4SDV keeps names it, and the stack has no layer for a VM of the "
-     "guest. The guest layers of the realization stay owned: Android in the SDV Core VM and in the IVI VM, and the "
-     "AAOS SDV middleware in the SDV Core VM, beside the guest operating system and the guest middleware of the "
-     "stack. So the stack is not their only owner, and a test keeps them typed by the definitions of the selected "
-     "variants. The identity binds the SHA-256 of the receipt, and Phase 10 evidence binds the identity. Dependencies "
-     "record the trace to the Phase 8 usage and the three open gaps of Phase 8 that the product inherits, GAP-HMI-001, "
-     "GAP-HMI-003 and GAP-HMI-006. GAP-HMI-002 is not among them: on the bench the simulator stands in for the ECU that measures "
-     "the vehicle speed, and the gap is the feed of that stand-in. The definition specializes no member-product type."),
+     "Two bindings bind the central computer's platform and hypervisor, referenced by Phase 8, to the selected "
+     "Linux and KVM. KVM runs in the kernel of the main-side operating system. The operating system of the SDV "
+     "Media VM stays unbound. No source that DE4SDV keeps names it, and the stack has no layer for a VM of the "
+     "guest. The guest layers of the realization stay owned beside the guest operating system and the guest "
+     "middleware of the stack. Those layers are Android in the SDV Core VM and the IVI VM, plus the AAOS SDV "
+     "middleware in the SDV Core VM. So the stack is not their only owner, and a test keeps them typed by the "
+     "definitions of the selected variants. The identity binds the SHA-256 of the receipt, and Phase 10 evidence "
+     "binds the identity. Dependencies record the trace to the Phase 8 usage and the three open gaps of Phase 8 "
+     "that the product inherits, GAP-HMI-001, GAP-HMI-003 and GAP-HMI-006. GAP-HMI-002 is not among them. On the "
+     "bench, the simulator stands in for the ECU that measures the vehicle speed, and the gap is the feed of that "
+     "stand-in. The definition specializes no member-product type."),
 # ---- unit: the links of the system of interest ------------------------------------------------------------------
     ("- **The links of rule 5.** Until the configuration evaluator reads links of increment elements and the "
      "existing links have moved, rule 5 takes its dependency form (ADR 0027 decision 8). The links are declared with"
      " their clients, in the framing. No check reads them: `tests/test_hmi_display_variability_configuration.py` "
      "pins each link, and that no feature-model or configuration document names an element of the increment."),
     ("- **The system of interest.** `hmiDisplaySystemOnVisionPilotFeature` and "
-     "`hmiDisplaySystemOnGuestAndroidSDVFeature` make it depend on `visionPilot` and `guestAndroidSDV`. By ADR 0026 "
-     "every member product is to have an HMI display, and what it shows in each is open; this system of interest is "
-     "the display of the VisionPilot configuration, inside the AAOS SDV guest, so it enters a member product only "
-     "with both features. The binding form gives an element one link and derives no variant for this pair, so the "
-     "move of the links takes this combination to the owner. By the owner decision of 2026-11-26 the requirements "
-     "follow the system of interest. A comment about `gapHmiDisplayInProductLine` records the owner direction of "
-     "the same day: the display of every member is to show the vehicle speed, the collision warning, the outdated "
-     "marks and the scene, and to stay independent of the driving application that feeds it. It is a direction for "
-     "the open scope decisions and changes no member."),
+     "`hmiDisplaySystemOnGuestAndroidSDVFeature` make it depend on `visionPilot` and `guestAndroidSDV`. By ADR "
+     "0026, every member product is to have an HMI display, and what it shows in each is open. This system of "
+     "interest is the VisionPilot configuration's display inside the AAOS SDV guest. Therefore, it enters a member "
+     "product only with both features. The binding form gives an element one link and derives no variant for this "
+     "pair. Therefore, the move of the links takes this combination to the owner. By the owner decision of "
+     "2026-11-26 the requirements follow the system of interest. A comment about `gapHmiDisplayInProductLine` "
+     "records the owner direction of the same day. Every member's display is to show the vehicle speed, the "
+     "collision warning, the outdated marks, and the scene. It is also to stay independent of the driving "
+     "application that feeds it. It is a direction for the open scope decisions and changes no member."),
     ("- **The requirements.** Every requirement follows the system of interest, and none carries a link of its own. "
      "`REQ-HMI-004`, `REQ-HMI-005` and `REQ-HMI-007` name the warning request, which the driver-assistance increment"
      " gives only with both features."),
 # ---- end of the unit --------------------------------------------------------------------------------------------
-    ("Two views answer the phase's questions, both trees: the selections of the projection (Product Line "
-     "Configuration viewpoint) and the assembly of the product with its two parts, its two bindings and the "
-     "configured-product usage (Product Model Assembly viewpoint). Their diagrams come from the licensed Syside run;"
-     " [`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md) lists the views."),
+    ("Two tree views answer the phase's questions. One shows the selections of the projection (Product Line "
+     "Configuration viewpoint). The other shows the assembly of the product with its two parts, its two bindings, "
+     "and the configured-product usage (Product Model Assembly viewpoint). Their diagrams come from the licensed "
+     "Syside run; [`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md) lists the views."),
 ]
 
 
@@ -642,53 +644,53 @@ TEXTS_OF_RECORD: list[str] = [
      "behavior and satisfies no requirement."),
     ("The configured product of the HMI display in the VisionPilot configuration. It holds the generated "
      "platform-stack projection and the physical realization of the HMI display, the system of interest of "
-     "INC-HMI-001: the central computer with the SDV Core, IVI and SDV Media VMs. The local parts compose the "
-     "projection and the phase-8 realization. They choose no variant. Two bindings. The central computer of phase 8 "
-     "refers to its own platform and to its hypervisor, and the platform stack owns them: one binding makes the "
-     "platform the same thing as the selected operating system, Linux, and one makes the hypervisor the same thing "
-     "as the selected hypervisor, KVM. KVM runs in the kernel of the main-side operating system, so the platform of "
-     "the central computer is the main side. The SDV Media VM refers to an operating system that no source that "
-     "DE4SDV keeps names, and the platform stack has no layer for a VM of the guest (ADR 0025), so this product "
-     "leaves that reference unbound. The guest side departs from one instance and one owner per layer. The platform "
-     "stack models the guest side as one guest operating system and one guest middleware for one or more VMs, while "
-     "the realization owns Android in the SDV Core VM and in the IVI VM, and the AAOS SDV middleware in the SDV Core"
-     " VM. Those parts stay owned and unbound, so the platform stack is not the only owner of the guest operating "
-     "system and the guest middleware in this product. A test keeps them typed by the definitions of the variants "
-     "that the projection selects: Android and the AAOS SDV middleware. No shared asset implements the HMI display, "
-     "so no feature binding resolves the hmiDisplay selection. The projection lists it among the selections that "
-     "SysML does not resolve. The configuration also selects adaptive cruise control and lane-keep assist, which "
-     "this increment does not judge (phase 3): they come with the configuration, the projection lists them too, and "
-     "this increment claims nothing of them. The definition specializes no member-product type, because the governed"
-     " scope does not admit the configuration. It specializes the kernel's ProductLineConfiguredProduct, the "
-     "configured product of phase 9."),
+     "INC-HMI-001. That realization is the central computer with the SDV Core, IVI and SDV Media VMs. The local "
+     "parts compose the projection and the phase-8 realization. They choose no variant. Two bindings. The central "
+     "computer of phase 8 refers to its own platform and to its hypervisor, and the platform stack owns them. One "
+     "binding makes the platform the same thing as the selected operating system, Linux. The other binding makes "
+     "the hypervisor the same thing as the selected hypervisor, KVM. KVM runs in the kernel of the main-side "
+     "operating system, so the platform of the central computer is the main side. The SDV Media VM refers to an "
+     "unnamed operating system; no source that DE4SDV keeps names it. Also, the platform stack has no layer for a "
+     "VM of the guest (ADR 0025), so this product leaves that reference unbound. The guest side departs from one "
+     "instance and one owner per layer. The platform stack models the guest side as one guest operating system and "
+     "one guest middleware for one or more VMs. The realization owns Android in the SDV Core VM and in the IVI VM. "
+     "The realization also owns the AAOS SDV middleware in the SDV Core VM. Those parts stay owned and unbound. As "
+     "a result, the platform stack is not the only owner of the guest operating system and the guest middleware in "
+     "this product. A test keeps them typed by the definitions of the variants that the projection selects: Android "
+     "and the AAOS SDV middleware. No shared asset implements the HMI display, so no feature binding resolves the "
+     "hmiDisplay selection. The projection lists it among the selections that SysML does not resolve. The "
+     "configuration also selects adaptive cruise control and lane-keep assist, which this increment does not judge "
+     "(phase 3). They come with the configuration, the projection lists them too, and this increment claims nothing "
+     "of them. The definition specializes no member-product type, because the governed scope does not admit the "
+     "configuration. It specializes the kernel's ProductLineConfiguredProduct, the configured product of phase 9."),
     ("HMI-CONFIG-001: the configuration identity that the phase-10 evidence binds, as the evidence of the "
      "driver-assistance increment binds DRIVING-CONFIG-002. The identity is bound to the exact receipt that the "
      "configurator generated the platform-stack projection from. receiptSha256 is the SHA-256 of "
      "model-based-product-line-engineering/feature-models/receipts/sdv_product_line.receipt.json, the receipt that "
      "records the evaluation of the feature configuration driverAssistanceVisionPilotSCOREReference. A receipt re-cut "
      "keeps this identity and rebinds receiptSha256 here. The pull request that rebinds it states whether the "
-     "configuration's own receipt record changed. By the decision of 2026-11-17 that the identity of "
-     "DRIVING-CONFIG-001 records, the record has not changed when its only difference is added states omitted for "
-     "features that it does not select, and every other entry is the same: validity, reasons, derived variants with "
-     "their variant ids, admission, the selected features, projection name, source, description and element id. "
-     "Evidence that binds HMI-CONFIG-001 also records the receipt SHA-256 it ran against. The product inherits three "
-     "open gaps of phase 8: the renderer's judging of the scene by the term current (GAP-HMI-001), the tolerance of a "
-     "drawn position (GAP-HMI-003) and the renderer's hardcoded Imperial speed unit (GAP-HMI-006). On the bench, the "
-     "guest host of INC-DRIVING-001 stands in for the central "
-     "computer, with the SDV Media VM as a third guest, and the simulator stands in for the ECU that measures the "
-     "vehicle speed and for the vehicle network; the feed of that speed (GAP-HMI-002) is a gap of the bench, not of "
-     "this product. Configuration evidence only. This usage proves no renderer, app, composition or platform behavior "
-     "and no requirement satisfaction."),
+     "configuration's own receipt record changed. The identity of DRIVING-CONFIG-001 records the decision of "
+     "2026-11-17 on receipt changes. By that decision, the record has not changed when two conditions hold. First, "
+     "its only difference is added states omitted for features that it does not select. Second, validity, reasons, "
+     "derived variants with their variant ids, admission, the selected features, projection name, source, "
+     "description, and element id are all the same. Evidence that binds HMI-CONFIG-001 also records the receipt "
+     "SHA-256 it ran against. The product inherits three open gaps of phase 8. These are the renderer's judging of "
+     "the scene by the term current (GAP-HMI-001) and the tolerance of a drawn position (GAP-HMI-003). The third "
+     "is the renderer's hardcoded Imperial speed unit (GAP-HMI-006). On the bench, the guest host of "
+     "INC-DRIVING-001 stands in for the central computer, with the SDV Media VM as a third guest. The simulator "
+     "stands in for the ECU that measures the vehicle speed and for the vehicle network. The feed of that speed "
+     "(GAP-HMI-002) is a gap of the bench, not of this product. Configuration evidence only. This usage proves no "
+     "renderer, app, composition or platform behavior and no requirement satisfaction."),
     ("Product-line engineers, system architects and open-source reviewers need the variant selections of "
-     "HMI-CONFIG-001 in the platform-stack projection that the configurator generates from its receipt, the "
-     "projection of the VisionPilot configuration. The main side selects VisionPilot, Eclipse S-CORE and Linux. The "
+     "HMI-CONFIG-001 in its platform-stack projection. The configurator generates that projection of the "
+     "VisionPilot configuration from its receipt. The main side selects VisionPilot, Eclipse S-CORE and Linux. The "
      "hypervisor is KVM. The guest side selects Android with the AAOS SDV middleware. The adapter is the derived "
      "VisionPilot-to-S-CORE adapter. This concern is about choices, not assembly."),
     ("System architects, verification engineers and open-source reviewers need the assembly of HMI-CONFIG-001: the "
-     "platform-stack projection and the realization of the HMI display, with the two bindings that make the platform"
-     " and the hypervisor of the central computer the selected operating system and the selected hypervisor, and the"
-     " guest layers that the VMs of the realization own. Phase 10 then verifies one product. This concern is about "
-     "assembled assets, not the variation space."),
+     "platform-stack projection and the realization of the HMI display. They also need the two bindings that make "
+     "the central computer's platform and hypervisor the selected operating system and the selected hypervisor. "
+     "They also need the guest layers that the VMs of the realization own. Phase 10 then verifies one product. This "
+     "concern is about assembled assets, not the variation space."),
     ("The generated projection of the VisionPilot configuration and its seven selected layers: six that the "
      "configuration selects, and the derived adapter."),
     ("The configured product: its definition with the two parts and the two bindings, and the usage HMI-CONFIG-001 "

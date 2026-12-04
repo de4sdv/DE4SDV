@@ -12,9 +12,9 @@ the untracked `.sysand/`, at `.sysand/lib/mbse4u-pleml_1.1.1/PLEML.sysml`.
 The repository holds no PLEML source.
 
 That path is one of the `PINNED_DEPENDENCIES` of the API baseline
-(`de4sdv/sysml_api/baseline.py`): the export, the API import and the served
-model read the library with the feature models, and the deploy host
-materializes it with the same lock. Only the feature-model packages and
+(`de4sdv/sysml_api/baseline.py`). The export, the API import, and the served
+model read the library with the feature models. The deploy host materializes the
+library with the same lock. Only the feature-model packages and
 their fixtures import PLEML, and `tests/test_pleml_package.py` checks it, with
 one named exemption.
 
@@ -60,15 +60,15 @@ A new release is assessed from its library diff and its changelog, as ADR
 A re-pin records what the diff found (`REPIN`): the path, and the previous text
 and line endings of each differing line. `--release-diff` then proves it
 offline: the record must rebuild the previous release's tag and package bytes
-from the installed library. The re-pin from 1.1.0 to 1.1.1 took the fast path:
-the 1.1.0 package carried CRLF line endings, and the two libraries differ only
-in line 25, the version line. `scripts/compare_ple_qualification_artifacts.py`
+from the installed library. The re-pin from 1.1.0 to 1.1.1 took the fast path.
+The 1.1.0 package carried CRLF line endings. The two libraries differ only in
+line 25, the version line. `scripts/compare_ple_qualification_artifacts.py`
 compares a PLE qualification run on the new pin with the last run on the
 previous one. A re-pin also adds the new release's entry to `PROVISION_PATHS`,
 where its run reads the library; a test fails until it does.
 
-A re-pin changes the served model, because the library's path names its
-version, and the export, the receipts and the `FeatureConfiguration` kernel
-mapping name that path. On either path it therefore needs fresh receipts from
-the authority job, the regenerated kernel-vocabulary pair, and its own
-privileged ingestion and deploy.
+A re-pin changes the served model because the library's path names its version.
+The export, the receipts, and the `FeatureConfiguration` kernel mapping name
+that path. On either path it therefore needs fresh receipts from the authority
+job, the regenerated kernel-vocabulary pair, and its own privileged ingestion
+and deploy.
