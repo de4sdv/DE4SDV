@@ -127,8 +127,8 @@ CLAIM = re.compile(
 NONCLAIM_SENTENCES = frozenset({
     "No hardware timing, safety, freedom-from-interference, compliance or product-line admission claim is made.",
     "Operate the timed zonal vehicle network under competing background traffic and node clock-offset conditions "
-    "without selecting shaping or clock-synchronization mechanisms and without any hardware timing, safety, "
-    "freedom-from-interference, compliance or product-line admission claim.",
+    "without selecting shaping or clock-synchronization mechanisms. No hardware timing, safety, "
+    "freedom-from-interference, compliance or product-line admission claim is made.",
 })
 SYS2_DOC_WORDS = re.compile(
     r"(?i)\b(?:replays?|testbeds?|recordings?|recorded|injections?|injected|injectors?|"
@@ -142,17 +142,18 @@ CONCERN_DOCS = {
     "eeNetworkTimingContextConcern": (
         "OperationalContextConcern",
         "System architects, systems engineers and open-source reviewers need to see what sits inside the timed "
-        "zonal vehicle network and what sits around it: the driving-command source, the Eclipse S-CORE path, the "
-        "external vehicle-domain applications offering competing background traffic, the subject vehicle and the "
-        "non-actuation destination, and which item crosses the boundary in which direction with no upstream "
-        "feedback.",
+        "zonal vehicle network and what sits around it. Around it sit the driving-command source, the Eclipse "
+        "S-CORE path and the external vehicle-domain applications offering competing background traffic. Also "
+        "around it sit the subject vehicle and the non-actuation destination. They need to see which item crosses "
+        "the boundary in which direction, with no upstream feedback.",
     ),
     "eeNetworkTimingStoryConcern": (
         "OperationalStoryConcern",
         "Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network "
-        "told in stakeholder language: driving-command carriage on the zone-controller route under shaped "
-        "competing load, on the direct link under concurrent backbone load, under unshaped competing load, under "
-        "node clock offset or drift, and under faults or untimely commands leading to the stop response.",
+        "told in stakeholder language. The story covers driving-command carriage on the zone-controller route "
+        "under shaped competing load and on the direct link under concurrent backbone load. It also covers "
+        "unshaped competing load, node clock offset or drift, and faults or untimely commands leading to the stop "
+        "response.",
     ),
 }
 

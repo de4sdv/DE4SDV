@@ -514,10 +514,10 @@ HEADER_OLD = 'Phase 5 adds to this package the requirements derived from these n
 CONCERN = "eeArchitectureRequirementTraceConcern"
 CONCERN_DOC = (
     'Verification engineers and open-source reviewers need each requirement of the vehicle network '
-    'traced to the need it derives from, with its source, its rationale, its verification method and '
-    'its success criteria, to judge whether the requirements answer the needs and can be verified. No '
-    'concern of the framing names this table: eeRouteVerdictConcern asks a verdict for each '
-    'requirement on each route, and the table gives those requirements.')
+    'traced to the need it derives from. They also need each requirement\'s source, rationale, '
+    'verification method and success criteria to judge whether requirements answer the needs and can '
+    'be verified. No concern of the framing names this table: eeRouteVerdictConcern asks a verdict '
+    'for each requirement on each route, and the table gives those requirements.')
 CONCERN_HOLDERS = [('reviewer', 'OpenSourceReviewer'), ('verificationEngineer', 'VerificationEngineer')]
 #: Owner decision of 2026-11-04 (the workflow's views per phase): phase 5 has one table, typed by
 #: SystemRequirementDefinitionViewpoint.
@@ -552,12 +552,13 @@ GUIDE_NEXT_OLD = (
     'is **Phase 5**, the requirements. The testbed with its readiness probe waits for a further '
     'decision of the owner.')
 GUIDE_NEXT_NEW = (
-    'After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on '
-    'with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on '
-    '2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 to amend Phases 6 to 8 '
-    'for startup identity readback, author the software realization of Phase 8, proceed with Phase 9 '
-    'and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained '
-    'candidate without reference vehicle-network admission.')
+    'After that baseline, the owner decided on 2026-11-21 to start Phase 4 and on 2026-11-22 to go '
+    'on with Phase 5. The owner decided to go on with Phase 6 on 2026-11-24 and Phase 7 on '
+    '2026-11-25. On 2026-11-26, the owner decided to go on with Phase 8 in three pull requests. On '
+    '2026-11-29, the owner decided to amend Phases 6 to 8 for startup identity readback and author '
+    'the software realization of Phase 8. That 2026-11-29 decision also proceeded with Phase 9 and '
+    'completed Phase 10 (slices 10a and 10b). On 2026-11-30, the owner decided to close Phase 11 as '
+    'a retained candidate without reference vehicle-network admission.')
 #: the next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one
 GUIDE_NEXT_PHASE_7 = 'The next model obligation is **Phase 8**: the E/E and software realization'
 GUIDE_HEADING = "## Requirements (Phase 5)"
@@ -576,8 +577,8 @@ GUIDE_PARAGRAPHS = (
     'DECISIONS',
     (
         'A comment about `gapEEActuationEnd` records what Phase 5 fixes of that gap and what stays '
-        'open, and a comment about `gapEEBenchPlatform` and `gapEERecordedCommandStream` records what '
-        'the criteria ask of the testbed. `tests/test_ee_architecture_requirements.py` pins the '
+        'open. A comment about `gapEEBenchPlatform` and `gapEERecordedCommandStream` records what the '
+        'criteria ask of the testbed. `tests/test_ee_architecture_requirements.py` pins the '
         'requirements, their derivations, the terms, the two comments and the table. The Phase 5 gates '
         'check that each requirement has a statement, one subject, a derivation from a need and one '
         'verification method. Review judges whether the requirements are the right ones.'),
@@ -617,53 +618,55 @@ GUIDE_BULLETS = {
 GUIDE_DECISIONS = (
     (
         'A valid driving command is one that the actuation adapter of the driver-assistance increment '
-        'would accept: its check value holds, its sequence count is one more than the reference count, '
-        'and its issue time is no more than 100 ms of simulation time old, measured at its arrival in '
-        'place of the newest world time of that adapter.'),
+        'would accept. Its check value holds, and its sequence count is one more than the reference '
+        'count. Its issue time is no more than 100 ms of simulation time old. That age is measured at '
+        'arrival instead of the newest world time of that adapter.'),
     (
-        'One lost or corrupted command costs two, so at one command each 100 ms the valid commands on '
-        'either side of the gap are issued 300 ms apart and the stop response follows, although '
-        'REQ-DRIVING-028 takes two missed commands as the sign of a path that gives no more commands; '
-        'only when the valid command before the gap takes the whole 100 ms to arrive and the one after '
-        'it none is the span exactly 200 ms, with no stop response. Accepting the command after a gap '
-        'would put the span at 200 ms plus the difference of the times that the two commands take to '
-        'arrive, so that whether the stop response follows would depend on that difference and on the '
-        'step of the clock of the testbed. A delay that only just makes a command late would put the '
-        'span at exactly 200 ms under either rule, so the run set delays the command by 300 ms, after '
-        'which the stop response follows on every clock.'),
+        'One lost or corrupted command costs two. At one command each 100 ms, valid commands on either '
+        'side of the gap are issued 300 ms apart. The stop response follows, although REQ-DRIVING-028 '
+        'reads two missed commands as a path giving no more commands. Only one edge case produces an '
+        'exact 200 ms span with no stop response. That edge case requires the valid command before the '
+        'gap to take the whole 100 ms. It also requires the valid command after the gap to take none. '
+        'Accepting the command after a gap would put the span at 200 ms plus their arrival-time '
+        'difference. Whether the stop response follows would then depend on that difference and on the '
+        'testbed clock step. A delay that only just makes a command late would put the span at exactly '
+        '200 ms under either rule. The run set therefore delays the command by 300 ms, after which the '
+        'stop response follows on every clock.'),
     (
         'The stop response starts once more than 200 ms of simulation time pass without a valid '
-        'command, so a command that arrives exactly at 200 ms still counts: a run without a fault can '
-        'leave exactly 200 ms between two valid commands.'),
+        'command. A command that arrives exactly at 200 ms therefore still counts. A run without a '
+        'fault can leave exactly 200 ms between two valid commands.'),
     (
         'The vehicle network gets 50 ms of simulation time from the boundary interface to the '
-        'actuation ECU, half of the delay limit; a run is judged only when the path to the boundary '
-        'interface keeps the other half.'),
+        'actuation ECU. That share is half of the delay limit. A run is judged only when the path to '
+        'the boundary interface keeps the other half.'),
     (
-        'The cadence is at most one command each 100 ms of simulation time, from the baseline: one '
-        'image of the front camera each 100 ms, one plan per frame with a result and one command per '
-        'plan. A command carried within 50 ms arrives before the next, so the cadence needs no '
-        'requirement of its own.'),
+        'From the baseline, the cadence is at most one command each 100 ms of simulation time. The '
+        'front camera produces one image each 100 ms. That gives one plan per frame with a result and '
+        'one command per plan. A command carried within 50 ms arrives before the next, so the cadence '
+        'needs no requirement of its own.'),
     (
-        'The stop response gives a deceleration of 4 m/s² with the steering held until the run ends, '
-        'and 0° of steering before any valid command, so the actuation ECU needs no vehicle speed; the '
-        'vehicle model is to keep the vehicle at standstill under it.'),
+        'The stop response gives a deceleration of 4 m/s² with steering held until the run ends. '
+        'Before any valid command arrives, it holds 0° of steering. The actuation ECU therefore needs '
+        'no vehicle speed. Under that stop response, the vehicle model is to keep the vehicle at '
+        'standstill.'),
     (
-        'The detection parts are verified by analysis of the realization and of the records of the '
-        'fault runs: a test cannot tell a new check value over unchanged parts from the one taken.'),
+        'Analysis of the realization and the fault-run records verifies the detection parts. A test '
+        'cannot tell a new check value over unchanged parts from the one taken.'),
     (
-        'The run set names every run that the criteria judge: on each route, a run without a fault, a '
-        'run for each of the four command faults on each link, with the delay holding the command for '
-        '300 ms, and a run for each link that goes down. Each run ends 100 ms after the path gives its '
-        'last command, so that the last command can arrive and a run without a fault ends without the '
-        'stop response.'),
+        'The run set names every run that the criteria judge. On each route, it includes one run '
+        'without a fault and one run for each link going down. It also includes one run for each of '
+        'the four command faults on each link. In each delay-fault run, the delay holds the command '
+        'for 300 ms. Each run ends 100 ms after the path gives its last command. That lets the last '
+        'command arrive so a run without a fault ends without the stop response.'),
     (
-        'The four concerns that are reviewer questions get requirements: the topology and the elements '
-        'of each route in `REQ-EE-001` and `REQ-EE-003`, the exchange items in `REQ-EE-007`, and the '
-        'sequence from a fault to its response in `REQ-EE-008` and `REQ-EE-009`.'),
+        'The four concerns that are reviewer questions each get requirements. `REQ-EE-001` and '
+        '`REQ-EE-003` cover the topology and the elements of each route. `REQ-EE-007` covers the '
+        'exchange items. `REQ-EE-008` and `REQ-EE-009` cover the sequence from a fault to its '
+        'response.'),
     (
         '`REQ-EE-002` names the Eclipse S-CORE path, so Phase 9 links it to the feature '
-        '`eclipseSCORE`; the other requirements carry no link of their own.'),
+        '`eclipseSCORE`. The other requirements carry no link of their own.'),
 )
 
 #: the inflected forms that a statement may use in place of a term, beyond the head and its plural

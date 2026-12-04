@@ -59,30 +59,30 @@ REVIEWED_CONCERNS = {
     "eeCommandRouteExchangeConcern": (
         "needDrivingCommandReachesActuationOnEachRoute",
         "Can system architects and systems engineers tell,",
-        "on each route, which elements of the vehicle network exchange the command on its way from the "
-        "network side of the central computer to the actuation ECU, through the Ethernet backbone and a "
-        "zone controller or over the direct link, and by which boundary interface it enters the network "
-        "from the Eclipse S-CORE path?"),
+        "on each route, which elements of the vehicle network exchange the command? The command travels from the "
+        "network side of the central computer to the actuation ECU. It goes either through the Ethernet "
+        "backbone and a zone controller or over the direct link. Can they also tell by which boundary interface "
+        "the command enters the network from the Eclipse S-CORE path?"),
     "eeTopologyStructureConcern": (
         "needDrivingCommandReachesActuationOnEachRoute",
-        "And can system architects and product-line engineers tell",
-        "which elements make up the one topology that holds both routes, in which role each is used and "
-        "what its relation to the platform stack and to the vehicle network boundary of the AAOS SDV "
-        "middleware is (gapEEStackAndNetworkBoundary), and judge from that whether the product line "
-        "admits this topology as its reference vehicle network?"),
+        "Can system architects and product-line engineers tell",
+        "which elements make up the one topology that holds both routes, and in which role each is used? Can "
+        "they tell its relation to the platform stack and to the vehicle network boundary of the AAOS SDV "
+        "middleware (gapEEStackAndNetworkBoundary)? From that, can they judge whether the product line admits "
+        "this topology as its reference vehicle network?"),
     "eeNetworkFaultResponseConcern": (
         "needNoInvalidCommandApplied",
-        "Can safety experts and systems engineers follow,",
-        "for each fault of the vehicle network on the route of the command, the sequence from the fault "
-        "to its detection at the actuation and to the response that follows there, independent of the "
-        "elements that realize it?"),
+        "Can safety experts and systems engineers follow",
+        "the sequence for each fault of the vehicle network on the route of the command? That sequence runs "
+        "from the fault to detection at the actuation and to the response there, independent of the elements "
+        "that realize it."),
     "eeCommandItemConcern": (
         "needNoInvalidCommandApplied",
-        "And can systems engineers and safety experts tell",
-        "which exchange item carries the command on each part of its way, on the Ethernet backbone, "
-        "through a zone controller and on CAN, and whether each keeps the parts of the command by which "
-        "the actuation detects its loss, delay, repetition or corruption, including where a zone "
-        "controller repacks it from Ethernet to CAN?"),
+        "Can systems engineers and safety experts tell",
+        "which exchange item carries the command on each part of its way? That covers the Ethernet backbone, "
+        "through a zone controller and on CAN. Can they tell whether each exchange item keeps the command "
+        "parts by which the actuation detects loss, delay, repetition or corruption? That check includes where "
+        "a zone controller repacks the command from Ethernet to CAN."),
 }
 #: a stakeholder definition -> how a review question or the guide names its members
 ROLE_WORDS = {
@@ -172,15 +172,16 @@ GUIDE_PARAGRAPHS = (
     "vehicle network. Each need is held by the parties it serves and leads its source with the concern it "
     "comes from. Each has one planned stakeholder review on the Phase 2 scenarios it covers, carried out "
     "by the roles that check the answer.",
-    "Four concerns get no need of their own: the topology, the elements that exchange the command on each "
-    "route, the exchange items that carry it, and the sequence from a fault to its response. Their roles "
-    "check the answer rather than use it, as in the stakeholder needs of the driver-assistance increment, "
-    "so each is a question for a planned review: `NEED-EE-001` names the first two in its source and "
-    "`SC-EE-005` asks them, and `NEED-EE-002` names the other two and `SC-EE-006` asks them. No need "
-    "states a number: Phase 5 derives the requirements, their limits and the share of the network in the "
-    "response when no valid command arrives, after REQ-DRIVING-028 of INC-DRIVING-001. The form of the "
-    "command comes from the baseline of the driver-assistance increment, which states no cadence of the "
-    "command as such; Phase 5 states that input contract in its requirements.",
+    "Four concerns get no need of their own. Two cover the topology and the elements that exchange the "
+    "command on each route. The other two cover the exchange items that carry it and the sequence from a "
+    "fault to its response. Their roles check the answer rather than use it, as in the stakeholder needs "
+    "of the driver-assistance increment. Each concern is therefore a question for a planned review. "
+    "`NEED-EE-001` names the first two in its source, and `SC-EE-005` asks them. `NEED-EE-002` names the "
+    "other two, and `SC-EE-006` asks them. No need states a number. Phase 5 derives the requirements, "
+    "their limits, and the network's share in the response when no valid command arrives, after "
+    "REQ-DRIVING-028 of INC-DRIVING-001. The form of the command comes from the baseline of the "
+    "driver-assistance increment, which states no cadence of the command as such. Phase 5 states that "
+    "input contract in its requirements.",
     "`tests/test_ee_architecture_needs_requirements.py` pins the needs, their holders and sources, the "
     "planned reviews and their scenarios, and the wording a need may not use. The Phase 4 gates check "
     "that each need has a statement, a stakeholder, a source, a rationale and a planned review. Review "
@@ -267,39 +268,38 @@ RATIONALES = {
 #: plan -> its review question
 PLAN_DOCS = {
     "SC-EE-005": (
-        "For NEED-EE-001, a planned stakeholder review. While the route through a zone controller "
-        "and the direct link run (SC-EE-001 and SC-EE-002), can systems engineers and verification "
-        "engineers confirm whether the command that the actuation ECU applies on each route is the "
-        "command that the central computer gave? Can system architects and systems engineers tell, "
-        "on each route, which elements of the vehicle network exchange the command on its way from "
-        "the network side of the central computer to the actuation ECU, through the Ethernet "
-        "backbone and a zone controller or over the direct link, and by which boundary interface it "
-        "enters the network from the Eclipse S-CORE path? And can system architects and "
-        "product-line engineers tell which elements make up the one topology that holds both "
-        "routes, in which role each is used and what its relation to the platform stack and to the "
-        "vehicle network boundary of the AAOS SDV middleware is (gapEEStackAndNetworkBoundary), and "
-        "judge from that whether the product line admits this topology as its reference vehicle "
-        "network?"),
+        "For NEED-EE-001, a planned stakeholder review. This review runs on the route through a zone "
+        "controller and on the direct link (SC-EE-001 and SC-EE-002). In those runs, can systems engineers "
+        "and verification engineers confirm whether the actuation ECU applies the command the central "
+        "computer gave on each route? Can system architects and systems engineers tell, on each route, which "
+        "elements of the vehicle network exchange the command? The command travels from the network side of the "
+        "central computer to the actuation ECU. It goes either through the Ethernet backbone and a zone "
+        "controller or over the direct link. Can they also tell by which boundary interface the command "
+        "enters the network from the Eclipse S-CORE path? Can system architects and product-line engineers "
+        "tell which elements make up the one topology that holds both routes, and in which role each is used? "
+        "Can they tell its relation to the platform stack and to the vehicle network boundary of the AAOS SDV "
+        "middleware (gapEEStackAndNetworkBoundary)? From that, can they judge whether the product line admits "
+        "this topology as its reference vehicle network?"),
     "SC-EE-006": (
-        "For NEED-EE-002, a planned stakeholder review. While a command fault on the route and a "
-        "link that goes down run (SC-EE-003 and SC-EE-004), can verification engineers and safety "
-        "experts confirm whether the actuation ECU applied any command that was lost, delayed, "
-        "repeated or corrupted on its way, or kept applying a command after a link of its route went "
-        "down, and whether a response followed when no valid command reached it, and which? Can "
-        "safety experts and systems engineers follow, for each fault of the vehicle network on the "
-        "route of the command, the sequence from the fault to its detection at the actuation and to "
-        "the response that follows there, independent of the elements that realize it? And can "
-        "systems engineers and safety experts tell which exchange item carries the command on each "
-        "part of its way, on the Ethernet backbone, through a zone controller and on CAN, and "
-        "whether each keeps the parts of the command by which the actuation detects its loss, "
-        "delay, repetition or corruption, including where a zone controller repacks it from "
-        "Ethernet to CAN?"),
+        "For NEED-EE-002, a planned stakeholder review. This review runs during a command fault on the route "
+        "and a link that goes down (SC-EE-003 and SC-EE-004). In those runs, can verification engineers and "
+        "safety experts confirm whether the actuation ECU applied any command lost, delayed, repeated or "
+        "corrupted on its way? Can they also confirm whether it kept applying a command after a link of its "
+        "route went down? When no valid command reached the actuation ECU, can they confirm whether a "
+        "response followed and which response it was? Can safety experts and systems engineers follow the "
+        "sequence for each fault of the vehicle network on the route of the command? That sequence runs from "
+        "the fault to detection at the actuation and to the response there, independent of the elements that "
+        "realize it. Can systems engineers and safety experts tell which exchange item carries the command on "
+        "each part of its way? That covers the Ethernet backbone, through a zone controller and on CAN. Can "
+        "they tell whether each exchange item keeps the command parts by which the actuation detects loss, "
+        "delay, repetition or corruption? That check includes where a zone controller repacks the command "
+        "from Ethernet to CAN."),
     "SC-EE-007": (
-        "For NEED-EE-003, a planned stakeholder review. While the route through a zone controller, "
-        "the direct link, a command fault on the route and a link that goes down run (SC-EE-001 to "
-        "SC-EE-004), can verification engineers and product-line engineers tell from each run which "
-        "route carried the command and which topology and revision of the vehicle network ran, and "
-        "whether each verdict is bound to them?"),
+        "For NEED-EE-003, a planned stakeholder review. This review covers SC-EE-001 to SC-EE-004. Those "
+        "scenarios cover the route through a zone controller, the direct link, a command fault on the route, "
+        "and a link that goes down. In each run, can verification engineers and product-line engineers tell "
+        "which route carried the command? Can they also tell which topology and revision of the vehicle "
+        "network ran, and whether each verdict is bound to them?"),
 }
 #: Phase 0 to 2 text that said the baseline of INC-DRIVING-002 fixes the cadence, and the hold of Phase 4
 OLD_TEXTS = (
@@ -530,8 +530,8 @@ def test_the_stop_response_stays_on_the_review_and_comes_from_the_closed_loop_in
     assert "the form that REQ-DRIVING-039 requires" in rationale, "REQ-DRIVING-039 is the form"
     assert "counts there as a valid command and can make it reject later valid commands as repetitions" in \
         rationale, "the check-value bound states its consequence"
-    assert "and whether a response followed when no valid command reached it, and which?" in \
-        _plan_doc("SC-EE-006")
+    assert "When no valid command reached the actuation ECU, can they confirm whether a response followed and " \
+        "which response it was?" in _plan_doc("SC-EE-006")
 
 
 def test_phase_5_states_the_input_contract_as_requirements():
@@ -605,11 +605,12 @@ def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
     assert "after REQ-DRIVING-028 of INC-DRIVING-001" in section
     assert not CLAUSE_NUMBER.findall(raw_section), CLAUSE_NUMBER.findall(raw_section)
     flat = " ".join(guide.split())
-    assert "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go on with " \
-        "Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, on 2026-11-26 to go " \
-        "on with Phase 8 in three pull requests, on 2026-11-29 to amend Phases 6 to 8 for startup identity " \
-        "readback, author the software realization of Phase 8, proceed with Phase 9 and complete Phase 10 " \
-        "(slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained candidate without reference " \
+    assert "After that baseline, the owner decided on 2026-11-21 to start Phase 4 and on 2026-11-22 to go on " \
+        "with Phase 5. The owner decided to go on with Phase 6 on 2026-11-24 and Phase 7 on 2026-11-25. On " \
+        "2026-11-26, the owner decided to go on with Phase 8 in three pull requests. On 2026-11-29, the owner " \
+        "decided to amend Phases 6 to 8 for startup identity readback and author the software realization of " \
+        "Phase 8. That 2026-11-29 decision also proceeded with Phase 9 and completed Phase 10 (slices 10a and " \
+        "10b). On 2026-11-30, the owner decided to close Phase 11 as a retained candidate without reference " \
         "vehicle-network admission." in flat
     assert "The increment ended at its baseline decision." in flat
     assert "The next model obligation is **Phase 6**" not in flat
@@ -646,4 +647,4 @@ def test_no_text_says_the_baseline_of_the_driver_assistance_increment_fixes_the_
     framing = _flat(FRAMING.read_text(encoding="utf-8"))
     assert "After that baseline, the owner decided on 2026-11-21 to start Phase 4. The testbed with its readiness " \
         "probe waits for a further decision of the owner." in framing
-    assert "That baseline states no cadence of the command as such;" in framing
+    assert "That baseline states no cadence of the command as such." in framing

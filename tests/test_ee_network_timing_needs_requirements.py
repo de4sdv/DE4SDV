@@ -111,47 +111,49 @@ REVIEWED_CONCERNS = {
         "needBoundedCommandCarriageUnderCompetingLoad",
         "Can systems engineers and safety experts tell",
         "which external vehicle-domain applications exchange competing background traffic across the system "
-        "boundary alongside the driving command, and which conceptual bulk-burst and steady background traffic "
-        "flows enter the timed vehicle network and leave toward their non-actuation destination separately from "
-        "the actuation output to the vehicle?",
+        "boundary alongside the driving command? Can they tell which conceptual bulk-burst and steady "
+        "background traffic flows enter the timed vehicle network? Can they tell which flows leave toward their "
+        "non-actuation destination separately from the actuation output to the vehicle?",
     ),
     "eeTrafficShapingPathConcern": (
         "needBoundedCommandCarriageUnderCompetingLoad",
         "Can system architects and systems engineers tell",
-        "which internal physical roles exchange the driving command (entering across the Eclipse S-CORE "
-        "boundary interface onto the zone-controller route across the shared Ethernet backbone or over the "
-        "direct CAN FD link that bypasses the backbone and zone controllers under concurrent backbone load) "
-        "alongside competing background flows (entering across the competing-load boundary interface and "
-        "leaving across the non-actuation boundary interface via the Ethernet backbone and non-actuation zone), "
-        "where Ethernet traffic shaping and priority separation govern backbone and node egress queuing, and "
-        "whether they keep actuation routes isolated from competing traffic and the non-actuation zone free of "
-        "actuation commands?",
+        "which internal physical roles exchange the driving command alongside competing background flows? The "
+        "driving command enters across the Eclipse S-CORE boundary interface. It goes onto the zone-controller "
+        "route across the shared Ethernet backbone or over the direct CAN FD link. That direct link bypasses "
+        "the backbone and zone controllers under concurrent backbone load. Competing background flows enter "
+        "across the competing-load boundary interface and leave across the non-actuation boundary interface via "
+        "the Ethernet backbone and non-actuation zone. Can they tell where Ethernet traffic shaping and "
+        "priority separation govern backbone and node egress queuing? Can they tell whether they keep actuation "
+        "routes isolated from competing traffic and the non-actuation zone free of actuation commands?",
     ),
     "eeTimedTopologyStructureConcern": (
         "needBoundedCommandCarriageUnderCompetingLoad",
-        "And can system architects and product-line engineers tell",
+        "Can system architects and product-line engineers tell",
         "which physical and software elements extend the reused INC-EE-001 four-node zonal vehicle-network "
-        "topology to provide Ethernet traffic shaping, priority queuing and node clock synchronization, in "
-        "which internal role each element is used, and whether reference vehicle-network admission stays open "
-        "beyond this increment (gapEETimingReferenceAdmissionOpen)?",
+        "topology? Those extensions provide Ethernet traffic shaping, priority queuing and node clock "
+        "synchronization. Can they tell in which internal role each element is used? Can they also tell whether "
+        "reference vehicle-network admission stays open beyond this increment "
+        "(gapEETimingReferenceAdmissionOpen)?",
     ),
     "eeClockSyncAllocationConcern": (
         "needValidCommandAppliedUnderNodeClockOffset",
-        "And can system architects and systems engineers tell",
-        "which physical and software element roles across the four compute nodes (the network side of the "
-        "central computer, the two zone controllers on the Ethernet backbone and the actuation ECU on CAN FD) "
-        "realize the conceptual node clock-synchronization and clock-offset-handling roles "
-        "(gapEETimingClockSyncModelOpen), and whether System 1 synchronization roles stay distinct from System "
-        "2 software testbed clock controls (asmEETimingSoftwareTestbedBounds)?",
+        "Can system architects and systems engineers tell",
+        "which physical and software element roles across the four compute nodes realize the conceptual roles? "
+        "Those conceptual roles are node clock-synchronization and clock-offset-handling roles "
+        "(gapEETimingClockSyncModelOpen). Those four compute nodes are the central computer network side, two "
+        "zone controllers on the Ethernet backbone, and the actuation ECU on CAN FD. Can they also tell whether "
+        "System 1 synchronization roles stay distinct from System 2 software testbed clock controls "
+        "(asmEETimingSoftwareTestbedBounds)?",
     ),
     "eeTimingClockBehaviorConcern": (
         "needNoInvalidOrExpiredCommandAppliedUnderLoad",
-        "And can safety experts and systems engineers follow",
-        "the temporal ordering and sequence from driving-command issue through transit under competing load to "
-        "arrival check and actuation response, including the effect of clock offset and drift on command age "
-        "validity, end-to-end delay and variation bounds, and preservation of the command-detection and "
-        "stop-response behavior of INC-EE-001, independent of the elements and protocols that realize "
-        "synchronization?",
+        "Can safety experts and systems engineers follow",
+        "the temporal ordering and sequence from driving-command issue through transit under competing load? "
+        "That sequence continues to arrival check and actuation response, independent of the elements and "
+        "protocols that realize synchronization. It includes the effect of clock offset and drift on command "
+        "age validity, end-to-end delay and variation bounds. It also includes preservation of the "
+        "command-detection and stop-response behavior of INC-EE-001.",
     ),
 }
 
@@ -256,8 +258,8 @@ HEADER_PARAGRAPHS = (HEADER_TITLE, HEADER_INTRO, HEADER_REASONS, HEADER_NON_CLAI
 
 NEEDS_CONCERN_DOC = (
     "Systems engineers and product-line engineers need the stakeholder needs of the timed zonal vehicle "
-    "network with their statements and sources, and the planned stakeholder review of each, to judge "
-    "whether the needs cover the concerns of phase 1."
+    "network, with their statements, sources and planned stakeholder reviews. They use this information to "
+    "judge whether the needs cover the concerns of phase 1."
 )
 
 #: Exact model sentences permitted to name non-claim words ("timing", "safety", "admission", "compliance")
@@ -265,7 +267,8 @@ NEEDS_CONCERN_DOC = (
 ALLOWED_CLAIM_SENTENCES = frozenset({
     HEADER_TITLE,
     HEADER_NON_CLAIM,
-    f"{REVIEWED_CONCERNS['eeTimedTopologyStructureConcern'][1]} {REVIEWED_CONCERNS['eeTimedTopologyStructureConcern'][2]}",
+    "Can they also tell whether reference vehicle-network admission stays open beyond this increment "
+    "(gapEETimingReferenceAdmissionOpen)?",
 })
 
 STATEMENTS = {
@@ -393,63 +396,65 @@ RATIONALES = {
 
 PLAN_DOCS = {
     "SC-EE-013": (
-        "For NEED-EE-004, a planned stakeholder review. While the zone-controller route under shaped "
-        "competing load, the direct link under concurrent backbone load and the zone-controller route "
-        "under unshaped competing load run (SC-EE-008, SC-EE-009 and SC-EE-010), can systems engineers and "
-        "verification engineers confirm whether the driving command that the actuation ECU applies on each "
-        "route is the command that the central computer gave within bounded end-to-end delay and variation "
-        "while competing background traffic shares the network? Can systems engineers and safety experts "
-        "tell which external vehicle-domain applications exchange competing background traffic across the "
-        "system boundary alongside the driving command, and which conceptual bulk-burst and steady "
-        "background traffic flows enter the timed vehicle network and leave toward their non-actuation "
-        "destination separately from the actuation output to the vehicle? Can system architects and "
-        "systems engineers tell which internal physical roles exchange the driving command (entering "
-        "across the Eclipse S-CORE boundary interface onto the zone-controller route across the shared "
-        "Ethernet backbone or over the direct CAN FD link that bypasses the backbone and zone controllers "
-        "under concurrent backbone load) alongside competing background flows (entering across the "
-        "competing-load boundary interface and leaving across the non-actuation boundary interface via the "
-        "Ethernet backbone and non-actuation zone), where Ethernet traffic shaping and priority separation "
-        "govern backbone and node egress queuing, and whether they keep actuation routes isolated from "
-        "competing traffic and the non-actuation zone free of actuation commands? And can system "
-        "architects and product-line engineers tell which physical and software elements extend the reused "
-        "INC-EE-001 four-node zonal vehicle-network topology to provide Ethernet traffic shaping, priority "
-        "queuing and node clock synchronization, in which internal role each element is used, and whether "
-        "reference vehicle-network admission stays open beyond this increment "
-        "(gapEETimingReferenceAdmissionOpen)?"
+        "For NEED-EE-004, a planned stakeholder review. This review runs across SC-EE-008, SC-EE-009 and "
+        "SC-EE-010. Those cover the zone-controller route under shaped competing load, the direct link under "
+        "concurrent backbone load and the zone-controller route under unshaped competing load. On each route, "
+        "can systems engineers and verification engineers confirm whether the actuation ECU applies the driving "
+        "command that the central computer gave? Can they confirm whether it does so within bounded end-to-end "
+        "delay and variation while competing background traffic shares the network? Can systems engineers and "
+        "safety experts tell which external vehicle-domain applications exchange competing background traffic "
+        "across the system boundary alongside the driving command? Can they tell which conceptual bulk-burst "
+        "and steady background traffic flows enter the timed vehicle network? Can they tell which flows leave "
+        "toward their non-actuation destination separately from the actuation output to the vehicle? Can system "
+        "architects and systems engineers tell which internal physical roles exchange the driving command "
+        "alongside competing background flows? The driving command enters across the Eclipse S-CORE boundary "
+        "interface. It goes onto the zone-controller route across the shared Ethernet backbone or over the "
+        "direct CAN FD link. That direct link bypasses the backbone and zone controllers under concurrent "
+        "backbone load. Competing background flows enter across the competing-load boundary interface and leave "
+        "across the non-actuation boundary interface via the Ethernet backbone and non-actuation zone. Can they "
+        "tell where Ethernet traffic shaping and priority separation govern backbone and node egress queuing? "
+        "Can they tell whether they keep actuation routes isolated from competing traffic and the non-actuation "
+        "zone free of actuation commands? Can system architects and product-line engineers tell which physical "
+        "and software elements extend the reused INC-EE-001 four-node zonal vehicle-network topology? Those "
+        "extensions provide Ethernet traffic shaping, priority queuing and node clock synchronization. Can they "
+        "tell in which internal role each element is used? Can they also tell whether reference vehicle-network "
+        "admission stays open beyond this increment (gapEETimingReferenceAdmissionOpen)?"
     ),
     "SC-EE-014": (
-        "For NEED-EE-005, a planned stakeholder review. While node clock synchronization, clock offset and "
-        "drift run under competing background traffic on either route (SC-EE-011), can verification "
-        "engineers and systems engineers confirm whether the actuation ECU applies each valid driving "
-        "command that the central computer gave when node clock offset and drift remain within their "
-        "bound? And can system architects and systems engineers tell which physical and software element "
-        "roles across the four compute nodes (the network side of the central computer, the two zone "
-        "controllers on the Ethernet backbone and the actuation ECU on CAN FD) realize the conceptual node "
-        "clock-synchronization and clock-offset-handling roles (gapEETimingClockSyncModelOpen), and whether "
+        "For NEED-EE-005, a planned stakeholder review. This review runs during node clock synchronization, "
+        "clock offset and drift under competing background traffic on either route (SC-EE-011). When node clock "
+        "offset and drift remain within their bound, can verification engineers and systems engineers confirm "
+        "the actuation ECU's response? Specifically, can they confirm whether it applies each valid driving "
+        "command that the central computer gave? Can system architects and systems engineers tell which "
+        "physical and software element roles across the four compute nodes realize the conceptual roles? Those "
+        "conceptual roles are node clock-synchronization and clock-offset-handling roles "
+        "(gapEETimingClockSyncModelOpen). Those four compute nodes are the central computer network side, two "
+        "zone controllers on the Ethernet backbone, and the actuation ECU on CAN FD. Can they also tell whether "
         "System 1 synchronization roles stay distinct from System 2 software testbed clock controls "
         "(asmEETimingSoftwareTestbedBounds)?"
     ),
     "SC-EE-015": (
-        "For NEED-EE-006, a planned stakeholder review. While unshaped competing load on the "
-        "zone-controller route, node clock offset beyond tolerance, and a command fault, untimely command "
-        "or link loss under competing background traffic run (SC-EE-010, SC-EE-011 and SC-EE-012), can "
-        "verification engineers and safety experts confirm whether the actuation ECU applied any driving "
-        "command made invalid or older than its age bound, and whether the stop response followed when no "
-        "valid command reached actuation within its bound, and when? And can safety experts and systems "
-        "engineers follow the temporal ordering and sequence from driving-command issue through transit "
-        "under competing load to arrival check and actuation response, including the effect of clock "
-        "offset and drift on command age validity, end-to-end delay and variation bounds, and preservation "
-        "of the command-detection and stop-response behavior of INC-EE-001, independent of the elements "
-        "and protocols that realize synchronization?"
+        "For NEED-EE-006, a planned stakeholder review. This review runs across SC-EE-010, SC-EE-011 and "
+        "SC-EE-012. Those cover unshaped competing load on the zone-controller route and node clock offset "
+        "beyond tolerance. They also cover a command fault, untimely command or link loss under competing "
+        "background traffic. Can verification engineers and safety experts confirm whether the actuation ECU "
+        "applied any driving command made invalid or older than its age bound? When no valid command reached "
+        "actuation within its bound, can they confirm whether the stop response followed, and when? Can safety "
+        "experts and systems engineers follow the temporal ordering and sequence from driving-command issue "
+        "through transit under competing load? That sequence continues to arrival check and actuation response, "
+        "independent of the elements and protocols that realize synchronization. It includes the effect of "
+        "clock offset and drift on command age validity, end-to-end delay and variation bounds. It also includes "
+        "preservation of the command-detection and stop-response behavior of INC-EE-001."
     ),
     "SC-EE-016": (
-        "For NEED-EE-007, a planned stakeholder review. While shaped competing load on the zone-controller "
-        "route, concurrent backbone load on the direct link, unshaped competing load, node clock offset or "
-        "drift, and command faults or link loss under load run (SC-EE-008 to SC-EE-012), can verification "
-        "engineers and product-line engineers tell from each run which route carried the driving command "
-        "and which topology, traffic-shaping configuration, clock configuration and revision of the timed "
-        "vehicle network ran, and whether each paired unshaped and shaped verdict is bound to them "
-        "(alongside the System 2 load profile, testbed orchestration and host kernel)?"
+        "For NEED-EE-007, a planned stakeholder review. This review runs across SC-EE-008 to SC-EE-012. Those "
+        "cover shaped competing load on the zone-controller route, concurrent backbone load on the direct link "
+        "and unshaped competing load. They also cover node clock offset or drift, and command faults or link "
+        "loss under load. From each run, can verification engineers and product-line engineers tell which route "
+        "carried the driving command? Can they tell which topology, traffic-shaping configuration, clock "
+        "configuration and revision of the timed vehicle network ran? Can they also tell whether each paired "
+        "unshaped and shaped verdict is bound to them? That binding sits alongside the System 2 load profile, "
+        "testbed orchestration and host kernel."
     ),
 }
 
@@ -476,27 +481,28 @@ GUIDE_NEXT_PHASE6 = (
 GUIDE_BULLETS = {
     "NEED-EE-004": (
         "the timed vehicle network carries each driving command of the central computer to the actuation "
-        "ECU on each route within bounded end-to-end delay and variation while competing background "
+        "ECU on each route. It keeps end-to-end delay and variation bounded while competing background "
         "traffic shares the network. Vehicle occupants and road users. Reviewed by `SC-EE-013` on "
         "`SC-EE-008`, `SC-EE-009` and `SC-EE-010`."
     ),
     "NEED-EE-005": (
-        "the timed vehicle network applies each valid driving command to the vehicle on each route under "
-        "bounded node clock offset and drift while competing background traffic shares the network. "
-        "Vehicle occupants and road users. Reviewed by `SC-EE-014` on `SC-EE-011`."
+        "the timed vehicle network applies each valid driving command to the vehicle on each route. That "
+        "holds under bounded node clock offset and drift while competing background traffic shares the "
+        "network. Vehicle occupants and road users. Reviewed by `SC-EE-014` on `SC-EE-011`."
     ),
     "NEED-EE-006": (
-        "the timed vehicle network applies to the vehicle no driving command that a fault of the network, "
-        "competing background traffic or node clock offset beyond its bound has made invalid or older than "
-        "its age bound, on each route. Vehicle occupants and road users. Reviewed by `SC-EE-015` on "
-        "`SC-EE-010`, `SC-EE-011` and `SC-EE-012`, which also asks whether the stop response followed when "
-        "no valid command reached actuation within its bound, and when."
+        "on each route, the timed vehicle network applies to the vehicle no driving command made invalid "
+        "or older than its age bound. That covers commands affected by a fault of the network, competing "
+        "background traffic or node clock offset beyond its bound. Vehicle occupants and road users. "
+        "Reviewed by `SC-EE-015` on `SC-EE-010`, `SC-EE-011` and `SC-EE-012`. That review also asks "
+        "whether the stop response followed when no valid command reached actuation within its bound, and "
+        "when."
     ),
     "NEED-EE-007": (
-        "each run identifies the route that carried the driving command and the topology, traffic-shaping "
-        "configuration, clock configuration and revision of the timed vehicle network that ran. "
-        "Verification engineers and product-line engineers, who use the run identity in their own work. "
-        "Reviewed by `SC-EE-016` on all five scenarios (`SC-EE-008` to `SC-EE-012`)."
+        "each run identifies the route that carried the driving command. It also identifies the topology, "
+        "traffic-shaping configuration, clock configuration and revision of the timed vehicle network that "
+        "ran. Verification engineers and product-line engineers, who use the run identity in their own "
+        "work. Reviewed by `SC-EE-016` on all five scenarios (`SC-EE-008` to `SC-EE-012`)."
     ),
 }
 
@@ -505,23 +511,24 @@ GUIDE_PARAGRAPHS = (
     "the timed zonal vehicle network. Each need is held by the parties it serves and leads its source with "
     "the concern it comes from. Each has one planned stakeholder review on the Phase 2 scenarios it "
     "covers, carried out by the roles that check the answer.",
-    "Five concerns get no need of their own: competing background flows across the boundary, the internal "
-    "traffic-shaping path, the extended zonal topology, node clock-synchronization allocation across the "
-    "four compute nodes, and the temporal sequence from command issue through transit under competing load "
-    "and clock offset to actuation and stop response. Their roles check the answer rather than use it, as "
-    "in the stakeholder needs of INC-DRIVING-002, INC-EE-001 and INC-HMI-001, so each is a question for a "
-    "planned review: `NEED-EE-004` names the first three in its source and `SC-EE-013` asks them, "
-    "`NEED-EE-005` names clock-synchronization allocation and `SC-EE-014` asks it, and `NEED-EE-006` names "
-    "the temporal sequence and `SC-EE-015` asks it. No need states a number or selects a shaping or "
-    "synchronization mechanism: Phase 5 derives the requirements, concrete end-to-end delay, variation, "
-    "age and clock-offset limits with explicit time-domain bindings, and the command-detection, "
+    "Five concerns get no need of their own. Three cover competing background flows across the boundary, "
+    "the internal traffic-shaping path, and the extended zonal topology. The fourth covers node "
+    "clock-synchronization allocation across the four compute nodes. The fifth covers the temporal "
+    "sequence from command issue through transit under competing load and clock offset to actuation and "
+    "stop response. Their roles check the answer rather than use it, as in the stakeholder needs of "
+    "INC-DRIVING-002, INC-EE-001 and INC-HMI-001. Each concern is therefore a question for a planned "
+    "review. `NEED-EE-004` names the first three in its source, and `SC-EE-013` asks them. `NEED-EE-005` "
+    "names clock-synchronization allocation, and `SC-EE-014` asks it. `NEED-EE-006` names the temporal "
+    "sequence, and `SC-EE-015` asks it. No need states a number or selects a shaping or synchronization "
+    "mechanism. Phase 5 derives the requirements along with concrete end-to-end delay, variation, age and "
+    "clock-offset limits with explicit time-domain bindings. Phase 5 also derives command-detection, "
     "invalid-command rejection and stop-response behavior preserving INC-EE-001 (`REQ-EE-007` to "
-    "`REQ-EE-009`, after `REQ-MW-006`, `REQ-DRIVING-028` and `REQ-DRIVING-039`), and Phases 6 to 8 decide "
-    "the mechanisms.",
-    "`tests/test_ee_network_timing_needs_requirements.py` pins the needs, their holders and sources, the "
-    "planned reviews and their scenarios, the two table views, and the wording a need may not use. The "
-    "Phase 4 gates check that each need has a statement, a stakeholder, a source, a rationale and a "
-    "planned review. Review judges whether the needs are the right ones.",
+    "`REQ-EE-009`, after `REQ-MW-006`, `REQ-DRIVING-028` and `REQ-DRIVING-039`). Phases 6 to 8 decide the "
+    "mechanisms.",
+    "`tests/test_ee_network_timing_needs_requirements.py` pins the needs, their holders and sources, and "
+    "the planned reviews with their scenarios. It also pins the two table views and the wording a need may "
+    "not use. The Phase 4 gates check that each need has a statement, a stakeholder, a source, a rationale "
+    "and a planned review. Review judges whether the needs are the right ones.",
 )
 
 GUIDE_HOLDERS = {
@@ -820,7 +827,7 @@ def test_model_and_needs_carry_no_claims_numbers_vague_terms_or_phase_5_or_8_det
     s6 = _statement(_need("needNoInvalidOrExpiredCommandAppliedUnderLoad"))
     assert "stop" not in s6.lower() and "response" not in s6.lower()
     assert "stop response" in _attribute(_need("needNoInvalidOrExpiredCommandAppliedUnderLoad"), "rationale")
-    assert "whether the stop response followed when no valid command reached actuation within its bound, and when?" in \
+    assert "When no valid command reached actuation within its bound, can they confirm whether the stop response followed, and when?" in \
         _plan_doc("SC-EE-015")
 
     raw = _raw()
