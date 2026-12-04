@@ -34,7 +34,8 @@
  * admission claim.
  */
 package DE4SDV_EEArchitectureVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_EEArchitectureNeedsRequirements::*;
   private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
   private import DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource;
@@ -200,7 +201,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   part eeVehicleNetworkVerificationBench : EEVehicleNetworkVerificationBench;
 
-  part gapEEVerificationEnvironmentOpen : IncrementGap {
+  item gapEEVerificationEnvironmentOpen : IncrementGap {
     doc /*
      * Recorded after campaign EE-S2-20261129 at merged commit 95d63671: the
      * System 2 virtual-vehicle bench realized eeBenchRuntimeTopology, passed
@@ -1678,13 +1679,13 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   /* ─── Assurance claims, arguments and counter-claims (Phase 10b bounded results) ─── */
 
-  requirement def EEArchitectureClaim :> AssuranceClaim;
+  item def EEArchitectureClaim :> AssuranceClaim;
 
-  requirement def EEArchitectureArgument :> AssuranceArgument;
+  item def EEArchitectureArgument :> AssuranceArgument;
 
-  requirement def EEArchitectureCounterClaim :> AssuranceCounterClaim;
+  item def EEArchitectureCounterClaim :> AssuranceCounterClaim;
 
-  requirement eeTopologyStructureClaim : EEArchitectureClaim {
+  item eeTopologyStructureClaim : EEArchitectureClaim {
     doc /*
      * Answers eeTopologyStructureConcern for EE-CONFIG-001. Both routes
      * (through the Ethernet backbone and actuation zone controller, and over
@@ -1695,17 +1696,15 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * Supported as bounded virtual-vehicle verification by EVID-EE-018
      * (campaign EE-S2-20261129 at commit 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained inspection record cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes a second topology, E/E
        * variability across members and hardware wiring effects.
        */
-    }
   }
 
-  requirement eeCommandRouteExchangeClaim : EEArchitectureClaim {
+  item eeCommandRouteExchangeClaim : EEArchitectureClaim {
     doc /*
      * Answers eeCommandRouteExchangeConcern for EE-CONFIG-001 on the virtual
      * vehicle. Across every judged run of the run set on both routes, driving
@@ -1716,35 +1715,31 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * (REQ-EE-005). Supported as bounded virtual-vehicle verification by
      * EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained judged run records cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes hardware timing budgets,
        * competing network load and traffic shaping.
        */
-    }
   }
 
-  requirement eeCommandItemClaim : EEArchitectureClaim {
+  item eeCommandItemClaim : EEArchitectureClaim {
     doc /*
      * Answers eeCommandItemConcern for EE-CONFIG-001. Every element on both
      * routes passes issueTime, sequenceCount and checkValue unchanged as
      * received and computes no detection part anew (REQ-EE-007). Supported as
      * bounded verification by EVID-EE-019 and the 12 SC-EE-003 run records.
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires both the realization/code analysis record and the retained
        * SC-EE-003 fault-run records cited by its argument, bound to
        * EE-CONFIG-001 and its receipt; excludes cryptographic link protection
        * and freedom-from-interference claims.
        */
-    }
   }
 
-  requirement eeNetworkFaultResponseClaim : EEArchitectureClaim {
+  item eeNetworkFaultResponseClaim : EEArchitectureClaim {
     doc /*
      * Answers eeNetworkFaultResponseConcern for EE-CONFIG-001 on the virtual
      * vehicle. Across every judged run of the run set on both routes, the
@@ -1756,17 +1751,15 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * without a valid command (REQ-EE-009). Supported as bounded verification
      * by EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained judged run records cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes closed-loop driving
        * simulation, sensor feedback from CAN and any safety argument.
        */
-    }
   }
 
-  requirement eeRouteVerdictClaim : EEArchitectureClaim {
+  item eeRouteVerdictClaim : EEArchitectureClaim {
     doc /*
      * Answers eeRouteVerdictConcern for EE-CONFIG-001 on the virtual vehicle.
      * Each of REQ-EE-001 to REQ-EE-010 yields an explicit pass or fail
@@ -1776,119 +1769,117 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * decision. A fail stays a recorded result. Supported as bounded
      * verification by VC-EE-001 to VC-EE-010 (10/10 pass) from EE-S2-20261129.
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained run and inspection records cited by its
        * argument, bound to EE-CONFIG-001 and its receipt; excludes a run in
        * which commands merely arrive without criterion verdicts, hardware
        * timing claims and product-line member admission.
        */
-    }
   }
 
-  requirement eeTopologyStructureArgument : EEArchitectureArgument {
+  item eeTopologyStructureArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-001 from VC-EE-001's retained realization and
      * configuration inspection record; holds once VC-EE-001 yields pass,
      * fails on fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCommandRouteExchangeArgument : EEArchitectureArgument {
+  item eeCommandRouteExchangeArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-002 to REQ-EE-005 from VC-EE-002 to VC-EE-005's retained
      * judged run records across both routes; holds once all four cases yield
      * pass, fails on any fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCommandItemArgument : EEArchitectureArgument {
+  item eeCommandItemArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-007 from VC-EE-007's realization analysis and retained
      * SC-EE-003 fault-run records across both routes; holds once VC-EE-007
      * yields pass, fails on fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeNetworkFaultResponseArgument : EEArchitectureArgument {
+  item eeNetworkFaultResponseArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-006, REQ-EE-008 and REQ-EE-009 from VC-EE-006, VC-EE-008
      * and VC-EE-009's retained judged run records across both routes; holds
      * once all three cases yield pass, fails on any fail, and stays open on
      * inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeRouteVerdictArgument : EEArchitectureArgument {
+  item eeRouteVerdictArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-001 to REQ-EE-010 from VC-EE-001 to VC-EE-010's retained
      * inspection, analysis and judged run records across both routes; holds
      * once every cited case yields pass, fails on any fail, and stays open on
      * inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimRunThatArrivesIsNoVerdict : EEArchitectureCounterClaim {
+  item eeCounterClaimRunThatArrivesIsNoVerdict : EEArchitectureCounterClaim {
     doc /*
      * A run in which commands arrive is not an answer: every requirement of
      * INC-EE-001 requires an explicit pass or fail verdict on each route
      * against its pre-agreed criteria (eeArchitectureQuestion).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimSoftwareTestbedOnlyNoTiming : EEArchitectureCounterClaim {
+  item eeCounterClaimSoftwareTestbedOnlyNoTiming : EEArchitectureCounterClaim {
     doc /*
      * A software testbed stands in for the vehicle network in function only;
      * every measured interval counts on the virtual-vehicle clock and holds
      * for that testbed alone (asmEESoftwareTestbedStandsIn).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoHardwareEffectsOrTimingBudget : EEArchitectureCounterClaim {
+  item eeCounterClaimNoHardwareEffectsOrTimingBudget : EEArchitectureCounterClaim {
     doc /*
      * No hardware timing budget, latency or jitter guarantee, clock
      * synchronization, physical-layer CAN bit timing or microcontroller
      * timing claim follows from any case (eeTimingOutOfScope).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoSafetyOrCompliance : EEArchitectureCounterClaim {
+  item eeCounterClaimNoSafetyOrCompliance : EEArchitectureCounterClaim {
     doc /*
      * No safety argument, freedom-from-interference claim, compliance claim,
      * type-approval claim or certification claim follows from any case
      * (eeSafetyClaimOutOfScope).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoSensorDataOrClosedLoop : EEArchitectureCounterClaim {
+  item eeCounterClaimNoSensorDataOrClosedLoop : EEArchitectureCounterClaim {
     doc /*
      * No CAN sensor feedback (such as vehicle speed) to the central computer
      * and no closed-loop simulator feedback through the vehicle network are
      * tested in INC-EE-001 (eeSensorDataOutOfScope).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoMemberProductOrAdmission : EEArchitectureCounterClaim {
+  item eeCounterClaimNoMemberProductOrAdmission : EEArchitectureCounterClaim {
     doc /*
      * EE-CONFIG-001 is no member product; even passing verdicts do not admit
      * the reference vehicle network into the governed product-line scope
      * without the phase 11 lifecycle decision (gapEENetworkInProductLine).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
+  item eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
     doc /*
      * Campaign EE-S2-20261129 executed the first 50 accepted commands of the
      * retained INC-DRIVING-002 S1 stream (slowerAt30FirstRunEvidence,
@@ -1896,10 +1887,10 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * remaining 512 commands and formal closure of gapEERecordedCommandStream
      * stay bounded to this 50-command slice until phase 11 disposition.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
+  item eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
     doc /*
      * Although campaign EE-S2-20261129 at commit 95d63671 produced bounded pass
      * verdicts for VC-EE-001 to VC-EE-010 (EVID-EE-001 to EVID-EE-019),
@@ -1909,7 +1900,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * single host monotonic clock, and no phase 4 operational validation);
      * formal gap disposition stays in phase 11.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
   dependency eeClaimSupportedByTopologyStructureArgument

@@ -14,8 +14,9 @@ upstream maintainer.
 DE4SDV intends to:
 
 - resolve the package through Sysand rather than vendor `SYSMOD.sysml`;
-- expose local seams for `ExtendedStakeholder`, `ExtendedRequirement`,
-  `SystemUseCase`, and `ConstrainedOccurrence`;
+- expose local seams for `ExtendedRequirement` and `SystemUseCase`
+  (`ExtendedStakeholder` and `ConstrainedOccurrence` are deferred with no
+  adapter seam declared);
 - keep SAF concerns, viewpoints, and Operational/Conceptual/Physical domains;
 - keep the DE4SDV 12-phase increment workflow, product-line engineering, and
   evidence lifecycle; and

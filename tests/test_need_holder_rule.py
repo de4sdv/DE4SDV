@@ -33,8 +33,8 @@ REWORDED = {
                                    "product model's assembly",
 }
 
-#: The two method concerns reviewers legitimately hold.
-REVIEWER_HELD = ("IncrementBoundaryConcern", "MethodStackConcern")
+#: The method concern reviewers legitimately hold.
+REVIEWER_HELD = ("IncrementBoundaryConcern",)
 
 
 def _text(raw: str) -> str:

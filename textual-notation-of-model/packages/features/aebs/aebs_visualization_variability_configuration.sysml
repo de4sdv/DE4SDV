@@ -15,7 +15,7 @@
  */
 
 package DE4SDV_AEBSVisualizationVariabilityConfiguration {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -133,7 +133,7 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
     to DE4SDV_AEBSVisualizationPhysicalSoftwareRealization::physicalSystem::instrument::iviGuest::displayApp;
 
   /* Reused accepted configuration artifacts (index only; SysML owns semantics). */
-  part reusedBoFSource : SourceContributionRecord {
+  item reusedBoFSource : SourceContributionRecord {
     doc /*
      * The accepted feature configuration
      * model-based-product-line-engineering/feature-configurations/
@@ -141,7 +141,7 @@ package DE4SDV_AEBSVisualizationVariabilityConfiguration {
      * duplicate configuration is created for the visualization.
      */
   }
-  part reusedProductProjection : SourceContributionRecord {
+  item reusedProductProjection : SourceContributionRecord {
     doc /*
      * The generated platform-stack projection
      * model-based-product-line-engineering/product-models/

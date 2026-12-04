@@ -1006,7 +1006,7 @@ GUIDE_NEXT_NEW = (
     "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
     "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
     "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
-    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "technology-independent functional action usages, conceptual exchanges, process flow, modes and "
     "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
     "`eeTimingClockBehaviorConcern`."
 )
@@ -1450,7 +1450,7 @@ def test_the_gap_comments_and_phase_5_header_are_pinned_whole() -> None:
         assert _flat(match.group(1)) == text, name
         for target in targets:
             gap_name = target.split("::")[-1]
-            assert re.search(rf"\bpart\s+{gap_name}\s*:\s*IncrementGap\b", framing_code), gap_name
+            assert re.search(rf"\bitem\s+{gap_name}\s*:\s*IncrementGap\b", framing_code), gap_name
 
     header = raw.split("\npackage ", 1)[0]
     header_inner = re.match(r"\s*/\*(.*?)\*/\s*$", header, re.S)

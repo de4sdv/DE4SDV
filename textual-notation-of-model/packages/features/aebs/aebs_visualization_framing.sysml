@@ -14,7 +14,8 @@
  */
 
 package DE4SDV_AEBSVisualizationFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -24,9 +25,9 @@ package DE4SDV_AEBSVisualizationFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def VisualizationIncrement :> EngineeringIncrement;
+  occurrence def VisualizationIncrement :> EngineeringIncrement;
 
-  part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement {
+  occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement {
     doc /*
      * INC-AEBS-010: AEBS visualization on AAOS SDV. One increment identity
      * spanning phases 0 to 10, from framing through verification evidence:
@@ -54,7 +55,7 @@ package DE4SDV_AEBSVisualizationFraming {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  part visualizationEngineeringQuestion : IncrementEngineeringQuestion {
+  item visualizationEngineeringQuestion : IncrementEngineeringQuestion {
     doc /*
      * Can a real pinned Autoware AEBS execution and the existing DE4SDV AEBS
      * coordination state be presented as a bounded center-display threat and
@@ -63,7 +64,7 @@ package DE4SDV_AEBSVisualizationFraming {
      */
   }
 
-  part visualizationLifecycleDecision : IncrementLifecycleDecision {
+  item visualizationLifecycleDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether the visualization increment is framed tightly enough to
      * derive System 2 needs and requirements without dragging architecture,
@@ -71,7 +72,7 @@ package DE4SDV_AEBSVisualizationFraming {
      */
   }
 
-  part visualizationScope : IncrementScope {
+  item visualizationScope : IncrementScope {
     doc /*
      * Scope: increment framing, stakeholder concerns, operational scenarios,
      * product-line classification, stakeholder needs, and System 2
@@ -79,7 +80,7 @@ package DE4SDV_AEBSVisualizationFraming {
      */
   }
 
-  part visualizationTraceObligations : IncrementCharter {
+  item visualizationTraceObligations : IncrementCharter {
     doc /*
      * Charter declaration of the increment; traces are the native
      * relationships of this package. The applicable phases cover the
@@ -92,7 +93,7 @@ package DE4SDV_AEBSVisualizationFraming {
      * their subject, the problem statement keeps the increment.
      */
     attribute :>> applicablePhases = (MethodPhase::phase0_incrementFraming, MethodPhase::phase1_concernFraming, MethodPhase::phase2_operationalContext, MethodPhase::phase3_capabilityClassification, MethodPhase::phase4_needs, MethodPhase::phase5_requirements, MethodPhase::phase6_functionalArchitecture, MethodPhase::phase7_logicalArchitecture, MethodPhase::phase8_physicalRealization, MethodPhase::phase9_variabilityConfiguration, MethodPhase::phase10_vvEvidence);
-    ref part :>> increment = DE4SDV_AEBSVisualizationFraming::incAEBS010;
+    ref occurrence :>> increment = DE4SDV_AEBSVisualizationFraming::incAEBS010;
     ref part :>> systemOfInterest = DE4SDV_AEBSVisualizationFraming::system2VisualizationInstrument;
     attribute :>> owner = "DE4SDV maintainers";
     attribute :>> expectedArtifacts = ("DE4SDV_AEBSVisualizationFraming", "DE4SDV_AEBSVisualizationOperationalContext", "DE4SDV_AEBSVisualizationNeedsRequirements", "DE4SDV_AEBSVisualizationFunctionalArchitecture", "DE4SDV_AEBSVisualizationLogicalArchitecture", "DE4SDV_AEBSVisualizationPhysicalSoftwareRealization", "DE4SDV_AEBSVisualizationVariabilityConfiguration", "DE4SDV_AEBSVisualizationVerificationEvidence");
@@ -134,36 +135,36 @@ package DE4SDV_AEBSVisualizationFraming {
   }
   part system3ReviewEcosystem : System3OpenSourceGovernanceEcosystem;
 
-  part visualizationBoundary : OperationalScopeBoundary;
-  part visualizationTestSystemInScope : InScopeItem {
+  item visualizationBoundary : OperationalScopeBoundary;
+  item visualizationTestSystemInScope : InScopeItem {
     doc /* Bounded visualization test system observing System 1 AEBS behavior. */
   }
-  part sourceProvenancePresentationInScope : InScopeItem {
+  item sourceProvenancePresentationInScope : InScopeItem {
     doc /* Per-field provenance: native Autoware, DE4SDV AEBS, display-derived. */
   }
-  part failureBehaviorInScope : InScopeItem {
+  item failureBehaviorInScope : InScopeItem {
     doc /* Stale, unavailable, invalid, and restored display dispositions. */
   }
-  part productionDriverHMIOutOfScope : OutOfScopeItem {
+  item productionDriverHMIOutOfScope : OutOfScopeItem {
     doc /*
      * Production driver-HMI suitability, warning timing/modality, distraction,
      * and human-factors validation remain out of scope.
      */
   }
-  part clusterDisplaySafetyOutOfScope : OutOfScopeItem {
+  item clusterDisplaySafetyOutOfScope : OutOfScopeItem {
     doc /* DriverUI, cluster, HAR, Display Safety, and tell-tale rendering. */
   }
-  part mw010RetroactiveClosureOutOfScope : OutOfScopeItem {
+  item mw010RetroactiveClosureOutOfScope : OutOfScopeItem {
     doc /*
      * Any retroactive satisfaction of INC-MW-010 gate 8 or extension of its
      * retained evidence set E-MW-011..E-MW-014.
      */
   }
-  part fullAutowareStackOutOfScope : OutOfScopeItem;
-  part safetyComplianceClaimOutOfScope : OutOfScopeItem {
+  item fullAutowareStackOutOfScope : OutOfScopeItem;
+  item safetyComplianceClaimOutOfScope : OutOfScopeItem {
     doc /* Safety, ASIL, compliance, certification, homologation claims. */
   }
-  part visualizationAsProductFeatureOutOfScope : OutOfScopeItem {
+  item visualizationAsProductFeatureOutOfScope : OutOfScopeItem {
     doc /*
      * The AEBS visualization as a product feature or a common capability. It
      * is System 2 engineering and evidence instrumentation and must not enter
@@ -171,41 +172,41 @@ package DE4SDV_AEBSVisualizationFraming {
      */
   }
 
-  part asmSystem1Unchanged : IncrementAssumption {
+  item asmSystem1Unchanged : IncrementAssumption {
     doc /*
      * ASM-AEBS-010-001: The visualization consumes System 1 AEBS behavior and
      * changes no AEBS detection, warning, intervention, or release behavior.
      */
   }
-  part asmRealSourcesRequired : IncrementAssumption {
+  item asmRealSourcesRequired : IncrementAssumption {
     doc /*
      * ASM-AEBS-010-002: Displayed threat state must originate from the pinned
      * native Autoware AEB component and the existing DE4SDV AEBS coordinator;
      * AAOS-originated or display-generated AEBS state is not evidence.
      */
   }
-  part asmBoundedBenchClaim : IncrementAssumption {
+  item asmBoundedBenchClaim : IncrementAssumption {
     doc /*
      * ASM-AEBS-010-003: Accepted claims remain limited to a deterministic
      * bench environment; no on-road, production, or fleet behavior is claimed.
      */
   }
 
-  part gapRealizationUnselected : IncrementGap {
+  item gapRealizationUnselected : IncrementGap {
     doc /*
      * GAP-AEBS-010-001: No architecture, target, transport, or application
      * realization is selected in this framing slice; deferred to the
      * architecture increment in the same chain.
      */
   }
-  part gapThresholdsUnpinned : IncrementGap {
+  item gapThresholdsUnpinned : IncrementGap {
     doc /*
      * GAP-AEBS-010-002: Freshness timeouts, restoration counts, frame rates,
      * and transport parameters are named as planning targets only and remain
      * unpinned until the Phase 8/9 configuration work in the chain.
      */
   }
-  part gapEvidenceUnplanned : IncrementGap {
+  item gapEvidenceUnplanned : IncrementGap {
     doc /*
      * GAP-AEBS-010-003: No verification case or evidence artifact exists yet;
      * V&V planning is deferred to the evidence increment in the same chain.

@@ -2,7 +2,7 @@ schema: de4sdv.increment-framing.v0
 id: INC-AEBS-001
 name: AEBS operational-to-conceptual pilot framing
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 owner: DE4SDV maintainers
 
 purpose: >-

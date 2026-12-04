@@ -37,7 +37,7 @@ this shape, which the method checks read:
 
 - **Identity:** the increment usage carries its registered `INC` identifier
   as its declared short name, for example
-  `part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`. Its definition
+  `occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`. Its definition
   specializes `EngineeringIncrement`. A new increment's usage name is
   descriptive; existing usages such as `incAEBS010` keep theirs (naming
   conventions, §8).
@@ -49,20 +49,20 @@ this shape, which the method checks read:
   owner, the expected artifacts and the expected review evidence.
 - **Scope:** the checks evaluate the packages named in the charter's
   `expectedArtifacts`. Each value is the declared name of exactly one
-  top-level package, and everything those packages own, through nested
-  packages, is in scope; the framing checks read the package that owns the
-  increment usage and its charter. Nothing else puts content in scope: a
-  subject typed by the increment or a `references` to the increment usage
-  does not. Content in a package that is not named is never evaluated, so an
-  advisory check reports a package that holds increment content but is not
-  named: the increment usage itself, elements connected by `DerivesFromNeed`
-  to an element in scope, verification cases that verify an in-scope
-  requirement, requirements verified by an in-scope verification case,
-  allocations from an element of the named packages, and elements that
-  reference the increment usage (a reference to any other increment element
-  does not count). The architecture checks of phases 6 to 8 also count what
-  those packages own at any depth and the elements their allocations name
-  (rule 12).
+  top-level package. Everything those packages own, through nested packages,
+  is in scope. The framing checks read the package that owns the increment
+  usage and its charter. Nothing else puts content in scope: a subject typed
+  by the increment or a `references` to the increment usage does not. Content
+  in an unnamed package is never evaluated. An advisory check reports any
+  unnamed package that holds increment content. That covers the increment
+  usage itself and elements connected by `DerivesFromNeed` to an in-scope
+  element. It also covers verification cases verifying an in-scope requirement
+  and requirements verified by an in-scope verification case. It further
+  covers allocations from a named package and elements referencing the
+  increment usage (references to other increment elements do not count). The
+  architecture checks of phases 6 to 8 also count what those packages own at
+  any depth and valid allocation targets (rule 12). For functions, an
+  allocation adds only actions performed or owned by the system of interest.
 - **System of interest:** the charter names it by reference to a usage,
   `ref part :>> systemOfInterest = <usage>;`, such as the test system or the
   product line the increment specifies, or by type,
@@ -236,50 +236,52 @@ These method rules apply to every increment:
     carries a decision, assumption or gap stays the reviewer's judgment.
     The Method Check does not produce this report yet.
 12. **Allocation chain (phases 6 to 8).** The increment has at least one
-    function. Each functional requirement of the increment
-    (`FunctionalRequirementCandidate`) is allocated to at least one function,
-    each function of the increment to at least one logical element, and each
-    logical element of the increment to at least one physical element. The
-    trace is the `allocatedTo` relation: a native
-    `allocation ... allocate <source> to <target>;`, typed or not, whose
-    ends ground in one of its three end pairs. An end written as a feature
-    chain (`a.b`) counts as its last feature. Plain dependencies, and
-    allocations whose ends ground in no end pair, don't count: they are
-    reported as near misses. Absence is not established while any allocation
-    is unreadable: an element without a counting allocation is then reported
-    as unreadable, never as a gap. The increment's functions, logical and
-    physical elements are the usages of `AllocatableFunction`,
-    `LogicalAllocationElement` and `PhysicalAllocationElement` its packages
-    own at any depth (parameters, ends and references to other features,
-    such as `perform` usages, aside), plus the elements its own allocations
-    name, so a reused baseline element enters through the increment's
-    allocation and its baseline chain is read where it is. A declared phase 6
-    or 7 without a function, or a declared phase 8 without a logical element,
-    blocks. Advisory: each requirement of the increment, functional or not,
-    is allocated to a function or named as relevant by an architecture
-    element (`hasRelevantArchitecture`: a dependency from a part or action
-    usage or definition to it), so an unallocated functional requirement
-    shows here as well as in the blocking check. One that is neither is
-    reported with what else holds it: an allocation that grounds in no end
-    pair, else its verification (rule 6), which then covers it alone, or no
-    verification case yet. Also advisory: each function, logical and
-    physical element of the increment receives an allocation from the layer
-    before it. A requirement carried by neither, or an element without an
-    allocation from the layer before it, is allowed: the advisory checks
-    report it for review, and nothing is authored just to clear them. The
-    content check of the expected artifacts counts an allocation as content
-    of the increment whose packages own its source end, wherever it is
-    declared: a later increment that allocates an earlier increment's
-    element from its own package shows, in the earlier increment's check, as
-    content outside that increment's expected artifacts. An allocation
-    assigns responsibility only: it claims no satisfaction, realization,
-    transitivity, deployment or execution. The flows, states, exchanges and
-    interfaces of these phases, and phase 8's realization-readiness control
-    below, stay with review; its signal-mapping control is rule 13. Until the
-    `allocatedTo` relation's admission obligations are discharged (traversal
-    evidence and the API closure of the allocation ends at an exact
-    revision), the method tools report these phases as method side on an API
-    revision binding; the pull-request Method Check evaluates them on the
+    function.
+    Each functional requirement (`FunctionalRequirementCandidate`) allocates
+    to at least one function.
+    Each function allocates to at least one logical element.
+    Each logical element allocates to at least one physical element.
+    The trace uses `allocatedTo`: native `allocate <source> to <target>;`.
+    A feature-chain end (`a.b`) resolves to its last feature.
+    Plain dependencies do not count; checks report them as near misses.
+    Non-kernel allocations in scope outside approved end pairs also appear
+    in uncovered-element gaps and fail the blocking allocation check.
+    If any allocation is unreadable, checks report unreadable rather than a
+    missing trace.
+    Phase 6 discovers functions structurally as leaf actions performed or
+    owned by the system of interest.
+    The system can perform or own them itself, through a composite part, or
+    through a specialized definition.
+    An allocation adds a function only within that same system-of-interest
+    boundary.
+    Phase 7 discovers logical elements as leaf composite parts under
+    `#LogicalArchitecture` roots and allocation targets.
+    Phase 8 discovers physical elements as composite parts under
+    `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots and
+    allocation targets.
+    Reused baseline logical and physical elements enter through in-scope
+    allocations so baseline chains stay readable.
+    A reused baseline function also requires the increment's system of
+    interest to perform or own it.
+    A declared phase 6 or 7 without a function, or phase 8 without a logical
+    element, blocks.
+    Advisory: each requirement allocates to a function or carries a
+    `hasRelevantArchitecture` dependency from a part or action.
+    An uncarried requirement reports near-miss allocations, verification
+    coverage (rule 6), or missing verification.
+    Advisory: each function and logical element receives an upstream link,
+    and each physical part earns its place (ADR 0028).
+    Advisory findings inform review; authors never add noise just to clear
+    them.
+    Expected-artifact checks count an allocation inside the increment whose
+    packages own its source end.
+    Allocations assign responsibility only; they claim no satisfaction,
+    realization, transitivity, deployment, or execution.
+    Flows, states, exchanges, interfaces, and realization readiness stay
+    with review; rule 13 governs signal mappings.
+    Method tools report phases 6 to 8 as method side on API bindings until
+    `allocatedTo` discharges all obligations.
+    The pull-request Method Check evaluates phases 6 to 8 directly on the
     export.
 13. **Signal mapping and VSS (phase 8, advisory).** Two advisory checks read
     the system-to-software signal-mapping control below. On an API revision
@@ -541,42 +543,22 @@ attribute coverage; review judges applicability and adequacy. Increments that
 define no operational states keep the two phase 2 views unchanged. The kernel's
 `SpecifyOperationalContext` states the same rule.
 
-Phase 8 has two kinds of realization package. The software realization, a
-package whose name ends in `PhysicalSoftwareRealization`, holds the software,
-the platforms it runs on (operating systems, hypervisors, virtual machines,
-bench hosts) and its deployment. The E/E realization, a package whose name
-ends in `PhysicalEERealization`, holds the vehicle's electrical/electronic
-topology: ECUs and controllers as network nodes, buses and links, the frames
-on them, connectors and I/O. The physical/software realization is phase 8 with
-both kinds. In SAF, the physical structure of a system breaks down into
-hardware, software and mechanical elements within one physical domain; the two
-kinds divide phase 8's content within that domain, and both use the phase 8
-views of the list below. An ECU or controller that software runs on is
-declared in the E/E realization; the software realization imports it and does
-not declare it again. An import lets the software realization refer to the
-ECU. It does not assign software to the ECU: assigning a physical/software
-realization element to a compute node uses a typed `SoftwareToNodeAssignment`
-allocation (source `PhysicalAllocationElement` to target
-`ComputeNodeAllocationElement`), which records responsibility/placement
-structure only and claims no deployment, execution or runtime behavior
-(`deployedTo` stays retired). The allocation checks of phase 8 read physical
-elements from both kinds alike, by their type in the packages the charter
-names and among the targets of the increment's own allocations. The
-compute-node checks read `ComputeNodeAllocationElement` declarations at any
-depth in the charter's packages and among the targets of the increment's own
-`SoftwareToNodeAssignment` allocations (owner decision of 2026-11-28): each
-compute node is declared in a package whose name ends in
-`PhysicalEERealization` (never in `PhysicalSoftwareRealization`) and is
-declared once (both blocking); each `SoftwareToNodeAssignment` has a
-`PhysicalAllocationElement` source and a `ComputeNodeAllocationElement` target
-declared in a `PhysicalEERealization` package (blocking); advisory, each
-compute node reports whether a `SoftwareToNodeAssignment` assigns software to
-it or whether software realizations only import it to refer to it. Phase 8
-packages merged before this rule keep their names and their content. An
-increment with no E/E topology has only a software realization. No kind exists
-for mechanical elements until an increment has them inside its boundary (owner
-decision of 2026-11-19). The kernel's `DefinePhysicalRealization` states the
-same rule.
+Phase 8 has two kinds of realization package.
+Software realizations anchor roots of the increment's system of interest with `#PhysicalSoftwareRealization`.
+E/E realizations anchor System 1 roots with `#PhysicalEERealization`.
+Hosts that are not part of the increment's system of interest stay outside anchored roots.
+In SAF, physical structure covers hardware, software, and mechanical elements within one physical domain.
+Both kinds divide Phase 8 content within that domain and use the Phase 8 views below.
+Each vehicle compute node specializes `ComputeNode` and composes inside an anchored `#PhysicalEERealization` root once.
+Software realizations import the compute node to reference it and never declare it again.
+Assigning software to a compute node uses `SoftwareToNodeAssignment` from a `#PhysicalSoftwareRealization` part to an E/E `ComputeNode`.
+`SoftwareToNodeAssignment` records structural placement only and claims no deployment, execution, or runtime behavior (`deployedTo` stays retired).
+Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.
+Compute-node checks require each System 1 `ComputeNode` to compose once inside `#PhysicalEERealization` (never `#PhysicalSoftwareRealization`) and validate each `SoftwareToNodeAssignment`.
+Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.
+An increment without E/E topology declares only a `#PhysicalSoftwareRealization` root.
+No kind exists for mechanical elements until an increment has them inside its boundary (owner decision of 2026-11-19).
+The kernel's `DefinePhysicalRealization` states the same rule.
 
 ### Views per phase
 

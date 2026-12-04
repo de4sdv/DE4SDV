@@ -2,7 +2,7 @@ schema: de4sdv.increment-framing.v0
 id: INC-MW-001
 name: Vehicle middleware adapter layer and AAOS SDV integration framing
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 owner: DE4SDV maintainers
 purpose: Establish the framing baseline for adding a vehicle-level middleware adapter layer to the SDV platform stack and
   integrating AAOS SDV as a middleware candidate. The adapter is a common capability required whenever a domain-specific application

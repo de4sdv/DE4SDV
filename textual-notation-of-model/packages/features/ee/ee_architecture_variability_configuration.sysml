@@ -118,7 +118,7 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
      * Configuration evidence only. This usage proves no vehicle-network,
      * software, HAL or platform behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute receiptSha256 : ScalarValues::String = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   }
 
   dependency eeConfiguredPhysicalTopologyTrace

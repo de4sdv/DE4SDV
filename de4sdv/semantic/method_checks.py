@@ -77,31 +77,41 @@ from .increment_scope import (
     scope_closure,
 )
 from .relation_checks import (
-    COMPUTE_NODE,
-    EE_REALIZATION_SUFFIX,
     EVALUATION_INPUT_PREFIX,
+    LOGICAL_ARCHITECTURE_ANCHOR,
     MODEL_WITNESS_PREFIX,
+    PHYSICAL_EE_REALIZATION_ANCHOR,
+    PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     SIGNAL_CARRIERS,
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
-    SOFTWARE_REALIZATION_SUFFIX,
     SOFTWARE_TO_NODE_ASSIGNMENT,
+    COMPUTE_NODE,
     MethodSideInput,
     allocation_classes,
     allocation_end_chains,
     allocation_ends,
     allocation_hops,
+    anchor_roots,
     carried_vss_paths,
     chained_feature,
     check_relation,
     class_declaration,
+    composite_descendant_parts,
     compute_node_assignments,
     compute_node_imports,
+    compute_node_lineage,
     compute_node_near_misses,
+    connected_peers,
     connection_ends,
     element_name,
+    endpoint_in_class,
+    execution_infrastructure_lineage,
     in_class,
+    inside_execution_environment,
+    is_physical_ee_element,
+    is_physical_sw_element,
     kernel_lineage,
     mapping_records,
     member_features,
@@ -117,6 +127,7 @@ from .relation_checks import (
     type_lineage,
     ungrounded_allocations,
     unreadable_allocations,
+    validate_architecture_allocation,
 )
 
 #: Standard verification method kinds: the SysML Systems Library
@@ -194,7 +205,7 @@ def relation_holds(relation: str) -> CheckFunction:
     """The subject reaches targets through ``relation`` (a relation check)."""
 
     def check(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
-        result = check_relation(view, relation, subject_id)
+        result = check_relation(view, relation, subject_id, increment=increment)
         if result.problem:
             return indeterminate(result.problem, result.detail)
         if not result.hops:
@@ -572,12 +583,13 @@ def _receives_allocation(view: ModelView, increment: IncrementScope, subject_id:
         return indeterminate("governed-relation:native-allocation",
                              "method side: the served contract has not exactly one relation carried by native "
                              "allocations")
-    hops, problems = allocation_hops(view, relation, subject_id, incoming=True)
+    hops, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
     if not hops:
         if problems:
             return indeterminate(MODEL_WITNESS_PREFIX + relation, unreadable_allocations(problems))
         sources = " or ".join(class_declaration(view, c)
-                              for c in allocation_classes(view, relation, subject_id, incoming=True))
+                              for c in allocation_classes(view, relation, subject_id, incoming=True,
+                                                          increment=increment))
         sources = sources or "source class of its end pairs"
         return violated(f"{_name(view, subject_id)} receives no {relation} allocation from "
                         f"{'an' if sources[:1] in 'AEIOUaeiou' else 'a'} {sources}")
@@ -590,8 +602,8 @@ RELEVANT_ARCHITECTURE = "hasRelevantArchitecture"
 VERIFIED_BY = "verifiedBy"
 #: The named checks that read native allocations (besides the relation they carry).
 ALLOCATION_CHECKS = frozenset({"receivesAllocation", "carriedByArchitecture", "signalMappingRecorded",
-                               "semanticSourceNamed"})
-#: The phase-8 checks that read ComputeNodeAllocationElement and SoftwareToNodeAssignment bindings.
+                               "semanticSourceNamed", "physicalPartNonOrphan", "architectureAllocationValid"})
+#: The phase-8 checks that read ComputeNode and SoftwareToNodeAssignment bindings.
 COMPUTE_NODE_CHECKS = frozenset({
     "computeNodeDeclaredInEERealization",
     "computeNodeDeclaredOnce",
@@ -607,7 +619,7 @@ def _carried_by_architecture(view: ModelView, increment: IncrementScope, subject
     neither is reported with what else holds it: an allocation that grounds in no end pair, or else its
     verification (``verifiedBy``, as phase 10 reads it), which then alone covers it."""
     relation = allocation_relation(view)
-    allocated, problems = allocation_hops(view, relation, subject_id) if relation else ([], [])
+    allocated, problems = allocation_hops(view, relation, subject_id, increment=increment) if relation else ([], [])
     if allocated:
         return satisfied([t for t, _a in allocated], [a for _t, a in allocated])
     relevant = check_relation(view, RELEVANT_ARCHITECTURE, subject_id)
@@ -622,7 +634,7 @@ def _carried_by_architecture(view: ModelView, increment: IncrementScope, subject
     if relevant.problem:
         return indeterminate(relevant.problem, relevant.detail)
     name = _name(view, subject_id)
-    others = [_name(view, other) for other in ungrounded_allocations(view, relation, subject_id)]
+    others = [_name(view, other) for other in ungrounded_allocations(view, relation, subject_id, increment=increment)]
     if others:
         return violated(f"{name} is allocated to no function and named as relevant by no architecture element "
                         f"({RELEVANT_ARCHITECTURE}); its allocation(s) with {', '.join(others[:3])} ground in no "
@@ -714,7 +726,7 @@ def crossing_coverage(view: ModelView, increment: IncrementScope, subject_id: st
         raise MethodSideInput("governed-relation:native-allocation",
                               "method side: the served contract has not exactly one relation carried by native "
                               "allocations")
-    realized, problems = allocation_hops(view, relation, subject_id, incoming=True)
+    realized, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
     ports, unreadable = port_reading(view, subject_id)
     physical = set(increment_architecture_elements(view, increment, "PhysicalElement"))
     in_scope = set(increment.scope_elements)
@@ -723,7 +735,8 @@ def crossing_coverage(view: ModelView, increment: IncrementScope, subject_id: st
     incomplete: dict[str, list[tuple[str, str | None, tuple[str, ...]]]] = {}
     notes: list[str] = []
     for logical, _allocation in realized:
-        realizing = {target for target, _a in allocation_hops(view, relation, logical)[0] if target in physical}
+        realizing = {target for target, _a in allocation_hops(view, relation, logical, increment=increment)[0]
+                     if target in physical}
         found: list[tuple[str, tuple[str, ...]]] = []
         pending: list[tuple[str, str | None, tuple[str, ...]]] = []
         for mapping, (ends, problem) in mappings.items():
@@ -849,33 +862,79 @@ def _package_declared_name(view: ModelView, package_id: str | None) -> str:
     return str(view.element(package_id).get("declaredName") or "") if package_id else ""
 
 
+def _package_has_anchor(view: ModelView, package_id: str | None, anchor_class: str) -> bool:
+    """True when ``package_id`` owns a root ``PartDefinition``/``PartUsage`` annotated with ``anchor_class``."""
+    if package_id is None:
+        return False
+    try:
+        roots = anchor_roots(view, anchor_class)
+    except MethodSideInput:
+        return False
+    return any(view.top_package(root) == package_id for root in roots)
+
+
+def _in_ee_realization(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` lives inside a ``#PhysicalEERealization`` root (or, for an
+    uninstantiated ``PartDefinition``, in a package owning such a root)."""
+    if is_physical_ee_element(view, element_id):
+        return True
+    if is_physical_sw_element(view, element_id):
+        return False
+    top = view.top_package(element_id)
+    if _package_has_anchor(view, top, PHYSICAL_EE_REALIZATION_ANCHOR):
+        return str(view.element(element_id).get("@type") or "") == "PartDefinition"
+    return False
+
+
+def _in_sw_realization(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` lives inside a ``#PhysicalSoftwareRealization`` root (or, for an
+    uninstantiated ``PartDefinition``, in a package owning such a root)."""
+    if is_physical_sw_element(view, element_id):
+        return True
+    if is_physical_ee_element(view, element_id):
+        return False
+    top = view.top_package(element_id)
+    if _package_has_anchor(view, top, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
+        return str(view.element(element_id).get("@type") or "") == "PartDefinition"
+    return False
+
+
 def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
-    """Every ``PartUsage`` in the bound revision typed by ``ComputeNodeAllocationElement`` lineage
-    (excluding parameters, ends, and ReferenceSubsetting references), once per corpus."""
-    lineage = kernel_lineage(view, COMPUTE_NODE)
+    """Every System 1 ``PartUsage`` in the bound revision typed by ``ComputeNode`` lineage
+    (excluding parameters, ends, ReferenceSubsetting references, and hosts owned inside an
+    ``ExecutionEnvironment``), once per corpus."""
+    lineage = compute_node_lineage(view)
 
     def build() -> tuple[str, ...]:
         return tuple(sorted(
             usage for usage in view.index.elements_of_type("PartUsage")
-            if not declares_no_element(view, usage) and view.index.typed_by(usage) & lineage
+            if not declares_no_element(view, usage)
+            and (view.index.typed_by(usage) & lineage)
+            and not inside_execution_environment(view, usage)
         ))
 
     return view.index.memo(("all-compute-node-usages", lineage), build)
 
 
 def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
-    """Whether ``first`` and ``second`` sit in the same ``PhysicalEERealization`` package and one
+    """Whether ``first`` and ``second`` sit in the same E/E realization package and one
     redefines the other (authored ``:>>`` refinement of an inherited ECU part, not a duplicate)."""
     top_a, top_b = view.top_package(first), view.top_package(second)
-    if top_a is None or top_a != top_b or not _package_declared_name(view, top_a).endswith(EE_REALIZATION_SUFFIX):
+    if top_a is None or top_a != top_b or not (_in_ee_realization(view, first) or _in_ee_realization(view, second)):
         return False
     return second in _redefined_features(view, first) or first in _redefined_features(view, second)
 
 
+def _compute_node_roots(view: ModelView) -> frozenset[str]:
+    try:
+        return frozenset({view.library_element(COMPUTE_NODE)})
+    except IdentityNotFoundError:
+        return frozenset()
+
+
 def _realization_specific_types(view: ModelView, usage_id: str, lineage: frozenset[str],
-                                kernel_root: str) -> set[str]:
-    """Direct non-kernel ``ComputeNodeAllocationElement`` specializations declared in a phase-8
-    realization package (``*PhysicalEERealization`` or ``*PhysicalSoftwareRealization``).
+                                base_roots: frozenset[str]) -> set[str]:
+    """Direct non-base compute-node specializations declared in a phase-8 realization package.
 
     Per KerML classifier-vs-feature semantics, a shared hardware classifier outside realization
     packages (such as a platform library base) may type distinct compute nodes in different E/E
@@ -884,10 +943,9 @@ def _realization_specific_types(view: ModelView, usage_id: str, lineage: frozens
     """
     found: set[str] = set()
     for defn in view.index.typed_by(usage_id):
-        if defn not in lineage or defn == kernel_root:
+        if defn not in lineage or defn in base_roots:
             continue
-        defn_pkg = _package_declared_name(view, view.top_package(defn))
-        if defn_pkg.endswith(EE_REALIZATION_SUFFIX) or defn_pkg.endswith(SOFTWARE_REALIZATION_SUFFIX):
+        if _in_ee_realization(view, defn) or _in_sw_realization(view, defn):
             found.add(defn)
     return found
 
@@ -897,19 +955,19 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
     duplicates ``subject_id``.
 
     Two declarations collide when they are not linked by an authored ``Redefinition`` in the same
-    ``PhysicalEERealization`` package and any of the following holds:
+    E/E realization package and any of the following holds:
     - both usages sit in different top-level packages and are typed by the same realization-specific
-      ``ComputeNodeAllocationElement`` specialization;
+      compute-node specialization;
     - both share the same non-empty ``declaredShortName``;
     - both share the same ``declaredName`` within the same increment's scope closure;
     - both share the same ``declaredName`` and one's top-level package imports the other's node/package.
     """
-    lineage = kernel_lineage(view, COMPUTE_NODE)
-    kernel_root = view.kernel_element(COMPUTE_NODE)
+    lineage = compute_node_lineage(view)
+    base_roots = _compute_node_roots(view)
     subject_kind = str(view.element(subject_id).get("@type") or "")
     if subject_kind == "PartDefinition":
         return []
-    subject_specific_types = _realization_specific_types(view, subject_id, lineage, kernel_root)
+    subject_specific_types = _realization_specific_types(view, subject_id, lineage, base_roots)
     subject_name = str(view.element(subject_id).get("declaredName") or "")
     subject_short = str(view.element(subject_id).get("declaredShortName") or "")
     scope_set = set(scope_closure(view, increment))
@@ -922,7 +980,7 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
             continue
         other_top = view.top_package(other)
         if subject_top != other_top and subject_specific_types:
-            other_specific_types = _realization_specific_types(view, other, lineage, kernel_root)
+            other_specific_types = _realization_specific_types(view, other, lineage, base_roots)
             shared_types = sorted(subject_specific_types & other_specific_types)
             if shared_types:
                 type_names = ", ".join(_name(view, t) for t in shared_types)
@@ -947,41 +1005,37 @@ def duplicate_compute_nodes(view: ModelView, increment: IncrementScope, subject_
 
 def _compute_node_declared_in_ee_realization(view: ModelView, increment: IncrementScope,
                                              subject_id: str) -> me.PredicateOutcome:
-    """Each compute node (ECU or controller) is declared in an E/E realization package (whose declared
-    name ends in ``PhysicalEERealization``), never in a software realization
-    (``PhysicalSoftwareRealization``)."""
+    """Each compute node (ECU or controller) composes inside a ``#PhysicalEERealization`` root,
+    never inside a ``#PhysicalSoftwareRealization`` root."""
     name = _name(view, subject_id)
     top = view.top_package(subject_id)
     pkg_name = _package_declared_name(view, top)
-    if top is not None and pkg_name.endswith(EE_REALIZATION_SUFFIX):
-        # Also verify that if a usage is typed by a non-kernel ECU definition declared in a software
-        # realization, that definition does not live in PhysicalSoftwareRealization.
-        lineage = kernel_lineage(view, COMPUTE_NODE)
-        kernel_root = view.kernel_element(COMPUTE_NODE)
+    if _in_ee_realization(view, subject_id):
+        lineage = compute_node_lineage(view)
+        base_roots = _compute_node_roots(view)
         bad_defs = [
             defn for defn in sorted(view.index.typed_by(subject_id))
-            if defn in lineage and defn != kernel_root
-            and _package_declared_name(view, view.top_package(defn)).endswith(SOFTWARE_REALIZATION_SUFFIX)
+            if defn in lineage and defn not in base_roots and _in_sw_realization(view, defn)
         ]
         if bad_defs:
             bad_pkg = _package_declared_name(view, view.top_package(bad_defs[0]))
             return violated(
                 f"{name} is typed by {_name(view, bad_defs[0])}, which is declared in software realization "
-                f"{bad_pkg} instead of a {EE_REALIZATION_SUFFIX} package",
+                f"{bad_pkg} instead of an E/E realization (#{PHYSICAL_EE_REALIZATION_ANCHOR})",
                 witnesses=[bad_defs[0]],
             )
-        return satisfied([top], witnesses=[subject_id])
-    if pkg_name.endswith(SOFTWARE_REALIZATION_SUFFIX):
+        return satisfied([top or subject_id], witnesses=[subject_id])
+    if _in_sw_realization(view, subject_id):
         return violated(
-            f"{name} is declared in software realization {pkg_name} ({SOFTWARE_REALIZATION_SUFFIX}); "
-            f"compute nodes must be declared in an E/E realization ({EE_REALIZATION_SUFFIX}) and imported "
-            "by the software realization",
+            f"{name} is declared in software realization {pkg_name} (#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}); "
+            f"compute nodes must be declared inside an E/E realization (#{PHYSICAL_EE_REALIZATION_ANCHOR}) "
+            "and imported by the software realization",
             witnesses=[subject_id],
         )
     where = pkg_name or "no top-level package"
     return violated(
-        f"{name} is declared in {where}, whose name does not end in {EE_REALIZATION_SUFFIX}; "
-        f"compute nodes must be declared in an E/E realization ({EE_REALIZATION_SUFFIX})",
+        f"{name} is declared in {where}, outside any #{PHYSICAL_EE_REALIZATION_ANCHOR} root; "
+        f"compute nodes must be declared inside an E/E realization (#{PHYSICAL_EE_REALIZATION_ANCHOR})",
         witnesses=[subject_id],
     )
 
@@ -1002,11 +1056,30 @@ def _compute_node_declared_once(view: ModelView, increment: IncrementScope,
     return satisfied([subject_id])
 
 
+def _architecture_allocation_valid(view: ModelView, increment: IncrementScope,
+                                   subject_id: str) -> me.PredicateOutcome:
+    """Each non-kernel allocation in scope has readable binary ends that ground in one valid
+    ``allocatedTo`` end pair without overlapping or unrecognized layer anchors."""
+    relation = allocation_relation(view)
+    if relation is None:
+        return indeterminate(
+            "governed-relation:native-allocation",
+            "method side: the served contract has not exactly one relation carried by native allocations",
+        )
+    judgment = validate_architecture_allocation(view, increment, subject_id, relation=relation)
+    if judgment.status == "indeterminate":
+        return indeterminate(judgment.marker, judgment.diagnostic)
+    if judgment.status == "violated":
+        return violated(judgment.diagnostic, witnesses=[subject_id])
+    assert judgment.target is not None
+    return satisfied([judgment.target], witnesses=[subject_id])
+
+
 def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScope,
                                        subject_id: str) -> me.PredicateOutcome:
-    """Each ``SoftwareToNodeAssignment`` allocation has readable binary ends assigning a
-    ``PhysicalAllocationElement`` (source) to a distinct ``ComputeNodeAllocationElement`` (target)
-    declared in a ``PhysicalEERealization`` package."""
+    """Each ``SoftwareToNodeAssignment`` allocation has readable binary ends assigning a System 1
+    physical/software realization element (source) to a distinct vehicle compute node (target)
+    declared inside a ``#PhysicalEERealization`` root."""
     name = _name(view, subject_id)
     ends, problem = software_to_node_assignments(view).get(subject_id, ((), "not a SoftwareToNodeAssignment"))
     if problem or len(ends) != 2:
@@ -1019,16 +1092,24 @@ def _software_to_node_assignment_valid(view: ModelView, increment: IncrementScop
         return violated(f"{name} assigns {_name(view, source)} to itself; source must be a physical/software "
                         "element and target a distinct compute node")
     problems: list[str] = []
-    if not in_class(view, source, "PhysicalElement"):
-        problems.append(f"source {_name(view, source)} is not in the PhysicalAllocationElement lineage")
-    if not in_class(view, target, COMPUTE_NODE):
-        problems.append(f"target {_name(view, target)} is not in the {COMPUTE_NODE} lineage")
-    else:
-        target_top = view.top_package(target)
-        target_pkg = _package_declared_name(view, target_top)
-        if not target_pkg.endswith(EE_REALIZATION_SUFFIX):
-            problems.append(f"target {_name(view, target)} is declared in {target_pkg or 'no package'}, not in a "
-                            f"{EE_REALIZATION_SUFFIX} package")
+    if not endpoint_in_class(view, source, "PhysicalElement"):
+        problems.append(
+            f"source {_name(view, source)} is not inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root"
+        )
+    elif is_physical_ee_element(view, source) and not is_physical_sw_element(view, source):
+        problems.append(
+            f"source {_name(view, source)} lives inside #{PHYSICAL_EE_REALIZATION_ANCHOR}, not "
+            f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
+        )
+    node_lineage = compute_node_lineage(view)
+    if not (view.index.typed_by(target) & node_lineage):
+        problems.append(f"target {_name(view, target)} is not in the ComputeNode lineage")
+    elif not _in_ee_realization(view, target):
+        target_pkg = _package_declared_name(view, view.top_package(target))
+        problems.append(
+            f"target {_name(view, target)} is declared in {target_pkg or 'no package'}, not inside a "
+            f"#{PHYSICAL_EE_REALIZATION_ANCHOR} root"
+        )
     if problems:
         return violated(f"{name} is not a valid {SOFTWARE_TO_NODE_ASSIGNMENT}", problems, witnesses=[subject_id])
     return satisfied([target], witnesses=[subject_id])
@@ -1048,11 +1129,11 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
     imports = compute_node_imports(view, subject_id)
     sw_importers = sorted({
         _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
-        if _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX)
+        if _package_has_anchor(view, pkg, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
     })
     other_importers = sorted({
         _package_declared_name(view, pkg) for pkg, _imp, _kind in imports
-        if not _package_declared_name(view, pkg).endswith(SOFTWARE_REALIZATION_SUFFIX)
+        if not _package_has_anchor(view, pkg, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
     })
     near_misses = compute_node_near_misses(view, subject_id)
     if sw_importers:
@@ -1071,6 +1152,89 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
         f"{name} has no {SOFTWARE_TO_NODE_ASSIGNMENT} assigning software to it (neither imported by a software "
         "realization nor assigned software)",
         near_misses,
+    )
+
+
+def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
+    """Advisory (ADR 0021): every physical part of the increment's system of interest earns its place through at least one explicit
+    structural or semantic relation (no sibling-in-composite escape hatch):
+    1. receives an incoming ``allocatedTo`` from a logical element;
+    2. specializes execution infrastructure (``ComputeNode``, ``OperatingSystem``,
+       ``ExecutionRuntime``) or owns a composite descendant that receives an incoming
+       ``allocatedTo`` or specializes that execution infrastructure;
+    3. participates in a ``SoftwareToNodeAssignment`` (as source or target);
+    4. connects via a native connector (connection, interface, flow, binding) through itself or any
+       of its ports to another feature;
+    5. has a ``Dependency`` to or from a ``Requirement``.
+    """
+    name = _name(view, subject_id)
+    relation = allocation_relation(view)
+    if relation is None:
+        return indeterminate("governed-relation:native-allocation",
+                             "method side: the served contract has not exactly one relation carried by native "
+                             "allocations")
+    hops, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
+    if hops:
+        return satisfied([src for src, _w in hops], [w for _src, w in hops])
+
+    infra = execution_infrastructure_lineage(view)
+    if infra and (set(type_lineage(view, subject_id)) & infra):
+        return satisfied([subject_id], diagnostics=(f"{name} specializes execution infrastructure",))
+
+    for child in composite_descendant_parts(view, subject_id):
+        child_hops, child_problems = allocation_hops(view, relation, child, incoming=True, increment=increment)
+        problems.extend(child_problems)
+        if child_hops:
+            return satisfied([child], [w for _src, w in child_hops],
+                             diagnostics=(f"{name} composes allocated element {_name(view, child)}",))
+        if infra and (set(type_lineage(view, child)) & infra):
+            return satisfied([child], diagnostics=(f"{name} composes execution infrastructure {_name(view, child)}",))
+
+    try:
+        assignments = software_to_node_assignments(view)
+    except MethodSideInput:
+        assignments = {}
+    for alloc_id, (ends, problem) in assignments.items():
+        if not problem and len(ends) == 2 and subject_id in ends:
+            other = ends[1] if ends[0] == subject_id else ends[0]
+            return satisfied([other], [alloc_id])
+
+    peers, conn_problems = connected_peers(view)
+    features = [subject_id, *(f for f in member_features(view, subject_id)
+                              if str(view.element(f).get("@type") or "") == "PortUsage")]
+    connected_targets: list[str] = []
+    for feat in features:
+        for narrowed in narrowed_features(view, feat):
+            for peer in peers.get(narrowed, ()):
+                if peer not in connected_targets:
+                    connected_targets.append(peer)
+    if connected_targets:
+        return satisfied(connected_targets, witnesses=[subject_id])
+
+    for dep in view.index.elements_of_type("Dependency"):
+        element = view.index.by_id[dep]
+        sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
+        targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
+        if subject_id in sources:
+            reqs = [t for t in targets if in_class(view, t, "Requirement")]
+            if reqs:
+                return satisfied(reqs, [dep])
+        if subject_id in targets:
+            reqs = [s for s in sources if in_class(view, s, "Requirement")]
+            if reqs:
+                return satisfied(reqs, [dep])
+
+    if problems:
+        return indeterminate(MODEL_WITNESS_PREFIX + relation, unreadable_allocations(problems))
+    if conn_problems:
+        return indeterminate(
+            MODEL_WITNESS_PREFIX + "connector",
+            f"whether {name} connects to a peer is unknown while {len(conn_problems)} connector(s) cannot be read: "
+            + "; ".join(conn_problems[:3]),
+        )
+    return violated(
+        f"{name} has no incoming logical allocation, execution-infrastructure type, "
+        f"{SOFTWARE_TO_NODE_ASSIGNMENT}, structural connection, or requirement dependency"
     )
 
 
@@ -1981,6 +2145,8 @@ NAMED_CHECKS: Mapping[str, CheckFunction] = MappingProxyType({
     "verifiesIncrementRequirement": _verifies_increment_requirement,
     "evidenceRecordOrStatus": _evidence_record_or_status,
     "receivesAllocation": _receives_allocation,
+    "architectureAllocationValid": _architecture_allocation_valid,
+    "physicalPartNonOrphan": _physical_part_non_orphan,
     "carriedByArchitecture": _carried_by_architecture,
     "populationMember": _population_member,
     "signalMappingRecorded": _signal_mapping_recorded,
@@ -2008,7 +2174,7 @@ CHECK_MAXIMUM: Mapping[str, int] = MappingProxyType({
                            "charterOwner", "sourceAttribute", "rationaleAttribute", "oneNativeSubject",
                            "oneVerificationMethodKind", "successCriteriaAttribute", "configuredByOneConfiguration",
                            "dispositionStated", "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
-                           "softwareToNodeAssignmentValid")
+                           "softwareToNodeAssignmentValid", "architectureAllocationValid")
 })
 
 

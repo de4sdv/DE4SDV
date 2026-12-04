@@ -84,10 +84,10 @@ def _legacy_increment(builder: ModelBuilder) -> None:
     """After _gappy: a charter whose increment usage carries no identifier, like a legacy increment."""
     framing = next(e for e in builder.elements if e.get("declaredName") == "DE4SDV_FirstFraming")
     definition = next(e for e in builder.elements if e.get("declaredName") == "FirstIncrement")
-    legacy = builder.usage("PartUsage", "incLegacy", framing, [definition])
-    charter = builder.usage("PartUsage", "legacyCharter", framing,
+    legacy = builder.usage("OccurrenceUsage", "incLegacy", framing, [definition])
+    charter = builder.usage("ItemUsage", "legacyCharter", framing,
                             [builder.kernel_definition("IncrementTraceObligations")])
-    builder.attribute(charter, "increment", legacy, kind="PartUsage")
+    builder.attribute(charter, "increment", legacy, kind="OccurrenceUsage")
 
 
 def _untyped_planning_connection(builder: ModelBuilder) -> None:

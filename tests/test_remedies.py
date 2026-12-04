@@ -119,7 +119,7 @@ def _kernel_scenario(applicable_phases=(P0, P4, P5, P10)):
 def _needs_workflow(scenario) -> None:
     """A workflow that checks the increment's identifier and the statement of each need."""
     increment_workflow(scenario.builder, [
-        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement"),), (
+        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement", "OccurrenceUsage"),), (
             C("incrementHasIdentifier", "incrementShortName", "increment"),)),
         WorkflowStep("elaborateNeeds", P4, (P("needs", "Need", "RequirementUsage", bounds=(1, INFINITY)),), (
             C("needHasStatement", "requireConstraint", "needs"),)),
@@ -185,14 +185,14 @@ def test_the_kernel_scenario_declares_the_live_workflow_and_passes_its_blocking_
 
 
 def test_a_new_increment_is_told_to_declare_its_definition_then_its_usage() -> None:
-    """``out part increment : EngineeringIncrement``: the method's form. The increment's own definition
+    """``out occurrence increment : EngineeringIncrement``: the method's form. The increment's own definition
     specializes the qualified kernel definition (its keyword and import), and the usage is typed by it."""
     scenario, _steps, _types = _kernel_scenario()
     step = _evaluate(scenario, NEW).next_obligation()["next"]
     assert step["gate"] == "incrementHasIdentifier"
     qualified, package = _kernel_qualified(scenario, "EngineeringIncrement")
-    lines = [f"part def <IncrementDefinitionName> :> {qualified};",
-             f"part <'{NEW}'> <usageName> : <IncrementDefinitionName>;"]
+    lines = [f"occurrence def <IncrementDefinitionName> :> {qualified};",
+             f"occurrence <'{NEW}'> <usageName> : <IncrementDefinitionName>;"]
     assert step["authoring"]["declarations"] == lines
     assert step["authoring"]["imports"] == [f"private import {package}::*;"]
     assert step["what_to_author"].startswith("declare the increment usage with its identifier")
@@ -213,7 +213,7 @@ def test_a_new_increment_s_problem_statement_takes_the_increment_definition_as_s
     problem, _types = _kernel_qualified(scenario, "ProblemStatement")
     for gate in ("incrementHasProblemStatement", "incrementHasStakeholder"):
         declarations = _gap(_evaluate(scenario, NEW).gaps(), gate)["authoring"]["declarations"]
-        assert declarations[0] == f"part def <IncrementDefinitionName> :> {qualified};", gate
+        assert declarations[0] == f"occurrence def <IncrementDefinitionName> :> {qualified};", gate
         assert declarations[1].startswith(
             f"requirement <problemStatementName> : {problem} {{ subject increment : <IncrementDefinitionName>; "), gate
     resolved = [g for g in _evaluate(scenario).phase_contract()["gates"]
@@ -247,7 +247,7 @@ _MEMBER_FORMS = {
     "doc": _DOC,
     "subject": rf"subject(?: {_NAME} (?::|:>) {_REF})?;",  # 'subject;': INC-AEBS-010's concerns
     "stakeholder": rf"stakeholder {_NAME} : {_REF};",
-    "redefinition": rf"(?:ref part|attribute) :>> (?:[A-Za-z_]\w*|{_QN}) = {_VALUE};",  # charters, library attributes
+    "redefinition": rf"(?:ref (?:part|occurrence|item)|attribute) :>> (?:[A-Za-z_]\w*|{_QN}) = {_VALUE};",  # charters, library attributes
     "statement": r'require constraint statement \{ language "English" /\* [^*]* \*/ \}',
     "objective": rf"objective \{{ verify {_REF}; \}}",
     "verify": rf"verify {_REF};",
@@ -255,6 +255,7 @@ _MEMBER_FORMS = {
     "viewpoint": rf"viewpoint {_NAME} : {_REF} \{{ frame {_REF}; \}}",  # INC-TEST-001's view
     # INC-MW-011's operational context: a context part, and the part that redefines its systemOfInterest
     "part": rf"part {_NAME}(?: : {_REF})?;",
+    "perform": rf"perform {_REF};",
     "system of interest": rf"part {_NAME} : {_REF} :>> {_NAME};",
     # the bound subject and actors of a use case (INC-AEBS-002's and INC-MW-011's stories)
     "subject binding": rf"subject {_NAME}(?: : {_REF})? = {_REF};",
@@ -267,7 +268,9 @@ _MEMBER_FORMS["record"] = rf"item <'[^']*'> {_NAME} : {_REF} \{{(?: {_MEMBER_FOR
 #: member of a requirement (a concern is one; a case has a subject); a verify sits in a case's objective;
 #: a viewpoint in a view; a redefinition in the part or requirement that inherits the feature.
 _CONTAINS = {
-    "part": ("doc", "redefinition", "system of interest", "part"),
+    "part": ("doc", "redefinition", "system of interest", "part", "perform"),
+    "item": ("doc", "redefinition"),
+    "occurrence": ("doc",),
     "action": ("doc",),  # the AEBS flows
     "requirement": ("doc", "subject", "stakeholder", "redefinition", "statement", "frame"),
     "concern": ("doc", "subject", "stakeholder"),
@@ -285,9 +288,9 @@ def _container(keyword: str) -> str:
 #: Lines that stand on their own in a package.
 TOP_LEVEL_FORMS = [
     rf"private import {_PACKAGE}::\*;",  # the rule: a direct import of the owning package
-    # part/requirement/concern/verification/view: the framings and slices above; action: the AEBS flows
+    # part/item/occurrence/requirement/concern/verification/view: the framings and slices above; action: the AEBS flows
     *(_container(keyword) for keyword in _CONTAINS),
-    rf"(?:part|viewpoint) def {_NAME}(?: :> {_REF})?(?:;| \{{ {_DOC} \}})",
+    rf"(?:part|item|occurrence|viewpoint) def {_NAME}(?: :> {_REF})?(?:;| \{{ {_DOC} \}})",
     rf"connection {_NAME} : {_REF} connect {_REF} to {_REF};",  # DerivesFromNeed, ValidationPlanningAssociation
     rf"allocation {_NAME} allocate {_REF} to {_REF};",  # the AEBS requirement allocations
     rf"allocation {_NAME} : {_REF} allocate {_REF} to (?:{_CHAIN}|{_REF});",  # SoftwareToNodeAssignment
@@ -527,11 +530,11 @@ def test_a_member_is_declared_with_the_keyword_of_the_feature_it_redefines() -> 
     builder.remove(builder.feature_of(scenario.charter, "increment"))
     step = _evaluate(scenario).next_obligation()["next"]
     assert step["gate"] == "incrementHasCharter"
-    assert step["authoring"]["declarations"] == ["ref part :>> increment = DE4SDV_FixtureFraming::incFixture;"]
+    assert step["authoring"]["declarations"] == ["ref occurrence :>> increment = DE4SDV_FixtureFraming::incFixture;"]
     assert step["what_to_author"].startswith("reference the increment from DE4SDV_FixtureFraming::fixtureCharter: ")
     builder.feature_of(scenario.vocabulary["IncrementTraceObligations"], "increment")["isComposite"] = True
     step = _evaluate(scenario).next_obligation()["next"]
-    assert step["authoring"]["declarations"] == ["part :>> increment = DE4SDV_FixtureFraming::incFixture;"]
+    assert step["authoring"]["declarations"] == ["occurrence :>> increment = DE4SDV_FixtureFraming::incFixture;"]
     owner = _gap(_evaluate(scenario, NEW).gaps(), "incrementHasOwner")
     assert 'attribute :>> owner = "<owner>";' in owner["authoring"]["declarations"][0]
 
@@ -540,11 +543,11 @@ def test_the_charter_is_declared_holding_its_reference_to_the_increment_usage() 
     scenario, _steps, _types = _kernel_scenario()
     charter = _gap(_evaluate(scenario, NEW).gaps(), "incrementHasCharter")
     (line,) = charter["authoring"]["declarations"]
-    assert line == "part <charterName> : FixtureMethodTypes::IncrementCharter { ref part :>> increment = <usageName>; }"
+    assert line == "item <charterName> : FixtureMethodTypes::IncrementCharter { ref occurrence :>> increment = <usageName>; }"
     assert "after the increment usage" in charter["what_to_author"]
     # The same name the increment's own remedy declares.
     identifier = _gap(_evaluate(scenario, NEW).gaps(), "incrementHasIdentifier")
-    assert identifier["authoring"]["declarations"][1] == f"part <'{NEW}'> <usageName> : <IncrementDefinitionName>;"
+    assert identifier["authoring"]["declarations"][1] == f"occurrence <'{NEW}'> <usageName> : <IncrementDefinitionName>;"
 
 
 def test_applicable_phases_lists_the_literals_of_the_enumeration_and_marks_the_checked_phases() -> None:
@@ -579,7 +582,7 @@ def test_an_untyped_parameter_is_declared_by_its_keyword_and_marked_as_a_metacla
         assert "not a model element" in gate["subject_type_note"]
         assert gate["authoring"]["declarations"][0].startswith(f"{keyword} <")
     typed = gates["incrementHasIdentifier"]
-    assert (typed["subject_type_kind"], typed["subject_keyword"]) == ("definition", "part")
+    assert (typed["subject_type_kind"], typed["subject_keyword"]) == ("definition", "occurrence")
     assert "subject_type_note" not in typed
 
 
@@ -614,7 +617,7 @@ def test_the_system_of_interest_lines_are_declared_inside_the_charter_and_the_ne
     member, subject = "ref part :>> systemOfInterest = <systemUsage>;", "subject <subjectName> :> <systemUsage>;"
     new = _gap(_evaluate(scenario, NEW).gaps(), "needSubjectIsSystemOfInterest")
     assert new["authoring"]["declarations"] == [
-        *system, f"part <charterName> : {charter} {{ {member} }}", f"requirement <name> : {need} {{ {subject} }}"]
+        *system, f"item <charterName> : {charter} {{ {member} }}", f"requirement <name> : {need} {{ {subject} }}"]
     existing = _gap(_evaluate(scenario).gaps(), "needSubjectIsSystemOfInterest")  # the needs take the increment
     first = existing["subjects"][0]["qualified_name"]
     assert existing["authoring"]["declarations"] == [*system, member, subject]
@@ -748,7 +751,7 @@ def test_a_new_charter_s_features_are_the_ones_its_type_inherits() -> None:
     builder = scenario.builder
     inherited = builder.feature_of(scenario.vocabulary["IncrementTraceObligations"], "systemOfInterest")
     for name in ("ProjectACharter", "ProjectBCharter"):
-        definition = builder.definition("PartDefinition", name, builder.package(f"{name}Package"),
+        definition = builder.definition("ItemDefinition", name, builder.package(f"{name}Package"),
                                         [types["IncrementCharter"]])
         feature = _feature(builder, definition, "PartUsage", "systemOfInterest")
         builder.relationship("Redefinition", feature, general={"@id": inherited["@id"]}, specific={"@id": feature["@id"]},
@@ -756,7 +759,7 @@ def test_a_new_charter_s_features_are_the_ones_its_type_inherits() -> None:
     entry = _gap(_evaluate(scenario, NEW).gaps(), "needSubjectIsSystemOfInterest")
     declarations = entry["authoring"]["declarations"]
     assert [line for line in declarations if "ProjectACharter" in line or "ProjectBCharter" in line] == []
-    assert (f"part <charterName> : {_owner_qualified(builder, types['IncrementCharter'])} "
+    assert (f"item <charterName> : {_owner_qualified(builder, types['IncrementCharter'])} "
             "{ ref part :>> systemOfInterest = <systemUsage>; }") in declarations
     assert [note for note in entry["authoring"]["notes"] if "inherited features" in note or "ambiguous" in note] == []
 
@@ -767,7 +770,7 @@ def test_a_population_remedy_says_how_many_to_keep_and_how_one_is_declared() -> 
     builder.remove(*[e for e in builder.elements if e.get("declaredName") == "fixtureAssumption"])
     entry = _gap(_evaluate(scenario).gaps(), "incrementHasAssumption")
     qualified, _package = _kernel_qualified(scenario, "Assumption")
-    line = f"part <name> : {qualified} {{ doc /* <text> */ }}"
+    line = f"item <name> : {qualified} {{ doc /* <text> */ }}"
     assert entry["what_to_author"].startswith("keep at least 1 IncrementAssumption in the increment's package (")
     assert f"one is declared as: {line}" in entry["what_to_author"]
     assert entry["authoring"]["declarations"] == [line]
@@ -825,8 +828,8 @@ def test_a_type_outside_any_package_is_named_without_an_import() -> None:
     scenario = increment_scenario()
     _needs_workflow(scenario)
     step = _evaluate(scenario, NEW).next_obligation()["next"]
-    assert step["authoring"]["declarations"] == [f"part def <IncrementDefinitionName> :> EngineeringIncrement;",
-                                                 f"part <'{NEW}'> <usageName> : <IncrementDefinitionName>;"]
+    assert step["authoring"]["declarations"] == [f"occurrence def <IncrementDefinitionName> :> EngineeringIncrement;",
+                                                 f"occurrence <'{NEW}'> <usageName> : <IncrementDefinitionName>;"]
     assert step["authoring"]["imports"] == []
     assert any("has no qualified name" in note for note in step["authoring"]["notes"])
 
@@ -1001,7 +1004,7 @@ def test_the_checks_refuse_an_increment_typed_by_the_kernel_definition_itself() 
         assert entry["kind"] == "violation", gate
         (subject,) = entry["subjects"]
         (diagnostic,) = subject["diagnostics"]
-        assert "is typed by FixtureKernelMethodContext::EngineeringIncrement itself" in diagnostic, diagnostic
+        assert "is typed by FixtureKernelIncrementGovernance::EngineeringIncrement itself" in diagnostic, diagnostic
         assert "declare the increment's own definition specializing" in diagnostic, diagnostic
     assert "type the usage by it" in _gap(gaps, "incrementHasIdentifier")["subjects"][0]["diagnostics"][0]
     assert "type the usage and the problem statement's subject by it" in _gap(
@@ -1053,12 +1056,12 @@ def test_an_increment_typed_by_the_kernel_definition_itself_is_taught_the_method
     problem = _typed_by_the_kernel_definition_itself(scenario)
     qualified, _package = _kernel_qualified(scenario, "EngineeringIncrement")
     statement, _package = _kernel_qualified(scenario, "ProblemStatement")
-    define = f"part def <IncrementDefinitionName> :> {qualified};"
+    define = f"occurrence def <IncrementDefinitionName> :> {qualified};"
     retype = "retype the existing DE4SDV_FixtureFraming::incFixture to `: <IncrementDefinitionName>`"
     subject = "subject increment : <IncrementDefinitionName>;"
     gates = {gate["obligation_id"]: gate for gate in _evaluate(scenario).phase_contract()["gates"]}
     assert gates["incrementHasIdentifier"]["authoring"]["declarations"] == [
-        define, f"part <'{scenario.increment_id}'> <usageName> : <IncrementDefinitionName>;"]
+        define, f"occurrence <'{scenario.increment_id}'> <usageName> : <IncrementDefinitionName>;"]
     assert gates["incrementHasProblemStatement"]["authoring"]["declarations"] == [
         define, f"requirement <problemStatementName> : {statement} {{ {subject} }}"]
     assert gates["incrementHasStakeholder"]["authoring"]["declarations"][0] == define
@@ -1083,7 +1086,7 @@ def test_the_identifier_gap_of_an_increment_typed_by_the_kernel_definition_itsel
     gap = _gap(_evaluate(scenario).gaps(), "incrementHasIdentifier")
     assert gap["what_to_author"].startswith(
         "declare the increment's own definition and retype the existing DE4SDV_FixtureFraming::incFixture by it: ")
-    assert gap["authoring"]["declarations"] == [f"part def <IncrementDefinitionName> :> {qualified};"]
+    assert gap["authoring"]["declarations"] == [f"occurrence def <IncrementDefinitionName> :> {qualified};"]
     assert "declared short name" not in gap["what_to_author"]
     (note,) = [n for n in gap["authoring"]["notes"] if "DE4SDV_FixtureFraming::incFixture" in n]
     assert "which the checks refuse" in note and "allow" not in note
@@ -1127,7 +1130,7 @@ def test_a_usage_typed_by_its_own_definition_and_the_kernel_definition_passes_an
     qualified, _package = _kernel_qualified(scenario, "EngineeringIncrement")
     gates = {gate["obligation_id"]: gate for gate in evaluation.phase_contract()["gates"]}
     assert gates["incrementHasIdentifier"]["authoring"]["declarations"] == [
-        f"part <'{scenario.increment_id}'> <usageName> : {OWN_DEFINITION};"]
+        f"occurrence <'{scenario.increment_id}'> <usageName> : {OWN_DEFINITION};"]
     assert f"subject increment : {OWN_DEFINITION};" in gates["incrementHasProblemStatement"]["authoring"]["declarations"][0]
     for gate in (*OWN_DEFINITION_GATES, "incrementHasStakeholder"):
         assert [note for note in gates[gate]["authoring"]["notes"] if "retype" in note] == [], gate
@@ -1168,7 +1171,7 @@ def test_the_remedies_name_the_increment_s_own_definition_never_an_unrelated_ext
     assert _verdicts(evaluation) == {gate: (me.VERDICT_PASS, ()) for gate in OWN_DEFINITION_GATES}
     gates = {gate["obligation_id"]: gate for gate in evaluation.phase_contract()["gates"]}
     assert gates["incrementHasIdentifier"]["authoring"]["declarations"] == [
-        f"part <'{scenario.increment_id}'> <usageName> : {OWN_DEFINITION};"]
+        f"occurrence <'{scenario.increment_id}'> <usageName> : {OWN_DEFINITION};"]
     for gate in ("incrementHasProblemStatement", "incrementHasStakeholder"):
         assert f"subject increment : {OWN_DEFINITION};" in gates[gate]["authoring"]["declarations"][0], gate
         assert [t["qualified_name"] for t in gates[gate]["authoring"]["types"] if "Unrelated" in t["qualified_name"]] == []

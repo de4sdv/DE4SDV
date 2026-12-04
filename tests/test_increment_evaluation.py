@@ -139,7 +139,7 @@ def test_a_declared_increment_has_no_such_reason_and_next_always_says_why() -> N
     assert gappy["next"]["gate"] == "incrementHasOwner"
     assert gappy["reason"] == "the first open blocking check in workflow order (step order, then check order)"
     ambiguous = _scenario()  # declared twice: ambiguous, not undeclared
-    ambiguous.builder.usage("PartUsage", "incFixtureCopy", ambiguous.framing, [ambiguous.definition],
+    ambiguous.builder.usage("OccurrenceUsage", "incFixtureCopy", ambiguous.framing, [ambiguous.definition],
                             short=ambiguous.increment_id)
     block = _evaluate(ambiguous).status()["increment"]
     assert (block["resolved"], block["resolution"], "message" in block) == (False, "ambiguous", False)
@@ -439,7 +439,7 @@ def test_relation_remedies_are_member_text_the_model_uses() -> None:
     (entry,) = [g for g in _evaluate(scenario).gaps()["blocking"] if g["gate"] == "needHasValidationScenario"]
     association, package = kernel_qualified_name(builder, "ValidationPlanningAssociation")
     scenario_type, _package = kernel_qualified_name(builder, "ValidationPlanningScenario")
-    lines = [f"part <validationScenario> : {scenario_type};",
+    lines = [f"occurrence <validationScenario> : {scenario_type};",
              f"connection <name> : {association} connect DE4SDV_FixtureNeedsRequirements::need1 to "
              "<validationScenario>;"]
     assert entry["authoring"]["declarations"] == lines

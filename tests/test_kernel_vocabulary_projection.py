@@ -52,17 +52,24 @@ MERGED_ALIASES = {"validatesFitnessForUse"}
 #: ComputeNodeAllocationElement and SoftwareToNodeAssignment so phase 8
 #: placement and software-to-node checks resolve them by validated kernel
 #: identity without changing allocatedTo or reopening retired deployedTo.
+#: The owner decision of 2026-12-02 on structural layer discovery admitted the
+#: five root-only architectural layer anchor metadata definitions so phases 7
+#: and 8 identify System 1 layers without empty marker supertypes or
+#: package-name suffix heuristics.
 DERIVATION_CLASSES = {"DerivationRule", "DerivedVariation", "ProductModelProjection",
                       "ProductModelProjectionName", "UnassignedBindingTime"}
-METHOD_ADMITTED_CLASSES = DERIVATION_CLASSES | {"ConfiguredProduct", "IncrementBaselineDecision",
-                                                "LifecycleDisposition",
-                                                "IncrementBoundaryConcern",
-                                                "ComputeNodeAllocationElement",
-                                                "SoftwareToNodeAssignment"}
+LAYER_ANCHOR_CLASSES = {"ArchitectureLayerAnchor", "LogicalArchitecture",
+                        "PhysicalRealization", "PhysicalEERealization",
+                        "PhysicalSoftwareRealization"}
+METHOD_ADMITTED_CLASSES = (DERIVATION_CLASSES | LAYER_ANCHOR_CLASSES
+                           | {"ConfiguredProduct", "IncrementBaselineDecision",
+                              "LifecycleDisposition",
+                              "IncrementBoundaryConcern",
+                              "SoftwareToNodeAssignment"})
 METHOD_ADMITTED_RELATIONSHIPS = {"configuredBy"}
 METHOD_ADMITTED = METHOD_ADMITTED_CLASSES | METHOD_ADMITTED_RELATIONSHIPS
 #: Rows whose manifest-held fields were proven equal to the authored ontology.
-ONTOLOGY_COMPARED_HELD_ROWS = 48
+ONTOLOGY_COMPARED_HELD_ROWS = 45
 #: Owner decision 2026-10-06 (ADR 0020 D4 follow-up): the closure is exactly these.
 AEBS = "textual-notation-of-model/packages/features/aebs/"
 EC_CLOSURE = {
@@ -178,9 +185,11 @@ def test_every_retained_row_and_ontology_identity_has_exactly_one_provider():
     assert all(entry["accounting"] != "retained" for entry in exceptions.values())
     for identity, entry in exceptions.items():
         assert register[identity]["accounting_status"] == entry["accounting"]
-    assert set(exceptions) == {"IncrementTraceabilityShell", "derivesNeedFromConcern", "addressesConcern",
-                               "producesView", "recordsAssumption", "recordsGap", "selectedViewpoint",
-                               "hasStakeholder", "includesCommonCapability"}
+    assert set(exceptions) == {"FeatureIncrement", "IncrementTraceabilityShell",
+                               "NeedsRequirementsIncrement", "derivesNeedFromConcern",
+                               "addressesConcern", "producesView", "recordsAssumption",
+                               "recordsGap", "selectedViewpoint", "hasStakeholder",
+                               "includesCommonCapability"}
     retained = {i for i, r in register.items() if r["accounting_status"] == "retained"}
     assert retained <= set().union(*layers.values())
 
@@ -492,10 +501,13 @@ def test_successor_rows_equal_the_model_records():
     }
     for identity, pairs in expected.items():
         successor = projected[identity]["successor"]
-        assert successor["contract"] == "de4sdv.relationship-successor/v1"
+        assert successor["contract"] == "de4sdv.relationship-successor/v2"
         assert [(p["source_class"], p["target_class"]) for p in successor["end_pairs"]] == pairs
         for pair in successor["end_pairs"]:
-            assert len(pair["carrier"]["ends"]) == 2
+            if pair["mechanism"] == "native-allocation":
+                assert pair["carrier"] is None
+            else:
+                assert len(pair["carrier"]["ends"]) == 2
     assert projected["hasValidationScenario"]["successor"]["inverse_navigation"] == ["validationScenarioFor"]
 
 
@@ -522,7 +534,7 @@ _FIXTURE_CARRIERS = '''package DE4SDV_TraceVocabulary {
   }
   comment alphaLinkVocabularyRole about AlphaLink /* Successor definition for alphaLink. */
   part version : TraceVocabularyVersionRecord {
-    attribute :>> version = "de4sdv.relationship-successor/v1";
+    attribute :>> version = "de4sdv.relationship-successor/v2";
     attribute :>> supersedes = "oldAlphaLink";
   }
   part alphaRecord : TraceRelationRecord {
@@ -938,7 +950,7 @@ _NEGATIVE_MODELS = {
   }
   part oldAlpha''')),
     "carrier with one end": ("carriers", lambda s: s.replace("    end target : Alpha;\n", "")),
-    "wrong successor version": ("carriers", lambda s: s.replace("de4sdv.relationship-successor/v1", "de4sdv.relationship-successor/v0")),
+    "wrong successor version": ("carriers", lambda s: s.replace("de4sdv.relationship-successor/v2", "de4sdv.relationship-successor/v0")),
 }
 
 
@@ -973,11 +985,11 @@ def test_discriminator_pin_must_specialize_and_import_the_kernel_lineage(tmp_pat
         }
 
     manifest = _mutated(with_discriminator)
-    good = "package Contracts {\n  private import DE4SDV_MethodContext::*;\n  requirement def Member :> Lineage { doc /* m */ }\n}\n"
+    good = "package Contracts {\n  private import FixtureBatch2::*;\n  requirement def Member :> Lineage { doc /* m */ }\n}\n"
     for body, ok in (
         (good, True),
         (good.replace(":> Lineage", ":> Other"), False),
-        (good.replace("  private import DE4SDV_MethodContext::*;\n", ""), False),
+        (good.replace("  private import FixtureBatch2::*;\n", ""), False),
         (good.replace("requirement def Member :> Lineage", "// requirement def Member :> Lineage\n  requirement def Member"), False),
     ):
         root = _fixture(tmp_path / str(len(body)) / ("ok" if ok else "bad"), manifest=manifest, sysml=sysml)

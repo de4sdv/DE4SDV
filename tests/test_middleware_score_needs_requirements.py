@@ -141,7 +141,7 @@ def test_req_mw_019_criteria_take_their_margin_and_their_condition_from_asm_mw_0
     assert rationale.endswith("GAP-MW-045 records the band that the margin leaves."), rationale[-120:]
     assert "twice" not in rationale, "the rationale leaves the width of the band to GAP-MW-045"
     # The bound that the criteria take is stated once, in ASM-MW-030.
-    (doc,) = re.findall(r"\bpart <'ASM-MW-030'> \w+ : IncrementAssumption \{\s*doc /\*(.*?)\*/",
+    (doc,) = re.findall(r"\bitem <'ASM-MW-030'> \w+ : IncrementAssumption \{\s*doc /\*(.*?)\*/",
                         PHYSICAL.read_text(encoding="utf-8"), re.DOTALL)
     assert re.search(r"differ by less than \d+ ms\.", _flat(doc)), "ASM-MW-030 states no clock bound"
 

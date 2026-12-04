@@ -225,7 +225,7 @@ def _requirement_kernel_bindings(element_id: str = "kernel-requirement"):
             element_id=element_id,
             source_file=(
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             declaration="requirement def RequirementCandidate",
         )
@@ -245,7 +245,7 @@ def test_ontology_requirement_binds_through_exact_kernel_mapping_to_api_uuid(
     contract = _model_contract()
     assert isinstance(contract, KernelContract)
     mapping = contract.class_mapping("Requirement")
-    assert mapping.file.endswith("de4sdv_method_context.sysml")
+    assert mapping.file.endswith("de4sdv_requirements_kernel.sysml")
     assert mapping.declaration == "requirement def RequirementCandidate"
 
     base_url, handler = api_server
@@ -506,7 +506,7 @@ def test_api_impact_returns_revision_pinned_compact_aebs_subgraph(
             "element_id": "kernel-requirement",
             "source_file": (
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             "declaration": "requirement def RequirementCandidate",
         },

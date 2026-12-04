@@ -336,7 +336,7 @@ def test_the_bench_refers_to_the_driving_software_of_driving_config_001() -> Non
 
 def test_the_environment_gap_is_deferred_and_names_the_probes_and_the_capture() -> None:
     raw = SLICE.read_text(encoding="utf-8")
-    gap = _body(raw, rf"\bpart <'{GAP}'> gapDrivingVerificationEnvironmentOpen : IncrementGap \{{")
+    gap = _body(raw, rf"\bitem <'{GAP}'> gapDrivingVerificationEnvironmentOpen : IncrementGap \{{")
     assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap
     doc = " ".join(re.sub(r"^\s*\*\s?", "", gap, flags=re.M).split())
     for phrase in ["the probes the owner authorized on 2026-11-06", "were read from 2026-11-07 to 2026-11-09",
@@ -369,28 +369,28 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     usages = {n: u for n, (u, _, _) in _usages().items()}
     framing = _code(FRAMING)
     for stem, (concern, numbers) in CLAIMS.items():
-        claim = _body(raw, rf"\brequirement {stem}Claim : ClosedLoopDrivingClaim \{{")
+        claim = _body(raw, rf"\bitem {stem}Claim : ClosedLoopDrivingClaim \{{")
         assert f"Answers {concern}." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split()), stem
         assert re.search(rf"\bconcern {concern} : \w+Concern \{{", framing), concern
-        assert "subject claimSubject : ClosedLoopDrivingVerificationBench;" in claim and "require constraint {" in claim
+        assert "ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;" in claim and "comment /*" in claim
         assert "A claim to be proven: no case has started." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split())
         cites = re.search(rf"dependency {stem}ArgumentCitesCases\s+from {stem}Argument\s+to ([^;]+);", code)
         assert cites, stem
         assert set(re.findall(r"\w+", cites[1])) == {usages[n] for n in numbers}, stem
         assert re.search(rf"dependency claimSupportedBy{stem[0].upper() + stem[1:]}Argument\s+from {stem}Argument to {stem}Claim;", code)
-        assert re.search(rf"\brequirement {stem}Argument : ClosedLoopDrivingArgument \{{", code)
-    assert set(re.findall(r"\brequirement (\w+)Claim : ClosedLoopDrivingClaim \{", code)) == set(CLAIMS)
+        assert re.search(rf"\bitem {stem}Argument : ClosedLoopDrivingArgument \{{", code)
+    assert set(re.findall(r"\bitem (\w+)Claim : ClosedLoopDrivingClaim \{", code)) == set(CLAIMS)
     assert {n for _, numbers in CLAIMS.values() for n in numbers} == set(range(1, CASE_COUNT + 1)), "every case is cited"
     for stem, (target, home) in COUNTER_CLAIMS.items():
-        assert re.search(rf"\brequirement counterClaim{stem} : ClosedLoopDrivingCounterClaim \{{", code), stem
+        assert re.search(rf"\bitem counterClaim{stem} : ClosedLoopDrivingCounterClaim \{{", code), stem
         assert re.search(rf"dependency counterClaim{stem}BoundTo\s+from counterClaim{stem} to {target};", code), stem
-        assert re.search(rf"\bpart (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
+        assert re.search(rf"\b(?:part|item) (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
         if home is not SLICE:
             assert re.search(rf"\bprivate import \w+::{target};", code), target
-    assert set(re.findall(r"\brequirement counterClaim(\w+) : ClosedLoopDrivingCounterClaim \{", code)) == set(COUNTER_CLAIMS)
+    assert set(re.findall(r"\bitem counterClaim(\w+) : ClosedLoopDrivingCounterClaim \{", code)) == set(COUNTER_CLAIMS)
     for definition, kind in [("ClosedLoopDrivingClaim", "AssuranceClaim"), ("ClosedLoopDrivingArgument", "AssuranceArgument"),
                              ("ClosedLoopDrivingCounterClaim", "AssuranceCounterClaim")]:
-        assert f"requirement def {definition} :> {kind};" in code
+        assert f"item def {definition} :> {kind};" in code
     assert not re.search(r"\bsatisfy\b", code)
 
 

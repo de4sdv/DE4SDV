@@ -399,7 +399,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part hmiDisplayCharter : IncrementCharter")
+    charter = braced_body(framing, "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     # the framing test pins the whole list; later phases append their packages after this one
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
@@ -408,7 +408,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
 def test_the_system_of_interest_is_the_charter_display_as_a_black_box():
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part hmiDisplayCharter : IncrementCharter")
+    charter = braced_body(framing, "item hmiDisplayCharter : IncrementCharter")
     soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
     assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing), "the charter's system is the display"
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
@@ -681,7 +681,7 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, _, supplier in phase_zero:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
     assert abouts == [("vehicleSpeedSourceComment", f"{FRAMING_PACKAGE}::hmiSpeedInScope"),
                       ("sceneOutputComment", f"{FRAMING_PACKAGE}::gapHmiSceneOutput"),

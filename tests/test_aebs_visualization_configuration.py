@@ -54,7 +54,7 @@ def test_reference_configuration_untouched_by_visualization() -> None:
 
 def test_configuration_reuses_projection_without_regeneration() -> None:
     config = _read(CONFIG_SYSML)
-    assert "part reusedProductProjection : SourceContributionRecord" in config
+    assert "item reusedProductProjection : SourceContributionRecord" in config
     assert "was not" in config and "regenerated" in config
     yaml_data = yaml.safe_load(_read(PILOT))
     assert yaml_data["configuration_decision"]["no_duplicate_bof"] is True

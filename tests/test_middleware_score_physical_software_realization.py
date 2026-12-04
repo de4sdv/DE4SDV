@@ -70,14 +70,14 @@ def _flat(text: str) -> str:
 
 def _part_doc(text: str, short_name: str) -> str:
     """The flattened doc of the one part with ``short_name``."""
-    matches = list(re.finditer(rf"\bpart <'{re.escape(short_name)}'> \w+ : \w+ \{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
+    matches = list(re.finditer(rf"\b(?:part|item) <'{re.escape(short_name)}'> \w+ : \w+ \{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
     assert len(matches) == 1, f"expected one part <'{short_name}'> with a doc, found {len(matches)}"
     return _flat(matches[0][1])
 
 
 def _named_part_doc(text: str, name: str) -> str:
     """The flattened doc of the one part usage ``name`` without a short name."""
-    matches = list(re.finditer(rf"\bpart {re.escape(name)} : \w+ \{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
+    matches = list(re.finditer(rf"\b(?:part|item) {re.escape(name)}(?:\s*:\s*\w+)?\s*\{{\s*doc /\*(.*?)\*/", text, re.DOTALL))
     assert len(matches) == 1, f"expected one part {name} with a doc, found {len(matches)}"
     return _flat(matches[0][1])
 
@@ -92,7 +92,7 @@ def _comment(text: str, name: str) -> tuple[list[str], str]:
 
 def _adapter_doc(text: str) -> str:
     """The flattened doc of the adapter reference of the physical realization."""
-    matches = list(re.finditer(r"\bref part adapter : [\w, ]+ \{\s*doc /\*(.*?)\*/", text, re.DOTALL))
+    matches = list(re.finditer(r"\bref\s+(?:#PhysicalSoftwareRealization\s+)?part adapter : [\w, ]+ \{\s*doc /\*(.*?)\*/", text, re.DOTALL))
     assert len(matches) == 1, f"expected one ref part adapter with a doc, found {len(matches)}"
     return _flat(matches[0][1])
 
@@ -213,8 +213,8 @@ def test_the_relay_discard_rule_traces_its_requirements_bound_and_residual() -> 
         "asmHostAndGuestClocksAgree",
         "gapPhaseStartDiscardBand",
     ]
-    assert re.search(r"\bpart <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption \{", text)
-    assert re.search(r"\bpart <'GAP-MW-045'> gapPhaseStartDiscardBand : IncrementGap \{", text)
+    assert re.search(r"\bitem <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption \{", text)
+    assert re.search(r"\bitem <'GAP-MW-045'> gapPhaseStartDiscardBand : IncrementGap \{", text)
     (margin,) = _numbers(r"not earlier than the phase start less (\d+) ms, the bound of ASM-MW-030", rule)
     assert _numbers(r"The margin is fixed at (\d+) ms\. No option sets it, and the relay stops at start on any "
                     r"margin option", rule) == [margin]
@@ -435,7 +435,7 @@ def test_the_relay_subscribes_through_the_gateway_and_removes_the_broker_wrapper
     assert rest != bullet, "the bullet keeps its rule against a re-creation"
     assert not re.search(r"re-?creat|creates? (the client|it) again", rest, re.IGNORECASE), rest
     # The relay's input carries the wrapped topic; its behavior unwraps it (technical review R11).
-    relay = _braced(PHYSICAL.read_text(encoding="utf-8"), r"\bpart iviFrameRelay : PhysicalAllocationElement \{")
+    relay = _braced(PHYSICAL.read_text(encoding="utf-8"), r"\bpart iviFrameRelay \{")
     assert re.search(r"\bport frameTopicIn : DataTunnelPort \{", relay)
     assert re.search(r"\bport aebsSignalFrameOut : AEBSSignalFrameOut \{", relay)
 
@@ -476,7 +476,7 @@ def test_the_adapter_abort_conditions_name_the_ros2_environment_and_the_paramete
         assert statement in conditions, statement
     for overclaim in ("and so keeps DDS off the guest network", "DDS on the loopback interface limits the senders"):
         assert overclaim not in conditions, overclaim
-    assert re.search(r"\bpart <'ASM-MW-031'> asmOneROS2EnvironmentOnHost : IncrementAssumption \{", text)
+    assert re.search(r"\bitem <'ASM-MW-031'> asmOneROS2EnvironmentOnHost : IncrementAssumption \{", text)
 
 
 def test_asm_mw_031_names_one_distribution_and_depends_on_the_three_context_processes() -> None:
@@ -570,7 +570,7 @@ def test_the_host_isolation_is_an_obligation_with_an_open_gap() -> None:
                           "of the host and off port 4721 of the frame assembler is not authored."), gap[:200]
     assert ("The loopback binding of the ROS 2 environment does not close this gap: CycloneDDS 0.10.5 binds its "
             "receive sockets to INADDR_ANY (ddsi_udp.c:453-456, 479-480).") in gap, gap
-    assert re.search(r"\bpart <'GAP-MW-046'> gapHostPortIsolationNotAuthored : IncrementGap \{", text)
+    assert re.search(r"\bitem <'GAP-MW-046'> gapHostPortIsolationNotAuthored : IncrementGap \{", text)
     assert re.findall(r"\bdependency (\w+)\s+from gapHostPortIsolationNotAuthored to ([\w:]+);", text) == [
         ("hostPortIsolationGapOnLinuxHost", "scoreTwoDomainPhysicalSystem::linuxHost")]
     (action,) = re.findall(r'attribute :>> nextAction = "phase 10, in this order: ([^"]*)";', text)
@@ -664,7 +664,7 @@ def test_the_layer_refers_to_the_aaos_sdv_elements_and_owns_the_relay() -> None:
     layer = " ".join(_code(_braced(PHYSICAL.read_text(encoding="utf-8"),
                                    r"\bpart def SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{")).split())
     for declaration in ("ref part sdvCore : SDVCoreBoundary {", "ref part sdvGateway : SDVGatewayOnIVIBoundary {",
-                        "part iviFrameRelay : PhysicalAllocationElement {"):
+                        "part iviFrameRelay {"):
         assert declaration in layer, declaration
     assert not re.search(r"(?<!ref )\bpart (?:sdvCore|sdvGateway)\b", layer), "the AAOS SDV elements are references"
     assert len(re.findall(r"\bconnect\b", layer)) == 7, "a further connection in the layer"
@@ -766,7 +766,7 @@ def test_gap_mw_038_carries_the_corrected_premise() -> None:
 
 def test_gap_mw_047_records_the_version_skew_and_the_fallback() -> None:
     text = PHYSICAL.read_text(encoding="utf-8")
-    assert re.search(r"\bpart <'GAP-MW-047'> gapReferenceStackVsomeipSkewUntested : IncrementGap \{", text)
+    assert re.search(r"\bitem <'GAP-MW-047'> gapReferenceStackVsomeipSkewUntested : IncrementGap \{", text)
     holders = [path.name for path in SCORE_SLICES if "<'GAP-MW-047'>" in path.read_text(encoding="utf-8")]
     assert holders == [PHYSICAL.name], holders
     gap = _part_doc(text, "GAP-MW-047")
@@ -782,7 +782,7 @@ def test_gap_mw_047_records_the_version_skew_and_the_fallback() -> None:
 
 def test_asm_mw_032_assumes_order_and_bytes_on_the_aaos_sdv_hops() -> None:
     text = PHYSICAL.read_text(encoding="utf-8")
-    assert re.search(r"\bpart <'ASM-MW-032'> asmAAOSSDVPathKeepsOrderAndBytes : IncrementAssumption \{", text)
+    assert re.search(r"\bitem <'ASM-MW-032'> asmAAOSSDVPathKeepsOrderAndBytes : IncrementAssumption \{", text)
     assumption = _part_doc(text, "ASM-MW-032")
     assert "REQ-MW-014 and REQ-MW-015 rely on this on the AAOS SDV hops." in assumption
     assert "check this assumption end to end" in assumption
@@ -799,7 +799,7 @@ def test_asm_mw_032_assumes_order_and_bytes_on_the_aaos_sdv_hops() -> None:
 def test_gap_mw_048_records_that_nothing_restarts_the_broker_and_its_stack() -> None:
     """The broker and the stack are oneshot; the bench recovery is an owner decision, the ways out are later ones."""
     text = PHYSICAL.read_text(encoding="utf-8")
-    assert re.search(r"\bpart <'GAP-MW-048'> gapSOMEIPBrokerAndStackNotRestarted : IncrementGap \{", text)
+    assert re.search(r"\bitem <'GAP-MW-048'> gapSOMEIPBrokerAndStackNotRestarted : IncrementGap \{", text)
     holders = [path.name for path in SCORE_SLICES if "<'GAP-MW-048'>" in path.read_text(encoding="utf-8")]
     assert holders == [PHYSICAL.name], holders
     gap = _part_doc(text, "GAP-MW-048")

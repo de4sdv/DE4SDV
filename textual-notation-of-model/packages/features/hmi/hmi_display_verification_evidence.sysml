@@ -56,7 +56,8 @@
  * evidence, acceptance, safety, compliance or certification claim.
  */
 package DE4SDV_HmiDisplayVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_HmiDisplayNeedsRequirements::*;
   private import DE4SDV_HmiDisplayFraming::asmHmiDrivingBenchReuse;
   private import DE4SDV_HmiDisplayFraming::asmHmiRendererWithoutGraphicsCard;
@@ -212,7 +213,7 @@ package DE4SDV_HmiDisplayVerificationEvidence {
 
   part hmiDisplayVerificationBench : HmiDisplayVerificationBench;
 
-  part <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap {
+  item <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap {
     doc /*
      * Open: the System 2 test environment is not shown to run the cases. It
      * continues the readiness questions that phase 8 leaves open until the
@@ -832,13 +833,13 @@ package DE4SDV_HmiDisplayVerificationEvidence {
   dependency hmiEnvironmentGapContinuesBenchSpeedFeed
     from gapHmiVerificationEnvironmentOpen to gapHmiBenchSpeedFeed;
 
-  requirement def HmiDisplayClaim :> AssuranceClaim;
+  item def HmiDisplayClaim :> AssuranceClaim;
 
-  requirement def HmiDisplayArgument :> AssuranceArgument;
+  item def HmiDisplayArgument :> AssuranceArgument;
 
-  requirement def HmiDisplayCounterClaim :> AssuranceCounterClaim;
+  item def HmiDisplayCounterClaim :> AssuranceCounterClaim;
 
-  requirement hmiDisplayInputsClaim : HmiDisplayClaim {
+  item hmiDisplayInputsClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated
      * configuration, in the runs of SC-HMI-001 to SC-HMI-007 that the criterion
@@ -848,18 +849,16 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * level, and no lane, path or object that no scene of the run gives. A
      * claim to be proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the
        * simulator's own record of the scene and an estimate of the display's
        * own as a source of the scene, and how well the candidate perceives.
        */
-    }
   }
 
-  requirement hmiContentVarianceClaim : HmiDisplayClaim {
+  item hmiContentVarianceClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiContentVarianceConcern. For HMI-CONFIG-001, the scene that the
      * HMI display shows in the runs that the criterion of REQ-HMI-001 names is
@@ -868,19 +867,17 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * candidate gives no scene, that source is the context stand-in of phase 8
      * (gapHmiSceneOutput). A claim to be proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the scenes
        * of the other driving applications of the product line, and which
        * content becomes common to the member products, which is for the
        * lifecycle decision.
        */
-    }
   }
 
-  requirement hmiWarningSequenceClaim : HmiDisplayClaim {
+  item hmiWarningSequenceClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiWarningSequenceConcern. For HMI-CONFIG-001 in the simulated
      * configuration, in the runs that the criteria of REQ-HMI-004 and
@@ -892,18 +889,16 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * wall-clock time after each start of a request reaches the HMI display. A
      * claim to be proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the time
        * that the driver-assistance increment takes to its warning request, and
        * whether a driver perceives the warning.
        */
-    }
   }
 
-  requirement hmiContentCurrencyClaim : HmiDisplayClaim {
+  item hmiContentCurrencyClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiContentCurrencyConcern. For HMI-CONFIG-001 in the simulated
      * configuration, in the runs of SC-HMI-001 to SC-HMI-007 that the criteria
@@ -914,17 +909,15 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * time, each within 0.1 s of wall-clock time of the change. A claim to be
      * proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes the visual
        * design of an outdated element (hmiHumanFactorsOutOfScope).
        */
-    }
   }
 
-  requirement hmiAndroidOutageClaim : HmiDisplayClaim {
+  item hmiAndroidOutageClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiAndroidOutageConcern. For HMI-CONFIG-001 in the simulated
      * configuration, throughout the outage in the IVI VM of each run of
@@ -933,17 +926,15 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * criteria of REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 ask of
      * them. A claim to be proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes any safety
        * argument.
        */
-    }
   }
 
-  requirement hmiRendererAllocationClaim : HmiDisplayClaim {
+  item hmiRendererAllocationClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiRendererAllocationConcern. The realization that phase 8
      * records, at the model revision that the record of the inspection names,
@@ -953,17 +944,15 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * or the collision warning, as the criterion of REQ-HMI-009 asks. A claim
      * to be proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the record of the inspection that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes a run, and
        * any safety approval of an element that the renderer draws.
        */
-    }
   }
 
-  requirement hmiRendererPathClaim : HmiDisplayClaim {
+  item hmiRendererPathClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiRendererPathConcern. The realization that phase 8 records, at
      * the model revision that the record of the inspection names, places for
@@ -972,18 +961,16 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * display, as the criterion of REQ-HMI-009 asks. A claim to be proven: no
      * case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the record of the inspection that its argument
        * cites, bound to HMI-CONFIG-001 and its receipt; it excludes an
        * observation of the renderer's path on the bench
        * (gapHmiRendererIntegration).
        */
-    }
   }
 
-  requirement hmiDisplayVerdictClaim : HmiDisplayClaim {
+  item hmiDisplayVerdictClaim : HmiDisplayClaim {
     doc /*
      * Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated
      * configuration, the HMI display meets the success criteria of REQ-HMI-001
@@ -997,128 +984,126 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * (gapHmiSceneOutput). A fail stays a recorded result. A claim to be
      * proven: no case has started.
      */
-    subject claimSubject : HmiDisplayVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
+    comment /*
        * The claim requires the retained records of the runs and the record of
        * the inspection that its argument cites, bound to HMI-CONFIG-001 and its
        * receipt; it excludes a recording of a display that looks right, the
        * vehicle and the road that the simulation stands in for, and the results
        * of the bench of the driver-assistance increment.
        */
-    }
   }
 
-  requirement hmiDisplayInputsArgument : HmiDisplayArgument {
+  item hmiDisplayInputsArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-HMI-001 verifies,
      * from the retained record of its runs; the argument holds once every cited
      * case has a pass verdict and fails with any fail; an inconclusive or error
      * verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiContentVarianceArgument : HmiDisplayArgument {
+  item hmiContentVarianceArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-HMI-001 verifies,
      * from the retained record of its runs; the argument holds once every cited
      * case has a pass verdict and fails with any fail; an inconclusive or error
      * verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiWarningSequenceArgument : HmiDisplayArgument {
+  item hmiWarningSequenceArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-HMI-004 and
      * VC-HMI-005 verify, each from the retained records of its runs; the
      * argument holds once every cited case has a pass verdict and fails with
      * any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiContentCurrencyArgument : HmiDisplayArgument {
+  item hmiContentCurrencyArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-HMI-006 and
      * VC-HMI-007 verify, each from the retained records of its runs; the
      * argument holds once every cited case has a pass verdict and fails with
      * any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiAndroidOutageArgument : HmiDisplayArgument {
+  item hmiAndroidOutageArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-HMI-008 verifies,
      * from the retained record of its runs; the argument holds once every cited
      * case has a pass verdict and fails with any fail; an inconclusive or error
      * verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiRendererAllocationArgument : HmiDisplayArgument {
+  item hmiRendererAllocationArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-HMI-009 verifies,
      * from the retained record of its inspection; the argument holds once every
      * cited case has a pass verdict and fails with any fail; an inconclusive or
      * error verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiRendererPathArgument : HmiDisplayArgument {
+  item hmiRendererPathArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirement that VC-HMI-009 verifies,
      * from the retained record of its inspection; the argument holds once every
      * cited case has a pass verdict and fails with any fail; an inconclusive or
      * error verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiDisplayVerdictArgument : HmiDisplayArgument {
+  item hmiDisplayVerdictArgument : HmiDisplayArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-HMI-001 to
      * VC-HMI-010 verify, each from the retained records of its runs or of its
      * inspection; the argument holds once every cited case has a pass verdict
      * and fails with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimRecordingIsNoVerdict : HmiDisplayCounterClaim {
+  item hmiCounterClaimRecordingIsNoVerdict : HmiDisplayCounterClaim {
     doc /*
      * A recording of a display that looks right is no verdict: a verdict holds
      * what the display shows against what the candidate gives and when, from
      * the retained records of its runs (hmiDisplayQuestion).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimSimulatedConfigurationOnly : HmiDisplayCounterClaim {
+  item hmiCounterClaimSimulatedConfigurationOnly : HmiDisplayCounterClaim {
     doc /*
      * The simulated road, vehicle and targets, and the vehicle speed that the
      * simulator gives, stand in for the road, the vehicle and its speed signal;
      * a verdict holds for that simulated configuration only
      * (asmHmiSimulationStandsIn).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimDrivingBenchResultsNoEvidence : HmiDisplayCounterClaim {
+  item hmiCounterClaimDrivingBenchResultsNoEvidence : HmiDisplayCounterClaim {
     doc /*
      * The bench of the driver-assistance increment, its candidate build and its
      * path into the AAOS SDV are reuse candidates; their results for that
      * increment are no evidence for this one, and each case reads only the
      * records of its own runs (asmHmiDrivingBenchReuse).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimSceneFromAStandIn : HmiDisplayCounterClaim {
+  item hmiCounterClaimSceneFromAStandIn : HmiDisplayCounterClaim {
     doc /*
      * The candidate gives no scene at its boundary, so the scene that the cases
      * read is the one that a context stand-in publishes
@@ -1126,61 +1111,61 @@ package DE4SDV_HmiDisplayVerificationEvidence {
      * for the scenes of that stand-in, not for an output of the candidate
      * (gapHmiSceneOutput).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimPerceptionNotJudged : HmiDisplayCounterClaim {
+  item hmiCounterClaimPerceptionNotJudged : HmiDisplayCounterClaim {
     doc /*
      * The display shows what the candidate gives, right or wrong; no case
      * judges how well the candidate perceives, and a pass says nothing of how
      * far its positions and its distances are from the simulator's
      * (hmiPerceptionQualityOutOfScope).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimNoComplianceOrApproval : HmiDisplayCounterClaim {
+  item hmiCounterClaimNoComplianceOrApproval : HmiDisplayCounterClaim {
     doc /*
      * No on-road, production-readiness, safety-approval, compliance,
      * type-approval or certification claim, for the display or for the
      * renderer's monitor (hmiOnRoadOperationOutOfScope).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimNoMemberProduct : HmiDisplayCounterClaim {
+  item hmiCounterClaimNoMemberProduct : HmiDisplayCounterClaim {
     doc /*
      * HMI-CONFIG-001 is no member product; a case with a pass verdict makes
      * none and changes no scope decision, and what the display shows in each
      * member stays open (gapHmiDisplayInProductLine).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimNoUpstreamEndorsement : HmiDisplayCounterClaim {
+  item hmiCounterClaimNoUpstreamEndorsement : HmiDisplayCounterClaim {
     doc /*
      * No upstream contact, endorsement or rights clearance is asserted: the
      * changes to the projects of the renderer and of the candidate stay gaps,
      * and a result about a project is shown to its maintainers before it is
      * published (gapHmiUpstreamContact).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimDrawingToleranceUnset : HmiDisplayCounterClaim {
+  item hmiCounterClaimDrawingToleranceUnset : HmiDisplayCounterClaim {
     doc /*
      * The tolerance of a drawn position is not set, so VC-HMI-001 gives no pass
      * while the gap is open, whatever its frames show (GAP-HMI-003).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
-  requirement hmiCounterClaimEnvironmentOpenNoVerdict : HmiDisplayCounterClaim {
+  item hmiCounterClaimEnvironmentOpenNoVerdict : HmiDisplayCounterClaim {
     doc /*
      * No case has started and no evidence record exists; the test environment
      * is open; every claim of this slice is a claim to be proven (GAP-HMI-005).
      */
-    subject bench : HmiDisplayVerificationBench;
+    ref part :>> claimSubject : HmiDisplayVerificationBench;
   }
 
   dependency claimSupportedByHmiDisplayInputsArgument

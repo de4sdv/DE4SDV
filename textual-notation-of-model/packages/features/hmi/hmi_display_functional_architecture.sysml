@@ -43,7 +43,6 @@
 
 package DE4SDV_HmiDisplayFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_HmiDisplayFraming::hmiDisplayInputsConcern;
   private import DE4SDV_HmiDisplayFraming::hmiWarningSequenceConcern;
   private import DE4SDV_HmiDisplayFraming::hmiContentCurrencyConcern;
@@ -145,7 +144,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
 
   /* Functions */
 
-  action def RecordDisplayIdentity :> AllocatableFunction {
+  action def RecordDisplayIdentity {
     doc /*
      * Records the display identity of the HMI display before its first frame
      * on the display in each run, so that each verdict binds the display that
@@ -154,7 +153,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
     out identityRecord : DisplayIdentityRecord;
   }
 
-  action def DrawScene :> AllocatableFunction {
+  action def DrawScene {
     doc /*
      * Draws each scene that reaches the HMI display, or a newer one, as the
      * driver-assistance system gives it, with the object that the system acts
@@ -167,7 +166,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
     out drawnScene : DrawnScene;
   }
 
-  action def JudgeCurrency :> AllocatableFunction {
+  action def JudgeCurrency {
     doc /*
      * Judges, by the term current, whether each element, the scene as drawn
      * and the vehicle speed, and the warning request is current or outdated.
@@ -184,7 +183,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
     out contentCurrency : ContentCurrency;
   }
 
-  action def ShowContent :> AllocatableFunction {
+  action def ShowContent {
     doc /*
      * Shows on the HMI display, within the presentation time, the drawn scene
      * and the vehicle speed to the whole km/h. It shows each element as
@@ -200,7 +199,7 @@ package DE4SDV_HmiDisplayFunctionalArchitecture {
     out shownContent : HmiDisplayContent;
   }
 
-  action def GiveCollisionWarning :> AllocatableFunction {
+  action def GiveCollisionWarning {
     doc /*
      * Gives the collision warning on the HMI display and as a sound while, and
      * only while, the warning request asks for it. Each mode starts within 0.1

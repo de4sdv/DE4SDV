@@ -16,12 +16,19 @@ DE4SDV method packages reuse external method patterns selectively. They are not
 full implementations of upstream methods; each package should state the source
 pattern it adapts and the DE4SDV-specific tailoring.
 
-- [`packages/methods/de4sdv/de4sdv_method_context.sysml`](packages/methods/de4sdv/de4sdv_method_context.sysml)
-  adapts the SYSMOD/SysML v2 problem-statement pattern for DE4SDV. It defines a
-  small `DE4SDV_MethodContext` package with `ProblemStatement` and
-  `SystemContext` concepts used to anchor increments before needs and
-  requirements. It deliberately avoids a generic `ProjectContext` abstraction.
-  It is not a vendored upstream `SYSMOD.sysml` implementation.
+- [`packages/methods/de4sdv/de4sdv_increment_governance.sysml`](packages/methods/de4sdv/de4sdv_increment_governance.sysml)
+  defines the `DE4SDV_IncrementGovernance` package for bounded increment
+  episodes (`EngineeringIncrement`), framing/scope/gap/decision/ADR items,
+  `SystemLayer` framing tags, and `DE4SDVEvidenceBaseline`.
+- [`packages/methods/de4sdv/de4sdv_requirements_kernel.sysml`](packages/methods/de4sdv/de4sdv_requirements_kernel.sysml)
+  defines the `DE4SDV_RequirementsKernel` package for `ProblemStatement`,
+  `StakeholderNeedCandidate`, `RequirementCandidate`, `EvidenceContract`, and
+  `RegulatoryConstraintCandidate`. It adapts upstream seams without vendoring
+  upstream libraries.
+- [`packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml`](packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml)
+  defines the `DE4SDV_AssuranceVocabulary` package for `AssuranceClaim`,
+  `AssuranceArgument`, and `AssuranceCounterClaim` items outside the
+  requirement lineage.
 - [`packages/methods/de4sdv/de4sdv_stakeholders.sysml`](packages/methods/de4sdv/de4sdv_stakeholders.sysml)
   defines reusable DE4SDV stakeholder role definitions and lightweight
   risk/effort/category metadata for native SysML v2 `stakeholder` parameters.
@@ -32,9 +39,10 @@ pattern it adapts and the DE4SDV-specific tailoring.
   packages should import these rather than redefining product-line/common-
   capability vocabulary locally or inventing generic variation-point part definitions.
 - [`packages/methods/de4sdv/de4sdv_operational_context.sysml`](packages/methods/de4sdv/de4sdv_operational_context.sysml)
-  defines reusable operational context entities such as `SubjectVehicle`,
-  `Driver`, `RoadEnvironment`, `VehicleTarget`, and `DE4SDVEvidenceBaseline`
-  for feature operational-context slices.
+  defines `SystemContext`, operational actor roles (`SubjectVehicle`, `Driver`,
+  `RoadEnvironment`, `OperationalTarget`, `VehicleTarget`), `Scenario`
+  occurrences, and ODD specification items for feature operational-context
+  slices.
 - [`packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml`](packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml)
   defines the DE4SDV method-governance viewpoint kernel as the top-level
   `DE4SDV_MethodViewpoints` package. It contains DE4SDV-specific viewpoints

@@ -100,7 +100,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part driverAssistanceCharter : IncrementCharter")
+    charter = braced_body(framing, "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1))
 
@@ -124,8 +124,8 @@ def test_score_path_and_aaos_sdv_are_context_outside_the_candidate():
     assert "private import DE4SDV_MiddlewareSCOREOperationalContext::AAOSSDVGuestExecutionDomain;" in code
     assert not re.search(r"\bpart\s+def\s+AAOSSDVGuestExecutionDomain\b", code), "reuse the guest, never redeclare it"
     for definition in ("SCORECommandAndWarningPath", "DriverWarningPresentation"):
-        assert re.search(rf"\bpart\s+def\s+{definition}\s*:>\s*OperationalEntity\b", code), \
-            f"{definition} specializes the kernel's operational entity"
+        assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), \
+            f"{definition} is declared as a context part definition"
 
 
 def test_context_and_story_hold_system_one_roles_only():
@@ -266,7 +266,7 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, supplier in expected:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
 
 
 def test_the_guide_places_each_scenario_in_the_declared_conditions():

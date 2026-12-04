@@ -34,7 +34,7 @@
  */
 package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_ClosedLoopDrivingOperationalContext::VehicleMotionCommand;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::ClosedLoopDrivingFunctionalBoundary;
   private import DE4SDV_ClosedLoopDrivingFunctionalArchitecture::ClosedLoopDrivingFunctionalFlow;
@@ -106,7 +106,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   /* ──────────────── The six logical elements of the driving system ──────────────── */
 
-  part def InputConditioner :> LogicalAllocationElement {
+  part def InputConditioner {
     doc /*
      * Carries the assembly of the checkpoint inputs: it takes the camera
      * images, the ego motion and the route at the boundary of the driving
@@ -121,7 +121,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     port inputConditionOut : InputConditionOutbound;
   }
 
-  part def TrajectoryPlanner :> LogicalAllocationElement {
+  part def TrajectoryPlanner {
     doc /*
      * Carries the identification of the run and the planning of the
      * trajectory: it holds the pinned checkpoint, refuses to plan when the
@@ -134,7 +134,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     port planOut : DrivingPlanOutbound;
   }
 
-  part def LoopSupervisor :> LogicalAllocationElement {
+  part def LoopSupervisor {
     doc /*
      * Carries the supervision of the loop: it detects degraded inputs and
      * plans, sets the mode, priming, driving or stopped with its cause, and
@@ -147,7 +147,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     port modeOut : DrivingModeOutbound;
   }
 
-  part def VehicleCommander :> LogicalAllocationElement {
+  part def VehicleCommander {
     doc /*
      * Carries the commanding of the vehicle: it computes the steering and
      * acceleration commands from the newest valid plan, the mode and the
@@ -162,7 +162,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     port commandOut : MotionCommandOutbound;
   }
 
-  part def ActuationGateway :> LogicalAllocationElement {
+  part def ActuationGateway {
     doc /*
      * Carries the application of the commands at the actuation: it gives
      * each command to the actuation of the vehicle at the boundary of the
@@ -178,7 +178,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
     port actuationStateOut : ActuationStateOutbound;
   }
 
-  part def OperationalStatePublisher :> LogicalAllocationElement {
+  part def OperationalStatePublisher {
     doc /*
      * Carries the publication of the operational state: each plan, the motion
      * of each step, the health and the stop with its cause, whether the loop
@@ -196,7 +196,7 @@ package DE4SDV_ClosedLoopDrivingLogicalArchitecture {
 
   /* ──────────────── The driving system one level inside its boundary ──────────────── */
 
-  part def ClosedLoopDrivingLogicalSystem :> ClosedLoopDrivingFunctionalBoundary {
+  #LogicalArchitecture part def ClosedLoopDrivingLogicalSystem :> ClosedLoopDrivingFunctionalBoundary {
     doc /*
      * The driving system of phase 2, one level inside the functional boundary
      * of phase 6: the same system, now with its six logical elements and the

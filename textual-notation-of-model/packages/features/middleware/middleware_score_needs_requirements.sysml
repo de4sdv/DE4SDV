@@ -30,7 +30,8 @@
  */
 
 package DE4SDV_MiddlewareSCORENeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -75,7 +76,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     attribute :>> rationale = "S-CORE states what the applications using its SW-platform must assume; an integration outside those assumptions is not the S-CORE integration the increment evaluates. The assumptions addressed to the system integrator, such as the operating system, are recorded in GAP-MW-034.";
   }
 
-  part <'SC-MW-006'> referenceVehicleSpeedValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-MW-006'> referenceVehicleSpeedValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-MW-001, a planned stakeholder review. While the member
          * runs the speed-path scenario (SC-MW-001) and the provider-loss
          * scenario (SC-MW-003), can software developers, system architects
@@ -95,7 +96,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     from referenceVehicleSpeedValidationPlan
     to DE4SDV_MiddlewareSCOREOperationalContext::degradeOnSpeedProviderLoss;
 
-  part <'SC-MW-007'> aebsSignalPathToHMIValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-MW-007'> aebsSignalPathToHMIValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-MW-002, a planned stakeholder review. While the member
          * runs the AEBS-event scenario (SC-MW-002) and the HMI-guest loss
          * scenario (SC-MW-004), can system architects, safety experts and
@@ -113,7 +114,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     from aebsSignalPathToHMIValidationPlan
     to DE4SDV_MiddlewareSCOREOperationalContext::tolerateUnavailableOrStaleHMIGuest;
 
-  part <'SC-MW-008'> emergencyPathValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-MW-008'> emergencyPathValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-MW-003, a planned stakeholder review. In the AEBS-event
          * scenario (SC-MW-002), can safety experts and system architects
          * confirm that the AEB node takes its velocity from a source that
@@ -129,7 +130,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     from emergencyPathValidationPlan
     to DE4SDV_MiddlewareSCOREOperationalContext::showAEBSEventOnHMI;
 
-  part <'SC-MW-009'> scoreAssumptionsOfUseValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-MW-009'> scoreAssumptionsOfUseValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-MW-004, a planned stakeholder review. With the S-CORE
          * services started and the adapter bound on the Linux host
          * (SC-MW-005), can software developers, system architects and
@@ -293,7 +294,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
   connection reqTerminateAdapterOnExceptionDerivedFromWithinSCOREAssumptionsOfUse : DerivesFromNeed
     connect needWithinSCOREAssumptionsOfUse to reqTerminateAdapterOnException;
 
-  part <'GAP-MW-033'> gapSCORESpeedTopicOwnershipOpen : IncrementGap {
+  item <'GAP-MW-033'> gapSCORESpeedTopicOwnershipOpen : IncrementGap {
     doc /*
      * By owner decision (2026-10-18) the velocity input of the Autoware AEB
      * node keeps a speed source that does not pass through the middleware
@@ -329,7 +330,7 @@ package DE4SDV_MiddlewareSCORENeedsRequirements {
     from gapSCORESpeedTopicOwnershipOpen
     to DE4SDV_AEBSPhysicalSoftwareRealization::AutowareAutonomousEmergencyBrakingNode::velocityIn;
 
-  part <'GAP-MW-034'> gapSCOREAssumptionsOfUseOpen : IncrementGap {
+  item <'GAP-MW-034'> gapSCOREAssumptionsOfUseOpen : IncrementGap {
     doc /*
      * What the requirements of this increment leave open: the Eclipse S-CORE
      * assumptions of use (doc__platform_assumptions, version 1,

@@ -137,8 +137,8 @@ def test_without_its_operational_context_the_cut_asks_for_one_first(tmp_path: Pa
     assert (step["stage"], step["gate"], step["kind"]) == (
         "phase2_operationalContext", "incrementHasOperationalContext", "violation")
     assert [subject["reason_codes"] for subject in step["subjects"]] == [[me.POPULATION_POLICY_VIOLATION]]
-    assert step["authoring"]["declarations"] == ["part <operationalContextName> : DE4SDV_MethodContext::SystemContext;"]
-    assert step["authoring"]["imports"] == ["private import DE4SDV_MethodContext::*;"]
+    assert step["authoring"]["declarations"] == ["part <operationalContextName> : DE4SDV_OperationalContext::SystemContext;"]
+    assert step["authoring"]["imports"] == ["private import DE4SDV_OperationalContext::*;"]
     blocking = {gap["gate"] for gap in evaluation.gaps()["blocking"]}
     assert {"incrementHasOperationalContext", "operationalContextHoldsSystemOfInterest",
             "storyBindsSubjectToSystemOfInterest", "storyBindsActorsToContextParts"} <= blocking
@@ -205,7 +205,7 @@ def test_the_frozen_cut_reads_the_story_bindings_of_both_increments_in_their_gen
     scope = _package_scope(view, SCORE_CONTEXT)
     (context,) = [e for e in scope.scope_elements if view.label(e) == f"{SCORE_CONTEXT}::scoreTwoDomainOperationalContext"]
     declared, systems = context_system_of_interest(view, context)
-    assert view.label(declared) == "DE4SDV_MethodContext::SystemContext::systemOfInterest"
+    assert view.label(declared) == "DE4SDV_OperationalContext::SystemContext::systemOfInterest"
     assert [view.label(s) for s in systems] == [f"{SCORE_CONTEXT}::scoreTwoDomainOperationalContext::integrationLayer"]
     use_cases = increment_use_cases(view, scope)
     assert len(use_cases) == 6
@@ -219,20 +219,20 @@ def test_the_frozen_cut_reads_the_story_bindings_of_both_increments_in_their_gen
     (aebs_context,) = [e for e in aebs.scope_elements
                        if view.label(e) == f"{AEBS_CONTEXT}::aebsVisualizationOperationalContext"]
     declared, aebs_systems = context_system_of_interest(view, aebs_context)
-    assert view.label(declared) == "DE4SDV_MethodContext::SystemContext::systemOfInterest"
+    assert view.label(declared) == "DE4SDV_OperationalContext::SystemContext::systemOfInterest"
     aebs_label = f"{AEBS_CONTEXT}::aebsVisualizationOperationalContext"
     assert [view.label(s) for s in aebs_systems] == [f"{aebs_label}::visualizationTestSystem"]
     (story,) = increment_use_cases(view, aebs)
     (subject,) = use_case_parameters(view, story, "SubjectMembership")
     assert (view.index.name_of(subject), bound_targets(view, subject)) == ("visualizationTestSystem", (aebs_systems, []))
     # The story's own actors redefine those of its definition by the language rule (an implied
-    # Redefinition in the export): the use case has three actors, not six. Since its story-actor revision
-    # the instrumented member is an actor; the driver and the vehicle target are parts of the context only.
+    # Redefinition in the export): the use case has two actors (instrumentedMember and reviewer);
+    # evidenceBaseline is a referential item usage bound to the evidence baseline, and the driver
+    # and vehicle target are parts of the context only.
     actors = use_case_parameters(view, story, "ActorMembership")
     assert {view.label(a): [view.label(t) for t in bound_targets(view, a)[0]] for a in actors} == {
         f"{AEBS_CONTEXT}::aebsVisualizationStory::instrumentedMember": [f"{aebs_label}::instrumentedMember"],
-        f"{AEBS_CONTEXT}::aebsVisualizationStory::reviewer": [f"{aebs_label}::displayReviewer"],
-        f"{AEBS_CONTEXT}::aebsVisualizationStory::evidenceBaseline": [f"{aebs_label}::visualizationEvidenceBaseline"]}
+        f"{AEBS_CONTEXT}::aebsVisualizationStory::reviewer": [f"{aebs_label}::displayReviewer"]}
     # Each actor is bound to a part that the context owns, around its system of interest.
     for actor in actors:
         (target,) = bound_targets(view, actor)[0]
@@ -296,12 +296,12 @@ def test_the_frozen_cut_traces_its_allocation_chain_through_chained_ends_and_def
     assert {gate: (len(found), sum(v == me.VERDICT_PASS for v in found.values()))
             for gate, found in results.items() if gate in (
                 "incrementHasFunction", "functionAllocatedToLogicalElement", "logicalElementAllocatedToPhysicalElement",
-                "physicalElementCarriesLogicalElement", "functionCarriesRequirement",
+                "physicalPartEarnsItsPlace", "functionCarriesRequirement",
                 "logicalElementCarriesFunction", "requirementCarriedByArchitecture")} == {
         "incrementHasFunction": (8, 8),
         "functionAllocatedToLogicalElement": (8, 8),
         "logicalElementAllocatedToPhysicalElement": (9, 9),
-        "physicalElementCarriesLogicalElement": (8, 8),
+        "physicalPartEarnsItsPlace": (10, 10),
         "functionCarriesRequirement": (8, 6),
         "logicalElementCarriesFunction": (9, 6),
         "requirementCarriedByArchitecture": (20, 10),
@@ -326,9 +326,13 @@ def test_the_frozen_cut_has_crossings_without_a_signal_mapping(tmp_path: Path) -
     _snapshot, evaluation = _evaluated(tmp_path)
     crossings = {evaluation.view.index.name_of(r.subject_id): r.verdict for r in evaluation.canonical.results
                  if r.unit_id == "crossingHasSignalMapping" and r.subject_id}
-    assert crossings == {name: me.VERDICT_FAIL for name in (
-        "evidenceRecorder", "dataTunnel", "displayApp", "gatewayIngress", "sourceAdapter", "transport",
-        "coordinator", "pinnedAeb")}
+    assert crossings == {
+        **{name: me.VERDICT_FAIL for name in (
+            "evidenceRecorder", "dataTunnel", "displayApp", "gatewayIngress", "sourceAdapter", "transport",
+            "coordinator", "pinnedAeb")},
+        "instrument": me.VERDICT_NOT_APPLICABLE,
+        "iviGuest": me.VERDICT_NOT_APPLICABLE,
+    }
     mappings = next(u for u in evaluation.canonical.units if u.unit_id == "signalMappingNamesSemanticSource")
     assert mappings.verdict == me.VERDICT_NOT_APPLICABLE  # no signal mapping in the increment
     phase = next(p for p in evaluation.status()["phases"] if p["phase"] == "phase8_physicalRealization")

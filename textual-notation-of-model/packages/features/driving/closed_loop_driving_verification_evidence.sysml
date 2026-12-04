@@ -37,7 +37,8 @@
  * certification claim.
  */
 package DE4SDV_ClosedLoopDrivingVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ClosedLoopDrivingNeedsRequirements::*;
   private import DE4SDV_ClosedLoopDrivingFraming::closedLoopVerificationEnvironment;
@@ -184,7 +185,7 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
 
   part closedLoopDrivingVerificationBench : ClosedLoopDrivingVerificationBench;
 
-  part <'GAP-DRIVING-009'> gapDrivingVerificationEnvironmentOpen : IncrementGap {
+  item <'GAP-DRIVING-009'> gapDrivingVerificationEnvironmentOpen : IncrementGap {
     doc /*
      * Open: the environment's identity in the evidence record. All of the
      * probes the owner authorized on 2026-11-06 were read from 2026-11-07 to
@@ -1761,13 +1762,13 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
   dependency environmentGapOnVerificationSystem
     from gapDrivingVerificationEnvironmentOpen to closedLoopDrivingVerificationSystem;
 
-  requirement def ClosedLoopDrivingClaim :> AssuranceClaim;
+  item def ClosedLoopDrivingClaim :> AssuranceClaim;
 
-  requirement def ClosedLoopDrivingArgument :> AssuranceArgument;
+  item def ClosedLoopDrivingArgument :> AssuranceArgument;
 
-  requirement def ClosedLoopDrivingCounterClaim :> AssuranceCounterClaim;
+  item def ClosedLoopDrivingCounterClaim :> AssuranceCounterClaim;
 
-  requirement drivenAlongTheRouteClaim : ClosedLoopDrivingClaim {
+  item drivenAlongTheRouteClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers drivenAlongTheRouteConcern. For DRIVING-CONFIG-001 on the
      * bench, in a run of SC-DRIVING-001, the vehicle is taken along the
@@ -1777,18 +1778,16 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * from the newest valid plan, after the vehicle was held until its
      * histories were complete. A claim to be proven: no case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires retained records of a run of SC-DRIVING-001
        * bound to DRIVING-CONFIG-001 and its receipt, with the checkpoint's
        * own plans; it excludes driving quality beyond following the route,
        * on-road behavior, and any claim about a vehicle's sensors.
        */
-    }
   }
 
-  requirement checkpointCommandAuthorityClaim : ClosedLoopDrivingClaim {
+  item checkpointCommandAuthorityClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers checkpointCommandAuthorityConcern. Every command at the
      * actuation of the vehicle comes from a plan of the pinned checkpoint
@@ -1799,17 +1798,15 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * that is not the pinned one produces no plan. A claim to be proven: no
      * case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the command records, the simulator's control log
        * and the plan injections of the cases it cites; it excludes any
        * claim about the quality of the checkpoint's plans.
        */
-    }
   }
 
-  requirement scoreCommandPathClaim : ClosedLoopDrivingClaim {
+  item scoreCommandPathClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers scoreCommandPathConcern. Plans and the commands computed from
      * them travel from planning to the actuation of the vehicle only over
@@ -1819,19 +1816,17 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * the actuation and the stop response applies at the actuation within
      * 300 ms of simulation time. A claim to be proven: no case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the S-CORE communication records of the host and
        * the command records of the runs it cites; it excludes the hops
        * inside the agent, which the owner's reading of REQ-DRIVING-014
        * leaves to the framework's communication layer, and any claim about
        * S-CORE beyond the pinned components.
        */
-    }
   }
 
-  requirement observationFidelityClaim : ClosedLoopDrivingClaim {
+  item observationFidelityClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers aaosObservationFidelityConcern. What AAOS SDV receives is
      * what the driving system published: each plan, the motion sample of
@@ -1842,18 +1837,16 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * beyond the variation of two reference runs. A claim to be proven: no
      * case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the publications an independent observer
        * received and the plans and commands of the four runs on replayed
        * inputs; it excludes the rendering and the latency of the IVI
        * display, which the increment observes and does not claim.
        */
-    }
   }
 
-  requirement degradedInputBehaviorClaim : ClosedLoopDrivingClaim {
+  item degradedInputBehaviorClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers degradedInputBehaviorConcern. When camera images, motion
      * samples, the route or the plans are missing, invalid or stale, or
@@ -1864,17 +1857,15 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * cause within 100 ms of wall-clock time. A claim to be proven: no case
      * has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the runs of SC-DRIVING-003 with the faults the
        * cases name; it excludes any fault the cases do not inject and any
        * safety claim about the stop response.
        */
-    }
   }
 
-  requirement timeDomainHonestyClaim : ClosedLoopDrivingClaim {
+  item timeDomainHonestyClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers timeDomainHonestyConcern. Every record carries its time in
      * the domain it was measured in, simulation time for captures, steps,
@@ -1884,17 +1875,15 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * in wall-clock time at a real-time factor of at least 0.95 on the
      * bench host. A claim to be proven: no case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the stamped records of the runs it cites; it
        * excludes real-time operation on target hardware and any claim about
        * the simulation's real-time factor beyond the window measured.
        */
-    }
   }
 
-  requirement reproducibleClosedLoopEvidenceClaim : ClosedLoopDrivingClaim {
+  item reproducibleClosedLoopEvidenceClaim : ClosedLoopDrivingClaim {
     doc /*
      * Answers reproducibleClosedLoopEvidenceConcern. Each run is identified
      * before its first plan by the checkpoint, the source revision and the
@@ -1907,18 +1896,16 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * view and the IVI display together with both clocks. A claim to be
      * proven: no case has started.
      */
-    subject claimSubject : ClosedLoopDrivingVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
+    comment /*
        * The claim requires the run records, the retained evidence records
        * and the bench recordings; it excludes the reproduction of a run's
        * trajectory, which the simulator's dynamics and the planning time do
        * not make deterministic.
        */
-    }
   }
 
-  requirement drivenAlongTheRouteArgument : ClosedLoopDrivingArgument {
+  item drivenAlongTheRouteArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-001,
      * VC-DRIVING-002, VC-DRIVING-003, VC-DRIVING-004, VC-DRIVING-005,
@@ -1928,10 +1915,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * argument holds once every cited case has a pass verdict and fails
      * with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement checkpointCommandAuthorityArgument : ClosedLoopDrivingArgument {
+  item checkpointCommandAuthorityArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-002,
      * VC-DRIVING-011, VC-DRIVING-012, VC-DRIVING-033, VC-DRIVING-034,
@@ -1939,20 +1926,20 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * argument holds once every cited case has a pass verdict and fails
      * with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement scoreCommandPathArgument : ClosedLoopDrivingArgument {
+  item scoreCommandPathArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-014,
      * VC-DRIVING-028 verify, each from the retained record of its run; the
      * argument holds once every cited case has a pass verdict and fails
      * with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement observationFidelityArgument : ClosedLoopDrivingArgument {
+  item observationFidelityArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-015,
      * VC-DRIVING-016, VC-DRIVING-017, VC-DRIVING-018, VC-DRIVING-019,
@@ -1960,10 +1947,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * argument holds once every cited case has a pass verdict and fails
      * with any fail; an inconclusive or error verdict leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement degradedInputBehaviorArgument : ClosedLoopDrivingArgument {
+  item degradedInputBehaviorArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-009,
      * VC-DRIVING-020, VC-DRIVING-021, VC-DRIVING-022, VC-DRIVING-023,
@@ -1973,10 +1960,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * verdict and fails with any fail; an inconclusive or error verdict
      * leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement timeDomainHonestyArgument : ClosedLoopDrivingArgument {
+  item timeDomainHonestyArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-001,
      * VC-DRIVING-013, VC-DRIVING-030, VC-DRIVING-031, VC-DRIVING-032
@@ -1984,10 +1971,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * once every cited case has a pass verdict and fails with any fail; an
      * inconclusive or error verdict leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement reproducibleClosedLoopEvidenceArgument : ClosedLoopDrivingArgument {
+  item reproducibleClosedLoopEvidenceArgument : ClosedLoopDrivingArgument {
     doc /*
      * Argues the success criteria of the requirements that VC-DRIVING-002,
      * VC-DRIVING-033, VC-DRIVING-034 verify, each from the retained record
@@ -1995,10 +1982,10 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * verdict and fails with any fail; an inconclusive or error verdict
      * leaves it open.
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimSimulatedSensorsAndDynamics : ClosedLoopDrivingCounterClaim {
+  item counterClaimSimulatedSensorsAndDynamics : ClosedLoopDrivingCounterClaim {
     doc /*
      * The proof holds for images the simulator renders at the rig's
      * geometry and for the simulator's ground-truth vehicle state; it must
@@ -2006,20 +1993,20 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * sensors, about the checkpoint on real images, or about on-road
      * behavior (ASM-DRIVING-004, roadDeploymentOutOfScope).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimNoRealTimeOnTarget : ClosedLoopDrivingCounterClaim {
+  item counterClaimNoRealTimeOnTarget : ClosedLoopDrivingCounterClaim {
     doc /*
      * The planning period is met on the bench host at a real-time factor of
      * at least 0.95 in a measured window; it must not be read as 10 Hz
      * real-time operation on target hardware or as a performance promise
      * (gapClosedLoopPerformance).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimNoSafetyOrCertification : ClosedLoopDrivingCounterClaim {
+  item counterClaimNoSafetyOrCertification : ClosedLoopDrivingCounterClaim {
     doc /*
      * No safety, cybersecurity, compliance, certification or
      * production-readiness claim: the stop response is the bench behavior
@@ -2027,43 +2014,43 @@ package DE4SDV_ClosedLoopDrivingVerificationEvidence {
      * emergency path is neither changed nor reused as driving proof
      * (roadDeploymentOutOfScope, existingAEBSBehaviorOutOfScope).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimNoMembership : ClosedLoopDrivingCounterClaim {
+  item counterClaimNoMembership : ClosedLoopDrivingCounterClaim {
     doc /*
      * DRIVING-CONFIG-001 is a valid, not admitted configuration; a passed
      * case makes no member product and amends no scope decision; the member
      * decision follows the evidence (gapProductLineAdmission).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimCheckpointRightsAndTransfer : ClosedLoopDrivingCounterClaim {
+  item counterClaimCheckpointRightsAndTransfer : ClosedLoopDrivingCounterClaim {
     doc /*
      * The checkpoint's terms and provenance are unresolved; nothing is
      * claimed about its commercial use, and nothing about upstream's
      * AlpaSim results transfers to this bench (gapAdoptionAndRights).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimBoundedFaults : ClosedLoopDrivingCounterClaim {
+  item counterClaimBoundedFaults : ClosedLoopDrivingCounterClaim {
     doc /*
      * The degraded-input proof covers the faults the cases inject and no
      * other fault model; a fault the cases do not name is not covered
      * (gapModelInputAndFeedback).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
-  requirement counterClaimEnvironmentOpenNoVerdict : ClosedLoopDrivingCounterClaim {
+  item counterClaimEnvironmentOpenNoVerdict : ClosedLoopDrivingCounterClaim {
     doc /*
      * No case has started and no evidence record exists; the bench's hosts
      * and capture are not fixed; every claim of this slice is a claim to be
      * proven (GAP-DRIVING-009).
      */
-    subject bench : ClosedLoopDrivingVerificationBench;
+    ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;
   }
 
   dependency claimSupportedByDrivenAlongTheRouteArgument

@@ -90,16 +90,6 @@ package DE4SDV_MethodViewpoints {
     }
   }
 
-  concern def MethodStackConcern {
-    require constraint {
-      doc /*
-       * Reviewers need the relationship between viewpoint selection, method flow,
-       * ontology terms, SysML v2 expression, and external catalog use to remain
-       * explicit rather than collapsed into one method blob.
-       */
-    }
-  }
-
   concern def ProductLineConfigurationConcern {
     require constraint {
       doc /*
@@ -127,8 +117,8 @@ package DE4SDV_MethodViewpoints {
     require constraint {
       doc /*
        * An increment framing view shall show the selected stakeholder
-       * concerns, system layers, method-stack elements, scope boundary,
-       * deferred scope, and decision guardrails for the current increment.
+       * concerns, system layers, scope boundary, deferred scope, and
+       * decision guardrails for the current increment.
        */
     }
   }

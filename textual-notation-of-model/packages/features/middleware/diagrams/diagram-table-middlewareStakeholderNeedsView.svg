@@ -63,8 +63,7 @@
   </text>
   <rect x="312" y="394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="324" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="324" dy="0">ProductLineClassificationNeed,</tspan>
-    <tspan x="324" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="324" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="324" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="672" y="394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -139,8 +138,7 @@
   </text>
   <rect x="312" y="954" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="324" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="324" dy="0">EngineeringTraceabilityNeed,</tspan>
-    <tspan x="324" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="324" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="324" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="672" y="954" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
@@ -158,8 +156,7 @@
   </text>
   <rect x="312" y="1094" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="324" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="324" dy="0">EngineeringTraceabilityNeed,</tspan>
-    <tspan x="324" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="324" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="324" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="672" y="1094" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
@@ -176,8 +173,7 @@
   </text>
   <rect x="312" y="1214" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="324" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="324" dy="0">VerificationPlanningNeed,</tspan>
-    <tspan x="324" dy="20">StakeholderNeedCandidate,</tspan>
+    <tspan x="324" dy="0">StakeholderNeedCandidate,</tspan>
     <tspan x="324" dy="20">RequirementsManagementAttributeBase</tspan>
   </text>
   <rect x="672" y="1214" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>

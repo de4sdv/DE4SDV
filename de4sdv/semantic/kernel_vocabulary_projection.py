@@ -93,7 +93,7 @@ EXTERNAL_REFERENCE_PROFILE_PATH = "de4sdv/semantic/contract-data/external-refere
 ADMISSION_SCHEMA = "de4sdv.o4-definition-admission-batch2/v1"
 PROJECTION_SCHEMA = "de4sdv.o4-definition-batch2-projection/v1"
 PROFILE_SCHEMA = "de4sdv.o4-definition-batch2-profile/v1"
-SUCCESSOR_CONTRACT = "de4sdv.relationship-successor/v1"
+SUCCESSOR_CONTRACT = "de4sdv.relationship-successor/v2"
 
 WARNING = (
     "no traversal proof, no API element identity, no authority retirement; the "
@@ -151,6 +151,8 @@ REPRESENTATION_CLASSES = {
     "part": "part-definition",
     "requirement": "requirement-definition",
     "item": "item-definition",
+    "occurrence": "occurrence-definition",
+    "constraint": "constraint-definition",
     "allocation": "allocation-definition",
     "enum": "enumeration-definition",
     "action": "action-definition",
@@ -162,6 +164,8 @@ API_METACLASSES = {
     "part": "PartDefinition",
     "requirement": "RequirementDefinition",
     "item": "ItemDefinition",
+    "occurrence": "OccurrenceDefinition",
+    "constraint": "ConstraintDefinition",
     "allocation": "AllocationDefinition",
     "enum": "EnumerationDefinition",
     "action": "ActionDefinition",
@@ -172,13 +176,13 @@ API_METACLASSES = {
 FORM_REPRESENTATION = {
     "package-doc": ("package-owned-definition-documentation", "Documentation"),
     "vocabulary-role": ("vocabulary-role-comment", "Comment"),
-    "retirement-record": ("successor-retirement-record", "PartUsage"),
+    "retirement-record": ("successor-retirement-record", "ItemUsage"),
 }
 WITNESS_FORMS = {
     "owned-doc": "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)",
     "named-doc": "ownedRelationship -> OwningMembership -> Documentation (named, owner-selected index)",
     "vocabulary-role": "ownedRelationship -> OwningMembership -> Comment (named, annotating the about targets)",
-    "retirement-record": "ownedRelationship -> FeatureMembership -> PartUsage : RetiredRelationRecord",
+    "retirement-record": "ownedRelationship -> FeatureMembership -> ItemUsage : RetiredRelationRecord",
 }
 SUCCESSOR_RECORD_FIELDS = (
     "predicate",
@@ -195,6 +199,33 @@ RETIREMENT_RECORD_FIELDS = ("predicate", "reason")
 VERSION_RECORD_FIELDS = ("version", "supersedes")
 SUCCESSOR_FILE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml"
 SUCCESSOR_PACKAGE = "DE4SDV_TraceVocabulary"
+SUCCESSOR_RECORDS_FILE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_contract_data.sysml"
+SUCCESSOR_RECORDS_PACKAGE = "DE4SDV_TraceContractData"
+RECORD_ENUM_VALUES = {
+    "mechanism": {
+        "TraceRelationMechanism::nativeAllocation": "native-allocation",
+        "TraceRelationMechanism::typedConnection": "typed-connection",
+    },
+    "strength": {
+        "TraceRelationStrength::responsibilityAllocation": "allocation",
+        "TraceRelationStrength::validationPlanning": "validation-planning",
+        "TraceRelationStrength::sourceProvenance": "source-provenance",
+    },
+    "sourceUsage": {
+        "TraceEndpointUsageKind::RequirementUsage": "RequirementUsage",
+        "TraceEndpointUsageKind::ActionUsage": "ActionUsage",
+        "TraceEndpointUsageKind::PartUsage": "PartUsage",
+        "TraceEndpointUsageKind::ItemUsage": "ItemUsage",
+        "TraceEndpointUsageKind::OccurrenceUsage": "OccurrenceUsage",
+    },
+    "targetUsage": {
+        "TraceEndpointUsageKind::RequirementUsage": "RequirementUsage",
+        "TraceEndpointUsageKind::ActionUsage": "ActionUsage",
+        "TraceEndpointUsageKind::PartUsage": "PartUsage",
+        "TraceEndpointUsageKind::ItemUsage": "ItemUsage",
+        "TraceEndpointUsageKind::OccurrenceUsage": "OccurrenceUsage",
+    },
+}
 
 _COMMON_KEYS = frozenset(
     {"identity", "semantic_kind", "admission_class", "register", "boundary", "home",
@@ -378,7 +409,7 @@ class _Source:
         open_index, close = block
         base = self.depth[open_index] + 1
         usages: dict[str, tuple[int, int]] = {}
-        pattern = r"\bpart\s+([A-Za-z_]\w*)\s*:\s*" + re.escape(record_type) + r"\s*(?=\{)"
+        pattern = r"\b(?:item|part)\s+([A-Za-z_]\w*)\s*:\s*" + re.escape(record_type) + r"\s*(?=\{)"
         for match in re.finditer(pattern, self.mask[open_index:close]):
             position = open_index + match.start()
             if self.depth[position] != base:
@@ -399,17 +430,23 @@ class _Source:
                 continue
             key = match[1]
             value_start = open_index + match.end()
-            if self.text[value_start:value_start + 1] != '"':
-                raise KernelVocabularyError(f"{self.relative}: {label}.{key} is not a String literal")
-            value_end = value_start + 1
-            while self.text[value_end] != '"':
-                value_end += 2 if self.text[value_end] == "\\" else 1
-            rest = self.mask[value_end + 1:close].lstrip()
-            if not rest.startswith(";"):
-                raise KernelVocabularyError(f"{self.relative}: {label}.{key} is not a single literal")
+            if self.text[value_start:value_start + 1] == '"':
+                value_end = value_start + 1
+                while self.text[value_end] != '"':
+                    value_end += 2 if self.text[value_end] == "\\" else 1
+                rest = self.mask[value_end + 1:close].lstrip()
+                if not rest.startswith(";"):
+                    raise KernelVocabularyError(f"{self.relative}: {label}.{key} is not a single literal")
+                val = self.text[value_start + 1:value_end]
+            else:
+                enum_match = re.match(r"([A-Za-z_]\w*::[A-Za-z_]\w*)\s*;", self.mask[value_start:close])
+                allowed = RECORD_ENUM_VALUES.get(key)
+                if not enum_match or not allowed or enum_match.group(1) not in allowed:
+                    raise KernelVocabularyError(f"{self.relative}: {label}.{key} is not a String or allowed enum literal")
+                val = allowed[enum_match.group(1)]
             if key in values:
                 raise KernelVocabularyError(f"{self.relative}: {label}.{key} is assigned twice")
-            values[key] = self.text[value_start + 1:value_end]
+            values[key] = val
         if set(values) != set(fields):
             raise KernelVocabularyError(
                 f"{self.relative}: {label} fields {sorted(values)} != {sorted(fields)}"
@@ -499,8 +536,11 @@ def _validate_home(identity: str, home: Any) -> None:
             for path in imports.values()),
             f"{identity}: home.about_imports maps about targets to their defining governed model file")
     if form == "retirement-record":
-        _require(home["file"] == SUCCESSOR_FILE and owner == f"package {SUCCESSOR_PACKAGE}",
-                 f"{identity}: retirement records live in the trace-vocabulary package")
+        _require(
+            (home["file"] == SUCCESSOR_RECORDS_FILE and owner == f"package {SUCCESSOR_RECORDS_PACKAGE}")
+            or (home["file"] == SUCCESSOR_FILE and owner == f"package {SUCCESSOR_PACKAGE}"),
+            f"{identity}: retirement records live in {SUCCESSOR_RECORDS_PACKAGE}",
+        )
 
 
 def _validate_gates(identity: str, row: dict[str, Any]) -> None:
@@ -677,10 +717,13 @@ def _validate_row(row: Any) -> str:
                  f"{identity}: successor.records must list unique record usage names")
     if has["retired"]:
         retired = row["retired"]
-        _require(isinstance(retired, dict) and set(retired) == {"successor", "successor_carrier", "direction"}
-                 and _IDENT.match(str(retired["successor"])) and _IDENT.match(str(retired["successor_carrier"]))
+        _require(isinstance(retired, dict)
+                 and set(retired) in ({"successor", "successor_carrier", "direction"},
+                                      {"successor", "successor_record", "direction"})
+                 and _IDENT.match(str(retired["successor"]))
+                 and _IDENT.match(str(retired.get("successor_carrier") or retired.get("successor_record") or ""))
                  and retired["direction"] in ("forward", "inverse"),
-                 f"{identity}: retired carries successor, successor_carrier and direction")
+                 f"{identity}: retired carries successor, successor_carrier or successor_record, and direction")
     if row["boundary"] == "ple-no-configurator-authority":
         _require(admission in ("definition", "relationship-vocabulary"),
                  f"{identity}: PLE configuration rows stay vocabulary-only")
@@ -741,8 +784,14 @@ class _Model:
 
 
 def _successor_records(model: _Model) -> dict[str, Any]:
-    source = model.source(SUCCESSOR_FILE)
-    package = source.owner_block(f"package {SUCCESSOR_PACKAGE}")
+    if (model.root / SUCCESSOR_RECORDS_FILE).is_file():
+        records_file = SUCCESSOR_RECORDS_FILE
+        source = model.source(SUCCESSOR_RECORDS_FILE)
+        package = source.owner_block(f"package {SUCCESSOR_RECORDS_PACKAGE}")
+    else:
+        records_file = SUCCESSOR_FILE
+        source = model.source(SUCCESSOR_FILE)
+        package = source.owner_block(f"package {SUCCESSOR_PACKAGE}")
     relations = {
         name: source.record_fields(span, SUCCESSOR_RECORD_FIELDS, name)
         for name, span in source.direct_record_usages(package, "TraceRelationRecord").items()
@@ -755,9 +804,9 @@ def _successor_records(model: _Model) -> dict[str, Any]:
         source.record_fields(span, VERSION_RECORD_FIELDS, name)
         for name, span in source.direct_record_usages(package, "TraceVocabularyVersionRecord").items()
     ]
-    _require(len(versions) == 1, f"{SUCCESSOR_FILE}: exactly one TraceVocabularyVersionRecord usage is required")
+    _require(len(versions) == 1, f"{records_file}: exactly one TraceVocabularyVersionRecord usage is required")
     _require(versions[0]["version"] == SUCCESSOR_CONTRACT,
-             f"{SUCCESSOR_FILE}: successor version must be {SUCCESSOR_CONTRACT}")
+             f"{records_file}: successor version must be {SUCCESSOR_CONTRACT}")
     return {"relations": relations, "retirements": retirements, "version": versions[0]}
 
 
@@ -826,12 +875,16 @@ def _representation(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def _end_pair(model: _Model, record_name: str, record: dict[str, str]) -> dict[str, Any]:
-    source = model.source(SUCCESSOR_FILE)
-    carrier = f"connection def {record['carrier']}"
-    ends = source.carrier_ends(carrier)
+    if record["mechanism"] == "native-allocation" and not record["carrier"]:
+        carrier_record: dict[str, Any] | None = None
+    else:
+        source = model.source(SUCCESSOR_FILE)
+        carrier = f"connection def {record['carrier']}"
+        ends = source.carrier_ends(carrier)
+        carrier_record = {"source_file": SUCCESSOR_FILE, "declaration": carrier, "ends": ends}
     return {
         "record": record_name,
-        "carrier": {"source_file": SUCCESSOR_FILE, "declaration": carrier, "ends": ends},
+        "carrier": carrier_record,
         "mechanism": record["mechanism"],
         "semantic_strength": record["strength"],
         "source_class": record["sourceClass"],
@@ -928,8 +981,8 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
         }
         profile["successor_mechanics"] = [
             {"record": pair["record"], "mechanism": pair["mechanism"],
-             "carrier": pair["carrier"]["declaration"], "source_usage": pair["source_usage"],
-             "target_usage": pair["target_usage"]}
+             "carrier": pair["carrier"]["declaration"] if pair["carrier"] else None,
+             "source_usage": pair["source_usage"], "target_usage": pair["target_usage"]}
             for pair in pairs
         ]
     elif row["semantic_kind"] == "relationship":
@@ -956,7 +1009,11 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
     if "range_discriminator" in row:
         disc = row["range_discriminator"]
         lineage = disc["lineage"]
-        model.source(lineage["file"]).owner_block(lineage["declaration"])
+        lineage_source = model.source(lineage["file"])
+        lineage_source.owner_block(lineage["declaration"])
+        pkg_match = re.search(r"\bpackage\s+([A-Za-z][A-Za-z0-9_]*)\b", lineage_source.mask)
+        _require(pkg_match is not None, f"{identity}: could not determine owning package for {lineage['file']}")
+        owning_pkg = pkg_match.group(1)  # type: ignore[union-attr]
         inputs.add(lineage["file"])
         target = _DEF_OWNER.match(lineage["declaration"])["name"]  # type: ignore[index]
         for pin in disc["closure"]:
@@ -964,9 +1021,9 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
             inputs.add(pin["file"])
             _require(source.specializes(pin["declaration"], target),
                      f"{identity}: closure pin {pin['declaration']} does not specialize {target}")
-            _require(re.search(r"\bimport\s+DE4SDV_MethodContext::(?:" + re.escape(target) + r"|\*)\s*;",
+            _require(re.search(r"\bimport\s+" + re.escape(owning_pkg) + r"::(?:" + re.escape(target) + r"|\*)\s*;",
                                source.mask) is not None,
-                     f"{identity}: {pin['file']} does not import the owning kernel package")
+                     f"{identity}: {pin['file']} does not import the owning kernel package {owning_pkg}")
         projection["relation"]["range"]["discriminator"] = {
             "kind": "type-lineage",
             "lineage": {"source_file": lineage["file"], "declaration": lineage["declaration"]},
@@ -987,10 +1044,21 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
     if admission == "retired-name":
         retired = row["retired"]
         relations = successors["relations"]
-        pairs = [r for r in relations.values() if r["predicate"] == retired["successor"]
-                 and r["carrier"] == retired["successor_carrier"]]
-        _require(len(pairs) == 1,
-                 f"{identity}: successor {retired['successor']} has no unique record over {retired['successor_carrier']}")
+        if "successor_record" in retired:
+            rec_name = retired["successor_record"]
+            rec = relations.get(rec_name)
+            pairs = [rec] if rec is not None and rec["predicate"] == retired["successor"] else []
+            _require(len(pairs) == 1,
+                     f"{identity}: successor {retired['successor']} has no unique record {rec_name}")
+            ref_key, ref_val = "successor_record", rec_name
+            profile_ref = {"record": rec_name}
+        else:
+            pairs = [r for r in relations.values() if r["predicate"] == retired["successor"]
+                     and r["carrier"] == retired["successor_carrier"]]
+            _require(len(pairs) == 1,
+                     f"{identity}: successor {retired['successor']} has no unique record over {retired['successor_carrier']}")
+            ref_key, ref_val = "successor_carrier", retired["successor_carrier"]
+            profile_ref = {"carrier": retired["successor_carrier"]}
         navigation = retired["successor"]
         if retired["direction"] == "inverse":
             _require(bool(pairs[0]["inverse"]), f"{identity}: an inverse retired name needs a successor inverse navigation")
@@ -998,7 +1066,7 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
         projection["retired"] = {
             "successor": retired["successor"],
             "successor_navigation": navigation,
-            "successor_carrier": retired["successor_carrier"],
+            ref_key: ref_val,
             "direction": retired["direction"],
             "refusal": f"retired; use {navigation}",
             "retirement_record": row["home"]["name"],
@@ -1008,7 +1076,7 @@ def _row_outputs(root: Path, model: _Model, row: dict[str, Any], successors: dic
             ),
         }
         profile["retired_resolution"] = {"successor": retired["successor"], "navigation": navigation,
-                                         "carrier": retired["successor_carrier"]}
+                                         **profile_ref}
     if "external_reference" in row:
         entry = external.get(identity)
         _require(entry is not None, f"{identity}: not an entry of the accepted external-reference profile")
@@ -1035,6 +1103,8 @@ def build_outputs(root: Path, document: dict[str, Any]) -> dict[str, Any]:
     successors = _successor_records(model)
     external = _external_profile(root) if any("external_reference" in r for r in document["admitted"]) else {}
     inputs: set[str] = {SUCCESSOR_FILE}
+    if (root / SUCCESSOR_RECORDS_FILE).is_file():
+        inputs.add(SUCCESSOR_RECORDS_FILE)
     # (cross-file about targets are added to model.used while rows are built)
     projection_rows = []
     profile_entries = []
