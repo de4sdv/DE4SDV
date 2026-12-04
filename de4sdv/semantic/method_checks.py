@@ -1156,7 +1156,7 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
 
 
 def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
-    """Advisory (ADR 0021): every System 1 physical part earns its place through at least one explicit
+    """Advisory (ADR 0021): every physical part of the increment's system of interest earns its place through at least one explicit
     structural or semantic relation (no sibling-in-composite escape hatch):
     1. receives an incoming ``allocatedTo`` from a logical element;
     2. specializes execution infrastructure (``ComputeNode``, ``OperatingSystem``,

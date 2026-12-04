@@ -366,9 +366,9 @@ def _flat(text: str) -> str:
 #: which the phase contract serves as the step's documentation (owner decision of 2026-11-19).
 PHASE_8_SHARED = (
     "Phase 8 has two kinds of realization package.",
-    "Software realizations anchor System 1 roots with #PhysicalSoftwareRealization.",
+    "Software realizations anchor roots of the increment's system of interest with #PhysicalSoftwareRealization.",
     "E/E realizations anchor System 1 roots with #PhysicalEERealization.",
-    "System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.",
+    "Hosts that are not part of the increment's system of interest stay outside anchored roots.",
     "Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.",
     "Software realizations import the compute node to reference it and never declare it again.",
     "Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.",

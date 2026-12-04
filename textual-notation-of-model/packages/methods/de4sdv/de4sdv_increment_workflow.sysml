@@ -498,9 +498,9 @@ package DE4SDV_IncrementWorkflow {
   action def DefinePhysicalRealization :> IncrementStep {
     doc /* What software, hardware, deployment, or tool elements realize the system design?
          * Phase 8 has two kinds of realization package.
-         * Software realizations anchor System 1 roots with #PhysicalSoftwareRealization.
+         * Software realizations anchor roots of the increment's system of interest with #PhysicalSoftwareRealization.
          * E/E realizations anchor System 1 roots with #PhysicalEERealization.
-         * System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.
+         * Hosts that are not part of the increment's system of interest stay outside anchored roots.
          * Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.
          * Software realizations import the compute node to reference it and never declare it again.
          * Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.
@@ -527,7 +527,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "architectureAllocationValid";
     }
     metadata physicalPartEarnsItsPlace : MethodCheck about physicalElements {
-      doc /* Advisory: each System 1 physical part receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to System 1 peers, or traces to a requirement. */
+      doc /* Advisory: each physical part of the system of interest receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to peers, or traces to a requirement. */
       :>> check = "physicalPartNonOrphan";
       :>> advisory = true;
     }

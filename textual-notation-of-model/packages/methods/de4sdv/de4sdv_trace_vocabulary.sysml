@@ -56,7 +56,7 @@ package DE4SDV_TraceVocabulary {
   }
 
   abstract metadata def ArchitectureLayerAnchor {
-    doc /* Marks a System 1 architectural layer root part definition or part usage. Does not apply to packages or inherit across specialization. */
+    doc /* Marks an architectural layer root part definition or part usage of the increment's system of interest. Does not apply to packages or inherit across specialization. */
     :> annotatedElement : SysML::PartDefinition;
     :> annotatedElement : SysML::PartUsage;
   }
@@ -64,13 +64,13 @@ package DE4SDV_TraceVocabulary {
     doc /* Marks a phase 7 technology-neutral logical architecture root part. Leaf composite parts under this root are the logical elements of the increment. */
   }
   abstract metadata def PhysicalRealization :> ArchitectureLayerAnchor {
-    doc /* Marks a phase 8 System 1 physical realization root part. System 2 testbed and simulation hosts stay outside this root. */
+    doc /* Marks a phase 8 physical realization root part of the increment's system of interest. Hosts that are not part of the system of interest stay outside this root. */
   }
   metadata def PhysicalEERealization :> PhysicalRealization {
     doc /* Marks a phase 8 System 1 physical E/E realization root part. Vehicle compute nodes compose inside an anchored E/E root. */
   }
   metadata def PhysicalSoftwareRealization :> PhysicalRealization {
-    doc /* Marks a phase 8 System 1 physical software realization root part. Software elements assigned to compute nodes live inside this root. */
+    doc /* Marks a phase 8 physical software realization root part of the increment's system of interest. Software elements assigned to compute nodes live inside this root. */
   }
 
   allocation def SoftwareToNodeAssignment {

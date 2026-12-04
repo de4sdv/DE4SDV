@@ -544,9 +544,9 @@ define no operational states keep the two phase 2 views unchanged. The kernel's
 `SpecifyOperationalContext` states the same rule.
 
 Phase 8 has two kinds of realization package.
-Software realizations anchor System 1 roots with `#PhysicalSoftwareRealization`.
+Software realizations anchor roots of the increment's system of interest with `#PhysicalSoftwareRealization`.
 E/E realizations anchor System 1 roots with `#PhysicalEERealization`.
-System 2 bench, simulation, and test hosts stay outside anchored System 1 roots.
+Hosts that are not part of the increment's system of interest stay outside anchored roots.
 In SAF, physical structure covers hardware, software, and mechanical elements within one physical domain.
 Both kinds divide Phase 8 content within that domain and use the Phase 8 views below.
 Each vehicle compute node specializes `ComputeNode` and composes inside an anchored `#PhysicalEERealization` root once.

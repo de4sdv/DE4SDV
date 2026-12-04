@@ -1202,7 +1202,7 @@ def performed_system_actions(view: ModelView, increment: IncrementScope) -> froz
 
 def performed_system_functions(view: ModelView, increment: IncrementScope) -> tuple[str, ...]:
     """Phase 6 structural function discovery: leaf composite ``ActionUsage``s performed or owned by
-    System 1 ``systemOfInterest`` part definitions/usages (or composite parts inside them)."""
+    the increment's ``systemOfInterest`` part definitions/usages (or composite parts inside them)."""
     index = view.index
     excluded_defs = _workflow_action_lineages(view)
     leaves: list[str] = []
