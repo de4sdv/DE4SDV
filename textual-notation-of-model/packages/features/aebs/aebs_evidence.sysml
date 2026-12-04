@@ -102,11 +102,12 @@ package DE4SDV_AEBSNominalEvidence {
   part def NominalAEBSCoordinatorRole {
     doc /*
      * Bounded integration role. It derives warning requests from native RSS
-     * telemetry, requires a fresh source-stamped false override sample,
-     * recognizes only the exact native intervention tuple, emits the direct
-     * nominal-path braking request, and releases after continuously fresh held
-     * stop evidence. This is not the complete conceptual intervention-decision or
-     * emergency-intervention-coordination responsibility.
+     * telemetry and requires a fresh source-stamped false override sample. It
+     * recognizes only the exact native intervention tuple and emits the direct
+     * nominal-path braking request. It releases after continuously fresh held
+     * stop evidence. This role is not the complete conceptual
+     * intervention-decision or emergency-intervention-coordination
+     * responsibility.
      */
     port riskTelemetryIn : RiskTelemetryInput;
     port interventionDiagnosticIn : InterventionDiagnosticInput;
@@ -129,9 +130,10 @@ package DE4SDV_AEBSNominalEvidence {
   part def IndependentScenarioEvidenceObserverRole {
     doc /*
      * Preserves collector-monotonic observations, source stamps, runtime graph
-     * identity, and map poses. Replay checks the exact intervention tuple,
-     * override freshness, sole nominal publisher, no MRM publishers, continuously
-     * fresh stop evidence, and oriented footprint separation for the retained run.
+     * identity, and map poses. For the retained run, replay checks the exact
+     * intervention tuple, override freshness, sole nominal publisher, and no MRM
+     * publishers. For the same run, replay checks continuously fresh stop
+     * evidence and oriented footprint separation.
      */
     port warningRequestIn : WarningRequestInput;
     port interventionDiagnosticIn : InterventionDiagnosticInput;

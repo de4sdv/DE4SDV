@@ -37,8 +37,8 @@ package DE4SDV_AEBSIncrementFraming {
         concern regulatoryScopeWithoutComplianceClaimConcern : RegulatoryScopeWithoutComplianceClaimConcern {
           doc /*
            * Reviewers need the UNECE R152 regulatory anchor and open compliance
-           * assumptions to be visible without treating this increment as evidence
-           * of compliance, certification, or type approval.
+           * assumptions visible, without treating this increment as compliance,
+           * certification, or type-approval evidence.
            */
           subject;
           stakeholder complianceEngineer : ComplianceEngineer;

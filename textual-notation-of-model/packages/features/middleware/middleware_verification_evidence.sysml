@@ -237,14 +237,16 @@ package DE4SDV_MiddlewareVerificationEvidence {
   part runtimeCampaignEvidence011 : RetainedMiddlewareEvidence {
     doc /*
      * E-MW-011. Retained runtime campaign evidence (2026-08-20) for the
-     * configured member's modeled two-VM campaign deployment:
-     *
-     *   vmA.cuttlefishGuest (provider+observer bundles, sdv_core_cf,
-     *   instance1 bootconfig) -> vmA.hostForwarder (adb_logcat_bridge,
-     *   accepts DE4SDV_ADB_LOGCAT_FORWARD_ACCEPTED) -> privateTcpBoundary
-     *   (VPC tcp:4711) -> vmB.ros2Ingress (vehicle_speed_tcp_bridge node,
-     *   strict envelope validation, publishes VelocityReport) ->
-     *   vmB.independentObserver (validates 10.0 m/s).
+     * configured member's modeled two-VM campaign deployment. The observed
+     * path has five stages:
+     * - vmA.cuttlefishGuest (provider+observer bundles, sdv_core_cf,
+     *   instance1 bootconfig);
+     * - vmA.hostForwarder (adb_logcat_bridge, accepts
+     *   DE4SDV_ADB_LOGCAT_FORWARD_ACCEPTED);
+     * - privateTcpBoundary (VPC tcp:4711);
+     * - vmB.ros2Ingress (vehicle_speed_tcp_bridge node, strict envelope
+     *   validation, publishes VelocityReport);
+     * - vmB.independentObserver (validates 10.0 m/s).
      *
      * Gates 1-7 pass; gate 8 (reverse lifecycle/status) not claimed.
      * Provider process, registration, discovery agent, forwarder accepts,
@@ -312,10 +314,12 @@ package DE4SDV_MiddlewareVerificationEvidence {
 
   item boundedBaselineDecision010 : IncrementLifecycleDecision {
     doc /*
-     * BL-MW-010-P12. The baseline decision accepts the bounded forward Vehicle.Speed chain,
-     * direct adapter path, independent ROS 2 observation, one real Autoware
-     * consumer, invalid-envelope rejection, and provider-loss degraded/restored
-     * health disposition demonstrated by E-MW-011 through E-MW-014.
+     * BL-MW-010-P12. The baseline decision accepts the runtime capabilities
+     * demonstrated by E-MW-011 through E-MW-014:
+     * - the bounded forward Vehicle.Speed chain and direct adapter path;
+     * - independent ROS 2 observation and one real Autoware consumer;
+     * - invalid-envelope rejection and provider-loss degraded/restored health
+     *   disposition.
      *
      * Complete lifecycle transition ordering (AC-MW-010-02), update/OTA
      * contract preservation (AC-MW-010-05), and the reverse lifecycle/status
@@ -347,7 +351,7 @@ package DE4SDV_MiddlewareVerificationEvidence {
   }
 
   part lifecycleUpdateFaultEvidenceGap010 : DeferredProductLineScope {
-    doc /* GAP-MW-028: Target-runtime lifecycle, update/OTA, health, and fault evidence was unavailable. Fault subset observed (E-MW-011 gate 7: ingress rejects non-valid envelopes); health disposition now observed (E-MW-014: degraded=stale within 5s of provider loss, restored=healthy on resume — AC-MW-010-03 satisfied); lifecycle/update/OTA and reverse path remain open (gate 8 not claimed). */
+    doc /* GAP-MW-028: Target-runtime lifecycle, update/OTA, health, and fault evidence was unavailable. Fault subset observed (E-MW-011 gate 7: ingress rejects non-valid envelopes). Health disposition is now observed (E-MW-014: degraded=stale within 5s of provider loss, restored=healthy on resume — AC-MW-010-03 satisfied). Lifecycle/update/OTA and reverse path remain open (gate 8 not claimed). */
   }
 
   verification def SignalTranslationVerification {
@@ -644,9 +648,9 @@ package DE4SDV_MiddlewareVerificationEvidence {
 
   item mw010ReferenceContractClaim : MiddlewareClaim {
     doc /*
-     * CLM-MW-010-01: for MW-CONFIG-001 on the retained two-VM execution
-     * environment, the forward Vehicle.Speed slice was observed from the AAOS
-     * provider through the direct adapter path to ROS 2, where one real
+     * CLM-MW-010-01: applies to MW-CONFIG-001 on the retained two-VM execution
+     * environment. The forward Vehicle.Speed slice was observed from the AAOS
+     * provider through the direct adapter path to ROS 2. On ROS 2, one real
      * Autoware consumer produced the expected converted output. Invalid
      * envelopes were rejected and provider loss/restoration produced explicit
      * degraded/restored health dispositions.

@@ -260,7 +260,7 @@ def test_asm_mw_030_holds_the_clock_bound_with_session_controls() -> None:
     (bound,) = _numbers(r"differ by less than (\d+) ms", assumption)
     assert _numbers(r"No case starts before the start measurement gives an offset whose size plus that "
                     r"uncertainty is below (\d+) ms", assumption) == [bound]
-    for control in ("the system clocks of the Linux host and of the IVI VM of the AAOS SDV guest differ",
+    for control in ("While the layer runs, the Linux host and AAOS SDV IVI VM system clocks differ by less than 20 ms.",
                     "the IVI VM clock is set after each boot and before each session",
                     "So the bound holds only after a clock setting",
                     "The relay takes the phase start from the system clock of the IVI VM. So that clock times the "
@@ -356,8 +356,8 @@ def test_the_relay_repeats_the_ingress_trigger_only_until_its_first_client() -> 
                       "Before the trigger, at each start, the relay sets the ingress's frame-server host property to "
                       "127.0.0.1. Setting that property also starts the ingress (ingress/de4sdv_aebs_ingress.rc:9-13 "
                       "of the INC-AEBS-010 bench).",
-                      "So until the first client of the current relay process connects, the relay repeats the "
-                      "trigger at a fixed interval, a fixed number of times at most.",
+                      "Until the first client of the current relay process connects, the relay repeats the trigger "
+                      "at a fixed interval. It repeats that trigger a fixed number of times at most.",
                       "After that first client, it never triggers the ingress again."):
         assert statement in doc, statement
     for removed in ("while no client is connected", "harmless"):
@@ -380,8 +380,8 @@ def test_the_relay_subscribes_through_the_gateway_and_removes_the_broker_wrapper
                       "of the slot after the message must be zero: the broker writes the message into a zero-filled "
                       "buffer of the slot size (some_ip/broker_agent_comms/src/translator/broker_translator.rs:266-279). "
                       "Anything else is malformed, and the relay drops it with a reason of its own. Design data, not "
-                      "evidence of record: in the feasibility run, each of the 14038 messages that the IVI probe "
-                      "recorded had this shape in a slot of 4101 bytes, and Data Tunnel carried each slot whole. No run "
+                      "evidence of record. In the feasibility run, each of the 14038 messages that the IVI probe "
+                      "recorded had this shape in a slot of 4101 bytes. Data Tunnel carried each slot whole. No run "
                       "recorded the bytes of a slot after its message in the IVI VM (ASM-MW-032).",
                       "Then it forwards a payload only when the payload's own length prefix matches the payload length",
                       "The broker subscribes to someipd whether an IVI subscriber exists or not "
@@ -549,8 +549,10 @@ def test_the_host_isolation_is_an_obligation_with_an_open_gap() -> None:
     """The DDS ports and port 4721 must be kept off the guest network; the bench does not do it yet (GAP-MW-046)."""
     text = PHYSICAL.read_text(encoding="utf-8")
     someipd = _named_part_doc(text, "someipd")
-    assert ("if the host also keeps the DDS ports of the adapter and the health proxy node off the guest network, as "
-            "it must keep port 4721 of the frame assembler (ASM-MW-029).") in someipd, someipd
+    assert ("The host must keep the DDS ports of the adapter and the health proxy node off the guest network. It must "
+            "also keep port 4721 of the frame assembler off the guest network (ASM-MW-029). While those ports stay "
+            "off the guest network, someipd is the only process of the layer on the Linux host that the guest "
+            "reaches.") in someipd, someipd
     assert ("The bench does not have the configuration that keeps these ports off the guest network yet "
             "(GAP-MW-046).") in someipd, someipd
     assert "(DDS) traffic" not in someipd, "the isolation is about ports"
@@ -566,8 +568,8 @@ def test_the_host_isolation_is_an_obligation_with_an_open_gap() -> None:
                       "reaches it. The bench does not keep it off yet (GAP-MW-046)."):
         assert statement in assumption, statement
     gap = _part_doc(text, "GAP-MW-046")
-    assert gap.startswith("Open: the host configuration that keeps each guest domain of the layer off the DDS ports "
-                          "of the host and off port 4721 of the frame assembler is not authored."), gap[:200]
+    assert gap.startswith("Open: no host configuration is authored to keep each guest domain of the layer off host "
+                          "DDS ports and frame-assembler port 4721."), gap[:200]
     assert ("The loopback binding of the ROS 2 environment does not close this gap: CycloneDDS 0.10.5 binds its "
             "receive sockets to INADDR_ANY (ddsi_udp.c:453-456, 479-480).") in gap, gap
     assert re.search(r"\bitem <'GAP-MW-046'> gapHostPortIsolationNotAuthored : IncrementGap \{", text)
@@ -619,10 +621,10 @@ def test_the_host_isolation_is_an_obligation_with_an_open_gap() -> None:
                       "address.",
                       "drops UDP 30150-30151 and 30160-30401, and TCP 4721, on every interface except lo.",
                       "the bench's ROS_DOMAIN_ID 91 with MaxAutoParticipantIndex 120",
-                      "The reachability probe runs from each VM, over each of its interfaces (eth1, buried_eth0, the "
-                      "VLAN interfaces, and wlan if present), to each address of the host (192.168.98.1, the host end "
-                      "of the buried network of each VM, and any other cvd-* bridge address).",
-                      "The IVI VM can reach the SOME/IP ports of someipd: one routing rule in the guest is enough, so "
+                      "The reachability probe runs from each VM to each address of the host. It probes over each VM "
+                      "interface: eth1, buried_eth0, the VLAN interfaces, and wlan if present. Host targets include "
+                      "192.168.98.1, the host end of each VM's buried network, and any other cvd-* bridge address.",
+                      "The IVI VM can reach the SOME/IP ports of someipd. One routing rule in the guest is enough, so "
                       "the host must not rely on the routing of the guest.",
                       "Hardening (owner decision of 2026-10-29), for REQ-MW-019 and REQ-MW-015, not for "
                       "REQ-MW-016:",
@@ -751,10 +753,10 @@ def test_gap_mw_038_carries_the_corrected_premise() -> None:
                       "service-level ACL was denied.",
                       # The AOSP citations are pinned once (form review R5).
                       "The AOSP citations of this slice refer to the android17-release tree of manifest ad156f32 "
-                      "(platform/manifest), with these project commits: some_ip 27bff3fe, sdv_gateway c918480a, "
-                      "middleware 7ab87b58 and samples e8cc5f41 of platform/system/software_defined_vehicle; "
-                      "device/google/sdv f4bfa128; platform/external/sdv/vsomeip 906331c2; platform/system/core "
-                      "545d2487.",
+                      "(platform/manifest). They pin these project commits: some_ip 27bff3fe, sdv_gateway c918480a, "
+                      "middleware 7ab87b58, and samples e8cc5f41 of platform/system/software_defined_vehicle. They "
+                      "also pin device/google/sdv f4bfa128, platform/external/sdv/vsomeip 906331c2, and "
+                      "platform/system/core 545d2487.",
                       "In the UNLOCKED mode of the bench, the SD mesh and Data Tunnel run as cleartext HTTP/2.",
                       "exactly one ACL file for its subject on the IVI side, before the IVI VM boots",
                       "It needs a rebuilt SDV Core image",

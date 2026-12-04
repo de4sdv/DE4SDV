@@ -43,7 +43,7 @@ package DE4SDV_AEBSNeedsRequirements {
           part verificationEngineerStakeholder : VerificationEngineer;
 
           requirement aebsNeedsRequirementsProblemStatement : ProblemStatement {
-            doc /* How can DE4SDV define partitioned AEBS product and assurance needs and draft requirements while preserving boundaries, gaps, and controlled source constraints without making realization or compliance claims? */
+            doc /* How can DE4SDV define partitioned AEBS product and assurance needs and draft requirements without making realization or compliance claims? DE4SDV must also preserve boundaries, gaps, and controlled source constraints. */
             subject increment : EngineeringIncrement;
             stakeholder roadUser : RoadUser;
             stakeholder occupant : VehicleOccupant;

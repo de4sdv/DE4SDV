@@ -15,11 +15,11 @@ package DE4SDV_AEBSExecutionEnvironment {
      * INC-AEBS-009A.
      *
      * The current maintained host is an NVIDIA Jetson Orin Nano Engineering
-     * Reference Developer Kit Super (8 GiB class), running Ubuntu 22.04 with
+     * Reference Developer Kit Super (8 GiB class). It runs Ubuntu 22.04 with
      * Tegra kernel integration and native linux/arm64 OCI execution.
      *
-     * Historical 009A runtime artifacts identify only a Jetson 8 GiB host;
-     * they do not identify the exact SKU or prove identity continuity to this
+     * Historical 009A runtime artifacts identify only a Jetson 8 GiB host. They
+     * do not identify the exact SKU or prove identity continuity to this
      * post-merge snapshot. The two dependency sets preserve that boundary.
      * INC-AEBS-009C has merged bounded partial evidence. INC-AEBS-009B has
      * executed scenario evidence pending review and retains its own environment

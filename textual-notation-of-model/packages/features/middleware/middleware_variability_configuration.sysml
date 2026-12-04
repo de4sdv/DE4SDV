@@ -98,11 +98,11 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      *
      * Headless or display: the binding makes the guest middleware of this
      * member a headless SDV Core boundary (no JVM, no Android applications,
-     * no GUI). Until the scope revision of ADR 0026 that matched
-     * MW-CONFIG-001: it selected no HMI display, and its runtime evidence
+     * no GUI). Until the scope revision of ADR 0026, that matched
+     * MW-CONFIG-001. It selected no HMI display, and its runtime evidence
      * names the headless sdv_core_cf image (E-MW-011, E-MW-013). Since that
-     * revision MW-CONFIG-001 selects the HMI display, which it holds in its
-     * AAOS SDV guest, while this guest middleware models no display
+     * revision, MW-CONFIG-001 selects the HMI display and holds it in its
+     * AAOS SDV guest. However, this guest middleware models no display
      * (gapHmiAAOSIntegratedGuestDisplay of INC-HMI-001). The INC-AEBS-010
      * test article inherits this
      * headless guest middleware. It also composes a second AAOS SDV guest:
@@ -148,7 +148,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      *
      *   AAOS VSIDL provider binding
      *   -> provider-neutral semantic normalizer
-     *   -> ROS 2 VelocityReport publisher
+     *   -> ROS 2 VelocityReport publisher.
      *
      * Vehicle.Speed [km/h] maps to VehicleSpeed.speed_kmh [km/h], then to
      * VelocityReport.longitudinal_velocity [m/s] by division by 3.6. The exact
