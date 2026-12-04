@@ -25,10 +25,13 @@ compute-node placement relied on package-name suffix heuristics
 with [ADR 0011](0011-import-reviewed-sysml-baseline-into-api.md) identity
 discipline.
 
-The method kernel also accumulated unused helper definitions, six single-use
-need subtypes, five unused requirement subtypes, and empty `constraint` rule
-stubs in `de4sdv_ontology_validation_rules.sysml` whose R003 text block
-duplicated kernel pins already held by the model-built semantic contract.
+The method kernel also accumulated unused helper definitions and empty
+`constraint` rule stubs in `de4sdv_ontology_validation_rules.sysml`. On `main`,
+six need subtypes typed 11 need usages across two files. Five requirement
+subtypes typed 8 requirement usages and had 7 specializing slice definitions
+across three files. No check, view filter, or test read those subtypes. The old
+R003 text block also duplicated kernel pins already held by the model-built
+semantic contract.
 
 ## Decision
 
@@ -56,7 +59,8 @@ duplicated kernel pins already held by the model-built semantic contract.
      `#PhysicalSoftwareRealization` roots (`PhysicalRealization` stays
      abstract). An anchored leaf `PartUsage` with no composite children
      resolves to itself. External `ref part` usages stay outside unless
-     explicitly anchored. System 2 hosts stay outside anchored roots.
+     explicitly anchored. Hosts outside the increment's system of interest stay
+     outside anchored roots.
 3. **Uniform native `allocate` across phases 6, 7, and 8.** Keep native SysML v2
    `AllocationUsage` (`allocate <source> to <target>;`) as the canonical
    `allocatedTo` mechanism across all three cross-layer transitions
@@ -84,11 +88,11 @@ duplicated kernel pins already held by the model-built semantic contract.
    `ComputeNodeAllocationElement`.
 5. **Strict ADR 0021 physical non-orphan check.** Replace
    `physicalElementCarriesLogicalElement` with `physicalPartEarnsItsPlace`
-   (`physicalPartNonOrphan`). Each System 1 physical part earns its place
-   through an incoming logical allocation, an execution-infrastructure type
-   (`ComputeNode`, `OperatingSystem`, or `ExecutionRuntime`, or composing one),
-   a `SoftwareToNodeAssignment`, a native connector, or a requirement
-   dependency. Allow no sibling-in-composite escape hatch.
+   (`physicalPartNonOrphan`). Each physical part of the system of interest earns
+   its place by an incoming logical allocation, a `SoftwareToNodeAssignment`, a
+   native connector, or a requirement dependency. Specializing or composing
+   `ComputeNode`, `OperatingSystem`, or `ExecutionRuntime` also qualifies it.
+   Allow no sibling-in-composite escape hatch.
 6. **Fail-closed allocation check.** By owner decision of 2026-12-03, a
    non-kernel allocation in scope outside the three `allocatedTo` end pairs
    blocks phases 6 to 8. Three declared checks carry that block with
@@ -128,7 +132,9 @@ duplicated kernel pins already held by the model-built semantic contract.
    requirement subtypes, `MethodEvaluationExclusion`,
    `DeferredProductLineVariation`, `ProductLineVariantChoice`,
    `DeferredVariantChoice`, `PriorityKind`, `StakeholderCategoryKind`, and two
-   unused SYSMOD adapters). Deleting
+   unused SYSMOD adapters). The migrated need usages now carry
+   `StakeholderNeedCandidate`, and the migrated requirement usages and slice
+   definitions now carry `RequirementCandidate`. Deleting
    `MethodEvaluationExclusion` retires decision D3 of
    [ADR 0020](0020-give-ontology-definitions-model-resident-kernel-homes.md)
    because no model element used the definition on `main` and no code read it.
@@ -205,3 +211,12 @@ duplicated kernel pins already held by the model-built semantic contract.
   `aebs_simulation_deployment.sysml` fit no end pair and sit outside any
   chartered scope. Under the owner decision of 2026-12-03, that slice cannot
   enter a charter before such a definition exists.
+- Carrying the category of a need or a requirement.
+  `FunctionalRequirementCandidate` is the only category type left. Nothing
+  marks a safety, security, product-line, or traceability requirement.
+- Adding an end pair for an allocation from a requirement to a logical or
+  physical element. Decision 6 blocks such an allocation. A dependency from the
+  architecture element to the requirement stays the route.
+- Restricting an anchored root to the system of interest. `INC-AEBS-010`
+  anchors its observation context. Two observed source roles and their
+  executions therefore count as its elements, as they did on `main`.
