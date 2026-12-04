@@ -19,9 +19,10 @@ package DE4SDV_AEBSSimulationDeployment {
   // functional-package import is needed in this deployment model.
   private import DE4SDV_AEBSLogicalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_ROS2Types::*;
   private import DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
   private import SysideViews::**;
@@ -152,7 +153,7 @@ package DE4SDV_AEBSSimulationDeployment {
   part def PinnedAutowareLaunchSource {
     doc /* Autoware Launch commit f05c4b1f83e0b0e4a01ade34d5199bd5571873f1. */
   }
-  part def AEBParameterSelection {
+  item def AEBParameterSelection {
     doc /*
      * use_predicted_trajectory: false (DEF-AEBS-PHY-001 blocked branch);
      * use_imu_path: true; use_pointcloud_data: true;
@@ -161,7 +162,7 @@ package DE4SDV_AEBSSimulationDeployment {
      * not correspond to an AEB-node subscriber.
      */
   }
-  part def DiagnosticGraphSelection {
+  item def DiagnosticGraphSelection {
     doc /*
      * Custom graph key is exactly
      * autonomous_emergency_braking: aeb_emergency_stop. The autonomous
@@ -177,7 +178,7 @@ package DE4SDV_AEBSSimulationDeployment {
      * availability or MRM transition is claimed.
      */
   }
-  part def LegacyVehicleCommandGateSelection {
+  item def LegacyVehicleCommandGateSelection {
     doc /*
      * Selected pinned member: autoware_vehicle_cmd_gate, backed by
      * control/autoware_vehicle_cmd_gate/launch/vehicle_cmd_gate.launch.xml and
@@ -197,12 +198,12 @@ package DE4SDV_AEBSSimulationDeployment {
      * gate and carries no command-routing claim.
      */
   }
-  part def ROS2ApplicationRuntime {
+  part def ROS2ApplicationRuntime :> ExecutionRuntime {
     doc /* rclcpp, executor, RMW/DDS, TF, diagnostics, and message runtime internal to Autoware. */
   }
 
   /* System 1 candidate deployment roles. */
-  part def DeployedAEBNode :> PhysicalAllocationElement {
+  part def DeployedAEBNode {
     doc /* Selected inputs are point cloud, velocity, IMU, /autoware/state, and TF/vehicle info; no AEB odometry input exists. */
     port pointCloudIn : PointCloudInput;
     port autowareStateIn : AutowareStateInput;
@@ -211,16 +212,16 @@ package DE4SDV_AEBSSimulationDeployment {
     port tfAndVehicleInfoIn : TfAndVehicleInfoIn;
     port diagnosticsOut : DiagnosticOut;
   }
-  part def DiagnosticGraphAggregatorNode :> PhysicalAllocationElement {
+  part def DiagnosticGraphAggregatorNode {
     port diagnosticsIn : DiagnosticIn;
     port commandAvailabilityOut : CommandAvailabilityOut;
   }
-  part def CommandModeToOperationModeAvailabilityConverterNode :> PhysicalAllocationElement {
+  part def CommandModeToOperationModeAvailabilityConverterNode {
     doc /* Converts availability schemas only; it does not provide current operation mode. */
     port commandAvailabilityIn : CommandAvailabilityIn;
     port operationAvailabilityOut : OperationAvailabilityOut;
   }
-  part def MrmHandlerNode :> PhysicalAllocationElement {
+  part def MrmHandlerNode {
     port operationAvailabilityIn : OperationAvailabilityIn {
       doc /* /system/operation_mode/availability. */
     }
@@ -245,7 +246,7 @@ package DE4SDV_AEBSSimulationDeployment {
       doc /* /system/emergency/gear_cmd. */
     }
   }
-  part def EmergencyStopOperatorNode :> PhysicalAllocationElement {
+  part def EmergencyStopOperatorNode {
     port operateMrmIn : OperateMrmIn;
     port initialControlCommandIn : ControlCommandIn {
       doc /* /control/command/control_cmd provides the inspected initial command feedback. */
@@ -255,7 +256,7 @@ package DE4SDV_AEBSSimulationDeployment {
     }
     port operatorStatusOut : EmergencyStopOperatorStatusOut;
   }
-  part def LegacyVehicleCommandGateNode :> PhysicalAllocationElement {
+  part def LegacyVehicleCommandGateNode {
     port kinematicStateIn : OdometryFeedbackIn {
       doc /* /localization/kinematic_state. */
     }
@@ -284,7 +285,7 @@ package DE4SDV_AEBSSimulationDeployment {
     }
   }
 
-  part def AEBSystem1CandidateDeployment {
+  #PhysicalSoftwareRealization part def AEBSystem1CandidateDeployment {
     doc /*
      * Simulation-only Autoware application deployment. ROS 2 is internal to
      * this application realization and is not the DE4SDV MiddlewareLayer.
@@ -296,10 +297,10 @@ package DE4SDV_AEBSSimulationDeployment {
     part emergencyStopOperator : EmergencyStopOperatorNode;
     part legacyVehicleCommandGate : LegacyVehicleCommandGateNode;
     part runtime : ROS2ApplicationRuntime;
-    part host : EngineeringExecutionEnvironment;
-    part aebParameters : AEBParameterSelection;
-    part diagnosticGraph : DiagnosticGraphSelection;
-    part gateParameters : LegacyVehicleCommandGateSelection;
+    ref part host : EngineeringExecutionEnvironment;
+    item aebParameters : AEBParameterSelection;
+    item diagnosticGraph : DiagnosticGraphSelection;
+    item gateParameters : LegacyVehicleCommandGateSelection;
 
     port pointCloudIn : PointCloudInput;
     port autowareStateIn : AutowareStateInput;

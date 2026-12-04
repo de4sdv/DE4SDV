@@ -23,21 +23,77 @@ def model_pins():
     return mc.model_class_pins(provisions)
 
 
+def _structural_anchor(root_id, anchor_root_id, tag):
+    """Export-shaped MetadataUsage + Annotation applying an anchor metadata def to ``root_id``."""
+    md_id = f"{root_id}-{tag}-md"
+    mem_id = f"{root_id}-{tag}-md-mem"
+    ann_id = f"{root_id}-{tag}-ann"
+    return [
+        {"@id": mem_id, "@type": "OwningMembership", "memberElement": {"@id": md_id},
+         "ownedRelatedElement": [{"@id": md_id}], "owningRelatedElement": {"@id": root_id}},
+        {"@id": md_id, "@type": "MetadataUsage", "owningRelationship": {"@id": mem_id},
+         "type": [{"@id": anchor_root_id}], "ownedRelationship": [{"@id": ann_id}]},
+        {"@id": ann_id, "@type": "Annotation", "owningRelatedElement": {"@id": md_id},
+         "annotatedElement": {"@id": root_id}, "annotatingElement": {"@id": md_id}},
+    ]
+
+
+def _owned_member(owner_id, member_id, kind="FeatureMembership", tag=None):
+    mem_id = f"{owner_id}-owns-{member_id}" + (f"-{tag}" if tag else "")
+    return {"@id": mem_id, "@type": kind, "memberElement": {"@id": member_id},
+            "ownedRelatedElement": [{"@id": member_id}], "owningRelatedElement": {"@id": owner_id}}
+
+
 def fixture_service():
     import copy
     contract = copy.deepcopy(model_facade().profile)
     bindings, elements = [], []
-    for name, row in {**contract["classes"], **contract["carriers"]}.items():
+    anchor_pins = {
+        declaration_identity(row["declaration"])[0]: row
+        for row in (contract.get("anchors") or {}).values()
+    }
+    phys_file = anchor_pins["PhysicalRealization"]["file"]
+    for concrete in ("PhysicalEERealization", "PhysicalSoftwareRealization"):
+        anchor_pins.setdefault(concrete, {"file": phys_file, "declaration": f"metadata def {concrete}"})
+    for name, row in {**contract["classes"], **contract["carriers"], **anchor_pins}.items():
         declared, metaclass = declaration_identity(row["declaration"])
         bindings.append(dict(ontology_class=name, element_id="root-" + name,
                              source_file=row["file"], declaration=row["declaration"]))
-        elements.append({"@id": "root-" + name, "@type": metaclass, "declaredName": declared})
-    for name, kind in [("Requirement", "RequirementUsage"), ("Function", "ActionUsage"),
-                       ("LogicalElement", "PartUsage"), ("PhysicalElement", "PartUsage"),
-                       ("Need", "RequirementUsage"), ("ValidationScenario", "PartUsage"),
-                       ("RegulatorySource", "PartUsage")]:
+        elem = {"@id": "root-" + name, "@type": metaclass, "declaredName": declared}
+        if name in ("PhysicalEERealization", "PhysicalSoftwareRealization"):
+            elem["superclassifier"] = [{"@id": "root-PhysicalRealization"}]
+        elements.append(elem)
+    for name, kind in [("Requirement", "RequirementUsage"), ("Need", "RequirementUsage"),
+                       ("ValidationScenario", "OccurrenceUsage"), ("RegulatorySource", "ItemUsage")]:
         elements.append({"@id": "use-" + name, "@type": kind,
                          "type": [{"@id": "root-" + name}]})
+    # Structural architecture layer fixtures (ADR 0028): plain ActionUsage owned by a system part,
+    # and composite PartUsages beneath #LogicalArchitecture / #PhysicalSoftwareRealization roots.
+    elements.extend([
+        {"@id": "def-Function", "@type": "ActionDefinition", "declaredName": "FixtureFunction"},
+        {"@id": "def-LogicalElement", "@type": "PartDefinition", "declaredName": "FixtureLogical"},
+        {"@id": "def-PhysicalElement", "@type": "PartDefinition", "declaredName": "FixturePhysical"},
+        {"@id": "system-holder", "@type": "PartUsage", "declaredName": "fixtureSystem",
+         "ownedRelationship": [{"@id": "system-holder-owns-use-Function"}]},
+        _owned_member("system-holder", "use-Function"),
+        {"@id": "use-Function", "@type": "ActionUsage", "declaredName": "fixtureFunction",
+         "owningRelationship": {"@id": "system-holder-owns-use-Function"},
+         "type": [{"@id": "def-Function"}]},
+        {"@id": "logical-root", "@type": "PartUsage", "declaredName": "fixtureLogicalRoot",
+         "ownedRelationship": [{"@id": "logical-root-logical-md-mem"}, {"@id": "logical-root-owns-use-LogicalElement"}]},
+        *_structural_anchor("logical-root", "root-LogicalArchitecture", "logical"),
+        _owned_member("logical-root", "use-LogicalElement"),
+        {"@id": "use-LogicalElement", "@type": "PartUsage", "declaredName": "fixtureLogicalPart",
+         "isComposite": True, "owningRelationship": {"@id": "logical-root-owns-use-LogicalElement"},
+         "type": [{"@id": "def-LogicalElement"}]},
+        {"@id": "physical-root", "@type": "PartUsage", "declaredName": "fixturePhysicalRoot",
+         "ownedRelationship": [{"@id": "physical-root-physical-md-mem"}, {"@id": "physical-root-owns-use-PhysicalElement"}]},
+        *_structural_anchor("physical-root", "root-PhysicalSoftwareRealization", "physical"),
+        _owned_member("physical-root", "use-PhysicalElement"),
+        {"@id": "use-PhysicalElement", "@type": "PartUsage", "declaredName": "fixturePhysicalPart",
+         "isComposite": True, "owningRelationship": {"@id": "physical-root-owns-use-PhysicalElement"},
+         "type": [{"@id": "def-PhysicalElement"}]},
+    ])
     elements.append({"@id": "context", "@type": "Package"})
     elements.extend(edge("AllocationUsage", "use-Requirement", "use-Function", name="allocation"))
     binding = RevisionBinding.from_dict(binding_dict(git_commit=REVISION, scope="fixture",
@@ -55,7 +111,8 @@ def test_first_public_requirement_allocation_slice():
         ("allocatedTo", "use-Function", "allocation")]
     assert result["edges"][0]["api_object_id"] == "allocation"
     assert result["semantic_status"] == "complete"
-    assert service.binder.bind_class("Function").sysml.element_id == "root-Function"
+    assert service.binder.bind_class("Requirement").sysml.element_id == "root-Requirement"
+    assert service.binder.bind_class("LogicalArchitecture").sysml.element_id == "root-LogicalArchitecture"
 
 
 
@@ -137,24 +194,24 @@ def test_typed_planning_and_source_provenance_through_public_binder(predicate):
 def test_missing_lineage_binding_is_incomplete_on_every_public_surface():
     from dataclasses import replace
     _, elements, binding, contract = fixture_service()
-    binding = replace(binding, kernel_bindings=tuple(b for b in binding.kernel_bindings if b.ontology_class != "Function"))
+    binding = replace(binding, kernel_bindings=tuple(b for b in binding.kernel_bindings if b.ontology_class != "LogicalArchitecture"))
     service = rebuild(elements, binding, contract)
     reports = [service.semantic_neighbors("use-Requirement", predicates=["allocatedTo"]),
                service.trace("use-Requirement", "use-Function"),
                service.impact("use-Requirement"), service.verification_coverage("use-Requirement")]
     for report in reports:
         assert report["semantic_status"] == "incomplete"
-        assert any(r["predicate"] == "allocatedTo" and "Function" in r["reason"] for r in report["unsupported_predicates"])
+        assert any(r["predicate"] == "allocatedTo" and "LogicalArchitecture" in r["reason"] for r in report["unsupported_predicates"])
         assert not any(e["predicate"] == "allocatedTo" for e in report.get("edges", report.get("path", [])))
     assert reports[-1]["status"] == "incomplete"
 
 
-@pytest.mark.parametrize("field,value", [("source_file", "foreign.sysml"), ("declaration", "action def Impostor")])
+@pytest.mark.parametrize("field,value", [("source_file", "foreign.sysml"), ("declaration", "metadata def Impostor")])
 def test_wrong_exact_model_pin_refuses_before_queries(field, value):
     from dataclasses import replace
     from de4sdv.sysml_api.errors import IdentityNotFoundError
     _, elements, binding, contract = fixture_service()
-    changed = tuple(replace(b, **{field:value}) if b.ontology_class == "Function" else b for b in binding.kernel_bindings)
+    changed = tuple(replace(b, **{field:value}) if b.ontology_class == "LogicalArchitecture" else b for b in binding.kernel_bindings)
     with pytest.raises(IdentityNotFoundError, match="exact successor binding"):
         rebuild(elements, replace(binding, kernel_bindings=changed), contract)
 
@@ -162,7 +219,7 @@ def test_wrong_exact_model_pin_refuses_before_queries(field, value):
 def test_overlapping_validated_roots_refuse_identity_routing():
     from dataclasses import replace
     _, elements, binding, contract = fixture_service()
-    changed = tuple(replace(b, element_id="root-LogicalElement") if b.ontology_class == "PhysicalElement" else b for b in binding.kernel_bindings)
+    changed = tuple(replace(b, element_id="root-LogicalArchitecture") if b.ontology_class == "PhysicalRealization" else b for b in binding.kernel_bindings)
     with pytest.raises(ValueError, match="overlapping"):
         rebuild(elements, replace(binding, kernel_bindings=changed), contract)
 
@@ -263,9 +320,9 @@ def test_the_witness_is_the_connector_and_its_read_ends():
     assert (edge_record["target"], edge_record["api_object_id"]) == ("use-Function", "allocation")
     assert edge_record["witness"] == {
         "native_source": "use-Requirement", "native_target": "use-Function", "context_id": "context",
-        "carrier": "RequirementFunctionAssignment", "canonical_predicate": "allocatedTo",
-        "source_lineage": "explicit", "target_lineage": "explicit",
-        "source_root": "root-Requirement", "target_root": "root-Function",
+        "carrier": "Requirement->Function", "canonical_predicate": "allocatedTo",
+        "source_lineage": "explicit", "target_lineage": "structural-action",
+        "source_root": "root-Requirement", "target_root": "SysML::ActionUsage",
         "claim_boundary": "no satisfaction, execution, result, fulfillment, deployment or compliance"}
     assert method.hops == (("use-Function", "allocation"),)
 
@@ -489,12 +546,13 @@ def test_a_planning_end_the_reader_refuses_is_incomplete_for_the_traversal_and_t
 
 def test_an_end_grounding_in_two_layer_classes_is_incomplete_for_the_traversal_and_the_method():
     def mutate(elements):
-        _element(elements, "use-LogicalElement")["type"].append({"@id": "root-PhysicalElement"})
+        _element(elements, "logical-root")["ownedRelationship"].append({"@id": "logical-root-phys-md-mem"})
+        elements.extend(_structural_anchor("logical-root", "root-PhysicalSoftwareRealization", "phys"))
         elements.extend(edge("AllocationUsage", "use-Function", "use-LogicalElement", name="layered"))
     report, method = _with_method(mutate, source="use-Function")
     assert report["edges"] == [] and report["semantic_status"] == "incomplete"
     (record,) = [r for r in report["unsupported_predicates"] if r["predicate"] == "allocatedTo"]
-    assert "grounds in more than one of" in record["reason"]
+    assert "sits under both LogicalArchitecture and PhysicalRealization anchors" in record["reason"]
     assert method.problem == "model-witness:allocatedTo" and record["reason"] in method.reason
 
 
@@ -518,7 +576,7 @@ def test_a_relationship_naming_no_target_is_an_omitted_library_reference():
     def omitted(elements):
         elements.extend([
             {"@id": "omitted-implied", "@type": "Subclassification", "isImplied": True,
-             "owningRelatedElement": {"@id": "root-Function"}, "specific": {"@id": "root-Function"}},
+             "owningRelatedElement": {"@id": "def-Function"}, "specific": {"@id": "def-Function"}},
             {"@id": "omitted-authored", "@type": "FeatureTyping", "owningRelatedElement": {"@id": "use-Function"},
              "typedFeature": {"@id": "use-Function"}}])
     report, _method = _with_method(omitted)
@@ -624,36 +682,42 @@ def test_one_carrier_cannot_acquire_two_governed_meanings():
 @pytest.mark.parametrize("mode", ["comment_only_carrier_end", "nested_carrier_end",
                                   "comment_version_value", "nested_version_value"])
 def test_construction_requires_direct_owned_code(mode):
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
-    if mode == "comment_only_carrier_end":
-        text = text.replace("    end source : RequirementCandidate;",
-            "    end source : StakeholderNeedCandidate;\n"
-            "    doc /* end source : RequirementCandidate; */", 1)
-    elif mode == "nested_carrier_end":
-        text = text.replace("    end source : RequirementCandidate;",
-            "    end source : StakeholderNeedCandidate;\n"
-            "    connection def Foreign { end source : RequirementCandidate; }", 1)
-    elif mode == "comment_version_value":
-        text = text.replace('attribute :>> version = "de4sdv.relationship-successor/v1";',
-            '/* attribute :>> version = "de4sdv.relationship-successor/v1"; */', 1)
+    from de4sdv.semantic.trace_vocabulary_contract import MODEL, RECORDS_MODEL
+    if mode in ("comment_only_carrier_end", "nested_carrier_end"):
+        target = MODEL
+        text = (ROOT / MODEL).read_text()
+        if mode == "comment_only_carrier_end":
+            text = text.replace("    end source : StakeholderNeedCandidate;",
+                "    end source : RequirementCandidate;\n"
+                "    doc /* end source : StakeholderNeedCandidate; */", 1)
+        else:
+            text = text.replace("    end source : StakeholderNeedCandidate;",
+                "    end source : RequirementCandidate;\n"
+                "    connection def Foreign { end source : StakeholderNeedCandidate; }", 1)
     else:
-        text = text.replace('attribute :>> version = "de4sdv.relationship-successor/v1";',
-            'part foreign { attribute version = "de4sdv.relationship-successor/v1";'
-            ' /* attribute :>> version = "de4sdv.relationship-successor/v1"; */ }', 1)
+        target = RECORDS_MODEL
+        text = (ROOT / RECORDS_MODEL).read_text()
+        if mode == "comment_version_value":
+            text = text.replace('attribute :>> version = "de4sdv.relationship-successor/v2";',
+                '/* attribute :>> version = "de4sdv.relationship-successor/v2"; */', 1)
+        else:
+            text = text.replace('attribute :>> version = "de4sdv.relationship-successor/v2";',
+                'item foreign { attribute version = "de4sdv.relationship-successor/v2";'
+                ' /* attribute :>> version = "de4sdv.relationship-successor/v2"; */ }', 1)
     with pytest.raises(ValueError):
-        _contract_from_model_text(text)
+        _contract_from_model_text(text, target=target)
 
 
-def _contract_from_model_text(text):
+def _contract_from_model_text(text, *, target=None):
     """Overlay one source read in memory; never create a real-model mirror."""
     from unittest.mock import patch
     from de4sdv.semantic.trace_vocabulary_contract import extract_contract, MODEL
+    overlay_path = ROOT / (target or MODEL)
     read_text, read_bytes = Path.read_text, Path.read_bytes
     def text_read(path, *args, **kwargs):
-        return text if path == ROOT / MODEL else read_text(path, *args, **kwargs)
+        return text if path == overlay_path else read_text(path, *args, **kwargs)
     def bytes_read(path, *args, **kwargs):
-        return text.encode() if path == ROOT / MODEL else read_bytes(path, *args, **kwargs)
+        return text.encode() if path == overlay_path else read_bytes(path, *args, **kwargs)
     pins = model_pins()
     with patch.object(Path, "read_text", text_read), patch.object(Path, "read_bytes", bytes_read):
         return extract_contract(ROOT, class_pins=pins)
@@ -662,24 +726,24 @@ def _contract_from_model_text(text):
 @pytest.mark.parametrize("literal", ["synthetic://review", "synthetic:/*review*/", "synthetic://{\"quoted\"}"])
 def test_comment_tokens_inside_owned_literal_are_not_comments(literal):
     import json
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
-    old = '"Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims"'
+    from de4sdv.semantic.trace_vocabulary_contract import RECORDS_MODEL
+    text = (ROOT / RECORDS_MODEL).read_text()
+    old = '"Function-to-LogicalElement allocatedTo signature; historical provenance constrainedBy; stronger realizedBy/deployedTo active claims; marker-based allocation supertypes"'
     text = text.replace(old, json.dumps(literal), 1)
-    assert _contract_from_model_text(text)["supersedes"] == literal
+    assert _contract_from_model_text(text, target=RECORDS_MODEL)["supersedes"] == literal
 
 
 @pytest.mark.parametrize("field", ["supersedes", "retirement-predicate"])
 def test_missing_required_record_field_is_a_controlled_refusal(field):
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
+    from de4sdv.semantic.trace_vocabulary_contract import RECORDS_MODEL
+    text = (ROOT / RECORDS_MODEL).read_text()
     if field == "supersedes":
         start = text.index("    attribute :>> supersedes =")
     else:
         start = text.index('    attribute :>> predicate = "realizedBy";')
     end = text.index("\n", start)
     with pytest.raises(ValueError):
-        _contract_from_model_text(text[:start] + text[end:])
+        _contract_from_model_text(text[:start] + text[end:], target=RECORDS_MODEL)
 
 
 def test_class_pins_come_from_projection_layers_not_model_records():
@@ -692,7 +756,8 @@ def test_class_pins_come_from_projection_layers_not_model_records():
     assert "sourceFile" not in text
     contract = extract_contract(ROOT, class_pins=model_pins())
     assert set(contract) == set(TRACE_CONTRACT_FIELDS) | {"id"}
-    assert contract["classes"]["Function"] == {"file": MODEL, "declaration": "action def AllocatableFunction"}
+    assert contract["anchors"]["LogicalElement"] == {"file": MODEL, "declaration": "metadata def LogicalArchitecture"}
+    assert contract["anchors"]["PhysicalElement"] == {"file": MODEL, "declaration": "metadata def PhysicalRealization"}
     assert contract["classes"]["Requirement"]["declaration"] == "requirement def RequirementCandidate"
 
 
@@ -700,16 +765,23 @@ def test_class_pins_come_from_projection_layers_not_model_records():
 def test_missing_or_ambiguous_class_pin_refuses(mutation):
     from dataclasses import replace
     from de4sdv.semantic import model_contract as mc
-    from de4sdv.semantic.kernel_contract import KernelFileMapping
+    from de4sdv.semantic.kernel_contract import KernelFileMapping, KernelNativeMapping
     from de4sdv.semantic.trace_vocabulary_contract import extract_contract
     _records, provisions = mc.load_model_layers(ROOT)
     if mutation == "remove-mapping":
-        provisions = [p for p in provisions if p.identity != "AllocatableFunction"]
+        provisions = [p for p in provisions if p.identity != "Requirement"]
     else:
-        template = next(p for p in provisions if p.identity == "AllocatableFunction")
-        provisions = provisions + [replace(template, identity="SecondAllocatableFunction",
-            mapping=KernelFileMapping("x.sysml", "action def Other"))]
-    with pytest.raises(ValueError, match="missing endpoint class pin: Function"):
+        template = next(p for p in provisions if p.identity == "Requirement")
+        provisions = [p for p in provisions if p.identity != "Requirement"] + [
+            replace(template, identity="Requirement", mapping=KernelNativeMapping("SysML::RequirementUsage")),
+            replace(template, identity="SecondRequirement",
+                    mapping=KernelFileMapping("x.sysml", "requirement def Other"),
+                    spec={**(template.spec or {}), "sub_class_of": "Requirement"}),
+            replace(template, identity="ThirdRequirement",
+                    mapping=KernelFileMapping("y.sysml", "requirement def Other2"),
+                    spec={**(template.spec or {}), "sub_class_of": "Requirement"}),
+        ]
+    with pytest.raises(ValueError, match="missing endpoint class pin: Requirement"):
         extract_contract(ROOT, class_pins=mc.model_class_pins(provisions))
 
 
@@ -740,18 +812,18 @@ def _semantics(contract):
 def test_commented_duplicate_record_cannot_override_the_active_record():
     """R2-SPEC-1: a commented decoy must not supply schema or supersedes."""
     import json
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
-    anchor = "  part version : TraceVocabularyVersionRecord {"
+    from de4sdv.semantic.trace_vocabulary_contract import RECORDS_MODEL
+    text = (ROOT / RECORDS_MODEL).read_text()
+    anchor = "  item version : TraceVocabularyVersionRecord {"
     assert anchor in text
-    decoy = ("/*\n  part version : TraceVocabularyVersionRecord {\n"
+    decoy = ("/*\n  item version : TraceVocabularyVersionRecord {\n"
              '    attribute :>> version = "synthetic-decoy";\n'
              '    attribute :>> supersedes = "synthetic-decoy";\n'
              "  }\n*/\n")
-    baseline = _semantics(_contract_from_model_text(text))
-    commented = _semantics(_contract_from_model_text(text.replace(anchor, decoy + anchor, 1)))
+    baseline = _semantics(_contract_from_model_text(text, target=RECORDS_MODEL))
+    commented = _semantics(_contract_from_model_text(text.replace(anchor, decoy + anchor, 1), target=RECORDS_MODEL))
     assert commented == baseline
-    assert commented["schema"] == "de4sdv.relationship-successor/v1"
+    assert commented["schema"] == "de4sdv.relationship-successor/v2"
     assert "synthetic-decoy" not in json.dumps(commented)
 
 
@@ -761,22 +833,22 @@ def test_commented_duplicate_record_cannot_override_the_active_record():
                                    'attribute noise : String = "} // /*";'])
 def test_quoted_nonfield_tokens_do_not_move_the_record_boundary(noise):
     """Quoted tokens in a nested owner cannot supply direct record fields."""
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
-    anchor = "  part version : TraceVocabularyVersionRecord {\n"
+    from de4sdv.semantic.trace_vocabulary_contract import RECORDS_MODEL
+    text = (ROOT / RECORDS_MODEL).read_text()
+    anchor = "  item version : TraceVocabularyVersionRecord {\n"
     assert anchor in text
-    baseline = _semantics(_contract_from_model_text(text))
-    nested = "    part def SyntheticNoise { " + noise + " }\n"
+    baseline = _semantics(_contract_from_model_text(text, target=RECORDS_MODEL))
+    nested = "    item def SyntheticNoise { " + noise + " }\n"
     inserted = _semantics(_contract_from_model_text(
-        text.replace(anchor, anchor + nested, 1)))
+        text.replace(anchor, anchor + nested, 1), target=RECORDS_MODEL))
     assert inserted == baseline
 
 
 def test_duplicate_live_record_declaration_refuses_instead_of_first_match():
-    from de4sdv.semantic.trace_vocabulary_contract import MODEL
-    text = (ROOT / MODEL).read_text()
-    anchor = "  part version : TraceVocabularyVersionRecord {\n"
+    from de4sdv.semantic.trace_vocabulary_contract import RECORDS_MODEL
+    text = (ROOT / RECORDS_MODEL).read_text()
+    anchor = "  item version : TraceVocabularyVersionRecord {\n"
     duplicate = anchor + '    attribute :>> version = "synthetic-decoy";\n' \
                          '    attribute :>> supersedes = "synthetic-decoy";\n  }\n'
     with pytest.raises(ValueError):
-        _contract_from_model_text(text.replace(anchor, duplicate + anchor, 1))
+        _contract_from_model_text(text.replace(anchor, duplicate + anchor, 1), target=RECORDS_MODEL)

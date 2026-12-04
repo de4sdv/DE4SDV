@@ -18,8 +18,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
   package Features {
     package AEBS {
       package FunctionalBehavior {
-        private import DE4SDV_MethodContext::*;
-        private import DE4SDV_TraceVocabulary::*;
+        private import DE4SDV_IncrementGovernance::*;
         private import DE4SDV_ProductLine::*;
         private import COVESA_VSS::**;
         private import DE4SDV_VSS_Extensions::**;
@@ -28,7 +27,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
         private import DE4SDV_Stakeholders::*;
         private import Views::*;
 
-        part incAEBS004 : FeatureIncrement;
+        occurrence incAEBS004 : EngineeringIncrement;
 
         item def VehicleMotionState {
           doc /* Abstract state needed to reason about subject-vehicle motion for the AEBS vehicle-target slice. */
@@ -90,40 +89,40 @@ package DE4SDV_AEBSFunctionalArchitecture {
           attribute evidenceEventRecorded : Vehicle_ADAS_AEBS_EvidenceEvent_IsRecorded;
         }
 
-        action def AcquireVehicleAndTargetState :> AllocatableFunction {
+        action def AcquireVehicleAndTargetState {
           out vehicleMotionState : VehicleMotionState;
           out forwardTargetState : ForwardTargetState;
         }
 
-        action def AssessForwardCollisionRisk :> AllocatableFunction {
+        action def AssessForwardCollisionRisk {
           in vehicleMotionState : VehicleMotionState;
           in forwardTargetState : ForwardTargetState;
           out collisionRiskAssessment : CollisionRiskAssessment;
         }
 
-        action def RequestDriverWarning :> AllocatableFunction {
+        action def RequestDriverWarning {
           in collisionRiskAssessment : CollisionRiskAssessment;
           out driverWarningRequest : DriverWarningRequest;
         }
 
-        action def EvaluateDriverOverride :> AllocatableFunction {
+        action def EvaluateDriverOverride {
           in driverOverrideInput : DriverOverrideInput;
           in collisionRiskAssessment : CollisionRiskAssessment;
           out driverOverrideDecision : DriverOverrideDecision;
         }
 
-        action def RequestEmergencyBraking :> AllocatableFunction {
+        action def RequestEmergencyBraking {
           in collisionRiskAssessment : CollisionRiskAssessment;
           in driverOverrideDecision : DriverOverrideDecision;
           out emergencyBrakingCommand : EmergencyBrakingCommand;
         }
 
-        action def MonitorAEBSFailureStatus :> AllocatableFunction {
+        action def MonitorAEBSFailureStatus {
           in aebsFailureStatus : AEBSFailureStatus;
           out failureIndicationRequest : FailureIndicationRequest;
         }
 
-        action def RecordAEBSEvidenceEvent :> AllocatableFunction {
+        action def RecordAEBSEvidenceEvent {
           in collisionRiskAssessment : CollisionRiskAssessment;
           in driverWarningRequest : DriverWarningRequest;
           in emergencyBrakingCommand : EmergencyBrakingCommand;
@@ -131,7 +130,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
           out aebsEvidenceEvent : AEBSEvidenceEvent;
         }
 
-        action def VehicleTargetAEBSFunctionalFlow :> AllocatableFunction {
+        action def VehicleTargetAEBSFunctionalFlow {
           in item driverOverrideInput : DriverOverrideInput;
           in item aebsFailureStatus : AEBSFailureStatus;
           out item driverWarningRequest : DriverWarningRequest;
@@ -206,7 +205,7 @@ package DE4SDV_AEBSFunctionalArchitecture {
 
         // ─── Functional interface ports (INC-AEBS-005) ───
 
-        part incAEBS005 : FeatureIncrement;
+        occurrence incAEBS005 : EngineeringIncrement;
 
         // Inbound interface port definitions
 

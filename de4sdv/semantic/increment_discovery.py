@@ -1,9 +1,9 @@
 """The increments a model revision declares, found through charters and short names.
 
-An engineering increment is the part usage in the EngineeringIncrement
+An engineering increment is the occurrence usage in the EngineeringIncrement
 lineage whose declared short name is its registered identifier
 (``INC-<SUBJECT>-<SEQ>``, docs/naming/naming-conventions.md); its charter is
-the IncrementTraceObligations-lineage part usage whose ``increment`` value
+the IncrementTraceObligations-lineage item usage whose ``increment`` value
 references it (see :mod:`de4sdv.semantic.increment_scope`). Discovery reads
 both directions from validated kernel identity (ADR 0011), never from element
 names:
@@ -98,13 +98,13 @@ def declared_increments(view: ModelView) -> IncrementDiscovery:
     def label(identifier: str) -> str:
         return view.label(identifier)
 
-    for usage in index.elements_of_type("PartUsage"):
+    for usage in index.elements_of_type("OccurrenceUsage"):
         identifier = _identifier(index.element(usage).get("declaredShortName"))
         if identifier is not None and view.in_lineage(usage, INCREMENT_CLASS):
             usages.setdefault(identifier, set()).add(usage)
 
     unidentified: dict[str, dict[str, list[str]]] = {}
-    for charter in _ordered(view, [c for c in index.elements_of_type("PartUsage")
+    for charter in _ordered(view, [c for c in index.elements_of_type("ItemUsage")
                                            if view.in_lineage(c, CHARTER_CLASS)]):
         referenced = [leaf.value for leaf in index.feature_values(charter, INCREMENT_ATTRIBUTE)
                       if leaf.kind == "reference" and leaf.value]
@@ -127,7 +127,7 @@ def declared_increments(view: ModelView) -> IncrementDiscovery:
         if holder not in usages.get(identifier, set()):
             notes.append(
                 f"{label(holder)} carries the increment identifier {identifier} as its declared short "
-                "name but is not a part usage in the EngineeringIncrement lineage; it is not evaluated")
+                "name but is not an occurrence usage in the EngineeringIncrement lineage; it is not evaluated")
 
     increments = []
     for identifier in sorted(usages):
@@ -157,5 +157,5 @@ def _not_evaluated_reason(view: ModelView, usage: str) -> str:
     if _identifier(view.index.element(usage).get("declaredShortName")) is None:
         return ("its increment usage carries no increment identifier (INC-<SUBJECT>-<SEQ>) as its declared short "
                 "name, and the method finds an increment only by that short name")
-    return ("its increment usage carries an increment identifier but is not a part usage in the "
+    return ("its increment usage carries an increment identifier but is not an occurrence usage in the "
             "EngineeringIncrement lineage, so the method cannot evaluate it as an increment")

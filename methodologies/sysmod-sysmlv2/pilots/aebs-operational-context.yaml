@@ -2,7 +2,7 @@ schema: de4sdv.operational-context.v0
 id: INC-AEBS-002
 name: AEBS operational context and story
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-001
 owner: DE4SDV maintainers
 

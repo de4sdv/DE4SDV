@@ -14,7 +14,6 @@
  */
 
 package DE4SDV_EEArchitectureOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -26,7 +25,7 @@ package DE4SDV_EEArchitectureOperationalContext {
 
   /* ───────────────────── Phase 2: what happens in the world ───────────────────── */
 
-  part def DrivingCommandSource :> OperationalEntity {
+  part def DrivingCommandSource {
     doc /*
      * What gives the driving command on the central computer. In this
      * increment the driver-assistance candidate of INC-DRIVING-002 gives the

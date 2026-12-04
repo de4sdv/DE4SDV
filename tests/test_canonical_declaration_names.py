@@ -40,6 +40,13 @@ def test_active_model_discovery_includes_scoping():
     assert not any('/libraries/' in p or '/snapshots/' in p or '/fixtures/' in p for p in paths)
 
 
+def test_occurrence_and_metadata_declarations_are_checked():
+    check = check_naming.check_declaration_names_in_text
+    assert check("occurrence def S2BenchIncrement :> EngineeringIncrement;\n", "probe.sysml")
+    assert check("metadata def S1Anchor;\n", "probe.sysml")
+    assert check("occurrence incMW007 : EngineeringIncrement;\n", "probe.sysml") == []
+
+
 def test_declaration_naming_is_wired_into_repository_gate(monkeypatch):
     monkeypatch.setattr(check_naming, 'check_sysml_declaration_names',
                         lambda: ['synthetic declaration violation'])

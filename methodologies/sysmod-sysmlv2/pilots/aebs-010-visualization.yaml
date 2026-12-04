@@ -2,7 +2,7 @@ schema: de4sdv.aebs-010-visualization.v0
 id: INC-AEBS-010
 name: AEBS visualization on AAOS SDV — framing, needs, and System 2 requirements
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-009
 owner: DE4SDV maintainers
 

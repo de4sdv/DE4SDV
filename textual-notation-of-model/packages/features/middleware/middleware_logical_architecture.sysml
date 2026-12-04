@@ -10,19 +10,19 @@
  */
 
 package DE4SDV_MiddlewareLogicalArchitecture {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_MiddlewareOperationalContext::Features::Middleware::OperationalContext::*;
   private import DE4SDV_MiddlewareFunctionalArchitecture::Features::Middleware::FunctionalArchitecture::*;
   private import DE4SDV_MiddlewareRequirements::Features::Middleware::Requirements::*;
   private import DE4SDV_AEBSLogicalArchitecture::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
 
-  part incMW007 : FeatureIncrement {
+  occurrence incMW007 : EngineeringIncrement {
     doc /* INC-MW-007: middleware integration logical architecture. */
   }
 
@@ -71,22 +71,22 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     out item safetyPathStatus : SafetyPathProtectionStatus;
   }
 
-  part def SignalTranslator :> LogicalAllocationElement {
+  part def SignalTranslator {
     doc /* Conceptual responsibility for translating and exposing vehicle-signal access without selecting a signal schema or transport. */
     port application : SignalAccessApplicationPort;
   }
 
-  part def DiagnosticProxy :> LogicalAllocationElement {
+  part def DiagnosticProxy {
     doc /* Conceptual responsibility for proxying diagnostic requests and responses across the middleware boundary. */
     port application : DiagnosticApplicationPort;
   }
 
-  part def LifecycleBridge :> LogicalAllocationElement {
+  part def LifecycleBridge {
     doc /* Conceptual responsibility for coordinating application-visible lifecycle state with middleware lifecycle state. */
     port application : LifecycleApplicationPort;
   }
 
-  part def HealthProxy :> LogicalAllocationElement {
+  part def HealthProxy {
     doc /* Conceptual responsibility for forwarding service health and availability status. */
     port application : HealthApplicationPort;
     port safetyObservation : SafetyPathObservationPort;
@@ -97,17 +97,17 @@ package DE4SDV_MiddlewareLogicalArchitecture {
     }
   }
 
-  part def UpdateCoordinator :> LogicalAllocationElement {
+  part def UpdateCoordinator {
     doc /* Conceptual responsibility for coordinating integration updates without selecting an update mechanism. */
     port application : UpdateApplicationPort;
   }
 
-  part def ServiceBindingManager :> LogicalAllocationElement {
+  part def ServiceBindingManager {
     doc /* Conceptual responsibility for service discovery, authentication boundary handling, and service binding. */
     port application : ServiceBindingApplicationPort;
   }
 
-  part def MiddlewareSystem {
+  #LogicalArchitecture part def MiddlewareSystem {
     doc /* Technology-neutral logical composition of the middleware integration responsibilities. */
     port signalAccess : SignalAccessApplicationPort;
     port diagnosticAccess : DiagnosticApplicationPort;

@@ -65,13 +65,12 @@ The contract also carries:
   `derivesNeedFromConcern` REMOVE, owner decision D5, refused with the
   register disposition) and the retired names (D4, below). A refused
   identity raises `RetiredIdentityError` with `<name>: <disposition>`;
-- `lineage_pinned`: the natively represented successor endpoint classes
-  (`Function`, `LogicalElement`, `PhysicalElement`, `ValidationScenario`)
-  map to their successor lineage pins (`AllocatableFunction`,
-  `LogicalAllocationElement`, `PhysicalAllocationElement`,
-  `ValidationPlanningScenario`). Ingestion binds those pins only under
-  the owning successor class (validation status `lineage-pinned`), so the
-  kernel binding set equals the one Wave B served.
+- `lineage_pinned`: the successor endpoint class `ValidationScenario` maps to
+  `ValidationPlanningScenario`. `Function`, `LogicalElement`, and
+  `PhysicalElement` resolve structurally through system-performed actions and
+  validated layer anchors (`LogicalArchitecture`, `PhysicalRealization`,
+  ADR 0028). Ingestion binds each pin only under its owning class (validation
+  status `lineage-pinned`).
 
 The equivalence of this contract with the deleted authored ontology was
 proven before the deletion and is committed as evidence:

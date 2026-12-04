@@ -207,38 +207,38 @@ def _names() -> dict[str, str]:
     last_sc_body = braced_body(context_raw, "use case recoverEligibilityAfterReturnInsideEnvelope")
 
     found = {
-        "odd_def": re.search(r"\bpart\s+def\s+(HighwayCorridorODD)\s*:>\s*OperationalDesignDomain\b", context),
-        "odd_spec_in": re.search(r"\bpart\s+(oddSpecificationInScope)\s*:\s*InScopeItem\b", framing),
-        "cod_part": re.search(r"\bpart\s+(highwayCurrentOperationalDomain)\s*:\s*CurrentOperationalDomain\b", context),
-        "var_out": re.search(r"\bpart\s+(oddProductLineVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
+        "odd_def": re.search(r"\bitem\s+def\s+(HighwayCorridorODD)\s*:>\s*OperationalDesignDomain\b", context),
+        "odd_spec_in": re.search(r"\bitem\s+(oddSpecificationInScope)\s*:\s*InScopeItem\b", framing),
+        "cod_part": re.search(r"\bitem\s+(highwayCurrentOperationalDomain)\s*:\s*CurrentOperationalDomain\b", context),
+        "var_out": re.search(r"\bitem\s+(oddProductLineVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
         "monitor_def": re.search(r"\bpart\s+def\s+(ODDComplianceMonitorSystem)\b", framing),
-        "monitor_in": re.search(r"\bpart\s+(oddRuntimeMonitorInScope)\s*:\s*InScopeItem\b", framing),
-        "bounds_gap": re.search(r"\bpart\s+(gapODDNumericBoundsAndDeadlinesOpen)\s*:\s*IncrementGap\b", framing),
-        "fallback_gap": re.search(r"\bpart\s+(gapODDFallbackMechanismOpen)\s*:\s*IncrementGap\b", framing),
-        "hmi_role": re.search(r"\bpart\s+def\s+(ODDStatusPresentation)\s*:>\s*OperationalEntity\b", context),
-        "notify_in": re.search(r"\bpart\s+(oddDriverNotificationInScope)\s*:\s*InScopeItem\b", framing),
+        "monitor_in": re.search(r"\bitem\s+(oddRuntimeMonitorInScope)\s*:\s*InScopeItem\b", framing),
+        "bounds_gap": re.search(r"\bitem\s+(gapODDNumericBoundsAndDeadlinesOpen)\s*:\s*IncrementGap\b", framing),
+        "fallback_gap": re.search(r"\bitem\s+(gapODDFallbackMechanismOpen)\s*:\s*IncrementGap\b", framing),
+        "hmi_role": re.search(r"\bpart\s+def\s+(ODDStatusPresentation)\s*\{", context),
+        "notify_in": re.search(r"\bitem\s+(oddDriverNotificationInScope)\s*:\s*InScopeItem\b", framing),
         "hmi_feature": re.search(r"<'F-CAPABILITY-HMI-DISPLAY'>\s+(\w+)\[", features),
-        "hmi_gap": re.search(r"\bpart\s+(gapODDHmiPresentationBoundaryOpen)\s*:\s*IncrementGap\b", framing),
+        "hmi_gap": re.search(r"\bitem\s+(gapODDHmiPresentationBoundaryOpen)\s*:\s*IncrementGap\b", framing),
         "corridor_def": re.search(r"\bpart\s+def\s+(HighwayCorridorEnvironment)\s*:>\s*RoadEnvironment\b", context),
-        "env_source": re.search(r"\bpart\s+def\s+(EnvironmentalConditionSource)\s*:>\s*OperationalEntity\b", context),
+        "env_source": re.search(r"\bpart\s+def\s+(EnvironmentalConditionSource)\s*\{", context),
         "vehicle": re.search(r"\bpart\s+subjectVehicle\s*:\s*(SubjectVehicle)\b", context),
         "driver": re.search(r"\bpart\s+driver\s*:\s*(Driver)\b", context),
-        "obs_gap": re.search(r"\bpart\s+(gapODDObservabilityOracleVsOnboard)\s*:\s*IncrementGap\b", framing),
+        "obs_gap": re.search(r"\bitem\s+(gapODDObservabilityOracleVsOnboard)\s*:\s*IncrementGap\b", framing),
         "da_def": re.search(r"::(DriverAssistanceSystem);", context),
         "score_path": re.search(r"::(SCORECommandAndWarningPath);", context),
         "guest_def": re.search(r"::(AAOSSDVGuestExecutionDomain);", context),
         "vp_feature": re.search(r"<'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'>\s+(\w+)\[", features),
         "score_feature": re.search(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(\w+)\[", features),
         "guest_feature": re.search(r"<'F-PLATFORM-GUEST-MIDDLEWARE-ANDROID-SDV'>\s+(\w+)\[", features),
-        "aebs_def": re.search(r"\bpart\s+def\s+(ProtectedAEBSPath)\s*:>\s*OperationalEntity\b", context),
-        "aebs_out": re.search(r"\bpart\s+(oddAEBSModificationOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
+        "aebs_def": re.search(r"\bpart\s+def\s+(ProtectedAEBSPath)\s*\{", context),
+        "aebs_out": re.search(r"\bitem\s+(oddAEBSModificationOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
         "states_def": re.search(r"\bstate\s+def\s+(HighwayOperationalStates)\b", context),
         "sc_first": re.search(r"\b(SC-ODD-001)\b", first_sc_body),
         "sc_last": re.search(r"\b(SC-ODD-006)\b", last_sc_body),
-        "carryover_gap": re.search(r"\bpart\s+(gapODDCameraPathLossCarryover)\s*:\s*IncrementGap\b", framing),
-        "proj_in": re.search(r"\bpart\s+(oddProjectionInScope)\s*:\s*InScopeItem\b", framing),
-        "proj_gap": re.search(r"\bpart\s+(gapODDOpenODDProjectionContractOpen)\s*:\s*IncrementGap\b", framing),
-        "verdict_in": re.search(r"\bpart\s+(oddVerdictEvidenceInScope)\s*:\s*InScopeItem\b", framing),
+        "carryover_gap": re.search(r"\bitem\s+(gapODDCameraPathLossCarryover)\s*:\s*IncrementGap\b", framing),
+        "proj_in": re.search(r"\bitem\s+(oddProjectionInScope)\s*:\s*InScopeItem\b", framing),
+        "proj_gap": re.search(r"\bitem\s+(gapODDOpenODDProjectionContractOpen)\s*:\s*IncrementGap\b", framing),
+        "verdict_in": re.search(r"\bitem\s+(oddVerdictEvidenceInScope)\s*:\s*InScopeItem\b", framing),
         "bench": re.search(
             r"\bpart\s+(oddMonitoringVerificationEnvironment)\s*:\s*System2EngineeringAndAssuranceSystem\b",
             framing,
@@ -299,7 +299,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
     # Verify framing package name and comment target exist in comment-stripped INC-ODD-001 framing.
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
     assert re.search(rf"(?m)^package\s+{re.escape(FRAMING_PACKAGE)}\s*\{{", framing_code)
-    gaps = set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
     assert SCOPE_GAP in gaps
 
     # Structurally verify the live governed scope: 3 planned members, 1 variation part with 3 alternatives,
@@ -326,7 +326,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
 
 def test_charter_names_classification_package_and_touches_no_phase_9_vocabulary() -> None:
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter_body = braced_body(framing_code, "part oddMonitoringCharter : IncrementCharter")
+    charter_body = braced_body(framing_code, "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
     assert artifacts, "charter lists expectedArtifacts"
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))

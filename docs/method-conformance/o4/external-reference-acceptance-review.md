@@ -33,7 +33,7 @@ source of definition text.
 
 ## Reviewed profile payload binding
 
-Reviewed-profile-payload: `sha256:94c072a63caf2e8a8074d25bef5227b8d17e8994439de153d7bfad30fd06cd10`
+Reviewed-profile-payload: `sha256:0e07117f6213bba28d8f5ed11b91c31b5016a43e6891e98ca147bbd24c261073`
 
 This digest pins the existing reviewed profile content, including mechanics,
 schema contracts, representations, declarations and scope. It uses Unicode JSON

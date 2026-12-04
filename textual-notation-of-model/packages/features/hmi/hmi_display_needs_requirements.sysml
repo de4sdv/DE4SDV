@@ -80,7 +80,7 @@
  */
 
 package DE4SDV_HmiDisplayNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -140,7 +140,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-HMI-008'> hmiSceneValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-008'> hmiSceneValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-001, a planned stakeholder review. While the warning
      * scenarios and the no-reaction scenarios of the driver-assistance
@@ -172,7 +172,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     from hmiSceneValidationPlan
     to DE4SDV_HmiDisplayOperationalContext::showNoWarningInTheNoReactionScenarios;
 
-  part <'SC-HMI-009'> hmiSpeedValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-009'> hmiSpeedValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-002, a planned stakeholder review. While the warning
      * scenarios and the no-reaction scenarios of the driver-assistance
@@ -192,7 +192,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     from hmiSpeedValidationPlan
     to DE4SDV_HmiDisplayOperationalContext::showNoWarningInTheNoReactionScenarios;
 
-  part <'SC-HMI-010'> hmiWarningValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-010'> hmiWarningValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-003, a planned stakeholder review. While the warning
      * scenarios and the no-reaction scenarios of the driver-assistance
@@ -218,7 +218,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     from hmiWarningValidationPlan
     to DE4SDV_HmiDisplayOperationalContext::showNoWarningInTheNoReactionScenarios;
 
-  part <'SC-HMI-011'> hmiOutageValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-011'> hmiOutageValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-004, a planned stakeholder review. While the app that draws
      * the scene is out and while Android in the IVI VM boots, hangs and
@@ -259,7 +259,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     from hmiOutageValidationPlan
     to DE4SDV_HmiDisplayOperationalContext::keepSpeedAndWarningThroughAndroidRestart;
 
-  part <'SC-HMI-012'> hmiCurrencyValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-012'> hmiCurrencyValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-005, a planned stakeholder review. While the app that draws
      * the scene is out, while Android in the IVI VM boots, hangs and restarts,
@@ -290,7 +290,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     from hmiCurrencyValidationPlan
     to DE4SDV_HmiDisplayOperationalContext::showWarningUnavailableWhenTheRequestStops;
 
-  part <'SC-HMI-013'> hmiDisplayIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-HMI-013'> hmiDisplayIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-HMI-006, a planned stakeholder review. While the seven
      * scenarios run (SC-HMI-001 to SC-HMI-007), can verification engineers and
@@ -672,7 +672,7 @@ package DE4SDV_HmiDisplayNeedsRequirements {
     expose hmiOutageValidationPlan;
     expose hmiCurrencyValidationPlan;
     expose hmiDisplayIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

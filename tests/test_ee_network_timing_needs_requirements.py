@@ -468,7 +468,7 @@ GUIDE_NEXT_PHASE6 = (
     "Phase 5 is proposed in this slice. Phase 6 onward and any testbed readiness probe wait for a "
     "further decision of the owner. The next model obligation is **Phase 6**, functional architecture "
     "(`DE4SDV_EENetworkTimingFunctionalArchitecture`). It breaks the timed zonal vehicle network into "
-    "technology-independent `AllocatableFunction` usages, conceptual exchanges, process flow, modes and "
+    "technology-independent functional action usages, conceptual exchanges, process flow, modes and "
     "requirement allocations. It answers `eeCompetingLoadExchangeConcern` and "
     "`eeTimingClockBehaviorConcern`."
 )
@@ -562,11 +562,11 @@ def _statement(body: str) -> str:
 
 
 def _plans() -> dict[str, str]:
-    return dict(re.findall(r"\bpart\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
+    return dict(re.findall(r"\boccurrence\s+<'(SC-EE-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
 
 
 def _plan_doc(short: str) -> str:
-    body = braced_body(_raw(), f"part <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
+    body = braced_body(_raw(), f"occurrence <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
     match = re.search(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
     assert match, f"{short} has no doc"
     return _flat(match.group(1))
@@ -877,14 +877,14 @@ def test_two_canonical_tables_frame_the_needs_concern_and_charter_lists_package(
     assert re.search(r'CT::attributeValue\s*\{\s*attribute\s+attributeName\s*=\s*"source"\s*;', needs_body)
 
     plans_body = braced_body(code, "view eeNetworkTimingNeedValidationView : TVD::TableView")
-    assert "filter @ SysML::PartUsage;" in plans_body
+    assert "filter @ SysML::OccurrenceUsage;" in plans_body
     assert re.findall(r"\bview\s+(\w+)\s*:>\s*columnViews\b", plans_body) == ["Plan", "Review"]
     assert re.search(r"\bview\s+Plan\s*:>\s*columnViews\s*\{[^}]*CT::declaredName\s*;", plans_body)
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body
 
     # Charter lists the Phase 4 package right after Phase 3.
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeNetworkTimingCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))

@@ -40,7 +40,6 @@
 
 package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_ClosedLoopDrivingFraming::degradedInputBehaviorConcern;
   private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
@@ -150,7 +149,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   /* ─────────────────────────────── Functions ─────────────────────────────── */
 
-  action def IdentifyRun :> AllocatableFunction {
+  action def IdentifyRun {
     doc /*
      * Before the first plan of a run: compares the SHA-256 of the checkpoint
      * file with the one the configuration names, refuses to plan when they
@@ -159,7 +158,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out runRecord : RunRecord;
   }
 
-  action def AssembleCheckpointInputs :> AllocatableFunction {
+  action def AssembleCheckpointInputs {
     doc /*
      * Marks each camera image and each motion sample with its capture time and
      * builds, for each step, the inputs the checkpoint takes: the images in its
@@ -175,7 +174,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out inputCondition : InputCondition;
   }
 
-  action def PlanTrajectory :> AllocatableFunction {
+  action def PlanTrajectory {
     doc /*
      * Makes the plan of a step by inference of the pinned checkpoint on the
      * inputs of the step, and marks it with the capture time of its newest
@@ -186,7 +185,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out plan : DrivingPlan;
   }
 
-  action def SuperviseDrivingLoop :> AllocatableFunction {
+  action def SuperviseDrivingLoop {
     doc /*
      * Detects degraded input and plans in the limits of REQ-DRIVING-023 to
      * REQ-DRIVING-027: camera images missing, invalid or too old, a motion
@@ -202,7 +201,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out validPlan : DrivingPlan;
   }
 
-  action def CommandVehicle :> AllocatableFunction {
+  action def CommandVehicle {
     doc /*
      * Computes the steering and acceleration commands within the limits of the
      * vehicle its configuration names: while priming, commands that hold the
@@ -218,7 +217,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out command : VehicleMotionCommand;
   }
 
-  action def ApplyCommandsAtActuation :> AllocatableFunction {
+  action def ApplyCommandsAtActuation {
     doc /*
      * Gives each command to the actuation of the vehicle and marks it with its
      * actuation time. When no valid command has reached the actuation in the
@@ -232,7 +231,7 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out actuationState : ActuationState;
   }
 
-  action def PublishOperationalState :> AllocatableFunction {
+  action def PublishOperationalState {
     doc /*
      * Publishes for observation each plan, the motion sample of each step, the
      * health at least periodically and the stop with its cause, whether the

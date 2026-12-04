@@ -58,7 +58,7 @@
  */
 package DE4SDV_EEArchitectureLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalBoundary;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::EEVehicleNetworkFunctionalFlow;
   private import DE4SDV_EEArchitectureFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
@@ -109,7 +109,7 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
 
   /* ─── The three logical elements of the vehicle network ─── */
 
-  part def EEIdentityRecorder :> LogicalAllocationElement {
+  part def EEIdentityRecorder {
     doc /*
      * Carries the recording of the network identity: before the first driving
      * command of each run is taken, it records the network identity, whose
@@ -128,7 +128,7 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     port eeActuationIdentityIn : EEElementIdentityReportInbound;
   }
 
-  part def EECommandCarrier :> LogicalAllocationElement {
+  part def EECommandCarrier {
     doc /*
      * Carries the taking and the carriage of the driving commands: it takes
      * each driving command at the boundary interface as the path that carries
@@ -152,7 +152,7 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
     port eeCarrierIdentityOut : EEElementIdentityReportOutbound;
   }
 
-  part def EEActuationEnd :> LogicalAllocationElement {
+  part def EEActuationEnd {
     doc /*
      * Carries what the vehicle gets from the vehicle network: it decides, by
      * the term valid driving command, whether each driving command that
@@ -182,7 +182,7 @@ package DE4SDV_EEArchitectureLogicalArchitecture {
 
   /* ─── The vehicle network one level inside its boundary ─── */
 
-  part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
+  #LogicalArchitecture part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
     doc /*
      * The vehicle network of phase 2, one level inside the functional
      * boundary of phase 6, with its three logical elements and the exchanges

@@ -363,12 +363,17 @@ def assemble_model_services(facade: ModelAuthorityFacade, binding: Any, model_re
                             service_class: type = ModelAuthorityQueryService) -> ModelAuthorityQueryService:
     """Assemble the live query/impact services over one facade and binding."""
     from .api_binding import OntologyApiBinder
+    from .kernel_contract import declaration_identity
     from .trace_vocabulary_traversal import route_successor_bindings
 
     index, routes = route_successor_bindings(facade.profile, binding)
     # Profile routing consumes ingestion-validated file/declaration/UUID tuples:
     # two successor profile pins can never share (or lack) one element identity.
-    profile_pins = {**facade.profile["classes"], **facade.profile["carriers"]}
+    anchor_pins = {
+        declaration_identity(pin["declaration"])[0]: pin
+        for pin in (facade.profile.get("anchors") or {}).values()
+    }
+    profile_pins = {**facade.profile["classes"], **facade.profile["carriers"], **anchor_pins}
     selected = [b.element_id for b in index.bindings if b.ontology_class in profile_pins]
     if any(not i or not i.strip() for i in selected) or len(selected) != len(set(selected)):
         raise ValueError("overlapping or blank successor kernel identities")

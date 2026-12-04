@@ -14,7 +14,8 @@
  */
 
 package DE4SDV_AEBSVisualizationOperationalContext {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_IncrementGovernance::DE4SDVEvidenceBaseline;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -83,7 +84,7 @@ package DE4SDV_AEBSVisualizationOperationalContext {
     subject visualizationTestSystem : AEBSVisualizationTestSystem;
     actor instrumentedMember : SubjectVehicle;
     actor reviewer : OpenSourceReviewer;
-    actor evidenceBaseline : DE4SDVEvidenceBaseline;
+    ref item evidenceBaseline : DE4SDVEvidenceBaseline;
 
     attribute redefines ucMotivation = "Reviewers need to see live AEBS threat and intervention state, with honest provenance, on an actual AAOS SDV display rather than a host-side substitute.";
     attribute redefines ucTrigger = "The instrumented member runs the deterministic AEBS bench scenario while the visualization test system observes live AEBS sources.";
@@ -102,12 +103,11 @@ package DE4SDV_AEBSVisualizationOperationalContext {
   part aebsVisualizationOperationalContext : SystemContext {
     doc /*
      * The operational context of the visualization test system, the System 2
-     * system of interest of INC-AEBS-010. The test system observes the
-     * instrumented member read-only. The actors of the story are the
-     * instrumented member, the display reviewer and the evidence baseline.
-     * The observing driver and the scenario vehicle target act on the
-     * instrumented member, not on the test system, so they are parts of the
-     * context and not actors of the story. This is the operational
+     * system of interest of INC-AEBS-010. The actors of the story are the
+     * instrumented member and the display reviewer. The evidence baseline is a
+     * referenced manifest item. The observing driver and the scenario vehicle
+     * target act on the instrumented member, not on the test system. They are
+     * parts of the context and not actors of the story. This is the operational
      * environment, not a deployment decomposition.
      */
     part visualizationTestSystem : AEBSVisualizationTestSystem :>> systemOfInterest;
@@ -117,14 +117,14 @@ package DE4SDV_AEBSVisualizationOperationalContext {
     part displayReviewer : OpenSourceReviewer;
     part observingDriver : Driver;
     part scenarioVehicleTarget : VehicleTarget;
-    part visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;
+    item visualizationEvidenceBaseline : DE4SDVEvidenceBaseline;
   }
 
   use case aebsVisualizationStory : ObserveAEBSVisualizationOnAAOS {
     subject visualizationTestSystem = aebsVisualizationOperationalContext::visualizationTestSystem;
     actor instrumentedMember = aebsVisualizationOperationalContext::instrumentedMember;
     actor reviewer = aebsVisualizationOperationalContext::displayReviewer;
-    actor evidenceBaseline = aebsVisualizationOperationalContext::visualizationEvidenceBaseline;
+    ref item :>> evidenceBaseline = aebsVisualizationOperationalContext::visualizationEvidenceBaseline;
   }
 
   action aebsVisualizationObservation : AebsVisualizationObservationFlow;
@@ -133,22 +133,22 @@ package DE4SDV_AEBSVisualizationOperationalContext {
    * Bounded scenario set at operational-story level. No transport,
    * serialization, or application technology appears here.
    */
-  part scenarioHealthyMonitoring : InScopeItem {
+  item scenarioHealthyMonitoring : InScopeItem {
     doc /* SC-AEBS-010-01: Sources live; display shows monitoring state with native RSS and no warning or intervention. */
   }
-  part scenarioWarningInterventionRelease : InScopeItem {
+  item scenarioWarningInterventionRelease : InScopeItem {
     doc /* SC-AEBS-010-02: Warning precedes native intervention; release follows the verified-stop condition; display order matches source order. */
   }
-  part scenarioStaleSource : InScopeItem {
+  item scenarioStaleSource : InScopeItem {
     doc /* SC-AEBS-010-03: Frames cease while presentation remains live; display enters the stale disposition within the bounded timeout. */
   }
-  part scenarioUnavailableSource : InScopeItem {
+  item scenarioUnavailableSource : InScopeItem {
     doc /* SC-AEBS-010-04: Source or service is absent; display presents the unavailable disposition. */
   }
-  part scenarioInvalidEnvelope : InScopeItem {
+  item scenarioInvalidEnvelope : InScopeItem {
     doc /* SC-AEBS-010-05: Unsupported schema, out-of-range, stale-timestamp, or non-monotonic input is rejected without displaying its values. */
   }
-  part scenarioRestoration : InScopeItem {
+  item scenarioRestoration : InScopeItem {
     doc /* SC-AEBS-010-06: Valid frames resume; display returns to current source state after the bounded restoration criterion, without restart. */
   }
 

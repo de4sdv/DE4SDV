@@ -204,14 +204,14 @@ def _names() -> dict[str, str]:
     fault_scenario = re.search(r"\b(SC-EE-012)\b", fault_case_raw)
 
     found = {
-        "var_out": re.search(r"\bpart\s+(eeTimingVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
-        "shaping_gap": re.search(r"\bpart\s+(gapEETimingShapingMechanismOpen)\s*:\s*IncrementGap\b", framing),
-        "sync_gap": re.search(r"\bpart\s+(gapEETimingClockSyncModelOpen)\s*:\s*IncrementGap\b", framing),
-        "budgets_gap": re.search(r"\bpart\s+(gapEETimingBudgetsNotSet)\s*:\s*IncrementGap\b", framing),
+        "var_out": re.search(r"\bitem\s+(eeTimingVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
+        "shaping_gap": re.search(r"\bitem\s+(gapEETimingShapingMechanismOpen)\s*:\s*IncrementGap\b", framing),
+        "sync_gap": re.search(r"\bitem\s+(gapEETimingClockSyncModelOpen)\s*:\s*IncrementGap\b", framing),
+        "budgets_gap": re.search(r"\bitem\s+(gapEETimingBudgetsNotSet)\s*:\s*IncrementGap\b", framing),
         "fault_scenario": fault_scenario,
         "item": re.search(r"\bitem\s+def\s+(CompetingBackgroundTraffic)\b", context),
-        "bg_source": re.search(r"\bpart\s+def\s+(VehicleDomainBackgroundTrafficSource)\s*:>", context),
-        "bg_dest": re.search(r"\bpart\s+def\s+(NonActuationTrafficDestination)\s*:>", context),
+        "bg_source": re.search(r"\bpart\s+def\s+(VehicleDomainBackgroundTrafficSource)\s*\{", context),
+        "bg_dest": re.search(r"\bpart\s+def\s+(NonActuationTrafficDestination)\s*\{", context),
         "cmd": re.search(r"::(DrivingCommand);", context),
         "cmd_source": re.search(r"::(DrivingCommandSource);", context),
         "score_path": re.search(r"::(SCORECommandAndWarningPath);", context),
@@ -221,8 +221,8 @@ def _names() -> dict[str, str]:
             r"\bpart\s+(eeNetworkTimingVerificationEnvironment)\s*:\s*System2EngineeringAndAssuranceSystem\b",
             framing,
         ),
-        "safety_gap": re.search(r"\bpart\s+(gapEESafetyPathArchitecture)\s*:\s*IncrementGap\b", ee001),
-        "handoff_gap": re.search(r"\bpart\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", ee001),
+        "safety_gap": re.search(r"\bitem\s+(gapEESafetyPathArchitecture)\s*:\s*IncrementGap\b", ee001),
+        "handoff_gap": re.search(r"\bitem\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", ee001),
     }
     missing = [k for k, v in found.items() if v is None]
     assert not missing, f"cited elements missing from source models: {missing}"
@@ -279,7 +279,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
     # Verify framing package name and comment target exist in comment-stripped INC-EE-002 framing.
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
     assert re.search(rf"(?m)^package\s+{re.escape(FRAMING_PACKAGE)}\s*\{{", framing_code)
-    gaps = set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
     assert SCOPE_GAP in gaps
 
     # Structurally verify the live governed scope: 3 planned members, 1 variation part with 3 alternatives,
@@ -306,7 +306,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
 
 def test_charter_names_classification_package_and_touches_no_phase_9_vocabulary() -> None:
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter_body = braced_body(framing_code, "part eeNetworkTimingCharter : IncrementCharter")
+    charter_body = braced_body(framing_code, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
     assert artifacts, "charter lists expectedArtifacts"
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))

@@ -138,7 +138,7 @@ def _kernel_index():
                         "element_id": "kernel-requirement",
                         "source_file": (
                             "textual-notation-of-model/packages/methods/de4sdv/"
-                            "de4sdv_method_context.sysml"
+                            "de4sdv_requirements_kernel.sysml"
                         ),
                         "declaration": "requirement def RequirementCandidate",
                     },
@@ -607,7 +607,7 @@ def test_impact_service_reports_native_edges_against_real_shapes(
                     "element_id": "kernel-requirement",
                     "source_file": (
                         "textual-notation-of-model/packages/methods/de4sdv/"
-                        "de4sdv_method_context.sysml"
+                        "de4sdv_requirements_kernel.sysml"
                     ),
                     "declaration": "requirement def RequirementCandidate",
                 },

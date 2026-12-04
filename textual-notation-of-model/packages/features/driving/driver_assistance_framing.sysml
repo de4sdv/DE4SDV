@@ -14,7 +14,8 @@
  * baseline and stays deferred: the upstream comment decision of 2026-11-22.
  */
 package DE4SDV_DriverAssistanceFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -22,9 +23,9 @@ package DE4SDV_DriverAssistanceFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def DriverAssistanceIncrement :> EngineeringIncrement;
+  occurrence def DriverAssistanceIncrement :> EngineeringIncrement;
 
-  part <'INC-DRIVING-002'> driverAssistanceIncrement : DriverAssistanceIncrement {
+  occurrence <'INC-DRIVING-002'> driverAssistanceIncrement : DriverAssistanceIncrement {
     doc /*
      * Owner-requested increment on a camera-only driver-assistance application
      * as a candidate for a further member product. VisionPilot of the Autoware
@@ -58,7 +59,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
   }
 
-  part driverAssistanceQuestion : IncrementEngineeringQuestion {
+  item driverAssistanceQuestion : IncrementEngineeringQuestion {
     doc /*
      * Does a camera-only driver-assistance application, with its commands on
      * the Eclipse S-CORE command path, request the collision warning and
@@ -70,7 +71,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
   }
 
-  part driverAssistanceDecision : IncrementLifecycleDecision {
+  item driverAssistanceDecision : IncrementLifecycleDecision {
     doc /*
      * Decide how the candidate goes forward: as a member-product candidate
      * whose own warning and braking stand for the common capability, as a
@@ -109,7 +110,7 @@ package DE4SDV_DriverAssistanceFraming {
     from candidateDriverAssistanceSystem
     to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;
 
-  part driverAssistanceScope : IncrementScope {
+  item driverAssistanceScope : IncrementScope {
     doc /*
      * The warning request and the braking of the candidate for a vehicle
      * target ahead in its lane, and the collision warning that the AAOS SDV
@@ -126,13 +127,13 @@ package DE4SDV_DriverAssistanceFraming {
      */
   }
 
-  part vehicleTargetResponseInScope : InScopeItem {
+  item vehicleTargetResponseInScope : InScopeItem {
     doc /*
      * The warning request and the braking for a stationary and for a slower
      * moving vehicle target ahead.
      */
   }
-  part driverWarningInScope : InScopeItem {
+  item driverWarningInScope : InScopeItem {
     doc /*
      * The collision warning that the AAOS SDV gives the driver in two modes,
      * on its display and as a sound: whether each mode is given, and when,
@@ -140,64 +141,64 @@ package DE4SDV_DriverAssistanceFraming {
      * braking.
      */
   }
-  part noReactionInScope : InScopeItem {
+  item noReactionInScope : InScopeItem {
     doc /*
      * Two scenarios in which neither a warning nor braking is due, taken from
      * the false-reaction scenarios of the regulation.
      */
   }
-  part vehicleTargetCriteriaInScope : InScopeItem {
+  item vehicleTargetCriteriaInScope : InScopeItem {
     doc /*
      * Criteria for a vehicle target derived from UNECE R152, each with what a
      * simulation cannot show.
      */
   }
-  part scoreCommandPathInScope : InScopeItem {
+  item scoreCommandPathInScope : InScopeItem {
     doc /*
      * The candidate's commands reach the simulated vehicle, and its warning
      * request reaches the AAOS SDV, through Eclipse S-CORE; no bypass.
      */
   }
-  part verdictEvidenceInScope : InScopeItem {
+  item verdictEvidenceInScope : InScopeItem {
     doc /*
      * A pass or a fail for each requirement and scenario, bound to the
      * candidate revision that ran.
      */
   }
 
-  part pedestrianAndBicycleTargetsOutOfScope : OutOfScopeItem {
+  item pedestrianAndBicycleTargetsOutOfScope : OutOfScopeItem {
     doc /* Pedestrian and bicycle targets. */
   }
-  part cruiseAndLaneKeepingQualityOutOfScope : OutOfScopeItem {
+  item cruiseAndLaneKeepingQualityOutOfScope : OutOfScopeItem {
     doc /*
      * How well the candidate holds speed, distance and lane. These functions
      * run; no case judges them.
      */
   }
-  part laneDepartureFunctionsOutOfScope : OutOfScopeItem {
+  item laneDepartureFunctionsOutOfScope : OutOfScopeItem {
     doc /*
      * The candidate's lane-departure warning and lane-departure avoidance.
      * They come with the application; no case judges them.
      */
   }
-  part speedAssistanceOutOfScope : OutOfScopeItem {
+  item speedAssistanceOutOfScope : OutOfScopeItem {
     doc /*
      * The candidate's intelligent speed assistance, which its documentation
      * bases on speed-limit map data. No run of this increment gives it map
      * data, and no case judges it.
      */
   }
-  part handsFreeModeOutOfScope : OutOfScopeItem {
+  item handsFreeModeOutOfScope : OutOfScopeItem {
     doc /*
      * The candidate's hands-free mode as a product function: driving one lane
      * of a highway without the driver's hands. The candidate drives the
      * vehicle in the runs, but no case judges the mode.
      */
   }
-  part driverInteractionOutOfScope : OutOfScopeItem {
+  item driverInteractionOutOfScope : OutOfScopeItem {
     doc /* Driver monitoring, driver override and deactivation. */
   }
-  part furtherWarningProvisionsOutOfScope : OutOfScopeItem {
+  item furtherWarningProvisionsOutOfScope : OutOfScopeItem {
     doc /*
      * The haptic mode of the collision warning, the regulation's further rules
      * on the warning signals (their description, the failure and
@@ -209,16 +210,16 @@ package DE4SDV_DriverAssistanceFraming {
      * driver is answered that far and no further.
      */
   }
-  part existingAEBSOutOfScope : OutOfScopeItem {
+  item existingAEBSOutOfScope : OutOfScopeItem {
     doc /* Changing the Autoware-based AEBS or reusing its evidence for this candidate. */
   }
-  part candidateTuningOutOfScope : OutOfScopeItem {
+  item candidateTuningOutOfScope : OutOfScopeItem {
     doc /*
      * Training the candidate's networks, or tuning the candidate or a
      * scenario until a case passes.
      */
   }
-  part onRoadOperationOutOfScope : OutOfScopeItem {
+  item onRoadOperationOutOfScope : OutOfScopeItem {
     doc /*
      * On-road operation, production readiness, safety approval, compliance,
      * type approval or certification.
@@ -236,7 +237,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
   }
 
-  part asmSimulatorPathUsable : IncrementAssumption {
+  item asmSimulatorPathUsable : IncrementAssumption {
     doc /*
      * The closed-loop simulator path that the application documents works
      * with the simulator release of the driving bench, and the application's
@@ -244,7 +245,7 @@ package DE4SDV_DriverAssistanceFraming {
      * A readiness probe tests this first.
      */
   }
-  part asmProcessorInferenceSufficient : IncrementAssumption {
+  item asmProcessorInferenceSufficient : IncrementAssumption {
     doc /*
      * The application's networks run on a processor alone, without a
      * graphics card, fast enough for its control cycle in closed loop. A
@@ -252,7 +253,7 @@ package DE4SDV_DriverAssistanceFraming {
      * topology rests on it.
      */
   }
-  part asmBenchReuse : IncrementAssumption {
+  item asmBenchReuse : IncrementAssumption {
     doc /*
      * The Eclipse S-CORE command path, the actuation adapter and the path to
      * the AAOS SDV display of the closed-loop driving increment, and the
@@ -264,7 +265,7 @@ package DE4SDV_DriverAssistanceFraming {
      * show.
      */
   }
-  part asmSimulatedConfigurationStandsIn : IncrementAssumption {
+  item asmSimulatedConfigurationStandsIn : IncrementAssumption {
     doc /*
      * The simulated vehicle, its brakes, the road surface and the simulated
      * target stand in for the vehicle, the surface and the test target that
@@ -273,7 +274,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
   }
 
-  part gapVehicleTargetCriteria : IncrementGap {
+  item gapVehicleTargetCriteria : IncrementGap {
     doc /*
      * The regulation-derived criteria of record cover the pedestrian and the
      * bicycle target. None exists for a vehicle target. The AEBS model
@@ -300,7 +301,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapNoSeparateEmergencyFunction : IncrementGap {
+  item gapNoSeparateEmergencyFunction : IncrementGap {
     doc /*
      * At the inspected revision the application marks its forward-collision
      * warning and its emergency braking from the acceleration that its speed
@@ -328,7 +329,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapWarningOutput : IncrementGap {
+  item gapWarningOutput : IncrementGap {
     doc /*
      * At the inspected revision the application writes its steering and its
      * acceleration to its vehicle interface. That interface carries no
@@ -351,7 +352,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapCandidateBehaviorUnverified : IncrementGap {
+  item gapCandidateBehaviorUnverified : IncrementGap {
     doc /*
      * No closed-loop result of the application exists on the DE4SDV bench, and
      * DE4SDV has run neither the inspected revision nor a change to it. A
@@ -369,7 +370,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part gapScoreIntegration : IncrementGap {
+  item gapScoreIntegration : IncrementGap {
     doc /*
      * The application is one process with its own loop. At the inspected
      * revision it has no binding to Eclipse S-CORE communication and no S-CORE
@@ -393,7 +394,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapCameraImageAndGeometry : IncrementGap {
+  item gapCameraImageAndGeometry : IncrementGap {
     doc /*
      * The README of the application's object-detection network names the
      * dataset that the network is trained on. The simulator's images are not
@@ -413,7 +414,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapDeclaredOperatingConditions : IncrementGap {
+  item gapDeclaredOperatingConditions : IncrementGap {
     doc /*
      * The candidate's documentation declares its hands-free mode only for
      * highways and motorways with clearly marked lane lines, in fair weather
@@ -440,7 +441,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part gapCandidateAdmission : IncrementGap {
+  item gapCandidateAdmission : IncrementGap {
     doc /*
      * The governed scope holds two planned reference members. Its common
      * content is the AEBS for a vehicle target, the Autoware application, the
@@ -462,7 +463,7 @@ package DE4SDV_DriverAssistanceFraming {
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part gapUpstreamContactAndRights : IncrementGap {
+  item gapUpstreamContactAndRights : IncrementGap {
     doc /*
      * The upstream maintainers are not yet involved. Involve them before
      * deep adoption or vendoring, and show them a result about their project
@@ -494,7 +495,7 @@ package DE4SDV_DriverAssistanceFraming {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part gapDriverHmiInProductLine : IncrementGap {
+  item gapDriverHmiInProductLine : IncrementGap {
     doc /*
      * The feature model holds the HMI display as an optional feature that
      * requires the AAOS SDV guest, and neither governed member selects it,
@@ -520,8 +521,8 @@ package DE4SDV_DriverAssistanceFraming {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part driverAssistanceCharter : IncrementCharter {
-    ref part :>> increment = driverAssistanceIncrement;
+  item driverAssistanceCharter : IncrementCharter {
+    ref occurrence :>> increment = driverAssistanceIncrement;
     ref part :>> systemOfInterest = candidateDriverAssistanceSystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (
@@ -689,7 +690,7 @@ package DE4SDV_DriverAssistanceFraming {
     stakeholder verificationEngineer : VerificationEngineer;
   }
 
-  part driverAssistanceBaselineDecision : IncrementBaselineDecision {
+  item driverAssistanceBaselineDecision : IncrementBaselineDecision {
     doc /*
      * BL-DRIVING-002-P11. The baseline of INC-DRIVING-002 accepts the
      * driver-assistance integration as built: the model of phases 0 to 10 and

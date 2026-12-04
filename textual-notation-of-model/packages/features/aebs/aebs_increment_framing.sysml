@@ -17,7 +17,7 @@ package DE4SDV_AEBSIncrementFraming {
     package AEBS {
       package IncrementFraming {
         private import Views::*;
-        private import DE4SDV_MethodContext::*;
+        private import DE4SDV_IncrementGovernance::*;
         private import DE4SDV_Stakeholders::*;
         private import DE4SDV_ProductLine::*;
         private import DE4SDV_MethodViewpoints::*;
@@ -58,28 +58,11 @@ package DE4SDV_AEBSIncrementFraming {
           stakeholder reviewer : OpenSourceReviewer;
         }
 
-        concern methodStackConcern : MethodStackConcern {
-          doc /*
-           * Reviewers need to see how SAF viewpoint selection, SYSMOD method flow,
-           * DE4SDV ontology terms, SysML v2 model expression, and VSS signal
-           * catalog usage relate without collapsing them into one method blob.
-           */
-          subject;
-          stakeholder systemsEngineer : SystemsEngineer;
-          stakeholder reviewer : OpenSourceReviewer;
-        }
-
-        part incAEBS001 : FeatureIncrement;
+        occurrence incAEBS001 : EngineeringIncrement;
 
         part system1SDVProductLine : System1SDVProductLine;
         part system2EngineeringAndAssuranceSystem : System2EngineeringAndAssuranceSystem;
         part system3OpenSourceGovernanceEcosystem : System3OpenSourceGovernanceEcosystem;
-
-        part safViewpointSelection : SAFViewpointSelection;
-        part sysmodMethodFlow : SYSMODMethodFlow;
-        part de4sdvOntologyKernel : DE4SDVOntologyKernel;
-        part sysmlv2ModelExpression : SysMLv2ModelExpression;
-        part vssCandidateSignalCatalog : VSSCandidateSignalCatalog;
 
         part forwardCollisionRiskMitigation : CommonProductLineCapability;
         part vehicleTargetAEBSSupport : CommonProductLineCapability;
@@ -100,20 +83,19 @@ package DE4SDV_AEBSIncrementFraming {
           variant part evidenceLevelChoiceDeferred;
         }
 
-        part firstSliceScope : OperationalScopeBoundary;
-        part vehicleTargetForwardCollisionRiskMitigationScope : InScopeItem;
-        part pedestrianTargetOutOfScope : OutOfScopeItem;
-        part bicycleTargetOutOfScope : OutOfScopeItem;
-        part complianceClaimOutOfScope : OutOfScopeItem;
-        part conceptualRealizationOutOfScope : OutOfScopeItem;
-        part physicalSoftwareRealizationOutOfScope : OutOfScopeItem;
+        item firstSliceScope : OperationalScopeBoundary;
+        item vehicleTargetForwardCollisionRiskMitigationScope : InScopeItem;
+        item pedestrianTargetOutOfScope : OutOfScopeItem;
+        item bicycleTargetOutOfScope : OutOfScopeItem;
+        item complianceClaimOutOfScope : OutOfScopeItem;
+        item conceptualRealizationOutOfScope : OutOfScopeItem;
+        item physicalSoftwareRealizationOutOfScope : OutOfScopeItem;
 
         view aebsIncrementFramingView {
           viewpoint selectedIncrementFramingViewpoint : IncrementFramingViewpoint {
             frame productLineCapabilityClassificationConcern;
             frame regulatoryScopeWithoutComplianceClaimConcern;
             frame incrementBoundaryConcern;
-            frame methodStackConcern;
           }
 
           expose IncrementFraming::*;

@@ -17,7 +17,6 @@
  */
 
 package DE4SDV_ClosedLoopDrivingOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -56,7 +55,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
      */
   }
 
-  part def NavigationSystem :> OperationalEntity {
+  part def NavigationSystem {
     doc /*
      * The navigation of the vehicle: it holds the road map, takes the
      * destination the driver chooses and gives the driving system the route
@@ -68,7 +67,7 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
      */
   }
 
-  part def DrivingStateObserverApplication :> OperationalEntity {
+  part def DrivingStateObserverApplication {
     doc /*
      * The AAOS SDV application that presents the driving system's plan,
      * vehicle state and health to the driver. It sends nothing to the

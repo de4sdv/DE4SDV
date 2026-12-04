@@ -31,7 +31,7 @@
  */
 
 package DE4SDV_ODDMonitoringNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -131,7 +131,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-ODD-007'> engagementPermissionValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-007'> engagementPermissionValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-001, a planned stakeholder review. While nominal highway
      * driving runs (SC-ODD-001), can verification engineers and systems
@@ -156,7 +156,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from engagementPermissionValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::driveWithinDeclaredHighwayEnvelope;
 
-  part <'SC-ODD-008'> engagementWithholdingValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-008'> engagementWithholdingValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-002, a planned stakeholder review. While pre-activation
      * inhibition runs (SC-ODD-002), can verification engineers and systems
@@ -172,7 +172,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from engagementWithholdingValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::inhibitEngagementOutsideHighwayEnvelope;
 
-  part <'SC-ODD-009'> envelopeExitValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-009'> envelopeExitValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-003, a planned stakeholder review. While environmental exit
      * and speed or zone boundary exit run (SC-ODD-003 and SC-ODD-004), can
@@ -195,7 +195,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from envelopeExitValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::exitEnvelopeOnSpeedOrZoneBoundary;
 
-  part <'SC-ODD-010'> failClosedWithholdingValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-010'> failClosedWithholdingValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-004, a planned stakeholder review. While stale or
      * unavailable observations run during pre-activation (SC-ODD-005), can
@@ -213,7 +213,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from failClosedWithholdingValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::failClosedOnUnavailableOrStaleObservations;
 
-  part <'SC-ODD-011'> failClosedExitValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-011'> failClosedExitValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-005, a planned stakeholder review. While stale or
      * unavailable observations run during active assistance (SC-ODD-005), can
@@ -232,7 +232,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from failClosedExitValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::failClosedOnUnavailableOrStaleObservations;
 
-  part <'SC-ODD-012'> occupantNotificationValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-012'> occupantNotificationValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-006, a planned stakeholder review. While the six highway
      * ODD scenarios run (SC-ODD-001 to SC-ODD-006), can verification engineers
@@ -269,7 +269,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from occupantNotificationValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::recoverEligibilityAfterReturnInsideEnvelope;
 
-  part <'SC-ODD-013'> eligibilityRecoveryValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-013'> eligibilityRecoveryValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-007, a planned stakeholder review. While eligibility
      * recovery runs after exit or observation loss (SC-ODD-006), can
@@ -287,7 +287,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from eligibilityRecoveryValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::recoverEligibilityAfterReturnInsideEnvelope;
 
-  part <'SC-ODD-014'> manualReEngagementValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-014'> manualReEngagementValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-008, a planned stakeholder review. While eligibility
      * recovery runs after exit or observation loss (SC-ODD-006), can
@@ -303,7 +303,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from manualReEngagementValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::recoverEligibilityAfterReturnInsideEnvelope;
 
-  part <'SC-ODD-015'> emergencyBrakingIndependenceValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-015'> emergencyBrakingIndependenceValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-009, a planned stakeholder review. While the six highway
      * ODD scenarios run (SC-ODD-001 to SC-ODD-006), can verification engineers
@@ -336,7 +336,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     from emergencyBrakingIndependenceValidationPlan
     to DE4SDV_ODDMonitoringOperationalContext::recoverEligibilityAfterReturnInsideEnvelope;
 
-  part <'SC-ODD-016'> oddRunIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-ODD-016'> oddRunIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
      * For NEED-ODD-010, a planned stakeholder review. While the six highway
      * ODD scenarios run (SC-ODD-001 to SC-ODD-006), can product-line engineers
@@ -439,7 +439,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     expose manualReEngagementValidationPlan;
     expose emergencyBrakingIndependenceValidationPlan;
     expose oddRunIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

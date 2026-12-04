@@ -22,7 +22,6 @@
  */
 
 package DE4SDV_MiddlewareSCOREOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -138,7 +137,7 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
      */
   }
 
-  part def LinuxHostExecutionDomain :> OperationalEntity {
+  part def LinuxHostExecutionDomain {
     doc /*
      * The Linux execution domain: Ubuntu x86_64 first, Red Hat AutoSD second
      * (ASM-MW-026). It hosts the Autoware-based AEBS stack, the S-CORE
@@ -147,7 +146,7 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
      */
   }
 
-  part def AAOSSDVGuestExecutionDomain :> OperationalEntity {
+  part def AAOSSDVGuestExecutionDomain {
     doc /*
      * The AAOS SDV guest execution domain under the hypervisor (ASM-MW-027);
      * it runs the HMI application, the guest end of the HMI path and nothing
@@ -155,7 +154,7 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
      */
   }
 
-  part def HostHypervisor :> OperationalEntity {
+  part def HostHypervisor {
     doc /*
      * The hypervisor boundary between the two domains: KVM on the Linux host
      * (ASM-MW-027). It isolates the informational HMI guest from the host;
@@ -163,14 +162,14 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
      */
   }
 
-  part def VehicleSpeedProvider :> OperationalEntity {
+  part def VehicleSpeedProvider {
     doc /*
      * The source of the reference vehicle speed on the host side; the same
      * reference signal as the AAOS SDV provider of INC-MW-008 and INC-MW-010.
      */
   }
 
-  part def AAOSSDVHMIApplication :> OperationalEntity {
+  part def AAOSSDVHMIApplication {
     doc /* The HMI application of the member product in the AAOS SDV guest, as ASM-MW-024 states it. */
   }
 

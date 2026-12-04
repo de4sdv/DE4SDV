@@ -22,6 +22,13 @@ superseded by the D4 follow-up in O4 Wave A; see
 > ([#383](https://github.com/de4sdv/DE4SDV/pull/383)). The naming rule of I3
 > is unchanged; `hasAcceptanceCriterionVocabularyRole` still follows it. The
 > decision text below is unchanged.
+>
+> Note (2026-12-03): following the package split in
+> [ADR 0028](0028-slim-method-kernel-to-normative-structural-discovery.md),
+> the five architecture umbrella terms of decision D1 now live in
+> `DE4SDV_RequirementsKernel` (`de4sdv_requirements_kernel.sysml`). The same
+> change removes the `MethodEvaluationExclusion` records of decision D3. The
+> decision text below is unchanged.
 
 ## Context
 

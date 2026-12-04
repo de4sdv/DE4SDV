@@ -1,7 +1,7 @@
 {
   "accounting": {
     "by_base_wave": {
-      "W2": 35,
+      "W2": 33,
       "W3": 11,
       "W4": 4,
       "W5": 10,
@@ -12,11 +12,11 @@
       "BLOCKED": 1,
       "KEEP_ACCEPTED_LIBRARY": 2,
       "KEEP_CONDITIONAL": 1,
-      "KEEP_DE4SDV_APPLICATION_SEMANTIC": 53,
+      "KEEP_DE4SDV_APPLICATION_SEMANTIC": 51,
       "KEEP_EXTERNAL_REFERENCE": 5,
       "KEEP_NATIVE": 8,
       "KEEP_VOCABULARY_ONLY": 4,
-      "MERGE": 2,
+      "MERGE": 4,
       "REDESIGN": 9,
       "REMOVE": 8
     },
@@ -25,19 +25,19 @@
       "BLOCKED": 3,
       "CURRENT_O3_13": 13,
       "EXTERNAL_BOUNDARY": 5,
-      "MODEL_AUTHORITY_PARITY": 26,
+      "MODEL_AUTHORITY_PARITY": 24,
       "NATIVE_OR_LIBRARY_ADOPTION": 4,
       "NEW_APPLICATION_SEMANTICS": 10,
       "PROJECTION_ONLY": 11,
       "REMOVE_FROM_ONTOLOGY": 8,
-      "REQUIRES_SEMANTIC_MIGRATION": 10
+      "REQUIRES_SEMANTIC_MIGRATION": 12
     },
     "gated_total": 11,
-    "merged": 2,
+    "merged": 4,
     "o3_complete": 13,
-    "o4_targets": 70,
+    "o4_targets": 68,
     "removed": 8,
-    "retained_total": 83,
+    "retained_total": 81,
     "total_reviewed": 93
   },
   "blockers_by_wave": {
@@ -248,10 +248,18 @@
         "includesCommonCapability"
       ],
       "statement": "Removed at the switch of ADR 0022: includesCommonCapability was a vocabulary-only relation from a configuration to a common capability that no gate, check, traversal or consumer read (ADR 0021; the precedent is hasStakeholder). The fact it names is a DE4SDV-derived result, not a configuration fact. From the switch, common content is not a configuration selection: the catalogue's common nodes have no PLEML feature (ADR 0022 decision 2), and a configuration selects options of the catalogue. Whether a configuration's selections represent each governed common element is what the governed-scope admission check derives, from the selections and the correspondences of the selected options to the governed common elements; a missing or dropped representation blocks admission. That result needs no ontology relation. Before the switch, a bill of features may list a common capability, which the catalogue marks mandatory, so it is no choice either. Its vocabulary-role comment and its generated projection were deleted from the method kernel, and the runtime refuses the name with this register disposition. The source review is not modified; this is a reviewed register edit."
+    },
+    {
+      "id": "interp-11",
+      "rows": [
+        "FeatureIncrement",
+        "NeedsRequirementsIncrement"
+      ],
+      "statement": "Merged into EngineeringIncrement on 2026-12-04: FeatureIncrement and NeedsRequirementsIncrement were empty subtypes of EngineeringIncrement, and workflow phases belong in the increment charter (applicablePhases) rather than increment subclasses. Legacy model usages, pilot metadata, and rule statements migrated to EngineeringIncrement, the two definitions and their class projections were deleted from the method kernel, and the runtime refuses both names with this register disposition. The source review is not modified; this is a reviewed register edit."
     }
   ],
   "o4_completion_boundary": [
-    "the complete reviewed target inventory is accounted for (93 = 83 retained + 8 removals + 2 merges; machine-enforced)",
+    "the complete reviewed target inventory is accounted for (93 = 81 retained + 8 removals + 4 merges; machine-enforced)",
     "semantic authority has migrated to the intended model/native/library sources",
     "Semantic Projection coverage is generated from those governed sources",
     "the API Representation Profile carries representation mechanics separately",
@@ -502,8 +510,8 @@
       "wave_basis": "review Deliverable 8 Wave 2 (MODEL_AUTHORITY_PARITY bin; explicit 26-row count)"
     },
     {
-      "accounting_status": "retained",
-      "base_wave": "W2",
+      "accounting_status": "merged",
+      "base_wave": null,
       "blockers": [],
       "corrections_batch": null,
       "current_authority": "legacy-yaml",
@@ -523,17 +531,17 @@
         "ple": true,
         "saf": false
       },
-      "desired_target_authority": "model-authoritative after parity; PLE variation semantics remain the reference for the 'variation/variant choice' wording.",
-      "final_disposition": "KEEP_DE4SDV_APPLICATION_SEMANTIC",
+      "desired_target_authority": "none as a separate identity; merged into EngineeringIncrement.",
+      "final_disposition": "MERGE",
       "gate_decisions": [],
       "gate_wave": null,
       "gated_by": null,
       "identity": "FeatureIncrement",
       "kind": "class",
-      "membership": "o4-target",
-      "merge_into": null,
-      "merge_note": null,
-      "migration_class": "MODEL_AUTHORITY_PARITY",
+      "membership": "merged",
+      "merge_into": "EngineeringIncrement",
+      "merge_note": "Merged into EngineeringIncrement on 2026-12-04: FeatureIncrement was an empty subtype of EngineeringIncrement whose scope and phases live in the increment charter.",
+      "migration_class": "REQUIRES_SEMANTIC_MIGRATION",
       "o3_complete": false,
       "open_decisions": [
         "KEEP; resolve doc wording against PLE variation semantics; no rename."
@@ -551,17 +559,17 @@
         "traversal_required": false
       },
       "required_semantic_projection_change": true,
-      "retirement_condition": "YAML definition row retires as semantic authority when model-side definition parity (normalized-exact or reviewed-equivalent) is bound and O2 admission for the row completes; YAML remains generated parity/review metadata only.",
+      "retirement_condition": "merged away into EngineeringIncrement (no separate target)",
       "review_classification": "REPRESENTATION_ONLY",
       "review_index": 1,
       "validation_evidence_requirement": [
         "model-side definition parity (normalized-exact text or explicit reviewed equivalence record)"
       ],
-      "wave_basis": "review Deliverable 8 Wave 2 (MODEL_AUTHORITY_PARITY bin; explicit 26-row count)"
+      "wave_basis": "accounting: merged (merged into EngineeringIncrement on 2026-12-04)"
     },
     {
-      "accounting_status": "retained",
-      "base_wave": "W2",
+      "accounting_status": "merged",
+      "base_wave": null,
       "blockers": [],
       "corrections_batch": null,
       "current_authority": "legacy-yaml",
@@ -574,17 +582,17 @@
         "ple": false,
         "saf": false
       },
-      "desired_target_authority": "model-authoritative after parity.",
-      "final_disposition": "KEEP_DE4SDV_APPLICATION_SEMANTIC",
+      "desired_target_authority": "none as a separate identity; merged into EngineeringIncrement.",
+      "final_disposition": "MERGE",
       "gate_decisions": [],
       "gate_wave": null,
       "gated_by": null,
       "identity": "NeedsRequirementsIncrement",
       "kind": "class",
-      "membership": "o4-target",
-      "merge_into": null,
-      "merge_note": null,
-      "migration_class": "MODEL_AUTHORITY_PARITY",
+      "membership": "merged",
+      "merge_into": "EngineeringIncrement",
+      "merge_note": "Merged into EngineeringIncrement on 2026-12-04: NeedsRequirementsIncrement modeled workflow phases as an increment subclass; phases live in the increment charter (applicablePhases).",
+      "migration_class": "REQUIRES_SEMANTIC_MIGRATION",
       "o3_complete": false,
       "open_decisions": [
         "KEEP; parity only; no rename."
@@ -602,13 +610,13 @@
         "traversal_required": false
       },
       "required_semantic_projection_change": true,
-      "retirement_condition": "YAML definition row retires as semantic authority when model-side definition parity (normalized-exact or reviewed-equivalent) is bound and O2 admission for the row completes; YAML remains generated parity/review metadata only.",
+      "retirement_condition": "merged away into EngineeringIncrement (no separate target)",
       "review_classification": "REPRESENTATION_ONLY",
       "review_index": 2,
       "validation_evidence_requirement": [
         "model-side definition parity (normalized-exact text or explicit reviewed equivalence record)"
       ],
-      "wave_basis": "review Deliverable 8 Wave 2 (MODEL_AUTHORITY_PARITY bin; explicit 26-row count)"
+      "wave_basis": "accounting: merged (merged into EngineeringIncrement on 2026-12-04)"
     },
     {
       "accounting_status": "retained",

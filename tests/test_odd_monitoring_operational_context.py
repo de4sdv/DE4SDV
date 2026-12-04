@@ -227,7 +227,7 @@ def test_increment_has_exactly_one_operational_context_named_in_charter() -> Non
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part oddMonitoringCharter : IncrementCharter")
+    charter = braced_body(framing, "item oddMonitoringCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
 
@@ -236,7 +236,7 @@ def test_system_of_interest_is_black_box_and_boundary_matches_phase_zero() -> No
     raw = _raw()
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part oddMonitoringCharter : IncrementCharter")
+    charter = braced_body(framing, "item oddMonitoringCharter : IncrementCharter")
     soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
     assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing)
 
@@ -267,16 +267,16 @@ def test_system_of_interest_is_black_box_and_boundary_matches_phase_zero() -> No
 def test_standalone_highway_odd_specification_and_cod_use_kernel_types() -> None:
     raw = _raw()
     code = _code()
-    assert "part def HighwayCorridorODD :> OperationalDesignDomain" in code
-    odd_def = braced_body(code, "part def HighwayCorridorODD :> OperationalDesignDomain")
-    bounds = re.findall(r"\bpart\s+(\w+)\s*:\s*ODDAttributeConstraint\b", odd_def)
+    assert "item def HighwayCorridorODD :> OperationalDesignDomain" in code
+    odd_def = braced_body(code, "item def HighwayCorridorODD :> OperationalDesignDomain")
+    bounds = re.findall(r"\bitem\s+(\w+)\s*:\s*ODDAttributeConstraint\b", odd_def)
     assert tuple(bounds) == ODD_BOUNDS
     for bound in ODD_BOUNDS:
-        doc = _doc(braced_body(raw, "part def HighwayCorridorODD :> OperationalDesignDomain"), f"part {bound} : ODDAttributeConstraint")
+        doc = _doc(braced_body(raw, "item def HighwayCorridorODD :> OperationalDesignDomain"), f"item {bound} : ODDAttributeConstraint")
         assert "Observability:" in doc, f"{bound}: must declare observability source"
         assert "Exit strategy:" in doc, f"{bound}: must declare exit strategy"
-    assert "part highwayCorridorODD : HighwayCorridorODD;" in code
-    assert "part highwayCurrentOperationalDomain : CurrentOperationalDomain" in code
+    assert "item highwayCorridorODD : HighwayCorridorODD;" in code
+    assert "item highwayCurrentOperationalDomain : CurrentOperationalDomain" in code
     assert "OperationalDesignDomain" not in braced_body(code, f"part {CONTEXT} : SystemContext"), \
         "ODD specification sits alongside SystemContext, not as a context actor"
 
@@ -327,12 +327,12 @@ def test_context_and_story_hold_system_one_roles_only() -> None:
     sys1_blocks = [
         (f"action def {OPERATION}", braced_body(raw, f"action def {OPERATION}")),
         ("state def HighwayOperationalStates", braced_body(raw, "state def HighwayOperationalStates")),
-        ("part def HighwayCorridorODD", braced_body(raw, "part def HighwayCorridorODD :> OperationalDesignDomain")),
+        ("item def HighwayCorridorODD", braced_body(raw, "item def HighwayCorridorODD :> OperationalDesignDomain")),
         (f"use case def {USE_CASE_DEF}", braced_body(raw, f"use case def {USE_CASE_DEF} :> SYSMODSystemUseCaseBase")),
         *[(f"use case {name}", braced_body(raw, f"use case {name}")) for name in (STORY, *SCENARIOS)],
         (
             "part def EnvironmentalConditionSource",
-            _doc(raw, "part def EnvironmentalConditionSource :> OperationalEntity").replace(SYS2_EXPLICIT_BOUNDARY, ""),
+            _doc(raw, "part def EnvironmentalConditionSource").replace(SYS2_EXPLICIT_BOUNDARY, ""),
         ),
     ]
     for label, text in sys1_blocks:
@@ -437,7 +437,7 @@ def test_dependencies_and_comments_trace_to_phase_zero() -> None:
     for _, _, supplier in deps:
         assert supplier.startswith(f"{FRAMING_PACKAGE}::"), supplier
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} not found in framing"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} not found in framing"
 
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
     assert abouts == [

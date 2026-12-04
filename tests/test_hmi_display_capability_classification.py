@@ -179,7 +179,7 @@ def _one(pattern: str, path: Path) -> str:
 
 def _names() -> dict[str, str]:
     """The element names the text cites, each read from the model that declares it."""
-    gap = r"\bpart\s+({})\s*:\s*IncrementGap\b"
+    gap = r"\bitem\s+({})\s*:\s*IncrementGap\b"
     return {
         "common": _one(r"\bpart\s+(driverHMIDisplay)\s*:\s*CommonCurrentScopeEngineeringContent\b", SCOPE),
         "stack": _one(r"\bpart\s+(drivingStackVariability)\s*:\s*DeferredCurrentScopeVariability\b", SCOPE),
@@ -200,7 +200,7 @@ def _names() -> dict[str, str]:
         "layout": _one(gap.format("gapHmiMemberGuestLayout"), FRAMING),
         "standalone": _one(gap.format("gapHmiStandaloneLinuxDisplay"), FRAMING),
         "headless": _one(gap.format("gapHmiAAOSIntegratedGuestDisplay"), FRAMING),
-        "standalone_out": _one(r"\bpart\s+(hmiStandaloneDisplayOutOfScope)\s*:\s*OutOfScopeItem\b", FRAMING),
+        "standalone_out": _one(r"\bitem\s+(hmiStandaloneDisplayOutOfScope)\s*:\s*OutOfScopeItem\b", FRAMING),
     }
 
 
@@ -277,12 +277,12 @@ def test_the_scope_decisions_are_named_against_the_product_line_gap():
 
 def test_the_comment_is_about_the_one_gap_that_names_phase_3():
     framing = FRAMING.read_text(encoding="utf-8")
-    gaps = set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", framing))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing))
     assert SCOPE_GAP in gaps
     targets = re.findall(r"\bcomment\s+(\w+)\s+about\s+(\S+)", strip_comments(_raw()))
     assert targets == [(COMMENT, f"{FRAMING_PACKAGE}::{SCOPE_GAP}")], "one named comment, about the product-line gap"
     # the gap is the one of the framing that names phase 3
-    docs = dict(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\s*\{\s*doc\s*/\*(.*?)\*/", framing, re.S))
+    docs = dict(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\s*\{\s*doc\s*/\*(.*?)\*/", framing, re.S))
     assert set(docs) == gaps, "every gap of the framing has a doc"
     naming = [gap for gap in sorted(gaps) if re.search(r"(?i)\bphase 3\b", _flat(docs[gap]))]
     assert naming == [SCOPE_GAP], naming

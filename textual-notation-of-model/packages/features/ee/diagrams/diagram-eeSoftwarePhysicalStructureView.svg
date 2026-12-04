@@ -102,7 +102,7 @@
   <polyline points="720.312,1215 739.875,1215 739.875,1449 754,1449" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="378.312,853 389.875,853 389.875,1317 394,1317" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <g transform="translate(365,821) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
+    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(365,829) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
@@ -150,7 +150,7 @@
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(365,853) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
+    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <text x="20" y="64" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«view»</tspan><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700"> eeSoftwarePhysicalStructureView</tspan></text>
   <text x="672" y="1536" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose eeVehicleNetworkSoftwareSystem</tspan></text>
@@ -180,7 +180,7 @@
   <text x="36" y="858" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the one usage of EEVehicleNetworkSoftwareSystem. It depicts the</tspan></text>
   <text x="36" y="870" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">software realization of the context's vehicleNetwork and is bound to</tspan></text>
   <text x="36" y="882" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">nothing.</tspan></text>
-  <text x="526.5" y="231" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="526.5" y="231" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="526.5" y="247" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeScoreCommandContext : EEScoreCommandContext</tspan></text>
   <text x="526.5" y="265.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="402" y="281" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwScoreSourceOut</tspan></text>
@@ -287,7 +287,7 @@
   <text x="762" y="1476" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActFwAppliedOut</tspan></text>
   <text x="762" y="1488" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActFwZoneIdOut</tspan></text>
   <text x="762" y="1500" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActFwDirectIdOut</tspan></text>
-  <text x="559" y="1294" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="559" y="1294" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="559" y="1310" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext</tspan></text>
   <text x="559" y="1328.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">ports</tspan></text>
   <text x="402" y="1344" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActuatorTargetIn</tspan></text>
