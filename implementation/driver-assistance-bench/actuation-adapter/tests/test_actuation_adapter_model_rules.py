@@ -83,15 +83,20 @@ def test_rejection_rule_and_reasons() -> None:
             "count becomes the reference count, whether the command is accepted or not") in rule
     assert "last accepted" not in rule
     part = " ".join(re.sub(r"\s*\n\s*\*\s?", " ", adapter_part_def()).split())
-    assert ("checks each command against a reference count: the highest sequence count among the commands "
-            "received earlier in the run whose check value holds") in part
-    assert "The reference count is 0 at the start of each run" in part
-    assert "The adapter checks the check value first, then the sequence count, then the issue time." in part
-    assert "rejected (a corruption) and leaves the reference count unchanged" in part
-    assert "rejected (a repetition) and leaves the reference count unchanged" in part
-    assert "rejected (a loss is detected), and its count becomes the reference count" in part
-    assert "rejected (a delay); in both cases its count becomes the reference count" in part
-    assert ("A command that arrives before the adapter has a world snapshot, or whose issue time is not a finite "
-            "number, counts as older than the limit and is rejected as a delay.") in part
+    assert ("checks each command against a reference count (adapter counting decision of 2026-11-18). "
+            "The reference count is the highest sequence count among earlier commands in the run "
+            "whose check value holds.") in part
+    assert "At each run's start, the reference count is 0." in part
+    assert "The adapter checks the check value first, then the sequence count, then the issue time:" in part
+    assert "Check value fails: reject the command (corruption) and leave the reference count unchanged." in part
+    assert ("Sequence count is not greater than the reference count: reject the command (repetition) "
+            "and leave the reference count unchanged.") in part
+    assert ("Sequence count is more than one greater than the reference count: reject the command "
+            "(loss detected), and set the reference count to its count.") in part
+    assert ("Sequence count is one more than the reference count: set the reference count to its count. "
+            "Accept it unless its issue time trails the newest world time by over 0.1 s of simulation time. "
+            "If it trails by over 0.1 s, reject it (delay).") in part
+    assert ("A command arriving before a world snapshot, or with a non-finite issue time, counts as older than "
+            "the limit. In that case, reject it as a delay.") in part
     assert "It has no stop response of its own." in part
     assert "The autopilot of the ego vehicle stays off." in part

@@ -26,34 +26,34 @@
     <tspan x="308" dy="20">and SC-DRIVING-013 (slower moving vehicle</tspan>
     <tspan x="308" dy="20">target): - By the criteria for a vehicle</tspan>
     <tspan x="308" dy="20">target that phase 5 derives, can</tspan>
-    <tspan x="308" dy="20">verification engineers and compliance</tspan>
-    <tspan x="308" dy="20">engineers confirm that the   candidate</tspan>
+    <tspan x="308" dy="20">verification engineers   and compliance</tspan>
+    <tspan x="308" dy="20">engineers confirm that the candidate</tspan>
     <tspan x="308" dy="20">requests the warning? - By those same</tspan>
     <tspan x="308" dy="20">criteria, can they confirm that its</tspan>
-    <tspan x="308" dy="20">driving command   brakes the vehicle? - In</tspan>
+    <tspan x="308" dy="20">driving command brakes the vehicle? - In</tspan>
     <tspan x="308" dy="20">those runs, can they confirm that no</tspan>
-    <tspan x="308" dy="20">autopilot, replay, or   overlay acts</tspan>
-    <tspan x="308" dy="20">instead of the candidate? - Can they trace</tspan>
-    <tspan x="308" dy="20">each criterion to the UNECE R152 provision</tspan>
-    <tspan x="308" dy="20">it   derives from, the product-line</tspan>
+    <tspan x="308" dy="20">autopilot, replay, or overlay acts instead</tspan>
+    <tspan x="308" dy="20">of   the candidate? - Can they trace each</tspan>
+    <tspan x="308" dy="20">criterion to the UNECE R152 provision it</tspan>
+    <tspan x="308" dy="20">derives from, the   product-line</tspan>
     <tspan x="308" dy="20">requirement it judges, and whose</tspan>
     <tspan x="308" dy="20">obligation it is? - Can they also name</tspan>
     <tspan x="308" dy="20">what the runs cannot show of each</tspan>
     <tspan x="308" dy="20">criterion? - Can systems engineers and</tspan>
-    <tspan x="308" dy="20">product-line engineers confirm that</tspan>
-    <tspan x="308" dy="20">every driving command passed through</tspan>
-    <tspan x="308" dy="20">Eclipse S-CORE to the   actuation? - Can</tspan>
-    <tspan x="308" dy="20">they also confirm that every warning</tspan>
-    <tspan x="308" dy="20">request passed through   S-CORE to the</tspan>
-    <tspan x="308" dy="20">AAOS SDV, and no other exchange carried</tspan>
-    <tspan x="308" dy="20">either? - Can safety experts and product-</tspan>
-    <tspan x="308" dy="20">line engineers tell which element   of the</tspan>
-    <tspan x="308" dy="20">candidate gave the braking command? - Can</tspan>
-    <tspan x="308" dy="20">they tell whether it left the candidate in</tspan>
-    <tspan x="308" dy="20">the driving   command or apart from it? -</tspan>
-    <tspan x="308" dy="20">Can they tell whether that command keeps</tspan>
-    <tspan x="308" dy="20">the independence of the   protected</tspan>
-    <tspan x="308" dy="20">emergency command path?</tspan>
+    <tspan x="308" dy="20">product-line engineers confirm that every</tspan>
+    <tspan x="308" dy="20">driving command   passed through Eclipse</tspan>
+    <tspan x="308" dy="20">S-CORE to the actuation? - Can they also</tspan>
+    <tspan x="308" dy="20">confirm that every warning request passed</tspan>
+    <tspan x="308" dy="20">through S-CORE to the AAOS   SDV, and no</tspan>
+    <tspan x="308" dy="20">other exchange carried either? - Can</tspan>
+    <tspan x="308" dy="20">safety experts and product-line engineers</tspan>
+    <tspan x="308" dy="20">tell which element of the candidate gave</tspan>
+    <tspan x="308" dy="20">the braking command? - Can they tell</tspan>
+    <tspan x="308" dy="20">whether it left the candidate in the</tspan>
+    <tspan x="308" dy="20">driving command or apart from it? - Can</tspan>
+    <tspan x="308" dy="20">they tell whether that command keeps the</tspan>
+    <tspan x="308" dy="20">independence of the protected emergency</tspan>
+    <tspan x="308" dy="20">command path?</tspan>
   </text>
   <rect x="0" y="794" width="296" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -65,17 +65,17 @@
     <tspan x="308" dy="20">stakeholder review. It watches two</tspan>
     <tspan x="308" dy="20">scenarios: - SC-DRIVING-014: the vehicle</tspan>
     <tspan x="308" dy="20">drives through the curve past the</tspan>
-    <tspan x="308" dy="20">stationary vehicle beyond the guard pipes.</tspan>
-    <tspan x="308" dy="20">- SC-DRIVING-015: the vehicle follows the</tspan>
-    <tspan x="308" dy="20">vehicle ahead that turns   off.  In both</tspan>
-    <tspan x="308" dy="20">scenarios, can verification engineers and</tspan>
-    <tspan x="308" dy="20">compliance engineers confirm these results</tspan>
-    <tspan x="308" dy="20">by the criterion that phase 5 states for</tspan>
-    <tspan x="308" dy="20">each scenario? - The candidate requests no</tspan>
-    <tspan x="308" dy="20">warning and commands no emergency</tspan>
-    <tspan x="308" dy="20">braking. - The candidate's own driving</tspan>
-    <tspan x="308" dy="20">command moved the vehicle throughout</tspan>
-    <tspan x="308" dy="20">each run.</tspan>
+    <tspan x="308" dy="20">stationary vehicle   beyond the guard</tspan>
+    <tspan x="308" dy="20">pipes. - SC-DRIVING-015: the vehicle</tspan>
+    <tspan x="308" dy="20">follows the vehicle ahead that turns off.</tspan>
+    <tspan x="308" dy="20">In both scenarios, can verification</tspan>
+    <tspan x="308" dy="20">engineers and compliance engineers confirm</tspan>
+    <tspan x="308" dy="20">these results by the criterion that phase</tspan>
+    <tspan x="308" dy="20">5 states for each scenario? - The</tspan>
+    <tspan x="308" dy="20">candidate requests no warning and commands</tspan>
+    <tspan x="308" dy="20">no emergency braking. - The candidate's</tspan>
+    <tspan x="308" dy="20">own driving command moved the vehicle</tspan>
+    <tspan x="308" dy="20">throughout each run.</tspan>
   </text>
   <rect x="0" y="1114" width="296" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -89,13 +89,13 @@
     <tspan x="308" dy="20">and SC-DRIVING-013 (slower moving vehicle</tspan>
     <tspan x="308" dy="20">target): - Can safety experts and</tspan>
     <tspan x="308" dy="20">verification engineers confirm that the</tspan>
-    <tspan x="308" dy="20">AAOS SDV gave each candidate-requested</tspan>
-    <tspan x="308" dy="20">warning on its display and   as a sound? -</tspan>
+    <tspan x="308" dy="20">AAOS SDV gave each   candidate-requested</tspan>
+    <tspan x="308" dy="20">warning on its display and as a sound? -</tspan>
     <tspan x="308" dy="20">Can they confirm when each mode began</tspan>
-    <tspan x="308" dy="20">relative to the warning   request and to</tspan>
-    <tspan x="308" dy="20">the start of the emergency braking? - Can</tspan>
+    <tspan x="308" dy="20">relative to the warning request and to the</tspan>
+    <tspan x="308" dy="20">start   of the emergency braking? - Can</tspan>
     <tspan x="308" dy="20">they confirm that no recording or overlay</tspan>
-    <tspan x="308" dy="20">stood in place of   either mode?</tspan>
+    <tspan x="308" dy="20">stood in place of either mode?</tspan>
   </text>
   <rect x="0" y="1394" width="296" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -108,11 +108,11 @@
     <tspan x="308" dy="20">SC-DRIVING-012, SC-DRIVING-013, SC-</tspan>
     <tspan x="308" dy="20">DRIVING-014, and SC-DRIVING-015: - Can</tspan>
     <tspan x="308" dy="20">verification engineers and product-line</tspan>
-    <tspan x="308" dy="20">engineers bind each   verdict to the</tspan>
+    <tspan x="308" dy="20">engineers bind each verdict to the</tspan>
     <tspan x="308" dy="20">candidate revision and configuration that</tspan>
-    <tspan x="308" dy="20">the run   identifies? - Can they confirm</tspan>
+    <tspan x="308" dy="20">the run identifies? - Can they confirm</tspan>
     <tspan x="308" dy="20">that a build with a change that upstream</tspan>
-    <tspan x="308" dy="20">has not   merged identifies itself as a</tspan>
+    <tspan x="308" dy="20">has not merged identifies   itself as a</tspan>
     <tspan x="308" dy="20">different candidate?</tspan>
   </text>
 </svg>
