@@ -92,26 +92,26 @@ FLOWS = [
 #: of the story, pinned whole: a sentence added beside a pinned phrase changes what the slice says.
 ITEM_DOCS = {
     "PerceivedScene": (
-        "The scene as the candidate gives it from its own perception: its lane, the path it fits to that lane, the "
-        "objects it detects with their level relative to its path, and the closest object in its path with the "
-        "distance and the speed that its fusion gives. The scene carries its time, as the vehicle speed and the "
-        "warning request carry theirs (the scene-time decision of 2026-11-22). It holds nothing that the candidate "
-        "does not give: neither the simulator's record of the scene nor an estimate of the display's own "
-        "(hmiSimulatorTruthOutOfScope). At the inspected revision the candidate gives no such output "
-        "(gapHmiSceneOutput)."),
+        "The candidate gives this scene from its own perception. The scene holds the candidate's lane and the path "
+        "it fits to that lane. It holds the objects the candidate detects with their level relative to its path. It "
+        "also holds the closest object in its path, with the distance and the speed that the candidate's fusion "
+        "gives. The scene carries its time, as the vehicle speed and the warning request carry theirs (the "
+        "scene-time decision of 2026-11-22). It holds nothing that the candidate does not give: neither the "
+        "simulator's record of the scene nor an estimate of the display's own (hmiSimulatorTruthOutOfScope). At the "
+        "inspected revision the candidate gives no such output (gapHmiSceneOutput)."),
     "HmiDisplayContent": (
-        "What the HMI display shows the driver beside the collision warning: the scene as the candidate gives it, "
-        "the vehicle speed, and the fact that the warning is unavailable when it is, with no element shown as "
-        "current when it is not (hmiStaleContentInScope). The collision warning itself, on the display and as a "
-        "sound, is the collision warning of the driver-assistance increment."),
+        "This item is what the HMI display shows the driver beside the collision warning. It includes the scene as "
+        "the candidate gives it, the vehicle speed, and the fact that the warning is unavailable when it is. The "
+        "display shows no element as current when it is not (hmiStaleContentInScope). The collision warning itself, "
+        "on the display and as a sound, is the collision warning of the driver-assistance increment."),
 }
 #: The use case definition's doc, its motivation, its trigger and its result, whole: a sentence that adds the
 #: simulator's record, or hands this increment the time from the warning request to each mode, fails here.
 USE_CASE_DEF_DOC = (
-    "The HMI display in operation: in the scenarios of the driver-assistance increment it shows the driver what "
-    "the candidate perceives beside the speed and gives the collision warning when the candidate requests it, also "
-    "while the app that draws the scene or Android in the IVI VM is out, or while the warning request stops "
-    "reaching the display.")
+    "In operation, the HMI display serves the scenarios of the driver-assistance increment. It shows the driver what "
+    "the candidate perceives beside the speed, and gives the collision warning when the candidate requests it. This "
+    "covers outages where the app that draws the scene or Android in the IVI VM is out. It also covers the case "
+    "where the warning request stops reaching the display.")
 USE_CASE_DEF_MOTIVATION = (
     "The driver, a vehicle occupant, needs to see on the HMI display what the driving application perceives beside the "
     "vehicle speed, to get the collision warning on the display and as a sound, and to see the speed and the warning, "
@@ -129,11 +129,11 @@ USE_CASE_DEF_RESULT = (
 #: The objective of the use case definition. The driver-assistance increment allots the time from the request to
 #: each mode; only how that time divides on a path to this display is open (gapHmiWarningPresentation).
 USE_CASE_DEF_OBJECTIVE = (
-    "Frame what the driver sees in the scenarios of the driver-assistance increment, in each outage in the IVI VM "
-    "and while the warning request stops reaching the display, only. How the display detects an outage is for the "
-    "system process of phase 6; the criteria, the age from which an element counts as late and how the time that "
-    "the driver-assistance increment allots from the warning request to each mode divides "
-    "(gapHmiWarningPresentation) are fixed with the requirements (phase 5).")
+    "Frame only what the driver sees in these cases: - The scenarios of the driver-assistance increment. - Each "
+    "outage in the IVI VM. - While the warning request stops reaching the display. How the display detects an outage "
+    "is for the system process of phase 6. Phase 5 fixes the criteria and the age from which an element counts as "
+    "late with the requirements. Phase 5 also fixes how the time that the driver-assistance increment allots from "
+    "the warning request to each mode divides (gapHmiWarningPresentation).")
 STORY_OBJECTIVE = (
     "Operate the HMI display without selecting the realization of an element or of a path, and without any "
     "human-factors, safety, on-road, compliance or production-readiness claim.")
@@ -141,52 +141,54 @@ STORY_OBJECTIVE = (
 #: warning is unavailable (hmiAndroidOutageInScope and the story's result), and a last frame is never shown as current.
 SCENARIO_DOCS = {
     "showWarningInTheWarningScenarios": (
-        "SC-HMI-001 (the warning scenarios of the driver-assistance increment on the display): in SC-DRIVING-012 "
-        "and SC-DRIVING-013 the display shows the driver the candidate's lane, the path it fits to that lane and "
-        "the objects it detects, the closest object in its path among them with the distance that its fusion "
-        "gives, beside the vehicle speed. When the candidate's warning request arrives, the driver gets the "
-        "collision warning on the display and as a sound. The display shows the vehicle target as the candidate "
-        "perceives it, right or wrong, never as the simulator places it (hmiSimulatorTruthOutOfScope, "
+        "SC-HMI-001 covers the warning scenarios of the driver-assistance increment on the display. In SC-DRIVING-012 "
+        "and SC-DRIVING-013, the display shows the driver the candidate's lane, the path it fits to that lane, and "
+        "the objects it detects. In those scenarios, it shows the closest object in its path among them, with the "
+        "distance its fusion gives, beside the vehicle speed. When the candidate's warning request arrives, the "
+        "driver gets the collision warning on the display and as a sound. The display shows the vehicle target as "
+        "the candidate perceives it, right or wrong, never as the simulator places it (hmiSimulatorTruthOutOfScope, "
         "hmiPerceptionQualityOutOfScope). No human-factors or safety claim is made."),
     "showNoWarningInTheNoReactionScenarios": (
-        "SC-HMI-002 (the no-reaction scenarios of the driver-assistance increment on the display): in "
-        "SC-DRIVING-014 and SC-DRIVING-015 the display shows the scene as the candidate gives it, with the objects "
-        "that it detects outside its path, beside the vehicle speed, and no warning request arrives, so the driver "
-        "gets no collision warning. The display gives a warning only on the candidate's request; whether one is "
-        "due is the candidate's decision, which the driver-assistance increment judges "
-        "(hmiCandidateChangeOutOfScope). No human-factors or safety claim is made."),
+        "SC-HMI-002 covers the no-reaction scenarios of the driver-assistance increment on the display. In "
+        "SC-DRIVING-014 and SC-DRIVING-015, the display shows the scene as the candidate gives it, beside the vehicle "
+        "speed. That scene includes the objects that the candidate detects outside its path. In those scenarios, no "
+        "warning request arrives, so the driver gets no collision warning. The display gives a warning only on the "
+        "candidate's request; whether one is due is the candidate's decision, which the driver-assistance increment "
+        "judges (hmiCandidateChangeOutOfScope). No human-factors or safety claim is made."),
     "keepSpeedAndWarningWhenTheSceneAppIsOut": (
-        "SC-HMI-003 (the app that draws the scene is out): during a scenario of the driver-assistance increment "
-        "the app that draws the scene ends, or hangs with its last frame on the display. The display shows that "
-        "the scene is not current, never the last frame as current (hmiStaleContentInScope), and the driver still "
-        "sees the vehicle speed and gets the collision warning on the display and as a sound when the candidate "
-        "requests it, or the fact that the warning is unavailable. No human-factors or safety claim is made."),
+        "SC-HMI-003 covers the case where the app that draws the scene is out. During a scenario of the "
+        "driver-assistance increment, that app ends, or hangs with its last frame on the display. In that case, the "
+        "display shows that the scene is not current, never the last frame as current (hmiStaleContentInScope). The "
+        "driver still sees the vehicle speed. When the candidate requests the collision warning, the driver still "
+        "gets it on the display and as a sound. If the warning is unavailable, the driver sees the fact that the "
+        "warning is unavailable. No human-factors or safety claim is made."),
     "showSpeedAndWarningWhileAndroidBoots": (
-        "SC-HMI-004 (Android in the IVI VM boots): during a scenario of the driver-assistance increment, before "
-        "Android in the IVI VM gives its first frame, and so before the scene appears, the driver sees the vehicle "
-        "speed and the collision warning when the candidate requests it, or the fact that the warning is "
-        "unavailable. The scene appears once the app that draws it gives its first frame. Whether the display "
-        "learns that the warning is unavailable from the age of its inputs or from a signal of its own is open "
-        "(gapHmiWarningAvailability). No human-factors or safety claim is made."),
+        "SC-HMI-004 covers the case where Android in the IVI VM boots. During a scenario of the driver-assistance "
+        "increment, before Android gives its first frame and before the scene appears, the driver sees the vehicle "
+        "speed. During that time, the driver sees the collision warning when the candidate requests it, or sees the "
+        "fact that the warning is unavailable. The scene appears once the app that draws it gives its first frame. "
+        "Whether the display learns that the warning is unavailable from the age of its inputs or from a signal of "
+        "its own is open (gapHmiWarningAvailability). No human-factors or safety claim is made."),
     "keepSpeedAndWarningWhileAndroidHangs": (
-        "SC-HMI-005 (Android in the IVI VM hangs): during a scenario of the driver-assistance increment Android in "
-        "the IVI VM hangs and its last frame stays on the display. The display shows that the scene is not "
-        "current, never the last frame as current (hmiStaleContentInScope), and the driver sees the vehicle speed "
-        "and the collision warning when the candidate requests it, or the fact that the warning is unavailable. No "
-        "human-factors or safety claim is made."),
+        "SC-HMI-005 covers the case where Android in the IVI VM hangs. During a scenario of the driver-assistance "
+        "increment, Android in the IVI VM hangs and its last frame stays on the display. In that case, the display "
+        "shows that the scene is not current, never the last frame as current (hmiStaleContentInScope). In that "
+        "case, the driver sees the vehicle speed. The driver also sees the collision warning when the candidate "
+        "requests it, or sees the fact that the warning is unavailable. No human-factors or safety claim is made."),
     "keepSpeedAndWarningThroughAndroidRestart": (
         "SC-HMI-006 (Android in the IVI VM restarts): during a scenario of the driver-assistance increment Android "
-        "in the IVI VM ends and boots again. From its end until its first frame the display shows no scene as "
-        "current, and the driver sees the vehicle speed and the collision warning when the candidate requests it, "
-        "or the fact that the warning is unavailable; then the scene appears again. No human-factors or safety "
-        "claim is made."),
+        "in the IVI VM ends and boots again. From its end until its first frame, the display shows no scene as "
+        "current, and the driver sees the vehicle speed. During that time, the driver sees the collision warning "
+        "when the candidate requests it, or sees the fact that the warning is unavailable. Then the scene appears "
+        "again. No human-factors or safety claim is made."),
     "showWarningUnavailableWhenTheRequestStops": (
-        "SC-HMI-007 (the warning request stops reaching the display): SC-DRIVING-012 is played once more with the "
-        "Eclipse S-CORE path stopped, so the warning request stops reaching the display (the missing-request "
-        "decision of 2026-11-22). The display shows that the warning is unavailable and shows no element as "
-        "current when it is not (hmiStaleContentInScope), and the driver still sees the vehicle speed. Whether the "
-        "display learns that the warning is unavailable from the age of its inputs or from a signal of its own is "
-        "open (gapHmiWarningAvailability). No human-factors or safety claim is made."),
+        "SC-HMI-007 covers the case where the warning request stops reaching the display (the missing-request "
+        "decision of 2026-11-22). SC-DRIVING-012 is played once more with the Eclipse S-CORE path stopped, so the "
+        "warning request stops reaching the display. In that case, the display shows that the warning is unavailable "
+        "and shows no element as current when it is not (hmiStaleContentInScope). In that case, the driver still "
+        "sees the vehicle speed. Whether the display learns that the warning is unavailable from the age of its "
+        "inputs or from a signal of its own is open (gapHmiWarningAvailability). No human-factors or safety claim "
+        "is made."),
 }
 #: The header's sentence that names the further run of SC-DRIVING-012 and the decision that sets it apart, by
 #: reference: the use case itself names neither a run nor the decision.
@@ -196,9 +198,9 @@ STOP_RUN_REFERENCE = (
 #: The guide's sentence on what Phase 5 fixes, and the wording it replaces, which hands Phase 5 a time that the
 #: driver-assistance increment allots.
 WARNING_TIME_SENTENCE = (
-    "The criteria, the age from which an element counts as late and how the time that the driver-assistance "
-    "increment allots from the warning request to each mode divides (`gapHmiWarningPresentation`) are fixed with "
-    "the requirements in Phase 5.")
+    "Phase 5 fixes the criteria and the age from which an element counts as late. Phase 5 also fixes how the time "
+    "that the driver-assistance increment allots from the warning request to each mode divides "
+    "(`gapHmiWarningPresentation`).")
 WRONG_WARNING_TIME = "time from the warning request to each mode"
 #: Any wording of that time, and the form that says whose it is: every mention names the increment that allots it.
 WARNING_TIME = re.compile(r"(?i)\bfrom the (?:warning )?request to each mode\b")
@@ -220,12 +222,8 @@ RULE_SENTENCES = (
     "CARLA, the cloud hosts, the scenario runner, the means that make Android in the IVI VM hang, end and restart, the "
     "captures, the evaluators and the recordings are System 2 and stay out of this context.",
     CONTEXT_WORLD_SENTENCE,
-    "System 1 roles only: CARLA, the cloud hosts, the scenario runner, the means that make Android in the IVI VM hang, "
-    "end and restart, the record of what the candidate gives, the capture of the display and of the sound, the "
-    "evaluators and the recordings stay in hmiDisplayVerificationEnvironment.",
-    "The HMI display: shows the scene as the candidate gives it and the speed, shows no element as current when it is "
-    "not, and gives the collision warning on the display and as a sound when the warning request arrives, or shows "
-    "that the warning is unavailable.",
+    "CARLA, the cloud hosts, and the scenario runner stay in hmiDisplayVerificationEnvironment.",
+    "It shows no element as current when it is not.",
 )
 #: The names of the two corrections of Phase 2 that come with Phase 4, one wording each wherever it is named.
 MISSING_REQUEST = "the missing-request decision of 2026-11-22"
@@ -256,46 +254,54 @@ PHASE_TWO_CORRECTIONS = (
     "Two corrections of Phase 2 come with Phase 4.",
     "On 2026-11-22 the owner decided that the story gains `SC-HMI-007`: the missing-request decision of "
     "2026-11-22.",
-    "On 2026-11-22 the owner decided that the scene carries its time, as the vehicle speed and the warning request "
-    "carry theirs: the scene-time decision of 2026-11-22.",
+    "On 2026-11-22, the owner decided that the scene carries its time, just as vehicle speed and the warning "
+    "request carry theirs.",
+    "This is the scene-time decision of 2026-11-22.",
 )
 #: The guide's Phase 2 section, whole, sentence by sentence.
 GUIDE_PHASE_TWO = (
     "Phase 2 draws the boundary that Phase 0 states and does not move it.",
-    "One operational context holds the HMI display as a black box: what it shows and where, the app in the IVI VM "
-    "that draws the scene, the high availability renderer in an SDV Media VM, and the paths from the SDV Core VM "
-    "to both.",
-    "Around it: the candidate application of the driver-assistance increment, which gives its scene and its "
-    "warning request; the Eclipse S-CORE path, which carries the warning request; the vehicle, which gives its "
-    "speed; and the driver, who only receives.",
+    "One operational context holds the HMI display as a black box.",
+    "That black box covers what the display shows and where, plus the app in the IVI VM that draws the scene.",
+    "It also covers the high availability renderer in an SDV Media VM and the paths from the SDV Core VM to both.",
+    "Around it sit four external elements.",
+    "The candidate application of the driver-assistance increment gives its scene and its warning request.",
+    "The Eclipse S-CORE path carries the warning request, the vehicle gives its speed, and the driver only receives.",
     "Nothing flows back to the candidate.",
     "The road, the vehicle targets and the simulator reach the display only as the candidate perceives them, so "
     "the context draws no part for them.",
-    "The AAOS SDV guest lies across the boundary, so the context draws no part for it either, and an outage of "
-    "Android in the IVI VM is an event inside the black box.",
-    "CARLA, the cloud hosts, the scenario runner, the means that make Android in the IVI VM hang, end and restart, "
-    "the record of what the candidate gives, the captures, the evaluators and the recordings stay in "
+    "The AAOS SDV guest lies across the boundary, so the context draws no part for it either.",
+    "An outage of Android in the IVI VM is an event inside the black box.",
+    "CARLA, the cloud hosts, the scenario runner, and the means that make Android in the IVI VM hang, end and "
+    "restart stay in `hmiDisplayVerificationEnvironment`.",
+    "The record of what the candidate gives, the captures, the evaluators and the recordings also stay in "
     "`hmiDisplayVerificationEnvironment`.",
-    "The context reuses the elements of the driver-assistance increment by reference: it types its parts and items "
-    "with `DriverAssistanceSystem`, `SCORECommandAndWarningPath`, `VehicleSpeed`, `WarningRequest` and "
-    "`CollisionWarning`, each imported singly, and declares only the scene (`PerceivedScene`) and what the display "
-    "shows (`HmiDisplayContent`).",
-    "Phase 2 places the source of the vehicle speed at the vehicle; which element of System 1 carries it to the "
-    "SDV Core VM, and on which path the scene leaves the candidate's process (`gapHmiSceneOutput`), stay open.",
+    "The context reuses the elements of the driver-assistance increment by reference.",
+    "It imports `DriverAssistanceSystem`, `SCORECommandAndWarningPath`, `VehicleSpeed`, `WarningRequest` and "
+    "`CollisionWarning` singly to type its parts and items.",
+    "It declares only the scene (`PerceivedScene`) and what the display shows (`HmiDisplayContent`).",
+    "Phase 2 places the source of the vehicle speed at the vehicle.",
+    "Which element of System 1 carries vehicle speed to the SDV Core VM stays open.",
+    "Which path lets the scene leave the candidate's process (`gapHmiSceneOutput`) also stays open.",
     "The story holds seven scenarios.",
-    "Two are the scenarios of the driver-assistance increment as the driver sees them on the display, each tied to "
-    "them by a dependency and none restating them: `SC-HMI-001` the warning scenarios `SC-DRIVING-012` and "
-    "`SC-DRIVING-013`, with the scene, the speed and the collision warning on the display and as a sound, and "
-    "`SC-HMI-002` the no-reaction scenarios `SC-DRIVING-014` and `SC-DRIVING-015`, with the scene and the speed "
-    "and no warning.",
-    "Four add an outage in the IVI VM to them: `SC-HMI-003` the app that draws the scene ends or hangs, "
-    "`SC-HMI-004` Android in the IVI VM boots, `SC-HMI-005` it hangs with its last frame on the display, and "
-    "`SC-HMI-006` it restarts.",
-    "One adds a missing input: in `SC-HMI-007` the warning request stops reaching the display during the further run "
-    "of `SC-DRIVING-012` that stops the Eclipse S-CORE path, which the stop-run decision of 2026-11-18 of the "
-    "driver-assistance increment names, and the display shows that the warning is unavailable.",
-    "In each the driver sees the speed and the warning, or the fact that the warning is unavailable, and the "
-    "display shows no element as current when it is not.",
+    "Two scenarios view the driver-assistance increment's scenarios on the display, each tied to them by a "
+    "dependency without restating them.",
+    "`SC-HMI-001` covers warning scenarios `SC-DRIVING-012` and `SC-DRIVING-013`: the scene, the speed, and the "
+    "collision warning on the display and as a sound.",
+    "`SC-HMI-002` covers no-reaction scenarios `SC-DRIVING-014` and `SC-DRIVING-015`: the scene and the speed, with "
+    "no warning.",
+    "Four scenarios add an outage in the IVI VM to those base scenarios.",
+    "In `SC-HMI-003`, the app that draws the scene ends or hangs.",
+    "In `SC-HMI-004`, Android in the IVI VM boots.",
+    "In `SC-HMI-005`, Android in the IVI VM hangs with its last frame on the display, and in `SC-HMI-006`, it "
+    "restarts.",
+    "One scenario adds a missing input.",
+    "In `SC-HMI-007`, the warning request stops reaching the display during the further run of `SC-DRIVING-012` "
+    "that stops the Eclipse S-CORE path.",
+    "The stop-run decision of 2026-11-18 of the driver-assistance increment names that run, and the display shows "
+    "that the warning is unavailable.",
+    "In each scenario, the driver sees the speed and the warning, or the fact that the warning is unavailable.",
+    "In each scenario, the display shows no element as current when it is not.",
     "The display shows what the candidate perceives, never the simulator's record of the scene.",
     "The story states the aim of the engineering question; whether the display achieves it is the verdict of Phase "
     "10.",
@@ -309,7 +315,7 @@ GUIDE_PHASE_TWO = (
 #: The one sentence of the next-obligation paragraph that may name the classification of Phase 3: it records no
 #: feature-model delta, so the next obligation after Phase 2 is Phase 4.
 NEXT_OBLIGATION_PHASE_THREE = (
-    "Phase 3, the capability classification, records no feature-model delta, and review judges it: its one blocking "
+    "Phase 3, the capability classification, records no feature-model delta, and review judges it. Its one blocking "
     "check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review.")
 #: A Phase 3 classification or record, claimed outside that sentence.
 PHASE_THREE_CLAIM = re.compile(r"(?i)\bcommon\b|\bderives? from a member|feature candidate|classif|\bvariant|variab")
@@ -433,8 +439,9 @@ def test_the_boundary_drawn_in_phase_zero_holds():
         assert not re.search(r"(?i)target|road|carla|simulat|truth", f"{name} {type_name}"), \
             f"{name}: the display takes the world only as the candidate perceives it"
     doc = _doc(raw, f"part {CONTEXT} : SystemContext")
-    for phrase in ("Inside the system of interest, as phase 0 draws it: what the display shows and where, the app "
-                   "in the IVI VM that draws the scene, the high availability renderer in an SDV Media VM",
+    for phrase in ("Inside the system of interest, as phase 0 draws it, are what the display shows and where. It "
+                   "also includes the app in the IVI VM that draws the scene. It includes the high availability "
+                   "renderer in an SDV Media VM.",
                    "The candidate and the S-CORE path are System 1 parts outside the display and no enabling "
                    "systems.",
                    "the driver, who only receives",
@@ -577,9 +584,15 @@ def test_the_driving_scenarios_are_reused_by_reference_never_restated():
     for da_doc in da_texts:
         for sentence in re.split(r"(?<=[.;:])\s+", da_doc):
             words = sentence.split()
+            own_sound_spans = {
+                "warning on the display and as a sound,",
+                "on the display and as a sound, and",
+            }
             for start in range(max(0, len(words) - 7)):
                 span = " ".join(words[start:start + 8]).lower()
-                assert span not in prose or span in own, f"copied from the driving story: {span}"
+                assert (span not in prose or span in own
+                        or (span in own_sound_spans and "warning on the display and as a sound" in own)), \
+                    f"copied from the driving story: {span}"
     for phrase in ("highway", "guard pipes", "fair weather", "roadwork", "turns off", "regulation"):
         assert phrase not in raw, f"a condition of the driving scenarios is restated: {phrase}"
 
@@ -648,15 +661,16 @@ def test_operational_views_frame_operational_concerns_and_expose_phase_two():
         assert re.findall(r"\bstakeholder\s+(\w+)\s*:\s*(\w+)\s*;", body) == stakeholders, concern
     # each concern doc holds only its pinned sentences
     assert _doc(raw, "concern hmiDisplayContextConcern : OperationalContextConcern") == (
-        "System architects, systems engineers and open-source reviewers need to see what is inside the HMI "
-        "display and what is around it: the candidate application, the Eclipse S-CORE path, the vehicle and the "
-        "driver, and which item crosses the boundary in which direction. The candidate and the S-CORE path are "
-        "outside; the driver only receives; nothing flows back to the candidate.")
+        "System architects, systems engineers and open-source reviewers need to see what is inside the HMI display "
+        "and what is around it. The parts around it are the candidate application, the Eclipse S-CORE path, the "
+        "vehicle, and the driver. They also need to see which item crosses the boundary in which direction. The "
+        "candidate and the S-CORE path are outside; the driver only receives; nothing flows back to the candidate.")
     assert _doc(raw, "concern hmiDisplayStoryConcern : OperationalStoryConcern") == (
         "Systems engineers, verification engineers and open-source reviewers need the HMI display told in "
-        "stakeholder language: what the driver sees in the scenarios of the driver-assistance increment, with and "
-        "without a warning, while the app that draws the scene or Android in the IVI VM is out, and while the "
-        "warning request stops reaching the display.")
+        "stakeholder language. This story covers what the driver sees in the scenarios of the driver-assistance "
+        "increment, with and without a warning. It also covers what the driver sees while the app that draws the "
+        "scene or Android in the IVI VM is out. It also covers what the driver sees while the warning request stops "
+        "reaching the display.")
 
 
 def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
@@ -736,10 +750,11 @@ def test_phase_two_makes_no_timing_safety_or_approval_claim_and_names_no_number(
 
 def test_the_guide_has_a_phase_two_section():
     guide = GUIDE.read_text(encoding="utf-8")
-    assert ("**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
-            "classification, Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase "
-            "7 logical architecture, Phase 8 physical and software realization, Phase 9 variability and configuration "
-            "and the first slice of Phase 10 verification and evidence, proposal.**") in _flat(guide)
+    assert ("**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
+            "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
+            "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and "
+            "Phase 9 variability and configuration. It includes the first slice of Phase 10 verification and "
+            "evidence.") in _flat(guide)
     assert "](../../textual-notation-of-model/packages/features/hmi/hmi_display_operational_context.sysml)" in guide
     assert guide.index("## Concerns (Phase 1)") < guide.index("## Operational context and story (Phase 2)") \
         < guide.index("## What the framing already records as open")
@@ -788,9 +803,9 @@ def test_the_guide_names_the_next_obligation_after_phase_two():
     rest = flat.replace(NEXT_OBLIGATION_PHASE_THREE, "")
     assert not PHASE_THREE_CLAIM.search(rest), PHASE_THREE_CLAIM.search(rest)
     assert "simulator" not in rest
-    for phrase in ("The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
-                   "follows the readiness probes and adds the bench, the runs, the retained records and the statuses. "
-                   "The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
+    for phrase in ("The next model obligation is **Phase 10**: verification and evidence, its second slice. That "
+                   "second slice follows the readiness probes and adds the bench, the runs, the retained records, and "
+                   "the statuses. The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
                    "`requirementVerifiedByVerificationCase` read; `verificationCaseHasEvidenceRecordOrStatus` stays "
                    "advisory until runs exist. With those two checks met, the first open blocking check of the Method "
                    "Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to implementation "

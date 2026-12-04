@@ -34,9 +34,9 @@ INSPECTION_RECORD = "RetainedHmiDisplayRealizationInspection"
 OUTCOME = "HmiDisplayEvidenceOutcome"
 VERDICT_MAP = "MapHmiDisplayEvidenceOutcomeToVerdict"
 GAP = "GAP-HMI-005"
-NEXT_OBLIGATION = ("The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
-                   "follows the readiness probes and adds the bench, the runs, the retained records and the statuses. "
-                   "The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
+NEXT_OBLIGATION = ("The next model obligation is **Phase 10**: verification and evidence, its second slice. That "
+                   "second slice follows the readiness probes and adds the bench, the runs, the retained records, "
+                   "and the statuses. The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
                    "`requirementVerifiedByVerificationCase` read; `verificationCaseHasEvidenceRecordOrStatus` stays "
                    "advisory until runs exist. With those two checks met, the first open blocking check of the Method "
                    "Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to implementation "
@@ -118,10 +118,10 @@ OWNER_CHOICES = ("The five choices of this slice are the owner decision of 2026-
                  "counter-claims from the non-claims of the framing; one evidence record per run, read by every case "
                  "of that run; and the test environment as a gap that continues the gaps of phase 8 until the "
                  "readiness probes fix its host and its topology.")
-GUIDE_CHOICES = ("The five choices of the slice are the owner decision of 2026-11-26, as INC-DRIVING-002 took them: "
-                 "one case per requirement, an outcome vocabulary of the increment's own, the claims now, one evidence "
-                 "record per run and the test environment as a gap.")
-GUIDE_CORRECTIONS = ("Phase 8 also takes two corrections in place: COVESA VSS types the distance to the "
+GUIDE_CHOICES = ("The five choices of the slice follow the owner decision of 2026-11-26, as INC-DRIVING-002 took "
+                 "them. First, one case per requirement, an outcome vocabulary of the increment's own, and the claims "
+                 "now. Second, one evidence record per run and the test environment as a gap.")
+GUIDE_CORRECTIONS = ("Phase 8 also takes two corrections in place. COVESA VSS types the distance to the "
                      "object that the system acts on in the scene message, and GAP-HMI-003 is carried "
                      "open.")
 BANNED_FORMS = re.compile(r"\b(?:flow|bind|binding|interface|message|succession|satisfy)\b")
@@ -132,70 +132,69 @@ APPROVAL = re.compile(r"(?i)\b(?:compliant|complies|certified|homologated|type-a
 #: The text of each claim and of its constraint, whitespace collapsed (generated from the head).
 CLAIM_TEXTS = {
     "DisplayInputs": (
-        "Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs of "
-        "SC-HMI-001 to SC-HMI-007 that the criterion of REQ-HMI-001 names, the HMI display shows each scene that "
-        "reaches it outside an outage in the IVI VM, or a newer scene, as its source gives it, with its lane points, "
-        "its path and each of its objects with its level, and no lane, path or object that no scene of the run gives. "
-        "A claim to be proven: no case has started.",
+        "Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated configuration, this covers the "
+        "SC-HMI-001 to SC-HMI-007 runs named by REQ-HMI-001. Outside an IVI VM outage, the HMI display shows each "
+        "arriving scene (or a newer one) as its source gives it. That scene includes its lane points, its path, and "
+        "each object with its level. The display shows no lane, path, or object that no scene of the run gives. A "
+        "claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes the simulator's own record of the scene and an estimate of the display's own as a "
         "source of the scene, and how well the candidate perceives."),
     "ContentVariance": (
-        "Answers hmiContentVarianceConcern. For HMI-CONFIG-001, the scene that the HMI display shows in the runs that "
-        "the criterion of REQ-HMI-001 names is the scene of the one source of the scene in that configuration, as "
-        "that source gives it, and no scene of another driving application; while the candidate gives no scene, that "
-        "source is the context stand-in of phase 8 (gapHmiSceneOutput). A claim to be proven: no case has started.",
+        "Answers hmiContentVarianceConcern. For HMI-CONFIG-001, in the runs named by REQ-HMI-001, the HMI display "
+        "shows the scene from that configuration's one scene source, as given. It shows no scene of another driving "
+        "application. While the candidate gives no scene, that source is the context stand-in of phase 8 "
+        "(gapHmiSceneOutput). A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes the scenes of the other driving applications of the product line, and which content "
         "becomes common to the member products, which is for the lifecycle decision."),
     "WarningSequence": (
-        "Answers hmiWarningSequenceConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs that the "
-        "criteria of REQ-HMI-004 and REQ-HMI-005 name, each mode of the collision warning is on from less than 0.1 s "
-        "of wall-clock time after each start of a request reaches the HMI display until less than 0.1 s of wall-clock "
-        "time after the warning request ends its asking, and at no other time, and the first frame with the warning "
-        "and the start of the sound each come less than 0.1 s of wall-clock time after each start of a request "
-        "reaches the HMI display. A claim to be proven: no case has started.",
+        "Answers hmiWarningSequenceConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the runs "
+        "named by the criteria of REQ-HMI-004 and REQ-HMI-005. Each collision warning mode turns on less than 0.1 s "
+        "of wall-clock time after each start of a request reaches the HMI display. It stays on until less than 0.1 s "
+        "of wall-clock time after asking ends, and at no other time. The first warning frame and the sound start each "
+        "come less than 0.1 s of wall-clock time after each request start arrives. A claim to be proven: no case has "
+        "started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes the time that the driver-assistance increment takes to its warning request, and whether "
         "a driver perceives the warning."),
     "ContentCurrency": (
-        "Answers hmiContentCurrencyConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs of "
-        "SC-HMI-001 to SC-HMI-007 that the criteria of REQ-HMI-006 and REQ-HMI-007 name, the HMI display shows each "
-        "element as outdated, in the form that phase 8 states for it, while it is outdated and as current at every "
-        "other time, and shows that the collision warning is unavailable while the warning request is outdated and at "
-        "no other time, each within 0.1 s of wall-clock time of the change. A claim to be proven: no case has started.",
+        "Answers hmiContentCurrencyConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the "
+        "SC-HMI-001 to SC-HMI-007 runs named by REQ-HMI-006 and REQ-HMI-007. While an element is outdated, the HMI "
+        "display shows it as outdated in its phase 8 form; otherwise it shows it as current. While the warning "
+        "request is outdated, the display shows the collision warning as unavailable, and at no other time. Each "
+        "change appears within 0.1 s of wall-clock time. A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes the visual design of an outdated element (hmiHumanFactorsOutOfScope)."),
     "AndroidOutage": (
-        "Answers hmiAndroidOutageConcern. For HMI-CONFIG-001 in the simulated configuration, throughout the outage in "
-        "the IVI VM of each run of SC-HMI-003 to SC-HMI-006 that the criterion of REQ-HMI-008 names, each frame on "
-        "the display and each mode of the collision warning meet what the criteria of REQ-HMI-003, REQ-HMI-004, "
-        "REQ-HMI-005 and REQ-HMI-007 ask of them. A claim to be proven: no case has started.",
+        "Answers hmiAndroidOutageConcern. This holds for HMI-CONFIG-001 in the simulated configuration, throughout "
+        "the IVI VM outage of each SC-HMI-003 to SC-HMI-006 run named by REQ-HMI-008. During each outage, every "
+        "display frame and collision warning mode meets the criteria of REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and "
+        "REQ-HMI-007. A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes any safety argument."),
     "RendererAllocation": (
-        "Answers hmiRendererAllocationConcern. The realization that phase 8 records, at the model revision that the "
-        "record of the inspection names, draws the vehicle speed, the collision warning on the display and its sound "
-        "in the high availability renderer in an SDV Media VM and the scene in an app in the IVI VM, with no other "
-        "element drawing the vehicle speed or the collision warning, as the criterion of REQ-HMI-009 asks. A claim to "
-        "be proven: no case has started.",
+        "Answers hmiRendererAllocationConcern. This holds for the phase 8 realization at the model revision named by "
+        "the inspection record, as REQ-HMI-009 asks. The high availability renderer in an SDV Media VM draws vehicle "
+        "speed, the display collision warning, and its sound. An app in the IVI VM draws the scene. No other element "
+        "draws the vehicle speed or the collision warning. A claim to be proven: no case has started.",
         "The claim requires the record of the inspection that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes a run, and any safety approval of an element that the renderer draws."),
     "RendererPath": (
-        "Answers hmiRendererPathConcern. The realization that phase 8 records, at the model revision that the record "
-        "of the inspection names, places for each input of the HMI display the elements that carry it from the SDV "
-        "Core VM to the renderer or to the app, all inside the boundary of the HMI display, as the criterion of "
-        "REQ-HMI-009 asks. A claim to be proven: no case has started.",
+        "Answers hmiRendererPathConcern. This holds for the phase 8 realization at the model revision named by the "
+        "inspection record, as REQ-HMI-009 asks. For each HMI display input, it places the elements carrying that "
+        "input from the SDV Core VM to the renderer or app. All those elements stay inside the boundary of the HMI "
+        "display. A claim to be proven: no case has started.",
         "The claim requires the record of the inspection that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes an observation of the renderer's path on the bench (gapHmiRendererIntegration)."),
     "DisplayVerdict": (
         "Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated configuration, the HMI display meets "
-        "the success criteria of REQ-HMI-001 to REQ-HMI-008 and of REQ-HMI-010 in the runs of SC-HMI-001 to "
-        "SC-HMI-007 that those criteria name, and the realization that phase 8 records meets those of REQ-HMI-009. "
-        "Each verdict is a pass or a fail for its requirement and its scenarios, bound to the candidate revision, the "
-        "display identity and HMI-CONFIG-001 with its receipt, and holds what the display shows against what its "
-        "sources give and when, the scene of the context stand-in of phase 8 while the candidate gives no scene "
-        "(gapHmiSceneOutput). A fail stays a recorded result. A claim to be proven: no case has started.",
+        "REQ-HMI-001 to REQ-HMI-008 and REQ-HMI-010 in their named SC-HMI-001 to SC-HMI-007 runs. The phase 8 "
+        "realization meets the success criteria of REQ-HMI-009. Each verdict is a pass or a fail for its requirement "
+        "and scenarios, bound to candidate revision, display identity, and HMI-CONFIG-001 with its receipt. Each "
+        "verdict holds what the display shows against what its sources give and when. While the candidate gives no "
+        "scene, the scene source is the phase 8 context stand-in (gapHmiSceneOutput). A fail stays a recorded result. "
+        "A claim to be proven: no case has started.",
         "The claim requires the retained records of the runs and the record of the inspection that its argument "
         "cites, bound to HMI-CONFIG-001 and its receipt; it excludes a recording of a display that looks right, the "
         "vehicle and the road that the simulation stands in for, and the results of the bench of the "
@@ -766,10 +765,10 @@ DOC_TEXTS = [
         "owner decision of 2026-11-26, as INC-DRIVING-002 took them: one case per requirement; an outcome vocabulary "
         "and a verdict map of the increment's own, with the six literals of INC-DRIVING-002; the claims, their "
         "arguments and the counter-claims now, the counter-claims from the non-claims of the framing; one evidence "
-        "record per run, read by every case of that run; and the test environment as a gap that continues the gaps "
-        "of phase 8 until the readiness probes fix its host and its topology. No case has started. No evidence "
-        "record exists, and each requirement keeps the verification status NotStarted. The doc of each case usage "
-        "states the scenarios that the case reads. The System 2 test environment is the framing's "
+        "record per run, read by every case of that run; and the test environment as a gap that continues the gaps of "
+        "phase 8 until the readiness probes fix its host and its topology. No case has started. No evidence record "
+        "exists, and each requirement keeps the verification status NotStarted. The doc of each case usage states the "
+        "scenarios that the case reads. The System 2 test environment is the framing's "
         "hmiDisplayVerificationEnvironment; the readiness questions that phase 8 leaves open continue as GAP-HMI-005 "
         "until the probes fix its host and its topology. The validation of the needs stays planned in phase 4 "
         "(SC-HMI-008 to SC-HMI-013). This slice adds no validation case. Where the requirements leave a reading to "
@@ -778,226 +777,226 @@ DOC_TEXTS = [
         "VC-HMI-001 gives inconclusiveMissingEvidence for evidence that meets every other clause of its criterion. "
         "The display with one changed build, image, sound file, configuration file or start setting that the "
         "criterion of REQ-HMI-010 names records its display identity outside a run, so that no criterion over each "
-        "run reads it. The scene that the cases read is the one that the context stand-in of phase 8 publishes, "
-        "since the candidate gives no scene at its boundary (gapHmiSceneOutput). The outcome vocabulary and the "
-        "verdict map are this increment's own, with the six literals that INC-DRIVING-002 uses. The evidence record "
-        "is one record per run, read by every case of that run: it binds HMI-CONFIG-001 and the receipt digest, the "
-        "model revision, the run and its scenario, the display identity record of REQ-HMI-010 and the engineer who "
-        "hashes the named files again, the candidate identity record of the driver-assistance increment, the two "
-        "clock spans, and the observations that phase 5 asks of System 2. The inspection of REQ-HMI-009 keeps a "
-        "record of its own. The claims of the increment are stated now, one for each phase 1 concern whose question "
-        "the cases answer, eight in all, each with an argument that cites the planned cases that answer it. The "
-        "counter-claims restate the non-claims of the framing and of the open gaps, each tied to the record that "
-        "keeps it open. A claim stated before its evidence is a claim to be proven, not a result. This slice makes "
-        "no result, evidence, acceptance, safety, compliance or certification claim."),
+        "run reads it. The scene that the cases read is the one that the context stand-in of phase 8 publishes, since "
+        "the candidate gives no scene at its boundary (gapHmiSceneOutput). The outcome vocabulary and the verdict map "
+        "are this increment's own, with the six literals that INC-DRIVING-002 uses. The evidence record is one record "
+        "per run, read by every case of that run: it binds HMI-CONFIG-001 and the receipt digest, the model revision, "
+        "the run and its scenario, the display identity record of REQ-HMI-010 and the engineer who hashes the named "
+        "files again, the candidate identity record of the driver-assistance increment, the two clock spans, and the "
+        "observations that phase 5 asks of System 2. The inspection of REQ-HMI-009 keeps a record of its own. The "
+        "claims of the increment are stated now, one for each phase 1 concern whose question the cases answer, eight "
+        "in all, each with an argument that cites the planned cases that answer it. The counter-claims restate the "
+        "non-claims of the framing and of the open gaps, each tied to the record that keeps it open. A claim stated "
+        "before its evidence is a claim to be proven, not a result. This slice makes no result, evidence, acceptance, "
+        "safety, compliance or certification claim."),
     (
         "enum def HmiDisplayScenarioIdentity",
-        "The scenario of a run, by its phase 2 identity, as the evidence record names it. warningScenarios is "
-        "SC-HMI-001, the warning scenarios of the driver-assistance increment on the display; noReactionScenarios is "
-        "SC-HMI-002, its no-reaction scenarios on the display; sceneAppOut is SC-HMI-003, the app that draws the "
-        "scene is out; androidBoots is SC-HMI-004, Android in the IVI VM boots; androidHangs is SC-HMI-005, Android "
-        "in the IVI VM hangs; androidRestarts is SC-HMI-006, Android in the IVI VM restarts; warningRequestStops is "
-        "SC-HMI-007, the warning request stops reaching the display."),
+        "The scenario of a run, by its phase 2 identity, as the evidence record names it: - warningScenarios is "
+        "SC-HMI-001: the warning scenarios of the driver-assistance increment on the display. - noReactionScenarios "
+        "is SC-HMI-002: its no-reaction scenarios on the display. - sceneAppOut is SC-HMI-003: the app that draws the "
+        "scene is out. - androidBoots is SC-HMI-004: Android in the IVI VM boots. - androidHangs is SC-HMI-005: "
+        "Android in the IVI VM hangs. - androidRestarts is SC-HMI-006: Android in the IVI VM restarts. - "
+        "warningRequestStops is SC-HMI-007: the warning request stops reaching the display."),
     (
         "enum def HmiDisplayEvidenceOutcome",
-        "The outcome of processing the evidence of a case against the success criteria of its requirement. The six "
-        "literals that INC-DRIVING-002 uses: evidence that meets the criteria gives passBoundedVerification; "
-        "evidence that shows them not met gives failObservedBehavior; missing or partial evidence gives "
-        "inconclusiveMissingEvidence; a run that the test environment could not perform gives blockedTargetRuntime; "
-        "evidence that cannot be read gives errorEvidence. passBoundedValidation is the outcome of a validation, "
-        "which no case of this slice performs."),
+        "The outcome of processing a case's evidence against its requirement's success criteria, using the six "
+        "literals of INC-DRIVING-002: - Evidence meeting the criteria gives passBoundedVerification. - Evidence "
+        "showing them not met gives failObservedBehavior. - Missing or partial evidence gives "
+        "inconclusiveMissingEvidence. - A run that the test environment could not perform gives blockedTargetRuntime. "
+        "- Evidence that cannot be read gives errorEvidence. - passBoundedValidation is a validation outcome, which "
+        "no case of this slice performs."),
     (
         "item def RetainedHmiDisplayRunEvidence",
         "The evidence record of one run; every case that reads the run reads this record. It binds HMI-CONFIG-001 as "
         "its configurationIdentity. receiptSha256 is the SHA-256 of the receipt the run ran against, as "
-        "HMI-CONFIG-001 asks of the evidence that binds it; if it differs from the receiptSha256 of HMI-CONFIG-001, "
-        "the verdict holds for HMI-CONFIG-001 only if the configuration's own receipt record did not change, which "
-        "the pull request that rebinds the digest states. modelRevision is the Git commit of the DE4SDV model the "
-        "run evaluated. runIdentity names the run, one execution of the HMI display on one scenario from its start "
-        "to its end, and scenario names that scenario. displayIdentityRecord names the record of the display "
-        "identity that the identity recording service makes before the first frame on the display (REQ-HMI-010), and "
+        "HMI-CONFIG-001 asks of evidence that binds it. If it differs from the receiptSha256 of HMI-CONFIG-001, the "
+        "verdict holds for HMI-CONFIG-001 only if the configuration's own receipt record did not change. The pull "
+        "request that rebinds the digest states that fact. modelRevision is the Git commit of the DE4SDV model the "
+        "run evaluated. runIdentity names the run, one execution of the HMI display on one scenario from its start to "
+        "its end, and scenario names that scenario. displayIdentityRecord names the display identity record made by "
+        "the identity recording service before the first frame on the display (REQ-HMI-010). "
         "independentEngineerIdentity names the engineer who hashes the named files again. candidateRecordIdentity "
         "names the candidate identity record that the driver-assistance system records in the run (REQ-DRIVING-044). "
         "simulationClockSpan and wallClockSpan are the two clocks of the run, kept apart. retainedObservations names "
-        "the records that phase 5 asks of System 2 (hmiTestbedObligationsOfPhase5): each value of each input as its "
-        "source gives it, with its simulation time, and where it reaches the HMI display, with the wall-clock time "
-        "of its arrival; each frame on the display and the start of each sound, with their wall-clock times; and the "
-        "files and the settings that the display identity names. It also names the times of the outage in the IVI VM "
-        "and of the stop of the Eclipse S-CORE path that the fault injection of the run makes, which the criteria of "
-        "REQ-HMI-001 and REQ-HMI-006 to REQ-HMI-008 read. claimBoundary states what the record proves and what it "
-        "does not. A missing or partial record gives inconclusive, never pass. No record exists."),
+        "the records that phase 5 asks of System 2 (hmiTestbedObligationsOfPhase5): - Each input value as its source "
+        "gives it, with its simulation time, and where it reaches the display, with its arrival wall-clock time. - "
+        "Each frame on the display and the start of each sound, with their wall-clock times. - The files and the "
+        "settings that the display identity names. - The times of the IVI VM outage and Eclipse S-CORE path stop made "
+        "by fault injection, which REQ-HMI-001 and REQ-HMI-006 to REQ-HMI-008 read. claimBoundary states what the "
+        "record proves and what it does not. A missing or partial record gives inconclusive, never pass. No record "
+        "exists."),
     (
         "item def RetainedHmiDisplayRealizationInspection",
         "The evidence record of the inspection of REQ-HMI-009, which reads the realization and no run. It binds "
         "HMI-CONFIG-001 and its receipt as the run record does. modelRevision is the Git commit of the DE4SDV model "
         "whose phase 8 realization the inspection read. inspectedRealization names what it read: "
-        "HmiDisplayPhysicalSystem with its parts and its connections, the allocations of phase 8, and the comment "
-        "phase8WarningPresentationSettled, by which the IVI VM runs no other warning presentation in the display's "
-        "runs. inspectorIdentity names who made the inspection. claimBoundary states what the inspection proves and "
-        "what it does not. A missing or partial record gives inconclusive, never pass. No record exists."),
+        "HmiDisplayPhysicalSystem with its parts and connections, phase 8 allocations, and the comment "
+        "phase8WarningPresentationSettled. That comment states that the IVI VM runs no other warning presentation in "
+        "the display's runs. inspectorIdentity names who made the inspection. claimBoundary states what the "
+        "inspection proves and what it does not. A missing or partial record gives inconclusive, never pass. No "
+        "record exists."),
     (
         "part def HmiDisplayVerificationBench",
-        "The bench of the verification cases of INC-HMI-001. System 1 is the configured product HMI-CONFIG-001, "
-        "which the bench refers to and does not own. displayRealization is its realization of the HMI display, the "
-        "system of interest: the subject that each verified requirement binds. The System 2 test environment is the "
+        "The bench of the verification cases of INC-HMI-001. System 1 is the configured product HMI-CONFIG-001, which "
+        "the bench refers to and does not own. displayRealization is its realization of the HMI display, the system "
+        "of interest: the subject that each verified requirement binds. The System 2 test environment is the "
         "framing's hmiDisplayVerificationEnvironment, whose readiness stays open as GAP-HMI-005. The bench is not a "
         "product selection."),
     (
         "item <'GAP-HMI-005'> gapHmiVerificationEnvironmentOpen : IncrementGap",
         "Open: the System 2 test environment is not shown to run the cases. It continues the readiness questions "
-        "that phase 8 leaves open until the probes fix its host and its topology: readiness probe D6 (2026-11-28) "
-        "ran unmodified HAR at 951af0fd in the SDV Media VM beside the SDV Core and IVI VMs on cloud host "
-        "processors (g2-standard-16, gfxstream_guest_angle_host_swiftshader, SELinux enforcing) and observed W1 "
-        "(2,105 page flips, 600-sample speed ramp, presentation max 53.82 ms, 7 superseded samples within 260.2 ms), "
-        "W2 (20 of 20 samples on vehicle-speed under mph, GAP-HMI-006; vehicle-speed-ext from the SDV Core VM "
-        "untested), W3 (5 of 5 IVI heartbeat cycles switching an opaque dark-grey bordered panel while keeping "
-        "speed, with no placeholder tiles or dashes), W4 (receive-to-frame t3 - t1 max 94.11 ms, send-to-frame t3 "
-        "- t0 max 163.41 ms) and W6 (no built-in ADAS scene in harry-prebuilt). Still open: non-cloud bench "
-        "hardware without a graphics card (asmHmiRendererWithoutGraphicsCard); which transport carries the "
-        "renderer's topics from a producer in the SDV Core VM, whether the bench composes the two planes, which "
-        "IVI image runs the app with scene-time heartbeats, and how the sound is captured "
-        "(gapHmiRendererIntegration); which element of the bench feeds the simulator's speed into the vehicle data "
-        "of the SDV Core VM (GAP-HMI-002); what stands in for the source of the scene, and how, which is decided "
-        "with the scene's way out of the candidate (gapHmiSceneOutput); and HAR code and design changes for "
-        "collision warning, scene currency and km/h speed display (GAP-HMI-006). The records, the faults and the "
-        "lengths of the runs that the criteria ask of System 2 are those that phase 5 states "
-        "(hmiTestbedObligationsOfPhase5). Readiness probe D6 is not verification evidence for any case, and further "
-        "bench probes run only on the owner's word. No verification case has started and no evidence record exists; "
-        "the next slice fills the evidence record, plans the runs and closes this gap."),
+        "phase 8 leaves open until probes fix its host and topology. Readiness probe D6 (2026-11-28) ran unmodified "
+        "HAR at 951af0fd in the SDV Media VM beside the SDV Core and IVI VMs. It ran on cloud host processors "
+        "(g2-standard-16, gfxstream_guest_angle_host_swiftshader, SELinux enforcing) and observed: - W1: 2,105 page "
+        "flips, 600-sample speed ramp, presentation max 53.82 ms, and 7 superseded samples within 260.2 ms. - W2: 20 "
+        "of 20 samples on vehicle-speed under mph (GAP-HMI-006); vehicle-speed-ext from the SDV Core VM stays "
+        "untested. - W3: 5 of 5 IVI heartbeat cycles switching an opaque dark-grey bordered panel while keeping "
+        "speed, with no placeholder tiles or dashes. - W4: receive-to-frame t3 - t1 max 94.11 ms, and send-to-frame "
+        "t3 - t0 max 163.41 ms. - W6: no built-in ADAS scene in harry-prebuilt. Still open: - Non-cloud bench "
+        "hardware without a graphics card (asmHmiRendererWithoutGraphicsCard). - Which transport carries renderer "
+        "topics from an SDV Core VM producer and whether the bench composes the two planes "
+        "(gapHmiRendererIntegration). - Which IVI image runs the app with scene-time heartbeats and how the sound is "
+        "captured (gapHmiRendererIntegration). - Which bench element feeds the simulator's speed into the vehicle "
+        "data of the SDV Core VM (GAP-HMI-002). - What stands in for the scene source, and how, decided with the "
+        "scene's way out of the candidate (gapHmiSceneOutput). - HAR code and design changes for collision warning, "
+        "scene currency, and km/h speed display (GAP-HMI-006). The records, the faults and the lengths of the runs "
+        "that the criteria ask of System 2 are those that phase 5 states (hmiTestbedObligationsOfPhase5). Readiness "
+        "probe D6 is not verification evidence for any case, and further bench probes run only on the owner's word. "
+        "No verification case has started and no evidence record exists; the next slice fills the evidence record, "
+        "plans the runs and closes this gap."),
     (
         "comment in package",
-        "Each case collects the evidence record of its runs, or of its inspection (collectData). processData "
-        "compares the record with the success criteria of the verified requirement and gives a "
-        "HmiDisplayEvidenceOutcome. evaluateData maps the outcome to a VerdictKind with "
-        "MapHmiDisplayEvidenceOutcomeToVerdict. Each objective binds the subject of its requirement to the "
-        "realization of the HMI display in HMI-CONFIG-001. A verify is a planned verification objective, not a "
-        "verdict."),
+        "Each case collects the evidence record of its runs, or of its inspection (collectData). processData compares "
+        "the record with the success criteria of the verified requirement and gives a HmiDisplayEvidenceOutcome. "
+        "evaluateData maps the outcome to a VerdictKind with MapHmiDisplayEvidenceOutcomeToVerdict. Each objective "
+        "binds the subject of its requirement to the realization of the HMI display in HMI-CONFIG-001. A verify is a "
+        "planned verification objective, not a verdict."),
     (
         "verification def ShowTheSceneAsGivenVerification",
-        "Test of REQ-HMI-001. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: each scene "
-        "with its time as its source gives it and the wall-clock time at which it reaches the HMI display, the "
-        "outages in the IVI VM, and each frame on the display with its wall-clock time. processData checks that each "
-        "of SC-HMI-001 to SC-HMI-007 has at least one run, each run of SC-HMI-004 and SC-HMI-006 has the end of its "
-        "outage in the IVI VM before its own end, and in each run every scene that reaches the HMI display outside "
-        "an outage in the IVI VM, or a newer scene, is on the display less than 0.1 s of wall-clock time after it "
-        "arrives, with its lane points, its path and each of its objects with its level, as many objects as the "
-        "scene gives and at the positions that it gives, read within the drawing tolerance that phase 8 states; and "
-        "that no frame on the display shows a lane, a path or an object that no scene of the run gives, from the "
-        "simulator's record of the scene or from an estimate of the display's own. Every clause met gives "
-        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose "
-        "record is partial, gives inconclusiveMissingEvidence, never pass. While the tolerance of a drawn position "
-        "is not set (GAP-HMI-003), evidence that meets every other clause gives inconclusiveMissingEvidence, never "
-        "pass."),
+        "Test of REQ-HMI-001. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: - Each scene "
+        "with its source time and the wall-clock time when it reaches the HMI display. - The outages in the IVI VM, "
+        "and each display frame with its wall-clock time. processData checks these clauses: - Each of SC-HMI-001 to "
+        "SC-HMI-007 has at least one run. - Each run of SC-HMI-004 and SC-HMI-006 ends its IVI VM outage before the "
+        "run ends. - In each run, every scene arriving outside an IVI VM outage, or a newer scene, appears on the "
+        "display. That frame appears less than 0.1 s of wall-clock time after the scene arrives. - That drawn scene "
+        "includes its lane points, its path, and each object with its level. - It shows as many objects as the scene "
+        "gives, at its given positions within the phase 8 drawing tolerance. - No display frame shows a lane, path, "
+        "or object absent from run scenes, whether from the simulator's scene record or a display estimate. Every "
+        "clause met gives passBoundedVerification; a clause not met gives failObservedBehavior. A run that is "
+        "missing, or whose record is partial, gives inconclusiveMissingEvidence, never pass. While the tolerance of a "
+        "drawn position is not set (GAP-HMI-003), evidence that meets every other clause gives "
+        "inconclusiveMissingEvidence, never pass."),
     (
         "verification def MarkTheObjectTheSystemActsOnVerification",
-        "Test of REQ-HMI-002. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: each scene "
-        "with the object that the system acts on, its distance and the speed of the closest object, as its source "
-        "gives them, and each frame on the display with its wall-clock time. processData checks that each of "
-        "SC-HMI-001 and SC-HMI-002 has at least one run whose scenes give an object that the system acts on, and in "
-        "each run of SC-HMI-001 to SC-HMI-007 each frame on the display that shows a scene shows, as an element of "
-        "its own, the object that the system acts on of that scene when it has one and no such element when it has "
-        "none, the fixed distance of 150 m included; marks none of the marks that the criterion of REQ-HMI-002 "
-        "excludes as that object; and shows its distance as the distance of the scene rounded to the whole metre and "
-        "its speed as the speed of the closest object of the scene times 3.6, rounded to the whole km/h, with its "
-        "sign. Every clause met gives passBoundedVerification; a clause not met gives failObservedBehavior. A run "
-        "that is missing, or whose record is partial, gives inconclusiveMissingEvidence, never pass."),
-    (
-        "verification def ShowTheVehicleSpeedVerification",
-        "Test of REQ-HMI-003. collectData retains the record of each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007: "
-        "each vehicle speed with its sample time as its source gives it and the wall-clock time at which it reaches "
-        "the HMI display, and each frame on the display with its wall-clock time. processData checks that each of "
-        "SC-HMI-001, SC-HMI-002 and SC-HMI-007 has at least one run, and in each of their runs each speed on a frame "
-        "on the display is the value of a vehicle speed of the run that has reached the HMI display, rounded to the "
-        "whole km/h; each vehicle speed that reaches the HMI display, or a newer one, is on the display less than "
-        "0.1 s of wall-clock time after it arrives; and no frame shows a speed from another source, a fixed value of "
-        "the display's own, or a speed before the first vehicle speed of the run reaches the HMI display. Every "
-        "clause met gives passBoundedVerification; a clause not met gives failObservedBehavior. A run that is "
-        "missing, or whose record is partial, gives inconclusiveMissingEvidence, never pass."),
-    (
-        "verification def CollisionWarningWhileRequestedVerification",
-        "Test of REQ-HMI-004. collectData retains the record of each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007: "
-        "each event of the warning request with its issue time as its source gives it and the wall-clock time at "
-        "which it reaches the HMI display, each frame on the display and the start and the end of each sound, with "
-        "their wall-clock times. processData checks that each run of SC-HMI-001 has at least one start of a request "
-        "that reaches the HMI display, and in each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007 each mode of the "
-        "collision warning is on from less than 0.1 s of wall-clock time after each start of a request reaches the "
-        "HMI display until less than 0.1 s of wall-clock time after the warning request ends its asking, and at no "
-        "other time, with no recording or overlay in place of either mode. Every clause met gives "
-        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose "
-        "record is partial, gives inconclusiveMissingEvidence, never pass."),
-    (
-        "verification def StartEachWarningModeWithinLimitVerification",
-        "Test of REQ-HMI-005. collectData retains the record of each run of SC-HMI-001 and SC-HMI-002: each event of "
-        "the warning request with its issue time as its source gives it and the wall-clock time at which it reaches "
-        "the HMI display, each frame on the display and the start of each sound, with their wall-clock times. "
-        "processData checks that each run of SC-HMI-001 has at least one start of a request that reaches the HMI "
-        "display, and for each start of a request that reaches the HMI display in a run of SC-HMI-001 or SC-HMI-002, "
-        "the first frame on the display with the warning and the start of the sound each come less than 0.1 s of "
-        "wall-clock time after it arrives, with no recording or overlay in place of either mode. Every clause met "
-        "gives passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose "
-        "record is partial, gives inconclusiveMissingEvidence, never pass."),
-    (
-        "verification def ShowOutdatedElementsAsOutdatedVerification",
-        "Test of REQ-HMI-006. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: each value of "
-        "each input with its time as its source gives it and the wall-clock time at which it reaches the HMI "
-        "display, the outages in the IVI VM and the stop of the Eclipse S-CORE path, and each frame on the display "
-        "with its wall-clock time. processData checks that each of SC-HMI-001 to SC-HMI-007 has at least one run, "
-        "each run of SC-HMI-003 to SC-HMI-006 has its outage in the IVI VM and each run of SC-HMI-007 the stop of "
-        "the Eclipse S-CORE path, and in each run each frame on the display shows each element as outdated, in the "
-        "form that phase 8 states for it, from less than 0.1 s of wall-clock time after the element turns outdated "
-        "until less than 0.1 s of wall-clock time after it turns current again, and as current at every other time; "
-        "an element is outdated from the start of the run until a first current value of its input reaches the HMI "
-        "display. Every clause met gives passBoundedVerification; a clause not met gives failObservedBehavior. A run "
-        "that is missing, or whose record is partial, gives inconclusiveMissingEvidence, never pass."),
-    (
-        "verification def ShowWarningUnavailableWhileRequestOutdatedVerification",
-        "Test of REQ-HMI-007. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: each event of "
-        "the warning request with its issue time as its source gives it and the wall-clock time at which it reaches "
-        "the HMI display, the stop of the Eclipse S-CORE path, the end of the run, and each frame on the display "
-        "with its wall-clock time. processData checks that each of SC-HMI-001 to SC-HMI-007 has at least one run, "
-        "each run of SC-HMI-007 has the stop of the Eclipse S-CORE path at least 0.3 s of wall-clock time before its "
-        "end, and in each run the display shows that the collision warning is unavailable from less than 0.1 s of "
-        "wall-clock time after the warning request turns outdated until less than 0.1 s of wall-clock time after it "
-        "turns current again, and at no other time, so that the warning shows as available again only once an event "
-        "of the warning request is current. Every clause met gives passBoundedVerification; a clause not met gives "
+        "Test of REQ-HMI-002. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: - Each scene "
+        "with the object that the system acts on, its distance, and the speed of the closest object, as its source "
+        "gives them. - Each frame on the display with its wall-clock time. processData checks these clauses: - Each "
+        "of SC-HMI-001 and SC-HMI-002 has at least one run whose scenes give an object that the system acts on. - In "
+        "each run of SC-HMI-001 to SC-HMI-007, check each frame showing a scene. When the scene has an object that "
+        "the system acts on, the frame shows it as its own element. - When that scene has no such object, including "
+        "at the fixed 150 m distance, the frame shows no such element. - Each frame marks none of the marks that the "
+        "criterion of REQ-HMI-002 excludes as that object. - When a shown scene has that object, the frame shows its "
+        "distance as the scene's distance rounded to the whole metre. - When a shown scene has that object, the frame "
+        "also shows its speed. That speed equals the scene's closest-object speed times 3.6, rounded to the whole "
+        "km/h, with its sign. Every clause met gives passBoundedVerification; a clause not met gives "
         "failObservedBehavior. A run that is missing, or whose record is partial, gives inconclusiveMissingEvidence, "
         "never pass."),
     (
+        "verification def ShowTheVehicleSpeedVerification",
+        "Test of REQ-HMI-003. collectData retains the record of each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007: - "
+        "Each vehicle speed with its source sample time and the wall-clock time when it reaches the HMI display. - "
+        "Each frame on the display with its wall-clock time. processData checks these clauses across SC-HMI-001, "
+        "SC-HMI-002 and SC-HMI-007: - Each scenario has at least one run. - In each run, every shown speed equals a "
+        "vehicle speed of the run that has reached the HMI display, rounded to the whole km/h. - Each arriving "
+        "vehicle speed, or a newer one, appears on the display less than 0.1 s of wall-clock time after arrival. - No "
+        "frame shows a speed from another source or a fixed value of the display's own. - No frame shows a speed "
+        "before the run's first vehicle speed reaches the HMI display. Every clause met gives "
+        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose record "
+        "is partial, gives inconclusiveMissingEvidence, never pass."),
+    (
+        "verification def CollisionWarningWhileRequestedVerification",
+        "Test of REQ-HMI-004. collectData retains the record of each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007: - "
+        "Each warning-request event with its source issue time and the wall-clock time when it reaches the HMI "
+        "display. - Each frame on the display and the start and end of each sound, with their wall-clock times. "
+        "processData checks these clauses: - Each run of SC-HMI-001 has at least one start of a request reaching the "
+        "HMI display. - In each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007, each warning mode turns on after each "
+        "request start reaches the HMI display. It turns on in less than 0.1 s of wall-clock time. - In those runs, "
+        "each mode stays on until less than 0.1 s of wall-clock time after the warning request ends its asking. It is "
+        "on at no other time. - No recording or overlay stands in place of either mode. Every clause met gives "
+        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose record "
+        "is partial, gives inconclusiveMissingEvidence, never pass."),
+    (
+        "verification def StartEachWarningModeWithinLimitVerification",
+        "Test of REQ-HMI-005. collectData retains the record of each run of SC-HMI-001 and SC-HMI-002: - Each "
+        "warning-request event with its source issue time and the wall-clock time when it reaches the HMI display. - "
+        "Each frame on the display and the start of each sound, with their wall-clock times. processData checks these "
+        "clauses: - Each run of SC-HMI-001 has at least one start of a request reaching the HMI display. - In "
+        "SC-HMI-001 and SC-HMI-002, check each start of a request reaching the HMI display. The first warning frame "
+        "and the sound start each come less than 0.1 s of wall-clock time after it arrives. - No recording or overlay "
+        "stands in place of either mode. Every clause met gives passBoundedVerification; a clause not met gives "
+        "failObservedBehavior. A run that is missing, or whose record is partial, gives inconclusiveMissingEvidence, "
+        "never pass."),
+    (
+        "verification def ShowOutdatedElementsAsOutdatedVerification",
+        "Test of REQ-HMI-006. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: - Each input "
+        "value with its source time and the wall-clock time when it reaches the HMI display. - The IVI VM outages, "
+        "the stop of the Eclipse S-CORE path, and each display frame with its wall-clock time. processData checks "
+        "these clauses: - Each of SC-HMI-001 to SC-HMI-007 has at least one run. - Each run of SC-HMI-003 to "
+        "SC-HMI-006 has its IVI VM outage, and each run of SC-HMI-007 has the Eclipse S-CORE path stop. - In each "
+        "run, each element is outdated from run start until a first current value of its input reaches the HMI "
+        "display. - Once an element turns outdated, display frames show it as outdated (in its phase 8 form) in less "
+        "than 0.1 s of wall-clock time. - Display frames keep showing it as outdated until less than 0.1 s of "
+        "wall-clock time after it turns current again. They show it as current at every other time. Every clause met "
+        "gives passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose "
+        "record is partial, gives inconclusiveMissingEvidence, never pass."),
+    (
+        "verification def ShowWarningUnavailableWhileRequestOutdatedVerification",
+        "Test of REQ-HMI-007. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: - Each "
+        "warning-request event with its source issue time and the wall-clock time when it reaches the HMI display. - "
+        "The stop of the Eclipse S-CORE path, the end of the run, and each display frame with its wall-clock time. "
+        "processData checks these clauses: - Each of SC-HMI-001 to SC-HMI-007 has at least one run. - Each run of "
+        "SC-HMI-007 has the Eclipse S-CORE path stop at least 0.3 s of wall-clock time before its end. - In each run, "
+        "once the warning request turns outdated, the display shows warning unavailability in less than 0.1 s of "
+        "wall-clock time. - The display keeps showing the collision warning as unavailable until less than 0.1 s of "
+        "wall-clock time after the request turns current again. It shows that state at no other time. - The warning "
+        "therefore shows as available again only once a warning-request event is current. Every clause met gives "
+        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose record "
+        "is partial, gives inconclusiveMissingEvidence, never pass."),
+    (
         "verification def SpeedAndWarningThroughOutagesVerification",
-        "Test of REQ-HMI-008. collectData retains the record of each run of SC-HMI-003 to SC-HMI-006: each vehicle "
-        "speed and each event of the warning request with its time as its source gives it and the wall-clock time at "
-        "which it reaches the HMI display, the outage in the IVI VM, each frame on the display and the start and the "
-        "end of each sound, with their wall-clock times. processData checks that each of SC-HMI-003 to SC-HMI-006 "
-        "has at least one run, each run has its outage in the IVI VM with at least one start of a request reaching "
-        "the HMI display during it, and throughout the outage of each run each frame on the display and each mode of "
-        "the collision warning meet what the criteria of REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007 ask "
-        "of them. Every clause met gives passBoundedVerification; a clause not met gives failObservedBehavior. A run "
-        "that is missing, or whose record is partial, gives inconclusiveMissingEvidence, never pass."),
+        "Test of REQ-HMI-008. collectData retains the record of each run of SC-HMI-003 to SC-HMI-006: - Each vehicle "
+        "speed and warning-request event with its source time and the wall-clock time when it reaches the HMI "
+        "display. - The IVI VM outage, each display frame, and the start and end of each sound, with their wall-clock "
+        "times. processData checks these clauses: - Each of SC-HMI-003 to SC-HMI-006 has at least one run. - Each run "
+        "has its IVI VM outage, with at least one start of a request reaching the HMI display during that outage. - "
+        "Throughout each run's outage, every display frame and collision warning mode meets the criteria of "
+        "REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007. Every clause met gives passBoundedVerification; a "
+        "clause not met gives failObservedBehavior. A run that is missing, or whose record is partial, gives "
+        "inconclusiveMissingEvidence, never pass."),
     (
         "verification def RendererSplitAndInputPathsVerification",
         "Inspection of REQ-HMI-009. collectData retains the RetainedHmiDisplayRealizationInspection record: the "
-        "realization that phase 8 records, at the model revision that the record names. processData checks that the "
-        "inspection of the realization that phase 8 records shows the vehicle speed, the collision warning on the "
-        "display and its sound in the high availability renderer in an SDV Media VM, the scene in an app in the IVI "
-        "VM, and for each input the elements that carry it from the SDV Core VM to the renderer or to the app, all "
-        "inside the boundary of the HMI display, with no other element drawing the vehicle speed or the collision "
-        "warning. An inspection that finds each of these gives passBoundedVerification; one that finds an element or "
-        "a path missing, outside the boundary of the HMI display, or another element drawing the vehicle speed or "
-        "the collision warning gives failObservedBehavior. A record that is missing or partial gives "
+        "realization that phase 8 records, at the model revision that the record names. processData checks the phase "
+        "8 realization inspection for these items, all inside the HMI display boundary: - Vehicle speed, display "
+        "collision warning, and warning sound in the high availability renderer in an SDV Media VM. - The scene in an "
+        "app in the IVI VM. - For each input, the elements carrying it from the SDV Core VM to the renderer or app. - "
+        "No other element drawing the vehicle speed or the collision warning. Finding all of these gives "
+        "passBoundedVerification. Finding a missing element or path, one outside the display boundary, or another "
+        "element drawing speed or warning gives failObservedBehavior. A record that is missing or partial gives "
         "inconclusiveMissingEvidence, never pass. The case reads no run."),
     (
         "verification def RecordDisplayIdentityVerification",
-        "Test of REQ-HMI-010. collectData retains the record of each run of SC-HMI-001 to SC-HMI-007: the record of "
-        "the display identity with its wall-clock time, the wall-clock time of the first frame on the display, and "
-        "the values that another engineer obtains who hashes the named files; and, outside the runs, the display "
-        "identity that the identity recording service records for a display with one changed build, image, sound "
-        "file, configuration file or start setting. processData checks that every run of SC-HMI-001 to SC-HMI-007 "
-        "has the record of its display identity before its first frame on the display; that another engineer who "
-        "hashes the named files obtains the recorded values; and that a display with one changed build, image, sound "
-        "file, configuration file or start setting records a different display identity. Every clause met gives "
-        "passBoundedVerification; a clause not met gives failObservedBehavior. A run that is missing, or whose "
-        "record is partial, gives inconclusiveMissingEvidence, never pass. The display identity is the one that the "
-        "term of the requirements names since the identity-term amendment of phase 10."),
+        "Test of REQ-HMI-010. collectData retains these records: - For each run of SC-HMI-001 to SC-HMI-007, the "
+        "display identity record with its wall-clock time and the first display frame's wall-clock time. - The hash "
+        "values obtained by another engineer hashing the named files. - Outside the runs, the identity recording "
+        "service's record after changing one build, image, sound file, configuration file, or start setting. "
+        "processData checks these clauses: - Every run of SC-HMI-001 to SC-HMI-007 records its display identity "
+        "before its first frame on the display. - Another engineer hashing the named files obtains the recorded "
+        "values. - A display with one changed build, image, sound file, configuration file, or start setting records "
+        "a different display identity. Every clause met gives passBoundedVerification; a clause not met gives "
+        "failObservedBehavior. A run that is missing, or whose record is partial, gives inconclusiveMissingEvidence, "
+        "never pass. The display identity is the one that the term of the requirements names since the identity-term "
+        "amendment of phase 10."),
     (
         "verification <'VC-HMI-001'> showTheSceneAsGivenVerification : ShowTheSceneAsGivenVerification",
         "Not started. Scenarios: SC-HMI-001 (HmiDisplayScenarioIdentity::warningScenarios), SC-HMI-002 "
@@ -1077,80 +1076,77 @@ DOC_TEXTS = [
         "hmiDisplayVerificationEnvironment, whose readiness GAP-HMI-005 leaves open."),
     (
         "item hmiDisplayInputsClaim : HmiDisplayClaim",
-        "Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs of "
-        "SC-HMI-001 to SC-HMI-007 that the criterion of REQ-HMI-001 names, the HMI display shows each scene that "
-        "reaches it outside an outage in the IVI VM, or a newer scene, as its source gives it, with its lane points, "
-        "its path and each of its objects with its level, and no lane, path or object that no scene of the run "
-        "gives. A claim to be proven: no case has started."),
+        "Answers hmiDisplayInputsConcern. For HMI-CONFIG-001 in the simulated configuration, this covers the "
+        "SC-HMI-001 to SC-HMI-007 runs named by REQ-HMI-001. Outside an IVI VM outage, the HMI display shows each "
+        "arriving scene (or a newer one) as its source gives it. That scene includes its lane points, its path, and "
+        "each object with its level. The display shows no lane, path, or object that no scene of the run gives. A "
+        "claim to be proven: no case has started."),
     (
         "comment in item hmiDisplayInputsClaim : HmiDisplayClaim",
-        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and "
-        "its receipt; it excludes the simulator's own record of the scene and an estimate of the display's own as a "
+        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
+        "receipt; it excludes the simulator's own record of the scene and an estimate of the display's own as a "
         "source of the scene, and how well the candidate perceives."),
     (
         "item hmiContentVarianceClaim : HmiDisplayClaim",
-        "Answers hmiContentVarianceConcern. For HMI-CONFIG-001, the scene that the HMI display shows in the runs "
-        "that the criterion of REQ-HMI-001 names is the scene of the one source of the scene in that configuration, "
-        "as that source gives it, and no scene of another driving application; while the candidate gives no scene, "
-        "that source is the context stand-in of phase 8 (gapHmiSceneOutput). A claim to be proven: no case has "
-        "started."),
+        "Answers hmiContentVarianceConcern. For HMI-CONFIG-001, in the runs named by REQ-HMI-001, the HMI display "
+        "shows the scene from that configuration's one scene source, as given. It shows no scene of another driving "
+        "application. While the candidate gives no scene, that source is the context stand-in of phase 8 "
+        "(gapHmiSceneOutput). A claim to be proven: no case has started."),
     (
         "comment in item hmiContentVarianceClaim : HmiDisplayClaim",
-        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and "
-        "its receipt; it excludes the scenes of the other driving applications of the product line, and which "
-        "content becomes common to the member products, which is for the lifecycle decision."),
+        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
+        "receipt; it excludes the scenes of the other driving applications of the product line, and which content "
+        "becomes common to the member products, which is for the lifecycle decision."),
     (
         "item hmiWarningSequenceClaim : HmiDisplayClaim",
-        "Answers hmiWarningSequenceConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs that the "
-        "criteria of REQ-HMI-004 and REQ-HMI-005 name, each mode of the collision warning is on from less than 0.1 s "
-        "of wall-clock time after each start of a request reaches the HMI display until less than 0.1 s of "
-        "wall-clock time after the warning request ends its asking, and at no other time, and the first frame with "
-        "the warning and the start of the sound each come less than 0.1 s of wall-clock time after each start of a "
-        "request reaches the HMI display. A claim to be proven: no case has started."),
-    (
-        "comment in item hmiWarningSequenceClaim : HmiDisplayClaim",
-        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and "
-        "its receipt; it excludes the time that the driver-assistance increment takes to its warning request, and "
-        "whether a driver perceives the warning."),
-    (
-        "item hmiContentCurrencyClaim : HmiDisplayClaim",
-        "Answers hmiContentCurrencyConcern. For HMI-CONFIG-001 in the simulated configuration, in the runs of "
-        "SC-HMI-001 to SC-HMI-007 that the criteria of REQ-HMI-006 and REQ-HMI-007 name, the HMI display shows each "
-        "element as outdated, in the form that phase 8 states for it, while it is outdated and as current at every "
-        "other time, and shows that the collision warning is unavailable while the warning request is outdated and "
-        "at no other time, each within 0.1 s of wall-clock time of the change. A claim to be proven: no case has "
+        "Answers hmiWarningSequenceConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the runs "
+        "named by the criteria of REQ-HMI-004 and REQ-HMI-005. Each collision warning mode turns on less than 0.1 s "
+        "of wall-clock time after each start of a request reaches the HMI display. It stays on until less than 0.1 s "
+        "of wall-clock time after asking ends, and at no other time. The first warning frame and the sound start each "
+        "come less than 0.1 s of wall-clock time after each request start arrives. A claim to be proven: no case has "
         "started."),
     (
+        "comment in item hmiWarningSequenceClaim : HmiDisplayClaim",
+        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
+        "receipt; it excludes the time that the driver-assistance increment takes to its warning request, and whether "
+        "a driver perceives the warning."),
+    (
+        "item hmiContentCurrencyClaim : HmiDisplayClaim",
+        "Answers hmiContentCurrencyConcern. This holds for HMI-CONFIG-001 in the simulated configuration, in the "
+        "SC-HMI-001 to SC-HMI-007 runs named by REQ-HMI-006 and REQ-HMI-007. While an element is outdated, the HMI "
+        "display shows it as outdated in its phase 8 form; otherwise it shows it as current. While the warning "
+        "request is outdated, the display shows the collision warning as unavailable, and at no other time. Each "
+        "change appears within 0.1 s of wall-clock time. A claim to be proven: no case has started."),
+    (
         "comment in item hmiContentCurrencyClaim : HmiDisplayClaim",
-        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and "
-        "its receipt; it excludes the visual design of an outdated element (hmiHumanFactorsOutOfScope)."),
+        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
+        "receipt; it excludes the visual design of an outdated element (hmiHumanFactorsOutOfScope)."),
     (
         "item hmiAndroidOutageClaim : HmiDisplayClaim",
-        "Answers hmiAndroidOutageConcern. For HMI-CONFIG-001 in the simulated configuration, throughout the outage "
-        "in the IVI VM of each run of SC-HMI-003 to SC-HMI-006 that the criterion of REQ-HMI-008 names, each frame "
-        "on the display and each mode of the collision warning meet what the criteria of REQ-HMI-003, REQ-HMI-004, "
-        "REQ-HMI-005 and REQ-HMI-007 ask of them. A claim to be proven: no case has started."),
+        "Answers hmiAndroidOutageConcern. This holds for HMI-CONFIG-001 in the simulated configuration, throughout "
+        "the IVI VM outage of each SC-HMI-003 to SC-HMI-006 run named by REQ-HMI-008. During each outage, every "
+        "display frame and collision warning mode meets the criteria of REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and "
+        "REQ-HMI-007. A claim to be proven: no case has started."),
     (
         "comment in item hmiAndroidOutageClaim : HmiDisplayClaim",
-        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and "
-        "its receipt; it excludes any safety argument."),
+        "The claim requires the retained records of the runs that its argument cites, bound to HMI-CONFIG-001 and its "
+        "receipt; it excludes any safety argument."),
     (
         "item hmiRendererAllocationClaim : HmiDisplayClaim",
-        "Answers hmiRendererAllocationConcern. The realization that phase 8 records, at the model revision that the "
-        "record of the inspection names, draws the vehicle speed, the collision warning on the display and its sound "
-        "in the high availability renderer in an SDV Media VM and the scene in an app in the IVI VM, with no other "
-        "element drawing the vehicle speed or the collision warning, as the criterion of REQ-HMI-009 asks. A claim "
-        "to be proven: no case has started."),
+        "Answers hmiRendererAllocationConcern. This holds for the phase 8 realization at the model revision named by "
+        "the inspection record, as REQ-HMI-009 asks. The high availability renderer in an SDV Media VM draws vehicle "
+        "speed, the display collision warning, and its sound. An app in the IVI VM draws the scene. No other element "
+        "draws the vehicle speed or the collision warning. A claim to be proven: no case has started."),
     (
         "comment in item hmiRendererAllocationClaim : HmiDisplayClaim",
         "The claim requires the record of the inspection that its argument cites, bound to HMI-CONFIG-001 and its "
         "receipt; it excludes a run, and any safety approval of an element that the renderer draws."),
     (
         "item hmiRendererPathClaim : HmiDisplayClaim",
-        "Answers hmiRendererPathConcern. The realization that phase 8 records, at the model revision that the record "
-        "of the inspection names, places for each input of the HMI display the elements that carry it from the SDV "
-        "Core VM to the renderer or to the app, all inside the boundary of the HMI display, as the criterion of "
-        "REQ-HMI-009 asks. A claim to be proven: no case has started."),
+        "Answers hmiRendererPathConcern. This holds for the phase 8 realization at the model revision named by the "
+        "inspection record, as REQ-HMI-009 asks. For each HMI display input, it places the elements carrying that "
+        "input from the SDV Core VM to the renderer or app. All those elements stay inside the boundary of the HMI "
+        "display. A claim to be proven: no case has started."),
     (
         "comment in item hmiRendererPathClaim : HmiDisplayClaim",
         "The claim requires the record of the inspection that its argument cites, bound to HMI-CONFIG-001 and its "
@@ -1158,12 +1154,12 @@ DOC_TEXTS = [
     (
         "item hmiDisplayVerdictClaim : HmiDisplayClaim",
         "Answers hmiDisplayVerdictConcern. For HMI-CONFIG-001 in the simulated configuration, the HMI display meets "
-        "the success criteria of REQ-HMI-001 to REQ-HMI-008 and of REQ-HMI-010 in the runs of SC-HMI-001 to "
-        "SC-HMI-007 that those criteria name, and the realization that phase 8 records meets those of REQ-HMI-009. "
-        "Each verdict is a pass or a fail for its requirement and its scenarios, bound to the candidate revision, "
-        "the display identity and HMI-CONFIG-001 with its receipt, and holds what the display shows against what its "
-        "sources give and when, the scene of the context stand-in of phase 8 while the candidate gives no scene "
-        "(gapHmiSceneOutput). A fail stays a recorded result. A claim to be proven: no case has started."),
+        "REQ-HMI-001 to REQ-HMI-008 and REQ-HMI-010 in their named SC-HMI-001 to SC-HMI-007 runs. The phase 8 "
+        "realization meets the success criteria of REQ-HMI-009. Each verdict is a pass or a fail for its requirement "
+        "and scenarios, bound to candidate revision, display identity, and HMI-CONFIG-001 with its receipt. Each "
+        "verdict holds what the display shows against what its sources give and when. While the candidate gives no "
+        "scene, the scene source is the phase 8 context stand-in (gapHmiSceneOutput). A fail stays a recorded result. "
+        "A claim to be proven: no case has started."),
     (
         "comment in item hmiDisplayVerdictClaim : HmiDisplayClaim",
         "The claim requires the retained records of the runs and the record of the inspection that its argument "
@@ -1173,107 +1169,106 @@ DOC_TEXTS = [
     (
         "item hmiDisplayInputsArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirement that VC-HMI-001 verifies, from the retained record of its "
-        "runs; the argument holds once every cited case has a pass verdict and fails with any fail; an inconclusive "
+        "runs. The argument holds once every cited case has a pass verdict and fails with any fail. An inconclusive "
         "or error verdict leaves it open."),
     (
         "item hmiContentVarianceArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirement that VC-HMI-001 verifies, from the retained record of its "
-        "runs; the argument holds once every cited case has a pass verdict and fails with any fail; an inconclusive "
+        "runs. The argument holds once every cited case has a pass verdict and fails with any fail. An inconclusive "
         "or error verdict leaves it open."),
     (
         "item hmiWarningSequenceArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirements that VC-HMI-004 and VC-HMI-005 verify, each from the "
-        "retained records of its runs; the argument holds once every cited case has a pass verdict and fails with "
-        "any fail; an inconclusive or error verdict leaves it open."),
+        "retained records of its runs. The argument holds once every cited case has a pass verdict and fails with any "
+        "fail. An inconclusive or error verdict leaves it open."),
     (
         "item hmiContentCurrencyArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirements that VC-HMI-006 and VC-HMI-007 verify, each from the "
-        "retained records of its runs; the argument holds once every cited case has a pass verdict and fails with "
-        "any fail; an inconclusive or error verdict leaves it open."),
+        "retained records of its runs. The argument holds once every cited case has a pass verdict and fails with any "
+        "fail. An inconclusive or error verdict leaves it open."),
     (
         "item hmiAndroidOutageArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirement that VC-HMI-008 verifies, from the retained record of its "
-        "runs; the argument holds once every cited case has a pass verdict and fails with any fail; an inconclusive "
+        "runs. The argument holds once every cited case has a pass verdict and fails with any fail. An inconclusive "
         "or error verdict leaves it open."),
     (
         "item hmiRendererAllocationArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirement that VC-HMI-009 verifies, from the retained record of its "
-        "inspection; the argument holds once every cited case has a pass verdict and fails with any fail; an "
+        "inspection. The argument holds once every cited case has a pass verdict and fails with any fail. An "
         "inconclusive or error verdict leaves it open."),
     (
         "item hmiRendererPathArgument : HmiDisplayArgument",
         "Argues the success criteria of the requirement that VC-HMI-009 verifies, from the retained record of its "
-        "inspection; the argument holds once every cited case has a pass verdict and fails with any fail; an "
+        "inspection. The argument holds once every cited case has a pass verdict and fails with any fail. An "
         "inconclusive or error verdict leaves it open."),
     (
         "item hmiDisplayVerdictArgument : HmiDisplayArgument",
-        "Argues the success criteria of the requirements that VC-HMI-001 to VC-HMI-010 verify, each from the "
-        "retained records of its runs or of its inspection; the argument holds once every cited case has a pass "
-        "verdict and fails with any fail; an inconclusive or error verdict leaves it open."),
+        "Argues the success criteria of the requirements that VC-HMI-001 to VC-HMI-010 verify, each from the retained "
+        "records of its runs or inspection. The argument holds once every cited case has a pass verdict and fails "
+        "with any fail. An inconclusive or error verdict leaves it open."),
     (
         "item hmiCounterClaimRecordingIsNoVerdict : HmiDisplayCounterClaim",
-        "A recording of a display that looks right is no verdict: a verdict holds what the display shows against "
-        "what the candidate gives and when, from the retained records of its runs (hmiDisplayQuestion)."),
+        "A recording of a display that looks right is no verdict. A verdict holds what the display shows against what "
+        "the candidate gives and when, from retained run records (hmiDisplayQuestion)."),
     (
         "item hmiCounterClaimSimulatedConfigurationOnly : HmiDisplayCounterClaim",
-        "The simulated road, vehicle and targets, and the vehicle speed that the simulator gives, stand in for the "
-        "road, the vehicle and its speed signal; a verdict holds for that simulated configuration only "
+        "The simulated road, vehicle and targets, and the simulator's vehicle speed stand in for the road, the "
+        "vehicle and its speed signal. A verdict holds for that simulated configuration only "
         "(asmHmiSimulationStandsIn)."),
     (
         "item hmiCounterClaimDrivingBenchResultsNoEvidence : HmiDisplayCounterClaim",
         "The bench of the driver-assistance increment, its candidate build and its path into the AAOS SDV are reuse "
-        "candidates; their results for that increment are no evidence for this one, and each case reads only the "
-        "records of its own runs (asmHmiDrivingBenchReuse)."),
+        "candidates. Their results for that increment are no evidence for this one. Each case reads only the records "
+        "of its own runs (asmHmiDrivingBenchReuse)."),
     (
         "item hmiCounterClaimSceneFromAStandIn : HmiDisplayCounterClaim",
-        "The candidate gives no scene at its boundary, so the scene that the cases read is the one that a context "
-        "stand-in publishes (phase8SceneOutputHeld); a verdict of REQ-HMI-001 or REQ-HMI-002 holds for the scenes of "
-        "that stand-in, not for an output of the candidate (gapHmiSceneOutput)."),
+        "The candidate gives no scene at its boundary, so cases read the scene published by a context stand-in "
+        "(phase8SceneOutputHeld). A verdict of REQ-HMI-001 or REQ-HMI-002 holds for that stand-in's scenes, not for "
+        "an output of the candidate (gapHmiSceneOutput)."),
     (
         "item hmiCounterClaimPerceptionNotJudged : HmiDisplayCounterClaim",
-        "The display shows what the candidate gives, right or wrong; no case judges how well the candidate "
-        "perceives, and a pass says nothing of how far its positions and its distances are from the simulator's "
+        "The display shows what the candidate gives, right or wrong. No case judges how well the candidate perceives. "
+        "A pass says nothing of how far its positions and its distances are from the simulator's "
         "(hmiPerceptionQualityOutOfScope)."),
     (
         "item hmiCounterClaimNoComplianceOrApproval : HmiDisplayCounterClaim",
-        "No on-road, production-readiness, safety-approval, compliance, type-approval or certification claim, for "
-        "the display or for the renderer's monitor (hmiOnRoadOperationOutOfScope)."),
+        "No on-road, production-readiness, safety-approval, compliance, type-approval or certification claim, for the "
+        "display or for the renderer's monitor (hmiOnRoadOperationOutOfScope)."),
     (
         "item hmiCounterClaimNoMemberProduct : HmiDisplayCounterClaim",
-        "HMI-CONFIG-001 is no member product; a case with a pass verdict makes none and changes no scope decision, "
-        "and what the display shows in each member stays open (gapHmiDisplayInProductLine)."),
+        "HMI-CONFIG-001 is no member product. A case with a pass verdict makes no member product and changes no scope "
+        "decision. What the display shows in each member stays open (gapHmiDisplayInProductLine)."),
     (
         "item hmiCounterClaimNoUpstreamEndorsement : HmiDisplayCounterClaim",
-        "No upstream contact, endorsement or rights clearance is asserted: the changes to the projects of the "
-        "renderer and of the candidate stay gaps, and a result about a project is shown to its maintainers before it "
-        "is published (gapHmiUpstreamContact)."),
+        "No upstream contact, endorsement or rights clearance is asserted. The changes to the projects of the "
+        "renderer and of the candidate stay gaps. A result about a project is shown to its maintainers before it is "
+        "published (gapHmiUpstreamContact)."),
     (
         "item hmiCounterClaimDrawingToleranceUnset : HmiDisplayCounterClaim",
         "The tolerance of a drawn position is not set, so VC-HMI-001 gives no pass while the gap is open, whatever "
         "its frames show (GAP-HMI-003)."),
     (
         "item hmiCounterClaimEnvironmentOpenNoVerdict : HmiDisplayCounterClaim",
-        "No case has started and no evidence record exists; the test environment is open; every claim of this slice "
+        "No case has started and no evidence record exists. The test environment is open. Every claim of this slice "
         "is a claim to be proven (GAP-HMI-005)."),
     (
         "view hmiDisplayAssuranceView",
-        "The assurance structure of the increment before any run: the eight claims, the arguments that support them "
-        "and the cases they cite, the ten cases, the evidence record of a run and the record of the inspection, the "
-        "bench and the environment gap, and the ten counter-claims with the records that keep them open, those "
-        "records exposed beside them. It frames the phase 1 concern hmiDisplayVerdictConcern, so that it is answered "
-        "in its domain."),
+        "The assurance structure of the increment before any run: - The eight claims, their supporting arguments, and "
+        "the ten cited cases. - The run evidence record, the inspection record, the bench, and the environment gap. - "
+        "The ten counter-claims with the records keeping them open exposed beside them. It frames the phase 1 concern "
+        "hmiDisplayVerdictConcern, so that it is answered in its domain."),
 ]
 #: The guide's Phase 10 section: each paragraph, bullet and table row, whitespace collapsed, in order
 #: (generated from the head with the test's own _guide_blocks).
 GUIDE_SECTION_BLOCKS = [
-    "[`hmi_display_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_display_veri"
-    "fication_evidence.sysml) states how each requirement will be judged before any run, so that each verdict is read "
-    "against a case written first. This first slice is model only: no case has started, no evidence record exists, "
-    "and every requirement keeps `NotStarted`. The five choices of the slice are the owner decision of 2026-11-26, as "
-    "INC-DRIVING-002 took them: one case per requirement, an outcome vocabulary of the increment's own, the claims "
-    "now, one evidence record per run and the test environment as a gap.",
+    "[`hmi_display_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/hmi/hmi_display_verification_evidence.sysml) "
+    "states how each requirement will be judged before any run, so that each verdict is read against a case written "
+    "first. This first slice is model only: no case has started, no evidence record exists, and every requirement "
+    "keeps `NotStarted`. The five choices of the slice follow the owner decision of 2026-11-26, as INC-DRIVING-002 "
+    "took them. First, one case per requirement, an outcome vocabulary of the increment's own, and the claims now. "
+    "Second, one evidence record per run and the test environment as a gap.",
     "- **One case per requirement.** VC-HMI-001 to VC-HMI-010 verify REQ-HMI-001 to REQ-HMI-010. Each binds the "
-    "subject of its requirement to the realization of the HMI display in HMI-CONFIG-001 on the bench, checks the "
+    "subject of its requirement to the realization of the HMI display in HMI-CONFIG-001 on the bench. Each checks the "
     "success criteria of its requirement and adds none. The bench refers to the configured product, owns nothing and "
     "is no product selection.",
     "| Case | Requirement | What it reads | Method |",
@@ -1298,42 +1293,114 @@ GUIDE_SECTION_BLOCKS = [
     "whose record is partial, is inconclusive, never pass. While the tolerance of a drawn position is not set "
     "(GAP-HMI-003), VC-HMI-001 gives `inconclusiveMissingEvidence` for evidence that meets every other clause of its "
     "criterion.",
-    "- **One evidence record per run.** Every case that reads a run reads its `RetainedHmiDisplayRunEvidence`: "
-    "HMI-CONFIG-001 and the receipt digest, the model revision, the run and its scenario, the display identity record "
-    "of REQ-HMI-010 and the engineer who hashes the named files again, the candidate identity record of the "
-    "driver-assistance increment, the simulation-clock and wall-clock spans, kept apart, the observations that Phase "
-    "5 asks of System 2, and the claim boundary of the record. The inspection of REQ-HMI-009 keeps its own record, "
-    "`RetainedHmiDisplayRealizationInspection`.",
+    "- **One evidence record per run.** Every case that reads a run reads its `RetainedHmiDisplayRunEvidence`. That "
+    "record holds HMI-CONFIG-001, the receipt digest, the model revision, the run, and its scenario. It holds the "
+    "display identity record of REQ-HMI-010 and the engineer who hashes the named files again. It also holds the "
+    "candidate identity record of the driver-assistance increment and the simulation-clock and wall-clock spans, kept "
+    "apart. Finally, it holds the observations that Phase 5 asks of System 2 and the claim boundary of the record. "
+    "The inspection of REQ-HMI-009 keeps its own record, `RetainedHmiDisplayRealizationInspection`.",
     "- **Claims before evidence.** Eight claims, one for each Phase 1 concern whose question the ten cases answer: "
     "`hmiDisplayInputsConcern`, `hmiContentVarianceConcern`, `hmiWarningSequenceConcern`, "
     "`hmiContentCurrencyConcern`, `hmiAndroidOutageConcern`, `hmiRendererAllocationConcern`, `hmiRendererPathConcern` "
     "and `hmiDisplayVerdictConcern`. Each has an argument that cites the cases whose requirements name its concern; "
     "the argument for `hmiDisplayVerdictConcern` cites all ten. Ten counter-claims restate the non-claims of the "
-    "framing and of the open gaps, each tied to its record: a recording of a display that looks right is no verdict, "
-    "the simulated configuration only, no evidence from the results of the driver-assistance bench, the scene from a "
-    "stand-in, no judgment of the candidate's perception, no compliance or approval, no member product, no upstream "
-    "endorsement, the drawing tolerance not set, and the open test environment. The claims, the arguments and the "
-    "counter-claims specialize the kernel's assurance kinds; nothing is satisfied.",
-    "- **The test environment** stays open as GAP-HMI-005, which continues the readiness questions of Phase 8: "
-    "readiness probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` with the three VMs on cloud host processors "
-    "(W1 to W4 and W6, not verification evidence), leaving open GPU-less bench hardware, transport from a producer "
-    "in the SDV Core VM (`vehicle-speed-ext`), the composition of the two planes, the IVI image with scene-time "
-    "heartbeats, the capture of the sound, the feed of the simulator's speed (GAP-HMI-002), what stands in for "
-    "the source of the scene and HAR changes for collision warning, scene currency and km/h (GAP-HMI-006). Further "
-    "bench probes run only on the owner's word.",
+    "framing and of the open gaps, each tied to its record. First: a recording of a display that looks right is no "
+    "verdict, and the simulated configuration only. Next: no evidence from the results of the driver-assistance "
+    "bench, the scene from a stand-in, and no judgment of the candidate's perception. Last: no compliance or "
+    "approval, no member product, no upstream endorsement, the drawing tolerance not set, and the open test "
+    "environment. The claims, the arguments and the counter-claims specialize the kernel's assurance kinds; nothing "
+    "is satisfied.",
+    "- **The test environment** stays open as GAP-HMI-005, continuing the readiness questions of Phase 8. Readiness "
+    "probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` with the three VMs on cloud host processors (W1 to W4 and "
+    "W6). That probe is not verification evidence. It leaves open GPU-less bench hardware, transport from a producer "
+    "in the SDV Core VM (`vehicle-speed-ext`), and the composition of the two planes. It also leaves open the IVI "
+    "image with scene-time heartbeats, the capture of the sound, and the feed of the simulator's speed (GAP-HMI-002). "
+    "It further leaves open what stands in for the source of the scene, and HAR changes for collision warning, scene "
+    "currency and km/h (GAP-HMI-006). Further bench probes run only on the owner's word.",
     "- **No validation case.** The validation of the needs stays planned in Phase 4 (SC-HMI-008 to SC-HMI-013).",
     "Three amendments of earlier phases come with this slice. The identity-term amendment of Phase 10 makes the "
     "display identity name the elements that Phase 8 places inside the display, and so retires GAP-HMI-004. The "
     "scene-form amendment of Phase 10 types `DisplaySceneMessage` in a form of the display's own, under the owner "
-    "direction of 2026-11-26: each driving application gives its scene in that form through a translation of its own. "
-    "`HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so the realization in HMI-CONFIG-001 "
-    "can be the subject that the cases bind. Phase 8 also takes two corrections in place: COVESA VSS types the "
-    "distance to the object that the system acts on in the scene message, and GAP-HMI-003 is carried open.",
-    "One view answers the phase's question, a tree of the Argumentation Assurance viewpoint: the claims with their "
-    "arguments and the cases they cite, the evidence records, the bench, the counter-claims, the records they are "
-    "tied to and the gaps. It frames `hmiDisplayVerdictConcern`. Its diagram comes from the licensed Syside run; "
-    "[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md) lists the views.",
+    "direction of 2026-11-26. Under that direction, each driving application gives its scene in that form through a "
+    "translation of its own. `HmiDisplayPhysicalSystem` specializes the framing's `HmiDisplaySystem`, so the "
+    "realization in HMI-CONFIG-001 can be the subject that the cases bind. Phase 8 also takes two corrections in "
+    "place. COVESA VSS types the distance to the object that the system acts on in the scene message, and GAP-HMI-003 "
+    "is carried open.",
+    "One view answers the phase's question, a tree of the Argumentation Assurance viewpoint. It shows the claims with "
+    "their arguments and the cases they cite, the evidence records, and the bench. It also shows the counter-claims, "
+    "the records they are tied to, and the gaps. It frames `hmiDisplayVerdictConcern`. Its diagram comes from the "
+    "licensed Syside run; [`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md) lists the "
+    "views.",
 ]
+
+#: The processData clause block of each verification case (1..10), checked verbatim against its requirement's
+#: successCriteria.
+CASE_CLAUSE_BLOCKS = {
+    1: (
+        "processData checks these clauses: - Each of SC-HMI-001 to SC-HMI-007 has at least one run. - Each run of "
+        "SC-HMI-004 and SC-HMI-006 ends its IVI VM outage before the run ends. - In each run, every scene arriving "
+        "outside an IVI VM outage, or a newer scene, appears on the display. That frame appears less than 0.1 s of "
+        "wall-clock time after the scene arrives. - That drawn scene includes its lane points, its path, and each "
+        "object with its level. - It shows as many objects as the scene gives, at its given positions within the "
+        "phase 8 drawing tolerance. - No display frame shows a lane, path, or object absent from run scenes, whether "
+        "from the simulator's scene record or a display estimate."),
+    2: (
+        "processData checks these clauses: - Each of SC-HMI-001 and SC-HMI-002 has at least one run whose scenes give "
+        "an object that the system acts on. - In each run of SC-HMI-001 to SC-HMI-007, check each frame showing a "
+        "scene. When the scene has an object that the system acts on, the frame shows it as its own element. - When "
+        "that scene has no such object, including at the fixed 150 m distance, the frame shows no such element. - "
+        "Each frame marks none of the marks that the criterion of REQ-HMI-002 excludes as that object. - When a shown "
+        "scene has that object, the frame shows its distance as the scene's distance rounded to the whole metre. - "
+        "When a shown scene has that object, the frame also shows its speed. That speed equals the scene's "
+        "closest-object speed times 3.6, rounded to the whole km/h, with its sign."),
+    3: (
+        "processData checks these clauses across SC-HMI-001, SC-HMI-002 and SC-HMI-007: - Each scenario has at least "
+        "one run. - In each run, every shown speed equals a vehicle speed of the run that has reached the HMI "
+        "display, rounded to the whole km/h. - Each arriving vehicle speed, or a newer one, appears on the display "
+        "less than 0.1 s of wall-clock time after arrival. - No frame shows a speed from another source or a fixed "
+        "value of the display's own. - No frame shows a speed before the run's first vehicle speed reaches the HMI "
+        "display."),
+    4: (
+        "processData checks these clauses: - Each run of SC-HMI-001 has at least one start of a request reaching the "
+        "HMI display. - In each run of SC-HMI-001, SC-HMI-002 and SC-HMI-007, each warning mode turns on after each "
+        "request start reaches the HMI display. It turns on in less than 0.1 s of wall-clock time. - In those runs, "
+        "each mode stays on until less than 0.1 s of wall-clock time after the warning request ends its asking. It is "
+        "on at no other time. - No recording or overlay stands in place of either mode."),
+    5: (
+        "processData checks these clauses: - Each run of SC-HMI-001 has at least one start of a request reaching the "
+        "HMI display. - In SC-HMI-001 and SC-HMI-002, check each start of a request reaching the HMI display. The "
+        "first warning frame and the sound start each come less than 0.1 s of wall-clock time after it arrives. - No "
+        "recording or overlay stands in place of either mode."),
+    6: (
+        "processData checks these clauses: - Each of SC-HMI-001 to SC-HMI-007 has at least one run. - Each run of "
+        "SC-HMI-003 to SC-HMI-006 has its IVI VM outage, and each run of SC-HMI-007 has the Eclipse S-CORE path stop. "
+        "- In each run, each element is outdated from run start until a first current value of its input reaches the "
+        "HMI display. - Once an element turns outdated, display frames show it as outdated (in its phase 8 form) in "
+        "less than 0.1 s of wall-clock time. - Display frames keep showing it as outdated until less than 0.1 s of "
+        "wall-clock time after it turns current again. They show it as current at every other time."),
+    7: (
+        "processData checks these clauses: - Each of SC-HMI-001 to SC-HMI-007 has at least one run. - Each run of "
+        "SC-HMI-007 has the Eclipse S-CORE path stop at least 0.3 s of wall-clock time before its end. - In each run, "
+        "once the warning request turns outdated, the display shows warning unavailability in less than 0.1 s of "
+        "wall-clock time. - The display keeps showing the collision warning as unavailable until less than 0.1 s of "
+        "wall-clock time after the request turns current again. It shows that state at no other time. - The warning "
+        "therefore shows as available again only once a warning-request event is current."),
+    8: (
+        "processData checks these clauses: - Each of SC-HMI-003 to SC-HMI-006 has at least one run. - Each run has "
+        "its IVI VM outage, with at least one start of a request reaching the HMI display during that outage. - "
+        "Throughout each run's outage, every display frame and collision warning mode meets the criteria of "
+        "REQ-HMI-003, REQ-HMI-004, REQ-HMI-005 and REQ-HMI-007."),
+    9: (
+        "processData checks the phase 8 realization inspection for these items, all inside the HMI display boundary: "
+        "- Vehicle speed, display collision warning, and warning sound in the high availability renderer in an SDV "
+        "Media VM. - The scene in an app in the IVI VM. - For each input, the elements carrying it from the SDV Core "
+        "VM to the renderer or app. - No other element drawing the vehicle speed or the collision warning."),
+    10: (
+        "processData checks these clauses: - Every run of SC-HMI-001 to SC-HMI-007 records its display identity "
+        "before its first frame on the display. - Another engineer hashing the named files obtains the recorded "
+        "values. - A display with one changed build, image, sound file, configuration file, or start setting records "
+        "a different display identity."),
+}
 
 _NOT_CODE = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:[^\"\\]|\\.)*\"", re.S)
 
@@ -1543,20 +1610,31 @@ def test_each_case_collects_by_its_requirements_method_and_analyzes_against_the_
 
 
 def test_each_case_restates_its_requirements_criterion_and_adds_none() -> None:
-    """processData checks the criterion as the requirement states it: 'Met when' becomes 'processData checks that',
-    each further 'when' becomes 'that', and nothing else changes."""
+    """processData checks every clause of its requirement's successCriteria, pinned verbatim in CASE_CLAUSE_BLOCKS and
+    cross-checked against Phase 5 for scenarios, numeric bounds, requirement references, and the REQ-HMI-002
+    by-reference exception."""
     requirements = _requirements()
     docs = _definition_docs()
+    assert sorted(CASE_CLAUSE_BLOCKS) == NUMBERS
     for number, (_, definition, _) in _usages().items():
         criteria = requirements[number][2]
-        checked = ("processData checks that " + criteria.removeprefix("Met when ")
-                   .replace("; and when ", "; and that ").replace("; when ", "; that "))
+        clause_block = CASE_CLAUSE_BLOCKS[number]
+        assert clause_block in docs[definition], number
+        assert docs[definition].count("processData checks ") == 1, number
+        assert _scenarios_named(clause_block) == _scenarios_named(criteria), number
+        crit_nums = re.findall(r"\b\d+(?:\.\d+)?(?:\s*(?:s|m|km/h))?\b", criteria)
+        clause_nums = re.findall(r"\b\d+(?:\.\d+)?(?:\s*(?:s|m|km/h))?\b", clause_block)
         if number == 2:
             # the one exception: the clause that names a module of the application is restated by reference
-            assert AUTODRIVE_CLAUSE in checked
-            checked = checked.replace(AUTODRIVE_CLAUSE, BY_REFERENCE)
-        assert checked in docs[definition], number
-        assert docs[definition].count("processData checks that") == 1, number
+            assert AUTODRIVE_CLAUSE in criteria and BY_REFERENCE in clause_block
+            assert [n for n in clause_nums if n != "002"] == [n for n in crit_nums if n != "002"]
+            assert clause_nums.count("002") == crit_nums.count("002") + 1
+            assert set(re.findall(r"REQ-HMI-\d{3}", clause_block)) == set(re.findall(r"REQ-HMI-\d{3}", criteria)) | {
+                "REQ-HMI-002"}
+        else:
+            assert clause_nums == crit_nums, number
+            assert set(re.findall(r"REQ-HMI-\d{3}", clause_block)) == set(re.findall(r"REQ-HMI-\d{3}", criteria)), \
+                number
     assert ("While the tolerance of a drawn position is not set (GAP-HMI-003), evidence that meets every other clause "
             "gives inconclusiveMissingEvidence, never pass.") in docs["ShowTheSceneAsGivenVerification"]
     assert IDENTITY_TERM in docs["RecordDisplayIdentityVerification"]
@@ -1627,16 +1705,15 @@ def test_the_run_record_binds_the_identities_the_configuration_and_the_requireme
     docs = _docs(SLICE)
     for phrase in ("every case that reads the run reads this record.",
                    "It binds HMI-CONFIG-001 as its configurationIdentity.",
-                   "receiptSha256 is the SHA-256 of the receipt the run ran against, as HMI-CONFIG-001 asks of the "
-                   "evidence that binds it; if it differs from the receiptSha256 of HMI-CONFIG-001, the verdict holds "
-                   "for HMI-CONFIG-001 only if the configuration's own receipt record did not change, which the pull "
-                   "request that rebinds the digest states.",
+                   "receiptSha256 is the SHA-256 of the receipt the run ran against, as HMI-CONFIG-001 asks of "
+                   "evidence that binds it. If it differs from the receiptSha256 of HMI-CONFIG-001, the verdict holds "
+                   "for HMI-CONFIG-001 only if the configuration's own receipt record did not change. The pull request "
+                   "that rebinds the digest states that fact.",
                    "runIdentity names the run, one execution of the HMI display on one scenario from its start to its "
                    "end, and scenario names that scenario.",
-                   "(REQ-HMI-010), and independentEngineerIdentity names the engineer who hashes the named files "
-                   "again.",
+                   "(REQ-HMI-010). independentEngineerIdentity names the engineer who hashes the named files again.",
                    "candidate identity record that the driver-assistance system records in the run (REQ-DRIVING-044).",
-                   "and the files and the settings that the display identity names.",
+                   "- The files and the settings that the display identity names.",
                    "simulationClockSpan and wallClockSpan are the two clocks of the run, kept apart.",
                    "(hmiTestbedObligationsOfPhase5)"):
         assert phrase in docs, phrase
@@ -1683,7 +1760,7 @@ def test_the_environment_gap_continues_the_readiness_questions_of_phase_8() -> N
     assert "disposition" not in _code(SLICE), "a gap has no disposition before phase 11"
     doc = _flat(gap)
     for phrase in ("Open: the System 2 test environment is not shown to run the cases.",
-                   "readiness probe D6 (2026-11-28)",
+                   "Readiness probe D6 (2026-11-28)",
                    "(asmHmiRendererWithoutGraphicsCard)", "(gapHmiRendererIntegration)", "(GAP-HMI-002)",
                    "(gapHmiSceneOutput)", "(GAP-HMI-006)", "(hmiTestbedObligationsOfPhase5)",
                    "Readiness probe D6 is not verification evidence for any case, and further bench probes run only "
@@ -1760,7 +1837,7 @@ def test_one_claim_answers_each_phase_1_concern_whose_question_the_cases_answer(
         named = ["VC-HMI-001 to VC-HMI-010"] if concern == VERDICT_CONCERN else \
             [f"VC-HMI-{n:03d}" for n in cases[concern]]
         assert re.findall(r"VC-HMI-\d{3}(?: to VC-HMI-\d{3})?", argument) == named, stem
-        assert "the argument holds once every cited case has a pass verdict and fails with any fail" in argument, stem
+        assert "The argument holds once every cited case has a pass verdict and fails with any fail" in argument, stem
     assert len(re.findall(r"\bdependency \w+ArgumentCitesCases\b", code)) == len(CLAIMS)
     assert len(re.findall(r"\bdependency claimSupportedBy\w+\b", code)) == len(CLAIMS)
     for definition, kind in [("HmiDisplayClaim", "AssuranceClaim"), ("HmiDisplayArgument", "AssuranceArgument"),
@@ -1881,8 +1958,8 @@ def test_the_scene_form_amendment_types_the_scene_message_in_a_form_of_the_displ
 def test_gap_hmi_003_stays_open_until_the_drawing_sets_it() -> None:
     gap = _flat(_body(PHYSICAL.read_text(encoding="utf-8"), r"\bitem <'GAP-HMI-003'> gapHmiDrawingToleranceUnset : "
                                                              r"IncrementGap \{"))
-    assert ("It is set with the app's drawing; until then the gap stays open, and it goes to the baseline open if the "
-            "drawing does not set it before.") in gap
+    assert ("It is set with the app's drawing; until then the gap stays open. If the drawing does not set it first, "
+            "it goes to the baseline open.") in gap
     assert "before phase 10" not in gap
     assert "inherits three open gaps of phase 8" in _docs(VARIABILITY)
 
