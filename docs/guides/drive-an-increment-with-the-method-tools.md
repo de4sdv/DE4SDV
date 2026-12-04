@@ -97,7 +97,7 @@ The three evaluation tools require the increment identifier, and
 `phase_contract` takes it optionally. The identifier is the registered
 `INC-<SUBJECT>-<SEQ>` identity carried as the increment usage's declared short
 name, for example
-`part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
+`occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
 (see [naming conventions](../naming/naming-conventions.md)). `phase` is an
 optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
 

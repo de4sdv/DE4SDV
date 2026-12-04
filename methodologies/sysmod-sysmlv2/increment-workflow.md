@@ -37,7 +37,7 @@ this shape, which the method checks read:
 
 - **Identity:** the increment usage carries its registered `INC` identifier
   as its declared short name, for example
-  `part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`. Its definition
+  `occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`. Its definition
   specializes `EngineeringIncrement`. A new increment's usage name is
   descriptive; existing usages such as `incAEBS010` keep theirs (naming
   conventions, §8).
