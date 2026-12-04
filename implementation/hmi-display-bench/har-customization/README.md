@@ -24,24 +24,24 @@ patch in this series stays strictly outside `framework/` (enforced by `tests/tes
      ACLs (including `SomeIpBrokerPublisher` on `TellTaleStatus`), `har-sdv-service`,
      `vehicledata_publisher_service`, `harry-control-api`, `harry-grpcio-server`,
      `harry-tonic-server`, and `harry-rpc-client`.
-   - Wires `ActiveAlert::CollisionWarning` (highest priority, red `NotificationVariant::Emergency`
-     banner + immediate audible `Alert` chime on rising edge, stays active until cleared) and
-     `ActiveAlert::WarningUnavailable` (amber `NotificationVariant::Warning` banner, lower
-     priority than active collision warning, stays active until cleared).
+   - Wires `ActiveAlert::CollisionWarning` at highest priority with a red `NotificationVariant::Emergency`
+     banner and immediate audible `Alert` chime on rising edge. Also wires
+     `ActiveAlert::WarningUnavailable` at lower priority with an amber `NotificationVariant::Warning`
+     banner. Both alerts stay active until cleared.
    - Fixes `VehicleState::update_alerts` alert removal (`remove(&alert_type)` instead of the
      wildcard `matches!` pattern that cleared unrelated alerts).
 3. **`patches/0003-de4sdv-har-hide-center-weather-panel.diff`**:
    - Binds `#har-panel2-2` and `Weather/M` in `reference/harry-app-core/src/ui/model.rs` to
-     `Visibility(false)` so the stock weather/date card does not overlay the ego vehicle inside the
-     center IVI ADAS scene window.
+     `Visibility(false)`. That hides the stock weather/date card so it does not overlay the ego
+     vehicle inside the center IVI ADAS scene window.
 4. **`patches/0004-de4sdv-har-loopback-audio-and-fcw-hold.diff`**:
    - Adds a `DeviceMode::LoopbackMono` (`card 4, device 0`, 48 kHz mono S16_LE) fallback in
-     `reference/platforms/har-platform-android/src/audio/v2.rs` so `AudioManager` initializes
-     cleanly and plays `AppAudioAsset::Alert` on `sdv_har_cf` when `sdv_audio_mixer` holds
-     `card 0, device 0` exclusively.
-   - Adds an optional `collision_warning_min_hold_ms` field to `HarryAppOptions` (default `0`,
-     preserving immediate clear latency for `REQ-HMI-004`; configurable when a minimum visual
-     dwell floor is desired on bench runs).
+     `reference/platforms/har-platform-android/src/audio/v2.rs`. With this fallback, `AudioManager`
+     initializes cleanly and plays `AppAudioAsset::Alert` on `sdv_har_cf` when `sdv_audio_mixer`
+     holds `card 0, device 0` exclusively.
+   - Adds an optional `collision_warning_min_hold_ms` field to `HarryAppOptions` with default `0`.
+     That default preserves immediate clear latency for `REQ-HMI-004`, while non-zero values
+     configure a minimum visual dwell floor on bench runs.
 5. **`assets/default.protobuf`** (generated deterministically by `scripts/generate_metric_locale.py`
    from `assets/upstream_default_locale.json` + `assets/locale_overrides.json`):
    - Sets `label_mph = "km/h"`, `label_high_voltage_alert = "COLLISION WARNING"`,
@@ -51,11 +51,11 @@ patch in this series stays strictly outside `framework/` (enforced by `tests/tes
 6. **`scripts/patch_warning_banner_dcf.py`** (applied deterministically in place to
    `service/harry-prebuilt/data/assets/common/figma/CuF1b1eAIukB6YszX6B5OZ` by `apply_har_patches.sh`):
    - Fixes upstream `Alert/S` vertical clipping (`172 px` card at `ty = -35` inside a `102 px`
-     container) by sizing `Alert/S` to `571 × 94 px` (`ty = 4`) with zero spacer overflow and
-     full-width centered text (`539 px`).
-   - Replaces dark charcoal `VariableColor` card fill with solid safety red (`#CC1818`) for
+     container). It sizes `Alert/S` to `571 × 94 px` (`ty = 4`) with zero spacer overflow and
+     `539 px` full-width centered text.
+   - Replaces the dark charcoal `VariableColor` card fill with solid safety red (`#CC1818`) for
      `NotificationVariant::Emergency` and warning amber (`#C2720A`) for
-     `NotificationVariant::Warning`, with bold pure-white title (`700`) and crisp warm-white
-     subtitle (`600`).
+     `NotificationVariant::Warning`. It sets bold pure-white title text (`700`) and crisp
+     warm-white subtitle text (`600`).
    - Moves the `Notification` instance in `#HAR-stage` from `y = 612` (overlapping the center IVI
      ego vehicle) to `y = 24` (clear top-center cluster space between dials).

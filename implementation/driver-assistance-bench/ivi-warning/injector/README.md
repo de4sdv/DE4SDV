@@ -1,9 +1,9 @@
 # Test publisher of the warning request (p10-3)
 
 Status: draft, not yet validated. Beyond the host's tests in `tests/`, the publisher ran on the S-CORE host in p10-3 run
-2 (SID 20261119T130414Z, 2026-11-19, `410293bb`): the IVI guest received 21 of its 21 test requests (conditional on a
-permissive IVI). In p10-1 try 4 (SID 20261119T160111Z, 2026-11-19, `eae0a6ef`) it gave C5's three sends; C5 is not run
-by design.
+2 (SID 20261119T130414Z, 2026-11-19, `410293bb`). There, the IVI guest received 21 of its 21 test requests (conditional
+on a permissive IVI). In p10-1 try 4 (SID 20261119T160111Z, 2026-11-19, `eae0a6ef`) it gave C5's three sends; C5 is not
+run by design.
 
 ## The problem
 
@@ -21,8 +21,8 @@ at its offset after a lead-in:
 - The payload is the 8 SOME/IP bytes of `payloads.h` (`EncodeWarningRequestSomeip`). They go in a
   `PreSerializedData<2048>` sample of size 8, as score-interface's `lola_bindings.cpp` sends them.
 - The sequence (`config/p10_3_sequence.txt`) has one line per request: `<offset_s> <true|false> <issue_time_s>`.
-  `injection_plan.h` refuses a sequence whose offsets go backward, whose issue times repeat (each guest receipt must
-  match one send by its bytes), or whose first request is a true.
+  `injection_plan.h` refuses backward offsets or a `true` first request. It also refuses repeated issue times, because
+  each guest receipt must match one send by its bytes.
 - Each send is one `out.warning_request` line in the log. The line carries the S-CORE host's real time and monotonic
   time, read just before and just after the send. With the clock records of the inject script, they bound the
   0.1 s share of the path (brief R9).
@@ -35,8 +35,8 @@ The test publisher and the candidate offer the same instance, so they never run 
 `../scripts/inject_warning_requests.sh` (`ENTRY_SCORE_INJECT`) refuses to run unless the S-CORE side is up in mode
 path (`../../score-path/scripts/`).
 
-Exit statuses: 0 every send went out; 1 usage; 2 `MW_COM_CONFIG` unset or the log not writable; 3 a bad sequence;
-4 the offer failed; 5 a send failed; 6 stopped by a signal.
+Exit statuses: 0 means every send went out, 1 usage, 2 `MW_COM_CONFIG` unset or log unwritable, and 3 a bad sequence.
+Statuses 4, 5, and 6 mean offer failed, send failed, and stopped by a signal.
 
 ## Tests
 

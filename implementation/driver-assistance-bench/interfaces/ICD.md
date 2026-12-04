@@ -1,17 +1,18 @@
 # Driver-assistance bench: interface control (INC-DRIVING-002)
 
-Status: draft, not yet validated. The three messages below have run on the bench: the warning request from the test
-publisher to the IVI app in p10-3 run 2 (SID 20261119T130414Z, 2026-11-19, `410293bb`), 21 of 21 received (conditional
-on a permissive IVI); the driving command and the candidate record in p10-1 try 4 (SID 20261119T160111Z, 2026-11-19,
-`eae0a6ef`), where C4 counted 109 commands sent and 108 accepted and C7's late subscriber got the record; and all three
-in p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`) and S1 (SID 20261121T014447Z, 2026-11-21, `508649ba`),
-with the candidate as the publisher of the warning request and the driving command.
+Status: draft, not yet validated. The three messages below have run on the bench. In p10-3 run 2 (SID
+20261119T130414Z, 2026-11-19, `410293bb`), the IVI app received 21 of 21 test warning requests (conditional
+on a permissive IVI). In p10-1 try 4 (SID 20261119T160111Z, 2026-11-19, `eae0a6ef`),
+the driving command and candidate record ran. There, C4 counted 109 commands sent and 108 accepted, and C7's
+late subscriber got the record. All three messages ran in p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20,
+`39a964a2`) and S1 (SID 20261121T014447Z, 2026-11-21, `508649ba`). In both, the candidate published the warning
+request and the driving command.
 
 The SysML model is the authority. These are the signal mappings of
 `textual-notation-of-model/packages/features/driving/driver_assistance_physical_software_realization.sysml`
 that the bench implements. Where the model leaves a value open, this document gives the bench's
-**proposal**. Proposals are fixed for implementation, but none is model content until the phase 10b pull
-request types it.
+**proposal**. Proposals are fixed for implementation, but remain bench proposals until a model change
+types them.
 
 [`service_ids.json`](service_ids.json) carries the ids of the tables below in machine-readable form;
 `tests/test_service_ids.py` keeps it equal to them.
@@ -40,9 +41,9 @@ The fields come from the model:
 
 The candidate sends no command before the candidate record has arrived.
 
-The check value is a proposal. It is the CRC32 of IEEE 802.3 (zlib's `crc32`) over the little-endian bytes of
-`acceleration`, `steeringAngle`, `issueTime` and `sequenceCount`, in this order, 20 bytes in all. The model
-says only that the check value is a 32-bit CRC over the other fields.
+The check value is a proposal. It uses IEEE 802.3 CRC32 (zlib's `crc32`) over 20 little-endian bytes:
+`acceleration`, `steeringAngle`, `issueTime`, and `sequenceCount` in order. The model says only that the
+check value is a 32-bit CRC over the other fields.
 
 ### Warning request
 
@@ -86,4 +87,4 @@ REQ-DRIVING-042 allots 0.2 s of wall-clock time from the request to each mode of
 The actuation adapter rejects a command whose issue time is more than 0.1 s of simulation time older than the
 newest world time. It also rejects a command it detects as lost, repeated or corrupted, and applies nothing in
 its place. It counts from the highest sequence count among the earlier commands of the run whose check
-value holds: a count not above it is a repetition, a count more than one above it reveals a loss.
+value holds. A count not above that reference is a repetition, while a count more than one above it reveals a loss.

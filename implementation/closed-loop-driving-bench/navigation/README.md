@@ -7,13 +7,12 @@ inputs.  This directory builds the real ones:
   map contract (JSON);
 * a **route** between two points of that map, in the ICD section 9 format;
 * a **C++ library** that renders the checkpoint's `map_context` (14 channels)
-  and `route_mask` (2 channels) for an ego pose.  It packs the primitives
-  exactly as upstream's `rasterizer.py` does — same order, channel, width and
-  level — but **once** per map/route, culls them to the pose's raster window,
-  and fills the map channels with a span rasterizer that reproduces upstream's
-  per-pixel decisions bit for bit.  The output zeroing and the route corridor
-  stay in upstream's own native renderer.  `RenderReference` keeps the original
-  pack-every-call path; the two are bit-identical;
+  and `route_mask` (2 channels) for an ego pose. It packs primitives exactly as
+  upstream's `rasterizer.py` does (same order, channel, width, and level), once
+  per map/route. It culls them to the pose window and fills map channels with a
+  span rasterizer matching upstream per pixel. Output zeroing and route
+  corridor stay in upstream's native renderer. `RenderReference` keeps the
+  original pack-every-call path; the two are bit-identical;
 * the **route provider** process that announces the route to the input activity
   every 500 ms of simulation time.
 
@@ -55,13 +54,12 @@ make parity && build/parity_sweep --map map.json --route route.json --json
 ```
 
 The real-map parity test (`tests/test_navigation_raster_real_parity.py`) runs
-when the directory named by `DE4SDV_NAVIGATION_REAL_MAP_DIR` holds `map.json`
-and `route.json`, and skips otherwise: the export is a run artefact, not a
-repository file.
+when `DE4SDV_NAVIGATION_REAL_MAP_DIR` holds `map.json` and `route.json`. It
+skips otherwise because the export is a run artefact, not a repository file.
 
-`make native` runs upstream's `build.py` unchanged; `make lib` compiles
+`make native` runs upstream's `build.py` unchanged. `make lib` compiles
 `navigation_raster.cpp` and links `build/libnavigation_rasterizer.so` with
-`-Wl,-rpath,'$ORIGIN'`, so the pair can be copied to the S-CORE host as-is.
+`-Wl,-rpath,'$ORIGIN'`, so both copy to S-CORE as-is.
 Set `AUTO_E2E_ROOT` if the upstream clone is elsewhere and
 `AUTO_E2E_NAVIGATION_RASTERIZER_LIBRARY` if the .so is elsewhere.
 
@@ -109,9 +107,9 @@ output vectors; one instance per step thread.
 
 ## The 16 channels, as upstream defines them
 
-Geometry `autoe2e-bev-450x300-0p4m-v1`: 450 rows × 300 columns, 0.4 m/pixel,
-row 0 at x=+120 m (front), row 449 at x=-60 m; column 0 at y=+60 m (left),
-column 299 at y=-60 m; pixel centres, ego at (row, col) = (299.5, 149.5).
+Geometry `autoe2e-bev-450x300-0p4m-v1`: 450 rows × 300 columns at 0.4 m/pixel.
+Row 0 is at `x=+120 m` (front), row 449 at `x=-60 m`. Column 0 is at
+`y=+60 m` (left), column 299 at `y=-60 m`; pixel centres put ego at `(299.5, 149.5)`.
 Channel-major, row-major inside a channel.
 
 | # | `MapChannel` | dtype | filled by |
@@ -133,25 +131,24 @@ Channel-major, row-major inside a channel.
 | R0 | `SELECTED_CORRIDOR` | u8 0/1 | route centre lines in a 3.5 m corridor, clipped behind x=-10 m |
 | R1 | `DESTINATION` | u8 0/1 | 2 m disc at the route's destination |
 
-Levels 11-13 stay zero because a CARLA map has no layered roads; the fields
-exist and the loader honours a `level` if a future export provides one.
+Levels 11-13 stay zero because a CARLA map has no layered roads. The fields
+still exist, and the loader honours `level` if a future export provides one.
 
 ## Frame conventions
 
 CARLA's world is left-handed (x forward, **y to the right**, yaw clockwise).
 The map frame is right-handed and the ICD fixes the conversion:
-`x_map = x_carla`, `y_map = -y_carla`, `yaw_map = -yaw_carla`.  The exporter
-applies it to every point, heading and boundary offset; the route file and the
-ego pose are in the same frame; upstream's rasterizer rotates map points into
-the ego frame with the usual `R(-yaw)`.
+`x_map = x_carla`, `y_map = -y_carla`, `yaw_map = -yaw_carla`. The exporter
+applies it to every point, heading, and boundary offset. The route file and ego
+pose use the same frame; upstream's rasterizer rotates map points into ego frame
+with `R(-yaw)`.
 
 Two consequences worth knowing:
 
-* the conversion mirrors the plane, so a side that is on the driver's left in
-  CARLA is on the driver's right in the map frame.  Primitive ids keep the
-  CARLA-side label as provenance; the rasterizer draws both sides into
-  `LANE_BOUNDARY` and closes drivable polygons by the even-odd rule, so no
-  raster depends on the label or on polygon winding.
+* The conversion mirrors the plane, so CARLA's left becomes the map frame's
+  right. Primitive IDs keep the CARLA-side label as provenance. The rasterizer
+  draws both sides into `LANE_BOUNDARY` and closes drivable polygons by the
+  even-odd rule, so rasters ignore labels and winding.
 * distances, widths and angle magnitudes are unchanged.
 
 The map JSON's `frame` carries `frame_id = "carla:<map>"`, and
@@ -169,18 +166,17 @@ The map JSON's `frame` carries `frame_id = "carla:<map>"`, and
 208 64  routeSha256     char[64]  exactly 64 hex chars (no room for a NUL)
 ```
 
-`struct.pack("<IId192s64s")`; the offsets are asserted against `payloads.h` in
-`tests/test_route_provider.py` through `raster_cli --layout` (compiled against
-the real header).  Cadence: the first tick announces at once, then every 0.5 s
-of simulation time; `issueTime` is the tick that triggered the datagram, not the
-scheduled instant.  Simulation time is always `frame * 0.1 s`, never CARLA's
-float stamp.  Fault knobs are measured from the first observed tick.
+`struct.pack("<IId192s64s")`; offsets are asserted against `payloads.h` in
+`tests/test_route_provider.py` via `raster_cli --layout` (compiled against the
+real header). The first tick announces at once, then every 0.5 s of simulation
+time; `issueTime` is the triggering tick, not the scheduled instant. Simulation
+time is always `frame * 0.1 s`, never CARLA's float stamp. Fault knobs are
+measured from the first observed tick.
 
-Logs (`<run_dir>/score/route_provider.jsonl`), ICD section 6: `start`,
-`config` twice (provider and clock source), `out.route_announcement` per
-datagram with the full payload and `clocks {issueTime: simulation}` (the record
-VC-DRIVING-025 reads, `case-evaluators/OBSERVABLES.md` row 025), `fault.stale`,
-`fault.empty`, `error`, `stop`.
+Logs (`<run_dir>/score/route_provider.jsonl`, ICD section 6): `start`, `config`
+twice (provider and clock source), `fault.stale`, `fault.empty`, `error`, `stop`.
+Also logs `out.route_announcement` per datagram with full payload and
+`clocks {issueTime: simulation}` (`OBSERVABLES.md` row 025, VC-DRIVING-025).
 
 ## REQ-DRIVING-025 semantics in the library
 
@@ -199,10 +195,11 @@ order only selects the reported cause (see the open question below).
 
 ## Render cost and why it is shaped this way
 
-`render_cost` on the first real `Town10HD_Opt` export, before the crosswalk fix (903 KB: 168 centre lines, 336
-boundaries, 168 drivable polygons, 20 crosswalks, 9 junction polygons, 15
-signals, 18657 points) and its 282-waypoint route, on this aarch64 host
-(Cortex-A78AE), one `Render` per call, 500 renders:
+`render_cost` on the first real `Town10HD_Opt` export before the crosswalk fix
+(aarch64 Cortex-A78AE, one `Render` per call, 500 renders). That 903 KB export
+holds 168 centre lines, 336 boundaries, 168 drivable polygons, and 20
+crosswalks. It also holds 9 junction polygons, 15 signals, 18657 points, and a
+282-waypoint route:
 
 | | p50 | p90 | p99 | max |
 |---|---|---|---|---|
@@ -210,34 +207,32 @@ signals, 18657 points) and its 282-waypoint route, on this aarch64 host
 | after (`Render`) | 3.21 ms | 4.44 ms | **6.70 ms** | 7.6 ms |
 
 A phase split of the old path (`render_profile`) put 98.5 % of a render inside
-the native `nav_render` call: 0.39 ms zero-fill, 0.24 ms packing, 38.3 ms
-native.  Inside that call the drivable polygons alone were 28.6 ms and the
-lane/direction lines 8.5 ms -- per-pixel `point_in_polygon` over every vertex
-and a per-pixel `hypot`, plus one heap allocation per line segment.  Culling
-alone was measured at ~3 %: the window is 180 m x 120 m of a ~235 m x 219 m
-map, so it keeps 312 of 900 primitives on average (min 73, max 659), and the
-expensive primitives are the ones that stay.  The speed therefore comes from
-the fill itself:
+native `nav_render`. It measured 0.39 ms zero-fill, 0.24 ms packing, and
+38.3 ms native. Inside that call, drivable polygons took 28.6 ms and
+lane/direction lines took 8.5 ms. That used per-pixel `point_in_polygon` over
+every vertex, per-pixel `hypot`, and one heap allocation per line segment.
+Culling alone saved ~3 %: the 180 m × 120 m window covers much of the
+~235 m × 219 m map. It keeps 312 of 900 primitives on average (min 73, max 659),
+retaining the expensive primitives. Speed therefore comes from the fill itself:
 
-* the primitives are packed once, at `SetMap`/`SetRoute` (0.24 ms per render
-  saved, no per-call `std::vector` growth);
-* an axis-aligned map-frame box, inflated by the stroke's reach, decides which
-  primitives are drawn, in upstream's packing order (draw order is what
-  overlapping writes depend on);
-* polygons are filled as spans: `point_in_polygon` toggles once per crossed
-  edge, so a column's crossings sorted by row give the inside row intervals --
-  same crossing test, same `x_intersection` expression, same writes;
-* lines compare squared point-segment distances (no per-pixel `hypot`, no
-  per-pixel division, no per-segment allocation); the pixel candidates are the
-  stroke's own reach instead of upstream's +1 px slack, and the exact test
-  still decides every candidate;
+* primitives are packed once at `SetMap`/`SetRoute` (0.24 ms per render saved,
+  no per-call `std::vector` growth);
+* an axis-aligned map-frame box inflated by stroke reach selects drawn
+  primitives. They draw in upstream's packing order, preserving overlapping
+  writes;
+* polygons fill as spans: `point_in_polygon` toggles at each crossed edge, so
+  sorted column crossings give inside row intervals. It uses the same crossing
+  test, `x_intersection` expression, and writes;
+* lines compare squared point-segment distances without per-pixel `hypot`,
+  division, or per-segment allocation. Candidate pixels use stroke reach without
+  upstream's +1 px slack, and the exact test decides each candidate;
 * neither the outputs nor the scratch buffers are reallocated per call, and the
   buffers are not zero-filled twice.
 
-Nothing upstream normalises over primitives and `KNOWN_MAP_AREA` is an ordinary
-4-point primitive, so no channel needs un-culled input: a culled primitive
-writes no pixel of the window, and the level channels (11-13) are read and
-written per pixel by the same primitive that writes the mask.
+Upstream never normalises over primitives, and `KNOWN_MAP_AREA` is an ordinary
+4-point primitive. Thus no channel needs un-culled input because culled
+primitives write no window pixels. Level channels (11–13) are read and written per
+pixel by the same primitive that writes the mask.
 
 ## Test evidence (local, aarch64, no CARLA)
 
@@ -259,26 +254,23 @@ uint8 pixels.  Coverage:
 
 * 25 pose cases over a straight road, an L junction and a roundabout ring, each
   with and without a route (`parity_report.py`, `test_navigation_raster_parity.py`);
-* the real map and route at 80 poses -- 60 evenly spaced along the route and 20
-  inside the map bounds (4 held at the map edge, 2 at junction centroids) --
-  against both `RenderReference` (`parity_sweep`) and upstream's
-  `NativeNavigationRasterizer.render` (`test_navigation_raster_real_parity.py`);
-  a wider sweep of 200 route + 200 random poses is the same command with
-  `--route-poses 200 --random-poses 200`;
+* the real map and route at 80 poses (60 route poses, 20 inside map bounds:
+  4 edge, 2 junction centroids). Compared against `RenderReference`
+  (`parity_sweep`) and upstream `NativeNavigationRasterizer.render`
+  (`test_navigation_raster_real_parity.py`). A wider sweep of 200 route + 200
+  random poses uses `--route-poses 200 --random-poses 200`;
 * a level-carrying fixture, because the CARLA export has no road levels and
   channels 11-13 would otherwise stay untested (`test_navigation_raster_levels.py`);
-* the route corridor against an expectation that does not come from the route
-  reader: the route drawn as one line through all its waypoints, worked out
-  from geometry.  It covers every synthetic case, a road change across a joint
-  wider than the corridor and a road run of one waypoint
-  (`test_route_corridor.py`, `test_navigation_raster_parity.py`).  The parity
-  tests alone cannot see a corridor the reader gets wrong: both paths are fed
-  the same lines;
-* the map raster of an export against an expectation that does not come from
-  the export: two roads end to end, one with a lane section that has no
-  2 m sample, exported from a fake that samples and ends its lanes as LibCarla
-  does, must be drivable over the whole road, and its centre-line and
-  direction channels unbroken through the joints (`test_carla_export.py`).
+* the route corridor against an expectation independent of the route reader:
+  the route drawn as one line through all waypoints from geometry. Covers every
+  synthetic case, road changes across wide joints, and single-waypoint road runs
+  (`test_route_corridor.py`, `test_navigation_raster_parity.py`). Parity tests
+  alone miss reader bugs because both paths receive the same lines;
+* an exported map raster against an expectation independent of the export
+  (`test_carla_export.py`): two end-to-end roads, one with a lane section
+  lacking a 2 m sample. Exported from a fake matching LibCarla's sampling and
+  lane ends, it must be drivable throughout with unbroken centre-line and
+  direction channels across joints.
 
 ## What is untested without CARLA
 
@@ -286,34 +278,29 @@ Only testable on the bench (no aarch64 CARLA wheel, no GPU here):
 
 1. `carla_map_export.py` against the real `carla` API: `generate_waypoints`,
    `get_topology`, `get_crosswalks` (beta in 0.9.16), traffic-light actors and
-   `traffic.traffic_light` filtering.  The fake exercises every code path but
-   with CARLA-shaped objects, not CARLA.  The first `Town10HD_Opt` export
-   (2026-11-09) showed two shapes the fake did not have, both fixed with tests
-   on 2026-11-10:
-   - `get_crosswalks` gives each crosswalk as a closed ring, its first point
-     repeated at its end (16 rings of 5 points).  Grouped by 4, they became
-     20 polygons joining corners of different crosswalks, up to 189 m long; at
-     the start of the bench route the whole road 40 m ahead was crosswalk.
-     The export now splits the list at each ring's closing point and leaves
-     out a run that never closes (before, any count that was no multiple of 4
-     gave one convex hull of all crosswalks).
-   - CARLA lets `s` grow along the road's reference line in every lane and
-     faces each waypoint in its lane's driving direction.  Written in `s`
-     order, every lane with a positive id ran against its traffic in the
-     direction channels.  The export now turns each lane to its waypoints'
-     heading, and a boundary that two opposite lanes share is still drawn once.
-   The fake now gives its crosswalk as CARLA does; a two-way road in the tests
-   gives its lanes as CARLA does.  The real export has to be made again with
-   this code.
-   A third shape was found on 2026-11-10: `generate_waypoints(2.0)` samples
-   each road at s = 0, 2, 4, ... below its length, so every lane stopped up to
-   2 m short of the next one (128 of the 168 lanes more than one 0.4 m pixel
-   short, median 1.0 m), and DRIVABLE_AREA was 0 across the ego's lane for 2
-   or 3 rows at 4 of the 5 road joints of the bench route.  Since
-   `carla_map_export_v2` each lane runs from its exact start to its exact end
-   (see the next section); a map written before says `carla_map_export_v1` in
-   `provenance.adapter_version` and has to be exported again.  The fake now
-   samples, pairs and ends its lanes as LibCarla 0.9.16 does.
+   `traffic.traffic_light` filtering. The fake exercises every code path with
+   CARLA-shaped objects, not CARLA. The first `Town10HD_Opt` export (2026-11-09)
+   showed two un-mocked shapes, fixed with tests on 2026-11-10:
+   - `get_crosswalks` returns each crosswalk as a closed ring with its first
+     point repeated at the end (16 rings of 5 points). Grouped by 4, they formed
+     20 polygons up to 189 m long across crosswalks, covering 40 m ahead of the
+     route start. The export now splits at each ring's closing point and drops
+     unclosed runs (previously non-multiples of 4 produced one convex hull).
+   - CARLA increases `s` along the reference line in every lane and faces
+     waypoints along each lane's driving direction. Writing in `s` order
+     reversed positive-ID lane directions in direction channels. The export now
+     reverses lanes to match waypoint headings, drawing shared opposite-lane
+     boundaries once.
+   The fake now emits crosswalks and two-way lanes as CARLA does. The real
+   export must be regenerated with this code.
+   A third shape appeared on 2026-11-10: `generate_waypoints(2.0)` samples at
+   `s = 0, 2, 4, ...` below road length. Every lane stopped up to 2 m short
+   (128 of 168 lanes over one 0.4 m pixel short, median 1.0 m). `DRIVABLE_AREA`
+   was 0 across ego's lane for 2–3 rows at 4 of 5 route joints. Since
+   `carla_map_export_v2`, each lane spans exact start to end (see next section).
+   Earlier maps record `carla_map_export_v1` in `provenance.adapter_version` and
+   need re-exporting. The fake now matches LibCarla 0.9.16 sampling, pairing,
+   and ends.
 2. `route_from_carla.py` against the real `GlobalRoutePlanner` (the fake
    reproduces only `trace_route`'s contract).
 3. Junction polygons: CARLA publishes no junction footprint, so the export is
@@ -324,43 +311,39 @@ Only testable on the bench (no aarch64 CARLA wheel, no GPU here):
    unverified.
 5. `route_provider.py --carla-host`: `world.on_tick` cadence under the pacer,
    and whether announcements keep up when the pacer runs faster than real time.
-6. End-to-end: that a CARLA route's corridor covers the driven path
-   (REQ-DRIVING-007 success criterion), and the 100 ms stop response of
-   REQ-DRIVING-025 with the real agent.
-7. Render cost on the S-CORE host: the numbers above are this aarch64 host
-   (Cortex-A78AE).  The 100 ms planning budget leaves ~15x margin here, so the
-   x86 host has more, but it has not been measured.  The cull is a linear scan
-   over the 900 primitives (no spatial index) and the fast path is our own
-   rasterizer: parity is proven over the sweeps listed above, not by
-   construction, so a new map shape (self-intersecting polygons, levels) is
-   worth a `parity_sweep` run before it is trusted.
+6. End-to-end: CARLA route corridor covers driven path (REQ-DRIVING-007), and
+   100 ms stop response of REQ-DRIVING-025 with the real agent.
+7. Render cost on the S-CORE host: numbers above are this aarch64 host
+   (Cortex-A78AE). The 100 ms planning budget leaves ~15x margin here; the x86
+   host has more, though unmeasured. The cull linearly scans 900 primitives (no
+   spatial index), and the fast path is our own rasterizer. Parity is proven
+   over the sweeps above, not by construction. Run `parity_sweep` before trusting
+   new map shapes (such as self-intersecting polygons or levels).
 
 ## Assumptions
 
-* The map and the route name the same map: the route's `map` must equal the map
-  JSON's `map_version`, otherwise the route raster is zero (upstream's rule).
+* The map and route must share the same map name (`route.map == map.map_version`).
+  Otherwise the route raster is zero per upstream's rule.
 * One `NavigationMap` per run; `Level` is absent because CARLA 0.9.16 has no
   layered roads.
 * Lane geometry comes from CARLA waypoints every 2 m and the per-waypoint
   `lane_width`; boundaries are offsets of the centre line, not CARLA data.
   Only lanes whose `lane_type` is `Driving` are exported (CARLA also samples
   sidewalks and bike lanes); a waypoint without `lane_type` is kept.
-* Each lane of each lane section runs from its exact start to its exact end
-  in its driving direction, so it meets the lane it leads into, as upstream's
-  lanelets meet at their shared nodes.  The 2 m samples alone stop short of
-  the far end of each road and lane section (`generate_waypoints` samples a
-  road at s = 0, 2, 4, ... below its length): that is the end of a lane that
-  drives along `s` and the start of one that drives against it.  From
-  LibCarla 0.9.16 (`road/Map.cpp`, `client/Waypoint.cpp`):
-  - the start is the first waypoint of the lane's `get_topology()` pair,
-    which CARLA places at the start of every drivable lane of every lane
-    section in its driving direction, for lanes of either sign;
-  - a lane that leads into another road ends where its road ends: the last
-    waypoint of `next_until_lane_end`, which walks the lane's driving
-    direction to s = length or s = 0 by the lane's direction;
-  - any other lane ends at the second waypoint of its pair: the start of its
-    continuation in the next lane section, or, for a lane that leads nowhere,
-    its own end.  `next_until_lane_end` walks on to the end of the road there.
+* Each lane in each section runs from exact start to end in its driving
+  direction, meeting the next lane like upstream lanelets. The 2 m samples alone
+  stop short of the far end (`generate_waypoints` steps `s = 0, 2, 4, ...`).
+  That stops short at the end of `s`-aligned lanes and the start of
+  opposite-direction lanes. From LibCarla 0.9.16 (`road/Map.cpp`, `client/Waypoint.cpp`):
+  - the start is the first waypoint of the lane's `get_topology()` pair. CARLA
+    places it at the driving-direction start of every drivable lane section, for
+    either sign;
+  - a lane entering another road ends where its road ends: the last waypoint of
+    `next_until_lane_end`. That walks along the lane's driving direction to
+    `s = length` or `s = 0`;
+  - other lanes end at the second waypoint of the pair: the next lane section's
+    continuation start, or the lane's own end. For a dead-end lane,
+    `next_until_lane_end` walks to the end of the road.
   A lane section shorter than 2 m, which has no sample, is exported from its
   start and end.  A lane CARLA leaves out of `get_topology()` (it does so
   when it cannot place the end of a lane that leads nowhere) keeps its
@@ -368,19 +351,16 @@ Only testable on the bench (no aarch64 CARLA wheel, no GPU here):
   part of a junction.
 * The route is fixed for the run; the provider does not re-read the file.
   If the file changes under a running provider, the announced SHA-256 no longer
-  matches the content (the C++ library computes the SHA-256 of what it loaded,
-  so a mismatch is detectable, but nothing compares the two yet).
-* The corridor is drawn from one polyline per run of constant `road_id`, and
-  each run after the first starts at the previous run's last waypoint.  The
-  corridor therefore has no break where the road changes, as upstream's has
-  none: its lane sequence is lanelets that share their end points.  CARLA's
-  planner puts 2-4 m between the last waypoint of one road and the first of
-  the next, more than the 3.5 m corridor is wide.  A run of one waypoint still
-  makes a line, from the waypoint before it.  A lane change inside one road is
-  a single polyline.  The C2 counts of ICD A16 (`waypointsInWindow`,
-  `waypointsOnCorridor`) still count the waypoints of each run of two or more
-  waypoints once (`RouteData::centerlines`), the rule VC-DRIVING-007 recounts
-  with.
+  matches the content. The C++ library computes the loaded file's SHA-256, so
+  a mismatch is detectable, though nothing compares them yet.
+* The corridor draws one polyline per constant-`road_id` run, starting each run
+  after the first at the previous run's last waypoint. Thus the corridor has no
+  break at road transitions, matching upstream's shared-endpoint lanelets. CARLA's
+  planner leaves 2–4 m between road waypoints, exceeding the 3.5 m corridor
+  width. A run of one waypoint still makes a line, from the waypoint before it.
+  A lane change inside one road is a single polyline. ICD A16 C2 counts
+  (`waypointsInWindow`, `waypointsOnCorridor`) still count waypoints of runs
+  with ≥ 2 waypoints once (`RouteData::centerlines`), matching VC-DRIVING-007.
 
 ## Contract and model notes
 
@@ -390,8 +370,8 @@ Only testable on the bench (no aarch64 CARLA wheel, no GPU here):
   state it as "exactly 64 hex characters, not NUL-terminated", or widen to 65.
   Implemented as the former; the layout is byte-identical.
 * **ICD section 9 has no map artefact**: the rasterizer needs the exported map,
-  its identity and the map/route match rule, but the ICD fixes only the route
-  file.  Proposed addition to section 7/9: `<run_dir>/navigation/map.json`,
+  its identity, and the match rule. However, ICD fixes only the route file.
+  Proposed addition to section 7/9: `<run_dir>/navigation/map.json`,
   its SHA-256 in the run record, and "a route whose `map` differs from the
   map's `map_version` renders no corridor".
 * **ICD section 6 does not name the provider's log file**: using
@@ -405,10 +385,9 @@ Only testable on the bench (no aarch64 CARLA wheel, no GPU here):
   `ScenarioRouteProvider.routeOut`.
 * **Model says "a route the ego vehicle has left ... sets the input condition";
   the contract has no such signal.**  `kRouteStale`/`kRouteEmpty` cover age and
-  emptiness only.  Proposed: either add a cause (e.g. `kRouteDeparted`, meaning
-  no corridor pixel ahead of the ego) or record off-route detection as out of
-  scope for the bench.
-* **REQ-DRIVING-025 is stated in simulation time**, so the age must be judged
-  per step against `issueTime`, never at datagram arrival; a 500 ms cadence plus
-  a 1 s limit leaves 0.5 s of margin, and the step granularity bounds detection
-  to 100 ms.  The consumer, not the provider, owns that judgement.
+  emptiness only. Proposed: add a cause (such as `kRouteDeparted` when no
+  corridor pixel is ahead of ego) or declare off-route out of bench scope.
+* **REQ-DRIVING-025 is stated in simulation time**, so age must be judged per
+  step against `issueTime`, never at datagram arrival. A 500 ms cadence plus a
+  1 s limit leaves 0.5 s margin, and step granularity bounds detection to
+  100 ms. The consumer, not the provider, owns that judgement.

@@ -2,10 +2,10 @@
 
 Status: draft, not yet validated. Beyond the host's tests in `tests/`, the recorder has run on the S-CORE host. In p10-1
 try 4 (SID 20261119T160111Z, 2026-11-19, `eae0a6ef`) it reported running before `vision_pilot` and `actuation_adapter`
-started (C1), and the late subscriber got its record 3632 ms after the first publication (C7). In S1 (SID
-20261121T014447Z, 2026-11-21, `508649ba`) it wrote a candidate record in each of the 16 runs (the steering calibration,
-the 14 runs and the stop run). VC-DRIVING-044, which reads the record, is inconclusive in S1: every run dropped camera
-images.
+started (C1). The late subscriber got its record 3632 ms after the first publication (C7). In S1 (SID
+20261121T014447Z, 2026-11-21, `508649ba`) it wrote a candidate record in each of the 16 runs. Those were the
+steering calibration, the 14 runs, and the stop run. VC-DRIVING-044, which reads the record, is inconclusive in S1:
+every run dropped camera images.
 
 ## The problem
 
@@ -140,5 +140,5 @@ The suite is registered in `tools/run_bench_unit_tests.py`.
   starts the candidate only after it;
 - that LoLa delivers the record to a subscriber that subscribes after the first send (the open readiness item of
   phase 8);
-- the record's real content: the CUDA libraries the conf names, the bundle's binaries, and the hashing time of about
-  2 GB of libraries and networks within the recorder's 60 s ready timeout.
+- the record's real content: the CUDA libraries the conf names and the bundle's binaries. It also shows the hashing
+  time of about 2 GB of libraries and networks within the recorder's 60 s ready timeout.
