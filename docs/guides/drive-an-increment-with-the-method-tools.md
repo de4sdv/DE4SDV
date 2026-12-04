@@ -338,7 +338,9 @@ of an untyped parameter, not a model element (`subject_type_kind` is
     advisory): separates import visibility ("can refer to", `NamespaceImport` /
     `MembershipImport`) from explicit software assignment ("is assigned to",
     `SoftwareToNodeAssignment`). It reports untyped allocations and plain
-    dependencies as near misses.
+    dependencies as near misses. An untyped allocation from software to a
+    compute node also fails `architectureAllocationValid`;
+    `SoftwareToNodeAssignment` is the admitted form.
 
   Phase 8 increments without an E/E topology declare no System 1 `ComputeNode`
   or `SoftwareToNodeAssignment`. Because the `[0..*]` parameters have zero
