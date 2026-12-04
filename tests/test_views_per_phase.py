@@ -219,8 +219,8 @@ def test_the_workflow_and_the_naming_conventions_state_both_realizations():
     naming = (ROOT / "docs" / "naming" / "naming-conventions.md").read_text(encoding="utf-8")
     vocabulary = " ".join(naming.split("\n## 9. ", 1)[1].split("\n## 10. ", 1)[0].split())
     assert "| E/E realization | `*_physical_ee_realization.sysml` | `DE4SDV_*PhysicalEERealization` |" in vocabulary
-    assert ("Phase 8 has two kinds of realization package, the software realization (the physical/software "
-            "realization row) and the E/E realization; the increment workflow "
+    assert ("Phase 8 has two kinds of realization package: the software realization (the physical/software "
+            "realization row) and the E/E realization. The increment workflow "
             "(`methodologies/sysmod-sysmlv2/increment-workflow.md`, \"Workflow phases\") states what each "
             "holds.") in vocabulary
     acronyms = " ".join(naming.split("\n## 3. Abbreviation policy\n", 1)[1].split("\n### Project-local", 1)[0].split())

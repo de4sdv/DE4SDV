@@ -765,7 +765,7 @@ def test_the_identity_is_declared_once_and_its_subject_is_registered():
     naming_row = _row(NAMING, "`EE` |")
     for phrase in ("| E/E architecture |",
                    "The computers, ECUs, sensors and actuators of a vehicle, the networks that join them and the "
-                   "power distribution that supplies them;",
+                   "power distribution that supplies them.",
                    "Registration allocates identities, not product-line admission or production readiness."):
         assert phrase in naming_row, phrase
     assert check_naming.check_identifier_tokens_in_text(_raw(), display_path=MODEL.name, suffix=".sysml") == []
