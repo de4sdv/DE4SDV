@@ -142,9 +142,9 @@ Public CI does not run licensed Syside validation on untrusted pull requests.
 For pull requests that create or modify `.sysml` files, use one of two
 validation paths:
 
-1. **Local validation (with Syside access).** Validate changed `.sysml` files
-   with the **Syside Editor VS Code extension** or the repository wrapper
-   before opening or updating a PR:
+1. **Local validation (with Syside access).** Before opening or updating a PR,
+   validate changed `.sysml` files. Use the **Syside Editor VS Code extension**
+   or the repository wrapper:
 
 ```bash
 python -m pip install sysand==0.1.0
@@ -163,12 +163,12 @@ the parity probes). The fixtures are not production model files. The
 privileged PLE authority workflow validates them with the model roots.
 
 2. **Licensed validation in CI.** If local Syside validation is not available,
-   use the licensed CI validation. It runs automatically on pull requests that
-   change model files when they come from a branch of this repository and a
-   maintainer opened them. For any other pull request, request a maintainer-run
-   validation in the PR after initial review. Include the branch, tag, or commit
-   SHA to validate. If your model paths differ from the five default model
-   roots, list your paths as well. The five default model roots are:
+   use the licensed CI validation. When a maintainer opens a PR from a
+   repository branch, CI runs automatically if the PR changes model files. For
+   any other pull request, request a maintainer-run validation in the PR after
+   initial review. Include the branch, tag, or commit SHA to validate. If your
+   model paths differ from the five default model roots, list your paths as
+   well. The five default model roots are:
    - `textual-notation-of-model`
    - `model-based-product-line-engineering/product-models`
    - `model-based-product-line-engineering/scoping`
@@ -246,9 +246,8 @@ follows the same generic path:
 
 1. Check [GitHub Discussions](https://github.com/de4sdv/DE4SDV/discussions)
    and existing issues for prior discussion of the topic.
-2. Open an issue, using the **Question or contribution proposal** template or
-   the specialized template that fits, describing the change and the
-   motivation.
+2. Open an issue with the **Question or contribution proposal** template or
+   a matching specialized template. Describe the change and motivation.
 3. Discuss alternatives and trade-offs in the issue.
 4. After maintainer alignment, implement the agreed slice and open a pull
    request linked to the issue.

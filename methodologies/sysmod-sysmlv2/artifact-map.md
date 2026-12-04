@@ -37,7 +37,7 @@ Relevant existing artifacts:
 
 - `configuration-management/baseline-register.md`,
 - `continuous-homologation/evidence-register.md`,
-- `digital-continuity/traceability-matrix-template.md`,
+- `digital-continuity/README.md`, `digital-continuity/digital-thread/README.md`,
 - `model-based-product-line-engineering/`.
 
 ## Adoption and migration sequence
@@ -50,6 +50,6 @@ Relevant existing artifacts:
 6. Expand the adapter only when a DE4SDV artifact needs the concept and the
    upstream extension semantics have been reviewed.
 
-Do not introduce a second architecture root, equate SAF domain names with
-SYSMOD artifact names, or treat package availability as evidence that an
+Do not introduce a second architecture root or equate SAF domain names with
+SYSMOD artifact names. Do not treat package availability as evidence that an
 existing DE4SDV artifact has migrated.

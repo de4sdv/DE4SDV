@@ -77,8 +77,8 @@ also hover elements and connections for tooltips, jump to definitions, and
 inspect viewpoints and concerns. See the
 [model viewer guide](../guides/model-viewer.md) for all features.
 
-The same baseline is also deployed as a read-only SysML v2 API at
-<https://sysml-api.de4sdv.org>. To explore it beyond the browser, see
+The read-only SysML v2 API at <https://sysml-api.de4sdv.org> serves the same
+baseline. To explore it beyond the browser, see
 [query the public model via MCP](../guides/query-the-public-model-via-mcp.md).
 That guide also shows how an AI agent can ask semantic questions against the
 exact reviewed revision.
@@ -148,8 +148,8 @@ for the two validation paths.
 1. Read [`CONTRIBUTING`](../../CONTRIBUTING.md) — it explains contribution
    sizes (XS–L), lanes, the issue-first rule for larger work, and the PR
    workflow.
-2. Pick a small, focused improvement: a documentation fix, a terminology
-   addition, a trace link, or an issue marked as good for newcomers.
+2. Pick a small, focused improvement. Examples include a documentation fix,
+   terminology addition, trace link, or an issue marked as good for newcomers.
 3. Open an issue if the change is larger than a typo or small clarification.
 4. Submit a pull request and answer the review questions from the
    [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md#review-questions).

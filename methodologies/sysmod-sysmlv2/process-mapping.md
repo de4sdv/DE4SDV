@@ -43,9 +43,8 @@ Do this once, then revisit when the method itself evolves.
 3. **Deploy and train** — ensure contributors read the
    [increment workflow](increment-workflow.md) and tailoring docs.
    Keep onboarding lightweight.
-4. **Methodology feedback** — use DE4SDV increments to evaluate
-   whether the tailored method works, and feed lessons back into
-   System 3 ADRs and methodology docs.
+4. **Methodology feedback** — evaluate whether the tailored method works during
+   increments. Feed lessons back into System 3 ADRs and methodology docs.
 
 ## System 2 increment iteration (the main loop)
 
@@ -102,8 +101,8 @@ expected, not a failure.
 ### Cross-phase realization-readiness control
 
 A realization-readiness probe is a control around Phase 8, not a new phase.
-Use it when the selected software or physical realization depends on an
-enabling system such as a build host, toolchain, hypervisor, runtime,
+Use a probe when the selected software or physical realization depends on an
+enabling system. Examples include a build host, toolchain, hypervisor, runtime,
 simulator, or verification environment.
 
 Run the probe before source synchronization, large builds, deployment, or
@@ -118,8 +117,8 @@ runtime evidence collection. The probe should:
 7. record a disposition: proceed, re-scope, or defer.
 
 A probe can return to requirements, logical architecture, physical/software
-realization, or V&V planning. A passing host probe only establishes enabling
-system readiness for the stated scope; it does not prove target-runtime
+realization, or V&V planning. A passing host probe only establishes
+enabling-system readiness for the stated scope. It does not prove target-runtime
 interoperability, product acceptance, safety, certification, or production
 readiness.
 
@@ -142,8 +141,8 @@ Define system boundary, actors, interfaces, and operational scenarios.
 Expressed as a SysML v2 package with part definitions, connections, and
 flows in textual notation. Actor kinds become enumeration literals in a
 DE4SDV method package. A member product's context and story hold System 1
-roles only, and each use case binds its subject to the system of interest
-and its actors to context parts (rule 9 of the
+roles only. Each use case binds its subject to the system of interest and its
+actors to context parts (rule 9 of the
 [increment workflow](increment-workflow.md#method-rules-and-the-increment-workflow-model)).
 
 ### Phase 3 — Capability/feature semantics
@@ -186,19 +185,20 @@ annotation.
 Concrete software, hardware, deployment, and tool elements. Include
 adapter layer between application and middleware. Concrete part
 definitions carry vendor/size/interface properties as SysML v2
-attributes. For every logical or semantic information item that crosses into
-the concrete software boundary, create or update the recurring
-system-to-software signal mapping: qualified source item, software contract
-message/field, physical adapter endpoints and direction, unit/type/timing and
-quality semantics, transformation rule, realization status, and evidence or
-gap. A candidate or deferred mapping is acceptable for a draft increment when
-the exact service contract is not pinned; an unrecorded mapping is not. In
-SysML the mapping is an allocation typed `SystemToSoftwareSignalMappingCandidate`
-owning a `LogicalToSoftwareSignalMappingRecord`: the record's short name is the
-mapping ID, the allocation's ends, the typed ports and the connections give the
-source, the endpoints and the direction, and the record's members carry the
-rest (the shape and the advisory checks are rule 13 of the
-[increment workflow](increment-workflow.md)).
+attributes. For each logical or semantic information item crossing into the
+concrete software boundary, create or update a recurring system-to-software
+signal mapping. That mapping records the qualified source item, software
+contract message/field, and physical adapter endpoints and direction. It also
+records unit/type/timing and quality semantics, transformation rule, realization
+status, and evidence or gap. A candidate or deferred mapping is acceptable for a
+draft increment when the exact service contract is not pinned; an unrecorded
+mapping is not. In SysML, the mapping is an allocation typed
+`SystemToSoftwareSignalMappingCandidate` that owns a
+`LogicalToSoftwareSignalMappingRecord`. The record's short name is the mapping
+ID. The allocation's ends, typed ports, and connections give the source,
+endpoints, and direction. The record's members carry the remaining fields (see
+rule 13 of the [increment workflow](increment-workflow.md) for the shape and
+advisory checks).
 
 ### Phase 9 — Variability and configuration
 
@@ -239,10 +239,10 @@ continuation of this one.
 
 ## Views and variability per phase
 
-The views each phase publishes, with their viewpoint definitions and proven
-forms, are the [views-per-phase list](increment-workflow.md#views-per-phase)
-of the increment workflow: one view per SAF question the phase answers, one
-list for every increment. See [`saf-viewpoint-map.md`](saf-viewpoint-map.md)
+The [views-per-phase list](increment-workflow.md#views-per-phase) of the
+increment workflow defines the views each phase publishes, with their viewpoint
+definitions and proven forms. That single list applies to every increment, with
+one view per SAF question answered. See [`saf-viewpoint-map.md`](saf-viewpoint-map.md)
 for the viewpoint definitions and the domain mapping. The table below keeps
 what the phases decide about variability.
 
@@ -261,42 +261,39 @@ what the phases decide about variability.
 | 10 — V&V and evidence | Verification must cover configured variants |
 | 11 — Baseline | — |
 
-Variability is not confined to Phase 9. It is a cross-cutting concern that
-starts at Phase 3 (the feature candidates an increment adds), runs
-through requirements and architecture (variant-specific constraints and
-variation points), and is consolidated in Phase 9 where feature models,
-configurations, and product models are assembled. Phase 9 is where
-variability is explicitly configured — but the decisions that feed it
-are made throughout the earlier phases.
+Variability is not confined to Phase 9. It is a cross-cutting concern starting at
+Phase 3 with the feature candidates an increment adds. It runs through
+requirements and architecture via variant-specific constraints and variation
+points. Phase 9 consolidates it by assembling feature models, configurations,
+and product models. Phase 9 is where variability is explicitly configured — but
+the decisions that feed it are made throughout the earlier phases.
 
-Phase 3 and Phase 9 are sequential, not redundant. Phase 3 records the
-feature candidates an increment adds — the feature-model delta, decided
-before requirements and architecture; core elements are common by default
-and get no record. Phase 9 takes the variation points that accumulated
-through phases 6–8 (sensor suite options, middleware alternatives, platform
-stack choices) and assembles them into configured product models.
-Requirements are no variation points: a requirement varies with the features
-that bring its system of interest, and Phase 9 binds that system of interest,
-or a requirement that needs more, by one link in the feature-model document
-(rule 5 of the
+Phase 3 and Phase 9 are sequential, not redundant. Phase 3 records the feature
+candidates an increment adds as the feature-model delta, decided before
+requirements and architecture. Core elements are common by default and get no
+record. Phase 9 takes the variation points accumulated through phases 6–8
+(sensor suite options, middleware alternatives, platform stack choices). It
+assembles them into configured product models. Requirements are not variation
+points; a requirement varies with the features that bring its system of
+interest. Phase 9 binds that system of interest (or a requirement needing more)
+with one feature-model link (rule 5 of the
 [increment workflow](increment-workflow.md#method-rules-and-the-increment-workflow-model)).
 A feature candidate from Phase 3 becomes a variation point in Phase 9 once
 member-product variability is shown; core elements are shared assets.
 
-Each phase consumes the views published by earlier phases. For
-example, phase 5 (requirements) consumes the operational context views
-from phase 2 and the stakeholder needs from phase 4 to produce
-verifiable requirements with trace links back to both. Phase 10 (V&V)
-consumes requirements from phase 5 and architecture from phases 6–8 to
-produce verification cases and evidence records.
+Each phase consumes the views published by earlier phases. For example, phase 5
+(requirements) consumes phase 2 operational context views and phase 4
+stakeholder needs. It produces verifiable requirements with trace links back
+to both. Phase 10 (V&V) consumes requirements from phase 5 and architecture from
+phases 6–8 to produce verification cases and evidence records.
 
 ## Phase-to-artifact map
 
 Each phase produces concrete model slices. The table below names the actual
 files per pilot, so a phase explanation can be opened side by side with its
 artifact. The AEBS and middleware packages follow the same naming pattern
-(`<prefix>_<phase>.sysml`); the middleware package also carries a generated
-view index (`VIEWS.md`) that maps every declared view to its source file,
+(`<prefix>_<phase>.sysml`). The middleware package also carries a generated
+view index (`VIEWS.md`) mapping each declared view to its source file,
 viewpoint, concern, and rendered diagram. To read the element kinds used in
 these files — parts, ports, requirements, verification cases, evidence,
 views — see the
@@ -317,8 +314,8 @@ views — see the
 | 10 — V&V and evidence | `aebs_nominal_evidence.sysml`, `aebs_bicycle_verification.sysml`, `aebs_degraded_input_verification.sysml`, `aebs_non_activation_verification.sysml`, `aebs_partial_intervention_verification.sysml`, `aebs_pedestrian_verification.sysml`, `aebs_regulatory_criterion_verification.sysml` | `middleware_verification_evidence.sysml` (2 views) | `middleware-v-and-v-evidence.yaml`; implementation evidence under `implementation/` |
 | 11 — Baseline | baseline entries and gap docs; generated view index and viewer build | baseline entries and gap docs; `VIEWS.md` (generated) | `configuration-management/baseline-register.md`, increment YAML baselines, PR description with gate evidence |
 
-The AEBS pilot is the richer model (about 50 declared views across phases);
-the middleware pilot demonstrates the full 0–11 chain with a generated view
+The AEBS pilot is the richer model, with about 50 declared views across phases.
+The middleware pilot demonstrates the full 0–11 chain with a generated view
 index. Both stay reviewable as small, per-phase slices.
 
 ## Required trace chain

@@ -73,7 +73,7 @@ This document uses regulatory source knowledge only as private grounding. It doe
 
 `CAP-AEBS-FCRM` — **Forward collision risk mitigation**
 
-The SDV product line should provide a common AEBS capability that reduces the risk or severity of a forward rear-end in-lane collision with a vehicle target across applicable member products under selected operating conditions by detecting imminent collision risk, warning the driver when required, and commanding emergency braking when activation conditions are met.
+The SDV product line should provide a common AEBS capability across applicable member products under selected operating conditions. That common capability reduces the risk or severity of a forward rear-end in-lane collision with a vehicle target. It detects imminent collision risk, warns the driver when required, and commands emergency braking when activation conditions are met.
 
 This is an operational capability statement, not a final requirement.
 
@@ -119,7 +119,7 @@ Imminent forward collision risk emerges between the subject vehicle and the vehi
 
 | ID | Stakeholder | Need |
 |---|---|---|
-| `N-AEBS-OP-001` | Validation stakeholder | Road users and vehicle occupants need the SDV product line to provide a common AEBS capability that reduces forward rear-end in-lane collision risk with a vehicle target across applicable member products under defined operating conditions. |
+| `N-AEBS-OP-001` | Validation stakeholder | Road users and vehicle occupants need the SDV product line to provide a common AEBS capability across applicable member products under defined operating conditions. This common capability reduces forward rear-end in-lane collision risk with a vehicle target. |
 | `N-AEBS-OP-002` | Systems engineer | Systems engineers need the AEBS operational boundary, actors, assumptions, and out-of-scope cases to be explicit before requirements are derived. |
 | `N-AEBS-OP-003` | Product-line engineer | Product-line engineers need the AEBS operational capability to stay separate from feature/common-capability classification until member-product applicability is known. |
 | `N-AEBS-OP-004` | Compliance engineer | Compliance engineers need regulatory source assumptions and operational-scope gaps to be visible without implying UNECE R152 compliance. |
