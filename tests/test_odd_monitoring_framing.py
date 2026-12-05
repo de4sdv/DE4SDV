@@ -446,6 +446,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
         "DE4SDV_ODDMonitoringCapabilityClassification",
         "DE4SDV_ODDMonitoringNeedsRequirements",
         "DE4SDV_ODDMonitoringFunctionalArchitecture",
+        "DE4SDV_ODDMonitoringLogicalArchitecture",
     ], "charter names only packages with content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
@@ -690,10 +691,11 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
     assert (
-        "**Status: Phases 0 to 6 (framing, concerns, operational context, capability "
-        "classification, needs, requirements and functional architecture), proposal.**"
+        "**Status: Phases 0 to 7 (framing, concerns, operational context, capability "
+        "classification, needs, requirements, functional architecture and logical architecture), proposal.**"
     ) in flat
-    assert "The next model obligation is **Phase 7**" in flat
+    assert "The next model obligation is **Phase 8**" in flat
+    assert "The next model obligation is **Phase 7**" not in flat
     assert "The next model obligation is **Phase 6**" not in flat
     assert "The next model obligation is **Phase 5**" not in flat
     assert "The next model obligation is **Phase 4**" not in flat
@@ -702,7 +704,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 7 onward and any readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 8 onward and any readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"occurrence <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
@@ -734,6 +736,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
         < guide.index("## Stakeholder needs (Phase 4)") \
         < guide.index("## Requirements (Phase 5)") \
         < guide.index("## Functional architecture (Phase 6)") \
+        < guide.index("## Logical architecture (Phase 7)") \
         < guide.index("## What the framing already records as open")
     concerns_section = guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0]
     concern_bullets = re.findall(r"(?ms)^- \*\*([^*]+):\*\*\s+`(\w+)`\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", concerns_section)

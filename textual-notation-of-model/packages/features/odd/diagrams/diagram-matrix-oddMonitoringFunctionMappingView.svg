@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1208" height="404" viewBox="0 0 1208 404" role="img" aria-labelledby="title description">
+  <title id="title">ODD monitor function-to-logical-element mapping</title>
+  <desc id="description">Maps the seven functions of the runtime ODD monitor to the five logical elements that carry them.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1208" height="84" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">ODD monitor function-to-logical-element mapping</text>
+  <text x="12" y="62" font-family="Inter, Arial, sans-serif" font-size="13" fill="#d9e2f2">Rows ↓: system functions (action usages)   |   Columns →: logical elements (part usages)</text>
+  <rect x="0" y="84" width="288" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0"></tspan>
+  </text>
+  <rect x="288" y="84" width="176" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0">oddRulesetAuthority</tspan>
+  </text>
+  <rect x="464" y="84" width="216" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0">oddObservationSupervisor</tspan>
+  </text>
+  <rect x="680" y="84" width="200" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0">oddComplianceEvaluator</tspan>
+  </text>
+  <rect x="880" y="84" width="160" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0">oddEngagementGate</tspan>
+  </text>
+  <rect x="1040" y="84" width="168" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0">oddStatusPublisher</tspan>
+  </text>
+  <rect x="0" y="124" width="288" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddLoadProjectedODDRuleset</tspan>
+  </text>
+  <rect x="288" y="124" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="291" y="127" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="376.0" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="376.0" dy="0">↗</tspan>
+  </text>
+  <rect x="464" y="124" width="216" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="124" width="200" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="124" width="160" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0"></tspan>
+  </text>
+  <rect x="1040" y="124" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="164" width="288" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddRecordMonitorRunIdentity</tspan>
+  </text>
+  <rect x="288" y="164" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="291" y="167" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="376.0" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="376.0" dy="0">↗</tspan>
+  </text>
+  <rect x="464" y="164" width="216" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="164" width="200" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="164" width="160" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0"></tspan>
+  </text>
+  <rect x="1040" y="164" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="204" width="288" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddSuperviseCODObservations</tspan>
+  </text>
+  <rect x="288" y="204" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0"></tspan>
+  </text>
+  <rect x="464" y="204" width="216" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="467" y="207" width="210" height="34" rx="5" fill="#dff4e5"/>
+  <text x="572.0" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="572.0" dy="0">↗</tspan>
+  </text>
+  <rect x="680" y="204" width="200" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="204" width="160" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0"></tspan>
+  </text>
+  <rect x="1040" y="204" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="244" width="288" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddEvaluateCODCompliance</tspan>
+  </text>
+  <rect x="288" y="244" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0"></tspan>
+  </text>
+  <rect x="464" y="244" width="216" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="244" width="200" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="683" y="247" width="194" height="34" rx="5" fill="#dff4e5"/>
+  <text x="780.0" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="780.0" dy="0">↗</tspan>
+  </text>
+  <rect x="880" y="244" width="160" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0"></tspan>
+  </text>
+  <rect x="1040" y="244" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="284" width="288" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddTriggerControlledDisengagement</tspan>
+  </text>
+  <rect x="288" y="284" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0"></tspan>
+  </text>
+  <rect x="464" y="284" width="216" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="284" width="200" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="284" width="160" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="883" y="287" width="154" height="34" rx="5" fill="#dff4e5"/>
+  <text x="960.0" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="960.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1040" y="284" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="324" width="288" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddGateHighwayEngagement</tspan>
+  </text>
+  <rect x="288" y="324" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0"></tspan>
+  </text>
+  <rect x="464" y="324" width="216" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="324" width="200" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="324" width="160" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="883" y="327" width="154" height="34" rx="5" fill="#dff4e5"/>
+  <text x="960.0" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="960.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1040" y="324" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1052" y="348" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1052" dy="0"></tspan>
+  </text>
+  <rect x="0" y="364" width="288" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddPublishMonitorStatus</tspan>
+  </text>
+  <rect x="288" y="364" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="300" dy="0"></tspan>
+  </text>
+  <rect x="464" y="364" width="216" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="476" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="476" dy="0"></tspan>
+  </text>
+  <rect x="680" y="364" width="200" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="692" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="692" dy="0"></tspan>
+  </text>
+  <rect x="880" y="364" width="160" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="892" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="892" dy="0"></tspan>
+  </text>
+  <rect x="1040" y="364" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1043" y="367" width="162" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1124.0" y="388" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1124.0" dy="0">↗</tspan>
+  </text>
+</svg>
