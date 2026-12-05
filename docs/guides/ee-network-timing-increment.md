@@ -819,9 +819,10 @@ realization inside `EE-CONFIG-002`.
 - **Assurance claims and open environment:** Five claims and five arguments
   cover the topology, shaping, clock-sync, command-protection and verdict
   concerns. Nine counter-claims bind to framing non-claims and open gaps.
-  Host readiness probing and System 2 testbed selection stay open in
-  `gapEETimingVerificationEnvironmentOpen`. Need validation stays planned in
-  Phase 4 (`SC-EE-013` to `SC-EE-016`).
+  The host readiness probe of 2026-12-05 confirmed kernel feasibility only
+  and establishes no verdict. System 2 bench realization, runnable software
+  and campaign execution stay open (`gapEETimingVerificationEnvironmentOpen`).
+  Need validation stays planned in Phase 4 (`SC-EE-013` to `SC-EE-016`).
 
 One tree view (`eeNetworkTimingAssuranceView`, framing
 `eeTimingVerdictConcern`) publishes the planned assurance structure before
@@ -912,8 +913,8 @@ The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 10
 assurance structure are proposed in
 `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every requirement at
 `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**,
-System 2 bench realization and retained evidence after the owner-authorized
-host readiness probe.
+System 2 timed bench realization, runnable bench implementation and retained
+evidence.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's

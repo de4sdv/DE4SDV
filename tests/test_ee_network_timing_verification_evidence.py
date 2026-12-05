@@ -261,7 +261,7 @@ ARGUMENT_CASE_CITATIONS = {
 COUNTER_CLAIMS = [
     ("eeTimedCounterClaimUnpairedOrArrivingRunIsNoVerdict", "eeNetworkTimingQuestion"),
     ("eeTimedCounterClaimSoftwareTestbedOnly", "asmEETimingSoftwareTestbedBounds"),
-    ("eeTimedCounterClaimHostJitterAndUnprobedComparison", "gapEETimingHostJitterAndPreemptRt"),
+    ("eeTimedCounterClaimHostJitterWithoutPreemptRt", "gapEETimingHostJitterAndPreemptRt"),
     ("eeTimedCounterClaimNoHardwareCalibration", "eeTimingHardwareCalibrationOutOfScope"),
     ("eeTimedCounterClaimNoSafetyFFIOrCompliance", "eeTimingSafetyFFIOutOfScope"),
     ("eeTimedCounterClaimNoClosedLoopDriving", "eeTimingClosedLoopOutOfScope"),
@@ -277,8 +277,8 @@ GUIDE_STATUS = (
     "planned verification cases), proposal.**"
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10 (slice 10b)**, System 2 bench realization and "
-    "retained evidence after the owner-authorized host readiness probe."
+    "The next model obligation is **Phase 10 (slice 10b)**, System 2 timed bench realization, "
+    "runnable bench implementation and retained evidence."
 )
 
 
@@ -582,7 +582,7 @@ def test_naming_lexical_hygiene_and_unique_top_level_names() -> None:
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_the_guide_has_a_phase_10a_section_and_names_readiness_probe_and_10b_next() -> None:
+def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
     guide = _raw(GUIDE)
     frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
     assert (

@@ -162,8 +162,8 @@ GUIDE_STATUS = (
     "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.**"
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10 (slice 10b)**, System 2 bench realization and "
-    "retained evidence after the owner-authorized host readiness probe."
+    "The next model obligation is **Phase 10 (slice 10b)**, System 2 timed bench realization, "
+    "runnable bench implementation and retained evidence."
 )
 
 

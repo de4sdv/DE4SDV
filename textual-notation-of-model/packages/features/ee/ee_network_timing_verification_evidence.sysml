@@ -22,9 +22,10 @@
  * requirement keeps verification status VVStatus::NotStarted. Each case doc
  * names the exact scenarios, routes and conditions it reads. The System 2
  * test environment is the framing's eeNetworkTimingVerificationEnvironment.
- * Host readiness probing, queuing separability above host jitter and testbed
- * orchestration stay open in gapEETimingVerificationEnvironmentOpen. They
- * wait until the owner authorizes the readiness probe and selects the testbed.
+ * The host readiness probe of 2026-12-05 confirmed kernel feasibility on
+ * the Linux testbed and gives no verification verdict. System 2 bench
+ * realization, runnable software, concrete configurations and campaign
+ * execution stay open in gapEETimingVerificationEnvironmentOpen.
  * Validation of the four stakeholder needs stays planned in phase 4
  * (SC-EE-013 to SC-EE-016); this slice adds no validation case.
  *
@@ -242,23 +243,23 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
 
   item gapEETimingVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Open: the System 2 software testbed for INC-EE-002 is neither probed
-     * nor selected. It continues framing gaps
+     * Open: the System 2 software testbed for INC-EE-002 is neither realized
+     * nor executed. It continues framing gaps
      * gapEETimingTestbedOrchestrationOpen and
      * gapEETimingHostJitterAndPreemptRt, assumptions
      * asmEETimingSoftwareTestbedBounds and
      * asmEETimingControlledLoadComparison, and phase 8 gaps
      * gapEETimedConfigurationNamedByRole, gapEETimedSwRuntimeNotSelected and
-     * gapEETimedSwImplementationOpen. Before any campaign run, an
-     * owner-authorized host readiness probe must check four points. First, it
-     * checks kernel support for IEEE 802.1Q VLAN PCP strict-priority shaping,
-     * competing load generation and kernel packet timestamping. Second, it
-     * checks whether paired shaped versus unshaped queuing effects stay
-     * separable above host scheduling noise without PREEMPT_RT. Third, it
-     * checks software IEEE 802.1AS and CanTSyn synchronization with +150 ms
-     * and -150 ms clock-offset injection across compute nodes. Fourth, it
-     * selects System 2 orchestration and concrete configuration files. No
-     * case has started and no evidence exists; slice 10b follows the probe.
+     * gapEETimedSwImplementationOpen. The host readiness probe of 2026-12-05
+     * confirmed kernel feasibility on the non-PREEMPT_RT Linux testbed,
+     * establishing no Phase 10 verdict. Before any campaign verdict, slice
+     * 10b must close four steps. First, model the System 2 virtual E/E timed
+     * bench realization and orchestration path. Second, build the runnable
+     * node software, shaping, competing load, software clock servos, fault
+     * injectors and evaluators. Third, supply the concrete phase 8
+     * configuration files and independent checkout digests. Fourth, execute
+     * the full paired run set on EE-CONFIG-002 under owner authorization. No
+     * case has started and no retained evidence exists in slice 10a.
      */
   }
 
@@ -857,8 +858,8 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
   part eeTimedVehicleNetworkVerificationSystem {
     doc /*
      * System 2 verification performer for INC-EE-002, corresponding to
-     * eeNetworkTimingVerificationEnvironment. Testbed orchestration and host
-     * readiness stay open in gapEETimingVerificationEnvironmentOpen.
+     * eeNetworkTimingVerificationEnvironment. System 2 bench realization and
+     * campaign execution stay open in gapEETimingVerificationEnvironmentOpen.
      */
     perform eeTimedTopologyExtendsZonalRoutesVerification;
     perform eeTimedTakeCommandsOnlyFromSCOREPathVerification;
@@ -1056,11 +1057,12 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     ref part :>> claimSubject : EETimedVehicleNetworkVerificationBench;
   }
 
-  item eeTimedCounterClaimHostJitterAndUnprobedComparison : EENetworkTimingCounterClaim {
+  item eeTimedCounterClaimHostJitterWithoutPreemptRt : EENetworkTimingCounterClaim {
     doc /*
      * Cloud VM kernels without PREEMPT_RT add host scheduling jitter that can
-     * obscure sub-millisecond shaping effects. Separability of queuing
-     * effects from host noise waits for the owner-authorized readiness probe
+     * obscure sub-millisecond shaping effects. The host readiness probe of
+     * 2026-12-05 checked kernel feasibility only; paired campaign telemetry
+     * must confirm host-noise bounds in slice 10b
      * (gapEETimingHostJitterAndPreemptRt).
      */
     ref part :>> claimSubject : EETimedVehicleNetworkVerificationBench;
@@ -1113,7 +1115,7 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
   item eeTimedCounterClaimEnvironmentOpenNoVerdict : EENetworkTimingCounterClaim {
     doc /*
      * No verification case has started and no retained evidence record exists
-     * in slice 10a. Host readiness probing, testbed selection and campaign
+     * in slice 10a. System 2 bench realization, runnable software and campaign
      * execution remain open in gapEETimingVerificationEnvironmentOpen.
      */
     ref part :>> claimSubject : EETimedVehicleNetworkVerificationBench;
@@ -1170,8 +1172,8 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     from eeTimedCounterClaimUnpairedOrArrivingRunIsNoVerdict to eeNetworkTimingQuestion;
   dependency eeTimedCounterClaimSoftwareTestbedOnlyBoundTo
     from eeTimedCounterClaimSoftwareTestbedOnly to asmEETimingSoftwareTestbedBounds;
-  dependency eeTimedCounterClaimHostJitterAndUnprobedComparisonBoundTo
-    from eeTimedCounterClaimHostJitterAndUnprobedComparison to gapEETimingHostJitterAndPreemptRt;
+  dependency eeTimedCounterClaimHostJitterWithoutPreemptRtBoundTo
+    from eeTimedCounterClaimHostJitterWithoutPreemptRt to gapEETimingHostJitterAndPreemptRt;
   dependency eeTimedCounterClaimNoHardwareCalibrationBoundTo
     from eeTimedCounterClaimNoHardwareCalibration to eeTimingHardwareCalibrationOutOfScope;
   dependency eeTimedCounterClaimNoSafetyFFIOrComplianceBoundTo
@@ -1211,7 +1213,7 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     expose eeTimingVerdictArgument;
     expose eeTimedCounterClaimUnpairedOrArrivingRunIsNoVerdict;
     expose eeTimedCounterClaimSoftwareTestbedOnly;
-    expose eeTimedCounterClaimHostJitterAndUnprobedComparison;
+    expose eeTimedCounterClaimHostJitterWithoutPreemptRt;
     expose eeTimedCounterClaimNoHardwareCalibration;
     expose eeTimedCounterClaimNoSafetyFFIOrCompliance;
     expose eeTimedCounterClaimNoClosedLoopDriving;
@@ -1255,7 +1257,7 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     expose eeTimingVerdictArgumentCitesCases;
     expose eeTimedCounterClaimUnpairedOrArrivingRunIsNoVerdictBoundTo;
     expose eeTimedCounterClaimSoftwareTestbedOnlyBoundTo;
-    expose eeTimedCounterClaimHostJitterAndUnprobedComparisonBoundTo;
+    expose eeTimedCounterClaimHostJitterWithoutPreemptRtBoundTo;
     expose eeTimedCounterClaimNoHardwareCalibrationBoundTo;
     expose eeTimedCounterClaimNoSafetyFFIOrComplianceBoundTo;
     expose eeTimedCounterClaimNoClosedLoopDrivingBoundTo;

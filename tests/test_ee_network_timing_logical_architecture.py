@@ -628,7 +628,7 @@ GUIDE_NEXT_NEW = (
     "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
     "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
     "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
-    "System 2 bench realization and retained evidence after the owner-authorized host readiness probe."
+    "System 2 timed bench realization, runnable bench implementation and retained evidence."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 7**"
 GUIDE_OPENING = (
