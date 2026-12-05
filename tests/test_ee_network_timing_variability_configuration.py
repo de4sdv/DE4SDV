@@ -159,11 +159,12 @@ VIEWS = [
 GUIDE_HEADING = "## Variability and configuration (Phase 9)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml"
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization, software realization and "
-    "variability configuration), proposal.**"
+    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.**"
 )
-GUIDE_NEXT = "The next model obligation is **Phase 10**, verification, validation and evidence."
+GUIDE_NEXT = (
+    "The next model obligation is **Phase 10 (slice 10b)**, System 2 bench realization and "
+    "retained evidence after the owner-authorized host readiness probe."
+)
 
 
 def _raw(path: Path = SLICE) -> str:
@@ -203,7 +204,7 @@ def test_the_charter_names_phase_9_after_the_software_realization() -> None:
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
     assert names.index(PACKAGE) == names.index(SW_PACKAGE) + 1
-    assert names[-1] == PACKAGE
+    assert names[names.index(PACKAGE) + 1:] == ["DE4SDV_EENetworkTimingVerificationEvidence"]
     assert names.count(PACKAGE) == 1
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
