@@ -988,10 +988,10 @@ COLUMNS = (
 
 GUIDE_HEADING = "## Requirements (Phase 5)"
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 7 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture and logical architecture), proposal.** No physical realization, "
-    "implementation, testbed run, hardware timing claim, safety claim, compliance claim or "
-    "product-line admission exists in this slice."
+    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture and E/E realization), proposal.** No software "
+    "realization, implementation, Phase 10 verification run, hardware timing claim, safety claim, "
+    "compliance claim or product-line admission exists in this slice."
 )
 GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
@@ -1003,10 +1003,11 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_NEW = (
-    "Phase 7 is proposed in this slice. Phase 8 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 8**, E/E and software "
-    "realization, which allocates each logical element to a physical element; its first gate is "
-    "`logicalElementAllocatedToPhysicalElement`."
+    "Phase 8 E/E realization is proposed in this slice. The remaining Phase 8 package is "
+    "`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`, which places node software, execution layers, "
+    "local hardware abstraction boundaries and `SoftwareToNodeAssignment` allocations. The next model "
+    "obligation is **Phase 9**, variability and configuration, after the Phase 8 software realization "
+    "lands. This E/E slice clears the `logicalElementAllocatedToPhysicalElement` gate."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
@@ -1465,15 +1466,26 @@ def test_phase_5_declares_no_feature_model_links_and_isolates_score_reference() 
     assert "#FeatureBinding" not in raw
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
 
-    # Cross-model sweep: zero dependencies or #FeatureBinding links touching any Phase 5 requirement OR the subject.
+    # Cross-model sweep: zero feature-model dependencies or #FeatureBinding links touching any Phase 5 requirement
+    # OR the subject before Phase 9. Phase 8 E/E carries only the two structural constraints (REQ-EE-011, REQ-EE-013)
+    # by architectural dependency from EETimedVehicleNetworkPhysicalSystem.
     req_tokens = set(REQUIREMENTS) | {short for short, _need, _kind, _method in REQUIREMENTS.values()}
     subject_tokens = {SUBJECT_NAME, SUBJECT_DEF}
+    phase8_ee_file = MODEL.parent / "ee_network_timing_physical_ee_realization.sysml"
+    allowed_phase8_tokens = {
+        "reqTimedTopologyExtendsZonalRoutes",
+        "reqIsolateActiveRouteAndBackgroundPath",
+    }
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
             other_code = strip_comments(path.read_text(encoding="utf-8"))
             for dep in re.findall(r"\bdependency\b[^;{]*", other_code):
                 for token in req_tokens | subject_tokens:
-                    assert not re.search(rf"(?<!\w){re.escape(token)}(?!\w)", dep), (path.name, dep)
+                    if re.search(rf"(?<!\w){re.escape(token)}(?!\w)", dep):
+                        assert path == phase8_ee_file and token in allowed_phase8_tokens and re.fullmatch(
+                            rf"dependency\s+\w+\s+from\s+EETimedVehicleNetworkPhysicalSystem\s+to\s+{re.escape(token)}",
+                            " ".join(dep.split()),
+                        ), (path.name, dep)
             if "#FeatureBinding" in other_code:
                 for token in req_tokens | subject_tokens:
                     assert not re.search(rf"(?<!\w){re.escape(token)}(?!\w)", other_code), \
