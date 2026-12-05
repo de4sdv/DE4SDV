@@ -651,6 +651,10 @@ def _successor_provisions(contract: Mapping[str, Any]) -> list[Provision]:
     for name, pin in contract["classes"].items():
         result.append(Provision(name, "class", "successor-contract",
                                 mapping=_file_mapping(pin, name)))
+    for _endpoint, pin in (contract.get("anchors") or {}).items():
+        declared, _kind = declaration_identity(pin["declaration"])
+        result.append(Provision(declared, "class", "successor-contract",
+                                mapping=_file_mapping(pin, declared)))
     for name, rows in contract["relations"].items():
         first = rows[0]
         mapping = RelationshipMapping(name, "successor", first["strength"], {},
@@ -942,8 +946,17 @@ def model_class_pins(provisions: list[Any]) -> dict[str, dict[str, str]]:
 #: parses SysML text (ADR 0011).
 TRACE_CONTRACT_PATH = "de4sdv/semantic/contract-data/trace-vocabulary-contract.json"
 TRACE_CONTRACT_SCHEMA = "de4sdv.trace-vocabulary-contract/v1"
+#: Structural endpoint classes grounded by root-only layer anchor metadata rather than marker supertypes.
+STRUCTURAL_ENDPOINT_ANCHORS: Mapping[str, str] = MappingProxyType({
+    "LogicalElement": "LogicalArchitecture",
+    "PhysicalElement": "PhysicalRealization",
+})
+#: Structural endpoint classes grounded directly by native SysML v2 usage metaclass (no kernel marker pin).
+STRUCTURAL_USAGE_ENDPOINTS: Mapping[str, str] = MappingProxyType({
+    "Function": "ActionUsage",
+})
 #: The meaning of the contract; its ``id`` digests exactly these fields.
-TRACE_CONTRACT_FIELDS = ("schema", "supersedes", "classes", "carriers", "relations", "retired")
+TRACE_CONTRACT_FIELDS = ("schema", "supersedes", "classes", "anchors", "carriers", "relations", "retired")
 #: Every file the runtime reads to build the trace-vocabulary contract: the
 #: generated contract, and the projection, profile and frozen-record files
 #: whose class pins it is checked against.
@@ -1006,6 +1019,8 @@ def _trace_contract(value: Any) -> dict[str, Any]:
         raise ModelAuthorityRefused(f"{label}: supersedes must be a string")
     classes = {_token(name, f"{label} class"): _trace_pin(pin, f"{label} class {name}")
                for name, pin in _object(contract["classes"], f"{label} classes").items()}
+    anchors = {_token(name, f"{label} anchor"): _trace_pin(pin, f"{label} anchor {name}", kind="metadata")
+               for name, pin in _object(contract["anchors"], f"{label} anchors").items()}
     carriers = {_token(name, f"{label} carrier"): _trace_pin(pin, f"{label} carrier {name}",
                                                             kind="connection")
                 for name, pin in _object(contract["carriers"], f"{label} carriers").items()}
@@ -1022,7 +1037,16 @@ def _trace_contract(value: Any) -> dict[str, Any]:
             if row["predicate"] != name or row["mechanism"] not in _TRACE_MECHANISMS:
                 raise ModelAuthorityRefused(f"{label}: relation {name} row names another predicate "
                                             "or an unsupported mechanism")
-            if row["sourceClass"] not in classes or row["targetClass"] not in classes:
+            for class_key, usage_key in (("sourceClass", "sourceUsage"), ("targetClass", "targetUsage")):
+                endpoint_cls = row[class_key]
+                if endpoint_cls in classes:
+                    continue
+                if row["mechanism"] == "native-allocation" and endpoint_cls in anchors:
+                    continue
+                if (row["mechanism"] == "native-allocation"
+                        and endpoint_cls in STRUCTURAL_USAGE_ENDPOINTS
+                        and row[usage_key] == STRUCTURAL_USAGE_ENDPOINTS[endpoint_cls]):
+                    continue
                 raise ModelAuthorityRefused(f"{label}: relation {name} has an endpoint class without a pin")
             if any(row[key] != rows[0][key] for key in ("mechanism", "strength", "inverse")):
                 raise ModelAuthorityRefused(f"{label}: conflicting rows for relation {name}")
@@ -1041,8 +1065,12 @@ def _trace_contract(value: Any) -> dict[str, Any]:
         raise ModelAuthorityRefused(f"{label}: carrier pins without a relation: {sorted(set(carriers) - set(relations))}")
     endpoint_classes = {row[key] for rows in relations.values() for row in rows
                         for key in ("sourceClass", "targetClass")}
-    if set(classes) != endpoint_classes:
+    expected_anchors = endpoint_classes & set(STRUCTURAL_ENDPOINT_ANCHORS)
+    expected_classes = endpoint_classes - set(STRUCTURAL_ENDPOINT_ANCHORS) - set(STRUCTURAL_USAGE_ENDPOINTS)
+    if set(classes) != expected_classes:
         raise ModelAuthorityRefused(f"{label}: class pins must be exactly the endpoint classes")
+    if set(anchors) != expected_anchors:
+        raise ModelAuthorityRefused(f"{label}: anchor pins must be exactly the structural endpoint classes")
     retired = {}
     for name, reason in _object(contract["retired"], f"{label} retired").items():
         if not isinstance(reason, str) or not reason.strip():
@@ -1080,10 +1108,14 @@ def load_trace_contract(root: Path = ROOT, *, provisions: list[Any] | None = Non
         _records, provisions = load_model_layers(root)
     pins = model_class_pins(provisions)
     stale = sorted(name for name, pin in contract["classes"].items() if pins.get(name) != pin)
-    if stale:
+    stale_anchors = sorted(
+        name for name, pin in contract["anchors"].items()
+        if pins.get(STRUCTURAL_ENDPOINT_ANCHORS.get(name, "")) != pin
+    )
+    if stale or stale_anchors:
         raise ModelAuthorityRefused(
             "trace-vocabulary contract class pins differ from the projection layers: "
-            + ", ".join(stale) + "; regenerate it with scripts/generate_trace_vocabulary_contract.py")
+            + ", ".join(stale + stale_anchors) + "; regenerate it with scripts/generate_trace_vocabulary_contract.py")
     return contract
 
 

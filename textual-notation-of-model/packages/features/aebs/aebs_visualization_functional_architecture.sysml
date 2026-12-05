@@ -13,11 +13,9 @@
  */
 
 package DE4SDV_AEBSVisualizationFunctionalArchitecture {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationNeedsRequirements::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -90,52 +88,52 @@ package DE4SDV_AEBSVisualizationFunctionalArchitecture {
    * Functional actions
    * ────────────────────────────────────────── */
 
-  action def ObserveAEBSSources :> AllocatableFunction {
+  action def ObserveAEBSSources {
     doc /* Subscribe read-only to native AEB metrics/intervention and DE4SDV AEBS state. */
     out observedFrame : AEBSVisualizationFrame;
   }
 
-  action def AssembleVisualizationFrame :> AllocatableFunction {
+  action def AssembleVisualizationFrame {
     doc /* Correlate source observations into one versioned frame with per-field provenance. */
     in observedFrame : AEBSVisualizationFrame;
     out assembledFrame : AEBSVisualizationFrame;
   }
 
-  action def ValidateFrame :> AllocatableFunction {
+  action def ValidateFrame {
     doc /* Enforce schema, range, finiteness, timestamp, and monotonic sequence. */
     in assembledFrame : AEBSVisualizationFrame;
     out validFrame : AEBSVisualizationFrame;
     out rejected : ScalarValues::Boolean;
   }
 
-  action def SuperviseHealth :> AllocatableFunction {
+  action def SuperviseHealth {
     doc /* Own freshness/availability/invalid/restored disposition. */
     in validFrame : AEBSVisualizationFrame;
     in frameRejected : ScalarValues::Boolean;
     out health : VisualizationHealthKind;
   }
 
-  action def TransportFrame :> AllocatableFunction {
+  action def TransportFrame {
     doc /* Carry an accepted frame across the reverse boundary toward the display. */
     in validFrame : AEBSVisualizationFrame;
     out transportedFrame : AEBSVisualizationFrame;
   }
 
-  action def PublishToDisplayService :> AllocatableFunction {
+  action def PublishToDisplayService {
     doc /* Offer the frame to the display-side subscription service. */
     in transportedFrame : AEBSVisualizationFrame;
     in health : VisualizationHealthKind;
     out publishedFrame : AEBSVisualizationFrame;
   }
 
-  action def RenderAEBSState :> AllocatableFunction {
+  action def RenderAEBSState {
     doc /* Render the current AEBS threat/intervention presentation from published data. */
     in publishedFrame : AEBSVisualizationFrame;
     in health : VisualizationHealthKind;
     out rendered : RenderedAEBSState;
   }
 
-  action def RecordVisualizationEvidence :> AllocatableFunction {
+  action def RecordVisualizationEvidence {
     doc /* Retain correlation records across source, bridge, service, and display. */
     in observedFrame : AEBSVisualizationFrame;
     in rendered : RenderedAEBSState;
@@ -215,16 +213,22 @@ package DE4SDV_AEBSVisualizationFunctionalArchitecture {
 
   action aebsVisualizationFunctionalFlow : AebsVisualizationFunctionalFlow;
 
+  part def AEBSVisualizationFunctionalBoundary :> AEBSVisualizationTestSystem {
+    doc /* Functional boundary performing the AEBS visualization functional flow. */
+    perform aebsVisualizationFunctionalFlow;
+  }
+
   /* ──────────────────────────────────────────
    * Presentation/health state machine
    * ────────────────────────────────────────── */
 
   state def VisualizationPresentationMachine {
     doc /*
-     * Explicit presentation/health state machine. The repository's accepted
-     * state-usage form (transition source then target, per the middleware
-     * functional architecture slice) is used; the guarded health semantics
-     * are documented per transition and enforced by SuperviseHealth.
+     * Explicit presentation/health state machine. This state machine uses the
+     * repository's accepted state-usage form (transition source then target,
+     * per the middleware functional architecture slice). Guarded health
+     * semantics are documented per transition, and SuperviseHealth enforces
+     * them.
      */
 
     state unavailable;

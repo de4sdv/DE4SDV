@@ -611,7 +611,7 @@
   <text x="1173" y="931" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">processingTime : ProcessingTimeDetailMessage redefines payload</tspan></text>
   <text x="908.5" y="254" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="908.5" y="270" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">requiredRuntime : RequiredROS2ApplicationRuntimeBoundary</tspan></text>
-  <text x="630.5" y="254" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="630.5" y="254" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="630.5" y="270" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^sourceArtifact : AutowareAEBSourceArtifact</tspan></text>
   <text x="646.5" y="612" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«port»</tspan></text>
   <text x="646.5" y="628" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^pointCloudIn : PointCloud2Subscription</tspan></text>

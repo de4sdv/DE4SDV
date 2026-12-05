@@ -344,31 +344,32 @@ REQ_009_SENTENCE = (
 
 FUNCTION_DOCS = {
     "RecordDisplayIdentity":
-        "Records the display identity of the HMI display before its first frame on the display in each run, so that "
-        "each verdict binds the display that ran.",
+        "Records the display identity of the HMI display before its first frame in each run. Each verdict therefore "
+        "binds the display that ran.",
     "DrawScene":
-        "Draws each scene that reaches the HMI display, or a newer one, as the driver-assistance system gives it, "
-        "with the object that the system acts on, when the scene has one, as an element of its own with its "
-        "distance to the whole metre and the speed of the closest object to the whole km/h. It gives each scene "
-        "that it draws with the time of that scene, and none while it, or the environment that hosts it, is out.",
+        "Draws each scene that reaches the HMI display, or a newer one, as the driver-assistance system gives it. "
+        "When the scene has an object that the system acts on, it draws that object as an element of its own. For "
+        "that object, it shows its distance to the whole metre and the speed of the closest object to the whole "
+        "km/h. It gives each drawn scene with that scene's time. While DrawScene or the environment that hosts it "
+        "is out, it gives no drawn scene.",
     "JudgeCurrency":
-        "Judges, by the term current, whether each element, the scene as drawn and the vehicle speed, and the "
-        "warning request is current or outdated. It judges from the times of the values that reach the HMI display, "
-        "from when the newest value of each input reached it, and, for the scene, from the drawn scenes, which stop "
-        "while the drawing of the scene or the environment that hosts it is out. It takes nothing else from the "
-        "drawing of the scene, so it goes on through each such outage.",
+        "Judges, by the term current, whether each element (the scene as drawn and the vehicle speed) and the "
+        "warning request is current or outdated. It judges from the times of values reaching the HMI display and "
+        "from when each input's newest value arrived. For the scene, it also judges from the drawn scenes, which "
+        "stop during an outage of scene drawing or its hosting environment. It takes nothing else from the drawing "
+        "of the scene, so it goes on through each such outage.",
     "ShowContent":
         "Shows on the HMI display, within the presentation time, the drawn scene and the vehicle speed to the whole "
         "km/h. It shows each element as outdated while, and only while, it is outdated, the scene included while its "
         "drawing is out. It shows that the collision warning is unavailable while, and only while, the warning "
-        "request is outdated. It takes nothing from the drawing of the scene but the drawn scenes, so it goes on "
-        "through each outage of that drawing or of the environment that hosts it.",
+        "request is outdated. It takes nothing from the drawing of the scene except the drawn scenes. It therefore "
+        "goes on through each outage of scene drawing or its hosting environment.",
     "GiveCollisionWarning":
         "Gives the collision warning on the HMI display and as a sound while, and only while, the warning request "
         "asks for it. Each mode starts within 0.1 s of wall-clock time after the start of a request reaches the "
-        "display, and follows each change of the asking within the presentation time. It takes nothing from the "
-        "drawing of the scene, so it goes on through each outage of that drawing or of the environment that hosts "
-        "it.",
+        "display. Each mode follows each change of the asking within the presentation time. It takes nothing from "
+        "the drawing of the scene. It therefore goes on through each outage of scene drawing or its hosting "
+        "environment.",
 }
 
 ITEM_DOCS = {
@@ -379,8 +380,8 @@ ITEM_DOCS = {
         "A scene as the drawing of the scene shows it, with the time of that scene. The drawing gives one for each "
         "scene that it draws, and none while it, or the environment that hosts it, is out.",
     "ContentCurrency":
-        "Whether each element, the scene as drawn and the vehicle speed, and the warning request is current or "
-        "outdated by the term current, as judgeCurrency judges it.",
+        "Whether each element (the scene as drawn and the vehicle speed) and the warning request is current or "
+        "outdated. judgeCurrency judges this by the term current.",
 }
 
 CONTEXT_ROOT_DOC = (
@@ -388,9 +389,10 @@ CONTEXT_ROOT_DOC = (
     "display: the display does not provide it and no requirement of phase 5 is allocated to it.")
 CONTEXT_DOCS = {
     "GiveSceneAndWarningRequest":
-        "The candidate: gives the scene of each result pass with its time, and the warning request of each plan with "
-        "its issue time, as the driver-assistance increment defines the request, both every 0.1 s of simulation "
-        "time. At the inspected revision it gives no scene at its boundary (gapHmiSceneOutput).",
+        "The candidate gives the scene of each result pass with its time every 0.1 s of simulation time. It also "
+        "gives the warning request of each plan with its issue time every 0.1 s of simulation time. The "
+        "driver-assistance increment defines that warning request. At the inspected revision it gives no scene at "
+        "its boundary (gapHmiSceneOutput).",
     "CarryWarningRequestToDisplay":
         "The command and warning path: carries the warning request to the boundary of the HMI display, with no "
         "exchange beside it.",
@@ -398,37 +400,37 @@ CONTEXT_DOCS = {
         "The vehicle: gives its speed with each world snapshot, every step of 0.05 s of simulation time, with its "
         "sample time. Which element of System 1 brings it to the display is for the architecture phases.",
     "SuperviseWithTheDisplay":
-        "The driver: supervises the driver-assistance system with what the HMI display shows, and gets the "
-        "collision warning on the display and as a sound; nothing flows back to the display.",
+        "The driver supervises the driver-assistance system using what the HMI display shows, and gets the "
+        "collision warning on the display and as a sound. Nothing flows back to the display.",
 }
 
 FLOW_DOC = (
     "The HMI display broken into its functions, and the items they exchange. The scene and the warning request come "
-    "from the candidate, the warning request over the command and warning path, and the vehicle speed from the "
-    "vehicle. What the display shows and the collision warning go to the driver. Only the content of showContent "
-    "leaves as what the display shows, and only the warning of giveWarning as the collision warning. The display "
-    "identity is recorded before the display gives its first frame.")
+    "from the candidate, with the warning request arriving over the command and warning path. The vehicle gives the "
+    "vehicle speed. What the display shows and the collision warning go to the driver. Only the content of "
+    "showContent leaves as what the display shows, and only the warning of giveWarning as the collision warning. "
+    "The display identity is recorded before the display gives its first frame.")
 
 PARTICIPANT_DOCS = {
     "candidate": "The candidate of phase 2: gives the scene with its time and the warning request with its issue "
                  "time, every 0.1 s of simulation time. At the inspected revision it gives no scene at its boundary "
                  "(gapHmiSceneOutput).",
-    "scorePath": "The command and warning path of phase 2: carries the warning request to the HMI display, with no "
-                 "exchange beside it. Of the 0.2 s of wall-clock time that the driver-assistance increment allots "
-                 "from the warning request at the boundary of the candidate to each mode of the warning, 0.1 s lies "
-                 "before the boundary of the display, on this path, and the architecture phases of both increments "
-                 "place it.",
+    "scorePath": "The command and warning path of phase 2 carries the warning request to the HMI display, with no "
+                 "exchange beside it. Of the 0.2 s of wall-clock time the driver-assistance increment allots, 0.1 s "
+                 "lies before the boundary of the display, on this path. That 0.2 s runs from the warning request "
+                 "at the candidate's boundary to each mode of the warning. The architecture phases of both increments "
+                 "place this path.",
     "vehicle": "The vehicle of phase 2: gives its speed with each world snapshot, every step of 0.05 s of simulation "
                "time.",
-    "hmiDisplay": "The system of interest of phase 2: it performs its whole functional flow, the one usage its "
-                  "functional boundary performs, and starts each mode of the warning within 0.1 s of wall-clock time "
-                  "after the start of a request reaches it; phase 8 divides that 0.1 s among its elements. An outage "
-                  "of the drawing of the scene or of the environment that hosts it is an event inside the display: "
-                  "the drawn scenes stop, judgeCurrency finds the scene outdated by the term current, and "
-                  "showContent shows it as outdated within the limits of that term and the presentation time from "
-                  "the last scene drawn. Through the outage the display goes on showing the vehicle speed, giving "
-                  "the warning while the request asks for it, and showing the warning as unavailable while the "
-                  "request is outdated.",
+    "hmiDisplay": "The system of interest of phase 2 performs its whole functional flow, the one usage its "
+                  "functional boundary performs. It starts each mode of the warning within 0.1 s of wall-clock time "
+                  "after the start of a request reaches it. Phase 8 divides that 0.1 s among its elements. An outage "
+                  "of the drawing of the scene or of the environment that hosts it is an event inside the display. "
+                  "That event stops the drawn scenes. judgeCurrency then finds the scene outdated by the term "
+                  "current. showContent shows it as outdated within the limits of that term and the presentation "
+                  "time from the last scene drawn. Through the outage the display goes on showing the vehicle speed, "
+                  "and gives the warning while the request asks for it. While the request is outdated, it shows the "
+                  "warning as unavailable.",
     "driver": "The driver of phase 2: supervises the system with what the HMI display shows and gets the collision "
               "warning; nothing flows back to the display.",
 }
@@ -450,26 +452,27 @@ LANE_FACTS = {
 }
 
 PROCESS_PARAGRAPHS = [
-    "One run of the HMI display in operation, as a process. The participants are the context parts of phase 2 "
-    "themselves and the system of interest, bound by reference: the process declares no part of its own, so the "
-    "increment has one context. Each participant owns and performs its functions, as the swim lane of its functions: "
-    "the candidate gives the scene and the warning request, the command and warning path carries the warning request "
-    "to the display, and the vehicle gives its speed. The display records its identity, draws the scene, judges the "
-    "currency of what it shows, shows the content and gives the warning, as one action of the process. The driver "
-    "supervises the system with what the display shows and gets the collision warning. The functions of the context "
-    "elements are outside the scope of the HMI display; its functional scope is the one functional flow usage it "
-    "performs. The items that cross its boundary are the flows of the process, each chained through the participant "
-    "that gives and the one that takes, and nothing flows back from the driver.",
-    "The sequence and its times: the candidate gives the scene and the warning request every 0.1 s of simulation "
-    "time, and the vehicle gives its speed with each world snapshot, every step of 0.05 s. The driver-assistance "
-    "increment allots 0.2 s of wall-clock time from the warning request at the boundary of the candidate to each "
-    "mode of the warning. The display starts each mode within 0.1 s of wall-clock time after the start of a request "
-    "reaches it, and the other 0.1 s lies before its boundary, on the path, which the architecture phases of both "
-    "increments place. Phase 8 divides the 0.1 s of the display among its elements. An outage of the drawing of the "
-    "scene or of the environment that hosts it is an event inside the display: the drawn scenes stop, and the scene "
-    "shows as outdated within the limits of the term current and the presentation time from the last scene drawn, "
-    "while the vehicle speed and the warning go on. Once the drawing gives a current scene again, the scene shows as "
-    "current. No transport, display or sound technology is fixed here.",
+    "One run of the HMI display in operation, as a process. Its participants are the phase 2 context parts and the "
+    "system of interest, bound by reference. Because the process declares no part of its own, the increment keeps "
+    "one context. Each participant owns and performs its functions as a swim lane: - The candidate gives the scene "
+    "and the warning request. - The command and warning path carries the warning request to the display. - The "
+    "vehicle gives its speed. - The display runs one action that records its identity, draws the scene, judges "
+    "content currency, shows content, and gives the warning. - The driver supervises the system with what the "
+    "display shows and gets the collision warning.",
+    "Context-element functions are outside HMI display scope; the display's functional scope is the one functional "
+    "flow usage it performs. Process flows carry every item crossing the boundary, chained from giver to taker. "
+    "Nothing flows back from the driver.",
+    "Sequence and timing: the candidate gives the scene and the warning request every 0.1 s of simulation time. The "
+    "vehicle gives its speed with each world snapshot, every step of 0.05 s. The driver-assistance increment allots "
+    "0.2 s of wall-clock time from the warning request at the candidate's boundary to each warning mode. The display "
+    "starts each mode within 0.1 s of wall-clock time after the start of a request reaches it. The remaining 0.1 s "
+    "lies before the display boundary on the path, which the architecture phases of both increments place. Phase 8 "
+    "divides the display's 0.1 s among its elements.",
+    "An outage of the drawing of the scene or of the environment that hosts it is an event inside the display. That "
+    "event stops the drawn scenes. The scene then shows as outdated within the limits of the term current and the "
+    "presentation time from the last scene drawn. Through the outage, the vehicle speed and the warning go on. Once "
+    "scene drawing gives a current scene again, the scene shows as current. No transport, display or sound "
+    "technology is fixed here.",
 ]
 
 STATE_DEF_DOCS = {
@@ -483,37 +486,39 @@ STATE_DEF_DOCS = {
 }
 STATE_DOCS = {
     "outdated":
-        "The element shows no current value: its value came late or never, no value of its input has reached the "
-        "display yet, or, for the scene, the drawing of the scene or the environment that hosts it is out and the "
-        "scene shown is no longer current. showContent shows the element as outdated (REQ-HMI-006).",
+        "The element shows no current value. Its value came late or never, or no input value has reached the display "
+        "yet. For the scene, scene drawing or its hosting environment may also be out so the shown scene is no "
+        "longer current. showContent shows the element as outdated (REQ-HMI-006).",
     "current":
         "The element shows a current value: showContent shows the scene as drawn and the vehicle speed to the whole "
         "km/h (REQ-HMI-001, REQ-HMI-003).",
     "unavailable":
-        "The warning request is outdated: giveWarning gives no collision warning, and showContent shows that the "
-        "warning is unavailable (REQ-HMI-007), through each outage of the drawing of the scene as well (REQ-HMI-008).",
+        "The warning request is outdated. giveWarning gives no collision warning, and showContent shows that the "
+        "warning is unavailable (REQ-HMI-007). This holds through each outage of the drawing of the scene as well "
+        "(REQ-HMI-008).",
     "notAsking": "The warning request is current and asks for no collision warning: giveWarning gives none.",
     "asking":
-        "The warning request asks: giveWarning gives the collision warning on the display and as a sound, each mode "
-        "starting within 0.1 s of wall-clock time after the start of a request reaches the display (REQ-HMI-004, "
-        "REQ-HMI-005), through each outage of the drawing of the scene as well (REQ-HMI-008).",
+        "The warning request asks. giveWarning gives the collision warning on the display and as a sound "
+        "(REQ-HMI-004). Each mode starts within 0.1 s of wall-clock time after the start of a request reaches the "
+        "display (REQ-HMI-005). This holds through each outage of scene drawing as well (REQ-HMI-008).",
 }
 
 BOUNDARY_ITEM_DOCS = {
     "DisplaySceneInput":
-        "The scene as it reaches the HMI display at its input, with its time, the capture time in simulation time of "
-        "the camera image of its result pass. When the scene has an object that the system acts on, it also carries "
-        "that object's distance and the speed of the closest object that the fusion gives. The rest of the scene "
-        "travels with it.",
+        "The scene reaching the HMI display input, with its time. That time is the simulation-time capture time of "
+        "the camera image from its result pass. When the scene has an object that the system acts on, it carries "
+        "that object's distance from fusion. In that case, it also carries the speed of the closest object that the "
+        "fusion gives. The rest of the scene travels with it.",
     "DisplayVehicleSpeedInput":
-        "The vehicle speed as it reaches the HMI display: the speed of each world snapshot, the same speed that the "
-        "driver-assistance system takes at its input, with its sample time in simulation time.",
+        "The vehicle speed reaching the HMI display, with its sample time in simulation time. It is the speed of "
+        "each world snapshot, the same speed the driver-assistance system takes at its input.",
     "DisplayWarningRequestInput":
-        "The warning request as it reaches the HMI display: the request that the driver-assistance system gives at "
-        "its boundary, whether it asks for the collision warning, with its issue time in simulation time.",
+        "The warning request reaching the HMI display, with its issue time in simulation time. It is the request "
+        "that the driver-assistance system gives at its boundary, stating whether it asks for the collision warning.",
     "DisplayContentOutput":
-        "What the HMI display shows: the drawn scene, the vehicle speed to the whole km/h, whether each element is "
-        "shown as outdated, and whether the collision warning is shown as unavailable. How each looks is for phase 8.",
+        "What the HMI display shows: the drawn scene and the vehicle speed to the whole km/h. It also states whether "
+        "each element shows as outdated and whether the collision warning shows as unavailable. How each looks is "
+        "for phase 8.",
     "DisplayWarningOutput":
         "The collision warning as the HMI display gives it, in its two modes: on the display and as a sound.",
 }
@@ -527,104 +532,104 @@ PORT_DOCS = {
         "The output port of the collision warning, on the display and as a sound: the driver gets it.",
 }
 BOUNDARY_DOC = (
-    "The HMI display at its functional boundary, the one place its conceptual interfaces are stated: three input "
-    "ports and two output ports, each with one directed item typed by an item definition of this package that "
-    "specializes the item of phase 2, or the item that the driver-assistance increment defines for it. It performs "
-    "the functional flow and binds its inputs and outputs to the ports. It is not a logical element: neither it nor "
-    "its ports names a computer, a process, a transport or a technology.")
+    "The HMI display at its functional boundary, the one place its conceptual interfaces are stated. It has three "
+    "input ports and two output ports, each carrying one directed item. Each item is typed by a definition in this "
+    "package specializing the phase 2 item or the driver-assistance increment item. It performs the functional flow "
+    "and binds its inputs and outputs to the ports. It is not a logical element: neither it nor its ports names a "
+    "computer, a process, a transport or a technology.")
 CONCERN_DOCS = {
     CONCERN:
-        "System architects and verification engineers need the functions of the HMI display and each requirement of "
-        "phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase "
-        "10 verifies each requirement on its functions.",
+        "System architects and verification engineers need the HMI display functions and the phase 5 requirements "
+        "mapped to the functions that carry them. Phase 7 allocates the functions to logical elements, and phase 10 "
+        "verifies each requirement on its functions.",
     INTERFACE_CONCERN:
-        "Systems engineers and software developers need the conceptual interfaces of the HMI display before phase 7 "
-        "allocates the functions and phase 8 places software on them: the port of the functional chain for each item "
-        "that crosses its boundary, and the direction of that item. Signal typing at a software contract belongs to "
+        "Systems engineers and software developers need the HMI display's conceptual interfaces before phase 7 "
+        "allocates functions and phase 8 places software on them. They need the functional-chain port for each item "
+        "crossing its boundary and the direction of that item. Signal typing at a software contract belongs to "
         "phase 8.",
 }
 
 #: The guide: its Status line and the next obligation, as phase 8 moved them.
 GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
-    "Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 logical architecture, "
-    "Phase 8 physical and software realization, Phase 9 variability and configuration and the first slice of Phase 10 "
-    "verification and evidence, proposal.**")
+    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
+    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
+    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
+    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
 GUIDE_STATUS_PHASE_5 = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
     "Phase 4 stakeholder needs and Phase 5 requirements, proposal.**")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which follows the "
-    "readiness probes and adds the bench, the runs, the retained records and the statuses. The first slice holds the "
-    "cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` read; "
-    "`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, the "
-    "first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the "
-    "cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
+    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
+    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
+    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
+    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
+    "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_functional_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML functional architecture]({GUIDE_LINK}): the Phase 6 functional architecture of the HMI "
                     "display.")
 #: The guide's bullet of each function, after its name, pinned whole, in order.
 GUIDE_FUNCTION_BULLETS = {
-    "recordDisplayIdentity": "records the display identity before the first frame on the display in each run;",
+    "recordDisplayIdentity": "records the display identity before the first frame on the display in each run.",
     "drawScene":
         "draws each scene that reaches the display, with the object that the system acts on as an element of its "
-        "own, and gives each scene that it draws with the time of that scene;",
+        "own. It gives each scene that it draws with the time of that scene.",
     "judgeCurrency":
-        "judges, by the term current, whether each element and the warning request are current or outdated;",
+        "judges, by the term current, whether each element and the warning request are current or outdated.",
     "showContent":
-        "shows the drawn scene and the vehicle speed, each element as outdated while, and only while, it is "
-        "outdated, and that the collision warning is unavailable while, and only while, the warning request is "
-        "outdated;",
+        "shows the drawn scene and the vehicle speed. It shows each element as outdated while, and only while, it "
+        "is outdated. It shows that the collision warning is unavailable while, and only while, the warning request "
+        "is outdated.",
     "giveWarning":
         "gives the collision warning on the display and as a sound while, and only while, the warning request "
         "asks for it.",
 }
 #: The guide's sentence of the outage: no separate function detects it, judgeCurrency finds it (R9).
 GUIDE_OUTAGE_SENTENCE = (
-    "The drawn scenes are the exchange that carries the outage inside the display, so no separate function "
-    "detects it: `judgeCurrency` finds it from the drawn scenes.")
+    "The drawn scenes carry the outage inside the display, so no separate function detects it. `judgeCurrency` "
+    "finds the outage from the drawn scenes.")
 #: The guide's four decisions, title -> text, pinned whole, in order.
 GUIDE_DECISIONS = {
     "The drawing of the scene stands apart.":
         "`judgeCurrency` and `showContent` take nothing from `drawScene` but the drawn scenes, and `giveWarning` "
         "takes nothing from it at all. An outage of the drawing of the scene or of the environment that hosts it is "
-        "an event inside the display: the drawn scenes stop, `judgeCurrency` finds the scene outdated by the term "
-        "current, and `showContent` shows it as outdated until the drawing gives a current scene again, while the "
-        "vehicle speed and the warning go on. " + GUIDE_OUTAGE_SENTENCE + " Phase 8 maps that exchange to the "
-        "realization.",
+        "an event inside the display. In that outage, the drawn scenes stop, and `judgeCurrency` finds the scene "
+        "outdated by the term current. `showContent` shows the scene as outdated until the drawing gives a current "
+        "scene again, while the vehicle speed and the warning go on. " + GUIDE_OUTAGE_SENTENCE + " Phase 8 maps "
+        "that exchange to the realization.",
     "The share of the display in the time.":
         "Each mode of the warning starts within 0.1 s of wall-clock time after the start of a request reaches the "
         "display (`REQ-HMI-005`). The driver-assistance increment allots 0.2 s of wall-clock time from the warning "
-        "request at the boundary of the candidate to each mode, and the other 0.1 s lies before the boundary of the "
-        "display, on the path, which the architecture phases of both increments place. Phase 8 divides the 0.1 s "
-        "of the display among its elements.",
+        "request at the candidate's boundary to each mode. The other 0.1 s lies before the boundary of the display, "
+        "on the path. The architecture phases of both increments place that path. Phase 8 divides the 0.1 s of the "
+        "display among its elements.",
     "States, not modes.":
-        "Phase 5 calls a form of the warning, on the display or as a sound, a mode, so the conditions of the "
-        "display are states: `ElementCurrency`, outdated or current for each element on its own, and "
-        "`CollisionWarningStates`, unavailable, not asking or asking. `showContent` and `giveWarning` depend on the "
-        "states in which their behavior differs.",
+        "Phase 5 calls a form of the warning, on the display or as a sound, a mode. Therefore, the conditions of the "
+        "display are states. `ElementCurrency` is outdated or current for each element on its own. "
+        "`CollisionWarningStates` is unavailable, not asking or asking. `showContent` and `giveWarning` depend on "
+        "the states in which their behavior differs.",
     "`REQ-HMI-009` is left to Phase 8.":
-        "It constrains which elements draw the scene, the vehicle speed and the warning, and the paths that bring "
-        "them their inputs, not what a function does. Phase 8 carries it by the elements that it places, and the "
-        "inspection of the realization that Phase 8 records verifies it.",
+        "It constrains which elements draw the scene, the vehicle speed and the warning, and which paths bring their "
+        "inputs. It does not constrain what a function does. Phase 8 carries it by the elements that it places, and "
+        "the inspection of the realization that Phase 8 records verifies it.",
 }
 #: The guide's paragraph of the allocations: their count and the functions of REQ-HMI-004 and REQ-HMI-005.
 GUIDE_ALLOCATION_PARAGRAPH = (
-    "Each of the other nine requirements is allocated (`allocatedTo`) to the functions that carry it, seventeen "
-    "allocations in all, and each function carries at least one. `REQ-HMI-004` and the performance requirement "
-    "`REQ-HMI-005` go to `judgeCurrency` and `giveWarning`, since the asking and its start depend on the currency "
-    "judgement. An allocation assigns responsibility only; it claims no satisfaction.")
+    "Each of the other nine requirements is allocated (`allocatedTo`) to the functions that carry it. There are "
+    "seventeen allocations in all, and each function carries at least one. `REQ-HMI-004` and the performance "
+    "requirement `REQ-HMI-005` go to `judgeCurrency` and `giveWarning`, since the asking and its start depend on "
+    "the currency judgement. An allocation assigns responsibility only; it claims no satisfaction.")
 #: The guide's paragraph of the process: the period of the candidate and the step of the vehicle.
 GUIDE_PROCESS_PARAGRAPH = (
     "The display in operation is the process `HmiDisplaySystemProcess`. Its participants are the parts of the "
-    "operational context of Phase 2, each the swim lane of its functions: the candidate gives the scene and the "
-    "warning request every 0.1 s of simulation time, the command and warning path carries the warning request to "
-    "the display, the vehicle gives its speed with each world snapshot, every step of 0.05 s, and the driver "
-    "supervises the system with what the display shows and gets the collision warning. The display performs its "
-    "functional flow as one action. The context of Phase 2 holds no other presentation of the warning beside the "
-    "display; whether a build of this display replaces the presentation of the warning in the driver-assistance "
-    "increment stays open.")
+    "operational context of Phase 2, each acting as the swim lane of its functions. The candidate gives the scene "
+    "and the warning request every 0.1 s of simulation time. The command and warning path carries the warning "
+    "request to the display. The vehicle gives its speed with each world snapshot, every step of 0.05 s. The "
+    "driver supervises the system with what the display shows and gets the collision warning. The display performs "
+    "its functional flow as one action. The context of Phase 2 holds no other presentation of the warning beside "
+    "the display. Whether a build of this display replaces the presentation of the warning in the "
+    "driver-assistance increment stays open.")
 #: The guide's opening paragraph of the section.
 GUIDE_OPENING_PARAGRAPH = (
     "The [functional "
@@ -632,22 +637,22 @@ GUIDE_OPENING_PARAGRAPH = (
     "breaks the HMI display down into five functions:")
 #: The guide's paragraph of the flow, after the function bullets.
 GUIDE_FLOW_PARAGRAPH = (
-    "They are `AllocatableFunction` actions of the functional flow `HmiDisplayFunctionalFlow`. The flow takes the "
+    "They are leaf actions of the functional flow `HmiDisplayFunctionalFlow`. The flow takes the "
     "scene, the vehicle speed and the warning request in, and gives what the display shows and the collision warning "
-    "out. Inside, the functions exchange the drawn scenes and the currency of the content, and the display identity is "
-    "recorded before the display gives its first frame. The functions state what the display has to do, not what any "
+    "out. Inside, the functions exchange drawn scenes and content currency. They also record the display identity "
+    "before the display gives its first frame. The functions state what the display has to do, not what any "
     "element does at an inspected revision; Phase 8 maps them to its software.")
 #: The line that introduces the four decisions.
 GUIDE_DECISIONS_INTRO = (
     "Four decisions shape the functional architecture:")
 #: The guide's paragraph of the conceptual interfaces: the five ports and their items.
 GUIDE_INTERFACE_PARAGRAPH = (
-    "The conceptual interfaces are the five ports of `HmiDisplayFunctionalBoundary`, the display at its boundary: the "
-    "scene, the vehicle speed and the warning request in, each with its time, and what the display shows and the "
-    "collision warning out. The items of the vehicle speed and of the warning request specialize the items that the "
-    "driver-assistance increment defines at its own boundary and add nothing to them, so each quantity is defined "
-    "once. The items carry ISQ quantities; no vehicle signal specification is used, and the signal typing starts at "
-    "Phase 8.")
+    "The conceptual interfaces are the five ports of `HmiDisplayFunctionalBoundary`, the display at its boundary. "
+    "Three ports take items in, each with its time: the scene, the vehicle speed, and the warning request. Two "
+    "ports give items out: what the display shows and the collision warning. The vehicle speed and warning request "
+    "items specialize the items that the driver-assistance increment defines at its own boundary. They add nothing "
+    "to those items, so each quantity is defined once. The items carry ISQ quantities; no vehicle signal "
+    "specification is used, and the signal typing starts at Phase 8.")
 #: The line that introduces the five views.
 GUIDE_VIEWS_INTRO = (
     "Five views publish the architecture, one per SAF question:")
@@ -655,7 +660,7 @@ GUIDE_VIEWS_INTRO = (
 GUIDE_CLOSING_PARAGRAPH = (
     "`tests/test_hmi_display_functional_architecture.py` pins the functions, their flows and allocations, the process "
     "with its times, the states, the interfaces, the five views and this section. The Phase 6 gates check that a "
-    "function exists and that each functional requirement is allocated to one; review judges whether they are the "
+    "function exists and that each functional requirement is allocated to one. Review judges whether they are the "
     "right ones.")
 #: The guide's five view bullets, whole and in order; the process view's says where its times are.
 GUIDE_VIEW_BULLETS = [
@@ -664,9 +669,9 @@ GUIDE_VIEW_BULLETS = [
     ("the matrix `hmiDisplayRequirementFunctionMatrixView`, with the ten requirements in rows, `REQ-HMI-009` an empty "
      "one, and the functions in columns, which frames `hmiDisplayFunctionsConcern` as well;"),
     ("the process `hmiDisplaySystemProcessView`, with its participants as swim lanes and the items that cross the "
-     "boundary, which answers the Phase 1 concerns `hmiDisplayInputsConcern`, `hmiWarningSequenceConcern` and "
-     "`hmiAndroidOutageConcern`; it prints no doc, so the times of the warning sequence and the sequence of an outage "
-     "are in the docs of the process and of its lanes;"),
+     "boundary. It answers the Phase 1 concerns `hmiDisplayInputsConcern`, `hmiWarningSequenceConcern` and "
+     "`hmiAndroidOutageConcern`. Because it prints no doc, the docs of the process and its lanes hold the warning "
+     "sequence times and the outage sequence."),
     ("the table `hmiDisplayStateTableView` of the states and what the functions that depend on them do in each, which "
      "answers the Phase 1 concern `hmiContentCurrencyConcern`;"),
     ("the tree `hmiDisplayFunctionalInterfaceView` of the five port definitions, each with its directed item, which "
@@ -688,17 +693,17 @@ GRIDS = {
 GUIDE_PHRASES = (
     "`judgeCurrency` and `showContent` take nothing from `drawScene` but the drawn scenes, and `giveWarning` takes "
     "nothing from it at all.",
-    "An outage of the drawing of the scene or of the environment that hosts it is an event inside the display",
+    "An outage of the drawing of the scene or of the environment that hosts it is an event inside the display.",
     "Each mode of the warning starts within 0.1 s of wall-clock time after the start of a request reaches the "
     "display (`REQ-HMI-005`).",
-    "the other 0.1 s lies before the boundary of the display, on the path, which the architecture phases of both "
-    "increments place.",
+    "The other 0.1 s lies before the boundary of the display, on the path. The architecture phases of both "
+    "increments place that path.",
     "Phase 8 divides the 0.1 s of the display among its elements.",
-    "Phase 5 calls a form of the warning, on the display or as a sound, a mode, so the conditions of the display "
-    "are states:",
-    "It constrains which elements draw the scene, the vehicle speed and the warning, and the paths that bring them "
-    "their inputs, not what a function does.",
-    "The context of Phase 2 holds no other presentation of the warning beside the display",
+    "Phase 5 calls a form of the warning, on the display or as a sound, a mode. Therefore, the conditions of the "
+    "display are states.",
+    "It constrains which elements draw the scene, the vehicle speed and the warning, and which paths bring their "
+    "inputs. It does not constrain what a function does.",
+    "The context of Phase 2 holds no other presentation of the warning beside the display.",
 )
 
 
@@ -810,7 +815,7 @@ def _attributes(body: str) -> dict[str, str]:
 
 def test_the_charter_names_the_package_after_the_needs_and_requirements():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part hmiDisplayCharter : IncrementCharter")
+                          "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -822,13 +827,11 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
 
 def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of the kernel name"
+    assert "AllocatableFunction" not in code
+    specialized = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
+    assert dict(specialized) == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert plain - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == set(FUNCTIONS.values())
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS)
     for item in ("PerceivedScene", "HmiDisplayContent"):
@@ -837,7 +840,7 @@ def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
         assert f"private import DE4SDV_DriverAssistanceOperationalContext::{item};" in code, item
     assert re.search(rf"\baction\s+{FLOW_USAGE}\s*:\s*{FLOW}\s*;", code)
     for name, parameters in FUNCTION_PARAMETERS.items():
-        body = _direct(braced_body(code, f"action def {name} :> AllocatableFunction"))
+        body = _direct(braced_body(code, f"action def {name}"))
         assert re.findall(r"\b(in|out)\s+(\w+)\s*:\s*(\w+)\s*;", body) == parameters, name
 
 
@@ -880,20 +883,20 @@ def test_the_drawing_of_the_scene_stands_apart():
     code = _code()
     assert "DrawnScene" not in braced_body(code, "action def GiveCollisionWarning"), "giveWarning takes no drawn scene"
     assert "drawnScene" not in braced_body(body, "action giveWarning : GiveCollisionWarning")
-    assert set(re.findall(r"\bdef\s+(\w+)\s*:>\s*AllocatableFunction", code)) == set(FUNCTIONS.values()), \
-        "no detection function of its own"
+    assert set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code)) - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == \
+        set(FUNCTIONS.values()), "no detection function of its own"
     header = _header()
     assert ("The drawing of the scene stands apart from the other functions: they take nothing from it but the "
             "scenes that it has drawn, and the function that gives the warning takes nothing from it at all.") in header
     for function, phrase in (("JudgeCurrency", "It takes nothing else from the drawing of the scene, so it goes on "
                                                "through each such outage."),
-                             ("ShowContent", "It takes nothing from the drawing of the scene but the drawn scenes, so "
-                                             "it goes on through each outage of that drawing or of the environment "
-                                             "that hosts it."),
-                             ("GiveCollisionWarning", "It takes nothing from the drawing of the scene, so it goes on "
-                                                      "through each outage of that drawing or of the environment that "
-                                                      "hosts it.")):
-        assert phrase in _doc(f"action def {function} :> AllocatableFunction"), function
+                             ("ShowContent", "It takes nothing from the drawing of the scene except the drawn scenes. "
+                                             "It therefore goes on through each outage of scene drawing or its "
+                                             "hosting environment."),
+                             ("GiveCollisionWarning", "It takes nothing from the drawing of the scene. It therefore "
+                                                      "goes on through each outage of scene drawing or its hosting "
+                                                      "environment.")):
+        assert phrase in _doc(f"action def {function}"), function
 
 
 def test_no_function_waits_on_the_drawing_of_the_scene():
@@ -912,23 +915,23 @@ def test_no_function_waits_on_the_drawing_of_the_scene():
 
 @pytest.mark.parametrize("definition", sorted(FUNCTION_DOCS))
 def test_each_function_states_its_text_of_record(definition):
-    doc = _doc(f"action def {definition} :> AllocatableFunction")
+    doc = _doc(f"action def {definition}")
     assert doc == FUNCTION_DOCS[definition]
     assert not re.search(r"\bREQ-", doc), "a function doc names no requirement"
 
 
 def test_the_content_and_the_warning_follow_their_input_while_and_only_while():
     assert ("It shows each element as outdated while, and only while, it is outdated" in
-            _doc("action def ShowContent :> AllocatableFunction"))
+            _doc("action def ShowContent"))
     assert ("It shows that the collision warning is unavailable while, and only while, the warning request is "
-            "outdated." in _doc("action def ShowContent :> AllocatableFunction"))
+            "outdated." in _doc("action def ShowContent"))
     assert ("Gives the collision warning on the HMI display and as a sound while, and only while, the warning "
-            "request asks for it." in _doc("action def GiveCollisionWarning :> AllocatableFunction"))
+            "request asks for it." in _doc("action def GiveCollisionWarning"))
 
 
 def test_one_function_gives_each_output():
     code = _code()
-    functions = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*AllocatableFunction\s*\{([^}]*)\}", code))
+    functions = {name: _direct(braced_body(code, f"action def {name}")) for name in FUNCTIONS.values()}
     for item, giver in (("HmiDisplayContent", "ShowContent"), ("CollisionWarning", "GiveCollisionWarning"),
                         ("DrawnScene", "DrawScene"), ("ContentCurrency", "JudgeCurrency"),
                         ("DisplayIdentityRecord", "RecordDisplayIdentity")):
@@ -1082,7 +1085,7 @@ def test_the_speed_and_the_request_reuse_the_items_of_the_driver_assistance_incr
 
 
 def test_the_functions_name_no_technology_platform_candidate_or_claim():
-    declarations = [f"action def {d} :> AllocatableFunction" for d in FUNCTIONS.values()]
+    declarations = [f"action def {d}" for d in FUNCTIONS.values()]
     declarations += [f"action def {FLOW}"] + [f"item def {item}" for item in sorted(INTERNAL_ITEMS)]
     for declaration in declarations:
         doc = _doc(declaration)

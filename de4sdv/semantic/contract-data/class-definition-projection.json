@@ -9,7 +9,6 @@
       "BlockedRealizationBranchRecord",
       "DeferredProductLineScope",
       "EngineeringIncrement",
-      "FeatureIncrement",
       "Gap",
       "IncrementEngineeringQuestion",
       "IncrementLifecycleDecision",
@@ -17,7 +16,6 @@
       "MemberProduct",
       "MissingRealizationRecord",
       "Need",
-      "NeedsRequirementsIncrement",
       "ProblemStatement",
       "ProductLine",
       "ProductLineCharacteristic",
@@ -38,16 +36,16 @@
       "definition": {
         "documentation": " A stated condition treated as true for the purpose of an increment, model, scenario, analysis, or evidence record. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementAssumption",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementAssumption",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementAssumption"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementAssumption"
         }
       },
       "support": "vocabulary-only",
@@ -61,16 +59,16 @@
       "definition": {
         "documentation": " A record of a realization branch blocked by a source defect or gap. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def BlockedRealizationBranchRecord",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def BlockedRealizationBranchRecord",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def BlockedRealizationBranchRecord"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def BlockedRealizationBranchRecord"
         }
       },
       "support": "vocabulary-only",
@@ -105,41 +103,18 @@
       "semantic_kind": "class",
       "wave": "W2",
       "definition": {
-        "documentation": " A bounded DE4SDV work package that changes, tests, or publishes engineering knowledge. ",
+        "documentation": " A bounded DE4SDV work episode that changes, tests, or publishes engineering knowledge. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def EngineeringIncrement",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "occurrence def EngineeringIncrement",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def EngineeringIncrement"
-        }
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "FeatureIncrement",
-      "semantic_kind": "class",
-      "wave": "W2",
-      "definition": {
-        "documentation": " An engineering increment focused on a product-line feature, common capability, or native SysML v2 variation/variant choice. ",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def FeatureIncrement",
-          "doc_count": 1
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def FeatureIncrement"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "occurrence def EngineeringIncrement"
         }
       },
       "support": "vocabulary-only",
@@ -153,16 +128,16 @@
       "definition": {
         "documentation": " A known missing trace link, missing evidence item, unresolved uncertainty, or unproven claim that must not be hidden. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementGap",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementGap",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementGap"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementGap"
         }
       },
       "support": "vocabulary-only",
@@ -176,16 +151,16 @@
       "definition": {
         "documentation": " The engineering question that an increment answers. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementEngineeringQuestion",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementEngineeringQuestion",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementEngineeringQuestion"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementEngineeringQuestion"
         }
       },
       "support": "vocabulary-only",
@@ -199,16 +174,16 @@
       "definition": {
         "documentation": " A lifecycle decision that an increment supports (accepted, deferred, or invalidated). ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementLifecycleDecision",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementLifecycleDecision",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def IncrementLifecycleDecision"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def IncrementLifecycleDecision"
         }
       },
       "support": "vocabulary-only",
@@ -268,16 +243,16 @@
       "definition": {
         "documentation": " A record of a missing or blocked realization allocation for a conceptual element. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def MissingRealizationRecord",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def MissingRealizationRecord",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def MissingRealizationRecord"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "item def MissingRealizationRecord"
         }
       },
       "support": "vocabulary-only",
@@ -291,7 +266,7 @@
       "definition": {
         "documentation": " Stakeholder-expressed problem-space intent, before conversion into design-input requirements. Inherits the NRM Chapter 15 attribute set adopted via ADR 0009. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def StakeholderNeedCandidate",
           "doc_count": 1
         },
@@ -299,31 +274,8 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def StakeholderNeedCandidate"
-        }
-      },
-      "support": "vocabulary-only",
-      "traversal": false,
-      "api_identity": "unclaimed"
-    },
-    {
-      "identity": "NeedsRequirementsIncrement",
-      "semantic_kind": "class",
-      "wave": "W2",
-      "definition": {
-        "documentation": " An engineering increment focused on needs, draft requirements, traceability, and V&V planning. ",
-        "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def NeedsRequirementsIncrement",
-          "doc_count": 1
-        },
-        "documentation_observation": "model-owned-documentation"
-      },
-      "grounding": {
-        "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def NeedsRequirementsIncrement"
         }
       },
       "support": "vocabulary-only",
@@ -337,7 +289,7 @@
       "definition": {
         "documentation": " The problem that is to be solved by the system or increment, modeled as a requirement. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def ProblemStatement",
           "doc_count": 1
         },
@@ -345,7 +297,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def ProblemStatement"
         }
       },
@@ -381,7 +333,7 @@
       "semantic_kind": "class",
       "wave": "W2",
       "definition": {
-        "documentation": " The product-line classification base: a characteristic is a common capability, a feature candidate, deferred scope, or a native SysML v2 variation choice. ",
+        "documentation": " The product-line classification base: a characteristic is a common capability, a feature candidate, or deferred scope. ",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
           "declaration": "part def ProductLineCharacteristic",
@@ -406,7 +358,7 @@
       "definition": {
         "documentation": " A constraint or reference derived from a standard, regulation, or homologation-relevant source, with controlled source identity and no compliance claim. Grounds the ontology RegulatoryConstraint class and R003 derivation targets. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def RegulatoryConstraintCandidate",
           "doc_count": 1
         },
@@ -414,7 +366,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def RegulatoryConstraintCandidate"
         }
       },
@@ -429,7 +381,7 @@
       "definition": {
         "documentation": " A verifiable design input obligation or constraint derived from needs, standards, or architecture decisions.\n         * Generic base for design-input requirement candidates before acceptance.\n         * Specializes the SYSMOD requirement seam, inheriting obligation,\n         * stability, and motivation metadata for requirement candidates.\n         * DE4SDV candidate lifecycle semantics remain local. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def RequirementCandidate",
           "doc_count": 1
         },
@@ -437,7 +389,7 @@
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
           "declaration": "requirement def RequirementCandidate"
         }
       },
@@ -453,7 +405,7 @@
         "documentation": " A bounded operational, validation, test, or threat situation used to reason about behavior and evidence. ",
         "documentation_witness": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-          "declaration": "part def Scenario",
+          "declaration": "occurrence def Scenario",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
@@ -461,7 +413,7 @@
       "grounding": {
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
-          "declaration": "part def Scenario"
+          "declaration": "occurrence def Scenario"
         }
       },
       "support": "vocabulary-only",
@@ -496,18 +448,18 @@
       "semantic_kind": "class",
       "wave": "W2",
       "definition": {
-        "documentation": " Coarse ASELCM-style layer used to frame DE4SDV increments and their environments. ",
+        "documentation": " Coarse ASELCM-style layer tag used to frame DE4SDV increments and their environments. ",
         "documentation_witness": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def SystemLayer",
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "enum def SystemLayer",
           "doc_count": 1
         },
         "documentation_observation": "model-owned-documentation"
       },
       "grounding": {
         "kernel_binding_contract": {
-          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
-          "declaration": "part def SystemLayer"
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
+          "declaration": "enum def SystemLayer"
         }
       },
       "support": "vocabulary-only",

@@ -2,7 +2,7 @@ schema: de4sdv.feature-classification.v0
 id: INC-MW-003
 name: Middleware integration feature/common-capability classification
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-MW-002
 owner: DE4SDV maintainers
 purpose: Classify each middleware integration element as a feature, common capability, constraint, or evidence capability

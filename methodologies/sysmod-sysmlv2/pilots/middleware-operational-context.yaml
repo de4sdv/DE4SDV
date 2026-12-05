@@ -2,7 +2,7 @@ schema: de4sdv.operational-context.v0
 id: INC-MW-002
 name: Middleware integration operational context and story
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-MW-001
 owner: DE4SDV maintainers
 purpose: Define the operational context for integrating a domain-specific ADAS application stack (Autoware, ROS 2/DDS) with

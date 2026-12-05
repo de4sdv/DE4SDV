@@ -153,7 +153,7 @@ _REQUIREMENT_USAGE_RE = re.compile(
 )
 _SUCCESS_CRITERIA_RE = re.compile(r'\battribute\s*:>>\s*successCriteria\s*=\s*"[^"]+"\s*;')
 _REQUIREMENT_ID_RE = re.compile(r"\bREQ-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b")
-_GAP_PART_RE = re.compile(r"\bpart\s+\w+\s*:\s*IncrementGap\s*\{")
+_GAP_PART_RE = re.compile(r"\b(?:item|part)\s+(?:<'[^']*'>\s*)?\w+\s*:\s*IncrementGap\s*\{")
 
 
 # Subject types of System 1 product requirements and needs.

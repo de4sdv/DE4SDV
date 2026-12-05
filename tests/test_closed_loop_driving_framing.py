@@ -21,18 +21,18 @@ EVIDENCE_PACKAGE = "DE4SDV_ClosedLoopDrivingVerificationEvidence"
 def test_increment_has_its_own_phase_zero_contract():
     assert MODEL.is_file(), "the owner's closed-loop question needs a framing model"
     code = strip_comments(MODEL.read_text(encoding="utf-8"))
-    assert "part def ClosedLoopDrivingIncrement :> EngineeringIncrement" in code
+    assert "occurrence def ClosedLoopDrivingIncrement :> EngineeringIncrement" in code
     assert re.search(
-        r"part\s+<'INC-DRIVING-001'>\s+closedLoopDrivingIncrement\s*:\s*ClosedLoopDrivingIncrement",
+        r"occurrence\s+<'INC-DRIVING-001'>\s+closedLoopDrivingIncrement\s*:\s*ClosedLoopDrivingIncrement",
         code,
     )
     problem = braced_body(code, "requirement closedLoopDrivingProblem : ProblemStatement")
     assert "subject closedLoopDrivingSubject : ClosedLoopDrivingIncrement;" in problem
-    charter = braced_body(code, "part closedLoopDrivingCharter : IncrementCharter")
-    assert "ref part :>> increment = closedLoopDrivingIncrement;" in charter
+    charter = braced_body(code, "item closedLoopDrivingCharter : IncrementCharter")
+    assert "ref occurrence :>> increment = closedLoopDrivingIncrement;" in charter
     assert "ref part :>> systemOfInterest = candidateDrivingSystem;" in charter
     assert 'attribute :>> owner = "Orkun Yilmaz";' in charter
-    assert "part closedLoopDrivingScope : IncrementScope" in code
+    assert "item closedLoopDrivingScope : IncrementScope" in code
     assert re.search(
         r"dependency\s+scopeToDrivingQuestion\s+from\s+closedLoopDrivingScope\s+to\s+closedLoopDrivingQuestion\s*;",
         code,
@@ -71,21 +71,21 @@ def test_phase_zero_keeps_risks_and_nonclaims_visible():
         "gapBoundedCloudCampaign": ("IncrementGap", ("authorization", "shutdown", "credit")),
     }
     for name, (kind, phrases) in expected.items():
-        declaration = f"part {name} : {kind}"
+        declaration = f"item {name} : {kind}"
         assert declaration in code, f"missing framing record: {name}"
         documentation = braced_body(raw, declaration)
         normalized = " ".join(re.sub(r"(?m)^\s*\*\s?", "", documentation).split())
         for phrase in phrases:
             assert phrase in normalized, (name, phrase)
     assert "part closedLoopVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
-    assert "OutOfScopeItem" not in braced_body(code, "part closedLoopDrivingScope : IncrementScope")
+    assert "OutOfScopeItem" not in braced_body(code, "item closedLoopDrivingScope : IncrementScope")
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
 
 
 def test_framing_view_exposes_scope_and_deferred_scope():
     code = strip_comments(MODEL.read_text(encoding="utf-8"))
     scope_items = set(re.findall(
-        r"\bpart\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", code
+        r"\bitem\s+(\w+)\s*:\s*(?:InScopeItem|OutOfScopeItem)\b", code
     ))
     assert scope_items, "the scope-coverage assertion must not be vacuous"
     view = braced_body(code, "view closedLoopDrivingFramingView")
@@ -143,7 +143,7 @@ def test_phase_one_frames_a_concern_for_every_in_scope_question():
         documentation = " ".join(re.sub(r"(?m)^\s*\*\s?", "", braced_body(raw, f"concern {name} : {kind}")).split())
         assert scope_item in documentation, f"{name} does not name the in-scope item it answers"
         answered.add(scope_item)
-    in_scope = set(re.findall(r"\bpart\s+(\w+)\s*:\s*InScopeItem\b", code))
+    in_scope = set(re.findall(r"\bitem\s+(\w+)\s*:\s*InScopeItem\b", code))
     assert answered == in_scope, f"in-scope items without a concern: {sorted(in_scope - answered)}"
 
 
@@ -216,7 +216,7 @@ def test_the_occupant_holds_the_operational_concern_and_the_two_reuse_concerns()
 #: the checks of this increment read these files and not every file of the folder.
 INCREMENT_FILES = charter_package_files(MODEL, "closedLoopDrivingCharter")
 GUIDE = ROOT / "docs/guides/closed-loop-driving-increment.md"
-BASELINE = "part closedLoopDrivingBaselineDecision : IncrementBaselineDecision"
+BASELINE = "item closedLoopDrivingBaselineDecision : IncrementBaselineDecision"
 #: The disposition the baseline decision gives each gap record of the increment: the six framing gaps by name, the
 #: others by short name. An accepted gap stays open as a known limit; a deferred one moves to a later increment.
 GAP_DISPOSITIONS = {
@@ -243,33 +243,42 @@ BASELINE_STATEMENTS = (
     "BL-DRIVING-001-P11.",
     "The baseline of INC-DRIVING-001 accepts the closed-loop driving integration as built: the model of phases "
     "0 to 10 and the bench that implements it.",
-    "The pinned AutoE2E checkpoint plans inside an Eclipse S-CORE FEO agent, its commands reach the simulated "
-    "vehicle through the actuation adapter alone, and plan, vehicle state and health reach the observer on the "
-    "IVI VM of AAOS SDV as a typed message.",
+    "The pinned AutoE2E checkpoint plans inside an Eclipse S-CORE FEO agent.",
+    "Its commands reach the simulated vehicle through the actuation adapter alone.",
+    "Plan, vehicle state, and health reach the observer on the IVI VM of AAOS SDV as a typed message.",
     "This answers the framing decision (closedLoopDrivingDecision): the integration is retained, on the drafts "
     "named below and not on evidence of record.",
     "It accepts no evidence.",
-    "The increment closes without evidence records: the owner ended its runs on 2026-11-11, the recorded runs "
-    "were made on the bench's branches before the merge, and the merged bench has not run.",
+    "The increment closes without evidence records.",
+    "The owner ended its runs on 2026-11-11.",
+    "The recorded runs were made on the bench's branches before the merge, and the merged bench has not run.",
     "Every verification case and every requirement keeps NotStarted.",
-    "The verdicts of the bench's evaluators are drafts: in the three closed-loop runs after the corrections of "
-    "GAP-DRIVING-012, 12 of the 23 cases those runs judge pass in all three, VC-DRIVING-001 fails in two, and "
-    "VC-DRIVING-002, -005, -011, -012, -016 and -033 are inconclusive in all three for evidence the runs did "
-    "not record.",
-    "Twelve cases have no pass and no fail in any recorded run: those six and VC-DRIVING-035, inconclusive "
-    "wherever they were judged; VC-DRIVING-014, -024 and -028, whose faults no run injected; and VC-DRIVING-018 "
-    "and -019, whose runs were not made.",
-    "Accepted as known limits, still open in this baseline: the bounded deviation of the motion history "
-    "(GAP-DRIVING-010), the route from which the checkpoint takes no turn (GAP-DRIVING-011), the lane it does "
-    "not keep (GAP-DRIVING-012), the planning period kept with almost no margin (GAP-DRIVING-013), the "
-    "performance limits of gapClosedLoopPerformance and the input and feedback limits of "
-    "gapModelInputAndFeedback.",
-    "Deferred to a later increment: FEO outside the pinned S-CORE baseline (GAP-DRIVING-001), the unproven "
-    "parity of the planner stack (GAP-DRIVING-003), the evidence of record for the typed topic "
-    "(GAP-DRIVING-006), the three-host bench on the merged tree (GAP-DRIVING-007), the environment's identity "
-    "in the evidence record (GAP-DRIVING-009), the runs gapTransportAndControl still asks for, the member "
-    "decision of gapProductLineAdmission, the clearances of gapAdoptionAndRights and the campaign of "
-    "gapBoundedCloudCampaign.",
+    "The verdicts of the bench's evaluators are drafts.",
+    "Three closed-loop runs followed the corrections of GAP-DRIVING-012 and judged 23 cases.",
+    "Of those 23 cases, 12 pass in all three runs, and VC-DRIVING-001 fails in two.",
+    "Six cases (VC-DRIVING-002, -005, -011, -012, -016, and -033) are inconclusive in all three runs for "
+    "evidence the runs did not record.",
+    "Twelve cases have no pass and no fail in any recorded run: "
+    "- those six and VC-DRIVING-035, inconclusive wherever they were judged; "
+    "- VC-DRIVING-014, -024, and -028, whose faults no run injected; "
+    "- VC-DRIVING-018 and -019, whose runs were not made.",
+    "Accepted as known limits, still open in this baseline: "
+    "- the bounded deviation of the motion history (GAP-DRIVING-010); "
+    "- the route from which the checkpoint takes no turn (GAP-DRIVING-011); "
+    "- the lane it does not keep (GAP-DRIVING-012); "
+    "- the planning period kept with almost no margin (GAP-DRIVING-013); "
+    "- the performance limits of gapClosedLoopPerformance; "
+    "- the input and feedback limits of gapModelInputAndFeedback.",
+    "Deferred to a later increment: "
+    "- FEO outside the pinned S-CORE baseline (GAP-DRIVING-001); "
+    "- the unproven parity of the planner stack (GAP-DRIVING-003); "
+    "- the evidence of record for the typed topic (GAP-DRIVING-006); "
+    "- the three-host bench on the merged tree (GAP-DRIVING-007); "
+    "- the environment's identity in the evidence record (GAP-DRIVING-009); "
+    "- the runs gapTransportAndControl still asks for; "
+    "- the member decision of gapProductLineAdmission; "
+    "- the clearances of gapAdoptionAndRights; "
+    "- the campaign of gapBoundedCloudCampaign.",
     "No gap is withdrawn.",
     "No driving-quality, real-time, safety, certification, compliance, homologation or membership claim follows "
     "from this baseline, and no acceptance of evidence.",
@@ -280,37 +289,44 @@ FRAMING_GAP_BASELINE_STATEMENTS = {
     "gapClosedLoopPerformance": (
         "At the baseline decision: the planning period is measured on the bench host, and GAP-DRIVING-013 "
         "states the runs and their margin.",
-        "The rendered frame rate and the capture rate of the simulator are not judged: no requirement and no "
-        "verification case carries the 20 rendered frames per second or the 24 fps capture target.",
+        "The rendered frame rate and the capture rate of the simulator are not judged.",
+        "No requirement and no verification case carries the 20 rendered frames per second or the 24 fps capture "
+        "target.",
         "Nothing measured is real-time operation on target hardware or a performance promise "
         "(counterClaimNoRealTimeOnTarget).",
         "Accepted as a known limit; the gap stays open.",
     ),
     "gapModelInputAndFeedback": (
         "At the baseline decision: the conversions between the simulator and the checkpoint are realized where "
-        "phase 8 placed them (phase8ConversionPlacement) and ran in the closed loop.",
+        "phase 8 placed them (phase8ConversionPlacement).",
+        "Those conversions ran in the closed loop.",
         "The runs found two errors of the bench, one in the control conversion and one in the actuation "
         "conversion, and both were corrected (GAP-DRIVING-012).",
-        "What this gap warned of holds: with matching interfaces the pinned checkpoint needs the bounded "
-        "deviation of its motion history (GAP-DRIVING-010), takes no turn from the route (GAP-DRIVING-011) and "
-        "keeps no lane (GAP-DRIVING-012).",
+        "What this gap warned of holds.",
+        "With matching interfaces, the pinned checkpoint needs the bounded deviation of its motion history "
+        "(GAP-DRIVING-010).",
+        "With matching interfaces, it also takes no turn from the route (GAP-DRIVING-011) and keeps no lane "
+        "(GAP-DRIVING-012).",
         "The degraded-input cases cover the faults they inject and no other (counterClaimBoundedFaults).",
         "Accepted as a known limit; the gap stays open.",
     ),
     "gapTransportAndControl": (
         "At the baseline decision: the design this gap asks for exists.",
-        "S-CORE is on the functional path (phase8TransportSettled), the observer on the IVI VM consumed the "
-        "typed plan, vehicle state and health in two runs (GAP-DRIVING-006), and REQ-DRIVING-020 to "
-        "REQ-DRIVING-029 define the stop response.",
-        "The evidence it asks for is incomplete: no recorded run has judged that plans and commands pass over "
-        "S-CORE (VC-DRIVING-014), the stop on lost commands (VC-DRIVING-028), or that planning is independent "
-        "of the observation (VC-DRIVING-018 and VC-DRIVING-019).",
+        "S-CORE is on the functional path (phase8TransportSettled).",
+        "The observer on the IVI VM consumed the typed plan, vehicle state, and health in two runs "
+        "(GAP-DRIVING-006).",
+        "REQ-DRIVING-020 to REQ-DRIVING-029 define the stop response.",
+        "The evidence it asks for is incomplete.",
+        "No recorded run has judged that plans and commands pass over S-CORE (VC-DRIVING-014).",
+        "No recorded run has judged the stop on lost commands (VC-DRIVING-028).",
+        "Nor has any recorded run judged that planning is independent of the observation (VC-DRIVING-018 and "
+        "VC-DRIVING-019).",
         "Deferred to a later increment with those runs.",
     ),
     "gapProductLineAdmission": (
         "At the baseline decision: phase 3 classified the capability and named the owner scope decisions "
-        "(memberDecisionScopeInputs), and phase 9 gave DRIVING-CONFIG-001, a valid configuration that is not "
-        "admitted.",
+        "(memberDecisionScopeInputs).",
+        "Phase 9 gave DRIVING-CONFIG-001, a valid configuration that is not admitted.",
         "The member decision that amends ADR 0014 has not been made, and this baseline admits no member product "
         "(counterClaimNoMembership).",
         "Deferred to a later increment.",
@@ -362,8 +378,8 @@ def _gap_records() -> dict[str, str]:
     records = {}
     for path in INCREMENT_FILES:
         code = strip_comments(path.read_text(encoding="utf-8"))
-        for short, name in re.findall(r"\bpart\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
-            declaration = f"part <'{short}'> {name} : IncrementGap" if short else f"part {name} : IncrementGap"
+        for short, name in re.findall(r"\bitem\s+(?:<'([^']+)'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", code):
+            declaration = f"item <'{short}'> {name} : IncrementGap" if short else f"item {name} : IncrementGap"
             assert (short or name) not in records, short or name
             records[short or name] = braced_body(code, declaration)
     return records
@@ -372,15 +388,15 @@ def _gap_records() -> dict[str, str]:
 def test_the_increment_has_one_baseline_decision_beside_its_framing_decision():
     codes = {path.name: strip_comments(path.read_text(encoding="utf-8")) for path in INCREMENT_FILES}
     declared = [(name, found) for name, code in codes.items()
-                for found in re.findall(r"\bpart\s+(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b", code)]
+                for found in re.findall(r"\bitem\s+(\w+)\s*:\s*(?:\w+::)?IncrementBaselineDecision\b", code)]
     assert declared == [(MODEL.name, "closedLoopDrivingBaselineDecision")], "exactly one, in the framing package"
     code = codes[MODEL.name]
     body = braced_body(code, BASELINE)
     assert re.findall(r"\battribute\s*:>>\s*disposition\s*=\s*LifecycleDisposition::(\w+)\s*;", body) == ["accepted"]
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
     assert not re.search(r"\bpart def \w*(?:Baseline|Lifecycle)Decision\b", code), "the type comes from the kernel"
     # the framing decision of phase 0 names the decision the increment supports; it is no baseline decision
-    assert "disposition" not in braced_body(code, "part closedLoopDrivingDecision : IncrementLifecycleDecision")
+    assert "disposition" not in braced_body(code, "item closedLoopDrivingDecision : IncrementLifecycleDecision")
     exposed = re.findall(r"\bexpose\s+(\w+)\s*;", braced_body(code, "view closedLoopDrivingFramingView"))
     assert exposed.index("closedLoopDrivingBaselineDecision") == exposed.index("closedLoopDrivingDecision") + 1, \
         "the framing view shows the baseline decision beside the framing decision"
@@ -424,7 +440,7 @@ def test_each_framing_gap_says_what_the_increment_answered_and_what_stays_open()
     closing = {"accepted": "Accepted as a known limit; the gap stays open.", "deferred": "Deferred"}
     assert set(FRAMING_GAP_BASELINE_STATEMENTS) == {key for key in GAP_DISPOSITIONS if not key.startswith("GAP-")}
     for name, statements in FRAMING_GAP_BASELINE_STATEMENTS.items():
-        doc = _flat_body(raw, f"part {name} : IncrementGap")
+        doc = _flat_body(raw, f"item {name} : IncrementGap")
         assert statements[0].startswith("At the baseline decision: "), name
         assert statements[-1].startswith(closing[GAP_DISPOSITIONS[name]]), (name, statements[-1])
         _in_order(statements, doc, name)
@@ -441,7 +457,8 @@ def test_the_guide_describes_the_baseline_and_what_it_defers():
     for text in ("`closedLoopDrivingBaselineDecision` (BL-DRIVING-001-P11)", "each of the 15 gap records",
                  "**Accepted: the integration as built.**", "**No evidence is accepted.**",
                  "the merged bench has not run", "Every case is Not started and every requirement keeps NotStarted",
-                 "12 of the 23 cases", "VC-DRIVING-001 fails in two", "Twelve cases have no pass and no fail",
+                 "Of those 23 cases, 12 pass in all three runs.", "VC-DRIVING-001 fails in two",
+                 "Twelve cases have no pass and no fail",
                  "**Withdrawn.** None.", "implementation/closed-loop-driving-bench/README.md#known-limits"):
         assert text in section, text
 

@@ -795,7 +795,7 @@ class TestMethodConformanceStructuralFit:
 
     def test_method_evaluation_scope_fields(self):
         text = _file_text("MethodEvaluationScope")
-        block, _ = ai.declaration_block(text, "part def MethodEvaluationScope")
+        block, _ = ai.declaration_block(text, "item def MethodEvaluationScope")
         assert "attribute incrementId : String" in block
         assert "attribute subjectType : String" in block
 

@@ -52,12 +52,11 @@ For `3cca3eae`, `21cdbfed`, `ab551cec`, `46ffbdbe`, `4dd2fe92`, `7f9c0aa0`, and
 earlier deploys, from 2026-09-02 to 2026-10-08, are not recorded. Run artifacts
 and logs expire after the retention period. The run records stay.
 
-On 2026-11-30, `4894302a7ddb0b40094971f3a6233a4ab1f503ac` (privileged run
-[46507597574](https://github.com/de4sdv/DE4SDV/actions/runs/46507597574)) was
-deployed to production in run
+On 2026-11-30, run
 [46519341881](https://github.com/de4sdv/DE4SDV/actions/runs/46519341881)
-(deploy step passed and independent live `verify_public_api.py` passed; the
-workflow's verifier step hit a transient `503 warming` race fixed in PR #608).
-Because `scripts/sync_baseline_register.py` records only GitHub-green deploy
-runs, `4894302a` is noted here rather than appended manually and will be
-superseded in the table by the next green deploy.
+deployed `4894302a7ddb0b40094971f3a6233a4ab1f503ac` (privileged run
+[46507597574](https://github.com/de4sdv/DE4SDV/actions/runs/46507597574)) to
+production. The deploy step and live `verify_public_api.py` passed. The
+workflow's verifier step hit a transient `503 warming` race fixed in PR #608.
+`scripts/sync_baseline_register.py` records only green deploy runs. Therefore,
+`4894302a` stays in this footnote until the next green deploy supersedes it.

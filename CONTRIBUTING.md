@@ -131,8 +131,8 @@ python -m pytest tests -q
 ```
 
 For public pull requests, CI runs these repository checks and the complete
-project-owned pytest suite in the same dependency environment, without
-requiring licensed Syside validation or repository secrets. `sysand sync`
+project-owned pytest suite in the same dependency environment. That public CI
+run needs no licensed Syside validation and no repository secrets. `sysand sync`
 restores the pinned public SysML libraries from the lock file; it is the same
 command documented in the SysML v2 validation gate below.
 
@@ -142,9 +142,9 @@ Public CI does not run licensed Syside validation on untrusted pull requests.
 For pull requests that create or modify `.sysml` files, use one of two
 validation paths:
 
-1. **Local validation, if you have Syside access.** Validate changed `.sysml`
-   files with the **Syside Editor VS Code extension** or the repository wrapper
-   before submitting or updating a PR:
+1. **Local validation (with Syside access).** Before opening or updating a PR,
+   validate changed `.sysml` files. Use the **Syside Editor VS Code extension**
+   or the repository wrapper:
 
 ```bash
 python -m pip install sysand==0.1.0
@@ -153,9 +153,9 @@ python scripts/validate_sysml.py
 ```
 
 The lock file pins the SysML libraries that the model imports, PLEML among
-them (ADR 0022), and the grid-view library that model-defined tables and
-matrices use. Do not commit `.sysand/`; commit changes to `.project.json` and
-`sysand-lock.toml` when intentionally changing a dependency.
+them (ADR 0022). It also pins the grid-view library used by model-defined
+tables and matrices. Do not commit `.sysand/`; commit changes to `.project.json`
+and `sysand-lock.toml` when intentionally changing a dependency.
 
 The wrapper validates the five model roots together and excludes their
 fixtures (`feature-configurations/fixtures/`: the invalid configuration and
@@ -163,16 +163,17 @@ the parity probes). The fixtures are not production model files. The
 privileged PLE authority workflow validates them with the model roots.
 
 2. **Licensed validation in CI.** If local Syside validation is not available,
-   use the licensed CI validation. It runs automatically on pull requests that
-   change model files when they come from a branch of this repository and a
-   maintainer opened them. For any other pull request, request a maintainer-run
-   validation in the PR after initial review. Include the branch, tag, or commit
-   SHA to validate, and the model paths if they differ from the five model
-   roots (`textual-notation-of-model`,
-   `model-based-product-line-engineering/product-models`,
-   `model-based-product-line-engineering/scoping`,
-   `model-based-product-line-engineering/feature-models` and
-   `model-based-product-line-engineering/feature-configurations`).
+   use the licensed CI validation. When a maintainer opens a PR from a
+   repository branch, CI runs automatically if the PR changes model files. For
+   any other pull request, request a maintainer-run validation in the PR after
+   initial review. Include the branch, tag, or commit SHA to validate. If your
+   model paths differ from the five default model roots, list your paths as
+   well. The five default model roots are:
+   - `textual-notation-of-model`
+   - `model-based-product-line-engineering/product-models`
+   - `model-based-product-line-engineering/scoping`
+   - `model-based-product-line-engineering/feature-models`
+   - `model-based-product-line-engineering/feature-configurations`
 
 Local Syside validation is recommended when available, but it is not a
 prerequisite for contributing.
@@ -182,8 +183,8 @@ requires the `SYSIDE_LICENSE_KEY` repository secret and validates a reviewed
 branch, tag, or commit SHA without exposing the key to contributors.
 The same workflow exports native SysIDE grid views and publishes their CSV and
 reviewer-facing SVG representations with the diagram artifact.
-Maintainers run it from GitHub Actions by selecting the workflow, choosing
-**Run workflow**, and entering the reviewed `ref` and, when needed, the
+Maintainers run it from GitHub Actions. They select the workflow and choose
+**Run workflow**. Then they enter the reviewed `ref` and, when needed, the
 `model_paths` (space-separated; the default is the five model roots). The
 workflow excludes the fixtures, as the wrapper does.
 
@@ -203,6 +204,15 @@ Documentation PRs are highly valued. Please:
 - Keep terminology consistent with existing docs
 - Add cross-links to related sections when useful
 - Mark assumptions explicitly, especially for compliance/safety claims
+- Keep sentences to 25 words or fewer, with one topic each
+- Write steps as commands, one action per step
+- Use active voice when you know the actor
+- Use glossary terms exactly; do not replace them with synonyms
+
+AI agents follow the full rule in [`AGENTS`](AGENTS.md#documentation-style):
+prose 80% of the way to ASD-STE100. Check changed prose locally with
+`python scripts/check_prose_clarity.py --base origin/main --worktree`.
+CI runs the same check in advisory mode on pull requests.
 
 ## Model and example contribution guidance
 
@@ -217,13 +227,13 @@ For SysML v2 models, product-line artifacts, simulations, or other technical exa
 ## Upstream projects
 
 [`UPSTREAM`](UPSTREAM.md) lists the projects that DE4SDV builds on. When your
-change adds, removes or replaces one, update that page in the same pull
-request: one row with the project's link, what DE4SDV uses it for and the file
-that records the version in use. A change of version alone updates that
-record, not the page.
+change adds, removes, or replaces one, update that page in the same pull
+request. Keep one row per project with its link, what DE4SDV uses it for, and
+the file that records the version in use. A change of version alone updates
+that record, not the page.
 
 CI checks one part of this. It fails when a tracked file names a GitHub
-repository that has no entry in `UPSTREAM.md`, and it prints the repository
+repository with no entry in `UPSTREAM.md`. On failure, it prints the repository
 and the file that names it. Run the check locally with
 `python tools/check_upstream_index.py`. A build tool or the like that the page
 leaves out on purpose goes into the `OMISSIONS` list in that file, with a
@@ -236,9 +246,8 @@ follows the same generic path:
 
 1. Check [GitHub Discussions](https://github.com/de4sdv/DE4SDV/discussions)
    and existing issues for prior discussion of the topic.
-2. Open an issue, using the **Question or contribution proposal** template or
-   the specialized template that fits, describing the change and the
-   motivation.
+2. Open an issue with the **Question or contribution proposal** template or
+   a matching specialized template. Describe the change and motivation.
 3. Discuss alternatives and trade-offs in the issue.
 4. After maintainer alignment, implement the agreed slice and open a pull
    request linked to the issue.
@@ -285,8 +294,9 @@ decisions, as defined in [`GOVERNANCE`](GOVERNANCE.md) and
 The pull request author cannot approve their own pull request; the normal
 path always requires an independent review. While the maintainer team is a
 single administrator, administrator merges of their own pull requests follow
-the documented exception path in [`GOVERNANCE`](GOVERNANCE.md): a recorded
-reason in the pull request and a follow-up review task.
+the documented exception path in [`GOVERNANCE`](GOVERNANCE.md). Among other
+conditions, that path requires a recorded reason in the pull request and a
+follow-up review task.
 
 Role promotion and authority changes follow the public process in
 [`GOVERNANCE`](GOVERNANCE.md).

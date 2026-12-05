@@ -346,11 +346,11 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
         normalized = " ".join(model.replace("*", " ").split())
         required = [
             "package DE4SDV_MiddlewareVariabilityConfiguration",
-            "part incMW009 : FeatureIncrement",
+            "occurrence incMW009 : EngineeringIncrement",
             "part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember",
-            "part ifexInterfaceDesignSource : SourceContributionRecord",
-            "part vehicleSpeedPropertyClassification : SourceContributionRecord",
-            "part directVSIDLToROS2Realization : MissingRealizationRecord",
+            "item ifexInterfaceDesignSource : SourceContributionRecord",
+            "item vehicleSpeedPropertyClassification : SourceContributionRecord",
+            "item directVSIDLToROS2Realization : MissingRealizationRecord",
             "part kuksaBrokeredAlternative : DeferredProductLineScope",
             "dependency configuredPhysicalBoundaryTrace",
             "dependency vssVehicleSpeedSemanticTrace",
@@ -433,7 +433,7 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
         binding sharpens the headless-or-display discrepancy of INC-AEBS-010."""
         evidence = EVIDENCE_MODEL.read_text()
         self.assertEqual(evidence.count('attribute :>> configurationIdentity = "MW-CONFIG-001";'), 4)
-        self.assertIn("subject claimSubject : MiddlewareIntegrationVandVBench;", evidence)
+        self.assertIn("ref part :>> claimSubject : MiddlewareIntegrationVandVBench;", evidence)
         self.assertIn("part system1MemberProduct : MiddlewareAutowareAAOSSDVConfiguredMember;", evidence)
         member = PHASE9_MODEL.read_text()
         usage = member[member.index("part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember"):]
@@ -456,10 +456,10 @@ class TestMWVariabilityConfiguration(unittest.TestCase):
                      "the binding makes the guest middleware of this member a headless SDV Core boundary",
                      # ADR 0026: the member now selects the HMI display; INC-HMI-001 records the gap
                      # (owner decision of 2026-11-21)
-                     "Until the scope revision of ADR 0026 that matched MW-CONFIG-001: it selected no HMI display, "
+                     "Until the scope revision of ADR 0026, that matched MW-CONFIG-001. It selected no HMI display, "
                      "and its runtime evidence names the headless sdv_core_cf image (E-MW-011, E-MW-013).",
-                     "Since that revision MW-CONFIG-001 selects the HMI display, which it holds in its AAOS SDV "
-                     "guest, while this guest middleware models no display (gapHmiAAOSIntegratedGuestDisplay of "
+                     "Since that revision, MW-CONFIG-001 selects the HMI display and holds it in its AAOS SDV guest. "
+                     "However, this guest middleware models no display (gapHmiAAOSIntegratedGuestDisplay of "
                      "INC-HMI-001).",
                      "It also composes a second AAOS SDV guest: the display-capable sdv_ivi_cf guest of its System 2 "
                      "instrument (iviGuest : SdvIviCfGuestTarget). Its evidence ran that image.",

@@ -120,27 +120,27 @@ GUIDE_PARTS = (
     "(../../textual-notation-of-model/packages/features/hmi/hmi_display_capability_classification.sysml) "
     "records no feature candidate and no deferred scope. Core elements are common by default and get no record.",
     "The display itself:** common content of every member (ADR 0026) and no selectable feature for members. In the "
-    "feature model `hmiDisplay` is optional, so that configurations which are not members can leave it out "
-    "(validity), and it corresponds to that common content (admission).",
-    "Where it runs:** derived from the integration mode, in the AAOS SDV guest of an integrated member or on the "
-    "Linux side of the standalone member. The guest is the feature candidate `hmiGuestExecutionDomain` of the "
+    "feature model, `hmiDisplay` is optional so configurations which are not members can leave it out (validity). It "
+    "corresponds to that common content (admission).",
+    "Where it runs:** derived from the integration mode. It runs in the AAOS SDV guest of an integrated member, or "
+    "on the Linux side of the standalone member. The guest is the feature candidate `hmiGuestExecutionDomain` of the "
     "Eclipse S-CORE middleware increment.",
     "The scene:** VisionPilot's own, so it comes with the vehicle application, a feature of the feature model. The "
     "display of this increment belongs to the VisionPilot configuration, which is not a member product.",
     "The speed, the warning and its sound:** no member differs by them. The collision warning and the indication "
-    "that it is unavailable rest on REQ-AEBS-002, N-AEBS-008 and REQ-AEBS-013 of the product line, and neither the "
+    "that it is unavailable rest on REQ-AEBS-002, N-AEBS-008 and REQ-AEBS-013 of the product line. Neither the "
     "feature model nor the governed scope holds a warning mode.",
-    "Behavior, realization and evidence:** late content and the outages of Android are behavior for Phases 5 and "
-    "6; which renderer draws what, the VMs of the guest and the displays of the members are realization; the "
-    "verdicts are System 2. None of them is a feature.",
-    "Scope decisions** (`gapHmiDisplayInProductLine`): whether the scene of each member's driving application and "
-    "the speed become common content of the display; whether the warning and the indication that it is unavailable "
-    "become content of the display of every member, a question that belongs to the AEBS requirements and "
-    "architecture; whether the acoustic warning becomes common content of the driver warning; and whether the high "
-    "availability renderer or an app in the IVI VM draws the common content where a member has an AAOS SDV guest, "
-    "are open for the lifecycle decision. This increment admits nothing. The one blocking check of "
-    "Phase 3 evaluates the characteristics recorded, and this phase records none, so the Method Check reports Phase "
-    "3 as having nothing to evaluate. Review judges the classification.",
+    "Behavior, realization and evidence:** late content and the outages of Android are behavior for Phases 5 and 6. "
+    "Which renderer draws what, the VMs of the guest, and the displays of the members are realization. The verdicts "
+    "are System 2. None of them is a feature.",
+    "Scope decisions** (`gapHmiDisplayInProductLine`): four product-line scope questions stay open for the lifecycle "
+    "decision. First, whether the scene of each member's driving application and the speed become common content of "
+    "the display. Second, whether the warning and the indication that it is unavailable become content of every "
+    "member's display. That question belongs to the AEBS requirements and architecture. Third, whether the acoustic "
+    "warning becomes common content of the driver warning. Fourth, where a member has an AAOS SDV guest, whether the "
+    "high availability renderer or an app in the IVI VM draws the common content. This increment admits nothing. The "
+    "one blocking check of Phase 3 evaluates the characteristics recorded. Because this phase records none, the "
+    "Method Check reports Phase 3 as having nothing to evaluate. Review judges the classification.",
 )
 
 
@@ -179,7 +179,7 @@ def _one(pattern: str, path: Path) -> str:
 
 def _names() -> dict[str, str]:
     """The element names the text cites, each read from the model that declares it."""
-    gap = r"\bpart\s+({})\s*:\s*IncrementGap\b"
+    gap = r"\bitem\s+({})\s*:\s*IncrementGap\b"
     return {
         "common": _one(r"\bpart\s+(driverHMIDisplay)\s*:\s*CommonCurrentScopeEngineeringContent\b", SCOPE),
         "stack": _one(r"\bpart\s+(drivingStackVariability)\s*:\s*DeferredCurrentScopeVariability\b", SCOPE),
@@ -200,7 +200,7 @@ def _names() -> dict[str, str]:
         "layout": _one(gap.format("gapHmiMemberGuestLayout"), FRAMING),
         "standalone": _one(gap.format("gapHmiStandaloneLinuxDisplay"), FRAMING),
         "headless": _one(gap.format("gapHmiAAOSIntegratedGuestDisplay"), FRAMING),
-        "standalone_out": _one(r"\bpart\s+(hmiStandaloneDisplayOutOfScope)\s*:\s*OutOfScopeItem\b", FRAMING),
+        "standalone_out": _one(r"\bitem\s+(hmiStandaloneDisplayOutOfScope)\s*:\s*OutOfScopeItem\b", FRAMING),
     }
 
 
@@ -234,13 +234,17 @@ def test_the_header_gives_each_unrecorded_item_its_reason():
 
 def test_the_header_names_each_layer_where_it_calls_the_display_optional():
     # validity and admission are two layers: an optional feature beside common content reads as a contradiction
-    # unless the same sentence says why it is optional
+    # unless the same sentence says why it is optional, with admission named in that sentence or the next
     for name, text in (("the header", _header()), ("the guide", _guide_section())):
-        optional = [sentence for sentence in re.split(r"(?<=\.)\s+", text) if re.search(r"\boptional\b", sentence)]
+        sentences = re.split(r"(?<=\.)\s+", text)
+        optional = [i for i, sentence in enumerate(sentences) if re.search(r"\boptional\b", sentence)]
         assert optional, f"{name} speaks of the feature hmiDisplay"
-        for sentence in optional:
+        for i in optional:
+            sentence = sentences[i]
             assert "configurations which are not members" in sentence, f"{name}: {sentence}"
-            assert "(validity)" in sentence and "(admission)" in sentence, f"{name}: {sentence}"
+            assert "(validity)" in sentence, f"{name}: {sentence}"
+            assert "(admission)" in sentence or (i + 1 < len(sentences) and "(admission)" in sentences[i + 1]), \
+                f"{name}: {sentence}"
 
 
 def test_the_sound_is_carried_over_from_the_driver_assistance_increment_not_decided_again():
@@ -277,12 +281,12 @@ def test_the_scope_decisions_are_named_against_the_product_line_gap():
 
 def test_the_comment_is_about_the_one_gap_that_names_phase_3():
     framing = FRAMING.read_text(encoding="utf-8")
-    gaps = set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", framing))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing))
     assert SCOPE_GAP in gaps
     targets = re.findall(r"\bcomment\s+(\w+)\s+about\s+(\S+)", strip_comments(_raw()))
     assert targets == [(COMMENT, f"{FRAMING_PACKAGE}::{SCOPE_GAP}")], "one named comment, about the product-line gap"
     # the gap is the one of the framing that names phase 3
-    docs = dict(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\s*\{\s*doc\s*/\*(.*?)\*/", framing, re.S))
+    docs = dict(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\s*\{\s*doc\s*/\*(.*?)\*/", framing, re.S))
     assert set(docs) == gaps, "every gap of the framing has a doc"
     naming = [gap for gap in sorted(gaps) if re.search(r"(?i)\bphase 3\b", _flat(docs[gap]))]
     assert naming == [SCOPE_GAP], naming
@@ -346,12 +350,12 @@ def test_the_guide_states_the_classification_and_admits_nothing():
 def test_the_guide_names_the_next_obligation_after_the_classification():
     flat = " ".join(GUIDE.read_text(encoding="utf-8").split("## Next obligation and execution limits", 1)[1]
                     .split("\n## ", 1)[0].split())
-    for phrase in ("Phase 3, the capability classification, records no feature-model delta, and review judges it: "
-                   "its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
+    for phrase in ("Phase 3, the capability classification, records no feature-model delta, and review judges it. "
+                   "Its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
                    "with a prompt for review.",
-                   "The next model obligation is **Phase 10**: verification and evidence, its second slice, which "
-                   "follows the readiness probes and adds the bench, the runs, the retained records and the statuses. "
-                   "The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
+                   "The next model obligation is **Phase 10**: verification and evidence, its second slice. That "
+                   "second slice follows the readiness probes and adds the bench, the runs, the retained records, and "
+                   "the statuses. The first slice holds the cases that `verificationCaseVerifiesRequirement` and "
                    "`requirementVerifiedByVerificationCase` read; `verificationCaseHasEvidenceRecordOrStatus` stays "
                    "advisory until runs exist. With those two checks met, the first open blocking check of the Method "
                    "Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the cases to implementation "

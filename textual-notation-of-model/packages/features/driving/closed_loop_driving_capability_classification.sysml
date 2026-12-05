@@ -20,9 +20,10 @@ package DE4SDV_ClosedLoopDrivingCapabilityClassification {
     doc /*
      * AutoE2E as the vehicle application distinguishes the driving member from
      * the Autoware members. It plans from camera images and its ego-motion history
-     * (speed, acceleration, yaw rate and curvature) and takes no LiDAR input. So
-     * phase 9 adds it to the feature model with a constraint that it requires the
-     * camera feature, and leaves LiDAR selectable (owner decision of 2026-11-02).
+     * (speed, acceleration, yaw rate and curvature) and takes no LiDAR input.
+     * Under the owner decision of 2026-11-02, phase 9 therefore adds it to the
+     * feature model. That feature carries a constraint that it requires the
+     * camera feature and leaves LiDAR selectable.
      * Ego motion needs no constraint: it comes from the motion sensors, which are
      * common content of every member and have no feature. Phase 9 also derives
      * its middleware adapter, which phase 8 realizes first. Acceptance waits for
@@ -54,8 +55,8 @@ package DE4SDV_ClosedLoopDrivingCapabilityClassification {
     doc /*
      * Product-line engineers and systems engineers need the driving stack
      * identified as the feature candidate that distinguishes the driving
-     * member, with what it requires of the sensing and the deferred scope it
-     * turns into variability.
+     * member. They also need to see what it requires of the sensing and the
+     * deferred scope it turns into variability.
      */
     subject;
     stakeholder productLineEngineer : ProductLineEngineer;

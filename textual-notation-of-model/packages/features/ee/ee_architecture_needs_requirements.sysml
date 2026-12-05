@@ -65,7 +65,7 @@
  */
 
 package DE4SDV_EEArchitectureNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -103,24 +103,25 @@ package DE4SDV_EEArchitectureNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-EE-005'> commandOnEachRouteValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-005'> commandOnEachRouteValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-001, a planned stakeholder review. While the route through
-     * a zone controller and the direct link run (SC-EE-001 and SC-EE-002),
-     * can systems engineers and verification engineers confirm whether the
-     * command that the actuation ECU applies on each route is the command
-     * that the central computer gave? Can system architects and systems
+     * For NEED-EE-001, a planned stakeholder review. This review runs on the
+     * route through a zone controller and on the direct link (SC-EE-001 and
+     * SC-EE-002). In those runs, can systems engineers and verification
+     * engineers confirm whether the actuation ECU applies the command the
+     * central computer gave on each route? Can system architects and systems
      * engineers tell, on each route, which elements of the vehicle network
-     * exchange the command on its way from the network side of the central
-     * computer to the actuation ECU, through the Ethernet backbone and a zone
-     * controller or over the direct link, and by which boundary interface it
-     * enters the network from the Eclipse S-CORE path? And can system
-     * architects and product-line engineers tell which elements make up the
-     * one topology that holds both routes, in which role each is used and
-     * what its relation to the platform stack and to the vehicle network
-     * boundary of the AAOS SDV middleware is (gapEEStackAndNetworkBoundary),
-     * and judge from that whether the product line admits this topology as
-     * its reference vehicle network?
+     * exchange the command? The command travels from the network side of the
+     * central computer to the actuation ECU. It goes either through the
+     * Ethernet backbone and a zone controller or over the direct link. Can
+     * they also tell by which boundary interface the command enters the
+     * network from the Eclipse S-CORE path? Can system architects and
+     * product-line engineers tell which elements make up the one topology
+     * that holds both routes, and in which role each is used? Can they tell
+     * its relation to the platform stack and to the vehicle network boundary
+     * of the AAOS SDV middleware (gapEEStackAndNetworkBoundary)? From that,
+     * can they judge whether the product line admits this topology as its
+     * reference vehicle network?
      */
   }
   connection commandOnEachRouteValidationPlanning : ValidationPlanningAssociation
@@ -132,24 +133,26 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     from commandOnEachRouteValidationPlan
     to DE4SDV_EEArchitectureOperationalContext::carryCommandOverDirectLink;
 
-  part <'SC-EE-006'> networkFaultValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-006'> networkFaultValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-002, a planned stakeholder review. While a command fault on
-     * the route and a link that goes down run (SC-EE-003 and SC-EE-004), can
-     * verification engineers and safety experts confirm whether the actuation
-     * ECU applied any command that was lost, delayed, repeated or corrupted
-     * on its way, or kept applying a command after a link of its route went
-     * down, and whether a response followed when no valid command reached it,
-     * and which? Can safety experts and systems engineers follow, for each
-     * fault of the vehicle network on the route of the command, the sequence
-     * from the fault to its detection at the actuation and to the response
-     * that follows there, independent of the elements that realize it? And
-     * can systems engineers and safety experts tell which exchange item
-     * carries the command on each part of its way, on the Ethernet backbone,
-     * through a zone controller and on CAN, and whether each keeps the parts
-     * of the command by which the actuation detects its loss, delay,
-     * repetition or corruption, including where a zone controller repacks it
-     * from Ethernet to CAN?
+     * For NEED-EE-002, a planned stakeholder review. This review runs during
+     * a command fault on the route and a link that goes down (SC-EE-003 and
+     * SC-EE-004). In those runs, can verification engineers and safety
+     * experts confirm whether the actuation ECU applied any command lost,
+     * delayed, repeated or corrupted on its way? Can they also confirm
+     * whether it kept applying a command after a link of its route went down?
+     * When no valid command reached the actuation ECU, can they confirm
+     * whether a response followed and which response it was? Can safety
+     * experts and systems engineers follow the sequence for each fault of the
+     * vehicle network on the route of the command? That sequence runs from
+     * the fault to detection at the actuation and to the response there,
+     * independent of the elements that realize it. Can systems engineers and
+     * safety experts tell which exchange item carries the command on each
+     * part of its way? That covers the Ethernet backbone, through a zone
+     * controller and on CAN. Can they tell whether each exchange item keeps
+     * the command parts by which the actuation detects loss, delay,
+     * repetition or corruption? That check includes where a zone controller
+     * repacks the command from Ethernet to CAN.
      */
   }
   connection networkFaultValidationPlanning : ValidationPlanningAssociation
@@ -161,14 +164,15 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     from networkFaultValidationPlan
     to DE4SDV_EEArchitectureOperationalContext::respondToLinkDownOnTheRoute;
 
-  part <'SC-EE-007'> runIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-007'> runIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-003, a planned stakeholder review. While the route through
-     * a zone controller, the direct link, a command fault on the route and a
-     * link that goes down run (SC-EE-001 to SC-EE-004), can verification
-     * engineers and product-line engineers tell from each run which route
-     * carried the command and which topology and revision of the vehicle
-     * network ran, and whether each verdict is bound to them?
+     * For NEED-EE-003, a planned stakeholder review. This review covers
+     * SC-EE-001 to SC-EE-004. Those scenarios cover the route through a zone
+     * controller, the direct link, a command fault on the route, and a link
+     * that goes down. In each run, can verification engineers and
+     * product-line engineers tell which route carried the command? Can they
+     * also tell which topology and revision of the vehicle network ran, and
+     * whether each verdict is bound to them?
      */
   }
   connection runIdentityValidationPlanning : ValidationPlanningAssociation
@@ -492,9 +496,9 @@ package DE4SDV_EEArchitectureNeedsRequirements {
   concern eeArchitectureNeedsConcern : StakeholderNeedsConcern {
     doc /*
      * Systems engineers and product-line engineers need the stakeholder needs
-     * of the vehicle network with their statements and sources, and the
-     * planned stakeholder review of each, to judge whether the needs cover
-     * the concerns of phase 1.
+     * of the vehicle network, with their statements, sources and planned
+     * stakeholder reviews. They use this information to judge whether the
+     * needs cover the concerns of phase 1.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -541,7 +545,7 @@ package DE4SDV_EEArchitectureNeedsRequirements {
     expose commandOnEachRouteValidationPlan;
     expose networkFaultValidationPlan;
     expose runIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {
@@ -555,10 +559,10 @@ package DE4SDV_EEArchitectureNeedsRequirements {
   concern eeArchitectureRequirementTraceConcern : RequirementTraceConcern {
     doc /*
      * Verification engineers and open-source reviewers need each requirement
-     * of the vehicle network traced to the need it derives from, with its
-     * source, its rationale, its verification method and its success
-     * criteria, to judge whether the requirements answer the needs and can be
-     * verified. No concern of the framing names this table:
+     * of the vehicle network traced to the need it derives from. They also
+     * need each requirement's source, rationale, verification method and
+     * success criteria to judge whether requirements answer the needs and can
+     * be verified. No concern of the framing names this table:
      * eeRouteVerdictConcern asks a verdict for each requirement on each
      * route, and the table gives those requirements.
      */

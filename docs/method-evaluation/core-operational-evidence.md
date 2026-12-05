@@ -42,13 +42,13 @@ O4 and PLE remain outstanding: the unified plan is incomplete. No safety,
 certification, compliance, homologation or product acceptance is claimed.
 
 The closure changes evaluator and pilot-policy inputs bound by the O1
-inventory, so the inventory and the O3 scope digest are regenerated with the
-repository generators in a separate commit on the closure branch. That
-binding names the closure's feature commit and is temporary by design: after
-the squash merge, a content-only rebind binds them to the permanent merge
-commit. No pin or gate is rewritten or bypassed. The native model, the O2
-artifacts and the frozen O3 runtime files are unchanged.
-This does not change the historical delivered-checker milestone above.
+inventory. A separate commit on the closure branch therefore regenerates the
+inventory and the O3 scope digest with the repository generators. That binding
+names the closure's feature commit and is temporary by design. After the squash
+merge, a content-only rebind binds them to the permanent merge commit. No pin
+or gate is rewritten or bypassed. The native model, the O2 artifacts, and the
+frozen O3 runtime files are unchanged. This does not change the historical
+delivered-checker milestone above.
 
 ## Executable path
 

@@ -31,24 +31,25 @@ package DE4SDV_IncrementWorkflow {
 
   private import ScalarValues::*;
   private import DE4SDV_MethodProcess::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
+  private import DE4SDV_OperationalContext::SystemContext;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_ProductLine::ProductLineCharacteristic;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
-  private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_ProductLine::ProductLineConfiguredProduct;
 
   metadata def MethodCheck {
     doc /* A method rule about one parameter of a step definition. Its subjects are
-         * the increment's elements that conform to that parameter's type and scope;
-         * their number must lie within the parameter's multiplicity, and an empty
-         * population with lower bound 0 means the check does not apply. A parameter
-         * typed by a function, logical or physical element class counts the scope at
-         * any depth and the elements the increment's own allocations name. Principle:
+         * the increment's elements that conform to that parameter's type and scope.
+         * Their count must lie within the parameter's multiplicity; lower bound 0
+         * with an empty population means the check does not apply. A function,
+         * logical, or physical parameter counts structural elements in scope and
+         * qualifying targets of the increment's allocations. A function endpoint
+         * must be performed or owned by the increment's system of interest or a
+         * composite part inside it. Principle:
          * structural checks block; judgment checks (wording, verifiability) are advisory. */
+    :> annotatedElement : SysML::Usage;
     attribute check : String {
       doc /* Check identifier in the evaluation registry; an unknown identifier fails closed. */
     }
@@ -60,32 +61,34 @@ package DE4SDV_IncrementWorkflow {
     }
   }
 
-  part def IncrementTraceObligations {
+  item def IncrementTraceObligations {
     doc /* Scope declaration of an increment's trace obligations: the increment
          * and its applicable phases. Required traces derive from the checks
          * that the workflow steps of those phases declare, not from
          * candidate-selected easy checks. The traces themselves are the
-         * increment's native model relationships (owning membership, typing,
-         * requirement subject and stakeholder membership, framed concerns),
-         * never parallel reference slots in this declaration. Populating this
-         * declaration is not completion evidence.
+         * increment's native model relationships, never parallel reference
+         * slots in this declaration. Those relationships include owning
+         * membership, typing, requirement subject and stakeholder membership,
+         * and framed concerns. Populating this declaration is not completion
+         * evidence.
          * Reuse prior artifacts, preserve R/F/L/P, and do not invent realization
          * or execution for early framing. Missing required traces block the
-         * exit of the phase they belong to unless an authorized visible
-         * disposition permits it, such as a step parameter whose multiplicity
-         * allows none. Unsupported or unavailable evaluation stays UNASSESSED,
-         * never synthetic PASS. */
-    ref part increment : EngineeringIncrement;
+         * exit of their phase unless an authorized visible disposition permits
+         * exit. An example is a step parameter whose multiplicity allows none.
+         * Unsupported or unavailable evaluation stays UNASSESSED, never
+         * synthetic PASS. */
+    ref occurrence increment : EngineeringIncrement;
     attribute applicablePhases[*] : MethodPhase;
   }
 
-  part def IncrementCharter :> IncrementTraceObligations {
-    doc /* Charter declaration of one increment: the inherited increment reference and
-         * applicable phases, plus the plain attributes owner, expected artifacts and
-         * expected review evidence, and the system of interest by reference. The
-         * expected artifacts name the top-level packages the checks evaluate; content
-         * elsewhere is never evaluated. The rest of the charter is native content of
-         * the increment package. */
+  item def IncrementCharter :> IncrementTraceObligations {
+    doc /* Charter declaration of one increment. It inherits the increment
+         * reference and applicable phases, and adds the system of interest by
+         * reference. It also carries the plain attributes owner, expected
+         * artifacts, and expected review evidence. The expected artifacts name
+         * the top-level packages the checks evaluate; content elsewhere is
+         * never evaluated. The rest of the charter is native content of the
+         * increment package. */
     attribute owner : String;
     attribute expectedArtifacts : String[1..*];
     attribute expectedReviewEvidence : String[1..*];
@@ -95,8 +98,8 @@ package DE4SDV_IncrementWorkflow {
            * reference to a usage (ref part :>> systemOfInterest = <usage>;) or by type
            * (ref part :>> systemOfInterest : <Definition>;). A subject matches it when
            * it is, narrows, or is typed by that usage's definition or a specialization
-           * of it: the match is type-level, so another usage of the definition also
-           * matches. */
+           * of it. Because the match is type-level, another usage of the definition
+           * also matches. */
     }
     action workflow : IncrementWorkflow {
       doc /* The workflow this increment follows; an increment may tailor it later by redefinition. */
@@ -137,22 +140,23 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def FrameIncrement :> IncrementStep {
-    doc /* What are we changing or learning? Rule: every increment is declared with a
-         * short identifier and a charter: problem statement, engineering question,
-         * lifecycle decision, at least one assumption, stakeholder and viewpoint-framed
-         * concern, scope and out-of-scope, and owner; it declares which phases apply.
-         * Owner, expected artifacts and expected review evidence are plain attributes.
-         * The expected artifacts name the packages the checks evaluate. Advisory: they
-         * name every package holding increment content. */
+    doc /* What are we changing or learning? Rule: declare every increment with a
+         * short identifier and a charter. The charter states which phases apply and
+         * carries problem statement, engineering question, lifecycle decision, scope,
+         * out-of-scope, and owner. It also carries at least one assumption,
+         * stakeholder, and viewpoint-framed concern. Owner, expected artifacts, and
+         * expected review evidence are plain attributes. The expected artifacts name
+         * the packages the checks evaluate. Advisory: they name every package
+         * holding increment content. */
     attribute :>> phase = MethodPhase::phase0_incrementFraming;
-    out part increment : EngineeringIncrement;
-    out part charter : IncrementCharter;
+    out occurrence increment : EngineeringIncrement;
+    out item charter : IncrementCharter;
     out requirement problemStatement : ProblemStatement;
-    out part engineeringQuestion : IncrementEngineeringQuestion;
-    out part lifecycleDecision : IncrementLifecycleDecision;
-    out part assumptions[1..*] : IncrementAssumption;
-    out part scope : IncrementScope;
-    out part outOfScopeItems[1..*] : OutOfScopeItem;
+    out item engineeringQuestion : IncrementEngineeringQuestion;
+    out item lifecycleDecision : IncrementLifecycleDecision;
+    out item assumptions[1..*] : IncrementAssumption;
+    out item scope : IncrementScope;
+    out item outOfScopeItems[1..*] : OutOfScopeItem;
     out concern framedConcerns[1..*];
 
     metadata incrementHasIdentifier : MethodCheck about increment {
@@ -212,11 +216,11 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "charterExpectedReviewEvidence";
     }
     metadata expectedArtifactsCoverIncrementContent : MethodCheck about charter {
-      doc /* Advisory: the expected artifacts name every top-level package holding increment content:
-           * the increment usage, elements connected by DerivesFromNeed to an element in scope,
-           * verification cases verifying an in-scope requirement, requirements verified by an
-           * in-scope verification case, allocations from an element in scope, and elements
-           * referencing the increment usage. Content in a package they do not name is never
+      doc /* Advisory: the expected artifacts name every top-level package holding increment content.
+           * That covers the increment usage, elements connected by DerivesFromNeed to an in-scope
+           * element, and elements referencing the increment usage. It also covers verification cases
+           * verifying an in-scope requirement, requirements verified by an in-scope verification case,
+           * and allocations from an in-scope element. Content in a package they do not name is never
            * evaluated. No completeness claim. */
       :>> check = "charterExpectedArtifactsCoverContent";
       :>> advisory = true;
@@ -227,16 +231,16 @@ package DE4SDV_IncrementWorkflow {
     doc /* Who cares and why? Rules: at least one concern of the increment is
          * not typed by IncrementBoundaryConcern or a specialization of it. A
          * boundary concern alone is insufficient. Each concern has a native
-         * stakeholder member, and a viewpoint of a view of the increment frames
-         * it, by its own frame or by a frame of the viewpoint definition it is
-         * typed by. A concern names as its stakeholders the parties whose
-         * interest it states, not only the reviewers who will inspect the views
-         * that answer it. The views of the increment are the views its packages
-         * own, as in phase 11. The stakeholders are the native stakeholder
-         * members of the concerns, the problem statement and the needs; no
-         * check counts stakeholder parts. These are structural gates, not a
-         * completeness or adequacy assessment of stakeholder coverage or
-         * viewpoint selection. */
+         * stakeholder member. A viewpoint of an increment view frames each
+         * concern. That framing uses its own frame or a frame of the viewpoint
+         * definition it is typed by. A concern names as its stakeholders the
+         * parties whose interest it states, not only the reviewers who will
+         * inspect the views that answer it. The views of the increment are the
+         * views its packages own, as in phase 11. The stakeholders are the
+         * native stakeholder members of the concerns, the problem statement and
+         * the needs; no check counts stakeholder parts. These are structural
+         * gates, not a completeness or adequacy assessment of stakeholder
+         * coverage or viewpoint selection. */
     attribute :>> phase = MethodPhase::phase1_concernFraming;
     in requirement problemStatement : ProblemStatement;
     out part stakeholders[1..*] : Stakeholder;
@@ -268,7 +272,20 @@ package DE4SDV_IncrementWorkflow {
          * story is every use case the increment's packages own at any depth.
          * The checks read the context and the bindings of those use cases.
          * Review judges the roles: the kernel classifies no role as System 1 or
-         * System 2. */
+         * System 2.
+         *
+         * Phase 2 may also publish operational states when an increment
+         * specifies an operating envelope such as an operational design domain
+         * (ODD). An increment may define solution-independent operational
+         * states or operating-envelope transitions, such as operation within
+         * the intended envelope, boundary exit, and assistance unavailable. In
+         * that case, phase 2 may add an OperationalStateViewpoint table
+         * alongside the context and story views. Internal system modes and
+         * fail-closed monitor state machines belong to SystemStateViewpoint in
+         * phase 6. The existing phase 2 checks do not evaluate
+         * operational-state completeness or ODD attribute coverage; review
+         * judges applicability and adequacy. Increments that define no
+         * operational states keep the two phase 2 views unchanged. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
     in requirement problemStatement : ProblemStatement;
     out part operationalContext : SystemContext;
@@ -286,7 +303,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "storySubjectBound";
     }
     metadata storyBindsActorsToContextParts : MethodCheck about operationalContext {
-      doc /* Each actor of each use case of the increment is bound to a part of the operational context around its system of interest; no claim that a role is a System 1 role. */
+      doc /* Each actor of each use case of the increment is bound to a part of the operational context around its system of interest. This makes no claim that a role is a System 1 role. */
       :>> check = "storyActorsBound";
     }
   }
@@ -318,10 +335,10 @@ package DE4SDV_IncrementWorkflow {
          * approves the need does not hold it; that role belongs to the need's
          * planned validation. An engineering role holds a need when the system
          * of interest provides something the role uses in its own work. A need
-         * doesn't frame a concern: it would then be satisfied only when the
-         * whole concern is addressed, while a need usually covers only part of
-         * one. Advisory: a need takes the system of interest the charter
-         * declares as subject, never the increment. */
+         * does not frame a concern. If it did, it would be satisfied only when
+         * the whole concern is addressed. In contrast, a need usually covers
+         * only part of one. Advisory: a need takes the system of interest the
+         * charter declares as subject, never the increment. */
     attribute :>> phase = MethodPhase::phase4_needs;
     in requirement problemStatement : ProblemStatement;
     in concern concerns[0..*];
@@ -348,7 +365,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "hasValidationScenario";
     }
     metadata needSubjectIsSystemOfInterest : MethodCheck about needs {
-      doc /* Advisory: each need's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment; no satisfaction claim. */
+      doc /* Advisory: each need's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment. No satisfaction claim. */
       :>> check = "subjectIsSystemOfInterest";
       :>> advisory = true;
     }
@@ -356,33 +373,34 @@ package DE4SDV_IncrementWorkflow {
 
   action def SpecifyRequirements :> IncrementStep {
     doc /* What shall the system or product line do and how will those requirements be
-         * verified? Rules: only DerivesFromNeed traces a requirement to a need, plain
-         * dependencies do not count; a requirement has a statement, exactly one native
-         * subject and one primary verification method of the standard kinds. Advisory:
+         * verified? Rules: only DerivesFromNeed traces a requirement to a need; plain
+         * dependencies do not count. A requirement has a statement, exactly one native
+         * subject, and one primary verification method of the standard kinds. Advisory:
          * a requirement's subject is the system of interest the charter declares, never
          * the increment; a requirement states its success criteria. A requirement
          * varies with the features that bring its system of interest into a member
          * product. By the owner's decision of 2026-11-14 (rule-5 option A), the shared
-         * assets are one superset: an element is in every member product unless one
-         * link, owned in the feature-model document, binds it. The element carries
+         * assets are one superset. An element is in every member product unless one
+         * link binds it. The feature-model document owns that link. The element carries
          * nothing.
          * A PLEML FeatureBinding binds an element that one feature brings, the element
          * as client. Bind the system of interest once; its requirements follow it. A
-         * requirement gets its own link only for what its subject does not bring, and
-         * a link that repeats its subject's does not earn its place. An element that
+         * requirement gets its own link only for what its subject does not bring. A
+         * link that repeats its subject's does not earn its place. An element that
          * by itself needs an application and a middleware follows the adapter that
          * the derivation rules derive for the pair. This is the owner's decision of
          * 2026-11-15: one link of the derivation vocabulary names the derived variant,
          * which names every premise of its rule. An element carries at most one link,
          * and a combination that neither form covers goes to the owner. A requirement
          * whose subject has no link, and that has none of its own, is core. The
-         * configuration evaluator reads both forms. Until it does and the existing
-         * links have moved, the dependency form governs: a dependency of the
-         * requirement or of its system of interest on the feature, on a variant bound
-         * to it or derived from it, or on that variant's definition, or the typing of
-         * the system of interest by such a definition, declared outside the
-         * feature-model and configuration documents. Several of them name all their
-         * features, and no check reads them. */
+         * configuration evaluator reads both forms. Until the evaluator reads both
+         * forms and the existing links have moved, the dependency form governs. In
+         * that form, a dependency of the requirement or its system of interest names
+         * a feature. Its target is the feature, a variant bound to or derived from it,
+         * or that variant's definition. Typing the system of interest by such a
+         * definition also counts. Declare those dependencies outside the feature-model
+         * and configuration documents. Several of them name all their features, and no
+         * check reads them. */
     attribute :>> phase = MethodPhase::phase5_requirements;
     in requirement needs[0..*] : StakeholderNeedCandidate;
     out requirement requirements[1..*] : RequirementCandidate;
@@ -400,7 +418,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "oneNativeSubject";
     }
     metadata requirementSubjectIsSystemOfInterest : MethodCheck about requirements {
-      doc /* Advisory: each requirement's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment; no satisfaction claim. */
+      doc /* Advisory: each requirement's subject is the system of interest the charter declares (matched by its usage or its definition's lineage), never the increment. No satisfaction claim. */
       :>> check = "subjectIsSystemOfInterest";
       :>> advisory = true;
     }
@@ -416,153 +434,131 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def DefineFunctionalArchitecture :> IncrementStep {
-    doc /* What functions, flows, states, and interfaces are needed? Rules: the
-         * increment has at least one function, and each functional requirement of
-         * the increment is allocated to at least one function by a native allocation
-         * (allocatedTo); plain dependencies do not count. Advisory: each requirement
-         * of the increment, functional or not, is allocated to a function or named as
-         * relevant by an architecture element (hasRelevantArchitecture); one that is
-         * neither is reported with what else holds it, an allocation that does not
-         * count or its verification; each function carries a requirement. The
-         * increment's functions are the AllocatableFunction usages its packages own
-         * at any depth and the functions its own allocations name. An allocation
-         * assigns responsibility only; flows, states and interfaces are not checked. */
+    doc /* What functions, flows, states, and interfaces are needed? The increment has
+         * at least one function. Each functional requirement allocates to at least
+         * one function by a native allocation (`allocatedTo`). Plain dependencies do
+         * not count. Advisory: each requirement is allocated to a function or named
+         * as relevant by an architecture element. Advisory: each function carries a
+         * requirement. The increment's functions are the leaf actions performed or
+         * owned by its system of interest or a composite part inside it.
+         * Allocations in scope add only actions performed or owned by that same
+         * boundary. An allocation assigns responsibility only. */
     attribute :>> phase = MethodPhase::phase6_functionalArchitecture;
     in requirement requirements[0..*] : RequirementCandidate;
     in requirement functionalRequirements[0..*] : FunctionalRequirementCandidate;
-    out action functions[1..*] : AllocatableFunction;
+    out action functions[1..*];
+    in allocation architectureAllocations[0..*];
 
     metadata functionalRequirementAllocatedToFunction : MethodCheck about functionalRequirements {
-      doc /* Each functional requirement of the increment is allocated to at least one function; a responsibility assignment only, no satisfaction, realization or verification claim. */
+      doc /* Each functional requirement of the increment allocates to at least one function. Responsibility assignment only; no satisfaction, realization, or verification claim. */
       :>> check = "allocatedTo";
     }
     metadata incrementHasFunction : MethodCheck about functions {
-      doc /* The increment has at least one function; the count is the rule, no completeness or necessity claim. */
+      doc /* The increment has at least one function. The count is the rule; no completeness or necessity claim. */
       :>> check = "populationMember";
     }
+    metadata functionalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
+    }
     metadata requirementCarriedByArchitecture : MethodCheck about requirements {
-      doc /* Advisory: each requirement of the increment, functional or not, is allocated to a function or named as relevant by an architecture element (hasRelevantArchitecture); one that is neither is reported with what else holds it: an allocation that grounds in no end pair, its verification alone, or no verification case yet. No satisfaction claim. */
+      doc /* Advisory: each requirement allocates to a function or has a relevant architecture dependency. Uncarried requirements report what else holds them. No satisfaction claim. */
       :>> check = "carriedByArchitecture";
       :>> advisory = true;
     }
     metadata functionCarriesRequirement : MethodCheck about functions {
-      doc /* Advisory: each function of the increment receives an allocation from a requirement; no necessity or completeness claim. */
+      doc /* Advisory: each function of the increment receives an allocation from a requirement. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
       :>> advisory = true;
     }
   }
 
   action def DefineLogicalArchitecture :> IncrementStep {
-    doc /* What technology-independent logical elements realize the functions? Rules:
-         * each function of the increment is allocated to at least one logical element
-         * (allocatedTo). The increment's logical elements are the
-         * LogicalAllocationElement usages its packages own at any depth and the ones
-         * its own allocations name. Advisory: each logical element carries a function.
-         * Exchanges and interfaces are not checked. */
+    doc /* What technology-independent logical elements realize the functions? Each
+         * function of the increment allocates to at least one logical element
+         * through native `allocate`. Logical elements are the leaf composite
+         * parts under a `#LogicalArchitecture` root and the targets of in-scope
+         * allocations. Advisory: each logical element carries a function. */
     attribute :>> phase = MethodPhase::phase7_logicalArchitecture;
-    in action functions[1..*] : AllocatableFunction;
-    out part logicalElements[1..*] : LogicalAllocationElement;
+    in action functions[1..*];
+    out part logicalElements[1..*];
+    in allocation architectureAllocations[0..*];
 
     metadata functionAllocatedToLogicalElement : MethodCheck about functions {
-      doc /* Each function of the increment is allocated to at least one logical element; a responsibility assignment only, no realization or transitivity claim. */
+      doc /* Each function of the increment allocates to at least one logical element. Responsibility assignment only; no realization or transitivity claim. */
       :>> check = "allocatedTo";
     }
+    metadata logicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
+    }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
-      doc /* Advisory: each logical element of the increment receives an allocation from a function; no necessity or completeness claim. */
+      doc /* Advisory: each logical element of the increment receives an allocation from a function. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
       :>> advisory = true;
     }
   }
 
   action def DefinePhysicalRealization :> IncrementStep {
-    doc /* What software, hardware, deployment, or tool elements realize the system
-         * design? Phase 8 has two kinds of realization package. The software
-         * realization, a package whose name ends in PhysicalSoftwareRealization, holds
-         * the software, the platforms it runs on (operating systems, hypervisors,
-         * virtual machines, bench hosts) and its deployment. The E/E realization, a
-         * package whose name ends in PhysicalEERealization, holds the vehicle's
-         * electrical/electronic topology: ECUs and controllers as network nodes, buses
-         * and links, the frames on them, connectors and I/O. The physical/software
-         * realization is phase 8 with both kinds. An ECU or controller that software
-         * runs on is declared in the E/E realization; the software realization imports
-         * it and does not declare it again. An import lets the software realization
-         * refer to the ECU. It does not assign software to the ECU: assigning a
-         * physical/software realization element to a compute node uses a typed
-         * SoftwareToNodeAssignment allocation (source PhysicalAllocationElement to
-         * target ComputeNodeAllocationElement), which records responsibility/placement
-         * structure only and claims no deployment, execution or runtime behavior
-         * (deployedTo stays retired). The allocation checks of phase 8 read physical
-         * elements from both kinds alike, by their type in the packages the charter
-         * names and among the targets of the increment's own allocations. The
-         * compute-node checks read ComputeNodeAllocationElement declarations at any
-         * depth in the charter's packages and among the targets of the increment's own
-         * SoftwareToNodeAssignment allocations (owner decision of 2026-11-28): each
-         * compute node is declared in a package whose name ends in
-         * PhysicalEERealization (never in PhysicalSoftwareRealization) and is declared
-         * once (both blocking); each SoftwareToNodeAssignment has a
-         * PhysicalAllocationElement source and a ComputeNodeAllocationElement target
-         * declared in a PhysicalEERealization package (blocking); advisory, each
-         * compute node reports whether a SoftwareToNodeAssignment assigns software to
-         * it or whether software realizations only import it to refer to it. Phase 8
-         * packages merged before this rule keep their names and their content. An
-         * increment with no E/E topology has only a software realization. No kind
-         * exists for mechanical elements until an increment has them inside its
-         * boundary. Rules: each logical element of the increment is allocated to at
-         * least one physical element (allocatedTo). The increment's physical elements
-         * are the PhysicalAllocationElement usages its packages own at any depth and
-         * the ones its own allocations name. Advisory: each physical element carries a
-         * logical element. Advisory, the system-to-software signal-mapping control: a
-         * physical element that realizes a logical element and has a port with a
-         * directed feature, of its own, of its definition, of a feature it narrows or
-         * of a connected port, is a crossing, and each logical element it realizes has
-         * a SystemToSoftwareSignalMappingCandidate allocation, owned by a package of
-         * the increment, to a physical element of the increment that realizes it or a
-         * port of one, whose LogicalToSoftwareSignalMappingRecords each state a
-         * disposition, an owner and a next action, and when notApplicable why; each
-         * record of a signal mapping states the semantic source, or the item at its
-         * port is VSS-typed. An allocation is no deployment, execution or runtime
-         * claim, and a mapping no runtime-interoperability claim; the
-         * realization-readiness control stays with review. */
+    doc /* What software, hardware, deployment, or tool elements realize the system design?
+         * Phase 8 has two kinds of realization package.
+         * Software realizations anchor roots of the increment's system of interest with #PhysicalSoftwareRealization.
+         * E/E realizations anchor System 1 roots with #PhysicalEERealization.
+         * Hosts that are not part of the increment's system of interest stay outside anchored roots.
+         * Each vehicle compute node specializes ComputeNode and composes inside an anchored #PhysicalEERealization root once.
+         * Software realizations import the compute node to reference it and never declare it again.
+         * Assigning software to a compute node uses SoftwareToNodeAssignment from a #PhysicalSoftwareRealization part to an E/E ComputeNode.
+         * SoftwareToNodeAssignment records structural placement only and claims no deployment, execution, or runtime behavior (deployedTo stays retired).
+         * Phase 8 allocation checks discover System 1 physical elements structurally from both anchor kinds and from in-scope allocation targets.
+         * Compute-node checks require each System 1 ComputeNode to compose once inside #PhysicalEERealization (never #PhysicalSoftwareRealization) and validate each SoftwareToNodeAssignment.
+         * Advisory checks report physical parts without allocation, infrastructure typing, assignment, System 1 connections, or requirement links, plus compute-node software assignments.
+         * An increment without E/E topology declares only a #PhysicalSoftwareRealization root.
+         * No kind exists for mechanical elements until an increment has them inside its boundary. */
     attribute :>> phase = MethodPhase::phase8_physicalRealization;
-    in part logicalElements[1..*] : LogicalAllocationElement;
-    out part physicalElements[1..*] : PhysicalAllocationElement;
+    in part logicalElements[1..*];
+    out part physicalElements[1..*];
     out allocation signalMappings[0..*] : SystemToSoftwareSignalMappingCandidate;
-    out part computeNodes[0..*] : ComputeNodeAllocationElement;
+    out part computeNodes[0..*];
     out allocation nodeAssignments[0..*] : SoftwareToNodeAssignment;
+    in allocation architectureAllocations[0..*];
 
     metadata logicalElementAllocatedToPhysicalElement : MethodCheck about logicalElements {
-      doc /* Each logical element of the increment is allocated to at least one physical element; a responsibility assignment only, no deployment, execution or runtime claim. */
+      doc /* Each logical element allocates to at least one physical element. Responsibility assignment only; no deployment, execution, or runtime claim. */
       :>> check = "allocatedTo";
     }
-    metadata physicalElementCarriesLogicalElement : MethodCheck about physicalElements {
-      doc /* Advisory: each physical element of the increment receives an allocation from a logical element; no necessity or completeness claim. */
-      :>> check = "receivesAllocation";
+    metadata physicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
+      doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
+      :>> check = "architectureAllocationValid";
+    }
+    metadata physicalPartEarnsItsPlace : MethodCheck about physicalElements {
+      doc /* Advisory: each physical part of the system of interest receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to peers, or traces to a requirement. */
+      :>> check = "physicalPartNonOrphan";
       :>> advisory = true;
     }
     metadata crossingHasSignalMapping : MethodCheck about physicalElements {
-      doc /* Advisory: each crossing has a system-to-software signal mapping whose record states a disposition, an owner and a next action; a control record, no runtime-interoperability claim. */
+      doc /* Advisory: each crossing has a system-to-software signal mapping with disposition, owner, and next action. Control record only; no runtime-interoperability claim. */
       :>> check = "signalMappingRecorded";
       :>> advisory = true;
     }
     metadata signalMappingNamesSemanticSource : MethodCheck about signalMappings {
-      doc /* Advisory: each record of a signal mapping states the semantic source, or the item at the mapping's port is typed by a VSS signal (COVESA VSS or the DE4SDV extensions); no claim that the item is or is not a vehicle signal. */
+      doc /* Advisory: each signal mapping states its semantic source or carries a VSS-typed signal at its port. No vehicle-signal claim. */
       :>> check = "semanticSourceNamed";
       :>> advisory = true;
     }
     metadata computeNodeDeclaredInEERealization : MethodCheck about computeNodes {
-      doc /* Each compute node is declared in an E/E realization package (whose name ends in PhysicalEERealization), never in a software realization; structural placement only, no deployment or runtime claim. */
+      doc /* Each compute node composes inside a `#PhysicalEERealization` root and never inside `#PhysicalSoftwareRealization`. Structural placement only; no deployment claim. */
       :>> check = "computeNodeDeclaredInEERealization";
     }
     metadata computeNodeDeclaredOnce : MethodCheck about computeNodes {
-      doc /* Each compute node is declared once; a second declaration of the same node is refused; structural uniqueness only, no completeness claim. */
+      doc /* Each compute node is declared once. A second declaration of the same node fails. Structural uniqueness only; no completeness claim. */
       :>> check = "computeNodeDeclaredOnce";
     }
     metadata softwareToNodeAssignmentValid : MethodCheck about nodeAssignments {
-      doc /* Each SoftwareToNodeAssignment assigns a PhysicalAllocationElement (source) to a ComputeNodeAllocationElement (target) declared in a PhysicalEERealization package; placement structure only, no deployment, execution or runtime claim. */
+      doc /* Each `SoftwareToNodeAssignment` assigns a `#PhysicalSoftwareRealization` part to a `ComputeNode` inside `#PhysicalEERealization`. Placement structure only; no deployment claim. */
       :>> check = "softwareToNodeAssignmentValid";
     }
     metadata computeNodeHasSoftwareAssignment : MethodCheck about computeNodes {
-      doc /* Advisory: each compute node reports whether a SoftwareToNodeAssignment assigns a physical/software element to it or whether software realizations only import it to refer to it; an import grants visibility only and is not software assignment. */
+      doc /* Advisory: each compute node reports whether `SoftwareToNodeAssignment` assigns software to it or whether software realizations only import it. */
       :>> check = "computeNodeSoftwareAssignment";
       :>> advisory = true;
     }
@@ -571,15 +567,16 @@ package DE4SDV_IncrementWorkflow {
   action def DefineVariabilityAndConfiguration :> IncrementStep {
     doc /* How does this vary across member products or configurations? Rules:
          * the increment declares at least one configured product, and exactly
-         * one feature configuration configures each. A configuration
-         * configures it when one of its part usages, its own or inherited and
-         * not redefined, is typed by the part definition of that
-         * configuration's product-model projection, bound by validated
-         * identity, or by a specialization of it. A redefining part without a
-         * type of its own keeps the type it redefines. A specialization that
-         * adds System 2 instrumentation, such as a test article, is a
-         * configured product of its own increment and never a member. No
-         * check reads the variation points yet. */
+         * one feature configuration configures each. A configuration configures
+         * a configured product through one of its effective part usages (its own
+         * or inherited and not redefined). That usage is typed by the part
+         * definition of the configuration's product-model projection, or by a
+         * specialization of it. The derivation binds that part definition by
+         * validated identity. A redefining part without a type of its own keeps
+         * the type it redefines. A specialization that adds System 2
+         * instrumentation, such as a test article, is a configured product of
+         * its own increment and never a member. No check reads the variation
+         * points yet. */
     attribute :>> phase = MethodPhase::phase9_variabilityConfiguration;
     in part physicalElements[0..*];
     out part variationPoints[0..*];
@@ -621,9 +618,9 @@ package DE4SDV_IncrementWorkflow {
 
   action def DecideBaseline :> IncrementStep {
     doc /* What is accepted, deferred, or invalidated, and which published views show
-         * it? Rules: the increment publishes at least one view; each view of the
-         * increment has a viewpoint that frames a concern, and the view, or a view
-         * it owns, exposes model content. The views of the increment are the views
+         * it? Rules: the increment publishes at least one view. Each view of the
+         * increment has a viewpoint that frames a concern. Each view, or a view it
+         * owns, exposes model content. The views of the increment are the views
          * its packages own, not views that a part or another view owns. The
          * increment has exactly one baseline decision, and it states its
          * disposition. Each open gap of the increment states the disposition that
@@ -632,22 +629,22 @@ package DE4SDV_IncrementWorkflow {
          * resolved gap leaves the model, so every gap of the increment is open.
          * The typing identifies the baseline decision, never a name, and no check
          * reads the baseline register. Advisory: each applicable phase with
-         * content has at least one of its elements in a view of the increment,
-         * and each concern typed by an SAF concern definition is framed by a
-         * viewpoint of a view of the increment whose definition is an SAF
-         * viewpoint definition of the concern's SAF domain. The checks judge
+         * content has at least one of its elements in a view of the increment.
+         * Also advisory: each concern typed by an SAF concern definition is framed
+         * by a viewpoint of an increment view. That viewpoint's definition is an
+         * SAF viewpoint definition of the concern's SAF domain. The checks judge
          * the model only. The pull request, its review and the
          * rendered diagrams are judged outside the model: CI checks the diagrams
          * and the view index, review the rest. */
     attribute :>> phase = MethodPhase::phase11_baseline;
-    in part charter : IncrementCharter;
+    in item charter : IncrementCharter;
     in concern concerns[0..*];
     out view publishedViews[1..*];
-    out part baselineDecision : IncrementBaselineDecision;
-    out part openGaps[0..*] : IncrementGap;
+    out item baselineDecision : IncrementBaselineDecision;
+    out item openGaps[0..*] : IncrementGap;
 
     metadata publishedViewFramesConcern : MethodCheck about publishedViews {
-      doc /* Each view of the increment has a viewpoint, of its own or of its definition, that frames a concern; no claim that the view addresses the concern. */
+      doc /* Each view of the increment has a viewpoint, of its own or of its definition, that frames a concern. This makes no claim that the view addresses the concern. */
       :>> check = "viewpointFramesConcern";
     }
     metadata publishedViewExposesContent : MethodCheck about publishedViews {
@@ -667,17 +664,17 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "dispositionStated";
     }
     metadata applicablePhaseContentPublished : MethodCheck about charter {
-      doc /* Advisory: each applicable phase whose checks have subjects among its outputs has at least one of them in a
-           * view of the increment: exposed by the view or a view it owns, or the view itself. Exposure is read from the
-           * expose relationships, without filters; no rendering, review or completeness claim. */
+      doc /* Advisory: each applicable phase whose checks have subjects among its outputs has at least one of them in an
+           * increment view. That element is exposed by the view, by a view it owns, or is the view itself. Exposure is
+           * read from the expose relationships, without filters; no rendering, review or completeness claim. */
       :>> check = "phaseContentPublished";
       :>> advisory = true;
     }
     metadata concernAnsweredInItsDomain : MethodCheck about concerns {
-      doc /* Advisory: a concern typed by an SAF concern definition is framed by a viewpoint of a view of the increment
-           * whose definition is an SAF viewpoint definition of the same SAF domain. The domain is the specialization of
-           * the abstract domain definitions of SAF_Viewpoints, read by identity. A frame by a viewpoint of another
-           * domain or of none is not refused; no claim that a view answers its concern adequately. */
+      doc /* Advisory: a concern typed by an SAF concern definition is framed by a viewpoint of an increment view. That
+           * viewpoint's definition is an SAF viewpoint definition of the same SAF domain. The domain is the
+           * specialization of the abstract domain definitions of SAF_Viewpoints, read by identity. A frame by a
+           * viewpoint of another domain or of none is not refused; no claim that a view answers its concern adequately. */
       :>> check = "concernAnsweredInDomain";
       :>> advisory = true;
     }

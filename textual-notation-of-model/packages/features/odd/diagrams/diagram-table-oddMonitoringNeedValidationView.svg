@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="3574" viewBox="0 0 720 3574" role="img" aria-labelledby="title description">
+  <title id="title">table-oddMonitoringNeedValidationView</title>
+  <desc id="description">table-oddMonitoringNeedValidationView. Generated from SysIDE grid CSV.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="720" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">table-oddMonitoringNeedValidationView</text>
+  <rect x="0" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">Plan</tspan>
+  </text>
+  <rect x="360" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">Review</tspan>
+  </text>
+  <rect x="0" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">engagementPermissionValidationPlan</tspan>
+  </text>
+  <rect x="360" y="94" width="360" height="560" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-001, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While nominal highway driving runs</tspan>
+    <tspan x="372" dy="20">(SC-ODD-001), can verification engineers</tspan>
+    <tspan x="372" dy="20">and systems engineers confirm engagement</tspan>
+    <tspan x="372" dy="20">permission? Does the monitor permit</tspan>
+    <tspan x="372" dy="20">highway assistance engagement upon a</tspan>
+    <tspan x="372" dy="20">driver request when each declared</tspan>
+    <tspan x="372" dy="20">corridor, operating and observation-</tspan>
+    <tspan x="372" dy="20">validity condition holds? Can systems</tspan>
+    <tspan x="372" dy="20">engineers and safety experts confirm which</tspan>
+    <tspan x="372" dy="20">operational states govern highway</tspan>
+    <tspan x="372" dy="20">operation across roadway, lane markings,</tspan>
+    <tspan x="372" dy="20">zone, weather, visibility, illumination</tspan>
+    <tspan x="372" dy="20">and speed? Can systems engineers and</tspan>
+    <tspan x="372" dy="20">safety experts confirm which operational</tspan>
+    <tspan x="372" dy="20">processes each state permits and which</tspan>
+    <tspan x="372" dy="20">operational states follow an operating-</tspan>
+    <tspan x="372" dy="20">condition change? Can system architects</tspan>
+    <tspan x="372" dy="20">and product-line engineers identify which</tspan>
+    <tspan x="372" dy="20">physical and software elements realize the</tspan>
+    <tspan x="372" dy="20">monitor on the reused INC-DRIVING-002</tspan>
+    <tspan x="372" dy="20">configuration? Can system architects and</tspan>
+    <tspan x="372" dy="20">product-line engineers confirm which</tspan>
+    <tspan x="372" dy="20">element loads the projected ruleset</tspan>
+    <tspan x="372" dy="20">separately from System 2 tools</tspan>
+    <tspan x="372" dy="20">(gapODDOpenODDProjectionContractOpen,</tspan>
+    <tspan x="372" dy="20">gapODDProductLineAdmissionOpen)?</tspan>
+  </text>
+  <rect x="0" y="654" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">engagementWithholdingValidationPlan</tspan>
+  </text>
+  <rect x="360" y="654" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-002, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While pre-activation inhibition</tspan>
+    <tspan x="372" dy="20">runs (SC-ODD-002), can verification</tspan>
+    <tspan x="372" dy="20">engineers and systems engineers confirm</tspan>
+    <tspan x="372" dy="20">engagement withholding? Does the monitor</tspan>
+    <tspan x="372" dy="20">withhold highway assistance engagement</tspan>
+    <tspan x="372" dy="20">upon a driver request when a declared</tspan>
+    <tspan x="372" dy="20">highway corridor or operating condition</tspan>
+    <tspan x="372" dy="20">lies outside the declared envelope?</tspan>
+  </text>
+  <rect x="0" y="854" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">envelopeExitValidationPlan</tspan>
+  </text>
+  <rect x="360" y="854" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-003, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While environmental exit and speed</tspan>
+    <tspan x="372" dy="20">or zone boundary exit run (SC-ODD-003 and</tspan>
+    <tspan x="372" dy="20">SC-ODD-004), can verification engineers</tspan>
+    <tspan x="372" dy="20">and safety experts confirm bounded exit?</tspan>
+    <tspan x="372" dy="20">Does the monitor initiate a bounded exit</tspan>
+    <tspan x="372" dy="20">transition when a declared highway</tspan>
+    <tspan x="372" dy="20">corridor or operating condition leaves the</tspan>
+    <tspan x="372" dy="20">declared envelope? Can system architects</tspan>
+    <tspan x="372" dy="20">and systems engineers identify which</tspan>
+    <tspan x="372" dy="20">physical roles exchange COD observations,</tspan>
+    <tspan x="372" dy="20">engagement gates and fallback triggers</tspan>
+    <tspan x="372" dy="20">over Eclipse S-CORE? Can system architects</tspan>
+    <tspan x="372" dy="20">and systems engineers confirm how ODD</tspan>
+    <tspan x="372" dy="20">state, inhibition cause and exit cause</tspan>
+    <tspan x="372" dy="20">reach AAOS SDV beside the INC-DRIVING-002</tspan>
+    <tspan x="372" dy="20">candidate (gapODDFallbackMechanismOpen)?</tspan>
+  </text>
+  <rect x="0" y="1214" width="360" height="300" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">failClosedWithholdingValidationPlan</tspan>
+  </text>
+  <rect x="360" y="1214" width="360" height="300" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-004, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While stale or unavailable</tspan>
+    <tspan x="372" dy="20">observations run during pre-activation</tspan>
+    <tspan x="372" dy="20">(SC-ODD-005), can verification engineers</tspan>
+    <tspan x="372" dy="20">and safety experts confirm fail-closed</tspan>
+    <tspan x="372" dy="20">withholding? Does the monitor refuse to</tspan>
+    <tspan x="372" dy="20">assume envelope satisfaction and withhold</tspan>
+    <tspan x="372" dy="20">requested engagement when a required</tspan>
+    <tspan x="372" dy="20">observation is stale or unavailable? Can</tspan>
+    <tspan x="372" dy="20">safety experts and systems engineers</tspan>
+    <tspan x="372" dy="20">confirm how pre-activation gating depends</tspan>
+    <tspan x="372" dy="20">on the platform-independent unknown fail-</tspan>
+    <tspan x="372" dy="20">closed monitor state</tspan>
+    <tspan x="372" dy="20">(gapODDCameraPathLossCarryover)?</tspan>
+  </text>
+  <rect x="0" y="1514" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">failClosedExitValidationPlan</tspan>
+  </text>
+  <rect x="360" y="1514" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1538" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-005, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While stale or unavailable</tspan>
+    <tspan x="372" dy="20">observations run during active assistance</tspan>
+    <tspan x="372" dy="20">(SC-ODD-005), can verification engineers</tspan>
+    <tspan x="372" dy="20">and safety experts confirm fail-closed</tspan>
+    <tspan x="372" dy="20">exit? Does the monitor initiate a bounded</tspan>
+    <tspan x="372" dy="20">fail-closed exit transition when a</tspan>
+    <tspan x="372" dy="20">required operating-condition or</tspan>
+    <tspan x="372" dy="20">perception-health observation becomes</tspan>
+    <tspan x="372" dy="20">stale or unavailable? Can safety experts</tspan>
+    <tspan x="372" dy="20">and systems engineers inspect the</tspan>
+    <tspan x="372" dy="20">platform-independent fail-closed monitor</tspan>
+    <tspan x="372" dy="20">states across freshness supervision and</tspan>
+    <tspan x="372" dy="20">exit triggering</tspan>
+    <tspan x="372" dy="20">(gapODDCameraPathLossCarryover,</tspan>
+    <tspan x="372" dy="20">gapODDFallbackMechanismOpen)?</tspan>
+  </text>
+  <rect x="0" y="1854" width="360" height="460" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">occupantNotificationValidationPlan</tspan>
+  </text>
+  <rect x="360" y="1854" width="360" height="460" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="1878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-006, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While the six highway ODD</tspan>
+    <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
+    <tspan x="372" dy="20">can verification engineers and systems</tspan>
+    <tspan x="372" dy="20">engineers confirm occupant ODD</tspan>
+    <tspan x="372" dy="20">publication? Does the monitor publish</tspan>
+    <tspan x="372" dy="20">envelope availability, engagement</tspan>
+    <tspan x="372" dy="20">inhibition cause and runtime exit cause</tspan>
+    <tspan x="372" dy="20">distinctly from collision warnings? Can</tspan>
+    <tspan x="372" dy="20">systems engineers and safety experts</tspan>
+    <tspan x="372" dy="20">identify which external entities exchange</tspan>
+    <tspan x="372" dy="20">observations, health metadata, activation</tspan>
+    <tspan x="372" dy="20">requests, fallback triggers and driver</tspan>
+    <tspan x="372" dy="20">notifications? Can systems engineers and</tspan>
+    <tspan x="372" dy="20">safety experts confirm that onboard</tspan>
+    <tspan x="372" dy="20">observable inputs stay distinct from</tspan>
+    <tspan x="372" dy="20">external world-state feeds</tspan>
+    <tspan x="372" dy="20">(gapODDObservabilityOracleVsOnboard)? Can</tspan>
+    <tspan x="372" dy="20">systems engineers and safety experts</tspan>
+    <tspan x="372" dy="20">confirm that driver ODD notifications stay</tspan>
+    <tspan x="372" dy="20">distinct from collision warnings</tspan>
+    <tspan x="372" dy="20">(gapODDHmiPresentationBoundaryOpen)?</tspan>
+  </text>
+  <rect x="0" y="2314" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">eligibilityRecoveryValidationPlan</tspan>
+  </text>
+  <rect x="360" y="2314" width="360" height="300" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-007, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While eligibility recovery runs</tspan>
+    <tspan x="372" dy="20">after exit or observation loss (SC-</tspan>
+    <tspan x="372" dy="20">ODD-006), can verification engineers and</tspan>
+    <tspan x="372" dy="20">safety experts confirm bounded recovery?</tspan>
+    <tspan x="372" dy="20">Does the monitor restore eligibility only</tspan>
+    <tspan x="372" dy="20">after each declared corridor, operating</tspan>
+    <tspan x="372" dy="20">and observation-validity condition holds</tspan>
+    <tspan x="372" dy="20">continuously across the recovery interval?</tspan>
+    <tspan x="372" dy="20">Can safety experts and systems engineers</tspan>
+    <tspan x="372" dy="20">confirm how recovery hysteresis fits into</tspan>
+    <tspan x="372" dy="20">the platform-independent fail-closed</tspan>
+    <tspan x="372" dy="20">monitor state machine</tspan>
+    <tspan x="372" dy="20">(gapODDNumericBoundsAndDeadlinesOpen)?</tspan>
+  </text>
+  <rect x="0" y="2614" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">manualReEngagementValidationPlan</tspan>
+  </text>
+  <rect x="360" y="2614" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-008, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While eligibility recovery runs</tspan>
+    <tspan x="372" dy="20">after exit or observation loss (SC-</tspan>
+    <tspan x="372" dy="20">ODD-006), can verification engineers and</tspan>
+    <tspan x="372" dy="20">safety experts confirm manual re-</tspan>
+    <tspan x="372" dy="20">engagement? Does the monitor require a new</tspan>
+    <tspan x="372" dy="20">driver activation request before</tspan>
+    <tspan x="372" dy="20">permitting highway driving assistance re-</tspan>
+    <tspan x="372" dy="20">engagement rather than re-engaging</tspan>
+    <tspan x="372" dy="20">automatically?</tspan>
+  </text>
+  <rect x="0" y="2834" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">emergencyBrakingIndependenceValidationPlan</tspan>
+  </text>
+  <rect x="360" y="2834" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="2858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-009, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While the six highway ODD</tspan>
+    <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
+    <tspan x="372" dy="20">can verification engineers and safety</tspan>
+    <tspan x="372" dy="20">experts confirm independent emergency</tspan>
+    <tspan x="372" dy="20">braking? Does the monitor leave</tspan>
+    <tspan x="372" dy="20">independent emergency braking unaltered</tspan>
+    <tspan x="372" dy="20">across pre-activation, active assistance,</tspan>
+    <tspan x="372" dy="20">exit, observation loss and recovery? Can</tspan>
+    <tspan x="372" dy="20">system architects and systems engineers</tspan>
+    <tspan x="372" dy="20">confirm that the Eclipse S-CORE monitoring</tspan>
+    <tspan x="372" dy="20">and notification path leaves the protected</tspan>
+    <tspan x="372" dy="20">AEBS path unaltered</tspan>
+    <tspan x="372" dy="20">(oddAEBSModificationOutOfScope,</tspan>
+    <tspan x="372" dy="20">gapODDFallbackMechanismOpen)?</tspan>
+  </text>
+  <rect x="0" y="3154" width="360" height="420" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddRunIdentityValidationPlan</tspan>
+  </text>
+  <rect x="360" y="3154" width="360" height="420" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="3178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">For NEED-ODD-010, a planned stakeholder</tspan>
+    <tspan x="372" dy="20">review. While the six highway ODD</tspan>
+    <tspan x="372" dy="20">scenarios run (SC-ODD-001 to SC-ODD-006),</tspan>
+    <tspan x="372" dy="20">can product-line engineers and</tspan>
+    <tspan x="372" dy="20">verification engineers trace each run</tspan>
+    <tspan x="372" dy="20">identity? Does the monitor identify on</tspan>
+    <tspan x="372" dy="20">each run the active SysML-projected ASAM</tspan>
+    <tspan x="372" dy="20">OpenODD artifact, monitor ruleset</tspan>
+    <tspan x="372" dy="20">configuration and revision without a hand-</tspan>
+    <tspan x="372" dy="20">edited parallel ODD copy? Does each</tspan>
+    <tspan x="372" dy="20">verdict bind to the scenario table,</tspan>
+    <tspan x="372" dy="20">simulator build and Town06_Opt single-</tspan>
+    <tspan x="372" dy="20">configuration limits</tspan>
+    <tspan x="372" dy="20">(asmODDSimulatedWorldStandsIn,</tspan>
+    <tspan x="372" dy="20">gapODDOpenODDProjectionContractOpen,</tspan>
+    <tspan x="372" dy="20">gapODDCameraPathLossCarryover)? Does every</tspan>
+    <tspan x="372" dy="20">pass or fail verdict remain an honest</tspan>
+    <tspan x="372" dy="20">outcome with no hardware sensor, on-road,</tspan>
+    <tspan x="372" dy="20">safety, SOTIF or product-line admission</tspan>
+    <tspan x="372" dy="20">claim (gapODDProductLineAdmissionOpen)?</tspan>
+  </text>
+</svg>

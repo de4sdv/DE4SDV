@@ -155,7 +155,7 @@ def _doc(declaration: str) -> str:
 
 
 def _element_doc(usage: str) -> str:
-    return _doc(f"part def {ELEMENTS[usage][0]} :> LogicalAllocationElement")
+    return _doc(f"part def {ELEMENTS[usage][0]}")
 
 
 def _system_body() -> str:
@@ -174,7 +174,7 @@ def _allocations() -> list[tuple[str, str, str]]:
 
 def test_the_charter_names_the_package_after_the_functional_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part driverAssistanceCharter : IncrementCharter")
+                          "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -196,10 +196,12 @@ def test_the_header_states_the_question_the_decision_and_what_phase_8_carries():
 
 def test_the_four_elements_are_logical_allocation_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*LogicalAllocationElement\s*\{", code)
+    assert "LogicalAllocationElement" not in code
+    assert re.findall(r"#LogicalArchitecture\s+part\s+def\s+(\w+)", code) == [SYSTEM]
+    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*\{", code)
     assert sorted(declared) == sorted(definition for definition, _ in ELEMENTS.values())
     assert len(declared) == 4
-    assert "private import DE4SDV_TraceVocabulary::LogicalAllocationElement;" in code
+    assert "private import DE4SDV_TraceVocabulary::LogicalArchitecture;" in code
     for usage in ELEMENTS:
         assert _element_doc(usage).startswith("Carries "), usage
 
@@ -207,10 +209,10 @@ def test_the_four_elements_are_logical_allocation_elements_and_nothing_else_is()
 def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_four_elements():
     code = _code()
     # the exact header: the logical system is the system of interest at its phase 6 boundary, not a new one
-    assert re.search(rf"\bpart\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     assert f"private import {FUNCTIONAL_PACKAGE}::{BOUNDARY};" in code
     body = _system_body()
-    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
+    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary
     assert re.findall(rf"^\s*part\s+(\w+)\s*:\s*{SYSTEM}\s*[{{;=]", code, re.M) == [SYSTEM_USAGE]
@@ -223,9 +225,9 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_fou
 
 @pytest.mark.parametrize("definition", sorted(PORTS), ids=sorted(PORTS))
 def test_each_element_declares_exactly_its_ports(definition):
-    body = braced_body(_code(), f"part def {definition} :> LogicalAllocationElement")
+    body = braced_body(_code(), f"part def {definition}")
     assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body)) == PORTS[definition]
-    assert not re.search(r"\b(part|action|perform|flow)\b", body), "an element carries functions by allocation only"
+    assert not re.search(r"\b(part|action|perform|flow)\b", body), "an element definition declares its ports only"
 
 
 def test_the_internal_ports_carry_the_items_of_phase_6_in_one_direction():
@@ -245,7 +247,7 @@ def test_the_internal_ports_carry_the_items_of_phase_6_in_one_direction():
     for function_def, item, item_type in (("IdentifyCandidate", "candidateRecord", "CandidateIdentityRecord"),
                                           ("AssessVehicleAhead", "assessment", "VehicleAheadAssessment"),
                                           ("RequestCollisionWarning", "warningState", "WarningRequestState")):
-        body = braced_body(functional, f"action def {function_def} :> AllocatableFunction")
+        body = braced_body(functional, f"action def {function_def}")
         assert re.search(rf"\bout\s+{item}\s*:\s*{item_type}\s*;", body), function_def
 
 
@@ -323,8 +325,8 @@ def test_the_functions_allocated_are_the_four_of_phase_6():
 
 def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
     recorder = _element_doc("identityRecorder")
-    assert "before the first driving command of each run" in recorder
-    assert "phase 8 realizes it beside the software that gives the commands, not inside it" in recorder
+    assert "Before the first driving command of each run" in recorder
+    assert "Phase 8 realizes it beside the software that gives the commands, not inside it." in recorder
     assessor = _element_doc("vehicleAheadAssessor")
     assert "the one producer of the assessment that both decisions take" in assessor
     assert "(gapCameraImageAndGeometry)" in assessor
@@ -333,12 +335,12 @@ def test_each_element_says_why_it_stands_alone_and_keeps_its_gap_open():
     assert "(gapWarningOutput)" in requester
     commander = _element_doc("drivingCommander")
     for phrase in ("It is the one command source of the system",
-                   "The emergency braking is a mode of this one command function, not an element of its own",
+                   "Emergency braking is a mode of this one command function, not an element of its own",
                    "stays open (gapNoSeparateEmergencyFunction)"):
         assert phrase in commander, phrase
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for gap in ("gapCameraImageAndGeometry", "gapWarningOutput", "gapNoSeparateEmergencyFunction"):
-        assert re.search(rf"\bpart\s+{gap}\s*:\s*IncrementGap\b", framing), gap
+        assert re.search(rf"\bitem\s+{gap}\s*:\s*IncrementGap\b", framing), gap
 
 
 def test_the_package_publishes_exactly_one_view_per_question():
@@ -404,7 +406,7 @@ def test_each_phase_7_concern_is_typed_by_the_catalogue_and_held_by_the_party_it
 
 
 def test_the_elements_name_no_technology_platform_transport_or_claim():
-    declarations = [f"part def {d} :> LogicalAllocationElement" for d, _ in ELEMENTS.values()]
+    declarations = [f"part def {d}" for d, _ in ELEMENTS.values()]
     declarations += [f"part def {SYSTEM} :> {BOUNDARY}", f"part {SYSTEM_USAGE} : {SYSTEM}"]
     declarations += [f"port def {p}" for p in INTERNAL_PORT_ITEMS]
     declarations += [f"concern {c} : {t}" for c, (t, _) in CATALOGUE_CONCERNS.items()]
@@ -431,9 +433,9 @@ def test_the_allocation_file_is_governed_with_its_four_endpoint_definitions():
 
     assert trace.ALLOCATION_FILES[trace.ASSIST_L] == (
         (trace.ASSIST_L, trace.ASSIST_F), {(trace.FUNCTION, trace.LOGICAL): 4}, {}, (trace.FUNCTION, trace.LOGICAL))
-    assert trace.GOVERNED[trace.ASSIST_L] == (trace.LOGICAL, {d for d, _ in ELEMENTS.values()})
+    assert trace.GOVERNED[trace.ASSIST_L] == {d for d, _ in ELEMENTS.values()}
+    assert trace.LAYER_ANCHORS[trace.ASSIST_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.ASSIST_L in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.ASSIST_L] == {SYSTEM}
 
 
 def test_the_guide_describes_phase_7_and_hands_its_exchanges_to_phase_8():

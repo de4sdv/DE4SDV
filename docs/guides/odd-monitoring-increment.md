@@ -1,0 +1,438 @@
+# Operational Design Domain monitoring increment (`INC-ODD-001`)
+
+[INC-DRIVING-002](driver-assistance-increment.md) (`BL-DRIVING-002-P11`)
+evaluated a camera-only driver-assistance candidate (VisionPilot on Eclipse
+S-CORE with AAOS SDV) in closed-loop simulation. That baseline recorded
+operating limits only as prose in an open known limit
+(`gapDeclaredOperatingConditions`). `INC-ODD-001` frames a restrictive SysML
+v2 ODD specification over a European divided highway corridor. It also frames a
+deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
+on Eclipse S-CORE with AAOS SDV notification for one configuration.
+
+**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
+Phase 3 capability classification and Phase 4 stakeholder needs, proposal.** No
+requirements, architecture, implementation or simulation run exists in this
+slice. No hardware sensor, safety, SOTIF, compliance or product-line admission
+claim exists either.
+
+## Authoritative frame
+
+- [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
+  `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
+  gaps, boundary concern and Phase 1 concerns.
+- [SysML operational context model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml):
+  `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
+  `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
+  `SC-ODD-006`) and `HighwayOperationalStates`.
+- [SysML capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml):
+  the Phase 3 empty feature-model delta and open scope decisions under ADR
+  0014, ADR 0023 and ADR 0026.
+- [SysML stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml):
+  `DE4SDV_ODDMonitoringNeedsRequirements`, holding ten singular Phase 4
+  stakeholder needs (`NEED-ODD-001` to `NEED-ODD-010`), planned reviews
+  (`SC-ODD-007` to `SC-ODD-016`) and table views.
+- [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
+  the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
+  (`gapDeclaredOperatingConditions`) that this increment builds on.
+- [Reusable Operational Domain types](../../textual-notation-of-model/packages/architecture/operational_domain.sysml):
+  `DE4SDV_OperationalDomain`, providing technology-independent ISO 34503 OD
+  attribute types, COD observability metadata and fail-closed compliance
+  states.
+- [Syside framing review view](../../textual-notation-of-model/packages/features/odd/VIEWS.md):
+  the generated model review artifact, not a runtime architecture claim.
+- [Upstream provenance](../../textual-notation-of-model/packages/features/odd/upstream.md):
+  the standards and research provenance record for the ODD folder.
+
+Orkun Yilmaz owns the increment. One identity (`INC-ODD-001`) covers phases 0
+to 11. A readiness probe comes before the architecture rests on what it tests,
+and later phases wait for a further decision of the owner.
+
+## The engineering question
+
+> Take a restrictive SysML v2 ODD specification over measurable Operational
+> Domain (OD) attributes for a European divided highway corridor, projected
+> deterministically to ASAM OpenODD 1.0.0. Run an onboard runtime ODD monitor
+> on the Eclipse S-CORE path alongside the INC-DRIVING-002 camera-only
+> candidate in closed-loop highway scenarios. Does the monitor classify the
+> Current Operational Domain (COD) and inhibit engagement when initially
+> outside the ODD? Does it detect runtime ODD exits and stale or unavailable
+> observations fail-closed within bounded simulation-time deadlines? Does it
+> trigger a bounded fallback without altering the protected AEBS path, and
+> publish ODD state and exit cause to the AAOS SDV guest? The model holds no
+> formal ODD predicates, no compliance-state deadlines and no fail-closed
+> observation criteria. Phase 5 derives the increment's requirements from Phase
+> 4 stakeholder needs and from gapDeclaredOperatingConditions of
+> INC-DRIVING-002. A measured pass or fail for each requirement across in-ODD,
+> inhibition, exit, sensor-loss and recovery scenarios in reproducible
+> simulation answers this. A prose operating-conditions note or an informal
+> sunny-day run does not.
+
+The increment supports one decision: whether the SysML v2 ODD specification,
+ASAM OpenODD 1.0.0 projection and runtime ODD monitor meet their requirements
+in closed-loop simulation. If they do, they establish DE4SDV's reusable ODD
+modeling and monitoring pattern. Multi-member ODD variability, ML
+out-of-distribution monitoring, lateral Minimal Risk Maneuver control, hardware
+sensor calibration and ADR 0014 scope change control stay for later increments.
+Otherwise, decide whether the pattern needs named specification or architecture
+changes, or does not advance. The decision rests on executed cases with a pass
+or a fail for each requirement across in-ODD, out-of-ODD, boundary-exit and
+sensor-loss scenarios. A fail stays a recorded result and is no reason to
+loosen an ODD bound, deadline or scenario until the monitor meets it.
+
+## What the increment judges
+
+| In scope | Out of scope |
+| --- | --- |
+| Restrictive SysML v2 ODD specification for the INC-DRIVING-002 candidate on a geofenced European divided highway corridor. It covers DE4SDV_OperationalDomain OD attributes (roadway class, lane markings, zone status, precipitation, visibility, illumination, ego speed) and perception health preconditions. Each bound declares an observability source and exit strategy. | Exhaustive modeling of ISO 34503 or ASAM OpenODD 1.0.0 attributes beyond the bounded measurable subset bound to requirements and verification cases in this increment. |
+| Deterministic projection from SysML v2 to ASAM OpenODD 1.0.0 artifacts, monitor ruleset configuration and scenario tables. No hand-edited parallel ODD specification copy exists. | Machine-learning out-of-distribution (OOD) monitoring, out-of-model-scope (OMS) monitoring and onboard vision-language ODD perception. These stay candidates for later increments or offline System 2 dataset auditing. |
+| Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples into fail-closed states (inODD, boundaryWarning, outOfODD, unknownFailClosed). It gates pre-activation, triggers bounded fallback on exit or stale inputs, and keeps the protected AEBS path independent. | Driver attention monitoring, hands-on-wheel supervision, takeover readiness scoring and driver override ergonomics. |
+| Publication of ODD compliance state, activation inhibition reason and runtime exit cause over Eclipse S-CORE to AAOS SDV, distinct from the independent AEBS collision warning. | Full Minimal Risk Maneuver (MRM) lateral lane-change planning to a highway shoulder beyond a bounded fallback or disengagement trigger; candidate for a later increment. |
+| Measured pass or fail verdicts for at most ten requirements across in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway simulation. Each verdict binds to the projected ODD specification, monitor configuration, scenarios, simulator build and commit revision. | Any change to the protected Autoware AEBS application, its emergency command path independence or its verification criteria. |
+| | Multi-member ODD product-line comparison (such as camera-only versus LiDAR-plus-camera envelopes) and governed product-line scope admission under ADR 0014; candidate for a later increment. |
+| | On-road vehicle operation, physical meteorological or perception sensor hardware calibration and hardware-in-the-loop timing characterization. |
+| | Any safety case, ASIL allocation or SOTIF release argument. Any ISO 26262, ISO 21448, ISO/PAS 8800, ISO 34503, ASAM OpenODD, UNECE R152 or ADS compliance, homologation, type approval or certification claim. |
+
+## Concerns (Phase 1)
+
+A verdict is only useful if it answers the questions of the people who rely on
+it. Phase 1 names one concern per question of the in-scope items, held by the
+parties whose interest it states. The vehicle occupants and the road users hold
+their own concern beside the engineering roles. Each concern uses the SAF
+concern type that asks its question and names the later view that answers it.
+The framing viewpoint frames all seven, and a view of a later phase that
+answers a concern frames it as well.
+
+- **Highway driving envelope, operational part:**
+  `oddHighwayAvailabilityConcern`. Automated highway driving assistance engages
+  only inside its declared highway corridor and operating conditions. The
+  vehicle withdraws assistance predictably when conditions leave that envelope
+  or observations stop, and informs the occupant why. No on-road, safety, SOTIF
+  or product-line admission claim follows from it. Operational capability;
+  vehicle occupants and road users. Answered by the operational story of
+  Phase 2.
+- **Highway operational states and permitted processes:**
+  `oddOperationalStateConcern`. Which operational states govern highway
+  operation across roadway, lane markings, zone, weather, visibility,
+  illumination and speed. Which operational processes each state allows, and
+  which operational states follow an operating-condition change. No safety or
+  SOTIF argument follows from it. Operational state; systems engineers and
+  safety experts. Answered by the operational state view of Phase 2.
+- **Fail-closed monitor modes and dependent functions:**
+  `oddFailClosedMonitorStateConcern`. Which fail-closed compliance states
+  govern the runtime monitor, independent of the realizing platform. Which
+  monitor functions depend on each state, covering engagement gating,
+  stale-input handling, fallback triggering and recovery hysteresis. No safety
+  or SOTIF argument follows from it. System state; safety experts and systems
+  engineers. Answered by the system state view of Phase 6.
+- **Boundary observations, fallback and driver notifications:**
+  `oddBoundaryObservationExchangeConcern`. Which external entities exchange
+  operating-condition observations, health metadata, activation requests,
+  fallback triggers and driver notifications. How onboard observable inputs
+  stay distinct from external world-state feeds, and how ODD notifications stay
+  distinct from collision warnings. No on-road or safety claim follows from it.
+  System context exchange; systems engineers and safety experts. Answered by
+  the system process of Phase 6.
+- **Runtime monitor structure on the reused configuration:**
+  `oddMonitorRealizationStructureConcern`. Which physical and software elements
+  realize the runtime ODD monitor on the reused `INC-DRIVING-002`
+  configuration, and which element loads the projected ruleset. System 2
+  projection scripts and simulation enablers stay outside this System 1
+  structure. Multi-member ODD variability and governed product-line scope
+  admission stay outside this increment. No hardware sensor or on-road claim
+  follows from it. Physical structure; system architects and product-line
+  engineers. Answered by the physical structure definition of Phase 8.
+- **Eclipse S-CORE monitoring and AAOS SDV notification path:**
+  `oddScoreMonitorAndNotificationPathConcern`. Which physical roles exchange
+  COD observations, engagement gates and fallback triggers over Eclipse S-CORE.
+  How ODD state, inhibition reason and exit cause reach AAOS SDV. That path
+  keeps ODD notifications separate from the independent AEBS collision warning
+  and keeps the protected AEBS path unaltered. No hardware sensor or on-road
+  claim follows from it. Physical internal exchange; system architects and
+  systems engineers. Answered by the view of the claimed path in Phase 8.
+- **Projected ODD parity and requirement verdicts:**
+  `oddVerdictAndProjectionAssuranceConcern`. Each requirement carries a
+  measured pass or fail verdict across in-ODD, inhibition, exit, sensor-loss
+  and recovery scenarios. Each verdict binds to the SysML-projected ASAM
+  OpenODD 1.0.0 artifact, monitor ruleset, scenario table, simulator build and
+  commit revision, with no hand-edited parallel ODD copy. Every measured result
+  holds for simulated driving on `Town06_Opt` and one configuration only. No
+  hardware sensor, on-road, safety, SOTIF or product-line admission claim
+  follows. Argumentation assurance; product-line engineers and verification
+  engineers. Answered by the argumentation assurance view of Phase 10.
+
+The Phase 1 gates check that each concern has native stakeholders and a frame,
+and that one concern is not the boundary concern. They do not judge whether the
+stakeholder, risk and viewpoint coverage is adequate; review does.
+
+## Operational context, story and states (Phase 2)
+
+Phase 2 draws the boundary that Phase 0 states and does not move it. One
+operational context (`oddMonitoringOperationalContext`) holds the runtime ODD
+monitor (`ODDComplianceMonitorSystem`) as a black box. Eight System 1 roles sit
+around it:
+
+- `HighwayCorridorEnvironment` (`highwayCorridor`): the European divided
+  multi-lane highway corridor where operating conditions evolve.
+- `EnvironmentalConditionSource` (`environmentalConditionSource`): external
+  role supplying roadway class, authorized zone, precipitation, visibility and
+  illumination observations (`gapODDObservabilityOracleVsOnboard`).
+- `SubjectVehicle` (`subjectVehicle`): vehicle whose sensing supplies ego
+  speed, lane-marking state and perception health.
+- `DriverAssistanceSystem` (`driverAssistanceApplication`): the
+  `INC-DRIVING-002` candidate gated by the monitor.
+- `SCORECommandAndWarningPath` (`scorePath`): Eclipse S-CORE path carrying
+  gates, exit triggers and ODD status requests.
+- `AAOSSDVGuestExecutionDomain` (`aaosSDVGuest`, owning
+  `ODDStatusPresentation`): guest presenting ODD status distinctly from the
+  AEBS collision warning.
+- `ProtectedAEBSPath` (`protectedAEBSPath`): independent protected emergency
+  braking path outside the monitor boundary and unaltered by it.
+- `Driver` (`driver`): human driver requesting highway assistance and receiving
+  ODD notifications.
+
+System 2 enablers stay in `oddMonitoringVerificationEnvironment`. Beside the
+context, `highwayCorridorODD` (`HighwayCorridorODD`) declares eight qualitative
+`ODDAttributeConstraint` bounds and `highwayCurrentOperationalDomain` anchors
+runtime COD evaluation.
+
+The operational story (`oddMonitoringStory`) includes six highway scenarios:
+
+- `SC-ODD-001` (`driveWithinDeclaredHighwayEnvelope`): nominal in-envelope
+  highway engagement and operation.
+- `SC-ODD-002` (`inhibitEngagementOutsideHighwayEnvelope`): pre-activation
+  inhibition when operating conditions lie outside the envelope.
+- `SC-ODD-003` (`exitEnvelopeOnWeatherOrIlluminationChange`): runtime
+  precipitation, visibility or illumination departure with bounded exit.
+- `SC-ODD-004` (`exitEnvelopeOnSpeedOrZoneBoundary`): runtime speed-ceiling or
+  authorized-zone boundary exit with driver notification.
+- `SC-ODD-005` (`failClosedOnUnavailableOrStaleObservations`): fail-closed
+  inhibition or exit when required observations turn stale or unavailable.
+- `SC-ODD-006` (`recoverEligibilityAfterReturnInsideEnvelope`): stable
+  eligibility recovery after conditions return inside the envelope.
+
+`HighwayOperationalStates` defines four solution-independent operational states
+(`insideDeclaredEnvelope`, `approachingEnvelopeBoundary`,
+`outsideDeclaredEnvelope`, `operatingConditionsUnobserved`). Internal monitor
+modes stay deferred to Phase 6.
+
+Three Phase 2 views publish this slice: `oddMonitoringOperationalContextView`
+(`oddMonitoringContextConcern`), `oddMonitoringOperationalStoryView`
+(`oddMonitoringStoryConcern` and `oddHighwayAvailabilityConcern`) and
+`oddOperationalStateTableView` (`oddMonitoringOperationalStateConcern` and
+`oddOperationalStateConcern`). No hardware sensor, on-road, safety, SOTIF,
+compliance or product-line admission claim is made.
+
+## Capability classification (Phase 3)
+
+The increment adds no characteristic that distinguishes member products. Its
+[capability classification](../../textual-notation-of-model/packages/features/odd/odd_monitoring_capability_classification.sysml)
+records no feature candidate and no deferred scope. Core elements are common
+by default and get no record.
+
+- **Highway ODD specification and runtime monitor:** `HighwayCorridorODD` and
+  `ODDComplianceMonitorSystem` serve one configuration. Multi-member ODD
+  variability and scope admission are out of scope
+  (`oddProductLineVariabilityOutOfScope`). No member differs by ODD bounds or
+  monitor behavior (`gapODDNumericBoundsAndDeadlinesOpen`,
+  `gapODDFallbackMechanismOpen`).
+- **Operational context roles and flows:** `HighwayCorridorEnvironment`,
+  `EnvironmentalConditionSource`, `SubjectVehicle`, `Driver` and the untyped
+  Phase 2 boundary items frame one monitor (`gapODDObservabilityOracleVsOnboard`).
+  They are operational context roles, not selectable member features.
+- **Reused application, platform and HMI features:** `DriverAssistanceSystem`
+  (`visionPilot`), `SCORECommandAndWarningPath` (`eclipseSCORE`) and
+  `AAOSSDVGuestExecutionDomain` (`guestAndroidSDV`) are features of the feature
+  model. `ODDStatusPresentation` uses the common HMI display (`hmiDisplay`,
+  `driverHMIDisplay` under ADR 0026). This increment changes no feature.
+- **Protected AEBS path:** Vehicle-Target AEBS, protected emergency command
+  path independence and the HMI display stay common (ADR 0014, ADR 0023,
+  ADR 0026). This increment leaves `ProtectedAEBSPath` unaltered
+  (`oddAEBSModificationOutOfScope`).
+- **States, scenarios, projection and verification environment:**
+  `HighwayOperationalStates` and `SC-ODD-001` to `SC-ODD-006` frame behavior
+  that Phase 5 specifies and Phase 10 judges. Projection scripts
+  (`oddProjectionInScope`), verdicts (`oddVerdictEvidenceInScope`) and the
+  simulation bench (`oddMonitoringVerificationEnvironment`) stay System 2
+  enablers outside product variability.
+- **Scope decisions** (`gapODDProductLineAdmissionOpen`): a future ADR 0014
+  scope decision may treat runtime ODD monitoring as common content or as an
+  optional feature. Multi-member ODD envelope variability and HMI or fallback
+  interactions stay open beyond this increment. This increment admits nothing.
+
+The one blocking check of Phase 3 evaluates the characteristics recorded. This
+phase records none, so the Method Check reports Phase 3 as vacuous. Review
+judges the classification.
+
+## Stakeholder needs (Phase 4)
+
+The [stakeholder needs](../../textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml)
+state ten singular expectations of the runtime ODD monitor. Each need is held
+by the parties the monitor serves and leads its source with the Phase 1
+concern it comes from. Each need carries one planned stakeholder review on its
+Phase 2 scenarios, run by the roles that check the answer.
+
+- `NEED-ODD-001` (`needEngagementPermittedInsideDeclaredEnvelope`): permit
+  highway assistance engagement upon a driver request when each declared
+  corridor, operating and observation-validity condition holds. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-007` on `SC-ODD-001`.
+- `NEED-ODD-002` (`needEngagementWithheldOutsideDeclaredEnvelope`): withhold
+  highway assistance engagement upon a driver request when a declared highway
+  corridor or operating condition lies outside the envelope. Vehicle occupants
+  and road users. Reviewed by `SC-ODD-008` on `SC-ODD-002`.
+- `NEED-ODD-003` (`needBoundedExitOnOperatingEnvelopeDeparture`): initiate a
+  bounded exit transition of active highway assistance when a declared highway
+  corridor or operating condition leaves the envelope. Vehicle occupants and
+  road users. Reviewed by `SC-ODD-009` on `SC-ODD-003` and `SC-ODD-004`.
+- `NEED-ODD-004` (`needEngagementWithheldOnUnobservedConditions`): withhold
+  highway assistance engagement upon a driver request when a required
+  operating-condition or perception-health observation is stale or
+  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-010` on
+  `SC-ODD-005`.
+- `NEED-ODD-005` (`needBoundedFailClosedExitOnUnobservedConditions`): initiate
+  a bounded fail-closed exit of active highway assistance when a required
+  operating-condition or perception-health observation becomes stale or
+  unavailable. Vehicle occupants and road users. Reviewed by `SC-ODD-011` on
+  `SC-ODD-005`.
+- `NEED-ODD-006` (`needOccupantNotificationOfEnvelopeStateAndCause`): publish
+  declared envelope availability, engagement inhibition cause and runtime exit
+  cause distinctly from collision warnings. Vehicle occupants. Reviewed by
+  `SC-ODD-012` on `SC-ODD-001` to `SC-ODD-006`.
+- `NEED-ODD-007` (`needStableEligibilityRecoveryAfterEnvelopeReturn`): restore
+  assistance eligibility after exit or observation loss only after declared
+  conditions hold continuously across a bounded recovery interval. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-013` on `SC-ODD-006`.
+- `NEED-ODD-008` (`needExplicitDriverRequestForReEngagementAfterExit`):
+  require a new driver activation request before permitting highway assistance
+  re-engagement after an envelope departure or observation loss. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-014` on `SC-ODD-006`.
+- `NEED-ODD-009` (`needIndependentEmergencyBrakingUnaltered`): leave
+  independent emergency braking unaltered across highway operation. Vehicle
+  occupants and road users. Reviewed by `SC-ODD-015` on `SC-ODD-001` to
+  `SC-ODD-006`.
+- `NEED-ODD-010` (`needMonitorIdentifiesProjectedODDAndConfigurationPerRun`):
+  identify on each run the active projected ODD specification, monitor ruleset
+  configuration and revision. Product-line engineers and verification
+  engineers. Reviewed by `SC-ODD-016` on `SC-ODD-001` to `SC-ODD-006`.
+
+Five Phase 1 concerns stay reviewer questions rather than separate needs.
+`oddOperationalStateConcern` and `oddMonitorRealizationStructureConcern` attach
+to `NEED-ODD-001` (`SC-ODD-007`). `oddScoreMonitorAndNotificationPathConcern`
+attaches to `NEED-ODD-003` (`SC-ODD-009`) and `NEED-ODD-009` (`SC-ODD-015`).
+`oddFailClosedMonitorStateConcern` attaches to `NEED-ODD-004` (`SC-ODD-010`),
+`NEED-ODD-005` (`SC-ODD-011`) and `NEED-ODD-007` (`SC-ODD-013`).
+`oddBoundaryObservationExchangeConcern` attaches to `NEED-ODD-006`
+(`SC-ODD-012`).
+
+No need states numeric thresholds, deadlines or realization components. Phase 5
+derives verifiable requirements, numeric ODD bounds, timing limits and
+fail-closed criteria, and Phases 6 to 8 select the architecture. Two Phase 4
+table views publish this slice: `oddMonitoringNeedsView` and
+`oddMonitoringNeedValidationView` (both framing `oddMonitoringNeedsConcern`).
+No hardware sensor, on-road, safety, SOTIF, compliance or product-line
+admission claim is made.
+
+## What the framing already records as open
+
+Each point is a gap of the model, in the model's own words.
+
+- **Formal numeric ODD bounds and timing deadlines**
+  (`gapODDNumericBoundsAndDeadlinesOpen`). gapDeclaredOperatingConditions of
+  INC-DRIVING-002 states prose limits for VisionPilot. Those limits cover
+  highways, clear lane markings, fair weather, visibility, speed up to 70 mph
+  (113 km/h) and no roadwork. It sets no formal predicates, exit-detection
+  deadlines, freshness limits or recovery hysteresis rules. Phase 5 derives
+  concrete numeric thresholds, deadlines and fail-closed criteria with explicit
+  simulation-time bindings.
+- **Simulated world oracle versus onboard perception observability**
+  (`gapODDObservabilityOracleVsOnboard`). In simulation, precipitation,
+  visibility range, illumination, roadway class and zone status can come from a
+  world or map-zone feed instead of onboard camera estimation. How System 1
+  separates onboard observable inputs from System 2 world-state injection is
+  open for Phases 2, 6 to 8 and the readiness probe. How bench-injected
+  environmental feeds stay bounded against overclaiming onboard weather
+  perception stays open there too.
+- **Bounded System 1 fallback response** (`gapODDFallbackMechanismOpen`). Which
+  bounded System 1 fallback response governs an outOfODD or unknownFailClosed
+  transition is open for Phases 5 to 8. Candidate options are engagement
+  inhibition, bounded longitudinal deceleration over Eclipse S-CORE or
+  controlled disengagement with handover request while keeping AEBS
+  independent.
+- **ASAM OpenODD 1.0.0 projection schema contract**
+  (`gapODDOpenODDProjectionContractOpen`). Which ASAM OpenODD 1.0.0 schema
+  subset DE4SDV projects from SysML v2 is open for Phases 6 to 8 and Phase 10.
+  The YAML or JSON layout stays open there too. The projection keeps SysML v2
+  as the single source of truth with no hand-edited mirror files.
+- **Camera-path startup image loss carryover**
+  (`gapODDCameraPathLossCarryover`). INC-DRIVING-002 baseline
+  (BL-DRIVING-002-P11) left open camera-image loss during the first 5 s of a
+  run on the S-CORE GPU host (GAP-DRIVING-014). How the ODD monitor
+  distinguishes startup warm-up from runtime perception loss is open for Phase
+  5 criteria, the readiness probe and Phase 10. That rule keeps Phase 10
+  verdicts free of startup-induced inconclusive results.
+- **AAOS SDV ODD presentation boundary** (`gapODDHmiPresentationBoundaryOpen`).
+  How AAOS SDV presents ODD state, inhibition reason and exit cause is open for
+  Phases 2 and 6 to 8. That presentation must not collide with the independent
+  AEBS collision warning (gapDriverHmiInProductLine).
+- **Product-line variability and scope admission boundary**
+  (`gapODDProductLineAdmissionOpen`). Meeting simulation criteria for one
+  camera-only configuration leaves multi-member ODD variability (such as
+  camera-only versus LiDAR-plus-camera envelopes) outside this increment. ML
+  OOD and OMS monitoring, lateral Minimal Risk Maneuver control, sensor
+  calibration and ADR 0014 scope admission also stay outside. Any scope
+  promotion waits for a separate owner decision.
+
+## Boundaries
+
+The runtime ODD monitor is a proposed **System 1** subject for a European
+divided multi-lane highway corridor. That corridor has right-hand traffic, at
+least two lanes per direction, clear lane markings, no junctions, no vulnerable
+road users and a geofenced authorized zone. Five **System 1** parts sit outside
+its boundary, and none is an enabler. Those parts are the `INC-DRIVING-002`
+application, vehicle sensing, localization and actuation, the Eclipse S-CORE
+path, the AAOS SDV guest and the protected AEBS path.
+
+The CARLA closed-loop simulation bench on `Town06_Opt` is a **System 2**
+enabler, not a vehicle feature. Projection scripts, scenario definitions and
+weather or zone injectors are also **System 2** enablers. Cloud hosts, AAOS
+SDV capture, recordings and fail-closed evaluators stay **System 2** enablers
+as well.
+
+Every measured latency, classification and exit verdict belongs to the
+simulated environment and configuration only. No physical meteorological sensor,
+real GNSS map-matching or on-road claim follows. No safety case, SOTIF
+argument, compliance or product-line admission follows from this framing.
+
+## Next obligation and execution limits
+
+Use the Method Check of the reviewed pull request to select the next
+obligation, not the phase number alone. On 2026-12-01, the owner started
+`INC-ODD-001` and advanced Phases 0 to 4 through framing, concerns, operational
+context, capability classification and stakeholder needs. Phase 3 records no
+feature-model delta, and review judges it. Its one blocking check has nothing
+to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for
+review. Phase 5 onward and any readiness probe wait for a further decision of
+the owner. The next model obligation is **Phase 5**: derive verifiable
+design-input requirements, concrete ODD bounds, deadlines and criteria before
+Phase 6 functional architecture.
+
+Before any paid cloud readiness probe or campaign, follow three rules:
+
+- Refresh the regional price, capacity and available credit.
+- Obtain the owner's authorization.
+- Verify bounded shutdown with evidence export first.
+
+Starting this increment launches no compute and authorizes no spend.
+
+## Check the framing change
+
+1. Run `sysand sync`.
+2. Run `python scripts/check_repo.py`.
+3. Run `python scripts/smoke_test.py`.
+4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+
+These are repository and lexical checks, not SysML semantic validation and not
+runtime verification. If a licensed validator is available, run `python
+scripts/validate_sysml.py`. Otherwise, request **Privileged Syside Validation**
+on the reviewed head. The framing view and its published diagram come from that
+Syside run.

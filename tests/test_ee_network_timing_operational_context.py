@@ -127,8 +127,8 @@ CLAIM = re.compile(
 NONCLAIM_SENTENCES = frozenset({
     "No hardware timing, safety, freedom-from-interference, compliance or product-line admission claim is made.",
     "Operate the timed zonal vehicle network under competing background traffic and node clock-offset conditions "
-    "without selecting shaping or clock-synchronization mechanisms and without any hardware timing, safety, "
-    "freedom-from-interference, compliance or product-line admission claim.",
+    "without selecting shaping or clock-synchronization mechanisms. No hardware timing, safety, "
+    "freedom-from-interference, compliance or product-line admission claim is made.",
 })
 SYS2_DOC_WORDS = re.compile(
     r"(?i)\b(?:replays?|testbeds?|recordings?|recorded|injections?|injected|injectors?|"
@@ -142,17 +142,18 @@ CONCERN_DOCS = {
     "eeNetworkTimingContextConcern": (
         "OperationalContextConcern",
         "System architects, systems engineers and open-source reviewers need to see what sits inside the timed "
-        "zonal vehicle network and what sits around it: the driving-command source, the Eclipse S-CORE path, the "
-        "external vehicle-domain applications offering competing background traffic, the subject vehicle and the "
-        "non-actuation destination, and which item crosses the boundary in which direction with no upstream "
-        "feedback.",
+        "zonal vehicle network and what sits around it. Around it sit the driving-command source, the Eclipse "
+        "S-CORE path and the external vehicle-domain applications offering competing background traffic. Also "
+        "around it sit the subject vehicle and the non-actuation destination. They need to see which item crosses "
+        "the boundary in which direction, with no upstream feedback.",
     ),
     "eeNetworkTimingStoryConcern": (
         "OperationalStoryConcern",
         "Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network "
-        "told in stakeholder language: driving-command carriage on the zone-controller route under shaped "
-        "competing load, on the direct link under concurrent backbone load, under unshaped competing load, under "
-        "node clock offset or drift, and under faults or untimely commands leading to the stop response.",
+        "told in stakeholder language. The story covers driving-command carriage on the zone-controller route "
+        "under shaped competing load and on the direct link under concurrent backbone load. It also covers "
+        "unshaped competing load, node clock offset or drift, and faults or untimely commands leading to the stop "
+        "response.",
     ),
 }
 
@@ -209,7 +210,7 @@ def test_increment_has_exactly_one_operational_context_named_in_charter() -> Non
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part eeNetworkTimingCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
 
@@ -217,7 +218,7 @@ def test_increment_has_exactly_one_operational_context_named_in_charter() -> Non
 def test_system_of_interest_is_charter_network_as_black_box() -> None:
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeNetworkTimingCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeNetworkTimingCharter : IncrementCharter")
     soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
     assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing)
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
@@ -258,15 +259,15 @@ def test_phase_zero_boundary_and_reused_definitions_hold() -> None:
         OPERATION,
         USE_CASE_DEF,
     ]
-    assert re.search(r"\bpart\s+def\s+VehicleDomainBackgroundTrafficSource\s*:>\s*OperationalEntity\s*\{", code)
-    assert re.search(r"\bpart\s+def\s+NonActuationTrafficDestination\s*:>\s*OperationalEntity\s*\{", code)
+    assert re.search(r"\bpart\s+def\s+VehicleDomainBackgroundTrafficSource\s*\{", code)
+    assert re.search(r"\bpart\s+def\s+NonActuationTrafficDestination\s*\{", code)
     assert not re.search(r"\bconcern def\b", code)
 
     item_body = braced_body(code, "item def CompetingBackgroundTraffic")
     assert item_body.split() == ["doc"], "phase 2 item def must stay untyped"
 
     for role_def in ("VehicleDomainBackgroundTrafficSource", "NonActuationTrafficDestination"):
-        role_doc = _doc(raw, f"part def {role_def} :> OperationalEntity")
+        role_doc = _doc(raw, f"part def {role_def}")
         assert "phase 8" in role_doc.lower() and "allocation" in role_doc.lower(), role_def
         assert "System 1" in role_doc, role_def
 
@@ -306,7 +307,7 @@ def test_context_and_story_hold_system_one_roles_only() -> None:
         ],
     ]
     for role_def in ("VehicleDomainBackgroundTrafficSource", "NonActuationTrafficDestination"):
-        doc_clean = _doc(raw, f"part def {role_def} :> OperationalEntity").replace(SYS2_PART_DEF_EXPLICIT_BOUNDARY, "")
+        doc_clean = _doc(raw, f"part def {role_def}").replace(SYS2_PART_DEF_EXPLICIT_BOUNDARY, "")
         sys1_blocks.append((f"part def {role_def}", doc_clean))
 
     for label, text in sys1_blocks:
@@ -490,7 +491,7 @@ def test_dependencies_and_comments_trace_to_phase_zero() -> None:
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, _, supplier in deps:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} is not a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is not a phase 0 record"
 
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
     assert abouts == [
@@ -499,7 +500,7 @@ def test_dependencies_and_comments_trace_to_phase_zero() -> None:
     ]
     for _, target in abouts:
         tname = target.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{tname}\s*:", framing), f"{tname} is not a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{tname}\s*:", framing), f"{tname} is not a phase 0 record"
 
     no_fb = _flat(re.sub(
         r"(?m)^\s*\*\s?", "",

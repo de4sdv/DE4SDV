@@ -90,10 +90,10 @@ def test_the_ego_motion_history_case_checks_yaw_rate_and_curvature_as_zero():
     text = _docs(SLICE)
     for phrase in ("the poses the simulator records for the commanded vehicle at every step, and the origin of its "
                    "camera rig.",
-                   "processData moves the poses to that origin, works speed and acceleration out of the 66 that end "
-                   "at the plan's step the source's way, compares the 64 samples, oldest first and the newest 100 ms "
-                   "before the step, with them within 0.05 m/s and 0.1 m/s², and checks that yaw rate and curvature "
-                   "are 0."):
+                   "processData moves those poses to that origin and computes speed and acceleration from the 66 "
+                   "poses ending at the plan's step the source's way. It compares the 64 samples, oldest first and "
+                   "newest 100 ms before the step, with them within 0.05 m/s and 0.1 m/s². It also checks that yaw "
+                   "rate and curvature are 0."):
         assert phrase in text, phrase
     assert "compares speed and acceleration with the simulator's values" not in text
     assert "the speed and acceleration the simulator reports for the commanded vehicle" not in text
@@ -314,9 +314,9 @@ def test_the_run_record_binds_the_identities_and_the_bench_recording() -> None:
                    "the display of the IVI VM with the observer application, recorded on the guest",
                    "the terminal sessions of the bench, recorded as terminal sessions",
                    "Each recording shows its clocks",
-                   "A public cut may place them side by side, aligned by the clocks the run record names; nothing is "
+                   "A public cut may place them side by side, aligned by the clocks the run record names. Nothing is "
                    "retimed and nothing is rendered after the run (owner decision of 2026-11-09, which supersedes the "
-                   "single capture of 2026-11-06)",
+                   "single capture of 2026-11-06).",
                    "the public cut of the increment comes from these recordings and from nothing else",
                    "A missing or partial record gives inconclusive, never pass. No record exists yet."]:
         assert phrase in docs, phrase
@@ -336,7 +336,7 @@ def test_the_bench_refers_to_the_driving_software_of_driving_config_001() -> Non
 
 def test_the_environment_gap_is_deferred_and_names_the_probes_and_the_capture() -> None:
     raw = SLICE.read_text(encoding="utf-8")
-    gap = _body(raw, rf"\bpart <'{GAP}'> gapDrivingVerificationEnvironmentOpen : IncrementGap \{{")
+    gap = _body(raw, rf"\bitem <'{GAP}'> gapDrivingVerificationEnvironmentOpen : IncrementGap \{{")
     assert "attribute :>> disposition = LifecycleDisposition::deferred;" in gap
     doc = " ".join(re.sub(r"^\s*\*\s?", "", gap, flags=re.M).split())
     for phrase in ["the probes the owner authorized on 2026-11-06", "were read from 2026-11-07 to 2026-11-09",
@@ -369,28 +369,28 @@ def test_each_claim_answers_one_phase_1_concern_and_its_argument_cites_the_right
     usages = {n: u for n, (u, _, _) in _usages().items()}
     framing = _code(FRAMING)
     for stem, (concern, numbers) in CLAIMS.items():
-        claim = _body(raw, rf"\brequirement {stem}Claim : ClosedLoopDrivingClaim \{{")
+        claim = _body(raw, rf"\bitem {stem}Claim : ClosedLoopDrivingClaim \{{")
         assert f"Answers {concern}." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split()), stem
         assert re.search(rf"\bconcern {concern} : \w+Concern \{{", framing), concern
-        assert "subject claimSubject : ClosedLoopDrivingVerificationBench;" in claim and "require constraint {" in claim
+        assert "ref part :>> claimSubject : ClosedLoopDrivingVerificationBench;" in claim and "comment /*" in claim
         assert "A claim to be proven: no case has started." in " ".join(re.sub(r"^\s*\*\s?", "", claim, flags=re.M).split())
         cites = re.search(rf"dependency {stem}ArgumentCitesCases\s+from {stem}Argument\s+to ([^;]+);", code)
         assert cites, stem
         assert set(re.findall(r"\w+", cites[1])) == {usages[n] for n in numbers}, stem
         assert re.search(rf"dependency claimSupportedBy{stem[0].upper() + stem[1:]}Argument\s+from {stem}Argument to {stem}Claim;", code)
-        assert re.search(rf"\brequirement {stem}Argument : ClosedLoopDrivingArgument \{{", code)
-    assert set(re.findall(r"\brequirement (\w+)Claim : ClosedLoopDrivingClaim \{", code)) == set(CLAIMS)
+        assert re.search(rf"\bitem {stem}Argument : ClosedLoopDrivingArgument \{{", code)
+    assert set(re.findall(r"\bitem (\w+)Claim : ClosedLoopDrivingClaim \{", code)) == set(CLAIMS)
     assert {n for _, numbers in CLAIMS.values() for n in numbers} == set(range(1, CASE_COUNT + 1)), "every case is cited"
     for stem, (target, home) in COUNTER_CLAIMS.items():
-        assert re.search(rf"\brequirement counterClaim{stem} : ClosedLoopDrivingCounterClaim \{{", code), stem
+        assert re.search(rf"\bitem counterClaim{stem} : ClosedLoopDrivingCounterClaim \{{", code), stem
         assert re.search(rf"dependency counterClaim{stem}BoundTo\s+from counterClaim{stem} to {target};", code), stem
-        assert re.search(rf"\bpart (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
+        assert re.search(rf"\b(?:part|item) (<'[A-Z0-9-]+'> )?{target} : \w+ \{{", _code(home)), (stem, target)
         if home is not SLICE:
             assert re.search(rf"\bprivate import \w+::{target};", code), target
-    assert set(re.findall(r"\brequirement counterClaim(\w+) : ClosedLoopDrivingCounterClaim \{", code)) == set(COUNTER_CLAIMS)
+    assert set(re.findall(r"\bitem counterClaim(\w+) : ClosedLoopDrivingCounterClaim \{", code)) == set(COUNTER_CLAIMS)
     for definition, kind in [("ClosedLoopDrivingClaim", "AssuranceClaim"), ("ClosedLoopDrivingArgument", "AssuranceArgument"),
                              ("ClosedLoopDrivingCounterClaim", "AssuranceCounterClaim")]:
-        assert f"requirement def {definition} :> {kind};" in code
+        assert f"item def {definition} :> {kind};" in code
     assert not re.search(r"\bsatisfy\b", code)
 
 

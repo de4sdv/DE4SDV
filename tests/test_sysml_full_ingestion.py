@@ -36,7 +36,9 @@ def test_default_baseline_manifest_covers_reviewed_roots_and_pinned_dependencies
         entry.path for entry in manifest.sources if entry.authority == "pinned-dependency"
     }
 
-    assert "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml" in reviewed
+    assert "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml" in reviewed
+    assert "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml" in reviewed
+    assert "textual-notation-of-model/packages/methods/de4sdv/de4sdv_assurance_vocabulary.sysml" in reviewed
     assert (
         "model-based-product-line-engineering/product-models/"
         "aebs_autoware_reference_product.sysml"
@@ -362,18 +364,18 @@ def test_kernel_binding_validation_reports_all_binding_categories_explicitly() -
     sources = {
         requirement_id: (
             "textual-notation-of-model/packages/methods/de4sdv/"
-            "de4sdv_method_context.sysml"
+            "de4sdv_requirements_kernel.sysml"
         ),
         # D2 moved the reusable criterion root to the method kernel. The two
         # grounded synthetic roots must still be refused as ambiguous; local
         # middleware specializations must not stand in for that root identity.
         acceptance_a: (
             "textual-notation-of-model/packages/methods/de4sdv/"
-            "de4sdv_method_context.sysml"
+            "de4sdv_requirements_kernel.sysml"
         ),
         acceptance_b: (
             "textual-notation-of-model/packages/methods/de4sdv/"
-            "de4sdv_method_context.sysml"
+            "de4sdv_requirements_kernel.sysml"
         ),
     }
 

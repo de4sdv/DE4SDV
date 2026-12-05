@@ -580,7 +580,7 @@ def test_profile_declaration_must_live_in_the_named_file():
     misfiled = copy.deepcopy(document)
     baseline = next(e for e in misfiled["profile_entries"] if e["identity"] == "Baseline")
     baseline["declaration"] = {
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
         "name": "DE4SDVEvidenceBaseline",
     }
     with pytest.raises(module.EvidenceReferenceError, match="not found in"):

@@ -178,11 +178,11 @@
  */
 package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_SDVPlatformStack::LinuxPlatform;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_SDVPlatformStack::AndroidHLOS;
@@ -227,12 +227,12 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   item def VehicleSpeedSamplePayload :> VehicleSpeed {
     doc /*
-     * The speed of the vehicle as the realization types it where it enters
-     * the candidate's process: the vehicle interface reads it from the
-     * simulator's world snapshot through its client and hands it to the
-     * planner in the process. The speed is typed by COVESA VSS at the port
-     * (Vehicle_Speed, km/h); the sample time is the simulation time of the
-     * snapshot (MAP-DRIVING-DA-VEHICLE-SPEED).
+     * The vehicle speed as the realization types it where it enters the
+     * candidate's process. The vehicle interface reads it from the simulator's
+     * world snapshot through its client and hands it to the planner in the
+     * process. The speed is typed by COVESA VSS at the port (Vehicle_Speed,
+     * km/h); the sample time is the simulation time of the snapshot
+     * (MAP-DRIVING-DA-VEHICLE-SPEED).
      */
     attribute speed : Vehicle_Speed;
     attribute sampleTime : Real;
@@ -244,10 +244,9 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      * from the candidate's process to the actuation adapter, the first hop
      * of REQ-DRIVING-038. The acceleration and the steering angle are typed
      * by the two DE4SDV_VSS_Extensions candidates of INC-DRIVING-001. The
-     * issue time, the sequence count and the check value are the parts by
-     * which the actuation detects a loss, a delay, a repetition or a
-     * corruption on the path (REQ-DRIVING-039): protocol fields, no vehicle
-     * signal (MAP-DRIVING-DA-COMMAND).
+     * issue time, sequence count, and check value let the actuation detect
+     * loss, delay, repetition, or corruption on the path (REQ-DRIVING-039).
+     * Those are protocol fields, not vehicle signals (MAP-DRIVING-DA-COMMAND).
      */
     attribute acceleration : Vehicle_ADAS_Driving_Command_Acceleration;
     attribute steeringAngle : Vehicle_ADAS_Driving_Command_SteeringAngle;
@@ -259,12 +258,13 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   item def WarningRequestEventPayload :> WarningRequest {
     doc /*
      * The warning request as the realization types it on the mw::com event
-     * from the candidate's process, the first hop of REQ-DRIVING-043, and on
-     * every later hop to the warning presentation. Whether it asks for the
-     * collision warning is typed by the DE4SDV_VSS_Extensions candidate
-     * Vehicle_ADAS_AEBS_DriverWarning_IsActive, since the candidate is
-     * judged against the AEBS content of the product line; the issue time is
-     * no vehicle signal (MAP-DRIVING-DA-WARNING-REQUEST).
+     * from the candidate's process (the first hop of REQ-DRIVING-043). The
+     * same type carries it on every later hop to the warning presentation.
+     * The DE4SDV_VSS_Extensions candidate
+     * Vehicle_ADAS_AEBS_DriverWarning_IsActive types whether it asks for the
+     * collision warning, since the candidate is judged against product-line
+     * AEBS content. The issue time is no vehicle signal
+     * (MAP-DRIVING-DA-WARNING-REQUEST).
      */
     attribute requested : Vehicle_ADAS_AEBS_DriverWarning_IsActive;
     attribute issueTime : Real;
@@ -272,13 +272,13 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   item def PlannedWarnings {
     doc /*
-     * The warnings of one plan of the candidate as the planner hands them to
-     * the warning request publisher in the process: the list of the plan
-     * (Plan in types.hpp:34-38 at the pin), whose values are FCW, AEB, LLDW
-     * and RLDW of Warning (types.hpp:26-32). The publisher reads FCW and
-     * AEB. A decision state of the candidate, no vehicle signal: phase 7's
-     * warning state, whether the request has started and when, is formed
-     * from it at the publisher (MAP-DRIVING-DA-PLANNED-WARNINGS).
+     * The warnings of one plan as the planner hands them to the warning
+     * request publisher in the process. They come from the plan's list (Plan
+     * in types.hpp:34-38 at the pin). Its values are FCW, AEB, LLDW, and RLDW
+     * of Warning (types.hpp:26-32). The publisher reads FCW and AEB. This is
+     * a candidate decision state, not a vehicle signal. From it, the
+     * publisher forms phase 7's warning state: whether the request has
+     * started and when (MAP-DRIVING-DA-PLANNED-WARNINGS).
      */
     attribute forwardCollisionWarning : Boolean;
     attribute emergencyBraking : Boolean;
@@ -286,20 +286,23 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   item def SimulatorAckermannControl {
     doc /*
-     * The information that crosses to the simulator, and the only thing that
-     * does: the Ackermann control that the actuation adapter applies to the ego
-     * vehicle through the simulator client, the five fields of
-     * carla.VehicleAckermannControl in the Python API reference of CARLA 1.0,
-     * the same as in CARLA 0.9.16 (five floats in the client library's
-     * VehicleAckermannControl): steer, the desired steering angle in rad,
-     * positive to the right; steerSpeed, the steering velocity in rad/s, where
-     * zero changes the angle as quickly as possible; speed, the desired speed
-     * in m/s; acceleration, the desired acceleration in m/s²; and jerk, the
-     * desired jerk in m/s³; each defaults to 0.0. The adapter sets steer,
-     * speed, acceleration and jerk, as upstream's own simulator path sets them
-     * (carla_control_publisher_node.py:43-54 at the pin); steerSpeed stays at
-     * its default of 0.0. The driving command ends at the adapter; this is what
-     * the simulated vehicle receives.
+     * The only information that crosses to the simulator: the Ackermann
+     * control the actuation adapter applies to the ego vehicle through the
+     * simulator client. It holds the five fields of
+     * carla.VehicleAckermannControl in the CARLA 1.0 Python API reference,
+     * identical to CARLA 0.9.16. In the client library's
+     * VehicleAckermannControl, those are five floats, each defaulting to 0.0:
+     * - steer: desired steering angle in rad, positive to the right;
+     * - steerSpeed: steering velocity in rad/s, where zero changes the angle
+     *   as quickly as possible;
+     * - speed: desired speed in m/s;
+     * - acceleration: desired acceleration in m/s²;
+     * - jerk: desired jerk in m/s³.
+     *
+     * The adapter sets steer, speed, acceleration, and jerk as upstream's own
+     * simulator path does (carla_control_publisher_node.py:43-54 at the pin).
+     * steerSpeed stays at its default of 0.0. The driving command ends at the
+     * adapter; this is what the simulated vehicle receives.
      */
     attribute steer : Real;
     attribute steerSpeed : Real;
@@ -385,68 +388,71 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   /* ───────────── The software elements: one recording application, five modules of one process ───────────── */
 
-  part def CandidateIdentityRecordingApplication :> PhysicalAllocationElement {
+  part def CandidateIdentityRecordingApplication {
     doc /*
-     * Carries the identity recorder of phase 7, beside the software that
-     * gives the commands and not inside it: an S-CORE application of its own,
-     * in C++, DE4SDV code, which the Launch Manager starts first. Before the
+     * Carries the identity recorder of phase 7, beside the command-giving
+     * software and not inside it. It is its own S-CORE application in C++
+     * (DE4SDV code) that the Launch Manager starts first. Before the
      * candidate's process starts, it records the candidate identity of the
-     * run as the terms of the requirements define it: the upstream revision,
-     * the difference between the built source and that revision, the SHA-256
-     * of each configuration, calibration, manifest and network file that the
-     * candidate's process reads (vision_pilot.conf, H.yaml, the DE4SDV
-     * interface configuration, the mw::com manifest of the process and the
-     * network files that the configuration selects) and the launch settings
-     * verbatim, the working directory included, since the process reads
-     * H.yaml from it. It publishes the record on an mw::com event; the
-     * candidate's vehicle interface publishes no driving command before the
-     * record has arrived (REQ-DRIVING-044).
+     * run as the requirements terms define it:
+     * - the upstream revision, and the difference between the built source
+     *   and that revision;
+     * - the SHA-256 of each configuration, calibration, manifest, and network
+     *   file that the candidate's process reads;
+     * - specifically: vision_pilot.conf, H.yaml, the DE4SDV interface
+     *   configuration, the process's mw::com manifest, and the network files
+     *   the configuration selects;
+     * - the launch settings verbatim, including the working directory, since
+     *   the process reads H.yaml from it.
+     *
+     * It publishes the record on an mw::com event; the candidate's vehicle
+     * interface publishes no driving command before the record has arrived
+     * (REQ-DRIVING-044).
      */
     port candidateRecordOut : CandidateRecordEventOut;
   }
 
-  part def SCORECameraInterface :> PhysicalAllocationElement {
+  part def SCORECameraInterface {
     doc /*
-     * Carries the vehicle-ahead assessor of phase 7, together with the
-     * perception and fusion: the camera input of the candidate's process, a
-     * module of the DE4SDV S-CORE interface in C++ that implements the
-     * candidate's camera interface. A client of the simulator, the C++ client
-     * library of CARLA 1.0, receives the front-camera images over the bench
-     * network, and the module hands the newest one to the loop as the frame
-     * that vision_pilot.cpp:117 takes; it drops older images and counts each
-     * image it drops, as upstream's own camera interface counts its dropped
-     * frames. The frame goes to the loop without a time
-     * (camera_interface.hpp:18): the module keeps its capture time, the
-     * simulation time of the world snapshot the image was rendered in, and the
-     * vehicle interface and the warning request publisher, modules of the same
-     * interface, read it in the same pass of the loop. In a vehicle a camera
-     * driver would stand here.
+     * Carries the vehicle-ahead assessor of phase 7, together with perception
+     * and fusion. It is the camera input of the candidate's process: a C++
+     * module of the DE4SDV S-CORE interface implementing the candidate's
+     * camera interface. A simulator client (CARLA 1.0 C++ client library)
+     * receives front-camera images over the bench network. The module hands
+     * the newest image to the loop as the frame vision_pilot.cpp:117 takes.
+     * It drops older images and counts each dropped image, as upstream's own
+     * camera interface counts dropped frames. The frame enters the loop
+     * without a time (camera_interface.hpp:18). The module keeps its capture
+     * time: the simulation time of the world snapshot in which the image was
+     * rendered. In the same pass of the loop, sibling modules (the vehicle
+     * interface and warning request publisher) read that capture time. In a
+     * vehicle a camera driver would stand here.
      */
     port frontCameraImageIn : FrontCameraStreamIn;
     port imageOut : FrontCameraStreamOut;
   }
 
-  part def VisionPilotPerceptionAndFusion :> PhysicalAllocationElement {
+  part def VisionPilotPerceptionAndFusion {
     doc /*
      * Carries the vehicle-ahead assessor of phase 7: the upstream modules of
      * the candidate at the pin, unchanged, that turn the image into the
-     * assessment. They are the image preprocessing, the three networks
-     * AutoSpeed, AutoSteer and AutoDrive on ONNX Runtime with the CUDA
-     * provider in fp32 on the S-CORE host's GPU (vision_pilot.cpp:96-98,
-     * 138; onnx_engine.cpp:36-38, 63-76), and the longitudinal and lateral
-     * fusion. They give the closest object in the path with its
-     * distance and its velocity, negative while it approaches
-     * (longitudinal_fusion.hpp:13-18), and the geometry of the lane. They compute no time to collision, no needed
-     * deceleration and no imminence, so the assessment of phase 6 is
-     * realized in part (MAP-DRIVING-DA-ASSESSMENT); phase 10 judges the
-     * imminence from the simulator's ground truth. They read no vehicle
-     * speed: the speed reaches the planner only.
+     * assessment. They cover image preprocessing, longitudinal and lateral
+     * fusion, and the three networks AutoSpeed, AutoSteer, and AutoDrive.
+     * Those networks run on ONNX Runtime with the CUDA provider in fp32 on
+     * the S-CORE host's GPU (vision_pilot.cpp:96-98, 138;
+     * onnx_engine.cpp:36-38, 63-76). They give the closest object in the path
+     * with its distance and its velocity, negative while it approaches
+     * (longitudinal_fusion.hpp:13-18), and the geometry of the lane. They
+     * compute no time to collision, needed deceleration, or imminence, so the
+     * phase 6 assessment is realized in part (MAP-DRIVING-DA-ASSESSMENT).
+     * Phase 10 judges the imminence from the simulator's ground truth. They
+     * read no vehicle speed: the speed reaches the planner only.
      */
     port imageIn : FrontCameraStreamIn;
     port assessmentOut : AssessmentResultOut;
   }
 
-  part def VisionPilotSafetyGuardianPlanner :> PhysicalAllocationElement {
+  part def VisionPilotSafetyGuardianPlanner {
     doc /*
      * Carries the warning requester and the driving commander of phase 7: the
      * planning module of the candidate's safety guardian at the pin,
@@ -454,19 +460,19 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      * acceleration (planning.cpp:51-52), and its lateral planner the
      * steering, a tyre angle in rad (planning.cpp:94-98). The
      * forward-collision warning and the emergency braking are two ranges of
-     * that one planned acceleration: the warning from -5.0 to -3.0 m/s², the
-     * emergency braking below -5.0 m/s² (planning.cpp:113-121). At the pin
-     * there is no emergency function apart from this planner, so the warning
-     * requester and the driving commander share it. The plan's warnings go to
-     * the warning request publisher, which forms the warning request from
-     * them; the exchange of phase 7 from the warning requester to the driving
-     * commander, the warning state, has no realization in the candidate,
-     * since one planned acceleration gives both the warning and the braking.
-     * REQ-DRIVING-042 holds only if the planned acceleration reaches -3.0
-     * m/s² at least 1.0 s of simulation time before it falls below -5.0 m/s²;
-     * phase 10 judges it. The plan's acceleration and steering go to the
-     * vehicle interface, its warnings to the warning request publisher, both
-     * in the process.
+     * that one planned acceleration (planning.cpp:113-121). The warning runs
+     * from -5.0 to -3.0 m/s², and emergency braking lies below -5.0 m/s². At
+     * the pin there is no emergency function apart from this planner, so the
+     * warning requester and the driving commander share it. The plan's
+     * warnings go to the warning request publisher, which forms the warning
+     * request from them. Phase 7's warning-state exchange from warning
+     * requester to driving commander has no realization in the candidate. One
+     * planned acceleration gives both the warning and the braking.
+     * REQ-DRIVING-042 holds only if planned acceleration reaches -3.0 m/s² at
+     * least 1.0 s of simulation time before falling below -5.0 m/s². Phase 10
+     * judges it. The plan's acceleration and steering go to the vehicle
+     * interface, its warnings to the warning request publisher, both in the
+     * process.
      */
     port assessmentIn : AssessmentResultIn;
     port vehicleSpeedIn : VehicleSpeedSampleIn;
@@ -474,23 +480,26 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port plannedWarningsOut : PlannedWarningsOut;
   }
 
-  part def SCOREVehicleInterface :> PhysicalAllocationElement {
+  part def SCOREVehicleInterface {
     doc /*
-     * Carries the driving commander of phase 7, together with the planner:
-     * the command output of the candidate's process, a module of the DE4SDV
-     * S-CORE interface in C++ that implements the candidate's vehicle
-     * interface (vehicle_interface.hpp:11-14). Its read gives the speed of
-     * the ego vehicle in m/s from the simulator's world snapshot through its
-     * client. Its write takes the plan's steering and acceleration, adds the
-     * issue time, the capture simulation time of the frame the command was
-     * computed from, which the interface module keeps from the camera
-     * interface for the pass, a sequence count from 1 in each run and a
-     * CRC-32 check value over the other fields, and publishes the command on
-     * an mw::com event: the first hop of REQ-DRIVING-038, on S-CORE
-     * communication and nothing beside it. It publishes no driving command
-     * before the candidate record has arrived on its mw::com subscription
-     * (REQ-DRIVING-044). The candidate's planner is not changed for any of
-     * this.
+     * Carries the driving commander of phase 7, together with the planner. It
+     * is the command output of the candidate's process: a C++ module of the
+     * DE4SDV S-CORE interface implementing the candidate's vehicle interface
+     * (vehicle_interface.hpp:11-14). Its read gives the speed of the ego
+     * vehicle in m/s from the simulator's world snapshot through its client.
+     *
+     * Its write takes the plan's steering and acceleration and adds three
+     * fields:
+     * - the issue time: the capture simulation time of the source frame, kept
+     *   by the interface module from the camera interface for the pass;
+     * - a sequence count starting from 1 in each run;
+     * - a CRC-32 check value over the other fields.
+     *
+     * It publishes the command on an mw::com event: the first hop of
+     * REQ-DRIVING-038, on S-CORE communication and nothing beside it. It
+     * publishes no driving command before the candidate record has arrived on
+     * its mw::com subscription (REQ-DRIVING-044). The candidate's planner is
+     * not changed for any of this.
      */
     port vehicleSpeedIn : VehicleSpeedSampleIn;
     port vehicleSpeedOut : VehicleSpeedSampleOut;
@@ -499,19 +508,19 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     port drivingCommandOut : DrivingCommandEventOut;
   }
 
-  part def SCOREWarningRequestPublisher :> PhysicalAllocationElement {
+  part def SCOREWarningRequestPublisher {
     doc /*
-     * Carries the warning requester of phase 7, together with the planner:
-     * the warning output of the candidate's process, a module of the DE4SDV
-     * S-CORE interface in C++, the realization of its own that phase 7 asked
-     * for (gapWarningOutput). It takes the warnings of each plan through the
-     * one hand-off added in the loop after vision_pilot.cpp:174 and publishes
-     * the warning request on an mw::com event, the first hop of
-     * REQ-DRIVING-043: requested is true while the plan holds a
-     * forward-collision warning or an emergency braking, and the issue time
-     * is the capture simulation time of the frame the plan was computed from,
-     * which the interface module keeps from the camera interface for the
-     * pass. The candidate's decision logic is not changed.
+     * Carries the warning requester of phase 7, together with the planner. It
+     * is the warning output of the candidate's process: a C++ module of the
+     * DE4SDV S-CORE interface. This gives phase 7 its requested separate
+     * realization (gapWarningOutput). It receives each plan's warnings
+     * through the one hand-off added in the loop after vision_pilot.cpp:174.
+     * It publishes the warning request on an mw::com event, the first hop of
+     * REQ-DRIVING-043. The field requested is true while the plan holds a
+     * forward-collision warning or an emergency braking. The issue time is
+     * the capture simulation time of the frame the plan was computed from.
+     * The interface module keeps that capture time from the camera interface
+     * for the pass. The candidate's decision logic is not changed.
      */
     port plannedWarningsIn : PlannedWarningsIn;
     port warningRequestOut : WarningRequestEventOut;
@@ -520,37 +529,43 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   part def VisionPilotSCOREApplication {
     doc /*
      * The candidate's process as an Eclipse S-CORE application: one Linux
-     * process, VisionPilot at 014e0e7a56ee8e597c2cab8175233f74edd9b856 built
-     * with the DE4SDV S-CORE interface module and without ROS 2, started and
-     * supervised by the Launch Manager of S-CORE Lifecycle. Its main function
-     * takes the S-CORE branch beside the existing interface selection before
-     * the loop (vision_pilot.cpp:59-79), and its loop hands the plan's
-     * warnings to the warning request publisher after the write at
-     * vision_pilot.cpp:174. The process links mw::com, the simulator's C++
+     * process running VisionPilot at
+     * 014e0e7a56ee8e597c2cab8175233f74edd9b856. It is built with the DE4SDV
+     * S-CORE interface module and without ROS 2. The Launch Manager of S-CORE
+     * Lifecycle starts and supervises it. Before the loop, its main function
+     * takes the S-CORE branch beside the existing interface selection
+     * (vision_pilot.cpp:59-79). In the loop, after the write at
+     * vision_pilot.cpp:174, it hands the plan's warnings to the warning
+     * request publisher. The process links mw::com, the simulator's C++
      * client library, ONNX Runtime with its CUDA provider, OpenCV and the
-     * Rerun SDK, a readiness item. It runs its five modules in the order of
-     * the loop, once per frame: the camera interface, the perception and
-     * fusion, the planner, then the vehicle interface and the warning
-     * request publisher. Inside
-     * the process the image, the assessment, the speed, the plan and the
-     * warnings are hand-offs, and the interface module passes the capture
-     * time of the frame from the camera interface to the vehicle interface
-     * and the warning request publisher: no hops between processes; across
-     * processes it speaks mw::com only. Beside the loop, on a thread of its
-     * own, runs the DE4SDV visualization recorder of the visualization decision
-     * of 2026-11-17, an observer of System 2: a second hand-off after the write
-     * at vision_pilot.cpp:174 gives it a copy of the pass's image, inference
-     * result, plan and speed. From the copy it draws upstream's visualization
-     * at the pin, the drawing that visualization_on = true would do in the loop
-     * (vision_pilot.cpp:176-181, visual_interface.hpp:77-82), and it encodes
-     * each drawn image with the video encoder of the host's GPU into the
-     * bench's recording. The loop never waits for it: a hand-off that finds it
-     * busy replaces the copy that waits and is counted. It is no module of the
-     * loop, carries no logical element and sends nothing to any element of the
-     * candidate or of the path. Its configuration: engine.provider = cuda, as
-     * upstream's configuration sets it (vision_pilot.conf:11), model.precision
-     * = fp32, visualization_on = false, rrd_on = true for the evaluators'
-     * record of the warnings, and speed_limit set per scenario by System 2.
+     * Rerun SDK, a readiness item.
+     *
+     * Once per frame, the loop runs its five modules in order: camera
+     * interface, perception and fusion, planner, vehicle interface, and
+     * warning request publisher. Inside the process, the image, assessment,
+     * speed, plan, and warnings pass as hand-offs with no inter-process hops.
+     * The interface module passes the frame's capture time from the camera
+     * interface to the vehicle interface and warning request publisher.
+     * Across processes, it speaks mw::com only.
+     *
+     * Beside the loop, on its own thread, runs the DE4SDV visualization
+     * recorder (visualization decision of 2026-11-17), an observer of System
+     * 2. A second hand-off after vision_pilot.cpp:174 gives it a copy of the
+     * pass's image, inference result, plan, and speed. From that copy, it
+     * draws upstream's visualization at the pin, as visualization_on = true
+     * would in the loop (vision_pilot.cpp:176-181, visual_interface.hpp:77-82).
+     * It encodes each drawn image into the bench's recording using the host
+     * GPU's video encoder. The loop never waits for it: a hand-off that finds
+     * it busy replaces the copy that waits and is counted. It is no module of
+     * the loop, carries no logical element and sends nothing to any element
+     * of the candidate or of the path.
+     *
+     * Configuration:
+     * - engine.provider = cuda, as upstream's configuration sets it
+     *   (vision_pilot.conf:11);
+     * - model.precision = fp32 and visualization_on = false;
+     * - rrd_on = true for the evaluators' record of the warnings;
+     * - speed_limit set per scenario by System 2.
      */
     port frontCameraImageIn : FrontCameraStreamIn;
     port vehicleSpeedIn : VehicleSpeedSampleIn;
@@ -576,21 +591,21 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     connection plannedWarningsHandOff connect safetyGuardianPlanner.plannedWarningsOut to warningRequestPublisher.plannedWarningsIn;
   }
 
-  part def DriverAssistanceSoftwareRealization :> DriverAssistanceSystem {
+  #PhysicalSoftwareRealization part def DriverAssistanceSoftwareRealization :> DriverAssistanceSystem {
     doc /*
      * The driver-assistance system as phase 8 realizes it: the same system
-     * as the context's candidateSystem, now two programs on the S-CORE host,
-     * the identity recording application and the candidate's process. The
-     * boundary of phase 0 stays where it was: the S-CORE path and the AAOS
-     * SDV are outside it, so the actuation adapter and the gateway processes
-     * sit on the host beside the realization, not in it. Its ports are the
-     * boundary items as the software types them: the front-camera image and
-     * the vehicle speed in, the driving command and the warning request out,
-     * each of the two outputs on the mw::com event that is the first hop of
-     * REQ-DRIVING-038 or REQ-DRIVING-043. Between its two programs the
-     * candidate record travels on an mw::com event. The application-middleware
-     * adapter of the platform stack is the DE4SDV S-CORE interface module;
-     * phase 9 derives it.
+     * as the context's candidateSystem. It runs as two programs on the S-CORE
+     * host: the identity recording application and the candidate's process.
+     * The phase 0 boundary stays unchanged, with the S-CORE path and the AAOS
+     * SDV outside it. Therefore, the actuation adapter and gateway processes
+     * sit on the host beside the realization, not in it. Its ports carry the
+     * boundary items as the software types them: front-camera image and
+     * vehicle speed in, driving command and warning request out. Each output
+     * leaves on the mw::com event that forms the first hop of REQ-DRIVING-038
+     * or REQ-DRIVING-043. Between its two programs the candidate record
+     * travels on an mw::com event. The application-middleware adapter of the
+     * platform stack is the DE4SDV S-CORE interface module; phase 9 derives
+     * it.
      */
     port frontCameraImageIn : FrontCameraStreamIn;
     port vehicleSpeedIn : VehicleSpeedSampleIn;
@@ -611,52 +626,62 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def DrivingCommandActuationAdapter {
     doc /*
-     * The actuation end of the S-CORE path on the bench, a context realization:
-     * an S-CORE application of its own, in C++, DE4SDV code, with a client of
-     * the simulator over the bench network. It carries no logical element; it
-     * is a share of the S-CORE path, which is outside the candidate. It
-     * subscribes to the driving command event and checks each command against a
-     * reference count: the highest sequence count among the commands received
-     * earlier in the run whose check value holds, which is the count of the
-     * last such command that was not rejected as a repetition (the adapter
-     * counting decision of 2026-11-18). The reference count is 0 at the start
-     * of each run, and the vehicle interface counts from 1 in each run, so the
-     * first command is one more. The adapter checks the check value first, then
-     * the sequence count, then the issue time. A command whose check value
-     * fails is rejected (a corruption) and leaves the reference count
-     * unchanged. A command whose sequence count is not greater than the
-     * reference count is rejected (a repetition) and leaves the reference count
-     * unchanged. A command whose sequence count is more than one greater than
-     * the reference count is rejected (a loss is detected), and its count
-     * becomes the reference count. A command whose sequence count is one more
-     * than the reference count is accepted unless its issue time is older than
-     * the newest world time by more than 0.1 s of simulation time, when it is
-     * rejected (a delay); in both cases its count becomes the reference count.
-     * A command that arrives before the adapter has a world snapshot, or whose
-     * issue time is not a finite number, counts as older than the limit and is
-     * rejected as a delay. A late command or a repetition costs that one
-     * command; a loss or a corruption that the check value detects costs the
-     * lost or corrupted command and the next one, which reveals the gap; none
-     * of them makes later valid commands fail. A corruption that the check
-     * value misses is none of them: the command counts as valid and, if its
-     * sequence count is higher, that count becomes the reference count, so that
-     * the later valid commands up to it are rejected as repetitions (the
-     * check-value bound decision of 2026-11-21). Rejecting what it detects is
-     * the share of the product that holds the path (REQ-MW-006). The issue time
-     * and the newest world time are simulation times of world snapshots, on one
-     * clock. It applies nothing in place of a rejected command: the simulator
-     * keeps the last valid control. It has no stop response of its own.
-     * REQ-DRIVING-038's success criterion runs SC-DRIVING-012 with the S-CORE
-     * path stopped and requires that no driving command reaches the actuation
-     * after the stop; a stop or a neutral control applied by the adapter would
-     * blur that run, no requirement of this increment asks for a stop response,
-     * and the share of REQ-MW-006 placed here is not applying the rejected
-     * command. An accepted command becomes the simulator's Ackermann control by
-     * the rule of MAP-DRIVING-DA-COMMAND. Its simulator client takes the
+     * The actuation end of the S-CORE path on the bench, a context
+     * realization. It is its own S-CORE application in C++ (DE4SDV code) with
+     * a simulator client over the bench network. It carries no logical
+     * element; it is a share of the S-CORE path, which is outside the
+     * candidate.
+     *
+     * It subscribes to the driving command event and checks each command
+     * against a reference count (adapter counting decision of 2026-11-18).
+     * The reference count is the highest sequence count among earlier
+     * commands in the run whose check value holds. Equivalently, it is the
+     * count of the last such command not rejected as a repetition. At each
+     * run's start, the reference count is 0. Because the vehicle interface
+     * counts from 1 in each run, the first command is one more. The adapter
+     * checks the check value first, then the sequence count, then the issue
+     * time:
+     * - Check value fails: reject the command (corruption) and leave the
+     *   reference count unchanged.
+     * - Sequence count is not greater than the reference count: reject the
+     *   command (repetition) and leave the reference count unchanged.
+     * - Sequence count is more than one greater than the reference count:
+     *   reject the command (loss detected), and set the reference count to
+     *   its count.
+     * - Sequence count is one more than the reference count: set the
+     *   reference count to its count. Accept it unless its issue time trails
+     *   the newest world time by over 0.1 s of simulation time. If it trails
+     *   by over 0.1 s, reject it (delay).
+     * - A command arriving before a world snapshot, or with a non-finite
+     *   issue time, counts as older than the limit. In that case, reject it
+     *   as a delay.
+     *
+     * A late command or a repetition costs that one command. A loss or a
+     * corruption that the check value detects costs the lost or corrupted
+     * command and the next one, which reveals the gap. None of those failures
+     * makes later valid commands fail. A corruption that the check value
+     * misses is none of them, so the command counts as valid. If its sequence
+     * count is higher, that count becomes the reference count. In that case,
+     * later valid commands up to that count are rejected as repetitions (the
+     * check-value bound decision of 2026-11-21).
+     *
+     * Rejecting what it detects is the share of the product that holds the
+     * path (REQ-MW-006). The issue time and the newest world time are
+     * simulation times of world snapshots, on one clock. It applies nothing
+     * in place of a rejected command: the simulator keeps the last valid
+     * control. It has no stop response of its own. REQ-DRIVING-038's success
+     * criterion stops the S-CORE path in SC-DRIVING-012 and requires that no
+     * driving command reaches actuation afterward. A stop or neutral control
+     * from the adapter would blur that run. No requirement of this increment
+     * asks for a stop response. The share of REQ-MW-006 placed here is not
+     * applying the rejected command.
+     *
+     * An accepted command becomes the simulator's Ackermann control by the
+     * rule of MAP-DRIVING-DA-COMMAND. Its simulator client takes the
      * simulation time and the speed of the ego vehicle from the newest world
-     * snapshot: the delay check needs the time, the speed rule of
-     * MAP-DRIVING-DA-COMMAND the speed. The autopilot of the ego vehicle stays
-     * off.
+     * snapshot. The delay check needs the time, and the speed rule of
+     * MAP-DRIVING-DA-COMMAND needs the speed. The autopilot of the ego
+     * vehicle stays off.
      */
     port drivingCommandIn : DrivingCommandEventIn;
     port simulationClockIn : SimulationClockIn;
@@ -667,21 +692,21 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
   part def DriverAssistanceSimulationServer {
     doc /*
      * The simulator server, System 2: CARLA 1.0 on Unreal Engine 5.8, at
-     * 14ac3b1a50 (the simulator decision of 2026-11-15), which renders the
-     * front camera of the ego vehicle and simulates its dynamics, the road and
-     * the targets, so it stands for the vehicle and the road environment of the
-     * phase 2 context on the bench. It runs in synchronous mode with a fixed
-     * step of 0.05 s (the step decision of 2026-11-17), and a world-side pacer
-     * of the bench's scenario tooling ticks it at wall-clock pace, so no
-     * element of the candidate or of the path ticks the world (the clock
-     * decision of 2026-11-08). Simulation time is the time of the world
-     * snapshot, in seconds since the scenario started; each camera image
-     * carries the simulation time of the snapshot it was rendered in. Three
-     * clients connect to it over the bench network: the camera interface and
-     * the vehicle interface of the candidate's process, and the actuation
-     * adapter. The autopilot and the traffic manager have no control of the ego
-     * vehicle. Its one sensor is the front camera of the rig below; the camera
-     * of the bench's recording view stands for no sensor of the vehicle.
+     * 14ac3b1a50 (simulator decision of 2026-11-15). It renders the ego
+     * vehicle's front camera and simulates its dynamics, the road, and the
+     * targets. On the bench, it therefore stands for the vehicle and the road
+     * environment of the phase 2 context. It runs in synchronous mode with a
+     * fixed 0.05 s step (step decision of 2026-11-17). A world-side pacer in
+     * the bench's scenario tooling ticks it at wall-clock pace. Thus, no
+     * element of the candidate or of the path ticks the world (clock decision
+     * of 2026-11-08). Simulation time is the world snapshot time in seconds
+     * since the scenario started. Each camera image carries the simulation
+     * time of the snapshot in which it was rendered. Three clients connect to
+     * it over the bench network: the camera interface and the vehicle
+     * interface of the candidate's process, and the actuation adapter. The
+     * autopilot and the traffic manager have no control of the ego vehicle.
+     * Its one sensor is the front camera of the rig below; the camera of the
+     * bench's recording view stands for no sensor of the vehicle.
      */
     port frontCameraStreamOut : FrontCameraStreamOut;
     port vehicleSpeedOut : VehicleSpeedSampleOut;
@@ -696,10 +721,10 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      * The bench's sensor, System 2: one front camera attached to the simulated
      * ego vehicle, standing for the vehicle's front camera of the phase 2
      * context. It renders one image per 0.1 s of simulation time, every second
-     * step of the server (the step decision of 2026-11-17). Upstream's own rig
-     * at the pin is one RGB camera of 1920 by 1280 pixels with a field of view
-     * of 50 degrees, at the pose that
-     * Simulation/CARLA/ROS2/config/carla916.json:5-15 gives. It sits on
+     * step of the server (the step decision of 2026-11-17). Upstream's own
+     * rig at the pin is one RGB camera of 1920 by 1280 pixels with a
+     * 50-degree field of view. Its pose comes from
+     * Simulation/CARLA/ROS2/config/carla916.json:5-15. It sits on
      * vehicle.lincoln.mkz_2020 (carla916.json:2), which CARLA 1.0 does not
      * have, so the bench mounts the camera on another vehicle. The candidate
      * estimates distances through the homography of H.yaml, which has to match
@@ -712,10 +737,10 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def SimulatedFrontCamera {
     doc /*
-     * The rendered front camera: an image of the scene at the rig's size,
-     * field of view and pose, stamped with the simulation time of its frame.
-     * Rendered, not captured: no exposure, no motion blur and no lens
-     * distortion beyond what the simulator models.
+     * The rendered front camera produces an image of the scene at the rig's
+     * size, field of view, and pose. Each image is stamped with its frame's
+     * simulation time. Rendered, not captured: no exposure, no motion blur
+     * and no lens distortion beyond what the simulator models.
      */
   }
 
@@ -723,12 +748,13 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     doc /*
      * The SDV Core VM of the AAOS SDV, context of the candidate: Android
      * under the guest host's KVM, with the SDV Core middleware. The SOME/IP
-     * interop of SDV Core receives the warning request from someipd, and the
-     * Data Tunnel publishes it as a typed topic that the IVI VM subscribes
-     * to. The message type of the warning request is new and stays open
-     * until phase 10, like the operational-state message of INC-DRIVING-001.
-     * The SDV Core boundary model of packages/architecture is referenced and
-     * bound to the middleware layer; nothing of it is built by DE4SDV.
+     * interop of SDV Core receives the warning request from someipd. The Data
+     * Tunnel then publishes it as a typed topic to which the IVI VM
+     * subscribes. The message type of the warning request is new and stays
+     * open until phase 10, like the operational-state message of
+     * INC-DRIVING-001. The SDV Core boundary model of packages/architecture
+     * is referenced and bound to the middleware layer; nothing of it is built
+     * by DE4SDV.
      */
     port someIpIn : WarningRequestEventIn;
     port topicOut : DataTunnelPort;
@@ -743,16 +769,16 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def CollisionWarningPresentationApplication :> DriverWarningPresentation {
     doc /*
-     * The warning presentation of phase 2 on the IVI VM, a build item of the
-     * bench, named here, not claimed: an Android application that subscribes
-     * to the warning-request topic through the SDV Gateway and, when a
-     * request starts, shows the collision warning on the display and starts
-     * a warning sound. It sends nothing to the candidate. Of the 0.2 s of
-     * wall-clock time that REQ-DRIVING-042 allots from the request to each
-     * mode of the warning, 0.1 s is the path's, from the publisher's send to
-     * the receipt by this application, and 0.1 s is this application's, from
-     * the receipt to the first displayed frame with the warning and to the
-     * start of the sound. It logs the receipt, the displayed frame and the
+     * The warning presentation of phase 2 on the IVI VM is a bench build
+     * item, named here and not claimed. It is an Android application
+     * subscribing to the warning-request topic through the SDV Gateway. When
+     * a request starts, it shows the collision warning on the display and
+     * starts a warning sound. It sends nothing to the candidate.
+     * REQ-DRIVING-042 allots 0.2 s of wall-clock time from the request to
+     * each mode of the warning. Of that budget, 0.1 s is the path's, from the
+     * publisher's send to receipt by this application. The other 0.1 s is
+     * this application's, from receipt to the first displayed warning frame
+     * and the sound's start. It logs the receipt, the displayed frame and the
      * start of the sound with their times for phase 10. It is not the
      * informational visualization of the AEBS visualization increment.
      */
@@ -761,11 +787,11 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def DriverAssistanceIVIGuest {
     doc /*
-     * The IVI VM of the AAOS SDV, context of the candidate: Android under the
-     * guest host's KVM, with the SDV Gateway and the warning presentation,
-     * which gives the driver the collision warning on the display and as a
-     * sound. The presentation subscribes to the typed topic through the SDV
-     * Gateway and sends nothing to the driver-assistance system.
+     * The IVI VM of the AAOS SDV, candidate context: Android under the guest
+     * host's KVM, with the SDV Gateway and the warning presentation. That
+     * presentation gives the driver the collision warning on the display and
+     * as a sound. The presentation subscribes to the typed topic through the
+     * SDV Gateway and sends nothing to the driver-assistance system.
      */
     port topicIn : DataTunnelPort;
     part os : AndroidHLOS;
@@ -777,21 +803,26 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def DriverAssistanceSCOREHost {
     doc /*
-     * The S-CORE host of the bench (the three-host decision of 2026-11-09,
-     * carried over): x86_64 Linux with a GPU of its own, an NVIDIA L4, for
-     * the candidate's networks (the GPU decision of 2026-11-15). It owns its
-     * platform layer, the software realization of the candidate and, beside
-     * it, the share of the S-CORE path on the host: the actuation adapter
-     * and the S-CORE services. The camera stream and the speed
-     * arrive from the simulator host over the bench network for the
-     * candidate's process, the simulation clock and the speed for the
-     * actuation adapter, and the Ackermann control leaves for the simulator
-     * host; the warning request leaves on SOME/IP over the VXLAN segment into
-     * the guests' bridge, where the host takes 192.168.98.1 as in
-     * INC-DRIVING-001. The host's ports are bound to the ports of the
-     * elements that own the exchanges, as the realization of INC-DRIVING-001
-     * binds its own; the S-CORE path view draws the binds as edges between
-     * exposed ports.
+     * The S-CORE host of the bench carries over the three-host decision of
+     * 2026-11-09. It runs x86_64 Linux with its own GPU, an NVIDIA L4, for
+     * the candidate's networks (GPU decision of 2026-11-15). It owns its
+     * platform layer and the candidate's software realization. Beside the
+     * realization, it owns the host's share of the S-CORE path: the actuation
+     * adapter and the S-CORE services.
+     *
+     * Exchanges across the host boundary:
+     * - Over the bench network from the simulator host, the camera stream and
+     *   speed arrive for the candidate's process.
+     * - Over that same network, the simulation clock and speed arrive for the
+     *   actuation adapter, and Ackermann control leaves for the simulator
+     *   host.
+     * - The warning request leaves on SOME/IP over the VXLAN segment into the
+     *   guests' bridge, where the host takes 192.168.98.1 as in
+     *   INC-DRIVING-001.
+     *
+     * The host's ports bind to the ports of the elements owning the
+     * exchanges, as in INC-DRIVING-001. The S-CORE path view draws those
+     * binds as edges between exposed ports.
      */
     port frontCameraImageIn : FrontCameraStreamIn;
     port vehicleSpeedIn : VehicleSpeedSampleIn;
@@ -804,19 +835,19 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     part actuationAdapter : DrivingCommandActuationAdapter;
     part scoreServices : EclipseSCORE {
       doc /*
-       * The S-CORE services of the host, one instance, a share of the S-CORE
-       * path outside the candidate: Lifecycle's Launch Manager starts the
+       * The S-CORE services of the host: one instance, a share of the S-CORE
+       * path outside the candidate. Lifecycle's Launch Manager starts the
        * identity recording application first, then the candidate's process
-       * and the actuation adapter, and supervises them; the SOME/IP gateway
+       * and actuation adapter, and supervises all three. The SOME/IP gateway
        * of INC-MW-011 (gatewayd and someipd at d9eac670) carries the warning
        * request out of the host. They carry no logical element.
        */
       part launchManager {
         doc /*
-         * The Launch Manager of S-CORE Lifecycle v0.10.0: starts the identity
-         * recording application before the candidate's process, so that the
-         * candidate record exists before the first driving command, and
-         * supervises the three programs. Stopping the candidate's process or
+         * The Launch Manager of S-CORE Lifecycle v0.10.0 starts the identity
+         * recording application before the candidate's process. That ensures
+         * the candidate record exists before the first driving command. It
+         * supervises all three programs. Stopping the candidate's process or
          * the actuation adapter through it stops the S-CORE path of the
          * candidate for the further run of REQ-DRIVING-038.
          */
@@ -833,8 +864,8 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       }
       part someipd {
         doc /*
-         * The someipd process of the S-CORE SOME/IP gateway: offers the
-         * warning-request service on SOME/IP and sends each event over the
+         * The someipd process of the S-CORE SOME/IP gateway offers the
+         * warning-request service on SOME/IP. It sends each event over the
          * VXLAN segment to the SOME/IP interop of SDV Core. A process of the
          * pinned gateway, not DE4SDV code.
          */
@@ -855,13 +886,12 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   part def DriverAssistanceSimulatorHost {
     doc /*
-     * The simulator host of the bench (the three-host decision of
-     * 2026-11-09, carried over): x86_64 Linux with its own GPU for the
-     * simulator's rendering, an NVIDIA RTX PRO 6000 (the simulator host
-     * decision of 2026-11-17). It owns its platform layer and the simulator
-     * server. The camera stream, the speed and the simulation clock leave
-     * it, and the Ackermann control enters it, over the bench network to and
-     * from the S-CORE host.
+     * The simulator host of the bench carries over the three-host decision of
+     * 2026-11-09. It runs x86_64 Linux with its own rendering GPU, an NVIDIA
+     * RTX PRO 6000 (simulator host decision of 2026-11-17). It owns its
+     * platform layer and the simulator server. Over the bench network with
+     * the S-CORE host, the camera stream, speed, and simulation clock leave
+     * it. Over that same network, the Ackermann control enters it.
      */
     port frontCameraStreamOut : FrontCameraStreamOut;
     port vehicleSpeedOut : VehicleSpeedSampleOut;
@@ -881,9 +911,9 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
      * guests. The guest host is INC-DRIVING-001's definition, reused: Linux
      * with KVM and no element of the driver-assistance system. The
      * simulator's exchanges cross the bench network between the simulator
-     * host and the S-CORE host, and into the simulator goes the Ackermann
-     * control and nothing else. The warning request crosses the VXLAN
-     * segment once on SOME/IP, from someipd to the SDV Core VM, and the VMs
+     * host and the S-CORE host. Only the Ackermann control goes into the
+     * simulator. The warning request crosses the VXLAN segment once on
+     * SOME/IP, from someipd to the SDV Core VM. It crosses between the VMs
      * once on the Data Tunnel, from the SDV Core VM to the IVI VM. Nothing
      * crosses back. The S-CORE host's inside is drawn by the S-CORE path
      * view.
@@ -913,7 +943,7 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
       doc /* The Ackermann control from the actuation adapter to the simulator host, over the bench network, and nothing else. */
     }
     connection warningRequestOverSOMEIPAcrossVXLANSegment connect scoreHost.warningRequestOut to sdvCoreGuest.someIpIn {
-      doc /* The warning request on SOME/IP from someipd to the SDV Core VM's interop, over the VXLAN segment that joins the S-CORE host to the guests' bridge (guest images unchanged). */
+      doc /* The warning request travels on SOME/IP from someipd to the SDV Core VM's interop. It crosses the VXLAN segment joining the S-CORE host to the guests' bridge (guest images unchanged). */
     }
     connection warningRequestTopicOverDataTunnelAcrossVMs connect sdvCoreGuest.topicOut to iviGuest.topicIn {
       doc /* The warning request as the Data Tunnel topic from the SDV Core VM to the IVI VM; its message type stays open until phase 10. */
@@ -1102,13 +1132,17 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
     to driverAssistancePhysicalSystem.scoreHost.assistanceSoftware.visionPilotApplication.warningRequestPublisher.warningRequestOut {
     item <'MAP-DRIVING-DA-WARNING-REQUEST'> warningRequestMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The warning request on the warning path, hop by hop: the publisher's
-       * mw::com event, gatewayd to someipd over the gateway's IPC, SOME/IP
-       * over the VXLAN segment into the SOME/IP interop of SDV Core, the Data
-       * Tunnel topic to the SDV Gateway on the IVI VM, the warning
-       * presentation. One mapping covers the processes of the chain; the
-       * owning allocation targets the publisher's port, where the item
-       * enters the S-CORE contract: the first hop of REQ-DRIVING-043.
+       * The warning request travels the warning path hop by hop:
+       * - from the publisher's mw::com event through gatewayd to someipd over
+       *   the gateway's IPC;
+       * - over SOME/IP across the VXLAN segment into the SOME/IP interop of
+       *   SDV Core;
+       * - over a Data Tunnel topic to the SDV Gateway on the IVI VM, then to
+       *   the warning presentation.
+       *
+       * One mapping covers the processes of the chain. The owning allocation
+       * targets the publisher's port, where the item enters the S-CORE
+       * contract: the first hop of REQ-DRIVING-043.
        */
       attribute :>> semanticSource = "the warning request of the candidate, typed at the port by Vehicle_ADAS_AEBS_DriverWarning_IsActive, the DE4SDV candidate for an AEBS that requests or presents a driver collision warning; the issue time is no vehicle signal";
       attribute :>> softwareContractArtifact = "out: the mw::com warning-request event from the candidate's process; gatewayd and someipd of the SOME/IP gateway at d9eac670; SOME/IP over the VXLAN segment into the SOME/IP interop of SDV Core; a Data Tunnel topic to the SDV Gateway on the IVI VM and the warning presentation. The event, the SOME/IP service and the topic are new, candidate; on the Eclipse S-CORE path and nothing beside it (REQ-DRIVING-043)";
@@ -1307,35 +1341,35 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   /* ───────────── The assumption of the realization ───────────── */
 
-  part <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption {
+  item <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption {
     doc /*
      * The actuation adapter's Ackermann control makes the simulated ego
-     * vehicle follow the commanded acceleration up to a deceleration of 5.0
-     * m/s², so that REQ-DRIVING-036 and REQ-DRIVING-037 cannot fail for the
-     * bench. The control sets a desired speed and a desired acceleration;
-     * whether the simulated vehicle reaches 5.0 m/s² with a jerk of 10.0
-     * m/s³ is not measured. A calibration run before phase
-     * 10 shows it: the commanded against the achieved deceleration of the
-     * scenario's vehicle on the scenario's road. No evidence of record holds
-     * it, so it stays an assumption.
+     * vehicle follow the commanded acceleration up to 5.0 m/s² deceleration.
+     * This ensures REQ-DRIVING-036 and REQ-DRIVING-037 cannot fail because of
+     * the bench. The control sets a desired speed and a desired acceleration.
+     * Whether the simulated vehicle reaches 5.0 m/s² with a jerk of 10.0
+     * m/s³ is not measured. A calibration run before phase 10 shows it: the
+     * commanded against the achieved deceleration of the scenario's vehicle
+     * on the scenario's road. No evidence of record holds it, so it stays an
+     * assumption.
      */
   }
 
-  part <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption {
+  item <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption {
     doc /*
      * The candidate's steering, given to the simulator by the rule of
      * MAP-DRIVING-DA-COMMAND, turns the simulated ego vehicle back toward its
-     * lane centre. The rule takes the candidate's steering in the sign of
-     * CARLA's steer, positive to the right, as upstream's own simulator path
-     * does: that path gives the steering to CARLA's steer without a change
+     * lane centre. The rule takes the candidate's steering in CARLA's steer
+     * sign (positive to the right), as upstream's own simulator path does.
+     * That path passes the steering to CARLA's steer unchanged
      * (vehicle_ros2_interface.cpp:67 and carla_control_publisher_node.py:49
      * at the pin). With the other sign the lateral control would diverge in
      * the first run. The readiness probe of 2026-11-15 drove upstream's path
      * in closed loop, and the vehicle swung about its lane centre on a
-     * straight road. A calibration run before phase 10 shows it with the
-     * bench's own adapter: with the ego vehicle placed to the right of its
-     * lane centre, the candidate's commands turn it left, by the sign of the
-     * yaw rate. No evidence of record holds it, so it stays an assumption.
+     * straight road. A calibration run before phase 10 shows this with the
+     * bench's own adapter. With the ego vehicle placed right of its lane
+     * centre, the candidate's commands turn it left, shown by the yaw rate
+     * sign. No evidence of record holds it, so it stays an assumption.
      */
   }
 
@@ -1343,13 +1377,15 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   concern driverAssistancePhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
-     * System architects and software developers need the software and
+     * System architects and software developers need the nested software and
      * platform elements that realize the driver-assistance system on the
-     * bench, as they nest: the three hosts with their platform layers, the
-     * two programs of the candidate and the five modules of its process, the
-     * actuation adapter and the S-CORE services, the simulator with its
-     * camera rig, the hypervisor and the two AAOS SDV guests with the warning
-     * presentation.
+     * bench:
+     * - the three hosts with their platform layers;
+     * - the candidate's two programs and the five modules of its process;
+     * - the actuation adapter and the S-CORE services;
+     * - the simulator with its camera rig;
+     * - the hypervisor and the two AAOS SDV guests with the warning
+     *   presentation.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1399,14 +1435,17 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   concern driverAssistancePhysicalAllocationConcern : PhysicalLogicalMappingConcern {
     doc /*
-     * System architects and verification engineers need each logical element
-     * of phase 7 allocated to the software elements that carry it, and each
-     * software element carrying one: the identity recording application, the
-     * camera interface and the perception and fusion of the candidate's
-     * process, its planner, which carries both the warning requester and the
-     * driving commander, its vehicle interface and its warning request
-     * publisher. An allocation is a responsibility assignment, no deployment
-     * or runtime claim.
+     * System architects and verification engineers need each phase 7 logical
+     * element allocated to the software elements carrying it, and each
+     * software element carrying one:
+     * - the identity recording application;
+     * - the candidate process's camera interface and perception and fusion;
+     * - its planner, carrying both the warning requester and the driving
+     *   commander;
+     * - its vehicle interface and warning request publisher.
+     *
+     * An allocation is a responsibility assignment, no deployment or runtime
+     * claim.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1444,21 +1483,23 @@ package DE4SDV_DriverAssistancePhysicalSoftwareRealization {
 
   view driverAssistanceSCOREPathExchangeView {
     doc /*
-     * The S-CORE path (scoreCommandAndWarningPathConcern) and the
-     * independence of the emergency braking's command
-     * (emergencyBrakingIndependenceConcern) in one interconnection of the
-     * S-CORE host: the driving command leaves the candidate's vehicle
-     * interface on an mw::com event to the actuation adapter, the only
-     * element that writes the simulator's Ackermann control; the warning
-     * request leaves the candidate's warning request publisher on an mw::com
-     * event to gatewayd, then someipd, and leaves the host on SOME/IP to the
-     * AAOS SDV; the emergency braking leaves in the one driving command. No
-     * other port leads to the Ackermann control or to the guests. Inside the
-     * candidate's process the hand-offs are drawn as such. The
-     * functional-mapping question is answered by this exchange and by the
-     * matrix, not by a function-by-software matrix: no direct relation
-     * exists between a function and a software element to draw. The guests
-     * are drawn in the structure tree only.
+     * One interconnection of the S-CORE host shows the S-CORE path
+     * (scoreCommandAndWarningPathConcern) and emergency braking command
+     * independence (emergencyBrakingIndependenceConcern):
+     * - The driving command leaves the candidate's vehicle interface on an
+     *   mw::com event to the actuation adapter, the only writer of the
+     *   simulator's Ackermann control.
+     * - The warning request leaves the candidate's warning request publisher
+     *   on an mw::com event to gatewayd. From gatewayd it goes to someipd,
+     *   then leaves the host on SOME/IP to the AAOS SDV.
+     * - Emergency braking leaves in that one driving command.
+     *
+     * No other port leads to the Ackermann control or to the guests. Inside
+     * the candidate's process the hand-offs are drawn as such. This exchange
+     * and the matrix answer the functional-mapping question, not a
+     * function-by-software matrix. No direct relation exists between a
+     * function and a software element to draw. The guests are drawn in the
+     * structure tree only.
      */
     viewpoint selectedPhysicalInternalExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame scoreCommandAndWarningPathConcern;

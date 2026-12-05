@@ -189,7 +189,7 @@ def test_counterclaims_trace_to_modeled_gaps():
     for gap in pilot.get("runtime_evidence_gaps", []):
         element = gap.get("model_element")
         assert element, f"gap {gap.get('id')} lacks a model_element binding"
-        assert f"part {element}" in model, (
+        assert (f"item {element}" in model or f"part {element}" in model), (
             f"gap model element missing from the slice: {element}"
         )
 

@@ -1,9 +1,9 @@
 # The S-CORE host's session entries
 
 Status: draft, not yet validated. Beyond the dry runs in `../tests/` (a fake Launch Manager and stub components), the
-entries have run on the S-CORE host in p10-3 run 2, p10-1 try 4, p10-2 attempt 3 and S1. In S1 (SID 20261121T014447Z,
-2026-11-21, `508649ba`) each of its 16 runs had a start and a stop, the stop run also `path_stop.sh`, and every step
-ended with 0.
+entries have run on the S-CORE host. They ran in p10-3 run 2, p10-1 try 4, p10-2 attempt 3, and S1. In S1 (SID
+20261121T014447Z, 2026-11-21, `508649ba`), each of the 16 runs had a start and a stop. The stop run also ran
+`path_stop.sh`, and every step ended with 0.
 
 ## The problem
 
@@ -17,13 +17,13 @@ collect what it leaves behind.
 
 | Script | Entry | What it does |
 |---|---|---|
-| `start_score_side.sh <out> <carla_host or none>` | `ENTRY_SCORE_START` | stages (mode full with a CARLA host, mode path with none), starts the Launch Manager as root and detached, waits until the identity recorder has reported running and the processes of the mode exist, then writes `$DA_STAGE/state/score_side.env`. It does not wait for the candidate's own report: that needs the world's images, so the session starts the world pacer next, within the 420 s ready timeout |
-| `stop_score_side.sh <out>` | `ENTRY_SCORE_STOP` | SIGTERM to the Launch Manager, then waits `DA_STOP_TIMEOUT_S` (45 s). After that it uses SIGKILL and exits 7. It collects the Launch Manager's log, the run directory, the candidate's working-directory output (`.rrd`, the visualization and its `frames.csv`), the staged configuration, the clocks and `SHA256SUMS` into `<out>/score_side/`. The Launch Manager's own lines on the supervision (the expiry, the run-target switch) go to `supervision_events.txt`. The candidate's Rerun record (`.rrd`) is collected as a hard link where the stage and `<out>` share a filesystem (a copy otherwise), and its path, size and sha256 go to `<out>/candidate_rrd.json` and one `CANDIDATE_RRD` line. It stays on the host: the session's pack leaves every `.rrd` out |
-| `path_stop.sh <out>` | the stop run's step `path_stop_<run>` (go + 12 s) | refuses (rc 10) unless a Launch Manager of mode full runs; runs the staged bundle's `bin/lm_control_client` as root, which switches the Launch Manager to `path_stopped` (`../../launch-manager/README.md`); then checks within `DA_PATH_STOP_EFFECT_S` (5 s) that the adapter, gatewayd and someipd have ended and the candidate and the recorder run. Prints exactly one line, `{"runTarget":"path_stopped","stopInstantRealNs":<int>,"stopInstantMonoNs":<int>,"rc":<int>}`, and exits with its rc: the stop instant is the client's (when the Launch Manager reported `path_stopped` active, on this host's real and monotonic clocks), the request's without a settlement. rc 0 stopped; 3-6 the client's; 11 no client in the bundle; 12 no record; 13 no effect. `<out>/path_stop.json` holds the client's record and the processes before and after |
-| `disk_check.sh <out> <need_bytes> <need_stage_bytes>` | `ENTRY_SCORE_DISK` | before `p10-2`'s first run: room for every run's Rerun record (the session's budget: 88 MB per second of planned candidate running, plus 10 % and 5 GB). Exit 9, "DISK SPACE SHORT", when `<out>`'s filesystem (and on another filesystem the stage's) lacks it; `<out>/disk_check.json`; deletes nothing |
-| `stage_score_side.py` | (helper) | lays out `bin/`, `lib/`, `config/` (with `de4sdv_score_interface.conf` naming the candidate's manifest), `etc/` (the Launch Manager's `launch_manager_config.bin` and its own `mw_com_config.json`), `vision_pilot/` (the working directory with `config/vision_pilot.conf`, `H.yaml`, `homography_C_matrix.yaml`, the networks), `facts/` (the patch series and the upstream revision the identity recorder reads), `run/` and `state/` |
-| `score_config_record.py <stage> <out.json> [<speed_limit>]` | (helper) | after a start is up: the staged `vision_pilot.conf` values the model sets (`source.mode`, `engine.provider`, `model.precision`, `visualization_on`, `rrd_on`, `speed_limit`), `hero_wait_s` of `adapter.json`, the conf's sha256 and the identity record's sha256 of the same file, into `<out>/score_config.json` and one `SCORE_CONFIG` line. The start also copies the staged conf to `<out>/vision_pilot.conf`. `DA_SPEED_LIMIT` (the session's value of the run's setting, 5.833 m/s for `SC-DRIVING-012@20`) is staged as `speed_limit`; without it upstream's 33.3 m/s stays, and the record says so |
-| `score_platform_record.py <bundle> <out.json>` | (helper) | after `score_config_record.py`: the platform the bundle's own facts name (`score_lifecycle@<v>` and `score_communication@<v>` from `facts/score-mod-explain.txt`, the SOME/IP gateway's commit from `facts/sources.txt`) and this host's GPU (`nvidia-smi --query-gpu=name,driver_version --format=csv,noheader`; `DA_NVIDIA_SMI` names another program), into `<out>/score_platform.json` and one `SCORE_PLATFORM` and one `SCORE_GPU` line (a JSON object each). A value it cannot read is `{"absent": <reason>}`, never the kit's pins (`score-build/pins.sh`); it never fails the start |
+| `start_score_side.sh <out> <carla_host or none>` | `ENTRY_SCORE_START` | stages (mode full with a CARLA host, mode path with none) and starts the Launch Manager as root and detached. It waits until the identity recorder reports running and the processes of the mode exist. It then writes `$DA_STAGE/state/score_side.env`. It does not wait for the candidate's own report, because that report needs the world's images. So the session starts the world pacer next, within the 420 s ready timeout |
+| `stop_score_side.sh <out>` | `ENTRY_SCORE_STOP` | sends SIGTERM to the Launch Manager, then waits `DA_STOP_TIMEOUT_S` (45 s). After that timeout, it sends SIGKILL and exits 7. It collects the Launch Manager's log, the run directory, and the candidate's working-directory output (`.rrd`, visualization, and `frames.csv`) into `<out>/score_side/`. It also collects the staged configuration, the clocks, and `SHA256SUMS` into `<out>/score_side/`. The Launch Manager's lines on the supervision (the expiry and the run-target switch) go to `supervision_events.txt`. Where the stage and `<out>` share a filesystem, the script collects the candidate's Rerun record (`.rrd`) as a hard link. Otherwise, it collects that record as a copy. Its path, size, and sha256 go to `<out>/candidate_rrd.json` and one `CANDIDATE_RRD` line. The record stays on the host: the session's pack leaves every `.rrd` out |
+| `path_stop.sh <out>` | the stop run's step `path_stop_<run>` (go + 12 s) | refuses (rc 10) unless a Launch Manager of mode full runs. It runs the staged bundle's `bin/lm_control_client` as root, switching the Launch Manager to `path_stopped` (`../../launch-manager/README.md`). Within `DA_PATH_STOP_EFFECT_S` (5 s), it checks that the adapter, gatewayd, and someipd ended while the candidate and recorder run. It prints `{"runTarget":"path_stopped","stopInstantRealNs":<int>,"stopInstantMonoNs":<int>,"rc":<int>}` and exits with its rc. The stop instant is the client's (when `path_stopped` became active, on real and monotonic clocks). Without a settlement, it is the request's. rc 0 stopped; 3-6 client's; 11 no client in bundle; 12 no record; 13 no effect. `<out>/path_stop.json` holds the client's record and the processes before and after |
+| `disk_check.sh <out> <need_bytes> <need_stage_bytes>` | `ENTRY_SCORE_DISK` | before `p10-2`'s first run: checks room for every run's Rerun record. The session's budget is 88 MB per second of planned candidate running, plus 10 % and 5 GB. Exits 9, "DISK SPACE SHORT", when `<out>`'s filesystem (and on another filesystem the stage's) lacks room; writes `<out>/disk_check.json`; deletes nothing |
+| `stage_score_side.py` | (helper) | lays out `bin/`, `lib/`, `config/` (with `de4sdv_score_interface.conf` naming the candidate's manifest), and `etc/` (`launch_manager_config.bin` and `mw_com_config.json`). It also lays out `vision_pilot/` (working directory with `config/vision_pilot.conf`, `H.yaml`, `homography_C_matrix.yaml`, and the networks). Finally, it lays out `facts/` (the patch series and upstream revision the identity recorder reads), `run/`, and `state/` |
+| `score_config_record.py <stage> <out.json> [<speed_limit>]` | (helper) | after a start is up: reads the staged `vision_pilot.conf` values (`source.mode`, `engine.provider`, `model.precision`, `visualization_on`, `rrd_on`, `speed_limit`). It also reads `hero_wait_s` from `adapter.json`, the conf's sha256, and the identity record's sha256 of that file. It writes those into `<out>/score_config.json` and one `SCORE_CONFIG` line. The start also copies the staged conf to `<out>/vision_pilot.conf`. `DA_SPEED_LIMIT` (the session's value for the setting, 5.833 m/s for `SC-DRIVING-012@20`) is staged as `speed_limit`. Without it, upstream's 33.3 m/s stays, and the record says so |
+| `score_platform_record.py <bundle> <out.json>` | (helper) | after `score_config_record.py`: reads the bundle facts (`score_lifecycle@<v>`, `score_communication@<v>` from `facts/score-mod-explain.txt`, and the gateway commit from `facts/sources.txt`). It also reads this host's GPU (`nvidia-smi --query-gpu=name,driver_version --format=csv,noheader`; `DA_NVIDIA_SMI` names another program). It writes both into `<out>/score_platform.json`, one `SCORE_PLATFORM` line, and one `SCORE_GPU` line (a JSON object each). An unreadable value is `{"absent": <reason>}`, never the kit's pins (`score-build/pins.sh`); it never fails the start |
 | `derive_path_only_config.py` | (helper) | derives `../config/launch_manager_config_path_only.json` from the Launch Manager lane's file. `supervised_path` loses `vision_pilot` and `actuation_adapter`, and everything else stays. `--check` fails when the committed file is stale |
 | `lib_score_side.sh` | (sourced) | the settings (`DA_STAGE`, `DA_B2_BUNDLE`, `DA_SUDO`, `DA_PYTHON`), the process lookup by staged path, the state file and the clock record |
 
@@ -39,9 +39,9 @@ the only name.
   wrong geometry. A directory that lacks one of the two files is refused in both modes.
 - Mode path runs no candidate. There, and only when no directory is given, the bundle's files stand in, because
   the identity recorder hashes the staged files.
-- Each start writes `<out>/camera_calibration.json`: the mode, the source (`DA_CAMERA_CALIBRATION_DIR` or the
-  mode-path fallback), the directory, and for each file its source path, the source's sha256, the staged path and
-  the staged sha256. The candidate record hashes the staged files, so the record and this file agree.
+- Each start writes `<out>/camera_calibration.json` with the mode, the source (`DA_CAMERA_CALIBRATION_DIR` or the
+  mode-path fallback), and the directory. For each file, it writes the source path, source sha256, staged path,
+  and staged sha256. The candidate record hashes the staged files, so the record and this file agree.
 - p10-1 (`../../score-build/scripts/p10_1_check.sh`) is no judged run. Without the session's directory, it copies
   upstream's files into `<out>/p10_1_calibration/` with a `SOURCE.txt` that names them as a stand-in, and starts with
   that directory.
@@ -51,13 +51,13 @@ the only name.
 One p10-2 starts and stops the S-CORE side three times (calib_steer, run1, run2), each with its own `<out>`, while the
 world keeps ticking.
 
-- The start refuses with exit 4 only while a Launch Manager really runs: the state's pid is alive and its command
-  line is the state's `LM_BIN`, or a process runs `$DA_STAGE/bin/launch_manager`. A stale pid that another process
-  reused counts as nothing, and the stop never signals such a process either.
+- The start refuses with exit 4 only while a Launch Manager really runs. A Launch Manager runs when the state's pid
+  is alive with command line `LM_BIN`, or when a process runs `$DA_STAGE/bin/launch_manager`. A stale pid that another
+  process reused counts as nothing, and the stop never signals such a process either.
 - The stop marks the stage `state/collected` only after a complete collection. A start clears the stage only with
-  that mark. Without it (a stop that never ran or failed), the start first collects the stage into
-  `<out>/previous_stage/`, which also ends staged processes left without a Launch Manager. If that collection
-  fails, the start refuses (exit 3) and leaves the stage as it is.
+  that mark. Without that mark (because a stop never ran or failed), the start first collects the stage into
+  `<out>/previous_stage/`. That collection also ends staged processes left without a Launch Manager. If that
+  collection fails, the start refuses (exit 3) and leaves the stage as it is.
 - The start never waits for a camera image or for the candidate's report. The world holds its first tick until the
   session's go file, which the session writes after the start returns.
 
@@ -89,37 +89,39 @@ that file verbatim, so the record shows the mode.
   `../../score-build/tests/test_score_build.py` (the bundle contract test) reads this script and the build script's
   bundle step and checks that the bundle step produces every path above.
 
-  The staging takes a `.bin` only when the JSON beside it is byte for byte the bench's file of the mode, the file
-  it stages as `config/launch_manager_config.json` and the identity recorder hashes. Otherwise the daemon would run
-  a configuration that the record does not name, and the staging refuses (exit 3). The start passes
+  The staging takes a `.bin` only when the JSON beside it is byte-for-byte the bench's file for that mode. The start
+  stages that JSON as `config/launch_manager_config.json`, and the identity recorder hashes it. Otherwise the daemon
+  would run a configuration that the record does not name, so the staging refuses (exit 3). The start passes
   `--require-serialized`, so a missing `.bin` or JSON refuses too. The daemon reads
   `etc/launch_manager_config.bin` relative to its working directory, the stage (Lifecycle v0.10.0
   `score/launch_manager/src/daemon/src/run.cpp`).
 - The daemon also offers its LmControl service (`LaunchManager/StateManager/Instance`) through mw::com and gives
   mw::com no path, so mw::com reads `./etc/mw_com_config.json` in the stage (communication v0.6.0
   `score/mw/com/runtime_configuration.cpp:31`). Without that file it aborts at once, as in session 4's rehearsal on
-  the L4. In both modes the staging puts the bundle's `config/launch_manager/mw_com_config_launch_manager.json`
-  there, only when it is byte for byte the bench's file (exit 3 otherwise, and with `--require-serialized` when it is
-  missing), and records it as `launch_manager_mw_com_config` in `state/staging.json`. Its application id is 3417,
-  unique on the host. The reasons, with file and line at the pins, are in
-  `../../launch-manager/tests/test_launch_manager_mw_com_config.py`. The daemon finds no logging configuration in the
-  stage and falls back to console logging at warning level (baselibs v0.2.17
-  `score/mw/log/detail/registry_aware_recorder_factory.cpp:129-132`,
-  `score/mw/log/configuration/configuration.h:113-116`):
-  the line p10-1's C3 reads is a warning and shows (`Alive Supervision ( vision_pilot ) switched to EXPIRED , ...`,
-  Lifecycle v0.10.0 `alive_monitor/details/supervision/Alive.cpp:554-573`), while its info and debug lines do not.
-  The switch to `fallback_run_target` after a supervision failure has no line at that level:
-  `handleRecoveryRequest` (`process_group_manager/process_group_manager.cpp:335-370`) logs only at debug, and the
-  warning `Problem discovered, activating recovery state: fallback_run_target` (`:406`) comes only from a graph in
-  an undefined state, not from a supervision failure (p10-1 run 20261119T134840Z: an expiry, the switch's stops,
-  and no such line). So C3 judges the switch by its effect, and the stage needs no logging configuration.
+  the L4. In both modes, the staging puts the bundle's `config/launch_manager/mw_com_config_launch_manager.json`
+  there when it is byte-for-byte the bench's file. Otherwise, the staging refuses (exit 3), and with
+  `--require-serialized` it refuses when the file is missing. The staging records that file as
+  `launch_manager_mw_com_config` in `state/staging.json`. Its application id is 3417, unique on the host. The reasons,
+  with file and line at the pins, are in `../../launch-manager/tests/test_launch_manager_mw_com_config.py`.
+  The daemon finds no logging configuration in the stage, so it falls back to console logging at warning level.
+  Baselibs v0.2.17 sets that fallback (`score/mw/log/detail/registry_aware_recorder_factory.cpp:129-132`,
+  `score/mw/log/configuration/configuration.h:113-116`). Because of that, C3's warning line
+  (`Alive Supervision ( vision_pilot ) switched to EXPIRED , ...`) shows, while info and debug lines do not.
+  Lifecycle v0.10.0 logs that expiry in `alive_monitor/details/supervision/Alive.cpp:554-573`.
+  The switch to `fallback_run_target` after a supervision failure has no line at warning level.
+  `handleRecoveryRequest` (`process_group_manager/process_group_manager.cpp:335-370`) logs only at debug.
+  The warning `Problem discovered, activating recovery state: fallback_run_target` (`:406`) comes only from a graph in
+  an undefined state, not from a supervision failure. p10-1 run 20261119T134840Z showed that: an expiry, the switch's
+  stops, and no such warning line. So C3 judges the switch by its effect, and the stage needs no logging
+  configuration.
 - The bundle holds `bin/identity_recorder` and, for p10-1 and p10-3, `bin/candidate_record_probe` and
   `bin/warning_injector`. The `bazel` stage builds them and the bundle step copies them.
-- The Launch Manager logs the expiry of an alive supervision on its standard output; the switch to
-  `fallback_run_target` stops each component outside it with SIGTERM and, after its `shutdown_timeout_ms`, SIGKILL
-  with the warning `Process ( <name> ) did not respond to SIGTERM, sending SIGKILL`
-  (`process_group_manager/details/process_info_node.cpp:488-509`). `stop_score_side.sh` copies the lines that match `expired`, `run target`, `fallback`,
-  `supervision`, `SIGKILL` or `terminat` (any case). The exact wording is upstream's, and only p10-1 shows it.
+- The Launch Manager logs the expiry of an alive supervision on its standard output. The switch to
+  `fallback_run_target` stops each component outside it with SIGTERM. After its `shutdown_timeout_ms`, the switch sends
+  SIGKILL with the warning `Process ( <name> ) did not respond to SIGTERM, sending SIGKILL`
+  (`process_group_manager/details/process_info_node.cpp:488-509`). `stop_score_side.sh` copies lines matching `expired`,
+  `run target`, `fallback`, `supervision`, `SIGKILL`, or `terminat` (any case). The exact wording is upstream's, and
+  only p10-1 shows it.
 
 ## Tests
 
@@ -127,8 +129,8 @@ that file verbatim, so the record shows the mode.
 python -m pytest -q implementation/driver-assistance-bench/score-path/tests
 ```
 
-`fake_launch_manager.py` reads the JSON configuration, aborts like the daemon when `etc/mw_com_config.json` is missing
-or lacks the daemon's instance, starts the components in its order as stub processes, holds
-the dependents of a Reporting component until its run log says it reported running, and stops them in reverse order on SIGTERM. It can
-ignore SIGTERM, exit early, or play an expiry and the run-target switch. The fakes show the scripts' logic, not
-Lifecycle's behavior.
+`fake_launch_manager.py` reads the JSON configuration and aborts like the daemon when `etc/mw_com_config.json` is
+missing or lacks the daemon's instance. It starts the components in the configuration's order as stub processes.
+It holds the dependents of a Reporting component until the component's run log says it reported running.
+On SIGTERM, it stops the components in reverse order. It can ignore SIGTERM, exit early, or play an expiry and the
+run-target switch. The fakes show the scripts' logic, not Lifecycle's behavior.

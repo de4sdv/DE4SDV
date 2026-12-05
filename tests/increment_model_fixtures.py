@@ -120,6 +120,20 @@ class ModelBuilder:
                           subsettedFeature=ref(target), subsettingFeature=ref(holder),
                           referencedFeature=ref(target))
 
+    def annotate(self, element: dict[str, Any], metadata_def: dict[str, Any],
+                 name: str | None = None) -> dict[str, Any]:
+        """Apply ``#<metadata_def>`` directly on ``element`` (MetadataUsage + Annotation)."""
+        metadata = self.usage("MetadataUsage", name, element, [metadata_def], membership="OwningMembership")
+        self.relationship("Annotation", metadata, annotatedElement=ref(element), annotatingElement=ref(metadata))
+        return metadata
+
+    def perform(self, owner: dict[str, Any], action_usage: dict[str, Any],
+                name: str | None = None) -> dict[str, Any]:
+        """``perform <action_usage>;`` owned by ``owner`` (PerformActionUsage + ReferenceSubsetting)."""
+        perf = self.usage("PerformActionUsage", name, owner, membership="FeatureMembership")
+        self.reference_subsetting(perf, action_usage)
+        return perf
+
     # -- containers ---------------------------------------------------------
 
     def package(self, name: str, owner: dict[str, Any] | None = None,
@@ -527,7 +541,7 @@ def increment_scenario(
         # A synthetic charter class declares the features the charter checks read, as the kernel's
         # IncrementTraceObligations and IncrementCharter do (an adopted kernel already declares them).
         for feature_name, kind, typed_by, bounds in (
-                ("increment", "PartUsage", roots["EngineeringIncrement"], ()),
+                ("increment", "OccurrenceUsage", roots["EngineeringIncrement"], ()),
                 ("applicablePhases", "AttributeUsage", b.kernel_definition("MethodPhase"), (0, INFINITY)),
                 ("owner", "AttributeUsage", None, ()),
                 ("expectedArtifacts", "AttributeUsage", None, (1, INFINITY)),
@@ -544,28 +558,28 @@ def increment_scenario(
     method_feature = b.library_feature("verificationMethod")
 
     framing = b.package(f"DE4SDV_{name}Framing")
-    definition = b.definition("PartDefinition", f"{name}Increment", framing, [roots["EngineeringIncrement"]])
-    usage = b.usage("PartUsage", f"inc{name}", framing, [definition], short=increment_id)
+    definition = b.definition("OccurrenceDefinition", f"{name}Increment", framing, [roots["EngineeringIncrement"]])
+    usage = b.usage("OccurrenceUsage", f"inc{name}", framing, [definition], short=increment_id)
     role = b.definition("PartDefinition", f"{name}Engineer", framing, [roots["Stakeholder"]])
     problem = b.usage("RequirementUsage", f"{name[0].lower()}{name[1:]}ProblemStatement", framing,
                       [roots["ProblemStatement"]])
     b.subject(problem, definition, name="increment")
     b.stakeholder(problem, "engineer", role)
-    b.usage("PartUsage", f"{name[0].lower()}{name[1:]}Question", framing,
+    b.usage("ItemUsage", f"{name[0].lower()}{name[1:]}Question", framing,
             [roots["IncrementEngineeringQuestion"]])
-    b.usage("PartUsage", f"{name[0].lower()}{name[1:]}Decision", framing,
+    b.usage("ItemUsage", f"{name[0].lower()}{name[1:]}Decision", framing,
             [roots["IncrementLifecycleDecision"]])
-    b.usage("PartUsage", f"{name[0].lower()}{name[1:]}Assumption", framing, [roots["Assumption"]])
+    b.usage("ItemUsage", f"{name[0].lower()}{name[1:]}Assumption", framing, [roots["Assumption"]])
     concern_def = b.definition("ConcernDefinition", f"{name}Concern", framing)
     concern = b.usage("ConcernUsage", f"{name[0].lower()}{name[1:]}Concern", framing, [concern_def])
     b.stakeholder(concern, "engineer", role)
     view = b.usage("ViewUsage", f"{name[0].lower()}{name[1:]}FramingView", framing)
     viewpoint = b.usage("ViewpointUsage", "selectedViewpoint", view, membership="FeatureMembership")
     b.frame(viewpoint, concern)
-    charter_def = b.definition("PartDefinition", f"{name}Charter", framing, [roots["IncrementTraceObligations"]])
-    charter = b.usage("PartUsage", f"{name[0].lower()}{name[1:]}Charter", framing, [charter_def])
+    charter_def = b.definition("ItemDefinition", f"{name}Charter", framing, [roots["IncrementTraceObligations"]])
+    charter = b.usage("ItemUsage", f"{name[0].lower()}{name[1:]}Charter", framing, [charter_def])
     b.attribute(charter, "applicablePhases", [phases[p] for p in applicable_phases])
-    b.attribute(charter, "increment", usage, kind="PartUsage")
+    b.attribute(charter, "increment", usage, kind="OccurrenceUsage")
     b.attribute(charter, "owner", "fixture maintainers")
     b.attribute(charter, "expectedArtifacts", [f"DE4SDV_{name}Framing", f"DE4SDV_{name}NeedsRequirements",
                                                f"DE4SDV_{name}VerificationEvidence"])
@@ -576,7 +590,7 @@ def increment_scenario(
     need_def = b.definition("RequirementDefinition", f"{name}Need", needs_package, [roots["Need"], attributes])
     requirement_def = b.definition("RequirementDefinition", f"{name}Requirement", needs_package,
                                    [roots["Requirement"], attributes])
-    scenario_def = b.definition("PartDefinition", f"{name}ValidationScenario", needs_package,
+    scenario_def = b.definition("OccurrenceDefinition", f"{name}ValidationScenario", needs_package,
                                 [roots["ValidationPlanningScenario"]])
     association_def = b.definition("ConnectionDefinition", f"{name}ValidationAssociation", needs_package,
                                    [roots["ValidationPlanningAssociation"]])
@@ -589,7 +603,7 @@ def increment_scenario(
         b.attribute(need, "source", "fixture framing", redefines=source_feature)
         b.attribute(need, "rationale", "fixture rationale", redefines=rationale_feature)
         b.frame(need, concern)
-        scenario = b.usage("PartUsage", f"scenario{index}", needs_package, [scenario_def])
+        scenario = b.usage("OccurrenceUsage", f"scenario{index}", needs_package, [scenario_def])
         b.connection(f"need{index}ValidationPlanning", needs_package, association_def,
                      [("source", need), ("target", scenario)])
         needs.append(need)
@@ -792,10 +806,10 @@ def cut_workflow(scenario: IncrementScenario) -> dict[str, Any]:
     typing = next(r for r in builder.elements if r.get("@type") == "FeatureTyping"
                   and r.get("typedFeature", {}).get("@id") == scenario.charter["@id"])
     builder.specializes(next(e for e in builder.elements if e["@id"] == typing["type"]["@id"]),
-                        named[("PartDefinition", "IncrementCharter")])
+                        named[("ItemDefinition", "IncrementCharter")])
     for definition, usage in (("IncrementScope", "fixtureScope"), ("OutOfScopeItem", "fixtureOutOfScopeItem")):
-        (found,) = [e for e in builder.elements if e.get("declaredName") == definition and e["@type"] == "PartDefinition"]
-        builder.usage("PartUsage", usage, scenario.framing, [found])
+        (found,) = [e for e in builder.elements if e.get("declaredName") == definition and e["@type"] == "ItemDefinition"]
+        builder.usage("ItemUsage", usage, scenario.framing, [found])
     workflow = named[("ActionDefinition", "IncrementWorkflow")]
     handles: dict[str, Any] = {"workflow": workflow, "check_definition": named[("MetadataDefinition", "MethodCheck")],
                                "steps": {}, "parameters": {}, "checks": {}}

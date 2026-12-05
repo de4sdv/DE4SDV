@@ -15,28 +15,18 @@
  */
 
 package DE4SDV_SYSMODAdapter {
-  private import SYSMOD::ExtendedStakeholder;
   private import SYSMOD::ExtendedRequirement;
   private import SYSMOD::SystemUseCase;
-  private import SYSMOD::ConstrainedOccurrence;
   private import RequirementsManagement::NeedsRequirementsAttributes;
   public import RequirementsManagement::ReqStatus;
   public import RequirementsManagement::VVStatus;
 
-  part def SYSMODStakeholderBase :> ExtendedStakeholder {
-    doc /* Selected upstream stakeholder-metadata seam. Existing DE4SDV roles are not migrated by this definition. */
-  }
-
   requirement def SYSMODRequirementBase :> ExtendedRequirement {
-    doc /* Selected upstream requirement-metadata seam. Specialized by DE4SDV_MethodContext::RequirementCandidate; DE4SDV candidate lifecycle semantics remain local. */
+    doc /* Selected upstream requirement-metadata seam. Specialized by DE4SDV_RequirementsKernel::RequirementCandidate; DE4SDV candidate lifecycle semantics remain local. */
   }
 
   use case def SYSMODSystemUseCaseBase :> SystemUseCase {
     doc /* Selected upstream system-use-case seam. Specialized by the AEBS and middleware integration use cases. */
-  }
-
-  occurrence def SYSMODConstrainedOccurrenceBase :> ConstrainedOccurrence {
-    doc /* Opt-in seam for occurrences whose lifecycle is governed by explicit preconditions and postconditions. */
   }
 
   requirement def RequirementsManagementAttributeBase :> NeedsRequirementsAttributes {

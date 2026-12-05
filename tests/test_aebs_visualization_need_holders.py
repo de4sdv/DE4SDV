@@ -96,7 +96,7 @@ def test_n_aebs_010_statement_names_both_declared_stakeholders() -> None:
 
 def test_n_aebs_013_planned_validation_names_the_declared_holders() -> None:
     plan = " ".join(
-        re.sub(r"\n\s*\*(?!/)", "\n", _block("nonInterferenceValidationPlan", "part")).split()
+        re.sub(r"\n\s*\*(?!/)", "\n", _block("nonInterferenceValidationPlan", "occurrence")).split()
     )
     assert "SC-AEBS-010-11, N-AEBS-013" in plan
     assert "systems engineers and verification engineers" in plan

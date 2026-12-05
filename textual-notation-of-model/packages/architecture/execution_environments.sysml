@@ -1,7 +1,6 @@
 package DE4SDV_ExecutionEnvironments {
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::ComputeNodeAllocationElement;
   private import Views::*;
 
 
@@ -19,42 +18,40 @@ package DE4SDV_ExecutionEnvironments {
    * under feature-configurations/evidence/, which a CI check validates.
    */
 
-  enum def ExecutionEnvironmentEvidenceStatus {
+  enum def ExecutionEnvironmentEvidenceMaturity {
+    doc /* Lifecycle maturity of an execution-environment evidence record. */
     draft;
     planned;
+    recorded;
+    gap;
+  }
+
+  enum def ExecutionEnvironmentEvidenceMethod {
+    doc /* Verification or observation method producing an execution-environment evidence artifact. */
     inspected;
     simulated;
     analyzed;
     tested;
-    accepted;
-    rejected;
-    gap;
   }
 
   part def ExecutionEnvironment;
 
-  part def ComputeNode;
-  part def EngineeringComputeNode :> ComputeNode;
-  part def VehicleComputeNode :> ComputeNode, ComputeNodeAllocationElement {
+  part def ComputeNode {
     doc /*
-     * System 1 vehicle compute node (ECU or controller) that software may be
-     * assigned to in phase 8 through SoftwareToNodeAssignment (owner decision
-     * of 2026-11-29). Specializing ComputeNodeAllocationElement gives every
-     * vehicle compute node the kernel's phase 8 allocation-end base without
-     * claiming a board, operating system, software assignment, deployment,
-     * execution or qualification. EngineeringComputeNode stays outside this
-     * lineage so System 2 bench and build hosts are never mistaken for
-     * System 1 vehicle compute nodes.
+     * Hardware compute node (ECU, controller, or host). System 1 vehicle nodes
+     * compose inside #PhysicalEERealization; System 2 hosts compose inside
+     * EngineeringExecutionEnvironment. Typing claims no deployment, execution,
+     * or qualification.
      */
   }
 
-  part def OperatingSystem;
-  part def EngineeringOperatingSystem :> OperatingSystem;
-  part def VehicleOperatingSystem :> OperatingSystem;
+  part def OperatingSystem {
+    doc /* Operating system kind. Deployment role comes from its owning execution environment or realization context. */
+  }
 
-  part def ExecutionRuntime;
-  part def EngineeringExecutionRuntime :> ExecutionRuntime;
-  part def VehicleExecutionRuntime :> ExecutionRuntime;
+  part def ExecutionRuntime {
+    doc /* Software execution runtime kind. Deployment role comes from its owning execution environment or realization context. */
+  }
 
   part def AOSPAAOSBuildResourceEnvelope {
     doc /*
@@ -69,9 +66,9 @@ package DE4SDV_ExecutionEnvironments {
     attribute targetRuntime : ScalarValues::String = "AAOS Cuttlefish";
   }
 
-  part def AOSPAAOSBuildRuntimeHost :> EngineeringComputeNode {
+  part def AOSPAAOSBuildRuntimeHost :> ComputeNode {
     doc /*
-     * System 2 enabling-system role for building the pinned AAOS target and
+     * Enabling-system compute host for building the pinned AAOS target and
      * attempting a Cuttlefish runtime. It is separate from the System 1
      * vehicle/platform runtime and does not imply interoperability evidence.
      */
@@ -86,11 +83,11 @@ package DE4SDV_ExecutionEnvironments {
      */
   }
 
-  part def LinuxX8664AOSPBuildOperatingSystem :> EngineeringOperatingSystem {
+  part def LinuxX8664AOSPBuildOperatingSystem :> OperatingSystem {
     doc /* Candidate Linux x86_64 operating-system environment for the AAOS build. */
   }
 
-  part def NestedKvmCuttlefishRuntimeCandidate :> EngineeringExecutionRuntime {
+  part def NestedKvmCuttlefishRuntimeCandidate :> ExecutionRuntime {
     doc /*
      * Candidate nested-KVM execution runtime for Cuttlefish. Presence of the
      * runtime definition does not prove that KVM is available on a host.
@@ -99,7 +96,7 @@ package DE4SDV_ExecutionEnvironments {
 
   part def Arm64ProcessorArchitecture;
 
-  part def NVIDIAJetsonOrinNanoDeveloperKitSuper8GiB :> EngineeringComputeNode {
+  part def NVIDIAJetsonOrinNanoDeveloperKitSuper8GiB :> ComputeNode {
     doc /*
      * Exact maintained INC-AEBS-009A evidence host. Kernel-reported board model:
      * "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super".
@@ -109,15 +106,15 @@ package DE4SDV_ExecutionEnvironments {
     part processorArchitecture : Arm64ProcessorArchitecture;
   }
 
-  part def AppleSiliconMacCandidate :> EngineeringComputeNode {
+  part def AppleSiliconMacCandidate :> ComputeNode {
     doc /*
-     * Generic Apple Silicon M-series engineering-host candidate. No specific
-     * M1/M2/M3/M4 machine and no DE4SDV runtime evidence are claimed.
+     * Generic Apple Silicon M-series host candidate. No specific M1/M2/M3/M4
+     * machine and no DE4SDV runtime evidence are claimed.
      */
     part processorArchitecture : Arm64ProcessorArchitecture;
   }
 
-  part def NXPVehicleComputeCandidate :> VehicleComputeNode {
+  part def NXPVehicleComputeCandidate :> ComputeNode {
     doc /*
      * Unverified vehicle-target candidate. Exact NXP board/SoC, architecture,
      * board revision, memory, and toolchain remain unresolved product-line
@@ -125,60 +122,58 @@ package DE4SDV_ExecutionEnvironments {
      */
   }
 
-  part def Ubuntu2204TegraLinux :> EngineeringOperatingSystem {
+  part def Ubuntu2204TegraLinux :> OperatingSystem {
     doc /* Ubuntu 22.04 with the NVIDIA Tegra kernel/platform integration. */
   }
 
-  part def MacOSOnAppleSiliconCandidate :> EngineeringOperatingSystem {
-    doc /* Unverified native macOS engineering-host candidate. */
+  part def MacOSOnAppleSiliconCandidate :> OperatingSystem {
+    doc /* Unverified native macOS candidate. */
   }
 
-  part def ZephyrRTOSCandidate :> VehicleOperatingSystem {
-    doc /* Unverified native Zephyr vehicle-target candidate. */
+  part def ZephyrRTOSCandidate :> OperatingSystem {
+    doc /* Unverified native Zephyr RTOS candidate. */
   }
 
-  part def NativeLinuxArm64OCI :> EngineeringExecutionRuntime {
+  part def NativeLinuxArm64OCI :> ExecutionRuntime {
     doc /* Native Linux ARM64 OCI-container execution using Docker-compatible runtime. */
   }
 
-  part def VirtualizedLinuxArm64OCIOnMacOSCandidate :> EngineeringExecutionRuntime {
+  part def VirtualizedLinuxArm64OCIOnMacOSCandidate :> ExecutionRuntime {
     doc /*
      * Unverified Linux/ARM64 OCI execution through a macOS-hosted virtual
      * machine. This is not equivalent to native Linux execution evidence.
      */
   }
 
-  part def NativeZephyrRuntimeCandidate :> VehicleExecutionRuntime {
+  part def NativeZephyrRuntimeCandidate :> ExecutionRuntime {
     doc /*
      * Unverified native Zephyr execution. It does not imply that the Autoware
      * ROS 2 application composition can execute on Zephyr.
      */
   }
 
-  part def ExecutionEnvironmentEvidenceArtifact {
-    doc /* Retained repository artifact supporting an environment claim. */
+  item def ExecutionEnvironmentEvidenceArtifact {
+    doc /* Retained repository artifact or planned evidence record supporting an environment claim. */
+    attribute maturity : ExecutionEnvironmentEvidenceMaturity[0..1];
+    attribute method : ExecutionEnvironmentEvidenceMethod[0..1];
   }
-
-  part def TestedExecutionEnvironmentEvidence :> ExecutionEnvironmentEvidenceArtifact;
-  part def InspectedExecutionEnvironmentEvidence :> ExecutionEnvironmentEvidenceArtifact;
-  part def PlannedExecutionEnvironmentEvidence :> ExecutionEnvironmentEvidenceArtifact;
 
   part def EngineeringExecutionEnvironment :> ExecutionEnvironment {
     doc /* Configurable System 2 engineering, simulation, or verification host. */
 
-    variation part computeNode : EngineeringComputeNode {
+    variation part computeNode : ComputeNode {
       variant part jetsonOrinNano : NVIDIAJetsonOrinNanoDeveloperKitSuper8GiB;
       variant part appleSiliconMac : AppleSiliconMacCandidate;
       variant part intelX8664NestedKvmHost : IntelX8664NestedKvmHostCandidate;
     }
 
-    variation part operatingSystem : EngineeringOperatingSystem {
+    variation part operatingSystem : OperatingSystem {
       variant part ubuntu2204Tegra : Ubuntu2204TegraLinux;
       variant part macOSAppleSilicon : MacOSOnAppleSiliconCandidate;
       variant part linuxX8664AOSPBuild : LinuxX8664AOSPBuildOperatingSystem;
     }
 
-    variation part executionRuntime : EngineeringExecutionRuntime {
+    variation part executionRuntime : ExecutionRuntime {
       variant part nativeLinuxArm64OCI : NativeLinuxArm64OCI;
       variant part virtualizedLinuxArm64OCIOnMacOS : VirtualizedLinuxArm64OCIOnMacOSCandidate;
       variant part nestedKvmCuttlefish : NestedKvmCuttlefishRuntimeCandidate;
@@ -203,17 +198,17 @@ package DE4SDV_ExecutionEnvironments {
      * selected; they do not represent physical product features.
      */
 
-    variation part computeNode : VehicleComputeNode[0..1] {
+    variation part computeNode : ComputeNode[0..1] {
       variant part nxpVehicleCompute : NXPVehicleComputeCandidate;
       variant part noConcreteComputeNode[0];
     }
 
-    variation part operatingSystem : VehicleOperatingSystem[0..1] {
+    variation part operatingSystem : OperatingSystem[0..1] {
       variant part zephyr : ZephyrRTOSCandidate;
       variant part noConcreteOperatingSystem[0];
     }
 
-    variation part executionRuntime : VehicleExecutionRuntime[0..1] {
+    variation part executionRuntime : ExecutionRuntime[0..1] {
       variant part nativeZephyr : NativeZephyrRuntimeCandidate;
       variant part noConcreteExecutionRuntime[0];
     }

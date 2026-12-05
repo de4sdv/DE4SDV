@@ -28,14 +28,14 @@
  */
 
 package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
   private import DE4SDV_AEBSVisualizationLogicalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import DE4SDV_ROS2Types::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -53,7 +53,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
      */
   }
 
-  part def De4sdv009bCoordinatorExecution :> PhysicalAllocationElement {
+  part def De4sdv009bCoordinatorExecution {
     doc /*
      * The existing 009B coordinator run unchanged in its bench. Selected as
      * the DE4SDV-originated source of warning request, braking request, and
@@ -64,7 +64,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     port lifecycleStateOut;
   }
 
-  part def Ros2VisualizationSourceAdapter :> PhysicalAllocationElement {
+  part def Ros2VisualizationSourceAdapter {
     doc /*
      * Python ROS 2 adapter node with subscriptions only. Assembles the
      * versioned visualization frame and enforces per-field provenance.
@@ -79,7 +79,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     port frameOut : VisualizationFrameOutput;
   }
 
-  part def BoundedLengthDelimitedTransport :> PhysicalAllocationElement {
+  part def BoundedLengthDelimitedTransport {
     doc /*
      * Bounded length-delimited frame stream on a NEW allocated port. The
      * historical INC-MW-010 transport port is not reused and carries no
@@ -98,7 +98,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
      */
   }
 
-  part def SdvGatewayIngressService :> PhysicalAllocationElement {
+  part def SdvGatewayIngressService {
     doc /*
      * Native ingress service in the IVI guest using libsdvgatewayclient:
      * validates incoming frames and publishes via the SDV Gateway Data
@@ -108,7 +108,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     port frameOut : VisualizationFrameOutput;
   }
 
-  part def SdvGatewayDataTunnelService :> PhysicalAllocationElement {
+  part def SdvGatewayDataTunnelService {
     doc /*
      * The supported AAOS SDV Gateway Data Tunnel publication/subscription
      * path between ingress service and application. No vendored or modified
@@ -118,7 +118,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     port subscriptionOut : VisualizationSubscriptionInput;
   }
 
-  part def JavaCenterDisplayApplication :> PhysicalAllocationElement {
+  part def JavaCenterDisplayApplication {
     doc /*
      * Java privileged/system AAOS application subscribing via the documented
      * SDV Gateway Java client and rendering the AEBS threat/intervention
@@ -129,7 +129,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     port renderedOut : RenderedStateOutput;
   }
 
-  part def VisualizationEvidenceRecorder :> PhysicalAllocationElement {
+  part def VisualizationEvidenceRecorder {
     port renderedIn : RenderedStateOutput;
     doc /* Deterministic campaign recorder and independent replay validator host. */
   }
@@ -140,10 +140,10 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
 
   part def AEBSVisualizationInstrumentRealization :> AEBSVisualizationTestSystem {
     doc /*
-     * Selected realization of the visualization test system (System 2): the
-     * read-only ROS 2 source adapter, the bounded transport, the IVI guest
-     * with gateway ingress, data tunnel and display application, and the
-     * evidence recorder. It contains no System 1 part; it observes the
+     * Selected realization of the visualization test system (System 2). It
+     * comprises the read-only ROS 2 source adapter, bounded transport,
+     * evidence recorder, and IVI guest with gateway ingress, data tunnel, and
+     * display application. It contains no System 1 part; it observes the
      * pinned native AEB node and the coordinator through the adapter's
      * read-only source ports.
      */
@@ -170,12 +170,12 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
       connect iviGuest.displayApp.renderedOut to evidenceRecorder.renderedIn;
   }
 
-  part def AEBSVisualizationPhysicalSystem {
+  #PhysicalSoftwareRealization part def AEBSVisualizationPhysicalSystem {
     doc /*
-     * Observation context across both hosts: the observed System 1
+     * Observation context across both hosts. It contains the observed System 1
      * executions (pinned native Autoware AEB node, existing 009B coordinator)
-     * and the realization of the visualization test system (instrument) that
-     * observes them read-only.
+     * and the visualization test system realization (instrument). That
+     * instrument observes them read-only.
      */
 
     part pinnedAeb : PinnedAutowareAEBExecution;
@@ -244,24 +244,24 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
    * Source provenance records
    * ────────────────────────────────────────── */
 
-  part def VisualizationSourceContributionRecord :> SourceContributionRecord {
+  item def VisualizationSourceContributionRecord :> SourceContributionRecord {
     doc /* Records which provenance kind a physical source contributes. */
     attribute provenanceKindValue : ScalarValues::String;
   }
 
-  part nativeRssProvenance : VisualizationSourceContributionRecord {
+  item nativeRssProvenance : VisualizationSourceContributionRecord {
     doc /* Native Autoware AEB RSS distance: ~/debug/rss_distance (Float32Stamped). */
     ref part physicalSource = physicalSystem.pinnedAeb;
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part nativeObstacleProvenance : VisualizationSourceContributionRecord {
+  item nativeObstacleProvenance : VisualizationSourceContributionRecord {
     doc /* Native Autoware AEB filtered obstacle cloud: ~/debug/obstacle_pointcloud. */
     ref part physicalSource = physicalSystem.pinnedAeb;
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part nativeInterventionProvenance : VisualizationSourceContributionRecord {
+  item nativeInterventionProvenance : VisualizationSourceContributionRecord {
     doc /*
      * Native intervention: exact diagnostic tuple autonomous_emergency_braking:
      * aeb_emergency_stop / ERROR / "[AEB]: Emergency Brake".
@@ -270,7 +270,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     attribute :>> provenanceKindValue = "nativeAutowareAEB";
   }
 
-  part coordinatorStateProvenance : VisualizationSourceContributionRecord {
+  item coordinatorStateProvenance : VisualizationSourceContributionRecord {
     doc /*
      * Warning/braking/lifecycle state from the 009B coordinator is
      * DE4SDV-derived. The coordinator's combined risk-assessment object
@@ -280,7 +280,7 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     attribute :>> provenanceKindValue = "de4sdvAebsCoordinator";
   }
 
-  part blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {
+  item blockedPredictedTrajectoryRemainsDeferred : BlockedRealizationBranchRecord {
     doc /*
      * The predicted-trajectory branch stays blocked at the pinned source
      * revision (predecessor DEF-AEBS-PHY-001). It is not smuggled back in as
@@ -336,12 +336,13 @@ package DE4SDV_AEBSVisualizationPhysicalSoftwareRealization {
     doc /* PF-AEBS-010-006: Documented Gateway APIs only; any fork/patch needs maintainer involvement and approval first. */
   }
 
-  part realizationKillGate : IncrementLifecycleDecision {
+  item realizationKillGate : IncrementLifecycleDecision {
     doc /*
      * If any mandatory gate cannot be executed at the pinned revision, the
-     * chain stops at Phase 8 with a blocked realization decision and a
-     * separate enabling slice. No host webpage, screenshot mock, direct host
-     * rendering, or unreviewed upstream fork is an acceptable fallback.
+     * chain stops at Phase 8. In that case, the outcome is a blocked
+     * realization decision and a separate enabling slice. No host webpage,
+     * screenshot mock, direct host rendering, or unreviewed upstream fork is
+     * an acceptable fallback.
      */
   }
 

@@ -138,7 +138,7 @@ Reviewers need the operational story to show vehicle signal exchange, lifecycle,
 
 ### `middlewareOperationalCapabilityView`
 
-Reviewers need the operational capability expected from the middleware integration to be described: the system shall be able to exchange vehicle signals, diagnostics, lifecycle coordination, health status, and software updates between an ADAS application and a vehicle-level platform middleware, while presenting both emergency intervention options instead of pre-deciding the path.
+Reviewers need the middleware integration's operational capability described, including both emergency intervention options without pre-deciding the path.
 
 - **Source:** `middleware_operational_context.sysml`
 - **Viewpoint:** `selectedOperationalCapabilityViewpoint` (`OperationalCapabilityDefinitionViewpoint`)
@@ -278,7 +278,7 @@ Shows the requirement set and its trace links to needs, behavior, or architectur
 
 ### `scoreTwoDomainClassificationView`
 
-Product-line engineers, system architects and open-source reviewers need the new member-distinguishing characteristic identified as a feature candidate, with the gap and the scope decisions of 2026-09-01 and 2026-11-13 that admit its counterpart.
+Product-line engineers, system architects and open-source reviewers need the feature candidate, the gap, and the scope decisions of 2026-09-01 and 2026-11-13 that admit its counterpart.
 
 - **Source:** `middleware_score_feature_classification.sysml`
 - **Viewpoint:** `selectedProductLineClassificationViewpoint` (`ProductLineClassificationViewpoint`)
@@ -294,7 +294,7 @@ Product-line engineers, system architects and open-source reviewers need the new
 
 ### `scoreMiddlewareFramingView`
 
-Product-line engineers, system architects and open-source reviewers need to see which of the six middleware components Eclipse S-CORE realizes for the EclipseSCORE variant and which stay open, so that the S-CORE variant of the middleware feature is classified from its realization coverage, not from the variant name, and compared like for like with the AAOS SDV realization of INC-MW-008 over the same reference vehicle-speed signal.
+Product-line engineers, system architects and open-source reviewers need realized and open Eclipse S-CORE components visible, classifying EclipseSCORE by realization coverage, not variant name.
 
 - **Source:** `middleware_score_framing.sysml`
 - **Viewpoint:** `selectedFramingViewpoint` (`IncrementFramingViewpoint`)
@@ -311,7 +311,7 @@ Product-line engineers, system architects and open-source reviewers need to see 
 
 ### `scoreMiddlewareRequirementFunctionMappingView`
 
-System architects and open-source reviewers need each requirement of the middleware integration layer mapped to the function that carries it, a baseline function of INC-MW-006 or a function added for the S-CORE member.
+System architects and open-source reviewers need each middleware integration layer requirement mapped to the INC-MW-006 baseline or S-CORE-added function that carries it.
 
 - **Source:** `middleware_score_functional_architecture.sysml`
 - **Viewpoint:** `selectedFunctionalBreakdownViewpoint` (`SystemFunctionalBreakdownStructureViewpoint`)
@@ -327,7 +327,7 @@ System architects and open-source reviewers need each requirement of the middlew
 
 ### `scoreMiddlewareFunctionMappingView`
 
-System architects, open-source reviewers and the safety expert who reviews GAP-MW-033 need each function that carries a requirement of the S-CORE member mapped to the logical element it is allocated to: the proposed owners of the speed topic and its health topic, and the relay of the HMI path.
+System architects, open-source reviewers and the safety expert who reviews GAP-MW-033 need a mapping from each S-CORE member function to its allocated logical element.
 
 - **Source:** `middleware_score_logical_architecture.sysml`
 - **Viewpoint:** `selectedFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
@@ -343,7 +343,7 @@ System architects, open-source reviewers and the safety expert who reviews GAP-M
 
 ### `scoreMiddlewareRequirementTraceView`
 
-Verification engineers and open-source reviewers need each requirement of the middleware integration layer traced to the need it derives from, with the planned validation of each need, the verification method, success criteria and verification status of each requirement, and the gaps that stay open.
+Verification engineers and open-source reviewers need each middleware integration layer requirement traced to its need, with validation plans, verification status, criteria, and open gaps.
 
 - **Source:** `middleware_score_needs_requirements.sysml`
 - **Viewpoint:** `selectedRequirementTraceViewpoint` (`SystemRequirementTraceabilityViewpoint`)
@@ -360,7 +360,7 @@ Verification engineers and open-source reviewers need each requirement of the mi
 
 ### `scoreMiddlewareStakeholderConcernView`
 
-The integrator (software developer and system architect) and the product-line engineer need the assumptions of use that Eclipse S-CORE v0.9.0 states for the application and for the operating system to be registered with source attribution (ASM-MW-021) and checked against the Autoware-based AEBS stack on the Ubuntu x86_64 host (ASM-MW-026), so that phases 4, 5 and 8 derive needs, requirements and the realization inside those assumptions.
+The integrator (software developer and system architect) and product-line engineer need Eclipse S-CORE v0.9.0 assumptions of use registered (ASM-MW-021) and checked (ASM-MW-026), without claiming conformance.
 
 - **Source:** `middleware_score_operational_context.sysml`
 - **Viewpoint:** `selectedStakeholderIdentificationViewpoint` (`StakeholderIdentificationViewpoint`)
@@ -374,7 +374,7 @@ The integrator (software developer and system architect) and the product-line en
 
 ### `scoreTwoDomainOperationalContextView`
 
-System architects, systems engineers and open-source reviewers need the two execution domains, the hypervisor boundary, the host-side and guest-side actors, the system of interest in both domains and the one-way HMI path visible for the two-domain member.
+System architects, systems engineers and open-source reviewers need the two-domain member's execution domains, hypervisor boundary, actors, system of interest, and one-way HMI path visible.
 
 - **Source:** `middleware_score_operational_context.sysml`
 - **Viewpoint:** `selectedOperationalContextViewpoint` (`OperationalContextDefinitionViewpoint`)
@@ -390,7 +390,7 @@ System architects, systems engineers and open-source reviewers need the two exec
 
 ### `scoreTwoDomainOperationalStoryView`
 
-Systems engineers, verification engineers and open-source reviewers need the operational story of the two-domain member told in stakeholder language: the speed path, the AEBS event on the HMI, the provider-loss degradation, the unavailable or stale guest, and the S-CORE service lifecycle, with the emergency command staying on the host.
+Systems engineers, verification engineers and open-source reviewers need the two-domain member's operational story in stakeholder language, with the emergency command staying on the host.
 
 - **Source:** `middleware_score_operational_context.sysml`
 - **Viewpoint:** `selectedOperationalStoryViewpoint` (`OperationalStoryViewpoint`)
@@ -407,7 +407,7 @@ Systems engineers, verification engineers and open-source reviewers need the ope
 
 ### `scoreMiddlewarePhysicalLogicalMappingView`
 
-Product-line engineers, system architects and open-source reviewers need each logical element of the middleware integration layer, the six components of MiddlewareSystem and the HMI frame relay, mapped to the physical elements it is allocated to, with the components that S-CORE v0.9.0 leaves unrealized as empty rows (GAP-MW-030).
+Product-line engineers, system architects and open-source reviewers need each logical element of the middleware integration layer mapped to physical elements; unrealized components stay empty (GAP-MW-030).
 
 - **Source:** `middleware_score_physical_software_realization.sysml`
 - **Viewpoint:** `selectedPhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)

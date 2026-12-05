@@ -1619,11 +1619,13 @@ def test_the_product_line_documents_count_the_committed_configurations() -> None
     [row] = re.findall(r"\| SDV product line \(\d+ configurations\) \|[^\n]*", raw_doc)
     assert "HMI display" not in row, row
     split = re.search(
-        r"The ([\d,]+) valid SDV selections are (\d+) valid platform and display selections of Autoware, Openpilot "
-        r"and Apollo, each with the (\d+) choices of the sensors and the four other capabilities, which no constraint "
-        r"names, and (\d+) valid platform and display selections each of AutoE2E and VisionPilot \(Linux; Eclipse "
-        r"S-CORE, the one pair with a rule\), each with the (\w+) sensor choices that keep the camera and the (\d+) "
-        r"choices of the four other capabilities", doc)
+        r"The ([\d,]+) valid SDV selections break down into two groups: "
+        r"- Autoware, Openpilot, and Apollo have (\d+) valid platform and display selections in total\. "
+        r"Each pairs with the (\d+) choices of the sensors and the four other capabilities, which no constraint names\. "
+        r"- AutoE2E and VisionPilot each have (\d+) valid platform and display selections "
+        r"\(Linux; Eclipse S-CORE, the one pair with a rule\)\. "
+        r"Each pairs with the (\w+) sensor choices that keep the camera and the (\d+) choices of the four other capabilities\.",
+        doc)
     assert split, "the split of the valid SDV selections"
     total, shared, choices, own, sensors, capabilities = split.groups()
     valid = sum(number for verdict, number in CLOSED_WORLD["sdv"].items() if verdict[0])

@@ -12,8 +12,8 @@ experiment must record:
 - result, decision, and follow-up issue, if any.
 
 Experiments without an owner, decision, or review date are stale and should be
-closed or removed. Canonical video/audio recordings and large binary captures
-stay outside Git; retain only the checksum, byte count, provenance, access
+closed or removed. Keep canonical video/audio recordings and large binary
+captures outside Git. Retain only the checksum, byte count, provenance, access
 status, and bounded disposition in an artifact manifest. See
 [`Evidence Management`](../docs/evidence-management.md).
 

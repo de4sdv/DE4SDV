@@ -2,8 +2,8 @@
 
 These are inspection anchors of the HMI display increment, INC-HMI-001, not an
 adopted dependency set or an execution manifest. No upstream implementation is
-vendored. For this increment DE4SDV has built and run nothing of these
-projects.
+vendored. No DE4SDV bench builds these projects yet. Readiness probe D6
+exercised the unmodified HAR reference binary.
 
 ## High availability renderer
 
@@ -11,10 +11,11 @@ Read for the framing of INC-HMI-001 on 2026-11-17: the display safety service
 of AAOS SDV,
 [`platform/packages/services/display_safety`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3),
 commit `951af0fd68b691a69bab68542c981291ad4cf1c3` of the branch
-`android17-release`, and its device configuration
+`android17-release`.
+The framing also read its device configuration
 [`device/google/sdv_display_safety`](https://android.googlesource.com/device/google/sdv_display_safety/+/0971a46741bd2931c8c506e0afe950348af7c1d4),
-commit `0971a46741bd2931c8c506e0afe950348af7c1d4` of the same branch, with
-the documentation pages
+commit `0971a46741bd2931c8c506e0afe950348af7c1d4` of the same branch.
+It also read the documentation pages
 [Display Safety](https://source.android.com/docs/automotive/sdv/display-safety)
 and [DriverUI](https://source.android.com/docs/automotive/sdv/display-safety/driverui).
 The pages carry no revision; they were read on the same day. Which revision a
@@ -24,8 +25,8 @@ The design, as the documentation states it:
 
 - DriverUI is an Android system app that renders the whole cluster display
   except the safety and regulatory elements, which the high availability
-  renderer (HAR) renders. The AAOS SDV runs HAR in SDV Media, a guest VM that
-  the documentation also calls the rapid boot VM, and DriverUI in the IVI VM.
+  renderer (HAR) renders. The AAOS SDV runs HAR in SDV Media, a guest VM
+  also called the rapid boot VM. It runs DriverUI in the IVI VM.
 - HAR renders the display elements that must be present quickly after a cold
   boot, and placeholder elements when Android is unavailable. The
   documentation calls it a quality management process.
@@ -38,32 +39,31 @@ The design, as the documentation states it:
 What the framing's gaps rest on, at the inspected commits:
 
 - [Vehicle data catalog](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata.proto):
-  a speed message (`VehicleSpeed`) and a generic boolean telltale message;
-  the [topics](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl)
+  a speed message (`VehicleSpeed`) and a generic boolean telltale message. The
+  [topics](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl)
   include `adas` and no collision warning, forward-collision warning or
   emergency braking signal.
 - [Subscriptions of the HAR service](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/har-sdv-service/src/observe.rs):
-  speed and gear switch to the topics `vehicle-speed-ext` and
-  `current-gear-ext` when the property `use_ext_variants` is set; the
-  telltales have no such variant.
+  speed and gear switch to `vehicle-speed-ext` and `current-gear-ext` when
+  `use_ext_variants` is set; the telltales have no such variant.
 - [UI model of the reference app](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/model.rs)
   and its [presenter](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/presenter.rs):
-  the brake telltale is bound to the display; the `adas` telltale has no
-  field, so the app stores it and draws it nowhere. While Android SDV's
-  documentation speaks of placeholder elements when heartbeats end, the pinned
-  reference cluster design (`harry-prebuilt`, `background_layer:
-  HeartbeatVariant` at `model.rs:87`) switches the center area from black to an
-  opaque dark-grey panel with a thin border while keeping speed and gauges on
-  screen, with no placeholder tiles or dashes. The
+  the brake telltale is bound to the display. The `adas` telltale has no
+  field, so the app stores it and draws it nowhere. Android SDV's
+  documentation speaks of placeholder elements when heartbeats end. Instead,
+  the reference cluster (`harry-prebuilt`, `background_layer: HeartbeatVariant`
+  at `model.rs:87`) switches the center area from black to an opaque dark-grey
+  panel with a thin border. It keeps speed and gauges on screen, with no
+  placeholder tiles or dashes. The
   [chime configuration](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/sdv/config/harry-chimes-config.json)
   holds no collision chime.
 - Speed unit of the reference app:
   [`app_state.rs`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/state/app_state.rs#95)
   hardcodes `DistanceUnit::Imperial` at startup with no configuration, gRPC,
-  vehicle-data or input switch to metric;
+  vehicle-data or input switch to metric.
   [`customizers.rs`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app-core/src/ui/customizers.rs#58)
   assumes incoming `VehicleSpeed` is in mph (multiplying by `1.609344` if
-  metric); and the three locale files (`default`, `fr`, `fr-CA`, starting with
+  metric). The three locale files (`default`, `fr`, `fr-CA`, starting with
   [`default.protobuf`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/common/localization/locales/default.protobuf))
   map `label_mph` to `MPH` with no `km/h` label (`GAP-HMI-006`).
 - [Display designs](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/harry-prebuilt/data/assets/common/figma/):
@@ -72,13 +72,13 @@ What the framing's gaps rest on, at the inspected commits:
   and no collision symbol. Design documents of the reference app, in the
   design tool's own format, are in
   [`reference/harry-app/data`](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/harry-app/data/).
-- [Driver-assistance scene of the reference code](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/har-adas-viz/src/logic.rs):
-  a demonstration whose vehicle state, with lanes, a lead car and a passing
+- [Driver-assistance scene of the reference code](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/reference/har-adas-viz/src/logic.rs).
+  It shows a demo whose vehicle state, with lanes, a lead car and a passing
   car, it computes from the time alone. Between 25 s and 30 s of its loop it
   draws a front-collision mark on the lead car. Readiness probe D6 (2026-11-28)
   confirmed the prebuilt binary on the SDV Media VM carries no
-  `assets/common/adas` directory, zero `AdasVizRenderer` or `ego-car` strings
-  and empty `external_scenes` settings.
+  `assets/common/adas` directory. It holds zero `AdasVizRenderer` or `ego-car`
+  strings and empty `external_scenes` settings.
 - [Launch template of the two guest VMs](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/ds-toolkit/res/ds-multi-cvd-config-template.json):
   it sets the graphics mode of the SDV Media guest to
   `gfxstream_guest_angle_host_swiftshader`, which renders on the host's
@@ -86,12 +86,12 @@ What the framing's gaps rest on, at the inspected commits:
 
 Readiness probe D6 (2026-11-28) ran unmodified HAR at `951af0fd` on cloud host
 processors (`g2-standard-16`, `gfxstream_guest_angle_host_swiftshader`, SELinux
-enforcing) alongside the SDV Core and IVI VMs. GPU-less bench hardware, how a
-producer in the SDV Core VM reaches HAR's topics (`vehicle-speed-ext`),
-two-plane composition on the bench host, which IVI image or app sends
-scene-time heartbeats, sound output and capture, and HAR changes for collision
-warning, scene currency and `km/h` remain open (`asmHmiRendererWithoutGraphicsCard`,
-`gapHmiRendererIntegration`, `GAP-HMI-006`).
+enforcing) alongside the SDV Core and IVI VMs. Open items cover GPU-less bench
+hardware, SDV Core producer routing to `vehicle-speed-ext`, and two-plane
+host composition. IVI scene-time heartbeat senders, sound output and capture,
+and HAR changes for collision warning, scene currency, and `km/h` also remain
+open (`asmHmiRendererWithoutGraphicsCard`, `gapHmiRendererIntegration`,
+`GAP-HMI-006`).
 
 ## VisionPilot scene
 
@@ -104,26 +104,27 @@ the project's licence and its general provenance.
 What the framing's gaps rest on, at that commit:
 
 - [Build options of the visualization](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/CMakeLists.txt):
-  the top-down panel, which the file calls a heuristic occupancy view, is
+  the file calls the top-down panel a heuristic occupancy view. The panel is
   built only when the option `ENABLE_OCCUPANCY` is on, and the option is off
   by default.
 - [Scene of the panel](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/src/occupancy_bridge.cpp):
-  the lane points, the path that the candidate's lateral fusion fits to them,
-  the vehicle's offset and heading in its lane, the detections, and the fused
-  distance of the closest object in the path. The bridge takes the plan as an
-  argument and does not read it. The lane points are placed on the road
-  through the camera's homography, and the
+  lane points, the path that the candidate's lateral fusion fits to them,
+  and the vehicle's lane offset and heading. It also includes detections and
+  the fused distance of the closest object in the path. The bridge takes the
+  plan as an argument and does not read it. The lane points are placed on
+  the road through the camera's homography, and the
   [panel](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/src/occupancy_view.cpp)
   places each detection on the road through the same homography. The panel
-  also guesses a truck from a detection's projected width, gives each box a
-  fixed size, and labels the closest object with its projected position. The
+  also guesses a truck from a detection's projected width and gives each box
+  a fixed size. It labels the closest object with its projected position.
+  The
   [visualization](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/src/visual_interface.cpp)
   hands the scene to the panel inside the application's process.
 - [Detection levels](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/safety_guardian/fusion/src/longitudinal_fusion.cpp):
   a detection's class is a level relative to the path, not a type of object.
   The fusion reads level 1 as the same lane and level 2 as the adjacent lane;
-  the [visualization's colours](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/src/visual_interface.cpp)
-  also name a level 3 and draw any other class as other.
+  [visualization colours](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/src/visual_interface.cpp)
+  also name level 3 and other.
 - [Estimate of the closest object in the path](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/safety_guardian/fusion/include/fusion/longitudinal_fusion.hpp):
   a fused distance and a fused speed.
 
@@ -162,12 +163,12 @@ Display safety of AAOS SDV:
 
 - Is a collision warning planned in the vehicle data, and how should a
   producer outside the SDV Media VM add a signal that HAR draws?
-- Which design document is the source of the compiled cluster, and how should
-  a project outside Google author and review a new telltale and chime in it?
+- Which design document is the source of the compiled cluster? How should a
+  project outside Google author and review a new telltale and chime in it?
 - Is the driver-assistance scene of the reference code meant to be driven by
   an application's perception, and through which vehicle data?
-- Is HAR supported on a guest host without a graphics card with three guest
-  VMs, and which IVI image or app is meant to send the heartbeats of DriverUI?
+- Is HAR supported on a guest host without a graphics card and with three
+  guest VMs? Which IVI image or app sends DriverUI heartbeats?
 - How should a cluster configured for km/h (COVESA VSS `Vehicle.Speed`) switch
   the reference app from hardcoded Imperial (mph) units and localization labels
   to metric?

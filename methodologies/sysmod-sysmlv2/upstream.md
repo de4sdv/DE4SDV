@@ -65,16 +65,15 @@ The package includes concepts that are directly relevant to DE4SDV:
 - `ObligationKind`,
 - `StabilityKind`.
 
-The DE4SDV adapter exposes local seams for `ExtendedStakeholder`,
-`ExtendedRequirement`, `SystemUseCase`, and `ConstrainedOccurrence`. The
-requirement seam is specialized by `DE4SDV_MethodContext::RequirementCandidate`;
-the use-case seam is specialized by the AEBS and middleware integration use
-cases. The stakeholder and constrained-occurrence seams remain available but
-are not yet specialized by existing DE4SDV definitions.
+The DE4SDV adapter exposes local seams for `ExtendedRequirement` and
+`SystemUseCase`. `DE4SDV_RequirementsKernel::RequirementCandidate`
+specializes the requirement seam, and the AEBS and middleware use cases
+specialize the use-case seam. `ExtendedStakeholder` and
+`ConstrainedOccurrence` are deferred with no adapter seam declared.
 
 The upstream `Project` concept links a fixed context and architecture artifact
 chain. DE4SDV does not adopt it as a project, program, increment, or product-line
-root because that would compete with SAF viewpoint organization, DE4SDV
+root. Doing so would compete with SAF viewpoint organization, DE4SDV
 increments, product-line configuration, and evidence ownership.
 
 ## DE4SDV adoption policy
@@ -120,8 +119,8 @@ repositories are involved, and only one of them is the content source.
 - Experimental projection, not a content source:
   <https://github.com/GfSE/SAF-SysMLV2>, `main` @
   `c57bd42db60a00c51168f6aba8e2229ba0165b6c`. Its naming predates the 2026
-  refactor, so its names and its two purpose texts are not used for catalogue
-  content; it is read for SysML v2 mechanics only.
+  refactor, so its names and two purpose texts are not used for catalogue
+  content. It is read for SysML v2 mechanics only.
 - Not adopted from either repository: the `Presentation` fields, which describe
   SysML v1 diagram kinds, and the stereotype and profile data. DE4SDV chooses
   its SysML v2 renderings itself, limited by what the renderer publishes.

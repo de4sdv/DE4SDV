@@ -89,8 +89,8 @@ manual selections.
 ### Reference-only or deferred
 
 Apollo, Openpilot, Eclipse S-CORE, AUTOSAR Adaptive, Automotive Grade Linux,
-QNX/QVM, ACRN, and similar alternatives are not planned members and are not
-selectable product alternatives in this scope.
+QNX/QVM, ACRN, and similar alternatives are not planned members. In this scope,
+those alternatives are not selectable product alternatives.
 
 Driving Stack Variability, sensing variability, expanded AEBS capability
 variability, vehicle runtime variability, and later lifecycle binding remain
@@ -173,7 +173,8 @@ This Gate C decision does not:
 
 ## Change control
 
-A future portfolio change requires a reviewed scope decision with a stakeholder
-or mission driver, named planned member, owner, affected common and variable
-content, derived realization, lifecycle binding, updated SysML scope, and
-semantic test evidence. Repository abundance alone is not admission evidence.
+A future portfolio change requires a reviewed scope decision. That decision must
+record a stakeholder or mission driver, named planned member, owner, and
+affected common and variable content. It must also state the derived
+realization, lifecycle binding, updated SysML scope, and semantic test evidence.
+Repository abundance alone is not admission evidence.

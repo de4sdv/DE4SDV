@@ -15,11 +15,11 @@ package DE4SDV_AEBSExecutionEnvironment {
      * INC-AEBS-009A.
      *
      * The current maintained host is an NVIDIA Jetson Orin Nano Engineering
-     * Reference Developer Kit Super (8 GiB class), running Ubuntu 22.04 with
+     * Reference Developer Kit Super (8 GiB class). It runs Ubuntu 22.04 with
      * Tegra kernel integration and native linux/arm64 OCI execution.
      *
-     * Historical 009A runtime artifacts identify only a Jetson 8 GiB host;
-     * they do not identify the exact SKU or prove identity continuity to this
+     * Historical 009A runtime artifacts identify only a Jetson 8 GiB host. They
+     * do not identify the exact SKU or prove identity continuity to this
      * post-merge snapshot. The two dependency sets preserve that boundary.
      * INC-AEBS-009C has merged bounded partial evidence. INC-AEBS-009B has
      * executed scenario evidence pending review and retains its own environment
@@ -30,30 +30,38 @@ package DE4SDV_AEBSExecutionEnvironment {
     part executionEnvironment : INCAEBS009AJetsonExecutionEnvironment;
     bind candidateVehicleSystem1.host = executionEnvironment;
 
-    part runtimeLockEvidence : TestedExecutionEnvironmentEvidence {
+    item runtimeLockEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/runtime-lock.yaml
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part containerIdentityEvidence : TestedExecutionEnvironmentEvidence {
+    item containerIdentityEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/container-identity.json
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part readinessEvidence : TestedExecutionEnvironmentEvidence {
+    item readinessEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/readiness.json
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::tested;
     }
 
-    part environmentIdentityEvidence : InspectedExecutionEnvironmentEvidence {
+    item environmentIdentityEvidence : ExecutionEnvironmentEvidenceArtifact {
       doc /*
        * implementation/aebs-autoware-executable-bench/evidence/execution-environment-snapshot.json
        * Post-merge host identity supplement; it does not rewrite historical
        * 009A runtime evidence.
        */
+      attribute :>> maturity = ExecutionEnvironmentEvidenceMaturity::recorded;
+      attribute :>> method = ExecutionEnvironmentEvidenceMethod::inspected;
     }
 
     dependency historicalRuntimeEvidence

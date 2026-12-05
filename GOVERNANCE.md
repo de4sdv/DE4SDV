@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document describes how DE4SDV is maintained, how decisions are made, how contributions are reviewed, and how contributors can grow into more responsible roles over time.
+This document describes how DE4SDV is maintained, how decisions are made, and how contributions are reviewed. Contributors can also see how to grow into more responsible roles over time.
 
 DE4SDV is an open-source project for digitally engineering software-defined vehicle product lines. The project brings together topics such as SysML v2, model-based product-line engineering, digital continuity, digital twin readiness, simulation, compliance, DevSecOps, and continuous homologation.
 
@@ -67,7 +67,7 @@ Everyone who opens an issue, a discussion, or a pull request is a contributor. N
 
 ### Reviewer
 
-A reviewer is a contributor who has demonstrated reliable, constructive work in one or more contribution lanes and has been granted repository write access so that formal GitHub approvals count.
+A reviewer is a contributor with reliable, constructive work in one or more contribution lanes. Maintainers grant them repository write access so formal GitHub approvals count.
 
 Reviewers:
 
@@ -83,7 +83,7 @@ Promotion to reviewer requires:
 
 ### Maintainer
 
-A maintainer is a reviewer with merge authority and responsibility for the health of one or more project areas (for example governance, documentation, SysML v2 modeling, simulation, compliance, or tooling).
+A maintainer is a reviewer with merge authority and responsibility for the health of one or more project areas. Example areas include governance, documentation, SysML v2 modeling, simulation, compliance, and tooling.
 
 Maintainers:
 
@@ -117,7 +117,7 @@ Roles are earned trust. A role can be revoked by the lead maintainer after a pub
 
 The contribution model is defined in [CONTRIBUTING](CONTRIBUTING.md).
 
-It defines contribution sizes (XS, S, M, L), contribution lanes (modeling, methodology, documentation, simulation, traceability, compliance, DevSecOps, community), the issue templates used for proposals, and a generic proposal path for questions and proposals that do not fit a specialized template.
+It defines contribution sizes (XS, S, M, L) and contribution lanes (modeling, methodology, documentation, simulation, traceability, compliance, DevSecOps, community). It also defines proposal issue templates and a generic proposal path for questions or proposals that do not fit a specialized template.
 
 In summary, contributors should:
 
@@ -199,10 +199,12 @@ The lead maintainer may merge their own pull request using administrator privile
 
 - the change is small, well-understood, and low-risk, or it unblocks CI, deployment, or repository infrastructure;
 - the required local checks have been run and passed, including `check_repo`, `smoke_test`, and any focused tests for the change;
-- the pull request body records that the merge is an administrator exception,
-  why waiting for independent review would cause disproportionate harm, and
-  the exact-head validation evidence;
-- a follow-up review task is created, as an issue or a pull request comment, so the change receives independent review once another maintainer or reviewer is available.
+- the pull request body records that the merge is an administrator exception and
+  states the exact-head validation evidence. It also explains why waiting for
+  independent review would cause disproportionate harm;
+- a follow-up review task is created as an issue or pull request comment. That
+  task ensures independent review once another maintainer or reviewer is
+  available.
 
 The exception does not authorize changes to credentials, permissions, or
 security settings without explicit project-owner approval.
@@ -282,25 +284,27 @@ Technical systems-engineering leadership is accountable for:
 ### Composite decisions and gate separation
 
 Changes that affect project scope, release timing, or product-line architecture
-are composite decisions evaluated against **both** programmatic criteria
-(outcome alignment, dependency impact, schedule/maintenance risk) and technical
-criteria (method checks, traceability, verification evidence, and open gaps).
+are composite decisions. Reviewers evaluate them against **both** programmatic
+criteria (outcome alignment, dependency impact, schedule/maintenance risk) and
+technical criteria (method checks, traceability, verification evidence, and open
+gaps).
 
 - Schedule or milestone pressure must not silently weaken technical verification
   criteria, omit open gaps, or bypass independent review.
 - When one person temporarily holds both duties, both criterion sets are still
-  checked and recorded separately at each release gate rather than collapsed
+  checked and recorded separately at each release gate. Do not collapse them
   into a single informal verdict.
-- **Technical reviews** (per-increment Phases 0–11, `Method Check`, licensed
-  SysML validation, and Phase 11 `IncrementBaselineDecision` records) remain
-  distinct from release-level **Program Gates** (evaluating readiness across
-  increments, documentation, triage, and baselines for a versioned release).
+- **Technical reviews** cover per-increment Phases 0–11, `Method Check`,
+  licensed SysML validation, and Phase 11 `IncrementBaselineDecision` records.
+  They remain distinct from release-level **Program Gates**, which evaluate
+  readiness across increments, documentation, triage, and baselines for a
+  versioned release.
 
 ### Cadence and authority boundaries
 
 Program and technical health are reviewed together at least every two months and
-before every versioned release, checking outcome progress, increment phase
-readiness, open model gaps, risk triggers, stale pull requests, and
+before every versioned release. The review checks outcome progress, increment
+phase readiness, open model gaps, risk triggers, stale pull requests, and
 production-release register parity.
 
 Authority boundaries follow

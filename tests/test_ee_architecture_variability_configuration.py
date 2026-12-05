@@ -58,7 +58,7 @@ PRODUCT_DEF = "EEVehicleNetworkVisionPilotSCOREConfiguredProduct"
 IDENTITY = "EE-CONFIG-001"
 CONFIGURATION_NAME = "driverAssistanceVisionPilotSCOREReference"
 PROJECTION = "DriverAssistanceVisionPilotSCOREReference"
-DIGEST = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7"
+DIGEST = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a"
 FEATURE = "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::"
 
 LAYERS = {
@@ -182,7 +182,7 @@ def _receipt_record() -> dict:
 
 
 def test_the_charter_names_phase_9_after_the_software_realization() -> None:
-    charter = braced_body(_code(FRAMING), "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(_code(FRAMING), "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))

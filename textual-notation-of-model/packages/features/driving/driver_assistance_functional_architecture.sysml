@@ -39,7 +39,6 @@
 
 package DE4SDV_DriverAssistanceFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_DriverAssistanceFraming::driverWarningSequenceConcern;
   private import DE4SDV_DriverAssistanceFraming::DriverAssistanceSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
@@ -64,12 +63,15 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   item def VehicleAheadAssessment {
     doc /*
-     * For one front-camera image: whether a vehicle ahead is in the lane of
-     * the vehicle, the distance to it in the direction of travel, the speed at
-     * which the vehicle closes on it, the time to collision, which has no value
-     * while the vehicle does not close on it, the needed deceleration, and
-     * whether a collision is imminent, each as the terms of the requirements
-     * define it.
+     * For one front-camera image, this item records six values as the terms of
+     * the requirements define them:
+     * - whether a vehicle ahead is in the lane of the vehicle;
+     * - the distance to it in the direction of travel;
+     * - the speed at which the vehicle closes on it;
+     * - the time to collision (which has no value while the vehicle does not
+     *   close on it);
+     * - the needed deceleration;
+     * - whether a collision is imminent.
      */
   }
 
@@ -103,7 +105,7 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   }
 
   action def CarryDrivingCommand :> DriverAssistanceContextFunction {
-    doc /* The command and warning path: carries each driving command from the boundary of the system to the actuation of the vehicle, with no exchange beside it. */
+    doc /* The command and warning path carries each driving command from the boundary of the system to the actuation of the vehicle. No exchange runs beside it. */
     in drivingCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
   }
@@ -116,22 +118,22 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   action def ActuateVehicle :> DriverAssistanceContextFunction {
     doc /*
-     * The vehicle's actuation: applies the steering and the acceleration of
-     * each driving command that reaches it, braking included, which moves the
-     * vehicle and changes what its front camera sees next. By its form it can
-     * detect a command lost, delayed, repeated or corrupted on the path;
-     * rejecting what it detects is the share of the product that holds the
-     * path (REQ-MW-006), which phase 8 allocates.
+     * The vehicle's actuation applies the steering and the acceleration of
+     * each driving command that reaches it, braking included. That moves the
+     * vehicle and changes what its front camera sees next. By the command's
+     * form, actuation can detect a command lost, delayed, repeated, or
+     * corrupted on the path. Rejecting what it detects is the share of the
+     * product that holds the path (REQ-MW-006). Phase 8 allocates that share.
      */
     in drivingCommand : DrivingCommand;
   }
 
   action def ShowCollisionWarning :> DriverAssistanceContextFunction {
     doc /*
-     * The warning presentation: gives the driver the collision warning on the
-     * display, starting within 0.2 s of wall-clock time after the warning
-     * request starts at the boundary of the system, the time on the path
-     * included.
+     * The warning presentation gives the driver the collision warning on the
+     * display. It starts within 0.2 s of wall-clock time after the warning
+     * request starts at the boundary of the system. That 0.2 s includes the
+     * time on the path.
      */
     in warningRequest : WarningRequest;
     out collisionWarning : CollisionWarning;
@@ -139,10 +141,10 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   action def SoundCollisionWarning :> DriverAssistanceContextFunction {
     doc /*
-     * The warning presentation: gives the driver the collision warning as a
-     * sound, starting within 0.2 s of wall-clock time after the warning
-     * request starts at the boundary of the system, the time on the path
-     * included.
+     * The warning presentation gives the driver the collision warning as a
+     * sound. It starts within 0.2 s of wall-clock time after the warning
+     * request starts at the boundary of the system. That 0.2 s includes the
+     * time on the path.
      */
     in warningRequest : WarningRequest;
     out collisionWarning : CollisionWarning;
@@ -156,64 +158,69 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   /* ─────────────────────────────── Functions ─────────────────────────────── */
 
-  action def IdentifyCandidate :> AllocatableFunction {
+  action def IdentifyCandidate {
     doc /*
      * Before the first driving command of each run, records the candidate
-     * identity: the upstream revision, the difference between the source of
-     * the system and that revision, the SHA-256 of each network file the
-     * system loads and of each file of its configuration, and the settings of
-     * its launch, verbatim.
+     * identity:
+     * - the upstream revision;
+     * - the difference between the source of the system and that revision;
+     * - the SHA-256 of each network file the system loads;
+     * - the SHA-256 of each file of its configuration;
+     * - the settings of its launch, verbatim.
      */
     out candidateRecord : CandidateIdentityRecord;
   }
 
-  action def AssessVehicleAhead :> AllocatableFunction {
+  action def AssessVehicleAhead {
     doc /*
-     * Perceives from the front-camera image the lane of the vehicle and the
-     * closest vehicle ahead in it, and estimates, with the speed of the
-     * vehicle, the distance to that vehicle in the direction of travel and the
-     * speed at which the vehicle closes on it. From them it works out the time
-     * to collision and the needed deceleration, and whether a collision is
-     * imminent: a time to collision of at most 4.0 s and a needed deceleration
-     * of at least 1.0 m/s².
+     * From the front-camera image, perceives the lane of the vehicle and the
+     * closest vehicle ahead in it. Using the speed of the vehicle, it
+     * estimates the distance to that vehicle in the direction of travel. It
+     * also estimates the speed at which the vehicle closes on it. From those
+     * values, it works out the time to collision, the needed deceleration,
+     * and whether a collision is imminent. A collision is imminent when time
+     * to collision is at most 4.0 s and needed deceleration is at least 1.0
+     * m/s².
      */
     in frontCameraImage : FrontCameraImage;
     in vehicleSpeed : VehicleSpeed;
     out assessment : VehicleAheadAssessment;
   }
 
-  action def RequestCollisionWarning :> AllocatableFunction {
+  action def RequestCollisionWarning {
     doc /*
-     * Starts the warning request at the boundary of the system when a
-     * collision with a vehicle ahead becomes imminent, and starts none while
-     * no collision is imminent; a request may go on after the imminence ends,
-     * as when the braking ends it. Starting with the imminence puts the
-     * request ahead of the emergency braking, which starts only once the
-     * needed deceleration reaches 5.0 m/s²: in each setting at a constant
-     * approach speed the two are at least 1.11 s apart. Reports whether the
-     * request has started, and when, to the command of the vehicle.
+     * When a collision with a vehicle ahead becomes imminent, starts the
+     * warning request at the boundary of the system. While no collision is
+     * imminent, starts no warning request. A request may go on after the
+     * imminence ends, as when the braking ends it. Starting with the
+     * imminence puts the request ahead of the emergency braking, which starts
+     * only once needed deceleration reaches 5.0 m/s². In each setting at a
+     * constant approach speed, the two are at least 1.11 s apart. Reports
+     * whether the request has started, and when, to the command of the
+     * vehicle.
      */
     in assessment : VehicleAheadAssessment;
     out warningRequest : WarningRequest;
     out warningState : WarningRequestState;
   }
 
-  action def GiveDrivingCommand :> AllocatableFunction {
+  action def GiveDrivingCommand {
     doc /*
-     * Gives the one driving command of the system, the steering and the
-     * acceleration, from the assessment of the vehicle ahead and the speed of
-     * the vehicle. It gives none before the candidate identity is recorded.
-     * Until an emergency braking starts, it follows the lane and keeps the
-     * speed and the distance to the vehicle ahead, braking included, with a
-     * deceleration below 5.0 m/s². It starts the emergency braking, a command
-     * for 5.0 m/s² or more, only while a collision is imminent and only after
-     * the warning request has started, and commands at least 5.0 m/s² while
-     * the needed deceleration is at least 5.0 m/s². When a collision is
-     * imminent it brakes the vehicle to a relative impact speed of at most the
-     * maximum relative impact speed for the relative approach speed. It gives
-     * each command with its issue time, a sequence count and a check value,
-     * the form by which the actuation can detect its loss, delay, repetition
-     * or corruption on the path.
+     * Gives the one driving command of the system: the steering and the
+     * acceleration. It forms that command from the assessment of the vehicle
+     * ahead and the speed of the vehicle. Before the candidate identity is
+     * recorded, it gives no driving command. Until an emergency braking
+     * starts, it follows the lane and keeps the speed and the distance to the
+     * vehicle ahead. Until then, that includes braking with a deceleration
+     * below 5.0 m/s². Emergency braking is a command for 5.0 m/s² or more. It
+     * starts emergency braking only while a collision is imminent and only
+     * after the warning request has started. While the needed deceleration is
+     * at least 5.0 m/s², it commands at least 5.0 m/s². When a collision is
+     * imminent, it brakes the vehicle within the relative impact speed limit.
+     * That limit is the maximum relative impact speed for the relative
+     * approach speed. It gives each command with its issue time, a sequence
+     * count, and a check value. By that form, the actuation can detect its
+     * loss, delay, repetition, or corruption on the path.
      */
     in assessment : VehicleAheadAssessment;
     in currentSpeed : VehicleSpeed;
@@ -228,8 +235,8 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /*
      * The driver-assistance system broken into its functions, and the items
      * they exchange in one step. The front-camera image and the vehicle speed
-     * come from the context of phase 2; the driving command and the warning
-     * request go to the command and warning path, which takes them to the
+     * come from the context of phase 2. The driving command and the warning
+     * request go to the command and warning path. That path takes them to the
      * actuation of the vehicle and to the warning presentation. Only the
      * command of commandVehicle leaves as the driving command, and only the
      * request of requestWarning as the warning request.
@@ -278,29 +285,40 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /*
      * One cycle of the driver-assistance system in operation, as a process.
      * The participants are the context parts of phase 2 themselves and the
-     * system of interest, bound by reference: the process declares no part of
-     * its own, so the increment has one context. Each participant owns and
-     * performs its functions, as the swim lane of its functions: the vehicle's
-     * front camera and motion sensing give the image and the speed, the
-     * system assesses, warns and commands as one action of the process, and
-     * the command and warning path carries the driving command to the
-     * vehicle's actuation and the warning request to the warning
-     * presentation, which gives the driver the collision warning on the
-     * display and as a sound. The functions of the context elements are
-     * outside the scope of the driver-assistance system; its functional scope
-     * is the one functional flow usage it performs. The items that cross its
-     * boundary are the flows of the process, each chained through the
-     * participant that gives and the one that takes, and nothing flows back
-     * from the driver. The sequence and its times: the system gives its
-     * warning request at its boundary at least 1.0 s of simulation time
-     * before the start of its emergency braking, which leaves in its driving
-     * command (REQ-DRIVING-042); within that lead, the path and the warning
-     * presentation start each mode of the warning within 0.2 s of wall-clock
-     * time after the request, so that each mode starts at least 0.8 s before
-     * the emergency braking while the simulation runs no faster than
-     * wall-clock time, which is the obligation of System 2. Phase 8 divides
-     * the 0.2 s between the path and the warning presentation. No transport,
-     * display or sound technology is fixed here.
+     * system of interest, bound by reference. The process declares no part of
+     * its own, so the increment has one context.
+     *
+     * Each participant owns and performs its functions, as the swim lane of
+     * its functions:
+     * - the vehicle's front camera and motion sensing give the image and the
+     *   speed;
+     * - the system assesses, warns, and commands as one action of the
+     *   process;
+     * - the command and warning path carries the driving command to the
+     *   vehicle's actuation and the warning request to the warning
+     *   presentation;
+     * - the warning presentation gives the driver the collision warning on
+     *   the display and as a sound.
+     *
+     * The functions of the context elements are outside the scope of the
+     * driver-assistance system. Its functional scope is the one functional
+     * flow usage it performs. The items that cross its boundary are the flows
+     * of the process. Each flow chains through the participant that gives and
+     * the one that takes. Nothing flows back from the driver.
+     *
+     * Sequence and timing:
+     * - The system gives its warning request at its boundary at least 1.0 s
+     *   of simulation time before its emergency braking starts
+     *   (REQ-DRIVING-042). That emergency braking leaves in its driving
+     *   command.
+     * - Within that lead, the path and the warning presentation start each
+     *   warning mode within 0.2 s of wall-clock time after the request.
+     * - While the simulation runs no faster than wall-clock time (System 2's
+     *   obligation), each mode therefore starts at least 0.8 s before
+     *   emergency braking.
+     *
+     * Phase 8 divides the 0.2 s between the path and the warning
+     * presentation. No transport, display or sound technology is fixed here.
      */
     ref part vehicle : SubjectVehicle = driverAssistanceOperationalContext::vehicle {
       doc /* The vehicle of phase 2: its front camera and motion sensing give the input, and its actuation applies the driving command. */
@@ -310,18 +328,18 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     }
 
     ref part candidateSystem : DriverAssistanceSystem = driverAssistanceOperationalContext::candidateSystem {
-      doc /* The system of interest of phase 2: it performs its whole functional flow, the one usage its functional boundary performs, and gives its warning request at least 1.0 s of simulation time before the start of its emergency braking. */
+      doc /* The system of interest of phase 2 performs its whole functional flow, the one usage its functional boundary performs. It gives its warning request at least 1.0 s of simulation time before the start of its emergency braking. */
       perform driverAssistanceFunctionalFlow;
     }
 
     ref part scorePath : SCORECommandAndWarningPath = driverAssistanceOperationalContext::scorePath {
-      doc /* The command and warning path of phase 2: it carries the driving command to the actuation and the warning request to the warning presentation, with no exchange beside it. */
+      doc /* The command and warning path of phase 2 carries the driving command to the actuation and the warning request to the warning presentation. No exchange runs beside it. */
       perform action carryCommand : CarryDrivingCommand;
       perform action carryWarningRequest : CarryWarningRequest;
     }
 
     ref part warningPresentation : DriverWarningPresentation = driverAssistanceOperationalContext::aaosSDVGuest::warningPresentation {
-      doc /* The warning presentation of phase 2: it starts each mode of the warning, on the display and as a sound, within 0.2 s of wall-clock time after the request, the time on the path included, and sends nothing to the system. */
+      doc /* The warning presentation of phase 2 starts each mode of the warning, on the display and as a sound. Each mode starts within 0.2 s of wall-clock time after the request, including the time on the path. It sends nothing to the system. */
       perform action showWarning : ShowCollisionWarning;
       perform action soundWarning : SoundCollisionWarning;
     }
@@ -348,44 +366,47 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   state def DriverAssistanceModes {
     doc /*
-     * The modes of the driver-assistance system. Identifying holds every
-     * driving command until the candidate identity is recorded; assisting
-     * follows the lane and the speed with no collision imminent; warning is
-     * the imminence of a collision before an emergency braking, with the
-     * warning request given; emergency braking holds a deceleration of at
-     * least 5.0 m/s² while the needed deceleration is at least 5.0 m/s², until
-     * the collision is no longer imminent. The modes follow from the
-     * requirements, not from a term of phase 5.
+     * The modes of the driver-assistance system:
+     * - identifying holds every driving command until the candidate identity
+     *   is recorded;
+     * - assisting follows the lane and the speed with no collision imminent;
+     * - warning covers the imminence of a collision before an emergency
+     *   braking, with the warning request given;
+     * - emergency braking holds a deceleration of at least 5.0 m/s² while the
+     *   needed deceleration is at least 5.0 m/s². It lasts until the
+     *   collision is no longer imminent.
+     *
+     * The modes follow from the requirements, not from a term of phase 5.
      */
     state identifying {
       doc /* The candidate identity of the run is not yet recorded: commandVehicle gives no driving command (REQ-DRIVING-044). */
     }
     state assisting {
       doc /*
-       * No collision with a vehicle ahead is imminent: requestWarning starts no
-       * warning request (REQ-DRIVING-040), and commandVehicle follows the lane
-       * and keeps the speed and the distance to the vehicle ahead with a
-       * deceleration below 5.0 m/s² and starts no emergency braking
-       * (REQ-DRIVING-041).
+       * No collision with a vehicle ahead is imminent. In this mode,
+       * requestWarning starts no warning request (REQ-DRIVING-040). Also,
+       * commandVehicle follows the lane and keeps the speed and the distance
+       * to the vehicle ahead with deceleration below 5.0 m/s². It starts no
+       * emergency braking (REQ-DRIVING-041).
        */
     }
     state warning {
       doc /*
        * A collision with a vehicle ahead is imminent and no emergency braking
-       * has started: requestWarning gives the warning request from the start
-       * of the imminence (REQ-DRIVING-042), and commandVehicle starts the
-       * emergency braking once the needed deceleration reaches 5.0 m/s², after
-       * the request has started.
+       * has started. In this mode, requestWarning gives the warning request
+       * from the start of the imminence (REQ-DRIVING-042). Once the needed
+       * deceleration reaches 5.0 m/s² and after the request has started,
+       * commandVehicle starts the emergency braking.
        */
     }
     state emergencyBraking {
       doc /*
-       * From the first command for 5.0 m/s² or more until the collision is no
-       * longer imminent: commandVehicle commands a deceleration of at least 5.0
-       * m/s² while the needed deceleration is at least 5.0 m/s²
-       * (REQ-DRIVING-036), and brakes the vehicle to a relative impact speed of
-       * at most the maximum relative impact speed for the relative approach
-       * speed (REQ-DRIVING-037).
+       * This mode runs from the first command for 5.0 m/s² or more until the
+       * collision is no longer imminent. While the needed deceleration is at
+       * least 5.0 m/s², commandVehicle commands a deceleration of at least
+       * 5.0 m/s² (REQ-DRIVING-036). In this mode, it brakes the vehicle
+       * within the relative impact speed limit (REQ-DRIVING-037). That limit
+       * is the maximum relative impact speed for the relative approach speed.
        */
     }
     transition first identifying then assisting;       // the candidate identity is recorded
@@ -422,9 +443,9 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /*
      * The front-camera image as it enters the driver-assistance system at its
      * input, with its capture time in simulation time. The calibration of the
-     * camera, its intrinsic matrix and its pose in the vehicle frame, travels
-     * with its images: the distance to the vehicle ahead is estimated with it,
-     * and the system builds no calibration of its own.
+     * camera (its intrinsic matrix and its pose in the vehicle frame) travels
+     * with its images. The distance to the vehicle ahead is estimated with
+     * it. The system builds no calibration of its own.
      */
     attribute captureTime : ISQ::DurationValue;
   }
@@ -437,13 +458,14 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   item def DrivingCommandOutput :> DrivingCommand {
     doc /*
-     * The driving command as it leaves the system at its boundary: the
-     * steering angle and the acceleration, a braking as a negative
-     * acceleration, with the three parts by which the actuation can detect a
-     * failure of the path (REQ-DRIVING-039): its issue time in simulation
-     * time, by which a delay shows; a sequence count, one more than that of
-     * the command before it, by which a loss or a repetition shows; and a
-     * check value over the other parts, by which a corruption shows.
+     * The driving command as it leaves the system at its boundary carries the
+     * steering angle and the acceleration (braking as a negative
+     * acceleration). It also carries three parts by which the actuation can
+     * detect a failure of the path (REQ-DRIVING-039):
+     * - its issue time in simulation time, by which a delay shows;
+     * - a sequence count, one more than that of the command before it, by
+     *   which a loss or a repetition shows;
+     * - a check value over the other parts, by which a corruption shows.
      */
     attribute steeringAngle : ISQ::AngularMeasureValue;
     attribute acceleration : ISQ::AccelerationValue;
@@ -485,13 +507,13 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   part def DriverAssistanceFunctionalBoundary :> DriverAssistanceSystem {
     doc /*
      * The driver-assistance system at its functional boundary, the one place
-     * its conceptual interfaces are stated: two input ports the vehicle
-     * provides and two output ports the command and warning path takes, each
-     * with one directed item typed by an item definition of this package that
-     * specializes the item of phase 2. It performs the functional flow and
-     * binds its inputs and outputs to the ports. It is not a logical element:
-     * neither it nor its ports names a computer, a process, a transport or a
-     * technology.
+     * its conceptual interfaces are stated. The vehicle provides two input
+     * ports, and the command and warning path takes two output ports. Each
+     * port carries one directed item typed by an item definition of this
+     * package that specializes the item of phase 2. It performs the
+     * functional flow and binds its inputs and outputs to the ports. It is
+     * not a logical element: neither it nor its ports names a computer, a
+     * process, a transport or a technology.
      */
     port frontCameraImageIn : FrontCameraImageInbound;
     port vehicleSpeedIn : VehicleSpeedInbound;
@@ -545,8 +567,8 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   concern driverAssistanceFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
      * System architects and verification engineers need the functions of the
-     * driver-assistance system and each requirement of phase 5 mapped to the
-     * functions that carry it: phase 7 gives the functions to logical
+     * driver-assistance system and each phase 5 requirement mapped to the
+     * functions that carry it. Phase 7 gives the functions to logical
      * elements, and phase 10 verifies each requirement on its functions.
      */
     subject;
@@ -598,11 +620,13 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
   concern driverAssistanceProcessConcern : SystemProcessConcern {
     doc /*
      * System architects and systems engineers need the driver-assistance
-     * system in operation as a process: the functions that the vehicle, the
-     * command and warning path, the warning presentation and the driver
-     * perform, which of those functions are outside the scope of the system,
-     * what the system provides and what it expects from each context element,
-     * and which items cross its boundary in which direction.
+     * system in operation as a process:
+     * - the functions that the vehicle, the command and warning path, the
+     *   warning presentation, and the driver perform;
+     * - which of those functions are outside the scope of the system;
+     * - what the system provides and what it expects from each context
+     *   element;
+     * - which items cross its boundary and in which direction.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -630,10 +654,13 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
     doc /*
      * System architects and software developers need the modes of the
      * driver-assistance system and each function whose behavior differs by
-     * mode: what commandVehicle commands before the candidate identity is
-     * recorded, while assisting, while a collision is imminent and in an
-     * emergency braking, and when requestWarning starts its request, so that
-     * the behavior of each function is designed and built per mode.
+     * mode:
+     * - what commandVehicle commands before the candidate identity is
+     *   recorded, while assisting, while a collision is imminent, and in an
+     *   emergency braking;
+     * - when requestWarning starts its request.
+     *
+     * They use this to design and build each function's behavior per mode.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -663,12 +690,15 @@ package DE4SDV_DriverAssistanceFunctionalArchitecture {
 
   concern driverAssistanceInterfaceConcern : FunctionalInterfaceConcern {
     doc /*
-     * Systems engineers and software developers need the conceptual interfaces
-     * of the driver-assistance system before phase 7 allocates the functions
-     * and phase 8 places software on them: the port of the functional chain
-     * for each item that crosses its boundary, the direction of that item, the
-     * item of phase 2 the port's item specializes, and the parts of the
-     * driving command by which the actuation detects a failure of the path.
+     * Systems engineers and software developers need the conceptual
+     * interfaces of the driver-assistance system before phase 7 allocates
+     * functions and phase 8 places software:
+     * - the port of the functional chain for each item that crosses its
+     *   boundary, and its direction;
+     * - the item of phase 2 that the port's item specializes;
+     * - the parts of the driving command by which the actuation detects a
+     *   failure of the path.
+     *
      * Signal typing at a software contract belongs to phase 8.
      */
     subject;

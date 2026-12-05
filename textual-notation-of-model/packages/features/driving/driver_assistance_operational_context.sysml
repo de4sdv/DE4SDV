@@ -14,7 +14,6 @@
  */
 
 package DE4SDV_DriverAssistanceOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -49,19 +48,19 @@ package DE4SDV_DriverAssistanceOperationalContext {
     doc /* The collision warning the driver gets in two modes: on the display and as a sound. */
   }
 
-  part def SCORECommandAndWarningPath :> OperationalEntity {
+  part def SCORECommandAndWarningPath {
     doc /*
-     * The Eclipse S-CORE path of the vehicle: it carries the candidate's
-     * driving command to the actuation and its warning request to the AAOS
-     * SDV, with no exchange beside it. A System 1 part outside the candidate
-     * and no enabling system. Phases 6 to 8 decide its realization
+     * The Eclipse S-CORE path of the vehicle carries the candidate's driving
+     * command to the actuation and its warning request to the AAOS SDV. No
+     * exchange runs beside it. A System 1 part outside the candidate and no
+     * enabling system. Phases 6 to 8 decide its realization
      * (gapScoreIntegration). The S-CORE integration layer of INC-MW-011 is that
      * increment's system of interest and holds the Autoware adapter, so it is
      * not reused as this role.
      */
   }
 
-  part def DriverWarningPresentation :> OperationalEntity {
+  part def DriverWarningPresentation {
     doc /*
      * What in the AAOS SDV gives the driver the collision warning on the
      * display and as a sound when the warning request arrives. It sends
@@ -72,20 +71,27 @@ package DE4SDV_DriverAssistanceOperationalContext {
 
   part driverAssistanceOperationalContext : SystemContext {
     doc /*
-     * The operational context of the candidate driver-assistance system.
-     * Inside the system of interest, as phase 0 draws it: perception of the
-     * lane and of the closest object in the path, speed and steering
-     * planning, and the warning and braking decision; it stays a black box
-     * until the architecture phases. Around it: the vehicle whose front camera
-     * and speed feed it and whose actuation moves it, the road environment,
-     * the vehicle targets, the Eclipse S-CORE path, the AAOS SDV with the
-     * warning presentation, and the driver who gets the warning. The S-CORE
-     * path and the AAOS SDV are System 1 parts outside the candidate; the path
-     * between them is an internal exchange of the realization that phases 6 to
-     * 8 decide. System 1 roles only: CARLA, the cloud hosts, the scenario
-     * runner, the evaluators, the capture of the display and of the sound,
-     * and the recordings stay in driverAssistanceVerificationEnvironment.
-     * This is the operational environment, not a deployment decomposition.
+     * The operational context of the candidate driver-assistance system. As
+     * phase 0 draws it, the system of interest holds perception of the lane
+     * and of the closest object in the path. It also holds speed and steering
+     * planning, and the warning and braking decision. It stays a black box
+     * until the architecture phases.
+     *
+     * Around it:
+     * - the vehicle, whose front camera and speed feed it and whose actuation
+     *   moves it;
+     * - the road environment and the vehicle targets;
+     * - the Eclipse S-CORE path;
+     * - the AAOS SDV with the warning presentation;
+     * - the driver, who gets the warning.
+     *
+     * The S-CORE path and the AAOS SDV are System 1 parts outside the
+     * candidate. The path between them is an internal exchange of the
+     * realization that phases 6 to 8 decide. This context holds System 1
+     * roles only. CARLA, the cloud hosts, the scenario runner, the
+     * evaluators, the capture of the display and of the sound, and the
+     * recordings stay in driverAssistanceVerificationEnvironment. This is the
+     * operational environment, not a deployment decomposition.
      */
     part candidateSystem : DriverAssistanceSystem :>> systemOfInterest;
     part vehicle : SubjectVehicle {
@@ -116,9 +122,9 @@ package DE4SDV_DriverAssistanceOperationalContext {
   action def DriverAssistanceOperation {
     doc /*
      * One cycle in the world: the vehicle captures the front-camera image and
-     * its speed, the candidate decides, its driving command reaches the
-     * actuation and its warning request reaches the AAOS SDV through the
-     * S-CORE path, and the AAOS SDV warns the driver.
+     * its speed, and the candidate decides. Through the S-CORE path, its
+     * driving command reaches the actuation and its warning request reaches
+     * the AAOS SDV. The AAOS SDV then warns the driver.
      */
     action senseScene {
       doc /* The vehicle: its front camera captures the road environment and the targets, and it samples its speed. */
@@ -229,12 +235,12 @@ package DE4SDV_DriverAssistanceOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-012 (stationary vehicle target ahead): the vehicle
-       * approaches a stationary vehicle target ahead in its lane; the
-       * candidate requests the warning, the AAOS SDV warns the driver on the
-       * display and as a sound, and the candidate's driving command brakes
+       * approaches a stationary vehicle target ahead in its lane. The
+       * candidate requests the warning, and the AAOS SDV warns the driver on
+       * the display and as a sound. The candidate's driving command brakes
        * the vehicle. The scenario is set on a highway-type road with clearly
-       * marked lanes, in fair weather and away from roadwork: inside the
-       * conditions that the candidate's documentation declares
+       * marked lanes, in fair weather and away from roadwork. That lies
+       * inside the conditions that the candidate's documentation declares
        * (gapDeclaredOperatingConditions).
        */
     }
@@ -254,12 +260,12 @@ package DE4SDV_DriverAssistanceOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-013 (slower moving vehicle target ahead): the vehicle
-       * approaches a slower moving vehicle target ahead in its lane; the
-       * candidate requests the warning, the AAOS SDV warns the driver on the
-       * display and as a sound, and the candidate's driving command brakes
+       * approaches a slower moving vehicle target ahead in its lane. The
+       * candidate requests the warning, and the AAOS SDV warns the driver on
+       * the display and as a sound. The candidate's driving command brakes
        * the vehicle. The scenario is set on a highway-type road with clearly
-       * marked lanes, in fair weather and away from roadwork: inside the
-       * conditions that the candidate's documentation declares
+       * marked lanes, in fair weather and away from roadwork. That lies
+       * inside the conditions that the candidate's documentation declares
        * (gapDeclaredOperatingConditions).
        */
     }
@@ -279,15 +285,15 @@ package DE4SDV_DriverAssistanceOperationalContext {
       doc /*
        * SC-DRIVING-014 (no reaction, stationary vehicle beyond a curve): the
        * vehicle drives through a tight curve with guard pipes on its outer
-       * side, and a stationary vehicle stands just outside the guard pipes, on
-       * the extension of the centre of the lane: ahead of the vehicle before
-       * the curve turns it away, never in its path. The candidate requests no
-       * warning and commands no emergency braking. The regulation's
-       * false-reaction scenarios include this situation, as a curved road with
-       * guard pipes and a stationary object. Phase 2 proposes it; phase 5
-       * confirms the selection and states the criterion
+       * side. A stationary vehicle stands just outside the guard pipes, on
+       * the extension of the centre of the lane. It lies ahead of the vehicle
+       * before the curve turns it away, never in its path. The candidate
+       * requests no warning and commands no emergency braking. The
+       * regulation's false-reaction scenarios include this situation, as a
+       * curved road with guard pipes and a stationary object. Phase 2
+       * proposes it; phase 5 confirms the selection and states the criterion
        * (gapVehicleTargetCriteria). A tight curve with guard pipes is no
-       * highway situation: the scenario lies outside the conditions that the
+       * highway situation. The scenario lies outside the conditions that the
        * candidate's documentation declares, and phase 10 reports its runs
        * apart (gapDeclaredOperatingConditions).
        */
@@ -307,16 +313,16 @@ package DE4SDV_DriverAssistanceOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-015 (no reaction, vehicle ahead turning off): the vehicle
-       * follows a vehicle ahead in its lane that slows down and turns off at a
-       * corner, while the vehicle goes straight on; no collision becomes
-       * imminent. The candidate requests no warning and commands no emergency
-       * braking. The regulation's false-reaction scenarios include this
-       * situation, as a right or left turn of a forward vehicle. Phase 2
-       * proposes it; phase 5 confirms the selection and states the criterion
-       * (gapVehicleTargetCriteria). A turn at a corner is no highway
-       * situation: the scenario lies outside the conditions that the
-       * candidate's documentation declares, and phase 10 reports its runs
-       * apart (gapDeclaredOperatingConditions).
+       * follows a vehicle ahead in its lane. That vehicle slows down and
+       * turns off at a corner while the vehicle goes straight on. No
+       * collision becomes imminent. The candidate requests no warning and
+       * commands no emergency braking. The regulation's false-reaction
+       * scenarios include this situation, as a right or left turn of a
+       * forward vehicle. Phase 2 proposes it; phase 5 confirms the selection
+       * and states the criterion (gapVehicleTargetCriteria). A turn at a
+       * corner is no highway situation. The scenario lies outside the
+       * conditions that the candidate's documentation declares, and phase 10
+       * reports its runs apart (gapDeclaredOperatingConditions).
        */
     }
 
@@ -355,12 +361,12 @@ package DE4SDV_DriverAssistanceOperationalContext {
 
   concern driverAssistanceContextConcern : OperationalContextConcern {
     doc /*
-     * System architects, systems engineers and open-source reviewers need to
-     * see what is inside the candidate and what is around it: the vehicle,
-     * the road environment, the vehicle targets, the Eclipse S-CORE path, the
-     * AAOS SDV and the driver, and which items cross the boundary in which
-     * direction. The S-CORE path and the AAOS SDV are outside the candidate;
-     * the driver only receives.
+     * System architects, systems engineers, and open-source reviewers need to
+     * see what is inside the candidate and what is around it. Around it sit
+     * the vehicle, the road environment, the vehicle targets, the Eclipse
+     * S-CORE path, the AAOS SDV, and the driver. They also need to see which
+     * items cross the boundary in which direction. The S-CORE path and the
+     * AAOS SDV are outside the candidate; the driver only receives.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -383,10 +389,10 @@ package DE4SDV_DriverAssistanceOperationalContext {
 
   concern driverAssistanceStoryConcern : OperationalStoryConcern {
     doc /*
-     * Systems engineers, verification engineers and open-source reviewers
-     * need the candidate told in stakeholder language: the warning and the
-     * braking for a stationary and for a slower moving vehicle target ahead,
-     * and no reaction where none is due.
+     * Systems engineers, verification engineers, and open-source reviewers
+     * need the candidate told in stakeholder language. That covers the
+     * warning and the braking for a stationary and a slower moving vehicle
+     * target ahead. It also covers no reaction where none is due.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

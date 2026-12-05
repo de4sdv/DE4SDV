@@ -77,8 +77,8 @@ python3 scripts/adb_logcat_bridge.py \
   --max-records 1
 ```
 
-This is an explicit development/evidence transport: the AAOS guest produces the
-record, ADB carries it to the AAOS host, and the host forwards it over the VPC.
+This is an explicit development/evidence transport. The AAOS guest produces the
+record. ADB carries it to the AAOS host, and the host forwards it over the VPC.
 The ingress defaults to loopback; the explicit private-IP bind above is required
 for the two-VM campaign. The listener is unauthenticated plaintext TCP and is
 acceptable only inside the isolated campaign VPC/firewall boundary. It must not
@@ -100,6 +100,6 @@ A valid campaign retains, separately:
 The independent observer is a separate ROS 2 node and does not reuse the bridge
 node's state or conversion result. These artifacts are necessary for a runtime
 transfer claim; unit tests and a local socket rehearsal are not sufficient. The
-source timestamp is retained in the provider, wire, and bridge logs; the current
-`VelocityReport` proof carries and observes the velocity value, not source-timestamp
-propagation through the ROS message.
+source timestamp is retained in the provider, wire, and bridge logs. The current
+`VelocityReport` proof carries and observes the velocity value, not
+source-timestamp propagation through the ROS message.

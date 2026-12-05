@@ -1,15 +1,15 @@
 # E/E architecture: upstream provenance
 
 These are the public sources that the E/E architecture increments, INC-EE-001
-and INC-EE-002, read or use in their System 2 bench: the INC-EE-001 framing
-for its gap on the zone controller route, phase 8 for the transport of the
-command frame, phase 10 for the INC-EE-001 System 2 verification bench, and
-the INC-EE-002 framing for candidate System 2 testbed context. No upstream
-implementation is vendored. Retained bounded verification evidence from the
-INC-EE-001 System 2 bench (`ee-s2-20261129`) is recorded in
-[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml);
-it is not operational validation, hardware timing, safety, or product-line
-admission.
+and INC-EE-002, read or use in their System 2 bench. The INC-EE-001 framing
+reads them for its gap on the zone controller route. Phase 8 reads them for the
+transport of the command frame. Phase 10 uses them for the INC-EE-001 System 2
+verification bench. The INC-EE-002 framing reads them for candidate System 2
+testbed context. No upstream implementation is vendored.
+[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml)
+records retained bounded verification evidence from the INC-EE-001 System 2
+bench (`ee-s2-20261129`). That evidence is not operational validation, hardware
+timing, safety, or product-line admission.
 
 ## Zone controller route
 
@@ -21,28 +21,29 @@ and each supports it only as far as its entry says.
 - [AUMOVIO, zone control units](https://www.aumovio.com/en/solutions/vehicle-e-e-architectures/server-zone-architecture/zone-control-units.html),
   a supplier's product page. It names a zone control unit a "Local gateway
   within a physical zone with Ethernet backbone connection to vehicle server
-  (HPC)", and lists suspension, a chassis function, among the real-time
+  (HPC)". It lists suspension, a chassis function, among the real-time
   functions that such units run. It also names the "Ability to host critical
   x-Domain real-time functions" and "safety levels up to ASIL C and in future
   ASIL D". Supports: a zone controller as the gateway between the backbone and
-  the sensors and actuators of its zone, and real-time functions with a safety
-  level on it. Does not support: a brake command on that route.
+  the sensors and actuators of its zone. It also supports real-time functions
+  with a safety level on a zone controller. Does not support: a brake command
+  on that route.
 - [Texas Instruments, white paper on zone architectures](https://www.ti.com/lit/pdf/spry345),
   revision C (the document carries a copyright of 2024). Zone gateways
   distribute data to the sensors, actuators and ECUs of their zone and
-  consolidate data for the central computing modules, and a zonal module has
+  consolidate data for the central computing modules. A zonal module has
   peripherals such as CAN FD or LIN to reach smart sensors and actuators. It
-  gives powertrain and chassis control stricter latency targets than audio,
-  and it states: "Transitioning of ADAS or power train and chassis control
-  into the zone architecture may need more time." Supports: the topology of
-  the increment. Weighs against: chassis commands on a zone route at the time
-  of the paper.
+  gives powertrain and chassis control stricter latency targets than audio. It
+  states: "Transitioning of ADAS or power train and chassis control into the
+  zone architecture may need more time." Supports: the topology of the
+  increment. Weighs against: chassis commands on a zone route at the time of
+  the paper.
 - [Aptiv and Excelfore, wheel sensor data in a zonal architecture](https://standards.ieee.org/wp-content/uploads/import/documents/other/eipatd-presentations/2021/d1-15.pdf),
   slides of an IEEE Standards Association event of November 2021. Of the
   systems of that time the slides say: "Currently ALL wheel speed sensors
   connect DIRECTLY to the ABS/ESP ECU". Their concept wires the wheel speed
-  sensors to the zone controllers, sends a packet over time-sensitive Ethernet
-  to a central controller for each sensor pulse, and draws the "Brake
+  sensors to the zone controllers. For each sensor pulse, it sends a packet
+  over time-sensitive Ethernet to a central controller. It draws the "Brake
   Actuators separate from the Zone Controllers". The slides report a test of
   the concept. Supports: wheel speed pulses on a zone route as a concept, not
   as practice in vehicles. Weighs against: the brake command on a zone route.
@@ -70,8 +71,8 @@ it only as far as this entry says.
 
 - [AUTOSAR, the IEEE 1722 transport layer of the classic platform](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_IEEE1722TransportLayer.pdf),
   release R23-11. It transports "encapsulated bus frames (ACF_CAN,
-  ACF_CAN_BRIEF and ACF_LIN)" over an IEEE 1722 stream, and an ACF_CAN message
-  is a "Controller Area Network (CAN)/CAN with Flexible Data-Rate (CAN FD)
+  ACF_CAN_BRIEF and ACF_LIN)" over an IEEE 1722 stream. An ACF_CAN message is
+  a "Controller Area Network (CAN)/CAN with Flexible Data-Rate (CAN FD)
   message". Supports: one CAN FD frame carried whole inside an IEEE 1722
   packet on the backbone. Does not support: any claim on the timing of that
   transport or on the detection parts.
@@ -79,10 +80,10 @@ it only as far as this entry says.
 ## Command source
 
 The source of the driving command on the central computer is the one of the
-earlier increments: the driving command that the driver-assistance increment
-gives over the Eclipse S-CORE path. Its upstream sources and the revisions
-read are in the [driving upstream record](../driving/upstream.md). This
-increment reads no further upstream code for it.
+earlier increments. It is the driving command that the driver-assistance
+increment gives over the Eclipse S-CORE path. Its upstream sources and the
+revisions read are in the [driving upstream record](../driving/upstream.md).
+This increment reads no further upstream code for it.
 
 ## Verification bench
 
@@ -101,16 +102,16 @@ for campaign `ee-s2-20261129`. They are not System 1 production selections.
   projects `vehicle.yaml` and `parts.yaml` on demand. Supports: offline
   `vxedge manifest validate` schema validation (exit code 0 in campaign
   `ee-s2-20261129`). Does not support: any claim that `vxedge vehicle up`
-  launches the bench containers (the bench runner launches the four rootless
-  Podman containers directly) or any System 1 runtime claim. Availability note
-  (2026-11-30): the control-plane repository answered HTTP 404 when checked at
-  23:49 UTC on 2026-11-29 and answered HTTP 200 again on 2026-11-30 (public,
-  Apache-2.0, tag `v0.35.0` observed on 2026-11-30); `ee-s2-20261129` used the
-  `0.30.0` binary installed on the test host. Read on 2026-11-30 for the
-  INC-EE-002 framing: [vxedge collaboration page](https://vxedge.dev/collaborate/)
-  lists TSN gateway shaping (802.1Qbv/Qav and gPTP) and closed-loop autonomy
-  as open problems rather than shipped capabilities; no INC-EE-002 bench
-  selects or runs vxedge.
+  launches the bench containers, or any System 1 runtime claim. The bench
+  runner launches the four rootless Podman containers directly. Availability
+  note (2026-11-30): the control-plane repository answered HTTP 404 when
+  checked at 23:49 UTC on 2026-11-29. It answered HTTP 200 again on 2026-11-30
+  (public, Apache-2.0, tag `v0.35.0` observed on 2026-11-30). `ee-s2-20261129`
+  used the `0.30.0` binary installed on the test host. The INC-EE-002 framing
+  read the [vxedge collaboration page](https://vxedge.dev/collaborate/) on
+  2026-11-30. That page lists TSN gateway shaping (802.1Qbv/Qav and gPTP) and
+  closed-loop autonomy as open problems rather than shipped capabilities. No
+  INC-EE-002 bench selects or runs vxedge.
 - Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`
   `0.2.17`, overlaid via the `inc_someip_gateway` workspace recorded in
   [`BUILD.bazel`](../../../../implementation/ee-architecture-bench/BUILD.bazel)
@@ -125,12 +126,12 @@ DE4SDV has contacted no author of the zone-route, AUTOSAR or Eclipse S-CORE
 sources listed above about INC-EE-001 or INC-EE-002.
 
 On 2026-11-30, the project owner wrote to the vxedge contact
-(`hello@vxedge.dev`) describing DE4SDV's SysML v2-projected E/E architecture
-bench (`implementation/ee-architecture-bench/`) gated by
-`vxedge 0.30.0 manifest validate`, noting the overlap between `INC-EE-002`
-(Ethernet timing and traffic shaping under competing load, and later
-closed-loop driving) and the open problems listed on
-`vxedge.dev/collaborate/`, and offering to compare notes asynchronously. This
+(`hello@vxedge.dev`). The message described DE4SDV's SysML v2-projected E/E
+architecture bench (`implementation/ee-architecture-bench/`), gated by
+`vxedge 0.30.0 manifest validate`. It noted the overlap between `INC-EE-002`
+and the open problems listed on `vxedge.dev/collaborate/`. Specifically, it
+cited Ethernet timing and traffic shaping under competing load, and later
+closed-loop driving. It also offered to compare notes asynchronously. This
 record states only what went out on that date and does not follow replies.
 
 No endorsement, review or rights clearance by any upstream author or project
