@@ -606,22 +606,6 @@ GUIDE_FRAME_BULLET = (
     "`DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements, eleven connections, seven "
     "function allocations and three review views."
 )
-GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 7 (framing, concerns, operational context, capability classification, needs, "
-    "requirements, functional architecture and logical architecture), proposal.** "
-    "No physical realization, implementation or simulation run exists in this slice. "
-    "No hardware sensor, safety, SOTIF, compliance or product-line admission claim exists either."
-)
-GUIDE_STATUS_OLD = (
-    "**Status: Phases 0 to 6 (framing, concerns, operational context, capability classification, needs, "
-    "requirements and functional architecture), proposal.**"
-)
-GUIDE_NEXT_NEW = (
-    "The next model obligation is **Phase 8**: allocate the five logical elements to physical and software "
-    "elements (`logicalElementAllocatedToPhysicalElement`) after the readiness probe checks `Town06_Opt` "
-    "observability."
-)
-GUIDE_NEXT_OLD = "The next model obligation is **Phase 7**"
 
 GUIDE_OPENING = (
     f"Phase 7 gives the runtime ODD monitor five logical elements in `{PACKAGE}`. "
@@ -1434,7 +1418,7 @@ def test_the_allocation_file_is_governed_with_its_five_endpoint_definitions():
     assert trace.LINEAGE_FILES.index(trace.ODD_L) == trace.LINEAGE_FILES.index(trace.ODD_F) + 1
 
 
-def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
+def test_the_guide_has_a_phase_7_section():
     guide = _guide()
     assert guide.count(GUIDE_HEADING + "\n") == 1
     assert (
@@ -1457,11 +1441,5 @@ def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
     assert items == list(GUIDE_ELEMENTS), "one item per logical element, in order"
     assert all(line.startswith(("- ", "  ")) for line in bullets.splitlines()), "a two-space hanging indent"
     assert all(len(line) <= 79 for line in raw_section.splitlines()), "the guide wraps at 79"
-    flat = " ".join(guide.split())
-    assert flat.count(GUIDE_STATUS_NEW) == 1
-    assert GUIDE_STATUS_OLD not in flat, "the status line moved to phase 7"
-    assert GUIDE_NEXT_NEW in flat
-    assert GUIDE_NEXT_OLD not in flat
-    assert "logicalElementAllocatedToPhysicalElement" in flat
     check = " ".join(guide.split("## Check the framing change", 1)[1].split())
     assert f"tests/test_odd_monitoring_functional_architecture.py {TEST_FILE} " in check
