@@ -616,19 +616,20 @@ GUIDE_FRAME_BULLET = (
     "review views."
 )
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 7 (framing, concerns, context, classification, needs, requirements, functional "
-    "architecture and logical architecture), proposal.** No physical realization, implementation, testbed run, "
-    "hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice."
+    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture, E/E realization and software realization), proposal.** "
+    "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
+    "compliance claim or product-line admission exists in this slice."
 )
 GUIDE_STATUS_OLD = (
     "**Status: Phases 0 to 6 (framing, concerns, context, classification, needs, requirements and functional "
     "architecture), proposal.**"
 )
 GUIDE_NEXT_NEW = (
-    "Phase 7 is proposed in this slice. Phase 8 onward and any testbed readiness probe wait for a further "
-    "decision of the owner. The next model obligation is **Phase 8**, E/E and software realization, which "
-    "allocates each logical element to a physical element; its first gate is "
-    "`logicalElementAllocatedToPhysicalElement`."
+    "Both Phase 8 packages (E/E realization and software realization) are proposed across "
+    "`DE4SDV_EENetworkTimingPhysicalEERealization` and `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. "
+    "They clear the `logicalElementAllocatedToPhysicalElement` gate and assign software across all "
+    "four active compute nodes. The next model obligation is **Phase 9**, variability and configuration."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 7**"
 GUIDE_OPENING = (
