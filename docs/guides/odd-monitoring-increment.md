@@ -9,11 +9,11 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phases 0 to 6 (framing, concerns, operational context, capability
-classification, needs, requirements and functional architecture), proposal.** No
-logical architecture, physical realization, implementation or simulation run
-exists in this slice. No hardware sensor, safety, SOTIF, compliance or
-product-line admission claim exists either.
+**Status: Phases 0 to 7 (framing, concerns, operational context, capability
+classification, needs, requirements, functional architecture and logical
+architecture), proposal.** No physical realization, implementation or
+simulation run exists in this slice. No hardware sensor, safety, SOTIF,
+compliance or product-line admission claim exists either.
 
 ## Authoritative frame
 
@@ -36,6 +36,9 @@ product-line admission claim exists either.
   `DE4SDV_ODDMonitoringFunctionalArchitecture`, holding seven functions,
   eighteen allocations, `ODDMonitorComplianceStates`,
   `ODDMonitoringSystemProcess` and `ODDComplianceMonitorFunctionalBoundary`.
+- [SysML logical architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml):
+  `DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements,
+  eleven connections, seven function allocations and three review views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -451,6 +454,64 @@ probe before Phase 8 physical realization. No logical element, software
 process, signal typing, hardware sensor, on-road, safety, SOTIF, compliance or
 product-line admission claim is made.
 
+## Logical architecture (Phase 7)
+
+Phase 7 gives the runtime ODD monitor five logical elements in
+`DE4SDV_ODDMonitoringLogicalArchitecture`. `ODDComplianceMonitorLogicalSystem`
+specializes `ODDComplianceMonitorFunctionalBoundary` under the
+`LogicalArchitecture` anchor, so it keeps the five boundary ports. Native
+untyped allocations assign each of the seven Phase 6 functions to its carrying
+logical element. On 2026-12-05, the owner chose five logical elements for seven
+functions. Functions share a logical element when nothing asks for separate
+placement. They split where a requirement constrains an exchange, an
+observability boundary isolates observation sources or publication stays
+one-way.
+
+- `oddRulesetAuthority` carries `oddLoadProjectedODDRuleset` and
+  `oddRecordMonitorRunIdentity` (`REQ-ODD-001`, `REQ-ODD-013`). Both functions
+  share startup custody before the first COD sample with zero downstream
+  runtime input, so they share one logical element.
+- `oddObservationSupervisor` carries `oddSuperviseCODObservations`
+  (`REQ-ODD-002`, `REQ-ODD-005`, `REQ-ODD-007`). It keeps onboard vehicle
+  observations and external world observations on separate inputs
+  (`gapODDObservabilityOracleVsOnboard`) and enforces `200 ms` freshness before
+  compliance logic, so it stands alone.
+- `oddComplianceEvaluator` carries `oddEvaluateCODCompliance` (`REQ-ODD-002`,
+  `REQ-ODD-005`, `REQ-ODD-007`, `REQ-ODD-010`). It owns `100 ms` fail-closed
+  state classification and `3.0 s` to `3.5 s` continuous recovery hysteresis.
+  It stands alone as the single compliance state authority.
+- `oddEngagementGate` carries `oddTriggerControlledDisengagement` and
+  `oddGateHighwayEngagement` (`REQ-ODD-003` to `REQ-ODD-007`, `REQ-ODD-011`).
+  Exit triggering and engagement gating share active-assistance state, the
+  post-disengagement latch and the single gate output, so both share one
+  logical element.
+- `oddStatusPublisher` carries `oddPublishMonitorStatus` (`REQ-ODD-008`). It
+  publishes state and active cause within `200 ms` on a separate channel and
+  feeds zero upstream element (`gapODDHmiPresentationBoundaryOpen`), so it
+  stands alone.
+
+Five boundary delegations link the inherited ports to the elements that take or
+provide their items. They keep onboard and external observations on separate
+inputs and leave zero port to the independent emergency braking path. Inside,
+projected ruleset bounds run from `oddRulesetAuthority` to
+`oddObservationSupervisor` and `oddComplianceEvaluator`. Supervised COD samples
+run from `oddObservationSupervisor` to `oddComplianceEvaluator`. Compliance
+assessments run from `oddComplianceEvaluator` to `oddEngagementGate` and
+`oddStatusPublisher`, and gate decision events run from `oddEngagementGate` to
+`oddStatusPublisher`. Zero connections feed back from `oddEngagementGate` or
+`oddStatusPublisher` to upstream elements. `REQ-ODD-009` constrains the
+platform path carrying monitor outputs, and `REQ-ODD-012` forbids commands,
+gates or overrides to the independent emergency braking path. Phase 8 carries
+both design constraints by the elements that it places on those paths.
+
+Three views publish Phase 7: the logical structure tree
+(`oddMonitoringLogicalStructureView`), the function-to-logical-element mapping
+matrix (`oddMonitoringFunctionMappingView`) and the internal exchange
+interconnection diagram (`oddMonitoringInternalExchangeView`).
+`tests/test_odd_monitoring_logical_architecture.py` pins the five elements,
+eleven connections, acyclic one-way flow, seven allocations, three views,
+package skeleton and guide parity.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -528,14 +589,15 @@ Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner started
 `INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
 context, capability classification, stakeholder needs and requirements. On
-2026-12-05, the owner advanced Phase 6 functional architecture and placed the
-`Town06_Opt` readiness probe before Phase 8 physical realization. Phase 3
-records no feature-model delta, and review judges it. Its one blocking check
-has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a
-prompt for review. Phase 7 onward and any readiness probe wait for a further
-decision of the owner. The next model obligation is **Phase 7**: allocate the
-seven functions to technology-independent logical elements before the Phase 8
-readiness probe checks `Town06_Opt` observability.
+2026-12-05, the owner advanced Phase 6 functional architecture and Phase 7
+logical architecture, placing the `Town06_Opt` readiness probe before Phase 8
+physical realization. Phase 3 records no feature-model delta, and review judges
+it. Its one blocking check has nothing to evaluate, so the Method Check lists
+Phase 3 as vacuous, with a prompt for review. Phase 8 onward and any readiness
+probe wait for a further decision of the owner. The next model obligation is
+**Phase 8**: allocate the five logical elements to physical and software
+elements (`logicalElementAllocatedToPhysicalElement`) after the readiness probe
+checks `Town06_Opt` observability.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -551,7 +613,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
