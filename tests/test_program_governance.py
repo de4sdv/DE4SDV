@@ -195,11 +195,36 @@ class TestSyncBaselineRegister(unittest.TestCase):
     def test_parses_real_baseline_register_rows(self) -> None:
         text = (ROOT / "configuration-management" / "baseline-register.md").read_text(encoding="utf-8")
         releases = sync_baseline_register.parse_register_table(text)
-        self.assertGreaterEqual(len(releases), 15)
+        self.assertGreaterEqual(len(releases), 16)
         self.assertEqual(releases[0].deploy_run_id, "38127860329")
         self.assertEqual(releases[0].tag, "release-2026-10-11")
-        self.assertEqual(releases[-1].deploy_run_id, "45529611079")
-        self.assertEqual(releases[-1].commit, "65061b20d8f7b113f024326b4101296aee91f4bd")
+        by_run = {rel.deploy_run_id: rel for rel in releases}
+        self.assertEqual(by_run["45529611079"].commit, "65061b20d8f7b113f024326b4101296aee91f4bd")
+        self.assertEqual(by_run["46316027821"].commit, "6179b239a596eee2483088467866dfe3d7240692")
+        self.assertGreaterEqual(releases[-1].deployed, "2026-11-30")
+        for baseline_id in (
+            "BL-MW-010-P12",
+            "BL-MW-011-P12",
+            "BL-DRIVING-001-P11",
+            "BL-DRIVING-002-P11",
+            "BL-EE-001-P11",
+        ):
+            self.assertIn(baseline_id, text)
+
+    def test_v010_program_gate_record_preserves_clean_campaign_registry_scan(self) -> None:
+        from de4sdv.semantic import method_pilot as mp
+
+        gate_doc = ROOT / "docs" / "acceptance-decisions" / "DEC-REL-001-v0.1.0-program-gate.md"
+        release_notes = ROOT / "configuration-management" / "releases" / "v0.1.0.md"
+        self.assertTrue(gate_doc.is_file())
+        self.assertTrue(release_notes.is_file())
+        gate_text = gate_doc.read_text(encoding="utf-8")
+        self.assertIn("## 1. Program Owner Evaluation", gate_text)
+        self.assertIn("## 2. Chief Systems Engineer Evaluation", gate_text)
+        self.assertIn("Conditional Go", gate_text)
+        scan = mp.scan_acceptance_registry(mp.DirectoryFileSource(ROOT))
+        self.assertEqual(scan.state, "scanned-clean")
+        self.assertEqual(scan.decisions, ())
 
     def test_parse_deploy_log_extracts_exact_fields(self) -> None:
         log = (

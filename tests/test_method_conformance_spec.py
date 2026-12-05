@@ -392,7 +392,12 @@ def test_acceptance_policy_is_active_without_creating_decisions() -> None:
     assert "Orkun Yilmaz, 2026-10-05" in policy
     registry = root / mp.REGISTRY_PATH
     assert registry.is_dir()
-    assert sorted(p.name for p in registry.iterdir()) == ["README.md"]
+    assert (registry / "README.md").is_file()
+    campaign_records = sorted(
+        p.name for p in registry.iterdir()
+        if p.suffix.lower() in {".yaml", ".yml", ".json"}
+    )
+    assert campaign_records == []
     scan = mp.scan_acceptance_registry(mp.DirectoryFileSource(root))
     assert scan.state == "scanned-clean"
     assert scan.decisions == ()
