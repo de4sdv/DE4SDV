@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="552" height="734" viewBox="0 0 552 734" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="774" viewBox="0 0 552 774" role="img" aria-labelledby="title description">
   <title id="title">Vehicle network states</title>
   <desc id="description">The states of the actuation ECU in a run, by the valid driving commands that reach it, and the function whose behavior differs in each.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -25,43 +25,45 @@
     <tspan x="204" dy="20">applyDrivingCommand gives the vehicle</tspan>
     <tspan x="204" dy="20">nothing (REQ-EE-008).</tspan>
   </text>
-  <rect x="0" y="194" width="192" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="194" width="192" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">applyingValidCommands</tspan>
   </text>
-  <rect x="192" y="194" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="192" y="194" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="204" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="204" dy="0">applyDrivingCommand applies each valid</tspan>
     <tspan x="204" dy="20">driving command that reaches the actuation</tspan>
-    <tspan x="204" dy="20">ECU and gives the vehicle the steering</tspan>
-    <tspan x="204" dy="20">angle and the acceleration of the last one</tspan>
-    <tspan x="204" dy="20">that it applied (REQ-EE-006, REQ-EE-008).</tspan>
-    <tspan x="204" dy="20">An invalid command changes nothing.</tspan>
+    <tspan x="204" dy="20">ECU (REQ-EE-006). It gives the vehicle the</tspan>
+    <tspan x="204" dy="20">steering angle and acceleration of the</tspan>
+    <tspan x="204" dy="20">last valid command it applied (REQ-</tspan>
+    <tspan x="204" dy="20">EE-008). An invalid command changes</tspan>
+    <tspan x="204" dy="20">nothing.</tspan>
   </text>
-  <rect x="0" y="334" width="192" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="354" width="192" height="420" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">givingStopResponse</tspan>
   </text>
-  <rect x="192" y="334" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="204" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="192" y="354" width="360" height="420" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="204" y="378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="204" dy="0">Entered once more than 200 ms of</tspan>
     <tspan x="204" dy="20">simulation time pass with no valid driving</tspan>
     <tspan x="204" dy="20">command reaching the actuation ECU. From</tspan>
-    <tspan x="204" dy="20">then on applyDrivingCommand applies no</tspan>
+    <tspan x="204" dy="20">then on, applyDrivingCommand applies no</tspan>
     <tspan x="204" dy="20">driving command that reaches the actuation</tspan>
     <tspan x="204" dy="20">ECU. Until the stop response starts, it</tspan>
     <tspan x="204" dy="20">gives the vehicle the steering angle and</tspan>
-    <tspan x="204" dy="20">the acceleration of the last valid driving</tspan>
-    <tspan x="204" dy="20">command that it applied, or nothing when</tspan>
-    <tspan x="204" dy="20">it applied none (REQ-EE-008). From no</tspan>
-    <tspan x="204" dy="20">later than 300 ms of simulation time after</tspan>
-    <tspan x="204" dy="20">the last valid command, or after the start</tspan>
-    <tspan x="204" dy="20">of the run when none reached the actuation</tspan>
-    <tspan x="204" dy="20">ECU, until the run ends, it gives the</tspan>
-    <tspan x="204" dy="20">vehicle the stop response: a deceleration</tspan>
-    <tspan x="204" dy="20">of 4 m/s², within the tolerance of REQ-</tspan>
-    <tspan x="204" dy="20">DRIVING-020, with the steering angle of</tspan>
-    <tspan x="204" dy="20">that last valid driving command, or 0°</tspan>
-    <tspan x="204" dy="20">when it applied none (REQ-EE-009).</tspan>
+    <tspan x="204" dy="20">acceleration of the last valid command it</tspan>
+    <tspan x="204" dy="20">applied (REQ-EE-008). In that interval, it</tspan>
+    <tspan x="204" dy="20">gives nothing when it applied no valid</tspan>
+    <tspan x="204" dy="20">command (REQ-EE-008). It gives the vehicle</tspan>
+    <tspan x="204" dy="20">the stop response until the run ends (REQ-</tspan>
+    <tspan x="204" dy="20">EE-009). The stop response starts no later</tspan>
+    <tspan x="204" dy="20">than 300 ms of simulation time after the</tspan>
+    <tspan x="204" dy="20">last valid command, or after run start</tspan>
+    <tspan x="204" dy="20">when none arrived. The stop response is a</tspan>
+    <tspan x="204" dy="20">deceleration of 4 m/s², within the</tspan>
+    <tspan x="204" dy="20">tolerance of REQ-DRIVING-020. It holds the</tspan>
+    <tspan x="204" dy="20">steering angle of that last valid driving</tspan>
+    <tspan x="204" dy="20">command, or 0° when it applied none.</tspan>
   </text>
 </svg>

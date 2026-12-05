@@ -30,15 +30,16 @@ BOUND_PROGRAM_INPUTS = (
     NATIVE_GROUNDING_MODULE_PATH,
 )
 _MODEL_FILE = (
-    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml"
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml"
 )
 #: The governed model files carrying the admitted declarations of the real
-#: manifest (all four participate in the real bound-input set).
+#: manifest (all five participate in the real bound-input set).
 _MODEL_FILES = (
-    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_context.sysml",
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line.sysml",
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml",
 )
 
 ADMITTED_ROWS = (
@@ -46,7 +47,6 @@ ADMITTED_ROWS = (
     "BlockedRealizationBranchRecord",
     "DeferredProductLineScope",
     "EngineeringIncrement",
-    "FeatureIncrement",
     "Gap",
     "IncrementEngineeringQuestion",
     "IncrementLifecycleDecision",
@@ -54,7 +54,6 @@ ADMITTED_ROWS = (
     "MemberProduct",
     "MissingRealizationRecord",
     "Need",
-    "NeedsRequirementsIncrement",
     "ProblemStatement",
     "ProductLine",
     "ProductLineCharacteristic",
@@ -138,7 +137,7 @@ def test_manifest_scope_is_exactly_the_admitted_family():
     document = load_document(REPO_ROOT)
     admitted = [row["identity"] for row in document["admitted"]]
     assert sorted(admitted) == list(ADMITTED_ROWS)
-    assert len(admitted) == 22
+    assert len(admitted) == 20
 
 
 def test_family_invariant_from_canonical_governance():
@@ -179,7 +178,7 @@ def test_every_admitted_row_resolves_to_authoritative_model_documentation():
 
     document = load_document(REPO_ROOT)
     outputs = build_outputs(REPO_ROOT, document)
-    assert len(outputs["projection_rows"]) == 22
+    assert len(outputs["projection_rows"]) == 20
     assert {row["identity"] for row in outputs["projection_rows"]} == set(ADMITTED_ROWS)
     for row in outputs["projection_rows"]:
         definition = row["definition"]
@@ -202,8 +201,8 @@ def test_generated_rows_stay_vocabulary_only_and_free_of_governance_fields():
     )
 
     outputs = build_outputs(REPO_ROOT, load_document(REPO_ROOT))
-    assert len(outputs["projection_rows"]) == 22
-    assert len(outputs["profile_entries"]) == 22
+    assert len(outputs["projection_rows"]) == 20
+    assert len(outputs["profile_entries"]) == 20
     for row in outputs["projection_rows"]:
         assert row["support"] == "vocabulary-only"
         assert row["traversal"] is False

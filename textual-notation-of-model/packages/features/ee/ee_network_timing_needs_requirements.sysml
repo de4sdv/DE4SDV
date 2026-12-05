@@ -63,7 +63,7 @@
  */
 
 package DE4SDV_EENetworkTimingNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -110,40 +110,42 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-EE-013'> boundedCommandCarriageValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-013'> boundedCommandCarriageValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-004, a planned stakeholder review. While the
-     * zone-controller route under shaped competing load, the direct link
-     * under concurrent backbone load and the zone-controller route under
-     * unshaped competing load run (SC-EE-008, SC-EE-009 and SC-EE-010), can
-     * systems engineers and verification engineers confirm whether the
-     * driving command that the actuation ECU applies on each route is the
-     * command that the central computer gave within bounded end-to-end delay
-     * and variation while competing background traffic shares the network?
-     * Can systems engineers and safety experts tell which external
-     * vehicle-domain applications exchange competing background traffic
-     * across the system boundary alongside the driving command, and which
-     * conceptual bulk-burst and steady background traffic flows enter the
-     * timed vehicle network and leave toward their non-actuation destination
-     * separately from the actuation output to the vehicle? Can system
-     * architects and systems engineers tell which internal physical roles
-     * exchange the driving command (entering across the Eclipse S-CORE
-     * boundary interface onto the zone-controller route across the shared
-     * Ethernet backbone or over the direct CAN FD link that bypasses the
-     * backbone and zone controllers under concurrent backbone load)
-     * alongside competing background flows (entering across the
-     * competing-load boundary interface and leaving across the non-actuation
-     * boundary interface via the Ethernet backbone and non-actuation zone),
-     * where Ethernet traffic shaping and priority separation govern backbone
-     * and node egress queuing, and whether they keep actuation routes
-     * isolated from competing traffic and the non-actuation zone free of
-     * actuation commands? And can system architects and product-line
-     * engineers tell which physical and software elements extend the reused
-     * INC-EE-001 four-node zonal vehicle-network topology to provide
-     * Ethernet traffic shaping, priority queuing and node clock
-     * synchronization, in which internal role each element is used, and
-     * whether reference vehicle-network admission stays open beyond this
-     * increment (gapEETimingReferenceAdmissionOpen)?
+     * For NEED-EE-004, a planned stakeholder review. This review runs across
+     * SC-EE-008, SC-EE-009 and SC-EE-010. Those cover the zone-controller
+     * route under shaped competing load, the direct link under concurrent
+     * backbone load and the zone-controller route under unshaped competing
+     * load. On each route, can systems engineers and verification engineers
+     * confirm whether the actuation ECU applies the driving command that the
+     * central computer gave? Can they confirm whether it does so within
+     * bounded end-to-end delay and variation while competing background
+     * traffic shares the network? Can systems engineers and safety experts
+     * tell which external vehicle-domain applications exchange competing
+     * background traffic across the system boundary alongside the driving
+     * command? Can they tell which conceptual bulk-burst and steady
+     * background traffic flows enter the timed vehicle network? Can they tell
+     * which flows leave toward their non-actuation destination separately
+     * from the actuation output to the vehicle? Can system architects and
+     * systems engineers tell which internal physical roles exchange the
+     * driving command alongside competing background flows? The driving
+     * command enters across the Eclipse S-CORE boundary interface. It goes
+     * onto the zone-controller route across the shared Ethernet backbone or
+     * over the direct CAN FD link. That direct link bypasses the backbone
+     * and zone controllers under concurrent backbone load. Competing
+     * background flows enter across the competing-load boundary interface
+     * and leave across the non-actuation boundary interface via the Ethernet
+     * backbone and non-actuation zone. Can they tell where Ethernet traffic
+     * shaping and priority separation govern backbone and node egress
+     * queuing? Can they tell whether they keep actuation routes isolated
+     * from competing traffic and the non-actuation zone free of actuation
+     * commands? Can system architects and product-line engineers tell which
+     * physical and software elements extend the reused INC-EE-001 four-node
+     * zonal vehicle-network topology? Those extensions provide Ethernet
+     * traffic shaping, priority queuing and node clock synchronization. Can
+     * they tell in which internal role each element is used? Can they also
+     * tell whether reference vehicle-network admission stays open beyond
+     * this increment (gapEETimingReferenceAdmissionOpen)?
      */
   }
   connection boundedCommandCarriageValidationPlanning : ValidationPlanningAssociation
@@ -158,22 +160,23 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from boundedCommandCarriageValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::carryCommandUnderUnshapedCompetingLoad;
 
-  part <'SC-EE-014'> nodeClockOffsetValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-014'> nodeClockOffsetValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-005, a planned stakeholder review. While node clock
-     * synchronization, clock offset and drift run under competing background
-     * traffic on either route (SC-EE-011), can verification engineers and
-     * systems engineers confirm whether the actuation ECU applies each valid
-     * driving command that the central computer gave when node clock offset
-     * and drift remain within their bound? And can system architects and
-     * systems engineers tell which physical and software element roles
-     * across the four compute nodes (the network side of the central
-     * computer, the two zone controllers on the Ethernet backbone and the
-     * actuation ECU on CAN FD) realize the conceptual node
+     * For NEED-EE-005, a planned stakeholder review. This review runs during
+     * node clock synchronization, clock offset and drift under competing
+     * background traffic on either route (SC-EE-011). When node clock offset
+     * and drift remain within their bound, can verification engineers and
+     * systems engineers confirm the actuation ECU's response? Specifically,
+     * can they confirm whether it applies each valid driving command that the
+     * central computer gave? Can system architects and systems engineers tell
+     * which physical and software element roles across the four compute nodes
+     * realize the conceptual roles? Those conceptual roles are node
      * clock-synchronization and clock-offset-handling roles
-     * (gapEETimingClockSyncModelOpen), and whether System 1 synchronization
-     * roles stay distinct from System 2 software testbed clock controls
-     * (asmEETimingSoftwareTestbedBounds)?
+     * (gapEETimingClockSyncModelOpen). Those four compute nodes are the
+     * central computer network side, two zone controllers on the Ethernet
+     * backbone, and the actuation ECU on CAN FD. Can they also tell whether
+     * System 1 synchronization roles stay distinct from System 2 software
+     * testbed clock controls (asmEETimingSoftwareTestbedBounds)?
      */
   }
   connection nodeClockOffsetValidationPlanning : ValidationPlanningAssociation
@@ -182,23 +185,24 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from nodeClockOffsetValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::carryCommandUnderNodeClockOffset;
 
-  part <'SC-EE-015'> faultAndUntimelyCommandValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-015'> faultAndUntimelyCommandValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-006, a planned stakeholder review. While unshaped
-     * competing load on the zone-controller route, node clock offset beyond
-     * tolerance, and a command fault, untimely command or link loss under
-     * competing background traffic run (SC-EE-010, SC-EE-011 and SC-EE-012),
-     * can verification engineers and safety experts confirm whether the
-     * actuation ECU applied any driving command made invalid or older than
-     * its age bound, and whether the stop response followed when no valid
-     * command reached actuation within its bound, and when? And can safety
-     * experts and systems engineers follow the temporal ordering and
-     * sequence from driving-command issue through transit under competing
-     * load to arrival check and actuation response, including the effect of
-     * clock offset and drift on command age validity, end-to-end delay and
-     * variation bounds, and preservation of the command-detection and
-     * stop-response behavior of INC-EE-001, independent of the elements and
-     * protocols that realize synchronization?
+     * For NEED-EE-006, a planned stakeholder review. This review runs across
+     * SC-EE-010, SC-EE-011 and SC-EE-012. Those cover unshaped competing load
+     * on the zone-controller route and node clock offset beyond tolerance.
+     * They also cover a command fault, untimely command or link loss under
+     * competing background traffic. Can verification engineers and safety
+     * experts confirm whether the actuation ECU applied any driving command
+     * made invalid or older than its age bound? When no valid command reached
+     * actuation within its bound, can they confirm whether the stop response
+     * followed, and when? Can safety experts and systems engineers follow the
+     * temporal ordering and sequence from driving-command issue through
+     * transit under competing load? That sequence continues to arrival check
+     * and actuation response, independent of the elements and protocols that
+     * realize synchronization. It includes the effect of clock offset and
+     * drift on command age validity, end-to-end delay and variation bounds.
+     * It also includes preservation of the command-detection and
+     * stop-response behavior of INC-EE-001.
      */
   }
   connection faultAndUntimelyCommandValidationPlanning : ValidationPlanningAssociation
@@ -213,18 +217,20 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     from faultAndUntimelyCommandValidationPlan
     to DE4SDV_EENetworkTimingOperationalContext::respondToFaultOrUntimelyCommandUnderLoad;
 
-  part <'SC-EE-016'> timedRunIdentityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-EE-016'> timedRunIdentityValidationPlan : ValidationPlanningScenario {
     doc /*
-     * For NEED-EE-007, a planned stakeholder review. While shaped competing
-     * load on the zone-controller route, concurrent backbone load on the
-     * direct link, unshaped competing load, node clock offset or drift, and
-     * command faults or link loss under load run (SC-EE-008 to SC-EE-012),
-     * can verification engineers and product-line engineers tell from each
-     * run which route carried the driving command and which topology,
+     * For NEED-EE-007, a planned stakeholder review. This review runs across
+     * SC-EE-008 to SC-EE-012. Those cover shaped competing load on the
+     * zone-controller route, concurrent backbone load on the direct link and
+     * unshaped competing load. They also cover node clock offset or drift,
+     * and command faults or link loss under load. From each run, can
+     * verification engineers and product-line engineers tell which route
+     * carried the driving command? Can they tell which topology,
      * traffic-shaping configuration, clock configuration and revision of the
-     * timed vehicle network ran, and whether each paired unshaped and shaped
-     * verdict is bound to them (alongside the System 2 load profile, testbed
-     * orchestration and host kernel)?
+     * timed vehicle network ran? Can they also tell whether each paired
+     * unshaped and shaped verdict is bound to them? That binding sits
+     * alongside the System 2 load profile, testbed orchestration and host
+     * kernel.
      */
   }
   connection timedRunIdentityValidationPlanning : ValidationPlanningAssociation
@@ -644,9 +650,9 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
   concern eeNetworkTimingNeedsConcern : StakeholderNeedsConcern {
     doc /*
      * Systems engineers and product-line engineers need the stakeholder
-     * needs of the timed zonal vehicle network with their statements and
-     * sources, and the planned stakeholder review of each, to judge whether
-     * the needs cover the concerns of phase 1.
+     * needs of the timed zonal vehicle network, with their statements,
+     * sources and planned stakeholder reviews. They use this information to
+     * judge whether the needs cover the concerns of phase 1.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -694,7 +700,7 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     expose nodeClockOffsetValidationPlan;
     expose faultAndUntimelyCommandValidationPlan;
     expose timedRunIdentityValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {

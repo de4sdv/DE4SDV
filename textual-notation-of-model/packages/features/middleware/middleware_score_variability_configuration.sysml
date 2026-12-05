@@ -46,8 +46,9 @@ package DE4SDV_MiddlewareSCOREVariabilityConfiguration {
      * One instance and one owner per layer. The platform stack composes the
      * selected Eclipse S-CORE middleware, the derived Autoware-to-S-CORE
      * adapter, the guest middleware and the guest operating system. The
-     * integration layer only refers to its S-CORE services, to its adapter,
-     * to the SDV Core of the guest and to the SDV Gateway on IVI (phase 8).
+     * integration layer only refers to its S-CORE services, its adapter, and
+     * the SDV Core of the guest (phase 8). It also only refers to the SDV
+     * Gateway on IVI.
      * Two bindings make the S-CORE services and the adapter of the layer the
      * same things as the selected middleware and the derived adapter. Two
      * more make the SDV Core the same thing as the guest middleware, and its
@@ -56,11 +57,11 @@ package DE4SDV_MiddlewareSCOREVariabilityConfiguration {
      * platform stack is the only owner of each. The platform stack models
      * the guest middleware as one layer, with no feature for the gateway of
      * the IVI VM. So this product leaves the layer's reference to the SDV
-     * Gateway on IVI unbound, and phase 8 binds it to the gateway of the IVI
-     * VM. The other
+     * Gateway on IVI unbound. Phase 8 binds that reference to the gateway of
+     * the IVI VM. The other
      * parts of the layer are no platform layers. The guest side is the guest
-     * operating system and the guest middleware of the platform stack: in
-     * phase 8, a guest partition of two VMs (ADR 0025). So the product has
+     * operating system and the guest middleware of the platform stack. In
+     * phase 8, it is a guest partition of two VMs (ADR 0025). So the product has
      * no second Android or AAOS SDV instance. For the same reason it does
      * not compose SCORETwoDomainPhysicalSystem.
      *
@@ -100,11 +101,12 @@ package DE4SDV_MiddlewareSCOREVariabilityConfiguration {
      * scoreIntegrated. A receipt re-cut keeps this identity and rebinds
      * receiptSha256 here. The pull request that rebinds
      * it states whether the configuration's own receipt record changed.
-     * By the decision of 2026-11-17, the record has not changed when its
-     * only difference is added states omitted for features that it does
-     * not select, and every other entry is the same: validity, reasons,
-     * derived variants with their variant ids, admission, the selected
-     * features, projection name, source, description and element id.
+     * By the decision of 2026-11-17, the record has not changed when two
+     * conditions hold. First, its only difference is added states omitted for
+     * features that it does not select. Second, every other entry stays the
+     * same. Those entries are validity, reasons, derived variants with their
+     * variant ids, admission, the selected features, projection name, source,
+     * description and element id.
      * Evidence that binds MW-CONFIG-002 also records the receipt SHA-256 it
      * ran against.
      *
@@ -114,13 +116,13 @@ package DE4SDV_MiddlewareSCOREVariabilityConfiguration {
      * (hmiGuest). The IVI frame relay of phase 8 runs in the IVI VM. For the
      * bench, both images come from one android17-release revision. The
      * SOME/IP mapping and the stack configuration go into the SDV Core image
-     * when it is built, and the relay is provisioned on the IVI image. An IVI
+     * when it is built. The relay is provisioned on the IVI image. An IVI
      * image built with the relay stays open (GAP-MW-038).
      *
      * Configuration evidence only. This usage proves no provider, transport,
      * gateway, adapter or HMI behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute receiptSha256 : ScalarValues::String = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   }
 
   dependency configuredIntegrationLayerTrace

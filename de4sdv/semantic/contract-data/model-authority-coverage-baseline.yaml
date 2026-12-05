@@ -6,9 +6,11 @@ note: Reviewed ratchet for the model-authority coverage gate. Not revision-bound
   routing or disposition change. Layer byte digests are diagnostic provenance only. Any residual identity
   or declaration and any kernel-accounting error block regardless of this baseline (O4 Wave C2); refused
   and retired list the identities answered only with their disposition.
-routing_digest: sha256:a110a350358b896ae370d5f1b1b1cd0cdffdb734833dc0a086707539bf384c88
+routing_digest: sha256:818c766079ef2d9de39e8be1a5d9a9c1efd5864325471fcc21b48374eaba6431
 refused:
+- FeatureIncrement
 - IncrementTraceabilityShell
+- NeedsRequirementsIncrement
 - addressesConcern
 - derivesNeedFromConcern
 - hasStakeholder

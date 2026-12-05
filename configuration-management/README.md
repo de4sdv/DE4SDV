@@ -47,9 +47,9 @@ A release candidate must include:
    not-yet-validated material.
 
 The release maintainer verifies the candidate SHA, creates the annotated tag,
-publishes the release notes, and checks that public services or downloadable
-artifacts report the same source revision. A tag is never moved after
-publication; corrections use a new version.
+and publishes the release notes. The maintainer also checks that public services
+or downloadable artifacts report the same source revision. A tag is never moved
+after publication; corrections use a new version.
 
 ## Change-control expectation
 

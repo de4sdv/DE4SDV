@@ -130,13 +130,13 @@ def test_each_need_has_a_planned_review_on_a_phase_2_scenario():
     context = strip_comments(CONTEXT.read_text(encoding="utf-8"))
     associations = re.findall(r"\bconnection\s+\w+\s*:\s*ValidationPlanningAssociation\s+connect\s+(\w+)\s+to\s+(\w+)\s*;",
                               code)
-    plans = dict(re.findall(r"\bpart\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", code))
+    plans = dict(re.findall(r"\boccurrence\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", code))
     assert sorted(plans) == sorted(short for short, _use_case in VALIDATION.values())
     dependencies = re.findall(r"\bdependency\s+\w+\s+from\s+(\w+)\s+to\s+([\w:]+)\s*;", code)
     for need, (plan_short, use_case) in VALIDATION.items():
         plan = plans[plan_short]
         assert associations.count((need, plan)) == 1, (need, plan)
-        doc = _flat(braced_body(raw, f"part <'{plan_short}'> {plan} : ValidationPlanningScenario"))
+        doc = _flat(braced_body(raw, f"occurrence <'{plan_short}'> {plan} : ValidationPlanningScenario"))
         assert f"For {NEEDS[need][0]}, a planned stakeholder review" in doc, plan
         assert (plan, f"{CONTEXT_PACKAGE}::{use_case}") in dependencies, (plan, use_case)
         assert re.search(rf"\buse\s+case\s+{use_case}\b", context), use_case
@@ -152,7 +152,7 @@ def test_the_need_statements_state_what_the_holders_expect_not_how_it_is_reviewe
         statement = _statement(_need(name)).lower()
         for wording in REVIEW_WORDING:
             assert wording not in statement, (name, wording)
-    plan = _flat(braced_body(_raw(), "part <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario"))
+    plan = _flat(braced_body(_raw(), "occurrence <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario"))
     assert "no autopilot, replay or overlay" in plan
 
 
@@ -160,10 +160,11 @@ def test_the_route_review_names_the_checkpoint_limits_that_bear_on_its_answer():
     # The owner's decision of 2026-11-10: SC-DRIVING-005 points to the known limits of the pinned checkpoint that bear
     # on its answer, the route (GAP-DRIVING-011) and the lane (GAP-DRIVING-012). It still asks its question and does
     # not state the answer.
-    plan = _flat(braced_body(_raw(), "part <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario"))
+    plan = _flat(braced_body(_raw(), "occurrence <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario"))
     assert "does the vehicle follow the route the driver chose" in plan
-    assert ("Known limits that bear on the answer: the pinned checkpoint takes no turn from the route "
-            "(GAP-DRIVING-011) and does not keep the vehicle in its lane (GAP-DRIVING-012).") in plan
+    assert ("Two known limits bear on the answer: "
+            "- the pinned checkpoint takes no turn from the route (GAP-DRIVING-011); "
+            "- it does not keep the vehicle in its lane (GAP-DRIVING-012).") in plan
     for verdict in ("will find", "does not follow the route", "is not met", "fails"):
         assert verdict not in plan, verdict
 
@@ -192,7 +193,7 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
         assert re.search(rf"\bviewpoint\s+\w+\s*:\s*StakeholderRequirementDefinitionViewpoint\s*\{{\s*frame\s+{concerns[0]}\s*;",
                          body), view
         exposed[view] = re.findall(r"\bexpose\s+([^;]+);", body)
-    plan_names = [name for _short, name in re.findall(r"\bpart\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:", code)]
+    plan_names = [name for _short, name in re.findall(r"\boccurrence\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:", code)]
     assert sorted(exposed.values()) == sorted([list(NEEDS), plan_names])
     needs_view = next(view for view, names in exposed.items() if names == list(NEEDS))
     plans_view = next(view for view, names in exposed.items() if names == plan_names)
@@ -220,7 +221,7 @@ def test_the_route_from_navigation_enters_the_route_need_and_the_degraded_respon
     assert "the route from the navigation context role" in _attribute(_need("needDrivenAlongTheRoute"), "source")
     degraded = _statement(_need("needDefinedResponseToDegradedInputOrPlan"))
     assert "the camera images, the motion of the vehicle or the route become invalid, lost or stale" in degraded
-    plan = _flat(braced_body(_raw(), "part <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario"))
+    plan = _flat(braced_body(_raw(), "occurrence <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario"))
     assert "camera images, motion or route" in plan
 
 

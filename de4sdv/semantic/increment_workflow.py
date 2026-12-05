@@ -88,9 +88,25 @@ from .increment_scope import (
     scope_closure,
 )
 from .method_checks import ALLOCATION_CHECKS, CHECK_MAXIMUM, COMPUTE_NODE_CHECKS, default_claim, method_checks
-from .relation_checks import (ALLOCATION_ADMISSION_PREFIX, COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT,
-                              MethodSideInput, allocation_ends, allocation_pairs, native_allocation_rows,
-                              software_to_node_assignments)
+from .relation_checks import (
+    ALLOCATION_ADMISSION_PREFIX,
+    COMPUTE_NODE,
+    LOGICAL_ARCHITECTURE_ANCHOR,
+    PHYSICAL_REALIZATION_ANCHOR,
+    SOFTWARE_TO_NODE_ASSIGNMENT,
+    MethodSideInput,
+    allocation_ends,
+    allocation_pairs,
+    architecture_allocations_in_scope,
+    compute_node_lineage,
+    endpoint_in_class,
+    inside_execution_environment,
+    kernel_lineage,
+    native_allocation_rows,
+    performed_system_functions,
+    software_to_node_assignments,
+    structural_layer_parts,
+)
 from .revision_index import MultiplicityError
 
 #: The governed ``MethodPhase`` literals of the method kernel, by phase number.
@@ -122,6 +138,19 @@ PARAMETER_SELECTOR = "workflow-step-parameter"
 OWN_PACKAGE_SELECTOR = "workflow-framing-parameter"
 #: Subject selector of an untyped parameter: ``kind:<usage metaclass>``.
 KIND_PREFIX = "kind:"
+#: Structural selectors for untyped architecture/compute-node step parameters (derived from phase,
+#: direction, usage metaclass and check id, never from parameter names).
+STRUCTURAL_PREFIX = "structural:"
+STRUCTURAL_FUNCTION = "structural:Function"
+STRUCTURAL_LOGICAL = "structural:LogicalElement"
+STRUCTURAL_PHYSICAL = "structural:PhysicalElement"
+STRUCTURAL_COMPUTE_NODE = "structural:ComputeNode"
+STRUCTURAL_ARCHITECTURE_ALLOCATION = "structural:ArchitectureAllocation"
+STRUCTURAL_ARCHITECTURE_ROLES: Mapping[str, str] = MappingProxyType({
+    STRUCTURAL_FUNCTION: "Function",
+    STRUCTURAL_LOGICAL: "LogicalElement",
+    STRUCTURAL_PHYSICAL: "PhysicalElement",
+})
 APPLICABILITY_ALWAYS = "unconditional"
 APPLICABILITY_DECLARED = "increment declares the step phase"
 #: Where the subjects of a later step's parameter come from.
@@ -134,6 +163,10 @@ COMPUTE_NODE_SCOPE_LABEL = ("packages named in the charter's expectedArtifacts, 
                             "their SoftwareToNodeAssignment allocations name")
 #: ... and of the node-assignment parameter in phase 8.
 NODE_ASSIGNMENT_SCOPE_LABEL = "packages named in the charter's expectedArtifacts, at any depth"
+#: ... and of the architecture-allocation parameter in phases 6 to 8.
+ARCHITECTURE_ALLOCATION_SCOPE_LABEL = (
+    "packages named in the charter's expectedArtifacts, at any depth, excluding kernel-typed allocations"
+)
 DEFAULT_MINIMUM = 1
 _DIRECTIONS = {"in", "out", "inout"}
 _SUCCESSION_TYPES = ("SuccessionAsUsage", "Succession")
@@ -227,10 +260,46 @@ def excluded_lineage(view: Any, selector: str) -> frozenset[str]:
     return frozenset(excluded)
 
 
+def _structural_selector(phase: str, direction: str, kind: str, check_id: str) -> str | None:
+    """Resolve a structural subject selector for an untyped architecture or compute-node parameter
+    using only native SysML v2 phase literal, parameter direction, usage metaclass, and check id."""
+    if kind == "ActionUsage" and phase in ("phase6_functionalArchitecture", "phase7_logicalArchitecture"):
+        return STRUCTURAL_FUNCTION
+    if kind == "AllocationUsage" and phase in (
+        "phase6_functionalArchitecture",
+        "phase7_logicalArchitecture",
+        "phase8_physicalRealization",
+    ) and check_id == "architectureAllocationValid":
+        return STRUCTURAL_ARCHITECTURE_ALLOCATION
+    if kind == "PartUsage":
+        if (phase == "phase7_logicalArchitecture" and direction == "out") or (
+            phase == "phase8_physicalRealization" and direction == "in"
+        ):
+            return STRUCTURAL_LOGICAL
+        if phase == "phase8_physicalRealization" and direction == "out":
+            return STRUCTURAL_COMPUTE_NODE if check_id in COMPUTE_NODE_CHECKS else STRUCTURAL_PHYSICAL
+    return None
+
+
+def _is_library_selector(view: ModelView, selector: str, pin: str) -> bool:
+    """Whether ``selector`` is the bound library definition of ``pin``."""
+    try:
+        return view.library_element(pin) == selector
+    except IdentityNotFoundError:
+        return False
+
+
+def _allocation_rows_for_role(view: ModelView, role: str) -> list[tuple[str, Mapping[str, Any]]]:
+    """Native-allocation end pairs whose targetClass equals ``role``."""
+    return [(relation, row) for relation, row in native_allocation_rows(view)
+            if str(row.get("targetClass") or "") == role]
+
+
 def allocation_rows_entering(view: ModelView, definition: str) -> list[tuple[str, Mapping[str, Any]]]:
     """The native-allocation end pairs whose target class lineage holds ``definition`` (validated kernel
-    bindings): the end pairs that reach an element typed by it. A target class without a validated
-    binding reaches nothing (an export whose bindings fail validation is refused before evaluation)."""
+    bindings) or whose structural selector matches ``definition``."""
+    if definition in STRUCTURAL_ARCHITECTURE_ROLES:
+        return _allocation_rows_for_role(view, STRUCTURAL_ARCHITECTURE_ROLES[definition])
     entering = []
     for relation, row in native_allocation_rows(view):
         try:
@@ -242,40 +311,56 @@ def allocation_rows_entering(view: ModelView, definition: str) -> list[tuple[str
     return entering
 
 
-def _architecture_subjects(view: ModelView, increment: IncrementScope, definition: str,
-                           rows: list[tuple[str, Mapping[str, Any]]]) -> list[str]:
-    """The increment's elements typed by ``definition`` (or a specialization): owned at any depth by the
-    charter's packages, plus the targets of the allocations owned there that ground one of ``rows``."""
-    lineage = view.index.specializations(definition)
+def _architecture_subjects_for_role(
+    view: ModelView,
+    increment: IncrementScope,
+    role: str,
+    rows: list[tuple[str, Mapping[str, Any]]] | None = None,
+) -> list[str]:
+    """The increment's elements for a structural architecture role (``Function``, ``LogicalElement``,
+    ``PhysicalElement``): resolves via ``systemOfInterest`` ``perform`` leaf traversal or root-only
+    layer anchors (``#LogicalArchitecture``, ``#PhysicalEERealization``, ``#PhysicalSoftwareRealization``),
+    plus targets of in-scope
+    allocations."""
     closure = scope_closure(view, increment)
     inside = set(closure)
-    found = [element for element in closure if view.index.typed_by(element) & lineage]
-    wanted = [row for _relation, row in rows]
-    relations = sorted({relation for relation, _row in rows})
+    found: list[str] = []
+
+    if role == "LogicalElement":
+        kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+        found = list(structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=closure, leaves_only=True))
+    elif role == "PhysicalElement":
+        kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
+        found = list(structural_layer_parts(view, PHYSICAL_REALIZATION_ANCHOR, scope=closure, leaves_only=False))
+    elif role == "Function":
+        found = list(performed_system_functions(view, increment))
+
+    active_rows = _allocation_rows_for_role(view, role) if rows is None else rows
+    wanted = [row for _relation, row in active_rows]
+    relations = sorted({relation for relation, _row in active_rows})
+    target_classes = {str(row["targetClass"]) for row in wanted}
     for allocation, (ends, problem) in sorted(allocation_ends(view).items()):
         if problem or len(ends) != 2 or allocation not in inside:
             continue
         source, target = ends
-        if target in found or not view.index.typed_by(target) & lineage:
+        if target in found:
             continue
-        grounded = [row for relation in relations for row in allocation_pairs(view, relation, source, target)]
+        if not any(endpoint_in_class(view, target, cls, increment=increment) for cls in target_classes):
+            continue
+        grounded = [row for relation in relations
+                    for row in allocation_pairs(view, relation, source, target, increment=increment)]
         if any(row in wanted for row in grounded):
             found.append(target)
     return list(ordered(view, found))
 
 
 def increment_architecture_elements(view: ModelView, increment: IncrementScope, ontology_class: str) -> list[str]:
-    """The increment's elements of an architecture class (``PhysicalElement``), as a step parameter typed
-    by the class's pinned definition counts them: at any depth in the charter's packages, plus what the
-    increment's allocations name. Raises :class:`MethodSideInput` when the class has no validated kernel
-    binding."""
-    try:
-        definition = view.kernel_element(ontology_class)
-    except IdentityNotFoundError as error:
-        raise MethodSideInput(f"kernel-binding:{ontology_class}",
-                              f"method side: no validated kernel binding for {ontology_class}: {error}")
-    rows = allocation_rows_entering(view, definition)
-    return _architecture_subjects(view, increment, definition, rows) if rows else []
+    """The increment's elements of an architecture class (``Function``, ``LogicalElement``,
+    ``PhysicalElement``): structurally discovered inside the charter's packages, plus what the
+    increment's allocations name. Raises :class:`MethodSideInput` when a required anchor has no
+    validated kernel binding."""
+    rows = _allocation_rows_for_role(view, ontology_class)
+    return _architecture_subjects_for_role(view, increment, ontology_class, rows) if rows else []
 
 
 #: The revision scope of an export evaluated alone, such as a pull-request head (the Method Check).
@@ -326,22 +411,34 @@ def _is_kernel_selector(view: ModelView, selector: str, ontology_class: str) -> 
         return False
 
 
-def _compute_node_subjects(view: ModelView, increment: IncrementScope, definition: str) -> list[str]:
-    """Compute-node declarations of the increment: ``PartUsage``s in ``scope_closure`` typed by
-    ``definition`` (or a specialization), uninstantiated ``PartDefinition``s in ``scope_closure``
-    specializing ``definition`` (excluding the kernel root itself), plus target compute nodes of
-    ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
-    lineage = view.index.specializations(definition)
+def _compute_node_subjects(view: ModelView, increment: IncrementScope) -> list[str]:
+    """System 1 compute-node declarations of the increment: ``PartUsage``s in ``scope_closure``
+    typed by ``ComputeNode`` lineage (excluding hosts owned inside an ``ExecutionEnvironment``
+    definition or usage), uninstantiated ``PartDefinition``s in ``scope_closure`` specializing it
+    (excluding library definitions in ``DE4SDV_ExecutionEnvironments``), plus target compute nodes
+    of ``SoftwareToNodeAssignment`` allocations owned in ``scope_closure`` (one hop)."""
+    lineage = compute_node_lineage(view)
+    excluded_roots: set[str] = set()
+    library_pkg: str | None = None
+    try:
+        root_id = view.library_element(COMPUTE_NODE)
+        excluded_roots.add(root_id)
+        library_pkg = view.top_package(root_id)
+    except IdentityNotFoundError:
+        pass
     closure = scope_closure(view, increment)
     inside = set(closure)
     usages = [element for element in closure
               if str(view.element(element).get("@type")) != "PartDefinition"
-              and view.index.typed_by(element) & lineage]
+              and view.index.typed_by(element) & lineage
+              and not inside_execution_environment(view, element)]
     instantiated_defs = {t for usage in usages for t in view.index.typed_by(usage)}
     uninstantiated_defs = [
         element for element in closure
         if str(view.element(element).get("@type")) == "PartDefinition"
-        and element in lineage and element != definition
+        and element in lineage and element not in excluded_roots
+        and (library_pkg is None or view.top_package(element) != library_pkg)
+        and not inside_execution_environment(view, element)
         and element not in instantiated_defs
     ]
     found = [*usages, *uninstantiated_defs]
@@ -349,7 +446,9 @@ def _compute_node_subjects(view: ModelView, increment: IncrementScope, definitio
         if problem or len(ends) != 2 or allocation not in inside:
             continue
         target = ends[1]
-        if target not in found and view.index.typed_by(target) & lineage:
+        if (target not in found
+                and view.index.typed_by(target) & lineage
+                and not inside_execution_environment(view, target)):
             found.append(target)
     return list(ordered(view, found))
 
@@ -364,43 +463,79 @@ def _node_assignment_subjects(view: ModelView, increment: IncrementScope, defini
 
 
 def _parameter_subjects(spec: me.ObligationSpec, ctx: me.EvaluationContext) -> tuple[list[str], list[str]]:
-    """Subjects of a later step's check: the charter-declared scope; for a parameter typed by a class an
-    allocation end pair reaches, that scope at any depth plus what its allocations name (one hop). A
-    check that reads native allocations, or counts such a parameter, is method side while
-    :func:`allocations_withheld` holds."""
-    subjects, diagnostics = _scoped_subjects(spec, ctx, own_package=False)
-    view, increment = ctx.model, ctx.increment  # type: ignore[attr-defined]  # checked by _scoped_subjects
+    """Subjects of a later step's check: the charter-declared scope; for a structural architecture
+    parameter, root-only anchor or ``systemOfInterest`` ``perform`` discovery plus what its
+    allocations name (one hop). A check that reads native allocations, or counts such a parameter,
+    is method side while :func:`allocations_withheld` holds."""
+    view = getattr(ctx, "model", None)
+    increment = getattr(ctx, "increment", None)
+    if view is None or increment is None:
+        raise me.SubjectResolutionError(
+            me.EVALUATOR_FAILURE, diagnostics=(f"selector {PARAMETER_SELECTOR!r} needs an increment evaluation context",))
+    for key in (IDENTITY_PROBLEM, SCOPE_PROBLEM):
+        if key in increment.problems:
+            kind_problem, detail = increment.problems[key]
+            raise me.SubjectResolutionError(
+                me.SCOPE_RESOLUTION_ERROR if kind_problem == PROBLEM_INVALID else me.INPUT_UNAVAILABLE,
+                diagnostics=(detail,), missing=(detail,) if kind_problem != PROBLEM_INVALID else ())
+    diagnostics: list[str] = []
     if spec.predicate in COMPUTE_NODE_CHECKS:
-        for ontology_class in (COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT):
-            try:
-                view.kernel_element(ontology_class)
-            except IdentityNotFoundError as error:
-                raise me.SubjectResolutionError(
-                    me.INPUT_UNAVAILABLE,
-                    diagnostics=(f"method side: no validated kernel binding for {ontology_class}: {error}",),
-                    missing=(f"kernel-binding:{ontology_class}",),
-                )
-    kind = spec.subject_selector.startswith(KIND_PREFIX)
-    if not kind and _is_kernel_selector(view, spec.subject_selector, COMPUTE_NODE):
         try:
-            return _compute_node_subjects(view, increment, spec.subject_selector), diagnostics
+            view.library_element(COMPUTE_NODE)
+        except IdentityNotFoundError as error:
+            raise me.SubjectResolutionError(
+                me.INPUT_UNAVAILABLE,
+                diagnostics=(f"method side: no validated library binding for {COMPUTE_NODE}: {error}",),
+                missing=(f"library-binding:{COMPUTE_NODE}",),
+            )
+        try:
+            view.kernel_element(SOFTWARE_TO_NODE_ASSIGNMENT)
+        except IdentityNotFoundError as error:
+            raise me.SubjectResolutionError(
+                me.INPUT_UNAVAILABLE,
+                diagnostics=(f"method side: no validated kernel binding for {SOFTWARE_TO_NODE_ASSIGNMENT}: {error}",),
+                missing=(f"kernel-binding:{SOFTWARE_TO_NODE_ASSIGNMENT}",),
+            )
+    selector = spec.subject_selector
+    is_compute_node = selector == STRUCTURAL_COMPUTE_NODE or (
+        not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX))
+        and _is_library_selector(view, selector, COMPUTE_NODE)
+    )
+    if is_compute_node:
+        try:
+            return _compute_node_subjects(view, increment), diagnostics
         except MethodSideInput as missing:
             raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(missing.detail,),
                                             missing=(missing.marker,))
-    if not kind and _is_kernel_selector(view, spec.subject_selector, SOFTWARE_TO_NODE_ASSIGNMENT):
-        return _node_assignment_subjects(view, increment, spec.subject_selector), diagnostics
-    rows = [] if kind else allocation_rows_entering(view, spec.subject_selector)
+    if not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX)) and _is_kernel_selector(
+        view, selector, SOFTWARE_TO_NODE_ASSIGNMENT
+    ):
+        return _node_assignment_subjects(view, increment, selector), diagnostics
+    role = STRUCTURAL_ARCHITECTURE_ROLES.get(selector)
+    rows = _allocation_rows_for_role(view, role) if role else (
+        [] if selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX)) else allocation_rows_entering(view, selector)
+    )
     allocated = {name for name, _row in native_allocation_rows(view)}
-    if rows or spec.predicate in allocated | ALLOCATION_CHECKS:
+    if role or rows or spec.predicate in allocated | ALLOCATION_CHECKS:
         withheld = allocations_withheld(ctx, view)
         if withheld:
             raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(withheld,),
                                             missing=tuple(f"{ALLOCATION_ADMISSION_PREFIX}{name}"
                                                           for name in sorted(allocated)))
+    if selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+        return list(architecture_allocations_in_scope(view, increment)), diagnostics
+    if role:
+        try:
+            return _architecture_subjects_for_role(view, increment, role, rows), diagnostics
+        except MethodSideInput as missing:
+            raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(missing.detail,),
+                                            missing=(missing.marker,))
+    subjects, diagnostics = _scoped_subjects(spec, ctx, own_package=False)
     if not rows:
         return subjects, diagnostics
+    inferred_role = str(rows[0][1].get("targetClass") or "")
     try:
-        return _architecture_subjects(view, increment, spec.subject_selector, rows), diagnostics
+        return _architecture_subjects_for_role(view, increment, inferred_role, rows), diagnostics
     except MethodSideInput as missing:
         raise me.SubjectResolutionError(me.INPUT_UNAVAILABLE, diagnostics=(missing.detail,),
                                         missing=(missing.marker,))
@@ -443,16 +578,31 @@ def phase_contents(view: ModelView, increment: IncrementScope) -> tuple[Mapping[
             found = contents.setdefault(spec.phase, [])
             try:
                 framing = spec.selector_kind == OWN_PACKAGE_SELECTOR
-                subjects, _diagnostics = _scoped_subjects(spec, ctx, own_package=framing)
-                direct = framing or spec.subject_selector.startswith(KIND_PREFIX)
-                if not direct and _is_kernel_selector(view, spec.subject_selector, COMPUTE_NODE):
-                    subjects = _compute_node_subjects(view, increment, spec.subject_selector)
-                elif not direct and _is_kernel_selector(view, spec.subject_selector, SOFTWARE_TO_NODE_ASSIGNMENT):
-                    subjects = _node_assignment_subjects(view, increment, spec.subject_selector)
+                selector = spec.subject_selector
+                if not framing and (
+                    selector == STRUCTURAL_COMPUTE_NODE
+                    or (not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX))
+                        and _is_library_selector(view, selector, COMPUTE_NODE))
+                ):
+                    subjects = _compute_node_subjects(view, increment)
+                elif not framing and selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+                    subjects = list(architecture_allocations_in_scope(view, increment))
+                elif not framing and selector in STRUCTURAL_ARCHITECTURE_ROLES:
+                    subjects = _architecture_subjects_for_role(
+                        view, increment, STRUCTURAL_ARCHITECTURE_ROLES[selector]
+                    )
+                elif not framing and not selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX)) and _is_kernel_selector(
+                    view, selector, SOFTWARE_TO_NODE_ASSIGNMENT
+                ):
+                    subjects = _node_assignment_subjects(view, increment, selector)
                 else:
-                    rows = [] if direct else allocation_rows_entering(view, spec.subject_selector)
+                    subjects, _diagnostics = _scoped_subjects(spec, ctx, own_package=framing)
+                    direct = framing or selector.startswith((KIND_PREFIX, STRUCTURAL_PREFIX))
+                    rows = [] if direct else allocation_rows_entering(view, selector)
                     if rows:
-                        subjects = _architecture_subjects(view, increment, spec.subject_selector, rows)
+                        subjects = _architecture_subjects_for_role(
+                            view, increment, str(rows[0][1].get("targetClass") or ""), rows
+                        )
             except (me.SubjectResolutionError, MethodSideInput) as error:
                 unreadable.append(f"{spec.obligation_id}: {getattr(error, 'detail', None) or error}")
                 continue
@@ -499,10 +649,10 @@ def workflow_of(view: ModelView, charter: str) -> tuple[str | None, str]:
 
 
 def _all_charters(view: ModelView) -> list[str]:
-    """Every charter declaration of the revision: an IncrementTraceObligations-lineage part usage
+    """Every charter declaration of the revision: an IncrementTraceObligations-lineage item usage
     declared in a package (never, for example, a step's ``charter`` parameter)."""
     found: list[str] = []
-    for candidate in view.index.elements_of_type("PartUsage"):
+    for candidate in view.index.elements_of_type("ItemUsage"):
         if str(view.element(view.index.owner_of(candidate)).get("@type")) not in ("Package", "LibraryPackage"):
             continue
         try:
@@ -709,8 +859,10 @@ def _check(view: ModelView, metadata: str, step_name: str, phase: str, parameter
     if len(types) > 1:
         raise _Invalid(f"parameter {parameters[parameter]} is typed by {len(types)} definitions; at most one is allowed")
     kind = str(index.element(parameter).get("@type") or "")
-    selector = types[0] if types else KIND_PREFIX + kind
+    direction = str(index.element(parameter).get("direction") or "")
     check_id = _text(view, metadata, CHECK_ATTRIBUTE)
+    structural = None if types else _structural_selector(phase, direction, kind, check_id)
+    selector = types[0] if types else (structural or KIND_PREFIX + kind)
     minimum = _natural(view, metadata, "minimum", DEFAULT_MINIMUM)
     advisory = _boolean(view, metadata, "advisory", False)
     lower, upper = _bounds(view, parameter)
@@ -738,20 +890,25 @@ def _check(view: ModelView, metadata: str, step_name: str, phase: str, parameter
         maximum_population=upper,
     )
     keyword = USAGE_KEYWORDS.get(kind, "")
-    architecture = bool(types) and optional and bool(allocation_rows_entering(view, types[0]))
+    architecture = optional and (
+        selector in STRUCTURAL_ARCHITECTURE_ROLES
+        or (bool(types) and bool(allocation_rows_entering(view, types[0])))
+    )
     if not optional:
         scope = "increment package"
     elif architecture:
         scope = ARCHITECTURE_SCOPE_LABEL
-    elif types and _is_kernel_selector(view, types[0], COMPUTE_NODE):
+    elif selector == STRUCTURAL_COMPUTE_NODE or (types and _is_library_selector(view, types[0], COMPUTE_NODE)):
         scope = COMPUTE_NODE_SCOPE_LABEL
+    elif selector == STRUCTURAL_ARCHITECTURE_ALLOCATION:
+        scope = ARCHITECTURE_ALLOCATION_SCOPE_LABEL
     elif types and _is_kernel_selector(view, types[0], SOFTWARE_TO_NODE_ASSIGNMENT):
         scope = NODE_ASSIGNMENT_SCOPE_LABEL
     else:
         scope = SCOPE_LABEL
     label = {"step": step_name, "parameter": parameters[parameter],
              "scope": scope,
-             "direction": str(index.element(parameter).get("direction") or ""),
+             "direction": direction,
              "subject_type": view.label(types[0]) if types else kind, "check": check_id,
              "check_definition": view.label(sorted(index.typed_by(metadata))[0]),
              "parameter_element_id": parameter, "subject_keyword": keyword,

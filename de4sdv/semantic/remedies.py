@@ -60,21 +60,26 @@ from .model_edges import DEFINITION_END_FAMILIES, END_FAMILIES
 from de4sdv.sysml_api.qualified_names import escape_name
 
 from .relation_checks import (
-    COMPUTE_NODE,
-    EE_REALIZATION_SUFFIX,
+    LOGICAL_ARCHITECTURE_ANCHOR,
     NEXT_ACTION_PLACEHOLDER,
     OWNER_PLACEHOLDER,
+    PHYSICAL_EE_REALIZATION_ANCHOR,
+    PHYSICAL_REALIZATION_ANCHOR,
+    PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     REASON_PLACEHOLDER,
     SEMANTIC_SOURCE_PLACEHOLDER,
     SIGNAL_CARRIERS,
     SIGNAL_MAPPING,
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
-    SOFTWARE_REALIZATION_SUFFIX,
+    COMPUTE_NODE,
     SOFTWARE_TO_NODE_ASSIGNMENT,
     SAF_CATALOGUE,
     MethodSideInput,
+    allocation_ends,
+    endpoint_in_class,
     mapping_records,
+    performed_system_actions,
     saf_domain_pin,
     signal_mappings,
     stated_texts,
@@ -917,6 +922,7 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "verifiesIncrementRequirement": _verifies(REQUIREMENT_CLASS, "requirement of the increment"),
     "evidenceRecordOrStatus": _evidence_record_or_status,
     "receivesAllocation": lambda request: _receives_allocation(request),
+    "physicalPartNonOrphan": lambda request: _physical_part_non_orphan(request),
     "carriedByArchitecture": lambda request: _carried_by_architecture(request),
     "populationMember": lambda request: _population_member(request),
     "signalMappingRecorded": lambda request: _signal_mapping_recorded(request),
@@ -924,6 +930,7 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "computeNodeDeclaredInEERealization": lambda request: _compute_node_declared_in_ee_realization(request),
     "computeNodeDeclaredOnce": lambda request: _compute_node_declared_once(request),
     "softwareToNodeAssignmentValid": lambda request: _software_to_node_assignment_valid(request),
+    "architectureAllocationValid": lambda request: _architecture_allocation_valid(request),
     "computeNodeSoftwareAssignment": lambda request: _compute_node_software_assignment(request),
     "framedByViewpoint": _framed_by_increment_view,
     "contextSystemOfInterest": lambda request: _context_system_of_interest(request),
@@ -1034,6 +1041,19 @@ def _need_class(config: Mapping[str, Any]) -> str:
     return str(config.get("target_lineage_of") or "")
 
 
+def _structural_endpoint_note(class_name: str, placeholder: str) -> str | None:
+    if class_name == "Function":
+        return (f"{placeholder} is a plain composite action performed by the system of interest "
+                "(no marker supertype needed).")
+    if class_name == "LogicalElement":
+        return (f"{placeholder} is a plain composite part inside a #{LOGICAL_ARCHITECTURE_ANCHOR} root "
+                "(no marker supertype needed).")
+    if class_name == "PhysicalElement":
+        return (f"{placeholder} is a plain composite part inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} or "
+                f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root (no marker supertype needed).")
+    return None
+
+
 def _successor(request: _Request, mapping: Any) -> Remedy:
     view = request.view
     profile = getattr(view.contract, "profile", None) or {}
@@ -1072,6 +1092,9 @@ def _successor(request: _Request, mapping: Any) -> Remedy:
         instruction = f"declare {other} and connect {subject} to it"
     elif mechanism == "native-allocation":
         lines.declarations.append(f"allocation <name> allocate {source} to {target};")
+        note = _structural_endpoint_note(other_class, other)
+        if note:
+            lines.notes.append(note)
         lines.notes.append(_ALLOCATION_NOTE.format(other=other))
         instruction = f"allocate {source} to {target}"
     else:
@@ -1086,10 +1109,30 @@ _ALLOCATION_NOTE = ("{other} may also be an existing element, of this increment 
 
 def _end_pair(request: _Request, rows: Sequence[Mapping[str, Any]], *, inverse: bool) -> Mapping[str, Any]:
     """The end pair a remedy writes: the one whose subject-side class the subject (else the parameter's
-    type) grounds in, through the validated kernel bindings; the first when none does."""
+    type or structural role) grounds in; the first when none does."""
     key = "targetClass" if inverse else "sourceClass"
+    if request.subject is not None:
+        for row in rows:
+            cls = str(row.get(key) or "")
+            try:
+                if endpoint_in_class(request.view, request.subject, cls, increment=request.scope):
+                    return row
+            except MethodSideInput:
+                continue
     types = _subject_types(request)
-    return next((row for row in rows if _in_lineage(request.view, types, str(row.get(key) or ""))), rows[0])
+    matched = next((row for row in rows if _in_lineage(request.view, types, str(row.get(key) or ""))), None)
+    if matched is not None:
+        return matched
+    if request.parameter is not None and request.parameter in request.view.index.by_id:
+        param = request.view.element(request.parameter)
+        p_kind = str(param.get("@type") or "")
+        p_dir = str(param.get("direction") or "")
+        if p_kind == "ActionUsage":
+            return next((row for row in rows if str(row.get(key) or "") == "Function"), rows[0])
+        if p_kind == "PartUsage":
+            preferred = "LogicalElement" if (not inverse and p_dir == "in") or (inverse and p_dir == "out") else "PhysicalElement"
+            return next((row for row in rows if str(row.get(key) or "") == preferred), rows[0])
+    return rows[0]
 
 
 def _receives_allocation(request: _Request) -> Remedy:
@@ -1105,14 +1148,18 @@ def _receives_allocation(request: _Request) -> Remedy:
         return _method_side("the served contract has not exactly one relation carried by native allocations")(request)
     row = _end_pair(request, rows, inverse=True)
     lines = _lines(request)
-    other = _placeholder(str(row.get("sourceClass") or ""))
-    subject = _subject_ref(lines, _placeholder(str(row.get("targetClass") or "")))
-    other_kernel = _kernel(view, str(row.get("sourceClass") or ""))
+    source_class = str(row.get("sourceClass") or "")
+    target_class = str(row.get("targetClass") or "")
+    other = _placeholder(source_class)
+    subject = _subject_ref(lines, _placeholder(target_class))
+    other_kernel = _kernel(view, source_class)
     lines.declarations.append(f"allocation <name> allocate {other} to {subject};")
     if other_kernel is not None:
         lines.notes.append(f"{other} is an existing usage of {lines.type(other_kernel, _SPECIALIZING)} or a "
                            "definition specializing it, of this increment or a baseline; an end written as a feature "
                            "chain (a.b) is read as its last feature, and the allocation needs no type.")
+    elif (note := _structural_endpoint_note(source_class, other)):
+        lines.notes.append(note)
     lines.notes.append(f"Leaving {subject} without one is allowed: the check is advisory and only reports it for "
                        f"review; declare no new {other} just to close the note.")
     return lines.remedy(f"allocate {other} to {subject}, {_where(request) or 'in a package of the increment'}")
@@ -1133,12 +1180,15 @@ def _carried_by_architecture(request: _Request) -> Remedy:
     row = _end_pair(request, rows, inverse=False)
     lines = _lines(request)
     subject = _subject_ref(lines, _placeholder(str(row.get("sourceClass") or "")))
-    function = _placeholder(str(row.get("targetClass") or ""))
-    kernel = _kernel(view, str(row.get("targetClass") or ""))
+    target_class = str(row.get("targetClass") or "")
+    function = _placeholder(target_class)
+    kernel = _kernel(view, target_class)
     lines.declarations.append(f"allocation <name> allocate {subject} to {function};")
     if kernel is not None:
         lines.notes.append(f"{function} is a usage of {lines.type(kernel, _SPECIALIZING)} or a definition "
                            "specializing it, of this increment or a baseline.")
+    elif (note := _structural_endpoint_note(target_class, function)):
+        lines.notes.append(note)
     lines.notes.append(f"Instead of the allocation, when a part or action usage or definition is relevant to {subject} "
                        "without being a function that carries it, a dependency from that element to it records the "
                        f"relevance (hasRelevantArchitecture, relevance only): dependency <name> from <element> to "
@@ -1766,35 +1816,42 @@ def _disposition_stated(request: _Request) -> Remedy:
 # ---------------------------------------------------------------------------
 
 
+def _compute_node_pin(view: ModelView) -> str | None:
+    try:
+        return view.library_element(COMPUTE_NODE)
+    except IdentityNotFoundError:
+        return None
+
+
 def _compute_node_declared_in_ee_realization(request: _Request) -> Remedy:
     view = request.view
-    node_kernel = _kernel(view, COMPUTE_NODE)
-    if node_kernel is None:
-        return _method_side(f"{COMPUTE_NODE} has no validated kernel binding at this revision")(request)
+    node_pin = _compute_node_pin(view)
+    if node_pin is None:
+        return _method_side(f"{COMPUTE_NODE} has no validated library binding at this revision")(request)
     lines = _lines(request)
     if request.subject is None:
-        typed = lines.type(node_kernel, _SPECIALIZING)
+        typed = lines.type(node_pin, _SPECIALIZING)
         lines.declarations.append(f"part def <ComputeNodeName> :> {typed};")
         lines.declarations.append("part <computeNodeName> : <ComputeNodeName>;")
         lines.notes.append(
-            f"Declare compute nodes in a {EE_REALIZATION_SUFFIX} package; in a {SOFTWARE_REALIZATION_SUFFIX} "
-            f"package, import the E/E package or node to refer to it and assign software with "
-            f"{SOFTWARE_TO_NODE_ASSIGNMENT}."
+            f"Compose compute nodes inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root; in a "
+            f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} package, import the E/E package or node to refer to it "
+            f"and assign software with {SOFTWARE_TO_NODE_ASSIGNMENT}."
         )
         return lines.remedy(
-            f"declare each compute node in an E/E realization package (whose name ends in {EE_REALIZATION_SUFFIX}), "
-            f"never in a software realization ({SOFTWARE_REALIZATION_SUFFIX})"
+            f"declare each compute node inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root, "
+            f"never inside #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
         )
     target = view.label(request.subject)
     top = view.top_package(request.subject)
     pkg = view.index.name_of(top) if top else "its current package"
     lines.notes.append(
-        f"An ECU or controller that software runs on is declared once in a {EE_REALIZATION_SUFFIX} package; "
-        f"a {SOFTWARE_REALIZATION_SUFFIX} package imports it to refer to it and uses {SOFTWARE_TO_NODE_ASSIGNMENT} "
-        "to assign software to it."
+        f"An ECU or controller that software runs on is declared once inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root; "
+        f"a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} package imports it to refer to it and uses "
+        f"{SOFTWARE_TO_NODE_ASSIGNMENT} to assign software to it."
     )
     return lines.remedy(
-        f"move {target} from {pkg} into an E/E realization package (ending in {EE_REALIZATION_SUFFIX}), "
+        f"move {target} from {pkg} into a #{PHYSICAL_EE_REALIZATION_ANCHOR} root, "
         "or remove it and import the E/E realization's compute node instead"
     )
 
@@ -1803,21 +1860,21 @@ def _compute_node_declared_once(request: _Request) -> Remedy:
     from .method_checks import duplicate_compute_nodes
 
     view = request.view
-    node_kernel = _kernel(view, COMPUTE_NODE)
-    if node_kernel is None:
-        return _method_side(f"{COMPUTE_NODE} has no validated kernel binding at this revision")(request)
+    node_pin = _compute_node_pin(view)
+    if node_pin is None:
+        return _method_side(f"{COMPUTE_NODE} has no validated library binding at this revision")(request)
     lines = _lines(request)
     if request.subject is None:
-        typed = lines.type(node_kernel, _SPECIALIZING)
+        typed = lines.type(node_pin, _SPECIALIZING)
         lines.declarations.append(f"part def <ComputeNodeName> :> {typed};")
         lines.declarations.append("part <computeNodeName> : <ComputeNodeName>;")
         lines.notes.append(
-            f"Each compute node is declared once in a {EE_REALIZATION_SUFFIX} package; software realizations "
-            "import it instead of declaring it again."
+            f"Each compute node is declared once inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root; software "
+            "realizations import it instead of declaring it again."
         )
         return lines.remedy(
-            f"declare each compute node once in a {EE_REALIZATION_SUFFIX} package and import it wherever software "
-            "realizations refer to it"
+            f"declare each compute node once inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root and import it "
+            "wherever software realizations refer to it"
         )
     target = view.label(request.subject)
     if request.scope is not None:
@@ -1829,40 +1886,87 @@ def _compute_node_declared_once(request: _Request) -> Remedy:
             others = ", ".join(view.label(other) for other, _why in duplicates)
             lines.notes.append(f"Colliding declaration(s): {others}.")
     lines.notes.append(
-        f"Keep the single E/E declaration in a {EE_REALIZATION_SUFFIX} package and import it from software "
-        "realizations."
+        f"Keep the single E/E declaration inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root and import it from "
+        "software realizations."
     )
     return lines.remedy(f"keep one declaration of the compute node and remove the duplicate {target}")
+
+
+def _architecture_allocation_valid(request: _Request) -> Remedy:
+    view = request.view
+    lines = _lines(request)
+    valid_pairs_note = (
+        "Valid allocatedTo end pairs: requirement to function (action performed or owned by the "
+        f"system of interest), function to logical element (#{LOGICAL_ARCHITECTURE_ANCHOR}), or "
+        f"logical element to physical element (#{PHYSICAL_EE_REALIZATION_ANCHOR} or "
+        f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR})."
+    )
+    if request.subject is None:
+        lines.declarations.append("allocation <name> allocate <source> to <target>;")
+        lines.notes.append(valid_pairs_note)
+        lines.notes.append("Records allocation structure only; claims no realization, deployment, execution, or runtime behavior.")
+        return lines.remedy("ensure each non-kernel allocation in scope uses one valid allocatedTo end pair")
+    alloc_label = view.label(request.subject)
+    ends, problem = allocation_ends(view).get(request.subject, ((), ""))
+    unperformed_action: str | None = None
+    if not problem and len(ends) == 2 and request.scope is not None:
+        performed = performed_system_actions(view, request.scope)
+        for end in (ends[1], ends[0]):
+            if str(view.element(end).get("@type") or "") == "ActionUsage" and end not in performed:
+                unperformed_action = end
+                break
+    if unperformed_action is not None:
+        action_label = view.label(unperformed_action)
+        perform_line = f"perform {action_label};"
+        lines.declarations.append(perform_line)
+        soi_id = (
+            request.scope.system_of_interest_types[0]
+            if request.scope and request.scope.system_of_interest_types
+            else (request.scope.system_of_interest[0] if request.scope and request.scope.system_of_interest else None)
+        )
+        if soi_id is not None:
+            lines.placed[perform_line] = f"in the existing {view.label(soi_id)}:"
+        lines.notes.append(
+            f"{action_label} is not performed or owned by this increment's systemOfInterest; "
+            f"adding {perform_line} makes it a function of this increment."
+        )
+        lines.notes.append(valid_pairs_note)
+        return lines.remedy(
+            f"repair {alloc_label} so that its ends form one valid allocatedTo end pair, remove it, "
+            f"or have the system of interest perform {action_label}"
+        )
+    lines.notes.append(valid_pairs_note)
+    return lines.remedy(
+        f"repair {alloc_label} so that its ends form one valid allocatedTo end pair, or remove it"
+    )
 
 
 def _software_to_node_assignment_valid(request: _Request) -> Remedy:
     view = request.view
     assign_kernel = _kernel(view, SOFTWARE_TO_NODE_ASSIGNMENT)
-    node_kernel = _kernel(view, COMPUTE_NODE)
-    if assign_kernel is None or node_kernel is None:
+    node_pin = _compute_node_pin(view)
+    if assign_kernel is None or node_pin is None:
         return _method_side(
-            f"{SOFTWARE_TO_NODE_ASSIGNMENT} or {COMPUTE_NODE} has no validated kernel binding at this revision"
+            f"{SOFTWARE_TO_NODE_ASSIGNMENT} or {COMPUTE_NODE} has no validated binding at this revision"
         )(request)
     lines = _lines(request)
     assign_ref = lines.type(assign_kernel, _SPECIALIZING)
     lines.declarations.append(
         f"allocation <name> : {assign_ref} allocate <physicalElement> to <computeNode>;"
     )
-    physical_kernel = _kernel(view, "PhysicalElement")
-    if physical_kernel is not None:
-        lines.notes.append(
-            f"<physicalElement> is a usage of {lines.type(physical_kernel, _SPECIALIZING)} (or a specialization); "
-            f"<computeNode> is a distinct usage of {lines.type(node_kernel, _SPECIALIZING)} declared in a "
-            f"{EE_REALIZATION_SUFFIX} package."
-        )
+    lines.notes.append(
+        f"<physicalElement> is a plain composite part inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root; "
+        f"<computeNode> is a distinct usage of {lines.type(node_pin, _SPECIALIZING)} composed inside a "
+        f"#{PHYSICAL_EE_REALIZATION_ANCHOR} root."
+    )
     lines.notes.append(
         "Records software-to-node placement structure only; claims no deployment, execution or runtime behavior."
     )
     where = _where(request)
     if request.subject is not None:
         return lines.remedy(
-            f"repair {view.label(request.subject)} so its source is a physical/software element and its target "
-            f"is a compute node declared in a {EE_REALIZATION_SUFFIX} package"
+            f"repair {view.label(request.subject)} so its source is a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} "
+            f"part and its target is a ComputeNode inside a #{PHYSICAL_EE_REALIZATION_ANCHOR} root"
         )
     return lines.remedy(
         f"assign software to an E/E compute node{' ' + where if where else ''} using {SOFTWARE_TO_NODE_ASSIGNMENT}"
@@ -1880,11 +1984,9 @@ def _compute_node_software_assignment(request: _Request) -> Remedy:
     lines.declarations.append(
         f"allocation <name> : {assign_ref} allocate <physicalElement> to {target};"
     )
-    physical_kernel = _kernel(view, "PhysicalElement")
-    if physical_kernel is not None:
-        lines.notes.append(
-            f"<physicalElement> is a usage of {lines.type(physical_kernel, _SPECIALIZING)} (or a specialization)."
-        )
+    lines.notes.append(
+        f"<physicalElement> is a plain composite part inside a #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root."
+    )
     lines.notes.append(
         "An import only lets a software realization refer to the compute node ('can refer to'); only a "
         f"{SOFTWARE_TO_NODE_ASSIGNMENT} assigns software to it ('is assigned to'). Leaving a compute node without "
@@ -1898,4 +2000,21 @@ def _compute_node_software_assignment(request: _Request) -> Remedy:
     return lines.remedy(
         f"assign software to a compute node with a {SOFTWARE_TO_NODE_ASSIGNMENT} allocation, "
         f"{_where(request) or 'in a package of the increment'}"
+    )
+
+
+def _physical_part_non_orphan(request: _Request) -> Remedy:
+    view = request.view
+    lines = _lines(request)
+    target = view.label(request.subject) if request.subject is not None else "<physicalPart>"
+    lines.declarations.append(f"allocation <name> allocate <logicalElement> to {target};")
+    lines.notes.append(
+        "A System 1 physical part earns its place through an incoming logical allocation, "
+        "execution-infrastructure typing (ComputeNode, OperatingSystem, "
+        "ExecutionRuntime), SoftwareToNodeAssignment, a structural connection or flow, "
+        "or a requirement dependency. Move System 2 testbed hosts outside the physical realization root."
+    )
+    return lines.remedy(
+        f"justify {target} with an incoming logical allocation, execution-infrastructure type, "
+        "structural connection, or requirement dependency"
     )

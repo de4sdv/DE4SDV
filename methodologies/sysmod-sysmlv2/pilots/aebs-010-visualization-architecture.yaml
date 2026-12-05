@@ -2,7 +2,7 @@ schema: de4sdv.aebs-010-visualization-architecture.v0
 id: INC-AEBS-010
 name: AEBS visualization on AAOS SDV — functional/logical architecture and selected physical realization
 status: draft
-type: FeatureIncrement
+type: EngineeringIncrement
 parent_increment: INC-AEBS-010
 owner: DE4SDV maintainers
 

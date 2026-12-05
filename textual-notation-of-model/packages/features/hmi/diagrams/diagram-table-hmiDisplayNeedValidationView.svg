@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="2834" viewBox="0 0 640 2834" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="3414" viewBox="0 0 640 3414" role="img" aria-labelledby="title description">
   <title id="title">table-hmiDisplayNeedValidationView</title>
   <desc id="description">table-hmiDisplayNeedValidationView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -14,177 +14,206 @@
   <text x="292" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">Review</tspan>
   </text>
-  <rect x="0" y="94" width="280" height="680" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="94" width="280" height="840" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiSceneValidationPlan</tspan>
   </text>
-  <rect x="280" y="94" width="360" height="680" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="280" y="94" width="360" height="840" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="292" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-001, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the warning scenarios and</tspan>
-    <tspan x="292" dy="20">the no-reaction scenarios of the driver-</tspan>
+    <tspan x="292" dy="20">review. The warning scenarios and the no-</tspan>
+    <tspan x="292" dy="20">reaction scenarios of the driver-</tspan>
     <tspan x="292" dy="20">assistance increment run on the display</tspan>
-    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002), can</tspan>
-    <tspan x="292" dy="20">verification engineers and systems</tspan>
-    <tspan x="292" dy="20">engineers confirm whether the lane, the</tspan>
-    <tspan x="292" dy="20">path, the objects with their level and the</tspan>
-    <tspan x="292" dy="20">closest object in the path with its</tspan>
-    <tspan x="292" dy="20">distance and its speed that the display</tspan>
-    <tspan x="292" dy="20">shows are those that the driver-assistance</tspan>
-    <tspan x="292" dy="20">system gave, whether the display marked</tspan>
-    <tspan x="292" dy="20">the closest object in the path apart from</tspan>
-    <tspan x="292" dy="20">the other objects, and whether the display</tspan>
-    <tspan x="292" dy="20">showed any object that the system did not</tspan>
-    <tspan x="292" dy="20">give, from the simulator's record of the</tspan>
-    <tspan x="292" dy="20">scene or from an estimate of the display's</tspan>
-    <tspan x="292" dy="20">own? Can systems engineers and safety</tspan>
-    <tspan x="292" dy="20">experts tell which items cross into the</tspan>
-    <tspan x="292" dy="20">HMI display from outside its boundary, the</tspan>
-    <tspan x="292" dy="20">lane of the driver-assistance system, the</tspan>
-    <tspan x="292" dy="20">path it fits to that lane, the objects it</tspan>
-    <tspan x="292" dy="20">detects with their level relative to its</tspan>
-    <tspan x="292" dy="20">path, the closest object in its path with</tspan>
-    <tspan x="292" dy="20">the distance and the speed that its fusion</tspan>
-    <tspan x="292" dy="20">gives, the vehicle speed that the system</tspan>
-    <tspan x="292" dy="20">is given and its warning request, and</tspan>
-    <tspan x="292" dy="20">whether each reaches the display as its</tspan>
-    <tspan x="292" dy="20">source gives it? And can product-line</tspan>
-    <tspan x="292" dy="20">engineers tell which content of the HMI</tspan>
-    <tspan x="292" dy="20">display is common to the member products</tspan>
-    <tspan x="292" dy="20">and which derives from a member's driving</tspan>
-    <tspan x="292" dy="20">application?</tspan>
+    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002). While they</tspan>
+    <tspan x="292" dy="20">run, can verification engineers and</tspan>
+    <tspan x="292" dy="20">systems engineers confirm whether the</tspan>
+    <tspan x="292" dy="20">display shows the lane and path that the</tspan>
+    <tspan x="292" dy="20">driver-assistance system gave? While they</tspan>
+    <tspan x="292" dy="20">run, can they confirm whether the</tspan>
+    <tspan x="292" dy="20">displayed objects with their level are</tspan>
+    <tspan x="292" dy="20">those the driver-assistance system gave?</tspan>
+    <tspan x="292" dy="20">Can they confirm whether the closest</tspan>
+    <tspan x="292" dy="20">object in the path, with its distance and</tspan>
+    <tspan x="292" dy="20">speed, matches what the driver-assistance</tspan>
+    <tspan x="292" dy="20">system gave? Can they confirm whether the</tspan>
+    <tspan x="292" dy="20">display marked the closest object in the</tspan>
+    <tspan x="292" dy="20">path apart from the other objects? Can</tspan>
+    <tspan x="292" dy="20">they confirm whether the display showed</tspan>
+    <tspan x="292" dy="20">any object that the system did not give?</tspan>
+    <tspan x="292" dy="20">In particular, did it show any object from</tspan>
+    <tspan x="292" dy="20">the simulator's record of the scene or</tspan>
+    <tspan x="292" dy="20">from an estimate of the display's own? Can</tspan>
+    <tspan x="292" dy="20">systems engineers and safety experts tell</tspan>
+    <tspan x="292" dy="20">which items cross into the HMI display</tspan>
+    <tspan x="292" dy="20">from outside its boundary? Those items are</tspan>
+    <tspan x="292" dy="20">the lane of the driver-assistance system</tspan>
+    <tspan x="292" dy="20">and the path it fits to that lane. They</tspan>
+    <tspan x="292" dy="20">are also the objects it detects with their</tspan>
+    <tspan x="292" dy="20">level relative to its path. They are also</tspan>
+    <tspan x="292" dy="20">the closest object in its path with the</tspan>
+    <tspan x="292" dy="20">distance and the speed that its fusion</tspan>
+    <tspan x="292" dy="20">gives. Finally, they are the vehicle speed</tspan>
+    <tspan x="292" dy="20">that the system is given and its warning</tspan>
+    <tspan x="292" dy="20">request. Can systems engineers and safety</tspan>
+    <tspan x="292" dy="20">experts tell whether each item reaches the</tspan>
+    <tspan x="292" dy="20">display as its source gives it? Can</tspan>
+    <tspan x="292" dy="20">product-line engineers tell which content</tspan>
+    <tspan x="292" dy="20">of the HMI display is common to the member</tspan>
+    <tspan x="292" dy="20">products and which derives from a member's</tspan>
+    <tspan x="292" dy="20">driving application?</tspan>
   </text>
-  <rect x="0" y="774" width="280" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="934" width="280" height="260" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiSpeedValidationPlan</tspan>
   </text>
-  <rect x="280" y="774" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="292" y="798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="280" y="934" width="360" height="260" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="292" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-002, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the warning scenarios and</tspan>
-    <tspan x="292" dy="20">the no-reaction scenarios of the driver-</tspan>
+    <tspan x="292" dy="20">review. The warning scenarios and the no-</tspan>
+    <tspan x="292" dy="20">reaction scenarios of the driver-</tspan>
     <tspan x="292" dy="20">assistance increment run on the display</tspan>
-    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002), can</tspan>
-    <tspan x="292" dy="20">verification engineers and systems</tspan>
-    <tspan x="292" dy="20">engineers confirm whether the speed that</tspan>
-    <tspan x="292" dy="20">the display shows is the vehicle speed</tspan>
-    <tspan x="292" dy="20">that the driver-assistance system was</tspan>
-    <tspan x="292" dy="20">given, and whether any other source of the</tspan>
-    <tspan x="292" dy="20">speed reached the display?</tspan>
+    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002). While they</tspan>
+    <tspan x="292" dy="20">run, can verification engineers and</tspan>
+    <tspan x="292" dy="20">systems engineers confirm whether the</tspan>
+    <tspan x="292" dy="20">displayed speed is the vehicle speed that</tspan>
+    <tspan x="292" dy="20">the driver-assistance system was given?</tspan>
+    <tspan x="292" dy="20">While they run, can they also confirm</tspan>
+    <tspan x="292" dy="20">whether any other source of the speed</tspan>
+    <tspan x="292" dy="20">reached the display?</tspan>
   </text>
-  <rect x="0" y="1014" width="280" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1194" width="280" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiWarningValidationPlan</tspan>
   </text>
-  <rect x="280" y="1014" width="360" height="460" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="292" y="1038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="280" y="1194" width="360" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="292" y="1218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-003, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the warning scenarios and</tspan>
-    <tspan x="292" dy="20">the no-reaction scenarios of the driver-</tspan>
+    <tspan x="292" dy="20">review. The warning scenarios and the no-</tspan>
+    <tspan x="292" dy="20">reaction scenarios of the driver-</tspan>
     <tspan x="292" dy="20">assistance increment run on the display</tspan>
-    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002), can</tspan>
-    <tspan x="292" dy="20">verification engineers and safety experts</tspan>
-    <tspan x="292" dy="20">confirm whether the display gave the</tspan>
-    <tspan x="292" dy="20">collision warning on the display and as a</tspan>
-    <tspan x="292" dy="20">sound for each warning request of the</tspan>
-    <tspan x="292" dy="20">driver-assistance system, whether it gave</tspan>
-    <tspan x="292" dy="20">one without a request, and when each mode</tspan>
-    <tspan x="292" dy="20">began relative to the request, with no</tspan>
-    <tspan x="292" dy="20">recording or overlay in place of either</tspan>
-    <tspan x="292" dy="20">mode? And can safety experts and systems</tspan>
-    <tspan x="292" dy="20">engineers follow the sequence from the</tspan>
-    <tspan x="292" dy="20">warning request of the driver-assistance</tspan>
-    <tspan x="292" dy="20">system to the collision warning on the</tspan>
-    <tspan x="292" dy="20">display and to its sound, and the time of</tspan>
-    <tspan x="292" dy="20">each step within the time that the driver-</tspan>
-    <tspan x="292" dy="20">assistance increment allots from the</tspan>
-    <tspan x="292" dy="20">request to each mode, independent of the</tspan>
-    <tspan x="292" dy="20">elements that realize it?</tspan>
+    <tspan x="292" dy="20">(SC-HMI-001 and SC-HMI-002). While they</tspan>
+    <tspan x="292" dy="20">run, can verification engineers and safety</tspan>
+    <tspan x="292" dy="20">experts confirm whether the display gave</tspan>
+    <tspan x="292" dy="20">the collision warning for each warning</tspan>
+    <tspan x="292" dy="20">request of the driver-assistance system?</tspan>
+    <tspan x="292" dy="20">Did it give each warning on the display</tspan>
+    <tspan x="292" dy="20">and as a sound, with no recording or</tspan>
+    <tspan x="292" dy="20">overlay in place of either mode? While</tspan>
+    <tspan x="292" dy="20">they run, can they also confirm whether</tspan>
+    <tspan x="292" dy="20">the display gave a collision warning</tspan>
+    <tspan x="292" dy="20">without a request? Can they confirm when</tspan>
+    <tspan x="292" dy="20">each mode began relative to the request,</tspan>
+    <tspan x="292" dy="20">with no recording or overlay in place of</tspan>
+    <tspan x="292" dy="20">either mode? Can safety experts and</tspan>
+    <tspan x="292" dy="20">systems engineers follow the sequence from</tspan>
+    <tspan x="292" dy="20">the driver-assistance system's warning</tspan>
+    <tspan x="292" dy="20">request to the displayed collision warning</tspan>
+    <tspan x="292" dy="20">and to its sound? Can they also follow the</tspan>
+    <tspan x="292" dy="20">time of each step within the time that the</tspan>
+    <tspan x="292" dy="20">driver-assistance increment allots from</tspan>
+    <tspan x="292" dy="20">the request to each mode? Can they follow</tspan>
+    <tspan x="292" dy="20">both the sequence and the step times</tspan>
+    <tspan x="292" dy="20">independent of the elements that realize</tspan>
+    <tspan x="292" dy="20">them?</tspan>
   </text>
-  <rect x="0" y="1474" width="280" height="780" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1774" width="280" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiOutageValidationPlan</tspan>
   </text>
-  <rect x="280" y="1474" width="360" height="780" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="292" y="1498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="280" y="1774" width="360" height="920" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="292" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-004, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the app that draws the scene</tspan>
-    <tspan x="292" dy="20">is out and while Android in the IVI VM</tspan>
-    <tspan x="292" dy="20">boots, hangs and restarts (SC-HMI-003 to</tspan>
-    <tspan x="292" dy="20">SC-HMI-006), can verification engineers</tspan>
-    <tspan x="292" dy="20">and safety experts confirm whether the</tspan>
-    <tspan x="292" dy="20">driver saw the vehicle speed throughout</tspan>
-    <tspan x="292" dy="20">and got the collision warning for each</tspan>
-    <tspan x="292" dy="20">warning request, or, where the warning</tspan>
-    <tspan x="292" dy="20">could not be given, saw that it was</tspan>
+    <tspan x="292" dy="20">review. The app that draws the scene is</tspan>
+    <tspan x="292" dy="20">out, or Android in the IVI VM boots, hangs</tspan>
+    <tspan x="292" dy="20">and restarts (SC-HMI-003 to SC-HMI-006).</tspan>
+    <tspan x="292" dy="20">During those outages, can verification</tspan>
+    <tspan x="292" dy="20">engineers and safety experts confirm</tspan>
+    <tspan x="292" dy="20">whether the driver saw the vehicle speed</tspan>
+    <tspan x="292" dy="20">throughout? During those outages, can they</tspan>
+    <tspan x="292" dy="20">confirm whether the driver got the</tspan>
+    <tspan x="292" dy="20">collision warning for each warning</tspan>
+    <tspan x="292" dy="20">request? Where the warning could not be</tspan>
+    <tspan x="292" dy="20">given during those outages, can they</tspan>
+    <tspan x="292" dy="20">confirm whether the driver saw that it was</tspan>
     <tspan x="292" dy="20">unavailable? Can safety experts and</tspan>
     <tspan x="292" dy="20">systems engineers follow the sequence from</tspan>
-    <tspan x="292" dy="20">each outage of the drawing of the scene</tspan>
-    <tspan x="292" dy="20">and of the environment that hosts it, the</tspan>
-    <tspan x="292" dy="20">drawing hanging or ending and its host</tspan>
-    <tspan x="292" dy="20">hanging, booting or restarting, to its</tspan>
-    <tspan x="292" dy="20">detection and to what the display shows</tspan>
-    <tspan x="292" dy="20">then, independent of the elements that</tspan>
-    <tspan x="292" dy="20">realize it? Can product-line engineers and</tspan>
-    <tspan x="292" dy="20">safety experts tell which renderer</tspan>
-    <tspan x="292" dy="20">realizes the drawing of each element of</tspan>
-    <tspan x="292" dy="20">the HMI display, and whether the split</tspan>
-    <tspan x="292" dy="20">that the owner decided on 2026-11-17, the</tspan>
+    <tspan x="292" dy="20">each outage to its detection and to what</tspan>
+    <tspan x="292" dy="20">the display shows then? Those outages are</tspan>
+    <tspan x="292" dy="20">the drawing of the scene hanging or</tspan>
+    <tspan x="292" dy="20">ending, and the environment that hosts it</tspan>
+    <tspan x="292" dy="20">hanging, booting or restarting. Can they</tspan>
+    <tspan x="292" dy="20">follow the sequence independent of the</tspan>
+    <tspan x="292" dy="20">elements that realize it? Can product-line</tspan>
+    <tspan x="292" dy="20">engineers and safety experts tell which</tspan>
+    <tspan x="292" dy="20">renderer realizes the drawing of each</tspan>
+    <tspan x="292" dy="20">element of the HMI display? On 2026-11-17,</tspan>
+    <tspan x="292" dy="20">the owner decided on a renderer split.</tspan>
+    <tspan x="292" dy="20">That split assigns the speed, the</tspan>
+    <tspan x="292" dy="20">collision warning and its sound to the</tspan>
     <tspan x="292" dy="20">high availability renderer in an SDV Media</tspan>
-    <tspan x="292" dy="20">VM for the speed, the collision warning</tspan>
-    <tspan x="292" dy="20">and its sound and an app in the IVI VM for</tspan>
-    <tspan x="292" dy="20">the scene, keeps what the driver sees</tspan>
-    <tspan x="292" dy="20">while Android in the IVI VM hangs, boots</tspan>
-    <tspan x="292" dy="20">or restarts? And can system architects and</tspan>
-    <tspan x="292" dy="20">systems engineers tell which elements</tspan>
-    <tspan x="292" dy="20">exchange each input of the HMI display on</tspan>
-    <tspan x="292" dy="20">its way from the SDV Core VM to the high</tspan>
-    <tspan x="292" dy="20">availability renderer in the SDV Media VM</tspan>
-    <tspan x="292" dy="20">and to the app in the IVI VM that draws</tspan>
-    <tspan x="292" dy="20">the scene, by which exchange that app</tspan>
-    <tspan x="292" dy="20">tells the renderer that Android is alive,</tspan>
-    <tspan x="292" dy="20">and by which boundary interface each input</tspan>
-    <tspan x="292" dy="20">enters the display?</tspan>
+    <tspan x="292" dy="20">VM. It assigns the scene to an app in the</tspan>
+    <tspan x="292" dy="20">IVI VM. Can they tell whether that split</tspan>
+    <tspan x="292" dy="20">keeps what the driver sees while Android</tspan>
+    <tspan x="292" dy="20">in the IVI VM hangs, boots or restarts?</tspan>
+    <tspan x="292" dy="20">Can system architects and systems</tspan>
+    <tspan x="292" dy="20">engineers tell which elements exchange</tspan>
+    <tspan x="292" dy="20">each input of the HMI display on its way</tspan>
+    <tspan x="292" dy="20">from the SDV Core VM? That covers the path</tspan>
+    <tspan x="292" dy="20">to the high availability renderer in the</tspan>
+    <tspan x="292" dy="20">SDV Media VM. It also covers the path to</tspan>
+    <tspan x="292" dy="20">the app in the IVI VM that draws the</tspan>
+    <tspan x="292" dy="20">scene. Can they tell by which exchange</tspan>
+    <tspan x="292" dy="20">that app tells the renderer that Android</tspan>
+    <tspan x="292" dy="20">is alive? Can they also tell by which</tspan>
+    <tspan x="292" dy="20">boundary interface each input enters the</tspan>
+    <tspan x="292" dy="20">display?</tspan>
   </text>
-  <rect x="0" y="2254" width="280" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2694" width="280" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2718" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiCurrencyValidationPlan</tspan>
   </text>
-  <rect x="280" y="2254" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="292" y="2278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="280" y="2694" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="292" y="2718" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-005, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the app that draws the scene</tspan>
-    <tspan x="292" dy="20">is out, while Android in the IVI VM boots,</tspan>
-    <tspan x="292" dy="20">hangs and restarts, and while the warning</tspan>
-    <tspan x="292" dy="20">request stops reaching the display (SC-</tspan>
-    <tspan x="292" dy="20">HMI-003 to SC-HMI-007), can safety experts</tspan>
-    <tspan x="292" dy="20">and verification engineers tell the states</tspan>
-    <tspan x="292" dy="20">that each element of the HMI display can</tspan>
-    <tspan x="292" dy="20">be in, current, late or missing, and the</tspan>
+    <tspan x="292" dy="20">review. This review covers SC-HMI-003 to</tspan>
+    <tspan x="292" dy="20">SC-HMI-007. In these scenarios, the app</tspan>
+    <tspan x="292" dy="20">that draws the scene is out, or Android in</tspan>
+    <tspan x="292" dy="20">the IVI VM boots, hangs and restarts. They</tspan>
+    <tspan x="292" dy="20">also cover the case where the warning</tspan>
+    <tspan x="292" dy="20">request stops reaching the display. In</tspan>
+    <tspan x="292" dy="20">these scenarios, can safety experts and</tspan>
+    <tspan x="292" dy="20">verification engineers tell the states of</tspan>
+    <tspan x="292" dy="20">each element of the HMI display: current,</tspan>
+    <tspan x="292" dy="20">late or missing? Can they also tell the</tspan>
     <tspan x="292" dy="20">state in which the collision warning is</tspan>
-    <tspan x="292" dy="20">unavailable, what the display shows in</tspan>
-    <tspan x="292" dy="20">each, and whether the display showed any</tspan>
-    <tspan x="292" dy="20">element as current when it was not, or the</tspan>
-    <tspan x="292" dy="20">warning as available when it could not be</tspan>
-    <tspan x="292" dy="20">given?</tspan>
+    <tspan x="292" dy="20">unavailable, and what the display shows in</tspan>
+    <tspan x="292" dy="20">each state? In these scenarios, can they</tspan>
+    <tspan x="292" dy="20">tell whether the display showed any</tspan>
+    <tspan x="292" dy="20">element as current when it was not? Can</tspan>
+    <tspan x="292" dy="20">they also tell whether the display showed</tspan>
+    <tspan x="292" dy="20">the warning as available when it could not</tspan>
+    <tspan x="292" dy="20">be given?</tspan>
   </text>
-  <rect x="0" y="2574" width="280" height="260" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2598" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="3094" width="280" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="3118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">hmiDisplayIdentityValidationPlan</tspan>
   </text>
-  <rect x="280" y="2574" width="360" height="260" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="292" y="2598" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="280" y="3094" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="292" y="3118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="292" dy="0">For NEED-HMI-006, a planned stakeholder</tspan>
-    <tspan x="292" dy="20">review. While the seven scenarios run (SC-</tspan>
-    <tspan x="292" dy="20">HMI-001 to SC-HMI-007), can verification</tspan>
+    <tspan x="292" dy="20">review. This review covers runs of the</tspan>
+    <tspan x="292" dy="20">seven scenarios (SC-HMI-001 to SC-</tspan>
+    <tspan x="292" dy="20">HMI-007). From each run, can verification</tspan>
     <tspan x="292" dy="20">engineers and product-line engineers tell</tspan>
-    <tspan x="292" dy="20">from each run which build and which</tspan>
-    <tspan x="292" dy="20">configuration of the HMI display ran and</tspan>
-    <tspan x="292" dy="20">which candidate revision the run of the</tspan>
-    <tspan x="292" dy="20">driver-assistance system identifies,</tspan>
-    <tspan x="292" dy="20">whether each verdict is bound to them, and</tspan>
-    <tspan x="292" dy="20">whether a display with a changed build or</tspan>
-    <tspan x="292" dy="20">setting identifies itself as a different</tspan>
-    <tspan x="292" dy="20">one?</tspan>
+    <tspan x="292" dy="20">which build and which configuration of the</tspan>
+    <tspan x="292" dy="20">HMI display ran? From each run, can they</tspan>
+    <tspan x="292" dy="20">also tell which candidate revision the run</tspan>
+    <tspan x="292" dy="20">of the driver-assistance system</tspan>
+    <tspan x="292" dy="20">identifies? Can they tell whether each</tspan>
+    <tspan x="292" dy="20">verdict is bound to that build,</tspan>
+    <tspan x="292" dy="20">configuration, and candidate revision? Can</tspan>
+    <tspan x="292" dy="20">they also tell whether a display with a</tspan>
+    <tspan x="292" dy="20">changed build or setting identifies itself</tspan>
+    <tspan x="292" dy="20">as a different one?</tspan>
   </text>
 </svg>

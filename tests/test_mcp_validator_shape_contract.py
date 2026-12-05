@@ -339,7 +339,7 @@ def _kernel_bindings() -> list[dict[str, str]]:
             "element_id": "kernel-requirement",
             "source_file": (
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             "declaration": "requirement def RequirementCandidate",
         },
@@ -348,7 +348,7 @@ def _kernel_bindings() -> list[dict[str, str]]:
             "element_id": "kernel-need",
             "source_file": (
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             "declaration": "requirement def StakeholderNeedCandidate",
         },
@@ -357,7 +357,7 @@ def _kernel_bindings() -> list[dict[str, str]]:
             "element_id": "kernel-derivation",
             "source_file": (
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             "declaration": "connection def DerivesFromNeed",
         },
@@ -366,7 +366,7 @@ def _kernel_bindings() -> list[dict[str, str]]:
             "element_id": "kernel-evidence-contract",
             "source_file": (
                 "textual-notation-of-model/packages/methods/de4sdv/"
-                "de4sdv_method_context.sysml"
+                "de4sdv_requirements_kernel.sysml"
             ),
             "declaration": "requirement def EvidenceContract",
         },

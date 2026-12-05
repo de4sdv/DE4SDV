@@ -128,28 +128,30 @@ GUIDE_PARTS = (
     "The increment adds no characteristic that distinguishes member products. Its "
     f"[capability classification]({GUIDE_MODEL_LINK}) records no feature candidate and no deferred scope. "
     "Core elements are common by default and get no record.",
-    "Reused topology and two routes:** one four-node zonal topology for one configuration; multiple E/E "
-    "topologies and product-line variability admission are out of scope (`eeTimingVariabilityOutOfScope`), "
-    "and no member differs by its route.",
+    "Reused topology and two routes:** one four-node zonal topology for one configuration. Multiple E/E "
+    "topologies and product-line variability admission are out of scope (`eeTimingVariabilityOutOfScope`). No "
+    "member differs by its route.",
     "Ethernet traffic shaping, competing background traffic and node clock synchronization:** design behavior, "
-    "operational context roles and internal timing mechanisms of that one timed vehicle-network candidate "
-    "(with concrete mechanisms open for Phases 6 to 8), not selectable member features.",
+    "operational context roles and internal timing mechanisms of that one timed vehicle-network candidate. "
+    "They are not selectable member features. Concrete mechanisms stay open for Phases 6 to 8.",
     "Driving command, Eclipse S-CORE path and subject vehicle:** the driving command comes from "
-    "`INC-DRIVING-002`, Eclipse S-CORE is a feature of the feature model (`eclipseSCORE`), and this increment "
+    "`INC-DRIVING-002`. Eclipse S-CORE is a feature of the feature model (`eclipseSCORE`). This increment "
     "changes no feature and varies nothing of the subject vehicle.",
     "Timing budgets, faults, verdicts, software testbed and compute targets:** end-to-end timing and "
-    "clock-offset budgets (`gapEETimingBudgetsNotSet`) and command faults, untimely commands, link loss and the "
-    "stop response (`SC-EE-012`) are Phase 5 requirements and constraints that Phase 10 judges; Phase 10 "
-    "System 2 verdicts and the software testbed stay outside product variability; and this increment selects no "
-    "concrete OS, RTOS, NIC, PHY or MCU target from the deferred vehicle-target compute family.",
-    "Scope decisions** (`gapEETimingReferenceAdmissionOpen`): whether a future scope decision under ADR 0014 "
-    "takes the timed zonal vehicle network as common content of every member beside Vehicle-Target AEBS, the "
-    "independence of the protected emergency command path and the HMI display (ADR 0014, ADR 0023 and "
-    "ADR 0026), what that means for `gapEESafetyPathArchitecture` and `gapEEBrakeHandoff`, and whether later "
-    "E/E topologies or timing tiers enter as deferred variability stay open beyond this increment. This "
-    "increment admits nothing. The one blocking check of Phase 3 evaluates the characteristics recorded, and this "
-    "phase records none, so the Method Check reports Phase 3 as having nothing to evaluate. Review judges the "
-    "classification.",
+    "clock-offset budgets (`gapEETimingBudgetsNotSet`) are Phase 5 requirements and constraints that Phase 10 "
+    "judges. Command faults, untimely commands, link loss and the stop response (`SC-EE-012`) are also Phase "
+    "5 requirements and constraints that Phase 10 judges. Phase 10 System 2 verdicts and the software testbed "
+    "stay outside product variability. This increment selects no concrete OS, RTOS, NIC, PHY or MCU target from "
+    "the deferred vehicle-target compute family.",
+    "Scope decisions** (`gapEETimingReferenceAdmissionOpen`): several product-line questions stay open beyond "
+    "this increment. One is whether a future scope decision under ADR 0014 takes the timed zonal vehicle "
+    "network as common content of every member. That includes how it sits beside Vehicle-Target AEBS, the "
+    "independence of the protected emergency command path and the HMI display. Those existing scope decisions "
+    "come from ADR 0014, ADR 0023 and ADR 0026. What that means for `gapEESafetyPathArchitecture` and "
+    "`gapEEBrakeHandoff` also stays open, along with whether later E/E topologies or timing tiers enter as "
+    "deferred variability. This increment admits nothing. The one blocking check of Phase 3 evaluates the "
+    "characteristics recorded. Because this phase records none, the Method Check reports Phase 3 as having "
+    "nothing to evaluate. Review judges the classification.",
 )
 
 
@@ -204,14 +206,14 @@ def _names() -> dict[str, str]:
     fault_scenario = re.search(r"\b(SC-EE-012)\b", fault_case_raw)
 
     found = {
-        "var_out": re.search(r"\bpart\s+(eeTimingVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
-        "shaping_gap": re.search(r"\bpart\s+(gapEETimingShapingMechanismOpen)\s*:\s*IncrementGap\b", framing),
-        "sync_gap": re.search(r"\bpart\s+(gapEETimingClockSyncModelOpen)\s*:\s*IncrementGap\b", framing),
-        "budgets_gap": re.search(r"\bpart\s+(gapEETimingBudgetsNotSet)\s*:\s*IncrementGap\b", framing),
+        "var_out": re.search(r"\bitem\s+(eeTimingVariabilityOutOfScope)\s*:\s*OutOfScopeItem\b", framing),
+        "shaping_gap": re.search(r"\bitem\s+(gapEETimingShapingMechanismOpen)\s*:\s*IncrementGap\b", framing),
+        "sync_gap": re.search(r"\bitem\s+(gapEETimingClockSyncModelOpen)\s*:\s*IncrementGap\b", framing),
+        "budgets_gap": re.search(r"\bitem\s+(gapEETimingBudgetsNotSet)\s*:\s*IncrementGap\b", framing),
         "fault_scenario": fault_scenario,
         "item": re.search(r"\bitem\s+def\s+(CompetingBackgroundTraffic)\b", context),
-        "bg_source": re.search(r"\bpart\s+def\s+(VehicleDomainBackgroundTrafficSource)\s*:>", context),
-        "bg_dest": re.search(r"\bpart\s+def\s+(NonActuationTrafficDestination)\s*:>", context),
+        "bg_source": re.search(r"\bpart\s+def\s+(VehicleDomainBackgroundTrafficSource)\s*\{", context),
+        "bg_dest": re.search(r"\bpart\s+def\s+(NonActuationTrafficDestination)\s*\{", context),
         "cmd": re.search(r"::(DrivingCommand);", context),
         "cmd_source": re.search(r"::(DrivingCommandSource);", context),
         "score_path": re.search(r"::(SCORECommandAndWarningPath);", context),
@@ -221,8 +223,8 @@ def _names() -> dict[str, str]:
             r"\bpart\s+(eeNetworkTimingVerificationEnvironment)\s*:\s*System2EngineeringAndAssuranceSystem\b",
             framing,
         ),
-        "safety_gap": re.search(r"\bpart\s+(gapEESafetyPathArchitecture)\s*:\s*IncrementGap\b", ee001),
-        "handoff_gap": re.search(r"\bpart\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", ee001),
+        "safety_gap": re.search(r"\bitem\s+(gapEESafetyPathArchitecture)\s*:\s*IncrementGap\b", ee001),
+        "handoff_gap": re.search(r"\bitem\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", ee001),
     }
     missing = [k for k, v in found.items() if v is None]
     assert not missing, f"cited elements missing from source models: {missing}"
@@ -279,7 +281,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
     # Verify framing package name and comment target exist in comment-stripped INC-EE-002 framing.
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
     assert re.search(rf"(?m)^package\s+{re.escape(FRAMING_PACKAGE)}\s*\{{", framing_code)
-    gaps = set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
+    gaps = set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", framing_code))
     assert SCOPE_GAP in gaps
 
     # Structurally verify the live governed scope: 3 planned members, 1 variation part with 3 alternatives,
@@ -306,7 +308,7 @@ def test_scope_decisions_are_grounded_in_live_governed_scope() -> None:
 
 def test_charter_names_classification_package_and_touches_no_phase_9_vocabulary() -> None:
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter_body = braced_body(framing_code, "part eeNetworkTimingCharter : IncrementCharter")
+    charter_body = braced_body(framing_code, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter_body, re.S)
     assert artifacts, "charter lists expectedArtifacts"
     listed = re.findall(r'"([^"]+)"', artifacts.group(1))

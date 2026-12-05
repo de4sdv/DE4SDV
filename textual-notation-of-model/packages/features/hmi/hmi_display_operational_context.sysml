@@ -28,7 +28,6 @@
  */
 
 package DE4SDV_HmiDisplayOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -45,26 +44,27 @@ package DE4SDV_HmiDisplayOperationalContext {
 
   item def PerceivedScene {
     doc /*
-     * The scene as the candidate gives it from its own perception: its lane,
-     * the path it fits to that lane, the objects it detects with their level
-     * relative to its path, and the closest object in its path with the
-     * distance and the speed that its fusion gives. The scene carries its
-     * time, as the vehicle speed and the warning request carry theirs (the
-     * scene-time decision of 2026-11-22). It holds nothing that the candidate
-     * does not give: neither the simulator's record of the scene nor an
-     * estimate of the display's own (hmiSimulatorTruthOutOfScope). At the
-     * inspected revision the candidate gives no such output
-     * (gapHmiSceneOutput).
+     * The candidate gives this scene from its own perception. The scene holds
+     * the candidate's lane and the path it fits to that lane. It holds the
+     * objects the candidate detects with their level relative to its path. It
+     * also holds the closest object in its path, with the distance and the
+     * speed that the candidate's fusion gives. The scene carries its time, as
+     * the vehicle speed and the warning request carry theirs (the scene-time
+     * decision of 2026-11-22). It holds nothing that the candidate does not
+     * give: neither the simulator's record of the scene nor an estimate of the
+     * display's own (hmiSimulatorTruthOutOfScope). At the inspected revision
+     * the candidate gives no such output (gapHmiSceneOutput).
      */
   }
 
   item def HmiDisplayContent {
     doc /*
-     * What the HMI display shows the driver beside the collision warning: the
-     * scene as the candidate gives it, the vehicle speed, and the fact that the
-     * warning is unavailable when it is, with no element shown as current when
-     * it is not (hmiStaleContentInScope). The collision warning itself, on the
-     * display and as a sound, is the collision warning of the driver-assistance
+     * This item is what the HMI display shows the driver beside the collision
+     * warning. It includes the scene as the candidate gives it, the vehicle
+     * speed, and the fact that the warning is unavailable when it is. The
+     * display shows no element as current when it is not
+     * (hmiStaleContentInScope). The collision warning itself, on the display
+     * and as a sound, is the collision warning of the driver-assistance
      * increment.
      */
   }
@@ -72,30 +72,35 @@ package DE4SDV_HmiDisplayOperationalContext {
   part hmiDisplayOperationalContext : SystemContext {
     doc /*
      * The operational context of the HMI display of the VisionPilot
-     * configuration. Inside the system of interest, as phase 0 draws it: what
-     * the display shows and where, the app in the IVI VM that draws the scene,
-     * the high availability renderer in an SDV Media VM that draws the speed
-     * and the collision warning and gives the warning's sound, and the paths
-     * from the SDV Core VM to both; it stays a black box until the
-     * architecture phases. Around it: the candidate application, which gives
-     * its scene and its warning request, the Eclipse S-CORE path, which carries
-     * the warning request, the vehicle, which gives its speed, and the driver,
-     * who only receives. The candidate and the S-CORE path are System 1 parts
-     * outside the display and no enabling systems. The road, the vehicle
+     * configuration. Inside the system of interest, as phase 0 draws it, are
+     * what the display shows and where. It also includes the app in the IVI VM
+     * that draws the scene. It includes the high availability renderer in an
+     * SDV Media VM. That renderer draws the speed and the collision warning,
+     * and gives the warning's sound. It also includes the paths from the SDV
+     * Core VM to the app and the renderer. The system of interest stays a black
+     * box until the architecture phases. Around the display sit the candidate
+     * application, the Eclipse S-CORE path, the vehicle, and the driver, who
+     * only receives. The candidate application gives its scene and its warning
+     * request. The Eclipse S-CORE path carries the warning request, and the
+     * vehicle gives its speed. The candidate and the S-CORE path are System 1
+     * parts outside the display and no enabling systems. The road, the vehicle
      * targets and the simulator reach the display only as the candidate
-     * perceives them, so the context holds no part for them. System 1 roles
-     * only: CARLA, the cloud hosts, the scenario runner, the means that make
-     * Android in the IVI VM hang, end and restart, the record of what the
-     * candidate gives, the capture of the display and of the sound, the
-     * evaluators and the recordings stay in hmiDisplayVerificationEnvironment.
-     * This is the operational environment, not a deployment decomposition.
+     * perceives them, so the context holds no part for them. This context holds
+     * System 1 roles only. CARLA, the cloud hosts, and the scenario runner stay
+     * in hmiDisplayVerificationEnvironment. The means that make Android in the
+     * IVI VM hang, end and restart also stay in
+     * hmiDisplayVerificationEnvironment. The record of what the candidate gives
+     * and the capture of the display and of the sound also stay there. The
+     * evaluators and the recordings stay in hmiDisplayVerificationEnvironment
+     * too. This is the operational environment, not a deployment decomposition.
      */
     part hmiDisplay : HmiDisplaySystem :>> systemOfInterest;
     part candidate : DriverAssistanceSystem {
       doc /*
-       * The candidate application of the driver-assistance increment in the
-       * VisionPilot configuration: it gives its scene and its warning request,
-       * and the display sends it nothing (hmiCandidateChangeOutOfScope).
+       * This is the candidate application of the driver-assistance increment in
+       * the VisionPilot configuration. It gives its scene and its warning
+       * request, and the display sends it nothing
+       * (hmiCandidateChangeOutOfScope).
        */
     }
     part scorePath : SCORECommandAndWarningPath {
@@ -123,9 +128,9 @@ package DE4SDV_HmiDisplayOperationalContext {
   /* Operational behavior: the display takes the scene, the request and the speed; the driver only receives. */
   action def HmiDisplayOperation {
     doc /*
-     * The display in the world: the candidate gives its scene and its warning
-     * request, the Eclipse S-CORE path carries the request, the vehicle gives
-     * its speed, and the display shows the driver the scene and the speed and
+     * In operation, the candidate gives its scene and its warning request, and
+     * the Eclipse S-CORE path carries the request. The vehicle gives its speed.
+     * The display shows the driver the scene and the speed. The display also
      * gives the collision warning on the display and as a sound. Nothing flows
      * back to the candidate, to the path or to the vehicle.
      */
@@ -158,10 +163,11 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     action showOnDisplay {
       doc /*
-       * The HMI display: shows the scene as the candidate gives it and the
-       * speed, shows no element as current when it is not, and gives the
-       * collision warning on the display and as a sound when the warning
-       * request arrives, or shows that the warning is unavailable.
+       * The HMI display shows the scene as the candidate gives it and the
+       * speed. It shows no element as current when it is not. When the warning
+       * request arrives, it gives the collision warning on the display and as a
+       * sound. When the warning is unavailable, it shows that the warning is
+       * unavailable.
        */
       in perceivedScene : PerceivedScene;
       in warningRequest : WarningRequest;
@@ -192,11 +198,12 @@ package DE4SDV_HmiDisplayOperationalContext {
   /* Operational story on the SYSMOD seam. */
   use case def SuperviseDriverAssistanceOnHmiDisplay :> SYSMODSystemUseCaseBase {
     doc /*
-     * The HMI display in operation: in the scenarios of the driver-assistance
-     * increment it shows the driver what the candidate perceives beside the
-     * speed and gives the collision warning when the candidate requests it,
-     * also while the app that draws the scene or Android in the IVI VM is out,
-     * or while the warning request stops reaching the display.
+     * In operation, the HMI display serves the scenarios of the
+     * driver-assistance increment. It shows the driver what the candidate
+     * perceives beside the speed, and gives the collision warning when the
+     * candidate requests it. This covers outages where the app that draws the
+     * scene or Android in the IVI VM is out. It also covers the case where the
+     * warning request stops reaching the display.
      */
     attribute redefines ucMotivation = "The driver, a vehicle occupant, needs to see on the HMI display what the driving application perceives beside the vehicle speed, to get the collision warning on the display and as a sound, and to see the speed and the warning, or the fact that the warning is unavailable, also while Android in the IVI VM hangs, boots or restarts.";
     attribute redefines ucTrigger = "The vehicle drives with the candidate active in a scenario of the driver-assistance increment: the candidate gives its scene and, when it decides on a warning, its warning request, and the vehicle gives its speed; at times the app that draws the scene ends or hangs, Android in the IVI VM boots, hangs or restarts, or the warning request stops reaching the display.";
@@ -204,13 +211,16 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * Frame what the driver sees in the scenarios of the driver-assistance
-       * increment, in each outage in the IVI VM and while the warning request
-       * stops reaching the display, only. How the display detects an outage is
-       * for the system process of phase 6; the criteria, the age from which an
-       * element counts as late and how the time that the driver-assistance
-       * increment allots from the warning request to each mode divides
-       * (gapHmiWarningPresentation) are fixed with the requirements (phase 5).
+       * Frame only what the driver sees in these cases:
+       * - The scenarios of the driver-assistance increment.
+       * - Each outage in the IVI VM.
+       * - While the warning request stops reaching the display.
+       *
+       * How the display detects an outage is for the system process of phase 6.
+       * Phase 5 fixes the criteria and the age from which an element counts as
+       * late with the requirements. Phase 5 also fixes how the time that the
+       * driver-assistance increment allots from the warning request to each
+       * mode divides (gapHmiWarningPresentation).
        */
     }
   }
@@ -250,17 +260,17 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-001 (the warning scenarios of the driver-assistance increment on
-       * the display): in SC-DRIVING-012 and SC-DRIVING-013 the display shows
-       * the driver the candidate's lane, the path it fits to that lane and the
-       * objects it detects, the closest object in its path among them with the
-       * distance that its fusion gives, beside the vehicle speed. When the
-       * candidate's warning request arrives, the driver gets the collision
-       * warning on the display and as a sound. The display shows the vehicle
-       * target as the candidate perceives it, right or wrong, never as the
-       * simulator places it (hmiSimulatorTruthOutOfScope,
-       * hmiPerceptionQualityOutOfScope). No human-factors or safety claim is
-       * made.
+       * SC-HMI-001 covers the warning scenarios of the driver-assistance
+       * increment on the display. In SC-DRIVING-012 and SC-DRIVING-013, the
+       * display shows the driver the candidate's lane, the path it fits to that
+       * lane, and the objects it detects. In those scenarios, it shows the
+       * closest object in its path among them, with the distance its fusion
+       * gives, beside the vehicle speed. When the candidate's warning request
+       * arrives, the driver gets the collision warning on the display and as a
+       * sound. The display shows the vehicle target as the candidate perceives
+       * it, right or wrong, never as the simulator places it
+       * (hmiSimulatorTruthOutOfScope, hmiPerceptionQualityOutOfScope). No
+       * human-factors or safety claim is made.
        */
     }
 
@@ -276,15 +286,16 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-002 (the no-reaction scenarios of the driver-assistance
-       * increment on the display): in SC-DRIVING-014 and SC-DRIVING-015 the
-       * display shows the scene as the candidate gives it, with the objects
-       * that it detects outside its path, beside the vehicle speed, and no
-       * warning request arrives, so the driver gets no collision warning. The
-       * display gives a warning only on the candidate's request; whether one is
-       * due is the candidate's decision, which the driver-assistance increment
-       * judges (hmiCandidateChangeOutOfScope). No human-factors or safety claim
-       * is made.
+       * SC-HMI-002 covers the no-reaction scenarios of the driver-assistance
+       * increment on the display. In SC-DRIVING-014 and SC-DRIVING-015, the
+       * display shows the scene as the candidate gives it, beside the vehicle
+       * speed. That scene includes the objects that the candidate detects
+       * outside its path. In those scenarios, no warning request arrives, so
+       * the driver gets no collision warning. The display gives a warning only
+       * on the candidate's request; whether one is due is the candidate's
+       * decision, which the driver-assistance increment judges
+       * (hmiCandidateChangeOutOfScope). No human-factors or safety claim is
+       * made.
        */
     }
 
@@ -301,14 +312,15 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-003 (the app that draws the scene is out): during a scenario of
-       * the driver-assistance increment the app that draws the scene ends, or
-       * hangs with its last frame on the display. The display shows that the
-       * scene is not current, never the last frame as current
-       * (hmiStaleContentInScope), and the driver still sees the vehicle speed
-       * and gets the collision warning on the display and as a sound when the
-       * candidate requests it, or the fact that the warning is unavailable. No
-       * human-factors or safety claim is made.
+       * SC-HMI-003 covers the case where the app that draws the scene is out.
+       * During a scenario of the driver-assistance increment, that app ends, or
+       * hangs with its last frame on the display. In that case, the display
+       * shows that the scene is not current, never the last frame as current
+       * (hmiStaleContentInScope). The driver still sees the vehicle speed. When
+       * the candidate requests the collision warning, the driver still gets it
+       * on the display and as a sound. If the warning is unavailable, the
+       * driver sees the fact that the warning is unavailable. No human-factors
+       * or safety claim is made.
        */
     }
 
@@ -325,15 +337,15 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-004 (Android in the IVI VM boots): during a scenario of the
-       * driver-assistance increment, before Android in the IVI VM gives its
-       * first frame, and so before the scene appears, the driver sees the
-       * vehicle speed and the collision warning when the candidate requests it,
-       * or the fact that the warning is unavailable. The scene appears once the
-       * app that draws it gives its first frame. Whether the display learns
-       * that the warning is unavailable from the age of its inputs or from a
-       * signal of its own is open (gapHmiWarningAvailability). No human-factors
-       * or safety claim is made.
+       * SC-HMI-004 covers the case where Android in the IVI VM boots. During a
+       * scenario of the driver-assistance increment, before Android gives its
+       * first frame and before the scene appears, the driver sees the vehicle
+       * speed. During that time, the driver sees the collision warning when the
+       * candidate requests it, or sees the fact that the warning is
+       * unavailable. The scene appears once the app that draws it gives its
+       * first frame. Whether the display learns that the warning is unavailable
+       * from the age of its inputs or from a signal of its own is open
+       * (gapHmiWarningAvailability). No human-factors or safety claim is made.
        */
     }
 
@@ -350,13 +362,14 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-005 (Android in the IVI VM hangs): during a scenario of the
-       * driver-assistance increment Android in the IVI VM hangs and its last
-       * frame stays on the display. The display shows that the scene is not
-       * current, never the last frame as current (hmiStaleContentInScope), and
-       * the driver sees the vehicle speed and the collision warning when the
-       * candidate requests it, or the fact that the warning is unavailable. No
-       * human-factors or safety claim is made.
+       * SC-HMI-005 covers the case where Android in the IVI VM hangs. During a
+       * scenario of the driver-assistance increment, Android in the IVI VM
+       * hangs and its last frame stays on the display. In that case, the
+       * display shows that the scene is not current, never the last frame as
+       * current (hmiStaleContentInScope). In that case, the driver sees the
+       * vehicle speed. The driver also sees the collision warning when the
+       * candidate requests it, or sees the fact that the warning is
+       * unavailable. No human-factors or safety claim is made.
        */
     }
 
@@ -375,11 +388,11 @@ package DE4SDV_HmiDisplayOperationalContext {
       doc /*
        * SC-HMI-006 (Android in the IVI VM restarts): during a scenario of the
        * driver-assistance increment Android in the IVI VM ends and boots again.
-       * From its end until its first frame the display shows no scene as
-       * current, and the driver sees the vehicle speed and the collision
-       * warning when the candidate requests it, or the fact that the warning is
-       * unavailable; then the scene appears again. No human-factors or safety
-       * claim is made.
+       * From its end until its first frame, the display shows no scene as
+       * current, and the driver sees the vehicle speed. During that time, the
+       * driver sees the collision warning when the candidate requests it, or
+       * sees the fact that the warning is unavailable. Then the scene appears
+       * again. No human-factors or safety claim is made.
        */
     }
 
@@ -396,15 +409,16 @@ package DE4SDV_HmiDisplayOperationalContext {
 
     objective {
       doc /*
-       * SC-HMI-007 (the warning request stops reaching the display):
-       * SC-DRIVING-012 is played once more with the Eclipse S-CORE path
-       * stopped, so the warning request stops reaching the display (the
-       * missing-request decision of 2026-11-22). The display shows that the
-       * warning is unavailable and shows no element as current when it is not
-       * (hmiStaleContentInScope), and the driver still sees the vehicle speed.
-       * Whether the display learns that the warning is unavailable from the
-       * age of its inputs or from a signal of its own is open
-       * (gapHmiWarningAvailability). No human-factors or safety claim is made.
+       * SC-HMI-007 covers the case where the warning request stops reaching the
+       * display (the missing-request decision of 2026-11-22). SC-DRIVING-012 is
+       * played once more with the Eclipse S-CORE path stopped, so the warning
+       * request stops reaching the display. In that case, the display shows
+       * that the warning is unavailable and shows no element as current when it
+       * is not (hmiStaleContentInScope). In that case, the driver still sees
+       * the vehicle speed. Whether the display learns that the warning is
+       * unavailable from the age of its inputs or from a signal of its own is
+       * open (gapHmiWarningAvailability). No human-factors or safety claim is
+       * made.
        */
     }
 
@@ -489,11 +503,11 @@ package DE4SDV_HmiDisplayOperationalContext {
   concern hmiDisplayContextConcern : OperationalContextConcern {
     doc /*
      * System architects, systems engineers and open-source reviewers need to
-     * see what is inside the HMI display and what is around it: the candidate
-     * application, the Eclipse S-CORE path, the vehicle and the driver, and
-     * which item crosses the boundary in which direction. The candidate and
-     * the S-CORE path are outside; the driver only receives; nothing flows
-     * back to the candidate.
+     * see what is inside the HMI display and what is around it. The parts
+     * around it are the candidate application, the Eclipse S-CORE path, the
+     * vehicle, and the driver. They also need to see which item crosses the
+     * boundary in which direction. The candidate and the S-CORE path are
+     * outside; the driver only receives; nothing flows back to the candidate.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -517,10 +531,11 @@ package DE4SDV_HmiDisplayOperationalContext {
   concern hmiDisplayStoryConcern : OperationalStoryConcern {
     doc /*
      * Systems engineers, verification engineers and open-source reviewers need
-     * the HMI display told in stakeholder language: what the driver sees in
-     * the scenarios of the driver-assistance increment, with and without a
-     * warning, while the app that draws the scene or Android in the IVI VM is
-     * out, and while the warning request stops reaching the display.
+     * the HMI display told in stakeholder language. This story covers what the
+     * driver sees in the scenarios of the driver-assistance increment, with and
+     * without a warning. It also covers what the driver sees while the app that
+     * draws the scene or Android in the IVI VM is out. It also covers what the
+     * driver sees while the warning request stops reaching the display.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

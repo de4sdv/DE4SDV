@@ -53,7 +53,7 @@ def test_an_identified_increment_without_a_charter_is_still_found(tmp_path: Path
     builder = _two_increments()
     framing = next(e for e in builder.elements if e.get("declaredName") == "DE4SDV_FirstFraming")
     definition = next(e for e in builder.elements if e.get("declaredName") == "FirstIncrement")
-    builder.usage("PartUsage", "incThird", framing, [definition], short="INC-FIXTURE-003")
+    builder.usage("OccurrenceUsage", "incThird", framing, [definition], short="INC-FIXTURE-003")
     discovery = declared_increments(_view(tmp_path, builder))
     assert discovery.increment_ids == ("INC-FIXTURE-001", "INC-FIXTURE-002", "INC-FIXTURE-003")
     third = discovery.increments[2]
@@ -64,10 +64,10 @@ def test_a_charter_whose_increment_carries_no_identifier_is_a_note(tmp_path: Pat
     builder = _two_increments()
     framing = next(e for e in builder.elements if e.get("declaredName") == "DE4SDV_FirstFraming")
     definition = next(e for e in builder.elements if e.get("declaredName") == "FirstIncrement")
-    anonymous = builder.usage("PartUsage", "incAnonymous", framing, [definition])
-    charter = builder.usage("PartUsage", "anonymousCharter", framing,
+    anonymous = builder.usage("OccurrenceUsage", "incAnonymous", framing, [definition])
+    charter = builder.usage("ItemUsage", "anonymousCharter", framing,
                             [builder.kernel_definition("IncrementTraceObligations")])
-    builder.attribute(charter, "increment", anonymous, kind="PartUsage")
+    builder.attribute(charter, "increment", anonymous, kind="OccurrenceUsage")
     discovery = declared_increments(_view(tmp_path, builder))
     assert discovery.increment_ids == ("INC-FIXTURE-001", "INC-FIXTURE-002")
     assert len(discovery.notes) == 1
@@ -83,10 +83,10 @@ def _with_anonymous_increment() -> ModelBuilder:
     builder = _two_increments()
     framing = next(e for e in builder.elements if e.get("declaredName") == "DE4SDV_FirstFraming")
     definition = next(e for e in builder.elements if e.get("declaredName") == "FirstIncrement")
-    anonymous = builder.usage("PartUsage", "incAnonymous", framing, [definition])
-    charter = builder.usage("PartUsage", "anonymousCharter", framing,
+    anonymous = builder.usage("OccurrenceUsage", "incAnonymous", framing, [definition])
+    charter = builder.usage("ItemUsage", "anonymousCharter", framing,
                             [builder.kernel_definition("IncrementTraceObligations")])
-    builder.attribute(charter, "increment", anonymous, kind="PartUsage")
+    builder.attribute(charter, "increment", anonymous, kind="OccurrenceUsage")
     return builder
 
 
@@ -119,7 +119,7 @@ def test_an_identifier_on_two_increment_usages_is_listed_once_with_a_note(tmp_pa
     builder = _two_increments()
     framing = next(e for e in builder.elements if e.get("declaredName") == "DE4SDV_SecondFraming")
     definition = next(e for e in builder.elements if e.get("declaredName") == "SecondIncrement")
-    builder.usage("PartUsage", "incSecondCopy", framing, [definition], short="INC-FIXTURE-001")
+    builder.usage("OccurrenceUsage", "incSecondCopy", framing, [definition], short="INC-FIXTURE-001")
     discovery = declared_increments(_view(tmp_path, builder))
     assert discovery.increment_ids == ("INC-FIXTURE-001", "INC-FIXTURE-002")
     assert any(note.startswith("2 increment usages carry the identifier INC-FIXTURE-001") for note in discovery.notes)

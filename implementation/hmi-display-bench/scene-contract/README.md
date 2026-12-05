@@ -15,7 +15,7 @@ IVI, and Media guests for INC-HMI-001:
   into `com.sdv.google.display_safety.{VehicleSpeed,TellTaleStatus}` (`MAP-HMI-VEHICLE-SPEED`,
   `gapHmiRendererCollisionWarning`, `GAP-HMI-001`).
 - **Additive over prior benches:** retains `0x4dee` (`30509`), `0x4df0` (`30510`), and `0x4df1`
-  (`30511`) unchanged; `scripts/render_stack_config.py` refuses any config that alters or drops
+  (`30511`) unchanged. `scripts/render_stack_config.py` refuses any config that alters or drops
   an existing service or acceptance range.
 
 ## Files

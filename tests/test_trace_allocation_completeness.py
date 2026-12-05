@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
 KERNEL = ROOT / "textual-notation-of-model/packages/methods/de4sdv"
 TRACE_VOCABULARY = KERNEL / "de4sdv_trace_vocabulary.sysml"
+TRACE_CONTRACT_DATA = KERNEL / "de4sdv_trace_contract_data.sysml"
 #: The derivation connection lives with the trace relations; it is served through the frozen
 #: derivation predicates and its own kernel class pin, not through a relation record.
 DERIVATION_CONNECTION = "DerivesFromNeed"
@@ -58,89 +59,88 @@ EE_L = FEATURES / "ee/ee_architecture_logical_architecture.sysml"
 EE_P = FEATURES / "ee/ee_architecture_physical_ee_realization.sysml"
 EE_SW = FEATURES / "ee/ee_architecture_physical_software_realization.sysml"
 
-FUNCTION, LOGICAL, PHYSICAL = "AllocatableFunction", "LogicalAllocationElement", "PhysicalAllocationElement"
+RETIRED_MARKERS = (
+    "AllocatableFunction",
+    "LogicalAllocationElement",
+    "PhysicalAllocationElement",
+    "ComputeNodeAllocationElement",
+)
+RETIRED_PHANTOM_CARRIERS = (
+    "RequirementFunctionAssignment",
+    "FunctionLogicalAssignment",
+    "LogicalPhysicalAssignment",
+)
+FUNCTION, LOGICAL, PHYSICAL = "Function", "LogicalElement", "PhysicalElement"
 REQUIREMENT = "RequirementCandidate"
 
-# Governed endpoint definitions introduced by this wave, per file. Exact sets:
-# composites, items and ports must not acquire layer lineage.
-GOVERNED = {
-    VIS_F: (FUNCTION, {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
-                       "TransportFrame", "PublishToDisplayService", "RenderAEBSState",
-                       "RecordVisualizationEvidence"}),
-    VIS_L: (LOGICAL, {"NativeAEBSourceRole", "De4sdvCoordinatorSourceRole", "VisualizationSourceAdapterRole",
-                      "ReverseFrameTransportRole", "DisplayIngressRole", "DisplayServiceRole",
-                      "VisualizationApplicationRole", "VisualizationEvidenceRole",
-                      "VisualizationHealthSupervisorRole"}),
-    VIS_P: (PHYSICAL, {"De4sdv009bCoordinatorExecution", "Ros2VisualizationSourceAdapter",
-                       "BoundedLengthDelimitedTransport", "SdvGatewayIngressService",
-                       "SdvGatewayDataTunnelService", "JavaCenterDisplayApplication",
-                       "VisualizationEvidenceRecorder"}),
-    MW_F: (FUNCTION, {"TranslateVehicleSignal", "ProxyDiagnosticAccess", "CoordinateLifecycle",
-                      "ForwardServiceHealth", "CoordinateIntegrationUpdate", "DiscoverAndBindService",
-                      "ProtectEmergencyInterventionPath"}),
-    MW_L: (LOGICAL, {"SignalTranslator", "DiagnosticProxy", "LifecycleBridge", "HealthProxy",
-                     "UpdateCoordinator", "ServiceBindingManager"}),
-    MW_P: (PHYSICAL, {"SignalAccessClient", "DiagnosticAccessClient", "LifecycleClient", "HealthClient",
-                      "UpdateClient", "ServiceDiscoveryClient"}),
-    DRIVING_F: (FUNCTION, {"IdentifyRun", "AssembleCheckpointInputs", "PlanTrajectory", "SuperviseDrivingLoop",
-                           "CommandVehicle", "ApplyCommandsAtActuation", "PublishOperationalState"}),
-    DRIVING_L: (LOGICAL, {"InputConditioner", "TrajectoryPlanner", "LoopSupervisor", "VehicleCommander",
-                          "ActuationGateway", "OperationalStatePublisher"}),
-    DRIVING_P: (PHYSICAL, {"InputConditioningActivity", "PlanInferenceActivity", "LoopSupervisionActivity",
-                           "VehicleCommandActivity", "ActuationAdapterApplication",
-                           "OperationalStatePublisherApplication"}),
-    ASSIST_F: (FUNCTION, {"IdentifyCandidate", "AssessVehicleAhead", "RequestCollisionWarning", "GiveDrivingCommand"}),
-    ASSIST_L: (LOGICAL, {"CandidateIdentityRecorder", "VehicleAheadAssessor", "CollisionWarningRequester",
-                         "DrivingCommander"}),
-    ASSIST_P: (PHYSICAL, {"CandidateIdentityRecordingApplication", "SCORECameraInterface",
-                          "VisionPilotPerceptionAndFusion", "VisionPilotSafetyGuardianPlanner", "SCOREVehicleInterface",
-                          "SCOREWarningRequestPublisher"}),
-    HMI_F: (FUNCTION, {"RecordDisplayIdentity", "DrawScene", "JudgeCurrency", "ShowContent", "GiveCollisionWarning"}),
-    HMI_L: (LOGICAL, {"DisplayIdentityRecorder", "SceneDrawer", "DisplayPresenter"}),
-    HMI_P: (PHYSICAL, {"DisplayIdentityRecordingService", "SceneDrawingApplication",
-                       "HighAvailabilityRenderer", "DisplayPlaneComposition"}),
-    EE_F: (FUNCTION, {"EERecordNetworkIdentity", "EETakeDrivingCommand", "EECarryDrivingCommand",
-                      "EECheckDrivingCommand", "EEApplyDrivingCommand"}),
-    EE_L: (LOGICAL, {"EEIdentityRecorder", "EECommandCarrier", "EEActuationEnd"}),
-    EE_P: (PHYSICAL, {"EECentralComputerNetworkSide", "EEActuationZoneController", "EEActuationECU"}),
-    EE_SW: (PHYSICAL, {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
-                       "EEZoneGatewayFirmware", "EEActuationControlFirmware"}),
+# Governed root-only architectural layer anchors per file (ADR 0028).
+LAYER_ANCHORS = {
+    VIS_L: ("LogicalArchitecture", {"AEBSVisualizationLogicalSystem"}),
+    VIS_P: ("PhysicalSoftwareRealization", {"AEBSVisualizationPhysicalSystem"}),
+    MW_L: ("LogicalArchitecture", {"MiddlewareSystem"}),
+    MW_P: ("PhysicalSoftwareRealization", {"MiddlewarePhysicalSoftwareBoundary"}),
+    AEBS_L: ("LogicalArchitecture", {"VehicleTargetAEBSSystem"}),
+    AEBS_P: ("PhysicalSoftwareRealization", {"VehicleTargetAEBSPhysicalSoftwareBoundary"}),
+    AEBS_SIM: ("PhysicalSoftwareRealization", {"AEBSystem1CandidateDeployment"}),
+    SCORE_L: ("LogicalArchitecture", {"hmiFrameRelay"}),
+    SCORE_P: ("PhysicalSoftwareRealization", {"SCOREMiddlewareIntegrationLayerRealization", "adapter", "scoreServices"}),
+    DRIVING_L: ("LogicalArchitecture", {"ClosedLoopDrivingLogicalSystem"}),
+    DRIVING_P: ("PhysicalSoftwareRealization", {"ClosedLoopDrivingSoftwareRealization"}),
+    ASSIST_L: ("LogicalArchitecture", {"DriverAssistanceLogicalSystem"}),
+    ASSIST_P: ("PhysicalSoftwareRealization", {"DriverAssistanceSoftwareRealization"}),
+    HMI_L: ("LogicalArchitecture", {"HmiDisplayLogicalSystem"}),
+    HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
+    EE_L: ("LogicalArchitecture", {"EEVehicleNetworkLogicalSystem"}),
+    EE_P: ("PhysicalEERealization", {"EEVehicleNetworkPhysicalSystem"}),
+    EE_SW: ("PhysicalSoftwareRealization", {"EEVehicleNetworkSoftwareSystem"}),
 }
-# A governed definition's header names its base alone, apart from these listed bases beside it, per file. The E/E
-# realization types every node that software runs on as a vehicle compute node of the execution environments, so
-# its two nodes that carry a logical element take two bases (the default of 2026-11-26). VehicleComputeNode
-# specializes the phase-8 compute-node end base ComputeNodeAllocationElement (not an allocatedTo layer), so each
-# definition keeps one direct allocatedTo lineage.
-EXTRA_BASES = {EE_P: ("VehicleComputeNode",)}
-NOT_ENDPOINTS = {
-    VIS_F: {"AebsVisualizationFunctionalFlow"},
-    VIS_L: {"AEBSVisualizationLogicalSystem", "AEBSVisualizationLogicalInstrument"},
-    VIS_P: {"AEBSVisualizationPhysicalSystem", "AEBSVisualizationInstrumentRealization", "SdvIviCfGuestTarget"},
-    MW_F: {"MiddlewareIntegrationFunctionalFlow"},
-    MW_L: {"MiddlewareSystem"},
-    MW_P: {"MiddlewarePhysicalSoftwareBoundary", "AutowareToAAOSSDVAdapterPhysical", "AutowareRos2TopicBoundary"},
-    DRIVING_F: {"ClosedLoopDrivingFunctionalFlow"},
-    DRIVING_L: {"ClosedLoopDrivingLogicalSystem"},
-    DRIVING_P: {"ClosedLoopDrivingPhysicalSystem", "ClosedLoopDrivingLinuxHost", "ClosedLoopDrivingSoftwareRealization",
-                "DrivingAgentApplication", "CARLASimulationServer", "ScenarioRouteProvider", "AAOSSDVCoreGuest",
-                "AAOSIVIGuest", "ClosedLoopDrivingSimulatorHost", "AAOSGuestHost"},
-    ASSIST_F: {"DriverAssistanceFunctionalFlow"},
-    ASSIST_L: {"DriverAssistanceLogicalSystem"},
-    ASSIST_P: {"DriverAssistancePhysicalSystem", "DriverAssistanceSCOREHost", "DriverAssistanceSimulatorHost",
-               "DriverAssistanceSoftwareRealization", "VisionPilotSCOREApplication", "DrivingCommandActuationAdapter",
-               "DriverAssistanceSimulationServer", "FrontCameraRig", "SimulatedFrontCamera",
-               "DriverAssistanceSDVCoreGuest", "DriverAssistanceIVIGuest", "CollisionWarningPresentationApplication"},
-    HMI_F: {"HmiDisplayFunctionalFlow"},
-    HMI_L: {"HmiDisplayLogicalSystem"},
-    HMI_P: {"RendererVehicleDataPublisher", "HmiDisplaySDVCoreGuest", "HmiDisplayIVIGuest",
-            "HmiDisplaySDVMediaGuest", "HmiDisplayCentralComputer", "HmiDisplayPhysicalSystem"},
-    EE_F: {"EEVehicleNetworkFunctionalFlow"},
-    EE_L: {"EEVehicleNetworkLogicalSystem"},
-    EE_P: {"EECentralComputer", "EEOtherZoneController", "EEEthernetBackbone", "EEActuationZoneCANFDBus",
-           "EEOtherZoneCANFDBus", "EEDirectCANFDLink", "EEActuatedVehicle", "EEVehicleNetworkPhysicalSystem"},
-    EE_SW: {"EEEmbeddedRuntimeLayer", "EECentralNetworkHAL", "EEZoneNetworkHAL", "EEActuationNetworkHAL",
-            "EEActuationOutputHAL", "EECentralSoftwareStack", "EEZoneSoftwareStack", "EEActuationSoftwareStack",
-            "EEScoreCommandContext", "EESmartVehicleActuatorsContext", "EEVehicleNetworkSoftwareSystem"},
+# Governed plain SysML v2 definitions per file: zero marker bases on any definition.
+GOVERNED = {
+    VIS_F: {"ObserveAEBSSources", "AssembleVisualizationFrame", "ValidateFrame", "SuperviseHealth",
+            "TransportFrame", "PublishToDisplayService", "RenderAEBSState",
+            "RecordVisualizationEvidence"},
+    VIS_L: {"NativeAEBSourceRole", "De4sdvCoordinatorSourceRole", "VisualizationSourceAdapterRole",
+            "ReverseFrameTransportRole", "DisplayIngressRole", "DisplayServiceRole",
+            "VisualizationApplicationRole", "VisualizationEvidenceRole",
+            "VisualizationHealthSupervisorRole"},
+    VIS_P: {"De4sdv009bCoordinatorExecution", "Ros2VisualizationSourceAdapter",
+            "BoundedLengthDelimitedTransport", "SdvGatewayIngressService",
+            "SdvGatewayDataTunnelService", "JavaCenterDisplayApplication",
+            "VisualizationEvidenceRecorder"},
+    MW_F: {"TranslateVehicleSignal", "ProxyDiagnosticAccess", "CoordinateLifecycle",
+           "ForwardServiceHealth", "CoordinateIntegrationUpdate", "DiscoverAndBindService",
+           "ProtectEmergencyInterventionPath"},
+    MW_L: {"SignalTranslator", "DiagnosticProxy", "LifecycleBridge", "HealthProxy",
+           "UpdateCoordinator", "ServiceBindingManager"},
+    MW_P: {"SignalAccessClient", "DiagnosticAccessClient", "LifecycleClient", "HealthClient",
+           "UpdateClient", "ServiceDiscoveryClient"},
+    DRIVING_F: {"IdentifyRun", "AssembleCheckpointInputs", "PlanTrajectory", "SuperviseDrivingLoop",
+                "CommandVehicle", "ApplyCommandsAtActuation", "PublishOperationalState"},
+    DRIVING_L: {"InputConditioner", "TrajectoryPlanner", "LoopSupervisor", "VehicleCommander",
+                "ActuationGateway", "OperationalStatePublisher"},
+    DRIVING_P: {"InputConditioningActivity", "PlanInferenceActivity", "LoopSupervisionActivity",
+                "VehicleCommandActivity", "ActuationAdapterApplication",
+                "OperationalStatePublisherApplication"},
+    ASSIST_F: {"IdentifyCandidate", "AssessVehicleAhead", "RequestCollisionWarning", "GiveDrivingCommand"},
+    ASSIST_L: {"CandidateIdentityRecorder", "VehicleAheadAssessor", "CollisionWarningRequester",
+               "DrivingCommander"},
+    ASSIST_P: {"CandidateIdentityRecordingApplication", "SCORECameraInterface",
+               "VisionPilotPerceptionAndFusion", "VisionPilotSafetyGuardianPlanner", "SCOREVehicleInterface",
+               "SCOREWarningRequestPublisher"},
+    HMI_F: {"RecordDisplayIdentity", "DrawScene", "JudgeCurrency", "ShowContent", "GiveCollisionWarning"},
+    HMI_L: {"DisplayIdentityRecorder", "SceneDrawer", "DisplayPresenter"},
+    HMI_P: {"DisplayIdentityRecordingService", "SceneDrawingApplication",
+            "HighAvailabilityRenderer", "DisplayPlaneComposition"},
+    EE_F: {"EERecordNetworkIdentity", "EETakeDrivingCommand", "EECarryDrivingCommand",
+           "EECheckDrivingCommand", "EEApplyDrivingCommand"},
+    EE_L: {"EEIdentityRecorder", "EECommandCarrier", "EEActuationEnd"},
+    EE_P: {"EECentralComputerNetworkSide", "EEActuationZoneController", "EEActuationECU"},
+    EE_SW: {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
+            "EEZoneGatewayFirmware", "EEActuationControlFirmware"},
+}
+# Domain bases allowed on plain SysML v2 definitions (non-marker domain specialization).
+ALLOWED_DOMAIN_BASES = {
+    EE_P: {"ComputeNode"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
 PAIRS = {
@@ -199,22 +199,7 @@ ALLOCATION_FILES = {
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, EE_SW, KERNEL / "de4sdv_method_context.sysml")
-# AEBS core endpoint lineage, pinned exactly. The two composites are a
-# recorded pre-existing deviation (w6-transition-record.md), not a pattern.
-AEBS_CORE_LINEAGE = {
-    AEBS_F: (FUNCTION, {"AcquireVehicleAndTargetState", "AssessForwardCollisionRisk", "RequestDriverWarning",
-                        "EvaluateDriverOverride", "RequestEmergencyBraking", "MonitorAEBSFailureStatus",
-                        "RecordAEBSEvidenceEvent", "VehicleTargetAEBSFunctionalFlow"}),
-    AEBS_L: (LOGICAL, {"StateAcquisitionAndNormalization", "EgoPathPrediction", "TargetProcessing",
-                       "CollisionRiskEvaluation", "InterventionDecisionAndArbitration", "DriverWarningManagement",
-                       "EmergencyInterventionCoordination", "HealthAndDegradationSupervision", "EvidenceRecording",
-                       "VehicleTargetAEBSSystem"}),
-    AEBS_P: (PHYSICAL, {"AutowareAutonomousEmergencyBrakingNode"}),
-    AEBS_SIM: (PHYSICAL, {"DeployedAEBNode", "DiagnosticGraphAggregatorNode",
-                          "CommandModeToOperationModeAvailabilityConverterNode", "MrmHandlerNode",
-                          "EmergencyStopOperatorNode", "LegacyVehicleCommandGateNode"}),
-}
+                 EE_L, EE_P, EE_SW, KERNEL / "de4sdv_requirements_kernel.sysml")
 AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
 
 
@@ -277,9 +262,12 @@ def lineage(codes, name, seen=None):
     return seen
 
 
-# An optional short name (<'REQ-MW-010'>) may precede the declared name, and a
-# usage may have more than one type (``part adapter : A, B``).
-USAGE = r"\b(?:part|action|requirement)\s+(?:<'[^']*'>\s*)?{name}\s*:\s*(\w+(?:\s*,\s*\w+)*)\s*([{{;])"
+# An optional short name (<'REQ-MW-010'>) or layer anchor metadata (#LogicalArchitecture)
+# may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
+USAGE = (
+    r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
+    r"(?:part|action|requirement)\s+(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
+)
 
 
 def member(body: str, name: str):
@@ -288,7 +276,7 @@ def member(body: str, name: str):
     if not hits:
         return None
     hit = hits[0]
-    return hit[1], (block(body, hit.end() - 1) if hit[2] == "{" else "")
+    return hit[1] or name, (block(body, hit.end() - 1) if hit[2] == "{" else "")
 
 
 def resolve(path: str, files) -> str:
@@ -301,7 +289,7 @@ def resolve(path: str, files) -> str:
     head, rest = segments[0], segments[1:]
     candidates = []
     for code in codes:
-        candidates += [(m[1], block(code, m.end() - 1) if m[2] == "{" else "")
+        candidates += [(m[1] or head, block(code, m.end() - 1) if m[2] == "{" else "")
                        for m in re.finditer(USAGE.format(name=re.escape(head)), code)]
         if candidates:
             break  # nearest file wins, mirroring the slice's own package first
@@ -344,25 +332,42 @@ def model_files():
         yield from sorted(root.rglob("*.sysml"))
 
 
-@pytest.mark.parametrize("path", sorted(GOVERNED, key=str), ids=lambda p: p.stem)
-def test_exact_endpoint_definitions_carry_one_direct_governed_lineage(path):
+def _anchors_in(code: str) -> list[tuple[str, str]]:
+    a = re.findall(r"#(LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+(?:ref\s+)?part(?:\s+def)?\s+(\w+)", code)
+    b = re.findall(r"ref\s+#(LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+part\s+(\w+)", code)
+    return a + b
+
+
+def test_retired_markers_and_phantom_carriers_have_no_model_usage():
+    """ADR 0028 retires marker supertypes and phantom allocation carriers across all model roots."""
+    forbidden = RETIRED_MARKERS + RETIRED_PHANTOM_CARRIERS
+    pattern = re.compile(r"\b(?:" + "|".join(forbidden) + r")\b")
+    for path in model_files():
+        code = no_strings(code_of(path))
+        assert not pattern.search(code), (path.relative_to(ROOT), pattern.findall(code))
+
+
+@pytest.mark.parametrize("path", sorted(LAYER_ANCHORS, key=str), ids=lambda p: p.stem)
+def test_every_architecture_slice_anchors_its_system1_root(path):
     code = code_of(path)
-    base, names = GOVERNED[path]
-    actual = set(re.findall(rf"\b(?:part|action)\s+def\s+(\w+)\s*:>\s*{base}\b", code))
-    assert actual == names
-    allowed = {f":> {base}"} | {f":> {base}, {extra}" for extra in EXTRA_BASES.get(path, ())}
+    expected_anchor, expected_roots = LAYER_ANCHORS[path]
+    found = _anchors_in(code)
+    assert found, f"no layer anchor in {path.relative_to(ROOT)}"
+    assert {anchor for anchor, _ in found} == {expected_anchor}, (path.stem, found)
+    assert {name for _, name in found} == expected_roots, (path.stem, found)
+
+
+@pytest.mark.parametrize("path", sorted(GOVERNED, key=str), ids=lambda p: p.stem)
+def test_governed_definitions_are_plain_sysml_without_marker_bases(path):
+    code = code_of(path)
+    names = GOVERNED[path]
+    allowed_bases = ALLOWED_DOMAIN_BASES.get(path, set())
     for name in names:
         header, _ = definition([code], name)
-        assert header in allowed, (name, header)
-    assert code.count(f"private import DE4SDV_TraceVocabulary::{base};") == 1
-    assert not re.search(rf"\bdef\s+{base}\b", code), "local homonym would shadow the kernel identity"
-    others = {FUNCTION, LOGICAL, PHYSICAL} - {base}
-    assert not any(re.search(rf":>\s*[^{{;]*\b{other}\b", code) for other in others), "second layer meaning"
-    for name in NOT_ENDPOINTS[path]:
-        header, _ = definition([code], name)
-        assert not set(re.findall(r"\w+", header)) & {FUNCTION, LOGICAL, PHYSICAL}, name
+        bases = set(re.findall(r"[A-Za-z_]\w*", header.replace(":>", " ")))
+        assert bases <= allowed_bases, (path.stem, name, header)
     for header in re.findall(r"\b(?:item|port)\s+def\s+\w+\b([^{;]*)", code):
-        assert not set(re.findall(r"\w+", header)) & {FUNCTION, LOGICAL, PHYSICAL}, header
+        assert not set(re.findall(r"\w+", header)) & set(RETIRED_MARKERS), header
 
 
 @pytest.mark.parametrize("path", sorted(ALLOCATION_FILES, key=str), ids=lambda p: p.stem)
@@ -381,10 +386,12 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
             assert kind in PAIRS, (name, kind, "allocation definition outside the governed profile")
             pair = PAIRS[kind]
         left, right = resolve(source, files), resolve(target, files)
-        for endpoint, base in ((left, pair[0]), (right, pair[1])):
-            ancestors = lineage(codes, endpoint)
-            assert base in ancestors, (name, endpoint, base)
-            assert not ({FUNCTION, LOGICAL, PHYSICAL} - {base}) & ancestors, (name, endpoint, "overlapping layers")
+        for endpoint, role in ((left, pair[0]), (right, pair[1])):
+            if role == REQUIREMENT:
+                assert REQUIREMENT in lineage(codes, endpoint), (name, endpoint, role)
+            else:
+                # Structural endpoint: resolves to a real action/part definition in scope.
+                assert endpoint and all(m not in lineage(codes, endpoint) for m in RETIRED_MARKERS), (name, endpoint)
         counts[pair] = counts.get(pair, 0) + 1
     assert counts == expected
     assert excluded == expected_excluded
@@ -409,18 +416,8 @@ def test_recorded_composite_deviations_are_never_allocation_endpoints():
         for _, kind, source, target in allocations(code_of(path)):
             if kind not in EXCLUDED_ALLOCATION_DEFS:
                 ends |= {*types_of(resolve(source, files)), *types_of(resolve(target, files))}
-    assert len(ends) >= 60, "the scan must resolve the allocation endpoints"
+    assert len(ends) >= 55, "the scan must resolve the allocation endpoints"
     assert not ends & AEBS_CORE_COMPOSITE_DEVIATIONS
-
-
-@pytest.mark.parametrize("path", sorted(AEBS_CORE_LINEAGE, key=str), ids=lambda p: p.stem)
-def test_aebs_core_endpoint_lineage_is_pinned_with_named_composite_deviations(path):
-    code = code_of(path)
-    base, names = AEBS_CORE_LINEAGE[path]
-    actual = set(re.findall(rf"\b(?:part|action)\s+def\s+(\w+)\s*:>\s*{base}\b", code))
-    assert actual == names
-    others = {FUNCTION, LOGICAL, PHYSICAL} - {base}
-    assert not any(re.search(rf":>\s*[^{{;]*\b{other}\b", code) for other in others), "second layer meaning"
 
 
 def test_signal_mapping_allocation_stays_outside_the_allocated_to_pairs():
@@ -433,7 +430,7 @@ def validation_plan_population():
     raw = AEBS_NEEDS.read_text(encoding="utf-8")
     code = strip_comments(raw)
     plans = {}
-    for match in re.finditer(r"\bpart\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+(\w+)\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         ids = re.match(r"\s*doc\s*/\*\s*(VAL-AEBS-\d{3}),\s*(N-AEBS-\d{3}):", body)
         assert ids, (match[1], "planning doc must start with the VAL and need identifiers")
@@ -464,7 +461,7 @@ def test_every_yaml_validation_scenario_has_one_model_planning_association():
 
 def test_validation_planning_docs_claim_no_execution_result_or_acceptance():
     raw = AEBS_NEEDS.read_text(encoding="utf-8")
-    for match in re.finditer(r"\bpart\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
+    for match in re.finditer(r"\boccurrence\s+\w+\s*:\s*ValidationPlanningScenario\s*\{", raw):
         body = block(raw, match.end() - 1)
         assert "No execution, result or acceptance." in body
         assert not re.search(r"\b(passed|validated|accepted|verdict)\b", body, re.I), body
@@ -476,7 +473,7 @@ def _trace_vocabulary_code():
 
 # Exact non-claim wording of each successor definition (topic 1/2/5 boundaries).
 ROLE_NON_CLAIMS = {
-    "allocatedTo": ("never from usage or allocation names",
+    "allocatedTo": ("never read from names",
                     "Allocation proves no satisfaction, execution, deployment, fulfillment or transitivity",
                     "it is not a composed requirement-to-architecture realization"),
     "hasValidationScenario": ("It records planning only: no execution, result, fitness-for-use verdict, "
@@ -490,8 +487,11 @@ ROLE_NON_CLAIMS = {
 
 def _role_bodies():
     text = re.sub(r"//[^\n]*", "", _trace_vocabulary_code())
-    return {m[1]: " ".join(m[2].replace("*", " ").split())
-            for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+[\w\s,]+?\s*/\*(.*?)\*/", text, re.S)}
+    bodies = {m[1]: " ".join(m[2].replace("*", " ").split())
+              for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+[\w\s,]+?\s*/\*(.*?)\*/", text, re.S)}
+    for m in re.finditer(r"\bdoc\s+(\w+)OntologyDefinition\s*/\*(.*?)\*/", text, re.S):
+        bodies[m[1]] = " ".join(m[2].replace("*", " ").split())
+    return bodies
 
 
 def test_successor_vocabulary_roles_keep_their_exact_non_claims():
@@ -510,7 +510,7 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
     from model_contract_fixtures import model_contract
     contract = load_trace_contract(ROOT)
     code = no_strings(code_of(TRACE_VOCABULARY))
-    carriers = {row["carrier"] for rows in contract["relations"].values() for row in rows}
+    carriers = {row["carrier"] for rows in contract["relations"].values() for row in rows if row.get("carrier")}
     assert set(re.findall(r"\bconnection\s+def\s+(\w+)", code)) == carriers | {DERIVATION_CONNECTION}
     assert model_contract().classes[DERIVATION_CONNECTION]["kernel"] == {
         "file": TRACE_VOCABULARY.relative_to(ROOT).as_posix(),
@@ -518,17 +518,30 @@ def test_trace_vocabulary_file_declares_exactly_the_contract_carriers_classes_an
     classes = {entry["declaration"].split()[-1] for entry in contract["classes"].values()
                if entry["file"].endswith(TRACE_VOCABULARY.name)}
     phase8_compute_node_defs = {
-        "ComputeNodeAllocationElement": "part def ComputeNodeAllocationElement",
         "SoftwareToNodeAssignment": "allocation def SoftwareToNodeAssignment",
     }
-    for identity, declaration in phase8_compute_node_defs.items():
+    architecture_layer_anchor_defs = {
+        "ArchitectureLayerAnchor": "metadata def ArchitectureLayerAnchor",
+        "LogicalArchitecture": "metadata def LogicalArchitecture",
+        "PhysicalRealization": "metadata def PhysicalRealization",
+        "PhysicalEERealization": "metadata def PhysicalEERealization",
+        "PhysicalSoftwareRealization": "metadata def PhysicalSoftwareRealization",
+    }
+    for identity, declaration in {**phase8_compute_node_defs, **architecture_layer_anchor_defs}.items():
         assert model_contract().classes[identity]["kernel"] == {
             "file": TRACE_VOCABULARY.relative_to(ROOT).as_posix(),
             "declaration": declaration,
         }
     records = {"TraceRelationRecord", "RetiredRelationRecord", "TraceVocabularyVersionRecord"}
+    record_enums = {"TraceRelationMechanism", "TraceRelationStrength", "TraceEndpointUsageKind"}
     assert set(re.findall(r"\bdef\s+(\w+)", code)) == (
-        carriers | {DERIVATION_CONNECTION} | classes | set(phase8_compute_node_defs) | records
+        carriers
+        | {DERIVATION_CONNECTION}
+        | classes
+        | set(phase8_compute_node_defs)
+        | set(architecture_layer_anchor_defs)
+        | records
+        | record_enums
     )
     assert not re.search(r"\b(?:connection|allocation|interface|flow)\s+(?!def\b)\w+", code), "carrier usage in kernel"
 
@@ -539,12 +552,20 @@ def test_each_successor_predicate_owns_one_vocabulary_role_definition():
     text = re.sub(r"//[^\n]*", "", _trace_vocabulary_code())
     roles = {m[1]: (set(re.split(r"\s*,\s*", m[2].strip())), m[3])
              for m in re.finditer(r"\bcomment\s+(\w+)VocabularyRole\s+about\s+([\w\s,]+?)\s*/\*(.*?)\*/", text, re.S)}
-    assert set(roles) == set(contract["relations"])
+    named_docs = {m[1]: m[2]
+                  for m in re.finditer(r"\bdoc\s+(\w+)OntologyDefinition\s*/\*(.*?)\*/", text, re.S)}
+    assert "allocatedToVocabularyRole" not in text
+    assert set(roles) | set(named_docs) == set(contract["relations"])
+    assert not (set(roles) & set(named_docs))
     retired = set(contract["retired"])
     mentioned = set()
     for predicate, rows in contract["relations"].items():
-        about, body = roles[predicate]
-        assert about == {row["carrier"] for row in rows}, predicate
+        carriers = {row["carrier"] for row in rows if row.get("carrier")}
+        if carriers:
+            about, body = roles[predicate]
+            assert about == carriers, predicate
+        else:
+            body = named_docs[predicate]
         assert "Successor" in body and "definition" in body
         mentioned |= {name for name in retired if re.search(rf"\b{name}\b", body)}
     assert mentioned == retired, "every retired name must name its successor definition"
@@ -554,23 +575,23 @@ def test_relationship_and_trace_redesign_elements_stay_in_place():
     """The model elements of the relationship and trace redesign stay in place:
     retirement and successor records, trace obligations and their usages. The
     transition record and plan that accounted for them are archived."""
-    assured = (KERNEL / "de4sdv_method_context.sysml").read_text(encoding="utf-8")
+    assured = (KERNEL / "de4sdv_assurance_vocabulary.sysml").read_text(encoding="utf-8")
     for role in ("hasEvidenceStatusVocabularyRole", "supportedByEvidenceVocabularyRole"):
         assert re.search(rf"\bcomment\s+{role}\s+about\b", assured), role
-    carriers = _trace_vocabulary_code()
+    contract_data = TRACE_CONTRACT_DATA.read_text(encoding="utf-8")
     for name in ("oldRealization", "oldDeployment", "oldRegulatoryName", "oldValidationForward",
                  "oldValidationInverse", "requirementAllocation", "functionAllocation", "physicalAllocation",
                  "validationPlanning", "regulatoryProvenance"):
-        assert re.search(rf"\bpart\s+{name}\s*:", carriers), name
+        assert re.search(rf"\bitem\s+{name}\s*:", contract_data), name
     # The trace obligations live in the increment-workflow package, which also
     # declares the increment charter as their specialization; a declaration is
     # typed by either.
     workflow = (KERNEL / "de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
-    assert re.search(r"\bpart\s+def\s+IncrementTraceObligations\b", workflow)
-    assert re.search(r"\bpart\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
+    assert re.search(r"\bitem\s+def\s+IncrementTraceObligations\b", workflow)
+    assert re.search(r"\bitem\s+def\s+IncrementCharter\s*:>\s*IncrementTraceObligations\b", workflow)
     for usage, framing in (("visualizationTraceObligations", "aebs/aebs_visualization_framing.sysml"),
                            ("traceObligationsMW002", "middleware/middleware_increment_framing.sysml")):
-        assert re.search(rf"\bpart\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
+        assert re.search(rf"\bitem\s+{usage}\s*:\s*(?:IncrementTraceObligations|IncrementCharter)\b",
                          (FEATURES / framing).read_text())
 
 

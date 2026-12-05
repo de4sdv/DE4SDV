@@ -15,7 +15,7 @@ of AOSP and it is not a production VSS binding.
 - `overrides/services/VehicleSpeedObserver/src/main.rs` — independent
   lifecycle-managed subscriber. It waits for service discovery and emits a
   strict wire envelope through a structured log line. Direct TCP egress is an
-  opt-in path only; the default campaign transport is host-side ADB/logcat
+  opt-in path only. The default campaign transport is host-side ADB/logcat
   forwarding because the service-bundle SELinux domain has no network socket
   permission.
 
@@ -82,7 +82,7 @@ reference VehicleSpeed.speed_kmh [km/h]
 
 The observer emits `DE4SDV_VEHICLE_SPEED_WIRE {json}` for every valid sample.
 The nested Cuttlefish campaign reads that record from the AAOS host with ADB
-logcat and forwards the validated envelope over the private VPC to the ROS 2
+logcat. It forwards the validated envelope over the private VPC to the ROS 2
 VM. `DE4SDV_VEHICLE_SPEED_EGRESS_ENDPOINT` remains available as an explicit
 opt-in for a target policy that grants the service bundle network access; it is
 not enabled by default. Neither path is a production network binding.
@@ -90,10 +90,10 @@ not enabled by default. Neither path is a production network binding.
 The provider's deterministic source is a test/reference source. It does not
 read a vehicle sensor or claim a production VSS binding. The retained bounded
 campaign evidence covers APEX activation, lifecycle startup, provider
-publication, observer discovery and receipt, host-side logcat extraction,
-private VPC forwarding, ROS 2 `VelocityReport.longitudinal_velocity`
-publication, canonical km/h-to-m/s conversion, and independent observation
-of `36 km/h → 10 m/s`.
+publication, observer discovery, and observer receipt. It also covers host-side
+logcat extraction and private VPC forwarding. On the ROS 2 side, it covers
+`VelocityReport.longitudinal_velocity` publication, canonical km/h-to-m/s
+conversion, and independent observation of `36 km/h → 10 m/s`.
 
 The following claims remain **not proven**:
 

@@ -19,7 +19,7 @@
 
 package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
   private import COVESA_VSS::**;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
+  private import DE4SDV_MiddlewareSCOREFraming::SCOREMiddlewareIntegrationLayer;
   private import DE4SDV_MiddlewareFunctionalArchitecture::Features::Middleware::FunctionalArchitecture::*;
   private import DE4SDV_MiddlewareSCOREOperationalContext::AEBSSignalFrame;
   private import DE4SDV_MiddlewareSCORENeedsRequirements::*;
@@ -29,10 +29,10 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
 
   action translateReferenceSpeed : TranslateVehicleSignal {
     doc /*
-     * The baseline signal translation for the reference vehicle speed: it
-     * takes the speed samples of the vehicle-speed provider, carried over
-     * S-CORE communication, as speedSample and gives the translated speed to
-     * the velocity input of the Autoware vehicle velocity converter as its
+     * This action is the baseline signal translation for the reference vehicle
+     * speed. It takes the speed samples of the vehicle-speed provider, carried
+     * over S-CORE communication, as speedSample. It gives the translated speed
+     * to the velocity input of the Autoware vehicle velocity converter as its
      * signal response.
      */
     in signalRequest;
@@ -40,14 +40,21 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
     in speedSample : Vehicle_Speed;
   }
 
-  action carryAEBSSignalFramesToHMI : AllocatableFunction {
+  action carryAEBSSignalFramesToHMI {
     doc /*
      * Carries the AEBS signal frames of the AEBS stack on the Linux host one
-     * way to the HMI application in the AAOS SDV guest; it takes no input
-     * from the guest.
+     * way to the HMI application in the AAOS SDV guest. It takes no input from
+     * the guest.
      */
     in aebsSignalFrame : AEBSSignalFrame;
     out deliveredFrame : AEBSSignalFrame;
+  }
+
+  part def SCOREMiddlewareFunctionalBoundary :> SCOREMiddlewareIntegrationLayer {
+    doc /* Functional boundary of the S-CORE middleware integration layer. */
+    perform middlewareIntegrationFunctionalFlow.forwardHealth;
+    perform translateReferenceSpeed;
+    perform carryAEBSSignalFramesToHMI;
   }
 
   /* Requirement-to-function allocations: the reference vehicle speed. */
@@ -74,10 +81,9 @@ package DE4SDV_MiddlewareSCOREFunctionalArchitecture {
 
   concern scoreMiddlewareFunctionAllocationConcern : FunctionalBehaviorConcern {
     doc /*
-     * System architects and open-source reviewers need each requirement of the
-     * middleware integration layer mapped to the function that carries it, a
-     * baseline function of INC-MW-006 or a function added for the S-CORE
-     * member.
+     * System architects and open-source reviewers need each middleware
+     * integration layer requirement mapped to the INC-MW-006 baseline or
+     * S-CORE-added function that carries it.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;

@@ -8,7 +8,8 @@
  * no product-line admission and no compliance.
  */
 package DE4SDV_ODDMonitoringFraming {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_IncrementWorkflow::IncrementCharter;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -18,9 +19,9 @@ package DE4SDV_ODDMonitoringFraming {
   private import SAF_Viewpoints::*;
   private import Views::*;
 
-  part def ODDMonitoringIncrement :> EngineeringIncrement;
+  occurrence def ODDMonitoringIncrement :> EngineeringIncrement;
 
-  part <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement {
+  occurrence <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement {
     doc /*
      * Owner-requested increment on ODD specification, ASAM OpenODD 1.0.0
      * projection and runtime ODD monitoring for the INC-DRIVING-002
@@ -64,7 +65,7 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part oddMonitoringQuestion : IncrementEngineeringQuestion {
+  item oddMonitoringQuestion : IncrementEngineeringQuestion {
     doc /*
      * Take a restrictive SysML v2 ODD specification over measurable
      * Operational Domain (OD) attributes for a European divided highway
@@ -87,7 +88,7 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part oddMonitoringDecision : IncrementLifecycleDecision {
+  item oddMonitoringDecision : IncrementLifecycleDecision {
     doc /*
      * Decide whether the SysML v2 ODD specification, ASAM OpenODD 1.0.0
      * projection and runtime ODD monitor meet their requirements in
@@ -135,7 +136,7 @@ package DE4SDV_ODDMonitoringFraming {
   }
   part oddComplianceMonitorSystem : ODDComplianceMonitorSystem;
 
-  part oddMonitoringScope : IncrementScope {
+  item oddMonitoringScope : IncrementScope {
     doc /*
      * This increment formalizes a restrictive SysML v2 ODD specification over
      * measurable Operational Domain (OD) attributes for a European divided
@@ -158,7 +159,7 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part oddSpecificationInScope : InScopeItem {
+  item oddSpecificationInScope : InScopeItem {
     doc /*
      * Restrictive SysML v2 ODD specification for the INC-DRIVING-002 candidate
      * on a geofenced European divided highway corridor. It covers
@@ -168,14 +169,14 @@ package DE4SDV_ODDMonitoringFraming {
      * source and exit strategy.
      */
   }
-  part oddProjectionInScope : InScopeItem {
+  item oddProjectionInScope : InScopeItem {
     doc /*
      * Deterministic projection from SysML v2 to ASAM OpenODD 1.0.0 artifacts,
      * monitor ruleset configuration and scenario tables. No hand-edited
      * parallel ODD specification copy exists.
      */
   }
-  part oddRuntimeMonitorInScope : InScopeItem {
+  item oddRuntimeMonitorInScope : InScopeItem {
     doc /*
      * Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples
      * into fail-closed states (inODD, boundaryWarning, outOfODD,
@@ -183,14 +184,14 @@ package DE4SDV_ODDMonitoringFraming {
      * on exit or stale inputs, and keeps the protected AEBS path independent.
      */
   }
-  part oddDriverNotificationInScope : InScopeItem {
+  item oddDriverNotificationInScope : InScopeItem {
     doc /*
      * Publication of ODD compliance state, activation inhibition reason and
      * runtime exit cause over Eclipse S-CORE to AAOS SDV, distinct from the
      * independent AEBS collision warning.
      */
   }
-  part oddVerdictEvidenceInScope : InScopeItem {
+  item oddVerdictEvidenceInScope : InScopeItem {
     doc /*
      * Measured pass or fail verdicts for at most thirteen requirements across
      * in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway
@@ -199,14 +200,14 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part oddFullTaxonomyOutOfScope : OutOfScopeItem {
+  item oddFullTaxonomyOutOfScope : OutOfScopeItem {
     doc /*
      * Exhaustive modeling of ISO 34503 or ASAM OpenODD 1.0.0 attributes beyond
      * the bounded measurable subset bound to requirements and verification
      * cases in this increment.
      */
   }
-  part oddOodOmsMonitoringOutOfScope : OutOfScopeItem {
+  item oddOodOmsMonitoringOutOfScope : OutOfScopeItem {
     doc /*
      * Machine-learning out-of-distribution (OOD) monitoring,
      * out-of-model-scope (OMS) monitoring and onboard vision-language ODD
@@ -214,39 +215,39 @@ package DE4SDV_ODDMonitoringFraming {
      * System 2 dataset auditing.
      */
   }
-  part oddDriverMonitoringOutOfScope : OutOfScopeItem {
+  item oddDriverMonitoringOutOfScope : OutOfScopeItem {
     doc /*
      * Driver attention monitoring, hands-on-wheel supervision, takeover
      * readiness scoring and driver override ergonomics.
      */
   }
-  part oddMrmVehicleControlOutOfScope : OutOfScopeItem {
+  item oddMrmVehicleControlOutOfScope : OutOfScopeItem {
     doc /*
      * Full Minimal Risk Maneuver (MRM) lateral lane-change planning to a
      * highway shoulder beyond a bounded fallback or disengagement trigger;
      * candidate for a later increment.
      */
   }
-  part oddAEBSModificationOutOfScope : OutOfScopeItem {
+  item oddAEBSModificationOutOfScope : OutOfScopeItem {
     doc /*
      * Any change to the protected Autoware AEBS application, its emergency
      * command path independence or its verification criteria.
      */
   }
-  part oddProductLineVariabilityOutOfScope : OutOfScopeItem {
+  item oddProductLineVariabilityOutOfScope : OutOfScopeItem {
     doc /*
      * Multi-member ODD product-line comparison (such as camera-only versus
      * LiDAR-plus-camera envelopes) and governed product-line scope admission
      * under ADR 0014; candidate for a later increment.
      */
   }
-  part oddOnRoadAndSensorsOutOfScope : OutOfScopeItem {
+  item oddOnRoadAndSensorsOutOfScope : OutOfScopeItem {
     doc /*
      * On-road vehicle operation, physical meteorological or perception sensor
      * hardware calibration and hardware-in-the-loop timing characterization.
      */
   }
-  part oddSafetyComplianceOutOfScope : OutOfScopeItem {
+  item oddSafetyComplianceOutOfScope : OutOfScopeItem {
     doc /*
      * Any safety case, ASIL allocation or SOTIF release argument. Any ISO
      * 26262, ISO 21448, ISO/PAS 8800, ISO 34503, ASAM OpenODD, UNECE R152 or
@@ -272,7 +273,7 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part asmODDBuildsOnDrivingBaseline : IncrementAssumption {
+  item asmODDBuildsOnDrivingBaseline : IncrementAssumption {
     doc /*
      * Builds on the baselined INC-DRIVING-002 (BL-DRIVING-002-P11) camera-only
      * driver-assistance context, Eclipse S-CORE path, AAOS SDV warning
@@ -280,7 +281,7 @@ package DE4SDV_ODDMonitoringFraming {
      * reopens nor alters any BL-DRIVING-002-P11 record or verdict.
      */
   }
-  part asmODDSimulatedWorldStandsIn : IncrementAssumption {
+  item asmODDSimulatedWorldStandsIn : IncrementAssumption {
     doc /*
      * Closed-loop CARLA simulation on Town06_Opt with repeatable weather,
      * illumination, zone and sensor-fault injection stands in for the European
@@ -289,7 +290,7 @@ package DE4SDV_ODDMonitoringFraming {
      * verdict belongs to that simulated environment and configuration only.
      */
   }
-  part asmODDDeclaredBoundsSufficientForIncrement : IncrementAssumption {
+  item asmODDDeclaredBoundsSufficientForIncrement : IncrementAssumption {
     doc /*
      * Seven measurable OD attributes from DE4SDV_OperationalDomain paired with
      * perception health metadata and fail-closed handling suffice to evaluate
@@ -302,7 +303,7 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part gapODDNumericBoundsAndDeadlinesOpen : IncrementGap {
+  item gapODDNumericBoundsAndDeadlinesOpen : IncrementGap {
     doc /*
      * gapDeclaredOperatingConditions of INC-DRIVING-002 states prose limits
      * for VisionPilot. Those limits cover highways, clear lane markings, fair
@@ -313,7 +314,7 @@ package DE4SDV_ODDMonitoringFraming {
      * bindings.
      */
   }
-  part gapODDObservabilityOracleVsOnboard : IncrementGap {
+  item gapODDObservabilityOracleVsOnboard : IncrementGap {
     doc /*
      * In simulation, precipitation, visibility range, illumination, roadway
      * class and zone status can come from a world or map-zone feed instead of
@@ -324,7 +325,7 @@ package DE4SDV_ODDMonitoringFraming {
      * there too.
      */
   }
-  part gapODDFallbackMechanismOpen : IncrementGap {
+  item gapODDFallbackMechanismOpen : IncrementGap {
     doc /*
      * Which bounded System 1 fallback response governs an outOfODD or
      * unknownFailClosed transition is open for Phases 5 to 8. Candidate
@@ -333,7 +334,7 @@ package DE4SDV_ODDMonitoringFraming {
      * while keeping AEBS independent.
      */
   }
-  part gapODDOpenODDProjectionContractOpen : IncrementGap {
+  item gapODDOpenODDProjectionContractOpen : IncrementGap {
     doc /*
      * Which ASAM OpenODD 1.0.0 schema subset DE4SDV projects from SysML v2 is
      * open for Phases 6 to 8 and Phase 10. The YAML or JSON layout stays open
@@ -341,7 +342,7 @@ package DE4SDV_ODDMonitoringFraming {
      * with no hand-edited mirror files.
      */
   }
-  part gapODDCameraPathLossCarryover : IncrementGap {
+  item gapODDCameraPathLossCarryover : IncrementGap {
     doc /*
      * INC-DRIVING-002 baseline (BL-DRIVING-002-P11) left open camera-image
      * loss during the first 5 s of a run on the S-CORE GPU host
@@ -351,14 +352,14 @@ package DE4SDV_ODDMonitoringFraming {
      * startup-induced inconclusive results.
      */
   }
-  part gapODDHmiPresentationBoundaryOpen : IncrementGap {
+  item gapODDHmiPresentationBoundaryOpen : IncrementGap {
     doc /*
      * How AAOS SDV presents ODD state, inhibition reason and exit cause is
      * open for Phases 2 and 6 to 8. That presentation must not collide with
      * the independent AEBS collision warning (gapDriverHmiInProductLine).
      */
   }
-  part gapODDProductLineAdmissionOpen : IncrementGap {
+  item gapODDProductLineAdmissionOpen : IncrementGap {
     doc /*
      * Meeting simulation criteria for one camera-only configuration leaves
      * multi-member ODD variability (such as camera-only versus
@@ -369,8 +370,8 @@ package DE4SDV_ODDMonitoringFraming {
      */
   }
 
-  part oddMonitoringCharter : IncrementCharter {
-    ref part :>> increment = oddMonitoringIncrement;
+  item oddMonitoringCharter : IncrementCharter {
+    ref occurrence :>> increment = oddMonitoringIncrement;
     ref part :>> systemOfInterest = oddComplianceMonitorSystem;
     attribute :>> owner = "Orkun Yilmaz";
     attribute :>> applicablePhases = (

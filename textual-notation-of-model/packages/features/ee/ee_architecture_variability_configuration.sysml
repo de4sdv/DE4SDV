@@ -53,32 +53,32 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
     doc /*
      * The configured product of the vehicle network in the VisionPilot
      * S-CORE reference configuration. It pairs the generated platform-stack
-     * projection with both phase 8 realizations of INC-EE-001: the E/E
-     * topology (central computer, two zone controllers, Ethernet backbone,
-     * CAN FD buses, direct link and actuation ECU) and the software
-     * realization (three node software stacks, four software elements and
-     * local node-level HAL boundaries). The local parts compose the
+     * projection with both phase 8 realizations of INC-EE-001. The E/E
+     * topology covers the central computer, two zone controllers, Ethernet
+     * backbone, CAN FD buses, direct link and actuation ECU. The software
+     * realization covers three node software stacks, four software elements
+     * and local node-level HAL boundaries. The local parts compose the
      * projection and the phase 8 realizations; they select no variant.
      *
      * Two bindings connect the central computer's referenced main-side
-     * platform layers to the selected stack: eeSwCentralOS binds to the
-     * selected operating system, Linux (osPlatform), and eeSwCentralSCORE
-     * binds to the selected middleware, Eclipse S-CORE (middleware).
+     * platform layers to the selected stack. eeSwCentralOS binds to the
+     * selected operating system, Linux (osPlatform). eeSwCentralSCORE binds
+     * to the selected middleware, Eclipse S-CORE (middleware).
      *
      * The microcontroller embedded runtime layers on the actuation zone
      * controller (eeSwZoneRuntime) and the actuation ECU (eeSwActRuntime)
-     * remain unbound: SDVPlatformStack models one central SoC and has no
+     * remain unbound. SDVPlatformStack models one central SoC and has no
      * microcontroller RTOS or board layer (gapEESwRuntimeNotSelected). The
      * configuration also selects VisionPilot, the derived
-     * VisionPilot-to-S-CORE adapter, KVM, Android, AAOS SDV guest
-     * middleware, adaptive cruise control, lane-keep assist and the HMI
-     * display; INC-EE-001 does not vary or judge those layers and consumes
-     * only the driving command emerging from the main-side Eclipse S-CORE
-     * path.
+     * VisionPilot-to-S-CORE adapter, KVM, Android, and AAOS SDV guest
+     * middleware. It also selects adaptive cruise control, lane-keep assist
+     * and the HMI display. INC-EE-001 does not vary or judge those layers. It
+     * consumes only the driving command emerging from the main-side Eclipse
+     * S-CORE path.
      *
      * The definition specializes no member-product type because the governed
-     * scope does not admit the reused configuration and INC-EE-001 admits no
-     * member before phase 10 and phase 11. It specializes the kernel's
+     * scope does not admit the reused configuration. Also, INC-EE-001 admits
+     * no member before phase 10 and phase 11. It specializes the kernel's
      * ProductLineConfiguredProduct.
      */
     part eePlatformStack : DriverAssistanceVisionPilotSCOREReference;
@@ -105,20 +105,21 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
      * Evidence that binds EE-CONFIG-001 also records the receipt SHA-256 it
      * ran against.
      *
-     * The product inherits four open gaps of phase 8: the central computer
-     * handover between increments (gapEECentralComputerHandover),
-     * configuration files named by role only
-     * (gapEEConfigurationNamedByRole), concrete OS/RTOS/board selection
+     * The product inherits four open gaps of phase 8. They are the central
+     * computer handover between increments (gapEECentralComputerHandover) and
+     * configuration files named by role only (gapEEConfigurationNamedByRole).
+     * They also include concrete OS/RTOS/board selection
      * (gapEESwRuntimeNotSelected) and runnable software implementation
      * (gapEESwImplementationOpen). The System 2 testbed choice
      * (gapEEBenchPlatform) and the recorded command stream binding
      * (gapEERecordedCommandStream) belong to the verification environment
-     * rather than System 1, so this configured product does not inherit them.
+     * rather than System 1. This configured product therefore does not
+     * inherit them.
      *
      * Configuration evidence only. This usage proves no vehicle-network,
      * software, HAL or platform behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute receiptSha256 : ScalarValues::String = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   }
 
   dependency eeConfiguredPhysicalTopologyTrace
@@ -143,13 +144,13 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
   concern eeProductLineConfigurationConcern : ProductLineConfigurationConcern {
     doc /*
      * Product-line engineers, system architects and open-source reviewers
-     * need the variant selections of EE-CONFIG-001 in the platform-stack
-     * projection generated from its receipt, the projection of the
-     * VisionPilot S-CORE reference configuration. The main side selects
-     * VisionPilot, Eclipse S-CORE and Linux; the hypervisor is KVM; the
-     * guest side selects Android with the AAOS SDV middleware; and the
-     * derived adapter is the VisionPilot-to-S-CORE adapter. This concern is
-     * about variant choices, not assembly.
+     * need the variant selections of EE-CONFIG-001 in its receipt-generated
+     * platform-stack projection. That projection represents the VisionPilot
+     * S-CORE reference configuration. The main side selects VisionPilot,
+     * Eclipse S-CORE and Linux, and the hypervisor is KVM. The guest side
+     * selects Android with the AAOS SDV middleware, and the derived adapter
+     * is the VisionPilot-to-S-CORE adapter. This concern is about variant
+     * choices, not assembly.
      */
     subject;
     stakeholder productLineEngineer : ProductLineEngineer;
@@ -160,12 +161,12 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
   concern eeProductModelAssemblyConcern : ProductModelAssemblyConcern {
     doc /*
      * System architects, verification engineers and open-source reviewers
-     * need the assembly of EE-CONFIG-001: the platform-stack projection
-     * paired with the phase 8 E/E topology and software realization, and the
-     * two bindings linking the central computer's referenced main-side OS
-     * and Eclipse S-CORE layers to the selected Linux and Eclipse S-CORE
-     * variants, while microcontroller embedded runtime layers stay unbound.
-     * Phase 10 then verifies one configured product. This concern is about
+     * need the assembly of EE-CONFIG-001. It pairs the platform-stack
+     * projection with the phase 8 E/E topology and software realization. Two
+     * bindings link the central computer's referenced main-side OS and
+     * Eclipse S-CORE layers to the selected Linux and Eclipse S-CORE
+     * variants. Microcontroller embedded runtime layers stay unbound. Phase
+     * 10 then verifies one configured product. This concern is about
      * assembled assets, not the variation space.
      */
     subject;
@@ -195,8 +196,8 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
     }
     doc /*
      * The generated projection of the reused VisionPilot S-CORE reference
-     * configuration and its seven selected platform-stack layers: six
-     * selected by the feature configuration and the derived adapter.
+     * configuration and its seven selected platform-stack layers. Six layers
+     * come from the feature configuration, plus the derived adapter.
      */
     expose DriverAssistanceVisionPilotSCOREReference;
     expose eeSelectedVehicleApplication;
@@ -216,12 +217,12 @@ package DE4SDV_EEArchitectureVariabilityConfiguration {
       frame eeProductModelAssemblyConcern;
     }
     doc /*
-     * The configured product of INC-EE-001: its definition with the
+     * The configured product of INC-EE-001. Its definition holds the
      * platform-stack projection, the phase 8 E/E topology, the phase 8
-     * software realization and the two central-computer layer bindings,
-     * together with the configured product usage EE-CONFIG-001 that phase 10
-     * evidence binds. Phase 8 allocations are filtered out because they
-     * target the standalone phase 8 usages rather than this assembled
+     * software realization and the two central-computer layer bindings. The
+     * view also includes the configured product usage EE-CONFIG-001 that
+     * phase 10 evidence binds. Phase 8 allocations are filtered out because
+     * they target the standalone phase 8 usages rather than this assembled
      * product.
      */
     expose EEVehicleNetworkVisionPilotSCOREConfiguredProduct;

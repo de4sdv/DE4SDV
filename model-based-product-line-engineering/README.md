@@ -24,12 +24,12 @@ PLEML is the configuration-validity authority; nothing executes a PLEML
 constraint body natively.
 
 The PLEML models restate the YAML catalogues and Bills-of-Features of the
-YAML authority. Those files retired at step S7 of ADR 0022, together with the
-YAML path of the configurator and the parity check that compared the two paths
-from step S4 on. The rollback tag `pleml-yaml-authority-final` keeps them as
-they were before the switch, and the Git history keeps the versions that S7
-deleted. Since S7 the evidence status of a configuration lives in its
-evidence record (see [Evidence records](#evidence-records)).
+YAML authority. Those files retired at step S7 of ADR 0022. That step also
+retired the YAML path of the configurator and the parity check that compared
+the two paths from step S4 on. The rollback tag `pleml-yaml-authority-final`
+keeps them as they were before the switch, and the Git history keeps the
+versions that S7 deleted. Since S7 the evidence status of a configuration lives
+in its evidence record (see [Evidence records](#evidence-records)).
 
 ## Governed product-line scope
 
@@ -95,8 +95,8 @@ variant. Neither adapter value belongs in a configuration.
 
 A configuration may have an evidence record in
 [`feature-configurations/evidence/`](feature-configurations/evidence/). Its
-file name is the configuration's file stem in kebab case, and it keeps the
-schema of the evidence block that the Bills-of-Features carried until S7:
+file name is the configuration's file stem in kebab case. It keeps the schema
+of the evidence block that the Bills-of-Features carried until S7:
 
 ```yaml
 status: tested

@@ -360,44 +360,45 @@ LEFT_SENTENCES = (
 
 FUNCTION_DOCS = {
     "EERecordNetworkIdentity": (
-        "Records the network identity of the vehicle network before it takes the first driving command of each run, "
-        "taking the startup identity reports of the carrying element and of the actuation ECU (the startup identity "
-        "readback decision of 2026-11-29), so that each verdict binds the route, the commit with its difference, the "
-        "configuration and the settings that ran."),
+        "Records the network identity of the vehicle network before it takes the first driving command of each run. "
+        "It takes the startup identity reports of the carrying element and the actuation ECU (startup identity "
+        "readback decision of 2026-11-29). Each verdict thereby binds the route, the commit with its difference, "
+        "the configuration and the settings that ran."),
     "EETakeDrivingCommand": (
-        "Takes each driving command at the boundary interface as the Eclipse S-CORE path gives it there, at the "
-        "simulation time at which the path gives it, and takes driving commands from nowhere else."),
+        "Takes each driving command at the boundary interface as the Eclipse S-CORE path gives it, at that same "
+        "simulation time. It takes driving commands from nowhere else."),
     "EECarryDrivingCommand": (
-        "Carries each driving command taken at the boundary interface to the actuation ECU, once, in its order and "
-        "with each part as the path gave it, and hands its detection parts on as it received them, computing none of "
-        "them anew. In a run without a fault each command reaches the actuation ECU within 50 ms of simulation time "
-        "after it is taken. Around a fault it goes on carrying each command that the fault does not affect. Before "
-        "the first driving command of a run is taken, it gives its startup identity report to recordNetworkIdentity "
-        "(the startup identity readback decision of 2026-11-29)."),
+        "Carries each driving command taken at the boundary interface to the actuation ECU once, in order, with each "
+        "part as the path gave it. It hands the detection parts on as received and computes none of them anew. In a "
+        "run without a fault each command reaches the actuation ECU within 50 ms of simulation time after it is "
+        "taken. Around a fault it goes on carrying each command that the fault does not affect. Before the first "
+        "driving command of a run is taken, it gives its startup identity report to recordNetworkIdentity (the "
+        "startup identity readback decision of 2026-11-29)."),
     "EECheckDrivingCommand": (
-        "Decides, by the term valid driving command, whether each driving command that reaches the actuation ECU is "
-        "valid: its check value, its sequence count against the reference count, and its issue time against the "
-        "simulation time at which it reaches the actuation ECU. It passes each valid command on to be applied, and "
-        "nothing in place of an invalid one. Before the first driving command of a run is taken, it gives the "
-        "actuation ECU's startup identity report to recordNetworkIdentity (the startup identity readback decision of "
-        "2026-11-29)."),
+        "Decides, by the term valid driving command, whether each driving command reaching the actuation ECU is "
+        "valid. It checks the check value, the sequence count against the reference count, and the issue time "
+        "against arrival simulation time at the actuation ECU. It passes each valid command on to be applied, and "
+        "nothing in place of an invalid one. Before the first driving command of a run is taken, it sends the "
+        "actuation ECU's startup identity report to recordNetworkIdentity. This follows the startup identity "
+        "readback decision of 2026-11-29."),
     "EEApplyDrivingCommand": (
-        "Applies each valid driving command at the actuation ECU when it reaches it, and gives the vehicle the "
-        "steering angle and the acceleration of the last valid command that it applied, and nothing before the first. "
-        "Once more than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU, "
-        "counted from the last one or from the start of the run when none did, it applies no driving command that "
-        "reaches it after that, and gives the vehicle the stop response on the same output, from no later than 300 ms "
-        "of simulation time after that last valid command or the start of the run until the run ends."),
+        "Applies each valid driving command at the actuation ECU when it arrives. It gives the vehicle the steering "
+        "angle and acceleration of the last valid command it applied, and nothing before the first. The timeout runs "
+        "when more than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU. "
+        "That interval counts from the last valid command, or from the start of the run when none reached the "
+        "actuation ECU. After that timeout, it applies no driving command that reaches it. Instead, it gives the "
+        "vehicle the stop response on the same output until the run ends. That stop response starts no later than "
+        "300 ms of simulation time after that last valid command, or after the start of the run."),
 }
 ITEM_DOCS = {
     "EENetworkIdentityRecord": (
-        "The record of the network identity of one run, by the term network identity, made before the vehicle network "
-        "takes the first driving command of the run."),
+        "The network identity record of one run, using the term network identity. The vehicle network makes this "
+        "record before it takes the first driving command of the run."),
     "EEElementIdentityReport": (
-        "The startup identity report of an element of the vehicle network, sent to recordNetworkIdentity before the "
-        "vehicle network takes the first driving command of a run (the startup identity readback decision of "
-        "2026-11-29). It carries the build and configuration identity of that element for the run's network identity "
-        "record and is no vehicle signal."),
+        "The startup identity report of a vehicle-network element (startup identity readback decision of "
+        "2026-11-29). Each element sends this report to recordNetworkIdentity before the vehicle network takes the "
+        "first driving command of a run. It carries the build and configuration identity of that element for the "
+        "run's network identity record and is no vehicle signal."),
 }
 CONTEXT_ROOT_DOC = (
     "A behavior of a context element of phase 2 while the vehicle network operates. It is outside the scope of the "
@@ -415,11 +416,11 @@ CONTEXT_DOCS = {
 }
 FLOW_DOC = (
     "The vehicle network broken into its functions, and the items they exchange. The driving command comes from the "
-    "Eclipse S-CORE path at the boundary interface, and what the actuation ECU gives goes to the vehicle: the steering "
-    "angle and the acceleration of the last valid driving command, or the stop response. Only what applyDrivingCommand "
-    "gives leaves the network. The network identity is recorded before the network takes the first driving command of "
-    "each run, from the startup identity reports of carryDrivingCommand and checkDrivingCommand (the startup identity "
-    "readback decision of 2026-11-29).")
+    "Eclipse S-CORE path at the boundary interface. The actuation ECU gives the vehicle the steering angle and "
+    "acceleration of the last valid driving command, or the stop response. Only what applyDrivingCommand gives leaves "
+    "the network. The network records its network identity before it takes the first driving command of each run. It "
+    "uses the startup identity reports of carryDrivingCommand and checkDrivingCommand (startup identity readback "
+    "decision of 2026-11-29).")
 PARTICIPANT_DOCS = {
     "commandSource": (
         "The command source of phase 2: gives each driving command."),
@@ -428,73 +429,73 @@ PARTICIPANT_DOCS = {
         "interface, with no exchange beside it."),
     "vehicleNetwork": (
         "The system of interest of phase 2: it performs its whole functional flow, the one usage its functional "
-        "boundary performs. Around a fault it goes on carrying each driving command that the fault does not affect, "
-        "and at the actuation ECU it applies only the valid ones, so the vehicle keeps the steering angle and the "
-        "acceleration of the last valid command. Once more than 200 ms of simulation time pass with no valid driving "
-        "command reaching the actuation ECU, it applies no driving command that reaches the actuation ECU after that "
-        "and gives the vehicle the stop response there, from no later than 300 ms of simulation time after the last "
-        "valid command, or after the start of the run when none reached the actuation ECU, until the run ends."),
+        "boundary performs. Around a fault, it goes on carrying each driving command that the fault does not affect. "
+        "At the actuation ECU, it applies only valid commands, so the vehicle keeps the steering angle and acceleration "
+        "of the last valid command. When more than 200 ms of simulation time pass with no valid driving command "
+        "reaching the actuation ECU, it applies no later command. It gives the vehicle the stop response at the "
+        "actuation ECU until the run ends. The stop response starts no later than 300 ms of simulation time after "
+        "the last valid command, or after run start when none arrived."),
     "vehicle": (
         "The vehicle of phase 2: steering, acceleration and brakes move it by what the actuation ECU gives it; nothing "
         "flows back."),
 }
 PROCESS_PARAGRAPHS = [
-    "One run of the vehicle network in operation, as a process. The participants are the context parts of phase 2 "
-    "themselves and the system of interest, bound by reference: the process declares no part of its own, so the "
-    "increment has one context. Each participant owns and performs its functions, as the swim lane of its functions: "
-    "the command source gives each driving command, and the Eclipse S-CORE path hands it to the vehicle network at the "
-    "boundary interface. The vehicle network records its network identity, takes the command, carries it to the "
-    "actuation ECU, checks it, and applies it at the actuation ECU, as one action of the process. The vehicle moves by "
-    "what the actuation ECU gives it and sends nothing back. The functions of the context elements are outside the "
-    "scope of the vehicle network; its functional scope is the one functional flow usage it performs. The items that "
-    "cross its boundary are the flows of the process, each chained through the participant that gives and the one that "
-    "takes.",
-    "The sequence from a fault to the response: a fault, made from outside the vehicle network, loses a driving "
-    "command on the route of the run, holds it so that it reaches the actuation ECU more than 100 ms of simulation "
-    "time after its issue time, repeats it or corrupts it, or takes a link of that route down for the rest of the run. "
-    "The carriage goes on with each command that the fault does not affect. The check decides by the term valid "
-    "driving command which of the commands that reach the actuation ECU are valid, and nothing is applied in place of "
-    "an invalid one, so the vehicle keeps the steering angle and the acceleration of the last valid command. Once more "
-    "than 200 ms of simulation time pass with no valid driving command reaching the actuation ECU, the actuation ECU "
-    "applies no driving command that reaches it after that and gives the vehicle the stop response itself: a "
-    "deceleration of 4 m/s², within the tolerance of REQ-DRIVING-020, with the steering angle of the last valid "
-    "driving command that it applied, or 0° when it applied none, from no later than 300 ms after the last valid "
-    "command, or after the start of the run when none reached it, until the run ends. In SC-EE-004 a link of the route "
-    "goes down, so no valid command reaches the actuation ECU after it, and the vehicle gets the stop response, as "
-    "phase 2 states for that scenario. Every time counts on the one clock of the virtual vehicle that the testbed "
-    "gives every element. No element, transport or technology is fixed here.",
+    "One run of the vehicle network in operation, as a process. The participants are the phase 2 context parts and "
+    "the system of interest, bound by reference. The process declares no part of its own, so the increment has one "
+    "context. Each participant owns and performs its functions as its swim lane. The command source gives each "
+    "driving command, and the Eclipse S-CORE path hands it to the vehicle network at the boundary interface. As one "
+    "process action, the vehicle network records its network identity, takes the command and carries it to the "
+    "actuation ECU. Inside that same action, it checks the command and applies it at the actuation ECU. The vehicle "
+    "moves by what the actuation ECU gives it and sends nothing back. The functions of the context elements are "
+    "outside the scope of the vehicle network; its functional scope is the one functional flow usage it performs. "
+    "The items that cross its boundary are the flows of the process, each chained through the participant that gives "
+    "and the one that takes.",
+    "A fault from outside the vehicle network begins the fault-to-response sequence. The fault can lose a driving "
+    "command on the run's route, repeat it or corrupt it. It can also hold a command so it reaches the actuation ECU "
+    "more than 100 ms of simulation time after its issue time. Alternatively, it can take a route link down for the "
+    "rest of the run. The carriage goes on with each command that the fault does not affect. The check decides, by "
+    "the term valid driving command, which commands reaching the actuation ECU are valid. Nothing is applied in "
+    "place of an invalid command, so the vehicle keeps the steering angle and acceleration of the last valid "
+    "command. When more than 200 ms of simulation time pass with no valid driving command reaching the actuation "
+    "ECU, the actuation ECU enters stop response. From then on, it applies no driving command that reaches it and "
+    "gives the vehicle the stop response itself until the run ends. The stop response is a deceleration of 4 m/s², "
+    "within the tolerance of REQ-DRIVING-020. It uses the steering angle of the last valid driving command it "
+    "applied, or 0° when it applied none. It starts no later than 300 ms after the last valid command, or after the "
+    "start of the run when none reached it. In SC-EE-004, a route link goes down, so no valid command reaches the "
+    "actuation ECU afterward. The vehicle then gets the stop response, as phase 2 states for that scenario. Every "
+    "time counts on the one clock of the virtual vehicle that the testbed gives every element. No element, transport "
+    "or technology is fixed here.",
 ]
 STATE_DEF_DOC = (
     "The states of the actuation ECU in a run, by the valid driving commands that reach it. It has no valid command "
-    "from the start of each run until the first one reaches it, and once it gives the stop response it gives it until "
-    "the run ends.")
+    "from the start of each run until the first valid command reaches it. Once it gives the stop response, it gives "
+    "it until the run ends.")
 STATE_DOCS = {
     "noValidCommandYet": (
         "No valid driving command has reached the actuation ECU in this run: applyDrivingCommand gives the vehicle "
         "nothing (REQ-EE-008)."),
     "applyingValidCommands": (
-        "applyDrivingCommand applies each valid driving command that reaches the actuation ECU and gives the vehicle "
-        "the steering angle and the acceleration of the last one that it applied (REQ-EE-006, REQ-EE-008). An invalid "
-        "command changes nothing."),
+        "applyDrivingCommand applies each valid driving command that reaches the actuation ECU (REQ-EE-006). It "
+        "gives the vehicle the steering angle and acceleration of the last valid command it applied (REQ-EE-008). An "
+        "invalid command changes nothing."),
     "givingStopResponse": (
         "Entered once more than 200 ms of simulation time pass with no valid driving command reaching the actuation "
-        "ECU. From then on applyDrivingCommand applies no driving command that reaches the actuation ECU. Until the "
-        "stop response starts, it gives the vehicle the steering angle and the acceleration of the last valid driving "
-        "command that it applied, or nothing when it applied none (REQ-EE-008). From no later than 300 ms of "
-        "simulation time after the last valid command, or after the start of the run when none reached the actuation "
-        "ECU, until the run ends, it gives the vehicle the stop response: a deceleration of 4 m/s², within the "
-        "tolerance of REQ-DRIVING-020, with the steering angle of that last valid driving command, or 0° when it "
-        "applied none (REQ-EE-009)."),
+        "ECU. From then on, applyDrivingCommand applies no driving command that reaches the actuation ECU. Until the "
+        "stop response starts, it gives the vehicle the steering angle and acceleration of the last valid command it "
+        "applied (REQ-EE-008). In that interval, it gives nothing when it applied no valid command (REQ-EE-008). It "
+        "gives the vehicle the stop response until the run ends (REQ-EE-009). The stop response starts no later than "
+        "300 ms of simulation time after the last valid command, or after run start when none arrived. The stop "
+        "response is a deceleration of 4 m/s², within the tolerance of REQ-DRIVING-020. It holds the steering angle "
+        "of that last valid driving command, or 0° when it applied none."),
 }
 BOUNDARY_ITEM_DOCS = {
     "EEDrivingCommandInput": (
-        "The driving command as it reaches the boundary interface of the vehicle network: the command that the "
-        "driver-assistance system gives at its boundary, its steering angle and its acceleration with its detection "
-        "parts."),
+        "The driving command as it reaches the boundary interface of the vehicle network. It is the command the "
+        "driver-assistance system gives at its boundary: steering angle, acceleration and detection parts."),
     "EEActuationOutput": (
-        "What the actuation ECU gives the vehicle: the steering angle and the acceleration of the last valid driving "
-        "command that it applied, or, during the stop response, the steering angle of the stop response and its "
-        "deceleration as an acceleration below zero. It carries no detection part."),
+        "What the actuation ECU gives the vehicle. Normally, it gives the steering angle and acceleration of the "
+        "last valid driving command it applied. During the stop response, it gives the stop-response steering angle "
+        "and its deceleration as an acceleration below zero. It carries no detection part."),
 }
 PORT_DOCS = {
     "EEDrivingCommandInbound": (
@@ -503,24 +504,25 @@ PORT_DOCS = {
         "The output port of what the actuation ECU gives the vehicle: the vehicle takes it."),
 }
 BOUNDARY_DOC = (
-    "The vehicle network as a functional boundary: one input port and one output port, each with the item of one "
-    "exchange of phase 2, typed by an item definition of this package that specializes the driving command of phase 2 "
-    "or the item that the driver-assistance increment defines for it. It performs the functional flow of the network.")
+    "The vehicle network as a functional boundary with one input port and one output port. Each port carries the "
+    "item of one phase 2 exchange, typed by an item definition of this package. Those item definitions specialize "
+    "the phase 2 driving command or the item that the driver-assistance increment defines for it. It performs the "
+    "functional flow of the network.")
 CONCERN_DOCS = {
     CONCERN: (
-        "System architects and verification engineers need the functions of the vehicle network and each requirement "
-        "of phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase "
-        "10 verifies each requirement on its functions."),
+        "System architects and verification engineers need the vehicle-network functions and each phase 5 requirement "
+        "mapped to the functions that carry it. Phase 7 assigns the functions to logical elements, and phase 10 "
+        "verifies each requirement on its functions."),
     INTERFACE_CONCERN: (
         "Systems engineers and software developers need the conceptual interfaces of the vehicle network before phase "
-        "7 allocates its functions and phase 8 places elements and software on them: the port at its boundary for each "
-        "item that crosses it, the direction of that item, and the item that the port's item specializes. Signal "
-        "typing at a software contract belongs to phase 8."),
+        "7 allocates its functions. They need them before phase 8 places elements and software on those functions. "
+        "This covers each boundary port for a crossing item, the item's direction, and the item that the port's item "
+        "specializes. Signal typing at a software contract belongs to phase 8."),
     STATES_CONCERN: (
         "Safety experts and systems engineers need the states of the actuation ECU in a run, by the valid driving "
-        "commands that reach it, and the function whose behavior differs in each: before the first valid command, "
-        "while it applies valid commands, and once more than 200 ms of simulation time pass without a valid driving "
-        "command, until the run ends."),
+        "commands that reach it. They also need the function whose behavior differs across those states. Those states "
+        "cover before the first valid command and while the ECU applies valid commands. They also cover once more "
+        "than 200 ms of simulation time pass without a valid driving command, until the run ends."),
 }
 
 #: The guide: its Status line and the next obligation, as phase 10a moved them.
@@ -533,20 +535,22 @@ GUIDE_STATUS_PHASE_7 = "Phase 6 functional architecture and Phase 7 logical arch
 #: The paragraph of the next obligation: the goes up to phase 11 with their dates, and the baseline closure.
 GUIDE_NEXT_PARAGRAPH = (
     "The increment ended at its baseline decision. Use the Method Check of the reviewed pull request to see the "
-    "state of the model-content gates; it is not proof that earlier engineering work is complete. Phase 3, the "
-    "capability classification, records no feature-model delta, and review judges it: its one blocking check has "
-    "nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review. The owner "
-    "decided on 2026-11-18 to carry out Phases 1 to 3 of this increment before the baseline of the "
-    "driver-assistance increment, whose driving command it carries. After that baseline, the owner decided on "
-    "2026-11-21 to start Phase 4, on 2026-11-22 to go on with Phase 5, on 2026-11-24 to go on with Phase 6, on "
-    "2026-11-25 to go on with Phase 7, on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 "
-    "to amend Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, proceed "
-    "with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close Phase 11 as a retained "
-    "candidate without reference vehicle-network admission. A later increment takes up what the baseline defers: "
-    "a productive E/E simulation (Ethernet timing, latency and jitter budgets, clock synchronization, traffic "
-    "shaping and competing load, sensor feedback and closed-loop driving), the safety-path containment choice, "
-    "the AEBS brake ECU hand-off, the HMI central-computer import handover, System 1 runtime selection and any "
-    "product-line scope ADR following ADR 0014 change control.")
+    "state of the model-content gates. It is not proof that earlier engineering work is complete. Phase 3, the "
+    "capability classification, records no feature-model delta, and review judges it. Its one blocking check has "
+    "nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for review. On 2026-11-18, "
+    "the owner decided to run Phases 1 to 3 before the baseline of the driver-assistance increment. This increment "
+    "carries that increment's driving command. After that baseline, the owner decided on 2026-11-21 to start Phase 4 "
+    "and on 2026-11-22 to go on with Phase 5. The owner decided to go on with Phase 6 on 2026-11-24 and Phase 7 on "
+    "2026-11-25. On 2026-11-26, the owner decided to go on with Phase 8 in three pull requests. On 2026-11-29, the "
+    "owner decided to amend Phases 6 to 8 for startup identity readback and author the software realization of "
+    "Phase 8. That 2026-11-29 decision also proceeded with Phase 9 and completed Phase 10 (slices 10a and 10b). On "
+    "2026-11-30, the owner decided to close Phase 11 as a retained candidate without reference vehicle-network "
+    "admission. Later increments take up what the baseline defers, including a productive E/E simulation. That "
+    "simulation covers Ethernet timing, latency and jitter budgets, clock synchronization, traffic shaping and "
+    "competing load. That simulation also covers sensor feedback and closed-loop driving. Later increments also "
+    "take up the safety-path containment choice, the AEBS brake ECU hand-off and the HMI central-computer import "
+    "handover. They also take up System 1 runtime selection and any product-line scope ADR following ADR 0014 "
+    "change control.")
 #: The next obligation of phase 7, which the E/E realization of phase 8 moves; the phase 8 test pins the new one.
 GUIDE_NEXT_PHASE_7 = (
     "The next model obligation is **Phase 8**: the E/E and software realization, which allocates each logical "
@@ -562,24 +566,25 @@ GUIDE_PARAGRAPHS = [
     "share REQ-EE-006 and REQ-EE-008; applyDrivingCommand carries REQ-EE-009; and recordNetworkIdentity carries "
     "REQ-EE-010. REQ-EE-001 and REQ-EE-003 constrain the structure that realizes the functions, so Phases 7 and 8 "
     "carry them by the elements that they place.",
-    "The functions do not depend on the route. The stop response is a state of applyDrivingCommand and leaves on the "
-    "same output as the applied command, as the operational context of Phase 2 says: the actuation ECU gives it "
-    "itself, as INC-DRIVING-001 does at its own actuation. checkDrivingCommand stands apart from the application "
-    "because Phase 5 leaves open which element detects and rejects a command; Phase 7 gives each function to a logical "
-    "element.",
-    "EEVehicleNetworkSystemProcess runs the network between the parts of the Phase 2 context: the command source, the "
-    "Eclipse S-CORE path and the vehicle, bound by reference. Its documentation holds the sequence from a fault to the "
-    "stop response, which answers eeNetworkFaultResponseConcern. EEActuationStates holds the three states of the "
-    "actuation ECU in a run. The boundary has one input port, whose item specializes the driving command of the "
-    "driver-assistance increment, and one output port, which carries only the steering angle and the acceleration.",
+    "The functions do not depend on the route. The stop response is a state of applyDrivingCommand. As the "
+    "operational context of Phase 2 says, it leaves on the same output as the applied command. The actuation ECU "
+    "gives it itself, as INC-DRIVING-001 does at its own actuation. checkDrivingCommand stands apart from the "
+    "application because Phase 5 leaves open which element detects and rejects a command. Phase 7 gives each "
+    "function to a logical element.",
+    "EEVehicleNetworkSystemProcess runs the network between the parts of the Phase 2 context: the command source, "
+    "the Eclipse S-CORE path and the vehicle, bound by reference. Its documentation holds the sequence from a fault "
+    "to the stop response, which answers eeNetworkFaultResponseConcern. EEActuationStates holds the three states of "
+    "the actuation ECU in a run. The boundary has one input port whose item specializes the driving command of the "
+    "driver-assistance increment. Its one output port carries only the steering angle and the acceleration.",
     "Five views show it: the function breakdown, the requirement by function matrix, the system process, the state "
-    "table and the functional interfaces. Left open for Phases 7 and 8: which element checks a command and where each "
-    "element takes the simulation time. Left to Phase 8, which chooses the technology: how a zone controller repacks "
-    "the command, whether the command fits a CAN frame, and the medium of the direct link.",
+    "table and the functional interfaces. Left open for Phases 7 and 8: which element checks a command and where "
+    "each element takes the simulation time. Three open items remain for Phase 8, which chooses the technology. "
+    "They are how a zone controller repacks the command, whether the command fits a CAN frame, and the medium of "
+    "the direct link.",
     "By the startup identity readback decision of 2026-11-29, recordNetworkIdentity takes startup identity reports "
-    "(EEElementIdentityReport) from carryDrivingCommand and checkDrivingCommand before the vehicle network takes the "
-    "first driving command of each run, so the network identity record covers every element of the run without adding "
-    "a function or changing the boundary.",
+    "(EEElementIdentityReport) from carryDrivingCommand and checkDrivingCommand. It collects them before the "
+    "vehicle network takes the first driving command of each run. The network identity record therefore covers "
+    "every element of the run without adding a function or changing the boundary.",
 ]
 
 #: The package's code, every declaration at its own depth (two spaces a level), as `_skeleton` reads it: generated
@@ -588,7 +593,6 @@ SKELETON = """\
 /*…*/
 package DE4SDV_EEArchitectureFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_EEArchitectureFraming::EEVehicleNetworkSystem;
   private import DE4SDV_EEArchitectureFraming::eeNetworkFaultResponseConcern;
   private import DE4SDV_EEArchitectureOperationalContext::DrivingCommandSource;
@@ -621,26 +625,26 @@ package DE4SDV_EEArchitectureFunctionalArchitecture {
     doc /*…*/
     in appliedCommand : DrivingCommand;
   /* Functions */
-  action def EERecordNetworkIdentity :> AllocatableFunction {
+  action def EERecordNetworkIdentity {
     doc /*…*/
     in carrierIdentityReport : EEElementIdentityReport;
     in actuationIdentityReport : EEElementIdentityReport;
     out identityRecord : EENetworkIdentityRecord;
-  action def EETakeDrivingCommand :> AllocatableFunction {
+  action def EETakeDrivingCommand {
     doc /*…*/
     in drivingCommand : DrivingCommand;
     out takenCommand : DrivingCommand;
-  action def EECarryDrivingCommand :> AllocatableFunction {
+  action def EECarryDrivingCommand {
     doc /*…*/
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
     out carrierIdentityReport : EEElementIdentityReport;
-  action def EECheckDrivingCommand :> AllocatableFunction {
+  action def EECheckDrivingCommand {
     doc /*…*/
     in carriedCommand : DrivingCommand;
     out validCommand : DrivingCommand;
     out actuationIdentityReport : EEElementIdentityReport;
-  action def EEApplyDrivingCommand :> AllocatableFunction {
+  action def EEApplyDrivingCommand {
     doc /*…*/
     in validCommand : DrivingCommand;
     out appliedCommand : DrivingCommand;
@@ -1021,7 +1025,7 @@ def _guide_section(guide: str) -> str:
 
 def test_the_charter_names_the_package_after_the_needs_and_requirements():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part eeArchitectureCharter : IncrementCharter")
+                          "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -1031,20 +1035,18 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
     assert len(re.findall(r"(?m)^package\s+\w+", _code())) == 1
 
 
-def test_the_five_functions_are_allocatable_functions_and_nothing_else_is():
+def test_the_five_functions_are_plain_actions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of the kernel name"
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert set(FUNCTIONS.values()) <= plain
+    specialized = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code))
+    assert specialized == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    assert "AllocatableFunction" not in code
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS)
     assert re.search(rf"\baction\s+{FLOW_USAGE}\s*:\s*{FLOW}\s*;", code)
     for name, parameters in FUNCTION_PARAMETERS.items():
-        body = _direct(braced_body(code, f"action def {name} :> AllocatableFunction"))
+        body = _direct(braced_body(code, f"action def {name}"))
         assert re.findall(r"\b(in|out)\s+(\w+)\s*:\s*(\w+)\s*;", body) == parameters, name
 
 
@@ -1053,15 +1055,15 @@ def test_every_directed_feature_of_a_function_is_one_of_its_parameters():
     kind) of each function and context function, read in the code, is one of its pinned parameters, and each owns
     its doc and its parameters only, so no nested action brings an output of its own."""
     code = _code()
-    bases = {**{name: "AllocatableFunction" for name in FUNCTION_PARAMETERS},
-             **{name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}}
+    headers = {**{name: f"action def {name}" for name in FUNCTION_PARAMETERS},
+               **{name: f"action def {name} :> {CONTEXT_FUNCTION_ROOT}" for name in CONTEXT_FUNCTIONS}}
     pinned = {**FUNCTION_PARAMETERS, **{name: parameters for name, (parameters, _) in CONTEXT_FUNCTIONS.items()}}
-    assert len(bases) == len(FUNCTIONS) + len(CONTEXT_FUNCTIONS) == 8
-    for name, base in bases.items():
-        body = _direct(braced_body(code, f"action def {name} :> {base}"))
+    assert len(headers) == len(FUNCTIONS) + len(CONTEXT_FUNCTIONS) == 8
+    for name, header in headers.items():
+        body = _direct(braced_body(code, header))
         assert len(re.findall(r"\b(?:in|out|inout)\b", body)) == len(pinned[name]), \
             f"{name}: no other directed feature"
-        rest = re.sub(r"\b(?:in|out)\s+\w+\s*:\s*\w+\s*;", "", braced_body(code, f"action def {name} :> {base}"))
+        rest = re.sub(r"\b(?:in|out)\s+\w+\s*:\s*\w+\s*;", "", braced_body(code, header))
         assert rest.split() == ["doc"], f"{name}: owns its doc and its parameters only"
 
 
@@ -1102,7 +1104,7 @@ def test_the_network_identity_is_recorded_before_the_first_command_and_takes_sta
         ("carryDrivingCommand.carrierIdentityReport", "recordNetworkIdentity.carrierIdentityReport"),
         ("checkDrivingCommand.actuationIdentityReport", "recordNetworkIdentity.actuationIdentityReport"),
     ]
-    assert "The network identity is recorded before the network takes the first driving command of each run" \
+    assert "The network records its network identity before it takes the first driving command of each run." \
         in _doc(f"action def {FLOW}")
     for item_name, doc in ITEM_DOCS.items():
         assert _doc(f"item def {item_name}") == doc, item_name
@@ -1110,7 +1112,7 @@ def test_the_network_identity_is_recorded_before_the_first_command_and_takes_sta
 
 @pytest.mark.parametrize("definition", sorted(FUNCTION_DOCS))
 def test_each_function_states_its_text_of_record(definition):
-    doc = _doc(f"action def {definition} :> AllocatableFunction")
+    doc = _doc(f"action def {definition}")
     assert doc == FUNCTION_DOCS[definition]
     assert not re.search(r"\bREQ-", doc), "a function doc names no requirement"
 
@@ -1124,7 +1126,7 @@ def test_the_stop_response_leaves_on_the_one_output_of_the_application():
     sources = re.findall(rf"\baction\s+(\w+)\s*:\s*\w+\s*\{{[^}}]*\bout\s+\w+\s*=\s*{FLOW}::appliedCommand\s*;", flow)
     assert sources == ["applyDrivingCommand"]
     givers = [name for name in FUNCTIONS.values()
-              if re.search(r"\bout\s+appliedCommand\b", braced_body(code, f"action def {name} :> AllocatableFunction"))]
+              if re.search(r"\bout\s+appliedCommand\b", braced_body(code, f"action def {name}"))]
     assert givers == ["EEApplyDrivingCommand"]
     assert "gives the vehicle the stop response on the same output" in FUNCTION_DOCS["EEApplyDrivingCommand"]
     assert ("it is a state of that function, not a second source of commands." in _header())
@@ -1463,7 +1465,7 @@ def test_the_network_boundary_carries_typed_functional_ports():
 def test_the_package_imports_one_by_one():
     imports = re.findall(r"(?m)^  private import ([\w:*]+);", _code())
     assert imports == [
-        "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::AllocatableFunction",
+        "DE4SDV_Stakeholders::*",
         "DE4SDV_EEArchitectureFraming::EEVehicleNetworkSystem",
         f"DE4SDV_EEArchitectureFraming::{PHASE_1_PROCESS_CONCERN}",
         "DE4SDV_EEArchitectureOperationalContext::DrivingCommandSource",

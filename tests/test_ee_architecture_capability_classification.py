@@ -122,20 +122,20 @@ def _item(text: str, marker: str) -> str:
 
 
 def _gaps() -> set[str]:
-    return set(re.findall(r"\bpart\s+(\w+)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8")))
+    return set(re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8")))
 
 
 def _names() -> dict[str, str]:
     """The element names the text cites, read from the models that declare them."""
     context = CONTEXT.read_text(encoding="utf-8")
-    source = re.search(r"\bpart\s+def\s+(\w+)\s*:>\s*OperationalEntity\b", context)
+    source = re.search(r"\bpart\s+def\s+(DrivingCommandSource)\b", context)
     path = re.search(r"\bpart\s+scorePath\s*:\s*(\w+)", context)
     score = re.search(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(\w+)\[", FEATURES.read_text(encoding="utf-8"))
     boundary = re.search(r"\b(?:port|part)\s+def\s+(VehicleNetworkBoundary)\b", (
         ROOT / "textual-notation-of-model/packages/architecture/aaos_sdv_middleware_boundary.sysml").read_text(
         encoding="utf-8"))
-    handoff = re.search(r"\bpart\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8"))
-    assumption = re.search(r"\bpart\s+(asmEEScoreCommandSource)\s*:\s*IncrementAssumption\b",
+    handoff = re.search(r"\bitem\s+(gapEEBrakeHandoff)\s*:\s*IncrementGap\b", FRAMING.read_text(encoding="utf-8"))
+    assumption = re.search(r"\bitem\s+(asmEEScoreCommandSource)\s*:\s*IncrementAssumption\b",
                            FRAMING.read_text(encoding="utf-8"))
     assert source and path and score and boundary and handoff and assumption, \
         "the cited elements are declared where they live"
@@ -258,26 +258,27 @@ GUIDE_PARTS = (
     "The increment adds no characteristic that distinguishes member products. Its [capability classification]"
     "(../../textual-notation-of-model/packages/features/ee/ee_architecture_capability_classification.sysml) "
     "records no feature candidate and no deferred scope. Core elements are common by default and get no record.",
-    "The topology:** one topology for one configuration; a second topology and any E/E variability are out of "
-    "scope, and no member of the product line holds a vehicle network.",
+    "The topology:** one topology for one configuration. A second topology and any E/E variability are out of "
+    "scope. No member of the product line holds a vehicle network.",
     "The two routes:** a design alternative inside that topology; the increment judges both, and its lifecycle "
     "decision names the route of the reference vehicle network. No member differs by its route.",
     "The driving command and its source:** the command is that of the driver-assistance increment, and what gives "
-    "it is that increment's to classify; Eclipse S-CORE is a feature of the feature model. The command source, the "
+    "it is that increment's to classify. Eclipse S-CORE is a feature of the feature model. The command source, the "
     "S-CORE path and the vehicle get no feature from this increment.",
-    "Faults, verdicts and the medium of the direct link:** requirements and evidence of Phases 5 and 10 and a "
-    "choice of Phases 6 to 8, none of them a feature. **The vehicle-target compute family:** the deferred vehicle "
-    "runtime variability of the governed scope; the increment selects no compute target.",
-    "Scope decisions** (`gapEENetworkInProductLine`): whether the governed scope takes the reference vehicle "
-    "network as common content, what that means for the AEBS emergency path and the brake hand-off, and whether "
-    "later topologies enter the scope as deferred variability, are open for the lifecycle decision. This "
-    "increment admits nothing.",
+    "Faults, verdicts and the medium of the direct link:** faults and verdicts are requirements and evidence of "
+    "Phases 5 and 10. The direct-link medium is a choice of Phases 6 to 8. None of them is a feature. **The "
+    "vehicle-target compute family:** the deferred vehicle runtime variability of the governed scope; the "
+    "increment selects no compute target.",
+    "Scope decisions** (`gapEENetworkInProductLine`): three questions stay open for the lifecycle decision. One is "
+    "whether the governed scope takes the reference vehicle network as common content. Another is what that means "
+    "for the AEBS emergency path and the brake hand-off. The third is whether later topologies enter the scope as "
+    "deferred variability. This increment admits nothing.",
     "The platform stack and the network boundary** (`gapEEStackAndNetworkBoundary`): they get no feature from "
-    "this increment. How the network side of the central computer relates to the SoC and the hardware layer of "
-    "the platform stack is open for Phases 6 to 8, and whether Phase 8 allocates a node of the network to the "
-    "vehicle-target family is open for Phase 8. The one blocking check of Phase 3 evaluates the characteristics "
-    "recorded, and this phase records none, so the Method Check reports Phase 3 as having nothing to evaluate. "
-    "Review judges the classification.",
+    "this increment. How the central computer's network side relates to the SoC and the platform stack's hardware "
+    "layer stays open for Phases 6 to 8. Whether Phase 8 allocates a node of the network to the vehicle-target "
+    "family is open for Phase 8. The one blocking check of Phase 3 evaluates the characteristics recorded. "
+    "Because this phase records none, the Method Check reports Phase 3 as having nothing to evaluate. Review "
+    "judges the classification.",
 )
 
 

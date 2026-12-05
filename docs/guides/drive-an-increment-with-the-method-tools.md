@@ -57,9 +57,12 @@ that way. `expectedArtifacts` names top-level packages by their declared names.
   - what those packages own at any depth, such as the actions of a
     functional-flow definition or the parts of a logical system's definition;
     and
-  - the elements the increment's own allocations name. A reused baseline
-    function enters through the increment's allocation, and its baseline chain
-    is read where it is.
+  - the elements the increment's own allocations name. For a function, an
+    allocation adds an action only when the increment's system of interest
+    performs or owns it. The system can do so itself, through a composite part
+    inside it, or through a definition it specializes. For example, `INC-MW-011`
+    declares `perform middlewareIntegrationFunctionalFlow.forwardHealth;` inside
+    its boundary so the reused baseline chain stays readable.
 
   A parameter, an end (`direction` set or `isEnd`), or a reference to another
   feature (such as a `perform` usage) declares no element of its own. Therefore
@@ -94,15 +97,15 @@ The three evaluation tools require the increment identifier, and
 `phase_contract` takes it optionally. The identifier is the registered
 `INC-<SUBJECT>-<SEQ>` identity carried as the increment usage's declared short
 name, for example
-`part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
+`occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
 (see [naming conventions](../naming/naming-conventions.md)). `phase` is an
 optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
 
 | Tool | Answers |
 | --- | --- |
-| `next_obligation(increment, phase?)` | The first check the agent can act on, in workflow order, with the failing elements, what to author and in which package; `reason` always says why it was chosen, or why none is open |
+| `next_obligation(increment, phase?)` | The first check the agent can act on, in workflow order. It includes the failing elements, what to author, and the package. `reason` always states why it was chosen, or why none is open |
 | `method_gaps(increment, phase?)` | Every unmet blocking check (with its subjects) and the advisory notes |
-| `increment_status(increment, phase?)` | Per phase: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`; a declared phase without executable checks is listed as such, its exit blocked by the method, never by a gap |
+| `increment_status(increment, phase?)` | Per phase: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`. A declared phase without executable checks is listed as such. In that case, the method blocks its exit, never a gap |
 | `phase_contract(phase?, increment?)` | Every workflow step with what it declares (`steps`), the checks themselves (`gates`), and for an increment whether each applies; never a verdict |
 
 The three evaluation tools project one evaluation of the increment, so their
@@ -124,7 +127,7 @@ of an untyped parameter, not a model element (`subject_type_kind` is
 
 ## How the answers are built
 
-- **Identity.** The increment is the part usage in the `EngineeringIncrement`
+- **Identity.** The increment is the occurrence usage in the `EngineeringIncrement`
   lineage whose declared short name is the identifier. Its charter
   declaration states the applicable phases; checks of undeclared optional
   steps are not applicable, which is reported as such, never as passed.
@@ -215,17 +218,29 @@ of an untyped parameter, not a model element (`subject_type_kind` is
 - **Allocations (phases 6 to 8).** `allocatedTo` counts an
   `allocation <name> allocate <source> to <target>;`, typed or not, when its
   two ends ground in one valid end pair:
-  - requirement to function (`AllocatableFunction` lineage);
-  - function to logical element (`LogicalAllocationElement` lineage); or
-  - logical element to physical element (`PhysicalAllocationElement` lineage).
+  - requirement to function (leaf composite `ActionUsage` performed or owned by
+    the charter's `systemOfInterest`);
+  - function to logical element (leaf composite `PartUsage` beneath a
+    `#LogicalArchitecture` root); or
+  - logical element to physical element (composite `PartUsage` beneath a
+    concrete `#PhysicalEERealization` or `#PhysicalSoftwareRealization` root).
 
   An end written as a feature chain (`fixtureFlow.fnA`) counts as its last
-  feature. Near misses are reported with the gap and never counted as the
-  trace:
-  - a plain dependency from the subject to an element of the target class;
-  - a dependency from such an element back to the subject; or
-  - an allocation whose ends ground in no valid end pair, such as a
-    requirement allocated directly to a logical element.
+  feature. Near misses never block and appear with the gap without counting
+  as the trace:
+  - a plain dependency from the subject to an element of the target class; or
+  - a dependency from such an element back to the subject.
+
+  An allocation in scope outside valid end pairs also appears in
+  uncovered-element gaps. It blocks phases 6 to 8 on
+  `functionalArchitectureAllocationValid`,
+  `logicalArchitectureAllocationValid`, and
+  `physicalArchitectureAllocationValid` (`architectureAllocationValid`). That
+  check fails on overlapping layer anchors, unrecognized `PhysicalRealization`
+  anchors, or ends outside valid end pairs. Its remedy tells you to repair or
+  remove the named allocation. When an end is an action outside the
+  increment's `systemOfInterest`, the remedy names the `perform` statement
+  that makes it a function.
 
   Absence is not established while any allocation is unreadable. In that case,
   the subject is reported as unreadable ("N allocations cannot be read, so
@@ -234,11 +249,18 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   first open check of each phase:
 
   ```sysml
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
-  action <function> : <a definition specializing AllocatableFunction>;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  action <function>; // performed or owned by the system of interest
+  #LogicalArchitecture part def <LogicalSystem> {
+    part <logicalElement>;
+  }
+  #PhysicalSoftwareRealization part def <PhysicalSystem> {
+    part <physicalElement>;
+  }
   allocation <name> allocate <functional requirement> to <function>;
-  allocation <name> allocate <function> to <logical element>;
-  allocation <name> allocate <logical element> to <physical element>;
+  allocation <name> allocate <function> to <LogicalSystem>::<logicalElement>;
+  allocation <name> allocate <LogicalSystem>::<logicalElement> to <PhysicalSystem>::<physicalElement>;
   ```
 
   The other end may be an existing element, of the increment or a baseline.
@@ -296,41 +318,52 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   in the payload). VSS typing is read at a port, never at an element. Text
   naming a VSS path is not VSS typing.
 - **Compute-node placement and software-to-node assignment (phase 8).**
-  Compute nodes (ECUs and controllers) are typed by
-  `ComputeNodeAllocationElement` (`DE4SDV_TraceVocabulary`). They are counted
-  at any depth in the charter's packages, plus the targets of the increment's
-  own `SoftwareToNodeAssignment` allocations. Parameters, ends, and
+  System 1 vehicle compute nodes (ECUs and controllers) specialize
+  `ComputeNode` (`DE4SDV_ExecutionEnvironments`). They are counted at any depth
+  in the charter's packages (excluding hosts composed inside an
+  `ExecutionEnvironment`), plus targets of the increment's own
+  `SoftwareToNodeAssignment` allocations. Parameters, ends, and
   `ReferenceSubsetting` references are excluded. Three blocking checks and one
-  advisory check judge them (owner decision of 2026-11-28):
-  - `computeNodeDeclaredInEERealization` (blocking): each compute node must be
-    declared in a package whose name ends in `PhysicalEERealization`, never in
-    `PhysicalSoftwareRealization`.
+  advisory check come from the owner decision of 2026-11-28. ADR 0028 changes
+  only how the checks recognize E/E realization:
+  - `computeNodeDeclaredInEERealization` (blocking): each compute node must
+    compose inside a `#PhysicalEERealization` root, never inside a
+    `#PhysicalSoftwareRealization` root.
   - `computeNodeDeclaredOnce` (blocking): refuses a second declaration of the
     same compute node.
   - `softwareToNodeAssignmentValid` (blocking): each `SoftwareToNodeAssignment`
-    must assign a `PhysicalAllocationElement` source to a distinct
-    `ComputeNodeAllocationElement` target declared in a `PhysicalEERealization`
-    package.
+    must assign a `#PhysicalSoftwareRealization` source part to a distinct
+    `ComputeNode` target composed inside a `#PhysicalEERealization` root.
   - `computeNodeHasSoftwareAssignment` (`computeNodeSoftwareAssignment`,
     advisory): separates import visibility ("can refer to", `NamespaceImport` /
     `MembershipImport`) from explicit software assignment ("is assigned to",
     `SoftwareToNodeAssignment`). It reports untyped allocations and plain
-    dependencies as near misses.
+    dependencies as near misses. An untyped allocation from software to a
+    compute node also fails `architectureAllocationValid`;
+    `SoftwareToNodeAssignment` is the admitted form.
 
-  Phase 8 packages merged before this rule declare no
-  `ComputeNodeAllocationElement` or `SoftwareToNodeAssignment`. Because the
-  `[0..*]` parameters have zero subjects there, those packages are not
-  reported. `deployedTo` stays retired. So:
+  Phase 8 increments without an E/E topology declare no System 1 `ComputeNode`
+  or `SoftwareToNodeAssignment`. Because the `[0..*]` parameters have zero
+  subjects there, those increments are not reported. `deployedTo` stays
+  retired. So:
 
   ```sysml
-  private import DE4SDV_TraceVocabulary::*;
-  // in DE4SDV_<Subject>PhysicalEERealization:
-  part def <ComputeNode> :> ComputeNodeAllocationElement;
-  part <computeNode> : <ComputeNode>;
-  // in DE4SDV_<Subject>PhysicalSoftwareRealization:
+  private import DE4SDV_ExecutionEnvironments::ComputeNode;
+  private import DE4SDV_TraceVocabulary::PhysicalEERealization;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
+  // in the E/E realization package:
+  part def <ComputeNode> :> ComputeNode;
+  #PhysicalEERealization part def <EESystem> {
+    part <computeNode> : <ComputeNode>;
+  }
+  // in the software realization package:
   private import DE4SDV_<Subject>PhysicalEERealization::*;
+  #PhysicalSoftwareRealization part def <SoftwareSystem> {
+    part <softwareElement>;
+  }
   allocation <assignment> : SoftwareToNodeAssignment
-    allocate <physicalElement> to <computeNode>;
+    allocate <SoftwareSystem>::<softwareElement> to <EESystem>::<computeNode>;
   ```
 - **Concerns (phase 1).** At least one concern owned by the increment's
   packages must not be typed by `IncrementBoundaryConcern` or a specialization
@@ -459,10 +492,10 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   phase 0 from a new engineering question. So:
 
   ```sysml
-  part <baselineDecision> : IncrementBaselineDecision {
+  item <baselineDecision> : IncrementBaselineDecision {
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
-  part <gap> : IncrementGap {
+  item <gap> : IncrementGap {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
   ```
@@ -606,7 +639,7 @@ jq '.increments[] | {id, outcome, next: .next.gate, counts}' method-check.json
 | `id`, `outcome` | The increment identifier, for example `INC-AEBS-010`; `evaluated`, `method-unavailable`, `method-invalid`, `refused` or `error` |
 | `next` | The first check to act on: `gate`, `stage`, `kind`, `what_to_author`, `authoring`, `where`, `subjects`; `null` when none is open |
 | `counts` | `blocking`, `blocking_by_kind`, `advisory`, `method_side_blockers` |
-| `phase_exits`, `phase_checks` | Per phase with executable checks: `READY` or `BLOCKED`, and how many of its checks pass (`pass`, `total`, `not_applicable`). The exit of a phase the charter does not declare is `READY`, because all its checks are not applicable; the summary shows such a phase as "not declared". A declared phase whose blocking checks are all not applicable is `READY` too: `evaluation.status` marks it `vacuous: true` with its `evaluated` count, `evaluation.next.vacuous_phases` lists it with a review prompt when it comes before `next`, and the summary shows it as "vacuous" in the phase exits and names it with its prompt under **Next**. It never blocks |
+| `phase_exits`, `phase_checks` | Per phase with executable checks: `READY` or `BLOCKED`, and how many of its checks pass (`pass`, `total`, `not_applicable`). The exit of a phase the charter does not declare is `READY`, because all its checks are not applicable. The summary shows an undeclared phase as "not declared". A declared phase whose blocking checks are all not applicable is `READY` too. In that case, `evaluation.status` marks it `vacuous: true` with its `evaluated` count. When that vacuous phase comes before `next`, `evaluation.next.vacuous_phases` lists it with a review prompt. The summary shows a vacuous phase as "vacuous" in the phase exits and names it with its prompt under **Next**. It never blocks |
 | `phases_without_checks` | The declared phases whose step has no executable checks: `phase`, `step` and its `outputs`; never evaluated, so the counts say nothing about them |
 | `evaluation.gaps.blocking` | Every unmet blocking check with all its subjects; `evaluation.gaps.advisory` holds the advisory notes |
 | `evaluation` | The full `scripts/evaluate_increment.py` report: `status`, `gaps`, `next`, `contract` |

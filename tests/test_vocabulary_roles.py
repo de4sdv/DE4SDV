@@ -17,8 +17,9 @@ from sysml_shapes import braced_body
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
 PRODUCT_LINE = KERNEL + "de4sdv_product_line.sysml"
-CONTEXT = KERNEL + "de4sdv_method_context.sysml"
+REQUIREMENTS_KERNEL = KERNEL + "de4sdv_requirements_kernel.sysml"
 VIEWPOINTS = KERNEL + "de4sdv_method_concerns_and_viewpoints.sysml"
+PROCESS = KERNEL + "de4sdv_method_process.sysml"
 RULES = KERNEL + "de4sdv_ontology_validation_rules.sysml"
 PILOT_FIXTURE = "tests/fixtures/ontology/pilot_queries.yaml"
 
@@ -35,7 +36,7 @@ VOCABULARY_ROLES = {
     "appliesToMemberProduct": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "ProductLineMemberProduct")),
     "selectsFeature": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "ProductLineFeatureCandidate")),
     "selectsVariant": (PRODUCT_LINE, "FeatureConfigurationOntologyDefinition", ("FeatureConfiguration", "VariantOntologyDefinition")),
-    "usesVerificationMethod": (CONTEXT, "VerificationMethodOntologyDefinition", ("VerificationCase", "VerificationMethod")),
+    "usesVerificationMethod": (REQUIREMENTS_KERNEL, "VerificationMethodOntologyDefinition", ("VerificationCase", "VerificationMethod")),
 }
 PLE_CONFIGURATION_ROLES = {"appliesToMemberProduct", "selectsFeature", "selectsVariant"}
 #: Removed at the switch of ADR 0022 (register interp-10): no gate, check, traversal or
@@ -46,8 +47,6 @@ PLEML_FEATURE_CONFIGURATION = "occurrence def FeatureConfiguration"
 #: Reviewed domain/range of the native-grounding row whose relation ends are not
 #: projected, as recorded before the authored ontology was deleted.
 UNPROJECTED_DOMAIN_RANGE = {"usesVerificationMethod": ("VerificationCase", "VerificationMethod")}
-#: The ten validation rules, one model home each.
-RULE_HOMES = {f"ontologyRuleR{number:03d}" for number in range(1, 11)}
 
 
 def _text(path):
@@ -262,8 +261,8 @@ def test_native_rows_record_library_grounding_without_copying_library_types():
     for doc_name, library_element in grounding.items():
         bodies = _anonymous_comments_about(viewpoints, doc_name)
         assert any(body.startswith("Grounding: Systems Library") and library_element in body for body in bodies), doc_name
-    context = _text(CONTEXT)
-    method_bodies = _anonymous_comments_about(context, "VerificationMethodOntologyDefinition")
+    requirements_kernel = _text(REQUIREMENTS_KERNEL)
+    method_bodies = _anonymous_comments_about(requirements_kernel, "VerificationMethodOntologyDefinition")
     record = [body for body in method_bodies if body.startswith("Grounding record")]
     assert len(record) == 1
     for phrase in ("metadata def VerificationMethod", "VerificationMethodKind", "verificationMethod",
@@ -276,50 +275,18 @@ def test_native_rows_record_library_grounding_without_copying_library_types():
 
 
 def test_increment_size_stays_vocabulary_only_guidance():
+    text = _text(PROCESS)
+    assert "enum def IncrementSize {" in text
+
+
+def test_ontology_validation_rules_use_item_records_not_empty_constraint_stubs():
+    """ADR 0028 replaces the 10 empty constraint stubs with checked
+    OntologyValidationRule item records in de4sdv_ontology_validation_rules.sysml."""
     text = _text(RULES)
-    targets, body = _named_comments(text)["IncrementSizeVocabularyRole"]
-    assert targets.strip() == "IncrementSize"
-    assert "private import DE4SDV_MethodProcess::*;" in text
-    body = _flat(body)
-    assert "Vocabulary only" in body and "never promoted to semantic authority" in body
-
-
-def _rule_blocks(text):
-    blocks = {}
-    for match in re.finditer(r"\bconstraint\s+(ontologyRule\w+)\s*\{", text):
-        depth, start = 0, match.end() - 1
-        for token in re.finditer(r"/\*.*?\*/|[{}]", text[start:], re.S):
-            if token[0] == "{":
-                depth += 1
-            elif token[0] == "}":
-                depth -= 1
-                if depth == 0:
-                    blocks[match[1]] = text[start + 1:start + token.start()]
-                    break
-    return blocks
-
-
-def test_every_validation_rule_has_one_faithful_model_home():
-    text = _text(RULES)
-    blocks = _rule_blocks(text)
-    assert set(blocks) == RULE_HOMES
-    for name, block in blocks.items():
-        docs = re.findall(r"\bdoc\s*/\*(.*?)\*/", block, re.S)
-        assert normalize_text(docs[0]), name
-        rule_id = "DE4SDV-ONT-" + name.removeprefix("ontologyRule")
-        assert _flat(docs[1]).startswith(f"Rule {rule_id}. Enforced by: "), name
-        # A rule home is a declaration only: no expression, no assertion.
-        assert not _active(block).strip(" \n;").replace("doc", "").replace("comment", "").strip(), name
-    # The rule homes are never asserted or specialized elsewhere.
-    for root in ("textual-notation-of-model", "model-based-product-line-engineering"):
-        for path in (ROOT / root).rglob("*.sysml"):
-            if path != ROOT / RULES:
-                assert "ontologyRule" not in path.read_text(), path
-
-
-def test_rule_homes_add_no_kernel_declarations():
-    active = _active(_text(RULES))
-    assert not re.search(r"\bdef\b", active)
+    assert "item def OntologyValidationRule {" in text
+    assert not re.search(r"\bconstraint\s+ontologyRule", _active(text))
+    for i in range(1, 11):
+        assert f"item <'DE4SDV-ONT-R{i:03d}'> ontologyRuleR{i:03d} : OntologyValidationRule" in text
 
 
 def test_pilot_query_fixture_is_the_pilot_query_home():
@@ -350,7 +317,7 @@ def test_vocabulary_role_names_are_unique_and_kernel_resident():
     for path in _model_files():
         for name in re.findall(r"\bcomment\s+(?!about\b)(\w+VocabularyRole)\b", _blank_comment_bodies(path.read_text())):
             homes.setdefault(name, []).append(path.relative_to(ROOT).as_posix())
-    assert len(homes) >= 21, "the scan must see the kernel's vocabulary roles"
+    assert len(homes) >= 20, "the scan must see the kernel's vocabulary roles"
     duplicated = {name: files for name, files in homes.items() if len(files) != 1}
     assert not duplicated, duplicated
     assert all(files[0].startswith(KERNEL) for files in homes.values()), homes
@@ -380,35 +347,15 @@ def test_removed_ple_configuration_relation_is_refused_and_unused():
             assert not re.search(r"\b" + identity + r"(?:VocabularyRole)?\b", code, re.IGNORECASE), path
 
 
-def test_rule_homes_are_declared_once_and_never_asserted_anywhere():
-    """Every ``ontologyRule*`` token in every model file, the rules file
-    included, is exactly its one bare constraint declaration."""
-    occurrences = []
-    for path in _model_files():
-        active = _active(path.read_text())
-        for match in re.finditer(r"ontologyRule\w*", active):
-            line_start = active.rfind("\n", 0, match.start()) + 1
-            occurrences.append((path, active[line_start:match.end() + 2].strip(), match[0]))
-    declarations = [(path, name) for path, line, name in occurrences
-                    if re.fullmatch(r"constraint\s+" + name + r"\s*\{", line)]
-    assert len(declarations) == len(occurrences) == 10, [o[1] for o in occurrences]
-    assert {path for path, _ in declarations} == {ROOT / RULES}
-    assert len({name for _, name in declarations}) == 10
-    active = _active(_text(RULES))
-    for keyword in ("assert", "satisfy", "require", "assume", "part", "ref", ":>", "subsets", "redefines"):
-        assert not re.search(r"(?<![\w:])" + re.escape(keyword) + r"(?![\w>])", active), keyword
-
-
 PRODUCT_LINE_DEFINITIONS = {
     "ProductLine", "SDVProductLine", "ProductLineMemberProduct", "ProductLineConfiguredProduct",
     "ProductLineCharacteristic", "CommonProductLineCapability", "ProductLineFeatureCandidate",
-    "DeferredProductLineScope", "ProductLineVariantChoice", "DeferredVariantChoice", "DeferredProductLineVariation",
+    "DeferredProductLineScope",
 }
 #: The configured product (owner decision of 2026-10-28, Q1) is a selectable class too: a kernel
 #: feature typed by it would hold a configured product, so only its phase-9 exemption may.
 PLE_SELECTABLES = ("ProductLineFeatureCandidate", "CommonProductLineCapability", "ProductLineMemberProduct",
-                   "ProductLineConfiguredProduct",
-                   "ProductLineVariantChoice", "DeferredVariantChoice", "ProductLineCharacteristic")
+                   "ProductLineConfiguredProduct", "ProductLineCharacteristic")
 #: The phase-9 workflow step DefineVariabilityAndConfiguration types its output by the configured
 #: product. The parameter says what kind of element the step produces and selects nothing; the
 #: selections stay in the feature configuration and its projection. The exemption holds only

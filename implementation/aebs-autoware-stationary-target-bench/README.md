@@ -32,7 +32,9 @@ From this directory:
 python3 scripts/validate_scenario_evidence.py
 ```
 
-The scenario runner closes the collector contract, writes a per-run evidence bundle, publishes a canonical evidence document only after validation, and binds the result to the frozen runtime and execution manifests.
+The scenario runner closes the collector contract and writes a per-run evidence
+bundle. It publishes a canonical evidence document only after validation, and
+binds the result to the frozen runtime and execution manifests.
 
 ## Review boundary
 

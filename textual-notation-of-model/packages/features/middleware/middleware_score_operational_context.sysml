@@ -22,7 +22,6 @@
  */
 
 package DE4SDV_MiddlewareSCOREOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_MethodViewpoints::*;
@@ -37,14 +36,16 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
   concern assumptionsOfUseConcern : CommonStandardsConcern {
     doc /*
-     * The integrator (software developer and system architect) and the
-     * product-line engineer need the assumptions of use that Eclipse
-     * S-CORE v0.9.0 states for the application and for the operating
-     * system to be registered with source attribution (ASM-MW-021) and
-     * checked against the Autoware-based AEBS stack on the Ubuntu x86_64
-     * host (ASM-MW-026), so that phases 4, 5 and 8 derive needs,
-     * requirements and the realization inside those assumptions.
-     * Conformance is not claimed here; it is a constraint to carry.
+     * The integrator (software developer and system architect) and
+     * product-line engineer need Eclipse S-CORE v0.9.0 assumptions of use
+     * registered (ASM-MW-021) and checked (ASM-MW-026), without claiming
+     * conformance. This covers the assumptions stated for the application and
+     * for the operating system, registered with source attribution
+     * (ASM-MW-021). Those assumptions must be checked against the
+     * Autoware-based AEBS stack on the Ubuntu x86_64 host (ASM-MW-026). Phases
+     * 4, 5 and 8 can then derive needs, requirements and the realization
+     * inside those assumptions. Conformance is not claimed here; it is a
+     * constraint to carry.
      */
     subject;
     stakeholder softwareDeveloper : SoftwareDeveloper;
@@ -54,13 +55,15 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
   concern runnableProofBenchConcern : ArgumentationAssuranceConcern {
     doc /*
-     * The verification engineer, the maintainer and the open-source
-     * reviewer need the bench of the runnable proof (ASM-MW-025) to
-     * observe the vehicle-speed path, the cross-domain HMI path and the
-     * HMI read-only, to retain evidence bound to the exact model
-     * revision and to the pinned S-CORE commit (ASM-MW-021), and to stay
-     * separate from the member product, so that phase 10 argues the
-     * proof from retained evidence and not from a demonstration.
+     * The verification engineer, the maintainer and the open-source reviewer
+     * need three properties from the runnable-proof bench (ASM-MW-025):
+     * - it observes the vehicle-speed path, the cross-domain HMI path and the
+     *   HMI read-only;
+     * - it retains evidence bound to the exact model revision and to the
+     *   pinned S-CORE commit (ASM-MW-021);
+     * - it stays separate from the member product.
+     * Phase 10 can then argue the proof from retained evidence and not from a
+     * demonstration.
      */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;
@@ -71,12 +74,12 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
   concern emergencyPathConcern : AssetIdentificationConcern {
     doc /*
      * The safety expert and the system architect need the AEBS emergency
-     * intervention command path identified as the safety-relevant asset
-     * of the member: it stays inside the Linux host (ASM-MW-028),
-     * independent of the S-CORE communication path and of the AAOS SDV
-     * guest, so that REQ-MW-006 (reqIsolateSafetyPath) and GAP-MW-029 are
-     * carried into the needs and requirements of this increment. No
-     * freedom-from-interference claim is made.
+     * intervention command path identified as the safety-relevant asset of the
+     * member. That path stays inside the Linux host (ASM-MW-028), independent
+     * of the S-CORE communication path and of the AAOS SDV guest. This ensures
+     * REQ-MW-006 (reqIsolateSafetyPath) and GAP-MW-029 carry into the needs
+     * and requirements of this increment. No freedom-from-interference claim
+     * is made.
      */
     subject;
     stakeholder safetyExpert : SafetyExpert;
@@ -120,42 +123,41 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
   item def AEBSSignalFrame {
     doc /*
      * One frame of the AEBS signals that the Autoware-based AEBS stack
-     * produces on the Linux host, as the HMI path carries it, with the
-     * per-field provenance that the framing's hmiPathInScope states; the
-     * integration layer carries it unchanged (REQ-MW-015). Only the IVI
-     * frame relay reads two of its fields, the sequence and the frame
-     * timestamp.
+     * produces on the Linux host, carried by the HMI path. It keeps the
+     * per-field provenance that the framing's hmiPathInScope states. The
+     * integration layer carries it unchanged (REQ-MW-015). Only the IVI frame
+     * relay reads two of its fields, the sequence and the frame timestamp.
      * It needs them to discard the frames produced more than the margin of
-     * REQ-MW-019 before the HMI application subscribed (phase 8). A System 1
-     * item that references no System 2 element, so a System 2 frame type can
-     * specialize it; it replaces the System 2 frame type of the HMI flow
-     * (owner decision of 2026-10-18). By the same
-     * decision it stays opaque, with no DE4SDV VSS extension signal: the two
-     * candidates, Vehicle.ADAS.AEBS.DriverWarning.IsActive and
-     * Vehicle.ADAS.AEBS.EmergencyBraking.IsCommanded, carry actuator-signal
-     * semantics that would be conflated with the warning request and the
-     * emergency command.
+     * REQ-MW-019 before the HMI application subscribed (phase 8). This System
+     * 1 item references no System 2 element, so a System 2 frame type can
+     * specialize it. It replaces the System 2 frame type of the HMI flow
+     * (owner decision of 2026-10-18). By the same decision, it stays opaque
+     * with no DE4SDV VSS extension signal. The two candidates are
+     * Vehicle.ADAS.AEBS.DriverWarning.IsActive and
+     * Vehicle.ADAS.AEBS.EmergencyBraking.IsCommanded. Both carry
+     * actuator-signal semantics that would be conflated with the warning
+     * request and the emergency command.
      */
   }
 
-  part def LinuxHostExecutionDomain :> OperationalEntity {
+  part def LinuxHostExecutionDomain {
     doc /*
      * The Linux execution domain: Ubuntu x86_64 first, Red Hat AutoSD second
      * (ASM-MW-026). It hosts the Autoware-based AEBS stack, the S-CORE
-     * services, the adapter, the vehicle-speed provider and the emergency
-     * intervention command path, and it is the hypervisor host.
+     * services, the adapter, the vehicle-speed provider, and the emergency
+     * intervention command path. It is also the hypervisor host.
      */
   }
 
-  part def AAOSSDVGuestExecutionDomain :> OperationalEntity {
+  part def AAOSSDVGuestExecutionDomain {
     doc /*
-     * The AAOS SDV guest execution domain under the hypervisor (ASM-MW-027);
-     * it runs the HMI application, the guest end of the HMI path and nothing
+     * The AAOS SDV guest execution domain under the hypervisor (ASM-MW-027).
+     * It runs the HMI application, the guest end of the HMI path, and nothing
      * of the AEBS path.
      */
   }
 
-  part def HostHypervisor :> OperationalEntity {
+  part def HostHypervisor {
     doc /*
      * The hypervisor boundary between the two domains: KVM on the Linux host
      * (ASM-MW-027). It isolates the informational HMI guest from the host;
@@ -163,26 +165,27 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
      */
   }
 
-  part def VehicleSpeedProvider :> OperationalEntity {
+  part def VehicleSpeedProvider {
     doc /*
      * The source of the reference vehicle speed on the host side; the same
      * reference signal as the AAOS SDV provider of INC-MW-008 and INC-MW-010.
      */
   }
 
-  part def AAOSSDVHMIApplication :> OperationalEntity {
+  part def AAOSSDVHMIApplication {
     doc /* The HMI application of the member product in the AAOS SDV guest, as ASM-MW-024 states it. */
   }
 
   part scoreTwoDomainOperationalContext : SystemContext {
     doc /*
      * The operational context of the two-domain member product. The system of
-     * interest is the middleware integration layer (the Autoware-to-S-CORE
-     * adapter with the S-CORE services) on the Linux host and the guest end of
-     * the one-way HMI path; the actors are the host-side application
-     * elements, the guest with its HMI application, the hypervisor between
-     * them, and the driver who sees the informational display. This is the
-     * operational environment, not a deployment decomposition.
+     * interest is the middleware integration layer on the Linux host and the
+     * guest end of the one-way HMI path. On the Linux host, that layer
+     * comprises the Autoware-to-S-CORE adapter with the S-CORE services. The
+     * actors are the host-side application elements, the guest with its HMI
+     * application, the hypervisor between them, and the driver who sees the
+     * informational display. This is the operational environment, not a
+     * deployment decomposition.
      */
     part integrationLayer : SCOREMiddlewareIntegrationLayer :>> systemOfInterest {
       part adapter : ApplicationMiddlewareAdapter;
@@ -216,7 +219,7 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
     first provideSpeed then carrySpeedOverSCORE;
 
     action runAEBSStackOnHost {
-      doc /* The Autoware-based AEBS stack on the Linux host, including the DE4SDV coordinator: its aebsSignals mix native Autoware outputs and coordinator output with the per-field provenance that the framing's HMI path scope item states (hmiPathInScope), and coordinator output is never attributed to Autoware. */
+      doc /* The Autoware-based AEBS stack on the Linux host, including the DE4SDV coordinator. Its aebsSignals mix native Autoware outputs and coordinator output with the per-field provenance stated by the framing's HMI path scope item (hmiPathInScope). Coordinator output is never attributed to Autoware. */
       in carriedSpeed : ReferenceVehicleSpeedSignal;
       out aebsSignals : AEBSSignalFrame;
       out command : EmergencyBrakingCommand;
@@ -250,7 +253,7 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
   /* Operational story on the SYSMOD seam. */
   use case def OperateAEBSMemberAcrossTwoDomains :> SYSMODSystemUseCaseBase {
-    doc /* The two-domain member in operation: the reference speed reaches Autoware over S-CORE, the AEBS signals reach the HMI across the domain boundary, the emergency command stays on the host. */
+    doc /* The two-domain member in operation. The reference speed reaches Autoware over S-CORE. The AEBS signals reach the HMI across the domain boundary. The emergency command stays on the host. */
     attribute redefines ucMotivation = "The member product needs its middleware integration layer realized on Eclipse S-CORE so that the Autoware-based AEBS stack consumes the reference vehicle speed over S-CORE and the HMI in the AAOS SDV guest shows the AEBS state, while the emergency intervention command path stays on the host.";
     attribute redefines ucTrigger = "The S-CORE services start on the Linux host and the vehicle-speed provider publishes the reference vehicle speed.";
     attribute redefines ucResult = "Autoware consumes the reference vehicle speed through S-CORE, the HMI presents the AEBS state with per-field provenance and degrades fail-closed when its source is stale or unavailable, and the emergency command path is unaffected by the middleware or the guest.";
@@ -259,8 +262,8 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
       doc /*
        * Frame the two-domain operation only. The baseline middleware story
        * (signals, lifecycle, health, diagnostics, updates) remains
-       * authoritative and unchanged; this use case adds the S-CORE carriage
-       * of the reference signal, the cross-domain HMI path and the host-only
+       * authoritative and unchanged. This use case adds the S-CORE carriage of
+       * the reference signal, the cross-domain HMI path, and the host-only
        * emergency command path around it.
        */
     }
@@ -278,8 +281,8 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
     objective {
       doc /*
        * Operate the AEBS member across its two execution domains without
-       * selecting transport, schema or application technology, and without
-       * any safety, compliance or driver-warning claim for the HMI.
+       * selecting transport, schema, or application technology. Make no
+       * safety, compliance, or driver-warning claim for the HMI.
        */
     }
 
@@ -300,10 +303,10 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
     objective {
       doc /*
        * SC-MW-001 (normal operation, speed path): the provider publishes the
-       * reference vehicle speed, the S-CORE services carry it, the adapter
-       * presents it to Autoware unchanged in meaning and unit, and
-       * Autoware's velocity consumer uses it; like for like with the
-       * INC-MW-008 AAOS SDV path over the same reference signal.
+       * reference vehicle speed, and the S-CORE services carry it. The adapter
+       * presents it to Autoware unchanged in meaning and unit, and Autoware's
+       * velocity consumer uses it. This runs like for like with the INC-MW-008
+       * AAOS SDV path over the same reference signal.
        */
     }
 
@@ -322,14 +325,14 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
     objective {
       doc /*
        * SC-MW-002 (normal operation, AEBS event): an AEBS event runs
-       * MONITORING, WARNING, INTERVENTION and RELEASED on the host; the
-       * adapter and the S-CORE services carry the AEBS signals inside the
-       * host, and the layer's S-CORE SOME/IP gateway carries them across the
-       * domain boundary; the HMI in the guest presents them in source order
-       * with per-field provenance; the driver sees an informational display,
-       * not the AEBS driver warning; the emergency intervention command goes
-       * from the AEB node to the vehicle command gate on the host, untouched
-       * by the middleware and the guest.
+       * MONITORING, WARNING, INTERVENTION and RELEASED on the host. The
+       * adapter and S-CORE services carry the AEBS signals inside the host.
+       * The layer's S-CORE SOME/IP gateway carries them across the domain
+       * boundary. The HMI in the guest presents them in source order with
+       * per-field provenance. The driver sees an informational display, not
+       * the AEBS driver warning. The emergency intervention command goes from
+       * the AEB node to the vehicle command gate on the host, untouched by the
+       * middleware and the guest.
        */
     }
 
@@ -344,12 +347,12 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
     objective {
       doc /*
-       * SC-MW-003 (speed provider loss): the provider stops publishing; the
+       * SC-MW-003 (speed provider loss): the provider stops publishing. The
        * S-CORE side and the adapter expose a stale, then unavailable,
-       * disposition on the ROS 2 side instead of a frozen value, and the
-       * disposition restores when the provider resumes; the counterpart of
-       * the INC-MW-010 provider-loss observation (E-MW-014) for the S-CORE
-       * variant.
+       * disposition on the ROS 2 side instead of a frozen value. The
+       * disposition restores when the provider resumes. This is the
+       * counterpart of the INC-MW-010 provider-loss observation (E-MW-014) for
+       * the S-CORE variant.
        */
     }
 
@@ -368,9 +371,9 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
       doc /*
        * SC-MW-004 (HMI guest unavailable or stale): when the AEBS signal
        * frames stop reaching the HMI, the HMI shows the stale or unavailable
-       * overlay fail-closed; when the guest or the HMI application is down,
-       * there is no display. The speed path, the AEBS event handling and the
-       * emergency command path on the host are unaffected either way,
+       * overlay fail-closed. When the guest or the HMI application is down,
+       * there is no display. Either way, the speed path, AEBS event handling,
+       * and emergency command path on the host stay unaffected. This holds
        * because the HMI path is one-way and read-only.
        */
     }
@@ -386,10 +389,10 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
     objective {
       doc /*
        * SC-MW-005 (S-CORE service start and lifecycle): the S-CORE services
-       * start on the host, become healthy and observable to the
-       * Autoware-based AEBS stack, bind the adapter, and shut down in order.
-       * The baseline lifecycle and health stories of INC-MW-002 hold; the
-       * S-CORE lifecycle mechanism is selected in phase 8.
+       * start on the host and become healthy and observable to the
+       * Autoware-based AEBS stack. They bind the adapter and shut down in
+       * order. The baseline lifecycle and health stories of INC-MW-002 hold;
+       * the S-CORE lifecycle mechanism is selected in phase 8.
        */
     }
 
@@ -416,10 +419,11 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
   concern scoreTwoDomainContextConcern : OperationalContextConcern {
     doc /*
-     * System architects, systems engineers and open-source reviewers need
-     * the two execution domains, the hypervisor boundary, the host-side
-     * and guest-side actors, the system of interest in both domains and
-     * the one-way HMI path visible for the two-domain member.
+     * System architects, systems engineers and open-source reviewers need the
+     * two-domain member's execution domains, hypervisor boundary, actors,
+     * system of interest, and one-way HMI path visible. This shows both
+     * host-side and guest-side actors and the system of interest across both
+     * domains.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -442,12 +446,11 @@ package DE4SDV_MiddlewareSCOREOperationalContext {
 
   concern scoreTwoDomainStoryConcern : OperationalStoryConcern {
     doc /*
-     * Systems engineers, verification engineers and open-source reviewers
-     * need the operational story of the two-domain member told in
-     * stakeholder language: the speed path, the AEBS event on the HMI, the
-     * provider-loss degradation, the unavailable or stale guest, and the
-     * S-CORE service lifecycle, with the emergency command staying on the
-     * host.
+     * Systems engineers, verification engineers and open-source reviewers need
+     * the two-domain member's operational story in stakeholder language, with
+     * the emergency command staying on the host. That story covers the speed
+     * path, the AEBS event on the HMI, provider-loss degradation, the
+     * unavailable or stale guest, and the S-CORE service lifecycle.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

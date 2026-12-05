@@ -17,9 +17,9 @@ This scaffold was informed by:
 - ASELCM three-system framing: Schindel and Dove's *Introduction to the Agile
   Systems Engineering Life Cycle MBSE Pattern*, v1.6.6, published and used by
   INCOSE with permission. The paper describes ASELCM reference boundaries for
-  System 1 as the target system, System 2 as the target-system life-cycle domain
-  system, and System 3 as the system of innovation. See the [INCOSE/OMG MBSE
-  Wiki PDF][aselcm-pattern].
+  three systems. System 1 is the target system, System 2 is the target-system
+  life-cycle domain system, and System 3 is the system of innovation. See the
+  [INCOSE/OMG MBSE Wiki PDF][aselcm-pattern].
 - Digital-twin reference guidance: purpose, use case, managed boundary,
   credibility, consistency management, and digital-thread context for digital
   twins.

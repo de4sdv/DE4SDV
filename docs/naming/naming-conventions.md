@@ -19,14 +19,13 @@ These three concepts are distinct and must not be conflated:
 - **Engineering increment** — one bounded engineering question/change with its
   own identity (`INC-<SUBJECT>-<SEQ>`). A DE4SDV increment traverses the
   12-phase workflow (phases 0–11). Do not treat phases as separate increments.
-- **Phase** — one step of the DE4SDV method executed inside an increment
-  (0 Increment framing, 1 Concern framing, 2 Operational context,
-  3 Capability/feature semantics, 4 Needs, 5 Requirements,
+- **Phase** — one step of the DE4SDV method executed inside an increment.
+  Phases 0–5 are 0 Increment framing, 1 Concern framing, 2 Operational context,
+  3 Capability/feature semantics, 4 Needs, and 5 Requirements. Phases 6–11 are
   6 Functional architecture, 7 Logical architecture, 8 Physical/software
-  realization, 9 Variability and configuration, 10 V&V and evidence,
-  11 Baseline). Phases are workflow steps;
-  they never receive identifiers of their own and never appear as the naming
-  basis of enduring model partitions.
+  realization, 9 Variability and configuration, 10 V&V and evidence, and 11
+  Baseline. Phases are workflow steps; they never receive identifiers of their
+  own and never appear as the naming basis of enduring model partitions.
 - **Record** — an identity-bearing artifact tied to a specific increment,
   verification activity, runtime, configuration, or decision: evidence
   records, acceptance criteria, baselines, configured product projections,
@@ -64,26 +63,29 @@ Avoid lifecycle numbers in reusable definitions
 intentionally exists only as an immutable representation of that exact
 lifecycle record. Historical 009-series verification slices retain their
 increment-suffixed declarations because they are the immutable evidence
-records of those increments; do not copy the pattern into new canonical work.
+records of those increments. Do not copy that pattern into new canonical work.
 
-The same rule covers **system-role shorthand**. When the package or the owning
-definition already establishes the System 1 / System 2 role — for example
+The same rule covers **system-role shorthand**. When a package or owning
+definition already establishes the System 1 / System 2 role, locally declared
+names must not embed `S2`/`s2` shorthand. For example,
 `DE4SDV_AEBSVisualizationVerificationEvidence` is, by its package and doc
 contract, the System 2 read-only AEBS visualization test system's evidence
-slice — locally declared names must not repeat the role as an embedded
-`S2`/`s2` shorthand (`VisualizationVandVBenchS2`,
-`s2VisualizationInstrumentationClaim`). Drop the shorthand where the remaining
-name is already descriptive (`VisualizationAcceptanceCriterion`); where the
-remainder would be generic or could shadow an imported declaration, add the
-concern qualifier instead (`verificationSystem` →
-`visualizationVerificationSystem`,
+slice. Inside such a package, avoid forms such as `VisualizationVandVBenchS2`
+or `s2VisualizationInstrumentationClaim`.
+
+If the remaining name is already descriptive, drop the shorthand (for example,
+`VisualizationAcceptanceCriterion`). If the remainder would be generic or could
+shadow an imported declaration, add the concern qualifier instead
+(`verificationSystem` → `visualizationVerificationSystem`,
 `argumentationAssuranceConcern` →
-`visualizationArgumentationAssuranceConcern`). This is a **name-only rule**:
-hyphenated trace IDs (`EVID-AEBS-S2-001`, `AC-AEBS-S2-004`) are registered
-identity records and keep the `S2` namespace (same status as `MW` in §3), and
-doc prose that must state the system role explicitly ("System 1 subject /
-System 2 instrumentation") keeps spelling the role out. The role semantics
-never move — only the redundant shorthand in the identifier goes.
+`visualizationArgumentationAssuranceConcern`).
+
+This is a **name-only rule**. Hyphenated trace IDs (`EVID-AEBS-S2-001`,
+`AC-AEBS-S2-004`) are registered identity records and keep the `S2` namespace
+(same status as `MW` in §3). Doc prose that must state the system role
+explicitly ("System 1 subject / System 2 instrumentation") keeps spelling the
+role out. The role semantics never move — only the redundant shorthand in the
+identifier goes.
 
 ### Dependency declarations
 
@@ -109,9 +111,10 @@ Comments and double-quoted literals are not declaration names.
 ### Established domain/technology acronyms (keep)
 
 These are natural engineering terms and must not be expanded for style:
-AEBS, ADAS, SDV, AAOS, ROS 2 (identifier syntax: `ROS2`), AUTOSAR, ECU,
-E/E (identifier syntax: `EE`), ODD, OD, COD, VSS, FMI, FMU, SSP, HIL, SIL, MIL,
-V&V (prose), UNECE.
+
+- **Vehicle and software:** AEBS, ADAS, SDV, AAOS, ROS 2 (identifier syntax: `ROS2`), AUTOSAR, ECU, E/E (identifier syntax: `EE`).
+- **Operational domain and signals:** ODD, OD, COD, VSS.
+- **Simulation, V&V, and regulation:** FMI, FMU, SSP, HIL, SIL, MIL, V&V (prose), UNECE.
 
 ### Project-local shorthand (avoid in canonical semantic names)
 
@@ -149,19 +152,18 @@ SUBSEQUENCE  optional letter or nested segment (009A..009I, BL-MW-010-P12);
 Rules:
 
 - Prefixes and subject codes come only from the registries below. A newcomer
-  must never have to guess whether `E` means Evidence, Element, Event, or
-  Error — hence `E` is a retired grammar retained only as grandfathered
-  identities (§5.1) and `EVID` is the readable form; likewise `N` is retired
-  and `NEED` is the readable form for new need IDs.
+  must never guess whether `E` means Evidence, Element, Event, or Error. `E`
+  is therefore a retired grammar retained only as grandfathered identities
+  (§5.1), and `EVID` is the readable form. Likewise, `N` is retired, and `NEED`
+  is the readable form for new need IDs.
 - Sequence numbers are never renumbered or reused. Superseded IDs keep their
   identity; new work allocates the next free number.
-- New needs, requirements, verification cases and functions carry no
-  increment number (owner decision D15, 2026-10-15): `REQ-AEBS-015` and
-  `VC-AEBS-S2-007` show the form; existing IDs such as `VC-MW-010-01` are
-  grandfathered and stay. The increment an element was authored in is
-  provenance — it lives in the element's doc and in the pilot record, not in
-  the ID. Increment-bound records (evidence, baselines, closure records)
-  keep the number, as §2 allows.
+- New needs, requirements, verification cases, and functions carry no increment
+  number (owner decision D15, 2026-10-15). `REQ-AEBS-015` and `VC-AEBS-S2-007`
+  show the form; existing IDs such as `VC-MW-010-01` are grandfathered and
+  stay. The increment an element was authored in is provenance — it lives in
+  the element's doc and in the pilot record, not in the ID. Increment-bound
+  records (evidence, baselines, closure records) keep the number, as §2 allows.
 - Before allocating any ID, sweep all existing IDs across every `.sysml`,
   YAML, and implementation `increments.yaml` source (this is enforced by
   guard tests, not by memory). Sub-sequences (009A..009I) and per-phase series
@@ -178,20 +180,20 @@ Every registered family carries exactly one classification:
 - **EXTERNAL** — domain/standard identity owned outside DE4SDV; registered
   only so it is never mistaken for a project ID.
 - **GRANDFATHERED** — a legacy grammar that is readable-but-superseded or
-  externally referenced; only the exact enumerated identities remain valid
-  (§5.1), and creating sibling identities under the retired grammar fails
-  the naming check deterministically. Grandfathering is never a license to
-  extend the legacy pattern.
+  externally referenced. Only the exact enumerated identities remain valid
+  (§5.1), and creating sibling identities under the retired grammar fails the
+  naming check deterministically. Grandfathering is never a license to extend
+  the legacy pattern.
 - **RETIRED→MIGRATE** — internal, unbound, and still cheap to change; the
   migration manifest lists the rename. (No family currently sits here; the
   class exists so future findings have a declared path.)
 
 Two registry groups exist. **Strict prefixes** form `<TYPE>-<SUBJECT>-<SEQ>`
 trace IDs whose subject must be registered (§6). **Free-form prefixes** are
-registered codes whose remainder is a meaningful but free-form name (role
-names, index entries, catalog records, bench identities, standard anchors) —
-they are documented here so a newcomer never has to guess, but their segments
-are not syntax-validated.
+registered codes whose remainder is a meaningful free-form name (role names,
+index entries, catalog records, bench identities, standard anchors). They are
+documented here so a newcomer never has to guess, but their segments are not
+syntax-validated.
 
 ### Strict prefixes (`<TYPE>-<SUBJECT>-<SEQ>[-<SUBSEQ>]`)
 
@@ -211,8 +213,8 @@ are not syntax-validated.
 
 `VC-MW-010-01` is a grandfathered form: a new `VC` ID takes its family's
 next free number and no increment segment (§4). `FUNC` is a free-form prefix
-(below) whose segments the checker does not validate, but a new function ID
-follows §4 all the same: `FUNC-AEBS-008`, the family's next free number, no
+(below) whose segments the checker does not validate. A new function ID follows
+§4 all the same: `FUNC-AEBS-008`, the family's next free number, with no
 increment number.
 
 ### 5.1 Grandfathered legacy identities (closed sets)
@@ -224,10 +226,10 @@ spelling (`E-MW-999`, `N-AEBS-015`, `N-MW-010`, `AC-MW-010-08`) is rejected
 like an unregistered prefix. New identities must use the canonical grammar.
 
 `E-<SUBJECT>-<SEQ>` — retained evidence chain of the closed INC-MW-010
-verification record. These IDs are bound inside retained evidence YAML,
-SysML evidence/provenance prose, and the INC-AEBS-010 predecessor
-alignment; renaming them would break provenance-bearing records for zero
-semantic gain. The set is closed:
+verification record. These IDs are bound inside retained evidence YAML, SysML
+evidence/provenance prose, and the INC-AEBS-010 predecessor alignment. Renaming
+them would break provenance-bearing records for zero semantic gain. The set is
+closed:
 
 `E-MW-008`, `E-MW-010`, `E-MW-011`, `E-MW-012`, `E-MW-013`, `E-MW-014`.
 
@@ -258,9 +260,9 @@ families: the first middleware need under the readable grammar is
 
 ### Free-form prefixes (registered; remainder is a meaningful name)
 
-Class column: **CANONICAL** = project-owned grammar, new identities may use
-it; **EXTERNAL** = identity owned outside DE4SDV, registered only so it is
-never mistaken for a project ID.
+In the Class column, **CANONICAL** means a project-owned grammar that new
+identities may use. **EXTERNAL** means an identity owned outside DE4SDV,
+registered only so it is never mistaken for a project ID.
 
 | Code | Meaning | Where used | Example | Class |
 |---|---|---|---|---|
@@ -315,37 +317,42 @@ never mistaken for a project ID.
 | `VSS` | VSS source/simulation mapping record | model + pilots | `VSS-SIM-AEBS-001` | CANONICAL (records *about* the external VSS domain; VSS paths themselves are external identifiers and are never renamed) |
 | `DE4SDV` | DE4SDV project artifact reference | pilots/docs | `DE4SDV-VSS-EXT` | CANONICAL |
 
-Feature-model namespace note (`F`/`C`/`D`/`PL`): in the PLEML feature models
-of ADR 0022 these codes are SysML short names, bound into the committed
-feature configurations, receipts and generated product models. Each `F-` and
+**Feature-model namespace note (`F`/`C`/`D`/`PL`).** In the PLEML feature
+models of ADR 0022, these codes are SysML short names bound into committed
+feature configurations, receipts, and generated product models. Each `F-` and
 `PL-` ID names the feature or feature tree that restates its node
-(`#feature occurrence <'F-PLATFORM-STACK'> platformStack[1]`), and the `D-`
-ID names the derived-variation dependency. The `C` code names constraints
-only: the exclusions and requires constraints keep the catalogue's constraint
-IDs as their short names (`C001`, `C003`, `C004` and `C005`, and the
-execution-environment `C-ENG-` and `C-VEHICLE-` IDs). The requires
-constraints that INC-MW-011 phase 9 added take the next free numbers,
-`C007` to `C011`; `C002` and `C006` stay with their dropped rules. The `C-`
+(`#feature occurrence <'F-PLATFORM-STACK'> platformStack[1]`). The `D-` ID
+names the derived-variation dependency.
+
+The `C` code names constraints only. Exclusions and requires constraints keep
+the catalogue's constraint IDs as short names: `C001`, `C003`, `C004`, `C005`,
+and the execution-environment `C-ENG-` and `C-VEHICLE-` IDs. The requires
+constraints that INC-MW-011 phase 9 added take the next free numbers, `C007`
+to `C011`; `C002` and `C006` stay with their dropped rules. The `C-`
 common-capability node IDs of the YAML catalogue, such as
-`C-CAPABILITY-AEBS-VEHICLE-TARGET`, retired with it at step S7: common content
+`C-CAPABILITY-AEBS-VEHICLE-TARGET`, retired with it at step S7. Common content
 has no element in a PLEML feature model. The constraint IDs did not retire,
-and the registry update of S7 keeps them unchanged. The codes are short, but
-they are the established feature-model namespace — renaming them is a PLE
-model-and-tooling change, not a naming migration. If the PLE workstream later
-revises the feature-model grammar, that revision owns the rename; this
-registry is updated the same day.
+and the registry update of S7 keeps them unchanged.
+
+The codes are short, but they are the established feature-model namespace —
+renaming them is a PLE model-and-tooling change, not a naming migration. If
+the PLE workstream later revises the feature-model grammar, that revision owns
+the rename; this registry is updated the same day.
 
 ### Subject-first configuration identities
 
 Configuration identities use the subject-first form
-`<SUBJECT>-CONFIG-<SEQ>` (optionally with a sub-sequence):
-`MW-CONFIG-001` is the accepted middleware reference-member configuration
-(bound as `configurationIdentity` in the INC-MW-010 evidence record);
-`AEBS-CONFIG-010-001` is the INC-AEBS-010 test-article configuration
-decision; `HMI-CONFIG-001` is the configured product of the HMI display
-(INC-HMI-001 phase 9); `EE-CONFIG-001` is the configured product of the
-vehicle network (INC-EE-001 phase 9). These are stable configuration
-identities — do not renumber.
+`<SUBJECT>-CONFIG-<SEQ>` (optionally with a sub-sequence). These are stable
+configuration identities — do not renumber:
+
+- `MW-CONFIG-001` is the accepted middleware reference-member configuration
+  (bound as `configurationIdentity` in the INC-MW-010 evidence record).
+- `AEBS-CONFIG-010-001` is the INC-AEBS-010 test-article configuration
+  decision.
+- `HMI-CONFIG-001` is the configured product of the HMI display
+  (INC-HMI-001 phase 9).
+- `EE-CONFIG-001` is the configured product of the vehicle network
+  (INC-EE-001 phase 9).
 
 ### External names that merely look like IDs (not registry entries)
 
@@ -364,8 +371,8 @@ Unregistered prefixes or subjects fail `scripts/check_naming.py`.
 | `DRIVING` | Automated-driving planning and control | Candidate driving capabilities; distinct from AEBS and middleware integration. Registration allocates identities, not product-line admission or production readiness. |
 | `HMI` | HMI display | What the HMI display shows the driver and how it is drawn; distinct from AEBS, driving and middleware integration. Registration allocates identities, not product-line admission or production readiness. |
 | `MW` | Middleware | Registered compact trace namespace: `MW = Middleware` inside identifiers (`INC-MW-010`, `REQ-MW-*`, `AC-MW-010-02`, `MW-CONFIG-001`). Canonical semantic names never use it: filenames use `middleware_*`, SysML packages use `Middleware` (batch 1 migrated these). New trace-ID families SHOULD pick a readable subject code; `MW` is retained because existing AC/VC/EVID/E/GAP/BL/CLM/AGT/CCM/REQ/N families for the middleware subject are stable, provenance-bearing identities. |
-| `EE` | E/E architecture | The computers, ECUs, sensors and actuators of a vehicle, the networks that join them and the power distribution that supplies them; distinct from AEBS, driving and middleware integration. Registration allocates identities, not product-line admission or production readiness. |
-| `ODD` | Operational Design Domain | Operating conditions, spatial zones, formal ODD specifications, runtime compliance monitoring and exit handling for automated-driving and driver-assistance capabilities; distinct from AEBS, driving, HMI, middleware and E/E architecture. Registration allocates identities, not product-line admission, safety approval or compliance. |
+| `EE` | E/E architecture | The computers, ECUs, sensors and actuators of a vehicle, the networks that join them and the power distribution that supplies them. It is distinct from AEBS, driving and middleware integration. Registration allocates identities, not product-line admission or production readiness. |
+| `ODD` | Operational Design Domain | Operating conditions, spatial zones, formal ODD specifications, runtime compliance monitoring and exit handling for automated-driving and driver-assistance capabilities. It is distinct from AEBS, driving, HMI, middleware and E/E architecture. Registration allocates identities, not product-line admission, safety approval or compliance. |
 | `UNECE` | UNECE regulation anchor | Subject of the `SRC-UNECE-R152` form (`TYPE=SRC`, `SUBJECT=UNECE`, remainder `R152` is the free-form rest segment, not a subject) |
 | `EXAMPLE` | Method tests (reserved) | Reserved for method tests and throwaway increments (for example `INC-EXAMPLE-001`), so they never edit this registry; real engineering content never uses it. |
 
@@ -385,9 +392,9 @@ the same commit that first uses them.
 | Generated diagrams | produced by the generator from the view identity | `diagram-aebsLogicalStructureView.svg` |
 
 Lifecycle status words (`candidate`, `draft`, `invalid`) must live in
-metadata, not in stable filenames, except where the name states the artifact
-class (a deliberate example fixture is `example-…`; a deliberately invalid
-fixture lives under a `fixtures/` location).
+metadata, not in stable filenames. The only exception is when the name states
+the artifact class. For example, a deliberate example fixture uses
+`example-…`, and a deliberately invalid fixture lives under `fixtures/`.
 
 Increment numbers must not define the filesystem structure of canonical
 engineering concerns. `aebs_010_visualization_framing.sysml` is the canonical
@@ -396,37 +403,39 @@ new work must never follow it.
 
 ## 8. SysML naming
 
-- **Filenames:** `lower_snake_case.sysml`, named for the enduring engineering
-  concern (framing, operational context, stakeholder needs, requirements,
-  functional architecture, logical architecture, physical/software
-  realization, variability/configuration, verification/evidence) — or,
-  for immutable increment records, explicitly by that record.
+- **Filenames:** Use `lower_snake_case.sysml`, named for the enduring
+  engineering concern (or, for immutable increment records, explicitly by that
+  record). Enduring concerns are framing, operational context, stakeholder
+  needs, requirements, functional architecture, logical architecture,
+  physical/software realization, variability/configuration, and
+  verification/evidence.
 - **Global packages:** one unique semantic package per file, PascalCase with
   the `DE4SDV_` project prefix: `DE4SDV_AEBSLogicalArchitecture`. The legacy
   inner nesting `package Features { package AEBS { … } }` inside older slices
-  is tolerated but not canonical; new files use the flat unique global
-  package only, and nested shapes must not be propagated.
+  is tolerated but not canonical. New files use the flat unique global package
+  only, and nested shapes must not be propagated.
 - **Definitions (`part def`, `requirement def`, enums, …):** semantic
   PascalCase, no lifecycle numbers unless the definition intentionally is
   that lifecycle record.
 - **Usages/instances:** lowerCamelCase (`memberProduct`). A new increment
   usage is named for what the increment is about and carries its `INC-…`
-  identity as its declared short name —
-  `part <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement`,
+  identity as its declared short name. Write
+  `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement`,
   not `incEXAMPLE001`. Existing increment usages (`incMW002`, `incAEBS010`)
   keep their names (owner decision D15, 2026-10-15).
-- **IDs:** a new model element's registered ID is its SysML short name, as
-  in `requirement <'REQ-MW-010'> reqDeliverReferenceVehicleSpeed`; IDs that
+- **IDs:** A new model element's registered ID is its SysML short name, as in
+  `requirement <'REQ-MW-010'> reqDeliverReferenceVehicleSpeed`. IDs that
   earlier elements carry in their doc text stay valid.
 - **Views:** lowerCamelCase semantic identity
-  (`aebsLogicalStructureView`). A view that is an enduring canonical view
-  introduced by an increment takes the semantic name and keeps the increment
-  as provenance in its doc; only a view that is intentionally an immutable
-  snapshot of one increment keeps the increment in its identity.
-- **Upstream/vendor-owned naming is never normalized:** ROS 2 topic/service
-  names, Autoware package names, AAOS APIs, VSS paths, AUTOSAR identifiers,
-  external standards identifiers, and Sysand library files (`.sysand/lib/…`)
-  keep their exact external spelling.
+  (`aebsLogicalStructureView`). An enduring canonical view introduced by an
+  increment takes the semantic name and keeps the increment as provenance in
+  its doc. Only a view that is intentionally an immutable snapshot of one
+  increment keeps the increment in its identity.
+- **Upstream/vendor-owned naming is never normalized.** ROS 2 topic/service
+  names, Autoware package names, AAOS APIs, and VSS paths keep their exact
+  external spelling. AUTOSAR identifiers, external standards identifiers, and
+  Sysand library files (`.sysand/lib/…`) also keep their exact external
+  spelling.
 
 ## 9. Canonical engineering-concern vocabulary
 
@@ -455,8 +464,8 @@ Notes:
   needs from requirements is a model-architecture change, not a rename; it is
   recorded as a recommendation in the migration manifest, not silently done
   here.
-- Phase 8 has two kinds of realization package, the software realization (the
-  physical/software realization row) and the E/E realization; the increment
+- Phase 8 has two kinds of realization package: the software realization (the
+  physical/software realization row) and the E/E realization. The increment
   workflow (`methodologies/sysmod-sysmlv2/increment-workflow.md`, "Workflow
   phases") states what each holds.
 - Do not force every verification concern into one huge file, and do not
@@ -472,7 +481,7 @@ Notes:
   SysML semantics and is never the sole semantic source.
 - **Generated artifacts** (`VIEWS.md`, `diagrams/*.svg`, scenario manifests,
   product-model projections, `.meta.json`) follow their generator and their
-  canonical source identities; never hand-rename generated output while the
+  canonical source identities. Never hand-rename generated output while the
   generator still emits the old name.
 - **Code, scripts, tests, CI** reference canonical paths and identities
   literally; they are migrated with the same commit as the rename they
@@ -484,11 +493,14 @@ rewritten.
 
 ## 11. Enforcement — governed textual surface
 
-`scripts/check_naming.py` (wired into `scripts/check_repo.py`) validates the
-objective rules: project-owned SysML filename shape, unexplained
-increment-number patterns in canonical concern filenames, the abbreviation
-policy for new names, registered identifier prefixes and subject namespaces,
-and stale generated-diagram filenames.
+`scripts/check_naming.py` (wired into `scripts/check_repo.py`) validates these
+objective rules:
+
+- project-owned SysML filename shape;
+- unexplained increment-number patterns in canonical concern filenames;
+- the abbreviation policy for new names;
+- registered identifier prefixes and subject namespaces;
+- stale generated-diagram filenames.
 
 ### Governed textual surface (identifier scanning)
 
@@ -505,7 +517,7 @@ Artifact-aware rules (small and explicit, no heuristic parser):
 
 - **SysML**: comments, doc blocks, and quoted strings are scrubbed before
   scanning — SysML prose is not a governed identifier surface; code tokens
-  are. A short name (`part <'INC-AEBS-010'> incAEBS010`) is a code token that
+  are. A short name (`occurrence <'INC-AEBS-010'> incAEBS010`) is a code token that
   carries the element's identity, so it is scanned like a YAML value. Other
   governed IDs appear in YAML/MD companions, not SysML prose.
 - **YAML**: scanned raw — identifiers inside normal scalar values, including
@@ -521,41 +533,44 @@ Artifact-aware rules (small and explicit, no heuristic parser):
   contain invalid examples. Governed identities appearing in Python are
   covered by the migration guard tests instead. This is documented policy,
   not an omission.
-- **Named path exemptions**: upstream/vendored libraries
-  (`**/libraries/`), historical snapshots (`**/snapshots/`), synthetic
-  fixtures (`**/fixture/`, `**/fixtures/`), generated diagrams
-  (`**/diagrams/`), retained-evidence directories
-  (`implementation/*/evidence/`), immutable ADR history
-  (`docs/architecture-decisions/`), retained raw bench-evidence JSON
-  (`scenario-evidence.json`, `run-metadata.json`), placeholder example
-  templates (the `draft/example` hazard/threat/evidence-register
-  templates), the historical 009C–009I implementation-plan record, and the
-  naming QA/manifest docs (which quote unregistered forms as
-  counterexamples). The conventions doc itself stays fully governed.
+- **Named path exemptions** (the conventions doc itself stays fully governed):
+  - upstream/vendored libraries (`**/libraries/`), historical snapshots
+    (`**/snapshots/`), synthetic fixtures (`**/fixture/`, `**/fixtures/`), and
+    generated diagrams (`**/diagrams/`);
+  - retained-evidence directories (`implementation/*/evidence/`), immutable ADR
+    history (`docs/architecture-decisions/`), and retained raw bench-evidence
+    JSON (`scenario-evidence.json`, `run-metadata.json`);
+  - placeholder example templates (the `draft/example`
+    hazard/threat/evidence-register templates);
+  - the historical 009C–009I implementation-plan record;
+  - the naming QA/manifest docs, which quote unregistered forms as
+    counterexamples.
 - **Git-ignored bench runtime workspaces**
   (`implementation/*/workspace/...` that `git check-ignore` confirms is
   ignored): vendored upstream source checkouts and build outputs produced
   by bench prepare/build scripts. Their identifiers follow upstream naming
   and are runtime material, not committed governed data. The exemption is
-  behavioral, not a blanket path rule — any tracked file under such a
-  directory stays governed — so a clean CI checkout and a developer
-  checkout with a built workspace behave identically.
-- **Non-governed look-alikes**: hash-algorithm names (`SHA-256`, `SHA-1`),
-  GitHub line anchors (`#L743-L754`), the release designation of a
-  specification that an upstream record cites (`R` with a two-digit year and
-  month, in Markdown), charset fragments, mixed-case prose (`SERVER-IPv4`,
-  `AI-Ready`), external project names (`S-CORE`, `SAF-SysMLV2`, …), and
-  retained evidence-index filenames (`VIDEO-EVIDENCE-DISPOSITION.md`, an
-  artifact label of the INC-AEBS-010 campaign, not a project identity) are
-  outside the grammar by construction or by the named external list.
+  behavioral, not a blanket path rule: any tracked file under such a directory
+  stays governed. A clean CI checkout and a developer checkout with a built
+  workspace therefore behave identically.
+- **Non-governed look-alikes** sit outside the grammar by construction or by
+  the named external list:
+  - hash-algorithm names (`SHA-256`, `SHA-1`), GitHub line anchors
+    (`#L743-L754`), charset fragments, and mixed-case prose (`SERVER-IPv4`,
+    `AI-Ready`);
+  - the release designation of a specification cited by an upstream record (`R`
+    with a two-digit year and month, in Markdown);
+  - external project names (`S-CORE`, `SAF-SysMLV2`, …);
+  - retained evidence-index filenames (`VIDEO-EVIDENCE-DISPOSITION.md`, an
+    artifact label of the INC-AEBS-010 campaign, not a project identity).
 
-**What the checker cannot do (honest boundary):** it validates syntax
+**What the checker cannot do (honest boundary):** It validates syntax
 against the registries plus the enumerated grandfathered identity sets
 (§5.1). Retired grammars (`E-`, `N-`) are therefore enforced
-deterministically — enumerated identities pass, sibling spellings fail —
-but provenance rules that cannot be enumerated, such as subject selection
-for a brand-new increment family, remain **review policy**, stated here and
-checked by human review.
+deterministically: enumerated identities pass, and sibling spellings fail.
+Provenance rules that cannot be enumerated, such as subject selection for a
+brand-new increment family, remain **review policy**. Human reviewers check
+them against this document.
 
 Violations are fixed by migration with an explicit old → new mapping in the
 migration manifest — never by weakening the checker.

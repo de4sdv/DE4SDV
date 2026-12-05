@@ -1,6 +1,6 @@
 # DE4SDV-owned reference AAOS SDV interoperability bench
 
-This bench defines the DE4SDV-owned reference vehicle-speed contract and runs a local executable rehearsal of the provider-neutral adapter. It is the preparation layer for a later AOSP SDV runtime execution.
+This bench defines the DE4SDV-owned reference vehicle-speed contract. It provides a local executable rehearsal and the bounded live campaign tooling for `INC-MW-010` (`BL-MW-010-P12`).
 
 ## Contract
 
@@ -25,11 +25,12 @@ VSS Vehicle.Speed [km/h]
 ```
 
 The final edge uses the existing `VSS-SIM-AEBS-001` km/h-to-m/s mapping. A
-bounded live campaign has now exercised the reference VSIDL service, generated
-binding, provider deployment, discovery, host-side forwarding, private TCP,
-ROS 2 publication, and independent observation for `36 km/h → 10 m/s`. This
-does not upgrade the test/reference source to a VSS hardware binding, a full
-Autoware application integration, or a production transport contract.
+bounded live campaign has exercised the reference VSIDL service, generated
+binding, provider deployment, and discovery for `36 km/h → 10 m/s`. It also
+exercised host-side forwarding, private TCP, ROS 2 publication, and independent
+observation. This does not upgrade the test/reference source to a VSS hardware
+binding, a full Autoware application integration, or a production transport
+contract.
 
 ## Local rehearsal
 
@@ -77,11 +78,10 @@ python3 implementation/aaos-sdv-reference-interop-bench/scripts/run_runtime_camp
   --evidence-out implementation/aaos-sdv-reference-interop-bench/evidence/e-mw-011-runtime-campaign.yaml
 ```
 
-Gate outcomes are honest by construction: a probe that cannot execute reports
-`blocked`, a probe whose output contradicts the gate contract reports `fail`,
-and a pass requires the probe's output to match the contract. The reverse
-lifecycle path (gate 8) stays `not_claimed` unless `--claim-bidirectional` is
-passed.
+Gate outcomes are honest by construction. A probe that cannot execute reports
+`blocked`. A probe whose output contradicts the gate contract reports `fail`.
+A pass requires the probe's output to match the contract. The reverse lifecycle
+path (gate 8) stays `not_claimed` unless `--claim-bidirectional` is passed.
 
 The evidence explicitly reports:
 
@@ -136,9 +136,9 @@ items above are separate production-integration or broader-runtime claims.
 The first executable AOSP middleware slice is maintained under
 [`aosp/vehicle_speed_bridge`](aosp/vehicle_speed_bridge/README.md). Its staging
 wrapper runs the x86_64 AOSP `vsidlc` generator for both the
-`VehicleSpeedProvider` publisher and the independent
-`VehicleSpeedObserver` subscriber, then installs the maintained service
-behavior overrides into the generated output.
+`VehicleSpeedProvider` publisher and the independent `VehicleSpeedObserver`
+subscriber. It then installs the maintained service behavior overrides into the
+generated output.
 
 The provider currently emits a deterministic `36.0 km/h` reference sample and
 the observer records received `VehicleSpeed` messages through logcat. The
@@ -146,12 +146,12 @@ separate [`vehicle_speed_tcp_bridge`](ros2/vehicle_speed_tcp_bridge/README.md)
 bench validates the structured log envelope on the AAOS host and forwards it
 over private TCP to the ROS 2 side. Direct TCP from the service-bundle process
 is opt-in because the reference image's SELinux domain denies network sockets.
-This is not a VSS hardware binding or a production network contract. AAOS-side
-APEX activation, lifecycle startup, provider publication, observer discovery,
-observer receipt, private VPC forwarding, ROS 2 `VelocityReport` publication,
-and independent observation have been exercised for the bounded `36 km/h →
-10 m/s` campaign case. The retained result uses the official
-`autoware_vehicle_msgs` interface and an independent ROS 2 observer; it does
+This is not a VSS hardware binding or a production network contract. The bounded
+`36 km/h → 10 m/s` campaign case has exercised AAOS-side APEX activation,
+lifecycle startup, provider publication, observer discovery, and observer
+receipt. It also exercised private VPC forwarding, ROS 2 `VelocityReport`
+publication, and independent observation. The retained result uses the official
+`autoware_vehicle_msgs` interface and an independent ROS 2 observer. It does
 not claim that the full Autoware application stack was launched.
 
 ## Bounded AAOS/Cuttlefish enabling-system proof
@@ -159,13 +159,13 @@ not claim that the full Autoware application stack was launched.
 The physical-realization increment now has a separate bounded proof record:
 [`evidence/aaos-cuttlefish-cloud-proof.yaml`](evidence/aaos-cuttlefish-cloud-proof.yaml).
 
-The recorded run built the pinned `sdv_core_cf-trunk_staging-userdebug` target,
-launched it with Cuttlefish/QEMU, reached Android boot completion, exposed the
-expected `super` block-device link, and accepted ADB commands over an explicit
-TCP fallback transport.
+The recorded run built the pinned `sdv_core_cf-trunk_staging-userdebug` target
+and launched it with Cuttlefish/QEMU. It reached Android boot completion,
+exposed the expected `super` block-device link, and accepted ADB commands over
+an explicit TCP fallback transport.
 
 This is **bootability evidence only**. The target's default Cuttlefish vsock
-ADB path was offline, and this minimal SDV core image did not expose Android
+ADB path was offline. This minimal SDV core image also did not expose Android
 framework services such as Package Manager, `system_server`, or Car Service.
 The record therefore does not upgrade the bench to AAOS middleware, VSIDL,
 adapter, ROS 2, Autoware, or vehicle runtime interoperability.

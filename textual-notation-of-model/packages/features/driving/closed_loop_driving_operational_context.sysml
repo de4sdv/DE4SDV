@@ -17,7 +17,6 @@
  */
 
 package DE4SDV_ClosedLoopDrivingOperationalContext {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
@@ -39,9 +38,9 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   item def Route {
     doc /*
      * Where the vehicle is to go, as navigation gives it: the destination the
-     * driver chose, the route to it, and the map of the roads around the
-     * vehicle that the route runs through, with their times. Not a plan: the
-     * plan says how the vehicle moves through the next seconds.
+     * driver chose and the route to it. It also carries the map of the roads
+     * around the vehicle that the route runs through, all with their times.
+     * Not a plan: the plan says how the vehicle moves through the next seconds.
      */
   }
 
@@ -56,19 +55,19 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
      */
   }
 
-  part def NavigationSystem :> OperationalEntity {
+  part def NavigationSystem {
     doc /*
      * The navigation of the vehicle: it holds the road map, takes the
      * destination the driver chooses and gives the driving system the route
      * there. It is an operational role, not a platform: which computer runs
      * it is an allocation of phase 8. If a later phase allocates it to the
-     * AAOS SDV guest, AAOS SDV becomes an input to the loop and the
-     * context-role decision of 2026-11-02 reopens. The driving system plans
-     * its trajectory along the route and does not choose the route.
+     * AAOS SDV guest, AAOS SDV becomes an input to the loop. In that case,
+     * the context-role decision of 2026-11-02 reopens. The driving system
+     * plans its trajectory along the route and does not choose the route.
      */
   }
 
-  part def DrivingStateObserverApplication :> OperationalEntity {
+  part def DrivingStateObserverApplication {
     doc /*
      * The AAOS SDV application that presents the driving system's plan,
      * vehicle state and health to the driver. It sends nothing to the
@@ -78,17 +77,19 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
 
   part closedLoopDrivingOperationalContext : SystemContext {
     doc /*
-     * The operational context of the candidate driving system. Inside the
-     * system of interest, as Phase 0 draws it: camera and ego-motion input,
-     * learned planning, command execution and operational-state publication;
-     * the plan and the commands cross S-CORE inside it. The publication ends
-     * at its receiving end in the AAOS SDV guest, as in INC-MW-011. Around
-     * it: the vehicle it drives, the road environment its cameras see,
-     * navigation, which gives the route, the AAOS SDV guest with the
-     * application that presents the published state, and the driver who
-     * chooses the destination and watches the state. System 1 roles only:
-     * CARLA, the cloud bench and the capture instruments realize the vehicle,
-     * the scene and the route for verification
+     * The operational context of the candidate driving system. As Phase 0
+     * draws it, the system of interest covers camera and ego-motion input,
+     * learned planning, command execution, and operational-state publication.
+     * Inside it, the plan and the commands cross S-CORE. The publication ends
+     * at its receiving end in the AAOS SDV guest, as in INC-MW-011. Five
+     * context elements sit around the system of interest:
+     * - the vehicle it drives;
+     * - the road environment its cameras see;
+     * - navigation, which gives the route;
+     * - the AAOS SDV guest with the application that presents the published state;
+     * - the driver who chooses the destination and watches the state.
+     * System 1 roles only: CARLA, the cloud bench, and the capture instruments
+     * realize the vehicle, the scene, and the route for verification
      * (closedLoopVerificationEnvironment). This is the operational
      * environment, not a deployment decomposition.
      */
@@ -114,10 +115,10 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
   /* Operational behavior: the loop closes through the vehicle and the world; AAOS SDV only receives. */
   action def ClosedLoopDrivingOperation {
     doc /*
-     * One cycle of the loop in the world: navigation gives the route, the
-     * vehicle observes the scene, the driving system plans along the route
-     * and commands, the vehicle moves, and AAOS SDV presents the published
-     * state outside the loop.
+     * One cycle of the loop in the world runs as follows. Navigation gives
+     * the route, and the vehicle observes the scene. The driving system plans
+     * along the route and commands, and the vehicle moves. Outside the loop,
+     * AAOS SDV presents the published state.
      */
     action guideToDestination {
       doc /* Navigation: gives the route to the destination the driver chose, over its map. */
@@ -212,12 +213,12 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-001 (normal operation, closed loop): the cameras see the
-       * road environment; navigation gives the route to the destination the
-       * driver chose; the pinned checkpoint plans from the images, the motion
-       * history and the route; its plan becomes steering and acceleration
-       * commands that move the vehicle; the vehicle's new motion changes the
-       * next images. An autopilot, a replayed history or a prediction overlay
-       * does not perform this scenario.
+       * road environment, and navigation gives the route to the destination
+       * the driver chose. The pinned checkpoint plans from the images, the
+       * motion history, and the route. Its plan becomes steering and
+       * acceleration commands that move the vehicle, and that new motion
+       * changes the next images. An autopilot, a replayed history, or a
+       * prediction overlay does not perform this scenario.
        */
     }
 
@@ -233,10 +234,10 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-002 (observation): the driving system publishes its plan,
-       * the vehicle state and its health, each with its producer and time;
-       * they reach AAOS SDV and the application presents them; the driver
-       * sees the state of this run, not a mock or a replay. The display is
-       * outside the control loop: the loop never waits for it.
+       * the vehicle state, and its health, each with its producer and time.
+       * Those items reach AAOS SDV, and the application presents them. The
+       * driver sees the state of this run, not a mock or a replay. The display
+       * is outside the control loop: the loop never waits for it.
        */
     }
 
@@ -253,11 +254,12 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
     objective {
       doc /*
        * SC-DRIVING-003 (degraded input or plan): the camera images, the
-       * motion or the route become invalid, lost or stale, or the plan
-       * becomes invalid, late, lost or stale; the driving system gives the
-       * vehicle the defined stop or disable response instead of acting on the
-       * last plan, and publishes the degraded state. The response and its
-       * deadlines are fixed with the requirements (phase 5).
+       * motion, or the route become invalid, lost or stale. Alternatively,
+       * the plan becomes invalid, late, lost or stale. In either case, the
+       * driving system gives the vehicle the defined stop or disable response
+       * instead of acting on the last plan. In either case, it also publishes
+       * the degraded state. The response and its deadlines are fixed with the
+       * requirements (phase 5).
        */
     }
 
@@ -272,12 +274,13 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
 
     objective {
       doc /*
-       * SC-DRIVING-004 (AAOS SDV unavailable or stale): when AAOS SDV, its
-       * application or the path to it is down or late, planning and commands
-       * to the vehicle go on unchanged and the degraded-input response does
-       * not trigger on its account. A stale state is not presented as live;
-       * whether the receiving end marks it or the display stays empty is
-       * fixed with the requirements (phase 5).
+       * SC-DRIVING-004 (AAOS SDV unavailable or stale): AAOS SDV, its
+       * application, or the path to it is down or late. In that case,
+       * planning and commands to the vehicle go on unchanged. In that case,
+       * the degraded-input response does not trigger on that account. A stale
+       * state is not presented as live. Whether the receiving end marks a
+       * stale state or the display stays empty is fixed with the requirements
+       * (phase 5).
        */
     }
 
@@ -311,11 +314,12 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
 
   concern closedLoopDrivingContextConcern : OperationalContextConcern {
     doc /*
-     * System architects, systems engineers and open-source reviewers need to
-     * see what is inside the driving system and what is around it: the
-     * vehicle, the road environment, navigation, AAOS SDV and the driver, and
-     * which items cross the boundary in which direction. Navigation gives the
-     * route; AAOS SDV only receives, and nothing it sends enters the loop.
+     * System architects, systems engineers, and open-source reviewers need to
+     * see what is inside the driving system and what is around it. Around it
+     * are the vehicle, the road environment, navigation, AAOS SDV, and the
+     * driver. They also need to see which items cross the boundary and in
+     * which direction. Navigation gives the route; AAOS SDV only receives,
+     * and nothing it sends enters the loop.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -338,10 +342,12 @@ package DE4SDV_ClosedLoopDrivingOperationalContext {
 
   concern closedLoopDrivingStoryConcern : OperationalStoryConcern {
     doc /*
-     * Systems engineers, verification engineers and open-source reviewers
-     * need the loop told in stakeholder language: driving on the checkpoint's
-     * plans, the live state on AAOS SDV, the response to degraded input or
-     * plan, and the loop without AAOS SDV.
+     * Systems engineers, verification engineers, and open-source reviewers
+     * need the loop told in stakeholder language:
+     * - driving on the checkpoint's plans;
+     * - the live state on AAOS SDV;
+     * - the response to degraded input or plan;
+     * - the loop without AAOS SDV.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

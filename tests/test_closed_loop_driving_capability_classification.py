@@ -72,7 +72,7 @@ def test_the_candidate_traces_to_the_deferred_driving_stack_variability_and_the_
     assert re.search(r"\bpart\s+deferredVariabilitySet\s*:\s*DeferredVariabilitySet\s*;", scope)
     deferred = braced_body(scope, "part def DeferredVariabilitySet")
     assert re.search(r"\bpart\s+drivingStackVariability\s*:\s*DeferredCurrentScopeVariability\s*;", deferred)
-    assert re.search(r"\bpart\s+gapProductLineAdmission\s*:\s*IncrementGap\b",
+    assert re.search(r"\bitem\s+gapProductLineAdmission\s*:\s*IncrementGap\b",
                      strip_comments(FRAMING.read_text(encoding="utf-8")))
 
 
@@ -102,7 +102,7 @@ def test_a_view_frames_the_classification_concern_and_exposes_the_candidate():
 
 def test_the_charter_names_the_classification_package():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part closedLoopDrivingCharter : IncrementCharter")
+                          "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \
         "the charter's expected artifacts must name the package that now holds phase 3 content"

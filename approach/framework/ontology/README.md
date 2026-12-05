@@ -42,9 +42,9 @@ Domain concepts and relationships.
 
 The DE4SDV method vocabulary lives in the SysML v2 method kernel
 (`textual-notation-of-model/packages/methods/de4sdv/`) and reaches consumers
-through model-generated projection layers. The authored basic-ontology YAML
-that used to sit in this directory was deleted in O4 Wave C2 (owner decision 6:
-delete at closure, no generated YAML copy). There is one semantic authority:
+through model-generated projection layers. This directory previously held an
+authored basic-ontology YAML file. Owner decision 6 deleted it at closure in
+O4 Wave C2 with no generated YAML copy. There is one semantic authority:
 
 | What | Where |
 |---|---|
@@ -52,7 +52,7 @@ delete at closure, no generated YAML copy). There is one semantic authority:
 | Class and relationship mappings (identity → kernel declaration, native construct or external artifact; domain/range; mechanics) | the generated projection/profile pairs in `de4sdv/semantic/contract-data/`, plus the frozen records in `de4sdv/semantic/contract-data/frozen-records/` |
 | The runtime kernel contract built from them | `KernelContract.from_layers` (`de4sdv/semantic/model_contract.py`) |
 | Kernel declarations that are deliberately not projected vocabulary, each with a reason | `de4sdv/semantic/contract-data/kernel-internal-declarations.yaml` |
-| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (one model home per rule) |
+| Validation rules R001–R010 | `de4sdv_ontology_validation_rules.sysml` (`OntologyValidationRule` item records binding rule ID, statement, and enforcement; checked by `scripts/check_ontology_validation_rules.py`) |
 | Kernel accounting gate | `de4sdv/semantic/model_projection_coverage.py` |
 
 The vocabulary stays intentionally lightweight: no OWL/OML/openCAESAR
@@ -60,10 +60,9 @@ toolchain is adopted, and no formal reasoning or SHACL validation is enabled.
 
 ### Query coverage (executable semantic queries)
 
-Only relationships whose projection row carries executable mechanics are
-traversable through the revision-bound semantic API; the rest are vocabulary
-whose links live natively in the model, in external records, or in review
-artifacts:
+The revision-bound semantic API traverses only relationships whose projection
+row carries executable mechanics. Other relationships remain vocabulary whose
+links live natively in the model, in external records, or in review artifacts:
 
 | Relationship | Mapping strategy | Semantic strength |
 |---|---|---|
@@ -80,24 +79,24 @@ artifacts:
 | `hasEvidence` | `external` (evidence registers) | external data required |
 
 The former names `realizedBy`, `deployedTo`, `validatedBy`,
-`validatesFitnessForUse` and `constrainedBy` are retired: the runtime refuses
-them with `retired; use <successor>` (owner decision D4); their model
-retirement records in `de4sdv_trace_vocabulary.sysml` are kept.
+`validatesFitnessForUse`, and `constrainedBy` are retired. Under owner decision
+D4, the runtime refuses them with `retired; use <successor>`. Their retirement
+records in `de4sdv_trace_vocabulary.sysml` are kept.
 `IncrementTraceabilityShell` and `derivesNeedFromConcern` are refused with
 their register disposition (owner decision D5).
 
 Absence of a hop is not proof that no model relationship exists, and external
-evidence is never traversed. Canonical kernel identity is established exactly
-once at ingestion, when the kernel/API binding validation confirms the API
-type and name against the serializer-recorded source document; runtime
-traversal pins that UUID and never re-derives identity from element names or
-SysML source text (ADR 0011).
+evidence is never traversed. Ingestion establishes canonical kernel identity
+once when kernel/API binding validation confirms the API type and name against
+the serializer-recorded source document. Runtime traversal pins that UUID. Under
+ADR 0011, traversal never re-derives identity from element names or SysML source
+text.
 
 ### Terminology alignment
 
-Status vocabulary is not redefined here: requirement and verification status
-come from the ODE4HERA requirements-management library (`ReqStatus`,
-`VVStatus`) adopted via ADR 0009 through the method-context adapter. Needs are
+This ontology does not redefine status vocabulary. Requirement and verification
+status come from the ODE4HERA requirements-management library (`ReqStatus`,
+`VVStatus`), adopted via ADR 0009 through the method-context adapter. Needs are
 modeled as `StakeholderNeedCandidate` specializations and design-input
 requirements as `RequirementCandidate` specializations. Product-line classes
 map to `DE4SDV_ProductLine` (`CommonProductLineCapability`,
@@ -120,7 +119,7 @@ onto `FeatureConfiguration`. So the kernel imports no PLEML package: the
 relationship is a DE4SDV derived fact over the product-model projection that
 the configuration generates. The baseline decision of phase 11 maps to
 `IncrementBaselineDecision`, a specialization of `IncrementLifecycleDecision`
-in `DE4SDV_MethodContext`. The enumeration `LifecycleDisposition` (`accepted`,
+in `DE4SDV_IncrementGovernance`. The enumeration `LifecycleDisposition` (`accepted`,
 `deferred`, `invalidated`) types its disposition and the optional disposition
 of an `IncrementGap`. The typing identifies a baseline decision, never a name.
 No check reads the baseline register, and a disposition is no acceptance

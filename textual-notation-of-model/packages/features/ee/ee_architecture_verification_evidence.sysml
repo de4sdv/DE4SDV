@@ -34,7 +34,8 @@
  * admission claim.
  */
 package DE4SDV_EEArchitectureVerificationEvidence {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
+  private import DE4SDV_AssuranceVocabulary::*;
   private import DE4SDV_EEArchitectureNeedsRequirements::*;
   private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
   private import DE4SDV_EEArchitectureFraming::asmEEScoreCommandSource;
@@ -59,15 +60,15 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   enum def EEVehicleNetworkScenarioIdentity {
     doc /*
-     * The operational scenario of a run, by its phase 2 identity, as the
-     * retained evidence record names it: zoneRouteNominal is SC-EE-001
-     * (driving command through the Ethernet backbone, actuation zone
-     * controller and zone CAN FD bus, without a fault); directRouteNominal is
-     * SC-EE-002 (driving command over the direct CAN FD link, without a
-     * fault); commandFaultOnRoute is SC-EE-003 (one driving command lost,
-     * delayed by 300 ms, repeated or corrupted on one link of the active
-     * route); linkDownOnRoute is SC-EE-004 (one link of the active route goes
-     * down for the rest of the run).
+     * The operational scenario of a run, by its phase 2 identity, as named in
+     * the retained evidence record. zoneRouteNominal is SC-EE-001: driving
+     * command through the Ethernet backbone, actuation zone controller and
+     * zone CAN FD bus, without a fault. directRouteNominal is SC-EE-002:
+     * driving command over the direct CAN FD link, without a fault.
+     * commandFaultOnRoute is SC-EE-003: one driving command lost, delayed by
+     * 300 ms, repeated or corrupted on one active-route link. linkDownOnRoute
+     * is SC-EE-004: one link of the active route goes down for the rest of
+     * the run.
      */
     zoneRouteNominal;
     directRouteNominal;
@@ -77,11 +78,11 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   enum def EEVehicleNetworkRouteIdentity {
     doc /*
-     * The active route of a run inside the one vehicle-network topology:
-     * zoneControllerRoute (central computer network side -> Ethernet backbone
-     * -> actuation zone controller -> zone CAN FD bus -> actuation ECU) or
-     * directLinkRoute (central computer network side -> direct CAN FD link ->
-     * actuation ECU).
+     * The active route of a run inside the one vehicle-network topology.
+     * zoneControllerRoute: central computer network side -> Ethernet backbone
+     * -> actuation zone controller -> zone CAN FD bus -> actuation ECU.
+     * directLinkRoute: central computer network side -> direct CAN FD link ->
+     * actuation ECU.
      */
     zoneControllerRoute;
     directLinkRoute;
@@ -90,11 +91,11 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   enum def EEVehicleNetworkEvidenceOutcome {
     doc /*
      * The outcome of evaluating retained evidence against the success
-     * criteria of a requirement of INC-EE-001: evidence meeting every clause
-     * gives passBoundedVerification; evidence failing a clause gives
-     * failObservedBehavior; missing, partial or unjudged run evidence gives
-     * inconclusiveMissingEvidence; a run the testbed could not execute gives
-     * blockedTargetRuntime; malformed or unreadable evidence gives
+     * criteria of an INC-EE-001 requirement. Evidence meeting every clause
+     * gives passBoundedVerification, and evidence failing a clause gives
+     * failObservedBehavior. Missing, partial or unjudged run evidence gives
+     * inconclusiveMissingEvidence. A run the testbed could not execute gives
+     * blockedTargetRuntime, and malformed or unreadable evidence gives
      * errorEvidence. passBoundedValidation is reserved for validation, which
      * no case of this slice performs.
      */
@@ -125,25 +126,27 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * commit of DE4SDV evaluated).
      *
      * runIdentity identifies the run; route and scenario name its active
-     * route and phase 2 scenario; faultSpecification names either no fault or
+     * route and phase 2 scenario. faultSpecification names either no fault or
      * the single injected fault (loss, 300 ms delay, repetition, corruption
-     * or link down), its target link and its simulation-time injection point
-     * (after the first valid command and at least 500 ms before run end).
+     * or link down). For an injected fault, it names the target link and
+     * simulation-time injection point. That injection point lies after the
+     * first valid command and at least 500 ms before run end.
      * networkIdentityRecord binds the startup identity record written before
-     * the first command (REQ-EE-010, the startup identity readback decision
-     * of 2026-11-29), and independentEngineerIdentity records who checked out
-     * the commit, applied the recorded diff and recomputed the configuration
+     * the first command (REQ-EE-010, startup identity readback decision of
+     * 2026-11-29). independentEngineerIdentity records who checked out the
+     * commit, applied the recorded diff and recomputed the configuration
      * SHA-256 digests. recordedCommandStreamIdentity binds the recorded
      * INC-DRIVING-002 driving-command stream to the revision that generated
      * it (gapEERecordedCommandStream). simulationClockSpan records the single
-     * virtual-vehicle clock, its step size and whether the Eclipse S-CORE
-     * path gives every command to the boundary interface within 50 ms of
-     * its issue time (judged-run check). retainedObservations captures every
-     * command at boundary take, every route element and actuation arrival
-     * indexed by sequence count, plus what the actuation ECU outputs to the
-     * vehicle model. claimBoundary states what the record proves and what it
-     * excludes. Missing or partial records yield inconclusive, never pass. No
-     * Retained instances EVID-EE-001 to EVID-EE-017 record campaign EE-S2-20261129.
+     * virtual-vehicle clock and its step size. It also records the judged-run
+     * check: whether the Eclipse S-CORE path gives every command to the
+     * boundary interface within 50 ms of issue time. retainedObservations
+     * captures every command at boundary take, every route element and
+     * actuation arrival, indexed by sequence count. It also captures what the
+     * actuation ECU outputs to the vehicle model. claimBoundary states what
+     * the record proves and what it excludes. Missing or partial records
+     * yield inconclusive, never pass. No Retained instances EVID-EE-001 to
+     * EVID-EE-017 record campaign EE-S2-20261129.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -163,11 +166,11 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   item def RetainedEEVehicleNetworkRealizationInspection {
     doc /*
      * The retained evidence record schema for model, realization and
-     * configuration inspection or analysis: used by VC-EE-001 (REQ-EE-001
+     * configuration inspection or analysis. VC-EE-001 uses it for REQ-EE-001
      * topology inspection of phase 8 realizations and run-set configuration
-     * files) and by VC-EE-007 (REQ-EE-007 analysis of phase 8 realizations
-     * and software/HAL contracts beside SC-EE-003 fault records). Binds
-     * EE-CONFIG-001, receiptSha256, modelRevision, inspectedRealization,
+     * files. VC-EE-007 uses it for REQ-EE-007 analysis of phase 8
+     * realizations and software/HAL contracts beside SC-EE-003 fault records.
+     * Binds EE-CONFIG-001, receiptSha256, modelRevision, inspectedRealization,
      * inspectorIdentity and claimBoundary. Missing or partial records yield
      * inconclusive, never pass. Retained instances EVID-EE-018 and EVID-EE-019
      * record the independent inspection and analysis for campaign EE-S2-20261129.
@@ -185,13 +188,13 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * The verification bench context for INC-EE-001. System 1 is the
      * configured product EE-CONFIG-001, referenced rather than owned.
      * eeVerifiedNetwork binds the subject of REQ-EE-001 to REQ-EE-010 to the
-     * configured product's vehicle-network software realization (which
-     * specializes EEVehicleNetworkSystem and pairs with the E/E topology in
-     * EE-CONFIG-001). The System 2 test environment is the framing's
-     * eeVerificationEnvironment, realized by eeBenchRuntimeTopology and
-     * executed in campaign EE-S2-20261129; residual launch and branch-coverage
-     * notes remain recorded in gapEEVerificationEnvironmentOpen for phase 11
-     * disposition. The bench is not a product selection.
+     * configured product's vehicle-network software realization. That
+     * realization specializes EEVehicleNetworkSystem and pairs with the E/E
+     * topology in EE-CONFIG-001. The System 2 test environment is the
+     * framing's eeVerificationEnvironment, realized by eeBenchRuntimeTopology
+     * and executed in campaign EE-S2-20261129. Residual launch and
+     * branch-coverage notes remain in gapEEVerificationEnvironmentOpen for
+     * phase 11 disposition. The bench is not a product selection.
      */
     ref part eeSystem1ConfiguredProduct :> DE4SDV_EEArchitectureVariabilityConfiguration::configuredProduct;
     ref part eeVerifiedNetwork :> DE4SDV_EEArchitectureFraming::eeVehicleNetworkSystem
@@ -200,34 +203,36 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   part eeVehicleNetworkVerificationBench : EEVehicleNetworkVerificationBench;
 
-  part gapEEVerificationEnvironmentOpen : IncrementGap {
+  item gapEEVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Recorded after campaign EE-S2-20261129 at merged commit 95d63671: the
-     * System 2 virtual-vehicle bench realized eeBenchRuntimeTopology, passed
-     * generate_ee_bench_artifacts.py --verify (zero committed YAML/JSON
-     * copies), passed vxedge 0.30.0 manifest validate (exit 0), built and
-     * tested all four C++20 S-CORE node binaries under -c opt, executed all 17
-     * runs of the complete Phase 5 run set across all three active links, and
-     * yielded passBoundedVerification (pass) for VC-EE-001 to VC-EE-010 under
-     * independent V&V audit (EVID-EE-001 to EVID-EE-019).
+     * Recorded after campaign EE-S2-20261129 at merged commit 95d63671. The
+     * System 2 virtual-vehicle bench realized eeBenchRuntimeTopology and
+     * passed generate_ee_bench_artifacts.py --verify with zero committed
+     * YAML/JSON copies. It passed vxedge 0.30.0 manifest validate (exit 0)
+     * and built and tested all four C++20 S-CORE node binaries under -c opt.
+     * It executed all 17 runs of the complete Phase 5 run set across all
+     * three active links. Under independent V&V audit, VC-EE-001 to VC-EE-010
+     * yielded passBoundedVerification (pass), retained as EVID-EE-001 to
+     * EVID-EE-019.
      *
-     * Residual bounded-verification limits kept open for phase 11 disposition:
-     * live execution launched the four containers directly via rootless podman
-     * run with host veth/vxcan wire-taps rather than vxedge vehicle up;
-     * CommandDropReason::kDelay and the 0-deg fallback with zero prior valid
-     * commands are verified by C++20 unit tests rather than live traffic;
-     * virtual-vehicle simulation time relies on the single host monotonic
-     * clock; and only the 50-command S1 slice ran. Continues framing gaps
-     * gapEEBenchPlatform and gapEERecordedCommandStream, assumptions
-     * asmEESoftwareTestbedStandsIn and asmEEScoreCommandSource, and phase 8
-     * gaps gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
+     * Four residual bounded-verification limits stay open for phase 11
+     * disposition. First, live execution launched the four containers
+     * directly via rootless podman run with host veth/vxcan wire-taps rather
+     * than vxedge vehicle up. Second, CommandDropReason::kDelay and the 0-deg
+     * fallback with zero prior valid commands are verified by C++20 unit
+     * tests rather than live traffic. Third, virtual-vehicle simulation time
+     * relies on the single host monotonic clock. Fourth, only the 50-command
+     * S1 slice ran. Continues framing gaps gapEEBenchPlatform and
+     * gapEERecordedCommandStream, assumptions asmEESoftwareTestbedStandsIn
+     * and asmEEScoreCommandSource, and phase 8 gaps
+     * gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
      * gapEESwImplementationOpen until phase 11 records formal dispositions.
      *
      * At the baseline decision: deferred to a later increment. Residual
-     * System 2 bench limits (vxedge vehicle up orchestration, live kDelay and
-     * zero-prior-command fallback coverage, Ethernet timing/jitter/TSN and
-     * competing-load simulation, multi-slice or closed-loop driving) belong to
-     * a follow-up productive E/E simulation increment.
+     * System 2 bench limits belong to a follow-up productive E/E simulation
+     * increment. They include vxedge vehicle up orchestration, live kDelay
+     * and zero-prior-command fallback coverage, Ethernet timing/jitter/TSN,
+     * competing-load simulation, and multi-slice or closed-loop driving.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -675,12 +680,12 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * Inspection of REQ-EE-001. collectData retains the inspection record of
      * the phase 8 E/E and software realizations and of the configuration
      * files of every run in the run set. processData checks that both routes
-     * (through the Ethernet backbone and actuation zone controller, and over
-     * the direct CAN FD link) coexist in one topology holding one central
-     * computer, two zone controllers, one Ethernet backbone, a CAN bus in
-     * each zone and a direct link passing no zone controller. Every clause
-     * met gives passBoundedVerification; any discrepancy gives
-     * failObservedBehavior; missing or partial records give
+     * coexist in one topology: through the Ethernet backbone and actuation
+     * zone controller, and over the direct CAN FD link. That topology must
+     * hold one central computer, two zone controllers, one Ethernet backbone
+     * and a CAN bus in each zone. It must also hold a direct link passing no
+     * zone controller. Every clause met gives passBoundedVerification; any
+     * discrepancy gives failObservedBehavior; missing or partial records give
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
@@ -707,15 +712,15 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification def EECommandsOnlyFromSCOREPathVerification {
     doc /*
      * Test of REQ-EE-002. collectData retains the run records of the full run
-     * set on both routes (SC-EE-001 to SC-EE-004): commands taken at the
-     * boundary interface from the Eclipse S-CORE path and commands arriving
-     * at the actuation ECU. processData checks that the run set is judged and
-     * that, in every run, every driving command reaching the actuation ECU
-     * matches a command taken from the Eclipse S-CORE path at the boundary
-     * interface, with none injected directly onto a bus or link. Every clause
-     * met gives passBoundedVerification; any foreign command gives
-     * failObservedBehavior; missing, partial or unjudged run records give
-     * inconclusiveMissingEvidence.
+     * set on both routes (SC-EE-001 to SC-EE-004). These records capture
+     * commands taken from the Eclipse S-CORE path at the boundary interface
+     * and commands arriving at the actuation ECU. processData checks that the
+     * run set is judged. In every run, each driving command reaching the
+     * actuation ECU must match one taken from the Eclipse S-CORE path at the
+     * boundary interface. No command may be injected directly onto a bus or
+     * link. Every clause met gives passBoundedVerification; any foreign
+     * command gives failObservedBehavior; missing, partial or unjudged run
+     * records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
     objective eeCommandsOnlyFromSCOREPathObjective {
@@ -743,11 +748,11 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * Test of REQ-EE-003. collectData retains the hop-by-hop command records
      * of the full run set on both routes (SC-EE-001 to SC-EE-004).
      * processData checks that the run set is judged and that every driving
-     * command in each run traverses only the elements of its configured
-     * route: central computer network side, Ethernet backbone, actuation zone
-     * controller and actuation zone CAN FD bus on zoneControllerRoute;
-     * central computer network side and direct CAN FD link on
-     * directLinkRoute; never crossing the inactive route or
+     * command traverses only its configured route. On zoneControllerRoute,
+     * commands traverse only the central computer network side, Ethernet
+     * backbone, actuation zone controller and actuation zone CAN FD bus. On
+     * directLinkRoute, commands traverse only the central computer network
+     * side and direct CAN FD link. No command may cross the inactive route or
      * eeOtherZoneController. Every clause met gives passBoundedVerification;
      * any off-route observation gives failObservedBehavior; missing, partial
      * or unjudged records give inconclusiveMissingEvidence.
@@ -777,14 +782,14 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Test of REQ-EE-004. collectData retains the boundary-take and
      * actuation-arrival command streams for the full run set on both routes
-     * (SC-EE-001 to SC-EE-004). processData checks that the run set is judged
-     * and that, in every run, the commands arriving at the actuation ECU
-     * outside those affected by the injected fault equal the boundary-take
-     * stream without the fault-affected commands, each arriving once, in
-     * order and with all five parts unchanged. Every clause met gives
-     * passBoundedVerification; any loss, duplication, reordering or mutation
-     * of an unaffected command gives failObservedBehavior; missing, partial
-     * or unjudged records give inconclusiveMissingEvidence.
+     * (SC-EE-001 to SC-EE-004). processData checks that the run set is
+     * judged. In every run, unaffected commands arriving at the actuation ECU
+     * must match the boundary-take stream excluding fault-affected commands.
+     * Each unaffected command must arrive once, in order and with all five
+     * parts unchanged. Every clause met gives passBoundedVerification; any
+     * loss, duplication, reordering or mutation of an unaffected command
+     * gives failObservedBehavior; missing, partial or unjudged records give
+     * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
     objective eeDeliverCommandStreamUnchangedObjective {
@@ -811,10 +816,10 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Test of REQ-EE-005. collectData retains the fault-free run records on
      * both routes (SC-EE-001 on zoneControllerRoute and SC-EE-002 on
-     * directLinkRoute) with simulation timestamps at boundary take and
-     * actuation ECU arrival on the virtual-vehicle clock. processData checks
-     * that the run set is judged and that every driving command in both
-     * fault-free runs reaches the actuation ECU no more than 50 ms of
+     * directLinkRoute). Each record includes simulation timestamps at
+     * boundary take and actuation ECU arrival on the virtual-vehicle clock.
+     * processData checks that the run set is judged. In both fault-free runs,
+     * every driving command must reach the actuation ECU within 50 ms of
      * simulation time after boundary take. Every clause met gives
      * passBoundedVerification; any command exceeding 50 ms gives
      * failObservedBehavior; missing, partial or unjudged records give
@@ -846,12 +851,14 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Test of REQ-EE-006. collectData retains the arrival command records and
      * actuation output records for the full run set on both routes (SC-EE-001
-     * to SC-EE-004). processData checks that the run set is judged and that,
-     * in every run, the actuation ECU applies each valid driving command
-     * arriving before the stop response starts and no more than 200 ms of
-     * simulation time after the preceding valid command (or run start for the
-     * first valid command), at its arrival simulation time. Every clause met
-     * gives passBoundedVerification; any missed valid command gives
+     * to SC-EE-004). processData checks that the run set is judged. In every
+     * run, it checks that the actuation ECU applies each qualifying valid
+     * driving command at its arrival simulation time. A valid driving command
+     * qualifies only when both arrival conditions hold. First, it arrives
+     * before the stop response starts. Second, it arrives no more than 200 ms
+     * of simulation time after the preceding valid command (or run start for
+     * the first valid command). Every clause met gives
+     * passBoundedVerification; any missed valid command gives
      * failObservedBehavior; missing, partial or unjudged records give
      * inconclusiveMissingEvidence.
      */
@@ -878,15 +885,16 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification def EEPassDetectionPartsOnAsTakenVerification {
     doc /*
-     * Analysis of REQ-EE-007. collectData retains both the realization and
+     * Analysis of REQ-EE-007. collectData retains the realization and
      * implementation analysis record (RetainedEEVehicleNetworkRealizationInspection)
-     * and the retained SC-EE-003 fault-run records on both routes
-     * (RetainedEEVehicleNetworkRunEvidence), because testing alone cannot
-     * distinguish a recomputed check value over unchanged bytes from the
-     * original check value. processData checks that the run set is judged and
-     * that every element on both routes (gateway service, zone gateway
-     * firmware and local HALs) passes issueTime, sequenceCount and checkValue
-     * unchanged as received and computes none anew. Every clause met gives
+     * and the SC-EE-003 fault-run records on both routes
+     * (RetainedEEVehicleNetworkRunEvidence). Analysis is required because
+     * testing alone cannot distinguish a recomputed check value over
+     * unchanged bytes from the original check value. processData checks that
+     * the run set is judged. Every element on both routes (gateway service,
+     * zone gateway firmware and local HALs) must pass issueTime,
+     * sequenceCount and checkValue unchanged as received. None of those
+     * elements may compute a detection part anew. Every clause met gives
      * passBoundedVerification; any recomputation or mutation gives
      * failObservedBehavior; missing, partial or unjudged records give
      * inconclusiveMissingEvidence.
@@ -916,17 +924,17 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification def EEGiveOnlyLastValidCommandVerification {
     doc /*
-     * Test of REQ-EE-008. collectData retains the arrival command records and
+     * Test of REQ-EE-008. collectData retains arrival command records and
      * actuation output records for the full run set on both routes (SC-EE-001
-     * to SC-EE-004, exercising loss, 300 ms delay, repetition and corruption
-     * in SC-EE-003). processData checks that the run set is judged and that,
-     * before the stop response starts in every run, the actuation ECU outputs
-     * only the steering angle and acceleration of the last valid driving
-     * command applied and outputs nothing before the first valid command
-     * (never applying an invalid command, a neutral fallback or an invented
-     * value). Every clause met gives passBoundedVerification; any unauthorized
-     * actuation output gives failObservedBehavior; missing, partial or
-     * unjudged records give inconclusiveMissingEvidence.
+     * to SC-EE-004). SC-EE-003 exercises loss, 300 ms delay, repetition and
+     * corruption. processData checks that the run set is judged. Before the
+     * stop response starts in every run, the actuation ECU outputs only the
+     * last applied valid command's steering angle and acceleration. It must
+     * output nothing before the first valid command and never apply an
+     * invalid command, neutral fallback or invented value. Every clause met
+     * gives passBoundedVerification; any unauthorized actuation output gives
+     * failObservedBehavior; missing, partial or unjudged records give
+     * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
     objective eeGiveOnlyLastValidCommandObjective {
@@ -951,20 +959,21 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   verification def EEStopResponseAfter200MsVerification {
     doc /*
-     * Test of REQ-EE-009. collectData retains the arrival command records and
+     * Test of REQ-EE-009. collectData retains arrival command records and
      * actuation output records for the full run set on both routes (SC-EE-001
-     * to SC-EE-004, including fault runs in SC-EE-003 and link-down runs in
-     * SC-EE-004). processData checks that the run set is judged; that in
-     * every run where more than 200 ms of simulation time pass with no valid
-     * driving command reaching the actuation ECU, the actuation ECU gives the
-     * stop response (4 m/s² deceleration within REQ-DRIVING-020 tolerance and
-     * last applied steering angle, or 0° when none was applied) starting
-     * later than 200 ms and no later than 300 ms after the last valid command
-     * (or run start) until run end, applying no command arriving after those
-     * 200 ms; and that no run starts the stop response at any other time.
-     * Every clause met gives passBoundedVerification; any missed, early, late
-     * or unlatched stop response gives failObservedBehavior; missing, partial
-     * or unjudged records give inconclusiveMissingEvidence.
+     * to SC-EE-004). This includes fault runs in SC-EE-003 and link-down runs
+     * in SC-EE-004. processData checks that the run set is judged. If more
+     * than 200 ms of simulation time pass without a valid driving command
+     * reaching the actuation ECU, it must give the stop response. In that
+     * case, the stop response starts later than 200 ms and no later than 300
+     * ms after the last valid command or run start. It continues until run
+     * end, and the actuation ECU applies no command arriving after those 200
+     * ms. The stop response uses 4 m/s² deceleration within REQ-DRIVING-020
+     * tolerance and the last applied steering angle, or 0° when none was
+     * applied. No run may start the stop response at any other time. Every
+     * clause met gives passBoundedVerification; any missed, early, late or
+     * unlatched stop response gives failObservedBehavior; missing, partial or
+     * unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
     objective eeStopResponseAfter200MsObjective {
@@ -991,16 +1000,16 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Test of REQ-EE-010. collectData retains the run records and startup
      * network identity records for the full run set on both routes (SC-EE-001
-     * to SC-EE-004), together with the independent engineer's checkout, diff
-     * application and configuration SHA-256 recomputation. processData checks
-     * that every run records its network identity before taking its first
-     * driving command (via startup identity readback and local readiness
-     * gating); that the recorded route matches the route observed in the run;
-     * that the named files match the configuration roles of phase 8; and that
-     * independent checkout and hashing reproduce every recorded digest. Every
-     * clause met gives passBoundedVerification; any mismatch or late record
-     * gives failObservedBehavior; missing or partial records give
-     * inconclusiveMissingEvidence.
+     * to SC-EE-004). It also retains the independent engineer's checkout,
+     * diff application and configuration SHA-256 recomputation. processData
+     * checks that every run records its network identity before taking its
+     * first driving command, via startup identity readback and local
+     * readiness gating. It checks that the recorded route matches the
+     * observed run route and that the named files match phase 8 configuration
+     * roles. It also checks that independent checkout and hashing reproduce
+     * every recorded digest. Every clause met gives passBoundedVerification;
+     * any mismatch or late record gives failObservedBehavior; missing or
+     * partial records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EEVehicleNetworkVerificationBench;
     objective eeRecordNetworkIdentityObjective {
@@ -1031,10 +1040,10 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * passBoundedVerification, verdict pass (1/1 inspection record, unmodified
      * 95d63671 evaluator with require_full_run_set=true). Reads
      * eeTopologyAndConfigInspectionEvidence (EVID-EE-018) across Phase 8 E/E
-     * and software realizations, EE-CONFIG-001, eeBenchRuntimeTopology, vxedge
-     * 0.30.0 manifest validate (exit 0) and identical 7/7 source and 6/6
-     * projected runtime digests across all 17 runs (11 zone, 6 direct). Bounded
-     * verification only.
+     * and software realizations, EE-CONFIG-001, eeBenchRuntimeTopology and
+     * vxedge 0.30.0 manifest validate (exit 0). It also verifies identical
+     * 7/7 source and 6/6 projected runtime digests across all 17 runs (11
+     * zone, 6 direct). Bounded verification only.
      */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1043,22 +1052,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-002'> eeCommandsOnlyFromSCOREPathVerification : EECommandsOnlyFromSCOREPathVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (850/850
-     * driving commands originated on Eclipse S-CORE mw::com service 7411; 0
-     * foreign commands). Reads eeZoneNominalRunEvidence (EVID-EE-001),
-     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
-     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * passBoundedVerification, verdict pass across all 17 judged runs. All
+     * 850/850 driving commands originated on Eclipse S-CORE mw::com service
+     * 7411, with 0 foreign commands. Reads nominal evidence
+     * eeZoneNominalRunEvidence (EVID-EE-001) and eeDirectNominalRunEvidence
+     * (EVID-EE-002). Reads zone-backbone fault evidence
+     * eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1067,23 +1078,25 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-003'> eeCommandsOnlyOnTheirRouteVerification : EECommandsOnlyOnTheirRouteVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (strict
-     * active-route exclusivity; 0 cross-route frames; eeOtherZoneController
-     * monitor livenessSeen=1 and actuationFrames=0 in 17/17 runs). Reads
-     * eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
-     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * passBoundedVerification, verdict pass across all 17 judged runs. Strict
+     * active-route exclusivity held with 0 cross-route frames;
+     * eeOtherZoneController monitor showed livenessSeen=1 and
+     * actuationFrames=0 in 17/17 runs. Reads nominal evidence
+     * eeZoneNominalRunEvidence (EVID-EE-001) and eeDirectNominalRunEvidence
+     * (EVID-EE-002). Reads zone-backbone fault evidence
+     * eeZoneBackboneLossRunEvidence (EVID-EE-003),
      * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1092,23 +1105,24 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-004'> eeDeliverCommandStreamUnchangedVerification : EEDeliverCommandStreamUnchangedVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs
-     * (unaffected command streams delivered once, in order and unchanged;
-     * strict FIFO 1..50 arrival order preserved in all 3 delay_300ms runs).
-     * Reads eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
-     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * passBoundedVerification, verdict pass across all 17 judged runs.
+     * Unaffected command streams arrived once, in order and unchanged; strict
+     * FIFO 1..50 arrival order held in all 3 delay_300ms runs. Reads nominal
+     * evidence eeZoneNominalRunEvidence (EVID-EE-001) and
+     * eeDirectNominalRunEvidence (EVID-EE-002). Reads zone-backbone fault
+     * evidence eeZoneBackboneLossRunEvidence (EVID-EE-003),
      * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1118,11 +1132,12 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
      * passBoundedVerification, verdict pass across both fault-free nominal
-     * runs: eeZoneNominalRunEvidence (EVID-EE-001, SC-EE-001: network carriage
-     * min/med/max 1.068/1.894/2.431 ms <= 50 ms, S-CORE share 7.996/8.426/9.123
-     * ms) and eeDirectNominalRunEvidence (EVID-EE-002, SC-EE-002: network
-     * carriage 0.472/1.098/1.549 ms <= 50 ms, S-CORE share 8.278/8.772/9.420
-     * ms). Virtual-vehicle clock only; no hardware timing budget claim.
+     * runs. eeZoneNominalRunEvidence (EVID-EE-001, SC-EE-001): network
+     * carriage min/med/max 1.068/1.894/2.431 ms <= 50 ms, S-CORE share
+     * 7.996/8.426/9.123 ms. eeDirectNominalRunEvidence (EVID-EE-002,
+     * SC-EE-002): network carriage 0.472/1.098/1.549 ms <= 50 ms, S-CORE
+     * share 8.278/8.772/9.420 ms. Virtual-vehicle clock only; no hardware
+     * timing budget claim.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1131,23 +1146,25 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-006'> eeApplyEachValidCommandVerification : EEApplyEachValidCommandVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (50/50
-     * valid commands applied on 2 nominal and 3 repetition runs; 10/10 pre-stop
-     * valid commands applied on all 12 stop-triggering fault and link-down
-     * runs). Reads eeZoneNominalRunEvidence (EVID-EE-001),
-     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
-     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * passBoundedVerification, verdict pass across all 17 judged runs. All
+     * 50/50 valid commands applied on the 2 nominal and 3 repetition runs.
+     * All 10/10 pre-stop valid commands applied on all 12 stop-triggering
+     * fault and link-down runs. Reads nominal evidence
+     * eeZoneNominalRunEvidence (EVID-EE-001) and eeDirectNominalRunEvidence
+     * (EVID-EE-002). Reads zone-backbone fault evidence
+     * eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1157,21 +1174,23 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
      * passBoundedVerification, verdict pass across realization/C++20 transit
-     * code analysis and all 12 SC-EE-003 fault runs (0 transit recomputation
-     * sites; 1,000/1,000 transit detection-part traces unaltered; live
-     * eeZoneBackboneCorruptionRunEvidence seq=11 traversed
-     * eeActuationZoneController with crcOk=false in/out and actuation rejection
-     * reason corruption). Reads eeTransitDetectionPartsAnalysisEvidence
-     * (EVID-EE-019) and eeZoneBackboneLossRunEvidence (EVID-EE-003),
-     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
-     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneCanLossRunEvidence (EVID-EE-008), eeZoneCanDelayRunEvidence
-     * (EVID-EE-009), eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016). Bounded verification only.
+     * code analysis and all 12 SC-EE-003 fault runs. Analysis found 0 transit
+     * recomputation sites and 1,000/1,000 transit detection-part traces
+     * unaltered. Live eeZoneBackboneCorruptionRunEvidence seq=11 traversed
+     * eeActuationZoneController with crcOk=false in/out and actuation
+     * rejection reason corruption. Reads analysis evidence
+     * eeTransitDetectionPartsAnalysisEvidence (EVID-EE-019). Reads
+     * zone-backbone fault evidence eeZoneBackboneLossRunEvidence
+     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005) and
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010) and eeZoneCanCorruptionRunEvidence (EVID-EE-011). Reads
+     * direct-link fault evidence eeDirectLossRunEvidence (EVID-EE-013),
+     * eeDirectDelayRunEvidence (EVID-EE-014), eeDirectRepetitionRunEvidence
+     * (EVID-EE-015) and eeDirectCorruptionRunEvidence (EVID-EE-016). Bounded
+     * verification only.
      */
     @VerificationMethod{ kind = analyze; }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1180,23 +1199,25 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-008'> eeGiveOnlyLastValidCommandVerification : EEGiveOnlyLastValidCommandVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (pre-stop
-     * outputs match only last applied valid command; 0 pre-first-valid outputs;
-     * all 3 repetition runs rejected duplicate seq=11 without false stop).
-     * Reads eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
-     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * passBoundedVerification, verdict pass across all 17 judged runs.
+     * Pre-stop outputs matched only the last applied valid command, with 0
+     * pre-first-valid outputs. All 3 repetition runs rejected duplicate
+     * seq=11 without false stop. Reads nominal evidence
+     * eeZoneNominalRunEvidence (EVID-EE-001) and eeDirectNominalRunEvidence
+     * (EVID-EE-002). Reads zone-backbone fault evidence
+     * eeZoneBackboneLossRunEvidence (EVID-EE-003),
      * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1205,25 +1226,27 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-009'> eeStopResponseAfter200MsVerification : EEStopResponseAfter200MsVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (all 12
+     * passBoundedVerification, verdict pass across all 17 judged runs. All 12
      * stop-triggering runs latched -4.0 m/s^2 and held seq=10 steering
-     * -0.069531 deg within +200.108 to +201.121 ms, inside (200, 300] ms, with
-     * 0 post-stop command applications; all 5 nominal and repetition runs did
-     * not latch stop). Reads eeZoneNominalRunEvidence (EVID-EE-001),
-     * eeDirectNominalRunEvidence (EVID-EE-002), eeZoneBackboneLossRunEvidence
-     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * -0.069531 deg within +200.108 to +201.121 ms, inside (200, 300] ms.
+     * Those 12 runs had 0 post-stop command applications, and all 5 nominal
+     * and repetition runs did not latch stop. Reads nominal evidence
+     * eeZoneNominalRunEvidence (EVID-EE-001) and eeDirectNominalRunEvidence
+     * (EVID-EE-002). Reads zone-backbone fault evidence
+     * eeZoneBackboneLossRunEvidence (EVID-EE-003),
+     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Virtual-vehicle clock only; kDelay and 0-deg fallback are
-     * covered by C++20 unit tests.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Virtual-vehicle clock only;
+     * kDelay and 0-deg fallback are covered by C++20 unit tests.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1232,25 +1255,26 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   verification <'VC-EE-010'> eeRecordNetworkIdentityVerification : EERecordNetworkIdentityVerification {
     doc /*
      * Completed in campaign EE-S2-20261129 at commit 95d63671: outcome
-     * passBoundedVerification, verdict pass across all 17 judged runs (startup
-     * readback from eeActuationZoneController and eeActuationECU strictly
-     * before first command by 143.736 to 146.689 ms; clean checkout of 95d63671
-     * independently reproduced 7/7 authoritative configDigests and 6/6
-     * generatedRuntimeDigests byte-for-byte with empty gitDiffSha256). Reads
-     * eeZoneNominalRunEvidence (EVID-EE-001), eeDirectNominalRunEvidence
-     * (EVID-EE-002), eeZoneBackboneLossRunEvidence (EVID-EE-003),
-     * eeZoneBackboneDelayRunEvidence (EVID-EE-004),
+     * passBoundedVerification, verdict pass across all 17 judged runs.
+     * Startup readback from eeActuationZoneController and eeActuationECU
+     * completed 143.736 to 146.689 ms strictly before the first command. A
+     * clean checkout of 95d63671 independently reproduced 7/7 authoritative
+     * configDigests and 6/6 generatedRuntimeDigests byte-for-byte with empty
+     * gitDiffSha256. Reads nominal evidence eeZoneNominalRunEvidence
+     * (EVID-EE-001) and eeDirectNominalRunEvidence (EVID-EE-002). Reads
+     * zone-backbone fault evidence eeZoneBackboneLossRunEvidence
+     * (EVID-EE-003), eeZoneBackboneDelayRunEvidence (EVID-EE-004),
      * eeZoneBackboneRepetitionRunEvidence (EVID-EE-005),
-     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006),
-     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007), eeZoneCanLossRunEvidence
-     * (EVID-EE-008), eeZoneCanDelayRunEvidence (EVID-EE-009),
-     * eeZoneCanRepetitionRunEvidence (EVID-EE-010),
-     * eeZoneCanCorruptionRunEvidence (EVID-EE-011),
-     * eeZoneCanLinkDownRunEvidence (EVID-EE-012), eeDirectLossRunEvidence
-     * (EVID-EE-013), eeDirectDelayRunEvidence (EVID-EE-014),
-     * eeDirectRepetitionRunEvidence (EVID-EE-015),
-     * eeDirectCorruptionRunEvidence (EVID-EE-016), eeDirectLinkDownRunEvidence
-     * (EVID-EE-017). Bounded verification only.
+     * eeZoneBackboneCorruptionRunEvidence (EVID-EE-006) and
+     * eeZoneBackboneLinkDownRunEvidence (EVID-EE-007). Reads zone-CAN fault
+     * evidence eeZoneCanLossRunEvidence (EVID-EE-008),
+     * eeZoneCanDelayRunEvidence (EVID-EE-009), eeZoneCanRepetitionRunEvidence
+     * (EVID-EE-010), eeZoneCanCorruptionRunEvidence (EVID-EE-011) and
+     * eeZoneCanLinkDownRunEvidence (EVID-EE-012). Reads direct-link fault
+     * evidence eeDirectLossRunEvidence (EVID-EE-013), eeDirectDelayRunEvidence
+     * (EVID-EE-014), eeDirectRepetitionRunEvidence (EVID-EE-015),
+     * eeDirectCorruptionRunEvidence (EVID-EE-016) and
+     * eeDirectLinkDownRunEvidence (EVID-EE-017). Bounded verification only.
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> eeVehicleNetworkVerificationBench;
@@ -1302,8 +1326,9 @@ package DE4SDV_EEArchitectureVerificationEvidence {
      * System 2 virtual-vehicle container deployment binding for one System 1
      * vehicle compute node. Each concrete usage references its System 1 node
      * in DE4SDV_EEArchitecturePhysicalEERealization via ReferenceSubsetting
-     * (references) rather than declaring a new compute node, so runtime
-     * manifests projected on demand stay synchronized with the model.
+     * (references) rather than declaring a new compute node. Runtime
+     * manifests projected on demand therefore stay synchronized with the
+     * model.
      */
     attribute deviceId : ScalarValues::String;
     attribute nodeRole : ScalarValues::String;
@@ -1375,7 +1400,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
   part def EEBenchRecordedStreamBinding {
     doc /*
      * System 2 recorded driving-command stream binding for INC-EE-001
-     * verification runs: pins the retained INC-DRIVING-002 run record
+     * verification runs. It pins the retained INC-DRIVING-002 run record
      * (slowerAt30FirstRunEvidence, EVID-DRIVING-007), its SHA-256 digest and
      * its accepted command stream shape.
      */
@@ -1401,15 +1426,16 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   part def EEBenchRuntimeTopology {
     doc /*
-     * System 2 virtual E/E bench deployment specification (all-container
+     * System 2 virtual E/E bench deployment specification: all-container
      * vxedge vehicle, Linux virtual CAN FD links and Eclipse S-CORE mw::com
-     * ingress) serving as the single SysML source from which the bench
-     * serializer projects vxedge vehicle.yaml, vxedge parts.yaml, topology
-     * JSON, S-CORE mw::com JSON and the case catalogue on demand at build,
-     * test and run time (no hand-authored or committed YAML/JSON copy).
-     * Declares the System 2 deployment structure executed in campaign
-     * EE-S2-20261129; verdicts follow solely from the retained evidence
-     * records EVID-EE-001 to EVID-EE-019, never from this declaration alone.
+     * ingress. It serves as the single SysML source for on-demand projection
+     * at build, test and run time, with no hand-authored or committed
+     * YAML/JSON copy. From it, the bench serializer projects vxedge
+     * vehicle.yaml, vxedge parts.yaml, topology JSON, S-CORE mw::com JSON
+     * and the case catalogue. It declares the System 2 deployment structure
+     * executed in campaign EE-S2-20261129. Verdicts follow solely from the
+     * retained evidence records EVID-EE-001 to EVID-EE-019, never from this
+     * declaration alone.
      */
     attribute vxedgeApiVersion : ScalarValues::String;
     attribute vxedgeVersion : ScalarValues::String;
@@ -1448,7 +1474,7 @@ package DE4SDV_EEArchitectureVerificationEvidence {
     doc /*
      * Concrete System 2 deployment model of the INC-EE-001 virtual E/E bench
      * for EE-CONFIG-001. Every System 1 compute node and link is referenced
-     * from DE4SDV_EEArchitecturePhysicalEERealization; runtime vxedge YAML
+     * from DE4SDV_EEArchitecturePhysicalEERealization. Runtime vxedge YAML
      * and S-CORE JSON files are projected on demand from this element rather
      * than committed separately to the repository. Executed at merged commit
      * 95d63671 in campaign EE-S2-20261129 (EVID-EE-001 to EVID-EE-019).
@@ -1678,238 +1704,233 @@ package DE4SDV_EEArchitectureVerificationEvidence {
 
   /* ─── Assurance claims, arguments and counter-claims (Phase 10b bounded results) ─── */
 
-  requirement def EEArchitectureClaim :> AssuranceClaim;
+  item def EEArchitectureClaim :> AssuranceClaim;
 
-  requirement def EEArchitectureArgument :> AssuranceArgument;
+  item def EEArchitectureArgument :> AssuranceArgument;
 
-  requirement def EEArchitectureCounterClaim :> AssuranceCounterClaim;
+  item def EEArchitectureCounterClaim :> AssuranceCounterClaim;
 
-  requirement eeTopologyStructureClaim : EEArchitectureClaim {
+  item eeTopologyStructureClaim : EEArchitectureClaim {
     doc /*
      * Answers eeTopologyStructureConcern for EE-CONFIG-001. Both routes
-     * (through the Ethernet backbone and actuation zone controller, and over
-     * the direct CAN FD link) coexist in one topology holding one central
-     * computer, two zone controllers, one Ethernet backbone, a CAN bus in
-     * each zone and a direct link passing no zone controller, across the
-     * phase 8 realizations and every run configuration (REQ-EE-001).
-     * Supported as bounded virtual-vehicle verification by EVID-EE-018
-     * (campaign EE-S2-20261129 at commit 95d63671).
+     * coexist in one topology across the phase 8 realizations and every run
+     * configuration (REQ-EE-001). The routes go through the Ethernet backbone
+     * and actuation zone controller, and over the direct CAN FD link. The
+     * topology holds one central computer, two zone controllers, one Ethernet
+     * backbone and a CAN bus in each zone. It also holds a direct link
+     * passing no zone controller. Supported as bounded virtual-vehicle
+     * verification by EVID-EE-018 (campaign EE-S2-20261129 at commit
+     * 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained inspection record cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes a second topology, E/E
        * variability across members and hardware wiring effects.
        */
-    }
   }
 
-  requirement eeCommandRouteExchangeClaim : EEArchitectureClaim {
+  item eeCommandRouteExchangeClaim : EEArchitectureClaim {
     doc /*
      * Answers eeCommandRouteExchangeConcern for EE-CONFIG-001 on the virtual
-     * vehicle. Across every judged run of the run set on both routes, driving
-     * commands enter only from the Eclipse S-CORE path (REQ-EE-002), traverse
-     * only the elements of the active route (REQ-EE-003), arrive once, in
-     * order and unchanged when unaffected by faults (REQ-EE-004), and arrive
-     * within 50 ms of virtual-vehicle simulation time in fault-free runs
-     * (REQ-EE-005). Supported as bounded virtual-vehicle verification by
-     * EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
+     * vehicle. Across every judged run on both routes, driving commands enter
+     * only from the Eclipse S-CORE path (REQ-EE-002). In every judged run,
+     * they traverse only the active route's elements (REQ-EE-003). Commands
+     * unaffected by faults arrive once, in order and unchanged (REQ-EE-004).
+     * In fault-free runs, every command arrives within 50 ms of
+     * virtual-vehicle simulation time (REQ-EE-005). Supported as bounded
+     * virtual-vehicle verification by EVID-EE-001 to EVID-EE-017 (campaign
+     * EE-S2-20261129 at commit 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained judged run records cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes hardware timing budgets,
        * competing network load and traffic shaping.
        */
-    }
   }
 
-  requirement eeCommandItemClaim : EEArchitectureClaim {
+  item eeCommandItemClaim : EEArchitectureClaim {
     doc /*
      * Answers eeCommandItemConcern for EE-CONFIG-001. Every element on both
      * routes passes issueTime, sequenceCount and checkValue unchanged as
      * received and computes no detection part anew (REQ-EE-007). Supported as
      * bounded verification by EVID-EE-019 and the 12 SC-EE-003 run records.
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires both the realization/code analysis record and the retained
        * SC-EE-003 fault-run records cited by its argument, bound to
        * EE-CONFIG-001 and its receipt; excludes cryptographic link protection
        * and freedom-from-interference claims.
        */
-    }
   }
 
-  requirement eeNetworkFaultResponseClaim : EEArchitectureClaim {
+  item eeNetworkFaultResponseClaim : EEArchitectureClaim {
     doc /*
      * Answers eeNetworkFaultResponseConcern for EE-CONFIG-001 on the virtual
-     * vehicle. Across every judged run of the run set on both routes, the
-     * actuation ECU applies each valid driving command before the stop
-     * response starts (REQ-EE-006), outputs only the last applied valid
-     * command and never an invalid command before the stop response
-     * (REQ-EE-008), and latches the 4 m/s² stop response within (200 ms,
-     * 300 ms] of virtual-vehicle simulation time once more than 200 ms pass
-     * without a valid command (REQ-EE-009). Supported as bounded verification
-     * by EVID-EE-001 to EVID-EE-017 (campaign EE-S2-20261129 at commit 95d63671).
+     * vehicle. Across every judged run on both routes, the actuation ECU
+     * applies each valid driving command before the stop response starts
+     * (REQ-EE-006). Before the stop response, it outputs only the last
+     * applied valid command and never an invalid command (REQ-EE-008). Once
+     * more than 200 ms of virtual-vehicle simulation time pass without a
+     * valid command, it latches the 4 m/s² stop response (REQ-EE-009). That
+     * latch occurs within (200 ms, 300 ms] of virtual-vehicle simulation
+     * time. Supported as bounded verification by EVID-EE-001 to EVID-EE-017
+     * (campaign EE-S2-20261129 at commit 95d63671).
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained judged run records cited by its argument, bound
        * to EE-CONFIG-001 and its receipt; excludes closed-loop driving
        * simulation, sensor feedback from CAN and any safety argument.
        */
-    }
   }
 
-  requirement eeRouteVerdictClaim : EEArchitectureClaim {
+  item eeRouteVerdictClaim : EEArchitectureClaim {
     doc /*
      * Answers eeRouteVerdictConcern for EE-CONFIG-001 on the virtual vehicle.
      * Each of REQ-EE-001 to REQ-EE-010 yields an explicit pass or fail
-     * verdict on each route, bound to the route, topology, startup network
-     * identity (REQ-EE-010), recorded command stream revision, model revision
-     * and EE-CONFIG-001 with its receipt, supporting the lifecycle admission
-     * decision. A fail stays a recorded result. Supported as bounded
-     * verification by VC-EE-001 to VC-EE-010 (10/10 pass) from EE-S2-20261129.
+     * verdict on each route, supporting the lifecycle admission decision.
+     * Each verdict binds the route, topology, startup network identity
+     * (REQ-EE-010), recorded command stream revision, model revision and
+     * EE-CONFIG-001 with its receipt. A fail stays a recorded result.
+     * Supported as bounded verification by VC-EE-001 to VC-EE-010 (10/10
+     * pass) from EE-S2-20261129.
      */
-    subject claimSubject : EEVehicleNetworkVerificationBench;
-    require constraint {
-      doc /*
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
+    comment /*
        * Requires the retained run and inspection records cited by its
        * argument, bound to EE-CONFIG-001 and its receipt; excludes a run in
        * which commands merely arrive without criterion verdicts, hardware
        * timing claims and product-line member admission.
        */
-    }
   }
 
-  requirement eeTopologyStructureArgument : EEArchitectureArgument {
+  item eeTopologyStructureArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-001 from VC-EE-001's retained realization and
      * configuration inspection record; holds once VC-EE-001 yields pass,
      * fails on fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCommandRouteExchangeArgument : EEArchitectureArgument {
+  item eeCommandRouteExchangeArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-002 to REQ-EE-005 from VC-EE-002 to VC-EE-005's retained
-     * judged run records across both routes; holds once all four cases yield
-     * pass, fails on any fail, and stays open on inconclusive or error.
+     * judged run records across both routes. It holds once all four cases
+     * yield pass, fails on any fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCommandItemArgument : EEArchitectureArgument {
+  item eeCommandItemArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-007 from VC-EE-007's realization analysis and retained
-     * SC-EE-003 fault-run records across both routes; holds once VC-EE-007
+     * SC-EE-003 fault-run records across both routes. It holds once VC-EE-007
      * yields pass, fails on fail, and stays open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeNetworkFaultResponseArgument : EEArchitectureArgument {
+  item eeNetworkFaultResponseArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-006, REQ-EE-008 and REQ-EE-009 from VC-EE-006, VC-EE-008
-     * and VC-EE-009's retained judged run records across both routes; holds
-     * once all three cases yield pass, fails on any fail, and stays open on
-     * inconclusive or error.
+     * and VC-EE-009's retained judged run records across both routes. It
+     * holds once all three cases yield pass, fails on any fail, and stays
+     * open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeRouteVerdictArgument : EEArchitectureArgument {
+  item eeRouteVerdictArgument : EEArchitectureArgument {
     doc /*
      * Argues REQ-EE-001 to REQ-EE-010 from VC-EE-001 to VC-EE-010's retained
-     * inspection, analysis and judged run records across both routes; holds
-     * once every cited case yields pass, fails on any fail, and stays open on
-     * inconclusive or error.
+     * inspection, analysis and judged run records across both routes. It
+     * holds once every cited case yields pass, fails on any fail, and stays
+     * open on inconclusive or error.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimRunThatArrivesIsNoVerdict : EEArchitectureCounterClaim {
+  item eeCounterClaimRunThatArrivesIsNoVerdict : EEArchitectureCounterClaim {
     doc /*
-     * A run in which commands arrive is not an answer: every requirement of
-     * INC-EE-001 requires an explicit pass or fail verdict on each route
+     * A run in which commands arrive is not an answer. Every INC-EE-001
+     * requirement needs an explicit pass or fail verdict on each route
      * against its pre-agreed criteria (eeArchitectureQuestion).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimSoftwareTestbedOnlyNoTiming : EEArchitectureCounterClaim {
+  item eeCounterClaimSoftwareTestbedOnlyNoTiming : EEArchitectureCounterClaim {
     doc /*
-     * A software testbed stands in for the vehicle network in function only;
-     * every measured interval counts on the virtual-vehicle clock and holds
+     * A software testbed stands in for the vehicle network in function only.
+     * Every measured interval counts on the virtual-vehicle clock and holds
      * for that testbed alone (asmEESoftwareTestbedStandsIn).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoHardwareEffectsOrTimingBudget : EEArchitectureCounterClaim {
+  item eeCounterClaimNoHardwareEffectsOrTimingBudget : EEArchitectureCounterClaim {
     doc /*
      * No hardware timing budget, latency or jitter guarantee, clock
      * synchronization, physical-layer CAN bit timing or microcontroller
      * timing claim follows from any case (eeTimingOutOfScope).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoSafetyOrCompliance : EEArchitectureCounterClaim {
+  item eeCounterClaimNoSafetyOrCompliance : EEArchitectureCounterClaim {
     doc /*
      * No safety argument, freedom-from-interference claim, compliance claim,
      * type-approval claim or certification claim follows from any case
      * (eeSafetyClaimOutOfScope).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoSensorDataOrClosedLoop : EEArchitectureCounterClaim {
+  item eeCounterClaimNoSensorDataOrClosedLoop : EEArchitectureCounterClaim {
     doc /*
-     * No CAN sensor feedback (such as vehicle speed) to the central computer
-     * and no closed-loop simulator feedback through the vehicle network are
-     * tested in INC-EE-001 (eeSensorDataOutOfScope).
+     * INC-EE-001 tests no CAN sensor feedback (such as vehicle speed) to the
+     * central computer (eeSensorDataOutOfScope). It also tests no closed-loop
+     * simulator feedback through the vehicle network.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimNoMemberProductOrAdmission : EEArchitectureCounterClaim {
+  item eeCounterClaimNoMemberProductOrAdmission : EEArchitectureCounterClaim {
     doc /*
-     * EE-CONFIG-001 is no member product; even passing verdicts do not admit
+     * EE-CONFIG-001 is no member product. Even passing verdicts do not admit
      * the reference vehicle network into the governed product-line scope
      * without the phase 11 lifecycle decision (gapEENetworkInProductLine).
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
+  item eeCounterClaimRecordedStreamUnbound : EEArchitectureCounterClaim {
     doc /*
      * Campaign EE-S2-20261129 executed the first 50 accepted commands of the
      * retained INC-DRIVING-002 S1 stream (slowerAt30FirstRunEvidence,
-     * EVID-DRIVING-007, sha256 verified) across all 17 runs; execution of the
+     * EVID-DRIVING-007, sha256 verified) across all 17 runs. Execution of the
      * remaining 512 commands and formal closure of gapEERecordedCommandStream
      * stay bounded to this 50-command slice until phase 11 disposition.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
-  requirement eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
+  item eeCounterClaimEnvironmentOpenNoVerdict : EEArchitectureCounterClaim {
     doc /*
-     * Although campaign EE-S2-20261129 at commit 95d63671 produced bounded pass
-     * verdicts for VC-EE-001 to VC-EE-010 (EVID-EE-001 to EVID-EE-019),
-     * residual testbed limits remain recorded in
-     * gapEEVerificationEnvironmentOpen (rootless podman run launch rather than
-     * vxedge vehicle up, C++20 unit-test coverage of kDelay and 0-deg fallback,
-     * single host monotonic clock, and no phase 4 operational validation);
-     * formal gap disposition stays in phase 11.
+     * Campaign EE-S2-20261129 at commit 95d63671 produced bounded pass
+     * verdicts for VC-EE-001 to VC-EE-010 (EVID-EE-001 to EVID-EE-019).
+     * However, residual testbed limits remain recorded in
+     * gapEEVerificationEnvironmentOpen, and formal gap disposition stays in
+     * phase 11. Those limits include rootless podman run launch rather than
+     * vxedge vehicle up, and C++20 unit-test coverage of kDelay and 0-deg
+     * fallback. They also include the single host monotonic clock and no
+     * phase 4 operational validation.
      */
-    subject bench : EEVehicleNetworkVerificationBench;
+    ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
 
   dependency eeClaimSupportedByTopologyStructureArgument
@@ -1977,13 +1998,13 @@ package DE4SDV_EEArchitectureVerificationEvidence {
       frame eeRouteVerdictConcern;
     }
     doc /*
-     * The assurance structure of INC-EE-001 with Phase 10b retained evidence:
-     * five claims, five supporting arguments citing VC-EE-001 to VC-EE-010,
-     * both evidence record schemas, the 19 retained records of campaign
-     * EE-S2-20261129 (EVID-EE-001 to EVID-EE-019), the verification bench,
-     * the recorded verification-environment gap, and eight counter-claims
-     * bound to the framing non-claims and open gaps. Frames the phase 1
-     * concern eeRouteVerdictConcern in its own domain.
+     * The assurance structure of INC-EE-001 with Phase 10b retained evidence.
+     * It shows five claims, five supporting arguments citing VC-EE-001 to
+     * VC-EE-010, and both evidence record schemas. It also shows the 19
+     * retained records of campaign EE-S2-20261129 (EVID-EE-001 to
+     * EVID-EE-019), the verification bench and the verification-environment
+     * gap. Eight counter-claims bind to the framing non-claims and open gaps.
+     * Frames the phase 1 concern eeRouteVerdictConcern in its own domain.
      */
     expose eeTopologyStructureClaim;
     expose eeCommandRouteExchangeClaim;

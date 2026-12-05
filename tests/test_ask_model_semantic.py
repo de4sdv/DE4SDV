@@ -808,16 +808,25 @@ def test_real_model_contract_serves_api_method_context(fixture_repo, monkeypatch
     that asks the contract for a retired name (``realizedBy``) raises
     ``RetiredIdentityError`` here and fails this test."""
     from model_contract_fixtures import model_contract
-    from test_trace_vocabulary_traversal import edge
+    from test_trace_vocabulary_traversal import _owned_member, edge
 
     monkeypatch.setenv("NOUS_ASK_SEMANTIC", "1")
     subject_elements = _FakeService._build_elements()
-    next(e for e in subject_elements if e["@id"] == "subj-1")["type"] = [{"@id": "root-LogicalElement"}]
-    service, _elements = _native_service(extra=[
+    subj = next(e for e in subject_elements if e["@id"] == "subj-1")
+    subj.update(isComposite=True, owningRelationship={"@id": "logical-root-owns-subj-1"})
+    service, elements = _native_service(extra=[
         *subject_elements,
+        _owned_member("logical-root", "subj-1"),
+        _owned_member("physical-root", "fn-1"),
         {"@type": "PartUsage", "@id": "fn-1", "declaredName": "signalTranslator",
-         "type": [{"@id": "root-PhysicalElement"}]},
+         "isComposite": True, "owningRelationship": {"@id": "physical-root-owns-fn-1"}},
         *edge("AllocationUsage", "subj-1", "fn-1", name="alloc-1")])
+    next(e for e in elements if e["@id"] == "logical-root")["ownedRelationship"].append(
+        {"@id": "logical-root-owns-subj-1"})
+    next(e for e in elements if e["@id"] == "physical-root")["ownedRelationship"].append(
+        {"@id": "physical-root-owns-fn-1"})
+    service._element_cache = None
+    service._elements()
     assert service.contract.relationships == model_contract().relationships
 
     monkeypatch.setattr(ams, "_runtime", lambda: service)

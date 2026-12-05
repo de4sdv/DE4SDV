@@ -21,7 +21,6 @@
 package DE4SDV_MethodConformance {
 
   private import ScalarValues::*;
-  private import Metaobjects::SemanticMetadata;
   private import DE4SDV_MethodProcess::*;
 
   /* Evaluation-source kinds from the frozen baseline Section 7 schema:
@@ -45,13 +44,13 @@ package DE4SDV_MethodConformance {
      baseline Section 7 schema exactly; status conditions bind to explicit
      allowed-value vocabularies (no example literals such as 'approved'). */
   item def MethodContractObligation {
-    doc /* A typed model-resident method-contract obligation: stable explicit
-           identifier, phase reference, typed subject selector, restricted
-           applicability, population policy, pinned predicate with declared
-           input/output types, target filters, per-subject cardinality bounds,
-           requiredness, evaluation source, optional attestation-policy
-           reference, and exact claim boundary. Model materialization of the
-           frozen baseline Section 7 schema. */
+    doc /* A typed model-resident method-contract obligation. It carries a
+           stable explicit identifier, phase reference, typed subject selector,
+           restricted applicability, population policy, and pinned predicate
+           with declared input/output types. It also carries target filters,
+           per-subject cardinality bounds, requiredness, evaluation source,
+           optional attestation-policy reference, and exact claim boundary.
+           Model materialization of the frozen baseline Section 7 schema. */
     attribute obligationId : String;
     doc /* Stable explicit identifier; unique in the selected method. */
     attribute phase : MethodPhase;
@@ -83,28 +82,12 @@ package DE4SDV_MethodConformance {
      eligible types, population policy, and explicit exclusions with
      rationale (frozen baseline Section 6). Contribution set and evaluation
      scope are distinct sets. */
-  part def MethodEvaluationScope {
-    doc /* An evaluation scope binding increment identity, eligible subject types,
-           and explicit exclusions. Contribution set and evaluation scope are
-           distinct sets; membership in evaluation scope is a reviewed scope
-           decision, not an inferred impact claim. */
+  item def MethodEvaluationScope {
+    doc /* An evaluation scope binding increment identity and eligible subject types. Contribution set and evaluation scope are distinct sets; membership is a reviewed scope decision, not an inferred impact claim. */
     attribute incrementId : String;
     doc /* Owning increment identifier, e.g. an INC-<SUBJECT>-<SEQ> record identity. */
     attribute subjectType : String;
     doc /* Eligible subject API metaclass for this scope; subjects of other types are rejected. */
-    item exclusions : MethodEvaluationExclusion[*];
-    /* Empty by default: existing scope declarations and memberships remain
-     * unchanged. Each owned exclusion identifies what is excluded and why;
-     * no inferred impact, parallel membership list or silent exclusion. */
-  }
-
-  item def MethodEvaluationExclusion {
-    doc /* One explicit evaluation-scope exclusion with a referenced element
-         * and its rationale. This scope-internal record is not an ontology
-         * class, contribution membership or evidence of conformance. */
-    ref excludedElement : Base::Anything;
-    attribute rationale : String;
-    assert constraint nonEmptyRationale { rationale != "" }
   }
 
   /* Explicit membership of one subject in an evaluation scope: the

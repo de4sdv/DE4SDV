@@ -1,10 +1,10 @@
 # Phase-10 Conformance Pilot — scope and acceptance authority (Package A)
 
 Basis: R0 reconciliation of the unified plan with repository evidence at
-DE4SDV HEAD `816ad1198ff90b8cd8293b3ca07011268400783a`; all identities below
+DE4SDV HEAD `816ad1198ff90b8cd8293b3ca07011268400783a`. All identities below
 were verified against repository files during R0 and re-verified during the
-review repair (exact phase literal, usage names, metadata owners, disposition
-vocabulary, provenance fields).
+review repair. Those checks covered the exact phase literal, usage names,
+metadata owners, disposition vocabulary, and provenance fields.
 
 ## Declared pilot
 
@@ -27,9 +27,9 @@ vocabulary, provenance fields).
 
 ## Evaluation target: current candidate realization (chosen)
 
-The pilot evaluates the **current candidate revision**: the model obligations
+The pilot evaluates the **current candidate revision**. The model obligations
 bind to the candidate's validated API revision via ingestion-validated kernel
-bindings; the evidence obligations compare the retained external records
+bindings. The evidence obligations compare the retained external records
 against the **declared tested scope** that the candidate declares for the
 pilot. Historical evidence remains valid as history (reproducible against its
 own recorded scope, MC-28) but satisfies current-scope obligations only under
@@ -40,10 +40,11 @@ the scope-equality obligation instead of silently carrying evidence forward.
 
 Class-level kernel bindings (e.g. a bound `OverrideMatrixBench` definition)
 establish vocabulary identity only. Every obligation below binds **instance
-identities** (the six named usages, their per-usage subject members, the three
-requirement usages) through API element identity at the candidate revision.
-The shared definition `ConsciousOverrideVerification` is a distinct identity
-from its six usages; `MethodPhase` metadata is never a subject.
+identities** through API element identity at the candidate revision. These
+instance identities are the six named usages, their per-usage subject members,
+and the three requirement usages. The shared definition
+`ConsciousOverrideVerification` is a distinct identity from its six usages;
+`MethodPhase` metadata is never a subject.
 
 ## Bounded pilot obligation table (Package A specification; B encodes it verbatim)
 
@@ -51,12 +52,12 @@ Conventions: population and cardinality are **per applicable subject** (frozen
 baseline §7); `[a..b]` bounds count distinct qualifying targets per subject.
 `applicability` holds only supported explicit conditions over pinned
 model/configuration data. Prerequisites are obligation-to-obligation
-dependencies, NOT applicability: a failed prerequisite makes the dependent
-obligation `UNASSESSED`/null/null with `NOT_ATTEMPTED` plus a `diagnostics`
-entry naming the failed prerequisite (rule 9 in result-algebra.md) — never
-`NOT_APPLICABLE`. The six declared usage names and the phase literal are
-pinned strings; resolution is by ingestion-validated binding, never by name
-matching.
+dependencies, NOT applicability. If a prerequisite fails, the dependent
+obligation becomes `UNASSESSED`/null/null with `NOT_ATTEMPTED` — never
+`NOT_APPLICABLE`. It also carries a `diagnostics` entry naming the failed
+prerequisite (rule 9 in result-algebra.md). The six declared usage names and
+the phase literal are pinned strings; resolution is by ingestion-validated
+binding, never by name matching.
 
 ### Obligation dependency graph (normative)
 
@@ -74,16 +75,16 @@ matching.
 11 PC-009D-ACCEPTANCE-AUTHORITY    depends on: 8 (its own profile record)
 ```
 
-The graph is the **single** dependency source: no table cell may add or imply
-dependencies beyond it, and the aggregate examples below are derived from it
+The graph is the **single** dependency source. No table cell may add or imply
+dependencies beyond it. The aggregate examples below are derived from it
 mechanically. Two independent branches exist: the model branch (1→2→{3,4,5},
 1→6) and the evidence branch (7→8→{9,10,11}). **No edge crosses between the
 branches**: execution-outcome (9) and acceptance (11) observe the retained
 records independently of scope equality (10). A `SCOPE_EQUALITY` failure does
-not unassess anything — it blocks **current-candidate conformance claims** at
-the readiness layer (a required scope-equality FAIL makes the pilot's
-declared-scope conformance claim BLOCKED for current-candidate use, while the
-per-obligation results stay individually visible).
+not unassess anything. Instead, it blocks **current-candidate conformance
+claims** at the readiness layer. A required scope-equality FAIL makes the
+pilot's declared-scope conformance claim BLOCKED for current-candidate use,
+while the per-obligation results stay individually visible.
 
 | # | obligation_id | phase | subject_selector | applicability | population_policy | predicate (exact subject → target types) | target_filters | cardinality (per subject) | required | evaluation_source | expected disposition at time of writing |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -96,7 +97,7 @@ per-obligation results stay individually visible).
 | 7 | `PC-009D-PROFILE-POPULATION` | 10 | the declared tested scope (one subject: the scope) | candidate declares the INC-AEBS-009D tested-scope manifest | exactly 1 scope subject | scope-composition check: declared profile set = the six pinned `OverrideScenario` identities | profile identity equality (pinned set, exact) | `[6..6]` distinct profiles in scope | required | pinned repository artifact | COMPLETE/PASS; COMPLETE/FAIL (`REQUIRED_RELATION_MISSING`) on a missing declared profile; COMPLETE/FAIL (`EVIDENCE_SCOPE_MISMATCH`) on an extra undeclared profile |
 | 8 | `PC-009D-EXECUTION-RECORD` | 10 | each profile in the declared tested scope (obligation 7) | (no applicability condition) | min 1 per profile | external evidence-reference match: profile → its one canonical record declared by `campaign-manifest.json` | record integrity: `sha256` of `scenario-evidence.json` matches the manifest entry | `[1..1]` canonical record per profile | required | pinned repository artifact | COMPLETE/PASS; COMPLETE/FAIL (`REQUIRED_RELATION_MISSING`) when no canonical record; ERROR (`BINDING_MISMATCH`) on digest mismatch; INDETERMINATE (`INPUT_UNAVAILABLE`) when the record is unreadable/absent from retained storage |
 | 9 | `PC-009D-EXECUTION-OUTCOME` | 10 | each profile's canonical record (obligation 8) | (no applicability condition) | min 1 per profile | execution-outcome observation: record `evaluation.passed == true` AND `evaluation.disposition` equals the pinned per-profile expected value (fresh_false_control→`control_clear`; fresh_true_conscious_override→`conscious_override`; stale→`degraded_stale_source`; missing→`inconclusive_missing_source`; malformed→`error_malformed_source`; future_stamped→`error_future_source`) | disposition from the pinned `OverrideDisposition` vocabulary; unknown disposition literal ⇒ ERROR (`INVALID_CONTRACT`) | `[1..1]` outcome per record | required | pinned repository artifact | COMPLETE/PASS (all six retained records currently satisfy this); COMPLETE/FAIL (`EXECUTION_FAILED`) otherwise |
-| 10 | `PC-009D-SCOPE-EQUALITY` | 10 | each profile's canonical record (obligation 8) | (no applicability condition) | min 1 per profile | conservative equality: record `provenance` fields (`repository_head`, `override_matrix_sha256`, `override_execution_manifest_sha256`, `execution_manifest_sha256`, `runtime_lock_sha256` incl. `inherited_009a`, `image_digest`, `map_digest`, `host_arch`) equal the candidate's declared tested-scope manifest values for that profile | all pinned fields compared; no field may be skipped | `[1..1]` comparison per record | required | pinned repository artifact + candidate-declared manifest | COMPLETE/PASS at the evidence's own execution head; COMPLETE/FAIL (`EVIDENCE_SCOPE_MISMATCH`) on any known mismatch; INDETERMINATE (`INPUT_UNAVAILABLE`) when any required field is missing from either side — matching profiles alone never proves scope equality |
+| 10 | `PC-009D-SCOPE-EQUALITY` | 10 | each profile's canonical record (obligation 8) | (no applicability condition) | min 1 per profile | conservative equality: record `provenance` fields (`repository_head`, `override_matrix_sha256`, `override_execution_manifest_sha256`, `execution_manifest_sha256`, `runtime_lock_sha256` incl. `inherited_009a`, `image_digest`, `map_digest`, `host_arch`) equal the candidate's declared tested-scope manifest values for that profile | all pinned fields compared; no field may be skipped | `[1..1]` comparison per record | required | pinned repository artifact + candidate-declared manifest | COMPLETE/PASS at the evidence's own execution head. COMPLETE/FAIL (`EVIDENCE_SCOPE_MISMATCH`) on any known mismatch. INDETERMINATE (`INPUT_UNAVAILABLE`) when any required field is missing from either side. Matching profiles alone never prove scope equality. |
 | 11 | `PC-009D-ACCEPTANCE-AUTHORITY` | 10 | each profile's canonical record (obligation 8) | (no applicability condition) | min 1 per profile | acceptance-record match under the active policy `de4sdv.acceptance.maintainer-decision.v1` ([acceptance-policy.md](acceptance-policy.md)): an attributable, authorized decision record referencing the campaign scope and enumerating covered profiles | decision-population completeness over the closed six-profile universe (policy §Decision-population completeness); conflicts without supersession ⇒ INDETERMINATE | `[1..1]` applicable decision per profile | required | pinned repository artifact | discriminator per result-algebra.md (evidence availability): currently expected COMPLETE/FAIL (`ACCEPTANCE_AUTHORITY_MISSING`) — records and STATUS are retained and complete, the authorized decision is absent |
 
 ### Expected aggregate outcomes (declared, derived from the dependency graph)
@@ -104,39 +105,40 @@ per-obligation results stay individually visible).
 Evaluation model: **all obligations always evaluate the current candidate's
 model** (bindings, memberships, metadata). Retained execution records are
 external observations; their **usability for the current candidate** is
-decided solely by the scope-equality obligation (10). There is no
-"evaluation of the historical model" in this contract: at the recorded
-execution head the model slice used different declaration names
-(`ConsciousOverrideVerification009D` family in `aebs_009d_verification.sysml`,
-renamed by later reviewed PRs), so binding today's identities against that
-revision is meaningless and is not attempted. A reviewed identity migration
-mapping (old→new declaration names) belongs to the T/O rename-tracking lane,
-not to this pilot contract.
+decided solely by the scope-equality obligation (10). There is no "evaluation
+of the historical model" in this contract. At the recorded execution head, the
+model slice used different declaration names (`ConsciousOverrideVerification009D`
+family in `aebs_009d_verification.sysml`, renamed by later reviewed PRs).
+Binding today's identities against that revision is therefore meaningless and
+is not attempted. A reviewed identity migration mapping (old→new declaration
+names) belongs to the T/O rename-tracking lane, not to this pilot contract.
 
 - **Candidate whose declared tested scope matches the retained evidence
   (scope-equality PASS per profile):** 1–8 PASS; 9 PASS (records show
-  `passed=true` with pinned dispositions); 10 PASS; 11 FAIL
+  `passed=true` with pinned dispositions). 10 PASS; 11 FAIL
   (`ACCEPTANCE_AUTHORITY_MISSING` — records complete, decision absent).
   All required units attempted ⇒ aggregate `ASSESSED` / `COMPLETE` / **FAIL**;
   readiness BLOCKED for any exit target requiring acceptance.
 - **Candidate whose tested boundary moved (scope-equality FAIL, known
-  mismatch):** model branch 1–6 resolves and passes against the candidate;
-  evidence branch 7–8 PASS (profiles declared, records found); 10 FAIL
-  (`EVIDENCE_SCOPE_MISMATCH`); 9 and 11 still evaluate (graph has no
-  10→9/10→11 edges) and their individual results stand — 9 PASS as a
-  historical observation, 11 FAIL — but the **scope-equality FAIL blocks
-  current-candidate conformance**: the pilot's declared-scope claim is not
-  usable for the current candidate and readiness is BLOCKED with the 10-FAIL
-  as a blocking reason, all child results visible.
-- **Missing profile / missing record:** 7 FAIL (`REQUIRED_RELATION_MISSING`)
-  or 8 FAIL/INDETERMINATE per its row; dependents on the failed edge (9/10/11
-  for that profile) are UNASSESSED/`NOT_ATTEMPTED` children (rule 9) ⇒
-  aggregate `UNASSESSED`/null/null with the failed parent visible; readiness
+  mismatch):** Model branch 1–6 resolves and passes against the candidate.
+  Evidence branch 7–8 PASS (profiles declared, records found), and 10 FAIL
+  (`EVIDENCE_SCOPE_MISMATCH`). Obligations 9 and 11 still evaluate because the
+  graph has no 10→9/10→11 edges. Their individual results stand: 9 PASS as a
+  historical observation, and 11 FAIL. However, the **scope-equality FAIL
+  blocks current-candidate conformance**. The pilot's declared-scope claim is
+  not usable for the current candidate. Readiness is BLOCKED with the 10-FAIL
+  as a blocking reason, and all child results remain visible.
+- **Missing profile / missing record:** Obligation 7 FAIL
+  (`REQUIRED_RELATION_MISSING`) or 8 FAIL/INDETERMINATE per its row. Dependents
+  on the failed edge (9/10/11 for that profile) become
+  UNASSESSED/`NOT_ATTEMPTED` children (rule 9). The aggregate result is
+  `UNASSESSED`/null/null with the failed parent visible, and readiness is
   BLOCKED.
-- **Failed execution:** 9 FAIL (`EXECUTION_FAILED`) independently; 10 and 11
-  still evaluate (no 9→10/9→11 edges); a failed execution may be validly
-  accepted as an observation (MC-15) — it does not satisfy a passing-outcome
-  obligation but does not block the acceptance record from being evaluated.
+- **Failed execution:** Obligation 9 FAIL (`EXECUTION_FAILED`) independently.
+  Obligations 10 and 11 still evaluate because there are no 9→10/9→11 edges.
+  A failed execution may be validly accepted as an observation (MC-15). It does
+  not satisfy a passing-outcome obligation, but it does not block evaluating
+  the acceptance record.
 - **Incomplete declared scope (missing required field on either side):**
   10 INDETERMINATE (`INPUT_UNAVAILABLE`) — matching profiles alone never
   proves scope equality (MC-08).
@@ -148,28 +150,28 @@ not to this pilot contract.
 
 No evaluator implementation is specified here (Package C, after B's real API
 proof). No acceptance decision is made or implied (obligation 11 measures its
-absence). The table does not redefine any existing predicate identity: it
+absence). The table does not redefine any existing predicate identity. It
 reuses `verifiedBy`'s verification-membership semantics and subject-membership
-primitives with exact owner/member types; `hasSubject`
-(Requirement → MemberProduct) is NOT claimed by any row.
+primitives with exact owner/member types. No row claims `hasSubject`
+(Requirement → MemberProduct).
 
 ## Acceptance authority: explicit gap (admitted)
 
 `evidence/009d/STATUS.md`: *"executed and independently replay-validated;
 pending exact-head review."* No attributable authorized acceptance decision
 exists for the 009D campaign. Under the frozen baseline §10 (evidence and
-acceptance) a mutable status field cannot grant acceptance; acceptance requires
-an attributable decision under a pinned authorization policy
+acceptance), a mutable status field cannot grant acceptance. Acceptance
+requires an attributable decision under a pinned authorization policy
 (`de4sdv.acceptance.maintainer-decision.v1`, ADR 0019 §5).
 
 **Normative consequence for the pilot evaluation**: the acceptance obligation
 (11) follows the FAIL/INDETERMINATE discriminator fixed in
 [result-algebra.md](result-algebra.md) ("FAIL vs INDETERMINATE for the
-acceptance obligation"): authorization absent with an otherwise complete
-evidence basis resolves `ASSESSED`/`COMPLETE`/`FAIL` with
-`ACCEPTANCE_AUTHORITY_MISSING`; an incomplete evidence basis resolves
-`ASSESSED`/`INDETERMINATE`/null with `ACCEPTANCE_AUTHORITY_MISSING` (plus
-`INPUT_UNAVAILABLE` as diagnostic). A fabricated PASS is impossible by
+acceptance obligation"). If authorization is absent with an otherwise complete
+evidence basis, it resolves `ASSESSED`/`COMPLETE`/`FAIL` with
+`ACCEPTANCE_AUTHORITY_MISSING`. If the evidence basis is incomplete, it
+resolves `ASSESSED`/`INDETERMINATE`/null with `ACCEPTANCE_AUTHORITY_MISSING`
+(plus `INPUT_UNAVAILABLE` as diagnostic). A fabricated PASS is impossible by
 construction.
 
 ## Unautomated obligations (named)
@@ -186,13 +188,14 @@ compares the **declared tested scope** recorded by the retained evidence
 (obligation 10). Rebinding is per-revision bookkeeping, not re-execution:
 
 - A HEAD change that does not touch the tested boundary (docs, acceptance
-  records, tooling) does NOT demand campaign replay; the evaluation rebinds to
-  the new candidate and re-checks scope declarations.
-- New execution evidence is required only when the declared tested boundary
-  changes (model/code/configuration under test) or when the scope comparison
-  cannot establish the boundary (⇒ INDETERMINATE, never inferred freshness).
+  records, tooling) does NOT demand campaign replay. In that case, the
+  evaluation rebinds to the new candidate and re-checks scope declarations.
+- New execution evidence is required only if the declared tested boundary
+  changes (model/code/configuration under test) or scope comparison cannot
+  establish it. An unestablished boundary produces INDETERMINATE, never
+  inferred freshness.
 - Scope comparison is conservative equality at V1 against the pinned
-  fingerprint fields; a known mismatch fails obligation 10 rather than
+  fingerprint fields. A known mismatch fails obligation 10 rather than
   carrying evidence forward (frozen baseline §10 V1 validity limits).
 
 ## Closure diagnosis — 2026-10-05
@@ -249,13 +252,13 @@ weakened or repinned to turn this into PASS.
 
 1. Establish reviewed execution revision `H` with an operational 009D
    conscious-override matrix runner/collector. The former
-   `run_override_matrix.sh`, `run_override_profile.sh`, `override_evidence.py`
-   and `validate_override_evidence.py` are absent at the current base; a rerun
-   of the historical checkout does **not** qualify the current candidate.
-   The current identity implementation includes additional scenario/config
-   inputs. A new tested-input rule and execution-head binding require a
-   separately reviewed contract amendment; leave today's `TESTED_INPUT_RULE`
-   and its source-blob pin unchanged in this closure.
+   `run_override_matrix.sh`, `run_override_profile.sh`, `override_evidence.py`,
+   and `validate_override_evidence.py` are absent at the current base.
+   Rerunning the historical checkout does **not** qualify the current
+   candidate. The current identity implementation includes additional
+   scenario/config inputs. A new tested-input rule and execution-head binding
+   require a separately reviewed contract amendment. Leave today's
+   `TESTED_INPUT_RULE` and its source-blob pin unchanged in this closure.
 2. On the actual intended aarch64 Autoware closed-scenario bench, execute
    `fresh_false_control`, `fresh_true_conscious_override`, `stale`, `missing`,
    `malformed`, `future_stamped` under the reviewed 009D scenario/matrix.
@@ -265,16 +268,18 @@ weakened or repinned to turn this into PASS.
    `inconclusive_missing_source`, `error_malformed_source`, `error_future_source`
    respectively; actual differences stay failures, not amended expectations.
 3. Produce one canonical `scenario-evidence.json` per profile with all pinned
-   provenance fields, real intended image/map digests, runtime/inherited-009A
-   locks, and base plus profile-specific identity digests over the reviewed
-   input population at `H`. Retain earlier evidence as historical/superseded.
-   The separately reviewed campaign update must bind `H`, enumerate exactly
-   those six profiles, and pin each actual record's SHA-256 and run id.
-4. Reproduce both identity digests at `H`, perform full conservative comparison
-   against the candidate boundary, then licensed exact-head export/import/API
-   readback, Core re-evaluation and a new independent MC-30 comparison. No
-   bench execution or evidence repinning occurs in this closure; FAIL remains
-   honest. Campaign acceptance is a later separate maintainer decision.
+   provenance fields, real intended image/map digests, and
+   runtime/inherited-009A locks. Include base and profile-specific identity
+   digests over the reviewed input population at `H`. Retain earlier evidence
+   as historical/superseded. The separately reviewed campaign update must bind
+   `H` and enumerate exactly those six profiles. It must also pin each actual
+   record's SHA-256 and run id.
+4. Reproduce both identity digests at `H` and perform full conservative
+   comparison against the candidate boundary. Next, run licensed exact-head
+   export/import/API readback, Core re-evaluation, and a new independent MC-30
+   comparison. No bench execution or evidence repinning occurs in this closure;
+   FAIL remains honest. Campaign acceptance is a later separate maintainer
+   decision.
 
 ### Acceptance: active policy, complete empty registry, no decision
 
@@ -294,7 +299,7 @@ an `EVIDENCE_SCOPE_MISMATCH` diagnostic. Missing/invalid attribution yields
 ERROR `BINDING_MISMATCH` across YAML, YML and JSON; records must name the
 policy's deciding maintainer and an ISO date. Supersession resolves only
 matching campaign/profile coverage, preserving a partially superseded record's
-other profile coverage; cycles remain ERROR and unresolved conflicts remain
+other profile coverage. Cycles remain ERROR, and unresolved conflicts remain
 INDETERMINATE with both decision ids.
 
 ## Scope separation (per frozen baseline §16)

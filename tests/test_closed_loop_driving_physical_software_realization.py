@@ -337,25 +337,26 @@ GAPS_THE_RUNS_ANSWERED_IN_PART = {
 ROUTE_GAP_STATEMENTS = (
     "Open, and accepted as a known limit (owner decision of 2026-11-10): the pinned checkpoint takes no turn from "
     "the route.",
-    "Given the same camera images, map and motion history, swapping a route that turns hard left for the same route "
-    "mirrored to a hard right changes the planned heading at 6.4 s by at most 0.02 degrees, where a turn at a "
-    "junction needs about 60.",
-    "This holds with the motion history as REQ-DRIVING-008 gives it (yaw rate and curvature zero) and with the "
-    "recorded history, with a route corridor drawn road-wide as in the checkpoint's training data, with a "
-    "destination marker 40 m along the route, and with the cameras blanked and no map, where the route is the only "
-    "navigation input (0.01 degrees).",
-    "Upstream's other released checkpoint (kitscenes-epoch-5) moves its planned heading by at most 1.5 degrees for "
-    "the corridor and by 4 degrees for a route that ends 40 m ahead in a destination marker.",
+    "Compare a hard-left route and its hard-right mirror under the same camera images, map, and motion history.",
+    "That swap changes planned heading at 6.4 s by at most 0.02 degrees, where a junction turn needs about 60.",
+    "This holds with REQ-DRIVING-008 motion history (yaw rate and curvature zero) and with the recorded history.",
+    "It also holds with a road-wide route corridor as in training data, and with a destination marker 40 m along "
+    "the route.",
+    "With cameras blanked and no map, the route is the only navigation input, giving 0.01 degrees.",
+    "Upstream's other released checkpoint (kitscenes-epoch-5) moves its planned heading by at most 1.5 degrees "
+    "for the corridor.",
+    "For a route that ends 40 m ahead in a destination marker, it moves planned heading by 4 degrees.",
     "Upstream's route-reconstruction head reads the navigation encoder's route contribution, not the fused camera "
-    "and navigation features the planner sees (Model/model_components/reactive_e2e.py), so its training teaches "
-    "encoding the route, not driving along it;",
-    "upstream's own evaluation (Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md) states that its "
-    "route-reconstruction score is not evidence that the policy drove along the route, and lists route-determined "
-    "branch choice as a hypothesis still to be tested.",
+    "and navigation features the planner sees (Model/model_components/reactive_e2e.py).",
+    "Its training therefore teaches encoding the route, not driving along it.",
+    "Upstream's evaluation (Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md) states that its "
+    "route-reconstruction score is not evidence that the policy drove along the route.",
+    "It lists route-determined branch choice as a hypothesis still to be tested.",
     "So the route enters the plans but does not choose the branch at a junction.",
-    "The scenario's route therefore needs no branch choice: every junction on it is passed straight on (CARLA's "
-    "route planner gives only lane-follow and straight road options), and the evidence claims no route following "
-    "at junctions.",
+    "The scenario's route therefore needs no branch choice.",
+    "Every junction on it is passed straight on (CARLA's route planner gives only lane-follow and straight road "
+    "options).",
+    "The evidence claims no route following at junctions.",
     "Revisit when upstream publishes a checkpoint whose plans take the turn from the route.",
 )
 #: The deadline decision of 2026-11-10 (GAP-DRIVING-013), as the gap states it: the runs on the bench, why the margin
@@ -364,22 +365,26 @@ ROUTE_GAP_STATEMENTS = (
 #: does not touch the plan times.
 DEADLINE_GAP_STATEMENTS = (
     "Open, and accepted as a known limit (owner decision of 2026-11-10): the planning period of REQ-DRIVING-013 is "
-    "kept with almost no margin, and was narrowly missed in the runs behind that decision.",
-    "In three runs of the closed-loop scenario on a straight route (2026-11-10), 595, 585 and 588 of the 600 plans "
-    "of the 60 s window were produced within 100 ms after their newest camera image was available (99.2 %, 97.5 % "
-    "and 98.0 %), and in each run two consecutive plans missed it; the latest plan was 1.7, 7.7 and 3.1 ms late.",
-    "Since then the agent draws the navigation raster of a step when the step's world snapshot arrives, ahead of the "
-    "step, and the two complete runs of the closed-loop scenario made with that met the criterion: all 600 plans of "
-    "the window were in time, the latest 96.5 and 98.3 ms after its image.",
-    "Two later runs ended in a stop response before the window was complete and cannot show the criterion; in one of "
-    "them all 504 plans were in time, the latest after 99.1 ms, and in the other three plans were late before the "
-    "stop response began.",
-    "In an earlier run (2026-11-09), with the vehicle standing after a contact for about three quarters of the "
-    "window, 594 of 600 were in time (99.0 %) and no two consecutive plans missed, which meets the criterion at its "
-    "limit.",
-    "The margin is small by construction: the checkpoint's inference alone takes about 90 ms, so a delay of a few "
-    "milliseconds anywhere in the step makes a miss. A run in which the agent only planned alongside and also wrote "
-    "the checkpoint's inputs to disk on every 50th frame was in time on 585 of its 600 plans.",
+    "kept with almost no margin.",
+    "That period was narrowly missed in the runs behind that decision.",
+    "Three straight-route closed-loop runs (2026-11-10) produced 595, 585, and 588 of 600 plans in time (99.2 %, "
+    "97.5 %, and 98.0 %).",
+    "In those 60 s windows, in-time means within 100 ms after the newest camera image was available.",
+    "In each run, two consecutive plans missed the limit, and the latest plan was 1.7, 7.7, and 3.1 ms late.",
+    "Since then, the agent draws each step's navigation raster when the step's world snapshot arrives, ahead of "
+    "the step.",
+    "Two complete closed-loop runs with that change met the criterion: all 600 plans of the window were in time.",
+    "Their latest plans were produced 96.5 and 98.3 ms after their newest image.",
+    "Two later runs ended in a stop response before completing the window and cannot show the criterion.",
+    "In one, all 504 plans were in time, the latest after 99.1 ms.",
+    "In the other, three plans were late before the stop response began.",
+    "In an earlier run (2026-11-09), the vehicle stood after a contact for about three quarters of the window.",
+    "There, 594 of 600 plans were in time (99.0 %) and no two consecutive plans missed, meeting the criterion at "
+    "its limit.",
+    "The margin is small by construction: checkpoint inference alone takes about 90 ms.",
+    "A delay of a few milliseconds anywhere in the step therefore causes a miss.",
+    "In another run, the agent only planned alongside and wrote checkpoint inputs to disk every 50th frame.",
+    "That run was in time on 585 of its 600 plans.",
     "The limit stays at 100 ms, the planning period, and a miss is accepted instead of the hold or redirect that "
     "gapClosedLoopPerformance names.",
     "Revisit with a faster host, or with a faster engine for the checkpoint, which changes its numbers and needs its "
@@ -392,34 +397,38 @@ DEADLINE_GAP_STATEMENTS = (
 LANE_GAP_STATEMENTS = (
     "Open, and accepted as a known limit (owner decision of 2026-11-10): the pinned checkpoint does not keep the "
     "vehicle in its lane.",
-    "Two errors of the bench made the first runs of the closed-loop scenario on a straight route (2026-11-10) drift "
-    "to the left faster than the plans asked, and both were corrected that day.",
-    "Its actuation adapter applied every steering command at twice its angle: it scaled the steer by the 35 degree "
-    "command limit instead of by the vehicle's maximum steering angle of 70 degrees, as MAP-DRIVING-VEHICLE-CONTROL "
-    "states.",
-    "Its command law took the pose of a later plan sample, heading included, for the vehicle's, and so asked for 0.6 "
-    "degrees more steering to the left than the plan did, at the median of two runs.",
-    "In the three runs made after both corrections, with the motion history as REQ-DRIVING-008 gives it, the vehicle "
-    "stayed within 0.16 m of the route for the first 10 s after the first plan.",
-    "From 15 s to 30 s its heading turned 2.3 to 2.4 degrees to the right in each run.",
-    "In two runs the vehicle crossed the lane marking on its right 31.5 s and 35.1 s after the first plan.",
-    "In the third it was 1.4 m to the left of the route after 30 s: between 10 s and 14 s its heading had turned 1.6 "
-    "degrees to the left on a mean steering command of 0.01 degrees, and what turned the simulated vehicle is not "
-    "determined.",
-    "The plans steered back on neither side: of 269 plans made with the vehicle more than 0.3 m to the right of the "
-    "route, none pointed back toward it; of 165 made with it more than 0.3 m to the left, 25 did, by at most 0.5 "
-    "degrees.",
-    "The plans begin with a turn to the right, 0.6 degrees of heading after 0.1 s, also when the vehicle is held on "
-    "the route and aligned with it, and the checkpoint's output for upstream's own recorded sample begins the same "
-    "way.",
-    "The readiness probe, with the yaw history also given as zero, showed the same: the vehicle drifted steadily to "
-    "one side without steering back (GAP-DRIVING-010).",
-    "Other bench-side causes were checked: the inputs the bench hands to the checkpoint were read against upstream's "
-    "code and, in one run, written out and viewed. Camera order, image orientation and colour order, the motion "
-    "history and the map and route rasters have the form upstream's code takes; the motion history carries only "
-    "speed and acceleration (REQ-DRIVING-008), and the camera's principal point is 0.08 degrees off centre.",
-    "With its own yaw history the checkpoint turns its plans off the lane within seconds (GAP-DRIVING-010); without "
-    "it, as here, the plans do not correct a drift. So neither setting keeps the vehicle in its lane.",
+    "Two bench errors made the first straight-route closed-loop runs (2026-11-10) drift left faster than the "
+    "plans asked.",
+    "Both errors were corrected that day.",
+    "First, the actuation adapter applied every steering command at twice its angle.",
+    "It scaled steer by the 35 degree command limit instead of the vehicle's 70 degree maximum steering angle "
+    "(MAP-DRIVING-VEHICLE-CONTROL).",
+    "Second, the command law treated a later plan sample's pose, including heading, as the vehicle's pose.",
+    "At the median of two runs, it asked for 0.6 degrees more left steering than the plan did.",
+    "Three runs followed both corrections, using REQ-DRIVING-008 motion history.",
+    "In those runs, the vehicle stayed within 0.16 m of the route for the first 10 s after the first plan.",
+    "From 15 s to 30 s, its heading turned 2.3 to 2.4 degrees to the right in each run.",
+    "In two runs, the vehicle crossed the right lane marking 31.5 s and 35.1 s after the first plan.",
+    "In the third run, it was 1.4 m left of the route after 30 s.",
+    "Between 10 s and 14 s, its heading turned 1.6 degrees left on a 0.01 degree mean steering command.",
+    "What turned the simulated vehicle is not determined.",
+    "The plans steered back on neither side.",
+    "Of 269 plans made with the vehicle over 0.3 m right of the route, none pointed back toward it.",
+    "Of 165 plans made over 0.3 m left, 25 pointed back, by at most 0.5 degrees.",
+    "Plans begin with a right turn, 0.6 degrees of heading after 0.1 s, also when held on and aligned with the "
+    "route.",
+    "The checkpoint's output for upstream's own recorded sample begins the same way.",
+    "With yaw history also zero, the readiness probe showed the same: the vehicle drifted steadily to one side "
+    "without steering back (GAP-DRIVING-010).",
+    "Other bench-side causes were checked.",
+    "Bench inputs to the checkpoint were read against upstream's code and, in one run, written out and viewed.",
+    "Camera order, image orientation, colour order, motion history, and map and route rasters match the form "
+    "upstream's code takes.",
+    "The motion history carries only speed and acceleration (REQ-DRIVING-008), and the camera's principal point "
+    "is 0.08 degrees off centre.",
+    "With its own yaw history, the checkpoint turns its plans off the lane within seconds (GAP-DRIVING-010).",
+    "Without that history, as here, the plans do not correct a drift.",
+    "So neither setting keeps the vehicle in its lane.",
     "The evidence therefore claims no lane keeping and no driving along the route, and the review of "
     "NEED-DRIVING-001 (SC-DRIVING-005) names this limit.",
     "Revisit when upstream publishes a checkpoint that keeps its lane in a closed loop.",
@@ -478,9 +487,10 @@ GUIDE_DEADLINE_PHRASES = (
 #: GAP-DRIVING-010 keeps the junction it observed and what the history mask means for the plans; since the route
 #: decision of 2026-11-10 the junction is a limit of its own (GAP-DRIVING-011), not a consequence of the mask.
 HISTORY_GAP_STATEMENTS = (
-    "In the readiness probe the plans then no longer turned off the lane within seconds: the vehicle stayed in its "
-    "lane for the 12 s to the first junction, though it drifted steadily to one side without steering back, and "
-    "drove straight on at that junction where the route turned.",
+    "In the readiness probe, plans then no longer turned off the lane within seconds.",
+    "The vehicle stayed in its lane for the 12 s to the first junction, though it drifted steadily to one side "
+    "without steering back.",
+    "At that junction, it drove straight on where the route turned.",
     "The plans are therefore not what the checkpoint makes on the full history it was trained with.",
     "That the route does not steer the vehicle at junctions is a separate limit, independent of the history "
     "(GAP-DRIVING-011).",
@@ -635,7 +645,7 @@ def _body_of_definition(name: str) -> str:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part closedLoopDrivingCharter : IncrementCharter")
+                          "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -647,16 +657,16 @@ def test_the_charter_names_the_package_after_the_logical_architecture():
 
 def test_the_six_definitions_and_the_two_gateway_processes_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\s*\{", code)
-    assert sorted(declared) == sorted(ELEMENT_DEFINITIONS)
-    assert len(declared) == 6
-    typed = re.findall(r"\bpart\s+(\w+)\s*:\s*PhysicalAllocationElement\s*\{", code)
-    assert typed == list(GATEWAY_PROCESSES)
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == 1 + len(declared) + len(typed)
-    assert "private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;" in code
-    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "one layer meaning per file"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", code) == [REALIZATION]
+    assert "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;" in code
+    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "zero retired markers"
     for definition in ELEMENT_DEFINITIONS:
-        assert "Carries" in _doc(f"part def {definition} :> PhysicalAllocationElement"), definition
+        assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), definition
+        assert "Carries" in _doc(f"part def {definition}"), definition
+    services = braced_body(code, "part scoreServices : EclipseSCORE")
+    for process in GATEWAY_PROCESSES:
+        assert re.search(rf"\bpart\s+{process}\s*\{{", services), process
     for name in NOT_ELEMENTS:
         header = re.search(rf"\bpart\s+def\s+{name}\b([^{{]*)\{{", code)
         assert header and "PhysicalAllocationElement" not in header.group(1), name
@@ -664,7 +674,7 @@ def test_the_six_definitions_and_the_two_gateway_processes_are_the_physical_elem
 
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_programs():
     code = _code()
-    assert re.search(rf"\bpart\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
+    assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
     assert f"private import DE4SDV_ClosedLoopDrivingFraming::{IDENTITY};" in code
     body = braced_body(code, f"part def {REALIZATION} :> {IDENTITY}")
     owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
@@ -676,8 +686,9 @@ def test_the_software_realization_is_the_system_of_interest_and_owns_the_three_p
     services = braced_body(body, "part scoreServices : EclipseSCORE")
     assert re.findall(r"^\s*part\s+(\w+)", services, re.M) == ["launchManager", *GATEWAY_PROCESSES]
     for process in GATEWAY_PROCESSES:
-        assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(services, f"part {process} : PhysicalAllocationElement"))) == GATEWAY_PORTS
-    assert not re.search(r"\blaunchManager\s*:", services), "the launch manager carries no logical element"
+        assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", braced_body(services, f"part {process}"))) == GATEWAY_PORTS
+    assert re.search(r"\bpart\s+launchManager\s*:\s*ExecutionRuntime\b", services), \
+        "the launch manager is a ExecutionRuntime and carries no logical element"
     assert "the same system as the context's drivingSystem" in _doc(f"part def {REALIZATION} :> {IDENTITY}")
     # no second specialization of the phase 7 system: realization by allocation, as INC-MW-011 does
     assert not re.search(rf":>\s*{LOGICAL_SYSTEM}\b", code)
@@ -973,24 +984,24 @@ def test_the_records_say_what_each_item_is_and_where_the_vss_typing_is():
 
 def test_the_assumptions_and_gaps_of_the_realization_are_recorded_with_short_names():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
-    assert dict(re.findall(r"\bpart\s+<'(GAP-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert dict(re.findall(r"\bitem\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
+    assert dict(re.findall(r"\bitem\s+<'(GAP-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementGap\s*\{", code)) == GAPS
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
     raw = _raw()
     for short, name in {**ASSUMPTIONS, **GAPS}.items():
         kind = "IncrementAssumption" if short.startswith("ASM") else "IncrementGap"
-        doc = _doc(f"part <'{short}'> {name} : {kind}")
+        doc = _doc(f"item <'{short}'> {name} : {kind}")
         assert len(doc) > 120, short
         for word in GAP_MENTIONS.get(short, ()):
             assert word in doc, (short, word)
     for short in GAPS:
-        body = braced_body(code, f"part <'{short}'>")
+        body = braced_body(code, f"item <'{short}'>")
         assert "attribute :>> disposition = LifecycleDisposition::" in body, short
     for short, phrases in GAPS_THE_RUNS_ANSWERED_IN_PART.items():
-        doc = _doc(f"part <'{short}'> {GAPS[short]} : IncrementGap")
+        doc = _doc(f"item <'{short}'> {GAPS[short]} : IncrementGap")
         for phrase in phrases:
             assert phrase not in doc, (short, phrase)
-        assert "LifecycleDisposition::deferred;" in braced_body(code, f"part <'{short}'>"), short
+        assert "LifecycleDisposition::deferred;" in braced_body(code, f"item <'{short}'>"), short
     # retired and renamed on the amendment of 2026-11-09: no record, no reference left in the code
     for short, name in RETIRED.items():
         assert short not in code and name not in raw, short
@@ -1007,7 +1018,7 @@ def test_the_input_activity_gives_the_checkpoint_yaw_rate_and_curvature_as_zero(
                  "The curvature history the checkpoint takes is derived", "The\n       * curvature history is derived."):
         assert gone not in raw, gone
     assert "gives the checkpoint the history's yaw rate and curvature as zero" in _flat(raw)
-    gap = braced_body(_code(), "part <'GAP-DRIVING-010'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-010'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
 
 
@@ -1015,7 +1026,7 @@ def test_the_history_gap_hands_the_junction_to_the_route_gap():
     # The route decision of 2026-11-10: the checkpoint takes no turn from the route with the zeroed history or with
     # the recorded one (GAP-DRIVING-011), so GAP-DRIVING-010 no longer reads the missed turn as a consequence of the
     # history mask.
-    doc = _doc("part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
     for statement in HISTORY_GAP_STATEMENTS:
         assert statement in doc, statement
     for gone in ("the route does not yet steer", "trained with, and the route"):
@@ -1026,7 +1037,7 @@ def test_the_history_gap_claims_no_lane_keeping_the_readiness_probe_did_not_show
     # The readiness probe's own record: with yaw rate and curvature zero the vehicle stayed in its lane for 12 s while
     # drifting steadily to one side, with no correction back, and its speed went to zero and back every 4 to 5 s.
     # It did not keep its lane, and it made no single stop at a traffic light.
-    doc = _doc("part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap")
     assert "drifted steadily to one side without steering back" in doc
     for gone in ("kept its lane", "keeps its lane", "traffic light", "stopped and restarted"):
         assert gone not in doc, gone
@@ -1041,7 +1052,7 @@ def test_each_upstream_source_a_gap_cites_is_listed_in_the_provenance_record():
     assert pin in PINS, "the AutoE2E pin the package records"
     cited = set()
     for short, name in GAPS.items():
-        doc = _doc(f"part <'{short}'> {name} : IncrementGap")
+        doc = _doc(f"item <'{short}'> {name} : IncrementGap")
         cited |= set(re.findall(r"\(([A-Za-z_]+(?:/[A-Za-z0-9_.-]+)+\.(?:py|md))\)", doc))
     assert {"experiment/closed-loop/RESULTS.md", "Model/model_components/reactive_e2e.py",
             "Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md"} <= cited, cited
@@ -1073,11 +1084,11 @@ def test_the_route_gap_records_that_the_checkpoint_takes_no_turn_from_the_route(
     # The route decision of 2026-11-10 (GAP-DRIVING-011): the scenario's route needs no branch choice, and the model
     # records the limit as one gap, accepted, right after the history gap.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:2] == ["GAP-DRIVING-010", "GAP-DRIVING-011"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-011'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-011'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap")
     for statement in ROUTE_GAP_STATEMENTS:
         assert statement in doc, statement
     # the route the bench drives is bench configuration: the gap names no map, route or spawn point of it
@@ -1090,11 +1101,11 @@ def test_the_lane_gap_records_that_the_checkpoint_keeps_no_lane():
     # gap. It states the runs made after the bench's two steering errors were corrected, and names those errors. The
     # run's route and spawn point are bench configuration and stay out of the model.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:3] == ["GAP-DRIVING-010", "GAP-DRIVING-011", "GAP-DRIVING-012"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-012'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-012'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap")
     for statement in LANE_GAP_STATEMENTS:
         assert statement in doc, statement
     assert not re.search(r"\bTown\d|\bspawn", doc, re.I), doc
@@ -1114,11 +1125,11 @@ def test_the_deadline_gap_records_the_runs_that_missed_the_period_and_the_runs_t
     # both with their numbers, stays accepted, right after the lane gap, and says no more than the runs show. The
     # limit itself does not move.
     raw = _raw()
-    following = re.findall(r"\bpart\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("part <'GAP-DRIVING-010'>"):])
+    following = re.findall(r"\bitem\s+<'([A-Z]+-DRIVING-\d{3})'>", raw[raw.index("item <'GAP-DRIVING-010'>"):])
     assert following[:4] == ["GAP-DRIVING-010", "GAP-DRIVING-011", "GAP-DRIVING-012", "GAP-DRIVING-013"], following
-    gap = braced_body(_code(), "part <'GAP-DRIVING-013'>")
+    gap = braced_body(_code(), "item <'GAP-DRIVING-013'>")
     assert "attribute :>> disposition = LifecycleDisposition::accepted;" in gap, "a known limit the baseline keeps visible"
-    doc = _doc("part <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap")
+    doc = _doc("item <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap")
     for statement in DEADLINE_GAP_STATEMENTS:
         assert statement in doc, statement
     assert not re.search(r"\bTown\d|\bspawn", doc, re.I), doc
@@ -1155,8 +1166,8 @@ def test_the_ego_motion_mapping_says_the_history_is_worked_out_from_the_poses():
                            "acceleration worked out the source's way from the transforms, moved to the origin of the "
                            "camera rig, of the 66 steps that end at the step (REQ-DRIVING-008),")
     assert "the checkpoint input takes speed / 3.6" not in record
-    assert ("and its speed and acceleration worked out from the vehicle's poses, not from the sample "
-            "(REQ-DRIVING-008)") in _flat(record)
+    assert ("It takes its speed and acceleration worked out from the vehicle's poses, not from the sample "
+            "(REQ-DRIVING-008).") in _flat(record)
 
 
 def test_the_package_records_the_pins_the_alternatives_and_what_phase_8_settled():
@@ -1196,11 +1207,11 @@ def test_the_amendment_records_the_owner_decisions_of_the_readiness_probes():
     agent = _doc(f"part def {AGENT}")
     for phrase in ("Rust", "C++ libraries", "event trigger", "newest frame", "skipped"):
         assert phrase in agent, phrase
-    inference = _doc("part def PlanInferenceActivity :> PhysicalAllocationElement")
+    inference = _doc("part def PlanInferenceActivity")
     for phrase in ("PyTorch", "REQ-DRIVING-035", "REQ-DRIVING-033", "cuDNN", "capture-safe preprocessing"):
         assert phrase in inference, phrase
     assert "ONNX" not in inference and "TensorRT" not in inference
-    conditioning = _doc("part def InputConditioningActivity :> PhysicalAllocationElement")
+    conditioning = _doc("part def InputConditioningActivity")
     assert "frame index" in conditioning and "100 ms" in conditioning
     launch = _doc("part launchManager", braced_body(raw, "part scoreServices : EclipseSCORE"))
     for phrase in ("as root", "/tmp/mw_com_lola", "LmControlService"):
@@ -1295,7 +1306,7 @@ def test_the_phase_1_physical_concerns_are_framed_here_in_their_domain_and_the_l
 
 
 def test_the_element_docs_make_no_assurance_claim():
-    declarations = [f"part def {d} :> PhysicalAllocationElement" for d in ELEMENT_DEFINITIONS]
+    declarations = [f"part def {d}" for d in ELEMENT_DEFINITIONS]
     declarations += [f"part def {AGENT}", f"part def {REALIZATION} :> {IDENTITY}", f"part def {HOST}", f"part def {SYSTEM}",
                      f"part def {SIMULATOR_HOST}", f"part def {GUEST_HOST}"]
     for declaration in declarations:
@@ -1311,11 +1322,9 @@ def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.DRIVING_P] == (
         (trace.DRIVING_P, trace.DRIVING_L), {(trace.LOGICAL, trace.PHYSICAL): 8},
         {"SystemToSoftwareSignalMappingCandidate": 9}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.DRIVING_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.DRIVING_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.DRIVING_P] == ("PhysicalSoftwareRealization", {REALIZATION})
     assert trace.DRIVING_P in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.DRIVING_P] == {SYSTEM, HOST, REALIZATION, AGENT, "CARLASimulationServer",
-                                                    "ScenarioRouteProvider", "AAOSSDVCoreGuest", "AAOSIVIGuest",
-                                                    SIMULATOR_HOST, GUEST_HOST}
 
 
 def test_the_guide_describes_phase_8_and_names_the_next_work():
@@ -1382,8 +1391,8 @@ def test_the_guide_says_the_history_is_worked_out_from_the_positions():
     assert ("64 motion samples 100 ms apart before the step, worked out from the vehicle's positions, with yaw rate "
             "and curvature given as zero (008)") in flat
     # since the owner's decision of 2026-11-13 the sample types the position, and the guide names none beside it
-    assert ("From the positions the checkpoint's history is worked out the source's way (REQ-DRIVING-008), and at "
-            "the position and heading of a step") in flat
+    assert ("From the positions, the system works out the checkpoint's history the source's way (REQ-DRIVING-008). "
+            "Also, at the position and heading of a step") in flat
     assert "and the vehicle's position at each" not in flat
 
 
@@ -1666,29 +1675,29 @@ AFTER_PHASE_10 = {
         "gapModelInputAndFeedback says at the baseline decision what the runs found.",
         "designed and measured in phase 10",
     ),
-    "part <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption": (
-        "Phase 10 ran the agent as one program in the closed loop: the planning period is kept with almost no "
+    "item <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption": (
+        "Phase 10 ran the agent as one closed-loop program. In those runs, the planning period had almost no "
         "margin and was narrowly missed in some runs (GAP-DRIVING-013). No evidence of record holds this, so it "
         "stays an assumption.",
         "unmeasured until phase 10",
     ),
-    "part <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption": (
-        "No recorded run of phase 10 gave VC-DRIVING-002, the case that compares each plan with the reference's "
-        "inference on the recorded inputs, a pass or a fail, so this stays an assumption with GAP-DRIVING-003 "
-        "behind it, not a result.",
+    "item <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption": (
+        "No recorded phase 10 run gave VC-DRIVING-002 a pass or a fail. That case compares each plan with the "
+        "reference's inference on recorded inputs. Therefore, this stays an assumption backed by GAP-DRIVING-003, "
+        "not a result.",
         "Until phase 10 measures it",
     ),
 }
-#: The conversion comment points to its gap, so the gap must say it: the first sentence of the gap's paragraph at
-#: the baseline decision, which names the comment.
+#: The conversion comment points to its gap, so the gap must say it: the first sentences of the gap's paragraph at
+#: the baseline decision, which name the comment.
 CONVERSION_POINTER = (
     "At the baseline decision: the conversions between the simulator and the checkpoint are realized where "
-    "phase 8 placed them (phase8ConversionPlacement) and ran in the closed loop."
+    "phase 8 placed them (phase8ConversionPlacement). Those conversions ran in the closed loop."
 )
 #: The guide's bullet on the planner repeats the last sentence of ASM-DRIVING-002.
 GUIDE_PARITY = (
     "The stack's parity with the reference stays an assumption (ASM-DRIVING-002) with GAP-DRIVING-003 behind "
-    "it: no recorded run of phase 10 gave the parity case VC-DRIVING-002 a pass or a fail."
+    "it. No recorded run of phase 10 gave the parity case VC-DRIVING-002 a pass or a fail."
 )
 
 
@@ -1706,7 +1715,7 @@ def test_the_texts_that_left_work_to_phase_10_say_what_phase_10_did():
         text = _text_of(declaration)
         assert now in text, (declaration, now)
         assert gone not in text, (declaration, gone)
-    gap = _doc("part gapModelInputAndFeedback : IncrementGap", FRAMING.read_text(encoding="utf-8"))
+    gap = _doc("item gapModelInputAndFeedback : IncrementGap", FRAMING.read_text(encoding="utf-8"))
     assert CONVERSION_POINTER in gap, "the gap the conversion comment points to does not say it"
     flat = " ".join(GUIDE.read_text(encoding="utf-8").split())
     assert GUIDE_PARITY in flat, "the guide's planner bullet"

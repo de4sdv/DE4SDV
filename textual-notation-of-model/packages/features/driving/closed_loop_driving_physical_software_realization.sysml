@@ -208,11 +208,12 @@
  */
 package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   private import ScalarValues::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::LinuxPlatform;
   private import DE4SDV_SDVPlatformStack::KVMHypervisor;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
@@ -269,14 +270,14 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   item def EgoMotionSamplePayload :> EgoMotionState {
     doc /*
-     * The ego-motion sample as the realization types it where it enters the
-     * S-CORE contract: the input activity publishes it for the vehicle
-     * commander (an FEO topic) and for the state publisher (an mw::com
-     * event). The four vehicle signals are typed by COVESA VSS (decision 5);
-     * the capture time is the simulation time of the measurement
-     * (REQ-DRIVING-030). The checkpoint takes the history's yaw rate and
-     * curvature as zero (REQ-DRIVING-008, GAP-DRIVING-010); the curvature is
-     * no vehicle signal (MAP-DRIVING-EGO-MOTION).
+     * Typed ego-motion sample where it enters the S-CORE contract. The input
+     * activity publishes it to the vehicle commander as an FEO topic. It also
+     * publishes it to the state publisher as an mw::com event. COVESA VSS
+     * types the four vehicle signals (decision 5). The capture time is the
+     * simulation time of the measurement (REQ-DRIVING-030). The checkpoint
+     * takes the history's yaw rate and curvature as zero (REQ-DRIVING-008,
+     * GAP-DRIVING-010). The curvature is no vehicle signal
+     * (MAP-DRIVING-EGO-MOTION).
      */
     attribute speed : Vehicle_Speed;
     attribute longitudinalAcceleration : Vehicle_Acceleration_Longitudinal;
@@ -303,16 +304,16 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   item def SimulatorVehicleControl {
     doc /*
-     * The information that crosses to the simulator, and the only thing
-     * that does: the control the actuation adapter applies to the ego
-     * vehicle through the simulator client, the three fields of the client
-     * library's VehicleControl the adapter sets, throttle and brake in
-     * [0, 1] and steer in [-1, 1] (the client library's API reference; the
-     * release is pinned in phase 10). Hand brake, reverse, manual gear
-     * shift and gear stay at their defaults. The adapter converts the
-     * commanded acceleration and steering angle into these within the
-     * vehicle's limits (REQ-DRIVING-012), so the logical VehicleMotionCommand
-     * ends at the adapter and this is what the simulated vehicle receives.
+     * Vehicle control that crosses to the simulator, and the only thing that
+     * does. The actuation adapter applies it to the ego vehicle through the
+     * simulator client. It sets three fields of the client library's
+     * VehicleControl: throttle and brake in [0, 1], and steer in [-1, 1]. The
+     * client library's API reference defines these ranges, and the release is
+     * pinned in phase 10. Hand brake, reverse, manual gear shift and gear
+     * stay at their defaults. The adapter converts commanded acceleration and
+     * steering angle into these fields within the vehicle's limits
+     * (REQ-DRIVING-012). The logical VehicleMotionCommand therefore ends at
+     * the adapter, and the simulated vehicle receives this control.
      */
     attribute throttle : Real;
     attribute steer : Real;
@@ -428,26 +429,25 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   /* ───────────── The software elements: four activities of one agent, two applications ───────────── */
 
-  part def InputConditioningActivity :> PhysicalAllocationElement {
+  part def InputConditioningActivity {
     doc /*
      * Carries the input conditioner of phase 7 as the first activity of the
-     * FEO cycle: a Rust shell over a C++ library. It holds the simulator
-     * client of the agent: the camera sensor stream and the motion state of
-     * the ego vehicle arrive from the simulator host over the bench network,
-     * through the client library on its threads, and the route of the
-     * scenario from the route provider; the step reads the newest frame and
-     * sample, marks each with its capture time in simulation time
-     * (REQ-DRIVING-030), computed from the frame index at 100 ms per step
-     * rather than read from the simulator's floating-point stamp (a bench
-     * rule of 2026-11-09), keeps the camera and
-     * ego-motion histories of the run (REQ-DRIVING-004, -008, -010), gives
-     * the checkpoint the history's yaw rate and curvature as zero
-     * (GAP-DRIVING-010), rasterizes the route mask and the map context
-     * (REQ-DRIVING-006, -007) and writes the checkpoint
-     * inputs and the input condition to their FEO topics. It publishes the
-     * typed ego-motion sample for the vehicle commander and, as an mw::com
-     * event, for the state publisher. On the bench the client is the
-     * simulator's; in a vehicle a camera driver would fill the same buffer.
+     * FEO cycle. It is a Rust shell over a C++ library and holds the agent's
+     * simulator client. The camera sensor stream and ego-vehicle motion state
+     * arrive from the simulator host over the bench network on client-library
+     * threads. The scenario route arrives from the route provider. Each step
+     * reads the newest frame and sample and marks each with its capture time
+     * in simulation time (REQ-DRIVING-030). A bench rule of 2026-11-09
+     * computes capture time from the frame index at 100 ms per step, not the
+     * simulator's floating-point stamp. The activity keeps the run's camera
+     * and ego-motion histories (REQ-DRIVING-004, -008, -010). It gives the
+     * checkpoint the history's yaw rate and curvature as zero
+     * (GAP-DRIVING-010). It rasterizes the route mask and map context
+     * (REQ-DRIVING-006, -007) and writes checkpoint inputs and input
+     * condition to their FEO topics. It publishes the typed ego-motion sample
+     * to the vehicle commander and, as an mw::com event, to the state
+     * publisher. On the bench, the simulator client fills the buffer; in a
+     * vehicle, a camera driver would fill the same buffer.
      */
     port cameraImagesIn : CameraStreamIn;
     port egoMotionIn : EgoMotionStreamIn;
@@ -457,40 +457,40 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port egoMotionSampleOut : EgoMotionSampleOut;
   }
 
-  part def PlanInferenceActivity :> PhysicalAllocationElement {
+  part def PlanInferenceActivity {
     doc /*
      * Carries the planner of phase 7, run identity and planning, as the second
-     * activity of the FEO cycle: a Rust shell over a C++ library that embeds
-     * the Python runtime and runs the pinned checkpoint on PyTorch in the
-     * agent's process (the engine decision of 2026-11-08). At startup it reads
-     * the configuration, computes the SHA-256 of the checkpoint file it loads,
-     * refuses to plan when that SHA-256 differs from the one the configuration
-     * names or none is named (REQ-DRIVING-035), checks the cuDNN version of its
-     * pinned libraries, warms the planning stack up, checks its parity on a
-     * recorded input, and records the run identity, among it the AutoE2E source
-     * revision with DE4SDV's kernel changes, before the first plan
-     * (REQ-DRIVING-033). Each step runs the planning stack, with capture-safe
-     * preprocessing and no recompilation after the warm-up, on the checkpoint
-     * inputs and writes the plan, with its producer, its production time and
-     * the run record it names (REQ-DRIVING-031, -034), to the FEO topic for the
-     * loop supervision and to the mw::com event for the state publisher
-     * (REQ-DRIVING-015).
+     * activity of the FEO cycle. It is a Rust shell over a C++ library that
+     * embeds the Python runtime. It runs the pinned checkpoint on PyTorch in
+     * the agent's process (the engine decision of 2026-11-08). At startup, it
+     * reads the configuration and computes the SHA-256 of the loaded
+     * checkpoint file. If that SHA-256 differs from the configured one, or if
+     * none is named, it refuses to plan (REQ-DRIVING-035). At startup, it
+     * checks the pinned libraries' cuDNN version, warms up the planning stack,
+     * and checks parity on a recorded input. Before the first plan, it records
+     * the run identity, including the AutoE2E source revision with DE4SDV's
+     * kernel changes (REQ-DRIVING-033). Each step runs the planning stack on
+     * the checkpoint inputs with capture-safe preprocessing and no
+     * recompilation after the warm-up. Each plan carries its producer,
+     * production time, and named run record (REQ-DRIVING-031, -034). The
+     * activity writes each plan to the loop supervision's FEO topic and to the
+     * state publisher's mw::com event (REQ-DRIVING-015).
      */
     port checkpointInputsIn : CheckpointInputsIn;
     port planOut : DrivingPlanOut;
     port planEventOut : DrivingPlanOut;
   }
 
-  part def LoopSupervisionActivity :> PhysicalAllocationElement {
+  part def LoopSupervisionActivity {
     doc /*
      * Carries the loop supervisor of phase 7 as the third activity of the FEO
      * cycle: a Rust shell over a C++ library. It judges the input condition
-     * and the plan (REQ-DRIVING-023 to -027), passes the newest valid plan
-     * on, and decides the mode: driving, or the stop response with its
-     * cause. A plan that misses the planning period of REQ-DRIVING-013 is no
-     * cause of a stop. The mode goes to the vehicle commander on an FEO
-     * topic and to the state publisher as an mw::com event
-     * (REQ-DRIVING-029). It issues no command.
+     * and the plan (REQ-DRIVING-023 to -027) and passes the newest valid plan
+     * on. It decides the mode: driving, or the stop response with its cause.
+     * A plan that misses the planning period of REQ-DRIVING-013 is no cause of
+     * a stop. The mode goes to the vehicle commander on an FEO topic and to
+     * the state publisher as an mw::com event (REQ-DRIVING-029). It issues no
+     * command.
      */
     port inputConditionIn : InputConditionIn;
     port planIn : DrivingPlanIn;
@@ -499,17 +499,17 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port modeEventOut : DrivingModeOut;
   }
 
-  part def VehicleCommandActivity :> PhysicalAllocationElement {
+  part def VehicleCommandActivity {
     doc /*
      * Carries the vehicle commander of phase 7 as the last activity of the FEO
-     * cycle: a Rust shell over a C++ library. It computes the steering angle
-     * and the acceleration from the newest valid plan and the current motion
-     * sample (REQ-DRIVING-011), within the limits the configuration names
-     * (REQ-DRIVING-012), commands the stop response in its mode
-     * (REQ-DRIVING-020 to -022), stamps the command with its production time
-     * (REQ-DRIVING-032) and publishes it as the typed mw::com event to the
-     * actuation adapter: the hop REQ-DRIVING-014 constrains, on S-CORE
-     * communication and nothing beside it.
+     * cycle: a Rust shell over a C++ library. It computes steering angle and
+     * acceleration from the newest valid plan and the current motion sample
+     * (REQ-DRIVING-011). It keeps both within the limits the configuration
+     * names (REQ-DRIVING-012). In the stop-response mode, it commands the stop
+     * response (REQ-DRIVING-020 to -022). It stamps the command with its
+     * production time (REQ-DRIVING-032) and publishes it as the typed mw::com
+     * event to the actuation adapter. That hop is the one REQ-DRIVING-014
+     * constrains, on S-CORE communication and nothing beside it.
      */
     port validPlanIn : DrivingPlanIn;
     port modeIn : DrivingModeIn;
@@ -519,25 +519,24 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def DrivingAgentApplication {
     doc /*
-     * The FEO agent: one Linux process of the fixed-execution-order
-     * framework (eclipse-score/feo v1.0.5 with DE4SDV's event-trigger patch,
-     * a Rust framework), running the four activities in the order of the
-     * loop, once per cycle. Each activity is a Rust shell over C++
-     * libraries: FEO's topics are Rust-only at the pin, and its C++ activity
-     * binding has no topic API. The cycle is paced by the camera frames of
-     * the simulation (REQ-DRIVING-001: one plan per 100 ms step of
-     * simulation time, no two consecutive steps without one) through the
-     * event trigger: the scheduler waits for the next frame instead of a
-     * timer, takes the newest frame and counts the frames it skipped, so a
-     * slow cycle plans on a current frame, not on a queued one
-     * (ASM-DRIVING-001). Inside the
-     * agent the checkpoint inputs, the input condition, the plan, the valid
-     * plan, the mode and the ego-motion sample move on FEO topics of the
-     * framework's communication layer (shared memory on one host); they are
-     * no hops between processes, so REQ-DRIVING-014 does not constrain them
-     * (the owner's reading of 2026-11-06, reqPlansAndCommandsOverSCOREReading).
-     * Across processes the agent speaks mw::com only. It is started and
-     * supervised by the Launch Manager of S-CORE Lifecycle.
+     * The FEO agent runs as one Linux process of the fixed-execution-order
+     * framework (eclipse-score/feo v1.0.5 with DE4SDV's event-trigger patch, a
+     * Rust framework). It runs the four activities in loop order, once per
+     * cycle. Each activity is a Rust shell over C++ libraries. FEO's topics
+     * are Rust-only at the pin, and its C++ activity binding has no topic API.
+     * The simulation's camera frames pace the cycle through the event trigger
+     * (REQ-DRIVING-001: one plan per 100 ms step of simulation time). No two
+     * consecutive steps go without a plan. The scheduler waits for the next
+     * frame instead of a timer, takes the newest frame, and counts the frames
+     * it skipped. A slow cycle therefore plans on a current frame, not on a
+     * queued one (ASM-DRIVING-001). Inside the agent, checkpoint inputs, input
+     * condition, plan, valid plan, mode, and ego-motion sample move on FEO
+     * topics of the framework's communication layer. Those topics use shared
+     * memory on one host and are no hops between processes. Therefore,
+     * REQ-DRIVING-014 does not constrain them (owner's reading of 2026-11-06,
+     * reqPlansAndCommandsOverSCOREReading). Across processes, the agent speaks
+     * mw::com only. The Launch Manager of S-CORE Lifecycle starts and
+     * supervises it.
      */
     port cameraImagesIn : CameraStreamIn;
     port egoMotionIn : EgoMotionStreamIn;
@@ -567,23 +566,22 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     connection modeTopic connect superviseLoop.modeOut to commandVehicle.modeIn;
   }
 
-  part def ActuationAdapterApplication :> PhysicalAllocationElement {
+  part def ActuationAdapterApplication {
     doc /*
-     * Carries the actuation gateway of phase 7: an S-CORE application of its
-     * own, in C++, with a second simulator client over the bench network.
-     * It subscribes to the
-     * command event, converts the acceleration and the steering angle into
-     * the simulator's vehicle control (throttle, brake, steer) within the
-     * limits of the vehicle (REQ-DRIVING-012) and applies it to the ego
-     * vehicle. It reads the simulation time from the world snapshot; when no
-     * valid command has arrived for 200 ms of simulation time it applies the
-     * stop response itself (REQ-DRIVING-028), which is why it is not an
-     * activity of the agent. It publishes its actuation state as an mw::com
-     * event for the state publisher, the applied command with its actuation
-     * time or its own stop with the cause, so that the stop it decides is
-     * published within the limit of REQ-DRIVING-029 like the one the
-     * supervision decides (the amendment of 2026-11-06). Nothing it knows
-     * flows back into the loop.
+     * Carries the actuation gateway of phase 7 as a separate C++ S-CORE
+     * application with a second simulator client over the bench network. It
+     * subscribes to the command event and converts acceleration and steering
+     * angle into simulator vehicle control (throttle, brake, steer). It keeps
+     * that control within the vehicle's limits (REQ-DRIVING-012) and applies
+     * it to the ego vehicle. It reads simulation time from the world snapshot.
+     * If no valid command arrives for 200 ms of simulation time, it applies
+     * the stop response itself (REQ-DRIVING-028). That independence is why it
+     * is not an activity of the agent. It publishes its actuation state to the
+     * state publisher as an mw::com event. Each event carries either the
+     * applied command with its actuation time, or the adapter's own stop with
+     * its cause. That path publishes the adapter's stop within the
+     * REQ-DRIVING-029 limit, like the supervision's stop (amendment of
+     * 2026-11-06). Nothing it knows flows back into the loop.
      */
     port commandIn : MotionCommandIn;
     port simulationClockIn : SimulationClockIn;
@@ -591,20 +589,19 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port actuationStateOut : ActuationStateOut;
   }
 
-  part def OperationalStatePublisherApplication :> PhysicalAllocationElement {
+  part def OperationalStatePublisherApplication {
     doc /*
-     * Carries the operational-state publisher of phase 7: an S-CORE
-     * application of its own, in C++, off the loop. It subscribes to the
-     * plan, the mode and the ego-motion sample events of the agent and to
-     * the actuation-state event of the actuation adapter, and publishes the
-     * operational state, each publication with its producer and its time:
-     * the plan (REQ-DRIVING-015), the motion sample (REQ-DRIVING-016), the
-     * health at least every 200 ms also while no plan arrives
-     * (REQ-DRIVING-017), and the stop with its cause when the mode changes
-     * or the actuation state reports the adapter's own stop
-     * (REQ-DRIVING-029). Its one output is the mw::com event the SOME/IP
-     * gateway forwards; it has no port into the agent or the adapter
-     * (REQ-DRIVING-018, -019).
+     * Carries the operational-state publisher of phase 7: a separate C++
+     * S-CORE application off the loop. It subscribes to the agent's plan,
+     * mode, and ego-motion sample events and to the actuation adapter's
+     * actuation-state event. It publishes the operational state, with each
+     * publication carrying its producer and time. It publishes the plan
+     * (REQ-DRIVING-015), the motion sample (REQ-DRIVING-016), and health at
+     * least every 200 ms even when no plan arrives (REQ-DRIVING-017). When the
+     * mode changes or the actuation state reports the adapter's own stop, it
+     * publishes the stop with its cause (REQ-DRIVING-029). Its one output is
+     * the mw::com event that the SOME/IP gateway forwards. It has no port into
+     * the agent or the adapter (REQ-DRIVING-018, -019).
      */
     port planIn : DrivingPlanIn;
     port modeIn : DrivingModeIn;
@@ -613,24 +610,23 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     port operationalStateOut : OperationalStateOut;
   }
 
-  part def ClosedLoopDrivingSoftwareRealization :> ClosedLoopDrivingSystem {
+  #PhysicalSoftwareRealization part def ClosedLoopDrivingSoftwareRealization :> ClosedLoopDrivingSystem {
     doc /*
      * The driving system as phase 8 realizes it: the same system as the
-     * context's drivingSystem, now the three programs on the S-CORE host and
-     * the S-CORE services they use, owned here with them (one instance on
-     * the host, typed by the platform stack's middleware layer). The
-     * boundary of phase 6 is kept as ports of the realization: the
-     * camera images, the ego motion and the route in, the vehicle command
-     * out, the operational state out; the simulation clock is a System 2
-     * input the bench adds. Between processes every hop is mw::com (S-CORE
-     * Communication v0.6.0): the command to the actuation adapter, the
-     * REQ-DRIVING-014 hop; the plan, the mode and the ego-motion sample to
-     * the publisher, and the actuation state from the adapter to the
-     * publisher; the operational state to gatewayd. From gatewayd on the
-     * path is INC-MW-011's: the gateway's IPC to someipd, SOME/IP out of the
-     * host. The application-middleware adapter of the platform stack is the
-     * mw::com binding code of the three programs; phase 9 derives it per
-     * member.
+     * context's drivingSystem. It consists of the three programs on the S-CORE
+     * host and the S-CORE services they use. Those services are owned here as
+     * one host instance, typed by the platform stack's middleware layer. Ports
+     * of the realization keep the phase 6 boundary: camera images, ego motion,
+     * and route in; vehicle command and operational state out. The bench adds
+     * the simulation clock as a System 2 input. Between processes, every hop
+     * uses mw::com (S-CORE Communication v0.6.0). Those hops carry the command
+     * to the actuation adapter (REQ-DRIVING-014) and the operational state to
+     * gatewayd. They also carry the plan, mode, and ego-motion sample from the
+     * agent, and the actuation state from the adapter, to the publisher. From
+     * gatewayd on, the path follows INC-MW-011: gateway IPC to someipd, then
+     * SOME/IP out of the host. The platform stack's application-middleware
+     * adapter is the mw::com binding code of the three programs; phase 9
+     * derives it per member.
      */
     port cameraImagesIn : CameraStreamIn;
     port egoMotionIn : EgoMotionStreamIn;
@@ -644,42 +640,41 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     part statePublisherApplication : OperationalStatePublisherApplication;
     part scoreServices : EclipseSCORE {
       doc /*
-       * The S-CORE services of the host the realization uses, one instance
-       * on the host. Lifecycle's Launch Manager starts and supervises the
-       * three programs; the SOME/IP gateway of INC-MW-011 (gatewayd and
-       * someipd at d9eac670) carries the operational state out of the host.
+       * The host's S-CORE services used by the realization, as one instance on
+       * the host. Lifecycle's Launch Manager starts and supervises the three
+       * programs. The SOME/IP gateway of INC-MW-011 (gatewayd and someipd at
+       * d9eac670) carries the operational state out of the host.
        */
-      part launchManager {
+      part launchManager : ExecutionRuntime {
         doc /*
-         * The Launch Manager of S-CORE Lifecycle v0.10.0: starts the agent,
-         * the actuation adapter and the publisher and supervises them. It
-         * runs as root, because it changes the user of each program it
-         * starts (setuid, setgroups); the mw::com state a program leaves under
-         * /tmp/mw_com_lola belongs to that user, so a change of user between
-         * runs clears it first. Its own LmControlService needs two entries in
-         * the mw::com manifest. It carries no logical element; its recovery
-         * actions are a phase 10 configuration.
+         * The Launch Manager of S-CORE Lifecycle v0.10.0 starts and supervises
+         * the agent, the actuation adapter, and the publisher. It runs as root
+         * because it changes each started program's user (setuid, setgroups).
+         * The mw::com state a program leaves under /tmp/mw_com_lola belongs to
+         * that user. If the user changes between runs, that state is cleared
+         * first. Its own LmControlService needs two entries in the mw::com
+         * manifest. It carries no logical element; its recovery actions are a
+         * phase 10 configuration.
          */
       }
-      part gatewayd : PhysicalAllocationElement {
+      part gatewayd {
         doc /*
-         * The gatewayd process of the S-CORE SOME/IP gateway: subscribes to
-         * the operational-state event on mw::com and hands it to someipd
-         * over the gateway's IPC. Carries the publisher's reach to the
-         * observer together with someipd; a process of the pinned gateway,
-         * not DE4SDV code, and incubation code outside both baselines
-         * (GAP-MW-036).
+         * The gatewayd process of the S-CORE SOME/IP gateway subscribes to the
+         * operational-state event on mw::com and hands it to someipd over
+         * gateway IPC. Together with someipd, it carries the publisher's reach
+         * to the observer. It belongs to the pinned gateway, not DE4SDV code,
+         * and is incubation code outside both baselines (GAP-MW-036).
          */
         port operationalStateIn : OperationalStateIn;
         port operationalStateOut : OperationalStateOut;
       }
-      part someipd : PhysicalAllocationElement {
+      part someipd {
         doc /*
-         * The someipd process of the S-CORE SOME/IP gateway: offers the
-         * operational-state service on SOME/IP and sends each event over the
-         * VXLAN segment into the guests' bridge to the SOME/IP interop of SDV
-         * Core. The last element of the driving system on the observation
-         * path; a process of the pinned gateway, not DE4SDV code.
+         * The someipd process of the S-CORE SOME/IP gateway offers the
+         * operational-state service on SOME/IP. It sends each event over the
+         * VXLAN segment into the guests' bridge to SDV Core's SOME/IP interop.
+         * It is the last element of the driving system on the observation path.
+         * It belongs to the pinned gateway, not DE4SDV code.
          */
         port operationalStateIn : OperationalStateIn;
         port operationalStateOut : OperationalStateOut;
@@ -705,22 +700,21 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def CARLASimulationServer {
     doc /*
-     * The simulator server, System 2: renders the cameras of the ego vehicle
-     * and simulates its dynamics and the road environment, so it stands for
-     * the vehicle and the road environment of the phase 2 context on the
-     * bench. It follows the wall clock and never waits for a plan (decision
-     * 3, amended on 2026-11-08): it runs in synchronous mode with a fixed
-     * 100 ms step, and a world-side pacer of the bench's scenario tooling
-     * ticks it on the wall clock, so no element of the loop ticks the world.
-     * It runs on the simulator host, on its own GPU. Two clients connect to
-     * it over the bench network: the agent's input activity for the sensor
-     * streams and the actuation adapter for the vehicle control and the
-     * world snapshot. Its release is pinned with the scenario in phase 10.
-     * The sensors of the loop are its: the simulated sensor rig below
-     * renders the six camera streams and samples the ego motion the server
-     * puts on its ports (the owner's sensing decision of 2026-11-06,
-     * ASM-DRIVING-004). The chase view it renders for the recording is no
-     * sensor of the loop.
+     * The simulator server (System 2) renders the ego vehicle's cameras and
+     * simulates its dynamics and road environment. On the bench, it stands for
+     * the phase 2 context's vehicle and road environment. It follows the wall
+     * clock and never waits for a plan (decision 3, amended on 2026-11-08). It
+     * runs in synchronous mode with a fixed 100 ms step. A world-side pacer in
+     * the bench's scenario tooling ticks it on the wall clock, so no element
+     * of the loop ticks the world. It runs on the simulator host on its own
+     * GPU. Two clients connect to it over the bench network. The agent's input
+     * activity reads sensor streams. The actuation adapter sends vehicle
+     * control and reads the world snapshot. Phase 10 pins its release with the
+     * scenario. The loop's sensors belong to the simulator server (owner's
+     * sensing decision of 2026-11-06, ASM-DRIVING-004). Its simulated sensor
+     * rig renders the six camera streams and samples the ego motion placed on
+     * its ports. The chase view rendered for recording is not a sensor of the
+     * loop.
      */
     port cameraStreamOut : CameraStreamOut;
     port egoMotionOut : EgoMotionStreamOut;
@@ -732,30 +726,28 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def SimulatedSensorRig {
     doc /*
-     * The bench's sensors, System 2: six cameras attached to the simulated
-     * ego vehicle and one ego-motion source, standing for the vehicle's
-     * cameras and motion sensors of the phase 2 context. The rig's geometry
-     * is the rig profile of the pinned checkpoint's dataset at the source
-     * pin cb50764b (Model/plugins/alpasim_driver/alpasim_autoe2e/
-     * configs/calibration/, one JSON per dataset rig): six cameras in the
-     * canonical slots of Model/data_parsing/camera_slots.py, each with its
-     * native image size, its intrinsic matrix and its camera-to-reference
-     * pose, and the dataset's curvature rule for the ego-motion history. The
-     * released checkpoints of the pinned source are trained on the nuPlan
-     * and the KITScenes rigs (Model/plugins/alpasim_driver/README.md); which
-     * profile applies follows the checkpoint pinned in phase 10, so no
-     * profile number is stated here. The simulated cameras take the
-     * profile's image size, field of view and pose; their principal point
-     * sits at the image centre, where the profile's is offset, so the
-     * projection operators of REQ-DRIVING-005 are built from the simulated
-     * cameras' calibration and the offset is recorded with the pin. The
-     * product line's sensing boundary (DE4SDV_VehicleSensingBoundary) types
-     * its camera as a detection camera, one that produces object
-     * observations, so it does not type these image cameras; whether an
-     * image camera joins the sensing boundary is a product-line decision,
-     * not this increment's. The rig stands for the sensing assembly by
-     * dependency only. No connection, binding or port inside: the server's
-     * ports carry the streams.
+     * The bench's sensors (System 2): six cameras attached to the simulated
+     * ego vehicle and one ego-motion source. They stand for the phase 2
+     * context's vehicle cameras and motion sensors. The rig's geometry follows
+     * the pinned checkpoint's dataset rig profile at source pin cb50764b
+     * (Model/plugins/alpasim_driver/alpasim_autoe2e/configs/calibration/, one
+     * JSON per dataset rig). That profile sets six cameras in the canonical
+     * slots of Model/data_parsing/camera_slots.py. Each slot specifies native
+     * image size, intrinsic matrix, and camera-to-reference pose, plus the
+     * dataset's curvature rule for ego-motion history. Released checkpoints at
+     * the pinned source are trained on the nuPlan and KITScenes rigs
+     * (Model/plugins/alpasim_driver/README.md). The checkpoint pinned in phase
+     * 10 selects the active profile, so no profile number appears here.
+     * Simulated cameras use the profile's image size, field of view, and pose,
+     * with their principal point at the image centre. Because the profile's
+     * principal point is offset, REQ-DRIVING-005 projection operators use the
+     * simulated cameras' calibration, and the offset is recorded with the pin.
+     * DE4SDV_VehicleSensingBoundary types its camera as a detection camera
+     * that produces object observations, so it does not type these image
+     * cameras. Whether an image camera joins the sensing boundary is a
+     * product-line decision, not this increment's. The rig stands for the
+     * sensing assembly by dependency only. It has no internal connection,
+     * binding, or port because the server's ports carry the streams.
      */
     part frontCamera : SimulatedCamera { attribute :>> position = CameraPosition::front; }
     part frontLeftCamera : SimulatedCamera { attribute :>> position = CameraPosition::frontLeft; }
@@ -768,27 +760,26 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def SimulatedCamera {
     doc /*
-     * One rendered camera of the rig, at one of the six positions of
-     * REQ-DRIVING-003: it renders an image of the scene at the profile's
-     * image size and field of view from the profile's pose on the ego
-     * vehicle, stamped with the simulation time of the render
-     * (REQ-DRIVING-030). Rendered, not captured: no exposure, no motion
-     * blur, no lens distortion beyond what the simulator models
-     * (ASM-DRIVING-004).
+     * One rendered camera of the rig at one of the six REQ-DRIVING-003
+     * positions. It renders a scene image at the profile's image size, field
+     * of view, and ego-vehicle pose. Each image carries the render's
+     * simulation time (REQ-DRIVING-030). It is rendered, not captured: no
+     * exposure, no motion blur, and no lens distortion beyond what the
+     * simulator models (ASM-DRIVING-004).
      */
     attribute position : CameraPosition;
   }
 
   part def SimulatedEgoMotionSource {
     doc /*
-     * The rig's motion sensing: it reads the simulated ego vehicle's
-     * vehicle state, its pose, velocity, acceleration and angular velocity,
-     * from the simulator's physics each step and stamps the sample with the
-     * simulation time (REQ-DRIVING-030). That is ground truth: a vehicle's
-     * inertial measurement unit and wheel odometry add noise, bias and
-     * latency the bench does not have (ASM-DRIVING-004). The curvature the
-     * checkpoint takes is derived inside the driving system
-     * (MAP-DRIVING-EGO-MOTION), not here.
+     * Motion sensing: it reads the simulated ego vehicle's vehicle state, its
+     * pose, velocity, acceleration and angular velocity, from the simulator's
+     * physics each step. It stamps the sample with the simulation time
+     * (REQ-DRIVING-030). That is ground truth: a vehicle's inertial
+     * measurement unit and wheel odometry add noise, bias and latency the
+     * bench does not have (ASM-DRIVING-004). The curvature the checkpoint
+     * takes is derived inside the driving system (MAP-DRIVING-EGO-MOTION), not
+     * here.
      */
   }
 
@@ -796,13 +787,13 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def ScenarioRouteProvider :> NavigationSystem {
     doc /*
-     * The navigation of the phase 2 context as the bench realizes it: the
-     * pinned route of the scenario, System 2, read from the scenario
-     * configuration on the S-CORE host and handed to the input activity at the
-     * start of the run; the destination is the scenario's. It runs on the
-     * S-CORE host, not on the AAOS SDV guest, so AAOS SDV is no input to the
-     * loop and the context-role decision of 2026-11-02 stays closed. The
-     * driving system plans along the route and does not choose it.
+     * Bench realization of the phase 2 navigation context (System 2): the
+     * scenario's pinned route and destination. It reads the route from the
+     * scenario configuration on the S-CORE host and hands it to the input
+     * activity at run start. It runs on the S-CORE host, not on the AAOS SDV
+     * guest. Therefore, AAOS SDV provides no input to the loop, and the
+     * context-role decision of 2026-11-02 stays closed. The driving system
+     * plans along the route and does not choose it.
      */
     port routeOut : RouteOut;
   }
@@ -810,13 +801,13 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   part def AAOSSDVCoreGuest {
     doc /*
      * The SDV Core VM of the AAOS SDV guest, context of the loop: Android
-     * under the guest host's KVM, with the SDV Core middleware. The SOME/IP
-     * interop of SDV Core receives the operational-state events from
-     * someipd and the Data Tunnel publishes them as the typed topic the IVI
-     * VM subscribes to (decision 4). The guest owns its platform layers; the
-     * SDV Core boundary model of packages/architecture is referenced and
-     * bound to the middleware layer (the platform stack owns the guest,
-     * owner decision of 2026-10-25); nothing of it is built by DE4SDV.
+     * under the guest host's KVM, with the SDV Core middleware. SDV Core's
+     * SOME/IP interop receives operational-state events from someipd. The Data
+     * Tunnel publishes them as the typed topic that the IVI VM subscribes to
+     * (decision 4). The guest owns its platform layers (owner decision of
+     * 2026-10-25: the platform stack owns the guest). The SDV Core boundary
+     * model of packages/architecture is referenced and bound to the middleware
+     * layer. DE4SDV builds none of it.
      */
     port someIpIn : OperationalStateIn;
     port topicOut : DataTunnelPort;
@@ -832,11 +823,11 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   part def AAOSIVIGuest {
     doc /*
      * The IVI VM of the AAOS SDV guest, context of the loop: Android under the
-     * guest host's KVM, with the SDV Gateway and the observer application of
-     * phase 2 that presents the plan, the vehicle state and the health to the
-     * driver. The observer subscribes to the typed topic through the SDV
-     * Gateway and sends nothing to the driving system. The observer application
-     * is a build item of the bench, named here, not claimed.
+     * guest host's KVM, with the SDV Gateway and observer application. That
+     * phase 2 observer application presents the plan, vehicle state, and
+     * health to the driver. It subscribes to the typed topic through the SDV
+     * Gateway and sends nothing to the driving system. The observer
+     * application is a bench build item, named here, not claimed.
      */
     port topicIn : DataTunnelPort;
     part os : AndroidHLOS;
@@ -845,14 +836,14 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       doc /*
        * The observer application of the bench, a build item named here, not
        * claimed. It presents the operational state and nothing else (owner
-       * decision 2026-11-06): the plan with its producer, its production
-       * time and the run record it names; the vehicle state sample with its
-       * sample time; the health; the mode with the cause of a stop; and the
-       * run identity. No camera images, no commands, no route; nothing
-       * back. Its screen shows two clocks side by side, the simulation time
-       * of the newest input and the wall-clock time of the publication, so
-       * that no reading mixes the time domains; the screen's recording is
-       * phase 10 evidence.
+       * decision 2026-11-06). It shows the plan with its producer, production
+       * time, and the run record it names. It also shows the vehicle state
+       * sample with its sample time, health, mode with the cause of a stop,
+       * and the run identity. No camera images, no commands, no route; nothing
+       * back. Its screen shows two clocks side by side: the simulation time of
+       * the newest input and the wall-clock time of the publication. That
+       * layout prevents mixing time domains. The screen's recording is phase
+       * 10 evidence.
        */
       port operationalStateIn : OperationalStateIn;
     }
@@ -863,19 +854,18 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   part def ClosedLoopDrivingLinuxHost {
     doc /*
      * The S-CORE host of the bench (owner decision of 2026-11-09: three
-     * hosts): x86_64 Linux with the planner's GPU, an NVIDIA RTX PRO 6000
-     * class card that runs nothing else. It owns its platform layer, the
-     * software realization of the driving system with its S-CORE services,
-     * and the route provider. It nests no VM: the cloud's GPU hosts offer no
+     * hosts). It runs x86_64 Linux with the planner's GPU, an NVIDIA RTX PRO
+     * 6000 class card that runs nothing else. It owns its platform layer, the
+     * software realization of the driving system with its S-CORE services, and
+     * the route provider. It nests no VM: the cloud's GPU hosts offer no
      * nested virtualization, so the AAOS SDV guests run on the guest host.
-     * The camera stream, the ego motion and the simulation clock arrive from
-     * the simulator host over the bench network, and the vehicle control
-     * leaves for it; the operational state leaves on SOME/IP over the VXLAN
-     * segment. Each exchange is handed to the host's own port by a named
-     * delegation connection, which SysIDE draws as an edge between exposed
-     * ports; flows between these ports were not drawn in six licensed runs
-     * (42247403125 to 42253633791). Each port definition carries the one
-     * item its exchange moves.
+     * Over the bench network, camera stream, ego motion, and simulation clock
+     * arrive from the simulator host, and vehicle control leaves for it. The
+     * operational state leaves on SOME/IP over the VXLAN segment. A named
+     * delegation connection hands each exchange to the host's own port, which
+     * SysIDE draws as an edge between exposed ports. Flows between these ports
+     * were not drawn in six licensed runs (42247403125 to 42253633791). Each
+     * port definition carries the one item its exchange moves.
      */
     port cameraImagesIn : CameraStreamIn;
     port egoMotionIn : EgoMotionStreamIn;
@@ -896,17 +886,17 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
   part def ClosedLoopDrivingSimulatorHost {
     doc /*
      * The simulator host of the bench (owner decision of 2026-11-09): x86_64
-     * Linux with its own GPU for the simulator's rendering, so the simulator
-     * never renders on the planner's card (a bench rule of 2026-11-09). It owns
-     * its platform layer and the simulator server. The camera stream, the ego
-     * motion and the simulation clock leave it, and the vehicle control enters
-     * it, over the bench network to and from the S-CORE host: a private routed
-     * link that carries the simulator's ports and nothing else. The chase view
-     * of the recording is rendered here and encoded by the host's NVENC
-     * hardware encoder, after one warm-up lap of the route in the same
-     * simulator session: in the probe, the first lap of a session delayed the
-     * camera streams once, by about 300 ms, at the same place of the route, and
-     * the next lap did not.
+     * Linux with its own GPU for simulator rendering. Because of a 2026-11-09
+     * bench rule, the simulator never renders on the planner's card. It owns
+     * its platform layer and the simulator server. Over the bench network to
+     * and from the S-CORE host, camera stream, ego motion, and simulation
+     * clock leave, and vehicle control enters. That bench network is a private
+     * routed link carrying the simulator's ports and nothing else. This host
+     * renders the recording's chase view and encodes it with its NVENC
+     * hardware encoder. Encoding follows one warm-up lap of the route in the
+     * same simulator session. In the probe, a session's first lap delayed
+     * camera streams once by about 300 ms at the same route point. The next
+     * lap did not.
      */
     port cameraStreamOut : CameraStreamOut;
     port egoMotionOut : EgoMotionStreamOut;
@@ -922,14 +912,14 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   part def AAOSGuestHost {
     doc /*
-     * The guest host of the bench (owner decision of 2026-11-09): x86_64
-     * Linux with KVM for the two AAOS SDV guests and no GPU of the loop. It
-     * owns its platform layer and the hypervisor; the guests run under it. A
-     * VXLAN segment joins the S-CORE host to the guests' bridge, and the
-     * S-CORE host takes 192.168.98.1 on it, the address the SDV Core guest's
-     * SOME/IP configuration of INC-MW-011 expects for its peer, so the guest
-     * images stay unchanged. It carries no element of the driving system
-     * and no port of the loop.
+     * The guest host of the bench (owner decision of 2026-11-09). It runs
+     * x86_64 Linux with KVM for the two AAOS SDV guests and has no loop GPU.
+     * It owns its platform layer and the hypervisor; the guests run under it.
+     * A VXLAN segment joins the S-CORE host to the guests' bridge, where the
+     * S-CORE host takes 192.168.98.1. The SDV Core guest's INC-MW-011 SOME/IP
+     * configuration expects that peer address, so the guest images stay
+     * unchanged. It carries no element of the driving system and no port of
+     * the loop.
      */
     part os : LinuxPlatform;
     part hypervisor : KVMHypervisor;
@@ -941,12 +931,11 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
      * guests (owner decision of 2026-11-09). The simulator's exchanges cross
      * the bench network between the simulator host and the S-CORE host. The
      * operational state crosses the VXLAN segment once on SOME/IP, from
-     * someipd to the SDV Core VM, and the VMs once on the Data Tunnel, from
-     * the SDV Core VM to the IVI VM. Nothing crosses back: the guests are
-     * observers, under the guest host's KVM. The S-CORE host's inside is
-     * drawn by the S-CORE path view; what crosses the realization's
-     * boundary, on the bench side and on the observer side, by the context
-     * exchange view.
+     * someipd to the SDV Core VM. It then crosses the VMs once on the Data
+     * Tunnel, from the SDV Core VM to the IVI VM. Nothing crosses back: the
+     * guests are observers under the guest host's KVM. The S-CORE path view
+     * draws the inside of the S-CORE host. The context exchange view draws
+     * what crosses the realization's boundary on the bench and observer sides.
      */
     part linuxHost : ClosedLoopDrivingLinuxHost;
     part simulatorHost : ClosedLoopDrivingSimulatorHost;
@@ -970,7 +959,7 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
       doc /* The vehicle control from the actuation adapter to the simulator host, over the bench network, and nothing else. */
     }
     connection operationalStateOverSOMEIPAcrossVXLANSegment connect linuxHost.operationalStateOut to sdvCoreGuest.someIpIn {
-      doc /* The operational state on SOME/IP from someipd to the SDV Core VM's interop, over the VXLAN segment that joins the S-CORE host to the guests' bridge (guest images unchanged). */
+      doc /* Operational state on SOME/IP from someipd to the SDV Core VM's interop. It crosses the VXLAN segment joining S-CORE host and guests' bridge (guest images unchanged). */
     }
     connection operationalStateTopicOverDataTunnelAcrossVMs connect sdvCoreGuest.topicOut to hmiGuest.topicIn {
       doc /* The operational state as the Data Tunnel topic from the SDV Core VM to the IVI VM (its VSIDL message is GAP-DRIVING-006). */
@@ -1043,10 +1032,10 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
        * activity to the typed sample the vehicle commander and the state
        * publisher take. The owning allocation targets the typed port; its
        * item EgoMotionSamplePayload types speed, longitudinal and lateral
-       * acceleration and yaw rate with COVESA VSS (decision 5). The
-       * checkpoint takes the history's yaw rate and curvature as zero
-       * (GAP-DRIVING-010) and its speed and acceleration worked out from the
-       * vehicle's poses, not from the sample (REQ-DRIVING-008).
+       * acceleration and yaw rate with COVESA VSS (decision 5). In the
+       * history, the checkpoint takes yaw rate and curvature as zero
+       * (GAP-DRIVING-010). It takes its speed and acceleration worked out from
+       * the vehicle's poses, not from the sample (REQ-DRIVING-008).
        */
       attribute :>> semanticSource = "the motion state of the ego vehicle as the simulator reports it (its transform, velocity and acceleration vectors, angular velocity) and, out, the sample typed by COVESA VSS at the port: Vehicle_Speed [km/h], Vehicle_Acceleration_Longitudinal and _Lateral [m/s^2], Vehicle_AngularVelocity_Yaw [deg/s]";
       attribute :>> softwareContractArtifact = "in: the simulator client library's actor state of the ego vehicle, candidate; out: the agent's FEO topic for the vehicle commander and the mw::com event for the state publisher (the ego-motion sample event in section 2 of implementation/closed-loop-driving-bench/interfaces/ICD.md; payload EgoMotionSamplePayload in implementation/closed-loop-driving-bench/interfaces/include/de4sdv/driving/payloads.h), candidate";
@@ -1114,9 +1103,9 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     to closedLoopDrivingPhysicalSystem.linuxHost.drivingSoftware.drivingAgent.superviseLoop.modeEventOut {
     item <'MAP-DRIVING-MODE'> modeMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The mode of the loop from the loop supervision to the vehicle
-       * commander (an FEO topic, with the newest valid plan beside it) and
-       * to the state publisher (an mw::com event). A mode is no vehicle
+       * The loop mode leaving loop supervision. It goes to the vehicle
+       * commander on an FEO topic, beside the newest valid plan. It also goes
+       * to the state publisher as an mw::com event. A mode is no vehicle
        * signal.
        */
       attribute :>> semanticSource = "the mode the loop supervision decides each step: starting, driving, or stopped with its cause (degraded camera images, motion or route, a stale or invalid plan, a refused checkpoint); a system state, no vehicle signal";
@@ -1187,10 +1176,10 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     to closedLoopDrivingPhysicalSystem.linuxHost.drivingSoftware.actuationAdapter.actuationStateOut {
     item <'MAP-DRIVING-ACTUATION-STATE'> actuationStateMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The actuation state from the actuation adapter to the state publisher,
-       * an mw::com event off the loop: the amendment of 2026-11-06 that gives
-       * the adapter's own stop (REQ-DRIVING-028) its path to the publication
-       * of REQ-DRIVING-029. A state of the actuation, no vehicle signal.
+       * The actuation state from the actuation adapter to the state publisher
+       * as an mw::com event off the loop. This 2026-11-06 amendment gives the
+       * adapter's own stop (REQ-DRIVING-028) its path to REQ-DRIVING-029
+       * publication. It is an actuation state, not a vehicle signal.
        */
       attribute :>> semanticSource = "the actuation state the adapter reports each step: the command it applied with its actuation time in simulation time, or that its own stop response is in force, since when and why (no valid command for 200 ms of simulation time, REQ-DRIVING-028): a system state, no vehicle signal";
       attribute :>> softwareContractArtifact = "in: the applied vehicle control and the world snapshot's simulation time inside the adapter; out: the mw::com actuation-state event for the state publisher (the actuation state event in section 2 of implementation/closed-loop-driving-bench/interfaces/ICD.md; payload ActuationStatePayload in implementation/closed-loop-driving-bench/interfaces/include/de4sdv/driving/payloads.h), candidate";
@@ -1211,13 +1200,14 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
     to closedLoopDrivingPhysicalSystem.linuxHost.drivingSoftware.scoreServices.someipd.operationalStateOut {
     item <'MAP-DRIVING-OPERATIONAL-STATE'> operationalStateMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The operational state on the observation path, hop by hop: the
-       * publisher's mw::com event, gatewayd to someipd over the gateway's
-       * IPC, SOME/IP over the VXLAN segment into the SOME/IP interop of SDV
-       * Core, the Data Tunnel topic to the SDV Gateway on the IVI VM, the
-       * observer. One mapping covers the processes of the chain; the owning
-       * allocation targets someipd's port, where the item leaves the host.
-       * The topic is typed (decision 4); INC-MW-011 proved opaque frames.
+       * The operational state along the observation path, hop by hop. It moves
+       * from the publisher's mw::com event through gatewayd to someipd over
+       * gateway IPC. It then crosses the VXLAN segment on SOME/IP into SDV
+       * Core's SOME/IP interop. From there, a Data Tunnel topic carries it to
+       * the IVI VM's SDV Gateway and the observer. One mapping covers the
+       * chain's processes; the owning allocation targets someipd's port, where
+       * the item leaves the host. The topic is typed (decision 4); INC-MW-011
+       * proved opaque frames.
        */
       attribute :>> semanticSource = "the operational state of the driving system for observation: the plan, the motion sample and the health, each with producer and time, and the stop with its cause; a system state publication, no vehicle signal, though the motion sample inside it carries the VSS-typed fields of MAP-DRIVING-EGO-MOTION";
       attribute :>> softwareContractArtifact = "in: the mw::com operational-state event from the publisher (the operational state event in section 2 of implementation/closed-loop-driving-bench/interfaces/ICD.md), candidate; gatewayd and someipd of the SOME/IP gateway at d9eac670 with the service, instance and event ids and the message fields of its section 3, candidate; out: the SOME/IP service of the driving operational state and the Data Tunnel topics of SDV Core, typed by the message of implementation/closed-loop-driving-bench/ivi-observer/contract/de4sdv_driving_operational_state.proto through the mapping of implementation/closed-loop-driving-bench/ivi-observer/interop/de4sdv_driving_operational_state.vsidl (GAP-DRIVING-006), candidate";
@@ -1280,295 +1270,286 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   /* ───────────── Assumptions and gaps of the realization ───────────── */
 
-  part <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption {
+  item <'ASM-DRIVING-001'> asmFixedOrderCycleCarriesTheLoop : IncrementAssumption {
     doc /*
      * The fixed-execution-order cycle of FEO v1.0.5 with DE4SDV's event
-     * trigger can host the loop: four activities with startup, step and
-     * shutdown, each a Rust shell over C++ libraries, run in the order of
-     * the loop once per camera frame at 10 Hz of simulation time, the
-     * trigger taking the newest frame and counting the frames it skipped,
-     * with the step of the inference activity inside the 100 ms wall-clock
-     * budget of REQ-DRIVING-013 beside the three others. The readiness
-     * probes measured the parts apart: the patched scheduler ran one chain
-     * per external event, Rust and C++ activities built against the v0.10.0
-     * modules, and planning took a median of 90 to 91 ms per plan on a card
-     * of its own in the closed loop, which leaves the three other
-     * activities less than 10 ms. Phase 10 ran the agent as one program in
-     * the closed loop: the planning period is kept with almost no margin and
-     * was narrowly missed in some runs (GAP-DRIVING-013). No evidence of
-     * record holds this, so it stays an assumption. If it fails, the fallback
-     * is ALT-DRIVING-PLAINAPPS-001.
+     * trigger can host the loop. Four activities with startup, step, and
+     * shutdown run in loop order once per camera frame at 10 Hz simulation
+     * time. Each activity is a Rust shell over C++ libraries. The trigger
+     * takes the newest frame and counts skipped frames. The inference step and
+     * the three other activities fit inside REQ-DRIVING-013's 100 ms
+     * wall-clock budget. Readiness probes measured these parts separately. The
+     * patched scheduler ran one chain per external event, and Rust and C++
+     * activities built against the v0.10.0 modules. Planning took a median of
+     * 90 to 91 ms per plan on its own card in the closed loop. That leaves the
+     * three other activities less than 10 ms. Phase 10 ran the agent as one
+     * closed-loop program. In those runs, the planning period had almost no
+     * margin and was narrowly missed in some runs (GAP-DRIVING-013). No
+     * evidence of record holds this, so it stays an assumption. If it fails,
+     * the fallback is ALT-DRIVING-PLAINAPPS-001.
      */
   }
 
-  part <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption {
+  item <'ASM-DRIVING-002'> asmPlannerStackStandsForTheCheckpoint : IncrementAssumption {
     doc /*
-     * The planning stack's output equals the unmodified reference's output
-     * over the pinned checkpoint on the same recorded inputs within a
-     * tolerance phase 10 fixes against the deployed precision, so that a
-     * plan made by the stack is a plan made by inference of the pinned
-     * checkpoint (REQ-DRIVING-002), and the run identity records the
-     * checkpoint's SHA-256 and the AutoE2E source revision with DE4SDV's
-     * kernel changes (REQ-DRIVING-033). The stack is PyTorch over the
-     * checkpoint with changes that alter rounding only: in the readiness
-     * probe its fp32 output stayed within 9.83e-05 of the reference, and its
-     * bf16 output differed from the fp32 reference by 6.49e-03 on average
-     * and 1.68e-02 at most, against 6.21e-03 and 1.60e-02 for the unmodified
-     * code's own bf16 rounding. No recorded run of phase 10 gave
-     * VC-DRIVING-002, the case that compares each plan with the reference's
-     * inference on the recorded inputs, a pass or a fail, so this stays an
-     * assumption with GAP-DRIVING-003 behind it, not a result.
+     * On the same recorded inputs, the planning stack's output equals the
+     * unmodified reference's output over the pinned checkpoint within a
+     * tolerance. Phase 10 fixes that tolerance against the deployed precision.
+     * Thus, a stack plan counts as inference of the pinned checkpoint
+     * (REQ-DRIVING-002). The run identity records the checkpoint's SHA-256 and
+     * the AutoE2E source revision with DE4SDV's kernel changes
+     * (REQ-DRIVING-033). The stack runs PyTorch over the checkpoint with
+     * changes that alter rounding only. In the readiness probe, its fp32
+     * output stayed within 9.83e-05 of the reference. Its bf16 output differed
+     * from the fp32 reference by 6.49e-03 on average and 1.68e-02 at most.
+     * Unmodified code's own bf16 rounding differed by 6.21e-03 on average and
+     * 1.60e-02 at most. No recorded phase 10 run gave VC-DRIVING-002 a pass or
+     * a fail. That case compares each plan with the reference's inference on
+     * recorded inputs. Therefore, this stays an assumption backed by
+     * GAP-DRIVING-003, not a result.
      */
   }
 
-  part <'ASM-DRIVING-003'> asmSimulatorClientsInsideSCOREApplications : IncrementAssumption {
+  item <'ASM-DRIVING-003'> asmSimulatorClientsInsideSCOREApplications : IncrementAssumption {
     doc /*
-     * Two simulator clients coexist with the S-CORE applications on the
-     * S-CORE host and reach the simulator host over the bench network: the
-     * agent's input activity receives the sensor streams on the client
-     * library's threads and reads the newest measurement in its step; the
-     * actuation adapter applies the vehicle control and reads the world
-     * snapshot through a second connection. The simulator runs in
-     * synchronous mode and only the world-side pacer of the bench ticks it,
-     * so neither client ticks the world and the two connections do not
-     * interfere. The readiness probe linked the client library into an
-     * S-CORE application with one C++ standard library. The clients are the
-     * bench's; in a vehicle the camera driver and the actuation interface
-     * would stand there.
+     * Two simulator clients coexist with the S-CORE applications on the S-CORE
+     * host and reach the simulator host over the bench network. The agent's
+     * input activity receives sensor streams on client-library threads and
+     * reads the newest measurement in its step. Through a second connection,
+     * the actuation adapter applies vehicle control and reads the world
+     * snapshot. The simulator runs in synchronous mode, and only the bench's
+     * world-side pacer ticks it. Neither client ticks the world, so the two
+     * connections do not interfere. The readiness probe linked the client
+     * library into an S-CORE application with one C++ standard library. These
+     * clients belong to the bench; in a vehicle, a camera driver and actuation
+     * interface would stand there.
      */
   }
 
-  part <'ASM-DRIVING-004'> asmSimulatedSensorsStandForTheVehicles : IncrementAssumption {
+  item <'ASM-DRIVING-004'> asmSimulatedSensorsStandForTheVehicles : IncrementAssumption {
     doc /*
-     * The simulated sensor rig stands for the vehicle's sensors: the camera
-     * images are rendered by the simulator at the rig profile's geometry,
-     * not captured by a camera, and the ego-motion samples are the
-     * simulator's vehicle state, ground truth without the noise, the bias
-     * and the latency of an inertial measurement unit and a wheel odometry.
-     * The loop and its evidence are proven on these inputs; what the proof
-     * says about a vehicle's camera and motion sensors is outside this
-     * increment, which claims no on-road behavior. Where the profile's
-     * principal point is offset from the image centre the simulated
-     * cameras use, the offset is recorded with the pinned checkpoint in
-     * phase 10 (the owner's sensing decision of 2026-11-06). On the nuPlan
-     * profile the readiness probe placed the six cameras within 0.01 mm and
-     * 0.0001 degrees of the profile's poses; square pixels cannot reproduce
-     * the profile's unequal focal lengths at 1920×1080, so each camera
-     * renders 1920×963 at the horizontal focal length, and the image
-     * squashed to the checkpoint's 512×512 tile keeps the profile's tile
-     * focal lengths within 0.15 px, its principal point 9.73 px off.
+     * The simulated sensor rig stands for the vehicle's sensors. Camera images
+     * are rendered by the simulator at the rig profile's geometry, not
+     * captured by a camera. Ego-motion samples come from the simulator's
+     * vehicle state. They are ground truth without the noise, bias, and latency of an
+     * inertial measurement unit and wheel odometry. The loop and its evidence
+     * are proven on these inputs. What the proof says about a vehicle's camera
+     * and motion sensors is outside this increment. This increment claims no
+     * on-road behavior. If the profile's principal point differs from the
+     * simulated cameras' image centre, phase 10 records the offset with the
+     * pinned checkpoint. That follows the owner's sensing decision of
+     * 2026-11-06. On the nuPlan profile, the readiness probe placed the six
+     * cameras within 0.01 mm and 0.0001 degrees of the profile's poses. Square
+     * pixels cannot reproduce the profile's unequal focal lengths at
+     * 1920×1080, so each camera renders 1920×963 at the horizontal focal
+     * length. Squashed to the checkpoint's 512×512 tile, the image keeps tile
+     * focal lengths within 0.15 px, with principal point 9.73 px off.
      */
   }
 
-  part <'GAP-DRIVING-001'> gapFEOOutsideReleasedBaseline : IncrementGap {
+  item <'GAP-DRIVING-001'> gapFEOOutsideReleasedBaseline : IncrementGap {
     doc /*
      * Open: FEO is not in the known_good.json of reference_integration
-     * v0.10.0, the baseline the owner pinned (C). It is consumed as v1.0.5
+     * v0.10.0, the baseline the owner pinned (C). DE4SDV consumes FEO v1.0.5
      * (313b3d849c17881d3a11b6bf62aa2afab6565ef0, released 2026-02-19,
-     * Apache-2.0, not vendored) with one DE4SDV patch, the event trigger of
-     * the owner's decision (a) of 2026-11-07, which DE4SDV keeps until
-     * upstream offers the mode. Its module file pins its own tooling
-     * versions; beside the v0.10.0 modules it builds only with eight
-     * single_version_override entries that force the reference
-     * integration's pins (readiness probe of 2026-11-07), and its default
-     * build applies a lint aspect that fetches a toolchain from the
-     * network. FEO's topics are Rust-only at the pin, so the activities are
-     * Rust shells over C++ libraries. FEO's release note states that it is
-     * not released for production and has no safety argumentation. Failure
-     * re-scopes to ALT-DRIVING-PLAINAPPS-001; losing the patch, to
+     * Apache-2.0, not vendored) with one DE4SDV patch. That patch adds the
+     * event trigger from owner decision (a) of 2026-11-07, which DE4SDV keeps
+     * until upstream offers the mode. FEO's module file pins its own tooling
+     * versions. Beside the v0.10.0 modules, it builds only with eight
+     * single_version_override entries forcing reference_integration's pins
+     * (readiness probe of 2026-11-07). Its default build also applies a lint
+     * aspect that fetches a toolchain from the network. Because FEO's topics
+     * are Rust-only at the pin, the activities are Rust shells over C++
+     * libraries. FEO's release note states that it is not released for
+     * production and has no safety argumentation. Failure re-scopes to
+     * ALT-DRIVING-PLAINAPPS-001; losing the patch re-scopes to
      * ALT-DRIVING-FEOGATE-001.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-003'> gapPlannerStackParityUnproven : IncrementGap {
+  item <'GAP-DRIVING-003'> gapPlannerStackParityUnproven : IncrementGap {
     doc /*
      * Open: the planner runs the pinned checkpoint on PyTorch in the agent's
-     * process (the engine decision of 2026-11-08); its ONNX export exhausted 64
-     * GB of host memory in the exporter's graph passes without reporting an
-     * unsupported operator, so no export exists and none is planned for this
-     * increment. What stays open is the parity of the planning stack, the
-     * checkpoint with DE4SDV's rounding-level kernel changes on the pinned
-     * libraries, with the unmodified reference on the bench: the tolerance
-     * against the deployed precision, the recorded inputs it is measured on,
-     * and the pin of the stack's source in the run identity. REQ-DRIVING-035
+     * process (engine decision of 2026-11-08). Its ONNX export exhausted 64 GB
+     * of host memory during graph passes without reporting an unsupported
+     * operator. Therefore, no export exists, and none is planned for this
+     * increment. Bench parity of the planning stack against the unmodified
+     * reference stays open. Here the stack is the checkpoint with DE4SDV's
+     * rounding-level kernel changes on the pinned libraries. Open items are
+     * the tolerance against deployed precision, the recorded inputs for
+     * measurement, and the stack source pin in run identity. REQ-DRIVING-035
      * refuses to plan from a checkpoint the configuration does not name.
      * Checkpoint and data terms stay open (framing gap gapAdoptionAndRights).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-006'> gapTypedOperationalStateTopicUnproven : IncrementGap {
+  item <'GAP-DRIVING-006'> gapTypedOperationalStateTopicUnproven : IncrementGap {
     doc /*
      * Open: decision 4 takes the production path with a typed topic, a VSIDL
-     * message for the driving operational state published by the Data Tunnel
-     * of SDV Core from the SOME/IP interop and consumed by the observer
-     * through the SDV Gateway on the IVI VM. INC-MW-011 proved the chain for
-     * opaque frames on the AEBS member, not for a typed message; the SOME/IP
-     * stack on the AAOS guest is untested there too (GAP-MW-038). The bench
-     * then carried the typed message in two closed-loop runs on three hosts
-     * (2026-11-10): the observer on the IVI VM recorded 4,891 and 4,536
-     * receipts of plan, vehicle state and health, and every field of them
-     * equals what the publisher sent (489,339 and 512,389 fields compared).
-     * What stays open: both runs had the IVI VM's SELinux permissive, both
-     * were made on the bench's branches before the merge, and no evidence
-     * record binds them.
+     * message for the driving operational state. SDV Core's Data Tunnel
+     * publishes it from SOME/IP interop, and the observer consumes it through
+     * the IVI VM's SDV Gateway. INC-MW-011 proved this chain for opaque frames
+     * on the AEBS member, not for a typed message. The SOME/IP stack on the
+     * AAOS guest is also untested there (GAP-MW-038). The bench later carried
+     * the typed message in two closed-loop runs on three hosts (2026-11-10).
+     * The IVI VM observer recorded 4,891 and 4,536 receipts of plan, vehicle
+     * state, and health. Every field matched what the publisher sent (489,339
+     * and 512,389 fields compared). What stays open: both runs ran with the
+     * IVI VM's SELinux permissive on pre-merge bench branches. Moreover, no
+     * evidence record binds them.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part <'GAP-DRIVING-007'> gapThreeHostBenchUnjoined : IncrementGap {
+  item <'GAP-DRIVING-007'> gapThreeHostBenchUnjoined : IncrementGap {
     doc /*
-     * Open: the bench is three hosts (owner decision of 2026-11-09): the
-     * S-CORE host with the planner's GPU, the simulator host with its own GPU
-     * and the guest host with KVM for the two AAOS SDV guests, cloud machines
-     * provisioned under the owner's campaign authorization; the framing's
-     * gapBoundedCloudCampaign governs the spend. The readiness probes ran
-     * them in pairs. The three hosts then ran in one session with two
-     * closed-loop runs (2026-11-10), each host in its own region, with the
-     * VXLAN segment from the S-CORE host to the guest host across two of
-     * them. What stays open: those runs were made on the bench's branches
-     * before the merge, the merged bench has not run, and the hosts are
-     * stopped and exist only while the campaign keeps them. Nothing here
-     * launches compute.
+     * Open: the bench uses three hosts (owner decision of 2026-11-09). The
+     * S-CORE host holds the planner's GPU, and the simulator host has its own
+     * GPU. The guest host runs KVM for the two AAOS SDV guests. Cloud machines
+     * are provisioned under the owner's campaign authorization, and
+     * gapBoundedCloudCampaign governs the spend. Readiness probes ran them in
+     * pairs. The three hosts then ran in one session with two closed-loop runs
+     * (2026-11-10), each host in its own region. In that session, the VXLAN
+     * segment linked the S-CORE host to the guest host across two of those
+     * regions. What stays open: those runs used pre-merge bench branches, and
+     * the merged bench has not run. Furthermore, the hosts are stopped and
+     * exist only while the campaign keeps them. Nothing here launches compute.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
-  part <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap {
+  item <'GAP-DRIVING-010'> gapClosedLoopHistoryFeedback : IncrementGap {
     doc /*
      * Open, and accepted as a known limit: the bounded deviation of
      * asmSourceAuthenticity (owner decision of 2026-11-09). Fed its own yaw
      * rate and curvature history in the closed loop, the pinned checkpoint
      * turns its plans away from the lane within seconds. Upstream's
      * closed-loop results at the pinned commit
-     * (experiment/closed-loop/RESULTS.md) trace this to the ego-motion
-     * feedback, and the readiness probe in CARLA showed it too: the vehicle
-     * left the road or the route 13 to 33 s after the hand-over in four
-     * runs. So the input activity gives the checkpoint the ego-motion history
-     * with yaw rate and curvature as zero (REQ-DRIVING-008). In the readiness
-     * probe the plans then no longer turned off the lane within seconds: the
-     * vehicle stayed in its lane for the 12 s to the first junction, though
-     * it drifted steadily to one side without steering back, and drove
-     * straight on at that junction where the route turned. The plans are
-     * therefore not what the checkpoint makes on the full history it was
-     * trained with. That the route does not steer the vehicle at junctions is
-     * a separate limit, independent of the history (GAP-DRIVING-011). Revisit
-     * when upstream publishes a checkpoint or a driver without this feedback.
+     * (experiment/closed-loop/RESULTS.md) trace this to ego-motion feedback.
+     * The CARLA readiness probe showed it too: the vehicle left the road or
+     * route 13 to 33 s after hand-over in four runs. Therefore, the input
+     * activity gives the checkpoint ego-motion history with yaw rate and
+     * curvature as zero (REQ-DRIVING-008). In the readiness probe, plans then
+     * no longer turned off the lane within seconds. The vehicle stayed in its
+     * lane for the 12 s to the first junction, though it drifted steadily to
+     * one side without steering back. At that junction, it drove straight on
+     * where the route turned. The plans are therefore not what the checkpoint
+     * makes on the full history it was trained with. That the route does not
+     * steer the vehicle at junctions is a separate limit, independent of the
+     * history (GAP-DRIVING-011). Revisit when upstream publishes a checkpoint
+     * or a driver without this feedback.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap {
+  item <'GAP-DRIVING-011'> gapRouteChoosesNoBranch : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10): the
-     * pinned checkpoint takes no turn from the route. Given the same camera
-     * images, map and motion history, swapping a route that turns hard left
-     * for the same route mirrored to a hard right changes the planned heading
-     * at 6.4 s by at most 0.02 degrees, where a turn at a junction needs
-     * about 60. This holds with the motion history as REQ-DRIVING-008 gives
-     * it (yaw rate and curvature zero) and with the recorded history, with a
-     * route corridor drawn road-wide as in the checkpoint's training data,
-     * with a destination marker 40 m along the route, and with the cameras
-     * blanked and no map, where the route is the only navigation input (0.01
-     * degrees). Upstream's other released checkpoint (kitscenes-epoch-5)
-     * moves its planned heading by at most 1.5 degrees for the corridor and
-     * by 4 degrees for a route that ends 40 m ahead in a destination marker.
-     * Upstream's route-reconstruction head reads the navigation encoder's
-     * route contribution, not the fused camera and navigation features the
-     * planner sees (Model/model_components/reactive_e2e.py), so its training
-     * teaches encoding the route, not driving along it; upstream's own
-     * evaluation (Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md)
-     * states that its route-reconstruction score is not evidence that the
-     * policy drove along the route, and lists route-determined branch choice
-     * as a hypothesis still to be tested. So the route enters the plans but
-     * does not choose the branch at a junction. The scenario's route
-     * therefore needs no branch choice: every junction on it is passed
-     * straight on (CARLA's route planner gives only lane-follow and straight
-     * road options), and the evidence claims no route following at junctions.
-     * Revisit when upstream publishes a checkpoint whose plans take the turn
-     * from the route.
+     * pinned checkpoint takes no turn from the route. Compare a hard-left
+     * route and its hard-right mirror under the same camera images, map, and
+     * motion history. That swap changes planned heading at 6.4 s by at most
+     * 0.02 degrees, where a junction turn needs about 60. This holds with
+     * REQ-DRIVING-008 motion history (yaw rate and curvature zero) and with
+     * the recorded history. It also holds with a road-wide route corridor as
+     * in training data, and with a destination marker 40 m along the route.
+     * With cameras blanked and no map, the route is the only navigation input,
+     * giving 0.01 degrees. Upstream's other released checkpoint
+     * (kitscenes-epoch-5) moves its planned heading by at most 1.5 degrees for
+     * the corridor. For a route that ends 40 m ahead in a destination marker,
+     * it moves planned heading by 4 degrees. Upstream's route-reconstruction
+     * head reads the navigation encoder's route contribution, not the fused
+     * camera and navigation features the planner sees
+     * (Model/model_components/reactive_e2e.py). Its training therefore teaches
+     * encoding the route, not driving along it. Upstream's evaluation
+     * (Academic_Paper/AutoE2E_Route_Conditioned/paper_en.md) states that its
+     * route-reconstruction score is not evidence that the policy drove along
+     * the route. It lists route-determined branch choice as a hypothesis still
+     * to be tested. So the route enters the plans but does not choose the
+     * branch at a junction. The scenario's route therefore needs no branch
+     * choice. Every junction on it is passed straight on (CARLA's route
+     * planner gives only lane-follow and straight road options). The evidence
+     * claims no route following at junctions. Revisit when upstream publishes
+     * a checkpoint whose plans take the turn from the route.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap {
+  item <'GAP-DRIVING-012'> gapPlansKeepNoLane : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10):
-     * the pinned checkpoint does not keep the vehicle in its lane. Two
-     * errors of the bench made the first runs of the closed-loop scenario
-     * on a straight route (2026-11-10) drift to the left faster than the
-     * plans asked, and both were corrected that day. Its actuation adapter
-     * applied every steering command at twice its angle: it scaled the
-     * steer by the 35 degree command limit instead of by the vehicle's
-     * maximum steering angle of 70 degrees, as MAP-DRIVING-VEHICLE-CONTROL
-     * states. Its command law took the pose of a later plan sample, heading
-     * included, for the vehicle's, and so asked for 0.6 degrees more
-     * steering to the left than the plan did, at the median of two runs. In
-     * the three runs made after both corrections, with the motion history
-     * as REQ-DRIVING-008 gives it, the vehicle stayed within 0.16 m of the
-     * route for the first 10 s after the first plan. From 15 s to 30 s its
-     * heading turned 2.3 to 2.4 degrees to the right in each run. In two
-     * runs the vehicle crossed the lane marking on its right 31.5 s and
-     * 35.1 s after the first plan. In the third it was 1.4 m to the left of
-     * the route after 30 s: between 10 s and 14 s its heading had turned
-     * 1.6 degrees to the left on a mean steering command of 0.01 degrees,
-     * and what turned the simulated vehicle is not determined. The plans
-     * steered back on neither side: of 269 plans made with the vehicle more
-     * than 0.3 m to the right of the route, none pointed back toward it; of
-     * 165 made with it more than 0.3 m to the left, 25 did, by at most 0.5
-     * degrees. The plans begin with a turn to the right, 0.6 degrees of
-     * heading after 0.1 s, also when the vehicle is held on the route and
-     * aligned with it, and the checkpoint's output for upstream's own
-     * recorded sample begins the same way. The readiness probe, with the
-     * yaw history also given as zero, showed the same: the vehicle drifted
-     * steadily to one side without steering back (GAP-DRIVING-010). Other
-     * bench-side causes were checked: the inputs the bench hands to the
-     * checkpoint were read against upstream's code and, in one run, written
-     * out and viewed. Camera order, image orientation and colour order, the
-     * motion history and the map and route rasters have the form upstream's
-     * code takes; the motion history carries only speed and acceleration
-     * (REQ-DRIVING-008), and the camera's principal point is 0.08 degrees
-     * off centre. With its own yaw history the checkpoint turns its plans
-     * off the lane within seconds (GAP-DRIVING-010); without it, as here,
-     * the plans do not correct a drift. So neither setting keeps the
-     * vehicle in its lane. The evidence therefore claims no lane keeping
-     * and no driving along the route, and the review of NEED-DRIVING-001
-     * (SC-DRIVING-005) names this limit. Revisit when upstream publishes a
-     * checkpoint that keeps its lane in a closed loop.
+     * the pinned checkpoint does not keep the vehicle in its lane. Two bench
+     * errors made the first straight-route closed-loop runs (2026-11-10) drift
+     * left faster than the plans asked. Both errors were corrected that day.
+     * First, the actuation adapter applied every steering command at twice its
+     * angle. It scaled steer by the 35 degree command limit instead of the
+     * vehicle's 70 degree maximum steering angle (MAP-DRIVING-VEHICLE-CONTROL).
+     * Second, the command law treated a later plan sample's pose, including
+     * heading, as the vehicle's pose. At the median of two runs, it asked for
+     * 0.6 degrees more left steering than the plan did. Three runs followed
+     * both corrections, using REQ-DRIVING-008 motion history. In those runs,
+     * the vehicle stayed within 0.16 m of the route for the first 10 s after
+     * the first plan. From 15 s to 30 s, its heading turned 2.3 to 2.4 degrees
+     * to the right in each run. In two runs, the vehicle crossed the right
+     * lane marking 31.5 s and 35.1 s after the first plan. In the third run,
+     * it was 1.4 m left of the route after 30 s. Between 10 s and 14 s, its
+     * heading turned 1.6 degrees left on a 0.01 degree mean steering command.
+     * What turned the simulated vehicle is not determined. The plans steered
+     * back on neither side. Of 269 plans made with the vehicle over 0.3 m
+     * right of the route, none pointed back toward it. Of 165 plans made over
+     * 0.3 m left, 25 pointed back, by at most 0.5 degrees. Plans begin with a
+     * right turn, 0.6 degrees of heading after 0.1 s, also when held on and
+     * aligned with the route. The checkpoint's output for upstream's own
+     * recorded sample begins the same way. With yaw history also zero, the
+     * readiness probe showed the same: the vehicle drifted steadily to one
+     * side without steering back (GAP-DRIVING-010). Other bench-side causes
+     * were checked. Bench inputs to the checkpoint were read against
+     * upstream's code and, in one run, written out and viewed. Camera order,
+     * image orientation, colour order, motion history, and map and route
+     * rasters match the form upstream's code takes. The motion history carries
+     * only speed and acceleration (REQ-DRIVING-008), and the camera's
+     * principal point is 0.08 degrees off centre. With its own yaw history,
+     * the checkpoint turns its plans off the lane within seconds
+     * (GAP-DRIVING-010). Without that history, as here, the plans do not
+     * correct a drift. So neither setting keeps the vehicle in its lane. The
+     * evidence therefore claims no lane keeping and no driving along the
+     * route, and the review of NEED-DRIVING-001 (SC-DRIVING-005) names this
+     * limit. Revisit when upstream publishes a checkpoint that keeps its lane
+     * in a closed loop.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
 
-  part <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap {
+  item <'GAP-DRIVING-013'> gapPlanningPeriodNarrowlyMissed : IncrementGap {
     doc /*
      * Open, and accepted as a known limit (owner decision of 2026-11-10):
-     * the planning period of REQ-DRIVING-013 is kept with almost no margin,
-     * and was narrowly missed in the runs behind that decision. In three
-     * runs of the closed-loop scenario on a straight route (2026-11-10),
-     * 595, 585 and 588 of the 600 plans of the 60 s window were produced
-     * within 100 ms after their newest camera image was available (99.2 %,
-     * 97.5 % and 98.0 %), and in each run two consecutive plans missed it;
-     * the latest plan was 1.7, 7.7 and 3.1 ms late. Since then the agent
-     * draws the navigation raster of a step when the step's world snapshot
-     * arrives, ahead of the step, and the two complete runs of the
-     * closed-loop scenario made with that met the criterion: all 600 plans
-     * of the window were in time, the latest 96.5 and 98.3 ms after its
-     * image. Two later runs ended in a stop response before the window was
-     * complete and cannot show the criterion; in one of them all 504 plans
-     * were in time, the latest after 99.1 ms, and in the other three plans
-     * were late before the stop response began. In an earlier run
-     * (2026-11-09), with the vehicle standing after a contact for about
-     * three quarters of the window, 594 of 600 were in time (99.0 %) and no
-     * two consecutive plans missed, which meets the criterion at its limit.
-     * The margin is small by construction: the checkpoint's inference alone
-     * takes about 90 ms, so a delay of a few milliseconds anywhere in the
-     * step makes a miss. A run in which the agent only planned alongside
-     * and also wrote the checkpoint's inputs to disk on every 50th frame
+     * the planning period of REQ-DRIVING-013 is kept with almost no margin.
+     * That period was narrowly missed in the runs behind that decision. Three
+     * straight-route closed-loop runs (2026-11-10) produced 595, 585, and 588
+     * of 600 plans in time (99.2 %, 97.5 %, and 98.0 %). In those 60 s
+     * windows, in-time means within 100 ms after the newest camera image was
+     * available. In each run, two consecutive plans missed the limit, and the
+     * latest plan was 1.7, 7.7, and 3.1 ms late. Since then, the agent draws
+     * each step's navigation raster when the step's world snapshot arrives,
+     * ahead of the step. Two complete closed-loop runs with that change met
+     * the criterion: all 600 plans of the window were in time. Their latest
+     * plans were produced 96.5 and 98.3 ms after their newest image. Two later
+     * runs
+     * ended in a stop response before completing the window and cannot show
+     * the criterion. In one, all 504 plans were in time, the latest after 99.1
+     * ms. In the other, three plans were late before the stop response began.
+     * In an earlier run (2026-11-09), the vehicle stood after a contact for
+     * about three quarters of the window. There, 594 of 600 plans were in time
+     * (99.0 %) and no two consecutive plans missed, meeting the criterion at
+     * its limit. The margin is small by construction: checkpoint inference
+     * alone takes about 90 ms. A delay of a few milliseconds anywhere in the
+     * step therefore causes a miss. In another run, the agent only planned
+     * alongside and wrote checkpoint inputs to disk every 50th frame. That run
      * was in time on 585 of its 600 plans. The limit stays at 100 ms, the
-     * planning period, and a miss is accepted instead of the hold or
-     * redirect that gapClosedLoopPerformance names. Revisit with a faster
-     * host, or with a faster engine for the checkpoint, which changes its
-     * numbers and needs its own parity evidence.
+     * planning period, and a miss is accepted instead of the hold or redirect
+     * that gapClosedLoopPerformance names. Revisit with a faster host, or with
+     * a faster engine for the checkpoint, which changes its numbers and needs
+     * its own parity evidence.
      */
     attribute :>> disposition = LifecycleDisposition::accepted;
   }
@@ -1578,12 +1559,12 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   concern closedLoopDrivingPhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
-     * System architects and software developers need the software and
-     * platform elements that realize the driving system on the bench, as
-     * they nest: the three hosts with their platform layers, the S-CORE
-     * services, the three programs and the four activities of the agent,
-     * the route provider, the simulator with its rig, the hypervisor and the
-     * two AAOS SDV guests.
+     * System architects and software developers need the nested software and
+     * platform elements that realize the driving system on the bench. This
+     * includes the three hosts with their platform layers, the S-CORE
+     * services, the three programs, and the agent's four activities. It also
+     * includes the route provider, the simulator with its rig, the hypervisor,
+     * and the two AAOS SDV guests.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1639,13 +1620,12 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   concern closedLoopDrivingPhysicalAllocationConcern : PhysicalLogicalMappingConcern {
     doc /*
-     * System architects, verification engineers and open-source reviewers
-     * need each logical element of phase 7 allocated to the software element
-     * that carries it, and each software element carrying one: the four
-     * activities of the agent, the actuation adapter, the publisher, and the
-     * two gateway processes the publisher reaches the observer through. An
-     * allocation is a responsibility assignment, no deployment or runtime
-     * claim.
+     * System architects, verification engineers, and open-source reviewers
+     * need each phase 7 logical element allocated to its carrying software
+     * element, with each carrying one. Those elements are the agent's four
+     * activities, the actuation adapter, the publisher, and the two gateway
+     * processes linking publisher to observer. An allocation is a
+     * responsibility assignment, not a deployment or runtime claim.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -1687,15 +1667,15 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   view closedLoopDrivingSCOREPathExchangeView {
     doc /*
-     * The S-CORE path (scoreCommandPathConcern) and the authority of the
-     * checkpoint's plan over the commands (checkpointCommandAuthorityConcern)
-     * in one interconnection of the software realization: the plan enters
-     * the supervision from the inference only, the valid plan enters the
-     * commander from the supervision only, the command enters the actuation
-     * adapter from the commander only, over mw::com; no other port leads to
-     * the vehicle control. The functional-mapping question is answered by
-     * this exchange, not by a matrix: no direct relation exists between a
-     * function and a software element to draw.
+     * Shows the S-CORE path (scoreCommandPathConcern) and checkpoint plan
+     * authority over commands (checkpointCommandAuthorityConcern) in one
+     * software-realization interconnection. The plan enters supervision only
+     * from inference, and the valid plan enters the commander only from
+     * supervision. The command enters the actuation adapter only from the
+     * commander, over mw::com. No other port leads to the vehicle control.
+     * This exchange answers the functional-mapping question instead of a
+     * matrix, because no direct function-to-software-element relation exists
+     * to draw.
      */
     viewpoint selectedPhysicalInternalExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame scoreCommandPathConcern;
@@ -1711,28 +1691,27 @@ package DE4SDV_ClosedLoopDrivingPhysicalSoftwareRealization {
 
   view closedLoopDrivingPhysicalContextExchangeView {
     doc /*
-     * What crosses the boundary of the software realization on the bench,
-     * both sides, each exchange labelled with its item. Into the simulator
-     * server, which stands for the vehicle and the road environment: the
-     * vehicle control, the three fields the actuation adapter sets, and
-     * nothing else (checkpointCommandAuthorityConcern: no other source of
-     * commands reaches the simulated vehicle). Out of it: the camera
-     * stream, the ego motion and the simulation clock; from the route
-     * provider: the route. The simulator's exchanges cross from the
-     * simulator host's ports to the S-CORE host's over the bench network.
-     * Out of the S-CORE host: the operational state on SOME/IP over the
-     * VXLAN segment into the SDV Core VM and the topic from the SDV Core VM
-     * to the IVI VM, and nothing back (aaosObservationFidelityConcern). Each
-     * part, port and exchange is exposed by name: the ports are declared
-     * on the definitions and a typed wildcard over a usage drew none of
-     * them (runs 42214648709, 42253633791); the exchanges are connections,
-     * drawn as edges between exposed ports, where flows were not drawn in
-     * six runs. The insides of the realization and of the guests stay
-     * hidden: their port delegations are binds, filtered here (a bind or a
-     * connection with an unexposed end draws as a box with two ends, runs
-     * 42215689738 and 42255511098), and the path view keeps its
-     * connections. The package's allocations and the hypervisor
-     * interfaces, which span levels, are filtered too.
+     * What crosses both sides of the software realization's boundary on the
+     * bench, with each exchange labelled with its item. The simulator server
+     * stands for the vehicle and road environment. Only the vehicle control,
+     * the three fields the actuation adapter sets, enters it
+     * (checkpointCommandAuthorityConcern: no other command source reaches it).
+     * Out of the simulator server leave camera stream, ego motion, and
+     * simulation clock; from the route provider leaves the route. The
+     * simulator's exchanges cross between simulator host and S-CORE host ports
+     * over the bench network. Out of the S-CORE host, the operational state
+     * crosses the VXLAN segment on SOME/IP into the SDV Core VM. A topic then
+     * carries it from the SDV Core VM to the IVI VM, with nothing back
+     * (aaosObservationFidelityConcern). Each part, port, and exchange is
+     * exposed by name. Because ports are declared on definitions, a typed
+     * wildcard over a usage drew none of them (runs 42214648709, 42253633791).
+     * The exchanges are connections drawn as edges between exposed ports,
+     * since flows were not drawn in six runs. The insides of the realization
+     * and the guests stay hidden because their port delegations are filtered
+     * binds. A bind or a connection with an unexposed end draws as a box with
+     * two ends (runs 42215689738, 42255511098). The path view keeps its
+     * connections. The package's allocations and cross-level hypervisor
+     * interfaces are filtered too.
      */
     viewpoint selectedPhysicalContextExchangeViewpoint : PhysicalContextExchangeViewpoint {
       frame aaosObservationFidelityConcern;

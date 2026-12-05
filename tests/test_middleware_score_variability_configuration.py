@@ -154,7 +154,7 @@ def test_the_layer_refers_to_its_s_core_services_and_its_adapter() -> None:
     (owner decision of 2026-10-23). The phase-8 physical context composes each of them exactly once, in
     the Linux host, and binds the layer's references to them."""
     realization = _heads(_body(_code(PHYSICAL), r"\bpart\s+def\s+SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{"))
-    layered = [(match[1], match[2]) for match in re.finditer(r"\b(ref\s+)?part\s+(\w+)\s*:\s*([^{;]*)", realization)
+    layered = [(match[1], match[2]) for match in re.finditer(r"\b(ref\s+)?(?:#PhysicalSoftwareRealization\s+)?part\s+(\w+)\s*:\s*([^{;]*)", realization)
                if {name.strip().rsplit("::", 1)[-1] for name in match[3].split(",")} & set(LAYER_DEFINITIONS)]
     assert layered == [("ref ", "adapter"), ("ref ", "scoreServices")]
     context = _body(_code(PHYSICAL), r"\bpart\s+def\s+SCORETwoDomainPhysicalSystem\s*\{")
@@ -192,8 +192,8 @@ def test_the_configured_product_holds_one_instance_and_one_owner_per_platform_la
         assert binding in own, binding
     assert "integrationLayer.sdvGateway" not in own, "the platform stack has no feature for the SDV Gateway on IVI"
     doc = " ".join(re.sub(r"^\s*\*\s?", "", line) for line in SLICE.read_text(encoding="utf-8").splitlines())
-    assert ("So this product leaves the layer's reference to the SDV Gateway on IVI unbound, and phase 8 binds it "
-            "to the gateway of the IVI VM.") in " ".join(doc.split())
+    assert ("So this product leaves the layer's reference to the SDV Gateway on IVI unbound. Phase 8 binds that "
+            "reference to the gateway of the IVI VM.") in " ".join(doc.split())
     code = _code(SLICE)
     for definition in LAYER_DEFINITIONS:
         assert not re.search(_TYPED_BY.format(definition=definition), code), f"the slice types a part by {definition}"
@@ -272,9 +272,9 @@ def test_the_classification_concern_names_only_relations_the_model_has() -> None
     the initial scope of 2026-09-01 (AAOS Integrated) and ADR 0023 of 2026-11-13 (S-CORE Integrated). The concern
     text reaches VIEWS.md, which scripts/generate_view_index.py regenerates."""
     concern = _docs(CLASSIFICATION)
-    assert ("Product-line engineers, system architects and open-source reviewers need the new member-distinguishing "
-            "characteristic identified as a feature candidate, with the gap and the scope decisions of 2026-09-01 "
-            "and 2026-11-13 that admit its counterpart.") in concern
+    assert ("Product-line engineers, system architects and open-source reviewers need the feature candidate, the gap, "
+            "and the scope decisions of 2026-09-01 and 2026-11-13 that admit its counterpart. That feature candidate "
+            "identifies the new member-distinguishing characteristic.") in concern
     for stale in ("the scope decision it waits for", "the scope decision that governs it",
                   "the scope decisions of 2026-11-13 that admit"):
         assert stale not in concern, stale
@@ -284,7 +284,8 @@ def test_the_classification_concern_names_only_relations_the_model_has() -> None
         assert re.search(rf'part\s+{record}\s*:\s*ProductLineScopeDecisionRecord\s*\{{[^}}]*'
                          rf'decisionDate\s*=\s*"{date}"', scope), record
     views = " ".join((MIDDLEWARE / "VIEWS.md").read_text(encoding="utf-8").split())
-    assert "with the gap and the scope decisions of 2026-09-01 and 2026-11-13 that admit its counterpart." in views
+    assert ("the feature candidate, the gap, and the scope decisions of 2026-09-01 and 2026-11-13 that admit its "
+            "counterpart.") in views
 
 
 def test_mw_config_002_is_bound_to_the_exact_receipt() -> None:
@@ -306,10 +307,10 @@ def test_mw_config_002_is_bound_to_the_exact_receipt() -> None:
         f"request whether the configuration's own receipt record changed")
     docs = " ".join(re.sub(r"^\s*\*\s?", "", text, flags=re.M).split())
     assert ("The pull request that rebinds it states whether the configuration's own receipt record changed. By "
-            "the decision of 2026-11-17, the record has not changed when its only difference is added states omitted "
-            "for features that it does not select, and every other entry is the same: validity, reasons, derived "
-            "variants with their variant ids, admission, the selected features, projection name, source, description "
-            "and element id."
+            "the decision of 2026-11-17, the record has not changed when two conditions hold. First, its only "
+            "difference is added states omitted for features that it does not select. Second, every other entry "
+            "stays the same. Those entries are validity, reasons, derived variants with their variant ids, "
+            "admission, the selected features, projection name, source, description and element id."
             ) in docs, "MW-CONFIG-002 no longer states what counts as a change of its own receipt record"
 
 
@@ -338,7 +339,7 @@ def test_the_receipt_records_what_the_configured_product_states() -> None:
 def test_the_layer_adapter_is_typed_by_the_derived_adapter_variant() -> None:
     """The process that REQ-MW-018 names is typed by the definition of the derived variant."""
     realization = _body(_code(PHYSICAL), r"\bpart\s+def\s+SCOREMiddlewareIntegrationLayerRealization\b[^{;]*\{")
-    assert re.search(r"\bref part adapter : PhysicalAllocationElement, AutowareToSCOREAdapter\s*\{", realization)
+    assert re.search(r"\bref\s+#PhysicalSoftwareRealization\s+part\s+adapter\s*:\s*AutowareToSCOREAdapter\s*\{", realization)
 
 
 def test_the_hmi_path_requirements_depend_on_the_hmi_display() -> None:

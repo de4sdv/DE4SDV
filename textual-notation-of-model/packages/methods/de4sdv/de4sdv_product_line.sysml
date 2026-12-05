@@ -176,11 +176,11 @@ package DE4SDV_ProductLine {
   }
 
   part def ProductLineConfiguredProduct {
-    doc /* A product that a feature configuration configures, the main output of phase 9. It
-         * composes, by its own part or by a part it inherits, the product-model projection
-         * that the configurator generates from the evaluation receipt of the configuration,
-         * and it adds the shared assets and the realizations that the projection does not
-         * own. The selections stay in the feature configuration and in the projection: the
+    doc /* A product that a feature configuration configures, the main output of phase 9. By
+         * its own part or an inherited part, it composes the product-model projection that
+         * the configurator generates from the evaluation receipt of the configuration. It
+         * also adds the shared assets and the realizations that the projection does not own.
+         * The selections stay in the feature configuration and in the projection: the
          * configured product records none. A configured product whose configuration is
          * admitted also specializes the definition of its member in the governed scope. A
          * configured product that is not admitted specializes no member definition.
@@ -189,7 +189,7 @@ package DE4SDV_ProductLine {
   }
 
   part def ProductLineCharacteristic {
-    doc /* The product-line classification base: a characteristic is a common capability, a feature candidate, deferred scope, or a native SysML v2 variation choice. */
+    doc /* The product-line classification base: a characteristic is a common capability, a feature candidate, or deferred scope. */
   }
 
   part def CommonProductLineCapability :> ProductLineCharacteristic {
@@ -230,23 +230,5 @@ package DE4SDV_ProductLine {
 
   part def DeferredProductLineScope :> ProductLineCharacteristic {
     doc /* Product-line scope deliberately deferred from the current increment, including recorded gaps. */
-  }
-
-  part def ProductLineVariantChoice :> ProductLineCharacteristic {
-    doc /* Descriptive project vocabulary for variant choices in YAML/Markdown traces. Concrete SysML variant usages should be represented with native `variant` membership and should not rely on this type as a substitute for variation semantics. */
-  }
-
-  part def DeferredVariantChoice :> ProductLineVariantChoice {
-    doc /* Descriptive vocabulary for unresolved variant choices outside a concrete SysML variation body; not an accepted product configuration choice. */
-  }
-
-  /*
-   * Generic native variation definition for unresolved product-line choices.
-   *
-   * SysML v2 requires the owned members of a variation definition/usage to be
-   * variant usages. Keep the body limited to `variant` usages.
-   */
-  variation part def DeferredProductLineVariation {
-    variant part deferredChoice;
   }
 }

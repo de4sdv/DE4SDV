@@ -17,7 +17,7 @@
  */
 
 package DE4SDV_MiddlewarePhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -27,21 +27,21 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   private import DE4SDV_AAOSSDVMiddlewareBoundary::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
   private import DE4SDV_ROS2Types::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import COVESA_VSS::**;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
 
-  part incMW008 : FeatureIncrement {
+  occurrence incMW008 : EngineeringIncrement {
     doc /* INC-MW-008: middleware integration physical/software realization. */
   }
 
   part physicalSourceContractGap : DeferredProductLineScope {
     doc /*
      * GAP-MW-019: The Autoware ROS 2 topic and AOSP SDV transport sources are
-     * pinned, and the selected vehicle-velocity VSIDL/service-bundle schema
-     * (de4sdv.reference.vehicle_speed) with its generated client binding is
+     * pinned. The selected vehicle-velocity VSIDL/service-bundle schema
+     * (de4sdv.reference.vehicle_speed) and its generated client binding are
      * now exercised at runtime (E-MW-012). The generated binding remains a
      * staging artifact (stage_aosp_bridge.sh), not a committed production
      * contract; the production adapter-chain binding decision remains open.
@@ -64,8 +64,8 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   part physicalEnablingSystemGap : DeferredProductLineScope {
     doc /*
      * GAP-MW-023: The bounded campaign exercised one AAOS/Cuttlefish host and
-     * one ROS 2 host, but no reusable or selected System 2 capability envelope
-     * is baselined for future campaigns. The observed campaign hosts do not
+     * one ROS 2 host. However, no reusable or selected System 2 capability
+     * envelope is baselined for future campaigns. The observed campaign hosts do not
      * establish a System 1 product deployment.
      */
   }
@@ -73,8 +73,8 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   part velocitySignalContractGap : DeferredProductLineScope {
     doc /*
      * GAP-MW-022: The pinned public AOSP SDV tree provides gateway,
-     * service-discovery, data-tunnel, RPC-agent, and transport interfaces,
-     * but the selected production vehicle-velocity VSIDL service bundle,
+     * service-discovery, data-tunnel, RPC-agent, and transport interfaces.
+     * However, the selected production vehicle-velocity VSIDL service bundle,
      * FQIN, payload contract, or generated client binding were not
      * established. The DE4SDV reference payload and VSIDL catalog remain
      * candidate-only. The campaign path now exercises the reference
@@ -126,9 +126,10 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
      * `VehicleSpeedProvider` publisher, `VehicleSpeed` message, and
      * `VEHICLE_SPEED` channel. These artifacts define a reference contract
      * candidate, not a selected OEM or production AAOS service.
-     * The bounded campaign proves the reference provider/observer path,
-     * structured logcat extraction, host-side forwarding, private TCP transfer,
-     * ROS 2 publication, and independent observation for one target execution.
+     * For one target execution, the bounded campaign proves the reference
+     * provider/observer path, structured logcat extraction, host-side
+     * forwarding, and private TCP transfer. In that execution, it also proves
+     * ROS 2 publication and independent observation.
      * It remains a development-campaign transport slice, not an OEM contract,
      * production deployment, or native SDV transport result.
      */
@@ -232,32 +233,32 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
      */
   }
 
-  part def SignalAccessClient :> PhysicalAllocationElement {
+  part def SignalAccessClient {
     doc /* Candidate generic physical/software client for vehicle signal access through the selected adapter and platform boundary. Concrete signal slices specialize the adapter endpoint and retain their own mapping records. */
     port vehicleSignal : VehicleSignalAccessPort;
   }
 
-  part def DiagnosticAccessClient :> PhysicalAllocationElement {
+  part def DiagnosticAccessClient {
     doc /* Candidate physical/software client for diagnostic access through the selected adapter and platform boundary. */
     port diagnostics : DiagnosticAccessPort;
   }
 
-  part def LifecycleClient :> PhysicalAllocationElement {
+  part def LifecycleClient {
     doc /* Candidate physical/software client for lifecycle coordination. */
     port lifecycle : LifecycleCoordinationPort;
   }
 
-  part def HealthClient :> PhysicalAllocationElement {
+  part def HealthClient {
     doc /* Candidate physical/software client for health status observation and forwarding. */
     port health : HealthStatusPort;
   }
 
-  part def UpdateClient :> PhysicalAllocationElement {
+  part def UpdateClient {
     doc /* Candidate physical/software client for update coordination. */
     port update : UpdateCoordinationPort;
   }
 
-  part def ServiceDiscoveryClient :> PhysicalAllocationElement {
+  part def ServiceDiscoveryClient {
     doc /* Candidate physical/software client for service discovery and authorization boundary handling. */
     port discovery : ServiceDiscoveryPort;
   }
@@ -270,7 +271,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     doc /*
      * Physical adapter candidate with explicit application-side logical ports
      * and AAOS SDV-side service ports. The port contracts are integration
-     * boundaries; concrete production ROS 2 topic and VSIDL schemas remain
+     * boundaries. Concrete production ROS 2 topic and VSIDL schemas remain
      * controlled by GAP-MW-019 and GAP-MW-022 until reviewed source revisions
      * are pinned. The typed vehicle-speed port below is a DE4SDV reference
      * contract candidate, not that production binding.
@@ -304,14 +305,14 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     doc /*
      * Autoware-facing ROS 2 topic boundary for the reference middleware
      * integration slice. Only the velocity-report edge is wired in this
-     * increment; the remaining Autoware edges (state, diagnostics) stay
+     * increment. The remaining Autoware edges (state, diagnostics) stay
      * candidates owned by GAP-MW-019 and GAP-MW-022 until their contracts
      * are pinned.
      */
     port velocityReportIn : VelocityReportSubscription;
   }
 
-  part def MiddlewarePhysicalSoftwareBoundary {
+  #PhysicalSoftwareRealization part def MiddlewarePhysicalSoftwareBoundary {
     doc /*
      * Candidate physical/software integration boundary for an Autoware-to-AAOS
      * SDV configuration. The AAOS model is a boundary reference; no internal
@@ -321,7 +322,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
      * AAOS SDV VSIDL service access -> adapter -> Autoware-facing ROS 2
      * velocity-report boundary. Production VSIDL service, FQIN, payload
      * contract, and generated binding remain candidates (GAP-MW-019,
-     * GAP-MW-022); the ROS 2 publication boundary is exercised as a
+     * GAP-MW-022). The ROS 2 publication boundary is exercised as a
      * VelocityReport-shaped record, not as live ROS 2 runtime evidence.
      *
      * Ownership (owner decisions of 2026-10-23 and 2026-10-25): the
@@ -356,7 +357,7 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     doc /*
      * AAOS SDV VSIDL service access -> adapter vehicle-speed input. The
      * reference rehearsal exercises this edge through the provider stand-in
-     * and the provider-neutral VssVehicleSpeedAdapter; the VSIDL schema and
+     * and the provider-neutral VssVehicleSpeedAdapter. The VSIDL schema and
      * generated client contract are not pinned (GAP-MW-019, GAP-MW-022).
      */
     flow aaosVehicleSpeedToAdapterPayload
@@ -402,14 +403,14 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     doc /*
      * System 2 enabling-system candidate for the AAOS source/build and
      * Cuttlefish attempt. The bounded campaign used an exercised instance of
-     * this capability shape, but provider, region, quota, disk, KVM, and access
-     * are not a reusable product or production-deployment selection.
+     * this capability shape. However, provider, region, quota, disk, KVM, and
+     * access are not a reusable product or production-deployment selection.
      */
   }
 
   dependency aaosBuildRuntimeEnablingSystemTrace
     from aaosBuildRuntimeEnvironmentCandidate
-    to DE4SDV_ExecutionEnvironments::EngineeringComputeNode;
+    to DE4SDV_ExecutionEnvironments::AOSPAAOSBuildRuntimeHost;
 
   /*
    * Bounded Vehicle.Speed campaign communication/deployment slice.
@@ -546,10 +547,11 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   part def AutowareVehicleVelocityConsumer {
     doc /*
      * Real Autoware-side consumer of the published VelocityReport on
-     * /vehicle/status/velocity_status. This is the product-path consumption
-     * leg: an Autoware node (Autoware vehicle-interface or equivalent) that
-     * subscribes to the topic and processes the velocity into its own state
-     * and logs, providing Autoware-side provenance (GAP-MW-027 scope).
+     * /vehicle/status/velocity_status. This part is the product-path
+     * consumption leg. An Autoware node (Autoware vehicle-interface or
+     * equivalent) subscribes to the topic and processes the velocity into its
+     * own state and logs. That processing provides Autoware-side provenance
+     * (GAP-MW-027 scope).
      *
      * This part is realized by the Autoware runtime on VM-B; it is distinct
      * from the independent observer, which exists only for evidence.
@@ -579,10 +581,12 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
 
   part def VehicleSpeedCampaignCommunicationDeployment {
     doc /*
-     * Bounded cross-domain communication path exercised by the reference
-     * campaign: AAOS guest -> structured logcat -> VM-A host forwarder ->
-     * private TCP -> VM-B ROS 2 ingress -> VelocityReport -> independent
-     * observer and real Autoware vehicle-velocity consumer. The deployment is
+     * This deployment models the bounded cross-domain communication path
+     * exercised by the reference campaign. The path runs in two sequential legs:
+     * - AAOS guest -> structured logcat -> VM-A host forwarder -> private TCP;
+     * - private TCP -> VM-B ROS 2 ingress -> VelocityReport -> independent
+     *   observer and real Autoware vehicle-velocity consumer.
+     * The deployment is
      * evidence infrastructure, not a production SDV deployment or a direct
      * AAOS-service-to-ROS socket claim. The flows establish typed boundary
      * topology; executable forwarding and conversion semantics remain owned by
@@ -792,12 +796,12 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
   concern physicalInterfaceConcern : PhysicalInterfaceConcern {
     doc /*
      * Known issue: no System 1 Physical Interface view is published yet.
-     * Physical interfaces can include software protocol endpoints, but this
-     * increment has only a candidate vehicle-speed access port and no reviewed
-     * pin, bus, deployed service, or production transport contract. The source
-     * definitions remain authoritative; publishing their current native
-     * projection would duplicate the functional interface catalog and leak an
-     * unrelated candidate allocation.
+     * Physical interfaces can include software protocol endpoints. However,
+     * this increment has only a candidate vehicle-speed access port. It has
+     * no reviewed pin, bus, deployed service, or production transport
+     * contract. The source definitions remain authoritative; publishing their
+     * current native projection would duplicate the functional interface
+     * catalog and leak an unrelated candidate allocation.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -808,11 +812,12 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
     doc /*
      * Known issue: no Physical Internal Exchange view is published for the
      * campaign. Five explicit connections and five named item flows remain
-     * authoritative in the model, but the tested native projection renders
-     * only nested part boxes and does not materialize the connector path, flow
-     * direction, or exchanged item types. A box-only artifact would misstate
-     * the concern. The campaign source and observer are both inside the subject,
-     * so there is also no external boundary exchange to substitute.
+     * authoritative in the model. However, the tested native projection
+     * renders only nested part boxes. It does not materialize the connector path,
+     * flow direction, or exchanged item types. A box-only artifact would
+     * misstate the concern. The campaign source and observer are both inside
+     * the subject, so there is also no external boundary exchange to
+     * substitute.
      */
     subject campaignDeployment : VehicleSpeedCampaignCommunicationDeployment;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -878,7 +883,8 @@ package DE4SDV_MiddlewarePhysicalSoftwareRealization {
      * View-scope exclusion tag for the adapter-exchange concern. Relationships
      * annotated with this metadata describe candidate paths outside the wired
      * velocity exchange (state, diagnostics, lifecycle, health, update,
-     * discovery mappings) and are filtered out of middlewareAdapterBoundaryExchangeView.
+     * discovery mappings). The view middlewareAdapterBoundaryExchangeView
+     * filters them out.
      */
   }
 

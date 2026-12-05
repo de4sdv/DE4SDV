@@ -1,10 +1,10 @@
 # World side of the closed-loop driving bench
 
 `world_side.py` is the process on the simulator host that owns CARLA. It runs
-CARLA 0.9.16 in synchronous mode at 0.1 s per tick, paced on the wall clock,
-spawns the hero and its six-camera rig, announces the handover frame (optionally
-after an autopilot warm-up along the route), injects the world-side faults of
-SC-DRIVING-003, and writes the per-tick C1 world record the case evaluators read
+CARLA 0.9.16 in synchronous mode at 0.1 s per tick, paced on the wall clock.
+It spawns the hero and its six-camera rig, and announces the handover frame
+(optionally after an autopilot warm-up along the route). It also injects
+SC-DRIVING-003 world-side faults and writes the per-tick C1 world record
 (ICD v2 §10 C1, `case-evaluators/OBSERVABLES.md` §3).
 
 It needs Python 3.10 on the simulator host, the `carla` 0.9.16 PythonAPI and
@@ -49,10 +49,10 @@ Run the tests with the evaluators' environment (numpy + pytest):
 The suite passes under both the evaluators' venv (Python 3.12) and
 `/usr/bin/python3.10` (the simulator host's interpreter, numpy 1.21.5).
 
-The tests use a fake `carla` package (`tests/fake_carla/carla`), a synthetic
-calibration profile with the keys the agent's `rig.py` reads, the real
-`agent/python/de4sdv_planner/rig.py`, and the evaluators' own `runio.py` and
-`cases.py`. No CARLA server and no network are needed.
+The tests use a fake `carla` package (`tests/fake_carla/carla`) and a synthetic
+calibration profile with the keys `rig.py` reads. They also use the real
+`agent/python/de4sdv_planner/rig.py`, `runio.py`, and `cases.py`. No CARLA
+server and no network are needed.
 
 ## Output
 
@@ -74,11 +74,12 @@ and `test_runio_reads_the_world_records` pin this.
 
 ## The C1 record
 
-Every record is `{"t_mono_ns", "t_real_ns", "host", "component", "event", "seq", "data"}`
-with `host = "simulator"`, `component = "worldSide"`, `event = "tick"`, `seq`
-from 1 without gaps, and the same field order as `navigation/route_provider.py`'s
-`RunLog` (`test_envelope_is_the_route_provider_envelope`). Non-finite numbers are
-JSON `null` (ICD §6).
+Every record is `{"t_mono_ns", "t_real_ns", "host", "component", "event",
+"seq", "data"}`. Here `host = "simulator"`, `component = "worldSide"`, `event =
+"tick"`, and `seq` starts at 1 without gaps. Field order matches
+`navigation/route_provider.py`'s `RunLog`
+(`test_envelope_is_the_route_provider_envelope`). Non-finite numbers are JSON
+`null` (ICD §6).
 
 | Field | Frame | Unit / value |
 |---|---|---|
@@ -90,7 +91,7 @@ JSON `null` (ICD §6).
 | `velocity.speed_mps` | — | m/s, norm of CARLA's velocity vector |
 | `velocity.heading_rad` | **map** | rad, the vehicle's heading, same value as `egoPose.yaw` |
 | `acceleration.longitudinal_mps2` | vehicle axes | m/s², CARLA acceleration projected on the forward axis, positive forward |
-| `acceleration.lateral_mps2` | vehicle axes, **map** sense | m/s², positive to the vehicle's **left** (CARLA's y is right, so its right-axis component negated); in a planar turn it equals `speed_mps × yaw_rad_s`, as in the evaluators' reference producer |
+| `acceleration.lateral_mps2` | vehicle axes, **map** sense | m/s², positive to the vehicle's **left** (CARLA's y is right, so its right-axis component is negated). In a planar turn it equals `speed_mps × yaw_rad_s`, matching the evaluators' reference producer |
 | `angular_velocity.roll_rad_s`, `.pitch_rad_s`, `.yaw_rad_s` | **map** | rad/s from `carla`'s deg/s. Angular velocity is a pseudovector: under the y reflection CARLA's `(wx, wy, wz)` becomes `(-wx, wy, -wz)`. `yaw_rad_s` is counter-clockwise positive, the sign of d`egoPose.yaw`/dt; `summary.yawRateCheck` measures that agreement on every run |
 | `lane.road` | — | CARLA `road_id` (int) of `map.get_waypoint(project_to_road=True)` |
 | `lane.lane` | — | CARLA `lane_id` (int) |
@@ -112,16 +113,15 @@ The world side records no image digests; it never listens to the cameras
 listeners).
 
 Runtime reference frame: the map frame of ICD §9 is
-`x_map = x_carla, y_map = -y_carla, yaw_map = -yaw_carla`, as in
-`navigation/carla_frame.py`; the conversion is repeated here so the tool has no
-import dependency beyond `carla` and numpy.
+`x_map = x_carla, y_map = -y_carla, yaw_map = -yaw_carla` (same as
+`navigation/carla_frame.py`). The conversion is repeated here so the tool needs
+only `carla` and numpy.
 
 ## Pacing
 
-One tick per 100 ms of wall time. The pacer takes its deadlines from
-`time.monotonic` (injected as `clock` in the tests, so no test sleeps) and never
-bursts: a tick that overruns its slot moves the schedule forward and is counted
-as a `scheduleSlip`. A tick that started more than 1 ms after its deadline is a
+One tick per 100 ms of wall time. The pacer takes deadlines from `time.monotonic`
+(injected as `clock` in tests, so no test sleeps) and never bursts. An
+overrunning tick moves the schedule forward and counts as `scheduleSlip`. A tick that started more than 1 ms after its deadline is a
 `lateTick`. `summary.json` has `ticks`, `simSeconds`, `wallSeconds`,
 `realTimeFactor` (`simSeconds / wallSeconds`), `lateTicks`, `scheduleSlips`,
 `maxLatenessMonoNs`, `maxSlipMonoNs`, `frameSkips` and the per-tick extremes.
@@ -132,16 +132,14 @@ tick.
 
 ## Setup ticks
 
-In synchronous mode a new actor is in no world snapshot before the next tick:
-its transform reads as zero, while `get_physics_control()` (an RPC) already
-answers with world wheel positions, and a spawned vehicle drops onto its
-suspension over the first ticks. So after spawning the hero the tool ticks
-(unpaced) until the hero has been simulated and rests (z change < 2 mm and
-speed < 0.05 m/s between two ticks; at least 2, at most 50 ticks), and only
-then reads the REF origin and spawns the rig. Read before the first tick, the
-origin came out 0.85 m off on a hero away from the world origin (review test
-`test_rig_origin_is_the_settled_vehicle_origin`), which the agent's 10 mm rig
-check refuses. Setup ticks are not run ticks: no C1 record; one `setup` record
+In synchronous mode, a new actor appears in no world snapshot until the next
+tick: its transform reads as zero. Meanwhile `get_physics_control()` (an RPC)
+already returns wheel positions, and a spawned vehicle drops onto its suspension.
+After spawning the hero, the tool ticks (unpaced) for 2 to 50 ticks until the
+hero rests (`z` change < 2 mm and speed < 0.05 m/s). Only then does it read the
+REF origin and spawn the rig. When read before the first tick, the origin was
+0.85 m off away from world origin (`test_rig_origin_is_the_settled_vehicle_origin`),
+failing the agent's 10 mm rig check. Setup ticks are not run ticks: no C1 record; one `setup` record
 in `worldSide.jsonl` (`setupTicks`, `settledAtFrame`, `heroZ`, `speedMps`) and
 `summary.setup`. The run's first frame follows them.
 
@@ -150,18 +148,18 @@ in `worldSide.jsonl` (`setupTicks`, `settledAtFrame`, `heroZ`, `speedMps`) and
 * **Default: no warm-up** (`--warmup-s 0`). REQ-DRIVING-011's criterion allows
   the autopilot and the Traffic Manager no control of the vehicle at any time of
   the run, and VC-DRIVING-011 checks every tick. So the hero rests at the route
-  start and the agent drives from rest once its histories are primed. A run
-  with `--warmup-s > 0` logs its warm-up ticks honestly as `autopilot` and fails
-  VC-DRIVING-011, unless the run start is defined as the handover (ICD C1
-  mentions an "announced warm-up"; the requirement does not).
+  start and the agent drives from rest once its histories are primed. A run with
+  `--warmup-s > 0` logs warm-up ticks as `autopilot` and fails VC-DRIVING-011
+  unless run start means handover. ICD C1 mentions an "announced warm-up"; the
+  requirement does not.
 * F_h = (frame of the first run tick) + `round(warmup_s / 0.1)`. The
-  marker actor `static.prop.*` with `role_name = de4sdv_handover_<F_h>` (decimal,
-  no padding) sits at CARLA `(0, 0, -500)` with physics disabled; other clients
-  read F_h from it at startup.
-* Before F_h the hero is on the Traffic Manager: `set_path` with the route
-  waypoints converted back to CARLA coordinates (`x, -y`), desired speed
-  `--warmup-speed-kmh`, `auto_lane_change(False)`, speed difference 0,
-  `ignore_lights_percentage(100)`, seed `--seed`.
+  marker actor `static.prop.*` (`role_name = de4sdv_handover_<F_h>`, decimal,
+  no padding) sits at CARLA `(0, 0, -500)` without physics. Other clients read
+  F_h from it at startup.
+* Before F_h the hero uses Traffic Manager `set_path` with route waypoints in
+  CARLA coordinates (`x, -y`). It sets `--warmup-speed-kmh`,
+  `auto_lane_change(False)`, speed difference 0, `ignore_lights_percentage(100)`,
+  and `--seed`.
   **Lights are ignored**: the exported `Town10HD_Opt` route crosses signalised
   junctions and a red light would stall the warm-up so it never reaches F_h
   inside `--warmup-s`. Lane changes are off, as required.
@@ -171,9 +169,9 @@ in `worldSide.jsonl` (`setupTicks`, `settledAtFrame`, `heroZ`, `speedMps`) and
   first run tick and every record is `actuationAdapter`. A `camera_stop` at 0 s
   then fires before the second tick, because F_h is only known after the first
   one.
-* Start order on the bench: the agent first (it builds its engine before FEO
-  starts and then waits up to `carla_attach_timeout_s` for the hero and the six
-  cameras), then the world side.
+* Bench start order: start the agent first, then the world side. The agent
+  builds its engine before FEO starts and waits up to `carla_attach_timeout_s`
+  for hero and cameras.
 
 ## Faults
 
@@ -203,59 +201,51 @@ rejected with the list of supported kinds.
    `simulator/worldSide.jsonl` (see above). Without this `runio` cannot read the
    run at all.
 2. **`control` is recorded** (OBSERVABLES §3 lists it; ICD C1 does not). Values
-   come from `hero.get_control()`; `accelMps2` is `null`, because the adapter's
-   command never reaches this process (changed in review: it held the measured
-   acceleration under a name that says applied).
+   come from `hero.get_control()`; `accelMps2` is `null` because the adapter's
+   command never reaches here. (Changed in review from measured acceleration
+   under an applied-command name.)
 3. **`tickDurationMonoNs` and `latenessMonoNs` are in every record** (R3 allows
    the record or the summary; both carry them).
-4. **`handoverFrame` is in every record** (R5) and in `summary.json`, so a
-   consumer does not have to parse the marker to know where the switch is.
-5. **Extra CLI options**: `--rig-path` (run the agent's `rig.py` without a
-   package install), `--vehicle-config` (ICD §5 JSON; its `vehicle_blueprint`
-   names the hero, default `vehicle.lincoln.mkz_2020`), `--client-timeout`,
-   `--no-collision-sensors`.
-6. **`lane.road` is CARLA's integer `road_id` and `lane.lane` its `lane_id`**;
-   the synthetic fixture in `case-evaluators/make_synthetic_run.py` uses a map
-   name and a lane number. No case reads `lane`, so the CARLA-native value wins;
-   the field names are the ones OBSERVABLES fixes.
+4. **`handoverFrame` is in every record** (R5) and in `summary.json`. Thus
+   consumers need not parse the marker to find the switch.
+5. **Extra CLI options**: `--rig-path` (agent `rig.py`), `--vehicle-config` (ICD
+   §5 JSON; `vehicle_blueprint` defaults to `vehicle.lincoln.mkz_2020`),
+   `--client-timeout`, `--no-collision-sensors`.
+6. **`lane.road` is CARLA's `road_id` and `lane.lane` its `lane_id`**. The
+   `make_synthetic_run.py` fixture uses map name and lane number. No case reads
+   `lane`, so CARLA-native values win with OBSERVABLES field names.
 7. **The kinematics are in the map frame** (changed in review). The first
-   version wrote `angular_velocity` and `lateral_mps2` in CARLA's sense, opposite
-   to `egoPose` in the same record and to the evaluators' reference producer.
-8. **`autopilotEnabled` reads `get_autopilot()` when the build has it** and
-   falls back to the tool's own switch, which is truthful because this process
-   issues every `set_autopilot` call.
-9. **Sensor callbacks are attached to the record of the frame they report**; a
-   callback that arrives after its frame's record was written is attached to the
-   next record written, keeps its own `frame`, and is counted in
-   `summary.lateSensorEvents`.
-10. **Marker blueprint**: the first of `static.prop.trafficcone01`,
-    `static.prop.constructioncone`, `static.prop.streetbarrier` present in the
-    library, else any `static.prop.*`. CARLA 0.9.16 props carry a modifiable
-    `role_name` (blueprint library documentation). `BlueprintLibrary.find`
-    raises `IndexError` for an unknown id, so every lookup goes through
-    `find_blueprint` (changed in review: the `is None` checks were dead code
-    against the real API).
+   version used CARLA's sense for `angular_velocity` and `lateral_mps2`. That
+   clashed with `egoPose` and the evaluators' reference producer.
+8. **`autopilotEnabled` reads `get_autopilot()` when available** and falls back
+   to the tool's switch. That is truthful because this process issues every
+   `set_autopilot` call.
+9. **Sensor callbacks attach to their reported frame's record**. A callback
+   arriving after that record was written attaches to the next record. It keeps
+   its own `frame` and increments `summary.lateSensorEvents`.
+10. **Marker blueprint**: first available among `static.prop.trafficcone01`,
+    `static.prop.constructioncone`, `static.prop.streetbarrier`, else any
+    `static.prop.*`. CARLA 0.9.16 props have modifiable `role_name`. Since
+    `BlueprintLibrary.find` raises `IndexError` on missing IDs, lookups use
+    `find_blueprint` (dead `is None` checks removed in review).
 11. **Exit codes**: 1 for a bench error (after teardown, with an `error`
-    record), 2 for a usage error (a non-positive width).
-12. **Teardown order** (changed after the first runs on the simulator host).
-    After the last tick the tool waits `LAST_FRAME_DRAIN_S` (0.3 s) so that the
-    last tick's images reach drivingAgent, stops and destroys every actor while
-    the world is still synchronous, and only then restores the settings. The
-    first order restored asynchronous mode first: the server ran free with the
-    hero and the cameras in place, and drivingAgent took a frame after the run's
-    last tick, with its images missing. `summary.json` is written before
-    teardown as well as after it, because a server that dies during teardown
-    makes the client library's timeout abort the process.
-13. **Render width** (owner decision of 2026-11-09, after the first runs on the
-    simulator host). The front camera renders 1920 px wide, the five others
-    1024 px (`--front-width`, `--width`). The checkpoint's input is the same
-    either way: each camera resized to 512 by 512, the front also to 1024 by
-    1024 (REQ-DRIVING-003). CARLA's game thread delivers the six images one
-    after another, 10–12 ms apart. With all six at 1920 the sixth image came up
-    to 87 ms after the tick on one host, 8 ms inside drivingAgent's 95 ms frame
-    deadline, and with the planner on a second host 13 % of the frames missed
-    the deadline. With the five others at 1024 it came by 69 ms on one host and
-    by 82 ms across two, and no frame missed the deadline.
+    record). 2 for a usage error (a non-positive width).
+12. **Teardown order** (changed after first simulator runs). After the last tick,
+    wait `LAST_FRAME_DRAIN_S` (0.3 s) so images reach `drivingAgent`. Stop and
+    destroy every actor while synchronous, then restore settings. Previously,
+    restoring asynchronous mode first let the server run free. That caused
+    `drivingAgent` to read an extra post-run frame with missing images. Write
+    `summary.json` both before and after teardown. Otherwise a server crash
+    during teardown triggers a client-timeout abort before writing it.
+13. **Render width** (owner decision, 2026-11-09, after first simulator runs).
+    Front camera renders 1920 px wide; the other five render 1024 px
+    (`--front-width`, `--width`). Checkpoint input is unchanged: all cameras
+    resize to 512×512, and front also to 1024×1024 (REQ-DRIVING-003). CARLA's
+    game thread delivers the six images 10–12 ms apart. At 1920 px on all six,
+    the sixth image took up to 87 ms (inside the 95 ms deadline). Across two
+    hosts, 13 % missed the deadline. At 1024 px on the other five, the sixth
+    arrived by 69 ms on one host (82 ms across two). No frame missed its
+    deadline.
 
 ## Known limits
 
@@ -265,12 +255,12 @@ rejected with the list of supported kinds.
   `controlSource == "actuationAdapter"` (`cases.py`), without a handover filter,
   as REQ-DRIVING-011's criterion reads ("at any time of the run"). A warm-up run
   therefore fails it by design; the default run has no warm-up. Allowing an
-  announced warm-up would need the run start defined as the handover, in the
-  requirement's reading and in the case: an owner decision, not a world-side one.
-* The C1 frame and sign conventions of `angular_velocity` rest on CARLA
-  reporting deg/s about its left-handed world axes with a positive z rate for a
-  right turn. `summary.yawRateCheck` (`signAgreement` against the logged poses)
-  confirms or refutes that on the first CARLA run; the fake cannot.
+  announced warm-up requires defining run start as handover in both requirement
+  reading and case. That is an owner decision, not a world-side one.
+* C1 `angular_velocity` frame and sign conventions assume CARLA reports deg/s
+  about left-handed axes with positive `z` turning right. `summary.yawRateCheck`
+  (`signAgreement` against logged poses) confirms or refutes that on the first
+  CARLA run; the fake cannot.
 * The `--fault` vocabulary covers `camera_stop` (and the inert
   `run_end_brake`). Other C8 actions belong to the bench controller.
 * CARLA 0.9.16 crashed (signal 11) at the end of two of seven runs on the

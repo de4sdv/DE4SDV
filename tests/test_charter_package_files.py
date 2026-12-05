@@ -13,7 +13,7 @@ import pytest
 from sysml_shapes import charter_package_files
 
 CHARTER = """package Framing {{
-  part theCharter : IncrementCharter {{
+  item theCharter : IncrementCharter {{
     attribute :>> expectedArtifacts = {artifacts};
   }}
 }}

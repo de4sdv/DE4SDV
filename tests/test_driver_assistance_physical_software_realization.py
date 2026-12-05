@@ -324,13 +324,22 @@ COUNTING_DECISION = (
 #: What the receiving rule costs, in the adapter's doc, the comment the analysis reads and the guide: bounded to the
 #: corruptions that the check value detects (the check-value bound decision of 2026-11-21, finding F2 of the
 #: analysis of REQ-DRIVING-039)
-COUNTING_COST = ("A late command or a repetition costs that one command; a loss or a corruption that the check value "
-                 "detects costs the lost or corrupted command and the next one, which reveals the gap; none of them "
-                 "makes later valid commands fail.")
-#: What a corruption that the check value misses does, beside the cost, in the same three places.
-MISSED_CORRUPTION = ("A corruption that the check value misses is none of them: the command counts as valid and, if its "
-                     "sequence count is higher, that count becomes the reference count, so that the later valid "
-                     "commands up to it are rejected as repetitions (the check-value bound decision of 2026-11-21).")
+COUNTING_COST = ("A late command or a repetition costs that one command. A loss or a corruption that the check value "
+                 "detects costs the lost or corrupted command and the next one, which reveals the gap. None of those "
+                 "failures makes later valid commands fail.")
+#: What a corruption that the check value misses does, beside the cost, in the adapter's doc and the guide.
+MISSED_CORRUPTION = ("A corruption that the check value misses is none of them, so the command counts as valid. If its "
+                     "sequence count is higher, that count becomes the reference count. In that case, later valid "
+                     "commands up to that count are rejected as repetitions (the check-value bound decision of "
+                     "2026-11-21).")
+#: The same cost and bound in comment reqDetectableDrivingCommandRejection, which the analysis of REQ-DRIVING-039 reads.
+COMMENT_COUNTING_COST = ("a late command or a repetition costs that one command; a loss or a corruption that the check "
+                         "value detects costs the lost or corrupted command and the next one, which reveals the gap; "
+                         "none of them makes later valid commands fail.")
+COMMENT_MISSED_CORRUPTION = ("A corruption that the check value misses is none of them: the command counts as valid "
+                             "and, if its sequence count is higher, that count becomes the reference count, so that "
+                             "the later valid commands up to it are rejected as repetitions (the check-value bound "
+                             "decision of 2026-11-21).")
 #: The check-value bound decision of 2026-11-21, as the package head records it after the upstream contact decision.
 CHECK_VALUE_DECISION = (
     "On 2026-11-21 the statement of what a rejected command costs was bounded to the corruptions that the check value "
@@ -342,8 +351,8 @@ CHECK_VALUE_DECISION = (
     "2026-11-21.",
 )
 #: What the adapter does with a command that comes before it has a world time to compare the issue time with.
-NO_WORLD_TIME = ("A command that arrives before the adapter has a world snapshot, or whose issue time is not a finite "
-                 "number, counts as older than the limit and is rejected as a delay.")
+NO_WORLD_TIME = ("A command arriving before a world snapshot, or with a non-finite issue time, counts as older than "
+                 "the limit. In that case, reject it as a delay.")
 #: the receiving rule as merged before the adapter counting decision of 2026-11-18: gone from the model and the guide
 RETIRED_COUNTING_STATEMENTS = ("the last accepted command (a loss or a repetition)",
                                "not one more than that of the last accepted",
@@ -429,13 +438,13 @@ RETIRED_STEP_STATEMENTS = ("more than one step of 0.1 s", "by more than one step
                            "It runs in synchronous mode with a fixed step of 0.1 s")
 #: The visualization recorder as the candidate's process describes it: beside the loop, an observer, no module.
 VISUALIZATION_RECORDER = (
-    "Beside the loop, on a thread of its own, runs the DE4SDV visualization recorder of the visualization decision of "
-    "2026-11-17, "
-    "an observer of System 2: a second hand-off after the write at vision_pilot.cpp:174 gives it a copy of the pass's "
-    "image, inference result, plan and speed.",
-    "From the copy it draws upstream's visualization at the pin, the drawing that visualization_on = true would do in "
-    "the loop (vision_pilot.cpp:176-181, visual_interface.hpp:77-82), and it encodes each drawn image with the video "
-    "encoder of the host's GPU into the bench's recording.",
+    "Beside the loop, on its own thread, runs the DE4SDV visualization recorder (visualization decision of "
+    "2026-11-17), an observer of System 2.",
+    "A second hand-off after vision_pilot.cpp:174 gives it a copy of the pass's image, inference result, plan, and "
+    "speed.",
+    "From that copy, it draws upstream's visualization at the pin, as visualization_on = true would in the loop "
+    "(vision_pilot.cpp:176-181, visual_interface.hpp:77-82).",
+    "It encodes each drawn image into the bench's recording using the host GPU's video encoder.",
     "The loop never waits for it: a hand-off that finds it busy replaces the copy that waits and is counted.",
     "It is no module of the loop, carries no logical element and sends nothing to any element of the candidate or of "
     "the path.",
@@ -582,8 +591,8 @@ COMMENT_STATEMENTS = {
         # the effect of the adapter counting decision of 2026-11-18, which the analysis of REQ-DRIVING-039 reads
         "It counts from the last received command whose check value holds (the adapter counting decision of "
         "2026-11-18; DrivingCommandActuationAdapter states the rule):",
-        COUNTING_COST.replace("A late", "a late"),
-        MISSED_CORRUPTION,
+        COMMENT_COUNTING_COST,
+        COMMENT_MISSED_CORRUPTION,
         "it makes no freedom-from-interference claim"),
 }
 #: The actuation adapter: the rejection, nothing applied in its place, no stop response, and why (decision D7b).
@@ -591,39 +600,40 @@ ADAPTER_STATEMENTS = (
     "It carries no logical element; it is a share of the S-CORE path, which is outside the candidate.",
     # the receiving rule, by the adapter counting decision of 2026-11-18: the reference count, its start, the order
     # of the checks, and what each outcome does to the reference count
-    "It subscribes to the driving command event and checks each command against a reference count: the highest "
-    "sequence count among the commands received earlier in the run whose check value holds, which is the count of "
-    "the last such command that was not rejected as a repetition (the adapter counting decision of 2026-11-18).",
-    "The reference count is 0 at the start of each run, and the vehicle interface counts from 1 in each run, so the "
+    "It subscribes to the driving command event and checks each command against a reference count (adapter counting "
+    "decision of 2026-11-18).",
+    "The reference count is the highest sequence count among earlier commands in the run whose check value holds. "
+    "Equivalently, it is the count of the last such command not rejected as a repetition.",
+    "At each run's start, the reference count is 0. Because the vehicle interface counts from 1 in each run, the "
     "first command is one more.",
-    "The adapter checks the check value first, then the sequence count, then the issue time.",
-    "A command whose check value fails is rejected (a corruption) and leaves the reference count unchanged.",
-    "A command whose sequence count is not greater than the reference count is rejected (a repetition) and leaves "
-    "the reference count unchanged.",
-    "A command whose sequence count is more than one greater than the reference count is rejected (a loss is "
-    "detected), and its count becomes the reference count.",
-    "A command whose sequence count is one more than the reference count is accepted unless its issue time is older "
-    "than the newest world time by more than 0.1 s of simulation time, when it is rejected (a delay); in both cases "
-    "its count becomes the reference count.",
+    "The adapter checks the check value first, then the sequence count, then the issue time:",
+    "- Check value fails: reject the command (corruption) and leave the reference count unchanged.",
+    "- Sequence count is not greater than the reference count: reject the command (repetition) and leave the "
+    "reference count unchanged.",
+    "- Sequence count is more than one greater than the reference count: reject the command (loss detected), and set "
+    "the reference count to its count.",
+    "- Sequence count is one more than the reference count: set the reference count to its count. Accept it unless "
+    "its issue time trails the newest world time by over 0.1 s of simulation time. If it trails by over 0.1 s, "
+    "reject it (delay).",
     COUNTING_COST,
     MISSED_CORRUPTION,
     "Rejecting what it detects is the share of the product that holds the path (REQ-MW-006).",
     "It applies nothing in place of a rejected command: the simulator keeps the last valid control.",
     "The issue time and the newest world time are simulation times of world snapshots, on one clock.",
-    "Its simulator client takes the simulation time and the speed of the ego vehicle from the newest world snapshot: "
-    "the delay check needs the time, the speed rule of MAP-DRIVING-DA-COMMAND the speed.",
+    "Its simulator client takes the simulation time and the speed of the ego vehicle from the newest world snapshot. "
+    "The delay check needs the time, and the speed rule of MAP-DRIVING-DA-COMMAND needs the speed.",
     "It has no stop response of its own.",
-    "REQ-DRIVING-038's success criterion runs SC-DRIVING-012 with the S-CORE path stopped and requires that no driving "
-    "command reaches the actuation after the stop; a stop or a neutral control applied by the adapter would blur that "
-    "run, no requirement of this increment asks for a stop response, and the share of REQ-MW-006 placed here is not "
-    "applying the rejected command.",
+    "REQ-DRIVING-038's success criterion stops the S-CORE path in SC-DRIVING-012 and requires that no driving "
+    "command reaches actuation afterward. A stop or neutral control from the adapter would blur that run. No "
+    "requirement of this increment asks for a stop response. The share of REQ-MW-006 placed here is not applying the "
+    "rejected command.",
     "The autopilot of the ego vehicle stays off.",
 )
 ASSUMPTIONS = {"ASM-DRIVING-005": "asmActuationFollowsCommandedDeceleration",
                "ASM-DRIVING-006": "asmCandidateSteeringTurnsTowardLaneCentre"}
 ASSUMPTION_STATEMENTS = (
     "The actuation adapter's Ackermann control makes the simulated ego vehicle follow the commanded acceleration up "
-    "to a deceleration of 5.0 m/s², so that REQ-DRIVING-036 and REQ-DRIVING-037 cannot fail for the bench.",
+    "to 5.0 m/s² deceleration. This ensures REQ-DRIVING-036 and REQ-DRIVING-037 cannot fail because of the bench.",
     "A calibration run before phase 10 shows it",
     "No evidence of record holds it, so it stays an assumption.",
 )
@@ -631,13 +641,13 @@ ASSUMPTION_STATEMENTS = (
 STEERING_ASSUMPTION_STATEMENTS = (
     "The candidate's steering, given to the simulator by the rule of MAP-DRIVING-DA-COMMAND, turns the simulated ego "
     "vehicle back toward its lane centre.",
-    "The rule takes the candidate's steering in the sign of CARLA's steer, positive to the right, as upstream's own "
-    "simulator path does",
-    "that path gives the steering to CARLA's steer without a change (vehicle_ros2_interface.cpp:67 and "
-    "carla_control_publisher_node.py:49 at the pin)",
+    "The rule takes the candidate's steering in CARLA's steer sign (positive to the right), as upstream's own "
+    "simulator path does.",
+    "That path passes the steering to CARLA's steer unchanged (vehicle_ros2_interface.cpp:67 and "
+    "carla_control_publisher_node.py:49 at the pin).",
     "With the other sign the lateral control would diverge in the first run.",
-    "with the ego vehicle placed to the right of its lane centre, the candidate's commands turn it left, by the sign "
-    "of the yaw rate",
+    "With the ego vehicle placed right of its lane centre, the candidate's commands turn it left, shown by the yaw "
+    "rate sign.",
     "No evidence of record holds it, so it stays an assumption.",
 )
 #: the two dependencies that carry the path requirements (owed since phase 6): from a part definition, never a
@@ -793,7 +803,7 @@ def _expand(numbers: str) -> set[int]:
 
 def test_the_charter_names_the_package_after_the_logical_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part driverAssistanceCharter : IncrementCharter")
+                          "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -803,15 +813,13 @@ def test_the_charter_names_the_package_after_the_logical_architecture():
 
 def test_the_six_definitions_are_the_physical_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*PhysicalAllocationElement\s*\{", code)
-    assert sorted(declared) == sorted(ELEMENT_DEFINITIONS) and len(declared) == 6
-    assert not re.search(r"\bpart\s+\w+\s*:\s*PhysicalAllocationElement\b", code), \
-        "the gateway processes are a share of the S-CORE path, context, and carry no logical element"
-    assert len(re.findall(r"\bPhysicalAllocationElement\b", code)) == 1 + len(declared)
-    assert "private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;" in code
-    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "one layer meaning per file"
+    assert "PhysicalAllocationElement" not in code
+    assert re.findall(r"#PhysicalSoftwareRealization\s+part\s+def\s+(\w+)", code) == [REALIZATION]
+    assert "private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;" in code
+    assert not re.search(r"\b(LogicalAllocationElement|AllocatableFunction)\b", code), "zero retired markers"
     for definition in ELEMENT_DEFINITIONS:
-        assert _doc(f"part def {definition} :> PhysicalAllocationElement").startswith("Carries the "), definition
+        assert re.search(rf"\bpart\s+def\s+{definition}\s*\{{", code), definition
+        assert _doc(f"part def {definition}").startswith("Carries the "), definition
     for name in NOT_ELEMENTS:
         header = re.search(rf"\bpart\s+def\s+{name}\b([^{{]*)\{{", code)
         assert header and "PhysicalAllocationElement" not in header.group(1), name
@@ -819,7 +827,7 @@ def test_the_six_definitions_are_the_physical_elements_and_nothing_else_is():
 
 def test_the_software_realization_is_the_system_of_interest_and_owns_the_two_programs():
     code = _code()
-    assert re.search(rf"\bpart\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
+    assert re.search(rf"#PhysicalSoftwareRealization\s+part\s+def\s+{REALIZATION}\s*:>\s*{IDENTITY}\s*\{{", code)
     assert f"private import DE4SDV_DriverAssistanceFraming::{IDENTITY};" in code
     body = _body_of_definition(REALIZATION)
     assert _owned(body) == [("identityRecording", "CandidateIdentityRecordingApplication"),
@@ -829,7 +837,7 @@ def test_the_software_realization_is_the_system_of_interest_and_owns_the_two_pro
     assert _binds(_direct(body)) == REALIZATION_BINDS, "the boundary ports are bound to the process's"
     assert _named_connections(body) == REALIZATION_CONNECTIONS and len(_connections(body)) == 1
     doc = _doc(f"part def {REALIZATION} :> {IDENTITY}")
-    for phrase in ("the same system as the context's candidateSystem", "The boundary of phase 0 stays where it was",
+    for phrase in ("the same system as the context's candidateSystem", "The phase 0 boundary stays unchanged",
                    "sit on the host beside the realization, not in it", "phase 9 derives it"):
         assert phrase in doc, phrase
     # realization by allocation, as the precedents do: no second specialization of the phase 7 system
@@ -852,17 +860,17 @@ def test_the_candidate_stays_one_process_with_five_modules_in_the_order_of_the_l
             else:
                 assert end in PORTS[APPLICATION], end
     doc = _doc(f"part def {APPLICATION}")
-    for phrase in ("one Linux process", f"VisionPilot at {PIN} built with the DE4SDV S-CORE interface module and "
-                   "without ROS 2", "Launch Manager of S-CORE Lifecycle", "(vision_pilot.cpp:59-79)",
+    for phrase in ("one Linux process", f"VisionPilot at {PIN}. It is built with the DE4SDV S-CORE interface module "
+                   "and without ROS 2.", "Launch Manager of S-CORE Lifecycle", "(vision_pilot.cpp:59-79)",
                    "after the write at vision_pilot.cpp:174", "a readiness item",
                    "ONNX Runtime with its CUDA provider",
-                   "no hops between processes; across processes it speaks mw::com only", *CONFIGURATION):
+                   "with no inter-process hops.", "Across processes, it speaks mw::com only.", *CONFIGURATION):
         assert phrase in doc, phrase
     # the visualization decision of 2026-11-17: an observer of System 2 beside the loop, described, never a module or a
     # part
     for phrase in VISUALIZATION_RECORDER:
         assert phrase in doc, phrase
-    assert doc.index("speaks mw::com only") < doc.index(VISUALIZATION_RECORDER[0]) < doc.index("Its configuration:")
+    assert doc.index("speaks mw::com only") < doc.index(VISUALIZATION_RECORDER[0]) < doc.index("Configuration:")
     assert not re.search(r"\bpart\s+def\s+\w*(?:Display|Visuali[sz]ation|Recorder)\w*", _code()), \
         "the recorder carries no element of the candidate"
 
@@ -891,10 +899,9 @@ def test_the_port_definitions_carry_one_item_each_in_one_direction():
     body = braced_body(code, "item def PlannedWarnings ")
     assert dict(re.findall(r"\battribute\s+(\w+)\s*:\s*(\w+)\s*;", body)) == PLANNED_WARNINGS
     doc = _doc("item def PlannedWarnings ")
-    for phrase in ("(Plan in types.hpp:34-38 at the pin)", "FCW, AEB, LLDW and RLDW of Warning (types.hpp:26-32)",
-                   "The publisher reads FCW and AEB.", "no vehicle signal",
-                   "phase 7's warning state, whether the request has started and when, is formed from it at the "
-                   "publisher"):
+    for phrase in ("(Plan in types.hpp:34-38 at the pin)", "FCW, AEB, LLDW, and RLDW of Warning (types.hpp:26-32)",
+                   "The publisher reads FCW and AEB.", "not a vehicle signal",
+                   "From it, the publisher forms phase 7's warning state: whether the request has started and when"):
         assert phrase in doc, phrase
     # the simulation clock is INC-DRIVING-001's item and ports, reused, never redeclared
     for port_def in ("SimulationClockOut", "SimulationClockIn"):
@@ -905,14 +912,14 @@ def test_the_simulator_receives_the_ackermann_control_the_adapter_applies_and_no
     body = braced_body(_code(), "item def SimulatorAckermannControl")
     assert re.findall(r"\battribute\s+(\w+)\s*:\s*(\w+)\s*;", body) == ACKERMANN_FIELDS
     doc = _doc("item def SimulatorAckermannControl")
-    for phrase in ("the only thing that does", "carla.VehicleAckermannControl",
-                   "in the Python API reference of CARLA 1.0, the same as in CARLA 0.9.16 (five floats in the client "
-                   "library's VehicleAckermannControl)",
-                   "steer, the desired steering angle in rad, positive to the right",
-                   "steerSpeed, the steering velocity in rad/s", "speed, the desired speed in m/s",
-                   "acceleration, the desired acceleration in m/s²", "jerk, the desired jerk in m/s³",
-                   "each defaults to 0.0", "The adapter sets steer, speed, acceleration and jerk, as upstream's own "
-                   "simulator path sets them (carla_control_publisher_node.py:43-54 at the pin); steerSpeed stays at "
+    for phrase in ("The only information that crosses to the simulator", "carla.VehicleAckermannControl",
+                   "in the CARLA 1.0 Python API reference, identical to CARLA 0.9.16. In the client library's "
+                   "VehicleAckermannControl, those are five floats, each defaulting to 0.0:",
+                   "steer: desired steering angle in rad, positive to the right",
+                   "steerSpeed: steering velocity in rad/s", "speed: desired speed in m/s",
+                   "acceleration: desired acceleration in m/s²", "jerk: desired jerk in m/s³",
+                   "each defaulting to 0.0", "The adapter sets steer, speed, acceleration, and jerk as upstream's own "
+                   "simulator path does (carla_control_publisher_node.py:43-54 at the pin). steerSpeed stays at "
                    "its default of 0.0."):
         assert phrase in doc, phrase
     assert "SimulatorVehicleControl" not in _code(), "the Ackermann contract, not INC-DRIVING-001's throttle and brake"
@@ -960,8 +967,8 @@ def test_the_score_host_holds_the_candidate_and_beside_it_the_share_of_the_path(
                    "for the further run of REQ-DRIVING-038"):
         assert phrase in launch, phrase
     doc = _doc(f"part def {HOST}")
-    for phrase in ("the three-host decision of 2026-11-09", "x86_64 Linux with a GPU of its own, an NVIDIA L4, for the "
-                   "candidate's networks (the GPU decision of 2026-11-15)", "VXLAN", "192.168.98.1"):
+    for phrase in ("the three-host decision of 2026-11-09", "x86_64 Linux with its own GPU, an NVIDIA L4, for the "
+                   "candidate's networks (GPU decision of 2026-11-15)", "VXLAN", "192.168.98.1"):
         assert phrase in doc, phrase
     for layer in ("LinuxPlatform", "EclipseSCORE", "AndroidHLOS", "AndroidSDVMiddleware", "OSHypervisorInterface"):
         assert f"private import DE4SDV_SDVPlatformStack::{layer};" in code, layer
@@ -985,7 +992,7 @@ def test_the_simulator_server_carries_the_front_camera_rig_and_keeps_the_clock_o
     assert not re.search(r"\b(connection|bind|flow|port)\b", rig), "nothing in the rig draws as a box"
     assert _body_of_definition("SimulatedFrontCamera").strip() == "doc", "a rendered camera, attributes only"
     rig_doc = _doc("part def FrontCameraRig")
-    for phrase in ("one front camera", "1920 by 1280 pixels", "field of view of 50 degrees",
+    for phrase in ("one front camera", "1920 by 1280 pixels", "50-degree field of view",
                    "Simulation/CARLA/ROS2/config/carla916.json:5-15", "H.yaml", "gapCameraImageAndGeometry",
                    "ground truth",
                    "It sits on vehicle.lincoln.mkz_2020 (carla916.json:2), which CARLA 1.0 does not have, so the bench "
@@ -994,24 +1001,24 @@ def test_the_simulator_server_carries_the_front_camera_rig_and_keeps_the_clock_o
                    "decision of 2026-11-17)."):
         assert phrase in rig_doc, phrase
     server_doc = _doc("part def DriverAssistanceSimulationServer")
-    for phrase in ("The simulator server, System 2: CARLA 1.0 on Unreal Engine 5.8, at 14ac3b1a50 (the simulator "
-                   "decision of 2026-11-15), which renders the front camera of the ego vehicle",
-                   "It runs in synchronous mode with a fixed step of 0.05 s (the step decision of 2026-11-17), and a "
-                   "world-side pacer of the bench's scenario tooling ticks it at wall-clock pace",
-                   "the clock decision of 2026-11-08",
+    for phrase in ("The simulator server, System 2: CARLA 1.0 on Unreal Engine 5.8, at 14ac3b1a50 (simulator "
+                   "decision of 2026-11-15). It renders the ego vehicle's front camera",
+                   "It runs in synchronous mode with a fixed 0.05 s step (step decision of 2026-11-17). A "
+                   "world-side pacer in the bench's scenario tooling ticks it at wall-clock pace.",
+                   "clock decision of 2026-11-08",
                    "Its one sensor is the front camera of the rig below; the camera of the bench's recording view "
                    "stands for no sensor of the vehicle.",
-                   "Simulation time is the time of the world snapshot, in seconds since the scenario started",
+                   "Simulation time is the world snapshot time in seconds since the scenario started.",
                    "Three clients", "The autopilot and the traffic manager have no control of the ego vehicle"):
         assert phrase in server_doc, phrase
     simulator = _body_of_definition(SIMULATOR_HOST)
     assert _owned(simulator) == [("os", "LinuxPlatform"), ("carlaServer", "DriverAssistanceSimulationServer")]
-    assert ("x86_64 Linux with its own GPU for the simulator's rendering, an NVIDIA RTX PRO 6000 (the simulator host "
+    assert ("x86_64 Linux with its own rendering GPU, an NVIDIA RTX PRO 6000 (simulator host "
             "decision of 2026-11-17).") in _doc(f"part def {SIMULATOR_HOST}")
     assert _named_connections(simulator) == SIMULATOR_HOST_CONNECTIONS
     into_server = [name for name, (_, target) in SIMULATOR_HOST_CONNECTIONS.items() if target.startswith("carlaServer.")]
     assert into_server == ["ackermannControlDelegation"], "the Ackermann control is the only thing the simulator receives"
-    assert "2026-11-09" in _doc(f"part def {SIMULATOR_HOST}") and "own GPU" in _doc(f"part def {SIMULATOR_HOST}")
+    assert "2026-11-09" in _doc(f"part def {SIMULATOR_HOST}") and "own rendering GPU" in _doc(f"part def {SIMULATOR_HOST}")
     assert "CARLASimulationServer" not in code and "SimulatedSensorRig" not in code, "INC-DRIVING-001's six-camera rig"
 
 
@@ -1029,11 +1036,11 @@ def test_the_guests_carry_the_warning_path_and_the_presentation_sends_nothing_ba
     assert re.search(r"\bpart\s+def\s+CollisionWarningPresentationApplication\s*:>\s*DriverWarningPresentation\s*\{", code)
     assert "private import DE4SDV_DriverAssistanceOperationalContext::DriverWarningPresentation;" in code
     presentation = _doc("part def CollisionWarningPresentationApplication :> DriverWarningPresentation")
-    for phrase in ("a build item of the bench, named here, not claimed", "shows the collision warning on the display "
+    for phrase in ("a bench build item, named here and not claimed", "shows the collision warning on the display "
                    "and starts a warning sound", "It sends nothing to the candidate.",
-                   "0.1 s is the path's, from the publisher's send to the receipt by this application, and 0.1 s is "
-                   "this application's, from the receipt to the first displayed frame with the warning and to the "
-                   "start of the sound", "not the informational visualization"):
+                   "Of that budget, 0.1 s is the path's, from the publisher's send to receipt by this application. "
+                   "The other 0.1 s is this application's, from receipt to the first displayed warning frame and "
+                   "the sound's start.", "not the informational visualization"):
         assert phrase in presentation, phrase
     for name in ("SDVCoreBoundary", "SDVGatewayOnIVIBoundary", "DataTunnelPort"):
         assert f"private import DE4SDV_AAOSSDVMiddlewareBoundary::{name};" in code, name
@@ -1085,21 +1092,22 @@ def test_the_warning_requester_and_the_driving_commander_share_the_planner_modul
     planner = ELEMENT_DEFINITIONS["VisionPilotSafetyGuardianPlanner"][0]
     assert {logical for logical, path in ALLOCATIONS.values() if path == planner} == {"warningRequester",
                                                                                      "drivingCommander"}
-    doc = _doc("part def VisionPilotSafetyGuardianPlanner :> PhysicalAllocationElement")
-    for phrase in ("two ranges of that one planned acceleration: the warning from -5.0 to -3.0 m/s², the emergency "
-                   "braking below -5.0 m/s² (planning.cpp:113-121)",
+    doc = _doc("part def VisionPilotSafetyGuardianPlanner")
+    for phrase in ("two ranges of that one planned acceleration (planning.cpp:113-121). The warning runs from -5.0 to "
+                   "-3.0 m/s², and emergency braking lies below -5.0 m/s².",
                    "At the pin there is no emergency function apart from this planner",
                    "The plan's warnings go to the warning request publisher, which forms the warning request from "
-                   "them; the exchange of phase 7 from the warning requester to the driving commander, the warning "
-                   "state, has no realization in the candidate",
-                   "REQ-DRIVING-042 holds only if the planned acceleration reaches -3.0 m/s² at least 1.0 s of "
-                   "simulation time before it falls below -5.0 m/s²; phase 10 judges it."):
+                   "them. Phase 7's warning-state exchange from warning requester to driving commander has no "
+                   "realization in the candidate.",
+                   "REQ-DRIVING-042 holds only if planned acceleration reaches -3.0 m/s² at least 1.0 s of simulation "
+                   "time before falling below -5.0 m/s². Phase 10 judges it."):
         assert phrase in doc, phrase
     assert "is realized in the process as the warnings of the same plan" not in doc
-    assessor = _doc("part def VisionPilotPerceptionAndFusion :> PhysicalAllocationElement")
-    assert ("the three networks AutoSpeed, AutoSteer and AutoDrive on ONNX Runtime with the CUDA provider in fp32 on "
-            "the S-CORE host's GPU (vision_pilot.cpp:96-98, 138; onnx_engine.cpp:36-38, 63-76)") in assessor
-    for phrase in ("They compute no time to collision, no needed deceleration and no imminence",
+    assessor = _doc("part def VisionPilotPerceptionAndFusion")
+    assert ("the three networks AutoSpeed, AutoSteer, and AutoDrive. Those networks run on ONNX Runtime with the CUDA "
+            "provider in fp32 on the S-CORE host's GPU (vision_pilot.cpp:96-98, 138; onnx_engine.cpp:36-38, 63-76)") \
+        in assessor
+    for phrase in ("They compute no time to collision, needed deceleration, or imminence",
                    "They read no vehicle speed: the speed reaches the planner only."):
         assert phrase in assessor, phrase
 
@@ -1111,11 +1119,11 @@ def test_the_two_path_requirements_are_carried_by_the_publishing_definitions():
     assert declared == PATH_DEPENDENCIES
     assert len(re.findall(r"\bdependency\b", code)) == len(PATH_DEPENDENCIES)
     for source, requirement in PATH_DEPENDENCIES.values():
-        assert re.search(rf"\bpart\s+def\s+{source}\s*:>", code), "the source is a part definition, not a connection"
+        assert re.search(rf"\bpart\s+def\s+{source}\s*\{{", code), "the source is a part definition, not a connection"
         assert f"private import DE4SDV_DriverAssistanceNeedsRequirements::{requirement};" in code
     for definition, requirement in (("SCOREVehicleInterface", "REQ-DRIVING-038"),
                                     ("SCOREWarningRequestPublisher", "REQ-DRIVING-043")):
-        assert f"the first hop of {requirement}" in _doc(f"part def {definition} :> PhysicalAllocationElement")
+        assert f"the first hop of {requirement}" in _doc(f"part def {definition}")
 
 
 def test_the_mw_com_hops_are_named_on_the_score_host_and_in_the_realization():
@@ -1221,8 +1229,8 @@ def test_a_warning_is_requested_for_the_forward_collision_warning_and_for_the_em
                            "of the frame the plan was computed from; ")
     publisher = _doc("part def SCOREWarningRequestPublisher")
     assert "requested is true while the plan holds a forward-collision warning or an emergency braking" in publisher
-    assert ("the issue time is the capture simulation time of the frame the plan was computed from, which the "
-            "interface module keeps from the camera interface for the pass") in publisher
+    assert ("The issue time is the capture simulation time of the frame the plan was computed from. The interface "
+            "module keeps that capture time from the camera interface for the pass.") in publisher
     assert _record_value("MAP-DRIVING-DA-PLANNED-WARNINGS", "softwareContractField").endswith(
         "the publisher reads FCW and AEB")
     assert _record_value("MAP-DRIVING-DA-PLANNED-WARNINGS", "transformationRule").startswith(
@@ -1262,17 +1270,17 @@ def test_the_capture_time_travels_inside_the_interface_module_and_dropped_images
     """Review R2, R3 and R4: the frame reaches the loop without a time, so the interface module keeps it; the
     candidate's fusion takes two processed frames as 0.1 s apart, so each dropped image is counted and a run with one
     in its judged window is not judged; the issue time and the world time are read on one clock."""
-    camera = _doc("part def SCORECameraInterface :> PhysicalAllocationElement")
-    for phrase in ("drops older images and counts each image it drops, as upstream's own camera interface counts its "
-                   "dropped frames",
-                   "The frame goes to the loop without a time (camera_interface.hpp:18): the module keeps its capture "
-                   "time, the simulation time of the world snapshot the image was rendered in, and the vehicle "
-                   "interface and the warning request publisher, modules of the same interface, read it in the same "
-                   "pass of the loop."):
+    camera = _doc("part def SCORECameraInterface")
+    for phrase in ("It drops older images and counts each dropped image, as upstream's own camera interface counts "
+                   "dropped frames.",
+                   "The frame enters the loop without a time (camera_interface.hpp:18). The module keeps its capture "
+                   "time: the simulation time of the world snapshot in which the image was rendered. In the same pass "
+                   "of the loop, sibling modules (the vehicle interface and warning request publisher) read that "
+                   "capture time."):
         assert phrase in camera, phrase
-    vehicle = _doc("part def SCOREVehicleInterface :> PhysicalAllocationElement")
-    assert ("adds the issue time, the capture simulation time of the frame the command was computed from, which the "
-            "interface module keeps from the camera interface for the pass,") in vehicle
+    vehicle = _doc("part def SCOREVehicleInterface")
+    assert ("- the issue time: the capture simulation time of the source frame, kept by the interface module from "
+            "the camera interface for the pass;") in vehicle
     timing = _record_value("MAP-DRIVING-DA-CAMERA-IMAGE", "timingQualityAndState")
     assert timing == ("one image per 0.1 s of simulation time; the camera interface hands on the newest image, drops "
                       "older ones and counts each image it drops; the candidate's fusion takes two processed frames "
@@ -1291,13 +1299,16 @@ def test_the_texts_place_the_seam_the_hashes_and_the_record_delivery_as_the_pinn
     process reads for its configuration, and the delivery of the record to a later subscriber is a readiness item."""
     assert "main loop (VisionPilot/app/vision_pilot.cpp:59-79" not in _head()
     application = _doc(f"part def {APPLICATION}")
-    assert ("Its main function takes the S-CORE branch beside the existing interface selection before the loop "
-            "(vision_pilot.cpp:59-79), and its loop hands the plan's warnings to the warning request publisher after "
-            "the write at vision_pilot.cpp:174.") in application
-    hashed = "the SHA-256 of each configuration, calibration, manifest and network file that the candidate's process reads"
-    recorder = _doc("part def CandidateIdentityRecordingApplication :> PhysicalAllocationElement")
-    assert hashed in recorder and "opens" not in recorder
-    assert hashed in _record_value("MAP-DRIVING-DA-CANDIDATE-RECORD", "softwareContractField")
+    assert ("Before the loop, its main function takes the S-CORE branch beside the existing interface selection "
+            "(vision_pilot.cpp:59-79). In the loop, after the write at vision_pilot.cpp:174, it hands the plan's "
+            "warnings to the warning request publisher.") in application
+    hashed_doc = ("the SHA-256 of each configuration, calibration, manifest, and network file that the candidate's "
+                  "process reads")
+    hashed_record = ("the SHA-256 of each configuration, calibration, manifest and network file that the candidate's "
+                     "process reads")
+    recorder = _doc("part def CandidateIdentityRecordingApplication")
+    assert hashed_doc in recorder and "opens" not in recorder
+    assert hashed_record in _record_value("MAP-DRIVING-DA-CANDIDATE-RECORD", "softwareContractField")
     assert _record_value("MAP-DRIVING-DA-CANDIDATE-RECORD", "timingQualityAndState").endswith(
         "the record has to reach the vehicle interface, which subscribes after it was published; how mw::com "
         "delivers it is a readiness item (phase8ScoreIntegrationPlaced)")
@@ -1385,9 +1396,12 @@ def test_the_cost_of_a_rejection_is_bounded_to_the_corruptions_the_check_value_d
     model = _flat(_raw())
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     adapter = _doc(f"part def {ADAPTER}")
-    assert model.count(COUNTING_COST) == 1 and model.count(COUNTING_COST.replace("A late", "a late")) == 1
-    assert model.count(MISSED_CORRUPTION) == 2 and guide.count(MISSED_CORRUPTION) == 1
+    rejection_comment = _comment("reqDetectableDrivingCommandRejection")
+    assert model.count(COUNTING_COST) == 1 and model.count(COMMENT_COUNTING_COST) == 1
+    assert model.count(MISSED_CORRUPTION) == 1 and model.count(COMMENT_MISSED_CORRUPTION) == 1
+    assert guide.count(MISSED_CORRUPTION) == 1
     assert adapter.index(COUNTING_COST) < adapter.index(MISSED_CORRUPTION), "the bound follows the cost"
+    assert rejection_comment.index(COMMENT_COUNTING_COST) < rejection_comment.index(COMMENT_MISSED_CORRUPTION)
     assert guide.index(COUNTING_COST) < guide.index(MISSED_CORRUPTION)
     for text in (model, guide):
         assert "a loss or a corruption costs the lost or corrupted command" not in text
@@ -1400,18 +1414,18 @@ def test_the_adapter_counts_from_the_last_received_command_whose_check_value_hol
     is rejected as a delay, as the bench code does."""
     doc = _doc(f"part def {ADAPTER}")
     # the checks in their order: the check value, then the sequence count, then the issue time
-    order = [doc.index(phrase) for phrase in ("A command whose check value fails is rejected (a corruption)",
-                                              "is rejected (a repetition)", "is rejected (a loss is detected)",
-                                              "when it is rejected (a delay)")]
+    order = [doc.index(phrase) for phrase in ("- Check value fails: reject the command (corruption)",
+                                              "reject the command (repetition)", "reject the command (loss detected)",
+                                              "If it trails by over 0.1 s, reject it (delay).")]
     assert order == sorted(order), "the rule reads in the order of the checks"
     model = _flat(_raw())
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     for statement in RETIRED_COUNTING_STATEMENTS:
         assert statement not in model and statement not in guide, statement
-    assert model.count(COUNTING_COST) == 1 and "(the adapter counting decision of 2026-11-18)" in doc
+    assert model.count(COUNTING_COST) == 1 and "(adapter counting decision of 2026-11-18)" in doc
     # a command with no world time to compare with is rejected as a delay, as the bench code does (review R9)
     assert doc.count(NO_WORLD_TIME) == 1
-    assert doc.index("when it is rejected (a delay); in both cases its count becomes the reference count.") < \
+    assert doc.index("If it trails by over 0.1 s, reject it (delay).") < \
         doc.index(NO_WORLD_TIME) < doc.index(COUNTING_COST), "beside the issue-time check, before the cost"
     # the record keeps the 0.1 s limit and the sender's count from 1 in each run
     assert "0.05 s" not in doc and "more than 0.1 s of simulation time" in REJECTION_RULE
@@ -1463,9 +1477,9 @@ def test_the_simulator_decision_moves_the_bench_to_carla_1_0():
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
     for statement in RETIRED_SIMULATOR_STATEMENTS:
         assert statement not in model and statement not in guide, statement
-    camera = _doc("part def SCORECameraInterface :> PhysicalAllocationElement")
-    assert ("A client of the simulator, the C++ client library of CARLA 1.0, receives the front-camera images over "
-            "the bench network") in camera
+    camera = _doc("part def SCORECameraInterface")
+    assert ("A simulator client (CARLA 1.0 C++ client library) receives front-camera images over the bench network.") \
+        in camera
     assert _record_value("MAP-DRIVING-DA-CAMERA-IMAGE", "softwareContractArtifact").startswith(
         "in: the camera sensor stream of the simulator client library of CARLA 1.0, an RGB camera as in upstream's "
         "rig (Simulation/CARLA/ROS2/config/carla916.json:5-15), candidate;")
@@ -1494,16 +1508,16 @@ def test_the_comments_record_what_phase_8_settled_on_the_framing_records():
 
 def test_the_assumption_of_the_realization_is_recorded_with_its_short_name_and_no_gap_is_added():
     code = _code()
-    assert dict(re.findall(r"\bpart\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
+    assert dict(re.findall(r"\bitem\s+<'(ASM-DRIVING-\d{3})'>\s+(\w+)\s*:\s*IncrementAssumption\s*\{", code)) == ASSUMPTIONS
     assert not re.search(r"<'GAP-DRIVING-\d{3}'>", code), "the open points stay with the framing's records"
     assert len(re.findall(r"<'(?:ASM|GAP)-[A-Z]+-\d{3}'>", code)) == 2
-    doc = _doc("part <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption")
+    doc = _doc("item <'ASM-DRIVING-005'> asmActuationFollowsCommandedDeceleration : IncrementAssumption")
     for statement in ASSUMPTION_STATEMENTS:
         assert statement in doc, statement
-    steering = _doc("part <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption")
+    steering = _doc("item <'ASM-DRIVING-006'> asmCandidateSteeringTurnsTowardLaneCentre : IncrementAssumption")
     for statement in STEERING_ASSUMPTION_STATEMENTS:
         assert statement in steering, statement
-    assert "private import DE4SDV_MethodContext::*;" in code
+    assert "private import DE4SDV_IncrementGovernance::*;" in code
 
 
 def test_the_slice_names_no_upstream_thread_and_no_reading_the_maintainers_have_not_seen():
@@ -1518,7 +1532,7 @@ def test_the_slice_names_no_upstream_thread_and_no_reading_the_maintainers_have_
 
 
 def test_the_element_docs_make_no_assurance_claim():
-    declarations = [f"part def {d} :> PhysicalAllocationElement" for d in ELEMENT_DEFINITIONS]
+    declarations = [f"part def {d}" for d in ELEMENT_DEFINITIONS]
     declarations += [f"part def {name}" for name in NOT_ELEMENTS]
     for declaration in declarations:
         doc = _doc(declaration)
@@ -1565,9 +1579,9 @@ def test_the_tree_and_the_path_view_take_the_forms_the_precedent_rendered():
     assert "BindingConnectorAsUsage" not in path, "the host's and the process's binds draw as edges between exposed ports"
     doc = _doc(f"view {PATH_VIEW}")
     for phrase in ("scoreCommandAndWarningPathConcern", "emergencyBrakingIndependenceConcern",
-                   "the only element that writes the simulator's Ackermann control",
-                   "the emergency braking leaves in the one driving command",
-                   "not by a function-by-software matrix", "The guests are drawn in the structure tree only."):
+                   "the only writer of the simulator's Ackermann control",
+                   "Emergency braking leaves in that one driving command.",
+                   "not a function-by-software matrix", "The guests are drawn in the structure tree only."):
         assert phrase in doc, phrase
 
 
@@ -1622,9 +1636,9 @@ def test_the_allocation_file_is_governed_with_its_six_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.ASSIST_P] == (
         (trace.ASSIST_P, trace.ASSIST_L), {(trace.LOGICAL, trace.PHYSICAL): 7},
         {"SystemToSoftwareSignalMappingCandidate": 8}, (trace.LOGICAL, trace.PHYSICAL))
-    assert trace.GOVERNED[trace.ASSIST_P] == (trace.PHYSICAL, set(ELEMENT_DEFINITIONS))
+    assert trace.GOVERNED[trace.ASSIST_P] == set(ELEMENT_DEFINITIONS)
+    assert trace.LAYER_ANCHORS[trace.ASSIST_P] == ("PhysicalSoftwareRealization", {REALIZATION})
     assert trace.ASSIST_P in trace.LINEAGE_FILES
-    assert trace.NOT_ENDPOINTS[trace.ASSIST_P] == set(NOT_ELEMENTS)
 
 
 def test_the_guide_describes_phase_8_and_names_the_next_work():
@@ -1637,72 +1651,74 @@ def test_the_guide_describes_phase_8_and_names_the_next_work():
     section = " ".join(guide.split("## Physical and software realization (Phase 8)", 1)[1].split("\n## ", 1)[0].split())
     for phrase in ("(../../textual-notation-of-model/packages/features/driving/"
                    "driver_assistance_physical_software_realization.sysml)",
-                   "On 2026-11-15 the owner chose that the candidate's process becomes an Eclipse S-CORE application "
-                   "through a DE4SDV S-CORE interface module",
+                   "On 2026-11-15, the owner chose to make the candidate's process an Eclipse S-CORE application "
+                   "through a DE4SDV S-CORE interface module.",
                    "every verdict names the build, 014e0e7a with the DE4SDV S-CORE interface",
-                   "the warning requester and the driving commander share the planner module",
-                   "applies nothing in place of a rejected command", "no stop response",
-                   "0.1 s for the path and 0.1 s for the presentation", "`ASM-DRIVING-005`",
+                   "carries both the warning requester and the driving commander. Both share the planner module",
+                   "applies nothing in its place", "no stop response",
+                   "gives 0.1 s of that budget to the path and 0.1 s to the presentation", "`ASM-DRIVING-005`",
                    "`reqDrivingCommandOverSCORE`", "`reqWarningRequestOverSCORE`",
-                   "gives the simulator the candidate's steering unchanged, as that path does",
-                   "so the vehicle interface writes the negative of the candidate's steering, which the integration "
-                   "takes in the sign of CARLA's steer, positive to the right",
-                   "`ASM-DRIVING-006`", "counts the images it drops",
+                   "As that path does, it gives the simulator the candidate's steering unchanged.",
+                   "so the vehicle interface negates the candidate's steering. The integration takes the candidate's "
+                   "steering in the sign of CARLA's steer, which is positive to the right.",
+                   "`ASM-DRIVING-006`", "counts dropped images",
                    "an S-CORE branch beside the existing interface selection in the application's main function, "
                    "before its loop",
-                   "hashes every configuration, calibration, manifest and network file the candidate's process reads",
-                   "CARLA 0.9.16 in synchronous mode with a fixed step of 0.1 s, paced at wall-clock speed",
+                   "hashes every configuration, calibration, manifest, and network file that the candidate's process "
+                   "reads",
+                   "CARLA 0.9.16 in synchronous mode with a 0.1 s fixed step, wall-clock pace",
                    "2026-11-08", "2026-11-09",
-                   "On 2026-11-15 the owner also chose a GPU of its own for the S-CORE host, an NVIDIA L4, for the "
-                   "candidate's networks",
-                   "the readiness probe of Phase 8 found the processor alone too slow for the 0.1 s cycle",
-                   "On the same day the owner chose CARLA 1.0 on Unreal Engine 5.8 for the bench's simulator, in place "
-                   "of CARLA 0.9.16 on Unreal Engine 4, and the build that the readiness probe ran",
-                   "commit `14ac3b1a50` of CARLA's branch `ue58-dev`, two commits after the tag `1.0`, from CARLA's "
-                   "weekly package of 2026-11-15, of which DE4SDV keeps a copy",
-                   "its C++ client library, which needs C++20, inside an S-CORE process whose other code stays C++17",
+                   "On 2026-11-15, the owner chose a dedicated NVIDIA L4 GPU on the S-CORE host for the candidate's "
+                   "networks.",
+                   "The Phase 8 readiness probe found the processor alone too slow for the 0.1 s cycle.",
+                   "On the same day, the owner replaced CARLA 0.9.16 on Unreal Engine 4 with CARLA 1.0 on Unreal "
+                   "Engine 5.8 for the bench's simulator. The owner selected the build that the readiness probe ran:",
+                   "commit `14ac3b1a50` on CARLA's branch `ue58-dev`, two commits after tag `1.0`. That build comes "
+                   "from CARLA's weekly package of 2026-11-15, of which DE4SDV keeps a copy",
+                   "ran the C++20 client library inside an S-CORE process whose other code stays C++17",
                    "Upstream's camera rig sits on a vehicle that CARLA 1.0 does not have, so the bench mounts the "
                    "camera on another one.",
                    "The candidate itself has not yet driven on CARLA 1.0.",
-                   "On 2026-11-17 the owner chose a fixed step of 0.05 s for the bench's simulator, so that the "
-                   "bench's recording view can be rendered at 20 frames per second.",
-                   "the actuation adapter's delay limit is written as 0.1 s of simulation time instead of one step",
-                   "On the same day the owner chose an NVIDIA RTX PRO 6000 for the simulator host",
-                   "one NVIDIA L4 did not keep wall-clock pace in a readiness probe, and the RTX PRO 6000 did",
-                   "The owner also chose that the bench records the candidate's own visualization with each run: "
-                   "upstream's drawing of what the candidate perceives and plans over its camera image.",
+                   "On 2026-11-17, the owner chose a fixed step of 0.05 s for the bench's simulator. That step lets "
+                   "the bench render its recording view at 20 frames per second.",
+                   "The actuation adapter's delay limit is written as 0.1 s of simulation time instead of one step.",
+                   "On the same day, the owner chose an NVIDIA RTX PRO 6000 for the simulator host.",
+                   "one NVIDIA L4 did not keep wall-clock pace, and the RTX PRO 6000 did.",
+                   "The owner also chose to record the candidate's own visualization with each run. That "
+                   "visualization is upstream's drawing of what the candidate perceives and plans over its camera "
+                   "image.",
                    "It is not the driver's display; it goes only into the bench's recording.",
-                   "upstream's drawing in the loop stays switched off",
-                   "A readiness probe measured its cost: with the recorder on, the candidate gave its command about 2 "
-                   "ms later at the median and about 6 ms later at the 99th percentile, 0.8 ms over the bound that the "
-                   "probe had set, and dropped no more images.",
+                   "Upstream's drawing in the loop stays switched off.",
+                   "A readiness probe measured the recorder's cost. With the recorder on, the candidate gave its "
+                   "command about 2 ms later at the median and about 6 ms later at the 99th percentile. That "
+                   "99th-percentile delay was 0.8 ms over the bound that the probe had set, and the candidate dropped "
+                   "no more images.",
                    "The owner kept the recorder in every run, so that each run's recording shows the run that is "
                    "judged, and every verdict states the delay.",
                    "The owner also chose to keep the collision warning on the application of the IVI VM for this "
                    "increment.",
-                   "The High Availability Renderer of Android SDV's display safety, which draws the safety-relevant "
-                   "parts of the cluster display behind the steering wheel in a guest of its own, SDV Media, was "
-                   "considered and not selected "
-                   "(`ALT-DRIVING-HARWARNING-001`): Android SDV's vehicle data has no collision signal and the "
-                   "renderer's reference application no collision symbol or chime, so DE4SDV would add all three and a "
-                   "bridge from SDV Core to SDV Media.",
+                   "The High Availability Renderer of Android SDV's display safety was considered and not selected "
+                   "(`ALT-DRIVING-HARWARNING-001`). It draws safety-relevant parts of the cluster display behind the "
+                   "steering wheel in a separate guest, SDV Media. Android SDV's vehicle data has no collision "
+                   "signal, and the renderer's reference application has no collision symbol or chime. Selecting it "
+                   "would require DE4SDV to add all three and a bridge from SDV Core to SDV Media.",
                    # the adapter counting decision of 2026-11-18
-                   "On 2026-11-18 the owner chose how the actuation adapter counts the commands it receives: from "
-                   "the last received command whose check value holds, so that one lost or late command, or one "
-                   "whose corruption the check value detects, does not make every later command fail its sequence "
-                   "count.",
+                   "On 2026-11-18, the owner chose how the actuation adapter counts received commands: from the last "
+                   "received command whose check value holds. Therefore, one lost or late command, or one whose "
+                   "corruption the check value detects, does not make every later command fail its sequence count.",
                    "The adapter checks the check value, then the sequence count, then the issue time.",
-                   "Its reference count is the highest sequence count among the earlier commands of the run whose "
-                   "check value holds; it is 0 when the run starts, and the vehicle interface counts from 1.",
+                   "Its reference count is the highest sequence count among earlier commands of the run whose check "
+                   "value holds. The reference count is 0 when the run starts, and the vehicle interface counts from "
+                   "1.",
                    "A command whose check value fails is rejected as a corruption and leaves the reference count as "
                    "it is.",
                    "A command whose count is not greater than the reference count is rejected as a repetition and "
                    "leaves the reference count as it is.",
                    "A command whose count is more than one greater reveals a loss: it is rejected, and counting "
                    "resumes from it.",
-                   "A command whose count is one greater is accepted unless its issue time is older than the newest "
-                   "world time by more than 0.1 s of simulation time, when it is rejected as a delay; either way "
-                   "counting continues from it.",
+                   "Consider a command whose count is one greater than the reference count. If its issue time is over "
+                   "0.1 s of simulation time older than the newest world time, the adapter rejects it as a delay. "
+                   "Otherwise, the adapter accepts it; either way, counting continues from it.",
                    COUNTING_COST,
                    MISSED_CORRUPTION,
                    "tests/test_driver_assistance_physical_software_realization.py"):
@@ -1726,8 +1742,8 @@ def test_the_upstream_record_names_what_the_alternative_of_2026_11_17_read():
     section = record.split("\n## Android SDV display safety\n", 1)[1].split("\n## ", 1)[0]
     text = " ".join(section.split())
     assert ("Read for the alternative `ALT-DRIVING-HARWARNING-001` of the physical and software realization of "
-            "INC-DRIVING-002 on 2026-11-17, at commit `951af0fd` of the display safety project, the head of its "
-            "branch `android17-release`:") in text
+            "INC-DRIVING-002 on 2026-11-17. The inspection used commit `951af0fd` of the display safety project, the "
+            "head of its branch `android17-release`:") in text
     base = f"https://android.googlesource.com/platform/packages/services/display_safety/+/{DISPLAY_SAFETY_COMMIT}/"
     for path, finding in (
             ("service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl",
@@ -1744,15 +1760,15 @@ def test_the_upstream_record_names_what_the_alternative_of_2026_11_17_read():
     assert len(re.findall(r"android\.googlesource\.com/", record)) == 3, "every source link of the record is pinned"
     assert ("[Display safety](https://source.android.com/docs/automotive/sdv/display-safety), the page of 2026-09-24: "
             "the High Availability Renderer draws the safety-relevant and regulatory elements of the cluster display "
-            "in SDV Media, and Google provides reference implementations that carmakers customize.") in text
+            "in SDV Media. Google provides reference implementations that carmakers customize.") in text
 
 
 def test_the_upstream_record_names_what_phase_8_read_at_the_pin():
     record = UPSTREAM.read_text(encoding="utf-8")
     section = record.split("\n## VisionPilot\n", 1)[1].split("\n## ", 1)[0]
     text = " ".join(section.split())
-    assert ("Read for the physical and software realization of INC-DRIVING-002 on 2026-11-15, at the same commit, "
-            "which phase 8 takes for the bench with the DE4SDV S-CORE interface module") in text
+    assert ("Read for the physical and software realization of INC-DRIVING-002 on 2026-11-15, at the same commit. "
+            "Phase 8 takes that commit for the bench with the DE4SDV S-CORE interface module.") in text
     for path in ("VisionPilot/modules/safety_guardian/fusion/include/fusion/longitudinal_fusion.hpp",
                  "VisionPilot/modules/models/src/inference.cpp",
                  "VisionPilot/modules/sensing/camera_interface/include/camera_interface/camera_interface.hpp",
@@ -1772,7 +1788,7 @@ def test_the_upstream_record_names_what_phase_8_read_at_the_pin():
             "#carlavehicleackermanncontrol" in section), "the API reference of the Ackermann control the bench runs"
     assert ("https://github.com/carla-simulator/carla/blob/0.9.16/Docs/python_api.md#carlavehicleackermanncontrol"
             in section), "the API reference of the release that upstream's simulator path runs"
-    assert "line 2 names the vehicle, `vehicle.lincoln.mkz_2020`, and lines 5 to 15 attach one RGB camera" in text
+    assert "line 2 names the vehicle, `vehicle.lincoln.mkz_2020`. Lines 5 to 15 attach one RGB camera" in text
     assert ("https://github.com/carla-simulator/carla/blob/0.9.16/LibCarla/source/carla/ros2/subscribers/"
             "AckermannControlSubscriber.cpp") in section
     assert "lateral_planning.cpp" not in section and "lateral_fusion.hpp" not in section, "the model cites neither"
@@ -1781,25 +1797,25 @@ def test_the_upstream_record_names_what_phase_8_read_at_the_pin():
     for path in ("VisionPilot/app/vision_pilot.cpp#L174-L185",
                  "VisionPilot/modules/visualization/include/visualization/visual_interface.hpp#L56-L89"):
         assert f"https://github.com/autowarefoundation/vision_pilot/blob/{PIN}/{path}" in section, path
-    for phrase in ("lines 13 to 18 give the closest object in the path with its distance and its velocity, negative "
-                   "while it approaches, and line 40 a nominal step of 0.10 s",
+    for phrase in ("lines 13 to 18 give the closest object in the path with its distance and velocity, negative "
+                   "while it approaches. Line 40 gives a nominal step of 0.10 s.",
                    "lines 152 to 154 keep the previous and the current processed frame, and lines 206 and 207 update "
                    "the fusion without a step", "line 18 returns the newest image alone",
                    "lines 64 to 68 publish the steering that the loop writes as it is",
-                   "line 49 gives the steering to the Ackermann control's steering angle without a change",
+                   "Line 49 gives the steering to the Ackermann control's steering angle without a change.",
                    "line 12 sets the control's steer to the message's steering angle",
                    "run the simulator in synchronous mode with a fixed step of 0.1 s",
                    "lines 32 to 46 create the session for the configured provider, cpu, cuda or tensorrt, and refuse "
-                   "any other; lines 63 to 76 create the CUDA session, with ONNX Runtime's CUDA execution provider on "
-                   "the configured device",
+                   "any other. Lines 63 to 76 create the CUDA session with ONNX Runtime's CUDA execution provider on "
+                   "the configured device.",
                    "line 11 sets the provider to cuda and line 17 the precision to fp32",
-                   "steer in rad, positive to the right, steer_speed in rad/s, speed in m/s, acceleration in m/s² and "
-                   "jerk in m/s³, each with a default of 0.0",
+                   "steer in rad (positive to the right), steer_speed in rad/s, speed in m/s, acceleration in m/s², "
+                   "and jerk in m/s³. Each field has a default of 0.0.",
                    "When the visualization is switched on, lines 176 to 181 draw it in the loop onto the cropped and "
-                   "resized image of the networks and hand the drawn image to the data log",
-                   "lines 56 to 89 declare the interface of the application's visualization, and lines 77 to 82 "
-                   "the function that draws a frame of it from the image, the inference result, the plan, the speed "
-                   "and the speed limit"):
+                   "resized image of the networks. In that case, those lines hand the drawn image to the data log.",
+                   "lines 56 to 89 declare the interface of the application's visualization. Lines 77 to 82 declare "
+                   "the function that draws a visualization frame from the image, inference result, plan, speed, and "
+                   "speed limit."):
         assert phrase in text, phrase
 
 
@@ -1810,7 +1826,7 @@ def test_the_upstream_record_pins_the_carla_build_of_the_simulator_decision():
     section = " ".join(record.split("\n## CARLA\n", 1)[1].split("\n## ", 1)[0].split())
     for phrase in ("The driver-assistance bench of INC-DRIVING-002 runs CARLA 1.0 on Unreal Engine 5.8 instead "
                    "(the simulator decision of 2026-11-15 in [its realization]"
-                   "(driver_assistance_physical_software_realization.sysml)):",
+                   "(driver_assistance_physical_software_realization.sysml)). It uses commit "
                    f"[`{CARLA_COMMIT}`](https://github.com/carla-simulator/carla/tree/{CARLA_COMMIT}) of the branch "
                    "`ue58-dev`, two commits after the tag",
                    "(`a1770de89a6b93cda10b03f6eabb2a7a4ffb0f1d`), and a descendant of the inspected commit.",
@@ -1835,10 +1851,10 @@ def test_every_upstream_file_the_model_cites_by_line_is_in_the_upstream_record()
 
 
 #: The upstream contact decision of 2026-11-18: the draft goes to the VisionPilot maintainers after the CARLA runs.
-CONTACT_IN_GUIDE = ("On 2026-11-18 the owner chose that nothing goes upstream before the scenarios of Phase 10 have "
-                    "run in CARLA: then the VisionPilot maintainers are shown a draft of the warning output and the "
-                    "interface seam, with the results; nothing is posted without the owner (the upstream contact "
-                    "decision of 2026-11-18).")
+CONTACT_IN_GUIDE = ("On 2026-11-18, the owner chose that nothing goes upstream before the scenarios of Phase 10 have "
+                    "run in CARLA. After those runs, the VisionPilot maintainers receive a draft of the warning "
+                    "output and the interface seam with the results. Nothing is posted without the owner (the "
+                    "upstream contact decision of 2026-11-18).")
 #: The contact as it stood before that decision, anywhere in the model and the guide.
 RETIRED_CONTACT_STATEMENTS = ("Before phase 10 builds, the VisionPilot maintainers are shown a draft",
                               "Before Phase 10 builds, the VisionPilot maintainers are shown a draft",

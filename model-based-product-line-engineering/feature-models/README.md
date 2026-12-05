@@ -24,9 +24,9 @@ the configurator generates the product-model projections from them.
 
 ## Changing a feature model
 
-A change to a feature model needs licensed serialization: the privileged PLE
-authority workflow writes fresh receipts on the pull request, and they are
-committed together with the product-model projections that the configurator
+A change to a feature model needs licensed serialization. The privileged PLE
+authority workflow writes fresh receipts on the pull request. Commit those
+receipts together with the product-model projections that the configurator
 regenerates from them. Until S7 the YAML catalogues were a non-authoritative
 shadow beside these models, and the parity check compared the two paths.
 

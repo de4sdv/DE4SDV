@@ -44,8 +44,8 @@
  *
  * Placement and software structure:
  *
- * - Four software elements (each a PhysicalAllocationElement) realize the
- *   three logical elements of phase 7: EENetworkIdentityRecorderService
+ * - Four software elements inside the #PhysicalSoftwareRealization root realize
+ *   the three logical elements of phase 7: EENetworkIdentityRecorderService
  *   carries eeIdentityRecorder; EENetworkGatewayService and
  *   EEZoneGatewayFirmware carry eeCommandCarrier; and
  *   EEActuationControlFirmware carries eeActuationEnd.
@@ -92,12 +92,13 @@
  * bench has shown anything.
  */
 package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
   private import DE4SDV_MethodProcess::SignalMappingDisposition;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
+  private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;
   private import DE4SDV_SDVPlatformStack::OSPlatformLayer;
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
@@ -131,26 +132,26 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   item def EESwIdentityReady {
     doc /*
-     * The local startup readiness notification on the central computer: once
-     * EENetworkIdentityRecorderService has collected the remote startup
-     * identity reports and written the run's network identity record file, it
-     * notifies EENetworkGatewayService so the gateway may take the first
-     * driving command of the run (REQ-EE-010, the startup identity readback
-     * decision of 2026-11-29). Local process coordination, no vehicle signal
-     * (MAP-EE-SW-IDENTITY-READBACK).
+     * Local startup readiness notification on the central computer
+     * (REQ-EE-010, the startup identity readback decision of 2026-11-29).
+     * First, EENetworkIdentityRecorderService collects the remote startup
+     * identity reports and writes the run's network identity record file.
+     * Once written, it notifies EENetworkGatewayService so the gateway may
+     * take the first driving command of the run. Local process coordination,
+     * no vehicle signal (MAP-EE-SW-IDENTITY-READBACK).
      */
   }
 
   item def EESwActuatorMotionSetpoint :> EEActuationOutput {
     doc /*
-     * The applied motion set-points crossing the actuation ECU's local
-     * actuator output HAL to smart low-level vehicle actuators (owner
-     * decision of 2026-11-29): the steering angle and the acceleration of the
-     * last valid driving command applied, or the stop-response deceleration
-     * of 4 m/s² with the held steering angle (or 0° before any valid
-     * command). Beside the inherited ISQ quantities of EEActuationOutput, it
-     * carries their values typed by the two DE4SDV_VSS_Extensions command
-     * signals: eeSwSteeringAngleSignal in degrees (positive to the left) and
+     * Applied motion set-points crossing the actuation ECU's local actuator
+     * output HAL to smart low-level vehicle actuators (owner decision of
+     * 2026-11-29). They carry the steering angle and acceleration of the last
+     * valid driving command applied. In a stop response, they carry 4 m/s²
+     * deceleration with the held steering angle, or 0° before any valid
+     * command. Beside the inherited ISQ quantities of EEActuationOutput, this
+     * item carries values typed by two DE4SDV_VSS_Extensions command signals.
+     * They are eeSwSteeringAngleSignal in degrees (positive to the left) and
      * eeSwAccelerationSignal in m/s² (negative to decelerate). It carries no
      * detection part and needs no vehicle speed input
      * (MAP-EE-SW-ACTUATION-OUTPUT-HAL).
@@ -190,7 +191,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── Execution runtime and local node-level HAL layers (no allocation) ─── */
 
-  part def EEEmbeddedRuntimeLayer {
+  part def EEEmbeddedRuntimeLayer :> ExecutionRuntime {
     doc /*
      * Abstract microcontroller embedded runtime and basic software layer for
      * the zone controller and the actuation ECU (RTOS scheduler, timer and
@@ -265,32 +266,33 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   part def EEActuationOutputHAL {
     doc /*
      * Local node-level actuator output HAL on the actuation ECU (owner
-     * decision of 2026-11-29). Translates the applied steering angle and
+     * decision of 2026-11-29). It translates the applied steering angle and
      * acceleration motion set-points of EEActuationControlFirmware into the
-     * output interface consumed by smart low-level steering, drive and brake
-     * actuators, with no vehicle speed feedback inside this increment
-     * (eeSensorDataOutOfScope). Carries no logical element and receives no
-     * allocation.
+     * actuator output interface. Smart low-level steering, drive and brake
+     * actuators consume that interface, with no vehicle speed feedback inside
+     * this increment (eeSensorDataOutOfScope). Carries no logical element and
+     * receives no allocation.
      */
     port eeSwActOutHalIn : EESwActuatorSetpointIn;
     port eeSwActOutHalOut : EESwActuatorSetpointOut;
   }
 
-  /* ─── The four software elements (PhysicalAllocationElement) ─── */
+  /* ─── The four software elements ─── */
 
-  part def EENetworkIdentityRecorderService :> PhysicalAllocationElement {
+  part def EENetworkIdentityRecorderService {
     doc /*
-     * Carries the identity recorder of phase 7 on the central computer: a
-     * standalone DE4SDV Eclipse S-CORE service on the main-side OS, started
-     * first by the platform launcher before EENetworkGatewayService takes any
-     * driving command (REQ-EE-010). By the startup identity readback decision
-     * of 2026-11-29, it receives the startup identity packets of the
-     * actuation zone controller over the Ethernet backbone and the startup
-     * identity frame of the actuation ECU over the active route through
-     * EECentralNetworkHAL, combines them with the central computer's own
-     * build commit, source difference, configuration SHA-256 hashes and
-     * external settings, writes the run's network identity record file (a
-     * System 1 self-report that System 2 only reads), and releases
+     * Carries the identity recorder of phase 7 on the central computer as a
+     * standalone DE4SDV Eclipse S-CORE service on the main-side OS. The
+     * platform launcher starts it first, before EENetworkGatewayService takes
+     * any driving command (REQ-EE-010). It receives the actuation zone
+     * controller's startup identity packets over the Ethernet backbone
+     * through EECentralNetworkHAL. It also receives the actuation ECU's
+     * startup identity frame over the active route through
+     * EECentralNetworkHAL (the startup identity readback decision of
+     * 2026-11-29). It combines them with the central computer's build commit,
+     * source difference, configuration SHA-256 hashes and external settings.
+     * It writes the run's network identity record file, a System 1
+     * self-report that System 2 only reads. Once written, it releases
      * EESwIdentityReady to EENetworkGatewayService. Assigned to
      * eeCentralComputer via SoftwareToNodeAssignment. On the bench a testbed
      * process stands in for it.
@@ -300,21 +302,21 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwRecReadyOut : EESwIdentityReadyOut;
   }
 
-  part def EENetworkGatewayService :> PhysicalAllocationElement {
+  part def EENetworkGatewayService {
     doc /*
      * Carries the command carrier of phase 7 on the central computer's
      * network side: a DE4SDV Eclipse S-CORE mw::com gateway participant on
      * the main-side OS. After EENetworkIdentityRecorderService releases
      * EESwIdentityReady, it takes each DrivingCommandEventPayload at
-     * eeSwGwScoreCmdIn from the Eclipse S-CORE path and from nowhere else
-     * (REQ-EE-002), reads the vehicle clock through EECentralNetworkHAL,
-     * packs the five parts unchanged into one EECommandFrame without a
-     * vehicle signal broker (owner decision of 2026-11-26) and without
-     * recomputing any detection part (REQ-EE-007), and hands either an
-     * EECommandPacket (IEEE 1722 over backbone) or an EECommandFrame (direct
-     * link), selected by the route setting, to EECentralNetworkHAL. Assigned
-     * to eeCentralComputer via SoftwareToNodeAssignment. On the bench a
-     * testbed process stands in for it.
+     * eeSwGwScoreCmdIn from the Eclipse S-CORE path and nowhere else
+     * (REQ-EE-002). It reads the vehicle clock through EECentralNetworkHAL
+     * and packs the five parts unchanged into one EECommandFrame. It uses no
+     * vehicle signal broker (owner decision of 2026-11-26) and recomputes no
+     * detection part (REQ-EE-007). Selected by the route setting, it hands
+     * EECentralNetworkHAL either an EECommandPacket (IEEE 1722 over backbone)
+     * or an EECommandFrame (direct link). Assigned to eeCentralComputer via
+     * SoftwareToNodeAssignment. On the bench a testbed process stands in for
+     * it.
      */
     port eeSwGwReadyIn : EESwIdentityReadyIn;
     port eeSwGwScoreCmdIn : EEBoundaryCommandIn;
@@ -322,23 +324,22 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwGwDirectTxOut : EECommandFrameOut;
   }
 
-  part def EEZoneGatewayFirmware :> PhysicalAllocationElement {
+  part def EEZoneGatewayFirmware {
     doc /*
      * Carries the command carrier of phase 7 on the actuation zone
      * controller: embedded gateway firmware running on EEEmbeddedRuntimeLayer
      * above EEZoneNetworkHAL. For each driving command packet of the
-     * configured IEEE 1722 stream received from EEZoneNetworkHAL, it unpacks
-     * the encapsulated EECommandFrame by its routing entry and hands the
-     * exact bytes to EEZoneNetworkHAL for the zone CAN FD bus, repacking
-     * nothing, computing no detection part anew (REQ-EE-007) and reading no
-     * clock for the driving command. At startup before the first driving
-     * command (the startup identity readback decision of 2026-11-29), it
-     * builds its own EENodeIdentityFrame and encapsulates both its own frame
-     * and the actuation ECU's EENodeIdentityFrame received from
-     * EEZoneNetworkHAL each into an EENodeIdentityPacket towards the central
-     * computer. Assigned to eeActuationZoneController via
-     * SoftwareToNodeAssignment. On the bench a testbed process stands in for
-     * it.
+     * configured IEEE 1722 stream from EEZoneNetworkHAL, it unpacks the
+     * encapsulated EECommandFrame by its routing entry. It hands the exact
+     * bytes to EEZoneNetworkHAL for the zone CAN FD bus without repacking. It
+     * computes no detection part anew (REQ-EE-007) and reads no clock for the
+     * driving command. At startup before the first driving command, it builds
+     * its own EENodeIdentityFrame (the startup identity readback decision of
+     * 2026-11-29). It encapsulates its own frame and the actuation ECU's
+     * EENodeIdentityFrame from EEZoneNetworkHAL, each into an
+     * EENodeIdentityPacket towards the central computer. Assigned to
+     * eeActuationZoneController via SoftwareToNodeAssignment. On the bench a
+     * testbed process stands in for it.
      */
     port eeSwZoneFwPacketIn : EECommandPacketIn;
     port eeSwZoneFwFrameOut : EECommandFrameOut;
@@ -346,7 +347,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     port eeSwZoneFwBackboneIdOut : EENodeIdentityPacketOut;
   }
 
-  part def EEActuationControlFirmware :> PhysicalAllocationElement {
+  part def EEActuationControlFirmware {
     doc /*
      * Carries the actuation end of phase 7 on the actuation ECU: embedded
      * actuation control firmware running on EEEmbeddedRuntimeLayer above
@@ -354,18 +355,19 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
      * first driving command (the startup identity readback decision of
      * 2026-11-29), it sends its EENodeIdentityFrame through
      * EEActuationNetworkHAL on the active route. For each incoming
-     * EECommandFrame from the zone CAN FD bus or the direct link, it reads
-     * arrival time from EEActuationNetworkHAL and validates CRC-32 check
-     * value, sequence count against reference count, and issue-time age no
+     * EECommandFrame from the zone CAN FD bus or direct link, it reads
+     * arrival time from EEActuationNetworkHAL. It validates the CRC-32 check
+     * value, sequence count against reference count, and issue-time age of no
      * more than 100 ms (REQ-EE-006, REQ-EE-008). Valid commands update the
      * applied steering angle and acceleration motion set-points handed to
      * EEActuationOutputHAL (owner decision of 2026-11-29); invalid commands
      * change nothing. Once more than 200 ms pass with no valid command, it
-     * latches the stop response (4 m/s² deceleration and held steering angle,
-     * or 0° before any valid command) from no later than 300 ms until the run
-     * ends (REQ-EE-009), needing no vehicle speed. Assigned to eeActuationECU
-     * via SoftwareToNodeAssignment. On the bench a testbed process stands in
-     * for it.
+     * latches the stop response from no later than 300 ms (REQ-EE-009). That
+     * stop response lasts until the run ends and needs no vehicle speed. It
+     * outputs 4 m/s² deceleration with the held steering angle, or 0° before
+     * any valid command. Assigned to eeActuationECU via
+     * SoftwareToNodeAssignment. On the bench a testbed process stands in for
+     * it.
      */
     port eeSwActFwZoneRxIn : EECommandFrameIn;
     port eeSwActFwDirectRxIn : EECommandFrameIn;
@@ -485,7 +487,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   part def EEScoreCommandContext {
     doc /*
      * Context stand-in for the Eclipse S-CORE command source outside the
-     * vehicle network boundary on the central computer: publishes each
+     * vehicle network boundary on the central computer. It publishes each
      * DrivingCommandEventPayload of the driver-assistance increment to
      * EENetworkGatewayService (asmEEScoreCommandSource). Carries no logical
      * element and receives no allocation. On the bench a source of the
@@ -498,7 +500,7 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     doc /*
      * Context stand-in for the vehicle's smart low-level steering, drive and
      * brake actuators outside the vehicle network boundary (owner decision of
-     * 2026-11-29): consumes the steering angle and acceleration motion
+     * 2026-11-29). It consumes the steering angle and acceleration motion
      * set-points from EEActuationOutputHAL and sends nothing back to the
      * vehicle network (eeSensorDataOutOfScope). Carries no logical element
      * and receives no allocation. On the bench the vehicle model of the
@@ -509,24 +511,25 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── The software realization composite system ─── */
 
-  part def EEVehicleNetworkSoftwareSystem :> EEVehicleNetworkSystem {
+  #PhysicalSoftwareRealization part def EEVehicleNetworkSoftwareSystem :> EEVehicleNetworkSystem {
     doc /*
      * The physical software realization of the vehicle network in the
-     * vehicle, specializing EEVehicleNetworkSystem: the three node software
-     * stacks (central computer network side, actuation zone controller and
-     * actuation ECU) with their execution layers, local node-level HALs and
-     * four software elements, between the Eclipse S-CORE command source and
-     * the smart low-level vehicle actuators as context. The compute nodes
+     * vehicle, specializing EEVehicleNetworkSystem. It contains the three
+     * node software stacks: central computer network side, actuation zone
+     * controller and actuation ECU. Each stack holds its execution layers,
+     * local node-level HALs and software elements, totaling four software
+     * elements. They sit between the Eclipse S-CORE command source and the
+     * smart low-level vehicle actuators as context. The compute nodes
      * themselves stay declared once in
      * DE4SDV_EEArchitecturePhysicalEERealization and are linked to their
      * software elements by SoftwareToNodeAssignment allocations. No part here
      * stands for an element of the bench.
      */
-    part eeScoreCommandContext : EEScoreCommandContext;
+    ref part eeScoreCommandContext : EEScoreCommandContext;
     part eeCentralSoftware : EECentralSoftwareStack;
     part eeZoneSoftware : EEZoneSoftwareStack;
     part eeActuationSoftware : EEActuationSoftwareStack;
-    part eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext;
+    ref part eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext;
 
     // Boundary ingress from the Eclipse S-CORE path (REQ-EE-002).
     connection eeSwScoreEventToCentral
@@ -624,9 +627,9 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     item <'MAP-EE-SW-CENTRAL-HAL-TX'> eeSwCentralHalTxMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Outbound command hand-off from EENetworkGatewayService across
-       * EECentralNetworkHAL onto either the Ethernet backbone (IEEE 1722
-       * packet) or the direct CAN FD link (CAN FD frame), selected by the
-       * route setting of the configuration.
+       * EECentralNetworkHAL. The configuration's route setting selects either
+       * the Ethernet backbone (IEEE 1722 packet) or the direct CAN FD link
+       * (CAN FD frame).
        */
       attribute :>> semanticSource = "EECommandPacket (holding EECommandFrame) on eeSwGwBackboneTxOut or EECommandFrame on eeSwGwDirectTxOut, whose command signals are Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; encapsulation and detection parts are protocol fields, no vehicle signal";
       attribute :>> softwareContractArtifact = "the EECentralNetworkHAL transmit interface (IEEE 1722 socket TX and SocketCAN CAN FD TX) and frame layout configuration, candidate";
@@ -647,10 +650,11 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     to eeVehicleNetworkSoftwareSystem.eeZoneSoftware.eeZoneGatewayFirmware.eeSwZoneFwFrameOut {
     item <'MAP-EE-SW-ZONE-GATEWAY-HAL'> eeSwZoneGatewayHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * The driving-command frame unpacked by EEZoneGatewayFirmware from the
-       * Ethernet backbone IEEE 1722 packet and handed across EEZoneNetworkHAL
-       * onto the actuation zone CAN FD bus unchanged (REQ-EE-007), together
-       * with startup identity encapsulation before the first command.
+       * EEZoneGatewayFirmware unpacks the driving-command frame from the
+       * Ethernet backbone IEEE 1722 packet. It hands that frame unchanged
+       * across EEZoneNetworkHAL onto the actuation zone CAN FD bus
+       * (REQ-EE-007). This mapping also covers startup identity encapsulation
+       * before the first command.
        */
       attribute :>> semanticSource = "EECommandFrame unpacked unchanged across EEZoneNetworkHAL, carrying Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; detection parts and startup identity packets are protocol or configuration metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "the EEZoneNetworkHAL Ethernet RX/TX and CAN FD TX/RX driver interface and zone routing table configuration, candidate";
@@ -672,9 +676,9 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     item <'MAP-EE-SW-ACTUATION-INPUT-HAL'> eeSwActuationInputHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Incoming CAN FD command frames and arrival timestamps from
-       * EEActuationNetworkHAL into EEActuationControlFirmware on either the
-       * zone CAN FD bus or the direct CAN FD link, plus outbound startup
-       * identity reporting before the first command.
+       * EEActuationNetworkHAL into EEActuationControlFirmware on the zone CAN
+       * FD bus or direct CAN FD link. This mapping also covers outbound
+       * startup identity reporting before the first command.
        */
       attribute :>> semanticSource = "EECommandFrame arriving from EEActuationNetworkHAL with Vehicle_ADAS_Driving_Command_SteeringAngle and Vehicle_ADAS_Driving_Command_Acceleration; detection parts and startup EENodeIdentityFrame are protocol or configuration metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "the EEActuationNetworkHAL dual-channel CAN FD receive/transmit and local vehicle-clock readback interface, candidate";
@@ -722,9 +726,10 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
       doc /*
        * Startup identity readback collection and readiness release by
        * EENetworkIdentityRecorderService on the central computer before the
-       * first driving command is taken (REQ-EE-010, the startup identity
-       * readback decision of 2026-11-29). Build and configuration metadata
-       * plus local startup coordination, no vehicle signal.
+       * first driving command is taken. This implements REQ-EE-010 (the
+       * startup identity readback decision of 2026-11-29). Build and
+       * configuration metadata plus local startup coordination, no vehicle
+       * signal.
        */
       attribute :>> semanticSource = "the startup identity reports collected across EECentralNetworkHAL, the run network identity record file written on the central computer, and the EESwIdentityReady local readiness signal to EENetworkGatewayService: configuration and startup coordination metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "the EENetworkIdentityRecorderService startup readback collector, run identity file writer and local readiness gate to EENetworkGatewayService, candidate";
@@ -791,13 +796,13 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   /* ─── Open gaps of the software realization ─── */
 
-  part gapEESwRuntimeNotSelected : IncrementGap {
+  item gapEESwRuntimeNotSelected : IncrementGap {
     doc /*
      * EECentralSoftwareStack references the generic main-side OSPlatformLayer
      * and EclipseSCORE layers, and EEZoneSoftwareStack and
      * EEActuationSoftwareStack use the abstract EEEmbeddedRuntimeLayer. No
      * concrete OS distribution, MCU RTOS or vehicle-target hardware board is
-     * selected in phase 8; runtime selection belongs to phase 9 variability
+     * selected in phase 8. Runtime selection belongs to phase 9 variability
      * configuration and phase 10 testbed realization.
      *
      * At the baseline decision: deferred to a later increment. Phase 10
@@ -808,10 +813,10 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
-  part gapEESwImplementationOpen : IncrementGap {
+  item gapEESwImplementationOpen : IncrementGap {
     doc /*
      * This package defines the software elements, local HAL contracts, signal
-     * mappings and compute-node assignments of INC-EE-001; no runnable
+     * mappings and compute-node assignments of INC-EE-001. No runnable
      * service, firmware binary, HAL driver implementation or configuration
      * file path exists yet (see also gapEEConfigurationNamedByRole and
      * gapEEBenchPlatform). Implementation and executed verdicts belong to
@@ -831,10 +836,11 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   concern eeSoftwareStructureConcern : PhysicalStructureConcern {
     doc /*
      * System architects and software developers need the software elements,
-     * execution layers and local node-level HAL boundaries placed on each
-     * active vehicle compute node of INC-EE-001 (central computer network
-     * side, actuation zone controller and actuation ECU), without redeclaring
-     * the compute nodes of the E/E realization.
+     * execution layers and local node-level HAL boundaries on each active
+     * vehicle compute node of INC-EE-001. Those active nodes are the central
+     * computer network side, actuation zone controller and actuation ECU.
+     * This view shows them without redeclaring the compute nodes of the E/E
+     * realization.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -871,10 +877,10 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   concern eeSoftwareLogicalMappingConcern : PhysicalLogicalMappingConcern {
     doc /*
      * System architects and verification engineers need each logical element
-     * of phase 7 allocated to the software elements that carry it across the
-     * three active compute nodes: EENetworkIdentityRecorderService for
+     * of phase 7 allocated to the software elements carrying it across the
+     * three active compute nodes. EENetworkIdentityRecorderService carries
      * eeIdentityRecorder, EENetworkGatewayService and EEZoneGatewayFirmware
-     * for eeCommandCarrier, and EEActuationControlFirmware for
+     * carry eeCommandCarrier, and EEActuationControlFirmware carries
      * eeActuationEnd. An allocation is a responsibility assignment, no
      * deployment or runtime claim.
      */
@@ -911,11 +917,11 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
   concern eeSoftwareExchangeConcern : PhysicalInternalExchangeConcern {
     doc /*
      * Systems engineers and software developers need the software and local
-     * HAL exchange paths across the three active compute nodes: driving
-     * commands from the Eclipse S-CORE path through EENetworkGatewayService,
-     * local network HALs, EEZoneGatewayFirmware and
-     * EEActuationControlFirmware across EEActuationOutputHAL to smart
-     * low-level actuators; and startup identity readback returning across
+     * HAL exchange paths across the three active compute nodes. Driving
+     * commands flow from the Eclipse S-CORE path through
+     * EENetworkGatewayService, local network HALs, EEZoneGatewayFirmware and
+     * EEActuationControlFirmware. They leave across EEActuationOutputHAL to
+     * smart low-level actuators. Startup identity readback returns across
      * those HALs to EENetworkIdentityRecorderService before the first driving
      * command is taken.
      */
@@ -926,15 +932,17 @@ package DE4SDV_EEArchitecturePhysicalSoftwareRealization {
 
   view eeSoftwareExchangePathView {
     doc /*
-     * The software and local node-level HAL exchange paths inside
-     * eeVehicleNetworkSoftwareSystem (eeSoftwareExchangeConcern): the Eclipse
-     * S-CORE command ingress into EENetworkGatewayService, the startup
-     * identity readiness gate from EENetworkIdentityRecorderService, both
-     * downlink command routes across EECentralNetworkHAL, EEZoneNetworkHAL
-     * and EEActuationNetworkHAL into EEActuationControlFirmware, the motion
-     * set-point hand-off across EEActuationOutputHAL to smart low-level
-     * vehicle actuators, and the startup identity readback return paths. Each
-     * edge joins an out port to an in port of the same typed item.
+     * Software and local node-level HAL exchange paths inside
+     * eeVehicleNetworkSoftwareSystem (eeSoftwareExchangeConcern). They
+     * include Eclipse S-CORE command ingress into EENetworkGatewayService and
+     * the startup identity readiness gate from
+     * EENetworkIdentityRecorderService. They also include both downlink
+     * command routes across EECentralNetworkHAL, EEZoneNetworkHAL and
+     * EEActuationNetworkHAL into EEActuationControlFirmware. Finally, they
+     * include the motion set-point hand-off across EEActuationOutputHAL to
+     * smart low-level vehicle actuators, plus startup identity readback
+     * return paths. Each edge joins an out port to an in port of the same
+     * typed item.
      */
     viewpoint eeSwExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame eeSoftwareExchangeConcern;

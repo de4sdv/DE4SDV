@@ -41,35 +41,36 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * The configured product of the HMI display in the VisionPilot
      * configuration. It holds the generated platform-stack projection and the
      * physical realization of the HMI display, the system of interest of
-     * INC-HMI-001: the central computer with the SDV Core, IVI and SDV Media
-     * VMs. The local parts compose the projection and the phase-8
-     * realization. They choose no variant.
+     * INC-HMI-001. That realization is the central computer with the SDV Core,
+     * IVI and SDV Media VMs. The local parts compose the projection and the
+     * phase-8 realization. They choose no variant.
      *
      * Two bindings. The central computer of phase 8 refers to its own
-     * platform and to its hypervisor, and the platform stack owns them: one
+     * platform and to its hypervisor, and the platform stack owns them. One
      * binding makes the platform the same thing as the selected operating
-     * system, Linux, and one makes the hypervisor the same thing as the
-     * selected hypervisor, KVM. KVM runs in the kernel of the main-side
+     * system, Linux. The other binding makes the hypervisor the same thing as
+     * the selected hypervisor, KVM. KVM runs in the kernel of the main-side
      * operating system, so the platform of the central computer is the main
-     * side. The SDV Media VM refers to an operating system that no source
-     * that DE4SDV keeps names, and the platform stack has no layer for a VM
-     * of the guest (ADR 0025), so this product leaves that reference unbound.
+     * side. The SDV Media VM refers to an unnamed operating system; no source
+     * that DE4SDV keeps names it. Also, the platform stack has no layer for a
+     * VM of the guest (ADR 0025), so this product leaves that reference
+     * unbound.
      *
      * The guest side departs from one instance and one owner per layer. The
      * platform stack models the guest side as one guest operating system and
-     * one guest middleware for one or more VMs, while the realization owns
-     * Android in the SDV Core VM and in the IVI VM, and the AAOS SDV
-     * middleware in the SDV Core VM. Those parts stay owned and unbound, so
-     * the platform stack is not the only owner of the guest operating system
-     * and the guest middleware in this product. A test keeps them typed by the
-     * definitions of the variants that the projection selects: Android and the
-     * AAOS SDV middleware.
+     * one guest middleware for one or more VMs. The realization owns Android
+     * in the SDV Core VM and in the IVI VM. The realization also owns the AAOS
+     * SDV middleware in the SDV Core VM. Those parts stay owned and unbound.
+     * As a result, the platform stack is not the only owner of the guest
+     * operating system and the guest middleware in this product. A test keeps
+     * them typed by the definitions of the variants that the projection
+     * selects: Android and the AAOS SDV middleware.
      *
      * No shared asset implements the HMI display, so no feature binding
      * resolves the hmiDisplay selection. The projection lists it among the
      * selections that SysML does not resolve. The configuration also selects
      * adaptive cruise control and lane-keep assist, which this increment does
-     * not judge (phase 3): they come with the configuration, the projection
+     * not judge (phase 3). They come with the configuration, the projection
      * lists them too, and this increment claims nothing of them.
      *
      * The definition specializes no member-product type, because the
@@ -96,28 +97,30 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
      * the receipt that records the evaluation of the feature configuration
      * driverAssistanceVisionPilotSCOREReference. A receipt re-cut keeps this
      * identity and rebinds receiptSha256 here. The pull request that rebinds
-     * it states whether the configuration's own receipt record changed.
-     * By the decision of 2026-11-17 that the identity of DRIVING-CONFIG-001
-     * records, the record has not changed when its only difference is added
-     * states omitted for features that it does not select, and every other
-     * entry is the same: validity, reasons, derived variants with their
-     * variant ids, admission, the selected features, projection name, source,
-     * description and element id. Evidence that binds HMI-CONFIG-001 also
-     * records the receipt SHA-256 it ran against.
+     * it states whether the configuration's own receipt record changed. The
+     * identity of DRIVING-CONFIG-001 records the decision of 2026-11-17 on
+     * receipt changes. By that decision, the record has not changed when two
+     * conditions hold. First, its only difference is added states omitted for
+     * features that it does not select. Second, validity, reasons, derived
+     * variants with their variant ids, admission, the selected features,
+     * projection name, source, description, and element id are all the same.
+     * Evidence that binds HMI-CONFIG-001 also records the receipt SHA-256 it
+     * ran against.
      *
-     * The product inherits three open gaps of phase 8: the renderer's judging
-     * of the scene by the term current (GAP-HMI-001), the tolerance of a drawn
-     * position (GAP-HMI-003) and the renderer's hardcoded Imperial speed unit
-     * (GAP-HMI-006). On the bench, the guest host of
-     * INC-DRIVING-001 stands in for the central computer, with the SDV Media
-     * VM as a third guest, and the simulator stands in for the ECU that
-     * measures the vehicle speed and for the vehicle network; the feed of
-     * that speed (GAP-HMI-002) is a gap of the bench, not of this product.
+     * The product inherits three open gaps of phase 8. These are the
+     * renderer's judging of the scene by the term current (GAP-HMI-001) and
+     * the tolerance of a drawn position (GAP-HMI-003). The third is the
+     * renderer's hardcoded Imperial speed unit (GAP-HMI-006). On the bench,
+     * the guest host of INC-DRIVING-001 stands in for the central computer,
+     * with the SDV Media VM as a third guest. The simulator stands in for the
+     * ECU that measures the vehicle speed and for the vehicle network. The
+     * feed of that speed (GAP-HMI-002) is a gap of the bench, not of this
+     * product.
      *
      * Configuration evidence only. This usage proves no renderer, app,
      * composition or platform behavior and no requirement satisfaction.
      */
-    attribute receiptSha256 : ScalarValues::String = "ef8c84d63b93419982888ef0e5c69df1e75458fb0745131868ecb68d64c0d9a7";
+    attribute receiptSha256 : ScalarValues::String = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
   }
 
   dependency configuredDisplayRealizationTrace
@@ -136,9 +139,9 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
   concern hmiDisplayProductLineConfigurationConcern : ProductLineConfigurationConcern {
     doc /*
      * Product-line engineers, system architects and open-source reviewers
-     * need the variant selections of HMI-CONFIG-001 in the platform-stack
-     * projection that the configurator generates from its receipt, the
-     * projection of the VisionPilot configuration. The main side selects
+     * need the variant selections of HMI-CONFIG-001 in its platform-stack
+     * projection. The configurator generates that projection of the
+     * VisionPilot configuration from its receipt. The main side selects
      * VisionPilot, Eclipse S-CORE and Linux. The hypervisor is KVM. The guest
      * side selects Android with the AAOS SDV middleware. The adapter is the
      * derived VisionPilot-to-S-CORE adapter. This concern is about choices,
@@ -154,11 +157,12 @@ package DE4SDV_HmiDisplayVariabilityConfiguration {
     doc /*
      * System architects, verification engineers and open-source reviewers
      * need the assembly of HMI-CONFIG-001: the platform-stack projection and
-     * the realization of the HMI display, with the two bindings that make
-     * the platform and the hypervisor of the central computer the selected
-     * operating system and the selected hypervisor, and the guest layers that
-     * the VMs of the realization own. Phase 10 then verifies one product.
-     * This concern is about assembled assets, not the variation space.
+     * the realization of the HMI display. They also need the two bindings that
+     * make the central computer's platform and hypervisor the selected
+     * operating system and the selected hypervisor. They also need the guest
+     * layers that the VMs of the realization own. Phase 10 then verifies one
+     * product. This concern is about assembled assets, not the variation
+     * space.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;

@@ -20,7 +20,7 @@
  */
 
 package DE4SDV_ClosedLoopDrivingNeedsRequirements {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_RequirementsKernel::*;
   private import DE4SDV_TraceVocabulary::*;
   private import DE4SDV_Stakeholders::*;
   private import SAF_Viewpoints::*;
@@ -94,17 +94,19 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
 
   /* ───────────────── Phase 4: planned stakeholder reviews ───────────────── */
 
-  part <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario {
+  occurrence <'SC-DRIVING-005'> checkpointAuthorityValidationPlan : ValidationPlanningScenario {
     doc /* For NEED-DRIVING-001, a planned stakeholder review that
          * verification engineers and open-source reviewers carry out for the
          * occupants. While the driving system runs the closed-loop scenario
          * (SC-DRIVING-001), does the vehicle follow the route the driver
-         * chose, with each steering and acceleration command derived from a
-         * plan of the pinned checkpoint, the next camera images reflecting
-         * the motion those commands caused, and no autopilot, replay or
-         * overlay issuing a command? Known limits that bear on the answer:
-         * the pinned checkpoint takes no turn from the route (GAP-DRIVING-011)
-         * and does not keep the vehicle in its lane (GAP-DRIVING-012). */
+         * chose? In that run, is each steering and acceleration command
+         * derived from a plan of the pinned checkpoint? Do the next camera
+         * images reflect the motion those commands caused, with no autopilot,
+         * replay or overlay issuing a command? Two known limits bear on the
+         * answer:
+         * - the pinned checkpoint takes no turn from the route
+         *   (GAP-DRIVING-011);
+         * - it does not keep the vehicle in its lane (GAP-DRIVING-012). */
   }
   connection checkpointAuthorityValidationPlanning : ValidationPlanningAssociation
     connect needDrivenAlongTheRoute to checkpointAuthorityValidationPlan;
@@ -112,13 +114,13 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from checkpointAuthorityValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-006'> scoreCommandPathValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-002, a planned stakeholder review. While the
-         * closed-loop scenario runs (SC-DRIVING-001), can system architects,
-         * software developers and maintainers confirm that every plan and
-         * command between planning and actuation passed through Eclipse
-         * S-CORE communication, and that no other exchange on that path
-         * carried them? */
+  occurrence <'SC-DRIVING-006'> scoreCommandPathValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-002, a planned stakeholder review for system
+         * architects, software developers, and maintainers. While the
+         * closed-loop scenario runs (SC-DRIVING-001), can they confirm that
+         * every plan and command between planning and actuation passed through
+         * Eclipse S-CORE communication? In that run, can they also confirm
+         * that no other exchange on that path carried them? */
   }
   connection scoreCommandPathValidationPlanning : ValidationPlanningAssociation
     connect needPlansAndCommandsThroughSCORE to scoreCommandPathValidationPlan;
@@ -126,14 +128,14 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from scoreCommandPathValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-007'> liveStateValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-003, a planned stakeholder review. While the
-         * observation scenario runs (SC-DRIVING-002), can verification
-         * engineers and open-source reviewers confirm that each plan, vehicle
-         * state and health item that reached AAOS SDV matches what the
-         * driving system produced in that run, with its producer and its
-         * time, and that a state that stopped arriving was not shown as
-         * live? */
+  occurrence <'SC-DRIVING-007'> liveStateValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-003, a planned stakeholder review by verification
+         * engineers and open-source reviewers. While the observation scenario
+         * runs (SC-DRIVING-002), they inspect each plan, vehicle state, and
+         * health item that reached AAOS SDV. Can they confirm each item
+         * matches what the driving system produced in that run, with its
+         * producer and its time? Can they confirm that a state that stopped
+         * arriving was not shown as live? */
   }
   connection liveStateValidationPlanning : ValidationPlanningAssociation
     connect needLiveStateForAAOS to liveStateValidationPlan;
@@ -141,13 +143,13 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from liveStateValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::showLiveStateOnAAOS;
 
-  part <'SC-DRIVING-008'> aaosIndependenceValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-004, a planned stakeholder review. While AAOS
-         * SDV, its application or the path to it is down or late
-         * (SC-DRIVING-004), can verification engineers and open-source
-         * reviewers confirm that planning and commands go on as in a run
-         * with AAOS SDV available, and that the degraded-input response did
-         * not trigger? */
+  occurrence <'SC-DRIVING-008'> aaosIndependenceValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-004, a planned stakeholder review by verification
+         * engineers and open-source reviewers. In SC-DRIVING-004, AAOS SDV,
+         * its application, or the path to it is down or late. In that run,
+         * can they confirm that planning and commands go on as in a run with
+         * AAOS SDV available? In that run, can they confirm that the
+         * degraded-input response did not trigger? */
   }
   connection aaosIndependenceValidationPlanning : ValidationPlanningAssociation
     connect needLoopIndependentOfAAOS to aaosIndependenceValidationPlan;
@@ -155,14 +157,16 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from aaosIndependenceValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::continueWithoutAAOS;
 
-  part <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-005, a planned stakeholder review. In the
-         * degraded input or plan scenario (SC-DRIVING-003), can safety
-         * experts and system architects confirm for each injected case
-         * (invalid, lost or stale camera images, motion or route; an invalid,
-         * late, lost or stale plan) that the vehicle received the defined stop or
-         * disable response instead of a command from the last plan, and that
-         * the driving system published its degraded state? */
+  occurrence <'SC-DRIVING-009'> degradedResponseValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-005, a planned stakeholder review by safety
+         * experts and system architects. In the degraded input or plan
+         * scenario (SC-DRIVING-003), they check each injected case:
+         * - invalid, lost, or stale camera images, motion or route;
+         * - an invalid, late, lost, or stale plan.
+         * For each case, can they confirm that the vehicle received the
+         * defined stop or disable response instead of a command from the last
+         * plan? For each case, can they confirm that the driving system
+         * published its degraded state? */
   }
   connection degradedResponseValidationPlanning : ValidationPlanningAssociation
     connect needDefinedResponseToDegradedInputOrPlan to degradedResponseValidationPlan;
@@ -170,14 +174,14 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from degradedResponseValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::respondToDegradedInputOrPlan;
 
-  part <'SC-DRIVING-010'> timeDomainValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-006, a planned stakeholder review. While the
-         * closed-loop scenario runs (SC-DRIVING-001), can verification
-         * engineers and systems engineers measure the age of the inputs at
-         * actuation, the planning cadence and the transport delay from the
-         * times the driving system carries, each in its own time domain, and
-         * confirm that no measurement mixes simulation time with wall-clock
-         * time? */
+  occurrence <'SC-DRIVING-010'> timeDomainValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-006, a planned stakeholder review by verification
+         * engineers and systems engineers. While the closed-loop scenario runs
+         * (SC-DRIVING-001), they use the times the driving system carries.
+         * From those times, can they measure input age at actuation, planning
+         * cadence, and transport delay, each in its own time domain? Can they
+         * also confirm that no measurement mixes simulation time with
+         * wall-clock time? */
   }
   connection timeDomainValidationPlanning : ValidationPlanningAssociation
     connect needTimesMeasurableInTheirOwnDomain to timeDomainValidationPlan;
@@ -185,13 +189,13 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     from timeDomainValidationPlan
     to DE4SDV_ClosedLoopDrivingOperationalContext::driveOnCheckpointPlans;
 
-  part <'SC-DRIVING-011'> rerunValidationPlan : ValidationPlanningScenario {
-    doc /* For NEED-DRIVING-007, a planned stakeholder review. After a
-         * bounded closed-loop run, can verification engineers, maintainers
-         * and open-source reviewers rerun it from the checkpoint and the
-         * configuration the run identifies, together with the scenario that
-         * System 2 pins, and confirm that a run with another checkpoint
-         * identifies that other checkpoint? */
+  occurrence <'SC-DRIVING-011'> rerunValidationPlan : ValidationPlanningScenario {
+    doc /* For NEED-DRIVING-007, a planned stakeholder review by verification
+         * engineers, maintainers, and open-source reviewers. After a bounded
+         * closed-loop run, can they rerun it from the checkpoint and
+         * configuration the run identifies, with the scenario System 2 pins?
+         * Can they also confirm that a run with another checkpoint identifies
+         * that other checkpoint? */
   }
   connection rerunValidationPlanning : ValidationPlanningAssociation
     connect needRunsIdentifyCheckpointAndConfiguration to rerunValidationPlan;
@@ -667,9 +671,9 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   concern closedLoopDrivingNeedsConcern : StakeholderNeedsConcern {
     doc /*
      * Systems engineers and open-source reviewers need the stakeholder needs
-     * of the driving system with their statements and sources, and the
-     * planned stakeholder review of each, to judge whether the needs cover
-     * the concerns of phase 1.
+     * of the driving system with their statements, sources, and planned
+     * stakeholder reviews. They use this information to judge whether the
+     * needs cover the concerns of phase 1.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -724,7 +728,7 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
     expose degradedResponseValidationPlan;
     expose timeDomainValidationPlan;
     expose rerunValidationPlan;
-    filter @ SysML::PartUsage;
+    filter @ SysML::OccurrenceUsage;
     attribute :>> includeReferenceElements = true;
     attribute :>> maxRowHeight = 300;
     view Plan :> columnViews {
@@ -738,9 +742,9 @@ package DE4SDV_ClosedLoopDrivingNeedsRequirements {
   concern closedLoopDrivingRequirementTraceConcern : RequirementTraceConcern {
     doc /*
      * Verification engineers and open-source reviewers need each requirement
-     * of the driving system traced to the need it derives from, with its
-     * verification method and success criteria, to judge whether the
-     * requirements answer the needs and can be verified.
+     * of the driving system traced to the need it derives from. They also
+     * need each requirement's verification method and success criteria to
+     * judge whether the requirements answer the needs and can be verified.
      */
     subject;
     stakeholder verificationEngineer : VerificationEngineer;

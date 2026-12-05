@@ -15,23 +15,25 @@ This bench drives a vehicle in CARLA in a closed loop:
 ## Claim boundary
 
 This directory is bench tooling, test stand-ins and evaluators.
+`INC-DRIVING-001` is baselined at Phase 11 (`BL-DRIVING-001-P11`) with zero execution evidence of record.
+The verification cases stay Not started, and every bench verdict stays draft until independent review.
 
-- It is **not** evidence of record and verifies no requirement by itself. Every
+- This bench is **not** evidence of record and verifies no requirement by itself. Every
   verdict stays draft until independent review.
 - No safety, cybersecurity, compliance or homologation statement is made.
 - The stub engine is a stand-in planner for integration runs. Its plans,
   including its route-following mode, are never model results; records name it
   `stub` / `stub-pure-pursuit`.
 - The pinned checkpoint does not follow the route through junctions, and it
-  does not keep the vehicle in its lane. On a straight road, in two of three
-  runs the vehicle crossed the marking on its right 31.5 s and 35.1 s after
-  the first plan. In the third it was 1.0 m left of the route after 20 s and
-  1.4 m after 30 s, following a turn of 1.6 degrees that no command asked for;
-  the cause of that turn is not determined. The plans did not steer back: of
-  the 269 plans reaching 10 m ahead that were made with the vehicle more than
-  0.3 m right of the route, none pointed back toward it. The runs verify the
-  bench and the agent against their requirements; they do not validate
-  driving quality.
+  does not keep the vehicle in its lane. On a straight road, two of three
+  runs crossed the right marking at 31.5 s and 35.1 s after the first plan.
+  In the third run, the vehicle turned 1.6 degrees with no command asking for
+  it; the cause of that turn is not determined. After that turn, the vehicle
+  was 1.0 m left of the route at 20 s and 1.4 m left at 30 s.
+  The plans did not steer back. Of 269 plans reaching 10 m ahead while over
+  0.3 m right of the route, none pointed back.
+  The runs verify the bench and the agent against their requirements; they do
+  not validate driving quality.
 
 ## Path
 
@@ -51,12 +53,12 @@ The interface contract is `interfaces/ICD.md` (v2 with amendments 1 and 2, rulin
 | Directory | Component | State |
 |---|---|---|
 | `interfaces/` | ICD, payload headers, run-log helper | compiled into every C++ component |
-| `agent/` | drivingAgent: FEO Rust shells, a C ABI, embedded CPython planner (stub and checkpoint engines), CARLA and fake frame sources, frame store, navigation input, supervision and commander | runs with the fake world and the real route provider on a CPU host; the checkpoint engine builds and passes its parity check inside the binary on the GPU host; build steps in `agent/workspace/README.md` |
+| `agent/` | drivingAgent: FEO Rust shells, a C ABI, and an embedded CPython planner (stub and checkpoint engines). Includes CARLA and fake frame sources, frame store, navigation input, supervision, and commander | runs with the fake world and the real route provider on a CPU host. The checkpoint engine builds and passes its parity check inside the binary on the GPU host; build steps are in `agent/workspace/README.md` |
 | `world-side/` | CARLA synchronous pacer: hero and six-camera rig, handover, world faults, C1 record | tested against a fake `carla` module that models the 0.9.16 behaviour the code relies on |
 | `actuation-adapter/` | vehicle commands to CARLA control, command watchdog | unit tests; builds with the S-CORE toolchain |
 | `state-publisher/` | operational state to the SOME/IP struct | unit tests and golden byte vectors |
 | `navigation/` | CARLA map and route export, a rasterizer at parity with upstream AutoE2E, route provider | parity tests on synthetic and real Town10HD_Opt data |
-| `ivi-observer/` | typed observation path on the IVI | local checks; ran end to end across three hosts with SELinux permissive on the IVI VM, not under enforcing (`ivi-observer/sepolicy/README.md`) |
+| `ivi-observer/` | typed observation path on the IVI | local checks; ran end to end across three hosts with SELinux permissive on the IVI VM. Not tested under enforcing (`ivi-observer/sepolicy/README.md`) |
 | `case-evaluators/` | the verification-case evaluators | tested on synthetic runs; run on real agent runs |
 
 ## Tests
@@ -79,7 +81,7 @@ The interface contract is `interfaces/ICD.md` (v2 with amendments 1 and 2, rulin
 - **The LibCarla 0.9.16 client build recipe** is not in the repository yet.
 - **No warm-up.** The world side starts the hero at rest with no autopilot warm-up; see `world-side/README.md` for why.
 - **SELinux on the IVI VM.** Every recorded run of the observation path was made with the guest permissive. Whether the observer app reaches the gateway under enforcing is not known; see `ivi-observer/sepolicy/README.md`.
-- **A stalling camera stream.** Both closed-loop runs recorded with the observation path ended in a stop response for a stale camera: one camera stream between the simulator host and the planner host stalled. The cause is open.
-- **The evaluators read the observation records, and one case stays blind without a producer change.** The observer app and statePublisher write `in.operational_state` and `out.operational_state` with a kind; the evaluators now read them as `interfaces/ICD.md`'s amendment A34 defines them, with the publisher's record of a message as its publication time. On the two closed-loop runs recorded with the observation path, VC-DRIVING-015, -017 and -029 pass. VC-DRIVING-016 stays inconclusive: no record holds when a motion sample reached the driving system, the time REQ-DRIVING-016 counts from, and the case names the missing field.
-- **The observer's stale rule has run in unit tests only.** The IVI app marks its screen stale when it has no health newer than 500 ms, the receiver rule in the rationale of REQ-DRIVING-017, and marks a plan or a vehicle state that stopped arriving. Its tests show that on a plain JDK. The change has not been built for Android or run on the IVI, and a health stream that stops alone cannot be produced on the real path: statePublisher has no switch that stops one event.
-- **No run on this tree.** The recorded runs were made on integrations of the changes that existed at the time. None of them carried the adapter's stop fix or the world side's camera-alive fix, so those two have run in their tests only, not against CARLA.
+- **A stalling camera stream.** Both closed-loop runs recorded with the observation path ended in a stop response for a stale camera. One camera stream between the simulator host and the planner host stalled; the cause is open.
+- **The evaluators read the observation records, and one case stays blind without a producer change.** The observer app and statePublisher write `in.operational_state` and `out.operational_state` with a kind. The evaluators read them per `interfaces/ICD.md` amendment A34, using the publisher's record as the message publication time. On the two closed-loop runs recorded with the observation path, VC-DRIVING-015, -017 and -029 pass. VC-DRIVING-016 stays inconclusive because no record holds when a motion sample reached the driving system. That is the time REQ-DRIVING-016 counts from, and the case names the missing field.
+- **The observer's stale rule has run in unit tests only.** The IVI app marks its screen stale when it has no health newer than 500 ms. That rule matches the rationale of REQ-DRIVING-017, and the app also marks a plan or vehicle state that stopped arriving. Its tests show that on a plain JDK. The change has not been built for Android or run on the IVI. A health stream that stops alone cannot be produced on the real path because statePublisher has no switch that stops one event.
+- **No run on this tree.** The recorded runs were made on integrations of the changes that existed at the time. None carried the adapter's stop fix or the world side's camera-alive fix. Those two have run in their tests only, not against CARLA.

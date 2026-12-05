@@ -2,7 +2,7 @@ schema: de4sdv.stakeholder-needs.v0
 id: INC-MW-004
 name: Middleware integration stakeholder needs
 status: draft
-type: NeedsRequirementsIncrement
+type: EngineeringIncrement
 parent_increment: INC-MW-003
 owner: DE4SDV maintainers
 

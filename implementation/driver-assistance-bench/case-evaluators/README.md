@@ -1,17 +1,18 @@
 # Case evaluators of the driver-assistance bench (INC-DRIVING-002, S1)
 
 The evaluators judge the records of one S1 session against the success criteria of REQ-DRIVING-036 to -038 and
--040 to -044 and give each verification case one of the six outcomes of `AssistanceEvidenceOutcome`. They read the
+-040 to -044. They assign each verification case one of the six outcomes of `AssistanceEvidenceOutcome`. They read the
 fetched session tree as it is; they do not run the bench. REQ-DRIVING-039 is an analysis of the realization and has
 no evaluator here.
 
-Status: draft, not yet validated. The evaluators at `44fe1608` judged S1 (SID 20261121T014447Z, 2026-11-21, `508649ba`)
-on 2026-11-21, with the VC-DRIVING-044 desk record: VC-DRIVING-036, -037 and -042 fail; VC-DRIVING-038, -040, -041, -043
-and -044 are inconclusive, because each run's judged window holds dropped camera images. Of the 14 runs, 6 are judged
-runs: four runs of SC-DRIVING-012 and SC-DRIVING-013 miss their entry conditions (`012_20_r2`, `013_30_r2`, `013_60_r1`,
-`013_60_r2`), and SC-DRIVING-014 and SC-DRIVING-015 have no judged-run term. VC-DRIVING-039 passes by a desk analysis,
-outside these evaluators. A fail is a fail of the pinned candidate on this bench in simulation. No outcome here is an
-approval or a compliance claim. The evidence records and the case statuses come in the phase 10 evidence pull request.
+Status: draft, not yet validated. On 2026-11-21, the evaluators at `44fe1608` judged S1 (SID 20261121T014447Z,
+2026-11-21, `508649ba`) with the VC-DRIVING-044 desk record. VC-DRIVING-036, -037, and -042 fail. VC-DRIVING-038,
+-040, -041, -043, and -044 are inconclusive because each run's judged window holds dropped camera images. Of the 14
+runs, 6 are judged runs. Four runs of SC-DRIVING-012 and SC-DRIVING-013 miss their entry conditions (`012_20_r2`,
+`013_30_r2`, `013_60_r1`, `013_60_r2`). SC-DRIVING-014 and SC-DRIVING-015 have no judged-run term. VC-DRIVING-039
+passes by a desk analysis, outside these evaluators. A fail is a fail of the pinned candidate on this bench in
+simulation. No outcome here is an approval or a compliance claim. The evidence records and the case statuses come in
+the phase 10 evidence pull request.
 
 ## Files
 

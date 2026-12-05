@@ -1,18 +1,18 @@
 # Runbook: the typed observation path on the aaos-build VM (option B)
 
 Every step is a command, its expected output and a gate.
-Times are nominal, from the precedents' own logs: the AEBS phase-10 plan
-(`score-broker-path-bench/bench-plan.md`, S1) measured the clean SDV Core build at
-1.5 h and the two-VM launch with ACL provisioning and clock setting at 1.0 h.
+Times are nominal, from the precedents' own logs. The AEBS phase-10 plan
+(`score-broker-path-bench/bench-plan.md`, S1) measured the clean SDV Core build
+at 1.5 h. It measured the two-VM launch, ACL provisioning, and clock setting at
+1.0 h.
 
-Option B: the S-CORE host sends the SOME/IP **struct** of ICD §3; SDV Core's broker
-translates it in **REFLECTION** mode into the typed VSIDL message
-`de4sdv.driving.v1.DrivingOperationalState` and publishes it on three service units of
-that one type, one per event: `de4sdv-driving-operational-state-plan` (0x8001),
-`de4sdv-driving-operational-state-vehicle-state` (0x8002) and
-`de4sdv-driving-operational-state-health` (0x8003). The IVI app subscribes to the
-three units by name and merges them into one state. Option A (bytes carrier) is not
-this runbook; it is `fallback-a/`.
+Option B: S-CORE sends the SOME/IP **struct** of ICD §3, and SDV Core's broker
+translates it in **REFLECTION** mode into `de4sdv.driving.v1.DrivingOperationalState`.
+The broker publishes that typed VSIDL message on three service units of one type:
+`de4sdv-driving-operational-state-plan` (0x8001), `-vehicle-state` (0x8002), and
+`-health` (0x8003). The IVI app subscribes to all three units by name and merges
+them into one state. Option A (bytes carrier) is not this runbook; it lives in
+`fallback-a/`.
 
 Path prefix in this document:
 
@@ -65,23 +65,24 @@ bash -n scripts/*.sh
 bash tests/test_stage_ivi_build_variant.sh
 ```
 
-Expected: `CODEC SELFTEST PASSED`; `all tests passed`; no `git status` output;
-`VECTOR CHECK PASSED: 16 vector(s) decoded, 16 compared, 688 field comparisons`;
-`ALL LOCAL CHECKS PASSED (contract + encoding; no AOSP, no runtime)`;
-`mapping up to date (811 lines)`; no `bash -n` output;
-`BUILD VARIANT CHECK PASSED (5 cases)`.
+Expected outputs: `CODEC SELFTEST PASSED`, `all tests passed`, and empty
+`git status` output. Also expect `VECTOR CHECK PASSED: 16 vector(s) decoded, 16
+compared, 688 field comparisons` and `ALL LOCAL CHECKS PASSED (contract +
+encoding; no AOSP, no runtime)`. Finally expect `mapping up to date (811
+lines)`, empty `bash -n` output, and `BUILD VARIANT CHECK PASSED (5 cases)`.
 
 The vectors in `../state-publisher/tests/vectors/` are committed; the publisher's
-own `tests/run_tests.sh` regenerates them and they must come out byte-identical. If
-the vector check cannot find them it prints `NOT CHECKED` and exits 2 — that is a
-missing cross-check, not a pass: record it as such. If a vector disagrees, stop: the
-S-CORE encoder and this contract disagree about the wire, and no VM time fixes that.
+own `tests/run_tests.sh` regenerates them and they must come out byte-identical.
+If the vector check cannot find them, it prints `NOT CHECKED` and exits 2. That
+is a missing cross-check, not a pass; record it as such. If a vector disagrees,
+stop: the S-CORE encoder and this contract disagree about the wire, and no VM
+time fixes that.
 
-The contract test's first line says how it compiled the contract: with `AOSP_TOP`
-exported (or `VSIDL_PROTO_ROOT`) it uses the tree's `sdv/vsidl/v1/annotations.proto`
-and reads the publication options through the descriptor; without it, it compiles
-a copy with the VSIDL options removed (names, numbers and types unchanged) and
-checks the options as text.
+The contract test's first line states how it compiled the contract. With
+`AOSP_TOP` (or `VSIDL_PROTO_ROOT`) exported, it uses `sdv/vsidl/v1/annotations.proto`
+and reads publication options via the descriptor. Otherwise, it compiles a copy
+without VSIDL options (names, numbers, types unchanged) and checks options as
+text.
 
 **G0: all of this passes.** If not, the artifacts are inconsistent with each other
 and no VM time should be spent.
@@ -100,15 +101,15 @@ Expected, each after `mapping up to date (811 lines)`:
 
 - `check: ok (variant: three, units: de4sdv-driving-operational-state-plan de4sdv-driving-operational-state-vehicle-state de4sdv-driving-operational-state-health)`;
 - `check: ok (artifacts agree; nothing touched)`;
-- disk free **≥ 32 GB** (the AEBS floor and the clean build's ~30 GB peak; that bench
-  started with 19 GB once and had to prune the `android-cuttlefish` Bazel cache
-  first). Keep `manifest-r.xml`: it is the identity of both builds.
+- disk free **≥ 32 GB** (the AEBS floor and clean-build ~30 GB peak). That bench
+  once started with 19 GB and had to prune the `android-cuttlefish` Bazel cache.
+  Keep `manifest-r.xml`: it is the identity of both builds.
 
-If the core check says `ERROR: .../catalog/de4sdv_driving/Android.bp exists`, an
-earlier revision of the stage script ran on this tree: restore the files in
-`run/core-image-originals/` (`./scripts/stage_sdv_core_interop.sh revert`), then
-delete `Android.bp`, `someip_type_definition.textproto` and
-`de4sdv_driving_operational_state.vsidl` from that directory.
+If the core check prints `ERROR: .../catalog/de4sdv_driving/Android.bp exists`,
+an earlier stage script ran on this tree. Restore `run/core-image-originals/`
+(`./scripts/stage_sdv_core_interop.sh revert`). Then delete `Android.bp`,
+`someip_type_definition.textproto`, and `de4sdv_driving_operational_state.vsidl`
+from that directory.
 
 **G0 continues: do not build below 32 GB.** Prune first, with the owner's decision.
 
@@ -130,7 +131,7 @@ exit code:
 | §3 repeated-field handling | the translator touches repeated fields | no hit → read the code; if `repeated` is unsupported, option A (owner) |
 | §4 string framing | the BOM/NUL convention, and whether the length covers it | a BOM-less reader means the S-CORE side would change; owner-level |
 | §5 array length | bytes, not elements | elements would make 64 floats a length of 64; owner-level |
-| §6 catalog registration | the catalog's `Android.bp` globs `**/*.proto` and `**/*.vsidl`, so the files go into a subdirectory **without** an `Android.bp` (as `de4sdv_score/`); it also prints the tree's dotted `publisher { message: }` entries | no glob → the staging layout does not fit this tree; stop (G1) |
+| §6 catalog registration | Catalog `Android.bp` globs `**/*.proto` and `**/*.vsidl`, so files go into a subdirectory **without** `Android.bp` (like `de4sdv_score/`). Also prints dotted `publisher { message: }` entries | no glob → the staging layout does not fit this tree; stop (G1) |
 | §7 the mw::com frame | gatewayd is not in this tree, so the probe cannot see what reaches the SOME/IP payload | always `READ`: G3 settles it with a hexdump |
 
 Expected summary line: `7 checks, 0 blocker(s)` (§4 and §7 say `READ`).
@@ -149,9 +150,9 @@ The core stack pins the provider of 0x4df0 to `SCORE_SOMEIP_PEER` and accepts th
 reliable port 30510 only from that address (`secure-services` + `acceptances`).
 There is no default: `stage_sdv_core_interop.sh stage` refuses to run without it.
 
-On the three-host bench the S-CORE host holds **192.168.98.1** on the VXLAN segment:
-its someipd's vsomeip `unicast` is 192.168.98.1, on the bridge that carries the
-`vx98` VXLAN port (or on `vx98` itself). The guest host's bridge,
+On the three-host bench the S-CORE host holds **192.168.98.1** on the VXLAN
+segment. Its `someipd` vsomeip `unicast` is `192.168.98.1` on the bridge carrying
+`vx98` (or on `vx98` itself). The guest host's bridge,
 which held `.1` on the two-host bench, moves to **192.168.98.254** when the guest-host
 half of the VXLAN is added. So, once both halves are up:
 
@@ -191,10 +192,10 @@ tail -f run/core-build.log
 `stage` backs up the three files it edits into `run/core-image-originals/` (once),
 then:
 
-- copies the typed proto and the generated mapping into
-  `$SAMPLES/some_ip/catalog/de4sdv_driving/` as plain files: the catalog's own
-  `Android.bp` takes every `**/*.proto` and `**/*.vsidl` below it, so the directory
-  gets **no** `Android.bp` (as `de4sdv_score/`);
+- copies the typed proto and generated mapping into
+  `$SAMPLES/some_ip/catalog/de4sdv_driving/` as plain files. Because catalog
+  `Android.bp` globs `**/*.proto` and `**/*.vsidl`, that directory gets **no**
+  `Android.bp` (like `de4sdv_score/`);
 - appends the broker publish ACL of the three units once;
 - inserts the broker's `publisher { message: "de4sdv.driving.v1.DrivingOperationalState" }`
   after the first existing publisher entry;
@@ -209,12 +210,12 @@ Expected lines (on a re-run, `already present` replaces the first two):
 - `stack config rendered: services ['0x4dee', '0x4df0'], 0x4df0 provider 192.168.98.1`;
 - `staged into .../samples/some_ip/catalog/de4sdv_driving (backup in .../run/core-image-originals); variant three`.
 
-`validate` re-runs `stage`, then `lunch sdv_core_cf-cp2a-eng` and
-`m generate_vsidl_files_someip_catalog_protos_with_bp_file vsidlc_someip_catalog_protos_with_bp_file libsomeip_messages_catalog aprotoc`
-(`G1B_MODULES` in `bench_env.sh`): `vsidl_rc_generator` and `vsidlc` run the pdk29
-checks over the whole catalog, every catalog proto is compiled in the catalog's Rust
-crate, and `aprotoc` decodes the generated `someip-config.binpb` into
-`run/someip-config.decoded.txt`, which the script then checks.
+`validate` re-runs `stage`, then `lunch sdv_core_cf-cp2a-eng` and builds
+`G1B_MODULES` (`bench_env.sh`: `generate_vsidl_files_someip_catalog_protos_with_bp_file`,
+`vsidlc_someip_catalog_protos_with_bp_file`, `libsomeip_messages_catalog`,
+`aprotoc`). `vsidl_rc_generator` and `vsidlc` run pdk29 checks over the catalog,
+every catalog proto compiles in Rust, and `aprotoc` decodes
+`someip-config.binpb` into `run/someip-config.decoded.txt` for checking.
 
 **G1b (before the long build): the last line is
 `G1b: someip-config.binpb holds 0x4df0, events 0x8001-0x8003, 3 x 43 fields, unit type de4sdv.driving.v1`.**
@@ -227,10 +228,10 @@ Do not start the 1.5 h image build on an unvalidated mapping.
 | `Warning: Unresolved publication reference` | `vsidlc` does not resolve the dotted `message:` in `broker.vsidl` | RISKS R6: the bare-name variant (one line) and a re-run. +20–30 min |
 | `Service unit name for ... exceeds ...` | a unit name is over the catalog's limit | owner decision: shorter unit names in the mapping, both IVI ACLs and the app |
 
-`build` re-runs `stage` and G1b, checks the disk floor (32 GB), runs a plain `m`
-(the partitions, then `super.img`, then `vbmeta.img`), refuses to record anything if
+`build` re-runs `stage` and G1b, checks the 32 GB disk floor, and runs `m`
+(partitions, `super.img`, `vbmeta.img`). It refuses to record anything if
 `super.img` or `vbmeta.img` is older than the staged proto, and writes
-`run/core-image-identity.txt` only if the build passed. The change reaches the
+`run/core-image-identity.txt` only on pass. The change reaches the
 broker APEX, system and vendor, so never build `systemextimage productimage` alone
 for it. Expected tail: `recorded the build identity in .../run/core-image-identity.txt`.
 Read that file: manifest digest, `device/google/sdv` diff digest, the peer, the
@@ -260,9 +261,10 @@ then the same for `de4sdv_ivi`; `adb devices` shows `0.0.0.0:6521` and `:6522`.
 "$ADB" -s 0.0.0.0:6521 logcat -d | grep -iE "vsomeip|someip|broker" | tail -60
 ```
 
-Expected, in this order: the stack loading the DE4SDV config, an SD offer/Subscribe
-for `4df0.0001`, a `REMOTE SUBSCRIBE` to 192.168.98.1, and the broker creating one
-publisher per unit (`-plan`, `-vehicle-state`, `-health`). The broker's own errors:
+Expected, in this order: the stack loads the DE4SDV config and sends an SD
+offer/Subscribe for `4df0.0001`. Then `REMOTE SUBSCRIBE` goes to
+`192.168.98.1`, and the broker creates one publisher per unit (`-plan`,
+`-vehicle-state`, `-health`). The broker's own errors:
 
 ```bash
 "$ADB" -s 0.0.0.0:6521 shell 'grep -c 4df0 /vendor/etc/someip/vsomeip_config.json'   # >= 1
@@ -273,12 +275,12 @@ publisher per unit (`-plan`, `-vehicle-state`, `-health`). The broker's own erro
 
 Expected: no broker error line names 0x4df0 or `de4sdv-driving-operational-state-*`.
 `Failed to create publisher with service_unit_name ...` is RISKS R4.
-The `ip rule` line is the guest route of the broker-path bench,
+The `ip rule` line is the guest route from broker-path bench
 `implementation/score-broker-path-bench/scripts/set_ivi_clock.sh`
-(`_ensure_route_to_host`): a guest's default network is `buried_eth0` and each
-network has its own routing table, so the bench subnet 192.168.98.0/24 resolves
-through `buried_eth0` and is unreachable, although `eth1` carries it, until a
-rule sends it to the main table. The rule does not survive a reboot.
+(`_ensure_route_to_host`). A guest's default network is `buried_eth0`, and each
+network has its own routing table. Thus subnet `192.168.98.0/24` resolves
+through `buried_eth0` and is unreachable until a rule routes `eth1` traffic to
+the main table. The rule does not survive a reboot.
 
 Then the payload itself — this is where option B is decided:
 
@@ -289,19 +291,19 @@ Then the payload itself — this is where option B is decided:
 | First payload bytes after the SOME/IP header | Meaning | Action |
 |---|---|---|
 | `00 00 00 02` | `schema_major = 2`: the struct starts at byte 0. **Expected.** | continue |
-| `xx xx 00 00` with `xx xx` a little-endian length (e.g. `da 00 00 00`, `12 05 00 00`) | the library frame's 4-byte prefix is on the wire: an unpatched `state_publisher` sends the whole frame, and the broker rejects every event (`Unknown BOM for string`) | RISKS R2: rebuild and restart the patched publisher on the S-CORE host; the mapping is not wrong |
+| `xx xx 00 00` with `xx xx` a little-endian length (e.g. `da 00 00 00`, `12 05 00 00`) | The library frame's 4-byte prefix is on the wire (unpatched `state_publisher`). Broker rejects every event (`Unknown BOM for string`) | RISKS R2: rebuild and restart the patched publisher on the S-CORE host; the mapping is not wrong |
 | `08 01 ...` | protobuf: the S-CORE side is still sending option A | stop and report; the two sides are not the same contract |
 
-Cross-check the size, the struct alone: VEHICLE_STATE **218 bytes**; HEALTH 218 to
-367 and PLAN 274 to 1390 bytes, depending on the strings and the point count (a
-64-point plan is 1298 with the publisher's own strings), as the publisher's vectors
-show. `python3 codec/someip_struct.py decode --hex "<payload bytes>"` decodes one
+Cross-check struct-only sizes: VEHICLE_STATE **218 bytes**, HEALTH 218–367
+bytes, and PLAN 274–1390 bytes depending on strings and point count. A 64-point
+plan is 1298 bytes with the publisher's strings, matching the publisher's
+vectors. `python3 codec/someip_struct.py decode --hex "<payload bytes>"` decodes one
 payload and prints `# consumed N of M bytes`.
 
 **G3: the subscription is seen, the three units are published, and the payload
-starts with the struct.** A missed G3 at T+6 h is an owner-level finding (ADR 0025 decision 4's
-trigger: "a run in which the stack does not subscribe to the frame event"): record
-the stack and broker logs and stop.
+starts with the struct.** A missed G3 at T+6 h is an owner-level finding (ADR
+0025 decision 4 trigger: unsubscribed frame event). Record the stack and broker
+logs and stop.
 
 ## 8. Build the observer app (10 min)
 
@@ -310,13 +312,13 @@ cd "$SLICE"
 ./scripts/stage_ivi_observer.sh build
 ```
 
-The script copies the Soong modules into
+The script copies Soong modules into
 `$AOSP_TOP/system/software_defined_vehicle/samples/de4sdv_driving_observer/{app,contract}`
-(Soong only sees modules inside the tree), copies the tree's own Gateway Java client
-sources (`sdv_gateway/libsdvgatewayclient_java/src/google/...`) into
-`app/src/google/sdv/gateway/client/` (the INC-AEBS-010 app carries the same copy),
-then `lunch sdv_ivi_cf-cp2a-<variant>; m De4sdvDrivingStateObserver
-De4sdvDrivingStateObserverTests`. The full build log is `run/observer-build.log`.
+so Soong can see them. It also copies Gateway Java client sources
+(`sdv_gateway/libsdvgatewayclient_java/src/google/...`) into
+`app/src/google/sdv/gateway/client/` (matching INC-AEBS-010). It then runs
+`lunch sdv_ivi_cf-cp2a-<variant>; m De4sdvDrivingStateObserver De4sdvDrivingStateObserverTests`.
+The full build log is `run/observer-build.log`.
 
 The variant is the one the IVI product was last built with, read from
 `out/target/product/sdv_ivi_cf/previous_build_config.mk` (`IVI_VARIANT` in
@@ -354,24 +356,23 @@ This can run while the core image builds only if the tree is already built for
 
 What it does, and why each piece is not optional:
 
-1. `adb root` + `remount` on the IVI (eng/UNLOCKED). `/vendor` must be writable; on a
-   guest with verity on, the first `remount` disables it and asks for a reboot, which
-   the script does once and remounts again.
-2. Pushes the subject ACL to
-   `/product/etc/sdv_authz_acls/org.de4sdv.drivingstate/DrivingStateObserver.textproto`
-   and the broker object policy to
-   `/product/etc/sdv_authz_acls/com.android.sdv.someip/SomeIpBroker.textproto`.
-   Both name `message: "de4sdv.driving.v1.DrivingOperationalState"` and the three
-   units as `topic:`; the object policy also lists them as `service_units`. The SD agent
-   reads ACLs **only at its start** and exits if a second file names one subject, so
-   the script refuses to continue on a duplicate.
-3. Removes a `/data/app` copy of the package if an earlier `adb install` left one
-   (it would shadow the image path as an update), then pushes the APK to
-   `/vendor/priv-app/De4sdvDrivingStateObserver/` (`restorecon` after the push).
+1. `adb root` + `remount` on the IVI (eng/UNLOCKED). `/vendor` must be writable.
+   With verity on, the first `remount` disables it and triggers one reboot
+   before remounting.
+2. Pushes subject ACL (`org.de4sdv.drivingstate/DrivingStateObserver.textproto`)
+   and broker policy (`com.android.sdv.someip/SomeIpBroker.textproto`) under
+   `/product/etc/sdv_authz_acls/`. Both name
+   `message: "de4sdv.driving.v1.DrivingOperationalState"` and the three `topic:`
+   units; the object policy also sets `service_units`. The SD agent reads ACLs
+   only at startup and exits on duplicate subjects, so the script rejects
+   duplicates.
+3. Removes any `/data/app` copy left by an earlier `adb install` (which shadows
+   the image path). Pushes the APK to `/vendor/priv-app/De4sdvDrivingStateObserver/`
+   and runs `restorecon`.
 4. Reboots; PackageManager scans the APK, the SD agent reads the ACLs.
-5. Prints `installed: package:/vendor/priv-app/...apk` (anything else fails the step) and writes
-   `run/ivi-observer-identity.txt` (APK sha256 host and guest, IVI fingerprint,
-   subject and message, the publisher and its three units, both ACL digests).
+5. Prints `installed: package:/vendor/priv-app/...apk` (otherwise fails). Writes
+   `run/ivi-observer-identity.txt` with APK sha256s, IVI fingerprint, subject,
+   message, publisher, units, and ACL digests.
 
 If the image reads ACLs from `/system/etc/...` instead (PF-004), re-run with
 `ACL_ROOT=/system/etc/sdv_authz_acls`; the duplicate check covers all four roots.
@@ -398,11 +399,10 @@ depends on it; nothing on the path does.
 ## 11. Start the observer and get the first typed receipt (20 min)
 
 **SELinux mode.** This runbook does not change the guest's SELinux mode, and
-`stage_ivi_observer.sh` never does. The recorded runs of 2026-11-10 did: each
-was made after `adb shell setenforce 0` on the IVI guest, applied after every
-boot of the guest and before this step. Under enforcing this step is untested
-(`sepolicy/README.md`). `verify` writes the mode of the run into
-`observer-verify.log`; quote it with every result.
+`stage_ivi_observer.sh` never does. The recorded runs of 2026-11-10 ran after
+`adb shell setenforce 0` on the IVI guest following every boot. Under enforcing
+this step is untested (`sepolicy/README.md`). `verify` writes the mode of the
+run into `observer-verify.log`; quote it with every result.
 
 ```bash
 cd "$SLICE"
@@ -411,18 +411,18 @@ cd "$SLICE"
 ```
 
 The IVI's window is edge to edge, so the status bar and the bottom bar lie over the
-window's top and bottom. The app draws its whole screen inside the area the bars
-leave free and logs what it was given (`screen insets left=0 top=57 right=0
-bottom=72` on the 1080 x 600 centre display). `OBSERVER_IMMERSIVE=1
-./scripts/stage_ivi_observer.sh start` asks for hidden bars instead (`lifecycle
-config immersive=requested`, then `screen insets ... top=0 ... bottom=0`): the app
-then fills the display. The IVI's system bar policy decides whether the request is
-granted; the screen is complete either way.
+window's top and bottom. The app draws inside the free area and logs its
+insets (`screen insets left=0 top=57 right=0 bottom=72` on 1080 x 600).
+`OBSERVER_IMMERSIVE=1 ./scripts/stage_ivi_observer.sh start` asks for hidden
+bars instead (`lifecycle config immersive=requested`, then `screen insets ...
+top=0 ... bottom=0`): the app then fills the display. The IVI's system bar
+policy decides whether the request is granted; the screen is complete either
+way.
 
-Expected lines (all under the one tag `DE4SDV_DRIVING_STATE`). The first six come in
-this order; the per-unit lines come once per unit, in whatever order the units
-register (`<unit>` is each of `de4sdv-driving-operational-state-plan`,
-`-vehicle-state`, `-health`):
+Expected lines (all under the one tag `DE4SDV_DRIVING_STATE`). The first six come
+in this order. Per-unit lines appear once per unit in registration order
+(`<unit>` is `de4sdv-driving-operational-state-plan`, `-vehicle-state`,
+`-health`):
 
 ```
 lifecycle start subject=org.de4sdv.drivingstate.DrivingStateObserver
@@ -442,13 +442,12 @@ seq=1 kind=HEALTH sequence=... schema=2.0 publish_real=... mode=0(kStarting) cau
 status link=SUBSCRIBED receipts=<n> errors=0                                                  (every 5 s)
 ```
 
-The app subscribes **by name** to each of the broker's three units, so it does not
-depend on the unit type the broker registers; the `service unit Registered` lines
-show that type. The link is `SUBSCRIBED` only when all three units are; the line
-names every unit that is not, and why. If the app stays at `link=WAITING ...` for a
-unit, the broker has not registered that unit on any VM the IVI sees: that is a
-core-side or SD-agent fault, not an app fault (DESIGN §8 localizes it; one unit
-missing and the others present is RISKS R4). If the subscribe call reports
+The app subscribes **by name** to each of the broker's three units, ignoring the
+registered unit type. The `service unit Registered` lines show that type. The
+link is `SUBSCRIBED` only when all three units are; the line names every unit
+that is not, and why. If the app stays at `link=WAITING ...` for a unit, the
+broker did not register it on any visible VM. That is a core-side or SD-agent
+fault, not an app fault (DESIGN §8 localizes it; one missing unit is RISKS R4). If the subscribe call reports
 `PERMISSION_DENIED`, compare the registered type with `message:` in both ACL files.
 `./scripts/stage_ivi_observer.sh verify` (read-only) counts the receipts per kind.
 
@@ -456,21 +455,21 @@ Read four things from the first receipt:
 
 | Observation | Expected | If not |
 |---|---|---|
-| `kind` / `sequence` | all three kinds arrive; per kind, `sequence` rises without gaps (each kind is its own unit; the first receipt of a unit can be its last published message) | a parse error instead → the gateway handed the app something else (R5) |
+| `kind` / `sequence` | All three kinds arrive, and `sequence` rises per kind without gaps. Each unit's first receipt can be its last published message | a parse error instead → the gateway handed the app something else (R5) |
 | strings | `producer=statePublisher` | `contract=producer_empty` or an empty producer → the string translation failed (R2) |
 | arrays | a PLAN receipt with `points=64` and a non-zero `plan_x` | `points=0` → REFLECTION did not fill a repeated field (R2) |
 | `all_defaults=1` | never | every kind field at its default → a `field_name` does not match the protobuf name (R2) |
 
-**G5: a typed receipt with non-default fields.** If the app instead logs `error
-reason=read: ...` or a protobuf parse exception, the gateway did not deliver the
-typed message; that is R5, not an app bug. Do not spend the day on the Java path:
+**G5: a typed receipt with non-default fields.** If the app logs `error
+reason=read: ...` or a protobuf parse exception, the gateway failed to deliver
+the typed message. That is R5, not an app bug. Do not spend the day on the Java path:
 the fallback is the native C++ subscriber plus the loopback feed (RISKS R5, 2–3 h).
 
 ## 12. Prove the values are the published ones, all 43 fields (30 min)
 
-`pull` reads the record from the app's own files directory, which belongs to the
-IVI's current user (`am get-current-user`, user 10 on this image), and refuses a
-file that does not start with a JSON record.
+`pull` reads the record from the app's files directory (IVI user
+`am get-current-user`, user 10 on this image). It refuses any file not starting
+with a JSON record.
 
 ```bash
 ./scripts/stage_ivi_observer.sh pull
@@ -505,8 +504,9 @@ Compare with `<run_dir>/score/statePublisher.jsonl` for the same `kind` and
 
 **G6: the observer's decoded values equal the publisher's, field for field.** This
 is the gate the whole slice exists for; a run that only shows the topic arriving is
-not it. A mismatch in a *string* or an *array* and nothing else is the broker's
-translation (R2), not the publisher: say which field, with both lines in the report.
+not it. A mismatch in a *string* or an *array* alone indicates broker
+translation (R2), not the publisher. Name the field and include both lines in
+the report.
 
 ## 13. Record the screen (15 min)
 
@@ -514,17 +514,19 @@ translation (R2), not the publisher: say which field, with both lines in the rep
 ./scripts/stage_ivi_observer.sh record 40
 ```
 
-Expected: `run/ivi_screen.mp4` (~40 s), `run/ivi_screen_logcat.txt` (epoch stamps)
-and `run/ivi_screen_t0.txt` (the guest's real time just before and just after
-`screenrecord` started; the clip has no usable creation time). `screenrecord` takes the
-default display, the 1080 x 600 centre display; set `IVI_DISPLAY_ID` to a physical id
-from `dumpsys SurfaceFlinger --display-id` only if it does not. Watch the clip: the two
-clocks one above the other (IVI now, message publish real time), the receipt lag and
-the plan age (both labelled as differences of two clocks), the plan path drawn to scale
-with its metric grid (the spacing is printed under the panel), the freshness chip
-(`LIVE`, or `STALE` when the newest HEALTH receipt is older than 0.5 s), health changing
-on a stop, the plan frame and its image capture time. Recorded on the guest, nothing
-retimed.
+Expected: `run/ivi_screen.mp4` (~40 s), `run/ivi_screen_logcat.txt` (epoch
+stamps), and `run/ivi_screen_t0.txt`. The `t0` file logs guest real time around
+`screenrecord` start because the clip has no usable creation time.
+`screenrecord` captures the default 1080 x 600 centre display. Set
+`IVI_DISPLAY_ID` from `dumpsys SurfaceFlinger --display-id` only if it targets
+another display. Watch the clip to verify every visual element:
+- two clocks stacked (IVI now, message publish real time), plus receipt lag and
+  plan age (labelled as two-clock differences);
+- the plan path drawn to scale with its metric grid (spacing printed under the
+  panel), plus the plan frame and image capture time;
+- the freshness chip (`LIVE`, or `STALE` when newest HEALTH exceeds 0.5 s) and
+  health updates on a stop.
+All clips are recorded on the guest without retiming.
 
 ## 14. The judged run and the pull (30 min)
 
@@ -569,10 +571,10 @@ Keep `run/`: `aosp-tree-probe.txt`, `core-image-identity.txt`, `manifest-r.xml`,
 
 ## 17. Rollback
 
-`stage_sdv_core_interop.sh revert` restores `broker.vsidl`, `someip_acl.textproto`
-and the stack config from `run/core-image-originals/`, and removes the staged
-proto and mapping and the then empty `catalog/de4sdv_driving/`; the core image then
-needs a rebuild to be clean.
+`stage_sdv_core_interop.sh revert` restores `broker.vsidl`,
+`someip_acl.textproto`, and the stack config from `run/core-image-originals/`.
+It also removes the staged proto, mapping, and empty `catalog/de4sdv_driving/`;
+the core image then needs a rebuild to be clean.
 `stage_ivi_observer.sh remove` deletes the two ACL files and the APK and reboots;
 `stage_ivi_observer.sh unstage` removes the staged app modules from the AOSP tree.
 Nothing in this slice alters the IVI image, so the IVI returns to its image state by
