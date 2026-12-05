@@ -322,7 +322,7 @@ FETCHED=""; FETCH_OK=""; FETCH_BAD=""
 GUEST_STEP_SENT=0   # 1 from the first step sent to the guest host on: from then on guests may run there (S1)
 SCORE_RUN=""; STOPS=""; STOP_KILLED_LAST=""   # the run of the S-CORE side up; each of its stops: run:step:rc (S7)
 TERMED_STEP=""; TERMED_NAME=""; TERMED_AFTER=""; TERMED_FAIL=""   # the step the trap's TERM cut (step_down)
-CUR_STEP=""; GUEST_STEP_RUNNING=""; FETCHING=""; PRE_END=""; PHASE_END=""   # "<role> <step>" of the step rstep waits for; a guest step alive after its TERM
+CUR_STEP=""; GUEST_STEP_RUNNING=""; FETCHING=""; PRE_END=""; PHASE_END=""; SLOT_LEFT=""   # "<role> <step>" of the step rstep waits for; a guest step alive after its TERM
 WORLD_UP=""; STEP_RC=""; P10_1_RC=""; ALLOW_RC=""   # the detached world sides not seen ending (world_down); rstep's last rc
 # the window whose display capture is open (from window_open's capture start to window_close's end of it), the tries
 # of its stop at the session's end, and each capture's end: <w>:<end>:<rc>:<closed by>:<guest files kept 0|1> (Q1, Q2)
@@ -383,8 +383,9 @@ bnd() { [ -n "$PRE_END" ] || { echo "$1"; return; }; local l=$(( PRE_END - $(dat
   [ "$l" -lt "$1" ] && echo "$l" || echo "$1"; }
 pre_left() { [ -z "$PRE_END" ] || [ "$(date +%s)" -lt "$PRE_END" ]; }
 # slot <s>: the next step of the pre-stop phase gets <s> seconds, never past the phase's end (P1): a step that runs
-# to its bound leaves every later step its own
-slot() { local e=$(( $(date +%s) + $1 )); [ "$e" -gt "$PHASE_END" ] && e=$PHASE_END; PRE_END=$e; }
+# to its bound leaves every later step its own. Reads the clock once so SLOT_LEFT holds the slot's budget at entry
+# without losing a whole second when a second boundary falls between slot and an immediate bound check.
+slot() { local now e; now=$(date +%s); e=$(( now + $1 )); [ "$e" -gt "$PHASE_END" ] && e=$PHASE_END; PRE_END=$e; SLOT_LEFT=$(( e - now )); }
 GSTOP=${GUEST_STOP_CMD//\$DA_SESSION_ID/$SID}
 # defined before the exit trap can run: a trap's fetch before the steps (the cap or a signal during the SSH and
 # upload section) expanded an unset HS under set -u, and that fetch ended silently
@@ -809,17 +810,17 @@ cleanup() {
   # own slot (P1)
   slot "$PRE_STEP_S"; step_down
   # a window still open: its capture's stop before any fetch of the guest host (Q1)
-  slot "$PRE_CAP_S"; pre_left && capture_down
+  slot "$PRE_CAP_S"; [ "$SLOT_LEFT" -gt 0 ] && capture_down
   # the S-CORE side's stop, its only collector, while the world may still tick (R8); then the fetch of every host
   # whose evidence was not fetched yet (a signal, the cap), before its stop (R13); all within the phase's bound
   slot "$PRE_SCORE_S"
-  if pre_left; then T_SCORE_DOWN=$(bnd "$TRAP_SCORE_S") score_down
+  if [ "$SLOT_LEFT" -gt 0 ]; then T_SCORE_DOWN=$(( SLOT_LEFT < TRAP_SCORE_S ? SLOT_LEFT : TRAP_SCORE_S )) score_down
   elif [ -n "$SCORE_UP" ]; then log "the pre-stop phase's bound reached: no stop of the S-CORE side by the session (its records stay incomplete on its disk)"; fi
-  slot "$PRE_WORLD_S"; pre_left && world_down
+  slot "$PRE_WORLD_S"; [ "$SLOT_LEFT" -gt 0 ] && world_down
   for r in $UPLOADED; do
     case " $FETCHED " in *" $r "*) continue ;; esac
     slot "$PRE_FETCH_S"
-    if ! pre_left; then
+    if [ "$SLOT_LEFT" -le 0 ]; then
       log "the pre-stop phase's bound reached: $(var "$r" VM) not fetched (its files stay on its disk)"
       FETCHED="$FETCHED $r"; FETCH_BAD="$FETCH_BAD $r"; continue
     fi
@@ -830,7 +831,7 @@ cleanup() {
     fi
     FETCH_PACK_TO=$TRAP_PACK_S FETCH_SCP_TO=$TRAP_SCP_S fetch "$r"
   done
-  PRE_END=""; PHASE_END=""
+  PRE_END=""; PHASE_END=""; SLOT_LEFT=""
   # the other GPU hosts (they cost most), without waiting
   for r in "${gpu[@]}"; do
     case " $early " in *" $r "*) continue ;; esac
