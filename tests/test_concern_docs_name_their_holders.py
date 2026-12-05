@@ -45,7 +45,7 @@ CHARTERS = {
     "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml",
                    "eeNetworkTimingCharter", "EE002", 18),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
-                    "oddMonitoringCharter", "ODD001", 13),
+                    "oddMonitoringCharter", "ODD001", 15),
 }
 
 #: kernel stakeholder role -> the words a doc uses for it (singular; plurals contain it)

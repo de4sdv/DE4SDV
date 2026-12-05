@@ -229,6 +229,19 @@ KNOWN_PRESENTATION_NOTES = {
         "sequence of an outage are in the docs of `HmiDisplaySystemProcess` and "
         "of its lanes."
     ),
+    "oddMonitoringFunctionBreakdownView": (
+        "SysIDE lists the items and the seven functions of "
+        "`oddMonitoringFunctionalFlow` without drawing the internal flows. "
+        "The flows live in `ODDMonitoringFunctionalFlow`, and the requirement "
+        "allocations live in `oddMonitoringRequirementFunctionMatrixView`."
+    ),
+    "oddMonitoringSystemProcessView": (
+        "The diagram draws the seven lanes, the runtime ODD monitor action, "
+        "and the eight boundary flows between them. Zero flow touches "
+        "`protectedAEBSPath`. The simulation-time deadlines, freshness limits, "
+        "and recovery hysteresis sequence live in `ODDMonitoringSystemProcess` "
+        "documentation, whose rows the diagram hides."
+    ),
     "middlewareAdapterBoundaryExchangeView": (
         "The adapter and the AAOS SDV boundary are dashed «ref part» boxes. The "
         "boundary refers to them; in the configured member `MW-CONFIG-001` the "
