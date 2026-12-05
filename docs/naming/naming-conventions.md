@@ -353,6 +353,8 @@ configuration identities — do not renumber:
   (INC-HMI-001 phase 9).
 - `EE-CONFIG-001` is the configured product of the vehicle network
   (INC-EE-001 phase 9).
+- `EE-CONFIG-002` is the configured product of the timed zonal vehicle network
+  (INC-EE-002 phase 9).
 
 ### External names that merely look like IDs (not registry entries)
 

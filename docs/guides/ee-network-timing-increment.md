@@ -14,11 +14,11 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
-**Status: Phases 0 to 8 (framing, concerns, context, classification, needs,
-requirements, functional architecture, logical architecture, E/E realization
-and software realization), proposal.** No implementation, Phase 10
-verification run, hardware timing claim, safety claim, compliance claim or
-product-line admission exists in this slice.
+**Status: Phases 0 to 9 (framing, concerns, context, classification, needs,
+requirements, functional architecture, logical architecture, E/E realization,
+software realization and variability configuration), proposal.** No
+implementation, Phase 10 verification run, hardware timing claim, safety claim,
+compliance claim or product-line admission exists in this slice.
 
 ## Authoritative frame
 
@@ -49,6 +49,10 @@ product-line admission exists in this slice.
   Phase 8 software realization of ten software elements, execution layers and
   five local node HALs. It adds `SoftwareToNodeAssignment` placements across
   all four compute nodes and three review views.
+- [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml):
+  Phase 9 configured product (`EE-CONFIG-002`), reusing
+  `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
+  Phase 8 traces, inherited product gaps and two review views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -746,6 +750,44 @@ software elements, five HALs, 43 connections, 26 binds and path isolation. It
 also pins ten allocations, ten `SoftwareToNodeAssignment` placements, twelve
 signal mappings, three views and this section.
 
+## Variability and configuration (Phase 9)
+
+Phase 9 defines the configured product `EE-CONFIG-002` in the
+[variability and configuration slice](../../textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml),
+`DE4SDV_EENetworkTimingVariabilityConfiguration`. Phase 3 records no
+feature-model delta for the timed zonal vehicle network. `EE-CONFIG-002`
+therefore reuses the existing VisionPilot S-CORE reference configuration
+(`driverAssistanceVisionPilotSCOREReference`) without changing any feature,
+constraint, shared asset, configuration, receipt or projection.
+
+`EETimedVehicleNetworkVisionPilotSCOREConfiguredProduct` specializes
+`ProductLineConfiguredProduct` and no member-product type. It composes three
+parts: `DriverAssistanceVisionPilotSCOREReference`, the Phase 8 E/E topology
+and the Phase 8 software realization. Two bindings link the central computer's
+referenced `eeTimedSwCentralOS` and `eeTimedSwCentralSCORE` layers to Linux
+(`osPlatform`) and Eclipse S-CORE (`middleware`). All three microcontroller
+embedded runtime layers (`eeTimedSwActZoneRuntime`,
+`eeTimedSwOtherZoneRuntime` and `eeTimedSwActRuntime`) remain unbound because
+`SDVPlatformStack` models one central SoC (`gapEETimedSwRuntimeNotSelected`).
+
+`EE-CONFIG-002` binds the exact committed `sdv_product_line.receipt.json`
+SHA-256 shared with `DRIVING-CONFIG-002`, `HMI-CONFIG-001` and
+`EE-CONFIG-001`. It traces both Phase 8 realizations and inherits three
+product-side Phase 8 gaps: `gapEETimedConfigurationNamedByRole`,
+`gapEETimedSwRuntimeNotSelected` and `gapEETimedSwImplementationOpen`. System
+2 verification-environment gaps (`gapEETimingTestbedOrchestrationOpen` and
+`gapEETimingHostJitterAndPreemptRt`) stay outside System 1. Under Rule 5
+(dependency form), `eeTimedVehicleNetworkSystem` carries no feature link. Only
+`REQ-EE-012` declares `reqTakeCommandsOnlyFromSCOREPathOnEclipseSCORE` to
+`eclipseSCORE` in `DE4SDV_EENetworkTimingNeedsRequirements`.
+
+Two tree views publish Phase 9: `eeTimedProductLineConfigurationView` and
+`eeTimedProductModelAssemblyView`. This slice is configuration evidence only
+and proves no runtime behavior, timing budget or requirement satisfaction.
+`tests/test_ee_network_timing_variability_configuration.py` pins the reused
+projection, receipt SHA-256, bindings, gap inheritance, Rule 5 link, two
+views, naming registration and this section.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -824,13 +866,11 @@ classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Both
-Phase 8 packages (E/E realization and software realization) are proposed across
-`DE4SDV_EENetworkTimingPhysicalEERealization` and
-`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. They clear the
-`logicalElementAllocatedToPhysicalElement` gate and assign software across all
-four active compute nodes. The next model obligation is **Phase 9**,
-variability and configuration.
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 9
+variability and configuration (`EE-CONFIG-002`) is proposed in
+`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9
+configuration gates across both Phase 8 realizations. The next model obligation
+is **Phase 10**, verification, validation and evidence.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -850,6 +890,7 @@ tests/test_ee_network_timing_functional_architecture.py
 tests/test_ee_network_timing_logical_architecture.py
 tests/test_ee_network_timing_physical_ee_realization.py
 tests/test_ee_network_timing_physical_software_realization.py
+tests/test_ee_network_timing_variability_configuration.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
@@ -858,5 +899,5 @@ available, or request **Privileged Syside Validation** on the reviewed head.
 The framing, operational context, operational story, stakeholder needs, planned
 validation review and requirements views come from that Syside run. The five
 Phase 6 functional views and three Phase 7 logical views come from that run.
-The three Phase 8 E/E views, three Phase 8 software views and published
-diagrams come from that same run.
+The three Phase 8 E/E views, three Phase 8 software views, two Phase 9
+configuration views and published diagrams come from that same run.

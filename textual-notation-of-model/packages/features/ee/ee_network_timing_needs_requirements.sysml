@@ -51,12 +51,12 @@
  * open, and the comment on gapEETimingHostJitterAndPreemptRt and
  * gapEETimingTestbedOrchestrationOpen records System 2 obligations. Rule 5 of
  * the increment workflow makes a requirement core when its subject has no link
- * and it has none of its own; Phase 3 records no feature candidate for the
- * timed vehicle network and leaves product-line scope admission open, so Phase
- * 9 decides on the subject's link and claims no member. Only REQ-EE-012 names
- * the Eclipse S-CORE path, so Phase 9 links only REQ-EE-012 to the feature
- * eclipseSCORE; the other twelve requirements stay source-neutral and carry no
- * feature link of their own.
+ * and it has none. Phase 3 records no feature candidate for the timed vehicle
+ * network and leaves scope admission open. Phase 9 therefore leaves
+ * eeTimedVehicleNetworkSystem unlinked as common-candidate content and claims
+ * no member. Only REQ-EE-012 names the Eclipse S-CORE path, so Phase 9 links
+ * it to eclipseSCORE in Rule 5's dependency form. The other twelve
+ * requirements stay source-neutral and carry no feature link of their own.
  *
  * No hardware timing, safety, freedom-from-interference, compliance or
  * product-line admission claim is made, and no member product is claimed.
@@ -581,6 +581,15 @@ package DE4SDV_EENetworkTimingNeedsRequirements {
     connect needNoInvalidOrExpiredCommandAppliedUnderLoad to reqStartStopResponseAfter200MsUnderLoad;
   connection recordTimedNetworkIdentityDerivation : DerivesFromNeed
     connect needRunsIdentifyTimedNetworkConfiguration to reqRecordTimedNetworkIdentity;
+
+  /* Rule 5 of the increment workflow (dependency form, phase 9). Phase 3
+   * classes the timed vehicle network as common-candidate content with no
+   * feature. eeTimedVehicleNetworkSystem therefore carries no feature link.
+   * Only REQ-EE-012 names the Eclipse S-CORE path, so it depends on
+   * eclipseSCORE. The other twelve requirements carry no feature link. */
+  dependency reqTakeCommandsOnlyFromSCOREPathOnEclipseSCORE
+    from reqTakeCommandsOnlyFromSCOREPath
+    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE;
 
   comment timingBudgetsFixedInPhase5 about DE4SDV_EENetworkTimingFraming::gapEETimingBudgetsNotSet
     /*

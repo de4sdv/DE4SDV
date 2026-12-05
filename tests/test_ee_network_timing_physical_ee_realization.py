@@ -711,8 +711,9 @@ STAND_IN_PHRASES = (
 GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml"
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization and software realization), proposal.**"
+    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture, E/E realization, software realization and "
+    "variability configuration), proposal.**"
 )
 
 
@@ -1258,9 +1259,9 @@ def test_guide_documents_phase_8_ee_realization_and_next_obligations() -> None:
     ):
         assert phrase in flat_sec, phrase
 
-    # Both Phase 8 packages are declared and Phase 9 is the next model obligation.
+    # Phase 9 variability and configuration is proposed and Phase 10 is the next model obligation.
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
-    assert "DE4SDV_EENetworkTimingPhysicalSoftwareRealization" in nxt
-    assert "**Phase 9**" in nxt
+    assert "DE4SDV_EENetworkTimingVariabilityConfiguration" in nxt
+    assert "**Phase 10**" in nxt
     check_sec = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_network_timing_physical_ee_realization.py" in check_sec

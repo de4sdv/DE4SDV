@@ -947,11 +947,12 @@ HEADER_PHASE5_PARAGRAPH = (
     "onset (REQ-EE-022). The comment on gapEETimingBudgetsNotSet records what Phase 5 fixes and what "
     "stays open, and the comment on gapEETimingHostJitterAndPreemptRt and "
     "gapEETimingTestbedOrchestrationOpen records System 2 obligations. Rule 5 of the increment workflow "
-    "makes a requirement core when its subject has no link and it has none of its own; Phase 3 records "
-    "no feature candidate for the timed vehicle network and leaves product-line scope admission open, so "
-    "Phase 9 decides on the subject's link and claims no member. Only REQ-EE-012 names the Eclipse "
-    "S-CORE path, so Phase 9 links only REQ-EE-012 to the feature eclipseSCORE; the other twelve "
-    "requirements stay source-neutral and carry no feature link of their own."
+    "makes a requirement core when its subject has no link and it has none. Phase 3 records no feature "
+    "candidate for the timed vehicle network and leaves scope admission open. Phase 9 therefore leaves "
+    "eeTimedVehicleNetworkSystem unlinked as common-candidate content and claims no member. Only "
+    "REQ-EE-012 names the Eclipse S-CORE path, so Phase 9 links it to eclipseSCORE in Rule 5's "
+    "dependency form. The other twelve requirements stay source-neutral and carry no feature link of "
+    "their own."
 )
 FULL_HEADER_PARAGRAPHS = (
     HEADER_TITLE,
@@ -988,8 +989,9 @@ COLUMNS = (
 
 GUIDE_HEADING = "## Requirements (Phase 5)"
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization and software realization), proposal.** "
+    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture, E/E realization, software realization and "
+    "variability configuration), proposal.** "
     "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
@@ -1003,10 +1005,10 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_NEW = (
-    "Both Phase 8 packages (E/E realization and software realization) are proposed across "
-    "`DE4SDV_EENetworkTimingPhysicalEERealization` and `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. "
-    "They clear the `logicalElementAllocatedToPhysicalElement` gate and assign software across all "
-    "four active compute nodes. The next model obligation is **Phase 9**, variability and configuration."
+    "Phase 9 variability and configuration (`EE-CONFIG-002`) is proposed in "
+    "`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9 configuration gates "
+    "across both Phase 8 realizations. The next model obligation is **Phase 10**, verification, "
+    "validation and evidence."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
@@ -1457,17 +1459,30 @@ def test_the_gap_comments_and_phase_5_header_are_pinned_whole() -> None:
     assert paragraphs == FULL_HEADER_PARAGRAPHS, "complete Phase 4 + Phase 5 header pinned whole"
 
 
-def test_phase_5_declares_no_feature_model_links_and_isolates_score_reference() -> None:
+def test_phase_9_rule_5_links_only_req_ee_012_and_isolates_score_reference() -> None:
     raw = _raw()
     code = _code()
     assert not re.search(r"\bimport\s+DE4SDV_(?:ProductLine|SDVProductLineFeatureModel)\b", raw)
-    assert "DE4SDV_SDVProductLineFeatureModel" not in code
+    # Phase 9 Rule 5 adds one dependency from REQ-EE-012 alone to eclipseSCORE without importing the feature model.
+    expected_rule5 = (
+        "dependency reqTakeCommandsOnlyFromSCOREPathOnEclipseSCORE "
+        "from reqTakeCommandsOnlyFromSCOREPath "
+        "to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE"
+    )
+    feature_refs = [
+        " ".join(dep.split())
+        for dep in re.findall(r"\bdependency\b[^;{]*", code)
+        if "DE4SDV_SDVProductLineFeatureModel" in dep
+    ]
+    assert feature_refs == [expected_rule5], feature_refs
+    assert code.count("DE4SDV_SDVProductLineFeatureModel") == 1
     assert "#FeatureBinding" not in raw
     assert not re.search(r"\b(?:verify|satisfy)\s+\w+", code)
 
-    # Cross-model sweep: zero feature-model dependencies or #FeatureBinding links touching any Phase 5 requirement
-    # OR the subject before Phase 9. Phase 8 E/E carries only the two structural constraints (REQ-EE-011, REQ-EE-013)
-    # by architectural dependency from EETimedVehicleNetworkPhysicalSystem.
+    # Cross-model sweep: Phase 8 E/E carries only the two structural constraints (REQ-EE-011, REQ-EE-013)
+    # by architectural dependency from EETimedVehicleNetworkPhysicalSystem; Phase 9 Rule 5 carries only
+    # REQ-EE-012 -> eclipseSCORE in this file; zero feature links or dependencies touch any other
+    # requirement or the subject.
     req_tokens = set(REQUIREMENTS) | {short for short, _need, _kind, _method in REQUIREMENTS.values()}
     subject_tokens = {SUBJECT_NAME, SUBJECT_DEF}
     phase8_ee_file = MODEL.parent / "ee_network_timing_physical_ee_realization.sysml"
@@ -1479,12 +1494,23 @@ def test_phase_5_declares_no_feature_model_links_and_isolates_score_reference() 
         for path in sorted(root.rglob("*.sysml")):
             other_code = strip_comments(path.read_text(encoding="utf-8"))
             for dep in re.findall(r"\bdependency\b[^;{]*", other_code):
+                flat_dep = " ".join(dep.split())
                 for token in req_tokens | subject_tokens:
                     if re.search(rf"(?<!\w){re.escape(token)}(?!\w)", dep):
-                        assert path == phase8_ee_file and token in allowed_phase8_tokens and re.fullmatch(
-                            rf"dependency\s+\w+\s+from\s+EETimedVehicleNetworkPhysicalSystem\s+to\s+{re.escape(token)}",
-                            " ".join(dep.split()),
-                        ), (path.name, dep)
+                        is_phase8_structural = (
+                            path == phase8_ee_file
+                            and token in allowed_phase8_tokens
+                            and re.fullmatch(
+                                rf"dependency\s+\w+\s+from\s+EETimedVehicleNetworkPhysicalSystem\s+to\s+{re.escape(token)}",
+                                flat_dep,
+                            ) is not None
+                        )
+                        is_phase9_rule5 = (
+                            path == MODEL
+                            and token == "reqTakeCommandsOnlyFromSCOREPath"
+                            and flat_dep == expected_rule5
+                        )
+                        assert is_phase8_structural or is_phase9_rule5, (path.name, dep)
             if "#FeatureBinding" in other_code:
                 for token in req_tokens | subject_tokens:
                     assert not re.search(rf"(?<!\w){re.escape(token)}(?!\w)", other_code), \
