@@ -1934,11 +1934,12 @@ def test_p1_slot_keeps_full_score_stop_bound_across_second_rollover(tmp_path: Pa
         shim_dir = run_dir / "date_shim"
         shim_dir.mkdir()
         tick_file = run_dir / "date_ticks"
+        gate_file = run_dir / "ev" / "incoming_T" / ".trap_stopping"
         base_s = int(time.time())
         shim = shim_dir / "date"
         shim.write_text(
             "#!/bin/bash\n"
-            'if [ "$#" -eq 1 ] && [ "$1" = "+%s" ]; then\n'
+            f'if [ "$#" -eq 1 ] && [ "$1" = "+%s" ] && [ -e "{gate_file}" ]; then\n'
             f'  echo x >> "{tick_file}"\n'
             f'  n=$(wc -l < "{tick_file}")\n'
             f'  echo $(( {base_s} + n ))\n'
@@ -1947,13 +1948,20 @@ def test_p1_slot_keeps_full_score_stop_bound_across_second_rollover(tmp_path: Pa
             f'exec "{real_date}" "$@"\n'
         )
         shim.chmod(0o755)
-        return f"{shim_dir}:{os.environ['PATH']}"
+        # Keep vp_clone's bin_dir first on PATH because FAKE_GIT strips only the first PATH entry.
+        head, rest = os.environ["PATH"].split(":", 1)
+        return f"{head}:{shim_dir}:{rest}"
 
     def term_p10_1(name: str, **extra: str) -> Run:
         run_dir = tmp_path / name
         run_dir.mkdir()
         p = popen(run_dir, "p10-1", FAKE_HANG_STEP="p10_1:30", PATH=make_ticking_path(run_dir), **extra)
-        wait_for_call(run_dir, lambda c: any("start p10_1" in a for a in c), timeout=60)
+        try:
+            wait_for_call(run_dir, lambda c: any("start p10_1" in a for a in c), timeout=60)
+        except Exception:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            raise
         time.sleep(0.5)
         os.killpg(p.pid, signal.SIGTERM)
         return finish(run_dir, p, timeout=90)
