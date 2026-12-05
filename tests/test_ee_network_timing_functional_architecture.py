@@ -760,8 +760,8 @@ PROCESS_VIEW_NOTE = ('The diagram draws the six lanes, the timed vehicle network
 
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 6 (framing, concerns, context, classification, needs, requirements and "
-    "functional architecture), proposal.** No logical architecture, physical realization, "
+    "**Status: Phases 0 to 7 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture and logical architecture), proposal.** No physical realization, "
     "implementation, testbed run, hardware timing claim, safety claim, compliance claim or "
     "product-line admission exists in this slice."
 )
@@ -774,11 +774,10 @@ GUIDE_FRAME_BULLET = (
     "conceptual boundary interfaces, requirement allocations and five review views."
 )
 GUIDE_NEXT_NEW = (
-    "Phase 6 is proposed in this slice. Phase 7 onward and any testbed readiness probe wait for a "
-    "further decision of the owner. The next model obligation is **Phase 7**, logical architecture "
-    "(`DE4SDV_EENetworkTimingLogicalArchitecture`). It allocates the seven Phase 6 functions to "
-    "technology-independent logical elements and defines logical active-route and background-path "
-    "exchanges."
+    "Phase 7 is proposed in this slice. Phase 8 onward and any testbed readiness probe wait for a "
+    "further decision of the owner. The next model obligation is **Phase 8**, E/E and software "
+    "realization, which allocates each logical element to a physical element; its first gate is "
+    "`logicalElementAllocatedToPhysicalElement`."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 6**"
 GUIDE_PARAGRAPHS = ['Phase 6 breaks the timed zonal vehicle network into seven functions in '

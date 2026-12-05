@@ -400,7 +400,8 @@ package DE4SDV_EENetworkTimingFraming {
       "DE4SDV_EENetworkTimingOperationalContext",
       "DE4SDV_EENetworkTimingCapabilityClassification",
       "DE4SDV_EENetworkTimingNeedsRequirements",
-      "DE4SDV_EENetworkTimingFunctionalArchitecture"
+      "DE4SDV_EENetworkTimingFunctionalArchitecture",
+      "DE4SDV_EENetworkTimingLogicalArchitecture"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question and the scope",
