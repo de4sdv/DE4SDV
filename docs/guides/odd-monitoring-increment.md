@@ -9,9 +9,9 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context,
-Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5
-requirements, proposal.** No architecture, implementation or simulation run
+**Status: Phases 0 to 6 (framing, concerns, operational context, capability
+classification, needs, requirements and functional architecture), proposal.** No
+logical architecture, physical realization, implementation or simulation run
 exists in this slice. No hardware sensor, safety, SOTIF, compliance or
 product-line admission claim exists either.
 
@@ -32,6 +32,10 @@ product-line admission claim exists either.
   (`NEED-ODD-001` to `NEED-ODD-010`) and planned reviews (`SC-ODD-007` to
   `SC-ODD-016`). It also holds thirteen Phase 5 requirements (`REQ-ODD-001` to
   `REQ-ODD-013`) and table views.
+- [SysML functional architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml):
+  `DE4SDV_ODDMonitoringFunctionalArchitecture`, holding seven functions,
+  eighteen allocations, `ODDMonitorComplianceStates`,
+  `ODDMonitoringSystemProcess` and `ODDComplianceMonitorFunctionalBoundary`.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -396,6 +400,57 @@ candidate threshold waits for the `Town06_Opt` readiness probe. No hardware
 sensor, on-road, safety, SOTIF, compliance or product-line admission claim is
 made.
 
+## Functional architecture (Phase 6)
+
+The [functional architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml)
+(`DE4SDV_ODDMonitoringFunctionalArchitecture`) decomposes the runtime ODD
+monitor into seven plain SysML v2 functions inside
+`ODDMonitoringFunctionalFlow`. Eleven Phase 5 requirements allocate across
+eighteen untyped `allocation` usages covering every function and all ten
+functional requirements. Two platform and structural design constraints defer
+to Phase 8 by dependency (`REQ-ODD-009` and `REQ-ODD-012`).
+
+- `oddLoadProjectedODDRuleset` (`REQ-ODD-001`): loads highway operational
+  bounds exclusively from the deterministic SysML-projected ODD ruleset with
+  zero hard-coded overrides.
+- `oddRecordMonitorRunIdentity` (`REQ-ODD-013`): records the monitor run
+  identity before the monitor supervises the first COD sample.
+- `oddSuperviseCODObservations` (`REQ-ODD-002`, `REQ-ODD-005`, `REQ-ODD-007`):
+  receives onboard and external world observations separately, assembles the
+  COD sample and supervises validity and `200 ms` freshness.
+- `oddEvaluateCODCompliance` (`REQ-ODD-002`, `REQ-ODD-005`, `REQ-ODD-007`,
+  `REQ-ODD-010`): classifies each COD sample within `100 ms` and enforces
+  `3.0 s` to `3.5 s` continuous recovery hysteresis.
+- `oddTriggerControlledDisengagement` (`REQ-ODD-005`, `REQ-ODD-007`): computes
+  the exit-condition trigger order on ODD departure or observation loss and
+  asserts zero triggers inside the ODD.
+- `oddGateHighwayEngagement` (`REQ-ODD-003`, `REQ-ODD-004`, `REQ-ODD-005`,
+  `REQ-ODD-006`, `REQ-ODD-007`, `REQ-ODD-011`): tracks active assistance and
+  drives the single gate output. Holds the post-disengagement latch until a
+  fresh driver request arrives after recovery.
+- `oddPublishMonitorStatus` (`REQ-ODD-008`): emits monitor state and cause
+  within `200 ms` on a channel separate from collision warnings and feeds no
+  upstream control function.
+
+`ODDMonitoringSystemProcess` runs `oddMonitoringFunctionalFlow` between seven
+Phase 2 context parts bound by reference with eight boundary flows and zero
+flow to `protectedAEBSPath`. `ODDMonitorComplianceStates` defines the four
+fail-closed monitor states (`oddUnknownFailClosed`, `oddInODD`,
+`oddBoundaryWarning`, `oddOutOfODD`) and twelve transitions.
+`ODDComplianceMonitorFunctionalBoundary` declares five conceptual ISQ ports
+reusing `DE4SDV_OperationalDomain` types with zero vehicle signal specification
+typing.
+
+Five Phase 6 views publish this slice: `oddMonitoringFunctionBreakdownView`,
+`oddMonitoringRequirementFunctionMatrixView`, `oddMonitoringSystemProcessView`
+(answering `oddBoundaryObservationExchangeConcern`),
+`oddMonitoringStateTableView` (answering `oddFailClosedMonitorStateConcern`)
+and `oddMonitoringFunctionalInterfaceView`. On 2026-12-05, the owner chose to
+build technology-independent Phase 6 first and place the `Town06_Opt` readiness
+probe before Phase 8 physical realization. No logical element, software
+process, signal typing, hardware sensor, on-road, safety, SOTIF, compliance or
+product-line admission claim is made.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -472,13 +527,15 @@ argument, compliance or product-line admission follows from this framing.
 Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner started
 `INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
-context, capability classification, stakeholder needs and requirements. Phase 3
+context, capability classification, stakeholder needs and requirements. On
+2026-12-05, the owner advanced Phase 6 functional architecture and placed the
+`Town06_Opt` readiness probe before Phase 8 physical realization. Phase 3
 records no feature-model delta, and review judges it. Its one blocking check
 has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a
-prompt for review. Phase 6 onward and any readiness probe wait for a further
-decision of the owner. The next model obligation is **Phase 6**: model
-functional architecture after a readiness probe checks `Town06_Opt`
-observability.
+prompt for review. Phase 7 onward and any readiness probe wait for a further
+decision of the owner. The next model obligation is **Phase 7**: allocate the
+seven functions to technology-independent logical elements before the Phase 8
+readiness probe checks `Town06_Opt` observability.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -494,7 +551,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
