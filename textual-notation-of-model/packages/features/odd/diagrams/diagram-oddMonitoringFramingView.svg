@@ -20,7 +20,7 @@
   <path d="M 1194,1314 H 1532 A 6,6 0 0 1 1538,1320 V 1582 A 6,6 0 0 1 1532,1588 H 1194 A 6,6 0 0 1 1188,1582 V 1320 A 6,6 0 0 1 1194,1314 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 758,522 H 1086 A 6,6 0 0 1 1092,528 V 718 A 6,6 0 0 1 1086,724 H 758 A 6,6 0 0 1 752,718 V 528 A 6,6 0 0 1 758,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,88 H 328 A 6,6 0 0 1 334,94 V 118 A 6,6 0 0 1 328,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 651,1326 H 996 A 6,6 0 0 1 1002,1332 V 1570 A 6,6 0 0 1 996,1576 H 651 A 6,6 0 0 1 645,1570 V 1332 A 6,6 0 0 1 651,1326 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 651,1314 H 996 A 6,6 0 0 1 1002,1320 V 1582 A 6,6 0 0 1 996,1588 H 651 A 6,6 0 0 1 645,1582 V 1320 A 6,6 0 0 1 651,1314 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1118,522 H 1469 A 6,6 0 0 1 1475,528 V 783 A 6,6 0 0 1 1469,789 H 1118 A 6,6 0 0 1 1112,783 V 528 A 6,6 0 0 1 1118,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1913,522 H 2252 A 6,6 0 0 1 2258,528 V 807 A 6,6 0 0 1 2252,813 H 1913 A 6,6 0 0 1 1907,807 V 528 A 6,6 0 0 1 1913,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 837,868 H 1202 A 6,6 0 0 1 1208,874 V 1213 A 6,6 0 0 1 1202,1219 H 837 A 6,6 0 0 1 831,1213 V 874 A 6,6 0 0 1 837,868 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -31,11 +31,11 @@
   <path d="M 1234,868 H 1598 A 6,6 0 0 1 1604,874 V 1237 A 6,6 0 0 1 1598,1243 H 1234 A 6,6 0 0 1 1228,1237 V 874 A 6,6 0 0 1 1234,868 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 383,339 H 720 A 6,6 0 0 1 726,345 V 463 A 6,6 0 0 1 720,469 H 383 A 6,6 0 0 1 377,463 V 345 A 6,6 0 0 1 383,339 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 2092,88 H 2425 A 6,6 0 0 1 2431,94 V 176 A 6,6 0 0 1 2425,182 H 2092 A 6,6 0 0 1 2086,176 V 94 A 6,6 0 0 1 2092,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1503,201 H 1838 A 6,6 0 0 1 1844,207 V 301 A 6,6 0 0 1 1838,307 H 1503 A 6,6 0 0 1 1497,301 V 207 A 6,6 0 0 1 1503,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1508,201 H 1843 A 6,6 0 0 1 1849,207 V 301 A 6,6 0 0 1 1843,307 H 1508 A 6,6 0 0 1 1502,301 V 207 A 6,6 0 0 1 1508,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1391,88 H 1709 A 6,6 0 0 1 1715,94 V 176 A 6,6 0 0 1 1709,182 H 1391 A 6,6 0 0 1 1385,176 V 94 A 6,6 0 0 1 1391,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 798,201 H 1113 A 6,6 0 0 1 1119,207 V 301 A 6,6 0 0 1 1113,307 H 798 A 6,6 0 0 1 792,301 V 207 A 6,6 0 0 1 798,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 798,201 H 1119 A 6,6 0 0 1 1125,207 V 301 A 6,6 0 0 1 1119,307 H 798 A 6,6 0 0 1 792,301 V 207 A 6,6 0 0 1 798,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,201 H 383 A 6,6 0 0 1 389,207 V 289 A 6,6 0 0 1 383,295 H 34 A 6,6 0 0 1 28,289 V 207 A 6,6 0 0 1 34,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1145,201 H 1471 A 6,6 0 0 1 1477,207 V 301 A 6,6 0 0 1 1471,307 H 1145 A 6,6 0 0 1 1139,301 V 207 A 6,6 0 0 1 1145,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1150,201 H 1476 A 6,6 0 0 1 1482,207 V 301 A 6,6 0 0 1 1476,307 H 1150 A 6,6 0 0 1 1144,301 V 207 A 6,6 0 0 1 1150,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 359,88 H 653 A 6,6 0 0 1 659,94 V 164 A 6,6 0 0 1 653,170 H 359 A 6,6 0 0 1 353,164 V 94 A 6,6 0 0 1 359,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1740,88 H 2061 A 6,6 0 0 1 2067,94 V 176 A 6,6 0 0 1 2061,182 H 1740 A 6,6 0 0 1 1734,176 V 94 A 6,6 0 0 1 1740,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 685,88 H 1005 A 6,6 0 0 1 1011,94 V 164 A 6,6 0 0 1 1005,170 H 685 A 6,6 0 0 1 679,164 V 94 A 6,6 0 0 1 685,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -44,8 +44,8 @@
   <path d="M 414,201 H 767 A 6,6 0 0 1 773,207 V 289 A 6,6 0 0 1 767,295 H 414 A 6,6 0 0 1 408,289 V 207 A 6,6 0 0 1 414,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,1287 H 620 A 6,6 0 0 1 626,1293 V 1774 A 6,6 0 0 1 620,1780 H 34 A 6,6 0 0 1 28,1774 V 1293 A 6,6 0 0 1 34,1287 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1501,522 H 1881 A 6,6 0 0 1 1887,528 V 764 A 6,6 0 0 1 1881,770 H 1501 A 6,6 0 0 1 1495,764 V 528 A 6,6 0 0 1 1501,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1869,201 H 2216 A 6,6 0 0 1 2222,207 V 301 A 6,6 0 0 1 2216,307 H 1869 A 6,6 0 0 1 1863,301 V 207 A 6,6 0 0 1 1869,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 2247,201 H 2571 A 6,6 0 0 1 2577,207 V 313 A 6,6 0 0 1 2571,319 H 2247 A 6,6 0 0 1 2241,313 V 207 A 6,6 0 0 1 2247,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1874,201 H 2221 A 6,6 0 0 1 2227,207 V 301 A 6,6 0 0 1 2221,307 H 1874 A 6,6 0 0 1 1868,301 V 207 A 6,6 0 0 1 1874,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 2252,201 H 2576 A 6,6 0 0 1 2582,207 V 313 A 6,6 0 0 1 2576,319 H 2252 A 6,6 0 0 1 2246,313 V 207 A 6,6 0 0 1 2252,201 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1859,339 H 2211 A 6,6 0 0 1 2217,345 V 487 A 6,6 0 0 1 2211,493 H 1859 A 6,6 0 0 1 1853,487 V 345 A 6,6 0 0 1 1859,339 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,522 H 362 A 6,6 0 0 1 368,528 V 692 A 6,6 0 0 1 362,698 H 34 A 6,6 0 0 1 28,692 V 528 A 6,6 0 0 1 34,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 393,522 H 727 A 6,6 0 0 1 733,528 V 692 A 6,6 0 0 1 727,698 H 393 A 6,6 0 0 1 387,692 V 528 A 6,6 0 0 1 393,522 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -60,7 +60,7 @@
   <path d="M 1194,1314 H 1532 A 6,6 0 0 1 1538,1320 V 1350 H 1188 V 1320 A 6,6 0 0 1 1194,1314 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 758,522 H 1086 A 6,6 0 0 1 1092,528 V 558 H 752 V 528 A 6,6 0 0 1 758,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,88 H 328 A 6,6 0 0 1 334,94 V 118 A 6,6 0 0 1 328,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 651,1326 H 996 A 6,6 0 0 1 1002,1332 V 1362 H 645 V 1332 A 6,6 0 0 1 651,1326 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 651,1314 H 996 A 6,6 0 0 1 1002,1320 V 1350 H 645 V 1320 A 6,6 0 0 1 651,1314 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1118,522 H 1469 A 6,6 0 0 1 1475,528 V 558 H 1112 V 528 A 6,6 0 0 1 1118,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1913,522 H 2252 A 6,6 0 0 1 2258,528 V 558 H 1907 V 528 A 6,6 0 0 1 1913,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 837,868 H 1202 A 6,6 0 0 1 1208,874 V 904 H 831 V 874 A 6,6 0 0 1 837,868 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -71,11 +71,11 @@
   <path d="M 1234,868 H 1598 A 6,6 0 0 1 1604,874 V 904 H 1228 V 874 A 6,6 0 0 1 1234,868 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 383,339 H 720 A 6,6 0 0 1 726,345 V 375 H 377 V 345 A 6,6 0 0 1 383,339 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 2092,88 H 2425 A 6,6 0 0 1 2431,94 V 124 H 2086 V 94 A 6,6 0 0 1 2092,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1503,201 H 1838 A 6,6 0 0 1 1844,207 V 237 H 1497 V 207 A 6,6 0 0 1 1503,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1508,201 H 1843 A 6,6 0 0 1 1849,207 V 237 H 1502 V 207 A 6,6 0 0 1 1508,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1391,88 H 1709 A 6,6 0 0 1 1715,94 V 124 H 1385 V 94 A 6,6 0 0 1 1391,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 798,201 H 1113 A 6,6 0 0 1 1119,207 V 237 H 792 V 207 A 6,6 0 0 1 798,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 798,201 H 1119 A 6,6 0 0 1 1125,207 V 237 H 792 V 207 A 6,6 0 0 1 798,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,201 H 383 A 6,6 0 0 1 389,207 V 237 H 28 V 207 A 6,6 0 0 1 34,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1145,201 H 1471 A 6,6 0 0 1 1477,207 V 237 H 1139 V 207 A 6,6 0 0 1 1145,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1150,201 H 1476 A 6,6 0 0 1 1482,207 V 237 H 1144 V 207 A 6,6 0 0 1 1150,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 359,88 H 653 A 6,6 0 0 1 659,94 V 124 H 353 V 94 A 6,6 0 0 1 359,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1740,88 H 2061 A 6,6 0 0 1 2067,94 V 124 H 1734 V 94 A 6,6 0 0 1 1740,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 685,88 H 1005 A 6,6 0 0 1 1011,94 V 124 H 679 V 94 A 6,6 0 0 1 685,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -84,8 +84,8 @@
   <path d="M 414,201 H 767 A 6,6 0 0 1 773,207 V 237 H 408 V 207 A 6,6 0 0 1 414,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,1287 H 620 A 6,6 0 0 1 626,1293 V 1323 H 28 V 1293 A 6,6 0 0 1 34,1287 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1501,522 H 1881 A 6,6 0 0 1 1887,528 V 558 H 1495 V 528 A 6,6 0 0 1 1501,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1869,201 H 2216 A 6,6 0 0 1 2222,207 V 237 H 1863 V 207 A 6,6 0 0 1 1869,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 2247,201 H 2571 A 6,6 0 0 1 2577,207 V 237 H 2241 V 207 A 6,6 0 0 1 2247,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1874,201 H 2221 A 6,6 0 0 1 2227,207 V 237 H 1868 V 207 A 6,6 0 0 1 1874,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 2252,201 H 2576 A 6,6 0 0 1 2582,207 V 237 H 2246 V 207 A 6,6 0 0 1 2252,201 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1859,339 H 2211 A 6,6 0 0 1 2217,345 V 375 H 1853 V 345 A 6,6 0 0 1 1859,339 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,522 H 362 A 6,6 0 0 1 368,528 V 558 H 28 V 528 A 6,6 0 0 1 34,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 393,522 H 727 A 6,6 0 0 1 733,528 V 558 H 387 V 528 A 6,6 0 0 1 393,522 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -106,8 +106,8 @@
   <polyline points="752,558 1092,558" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 758,522 H 1086 A 6,6 0 0 1 1092,528 V 718 A 6,6 0 0 1 1086,724 H 758 A 6,6 0 0 1 752,718 V 528 A 6,6 0 0 1 758,522 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 34,88 H 328 A 6,6 0 0 1 334,94 V 118 A 6,6 0 0 1 328,124 H 34 A 6,6 0 0 1 28,118 V 94 A 6,6 0 0 1 34,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="645,1362 1002,1362" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 651,1326 H 996 A 6,6 0 0 1 1002,1332 V 1570 A 6,6 0 0 1 996,1576 H 651 A 6,6 0 0 1 645,1570 V 1332 A 6,6 0 0 1 651,1326 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="645,1350 1002,1350" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 651,1314 H 996 A 6,6 0 0 1 1002,1320 V 1582 A 6,6 0 0 1 996,1588 H 651 A 6,6 0 0 1 645,1582 V 1320 A 6,6 0 0 1 651,1314 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1112,558 1475,558" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1112,652 1475,652" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1112,686 1475,686" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -152,16 +152,16 @@
   <path d="M 383,339 H 720 A 6,6 0 0 1 726,345 V 463 A 6,6 0 0 1 720,469 H 383 A 6,6 0 0 1 377,463 V 345 A 6,6 0 0 1 383,339 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2086,124 2431,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2092,88 H 2425 A 6,6 0 0 1 2431,94 V 176 A 6,6 0 0 1 2425,182 H 2092 A 6,6 0 0 1 2086,176 V 94 A 6,6 0 0 1 2092,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1497,237 1844,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1503,201 H 1838 A 6,6 0 0 1 1844,207 V 301 A 6,6 0 0 1 1838,307 H 1503 A 6,6 0 0 1 1497,301 V 207 A 6,6 0 0 1 1503,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1502,237 1849,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1508,201 H 1843 A 6,6 0 0 1 1849,207 V 301 A 6,6 0 0 1 1843,307 H 1508 A 6,6 0 0 1 1502,301 V 207 A 6,6 0 0 1 1508,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1385,124 1715,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1391,88 H 1709 A 6,6 0 0 1 1715,94 V 176 A 6,6 0 0 1 1709,182 H 1391 A 6,6 0 0 1 1385,176 V 94 A 6,6 0 0 1 1391,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="792,237 1119,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 798,201 H 1113 A 6,6 0 0 1 1119,207 V 301 A 6,6 0 0 1 1113,307 H 798 A 6,6 0 0 1 792,301 V 207 A 6,6 0 0 1 798,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="792,237 1125,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 798,201 H 1119 A 6,6 0 0 1 1125,207 V 301 A 6,6 0 0 1 1119,307 H 798 A 6,6 0 0 1 792,301 V 207 A 6,6 0 0 1 798,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,237 389,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 34,201 H 383 A 6,6 0 0 1 389,207 V 289 A 6,6 0 0 1 383,295 H 34 A 6,6 0 0 1 28,289 V 207 A 6,6 0 0 1 34,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1139,237 1477,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1145,201 H 1471 A 6,6 0 0 1 1477,207 V 301 A 6,6 0 0 1 1471,307 H 1145 A 6,6 0 0 1 1139,301 V 207 A 6,6 0 0 1 1145,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1144,237 1482,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1150,201 H 1476 A 6,6 0 0 1 1482,207 V 301 A 6,6 0 0 1 1476,307 H 1150 A 6,6 0 0 1 1144,301 V 207 A 6,6 0 0 1 1150,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="353,124 659,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 359,88 H 653 A 6,6 0 0 1 659,94 V 164 A 6,6 0 0 1 653,170 H 359 A 6,6 0 0 1 353,164 V 94 A 6,6 0 0 1 359,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1734,124 2067,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -183,10 +183,10 @@
   <polyline points="1495,558 1887,558" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1495,736 1887,736" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1501,522 H 1881 A 6,6 0 0 1 1887,528 V 764 A 6,6 0 0 1 1881,770 H 1501 A 6,6 0 0 1 1495,764 V 528 A 6,6 0 0 1 1501,522 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1863,237 2222,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1869,201 H 2216 A 6,6 0 0 1 2222,207 V 301 A 6,6 0 0 1 2216,307 H 1869 A 6,6 0 0 1 1863,301 V 207 A 6,6 0 0 1 1869,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="2241,237 2577,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 2247,201 H 2571 A 6,6 0 0 1 2577,207 V 313 A 6,6 0 0 1 2571,319 H 2247 A 6,6 0 0 1 2241,313 V 207 A 6,6 0 0 1 2247,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="1868,237 2227,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1874,201 H 2221 A 6,6 0 0 1 2227,207 V 301 A 6,6 0 0 1 2221,307 H 1874 A 6,6 0 0 1 1868,301 V 207 A 6,6 0 0 1 1874,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="2246,237 2582,237" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 2252,201 H 2576 A 6,6 0 0 1 2582,207 V 313 A 6,6 0 0 1 2576,319 H 2252 A 6,6 0 0 1 2246,313 V 207 A 6,6 0 0 1 2252,201 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1853,375 2217,375" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1859,339 H 2211 A 6,6 0 0 1 2217,345 V 487 A 6,6 0 0 1 2211,493 H 1859 A 6,6 0 0 1 1853,487 V 345 A 6,6 0 0 1 1859,339 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,558 368,558" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -347,25 +347,27 @@
   <text x="760" y="716" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">deadline or scenario until the monitor meets it.</tspan></text>
   <text x="181" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="181" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddComplianceMonitorSystem : ODDComplianceMonitorSystem</tspan></text>
-  <text x="823.5" y="1338" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="823.5" y="1354" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddMonitoringScope : IncrementScope</tspan></text>
-  <text x="823.5" y="1372.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="653" y="1388" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This increment formalizes a restrictive SysML v2 ODD specification over</tspan></text>
-  <text x="653" y="1400" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">measurable Operational Domain (OD) attributes for a European divided</tspan></text>
-  <text x="653" y="1412" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">highway corridor. It projects that specification deterministically to</tspan></text>
-  <text x="653" y="1424" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ASAM OpenODD 1.0.0 and monitor configuration. It evaluates an onboard</tspan></text>
-  <text x="653" y="1436" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">runtime ODD monitor alongside the INC-DRIVING-002 candidate on the</tspan></text>
-  <text x="653" y="1448" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Eclipse S-CORE path with AAOS SDV driver notification. The scope covers</tspan></text>
-  <text x="653" y="1460" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">one configuration and at most ten requirements. Phase 5 derives those</tspan></text>
-  <text x="653" y="1472" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">requirements from Phase 4 stakeholder needs and from</tspan></text>
-  <text x="653" y="1484" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">gapDeclaredOperatingConditions of INC-DRIVING-002. Evidence comes from</tspan></text>
-  <text x="653" y="1496" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">nominal in-ODD, inhibition, exit, sensor-loss and recovery scenarios in</tspan></text>
-  <text x="653" y="1508" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">a reproducible closed-loop simulation bench in Phase 10. Every measured</tspan></text>
-  <text x="653" y="1520" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency, classification and exit verdict holds for the simulated</tspan></text>
-  <text x="653" y="1532" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">environment and configuration only. No physical sensor, on-road, safety,</tspan></text>
-  <text x="653" y="1544" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">SOTIF or compliance claim follows. A readiness probe comes before the</tspan></text>
-  <text x="653" y="1556" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">architecture rests on what it tests. Implementation is not part of this</tspan></text>
-  <text x="653" y="1568" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">framing slice.</tspan></text>
+  <text x="823.5" y="1326" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="823.5" y="1342" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddMonitoringScope : IncrementScope</tspan></text>
+  <text x="823.5" y="1360.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="653" y="1376" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This increment formalizes a restrictive SysML v2 ODD specification over</tspan></text>
+  <text x="653" y="1388" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">measurable Operational Domain (OD) attributes for a European divided</tspan></text>
+  <text x="653" y="1400" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">highway corridor. It projects that specification deterministically to</tspan></text>
+  <text x="653" y="1412" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">ASAM OpenODD 1.0.0 and monitor configuration. It evaluates an onboard</tspan></text>
+  <text x="653" y="1424" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">runtime ODD monitor alongside the INC-DRIVING-002 candidate on the</tspan></text>
+  <text x="653" y="1436" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Eclipse S-CORE path with AAOS SDV driver notification. The scope covers</tspan></text>
+  <text x="653" y="1448" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">one configuration and at most thirteen requirements. An owner decision of</tspan></text>
+  <text x="653" y="1460" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">2026-12-01 raised that proposal cap from ten for singular obligations</tspan></text>
+  <text x="653" y="1472" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">and Rule 5 isolation. Phase 5 derives those</tspan></text>
+  <text x="653" y="1484" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">requirements from Phase 4 stakeholder needs and from</tspan></text>
+  <text x="653" y="1496" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">gapDeclaredOperatingConditions of INC-DRIVING-002. Evidence comes from</tspan></text>
+  <text x="653" y="1508" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">nominal in-ODD, inhibition, exit, sensor-loss and recovery scenarios in</tspan></text>
+  <text x="653" y="1520" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">a reproducible closed-loop simulation bench in Phase 10. Every measured</tspan></text>
+  <text x="653" y="1532" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">latency, classification and exit verdict holds for the simulated</tspan></text>
+  <text x="653" y="1544" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">environment and configuration only. No physical sensor, on-road, safety,</tspan></text>
+  <text x="653" y="1556" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">SOTIF or compliance claim follows. A readiness probe comes before the</tspan></text>
+  <text x="653" y="1568" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">architecture rests on what it tests. Implementation is not part of this</tspan></text>
+  <text x="653" y="1580" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">framing slice.</tspan></text>
   <text x="1293.5" y="534" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«concern»</tspan></text>
   <text x="1293.5" y="550" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddMonitoringBoundary : IncrementBoundaryConcern</tspan></text>
   <text x="1293.5" y="568.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -570,23 +572,23 @@
   <text x="2094" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Deterministic projection from SysML v2 to ASAM OpenODD 1.0.0 artifacts,</tspan></text>
   <text x="2094" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">monitor ruleset configuration and scenario tables. No hand-edited</tspan></text>
   <text x="2094" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">parallel ODD specification copy exists.</tspan></text>
-  <text x="1670.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="1670.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddRuntimeMonitorInScope : InScopeItem</tspan></text>
-  <text x="1670.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1505" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples</tspan></text>
-  <text x="1505" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">into fail-closed states (inODD, boundaryWarning, outOfODD,</tspan></text>
-  <text x="1505" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">unknownFailClosed). It gates pre-activation, triggers bounded fallback</tspan></text>
-  <text x="1505" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">on exit or stale inputs, and keeps the protected AEBS path independent.</tspan></text>
+  <text x="1675.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="1675.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddRuntimeMonitorInScope : InScopeItem</tspan></text>
+  <text x="1675.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1510" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Onboard runtime ODD monitor on Eclipse S-CORE evaluating COD samples</tspan></text>
+  <text x="1510" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">into fail-closed states (inODD, boundaryWarning, outOfODD,</tspan></text>
+  <text x="1510" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">unknownFailClosed). It gates pre-activation, triggers bounded fallback</tspan></text>
+  <text x="1510" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">on exit or stale inputs, and keeps the protected AEBS path independent.</tspan></text>
   <text x="1550" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="1550" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddDriverNotificationInScope : InScopeItem</tspan></text>
   <text x="1550" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
   <text x="1393" y="150" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Publication of ODD compliance state, activation inhibition reason and</tspan></text>
   <text x="1393" y="162" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">runtime exit cause over Eclipse S-CORE to AAOS SDV, distinct from the</tspan></text>
   <text x="1393" y="174" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">independent AEBS collision warning.</tspan></text>
-  <text x="955.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="955.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddVerdictEvidenceInScope : InScopeItem</tspan></text>
-  <text x="955.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="800" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Measured pass or fail verdicts for at most ten requirements across</tspan></text>
+  <text x="958.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="958.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddVerdictEvidenceInScope : InScopeItem</tspan></text>
+  <text x="958.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="800" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Measured pass or fail verdicts for at most thirteen requirements across</tspan></text>
   <text x="800" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway</tspan></text>
   <text x="800" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">simulation. Each verdict binds to the projected ODD specification,</tspan></text>
   <text x="800" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">monitor configuration, scenarios, simulator build and commit revision.</tspan></text>
@@ -596,13 +598,13 @@
   <text x="36" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Exhaustive modeling of ISO 34503 or ASAM OpenODD 1.0.0 attributes beyond</tspan></text>
   <text x="36" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the bounded measurable subset bound to requirements and verification</tspan></text>
   <text x="36" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">cases in this increment.</tspan></text>
-  <text x="1308" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="1308" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddOodOmsMonitoringOutOfScope : OutOfScopeItem</tspan></text>
-  <text x="1308" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1147" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Machine-learning out-of-distribution (OOD) monitoring,</tspan></text>
-  <text x="1147" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">out-of-model-scope (OMS) monitoring and onboard vision-language ODD</tspan></text>
-  <text x="1147" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">perception. These stay candidates for later increments or offline</tspan></text>
-  <text x="1147" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">System 2 dataset auditing.</tspan></text>
+  <text x="1313" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="1313" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddOodOmsMonitoringOutOfScope : OutOfScopeItem</tspan></text>
+  <text x="1313" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1152" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Machine-learning out-of-distribution (OOD) monitoring,</tspan></text>
+  <text x="1152" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">out-of-model-scope (OMS) monitoring and onboard vision-language ODD</tspan></text>
+  <text x="1152" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">perception. These stay candidates for later increments or offline</tspan></text>
+  <text x="1152" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">System 2 dataset auditing.</tspan></text>
   <text x="506" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="506" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">oddDriverMonitoringOutOfScope : OutOfScopeItem</tspan></text>
   <text x="506" y="134.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
@@ -690,21 +692,21 @@
   <text x="1503" y="728" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">framing builds no bench code.</tspan></text>
   <text x="1691" y="746.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">attributes</tspan></text>
   <text x="1503" y="762" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^layer : SystemLayer = SystemLayer::system2EngineeringAndAssuranceSystem</tspan></text>
-  <text x="2042.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="2042.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmODDBuildsOnDrivingBaseline : IncrementAssumption</tspan></text>
-  <text x="2042.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="1871" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Builds on the baselined INC-DRIVING-002 (BL-DRIVING-002-P11) camera-only</tspan></text>
-  <text x="1871" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance context, Eclipse S-CORE path, AAOS SDV warning</tspan></text>
-  <text x="1871" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">boundary and gapDeclaredOperatingConditions. This framing neither</tspan></text>
-  <text x="1871" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reopens nor alters any BL-DRIVING-002-P11 record or verdict.</tspan></text>
-  <text x="2409" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
-  <text x="2409" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmODDSimulatedWorldStandsIn : IncrementAssumption</tspan></text>
-  <text x="2409" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
-  <text x="2249" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Closed-loop CARLA simulation on Town06_Opt with repeatable weather,</tspan></text>
-  <text x="2249" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">illumination, zone and sensor-fault injection stands in for the European</tspan></text>
-  <text x="2249" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">highway corridor at the bench level. It gives no physical weather, real</tspan></text>
-  <text x="2249" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">sensor, real GNSS map-matching or on-road evidence. Every measured</tspan></text>
-  <text x="2249" y="311" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verdict belongs to that simulated environment and configuration only.</tspan></text>
+  <text x="2047.5" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="2047.5" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmODDBuildsOnDrivingBaseline : IncrementAssumption</tspan></text>
+  <text x="2047.5" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="1876" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Builds on the baselined INC-DRIVING-002 (BL-DRIVING-002-P11) camera-only</tspan></text>
+  <text x="1876" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">driver-assistance context, Eclipse S-CORE path, AAOS SDV warning</tspan></text>
+  <text x="1876" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">boundary and gapDeclaredOperatingConditions. This framing neither</tspan></text>
+  <text x="1876" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">reopens nor alters any BL-DRIVING-002-P11 record or verdict.</tspan></text>
+  <text x="2414" y="213" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
+  <text x="2414" y="229" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmODDSimulatedWorldStandsIn : IncrementAssumption</tspan></text>
+  <text x="2414" y="247.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>
+  <text x="2254" y="263" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Closed-loop CARLA simulation on Town06_Opt with repeatable weather,</tspan></text>
+  <text x="2254" y="275" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">illumination, zone and sensor-fault injection stands in for the European</tspan></text>
+  <text x="2254" y="287" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">highway corridor at the bench level. It gives no physical weather, real</tspan></text>
+  <text x="2254" y="299" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">sensor, real GNSS map-matching or on-road evidence. Every measured</tspan></text>
+  <text x="2254" y="311" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">verdict belongs to that simulated environment and configuration only.</tspan></text>
   <text x="2035" y="351" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«item»</tspan></text>
   <text x="2035" y="367" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">asmODDDeclaredBoundsSufficientForIncrement : IncrementAssumption</tspan></text>
   <text x="2035" y="385.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">doc</tspan></text>

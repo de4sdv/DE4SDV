@@ -75,7 +75,7 @@ IN_SCOPE = {
         "independent AEBS collision warning."
     ),
     "oddVerdictEvidenceInScope": (
-        "Measured pass or fail verdicts for at most ten requirements across "
+        "Measured pass or fail verdicts for at most thirteen requirements across "
         "in-ODD, inhibition, exit, sensor-loss and recovery scenarios in highway "
         "simulation. Each verdict binds to the projected ODD specification, "
         "monitor configuration, scenarios, simulator build and commit revision."
@@ -690,16 +690,18 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     flat = _flat(guide)
     assert (
         "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, "
-        "Phase 3 capability classification and Phase 4 stakeholder needs, proposal.**"
+        "Phase 3 capability classification, Phase 4 stakeholder needs and Phase 5 "
+        "requirements, proposal.**"
     ) in flat
-    assert "The next model obligation is **Phase 5**" in flat
+    assert "The next model obligation is **Phase 6**" in flat
+    assert "The next model obligation is **Phase 5**" not in flat
     assert "The next model obligation is **Phase 4**" not in flat
     assert "The next model obligation is **Phase 3**" not in flat
     assert "The next model obligation is **Phase 2**" not in flat
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 5 onward and any readiness probe wait for a further decision of the owner." in flat
+    assert "Phase 6 onward and any readiness probe wait for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"occurrence <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
@@ -729,6 +731,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
         < guide.index("## Operational context, story and states (Phase 2)") \
         < guide.index("## Capability classification (Phase 3)") \
         < guide.index("## Stakeholder needs (Phase 4)") \
+        < guide.index("## Requirements (Phase 5)") \
         < guide.index("## What the framing already records as open")
     concerns_section = guide.split("## Concerns (Phase 1)", 1)[1].split("\n## ", 1)[0]
     concern_bullets = re.findall(r"(?ms)^- \*\*([^*]+):\*\*\s+`(\w+)`\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", concerns_section)
