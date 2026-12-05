@@ -459,8 +459,9 @@ PLAN_DOCS = {
 }
 
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization and software realization), proposal.** "
+    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture, E/E realization, software realization and "
+    "variability configuration), proposal.** "
     "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
@@ -470,10 +471,10 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_PHASE7 = (
-    "Both Phase 8 packages (E/E realization and software realization) are proposed across "
-    "`DE4SDV_EENetworkTimingPhysicalEERealization` and `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. "
-    "They clear the `logicalElementAllocatedToPhysicalElement` gate and assign software across all "
-    "four active compute nodes. The next model obligation is **Phase 9**, variability and configuration."
+    "Phase 9 variability and configuration (`EE-CONFIG-002`) is proposed in "
+    "`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9 configuration gates "
+    "across both Phase 8 realizations. The next model obligation is **Phase 10**, verification, "
+    "validation and evidence."
 )
 
 GUIDE_BULLETS = {
@@ -762,8 +763,16 @@ def test_each_need_has_one_planned_review_bound_to_exact_phase_2_use_cases() -> 
             (plan_short, "review question must ask 'whether', not presuppose with 'that'")
 
     assert len(associations) == len(NEEDS)
-    # Total package dependencies must equal only the plan -> Phase 2 use-case dependencies (no plain need->concern deps).
-    assert len(dependencies) == sum(len(ucs) for _p, ucs in VALIDATION.values())
+    # Total package dependencies must equal only the 12 plan -> Phase 2 use-case dependencies
+    # plus the single Phase 9 Rule 5 dependency from REQ-EE-012 to eclipseSCORE (no plain need->concern deps).
+    expected_rule5_dep = (
+        "reqTakeCommandsOnlyFromSCOREPath",
+        "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE",
+    )
+    non_plan_deps = [dep for dep in dependencies if dep[0] not in plans.values()]
+    assert non_plan_deps == [expected_rule5_dep], non_plan_deps
+    assert len(dependencies) == sum(len(ucs) for _p, ucs in VALIDATION.values()) + 1
+    assert len(re.findall(r"\bdependency\b", code)) == len(dependencies)
     assert not re.search(r"<'SC-EE-0(?:0[1-9]|1[0-2])'>", code), "phase 4 reviews start at SC-EE-013"
 
 

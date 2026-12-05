@@ -616,8 +616,9 @@ GUIDE_FRAME_BULLET = (
     "review views."
 )
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization and software realization), proposal.** "
+    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
+    "functional architecture, logical architecture, E/E realization, software realization and "
+    "variability configuration), proposal.** "
     "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
@@ -626,10 +627,10 @@ GUIDE_STATUS_OLD = (
     "architecture), proposal.**"
 )
 GUIDE_NEXT_NEW = (
-    "Both Phase 8 packages (E/E realization and software realization) are proposed across "
-    "`DE4SDV_EENetworkTimingPhysicalEERealization` and `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. "
-    "They clear the `logicalElementAllocatedToPhysicalElement` gate and assign software across all "
-    "four active compute nodes. The next model obligation is **Phase 9**, variability and configuration."
+    "Phase 9 variability and configuration (`EE-CONFIG-002`) is proposed in "
+    "`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9 configuration gates "
+    "across both Phase 8 realizations. The next model obligation is **Phase 10**, verification, "
+    "validation and evidence."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 7**"
 GUIDE_OPENING = (
@@ -1473,6 +1474,5 @@ def test_the_guide_has_a_phase_7_section_and_names_the_next_obligation():
     assert GUIDE_STATUS_OLD not in flat, "the status line moved to phase 7"
     assert GUIDE_NEXT_NEW in flat
     assert GUIDE_NEXT_OLD not in flat
-    assert "logicalElementAllocatedToPhysicalElement" in flat
     check = " ".join(guide.split("## Check the framing change", 1)[1].split())
     assert f"tests/test_ee_network_timing_functional_architecture.py {TEST_FILE} " in check
