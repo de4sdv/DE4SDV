@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import tarfile
@@ -1915,10 +1916,82 @@ def test_p1_with_the_capture_and_score_stops_at_their_bounds_the_guest_host_is_s
         (t_cap, t_score, t_pack)
     assert r.ssh(GH, "host_step.sh pack")[0] < r.guest_stops()[0]
     rec = json.loads((r.incoming / "session.json").read_text())
-    assert set(rec["fetched"]) == {"sim", "score", "guest"} and rec["not_fetched"] == [], rec
+    assert set(rec["fetched"]) == {"sim", "score", "guest"} and rec["not_fetched"] == [], (
+        f"fetched={rec.get('fetched')} not_fetched={rec.get('not_fetched')} "
+        f"fetch={rec.get('fetch')} hosts_lost={rec.get('hosts_lost')}\n"
+        f"--- session.log ---\n{r.log}"
+    )
     assert rec["display_capture"]["run1"]["closed_by"] == "session end", rec["display_capture"]
     assert "pre-stop phase's bound reached" not in r.log, r.log
     assert_invariants(r)
+
+
+def test_p1_slot_keeps_full_score_stop_bound_across_second_rollover(tmp_path: Path) -> None:
+    # A whole-second rollover between slot "$PRE_SCORE_S" and score_down's bound check used to shave 1 s off
+    # score_stop_on_failure's timeout (5 s instead of 6 s when PRE_SCORE_S == TRAP_SCORE_S), because slot, pre_left
+    # and bnd each read `date +%s` separately. Advancing `date +%s` by 1 s per read reproduces that rollover
+    # deterministically: score_stop_on_failure keeps its full TRAP_SCORE_S bound while PHASE_END remains enforced.
+    real_date = shutil.which("date")
+    assert real_date
+
+    def make_ticking_path(run_dir: Path) -> str:
+        shim_dir = run_dir / "date_shim"
+        shim_dir.mkdir()
+        tick_file = run_dir / "date_ticks"
+        gate_file = run_dir / "ev" / "incoming_T" / ".trap_stopping"
+        base_s = int(time.time())
+        shim = shim_dir / "date"
+        shim.write_text(
+            "#!/bin/bash\n"
+            f'if [ "$#" -eq 1 ] && [ "$1" = "+%s" ] && [ -e "{gate_file}" ]; then\n'
+            f'  echo x >> "{tick_file}"\n'
+            f'  n=$(wc -l < "{tick_file}")\n'
+            f'  echo $(( {base_s} + n ))\n'
+            "  exit 0\n"
+            "fi\n"
+            f'exec "{real_date}" "$@"\n'
+        )
+        shim.chmod(0o755)
+        # Keep vp_clone's bin_dir first on PATH because FAKE_GIT strips only the first PATH entry.
+        head, rest = os.environ["PATH"].split(":", 1)
+        return f"{head}:{shim_dir}:{rest}"
+
+    def term_p10_1(name: str, **extra: str) -> Run:
+        run_dir = tmp_path / name
+        run_dir.mkdir()
+        p = popen(run_dir, "p10-1", FAKE_HANG_STEP="p10_1:30", PATH=make_ticking_path(run_dir), **extra)
+        try:
+            wait_for_call(run_dir, lambda c: any("start p10_1" in a for a in c), timeout=60)
+        except Exception:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            raise
+        time.sleep(0.5)
+        os.killpg(p.pid, signal.SIGTERM)
+        return finish(run_dir, p, timeout=90)
+
+    # Full pre-stop budget: a second rollover after slot "$PRE_SCORE_S" must still pass the full TRAP_SCORE_S bound.
+    r_full = term_p10_1("full", DA_T_TRAP_SCORE_S="6")
+    assert r_full.rc == 143, r_full.log
+    cmds_full = (r_full.incoming / "commands.log").read_text()
+    assert re.search(r"run score_stop_on_failure -- .* \[timeout 6 s\]", cmds_full), cmds_full
+    assert_invariants(r_full)
+
+    # Partial PHASE_END clamp: when PHASE_END leaves fewer seconds than TRAP_SCORE_S, score_down is clamped below it.
+    r_partial = term_p10_1("partial", DA_T_TRAP_SCORE_S="20", DA_T_PRESTOP_S="10")
+    assert r_partial.rc == 143, r_partial.log
+    cmds_partial = (r_partial.incoming / "commands.log").read_text()
+    m = re.search(r"run score_stop_on_failure -- .* \[timeout (\d+) s\]", cmds_partial)
+    assert m and 1 <= int(m.group(1)) < 20, cmds_partial
+    assert_invariants(r_partial)
+
+    # Exhausted PHASE_END: when PHASE_END is already reached at slot entry, score_down is skipped and logged.
+    r_capped = term_p10_1("capped", DA_T_TRAP_SCORE_S="6", DA_T_PRESTOP_S="1")
+    assert r_capped.rc == 143, r_capped.log
+    cmds_capped = (r_capped.incoming / "commands.log").read_text()
+    assert "run score_stop_on_failure" not in cmds_capped, cmds_capped
+    assert "the pre-stop phase's bound reached: no stop of the S-CORE side" in r_capped.log, r_capped.log
+    assert_invariants(r_capped)
 
 
 # ------------------------------------------------------- F2 of the first recorded p10-2: speed_limit per run
