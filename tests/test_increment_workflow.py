@@ -584,3 +584,51 @@ def test_the_phase_2_home_in_the_kernel_is_the_steps_own_doc() -> None:
                       "    out part operationalContext : SystemContext;"):
         home = _phase_2_odd_homes(_moved_onto(kernel, STEP_2, parameter))[1]
         assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence in home], parameter
+
+
+STEP_10 = "action def PlanVerificationAndEvidence :> IncrementStep"
+
+PHASE_10_TABLE_SHARED = (
+    "The table uses TVD::TableView filtered to SysML::VerificationCaseUsage with seven columns: ID, Case, Verifies, "
+    "Method, Scenarios, Criteria, and Status.",
+    "ID and Case read declaredShortName and declaredName.",
+    "The five structured columns read verifiedRequirement, verificationMethod, verificationScenarios, "
+    "verificationCriteria, and verificationStatus via CT::attributeValue.",
+    "verifiedRequirement lists the comma-separated short names of the requirements verified in the case's objective.",
+    "Pre-existing merged phase 10 baselines stay unchanged.",
+    "The existing phase 10 model checks do not evaluate table completeness; repository tests check table schema and "
+    "verify-target parity.",
+)
+
+
+def _phase_10_table_homes(kernel: str | None = None) -> tuple[str, str]:
+    """The phase 10 verification-case table paragraph of the method document (code marks dropped) and the doc that
+    PlanVerificationAndEvidence owns itself, flattened."""
+    document = WORKFLOW_DOC.read_text(encoding="utf-8")
+    start = document.index("Every new or open phase 10 package publishes")
+    paragraph = document[start:document.index("\n\n", start)]
+    kernel = WORKFLOW_FILE.read_text(encoding="utf-8") if kernel is None else kernel
+    docs = _owned_docs(kernel, STEP_10)
+    return _flat(paragraph.replace("`", "")), _flat(re.sub(r"^\s*\*", " ", " ".join(docs), flags=re.MULTILINE))
+
+
+def test_phase_10_verification_case_table_rule_matches_in_both_homes() -> None:
+    doc_home, kernel_home = _phase_10_table_homes()
+    assert ("Every new or open phase 10 package publishes a VerificationCaseDefinitionViewpoint table alongside "
+            "ArgumentationAssuranceViewpoint") in doc_home
+    assert ("Every new or open phase 10 package publishes a VerificationCaseDefinitionViewpoint table alongside "
+            "ArgumentationAssuranceViewpoint.") in kernel_home
+    for home in (doc_home, kernel_home):
+        assert not [sentence for sentence in PHASE_10_TABLE_SHARED if sentence not in home]
+    assert "The kernel's PlanVerificationAndEvidence states the same rule." in doc_home
+
+
+def test_the_phase_10_home_in_the_kernel_is_the_steps_own_doc() -> None:
+    """The phase contract serves the doc PlanVerificationAndEvidence owns; moved unchanged onto one of its parameters,
+    the rule is no longer in the step's home."""
+    kernel = WORKFLOW_FILE.read_text(encoding="utf-8")
+    assert not [sentence for sentence in PHASE_10_TABLE_SHARED if sentence not in _phase_10_table_homes(kernel)[1]]
+    for parameter in ("    in requirement requirements[0..*] : RequirementCandidate;",
+                      "    out verification verificationCases[1..*];"):
+        home = _phase_10_table_homes(_moved_onto(kernel, STEP_10, parameter))[1]
+        assert not [sentence for sentence in PHASE_10_TABLE_SHARED if sentence in home], parameter
