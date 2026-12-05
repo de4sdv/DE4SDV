@@ -200,6 +200,12 @@ GRID_METADATA = {
         "logical elements (part usages)",
         "nodes (part usages)",
     ),
+    "matrix-eeNetworkTimingSoftwareLogicalMappingView": GridMetadata(
+        "Timed vehicle network logical-to-software mapping",
+        "Maps the five logical elements of the timed vehicle network to the ten software elements across all four active compute nodes.",
+        "logical elements (part usages)",
+        "software elements (part usages)",
+    ),
     "matrix-oddMonitoringRequirementFunctionMatrixView": GridMetadata(
         "ODD monitor requirements by function",
         "Each phase 5 requirement and the functions of the runtime ODD monitor that carry it; REQ-ODD-009 and "

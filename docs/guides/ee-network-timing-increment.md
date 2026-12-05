@@ -15,8 +15,8 @@ that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
 **Status: Phases 0 to 8 (framing, concerns, context, classification, needs,
-requirements, functional architecture, logical architecture and E/E
-realization), proposal.** No software realization, implementation, Phase 10
+requirements, functional architecture, logical architecture, E/E realization
+and software realization), proposal.** No implementation, Phase 10
 verification run, hardware timing claim, safety claim, compliance claim or
 product-line admission exists in this slice.
 
@@ -45,6 +45,10 @@ product-line admission exists in this slice.
   Phase 8 E/E realization of four active compute nodes, four links and wire
   items. It adds IEEE 802.1Q shaping, IEEE 802.1AS and CanTSyn synchronization,
   and three review views.
+- [SysML physical software realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml):
+  Phase 8 software realization of ten software elements, execution layers and
+  five local node HALs. It adds `SoftwareToNodeAssignment` placements across
+  all four compute nodes and three review views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -669,6 +673,79 @@ five-by-four logical-to-physical mapping matrix
 nodes, four links, wire items, 25 connections, path isolation, ten allocations,
 21 signal mappings, three views and this section.
 
+## Software realization (Phase 8)
+
+The second Phase 8 package is the
+[software realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml),
+`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. It imports all four
+active compute nodes from `DE4SDV_EENetworkTimingPhysicalEERealization` and
+never redeclares them. Ten single-responsibility software elements realize the
+five Phase 7 logical elements across four node software stacks. Ten typed
+`SoftwareToNodeAssignment` allocations place those elements onto all four
+imported compute nodes. Those allocations record structural placement only,
+with no deployment, scheduling or runtime claim. Five local node-level HALs
+keep `DE4SDV_SDVPlatformStack` untouched (`ALT-EE-TIMED-SW-STACKHAL-001`).
+
+- **Central computer software stack (`EETimedCentralSoftwareStack`):** runs on
+  main-side `OSPlatformLayer` and `EclipseSCORE` above
+  `EETimedCentralNetworkHAL`, leaving the guest and hypervisor side separate.
+  Four services assign to `eeTimedCentralComputer`.
+  `EETimedNetworkIdentityRecorderService` collects startup identity from all
+  three remote nodes, writes the identity file and releases
+  `EETimedSwIdentityReady` (`REQ-EE-023`). `EETimedNetworkGatewayService`
+  takes each Eclipse S-CORE `mw::com` command (`REQ-EE-012`) with no vehicle
+  signal broker (`ALT-EE-VSSBROKER-001`). It builds the 24-byte CAN FD frame
+  unchanged (`REQ-EE-020`) and sends high-priority `IEEE 802.1Q` VLAN PCP
+  `IEEE 1722` `ACF_CAN` packets or direct frames.
+  `EETimedBackgroundTrafficService` tags competing background Ethernet frames
+  in the lower-priority best-effort class (`REQ-EE-013`, `REQ-EE-015`).
+  `EETimedCentralClockSyncService` runs `IEEE 802.1AS` Ethernet Grandmaster,
+  direct CAN FD `CanTSyn` Time Master and local synchronized clock supply
+  (`REQ-EE-018`).
+- **Actuation zone controller software stack
+  (`EETimedActuationZoneSoftwareStack`):** runs on MCU-class
+  `EETimedEmbeddedRuntimeLayer` above `EETimedActuationZoneNetworkHAL`. Two
+  firmware elements assign to `eeTimedActuationZoneController`.
+  `EETimedActuationZoneGatewayFirmware` unpacks high-priority command packets
+  onto the zone CAN FD bus unchanged (`REQ-EE-014`, `REQ-EE-020`) and emits
+  pre-run startup identity packets (`REQ-EE-023`).
+  `EETimedActuationZoneClockSyncFirmware` follows `IEEE 802.1AS` from the
+  backbone and acts as zone CAN FD `CanTSyn` Time Master (`REQ-EE-018`).
+- **Other zone controller software stack (`EETimedOtherZoneSoftwareStack`):**
+  runs on `EETimedEmbeddedRuntimeLayer` above `EETimedOtherZoneNetworkHAL`.
+  Two firmware elements assign to `eeTimedOtherZoneController`.
+  `EETimedOtherZoneBackgroundFirmware` hands lower-priority background
+  Ethernet frames to the non-actuation sink (`REQ-EE-013`, `REQ-EE-015`) and
+  emits its pre-run startup identity packet (`REQ-EE-023`).
+  `EETimedOtherZoneClockSyncFirmware` follows `IEEE 802.1AS` from the Ethernet
+  backbone (`REQ-EE-018`). Zero driving-command or CAN FD port exists here.
+- **Actuation ECU software stack (`EETimedActuationSoftwareStack`):** runs on
+  `EETimedEmbeddedRuntimeLayer` above `EETimedActuationNetworkHAL` and
+  `EETimedActuationOutputHAL`. Two firmware elements assign to
+  `eeTimedActuationECU`. `EETimedActuationControlFirmware` checks the 32-bit
+  CRC, sequence count and `[-5 ms, +100 ms]` issue-time age against
+  synchronized node time (`REQ-EE-019` to `REQ-EE-021`). It tracks `> 200 ms`
+  absence on monotonic elapsed local time independent of clock-offset steps.
+  It latches the 4 m/s² stop response (held steering angle or 0°) by 300 ms
+  (`REQ-EE-022`). It hands `EETimedSwActuatorMotionSetpoint` (typed by
+  `DE4SDV_VSS_Extensions` with no new VSS extension) to smart low-level
+  actuators with no vehicle speed input (`ALT-EE-TIMED-SW-SPEEDLOOP-001`). It
+  also sends startup identity on the active route (`REQ-EE-023`).
+  `EETimedActuationClockSyncFirmware` follows `CanTSyn` on the active CAN FD
+  link and supplies synchronized node time (`REQ-EE-018`).
+
+Twelve signal mappings cover every software element and software-contract
+crossing. Two Phase 8 software gaps stay open: concrete OS, RTOS and hardware
+board selection (`gapEETimedSwRuntimeNotSelected`) and Phase 10 runnable
+implementation (`gapEETimedSwImplementationOpen`). Three views publish this
+package: `eeNetworkTimingSoftwareStructureView`,
+`eeNetworkTimingSoftwareLogicalMappingView` and
+`eeNetworkTimingSoftwareExchangeView`.
+`tests/test_ee_network_timing_physical_software_realization.py` pins the ten
+software elements, five HALs, 43 connections, 26 binds and path isolation. It
+also pins ten allocations, ten `SoftwareToNodeAssignment` placements, twelve
+signal mappings, three views and this section.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -747,13 +824,13 @@ classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 8 E/E
-realization is proposed in this slice. The remaining Phase 8 package is
-`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`, which places node software,
-execution layers, local hardware abstraction boundaries and
-`SoftwareToNodeAssignment` allocations. The next model obligation is **Phase 9**,
-variability and configuration, after the Phase 8 software realization lands.
-This E/E slice clears the `logicalElementAllocatedToPhysicalElement` gate.
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Both
+Phase 8 packages (E/E realization and software realization) are proposed across
+`DE4SDV_EENetworkTimingPhysicalEERealization` and
+`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. They clear the
+`logicalElementAllocatedToPhysicalElement` gate and assign software across all
+four active compute nodes. The next model obligation is **Phase 9**,
+variability and configuration.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -772,6 +849,7 @@ tests/test_ee_network_timing_requirements.py
 tests/test_ee_network_timing_functional_architecture.py
 tests/test_ee_network_timing_logical_architecture.py
 tests/test_ee_network_timing_physical_ee_realization.py
+tests/test_ee_network_timing_physical_software_realization.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
@@ -779,5 +857,6 @@ Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
 The framing, operational context, operational story, stakeholder needs, planned
 validation review and requirements views come from that Syside run. The five
-Phase 6 functional views, three Phase 7 logical views, three Phase 8 E/E views
-and their published diagrams come from that same run.
+Phase 6 functional views and three Phase 7 logical views come from that run.
+The three Phase 8 E/E views, three Phase 8 software views and published
+diagrams come from that same run.
