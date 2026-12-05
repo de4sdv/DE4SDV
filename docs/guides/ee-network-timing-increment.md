@@ -14,8 +14,8 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
-**Status: Phases 0 to 6 (framing, concerns, context, classification, needs,
-requirements and functional architecture), proposal.** No logical architecture,
+**Status: Phases 0 to 7 (framing, concerns, context, classification, needs,
+requirements, functional architecture and logical architecture), proposal.** No
 physical realization, implementation, testbed run, hardware timing claim,
 safety claim, compliance claim or product-line admission exists in this slice.
 
@@ -37,6 +37,9 @@ safety claim, compliance claim or product-line admission exists in this slice.
 - [SysML functional architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml):
   Phase 6 functions, flows, actuation states, conceptual boundary interfaces,
   requirement allocations and five review views.
+- [SysML logical architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_logical_architecture.sysml):
+  Phase 7 logical decomposition into five elements, ten connections, seven
+  function allocations and three review views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -526,6 +529,61 @@ separability and measured verdicts.
 `tests/test_ee_network_timing_functional_architecture.py` pins the Phase 6
 functions, flows, isolation, states, boundary, views and guide.
 
+## Logical architecture (Phase 7)
+
+Phase 7 gives the timed vehicle network five logical elements in
+DE4SDV_EENetworkTimingLogicalArchitecture. EETimedVehicleNetworkLogicalSystem
+specializes EETimedVehicleNetworkFunctionalBoundary under the
+LogicalArchitecture anchor, so it keeps the four boundary ports. Native
+untyped allocations assign each of the seven Phase 6 functions to its carrying
+logical element. On 2026-12-05 the owner chose five logical elements for seven
+functions. Functions share a logical element when nothing asks for separate
+placement. They split where a requirement constrains an exchange, confines a
+path, or demands survival when another part fails.
+
+- eeTimedIdentityRecorder carries recordTimedNetworkIdentity (REQ-EE-023). The
+  record covers build and configuration identity across all four other logical
+  elements before the first driving command, so it stands alone. It takes one
+  startup identity report from each of the four other logical elements.
+- eeTimedClockSynchronizer carries synchronizeNodeClocks (REQ-EE-018). It
+  spans all four nodes under REQ-EE-011 and provides local clock readings to
+  the actuation end, including under SC-EE-011 clock-offset injection, so it
+  stands alone.
+- eeTimedCommandCarrier carries takeTimedDrivingCommand and
+  carryTimedDrivingCommand (REQ-EE-012, REQ-EE-014, REQ-EE-016, REQ-EE-017 and
+  REQ-EE-020). Nothing asks instantaneous intake and carriage to sit apart.
+- eeTimedBackgroundCarrier carries carryCompetingBackgroundTraffic
+  (REQ-EE-015). REQ-EE-013 confines competing background traffic to the
+  background path. Zero connections link this element to command carriage,
+  clock synchronization or actuation, so it stands alone.
+- eeTimedActuationEnd carries checkTimedDrivingCommand and
+  applyTimedDrivingCommand (REQ-EE-016, REQ-EE-017, REQ-EE-019, REQ-EE-021 and
+  REQ-EE-022). Checking and application share four requirements at the end of
+  the active route. It stands apart from command carriage and clock
+  synchronization because it keeps working when either fails. On monotonic
+  local time, it starts the stop response once more than 200 ms of simulation
+  time pass without a valid command.
+
+Four boundary delegations link the inherited ports to the elements that take
+or provide their items. They keep one driving-command input (REQ-EE-012) and
+isolate competing background traffic from actuation. Carried driving commands
+run from the timed command carrier to the timed actuation end. Local clock
+readings run from the node clock synchronizer to the timed actuation end. Four
+startup identity reports run to the timed identity recorder before the first
+driving command. REQ-EE-011 and REQ-EE-013 constrain the topology, routes,
+traffic-shaping placement and path confinement. Phase 8 carries both
+requirements by the elements that it places on the routes. No standalone
+traffic-shaper logical element exists because Phase 6 declares no separate
+shaping function; Phase 8 selects the traffic-shaping discipline and
+clock-synchronization mechanism.
+
+Three views publish Phase 7: the logical structure tree, the
+function-to-logical-element mapping matrix and the internal exchange
+interconnection diagram.
+`tests/test_ee_network_timing_logical_architecture.py` pins the five elements,
+ten connections, path isolation, seven allocations, three views, package
+skeleton and guide parity.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -604,12 +662,11 @@ classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 6 is
-proposed in this slice. Phase 7 onward and any testbed readiness probe wait for
-a further decision of the owner. The next model obligation is **Phase 7**,
-logical architecture (`DE4SDV_EENetworkTimingLogicalArchitecture`). It
-allocates the seven Phase 6 functions to technology-independent logical
-elements and defines logical active-route and background-path exchanges.
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 7 is
+proposed in this slice. Phase 8 onward and any testbed readiness probe wait for
+a further decision of the owner. The next model obligation is **Phase 8**, E/E
+and software realization, which allocates each logical element to a physical
+element; its first gate is `logicalElementAllocatedToPhysicalElement`.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -626,6 +683,7 @@ tests/test_ee_network_timing_capability_classification.py
 tests/test_ee_network_timing_needs_requirements.py
 tests/test_ee_network_timing_requirements.py
 tests/test_ee_network_timing_functional_architecture.py
+tests/test_ee_network_timing_logical_architecture.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
@@ -633,5 +691,5 @@ Use `python scripts/validate_sysml.py` where a licensed validator is
 available, or request **Privileged Syside Validation** on the reviewed head.
 The framing, operational context, operational story, stakeholder needs, planned
 validation review and requirements views come from that Syside run. The five
-Phase 6 functional architecture views and their published diagrams come from
-that same run.
+Phase 6 functional views, the three Phase 7 logical views and their published
+diagrams come from that same run.
