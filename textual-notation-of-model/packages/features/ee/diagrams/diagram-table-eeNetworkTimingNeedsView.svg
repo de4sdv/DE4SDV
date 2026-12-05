@@ -28,7 +28,8 @@
   </text>
   <rect x="112" y="94" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">needBoundedCommandCarriageUnderCompetingLoad</tspan>
+    <tspan x="124" dy="0">needBoundedCommandCarriageUnderCompeting</tspan>
+    <tspan x="124" dy="20">Load</tspan>
   </text>
   <rect x="472" y="94" width="360" height="320" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -66,7 +67,8 @@
   </text>
   <rect x="112" y="414" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">needValidCommandAppliedUnderNodeClockOffset</tspan>
+    <tspan x="124" dy="0">needValidCommandAppliedUnderNodeClock</tspan>
+    <tspan x="124" dy="20">Offset</tspan>
   </text>
   <rect x="472" y="414" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -95,7 +97,8 @@
   </text>
   <rect x="112" y="594" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">needNoInvalidOrExpiredCommandAppliedUnderLoad</tspan>
+    <tspan x="124" dy="0">needNoInvalidOrExpiredCommandAppliedUnder</tspan>
+    <tspan x="124" dy="20">Load</tspan>
   </text>
   <rect x="472" y="594" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="618" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

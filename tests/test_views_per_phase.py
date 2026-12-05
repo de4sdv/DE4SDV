@@ -189,9 +189,26 @@ def test_phase_6_names_the_five_views_and_phase_11_none():
     assert CANONICAL[6] == {
         "SystemFunctionalBreakdownStructureViewpoint", "SystemProcessViewpoint", "SystemStateViewpoint",
         "SystemInterfaceDefinitionViewpoint", "SystemRequirementTraceabilityViewpoint"}
+    assert CANONICAL[10] == {
+        "VerificationCaseDefinitionViewpoint", "ArgumentationAssuranceViewpoint"}
     assert CANONICAL[11] == set()
     assert "SystemContextDefinitionViewpoint" not in set().union(*CANONICAL.values()), \
         "the context is defined once, in phase 2, by the operational context view"
+
+
+def test_phase_10_verification_case_table_concern_names_engineers():
+    catalogue = DE4SDV_CATALOGUE.read_text(encoding="utf-8")
+    concern = re.search(
+        r"concern def VerificationCaseDefinitionConcern\s*\{(.*?)\n  \}",
+        catalogue,
+        re.DOTALL,
+    )
+    assert concern, "VerificationCaseDefinitionConcern must be defined in DE4SDV_MethodViewpoints"
+    doc_match = re.search(r"require constraint\s*\{\s*doc /\*(.*?)\*/", concern.group(1), re.DOTALL)
+    assert doc_match, "VerificationCaseDefinitionConcern must carry a constraint doc"
+    doc = " ".join(doc_match.group(1).replace("*", " ").split())
+    assert doc.startswith("Verification engineers and systems engineers need")
+    assert not doc.startswith("Reviewers need")
 
 
 def test_phase_8_has_a_software_and_an_ee_realization():

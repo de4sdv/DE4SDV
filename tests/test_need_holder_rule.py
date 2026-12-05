@@ -31,6 +31,7 @@ REWORDED = {
     "ProductLineConfigurationConcern": "Product-line engineers need the native SysML v2 variation",
     "ProductModelAssemblyConcern": "Product-line engineers and systems engineers need a composite "
                                    "product model's assembly",
+    "VerificationCaseDefinitionConcern": "Verification engineers and systems engineers need each verification",
 }
 
 #: The method concern reviewers legitimately hold.

@@ -471,7 +471,8 @@
   </text>
   <rect x="0" y="3334" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="3358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
-    <tspan x="12" dy="0">reqTraceEvidenceContractsToControlledBoundary</tspan>
+    <tspan x="12" dy="0">reqTraceEvidenceContractsToControlled</tspan>
+    <tspan x="12" dy="20">Boundary</tspan>
   </text>
   <rect x="360" y="3334" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="372" y="3358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

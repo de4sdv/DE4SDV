@@ -626,17 +626,30 @@ is not a deliverable: it cannot be regenerated and byte-compared in CI.
   path the increment claims, as INC-MW-011 does.
 - **Phase 9** — two trees: `ProductLineConfigurationViewpoint` (DE4SDV);
   `ProductModelAssemblyViewpoint` (DE4SDV).
-- **Phase 10** — one tree: `ArgumentationAssuranceViewpoint`, the claims,
-  cases, evidence and counterclaims in one view.
+- **Phase 10** — two views. `VerificationCaseDefinitionViewpoint` (DE4SDV) is
+  a table of verification cases, verified requirements, methods, scenarios,
+  criteria, and status. `ArgumentationAssuranceViewpoint` is a tree of claims,
+  cases, evidence, and counterclaims.
 - **Phase 11** — no view: the baseline decision and the dispositions are
   gated (rule 16), not drawn.
 
-About seventeen views for an increment that walks every phase, each answering
+About eighteen views for an increment that walks every phase, each answering
 a different question. Phase 6 carries five because functions, exchanges, modes
 and interfaces all first appear there. A table split in two for column width
-(needs and their planned reviews) is not a second question. The views that the
-merged increments published before this list are left as they are: retyping
-them would reopen accepted phases for a method tidy-up.
+(needs and their planned reviews) is not a second question.
+
+Every Phase 10 verification-case table uses `TVD::TableView` filtered to
+`SysML::VerificationCaseUsage` (owner decision of 2026-12-06). It publishes
+seven columns: `ID`, `Case`, `Verifies`, `Method`, `Scenarios`, `Criteria`,
+and `Status`. `ID` and `Case` read `declaredShortName` and `declaredName`.
+The five structured columns read `verifiedRequirement`, `verificationMethod`,
+`verificationScenarios`, `verificationCriteria`, and `verificationStatus` via
+`CT::attributeValue`. `verifiedRequirement` lists the comma-separated short names of the
+requirements verified in the case's `objective`. Pre-existing merged Phase 10
+baselines stay unchanged; new and open increments publish both Phase 10 views.
+
+The views that the merged increments published before this list are left as
+they are: retyping them would reopen accepted phases for a method tidy-up.
 `tests/test_views_per_phase.py` reads this list and fails a live increment
 view if its viewpoint is not listed for its phase. Earlier views remain pinned
 as known deviations. It reads the viewpoint only: whether a view shows the

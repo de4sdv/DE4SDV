@@ -199,9 +199,8 @@ concerns. Exposures are scoped to the elements and relationships needed to
 answer that concern rather than dumping whole packages.
 
 Presentation follows the concern in the forms the licensed renderer has drawn.
-Ownership and decomposition use trees, and mappings use matrices. Definitions of
-needs, requirements, and modes use tables, while exchanges between parts with
-ports use interconnection diagrams. A process is an action flow whose exposed
+Ownership and decomposition use trees, and mappings use matrices. Definitions of needs, requirements, verification cases, and modes use tables.
+Exchanges between parts with ports use interconnection diagrams. A process is an action flow whose exposed
 parts form lanes for the actions they perform, with item flows as edges. A
 renderer draws only what a view exposes. A view typed by a standard-library view
 definition without a `render` statement gets a compartment box. An

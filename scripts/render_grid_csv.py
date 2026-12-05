@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
@@ -281,9 +282,58 @@ def _column_widths(rows: list[list[str]]) -> list[int]:
     return widths
 
 
+TOKEN_BOUNDARY = re.compile(
+    r"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Za-z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[_/-])"
+)
+
+
+def _split_long_token(token: str, width: int) -> list[str]:
+    """Break an oversized identifier at CamelCase or delimiter boundaries."""
+    width = max(1, width)
+    parts = [part for part in TOKEN_BOUNDARY.split(token) if part]
+    chunks: list[str] = []
+    current = ""
+    for part in parts:
+        while len(part) > width:
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.append(part[:width])
+            part = part[width:]
+        if not current:
+            current = part
+        elif len(current) + len(part) <= width:
+            current += part
+        else:
+            chunks.append(current)
+            current = part
+    if current:
+        chunks.append(current)
+    return chunks or [token]
+
+
 def _wrap(value: str, width_px: int) -> list[str]:
     characters = max(8, (width_px - 2 * CELL_PAD_X) // 8)
-    return textwrap.wrap(value, width=characters, break_long_words=False) or [""]
+    tokens = value.split()
+    if not any(len(token) > characters for token in tokens):
+        return textwrap.wrap(value, width=characters, break_long_words=False) or [""]
+
+    normalized_lines: list[str] = []
+    for raw_line in value.splitlines() or [value]:
+        expanded: list[str] = []
+        for token in raw_line.split():
+            if len(token) > characters:
+                expanded.extend(_split_long_token(token, characters))
+            else:
+                expanded.append(token)
+        wrapped = textwrap.wrap(
+            " ".join(expanded),
+            width=characters,
+            break_long_words=False,
+            break_on_hyphens=False,
+        )
+        normalized_lines.extend(wrapped or [""])
+    return normalized_lines or [""]
 
 
 def render_csv(source: Path, output: Path) -> None:

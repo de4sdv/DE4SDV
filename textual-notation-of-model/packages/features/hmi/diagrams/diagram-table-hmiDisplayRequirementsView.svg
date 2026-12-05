@@ -568,7 +568,8 @@
   </text>
   <rect x="112" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqShowWarningUnavailableWhileRequestOutdated</tspan>
+    <tspan x="124" dy="0">reqShowWarningUnavailableWhileRequest</tspan>
+    <tspan x="124" dy="20">Outdated</tspan>
   </text>
   <rect x="472" y="5114" width="360" height="660" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="5138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
