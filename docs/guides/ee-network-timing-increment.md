@@ -14,11 +14,10 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
-**Status: Phases 0 to 9 (framing, concerns, context, classification, needs,
-requirements, functional architecture, logical architecture, E/E realization,
-software realization and variability configuration), proposal.** No
-implementation, Phase 10 verification run, hardware timing claim, safety claim,
-compliance claim or product-line admission exists in this slice.
+**Status: Phases 0 to 10a (framing through variability configuration and
+planned verification cases), proposal.** No implementation, Phase 10
+verification run, hardware timing claim, safety claim, compliance claim or
+product-line admission exists in this slice.
 
 ## Authoritative frame
 
@@ -53,6 +52,10 @@ compliance claim or product-line admission exists in this slice.
   Phase 9 configured product (`EE-CONFIG-002`), reusing
   `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
   Phase 8 traces, inherited product gaps and two review views.
+- [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml):
+  Phase 10 (slice 10a) planned verification cases (`VC-EE-011` to
+  `VC-EE-023`), outcome and evidence schemas, assurance claims, counter-claims
+  and assurance view.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -788,6 +791,45 @@ and proves no runtime behavior, timing budget or requirement satisfaction.
 projection, receipt SHA-256, bindings, gap inheritance, Rule 5 link, two
 views, naming registration and this section.
 
+## Verification and evidence (Phase 10, slice 10a)
+
+The first slice of Phase 10 defines thirteen planned verification cases and
+the assurance structure in
+[verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml),
+`DE4SDV_EENetworkTimingVerificationEvidence`. Thirteen cases (`VC-EE-011` to
+`VC-EE-023`) verify `REQ-EE-011` to `REQ-EE-023` one-to-one without adding
+extra criteria. Each binds its subject to the timed vehicle network
+realization inside `EE-CONFIG-002`.
+
+- **Methods and coverage:** `VC-EE-011` inspects the Phase 8 realizations and
+  run-set configuration files (`REQ-EE-011`). `VC-EE-020` analyzes the Phase 8
+  realizations, transit code and retained `SC-EE-010` to `SC-EE-012` records
+  (`REQ-EE-020`). The other eleven cases (`VC-EE-012` to `VC-EE-019` and
+  `VC-EE-021` to `VC-EE-023`) test judged paired runs across `SC-EE-008` to
+  `SC-EE-012`. They cover both routes (`zoneControllerRoute` and
+  `directLinkRoute`).
+- **Verdict discipline and record schemas:** Each case runs a collect, process
+  and evaluate pipeline mapping six outcomes onto native `VerdictKind`
+  (`pass`, `fail`, `inconclusive`, `error`). Missing, partial, unpaired or
+  unjudged runs yield `inconclusive`, never `pass`. Two schemas define the
+  retained records: `RetainedEETimedVehicleNetworkRunEvidence` and
+  `RetainedEETimedVehicleNetworkRealizationInspection`. No case has started,
+  no retained instance exists and every requirement keeps
+  `VVStatus::NotStarted`.
+- **Assurance claims and open environment:** Five claims and five arguments
+  cover the topology, shaping, clock-sync, command-protection and verdict
+  concerns. Nine counter-claims bind to framing non-claims and open gaps.
+  The host readiness probe of 2026-12-05 confirmed kernel feasibility only
+  and establishes no verdict. System 2 bench realization, runnable software
+  and campaign execution stay open (`gapEETimingVerificationEnvironmentOpen`).
+  Need validation stays planned in Phase 4 (`SC-EE-013` to `SC-EE-016`).
+
+One tree view (`eeNetworkTimingAssuranceView`, framing
+`eeTimingVerdictConcern`) publishes the planned assurance structure before
+execution. `tests/test_ee_network_timing_verification_evidence.py` pins all
+thirteen cases, enums, verdict map, schemas, claims, arguments,
+counter-claims, view and this section.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -866,11 +908,13 @@ classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 9
-variability and configuration (`EE-CONFIG-002`) is proposed in
-`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9
-configuration gates across both Phase 8 realizations. The next model obligation
-is **Phase 10**, verification, validation and evidence.
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 10
+(slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned
+assurance structure are proposed in
+`DE4SDV_EENetworkTimingVerificationEvidence`, keeping every requirement at
+`VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**,
+System 2 timed bench realization, runnable bench implementation and retained
+evidence.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -891,6 +935,7 @@ tests/test_ee_network_timing_logical_architecture.py
 tests/test_ee_network_timing_physical_ee_realization.py
 tests/test_ee_network_timing_physical_software_realization.py
 tests/test_ee_network_timing_variability_configuration.py
+tests/test_ee_network_timing_verification_evidence.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.
@@ -899,5 +944,6 @@ available, or request **Privileged Syside Validation** on the reviewed head.
 The framing, operational context, operational story, stakeholder needs, planned
 validation review and requirements views come from that Syside run. The five
 Phase 6 functional views and three Phase 7 logical views come from that run.
-The three Phase 8 E/E views, three Phase 8 software views, two Phase 9
-configuration views and published diagrams come from that same run.
+The three Phase 8 E/E views, three Phase 8 software views and two Phase 9
+configuration views come from that run. The Phase 10a assurance view and
+published diagrams come from that same run.

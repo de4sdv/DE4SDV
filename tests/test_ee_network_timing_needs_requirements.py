@@ -459,9 +459,7 @@ PLAN_DOCS = {
 }
 
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization, software realization and "
-    "variability configuration), proposal.** "
+    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.** "
     "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
@@ -471,10 +469,10 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_PHASE7 = (
-    "Phase 9 variability and configuration (`EE-CONFIG-002`) is proposed in "
-    "`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9 configuration gates "
-    "across both Phase 8 realizations. The next model obligation is **Phase 10**, verification, "
-    "validation and evidence."
+    "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
+    "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
+    "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
+    "System 2 timed bench realization, runnable bench implementation and retained evidence."
 )
 
 GUIDE_BULLETS = {

@@ -404,7 +404,8 @@ package DE4SDV_EENetworkTimingFraming {
       "DE4SDV_EENetworkTimingLogicalArchitecture",
       "DE4SDV_EENetworkTimingPhysicalEERealization",
       "DE4SDV_EENetworkTimingPhysicalSoftwareRealization",
-      "DE4SDV_EENetworkTimingVariabilityConfiguration"
+      "DE4SDV_EENetworkTimingVariabilityConfiguration",
+      "DE4SDV_EENetworkTimingVerificationEvidence"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question and the scope",

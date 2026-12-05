@@ -760,9 +760,7 @@ PROCESS_VIEW_NOTE = ('The diagram draws the six lanes, the timed vehicle network
 
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
 GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 9 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture, E/E realization, software realization and "
-    "variability configuration), proposal.** "
+    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.** "
     "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
@@ -775,10 +773,10 @@ GUIDE_FRAME_BULLET = (
     "conceptual boundary interfaces, requirement allocations and five review views."
 )
 GUIDE_NEXT_NEW = (
-    "Phase 9 variability and configuration (`EE-CONFIG-002`) is proposed in "
-    "`DE4SDV_EENetworkTimingVariabilityConfiguration`, clearing the Phase 9 configuration gates "
-    "across both Phase 8 realizations. The next model obligation is **Phase 10**, verification, "
-    "validation and evidence."
+    "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
+    "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
+    "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
+    "System 2 timed bench realization, runnable bench implementation and retained evidence."
 )
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 6**"
 GUIDE_PARAGRAPHS = ['Phase 6 breaks the timed zonal vehicle network into seven functions in '
