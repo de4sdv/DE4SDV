@@ -1172,9 +1172,8 @@ def test_imports_lexical_hygiene_and_cross_model_name_uniqueness() -> None:
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_guide_documents_phase_6_and_advances_next_obligation_to_phase_7() -> None:
+def test_guide_documents_phase_6_functional_architecture() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
-    flat = _flat(guide)
     assert guide.count("## Functional architecture (Phase 6)\n") == 1
     assert (
         guide.index("## Requirements (Phase 5)")
@@ -1202,10 +1201,4 @@ def test_guide_documents_phase_6_and_advances_next_obligation_to_phase_7() -> No
     ):
         assert token in sec, token
 
-    assert (
-        "**Status: Phases 0 to 6 (framing, concerns, operational context, capability "
-        "classification, needs, requirements and functional architecture), proposal.**"
-    ) in flat
-    assert "The next model obligation is **Phase 7**" in flat
-    assert "The next model obligation is **Phase 6**" not in flat
     assert "tests/test_odd_monitoring_functional_architecture.py" in guide
