@@ -340,7 +340,7 @@ def test_retained_evidence_is_scoped_to_its_integrity_gap() -> None:
     frame log contradicts. Scoped observations, never a pass; by owner
     decision of 2026-10-09 no re-capture is planned."""
     model = _model()
-    gap = re.search(r"part gapRetainedEvidenceIntegrity : IncrementGap \{.*?\n  \}", model, re.S)
+    gap = re.search(r"item gapRetainedEvidenceIntegrity : IncrementGap \{.*?\n  \}", model, re.S)
     assert gap
     for fact in ("GAP-AEBS-010-009", "4d8dc1b", "6.876 m/s", "de4sdv-ros2-autoware"):
         assert fact in gap.group(0), fact
@@ -369,7 +369,7 @@ def test_no_recapture_is_pending_and_the_gap_stays_open() -> None:
         for stale in ("re-capture pending", "pending re-capture", "until re-capture",
                       "recapture_pending", "planned separately", "re-captured from"):
             assert stale not in text, stale
-    gap = re.search(r"part gapRetainedEvidenceIntegrity : IncrementGap \{.*?\n  \}", model, re.S)
+    gap = re.search(r"item gapRetainedEvidenceIntegrity : IncrementGap \{.*?\n  \}", model, re.S)
     assert gap and "no re-capture is planned" in gap.group(0) and "2026-10-09" in gap.group(0)
     status = {entry["id"]: entry["status"] for entry in _pilot()["runtime_evidence_gaps"]}
     assert status["GAP-AEBS-010-009"] == "open_accepted_limitation_no_recapture_planned"
@@ -387,7 +387,7 @@ def test_v21_record_errors_are_not_asserted_as_fact() -> None:
     assert "onward (ego speed 0.0 m/s, verified stop)" not in lifecycle
     assert "contradicted by the retained data" in lifecycle
     assert "is not established" in _record_block(model, "failClosedStalenessEvidence")
-    assert "requirement counterClaimRetainedRecordContradicted : VisualizationCounterClaim {" in model
+    assert "item counterClaimRetainedRecordContradicted : VisualizationCounterClaim {" in model
     for target in ("visualizationInstrumentationClaim", "gapRetainedEvidenceIntegrity"):
         assert re.search(rf"\bfrom counterClaimRetainedRecordContradicted to {target};", model), target
 
@@ -517,7 +517,7 @@ def test_scenario_safety_outcome_stays_deferred() -> None:
 def test_claim_boundary_forbids_safety_and_certification_reading() -> None:
     model = _model()
     claim_block = re.search(
-        r"requirement visualizationInstrumentationClaim : VisualizationClaim \{.*?\n  \}",
+        r"item visualizationInstrumentationClaim : VisualizationClaim \{.*?\n  \}",
         model,
         re.S,
     )
@@ -828,7 +828,7 @@ def test_success_criteria_gap_names_every_requirement_without_success_criteria()
         "REQ-AEBS-S2-002", "REQ-AEBS-S2-003", "REQ-AEBS-S2-004", "REQ-AEBS-S2-006",
         "REQ-AEBS-S2-008", "REQ-AEBS-S2-012", "REQ-AEBS-S2-013",
     ]
-    gap = re.search(r"part gapRequirementSuccessCriteriaMissing : IncrementGap \{.*?\n  \}", _model(), re.S)
+    gap = re.search(r"item gapRequirementSuccessCriteriaMissing : IncrementGap \{.*?\n  \}", _model(), re.S)
     assert gap and "GAP-AEBS-010-010" in gap.group(0)
     assert set(re.findall(r"REQ-AEBS-S2-\d{3}", gap.group(0))) == set(missing)
     deferred = {item["id"] for item in _pilot()["phase10_claim"]["deferred_items"]}

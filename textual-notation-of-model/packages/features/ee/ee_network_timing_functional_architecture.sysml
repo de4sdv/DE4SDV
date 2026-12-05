@@ -59,7 +59,6 @@
 
 package DE4SDV_EENetworkTimingFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_EENetworkTimingFraming::EETimedVehicleNetworkSystem;
   private import DE4SDV_EENetworkTimingFraming::eeCompetingLoadExchangeConcern;
   private import DE4SDV_EENetworkTimingFraming::eeTimingClockBehaviorConcern;
@@ -164,7 +163,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
 
   /* Functions */
 
-  action def EETimedRecordNetworkIdentity :> AllocatableFunction {
+  action def EETimedRecordNetworkIdentity {
     doc /*
      * Records the timed network identity of each run before taking the first
      * driving command. Takes startup identity reports from
@@ -183,7 +182,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out identityRecord : EETimedNetworkIdentityRecord;
   }
 
-  action def EETimedSynchronizeNodeClocks :> AllocatableFunction {
+  action def EETimedSynchronizeNodeClocks {
     doc /*
      * Synchronizes local node clocks across the four compute nodes relative to
      * the central computer network node's local node clock. Outside unshaped
@@ -200,7 +199,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out clockSyncIdentityReport : EETimedElementIdentityReport;
   }
 
-  action def EETimedTakeDrivingCommand :> AllocatableFunction {
+  action def EETimedTakeDrivingCommand {
     doc /*
      * Takes each driving command at the command boundary interface as the
      * Eclipse S-CORE path gives it there, at its simulation time and
@@ -211,7 +210,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out takenCommand : DrivingCommand;
   }
 
-  action def EETimedCarryDrivingCommand :> AllocatableFunction {
+  action def EETimedCarryDrivingCommand {
     doc /*
      * Outside unshaped control runs (SC-EE-010), carries each driving command
      * unaffected by a fault once, in order and with all five parts unchanged.
@@ -230,7 +229,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out commandCarrierIdentityReport : EETimedElementIdentityReport;
   }
 
-  action def EETimedCarryCompetingBackgroundTraffic :> AllocatableFunction {
+  action def EETimedCarryCompetingBackgroundTraffic {
     doc /*
      * Carries at least 80% of offered competing non-safety background traffic
      * bytes from the competing-load boundary to the non-actuation boundary
@@ -243,7 +242,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out backgroundCarrierIdentityReport : EETimedElementIdentityReport;
   }
 
-  action def EETimedCheckDrivingCommand :> AllocatableFunction {
+  action def EETimedCheckDrivingCommand {
     doc /*
      * Decides by the phase 5 term valid driving command whether each driving
      * command reaching the actuation ECU is valid. Checks the check value and
@@ -262,7 +261,7 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     out checkIdentityReport : EETimedElementIdentityReport;
   }
 
-  action def EETimedApplyDrivingCommand :> AllocatableFunction {
+  action def EETimedApplyDrivingCommand {
     doc /*
      * Applies each valid driving command at the actuation ECU upon arrival
      * check without queued delay within its carriage delay. Shares the 20 ms

@@ -2,25 +2,19 @@
 
 A shared evidence-pipeline framework for the AEBS bench increments. It replaces
 the per-increment duplicated evidence builders, validators, finalizers, and
-runners with **one parameterized implementation** driven by a *contract* — a
+runners with **one parameterized implementation**. A *contract* drives it — a
 plain YAML file that describes the increment-specific schema, evaluator wiring,
 and raw-observer field contract.
 
 ## Why
 
-The existing bench produces five near-identical evidence builders
-(`override_evidence.py`, `non_activation_evidence.py`,
-`degraded_input_evidence.py`, `crossing_target_evidence.py`, and the 009B base),
-five validators, four finalizers, and seven shell runners.  Each copy differs
-only in a handful of string constants (schema id, increment id, profile enum,
-evaluator module, success terminal).  This framework collapses them into one
-implementation each so that future increments add **a contract YAML, not a new
-code file**.
-
-This package is **additive** — the existing per-increment files are untouched
-and remain the authoritative implementation.  The framework provides the shared
-infrastructure; per-increment files can be migrated to use it in a follow-up
-step.
+The bench previously duplicated per-increment evidence builders, validators,
+finalizers, and shell runners. Those copies differed only in string constants,
+such as schema id, increment id, profile enum, evaluator module, and success
+terminal. This framework collapses them into one parameterized implementation so
+increments add **a contract YAML, not a new code file**. The legacy
+per-increment builders were removed after parity was proven in
+`tests/test_framework_parity.py`.
 
 ## Layout
 
@@ -136,14 +130,15 @@ evidence_root_fields:
 
 ```python
 import sys
+sys.path.insert(0, "implementation/aebs-bench-framework")
 sys.path.insert(0, "implementation/aebs-autoware-nominal-vehicle-target-bench/scripts")
 sys.path.insert(0, "implementation/aebs-autoware-nominal-vehicle-target-bench/src/de4sdv_aebs_009b_bench")
 
-from aebs_bench_framework.evidence_pipeline import build_evidence, load_contract, resolve_profile
-from aebs_bench_framework.evidence_validator import validate_evidence
-from aebs_bench_framework.campaign_finalizer import finalize_campaign
+from evidence_pipeline import build_evidence, load_contract, resolve_profile
+from evidence_validator import validate_evidence
+from campaign_finalizer import finalize_campaign
 
-contract = load_contract("contracts/009d.yaml")
+contract = load_contract("implementation/aebs-autoware-nominal-vehicle-target-bench/config/contract-009d.yaml")
 profile = resolve_profile(contract, "fresh_false_control")
 
 document = build_evidence(raw, profile, provenance, artifacts,
@@ -156,17 +151,17 @@ finalize_campaign(bench_root="…", contract=contract, profiles=[…])
 
 ```bash
 python3 evidence_pipeline.py \
-  --contract contracts/009d.yaml --bench-root "$BENCH" \
+  --contract "$BENCH/config/contract-009d.yaml" --bench-root "$BENCH" \
   --raw raw.json --profile fresh_false_control \
   --provenance provenance.json --artifacts artifacts.json \
   --output scenario-evidence.json
 
 python3 evidence_validator.py \
   scenario-evidence.json \
-  --contract contracts/009d.yaml --bench-root "$BENCH"
+  --contract "$BENCH/config/contract-009d.yaml" --bench-root "$BENCH"
 
 python3 campaign_finalizer.py \
-  --contract contracts/009d.yaml --bench-root "$BENCH"
+  --contract "$BENCH/config/contract-009d.yaml" --bench-root "$BENCH"
 ```
 
 ### Shell runners
@@ -178,7 +173,7 @@ export FRAMEWORK_DIR=…/aebs-bench-framework
 # Single profile:
 AEBS_INCREMENT=INC-AEBS-009D \
 AEBS_PROFILE=fresh_false_control \
-AEBS_CONTRACT="$FRAMEWORK_DIR/contracts/009d.yaml" \
+AEBS_CONTRACT="$BENCH_ROOT/config/contract-009d.yaml" \
 AEBS_SCENARIO_CONFIG=/de4sdv/…/scenario-009d-moving-vehicle-target.yaml \
 AEBS_EVIDENCE_DIR=evidence/009d \
 AEBS_PROFILE_PREFIX=profiles \
@@ -189,7 +184,7 @@ AEBS_LAUNCH_ENV_PREFIX=DE4SDV_009D \
 # Full matrix (profiles read from contract):
 AEBS_SCENARIO_CONFIG=… AEBS_EVIDENCE_DIR=evidence/009d \
 AEBS_OBSERVER_PARAM=override_scenario AEBS_LAUNCH_ENV_PREFIX=DE4SDV_009D \
-  "$FRAMEWORK_DIR/run_matrix.sh" "$FRAMEWORK_DIR/contracts/009d.yaml"
+  "$FRAMEWORK_DIR/run_matrix.sh" "$BENCH_ROOT/config/contract-009d.yaml"
 ```
 
 ## Design principles (preserved from per-increment files)
@@ -202,5 +197,5 @@ AEBS_OBSERVER_PARAM=override_scenario AEBS_LAUNCH_ENV_PREFIX=DE4SDV_009D \
    non-symlink, regular-file path under the bench root and checks its SHA-256.
 4. **Atomic publication.**  Evidence and manifests are written via temp-file +
    `os.replace` / hard-link so canonical files are never partially written.
-5. **Additive.**  This framework does not modify or replace the existing
-   per-increment files; they remain authoritative until migrated.
+5. **Contract-driven.**  New increments add a contract YAML under `$BENCH_ROOT/config/`
+   instead of duplicating builder, validator, or finalizer modules.

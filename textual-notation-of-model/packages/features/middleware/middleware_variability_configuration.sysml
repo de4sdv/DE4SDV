@@ -15,7 +15,7 @@
  */
 
 package DE4SDV_MiddlewareVariabilityConfiguration {
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodViewpoints::*;
   private import DE4SDV_ProductLine::*;
   private import DE4SDV_Stakeholders::*;
@@ -24,7 +24,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
   private import DE4SDV_MiddlewarePhysicalSoftwareRealization::*;
   private import Views::*;
 
-  part incMW009 : FeatureIncrement {
+  occurrence incMW009 : EngineeringIncrement {
     doc /* INC-MW-009: middleware variability and configured AAOS SDV member. */
   }
 
@@ -98,11 +98,11 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      *
      * Headless or display: the binding makes the guest middleware of this
      * member a headless SDV Core boundary (no JVM, no Android applications,
-     * no GUI). Until the scope revision of ADR 0026 that matched
-     * MW-CONFIG-001: it selected no HMI display, and its runtime evidence
+     * no GUI). Until the scope revision of ADR 0026, that matched
+     * MW-CONFIG-001. It selected no HMI display, and its runtime evidence
      * names the headless sdv_core_cf image (E-MW-011, E-MW-013). Since that
-     * revision MW-CONFIG-001 selects the HMI display, which it holds in its
-     * AAOS SDV guest, while this guest middleware models no display
+     * revision, MW-CONFIG-001 selects the HMI display and holds it in its
+     * AAOS SDV guest. However, this guest middleware models no display
      * (gapHmiAAOSIntegratedGuestDisplay of INC-HMI-001). The INC-AEBS-010
      * test article inherits this
      * headless guest middleware. It also composes a second AAOS SDV guest:
@@ -116,7 +116,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      */
   }
 
-  part ifexInterfaceDesignSource : SourceContributionRecord {
+  item ifexInterfaceDesignSource : SourceContributionRecord {
     doc /*
      * SRC-MW-IFEX-001. COVESA IFEX is an external interface-design source.
      * Repository: https://github.com/COVESA/ifex
@@ -129,7 +129,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      */
   }
 
-  part vehicleSpeedPropertyClassification : SourceContributionRecord {
+  item vehicleSpeedPropertyClassification : SourceContributionRecord {
     doc /*
      * SRC-MW-VSS-001. Current COVESA VSS Vehicle.Speed [km/h] is persistent
      * observable state and is therefore classified as an IFEX-informed
@@ -141,14 +141,14 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      */
   }
 
-  part directVSIDLToROS2Realization : MissingRealizationRecord {
+  item directVSIDLToROS2Realization : MissingRealizationRecord {
     doc /*
      * REAL-MW-DIRECT-001. Selected planned realization style for the first
      * vehicle-speed slice:
      *
      *   AAOS VSIDL provider binding
      *   -> provider-neutral semantic normalizer
-     *   -> ROS 2 VelocityReport publisher
+     *   -> ROS 2 VelocityReport publisher.
      *
      * Vehicle.Speed [km/h] maps to VehicleSpeed.speed_kmh [km/h], then to
      * VelocityReport.longitudinal_velocity [m/s] by division by 3.6. The exact
@@ -162,7 +162,7 @@ package DE4SDV_MiddlewareVariabilityConfiguration {
      */
   }
 
-  part brokeredVehicleDataSource : SourceContributionRecord {
+  item brokeredVehicleDataSource : SourceContributionRecord {
     doc /*
      * Source record for the Eclipse KUKSA Databroker candidate.
      * Repository: https://github.com/eclipse-kuksa/kuksa-databroker

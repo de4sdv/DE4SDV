@@ -14,42 +14,42 @@ from de4sdv.semantic.authority_inventory import normalize_text
 
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = "textual-notation-of-model/packages/methods/de4sdv/"
-CONTEXT = KERNEL + "de4sdv_method_context.sysml"
-OPERATIONAL = KERNEL + "de4sdv_operational_context.sysml"
+GOVERNANCE = KERNEL + "de4sdv_increment_governance.sysml"
+ASSURANCE = KERNEL + "de4sdv_assurance_vocabulary.sysml"
 
 # role name -> (file, annotated elements, required phrases)
 ROLES = {
     "EvidenceArtifactVocabularyRole": (
-        CONTEXT, "EvidenceArtifactOntologyDefinition",
+        ASSURANCE, "EvidenceArtifactOntologyDefinition",
         ("content is external", "no authority", "de4sdv.evidence-reference/v1", "No artifact bytes")),
     # Annotates the EvidenceArtifact home, not the whole package (PR #328 escape class).
     "hasEvidenceVocabularyRole": (
-        CONTEXT, "EvidenceArtifactOntologyDefinition",
+        ASSURANCE, "EvidenceArtifactOntologyDefinition",
         ("artifact association only", "content external, no authority", "no traversal",
          "not supportedByEvidence")),
     "supportedByEvidenceVocabularyRole": (
-        CONTEXT, "AssuranceClaimOntologyDefinition",
+        ASSURANCE, "AssuranceClaimOntologyDefinition",
         ("cited support", "distinct from hasEvidence", "rationale", "known limits",
          "adequacy assessment of the evidence set", "coverage, confidence and rigor bases",
          "an adequate set can establish a negative conclusion",
          "the assessor's scoped conclusion, not checker truth", "AcceptanceAttestationReference",
          "never imply each other", "Vocabulary only")),
     "hasEvidenceStatusVocabularyRole": (
-        CONTEXT, "EvidenceStatusOntologyDefinition",
+        ASSURANCE, "EvidenceStatusOntologyDefinition",
         ("unchanged adopted VVStatus", "exactly one verification or one validation",
          "needs, requirements, designs, production outputs",
          "CompletedUnsuccessful could not complete", "CompletedFailed completed with technical failure",
          "CompletedPassed completed successfully against the activity basis only, not a broader scoped claim",
          "No new universal status enum", "Completed never means passed", "Retirement", "no new model usage")),
     "BaselineVocabularyRole": (
-        OPERATIONAL, "DE4SDVEvidenceBaseline",
+        GOVERNANCE, "DE4SDVEvidenceBaseline",
         ("content is external", "no authority", "no second mutable baseline list")),
     "capturedInBaselineVocabularyRole": (
-        OPERATIONAL, "DE4SDVEvidenceBaseline",
+        GOVERNANCE, "DE4SDVEvidenceBaseline",
         ("content external, no authority", "de4sdv.baseline-manifest-reference/v1",
          "never approves evidence", "no traversal")),
     "ArchitectureDecisionRecordVocabularyRole": (
-        CONTEXT, "ArchitectureDecisionRecord",
+        GOVERNANCE, "ArchitectureDecisionRecord",
         ("content is external", "no authority", "does not mirror")),
 }
 
@@ -84,7 +84,8 @@ def test_status_successor_adds_no_universal_status_enum_and_keeps_legacy_name():
         active = re.sub(r"/\*.*?\*/|//[^\n]*", " ", path.read_text(), flags=re.S)
         enums |= set(re.findall(r"\benum\s+def\s+(\w+)", active))
     assert enums == {"MethodPhase", "SignalMappingDisposition", "IncrementSize", "EvaluationSourceKind",
-                     "PriorityKind", "StakeholderCategoryKind", "LifecycleDisposition"}, enums
+                     "LifecycleDisposition", "SystemLayer",
+                     "TraceRelationMechanism", "TraceRelationStrength", "TraceEndpointUsageKind"}, enums
     # No status vocabulary under another definition kind or name either.
     for path in sorted((ROOT / KERNEL).glob("*.sysml")):
         active = re.sub(r"/\*.*?\*/|//[^\n]*", " ", path.read_text(), flags=re.S)
@@ -162,7 +163,7 @@ def _enum_literals(source: str, name: str) -> list[str]:
 def test_the_served_status_text_names_only_the_pinned_vvstatus_literals():
     literals = _enum_literals(_installed_requirements_management().read_text(encoding="utf-8"), "VVStatus")
     assert len(literals) == len(set(literals)) and set(literals) == ADOPTED_VV_STATUSES, literals
-    (found,) = _role(CONTEXT, "hasEvidenceStatusVocabularyRole")
+    (found,) = _role(ASSURANCE, "hasEvidenceStatusVocabularyRole")
     named = set(re.findall(r"\b(?:NotStarted|InProgress|Completed\w*)\b", found[1]))
     assert {"Completed", "CompletedUnsuccessful", "CompletedFailed", "CompletedPassed"} <= named
     assert named <= ADOPTED_VV_STATUSES, named - ADOPTED_VV_STATUSES

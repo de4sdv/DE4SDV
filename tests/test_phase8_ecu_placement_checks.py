@@ -29,7 +29,14 @@ from de4sdv.semantic import method_evaluator as me
 from de4sdv.semantic.increment_evaluation import evaluate_increment
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.relation_checks import (
+    ARCHITECTURE_LAYER_ANCHOR,
     COMPUTE_NODE,
+    EXECUTION_ENVIRONMENT,
+    EXECUTION_ENVIRONMENTS_FILE,
+    LOGICAL_ARCHITECTURE_ANCHOR,
+    PHYSICAL_EE_REALIZATION_ANCHOR,
+    PHYSICAL_REALIZATION_ANCHOR,
+    PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     SOFTWARE_TO_NODE_ASSIGNMENT,
     compute_node_assignments,
     compute_node_imports,
@@ -71,8 +78,11 @@ class Phase8SplitScenario:
     ee_pkg: dict[str, Any]
     sw_pkg: dict[str, Any]
     roots: dict[str, dict[str, Any]]
+    anchors: dict[str, dict[str, Any]]
+    lib_bindings: dict[str, str]
     logical_role: dict[str, Any]
     ee_system_def: dict[str, Any]
+    sw_system_def: dict[str, Any]
     ecu_def: dict[str, Any]
     ecu: dict[str, Any]
     central_def: dict[str, Any]
@@ -86,13 +96,32 @@ class Phase8SplitScenario:
         return self.scenario.builder
 
 
+def _annotate(builder: ModelBuilder, target: dict[str, Any], metadata_def: dict[str, Any]) -> dict[str, Any]:
+    md = builder.usage("MetadataUsage", None, target, [metadata_def])
+    builder.relationship("Annotation", md, annotatedElement=ref(target), annotatingElement=ref(md))
+    return md
+
+
+def _bind_anchors(builder: ModelBuilder) -> dict[str, dict[str, Any]]:
+    base = builder.kernel_definition(ARCHITECTURE_LAYER_ANCHOR)
+    logical = builder.kernel_definition(LOGICAL_ARCHITECTURE_ANCHOR)
+    physical = builder.kernel_definition(PHYSICAL_REALIZATION_ANCHOR)
+    phys_ee = builder.kernel_definition(PHYSICAL_EE_REALIZATION_ANCHOR)
+    phys_sw = builder.kernel_definition(PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+    builder.specializes(logical, base)
+    builder.specializes(physical, base)
+    builder.specializes(phys_ee, physical)
+    builder.specializes(phys_sw, physical)
+    return {"base": base, "logical": logical, "physical": physical, "ee": phys_ee, "sw": phys_sw}
+
+
 def _attach_phase8_workflow(builder: ModelBuilder, charter: dict[str, Any]) -> None:
     increment_workflow(builder, [
-        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement"),)),
+        WorkflowStep("frameIncrement", P0, (P("increment", "EngineeringIncrement", "OccurrenceUsage"),)),
         WorkflowStep("definePhysicalRealization", P8, (
-            P("logicalElements", "LogicalElement", "PartUsage", "in", (1, INFINITY)),
-            P("physicalElements", "PhysicalElement", "PartUsage", "out", (1, INFINITY)),
-            P("computeNodes", COMPUTE_NODE, "PartUsage", "out", (0, INFINITY)),
+            P("logicalElements", None, "PartUsage", "in", (1, INFINITY)),
+            P("physicalElements", None, "PartUsage", "out", (1, INFINITY)),
+            P("computeNodes", None, "PartUsage", "out", (0, INFINITY)),
             P("nodeAssignments", SOFTWARE_TO_NODE_ASSIGNMENT, "AllocationUsage", "out", (0, INFINITY)),
         ), (
             C("logicalElementAllocatedToPhysicalElement", "allocatedTo", "logicalElements"),
@@ -114,8 +143,16 @@ def _split_scenario(
 ) -> Phase8SplitScenario:
     b = ModelBuilder(label=label, kernel_packages=True)
     scenario = increment_scenario(b, applicable_phases=(P0, P8), name="Split")
-    roots = {cls: b.kernel_definition(cls) for cls in (
-        "Function", "LogicalElement", "PhysicalElement", COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT)}
+    anchors = _bind_anchors(b)
+    exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_FILE)
+    vcn = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    env_def = b.definition("PartDefinition", "ExecutionEnvironment", exec_pkg)
+    lib_bindings = {COMPUTE_NODE: vcn["@id"], EXECUTION_ENVIRONMENT: env_def["@id"]}
+    roots = {
+        COMPUTE_NODE: vcn,
+        EXECUTION_ENVIRONMENT: env_def,
+        SOFTWARE_TO_NODE_ASSIGNMENT: b.kernel_definition(SOFTWARE_TO_NODE_ASSIGNMENT),
+    }
 
     logical_pkg = b.package("DE4SDV_SplitLogicalArchitecture")
     ee_pkg = b.package("DE4SDV_SplitPhysicalEERealization")
@@ -127,25 +164,31 @@ def _split_scenario(
     b.remove(b.feature_of(scenario.charter, "expectedArtifacts"))
     b.attribute(scenario.charter, "expectedArtifacts", artifacts)
 
-    logical_def = b.definition("PartDefinition", "SplitLogicalRole", logical_pkg, [roots["LogicalElement"]])
-    logical_role = b.usage("PartUsage", "drivingCommandRole", logical_pkg, [logical_def])
+    logical_root = b.definition("PartDefinition", "SplitLogicalSystem", logical_pkg)
+    _annotate(b, logical_root, anchors["logical"])
+    logical_def = b.definition("PartDefinition", "SplitLogicalRole", logical_pkg)
+    logical_role = b.usage("PartUsage", "drivingCommandRole", logical_root, [logical_def],
+                           membership="FeatureMembership")
 
-    # E/E realization declares two distinct compute nodes:
-    # - actuationECU carries both PhysicalAllocationElement and ComputeNodeAllocationElement
-    # - centralComputer carries ComputeNodeAllocationElement only (no logical allocation)
-    ecu_def = b.definition("PartDefinition", "SplitActuationECU", ee_pkg,
-                           [roots["PhysicalElement"], roots[COMPUTE_NODE]])
-    central_def = b.definition("PartDefinition", "SplitCentralComputer", ee_pkg, [roots[COMPUTE_NODE]])
+    # E/E realization declares two distinct compute nodes under #PhysicalEERealization:
+    ecu_def = b.definition("PartDefinition", "SplitActuationECU", ee_pkg, [vcn])
+    central_def = b.definition("PartDefinition", "SplitCentralComputer", ee_pkg, [vcn])
     ee_system_def = b.definition("PartDefinition", "SplitVehicleNetworkPhysicalSystem", ee_pkg)
-    ecu_owner = ee_system_def if nested_ecu else ee_pkg
-    ecu = b.usage("PartUsage", "actuationECU", ecu_owner, [ecu_def],
-                  membership="FeatureMembership" if nested_ecu else "OwningMembership")
-    central = b.usage("PartUsage", "centralComputer", ecu_owner, [central_def],
-                      membership="FeatureMembership" if nested_ecu else "OwningMembership")
+    _annotate(b, ee_system_def, anchors["ee"])
+    if nested_ecu:
+        ecu = b.usage("PartUsage", "actuationECU", ee_system_def, [ecu_def], membership="FeatureMembership")
+        central = b.usage("PartUsage", "centralComputer", ee_system_def, [central_def], membership="FeatureMembership")
+    else:
+        ecu = b.usage("PartUsage", "actuationECU", ee_pkg, [ecu_def])
+        _annotate(b, ecu, anchors["ee"])
+        central = b.usage("PartUsage", "centralComputer", ee_pkg, [central_def])
+        _annotate(b, central, anchors["ee"])
 
-    # Software realization holds software and imports E/E realization (or specific node)
-    sw_def = b.definition("PartDefinition", "SplitActuationApp", sw_pkg, [roots["PhysicalElement"]])
-    sw_app = b.usage("PartUsage", "actuationApp", sw_pkg, [sw_def])
+    # Software realization holds software under #PhysicalSoftwareRealization and imports E/E realization
+    sw_system_def = b.definition("PartDefinition", "SplitSoftwareSystem", sw_pkg)
+    _annotate(b, sw_system_def, anchors["sw"])
+    sw_def = b.definition("PartDefinition", "SplitActuationApp", sw_pkg)
+    sw_app = b.usage("PartUsage", "actuationApp", sw_system_def, [sw_def], membership="FeatureMembership")
     b.allocation("roleToApp", sw_pkg, logical_role, sw_app)
 
     if import_kind == "namespace":
@@ -165,17 +208,19 @@ def _split_scenario(
     _attach_phase8_workflow(b, scenario.charter)
     return Phase8SplitScenario(
         scenario=scenario, logical_pkg=logical_pkg, ee_pkg=ee_pkg, sw_pkg=sw_pkg, roots=roots,
-        logical_role=logical_role, ee_system_def=ee_system_def, ecu_def=ecu_def, ecu=ecu,
-        central_def=central_def, central=central, sw_def=sw_def, sw_app=sw_app, assignment=assignment,
+        anchors=anchors, lib_bindings=lib_bindings,
+        logical_role=logical_role, ee_system_def=ee_system_def, sw_system_def=sw_system_def,
+        ecu_def=ecu_def, ecu=ecu, central_def=central_def, central=central,
+        sw_def=sw_def, sw_app=sw_app, assignment=assignment,
     )
 
 
-def _view(b: ModelBuilder) -> ModelView:
-    return ModelView(b.elements, _traversal(b), sources=b.sources)
+def _view(b: ModelBuilder, lib_bindings: dict[str, str] | None = None) -> ModelView:
+    return ModelView(b.elements, _traversal(b), sources=b.sources, library_bindings=lib_bindings)
 
 
 def _evaluate(s: Phase8SplitScenario, *, revision: me.RevisionIdentity = EXPORT_REVISION):
-    return evaluate_increment(_view(s.builder), s.scenario.increment_id, revision=revision)
+    return evaluate_increment(_view(s.builder, s.lib_bindings), s.scenario.increment_id, revision=revision)
 
 
 def _verdicts(evaluation, gate: str) -> dict[str, str | None]:
@@ -240,12 +285,13 @@ def test_case1_reused_ee_ecu_outside_expected_artifacts_enters_via_node_assignme
 
 
 def test_case1_dual_typed_ecu_does_not_break_allocated_to() -> None:
-    """An E/E ECU specializing both PhysicalAllocationElement and ComputeNodeAllocationElement still
+    """An E/E ECU composed inside #PhysicalEERealization and specializing VehicleComputeNode
     receives a logical-to-physical allocatedTo cleanly without overlapping-class errors."""
     s = _split_scenario(label="c1-dual-typed")
-    logical_ee = s.builder.usage("PartUsage", "eeActuationRole", s.logical_pkg,
-                                 [s.builder.definition("PartDefinition", "EERole", s.logical_pkg,
-                                                       [s.roots["LogicalElement"]])])
+    logical_root = next(e for e in s.builder.elements if e.get("declaredName") == "SplitLogicalSystem")
+    logical_ee = s.builder.usage("PartUsage", "eeActuationRole", logical_root,
+                                 [s.builder.definition("PartDefinition", "EERole", s.logical_pkg)],
+                                 membership="FeatureMembership")
     s.builder.allocation("eeRoleToActuationECU", s.ee_pkg, logical_ee, s.ecu)
     ev = _evaluate(s)
     assert ev.gaps()["blocking"] == []
@@ -257,7 +303,7 @@ def test_case1_dual_typed_ecu_does_not_break_allocated_to() -> None:
 
 def test_case1_two_distinct_zonal_ecus_of_same_part_definition_in_same_ee_package_pass() -> None:
     """KerML classifier vs. usage: two distinct zonal controllers typed by the same hardware
-    ``PartDefinition`` inside one ``*PhysicalEERealization`` package are two instances, not a
+    ``PartDefinition`` inside one ``#PhysicalEERealization`` root are two instances, not a
     duplicate declaration."""
     s = _split_scenario(label="c1-zonal-shared-def")
     zone_def = s.builder.definition("PartDefinition", "ZonalControllerECU", s.ee_pkg, [s.roots[COMPUTE_NODE]])
@@ -273,14 +319,38 @@ def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passe
     """A shared hardware classifier declared outside realization packages (e.g. a platform library
     base) may type distinct compute nodes in separate E/E realization packages."""
     s = _split_scenario(label="c1-platform-base")
-    platform_pkg = s.builder.package("DE4SDV_ExecutionEnvironments")
-    base_node = s.builder.definition("PartDefinition", "VehicleComputeNode", platform_pkg, [s.roots[COMPUTE_NODE]])
+    base_node = s.roots[COMPUTE_NODE]
     s.builder.usage("PartUsage", "frontZoneNode", s.ee_system_def, [base_node], membership="FeatureMembership")
     other_ee = s.builder.package("DE4SDV_OtherPhysicalEERealization")
-    s.builder.usage("PartUsage", "rearZoneNode", other_ee, [base_node])
+    other_sys = s.builder.definition("PartDefinition", "OtherEEPhysicalSystem", other_ee)
+    _annotate(s.builder, other_sys, s.anchors["ee"])
+    s.builder.usage("PartUsage", "rearZoneNode", other_sys, [base_node], membership="FeatureMembership")
     ev = _evaluate(s)
     assert ev.gaps()["blocking"] == []
     assert _verdicts(ev, ONCE)["frontZoneNode"] == me.VERDICT_PASS
+
+
+def test_case1_shared_board_in_engineering_execution_environment_excluded_from_system1_checks() -> None:
+    """A rigid hardware ComputeNode specialization composed inside an ExecutionEnvironment
+    (System 2 engineering host) is excluded from Phase 8 System 1 compute-node checks even when
+    declared in a Phase 8 increment package, while the same hardware type composed inside
+    #PhysicalEERealization passes."""
+    s = _split_scenario(label="c1-shared-board-sys1-sys2", with_assignment=True)
+    exec_pkg = next(e for e in s.builder.elements if e.get("declaredName") == "DE4SDV_ExecutionEnvironments")
+    eng_env = s.builder.definition("PartDefinition", "EngineeringExecutionEnvironment", exec_pkg,
+                                   [s.roots[EXECUTION_ENVIRONMENT]])
+    shared_board = s.builder.definition("PartDefinition", "SharedOrinBoard", exec_pkg, [s.roots[COMPUTE_NODE]])
+    # System 1 vehicle usage inside #PhysicalEERealization
+    s.builder.usage("PartUsage", "vehicleOrinNode", s.ee_system_def, [shared_board], membership="FeatureMembership")
+    # System 2 bench host usage inside EngineeringExecutionEnvironment in the same increment package
+    bench_host = s.builder.usage("PartUsage", "benchOrinHost", s.sw_pkg, [eng_env])
+    s.builder.usage("PartUsage", "benchOrinBoard", bench_host, [shared_board], membership="FeatureMembership")
+    ev = _evaluate(s)
+    assert ev.gaps()["blocking"] == []
+    assert _phase8(ev)["phase_exit"] == "READY"
+    in_ee = _verdicts(ev, IN_EE)
+    assert in_ee["vehicleOrinNode"] == me.VERDICT_PASS
+    assert "benchOrinBoard" not in in_ee
 
 
 # ---------------------------------------------------------------------------
@@ -291,7 +361,7 @@ def test_case1_shared_platform_base_ecu_definition_in_separate_ee_packages_passe
 def test_case2_ecu_usage_declared_in_software_realization_is_detected() -> None:
     s = _split_scenario(label="c2-sw-usage", with_assignment=False)
     rogue_def = s.builder.definition("PartDefinition", "RogueSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
-    s.builder.usage("PartUsage", "rogueECU", s.sw_pkg, [rogue_def])
+    s.builder.usage("PartUsage", "rogueECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
     assert _verdicts(ev, IN_EE)["rogueECU"] == me.VERDICT_FAIL
@@ -302,9 +372,8 @@ def test_case2_ecu_usage_declared_in_software_realization_is_detected() -> None:
 
 def test_case2_nested_ecu_usage_inside_software_system_is_detected() -> None:
     s = _split_scenario(label="c2-sw-nested", with_assignment=False)
-    sw_sys = s.builder.definition("PartDefinition", "SoftwareSystem", s.sw_pkg)
     rogue_def = s.builder.definition("PartDefinition", "EmbeddedSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
-    s.builder.usage("PartUsage", "embeddedECU", sw_sys, [rogue_def], membership="FeatureMembership")
+    s.builder.usage("PartUsage", "embeddedECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
     assert _verdicts(ev, IN_EE)["embeddedECU"] == me.VERDICT_FAIL
@@ -321,7 +390,7 @@ def test_case2_uninstantiated_ecu_definition_in_software_realization_is_detected
 def test_case2_assignment_targeting_ecu_in_software_realization_fails_both_gates() -> None:
     s = _split_scenario(label="c2-sw-target", with_assignment=False)
     rogue_def = s.builder.definition("PartDefinition", "LocalSoftwareECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
-    rogue = s.builder.usage("PartUsage", "localECU", s.sw_pkg, [rogue_def])
+    rogue = s.builder.usage("PartUsage", "localECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     s.builder.allocation("badAssignment", s.sw_pkg, s.sw_app, rogue, typed_by=s.roots[SOFTWARE_TO_NODE_ASSIGNMENT])
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
@@ -351,7 +420,7 @@ def test_case2_ecu_declared_in_non_ee_package_is_detected() -> None:
 
 def test_case3_same_ecu_definition_declared_again_in_software_realization_is_detected() -> None:
     s = _split_scenario(label="c3-dup-in-sw")
-    s.builder.usage("PartUsage", "actuationECUCopy", s.sw_pkg, [s.ecu_def])
+    s.builder.usage("PartUsage", "actuationECUCopy", s.sw_system_def, [s.ecu_def], membership="FeatureMembership")
     ev = _evaluate(s)
     assert _phase8(ev)["phase_exit"] == "BLOCKED"
     assert _verdicts(ev, IN_EE)["actuationECUCopy"] == me.VERDICT_FAIL
@@ -430,7 +499,7 @@ def test_case4_import_shows_only_can_refer_to_never_is_assigned_to(import_kind: 
     - blocking gates still pass (Phase 8 READY, Case 1);
     - advisory computeNodeHasSoftwareAssignment explicitly reports import-only visibility."""
     s = _split_scenario(label=f"c4-import-only-{import_kind}", import_kind=import_kind, with_assignment=False)
-    view = _view(s.builder)
+    view = _view(s.builder, s.lib_bindings)
 
     imports = compute_node_imports(view, s.ecu["@id"])
     assert any(pkg == s.sw_pkg["@id"] for pkg, _imp, _kind in imports), imports
@@ -450,7 +519,7 @@ def test_case4_import_shows_only_can_refer_to_never_is_assigned_to(import_kind: 
 
 def test_case4_assignment_flips_node_to_assigned_while_unassigned_peer_stays_import_only() -> None:
     s = _split_scenario(label="c4-assigned-vs-imported", import_kind="namespace", with_assignment=True)
-    view = _view(s.builder)
+    view = _view(s.builder, s.lib_bindings)
 
     ecu_assigned, _ = compute_node_assignments(view, s.ecu["@id"])
     central_assigned, _ = compute_node_assignments(view, s.central["@id"])
@@ -500,7 +569,7 @@ def test_case4_importing_only_ecu_part_definition_does_not_count_as_importing_ec
     visible, not the ``actuationECU`` ``PartUsage`` instance."""
     s = _split_scenario(label="c4-import-type-only", import_kind="none", with_assignment=False)
     s.builder.membership_import(s.sw_pkg, s.ecu_def)
-    view = _view(s.builder)
+    view = _view(s.builder, s.lib_bindings)
     assert compute_node_imports(view, s.ecu["@id"]) == []
     ev = _evaluate(s)
     diag = " ".join(_gate_results(ev, NODE_SOFTWARE)["actuationECU"].diagnostics)
@@ -515,11 +584,11 @@ def test_case4_private_ecu_member_hidden_from_normal_import_visible_to_import_al
     priv_ecu = s.builder.usage("PartUsage", "privateZoneECU", s.ee_system_def, [priv_def],
                                membership="FeatureMembership", membership_visibility="private")
     s.builder.namespace_import(s.sw_pkg, s.ee_pkg)
-    assert compute_node_imports(_view(s.builder), priv_ecu["@id"]) == []
+    assert compute_node_imports(_view(s.builder, s.lib_bindings), priv_ecu["@id"]) == []
 
     all_pkg = s.builder.package("DE4SDV_AllPhysicalSoftwareRealization")
     s.builder.namespace_import(all_pkg, s.ee_pkg, import_all=True)
-    found = compute_node_imports(_view(s.builder), priv_ecu["@id"])
+    found = compute_node_imports(_view(s.builder, s.lib_bindings), priv_ecu["@id"])
     assert [pkg for pkg, _imp, _kind in found] == [all_pkg["@id"]]
 
 
@@ -543,7 +612,7 @@ def test_case4_public_import_reexports_transitively_while_private_import_does_no
     s.builder.namespace_import(s.sw_pkg, pub_bridge)
     s.builder.namespace_import(pub_bridge, s.sw_pkg, visibility="public")
 
-    importer_pkgs = {pkg for pkg, _imp, _kind in compute_node_imports(_view(s.builder), s.ecu["@id"])}
+    importer_pkgs = {pkg for pkg, _imp, _kind in compute_node_imports(_view(s.builder, s.lib_bindings), s.ecu["@id"])}
     assert priv_bridge["@id"] in importer_pkgs
     assert pub_bridge["@id"] in importer_pkgs
     assert s.sw_pkg["@id"] in importer_pkgs
@@ -557,13 +626,16 @@ def test_case4_public_import_reexports_transitively_while_private_import_does_no
 
 
 def test_case5_pre_rule_phase8_packages_are_not_reported() -> None:
-    """A pre-rule Phase 8 package (PhysicalSoftwareRealization or SimulationDeployment) holding an
-    ECU-named part NOT typed by ComputeNodeAllocationElement has zero computeNodes and zero
-    nodeAssignments -> all four new checks are not applicable, 0 blocking gaps, 0 advisory notes."""
+    """A pre-rule Phase 8 package holding an ECU-named part NOT typed by VehicleComputeNode has
+    zero computeNodes and zero nodeAssignments -> all four checks are not applicable, 0 blocking
+    gaps, 0 advisory notes."""
     b = ModelBuilder(label="c5-legacy", kernel_packages=True)
     scenario = increment_scenario(b, applicable_phases=(P0, P8), name="Legacy")
-    roots = {cls: b.kernel_definition(cls) for cls in (
-        "Function", "LogicalElement", "PhysicalElement", COMPUTE_NODE, SOFTWARE_TO_NODE_ASSIGNMENT)}
+    anchors = _bind_anchors(b)
+    exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_FILE)
+    vcn = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    lib_bindings = {COMPUTE_NODE: vcn["@id"]}
+    b.kernel_definition(SOFTWARE_TO_NODE_ASSIGNMENT)
 
     logical_pkg = b.package("DE4SDV_LegacyLogicalArchitecture")
     legacy_sw = b.package("DE4SDV_LegacyPhysicalSoftwareRealization")
@@ -574,11 +646,13 @@ def test_case5_pre_rule_phase8_packages_are_not_reported() -> None:
         "DE4SDV_LegacyPhysicalSoftwareRealization", "DE4SDV_LegacySimulationDeployment",
     ])
 
-    logical_def = b.definition("PartDefinition", "LegacyLogical", logical_pkg, [roots["LogicalElement"]])
-    logical = b.usage("PartUsage", "brakeControl", logical_pkg, [logical_def])
-    phys_def = b.definition("PartDefinition", "LegacyNode", legacy_sw, [roots["PhysicalElement"]])
-    phys = b.usage("PartUsage", "aebNode", legacy_sw, [phys_def])
-    # Pre-rule ECU-like parts (not typed by ComputeNodeAllocationElement)
+    logical_root = b.definition("PartDefinition", "LegacyLogicalRoot", logical_pkg)
+    _annotate(b, logical_root, anchors["logical"])
+    logical = b.usage("PartUsage", "brakeControl", logical_root, membership="FeatureMembership")
+    sw_root = b.definition("PartDefinition", "LegacySoftwareRoot", legacy_sw)
+    _annotate(b, sw_root, anchors["sw"])
+    phys = b.usage("PartUsage", "aebNode", sw_root, membership="FeatureMembership")
+    # Pre-rule ECU-like parts (not typed by VehicleComputeNode)
     brake_ecu_def = b.definition("PartDefinition", "RequiredBrakeECUAndActuatorBoundary", legacy_sw)
     b.usage("PartUsage", "brakeECU", legacy_sw, [brake_ecu_def])
     sim_ecu_def = b.definition("PartDefinition", "SimulatedCentralComputer", legacy_sim)
@@ -586,7 +660,7 @@ def test_case5_pre_rule_phase8_packages_are_not_reported() -> None:
     b.allocation("legacyAlloc", legacy_sw, logical, phys)
 
     _attach_phase8_workflow(b, scenario.charter)
-    ev = evaluate_increment(_view(b), scenario.increment_id, revision=EXPORT_REVISION)
+    ev = evaluate_increment(_view(b, lib_bindings), scenario.increment_id, revision=EXPORT_REVISION)
     assert ev.gaps()["blocking"] == []
     assert ev.gaps()["advisory"] == []
     assert _phase8(ev)["phase_exit"] == "READY"
@@ -600,11 +674,9 @@ def test_case5_pre_rule_phase8_packages_are_not_reported() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_missing_kernel_binding_fails_closed_as_method_side() -> None:
+def test_missing_library_binding_fails_closed_as_method_side() -> None:
     s = _split_scenario(label="missing-binding", with_assignment=True)
-    b = s.builder
-    b.bindings = [row for row in b.bindings if row["ontology_class"] != COMPUTE_NODE]
-    ev = _evaluate(s)
+    ev = evaluate_increment(_view(s.builder, {}), s.scenario.increment_id, revision=EXPORT_REVISION)
     blockers = ev.next_obligation()["method_side_blockers"]
     assert any(COMPUTE_NODE in str(item) for item in blockers), blockers
 
@@ -612,7 +684,7 @@ def test_missing_kernel_binding_fails_closed_as_method_side() -> None:
 def test_remedies_for_all_four_new_checks_are_authorable_sysml() -> None:
     s = _split_scenario(label="remedies-check", with_assignment=False)
     rogue_def = s.builder.definition("PartDefinition", "RogueECU", s.sw_pkg, [s.roots[COMPUTE_NODE]])
-    rogue = s.builder.usage("PartUsage", "rogueECU", s.sw_pkg, [rogue_def])
+    rogue = s.builder.usage("PartUsage", "rogueECU", s.sw_system_def, [rogue_def], membership="FeatureMembership")
     s.builder.usage("PartUsage", "actuationECUDup", s.ee_pkg, [s.ecu_def])
     s.builder.allocation("badAssign", s.sw_pkg, s.logical_role, rogue,
                          typed_by=s.roots[SOFTWARE_TO_NODE_ASSIGNMENT])
@@ -628,17 +700,22 @@ def test_remedies_for_all_four_new_checks_are_authorable_sysml() -> None:
     assert checked == {IN_EE, ONCE, VALID_ASSIGNMENT, NODE_SOFTWARE}
 
 
-def test_kernel_contract_admits_both_types_without_breaking_physical_element_or_retirements() -> None:
+def test_kernel_contract_admits_anchors_and_assignment_without_marker_supertypes() -> None:
     contract = model_contract()
-    assert contract.classes[COMPUTE_NODE]["kernel"] == {
-        "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
-        "declaration": f"part def {COMPUTE_NODE}",
-    }
+    for retired_marker in ("AllocatableFunction", "LogicalAllocationElement",
+                           "PhysicalAllocationElement", "ComputeNodeAllocationElement"):
+        assert retired_marker not in contract.classes
     assert contract.classes[SOFTWARE_TO_NODE_ASSIGNMENT]["kernel"] == {
         "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
         "declaration": f"allocation def {SOFTWARE_TO_NODE_ASSIGNMENT}",
     }
-    assert contract.lineage_pinned["PhysicalElement"] == "PhysicalAllocationElement"
+    for anchor in (ARCHITECTURE_LAYER_ANCHOR, LOGICAL_ARCHITECTURE_ANCHOR, PHYSICAL_REALIZATION_ANCHOR,
+                   PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
+        assert contract.classes[anchor]["kernel"] == {
+            "file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_trace_vocabulary.sysml",
+            "declaration": f"metadata def {anchor}",
+        }
     trace = json.loads((REPO_ROOT / "de4sdv/semantic/contract-data/trace-vocabulary-contract.json").read_text())
     assert "deployedTo" in trace["contract"]["retired"]
     assert set(trace["contract"]["relations"]) == {"allocatedTo", "hasValidationScenario", "hasRegulatorySource"}
+    assert set(trace["contract"]["anchors"]) == {"LogicalElement", "PhysicalElement"}

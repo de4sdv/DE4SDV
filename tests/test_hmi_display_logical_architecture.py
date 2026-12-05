@@ -136,7 +136,7 @@ CATALOGUE_CONCERNS = {
 }
 #: The package's imports, one by one (the set is pinned, not the order).
 IMPORTS = [
-    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalAllocationElement",
+    "DE4SDV_Stakeholders::*", "DE4SDV_TraceVocabulary::LogicalArchitecture",
     f"{FUNCTIONAL_PACKAGE}::{BOUNDARY}", f"{FUNCTIONAL_PACKAGE}::{FLOW}", f"{FUNCTIONAL_PACKAGE}::{FLOW_USAGE}",
     f"{FUNCTIONAL_PACKAGE}::DrawnScene", *(f"{FUNCTIONAL_PACKAGE}::{p}" for p in (
         "DisplaySceneInbound", "DisplaySpeedInbound", "DisplayWarningRequestInbound", "DisplayContentOutbound",
@@ -188,41 +188,43 @@ PORT_DOCS = {
 #: The doc of each element definition: what it carries, and why it stands alone.
 ELEMENT_DOCS = {
     "DisplayIdentityRecorder":
-        "Carries the recording of the display identity: before the first frame of the HMI display in each run, it "
-        "records the display identity, whose parts the requirements name one by one. The record covers the scene "
-        "drawer and the presenter alike and comes before the first frame of either, so it is a responsibility of its "
-        "own: phase 8 realizes it beside the software of both, not inside either. It exchanges nothing with another "
-        "element: phase 6 orders the record before the first frame by succession, with no item.",
+        "Carries the recording of the display identity. Before the first frame of the HMI display in each run, it "
+        "records the display identity, whose parts the requirements name one by one. The record covers both the "
+        "scene drawer and the presenter and comes before the first frame of either, so it is its own responsibility. "
+        "Phase 8 realizes it beside the software of both elements, not inside either. It exchanges nothing with "
+        "another element: phase 6 orders the record before the first frame by succession, with no item.",
     "SceneDrawer":
-        "Carries the drawing of the scene: it draws each scene that reaches the HMI display, or a newer one, with the "
-        "object that the system acts on, when the scene has one, as an element of its own, and gives each scene that "
-        "it draws, with the time of that scene, to the presenter, and none while it, or the environment that hosts it, "
-        "is out. It is the only element that draws the scene, and it takes nothing from another element. It stands "
-        "alone because REQ-HMI-009 sets the drawing of the scene apart from the drawing of the vehicle speed and the "
-        "collision warning, and the other elements go on through each of its outages: phase 8 realizes it on the "
-        "software that draws the scene, apart from the presenter.",
+        "Carries the drawing of the scene. It draws each scene that reaches the HMI display, or a newer one. When a "
+        "scene has an object that the system acts on, this element draws that object as an element of its own. It "
+        "gives each drawn scene, with the time of that scene, to the presenter. While it or the environment that "
+        "hosts it is out, it gives no drawn scene. It is the only element that draws the scene, and it takes nothing "
+        "from another element. It stands alone because REQ-HMI-009 sets the drawing of the scene apart from the "
+        "drawing of the vehicle speed and the collision warning. It also stands alone because the other elements go "
+        "on through each of its outages. Phase 8 realizes it on the software that draws the scene, apart from the "
+        "presenter.",
     "DisplayPresenter":
-        "Carries what the driver gets from the HMI display: it judges the currency of each element and of the warning "
-        "request, shows the drawn scene and the vehicle speed, each element as outdated while it is outdated and the "
-        "collision warning as unavailable while the warning request is outdated, and gives the collision warning on "
-        "the display and as a sound. The three functions share the currency verdict, and no requirement asks one of "
-        "them to go on when another does not, so they share one element. It takes the scene only to judge its "
-        "currency, and nothing from the scene drawer but the drawn scenes, so it goes on through each outage of the "
-        "drawing of the scene. Phase 8 realizes it on the side that draws the vehicle speed and the collision warning, "
-        "apart from the scene drawer.",
+        "Carries what the driver gets from the HMI display. It judges the currency of each element and of the "
+        "warning request, and shows the drawn scene and the vehicle speed. It shows each element as outdated while "
+        "it is outdated, and shows the collision warning as unavailable while the warning request is outdated. It "
+        "also gives the collision warning on the display and as a sound. The three functions share the currency "
+        "verdict. No requirement asks one of them to go on when another does not, so they share one element. It "
+        "takes the scene only to judge its currency, and takes nothing from the scene drawer except the drawn "
+        "scenes. Because of that, it goes on through each outage of the drawing of the scene. Phase 8 realizes it on "
+        "the side that draws the vehicle speed and the collision warning, apart from the scene drawer.",
 }
 
 #: The doc of the logical system.
 SYSTEM_DOC = (
-    "The HMI display of phase 2, one level inside the functional boundary of phase 6: the same system, now with its "
-    "three logical elements and the exchanges between them. The boundary ports are inherited and delegated to the "
-    "elements that take or provide their items: the scene goes to the scene drawer and to the presenter, the vehicle "
-    "speed and the warning request to the presenter, and what the display shows and the collision warning leave from "
-    "the presenter. Inside, the drawn scenes go from the scene drawer to the presenter, the one exchange between "
-    "elements. No exchange runs from the presenter to another element, nothing runs into the scene drawer from another "
-    "element, and the identity recorder exchanges nothing. This definition names no computer, process, transport or "
-    "technology. hmiDisplayLogicalSystem is its usage for the views, which draw usages. It depicts the context's "
-    "hmiDisplay, whose definition this one specializes, and is bound to nothing.")
+    "This definition models the HMI display of phase 2 one level inside the functional boundary of phase 6. It is "
+    "the same system, now with its three logical elements and the exchanges between them. This definition inherits "
+    "the boundary ports and delegates them to the elements that take or provide their items. The scene goes to the "
+    "scene drawer and to the presenter, while the vehicle speed and the warning request go to the presenter. What "
+    "the display shows and the collision warning leave from the presenter. Inside, the drawn scenes go from the "
+    "scene drawer to the presenter, the one exchange between elements. No exchange runs from the presenter to "
+    "another element, nothing runs into the scene drawer from another element, and the identity recorder exchanges "
+    "nothing. This definition names no computer, process, transport or technology. hmiDisplayLogicalSystem is its "
+    "usage for the views, which draw usages. It depicts the context's hmiDisplay, whose definition this one "
+    "specializes, and is bound to nothing.")
 
 #: The doc of its one usage, for the views.
 USAGE_DOC = (
@@ -233,18 +235,19 @@ USAGE_DOC = (
 CONCERN_DOCS = {
     "hmiDisplayLogicalStructureConcern":
         "System architects and software developers need the logical elements of the HMI display, one level inside its "
-        "functional boundary, each with the responsibility it carries and its ports, before phase 8 places software on "
-        "them: which elements there are, and why each stands alone.",
+        "functional boundary. Before phase 8 places software on them, they need each element's responsibility and "
+        "ports. They also need to see which elements exist and why each stands alone.",
     "hmiDisplayFunctionMappingConcern":
         "System architects and verification engineers need each function of phase 6 allocated to the logical element "
-        "that carries it, and each element carrying a function: phase 8 places the elements, and phase 10 verifies "
-        "each requirement on the functions of its element.",
+        "that carries it. They also need each logical element to carry a function. Phase 8 places those elements, "
+        "and phase 10 verifies each requirement on the functions of its element.",
     "hmiDisplayInternalExchangeConcern":
         "Systems engineers and software developers need the exchanges between the logical elements of the HMI display, "
-        "the item each carries and its direction: the drawn scenes, the one exchange between elements, which carries "
-        "REQ-HMI-001 and REQ-HMI-002 across two elements and whose stop leaves the vehicle speed and the warning going "
-        "(REQ-HMI-008); and the boundary items delegated to the elements that take or provide them, on paths that "
-        "REQ-HMI-009 keeps inside the boundary. Phase 8 places each exchange on a technology.",
+        "with each item and its direction. The drawn scenes are the one exchange between elements, carrying "
+        "REQ-HMI-001 and REQ-HMI-002 across two elements. Stopping that exchange leaves the vehicle speed and the "
+        "warning going (REQ-HMI-008). They also need the boundary items delegated to the elements that take or "
+        "provide them, on paths that REQ-HMI-009 keeps inside the boundary. Phase 8 places each exchange on a "
+        "technology.",
 }
 
 #: The grid of the matrix: (title, description, row axis, column axis), pinned whole.
@@ -257,17 +260,17 @@ GRID = (
 
 #: The guide: its Status line, its line in the frame and the next obligation, as phase 8 moves them.
 GUIDE_STATUS = (
-    "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability classification, "
-    "Phase 4 stakeholder needs, Phase 5 requirements, Phase 6 functional architecture, Phase 7 logical architecture, "
-    "Phase 8 physical and software realization, Phase 9 variability and configuration and the first slice of Phase 10 "
-    "verification and evidence, proposal.**")
+    "**Status: proposal.** It covers Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 "
+    "capability classification, Phase 4 stakeholder needs, and Phase 5 requirements. It also covers Phase 6 "
+    "functional architecture, Phase 7 logical architecture, Phase 8 physical and software realization, and Phase 9 "
+    "variability and configuration. It includes the first slice of Phase 10 verification and evidence.")
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10**: verification and evidence, its second slice, which follows the "
-    "readiness probes and adds the bench, the runs, the retained records and the statuses. The first slice holds the "
-    "cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` read; "
-    "`verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, the "
-    "first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump from the "
-    "cases to implementation before the probes, and claim no runtime gate.")
+    "The next model obligation is **Phase 10**: verification and evidence, its second slice. That second slice "
+    "follows the readiness probes and adds the bench, the runs, the retained records, and the statuses. The first "
+    "slice holds the cases that `verificationCaseVerifiesRequirement` and `requirementVerifiedByVerificationCase` "
+    "read; `verificationCaseHasEvidenceRecordOrStatus` stays advisory until runs exist. With those two checks met, "
+    "the first open blocking check of the Method Check is Phase 11's `incrementHasBaselineDecision`. Do not jump "
+    "from the cases to implementation before the probes, and claim no runtime gate.")
 GUIDE_HEADING = "## Logical architecture (Phase 7)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/hmi/hmi_display_logical_architecture.sysml"
 GUIDE_FRAME_LINE = (f"- [SysML logical architecture]({GUIDE_LINK}): the Phase 7 logical architecture of the HMI "
@@ -276,24 +279,24 @@ GUIDE_FRAME_LINE = (f"- [SysML logical architecture]({GUIDE_LINK}): the Phase 7 
 #: The guide's Phase 7 section, block by block: the opening, with the link to the package.
 GUIDE_OPENING = (
     "The [logical architecture](" + GUIDE_LINK + ") "
-    "answers what technology-independent logical elements realize the five functions. The decomposition subject is the "
-    "system of interest itself: `HmiDisplayLogicalSystem` specializes the functional boundary of Phase 6, keeps its "
-    "five ports and owns the display's inside, one level below the boundary. The context elements of Phase 2 stay "
-    "outside and undivided. The package's one usage of the definition, `hmiDisplayLogicalSystem`, exists for the "
-    "views, which draw usages; it depicts the context's `hmiDisplay`, whose definition `HmiDisplayLogicalSystem` "
-    "specializes, and is bound to nothing.")
+    "answers what technology-independent logical elements realize the five functions. The decomposition subject is "
+    "the system of interest itself. `HmiDisplayLogicalSystem` specializes the functional boundary of Phase 6, keeps "
+    "its five ports, and owns the display's inside one level below the boundary. The context elements of Phase 2 "
+    "stay outside and undivided. The package's one usage, `hmiDisplayLogicalSystem`, exists for the views, which "
+    "draw usages. It depicts the context's `hmiDisplay`, whose definition `HmiDisplayLogicalSystem` specializes, and "
+    "is bound to nothing.")
 
 #: The owner's decision, with its date and the cut rule.
 GUIDE_DECISION = (
-    "The owner decided on three logical elements for the five functions (2026-11-24). Functions share an element when "
-    "nothing requires them to be separately placeable, and split where a requirement constrains the exchange between "
-    "them or demands that one keeps working when the other does not:")
+    "The owner decided on three logical elements for the five functions (2026-11-24). Functions share an element "
+    "when nothing requires them to be separately placeable. They split where a requirement constrains their exchange "
+    "or demands that one keeps working when the other does not:")
 
 #: One bullet per element, after its name, in order.
 GUIDE_ELEMENTS = {
     "Scene drawer":
         "carries `drawScene` alone. REQ-HMI-009 sets the drawing of the scene apart from the drawing of the vehicle "
-        "speed and the collision warning, and REQ-HMI-008 asks the speed and the warning to go on through each outage "
+        "speed and the collision warning. REQ-HMI-008 asks the speed and the warning to go on through each outage "
         "of the drawing of the scene.",
     "Presenter":
         "carries `judgeCurrency`, `showContent` and `giveWarning`. The three share the currency verdict, and no "
@@ -307,34 +310,35 @@ GUIDE_ELEMENTS = {
 #: The allocations and the exchanges.
 GUIDE_EXCHANGES = (
     "Each function is allocated to its element by a native allocation from the definition-nested function usage Phase "
-    "6 allocated the requirements to; the allocation is a responsibility assignment, not a realization, deployment or "
-    "runtime claim. The exchanges are connections between typed ports. The boundary items are delegated from the "
-    "inherited ports: the scene to the scene drawer and to the presenter, the vehicle speed and the warning request to "
-    "the presenter, and what the display shows and the collision warning from the presenter. Inside, the drawn scenes "
-    "go from the scene drawer to the presenter, the one exchange between elements. The drawn scenes carry REQ-HMI-001 "
-    "and REQ-HMI-002 across two elements, and their stop leaves the vehicle speed and the warning going, as "
-    "REQ-HMI-008 asks. Nothing runs from the presenter to another element, and the identity recorder exchanges "
-    "nothing. REQ-HMI-009 keeps the paths of the inputs inside the boundary and stays with Phase 8, which carries it "
-    "by the elements it places on those paths; Phase 8 places each exchange on a technology. No element, port or "
-    "exchange names a computer, a process, a transport or a signal catalogue.")
+    "6 allocated the requirements to. That allocation is a responsibility assignment, not a realization, deployment "
+    "or runtime claim. The exchanges are connections between typed ports. The inherited ports delegate the boundary "
+    "items. The scene goes to the scene drawer and to the presenter, and the vehicle speed and the warning request "
+    "go to the presenter. What the display shows and the collision warning leave from the presenter. Inside, the "
+    "drawn scenes go from the scene drawer to the presenter, the one exchange between elements. The drawn scenes "
+    "carry REQ-HMI-001 and REQ-HMI-002 across two elements, and their stop leaves the vehicle speed and the warning "
+    "going, as REQ-HMI-008 asks. Nothing runs from the presenter to another element, and the identity recorder "
+    "exchanges nothing. REQ-HMI-009 keeps the paths of the inputs inside the boundary and stays with Phase 8. Phase "
+    "8 carries REQ-HMI-009 by the elements it places on those paths, and places each exchange on a technology. No "
+    "element, port or exchange names a computer, a process, a transport or a signal catalogue.")
 
 #: What crosses the boundary, and the deliberate absences with the decision behind each.
 GUIDE_BOUNDARY = (
-    "What crosses the boundary agrees in three places: the boundary flows of the operational context, the ports of "
-    "Phase 6 and the delegations of Phase 7. Nothing goes back to the candidate or to the command and warning path, "
-    "and nothing comes from the driver, who only receives. No identity port: Phase 6 orders the record before the "
-    "first frame by succession, with no item, so it crosses no exchange. No liveness signal of its own: the drawn "
-    "scenes carry an outage of the drawing to the presenter, as Phase 6 decided. Phase 7 shows no timing: Phase 8 "
-    "divides the 0.1 s of the display among the elements it places.")
+    "What crosses the boundary agrees in three places. Those places are the boundary flows of the operational "
+    "context, the ports of Phase 6, and the delegations of Phase 7. Nothing goes back to the candidate or to the "
+    "command and warning path, and nothing comes from the driver, who only receives. No identity port: Phase 6 "
+    "orders the record before the first frame by succession, with no item, so it crosses no exchange. No liveness "
+    "signal of its own: the drawn scenes carry an outage of the drawing to the presenter, as Phase 6 decided. Phase "
+    "7 shows no timing: Phase 8 divides the 0.1 s of the display among the elements it places.")
 
 #: The three concerns and the three views.
 GUIDE_VIEWS = (
-    "Three concerns of this phase are held by the parties they serve: the structure by system architects and software "
-    "developers, the function mapping by system architects and verification engineers, and the internal exchanges by "
-    "systems engineers and software developers. One view answers each, per the method's list of views per phase: the "
-    "structure as a tree of the SAF System Structure Definition viewpoint, the mapping as a matrix of function by "
-    "logical element of the System Function Mapping viewpoint, and the exchanges as an interconnection of the System "
-    "Internal Exchange viewpoint. The phase publishes three views, listed in "
+    "Three concerns of this phase are held by the parties they serve. System architects and software developers hold "
+    "the structure concern, and system architects and verification engineers hold the function mapping concern. "
+    "Systems engineers and software developers hold the internal exchanges concern. One view answers each concern, "
+    "per the method's list of views per phase. The structure view is a tree of the SAF System Structure Definition "
+    "viewpoint. The mapping view is a matrix of function by logical element of the System Function Mapping "
+    "viewpoint. The exchanges view is an interconnection of the System Internal Exchange viewpoint. The phase "
+    "publishes three views, listed in "
     "[`VIEWS.md`](../../textual-notation-of-model/packages/features/hmi/VIEWS.md).")
 
 #: The closing paragraph: what the test pins.
@@ -426,7 +430,7 @@ def _guide_section(guide: str) -> str:
 
 def test_the_charter_names_the_package_after_the_functional_architecture():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part hmiDisplayCharter : IncrementCharter")
+                          "item hmiDisplayCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -448,22 +452,23 @@ def test_the_package_imports_one_by_one():
 
 def test_the_three_elements_are_logical_allocation_elements_and_nothing_else_is():
     code = _code()
-    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*:>\s*LogicalAllocationElement\s*\{", code)
+    assert "LogicalAllocationElement" not in code
+    assert re.findall(r"#LogicalArchitecture\s+part\s+def\s+(\w+)", code) == [SYSTEM]
+    declared = re.findall(r"\bpart\s+def\s+(\w+)\s*\{", code)
     assert declared == [definition for definition, _ in ELEMENTS.values()]
-    assert len(re.findall(r"\bLogicalAllocationElement\b", code)) == len(ELEMENTS) + 1, "the import and the three"
     assert re.findall(r"\bpart\s+def\s+(\w+)", code) == declared + [SYSTEM]
     for definition, _ in ELEMENTS.values():
-        assert _doc(f"part def {definition} :> LogicalAllocationElement").startswith("Carries "), definition
+        assert _doc(f"part def {definition}").startswith("Carries "), definition
 
 
 def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_three_elements():
     code = _code()
     # the exact header: the logical system is the system of interest at its phase 6 boundary, not a new one
-    assert re.search(rf"\bpart\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
+    assert re.search(rf"#LogicalArchitecture\s+part\s+def\s+{SYSTEM}\s*:>\s*{BOUNDARY}\s*\{{", code)
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     assert re.search(rf"\bpart\s+def\s+{BOUNDARY}\s*:>\s*{SOI}\s*\{{", functional), "the chain runs to the SoI"
     body = _direct(_system_body())
-    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*;", body, re.M)
+    owned = re.findall(r"^\s*part\s+(\w+)\s*:\s*(\w+)\s*[;{]", body, re.M)
     assert owned == [(usage, definition) for usage, (definition, _) in ELEMENTS.items()]
     assert len(re.findall(r"\bpart\b", body)) == len(ELEMENTS)
     # one usage of the logical definition, for the views (SysIDE draws usages); no usage of the boundary or the SoI
@@ -488,15 +493,15 @@ def test_the_system_is_the_boundary_of_phase_6_one_level_inside_and_owns_the_thr
 
 @pytest.mark.parametrize("definition", sorted(PORTS), ids=sorted(PORTS))
 def test_each_element_declares_exactly_its_ports(definition):
-    body = braced_body(_code(), f"part def {definition} :> LogicalAllocationElement")
+    body = braced_body(_code(), f"part def {definition}")
     assert re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", body) == PORTS[definition]
     assert len(re.findall(r"\bport\b", body)) == len(PORTS[definition])
     assert not re.search(r"\b(part|action|perform|flow|item|attribute|connection)\b", body), \
-        "an element carries functions by allocation only, and has ports and nothing else"
+        "an element definition declares its ports and nothing else"
 
 
 def test_the_identity_recorder_has_no_port_and_no_exchange():
-    body = braced_body(_code(), "part def DisplayIdentityRecorder :> LogicalAllocationElement")
+    body = braced_body(_code(), "part def DisplayIdentityRecorder")
     assert body.split() == ["doc"], "a doc and nothing else"
     assert not any("displayIdentityRecorder" in end for _, *ends in _connections() for end in ends)
 
@@ -515,9 +520,9 @@ def test_the_inner_ports_carry_the_drawn_scenes_of_phase_6_in_one_direction():
     # the item is the one drawScene gives out and showContent and judgeCurrency take in phase 6
     functional = strip_comments(FUNCTIONAL.read_text(encoding="utf-8"))
     assert re.search(r"\bout\s+drawnScene\s*:\s*DrawnScene\s*;",
-                     braced_body(functional, "action def DrawScene :> AllocatableFunction"))
+                     braced_body(functional, "action def DrawScene"))
     assert re.search(r"\bin\s+drawnScene\s*:\s*DrawnScene\s*;",
-                     braced_body(functional, "action def ShowContent :> AllocatableFunction"))
+                     braced_body(functional, "action def ShowContent"))
     boundary = braced_body(functional, f"part def {BOUNDARY} :> {SOI}")
     assert dict(re.findall(r"\bport\s+(\w+)\s*:\s*(\w+)\s*;", boundary)) == BOUNDARY_PORTS
 
@@ -588,8 +593,8 @@ def test_the_drawn_scenes_carry_the_two_requirements_phase_6_gave_both_their_end
         allocated = set(re.findall(rf"\ballocate\s+{requirement}\s+to\s+{FLOW}::(\w+)\s*;", functional))
         assert allocated == {"drawScene", "showContent"}, (identity, allocated)
     exchange = _doc("concern hmiDisplayInternalExchangeConcern : ConceptualInternalExchangeConcern")
-    assert ("the drawn scenes, the one exchange between elements, which carries REQ-HMI-001 and REQ-HMI-002 across "
-            "two elements") in exchange
+    assert ("The drawn scenes are the one exchange between elements, carrying REQ-HMI-001 and REQ-HMI-002 across "
+            "two elements.") in exchange
     assert "Phase 6 allocated REQ-HMI-001 and REQ-HMI-002 to the functions at both of its ends" in \
         " ".join(_header_paragraphs())
 
@@ -619,7 +624,7 @@ def test_the_functions_allocated_are_the_five_of_phase_6():
 
 @pytest.mark.parametrize("definition", sorted(ELEMENT_DOCS), ids=sorted(ELEMENT_DOCS))
 def test_each_element_states_its_text_of_record(definition):
-    assert _doc(f"part def {definition} :> LogicalAllocationElement") == ELEMENT_DOCS[definition]
+    assert _doc(f"part def {definition}") == ELEMENT_DOCS[definition]
 
 
 def test_the_system_its_usage_and_its_ports_state_their_texts_of_record():
@@ -728,9 +733,9 @@ def test_the_package_declares_no_name_that_another_model_package_declares():
     # boundary port names of phase 6, as the precedent's do, and the viewpoint usages keep the names that other
     # logical packages use too; those are left out.
     kinds = r"(?:part def|port def|part|port|concern|view|allocation|connection)"
-    declared = set(re.findall(rf"(?m)^(?:  |    ){kinds}\s+(\w+)", _code()))
+    declared = set(re.findall(rf"(?m)^(?:  |    )(?:#\w+\s+)?{kinds}\s+(\w+)", _code()))
     declared -= set(BOUNDARY_PORTS)
-    assert len(declared) >= 29, "the population of the check must not be vacuous"
+    assert len(declared) >= 24, "the population of the check must not be vacuous"
     anywhere = re.compile(rf"\b{kinds}\s+(?:<'[^']*'>\s*)?(\w+)")
     taken: dict[str, list[str]] = {}
     for root in MODEL_ROOTS:
@@ -750,9 +755,9 @@ def test_the_allocation_file_is_governed_with_its_three_endpoint_definitions():
     assert trace.ALLOCATION_FILES[trace.HMI_L] == (
         (trace.HMI_L, trace.HMI_F), {(trace.FUNCTION, trace.LOGICAL): len(ALLOCATIONS)}, {},
         (trace.FUNCTION, trace.LOGICAL))
-    assert trace.GOVERNED[trace.HMI_L] == (trace.LOGICAL, {d for d, _ in ELEMENTS.values()})
+    assert trace.GOVERNED[trace.HMI_L] == {d for d, _ in ELEMENTS.values()}
+    assert trace.LAYER_ANCHORS[trace.HMI_L] == ("LogicalArchitecture", {SYSTEM})
     assert trace.LINEAGE_FILES.index(trace.HMI_L) == trace.LINEAGE_FILES.index(trace.HMI_F) + 1
-    assert trace.NOT_ENDPOINTS[trace.HMI_L] == {SYSTEM}
 
 
 def test_no_text_of_phase_7_carries_the_excluded_word():

@@ -64,7 +64,8 @@ record carries the version that the simulator server reports, as
 
 The driver-assistance bench of INC-DRIVING-002 runs CARLA 1.0 on Unreal Engine
 5.8 instead (the simulator decision of 2026-11-15 in [its
-realization](driver_assistance_physical_software_realization.sysml)): commit
+realization](driver_assistance_physical_software_realization.sysml)). It uses
+commit
 [`14ac3b1a502da45a44506cb2ed82ab800f1baf4c`](https://github.com/carla-simulator/carla/tree/14ac3b1a502da45a44506cb2ed82ab800f1baf4c)
 of the branch `ue58-dev`, two commits after the tag
 [`1.0`](https://github.com/carla-simulator/carla/tree/1.0)
@@ -92,9 +93,9 @@ sets up the camera rig.
 Inspected source: [eclipse-score/feo](https://github.com/eclipse-score/feo/tree/313b3d849c17881d3a11b6bf62aa2afab6565ef0),
 release v1.0.5, commit `313b3d849c17881d3a11b6bf62aa2afab6565ef0`.
 
-Phase 8's amendment of 2026-11-09 consumes it with one DE4SDV patch, an event
-trigger in the scheduler: one chain per camera frame, the newest frame taken
-and the skipped frames counted. The release's scheduler is timer-paced only,
+Phase 8's amendment of 2026-11-09 consumes it with one DE4SDV patch that adds
+an event trigger to the scheduler. The trigger runs one chain per camera frame,
+takes the newest frame, and counts the skipped frames. The release's scheduler is timer-paced only,
 and its topics are Rust-only. The patch and the eight module overrides that
 let it build beside reference_integration v0.10.0 are DE4SDV's to keep; no
 FEO source is vendored. [Upstream contact](#upstream-contact) says what
@@ -111,8 +112,8 @@ maintainers about them.
 The input activity gives the checkpoint the ego-motion history with yaw rate
 and curvature as zero (owner decision of 2026-11-09, GAP-DRIVING-010).
 Upstream's closed-loop results at the pin trace the checkpoint's divergence to
-its own yaw history, fed back in the closed loop, and name zeroing those two
-columns as a check without retraining. DE4SDV adopts that check as a bounded
+its own yaw history fed back in the closed loop. Those results name zeroing
+those two columns as a check without retraining. DE4SDV adopts that check as a bounded
 deviation of its own; upstream presents it as a check, not as a supported
 configuration.
 
@@ -163,59 +164,59 @@ What the framing's gaps rest on, at the inspected commit:
   CARLA 0.9.16 over ROS 2.
 - [Safety element out of context, draft](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/Functional_Safety/SAFETY_ELEMENT_OUT_OF_CONTEXT.md):
   it lists warning requests among the outputs of the element.
-- A search of every text file of the inspected commit for the S-CORE launch
-  manager, its communication library and FEO found none: the commit holds no
-  binding to Eclipse S-CORE communication and no S-CORE supervision.
+- A search of every text file of the inspected commit found no S-CORE launch
+  manager, communication library, or FEO. The commit holds no binding to
+  Eclipse S-CORE communication and no S-CORE supervision.
 - The README of the object-detection network,
   [AutoSpeed](https://github.com/autowarefoundation/auto_speed/tree/b62e55b93ba728787cb1152347463030443634c4)
   (commit `b62e55b93ba728787cb1152347463030443634c4`, Apache-2.0 licence
   file), says that the AutoSpeed 2.0 network is trained on the OpenLane
   dataset. DE4SDV has not checked that the weights in the application's
-  repository are the ones that this README describes, and has not read the
+  repository are the ones that this README describes. DE4SDV has not read the
   terms of the weights or of that dataset.
 
 Read for the classification of INC-DRIVING-002 on 2026-11-14, at the same
 commit:
 
 - [Vehicle interface implementations](https://github.com/autowarefoundation/vision_pilot/tree/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/sensing/vehicle_interface/src):
-  the CAN implementation, which the application pairs with its live camera
-  source, is a placeholder that reads a speed of zero and writes nothing. The
-  file implementation writes nothing either. Only the build with the ROS 2
-  interface carries the steering and the acceleration to a vehicle.
+  the CAN implementation is a placeholder that reads a speed of zero and writes
+  nothing. The application pairs this CAN implementation with its live camera
+  source. The file implementation writes nothing either. Only the build with
+  the ROS 2 interface carries the steering and the acceleration to a vehicle.
 
 Read for the requirements of INC-DRIVING-002 on 2026-11-14, at the same
 commit. The rationales of the requirements cite these files by file name and
 line:
 
 - [VisionPilot/app/vision_pilot.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/app/vision_pilot.cpp#L59-L185):
-  lines 59 to 64 build the ROS 2 interfaces; in a build without ROS 2, lines
-  65 to 78 choose the source of the camera image and the speed from the key
-  `source.mode` at run time. Line 138 lets a pass of the loop plan only when
-  the inference gives a result; in such a pass, line 157 plans and line 174
-  writes the steering and the acceleration. Lines 177 to 185 pass the plan to
-  the visualization and to the data log, each when it is switched on.
+  lines 59 to 64 build the ROS 2 interfaces. In a build without ROS 2, lines 65
+  to 78 choose the source of camera image and speed from `source.mode` at run
+  time. Line 138 lets a pass of the loop plan only when the inference gives a
+  result. In such a pass, line 157 plans and line 174 writes the steering and
+  the acceleration. Lines 177 to 185 pass the plan to the visualization and to
+  the data log, each when it is switched on.
 - [VisionPilot/modules/safety_guardian/planning/src/planning.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/safety_guardian/planning/src/planning.cpp#L113-L121):
-  lines 113 to 121 add to the plan the forward-collision warning for a planned
-  acceleration from -5.0 to -3.0 m/s² and the emergency braking for one below
-  -5.0 m/s².
+  lines 113 to 121 add the forward-collision warning to the plan for a planned
+  acceleration from -5.0 to -3.0 m/s². Those lines add the emergency braking to
+  the plan for a planned acceleration below -5.0 m/s².
 - [VisionPilot/modules/safety_guardian/planning/src/longitudinal_planning.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/safety_guardian/planning/src/longitudinal_planning.cpp#L13-L36):
-  lines 13 and 14 lower the speed limit in curves, line 34 adds the
-  car-following term only while an object in the path is tracked, and line 36
-  returns the configured acceleration times one less the free-road term and
-  the car-following term; both terms are zero or more, so the result is at
-  most the configured acceleration.
+  lines 13 and 14 lower the speed limit in curves. Line 34 adds the
+  car-following term only while an object in the path is tracked. Line 36
+  returns the configured acceleration times one less the free-road term and the
+  car-following term. Both terms are zero or more, so the result is at most the
+  configured acceleration.
 - [VisionPilot/config/vision_pilot.conf](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/config/vision_pilot.conf#L20):
   line 20 sets a speed limit of 33.3 m/s.
 - [VisionPilot/modules/middleware_interfaces/ros2_interface/vehicle_ros2_interface/src/vehicle_ros2_interface.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/middleware_interfaces/ros2_interface/vehicle_ros2_interface/src/vehicle_ros2_interface.cpp#L25-L26):
   lines 25 and 26 create its only two publishers, for the steering and the
   acceleration.
 - [VisionPilot/modules/sensing/vehicle_interface/src/can_interface.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/sensing/vehicle_interface/src/can_interface.cpp#L4-L12):
-  lines 4 to 8 return a speed of 0.0, and lines 10 to 12 take the steering
-  and the acceleration in a function with an empty body.
+  lines 4 to 8 return a speed of 0.0. Lines 10 to 12 take the steering and the
+  acceleration in a function with an empty body.
 - [VisionPilot/modules/sensing/vehicle_interface/src/file_interface.cpp](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/sensing/vehicle_interface/src/file_interface.cpp#L37-L61):
-  lines 37 to 57 return the next speed read from a file, and lines 59 to 61
-  take the steering and the acceleration in a function with an empty body.
-  The camera source has a file of the same name in another folder.
+  lines 37 to 57 return the next speed read from a file. Lines 59 to 61 take
+  the steering and the acceleration in a function with an empty body. The
+  camera source has a file of the same name in another folder.
 
 Read for an amendment of the framing and the operational context of
 INC-DRIVING-002 on 2026-11-15, at the same commit:
@@ -225,17 +226,18 @@ INC-DRIVING-002 on 2026-11-15, at the same commit:
   intelligent speed assist that uses speed-limit map data and a single-lane
   hands-free highway autopilot. It declares the hands-free mode only for
   highways and motorways with clearly marked lane lines, in fair weather and
-  visibility, at up to 70 mph and away from construction zones and roadwork,
-  with a human driver supervising it at all times.
+  visibility, at up to 70 mph. That declaration also requires staying away from
+  construction zones and roadwork, with a human driver supervising the
+  hands-free mode at all times.
 
 Read for the physical and software realization of INC-DRIVING-002 on
-2026-11-15, at the same commit, which phase 8 takes for the bench with the
-DE4SDV S-CORE interface module. The branch `main` was still at that commit on
-that day. The model cites these files by file name and line:
+2026-11-15, at the same commit. Phase 8 takes that commit for the bench with
+the DE4SDV S-CORE interface module. The branch `main` was still at that commit
+on that day. The model cites these files by file name and line:
 
 - [Longitudinal fusion](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/safety_guardian/fusion/include/fusion/longitudinal_fusion.hpp#L13-L41):
-  lines 13 to 18 give the closest object in the path with its distance and its
-  velocity, negative while it approaches, and line 40 a nominal step of 0.10
+  lines 13 to 18 give the closest object in the path with its distance and
+  velocity, negative while it approaches. Line 40 gives a nominal step of 0.10
   s.
 - [Inference pipeline](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/models/src/inference.cpp#L150-L208):
   lines 152 to 154 keep the previous and the current processed frame, and
@@ -254,28 +256,27 @@ that day. The model cites these files by file name and line:
   line 11 sets the provider to cuda and line 17 the precision to fp32.
 - [Engine](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/engine/src/onnx_engine.cpp#L32-L76):
   lines 32 to 46 create the session for the configured provider, cpu, cuda or
-  tensorrt, and refuse any other; lines 63 to 76 create the CUDA session, with
+  tensorrt, and refuse any other. Lines 63 to 76 create the CUDA session with
   ONNX Runtime's CUDA execution provider on the configured device.
 - [Simulator setup](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/Simulation/CARLA/ROS2/src/carla_bridge_bringup/scripts/config_carla.py#L192-L240):
   lines 192 to 240 run the simulator in synchronous mode with a fixed step of
   0.1 s.
 - [Simulated vehicle and camera](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/Simulation/CARLA/ROS2/config/carla916.json#L2-L15):
-  line 2 names the vehicle, `vehicle.lincoln.mkz_2020`, and lines 5 to 15
-  attach one RGB camera of 1920 by 1280 pixels with a field of view of 50
-  degrees.
+  line 2 names the vehicle, `vehicle.lincoln.mkz_2020`. Lines 5 to 15 attach one
+  RGB camera of 1920 by 1280 pixels with a field of view of 50 degrees.
 - [Simulator control publisher](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/Simulation/CARLA/ROS2/src/carla_control_publisher/carla_control_publisher/carla_control_publisher_node.py#L43-L54):
-  lines 43 to 54 drive the simulated vehicle by an Ackermann control: a
-  desired speed of the current speed plus twice the planned acceleration, not
-  below zero, the planned acceleration, the steering angle and a jerk of
-  10.0 m/s³; line 49 gives the steering to the Ackermann control's steering
-  angle without a change.
-- The fields of the simulator's Ackermann control, in the
-  [Python API reference of CARLA 1.0](https://github.com/carla-simulator/carla/blob/14ac3b1a502da45a44506cb2ed82ab800f1baf4c/Docs/python_api.md#carlavehicleackermanncontrol)
-  at the commit the bench runs, as in the
-  [one of CARLA 0.9.16](https://github.com/carla-simulator/carla/blob/0.9.16/Docs/python_api.md#carlavehicleackermanncontrol)
-  that upstream's simulator path runs: steer in rad, positive to the right,
-  steer_speed in rad/s, speed in m/s,
-  acceleration in m/s² and jerk in m/s³, each with a default of 0.0.
+  lines 43 to 54 drive the simulated vehicle by an Ackermann control. The
+  desired speed is the current speed plus twice the planned acceleration, not
+  below zero. The control also sends the planned acceleration, the steering
+  angle, and a jerk of 10.0 m/s³. Line 49 gives the steering to the Ackermann
+  control's steering angle without a change.
+- The [Python API reference of CARLA 1.0](https://github.com/carla-simulator/carla/blob/14ac3b1a502da45a44506cb2ed82ab800f1baf4c/Docs/python_api.md#carlavehicleackermanncontrol)
+  at the commit the bench runs lists the fields of the simulator's Ackermann
+  control. Those fields match the
+  [Python API reference of CARLA 0.9.16](https://github.com/carla-simulator/carla/blob/0.9.16/Docs/python_api.md#carlavehicleackermanncontrol)
+  that upstream's simulator path runs. They are steer in rad (positive to the
+  right), steer_speed in rad/s, speed in m/s, acceleration in m/s², and jerk in
+  m/s³. Each field has a default of 0.0.
 - [The simulator's ROS 2 Ackermann subscriber](https://github.com/carla-simulator/carla/blob/0.9.16/LibCarla/source/carla/ros2/subscribers/AckermannControlSubscriber.cpp#L12):
   in CARLA 0.9.16, line 12 sets the control's steer to the message's steering
   angle.
@@ -287,18 +288,20 @@ by file name and line:
 - [Application loop](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/app/vision_pilot.cpp#L174-L185):
   line 174 writes the steering and the acceleration. When the visualization is
   switched on, lines 176 to 181 draw it in the loop onto the cropped and
-  resized image of the networks and hand the drawn image to the data log,
-  which lines 184 and 185 write when the data log is switched on.
+  resized image of the networks. In that case, those lines hand the drawn image
+  to the data log. When the data log is switched on, lines 184 and 185 write
+  that drawn image.
 - [Visual interface](https://github.com/autowarefoundation/vision_pilot/blob/014e0e7a56ee8e597c2cab8175233f74edd9b856/VisionPilot/modules/visualization/include/visualization/visual_interface.hpp#L56-L89):
-  lines 56 to 89 declare the interface of the application's visualization,
-  and lines 77 to 82 the function that draws a frame of it from the image, the
-  inference result, the plan, the speed and the speed limit.
+  lines 56 to 89 declare the interface of the application's visualization.
+  Lines 77 to 82 declare the function that draws a visualization frame from the
+  image, inference result, plan, speed, and speed limit.
 
 ## Android SDV display safety
 
 Read for the alternative `ALT-DRIVING-HARWARNING-001` of the physical and
-software realization of INC-DRIVING-002 on 2026-11-17, at commit `951af0fd` of
-the display safety project, the head of its branch `android17-release`:
+software realization of INC-DRIVING-002 on 2026-11-17. The inspection used
+commit `951af0fd` of the display safety project, the head of its branch
+`android17-release`:
 
 - [Vehicle data catalog](https://android.googlesource.com/platform/packages/services/display_safety/+/951af0fd68b691a69bab68542c981291ad4cf1c3/service/vehicledata/sdv_vehicledata_catalog_v1/vehicledata_system.vsidl):
   the publisher of the telltale status has 21 topics, from the oil pressure to
@@ -311,8 +314,8 @@ the display safety project, the head of its branch `android17-release`:
   seatbelt alert; none is a collision warning.
 - [Display safety](https://source.android.com/docs/automotive/sdv/display-safety),
   the page of 2026-09-24: the High Availability Renderer draws the
-  safety-relevant and regulatory elements of the cluster display in SDV Media,
-  and Google provides reference implementations that carmakers customize.
+  safety-relevant and regulatory elements of the cluster display in SDV Media.
+  Google provides reference implementations that carmakers customize.
 
 ## Questions requiring upstream engagement
 
@@ -322,7 +325,7 @@ AutoE2E:
   closed-loop inference, and what target-hardware timing is actually measured?
 - Which temporal/camera geometry and control-output interpretation must a CARLA
   adapter preserve, and which domain-shift limitations are known?
-- Which loading path is authoritative for closed-loop use: replaying the
+- Which loading path is authoritative for closed-loop use? Is it replaying the
   configuration the checkpoint records, as the AlpaSim driver plugin does, or
   rebuilding it from the training stage
   ([inference pipeline](https://github.com/autowarefoundation/auto_e2e/blob/cb50764b8250a3c44ee5b79b87ba02c5a83b0c91/Platform/pipelines/inference.py))?
@@ -330,8 +333,8 @@ AutoE2E:
   published speed-benchmark rows measure 256 by 256?
 - Which checkpoint/data terms permit the intended use and evidence distribution?
 - Is a zeroed yaw-rate and curvature history the intended way to drive
-  `nuplan-epoch-5` in the closed loop, and is a checkpoint or driver without
-  this feedback planned? The readiness probe reproduced the divergence in CARLA
+  `nuplan-epoch-5` in the closed loop? Is a checkpoint or driver without this
+  feedback planned? The readiness probe reproduced the divergence in CARLA
   and the effect of the zeroed history.
   [Upstream contact](#upstream-contact) says what DE4SDV has posted in the
   upstream thread on this divergence.
@@ -363,52 +366,55 @@ time on the owner's word:
   reports the inference time measured with the released code and with
   DE4SDV's changes, and describes the changes without their code. It asks
   whether speed work is planned and whether a pull request would be taken.
-- A [comment on issue 221 of AutoE2E](https://github.com/autowarefoundation/auto_e2e/issues/221#issuecomment-6787293503),
-  the upstream thread on the yaw-history divergence, reports the bench's
-  closed-loop results with the yaw-rate and curvature history zeroed, and a
-  route experiment.
+- A [comment on issue 221 of AutoE2E](https://github.com/autowarefoundation/auto_e2e/issues/221#issuecomment-6787293503)
+  addresses the upstream thread on the yaw-history divergence. It reports the
+  bench's closed-loop results with the yaw-rate and curvature history zeroed,
+  and a route experiment.
 
 On 2026-11-12, on the owner's word, DE4SDV posted a
-[comment on issue 1430 of S-CORE communication](https://github.com/eclipse-score/communication/issues/1430#issuecomment-6832871010),
-the upstream thread on a process that aborts when it destroys a subscribed
+[comment on issue 1430 of S-CORE communication](https://github.com/eclipse-score/communication/issues/1430#issuecomment-6832871010).
+That upstream thread covers a process that aborts when it destroys a subscribed
 proxy. The middleware model records that defect as GAP-MW-041; on this bench it
 is the core dump of gatewayd at the stop of a run. The comment reports DE4SDV's
-unreviewed feasibility runs of 2026-11-03 with the change that a pull request of
-that project proposes (SOME/IP gateway at f30d5668, communication 0.6.0): without
-the change, 34 of 34 stops of a subscribed gatewayd ended with SIGABRT; with it,
-34 of 34 ended with exit code 0. When the comment was posted, the pull request
-was not merged; the pins of the bench do not carry the change.
+unreviewed feasibility runs of 2026-11-03 with a change proposed in a pull
+request of that project. Those runs tested the SOME/IP gateway at f30d5668 with
+communication 0.6.0. Without the change, 34 of 34 stops of a subscribed
+gatewayd ended with SIGABRT. With the change, 34 of 34 stops ended with exit
+code 0. When the comment was posted, the pull request was not merged; the pins
+of the bench do not carry the change.
 
 On 2026-11-22, on the owner's word, DE4SDV posted a
 [comment on pull request 427 of VisionPilot](https://github.com/autowarefoundation/vision_pilot/pull/427#issuecomment-7074513876):
 the upstream comment decision of 2026-11-22. DE4SDV had ported two fixes of
-that pull request onto the pin, the closing speed and the AutoDrive-only rule
-for the closest in-path object (CIPO), as the bench candidate `pr427`
+that pull request onto the pin as the bench candidate `pr427`
 ([patch 0004](../../../../implementation/driver-assistance-bench/score-interface/candidates/pr427/0004-de4sdv-port-of-upstream-pr427.diff)).
-The comment reports the runs with a stationary vehicle ahead (SC-DRIVING-012,
-two runs per speed) of the judged session S1 (session `20261121T014447Z`,
-VisionPilot at `014e0e7a` as pinned) and of the session `20261121T194115Z` of
-the same bench with those two fixes. From VisionPilot's own `plan:` log line it
-reports that the build with the fixes brakes, then loses its CIPO close to the
-vehicle and commands its free-road acceleration up to the contact, and that the
-pinned build loses the CIPO at a similar gap. It reports one run per build with
-a moving vehicle ahead, and that the car and the camera of the bench are those
-of upstream's own CARLA rig: the camera of `carla916.json`, converted as its
-`config_carla.py` does, on `vehicle.lincoln.mkz`, as in the CARLA 1.0 rig of
-pull request 474 of VisionPilot. It states its limits: simulation only, each
-result one run, the dropped camera images, the shortfall of the simulated
-actuation, and no compliance claim. These are measurements: S1 stays the
-evidence of record, and the session with the fixes has no desk record and is
-no evidence of INC-DRIVING-002.
+Those two fixes cover the closing speed and the AutoDrive-only rule for the
+closest in-path object (CIPO). The comment reports the runs with a stationary
+vehicle ahead (SC-DRIVING-012, two runs per speed) from two sessions. One is
+the judged session S1 (session `20261121T014447Z`, VisionPilot at `014e0e7a` as
+pinned). The other is session `20261121T194115Z` of the same bench with those
+two fixes. From VisionPilot's own `plan:` log line, the comment reports that
+the build with the fixes brakes, then loses its CIPO close to the vehicle. That
+build then commands its free-road acceleration up to the contact, and the
+pinned build loses the CIPO at a similar gap. The comment also reports one run
+per build with a moving vehicle ahead. It notes that the car and camera of the
+bench match upstream's own CARLA rig. That rig mounts the camera of
+`carla916.json`, converted as its `config_carla.py` does, on
+`vehicle.lincoln.mkz`. This matches the CARLA 1.0 rig of pull request 474 of
+VisionPilot. It states its limits: simulation only, each result one run, the
+dropped camera images, the shortfall of the simulated actuation, and no
+compliance claim. These are measurements: S1 stays the evidence of record, and
+the session with the fixes has no desk record and is no evidence of
+INC-DRIVING-002.
 
-The comment asks whether the CIPO is expected to be lost at that range and,
-with the fixes, what the planner should do when a CIPO this close is lost. It
-offers the run records or a separate issue. It does not show the draft of the
-warning output or the interface seam that the upstream contact decision of
-2026-11-18 names for the maintainers. It holds no video, no question on the
-terms of the network weights or of their training data, and no claim of rights
-clearance or endorsement. When the comment was posted, the pull request was a
-draft and not merged.
+The comment asks whether the CIPO is expected to be lost at that range. It also
+asks what the planner with the fixes should do when a CIPO this close is lost.
+It offers the run records or a separate issue. It does not show the draft of
+the warning output or the interface seam that the upstream contact decision of
+2026-11-18 names for the maintainers. It holds no video and no question on the
+terms of the network weights or of their training data. It makes no claim of
+rights clearance or endorsement. When the comment was posted, the pull request
+was a draft and not merged.
 
 DE4SDV has opened no pull request in any of these repositories. This record
 states what DE4SDV sent. It follows neither the replies, nor whether a thread

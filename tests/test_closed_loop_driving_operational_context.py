@@ -49,7 +49,7 @@ def test_the_increment_has_exactly_one_operational_context():
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", strip_comments(FRAMING.read_text(encoding="utf-8")))
     assert contexts == [CONTEXT]
-    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")), "part closedLoopDrivingCharter : IncrementCharter")
+    charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")), "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts and PACKAGE in re.findall(r'"([^"]+)"', artifacts.group(1)), \
         "the charter's expected artifacts must name the package that now holds phase 2 content"
@@ -157,8 +157,8 @@ def test_navigation_is_a_context_role_that_gives_the_route_and_has_no_platform()
     # the route and does not choose the route. Each statement is pinned by its own phrase.
     raw = MODEL.read_text(encoding="utf-8")
     code = _code()
-    assert re.search(r"\bpart\s+def\s+NavigationSystem\s*:>\s*OperationalEntity\b", code)
-    role = _doc(raw, "part def NavigationSystem :> OperationalEntity")
+    assert re.search(r"\bpart\s+def\s+NavigationSystem\b", code)
+    role = _doc(raw, "part def NavigationSystem")
     for phrase in ("an operational role, not a platform", "phase 8", "AAOS SDV guest",
                    "context-role decision of 2026-11-02 reopens", "does not choose the route"):
         assert phrase in role, phrase
@@ -195,4 +195,4 @@ def test_the_input_gap_records_the_map_and_route_of_the_pinned_checkpoint():
         assert phrase in text, phrase
     assert re.search(rf"\bdependency\s+\w+\s+from\s+NavigationSystem\s+to\s+{re.escape(INPUT_GAP)}\s*;", _code())
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    assert re.search(r"\bpart\s+gapModelInputAndFeedback\s*:\s*IncrementGap\b", framing)
+    assert re.search(r"\bitem\s+gapModelInputAndFeedback\s*:\s*IncrementGap\b", framing)

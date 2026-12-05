@@ -22,7 +22,7 @@ We commit to a welcoming, respectful, inclusive, and harassment-free project com
 
 ## Reporting
 
-Report concerns to the maintainers by opening a private security/contact channel once configured.
+Report concerns to the maintainers through GitHub private reporting (see [`SECURITY`](SECURITY.md)) or the invite-only Mattermost workspace (see [`COMMUNICATION`](COMMUNICATION.md)).
 
 Until a formal committee exists, project founders handle reports.
 

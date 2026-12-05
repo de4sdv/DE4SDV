@@ -1,33 +1,31 @@
 # Static HTML model viewer
 
-The DE4SDV systems model is browsable as a static, read-only HTML site —
-the same click-through experience as a desktop modeling tool's project
-browser, without any modeling tool or license: packages on the left,
-elements and rendered views on the right.
+The DE4SDV systems model is browsable as a static, read-only HTML site. It
+gives the click-through experience of a desktop modeling tool's project browser
+without any tool or license. Packages sit on the left, and elements with
+rendered views sit on the right.
 
 Purpose: make the model understandable to humans and reviewers. A reviewer
-opens the viewer, expands the feature tree, clicks a view, and sees the
+opens the viewer, expands the feature tree, and clicks a view. They see the
 SysIDE-rendered diagram with its viewpoint, concern, expose targets, and
-source location — no tool installation, no model checkout required.
-Diagram element labels are hover-enriched: resting the pointer on an
-element in the diagram shows its kind, its `doc` comment, and its exact
-source location; clicking jumps to the element's declaration line in the
-source view. The navigation
+source location, without tool installation or model checkout.
+Diagram element labels are hover-enriched. Resting the pointer on a diagram
+element shows its kind, `doc` comment, and exact source location. Clicking
+jumps to the element's declaration line in the source view. The navigation
 tree on the left is resizable (drag the divider; the width is remembered).
-Below the diagrams, each file page shows the highlighted `.sysml` source
-with numbered lines — reviewers check the ground truth directly next to
-the rendered views, and tree entries for elements jump to their
-declaration lines. Identifiers in the source that resolve to model
-elements are references themselves: hovering an imported type shows its
-kind, doc, and defining file, and clicking jumps to the definition — in
-the same file or in the package that declares it. Diagrams can be expanded
-full screen with the button in their toolbar (Esc returns).
+Below the diagrams, each file page shows the highlighted `.sysml` source with
+numbered lines. Reviewers check the ground truth directly next to the rendered
+views. Tree entries for elements jump to their declaration lines. Identifiers
+in the source that resolve to model elements are references themselves.
+Hovering an imported type shows its kind, doc, and defining file. Clicking
+jumps to the definition in the same file or in its declaring package. Diagrams
+can be expanded full screen with the button in their toolbar (Esc returns).
 
 ## Comparing branches and pull requests
 
 The viewer is not tied to one checkout. The generator can build several
-revisions of the repository at once, and every page then carries a
-**Revision** picker in the header to switch between them:
+revisions of the repository at once. Every page then carries a **Revision**
+picker in the header to switch between them:
 
 ```bash
 # working tree + main + the branches behind two open PRs
@@ -39,17 +37,16 @@ python -m tools.sysml_html_viewer.generate --repo . --out build/model-viewer \
     --refs auto
 ```
 
-Each revision becomes a complete site under `refs/<name>/` (materialized
-from git — nothing is checked out or modified), so the tree, diagrams,
-tooltips, and source references all reflect that branch or PR. PR branches
-that only exist on the remote resolve via `origin/<name>`, and when `gh`
-can map a branch to an open pull request the picker labels it
-(`PR #99: feat(...)`). Branches and PRs that were **not** built appear in
-the picker as disabled entries whose tooltip shows the exact regenerate
-command (`--refs <name>`), so the picker never silently hides a revision.
-Reviewing a PR therefore needs no local checkout:
-`gh pr checkout <number>` once, regenerate with `--refs`, and switch
-between the working tree and the PR in the header.
+Each revision becomes a complete site under `refs/<name>/`, materialized from
+git without checking out or modifying anything. The tree, diagrams, tooltips,
+and source references all reflect that branch or PR. PR branches that only
+exist on the remote resolve via `origin/<name>`. When `gh` can map a branch to
+an open pull request, the picker labels it (`PR #99: feat(...)`). Branches and
+PRs that were **not** built appear in the picker as disabled entries. Their
+tooltip shows the exact regenerate command (`--refs <name>`), so the picker
+never silently hides a revision. Reviewing a PR therefore needs no local
+checkout. Run `gh pr checkout <number>` once, regenerate with `--refs`, and
+switch between the working tree and the PR in the header.
 
 ## When to use
 
@@ -73,7 +70,7 @@ python -m tools.sysml_html_viewer.generate --repo . --out build/model-viewer
 The generator is deterministic: regenerating at the same model head
 produces byte-identical output. Output lives in `build/model-viewer`
 (gitignored). Diagram SVGs are inlined from the model tree (working-tree
-builds) or from the ref's git contents (ref builds) — it can never drift
+builds) or from the ref's git contents (ref builds). Output can never drift
 from what the privileged validation workflow rendered.
 
 ## Serve
@@ -94,25 +91,30 @@ python -m tools.sysml_html_viewer.serve --repo . --port 8787
 ```
 
 The server upgrades the Revision picker to every branch and open PR of the
-repository; picking one that is not built yet generates it on demand
-(a few seconds, then cached) — no static regeneration needed between
-reviews. It also regenerates the working-tree site automatically whenever
-a `.sysml` file under the model roots changes, so editing the model and
-refreshing the browser is the complete workflow.
+repository. Picking a revision that is not built yet generates it on demand in
+a few seconds and caches it. No static regeneration is needed between reviews.
+It also regenerates the working-tree site automatically whenever a `.sysml`
+file under the model roots changes. Editing the model and refreshing the
+browser is the complete workflow.
 
 ## Publishing for collaborators
 
 The published viewer shows committed content only (never a local working
-tree). The recommended setup: GitHub Pages + the included deploy workflow
-(`.github/workflows/deploy-viewer.yml`) behind a custom domain such as
-`viewer.de4sdv.org`. On every push to `main` (plus manual runs) the
-workflow generates the site of the pushed branch with
-`--public --no-prs`, runs the repository gates, and deploys. It builds no
-other revision: Pages refuses a site whose uncompressed artifact is over
-10 GiB, and one sub-site per branch and open PR passed that limit.
-Everything is prebuilt, so no server is involved; other revisions open in
-the local server. Domain setup: `CNAME viewer → de4sdv.github.io` in the
-DNS zone, then set the custom domain in the Pages settings.
+tree). The production host at <https://viewer.de4sdv.org> is served from
+`deployment/` via
+[`.github/workflows/deploy-public-ask-viewer.yml`](../../.github/workflows/deploy-public-ask-viewer.yml).
+It runs behind Caddy with the bounded Ask window (see
+[ADR 0016](../architecture-decisions/0016-publish-bounded-public-ask-viewer.md)).
+
+A separate workflow,
+[`.github/workflows/deploy-viewer.yml`](../../.github/workflows/deploy-viewer.yml),
+publishes the static site to the native GitHub Pages URL. It serves as a
+browse-only engineering mirror and emergency GET fallback. On every push to
+`main` (plus manual runs), it builds the pushed branch with `--public --no-prs`,
+runs repository gates, and deploys. It builds no other revision because Pages
+refuses uncompressed artifacts over 10 GiB. Building one sub-site per branch
+and open PR passed that limit. Everything is prebuilt without a server; other
+revisions open in the local server.
 
 ## Implementation
 

@@ -18,6 +18,7 @@ package DE4SDV_AEBSOperationalContext {
     package AEBS {
       package OperationalContext {
         private import DE4SDV_OperationalContext::*;
+        private import DE4SDV_IncrementGovernance::DE4SDVEvidenceBaseline;
         private import DE4SDV_Stakeholders::*;
         private import DE4SDV_MethodViewpoints::*;
         private import DE4SDV_SYSMODAdapter::*;
@@ -127,7 +128,7 @@ package DE4SDV_AEBSOperationalContext {
           actor driver : Driver;
           actor vehicleTarget : VehicleTarget;
           actor roadEnvironment : RoadEnvironment;
-          actor evidenceBaseline : DE4SDVEvidenceBaseline;
+          ref item evidenceBaseline : DE4SDVEvidenceBaseline;
           actor reviewer : OpenSourceReviewer;
 
           attribute redefines ucMotivation = "Driver needs emergency braking assistance to avoid or mitigate a rear-end collision with a forward vehicle target.";
@@ -138,7 +139,7 @@ package DE4SDV_AEBSOperationalContext {
             doc /*
              * Establish the operational story for vehicle-target forward
              * collision risk mitigation in the AEBS pilot. This use case
-             * frames the operational context only; requirements, functional
+             * frames the operational context only. Requirements, functional
              * interfaces, VSS signal candidates, conceptual realization,
              * physical/software realization, and compliance evidence are
              * intentionally deferred to later increments.
@@ -150,7 +151,7 @@ package DE4SDV_AEBSOperationalContext {
         part driver : Driver;
         part vehicleTarget : VehicleTarget;
         part roadEnvironment : RoadEnvironment;
-        part de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;
+        item de4sdvEvidenceBaseline : DE4SDVEvidenceBaseline;
         part de4sdvReviewer : OpenSourceReviewer;
 
         use case vehicleTargetForwardCollisionStory : MitigateVehicleTargetForwardCollisionRisk {
@@ -158,7 +159,7 @@ package DE4SDV_AEBSOperationalContext {
           actor driver = OperationalContext::driver;
           actor vehicleTarget = OperationalContext::vehicleTarget;
           actor roadEnvironment = OperationalContext::roadEnvironment;
-          actor evidenceBaseline = OperationalContext::de4sdvEvidenceBaseline;
+          ref item :>> evidenceBaseline = OperationalContext::de4sdvEvidenceBaseline;
           actor reviewer = OperationalContext::de4sdvReviewer;
         }
 

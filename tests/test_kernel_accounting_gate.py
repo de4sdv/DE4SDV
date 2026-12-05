@@ -147,8 +147,8 @@ def test_catches_exclusion_with_empty_reason():
 def test_catches_projection_and_exclusion_overlap():
     document = _manifest()
     document["declarations"].setdefault(
-        GOVERNED_DIR + "/de4sdv_method_context.sysml", {}
-    )["part def EngineeringIncrement"] = "double bookkeeping"
+        GOVERNED_DIR + "/de4sdv_increment_governance.sysml", {}
+    )["occurrence def EngineeringIncrement"] = "double bookkeeping"
     errors = _accounting_errors(_report_with_manifest(document))
     assert any("EngineeringIncrement" in e and "is both projected" in e
                and "listed as kernel-internal" in e for e in errors), errors
@@ -239,7 +239,8 @@ def test_any_residual_blocks_even_when_the_baseline_lists_it():
 
 def test_refused_and_retired_identities_are_ratcheted():
     report = coverage.build_report(ROOT)
-    assert report["refused"] == sorted(["IncrementTraceabilityShell", "derivesNeedFromConcern",
+    assert report["refused"] == sorted(["FeatureIncrement", "IncrementTraceabilityShell",
+                                        "NeedsRequirementsIncrement", "derivesNeedFromConcern",
                                         "addressesConcern", "producesView", "recordsAssumption",
                                         "recordsGap", "selectedViewpoint", "hasStakeholder",
                                         "includesCommonCapability"])

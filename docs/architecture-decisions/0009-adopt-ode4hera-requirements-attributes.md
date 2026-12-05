@@ -65,6 +65,12 @@ DE4SDV will:
 6. record the adoption as a controlled change to the draft baselines, not a
    silent rewrite.
 
+> Note (2026-12-03): item 2 above names `DE4SDV_MethodContext`, which
+> [ADR 0028](0028-slim-method-kernel-to-normative-structural-discovery.md)
+> split into three packages. The upstream library imports sit in
+> `DE4SDV_SYSMODAdapter` (`de4sdv_sysmod_adapter.sysml`), as they did on
+> `main`. The decision text is unchanged.
+
 The decision does **not** adopt `ReqPriority` (no DE4SDV priority semantics
 exist yet), `ReqImplementationStatus` (overlaps with evidence-slice
 realization status; adopting it now would invite overclaim), or any

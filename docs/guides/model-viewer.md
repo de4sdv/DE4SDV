@@ -2,28 +2,30 @@
 
 The DE4SDV model viewer is a read-only HTML viewer for the DE4SDV SysML v2
 systems model. It follows the project-browser pattern of desktop modeling
-tools: the model tree on the left, packages and their members with
-documentation on the right, and every declared `view` with the diagram that
-SysIDE renders from it.
+tools. The model tree sits on the left. Packages, their members with
+documentation, and every declared `view` with its SysIDE-rendered diagram sit on
+the right.
 
 It is a **viewer, not a modeler**. Nothing on these pages edits the model.
 Diagrams are the committed `syside viz` artifacts gathered in each first-level
-model area's `diagrams/` folder, so what you see is exactly what the privileged
-validation workflow rendered — never a re-render.
+model area's `diagrams/` folder. Therefore, you see exactly what the privileged
+validation workflow rendered, never a re-render.
 
 ## Diagram provenance
 
-Every diagram in this viewer is a **committed artifact**, not a live render: it
-was produced with [SysIDE](https://docs.sensmetry.com/editor/) (`syside viz`) by
-the privileged validation workflow and committed to the repository beside the
-model sources in each area's `diagrams/` folder. The viewer embeds exactly those
-files — it never re-renders or invents a diagram.
+Every diagram in this viewer is a **committed artifact**, not a live render.
+The privileged validation workflow produced each diagram with
+[SysIDE](https://docs.sensmetry.com/editor/) (`syside viz`). It committed the
+files beside the model sources in each area's `diagrams/` folder. The viewer
+embeds only those files. It never re-renders or invents a diagram.
 
-To render or refresh diagrams yourself, install the SysIDE Editor extension for
-VS Code — setup and the visualization commands are in the
-[official SysIDE documentation](https://docs.sensmetry.com/editor/) — open the
-package that declares the view, run the visualization command on it, and
-contribute the updated SVG through a pull request.
+To render or refresh diagrams yourself, follow these steps (setup and commands
+are in the [official SysIDE documentation](https://docs.sensmetry.com/editor/)):
+
+1. Install the SysIDE Editor extension for VS Code.
+2. Open the package that declares the view.
+3. Run the visualization command on that view.
+4. Contribute the updated SVG through a pull request.
 
 ## The live website
 
@@ -34,19 +36,38 @@ element and choose **Ask the model** to ask a question grounded in the
 deployed model. The answer is generated, not model authority: follow its
 element/source links and verify important conclusions against the model.
 
-The prebuilt branch and pull-request viewer remains available at the
-[native GitHub Pages URL](https://de4sdv.github.io/DE4SDV/) as a browse-only
-engineering mirror. It does not execute Ask-model requests.
+The [native GitHub Pages URL](https://de4sdv.github.io/DE4SDV/) hosts a
+browse-only engineering mirror built from the pushed `main` branch. It builds no
+other branches or pull requests. It does not execute Ask-model requests.
+
+## Needs & Reqs and Increments
+
+The **Needs & Reqs** tab (`requirements.html`) opens a static requirements
+browser page. It displays the model tree, filters, and one card per requirement
+or need record. Every generated site emits this page, including ref sub-sites
+and static builds.
+
+The **Increments** tab (`increments.html`) opens a live increment status page.
+It carries no model copy and fetches `/api/increments.json` from the viewer
+service. That endpoint projects the deployed SysML v2 API revision for
+discovered engineering increments. It includes per-phase method verdicts,
+phase-exit readiness, open checks, next obligations, `Gap` usages, and
+`IncrementBaselineDecision` or `IncrementLifecycleDecision` records.
+
+Like **Configurator**, `increments.html` exists only at the root of the dynamic
+site while the viewer service runs. A static build (including the Pages mirror)
+has no `/api/increments.json`. In that case, it shows the API-unavailable error
+instead of a stale summary. Ref sub-sites do not carry the tab.
 
 ## Feature Configurator
 
 The **Configurator** tab (`feature-configurator.html`) equips the PLEML
 feature model of the SDV product line as a configurable member. It is not a
-model copy: the page fetches `/api/feature-model.json` from the viewer
-service, which projects the catalogue, the feature docs, the group
-cardinalities, the `requires`/`xor` constraints, the derivation rules, the
-governed-scope classifications and the committed feature configurations from
-the **deployed SysML v2 API revision** — the same revision-bound corpus the
+model copy. The page fetches `/api/feature-model.json` from the viewer service,
+which projects the model from the **deployed SysML v2 API revision**. That
+projection includes the catalogue, feature docs, group cardinalities,
+`requires`/`xor` constraints, derivation rules, governed-scope classifications,
+and committed feature configurations. This is the same revision-bound corpus the
 Ask-model capability uses. The page names that revision in its header.
 
 The verdict of a selection comes from the model: a selection equal to a
@@ -58,26 +79,31 @@ The page starts with nothing equipped: pick the features one by one, or load
 a committed configuration from the charter (keys 1–9).
 
 The **HELP** button beside **SOUND** explains the page's words in a few short
-lines: feature, group, rule (the C of a rule number like C012 stands for
-constraint), the derived adapter, the charter, valid against admitted, and the
-governed-scope tags. The help defines words only: it names no feature, rule,
-configuration or verdict, so it cannot drift from the model the page reads.
+lines. It covers feature, group, rule (`C` in `C012` stands for constraint),
+derived adapter, charter, valid against admitted, and governed-scope tags. The
+help defines words only. It names no feature, rule, configuration, or verdict, so
+it cannot drift from the model the page reads.
 
 The page exists only at the root of the dynamic site, and only while the
-viewer service is running: a static build (including the Pages mirror) has
-no `/api/feature-model.json` and shows the API-unavailable error instead of a
-stale catalogue. Ref sub-sites do not carry the tab.
+viewer service runs. A static build (including the Pages mirror) has no
+`/api/feature-model.json`. In that case, it shows the API-unavailable error
+instead of a stale catalogue. Ref sub-sites do not carry the tab.
 
 ## Repository diagram collections
 
 Each first-level model area that declares concrete views has a generated
 `VIEWS.md` landing page. It lists every view, explains the reviewer question in
-one sentence, records the source/viewpoint/concern/exposure metadata, and embeds
-the committed SVG when the render passed publication QA:
+one sentence, and records the source, viewpoint, concern, and exposure
+metadata. When the render passed publication QA, it also embeds the committed
+SVG:
 
 - [architecture](../../textual-notation-of-model/packages/architecture/VIEWS.md)
 - [AEBS](../../textual-notation-of-model/packages/features/aebs/VIEWS.md)
+- [driving](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
+- [E/E](../../textual-notation-of-model/packages/features/ee/VIEWS.md)
+- [HMI](../../textual-notation-of-model/packages/features/hmi/VIEWS.md)
 - [middleware](../../textual-notation-of-model/packages/features/middleware/VIEWS.md)
+- [ODD](../../textual-notation-of-model/packages/features/odd/VIEWS.md)
 - [DE4SDV method](../../textual-notation-of-model/packages/methods/de4sdv/VIEWS.md)
 - [product models](../../model-based-product-line-engineering/product-models/VIEWS.md)
 
@@ -90,12 +116,11 @@ published as if they were usable diagrams. Dense or degraded-but-informative
 renders stay available with a presentation note and should be opened at full
 size.
 
-No workflow or script lists these folders by hand:
+No workflow or script lists these folders by hand.
 `python scripts/list_view_folders.py` derives them from the model, and CI
-checks every one. A new model folder whose files declare a view therefore
-commits its own `VIEWS.md` (`python scripts/generate_view_index.py <folder>`)
-and the diagrams the Privileged Syside Validation run renders for it (the
-run's `syside-diagrams` artifact).
+checks every one. When a new model folder declares a view, commit its
+`VIEWS.md` (`python scripts/generate_view_index.py <folder>`). Also commit the
+diagrams from the Privileged Syside Validation run (`syside-diagrams` artifact).
 
 ## Run it locally (your own work)
 
@@ -114,8 +139,8 @@ not borrow semantic relationships from the deployed API. A different bound
 viewer/API revision is labeled `regex:revision-mismatch`. A bound viewer with
 an absent or non-full API revision is labeled `regex:api-revision-unbound`.
 Only the immutable production root with matching full Git revisions may
-request an API overlay; the semantic runtime then checks its actual binding
-and authority separately.
+request an API overlay. When it does, the semantic runtime checks its actual
+binding and authority separately.
 The response and LLM evidence carry `baseline_context` with this boundary.
 A generated answer is never an authoritative conformance verdict.
 
@@ -138,9 +163,9 @@ them. `frame` is the SysML v2 statement that frames a concern:
   definition the concern is typed by, and the card shows it after the name.
 - **frame inherited from viewpoint definition `<name>`** — the `viewpoint
   def` that types the view's viewpoint usage frames the concern
-  (`frame concern incrementConcern : IncrementConcern;`), and the view
-  inherits it. The frames of a definition reached through `:>`
-  specialization come after the nearer definition's frames.
+  (`frame concern incrementConcern : IncrementConcern;`). The view inherits
+  that frame. The frames of a definition reached through `:>` specialization
+  come after the nearer definition's frames.
 
 A concern the view frames itself appears once, as its own frame, even when
 its viewpoint definition frames the same concern. A view whose viewpoint
@@ -150,12 +175,12 @@ adds nothing to it.
 ### Hover tooltips on elements
 
 Rest the pointer on any model label — tree entry or diagram element. A tooltip
-shows the element kind, its documentation, the source file and line, and a
-link that jumps to the declaration in the highlighted source. Hovering a
-compartment row (for example `attributes` or `doc …`) shows the tooltip of the
-element whose compartment it renders: the title of the box that contains the
-row. An element with a short name shows it
-before its name, as in the diagrams: `<REQ-MW-010> reqDeliverReferenceVehicleSpeed`.
+shows the element kind, its documentation, and the source file and line. It also
+includes a link that jumps to the declaration in the highlighted source.
+Hovering a compartment row (for example `attributes` or `doc …`) shows the
+tooltip of the element whose compartment it renders. That element is the title
+of the box that contains the row. An element with a short name shows it before
+its name, as in the diagrams: `<REQ-MW-010> reqDeliverReferenceVehicleSpeed`.
 
 ### Hover tooltips on connections
 
@@ -179,19 +204,20 @@ a line that declares another `androidSDV`. If the qualifier declares no such
 element in its body, the link uses the rules for a name without a qualifier.
 An example is a feature that the qualifier gets from its type. A word in a
 string (`"..."`) is never a link. A declaration in a library package, such as
-the COVESA VSS signals, is a link target only in a file that names the library
-(`import COVESA_VSS::*`) and in the library file itself. These links help you
-navigate. They are not SysML v2 name resolution.
+the COVESA VSS signals, is a link target only in two places. It is a target in
+the library file itself and in a file that names the library
+(`import COVESA_VSS::*`). These links help you navigate. They are not SysML v2
+name resolution.
 
 ### Tree search and filters
 
 The search box filters the model tree live by the **text of each tree
-entry**: the name, and the short name if the element has one (`REQ-MW-010`).
-Type and the tree narrows to matching members, with matches highlighted. The
-filter row beside the search narrows by **kind**
-(part, port, requirement, view, … — only kinds actually used in the model are
-listed), **SAF domain**, and **SAF aspect**. The ✕ button clears search and
-filters.
+entry**. It matches the name, and the short name when the element has one
+(`REQ-MW-010`). Type to narrow the tree to matching members, with matches
+highlighted. The filter row beside the search narrows by **SysML v2 keyword**,
+**SAF domain**, **SAF aspect**, and **viewpoint**. For **SysML v2 keyword**, the
+dropdown lists only keywords actually used in the model (for example `part`,
+`port`, `requirement`, or `view`). The ✕ button clears search and filters.
 
 ### Revision picker (branches and pull requests)
 
@@ -210,9 +236,9 @@ fullscreen.
 
 ### Auto-refresh (server mode)
 
-In server mode, editing a `.sysml` file (or the viewer's own code) and
-refreshing the page shows the change immediately — the server rebuilds when it
-detects newer files.
+In server mode, edit a `.sysml` file (or the viewer's own code) and refresh
+the page to see the change immediately. The server rebuilds automatically when
+it detects newer files.
 
 ### Community chat
 
@@ -225,10 +251,10 @@ The **Ask** button at the bottom-right of every page opens one chat
 window. A switch in its header chooses what answers:
 
 - **Model** — Ask the model, for one **specific model element**.
-  Right-click the element in a diagram, on a page or in the project tree
-  and choose **Ask the model…**; the window switches to Model mode with
+  Right-click the element in a diagram, on a page, or in the project tree
+  and choose **Ask the model…**. The window switches to Model mode with
   that element selected. Answers are generated from the element's
-  declaration, documentation, children and method relations, and name the
+  declaration, documentation, children, and method relations. They name the
   element they were grounded on.
 - **Repository** — DE4SDV Guide, a chat assistant for the
   **repository**: documentation, architecture material, architecture
@@ -238,20 +264,21 @@ window. A switch in its header chooses what answers:
 
 Both are **generated** answer sources, not engineering or model
 authorities. DE4SDV Guide is grounded in the deployed Git checkout and
-never queries the Systems Modeling API; when the repository material does
-not answer a question, it says so instead of guessing. The two modes keep
-separate conversations and never substitute for each other.
+never queries the Systems Modeling API. When the repository material does
+not answer a question, DE4SDV Guide says so instead of guessing. The two modes
+keep separate conversations and never substitute for each other.
 
 The window is minimized by default. "New chat" clears the conversation of
-the current mode; the window, the mode and both conversations stay
-available while you navigate the viewer (stored in your browser only).
+the current mode. The window, the mode, and both conversations stay
+available while you navigate the viewer. This state is stored in your browser
+only.
 
 ## Static vs. server mode
 
-A page served from a static build (including the native Pages mirror) shows a note
-when a revision is listed but not built: "served statically — run
-`python -m tools.sysml_html_viewer.serve …`". Server mode is the only mode
-that builds revisions on demand and watches for model changes. The public
-interactive service is intentionally pinned to one reviewed application
-revision and one validated model revision; it does not expose arbitrary branch
+A page served from a static build (including the native Pages mirror) shows a
+note when a revision is listed but not built. That note reads: "served
+statically — run `python -m tools.sysml_html_viewer.serve …`". Server mode is
+the only mode that builds revisions on demand and watches for model changes. The
+public interactive service is intentionally pinned to one reviewed application
+revision and one validated model revision. It does not expose arbitrary branch
 or pull-request builds.

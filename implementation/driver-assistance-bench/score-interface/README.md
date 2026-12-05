@@ -1,15 +1,17 @@
 # DE4SDV S-CORE interface for VisionPilot
 
-Status: draft, not yet validated. The S-CORE build (`../score-build/`) has compiled and linked this module into
-VisionPilot on the S-CORE host since 2026-11-18, and the candidate has run on the bench with it. In p10-1 try 4 (SID
+Status: draft, not yet validated. Since 2026-11-18, the S-CORE build (`../score-build/`) has compiled and linked this
+module into VisionPilot on the S-CORE host. The candidate has run on the bench with it. In p10-1 try 4 (SID
 20261119T160111Z, 2026-11-19, `eae0a6ef`) it sent 109 driving commands (C4), and its first pass took 1749.2 ms (C6). In
 p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`) and S1 (SID 20261121T014447Z, 2026-11-21, `508649ba`) it
-drove every run. In S1 the warm start of patch 0005 ran in all 16 runs (2 passes, 678.3 to 706.8 ms). Each of the 14
-runs of SC-DRIVING-012 to SC-DRIVING-015 (6 of them judged runs; SC-DRIVING-014 and SC-DRIVING-015 have no judged-run
-term) still drops 23 or 24 camera images in its first 5 s and 0 to 2 isolated images later, up to the run's end (its
-last tick). The steering calibration run drops 34 in its first 5 s and 4 later, up to its end. The stop run drops 24 in
-its first 5 s and then 8 in a row right after the stop instant (sim 2870.36 to 2871.06 s): the interface keeps receiving
-images and drops them, because the candidate that takes them is stopped.
+drove every run. In S1 the warm start of patch 0005 ran in all 16 runs (2 passes, 678.3 to 706.8 ms).
+
+S1 includes 14 runs of SC-DRIVING-012 to SC-DRIVING-015; 6 are judged runs, and SC-DRIVING-014 and SC-DRIVING-015 have
+no judged-run term. Each of those 14 runs still drops 23 or 24 camera images in its first 5 s. Later, up to its last
+tick (run end), each drops 0 to 2 isolated images. The steering calibration run drops 34 in its first 5 s and 4 later,
+up to its end. The stop run drops 24 images in its first 5 s. It then drops 8 in a row right after the stop instant
+(sim 2870.36 to 2871.06 s). After the stop instant, the interface keeps receiving images and drops them because the
+candidate that takes them is stopped.
 
 ## The problem
 
@@ -25,12 +27,12 @@ S-CORE. It ships as a patch series against the pin, so upstream's code is not co
 | `patches/0001-de4sdv-visualization-recorder.diff` | the VIS8 visualization recorder (the probe's patch, sha256 `29a1f5d0…`) with the `sim_time_s` column of `frames.csv` (brief item B3); its upstream hunks are the probe's, unchanged |
 | `patches/0002-de4sdv-score-interface.diff` | the S-CORE interface; it applies on top of 0001 |
 | `patches/0003-de4sdv-headless-display.diff` | `LocalDisplay` closes windows only when it opened one (C-2, below); it applies on top of 0002 |
-| `patches/0005-de4sdv-warm-start.diff` | the warm start (D-S1-1, below): one warm inference on a dummy image before the module starts; it applies on top of 0003, and with the same hunks on top of the candidate's 0004 |
+| `patches/0005-de4sdv-warm-start.diff` | The warm start (D-S1-1, below): one warm inference on a dummy image before the module starts. It applies on top of 0003, and with the same hunks on top of the candidate's 0004. |
 | `patches/SHA256SUMS` | the sha256 of the patches of `patches/` |
 | `module/` | the new files of 0002 and 0005, as they land in `VisionPilot/modules/de4sdv/score_interface/`. A test checks that they equal the patches |
 | `check_patch.sh` | applies the series to a fresh `git clone --shared` at the pin |
 | `candidates/pr427/0004-de4sdv-port-of-upstream-pr427.diff`, `candidates/pr427/SHA256SUMS` | optional: DE4SDV's port of the two fixes of upstream draft PR #427 (the closing-speed sign and `fusion.ad_only_needs_as_track`), the second candidate of decision D4. Its header names the upstream commits and the lines taken at `a38f227c` and at the pin; it applies on top of 0003 |
-| `series.sh` | the series of the candidate `DA_CANDIDATE` (`pin`, the default: 0001-0003 and 0005; `pr427`: 0001-0005), in file-name order: `list`, `extra`, `check`, and `facts <dir>`, the bundle's source difference with a `SHA256SUMS` that lists every diff |
+| `series.sh` | The patch series for `DA_CANDIDATE` (`pin`, the default: 0001-0003 and 0005; `pr427`: 0001-0005), in file-name order. Subcommands: `list`, `extra`, `check`, and `facts <dir>` (the bundle's source difference with a `SHA256SUMS` listing every diff). |
 | `tests/` | unit tests with fakes for mw::com and the CARLA client, and a pytest wrapper |
 
 The module is chosen by `source.mode = score` in `vision_pilot.conf` (or `3`, like upstream's numeric aliases), and
@@ -71,8 +73,8 @@ The new files map to the model's parts as follows:
 ## The visualization's simulation time (brief item B3)
 
 VIS8 stamped each frame of the visualization at its arrival in the loop, because the file interface has no capture
-time. The cut of the bench's recording aligns the visualization with the chase view by the simulation time of the
-world tick (`../recording/compose_side_by_side.py --inset`), so `<video>.frames.csv` needs that time:
+time. The cut of the bench's recording aligns the visualization with the chase view by the world tick's simulation time
+(`../recording/compose_side_by_side.py --inset`). `<video>.frames.csv` therefore needs that time:
 
 - 0001 adds `VisualizationRecorder::set_pass_sim_time(double)`. It holds the time for the next `submit()` only,
   and then clears it. The worker writes it as the last column, `sim_time_s`, with six decimals. The field is empty
@@ -91,21 +93,21 @@ open for the Launch Manager lane.
 The supervision decision of 2026-11-18 has S-CORE Lifecycle's Launch Manager supervise the candidate's process by
 its alive notifications. `CycleSupervision` (in `core.hpp`) does the module's part:
 
-- the loop calls `CycleCompleted()` in each pass with a result (a plan), inside the block of
-  `if (const auto r = pipeline.process(...))`, after the warning hand-off; each call gives one alive notification
-  (`Alive::ReportAlive`). A pass without a result gives none;
-- the first such pass first reports the process running (`score_mw_lifecycle_report_running`). The Launch Manager
-  starts supervising only then, so the network sessions, the first frames and the first inference fall under its
-  ready timeout, not under the alive supervision. Upstream's pipeline gives no result for the first frame
-  (`VisionPilot/modules/models/src/inference.cpp:152-159` at the pin, a two-frame buffer), so the first inference
-  runs in the second pass, before the first call. Why: with the call at the end of every pass that handled a frame,
-  p10-1 run 20261119T134840Z reported running after the 6 ms first pass, and the cold first inference (724 ms on
-  the L4) tripped the supervision;
-- once SIGTERM has arrived, no notification follows;
-- the event log gets `supervision.start` at the first pass with a result, `supervision.stop` with the count at the
-  end, and
-  `supervision.off` with the reason when the process runs unsupervised (no `LCM_ALIVE_INTERFACE_PATH`, that is, the
-  Launch Manager did not start it as a supervised component). The summary holds `alive_reported`.
+- Inside `if (const auto r = pipeline.process(...))`, after the warning hand-off, the loop calls `CycleCompleted()` in
+  each pass with a result (a plan). Each call gives one alive notification (`Alive::ReportAlive`). A pass without a
+  result gives none.
+- The first such pass first reports the process running (`score_mw_lifecycle_report_running`). The Launch Manager
+  starts supervising only then. The network sessions, the first frames, and the first inference therefore fall under its
+  ready timeout, not under alive supervision. Upstream's pipeline gives no result for the first frame
+  (`VisionPilot/modules/models/src/inference.cpp:152-159` at the pin, a two-frame buffer). The first inference therefore
+  runs in the second pass, before the first call. Earlier, calling `CycleCompleted()` after every pass that handled a
+  frame made p10-1 run 20261119T134840Z report running after the 6 ms first pass. The cold first inference (724 ms on
+  the L4) then tripped supervision.
+- Once SIGTERM has arrived, no notification follows.
+- The event log records `supervision.start` at the first pass with a result and `supervision.stop` with the count at the
+  end. When the process runs unsupervised, it logs `supervision.off` with the reason. Unsupervised means
+  `LCM_ALIVE_INTERFACE_PATH` is absent because the Launch Manager did not start it as a supervised component. The
+  summary holds `alive_reported`.
 
 `src/lifecycle_bindings.cpp` is the real client, on `//score/launch_manager:lifecycle_cc` and `:alive_cc` of
 Lifecycle v0.10.0. The supervision values, the run targets and the reaction are in
@@ -119,38 +121,38 @@ patches, 0001, 0002 and 0003, never empty.
 ## A display without a window (patch 0003, C-2)
 
 Upstream's `LocalDisplay` opens its window only when `show_window_` is set
-(`VisionPilot/modules/visualization/src/local_display.cpp:13` at the pin), but calls `cv::destroyAllWindows()` in its
-destructor (`:18`) and in `stop()` (`:106`) without that check. The bundle's OpenCV 4.6.0 has no GUI backend, and
-there `cvDestroyAllWindows` throws (`modules/highgui/src/window.cpp:1258-1262`). The bench stages
-`visualization_on = false`, so every end of the candidate's loop (a SIGTERM from the Launch Manager included) ended in
-an abort (exit 134) before `~ScoreInterface` ran, and the run record lost `supervision.stop` and the module's counters
-(p10-1 run 20261119T134840Z). 0003 guards both calls with `show_window_`; nothing else changes. It is an upstream bug
-candidate; the issue draft is not posted.
+(`VisionPilot/modules/visualization/src/local_display.cpp:13` at the pin). However, it calls `cv::destroyAllWindows()`
+in its destructor (`:18`) and in `stop()` (`:106`) without that check. The bundle's OpenCV 4.6.0 has no GUI backend,
+and there `cvDestroyAllWindows` throws (`modules/highgui/src/window.cpp:1258-1262`). The bench stages
+`visualization_on = false`. Every end of the candidate's loop (including a SIGTERM from the Launch Manager) therefore
+aborted with exit 134 before `~ScoreInterface` ran. As a result, the run record lost `supervision.stop` and the
+module's counters (p10-1 run 20261119T134840Z). 0003 guards both calls with `show_window_`; nothing else changes. It is
+an upstream bug candidate; the issue draft is not posted.
 
 ## The warm start (patch 0005, D-S1-1)
 
 The model judges no run whose window holds a dropped image, and for an every-run criterion the window is the whole
 run. Attempt 3 (SID 20261120T092051Z) dropped 15 and 14 images (`drop.camera_image` in `score_interface.jsonl`), 12
 and 11 of them in the first 1.34 s after the go. The module's attach waits for the world's first tick, the go
-(`src/carla_client.cpp:47-75`; a client sees no actor while the world holds), and in 0002's order the candidate built
-its pipeline (three CUDA sessions, about 0.55 s) only after the attach, then ran its cold first inference (726 and
-742 ms) in the second pass. Images come every 0.1 s from the go, so 5-6 were dropped in each of the two stretches.
+(`src/carla_client.cpp:47-75`; a client sees no actor while the world holds). In 0002's order, the candidate built its
+pipeline (three CUDA sessions, about 0.55 s) only after the attach. It then ran its cold first inference (726 and 742
+ms) in the second pass. Images come every 0.1 s from the go, so 5-6 were dropped in each of the two stretches.
 
-0005 builds the pipeline and runs it on a black image of the networks' size until a pass gives a result (the
-networks ran once), resets it (`InferencePipeline::reset()`: the two-frame buffer, the counters and both fusions), and
-only then starts the module (`WarmStart()` in `module/include/de4sdv/score_interface/warm_start.hpp`). The S-CORE
-branch beside upstream's sources no longer starts the module. So:
+0005 builds the pipeline and runs it on a black image of the networks' size until a pass gives a result (the networks
+ran once). It then resets the pipeline (`InferencePipeline::reset()`: the two-frame buffer, the counters, and both
+fusions). Only then does it start the module (`WarmStart()` in `module/include/de4sdv/score_interface/warm_start.hpp`).
+The S-CORE branch beside upstream's sources no longer starts the module. So:
 
 - the first image of the run still gives no result, and nothing of the dummy image reaches a plan;
 - the candidate reports running at its first pass with a result, as before (C-1), now about 0.1 s after the go;
 - the warm start's passes, result and duration go to the candidate's output (`[DE4SDV] warm start before the
   attach: ...`, the Launch Manager's log).
 
-`tests/warm_start_test.cpp` runs the start and the loop on a virtual clock with a first inference of 724 ms: 0002's
-order drops 11 of 100 images, the warm start none. 0005's lines in `vision_pilot.cpp` all lie under
-`ENABLE_SCORE_INTERFACE`. It applies last in both series: `series.sh list` sorts by file name, so the candidate's
-0004 still applies on 0003 as it was made, and 0005's hunks, which lie before 0004's in `vision_pilot.cpp`, apply on
-either (`check_patch.sh` re-creates 0005's body on top of 0004 except its `index` lines).
+`tests/warm_start_test.cpp` runs the start and the loop on a virtual clock with a 724 ms first inference. In that test,
+0002's order drops 11 of 100 images, while the warm start drops none. 0005's lines in `vision_pilot.cpp` all lie under
+`ENABLE_SCORE_INTERFACE`. It applies last in both series because `series.sh list` sorts by file name. The candidate's
+0004 therefore still applies on 0003 as made. 0005's hunks lie before 0004's in `vision_pilot.cpp`, so they apply on
+either. (`check_patch.sh` re-creates 0005's body on top of 0004 except its `index` lines.)
 
 ## What the local checks do not compile
 

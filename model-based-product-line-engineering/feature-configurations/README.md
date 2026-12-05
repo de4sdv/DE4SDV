@@ -1,11 +1,11 @@
 # Feature Configurations
 
-This directory holds the PLEML feature configurations of the product line,
-the configuration authority since the switch of
-[ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md):
-each is a selection of features that describes one configured family member
-or candidate projection. Each restates a Bill-of-Features (BoF); the
-Bills-of-Features retired at step S7 of ADR 0022, and the evidence records in
+This directory holds the PLEML feature configurations of the product line.
+They are the configuration authority since the switch of
+[ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md).
+Each configuration selects features that describe one configured family member
+or candidate projection. Each restates a Bill-of-Features (BoF). The
+Bills-of-Features retired at step S7 of ADR 0022. The evidence records in
 [`evidence/`](evidence/) now carry the evidence status they declared.
 
 ## Current configurations
@@ -15,8 +15,8 @@ Bills-of-Features retired at step S7 of ADR 0022, and the evidence records in
 | `aebs_autoware_linux_lidar_camera.sysml` | SDV product line | none | Standalone AEBS reference member (ADR 0014), with the HMI display of every member (ADR 0026) |
 | `middleware_autoware_aaos_sdv_reference.sysml` | SDV product line | `evidence/middleware-autoware-aaos-sdv-reference.yaml` (`planned`) | Planned AAOS-integrated middleware reference member (ADR 0014), with the HMI display in its AAOS SDV guest (ADR 0026) |
 | `middleware_autoware_score_reference.sysml` | SDV product line | none | S-CORE-integrated reference member (ADR 0023), MW-CONFIG-002 of INC-MW-011: Linux with S-CORE on the main side, an AAOS SDV guest under KVM, the HMI display |
-| `closed_loop_driving_autoe2e_score_reference.sysml` | SDV product line | none | Closed-loop driving reference configuration of INC-DRIVING-001: AutoE2E on S-CORE on Linux on the main side, the KVM host, with an AAOS SDV guest and the display; cameras only; valid, not admitted |
-| `driver_assistance_visionpilot_score_reference.sysml` | SDV product line | none | Driver-assistance reference configuration of INC-DRIVING-002: VisionPilot on S-CORE on Linux on the main side, the KVM host, with an AAOS SDV guest and the display; one front camera only; valid, not admitted |
+| `closed_loop_driving_autoe2e_score_reference.sysml` | SDV product line | none | Closed-loop driving reference configuration of INC-DRIVING-001. AutoE2E on S-CORE on Linux on the main side, the KVM host, with an AAOS SDV guest and the display. Cameras only; valid, not admitted. |
+| `driver_assistance_visionpilot_score_reference.sysml` | SDV product line | none | Driver-assistance reference configuration of INC-DRIVING-002. VisionPilot on S-CORE on Linux on the main side, the KVM host, with an AAOS SDV guest and the display. One front camera only; valid, not admitted. |
 | `apollo_qnx_qvm.sysml` | SDV product line | none | Example mixed-criticality platform projection |
 | `fixtures/invalid_score_android.sysml` | SDV product line | none (invalid fixture) | Deliberate C001 violation (and C011) |
 | `inc_aebs_009a_jetson.sysml` | Engineering environment | `evidence/inc-aebs-009a-jetson.yaml` (`inspected`) | Exact maintained Jetson target; historical 009A run proved only Jetson 8 GiB identity |
@@ -34,27 +34,28 @@ fixture aside, the three reference members are admitted.
 ## PLEML configurations
 
 Each configuration is a `#featureConfiguration` typed by the feature tree of
-its feature model, in a file of its own with the stem of its retired
-Bill-of-Features in snake case. A selected feature is a `[1]` redefinition, a
-deselected one a `[0]` redefinition, and an unset feature is not selected; the
-value of a group names its chosen member. The configuration owns only
-features: a derived variant, such as the application-middleware adapter, is
-never selected here. Its doc is the description, and it owns its projection
-name, the name of the part definition its product-model projection declares.
+its feature model. Each lives in its own file named after its retired
+Bill-of-Features stem in snake case. A selected feature is a `[1]`
+redefinition, a deselected one is a `[0]` redefinition, and an unset feature
+is not selected. The value of a group names its chosen member. The
+configuration owns only features: a derived variant, such as the
+application-middleware adapter, is never selected here. Its doc is the
+description, and it owns its projection name, the name of the part definition
+its product-model projection declares.
 
 The fixtures under `fixtures/` (the invalid configuration and the parity
-probes) are never configurations of the product line: the authority job
+probes) are never configurations of the product line. The authority job
 validates and serializes them into the receipts, and no production selector
-reads them. The export, the API baseline, the served model and its drift
-gate, the licensed validation, the repository and naming checks and the
-viewer leave them out, and the configurator never projects them.
+reads them. The export, the API baseline, the served model and its drift gate,
+and the licensed validation leave them out. The repository and naming checks
+and the viewer also leave them out, and the configurator never projects them.
 
 ## Fixtures and evidence records
 
 **Parity probes.** `fixtures/parity-probes/` holds the 17 probe
 configurations of step S4. Ten restate probe selections of the retired PLE-S
-record; seven probe the closed world: the four unsupported
-application-middleware pairs, one hand-picked adapter and the two allowed
+record. Seven probe the closed world: the four unsupported
+application-middleware pairs, one hand-picked adapter, and the two allowed
 pairs that no other configuration exercises. The receipts record their
 verdicts, and a test pins them (`tests/test_ple_authority_receipts.py`).
 Until S7 the parity check compared each with the configurator's verdict on
@@ -67,9 +68,9 @@ block of the retired Bills-of-Features (`status`, plus `artifacts` with `id`
 and `path`) and its integrity rules. A CI check
 (`tests/test_configuration_evidence_records.py`) refuses duplicate keys,
 unknown fields and statuses, invalid or duplicate artifact IDs, and unsafe or
-missing artifacts: an artifact must be a direct, Git-tracked regular file
-inside the repository, and symbolic-link paths and repository metadata are
-refused. A configuration without evidence has no record.
+missing artifacts. An artifact must be a direct, Git-tracked regular file
+inside the repository. The check refuses symbolic-link paths and repository
+metadata. A configuration without evidence has no record.
 
 ## Creating a configuration
 

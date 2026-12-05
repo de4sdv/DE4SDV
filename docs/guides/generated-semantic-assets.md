@@ -1,19 +1,21 @@
 # Generate semantic assets with the source change
 
-A model edit is one commit. The projection and profile files that the runtime
-reads are generated from the current sources, so you regenerate them in the
-same commit as the model change. They name no Git commit, so the pull request
-can be squash-merged.
+A model edit is one commit. Generators produce the runtime's projection and profile
+files from the current sources. Regenerate them in the same commit as the model
+change. They name no Git commit, so the pull request can be squash-merged.
 
 ## When you need this
 
 `python scripts/check_repo.py` compares each generated file with a fresh
 regeneration. It fails when a file is missing or stale and names the
-generator to run. Typical triggers are edits to a definition or its `doc`
-text in the method kernel (`textual-notation-of-model/packages/methods/de4sdv/`),
-to the few feature files that witness a projected concept, to an admission
-manifest, or to the Syside version pin in
-`.github/workflows/privileged-syside-validation.yml`.
+generator to run. Typical triggers are edits to:
+
+- a definition or its `doc` text in the method kernel
+  (`textual-notation-of-model/packages/methods/de4sdv/`);
+- the few feature files that witness a projected concept;
+- an admission manifest; or
+- the Syside version pin in
+  `.github/workflows/privileged-syside-validation.yml`.
 
 ## Regenerate, check, commit once
 
@@ -32,10 +34,9 @@ python -m pytest tests -q -p no:cacheprovider
 python tools/run_bench_unit_tests.py
 ```
 
-Run the generators in this order. The trace-vocabulary generator runs
-last: it reads the relation and retirement records of
-`de4sdv_trace_vocabulary.sysml` and checks their endpoint classes against the
-class pins of all the layers before it.
+Run the generators in this order. Run the trace-vocabulary generator last. It
+reads the relation and retirement records of `de4sdv_trace_vocabulary.sysml`.
+It checks their endpoint classes against the class pins of all earlier layers.
 The runtime reads its output, `trace-vocabulary-contract.json`, and never
 parses the model.
 
@@ -60,8 +61,8 @@ python scripts/check_model_projection_coverage.py --write-baseline
 ### The driving case catalogue
 
 `implementation/closed-loop-driving-bench/case-evaluators/driving_case_catalogue.json`
-is generated from the closed-loop driving model: the evidence outcomes and the
-verdict of each, the scenarios, and the verification cases with the
+is generated from the closed-loop driving model. It lists the evidence outcomes
+and each outcome's verdict, the scenarios, and the verification cases with the
 requirement each verifies. The bench's case evaluators read it at import and
 refuse to import when they disagree with it. Never edit it by hand. Regenerate
 it in the same commit as a change of those declarations in
@@ -87,10 +88,11 @@ ontology review record, which name the deleted file as history.
 
 ## Identity and releases
 
-The semantic-authority identity (`sai-…`) digests what the generated files
-mean: definitions and their documentation, groundings, relationship ends,
-strength and support, serializer mappings, refusals, retirements and the
-trace-vocabulary contract. It does not digest Git commits, file bytes, Python code,
+The semantic-authority identity (`sai-…`) digests what the generated files mean.
+It covers definitions and their documentation, groundings, relationship ends,
+strength and support, and serializer mappings. It also covers refusals,
+retirements, and the trace-vocabulary contract. It does not digest Git commits,
+file bytes, Python code,
 review pointers or toolchain receipts. It does label each layer with its
 file path, so moving or renaming a projection, profile or frozen record
 changes the identity. `de4sdv/semantic/model_contract.py` declares which

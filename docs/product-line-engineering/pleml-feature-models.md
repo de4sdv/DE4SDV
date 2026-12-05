@@ -25,10 +25,10 @@ switch, and the Git history keeps the versions that S7 deleted.
 
 Each feature model is a `#featureModel` definition whose feature tree is a
 `#featureTree` definition. Each configuration is a `#featureConfiguration`
-typed by that tree, in its own file with the stem of its retired
-Bill-of-Features in snake case, so the fixture can stay outside the authority
-roots. The parity probes never had a Bill-of-Features (see
-[The parity probes](#the-parity-probes)).
+typed by that tree. It lives in its own file so the fixture can stay outside
+the authority roots. The filename uses the stem of its retired
+Bill-of-Features in snake case. The parity probes never had a
+Bill-of-Features (see [The parity probes](#the-parity-probes)).
 
 How the catalogue was restated:
 
@@ -38,34 +38,35 @@ How the catalogue was restated:
   element: features distinguish member products. Pedestrian and bicycle
   detection therefore sit directly under the capabilities feature.
 - **Structure.** A mandatory grouping node becomes a `[1]` feature that holds
-  its variation points; an alternative group a `[1]` feature whose `[0..1]`
-  choices subset it; the perception sensors a `[1..*]` group; an optional
-  capability a `[0..1]` feature. Every feature keeps the Development binding
-  time; the four capabilities with an unassigned binding time carry
-  `#UnassignedBindingTime`. The HMI display binds during Development, as
-  common content of every member (ADR 0026, decision 4).
+  its variation points. An alternative group becomes a `[1]` feature whose
+  `[0..1]` choices subset it. The perception sensors become a `[1..*]` group,
+  and an optional capability becomes a `[0..1]` feature. Every feature keeps
+  the Development binding time; the four capabilities with an unassigned
+  binding time carry `#UnassignedBindingTime`. The HMI display binds during
+  Development, as common content of every member (ADR 0026, decision 4).
 - **Exclusions.** C001 and C003 (allowed lists) and C004 and C005 become
   exclusions. C002 and C006 never fire in any structurally valid selection,
   so they are dropped as constraints; their rationale stays in the model.
   The execution-environment constraints become requires constraints.
 - **The two sides of one SoC** (INC-MW-011 phase 9, owner decisions of
-  2026-10-21 and 2026-10-22). The platform has a main side, the execution
-  domain that runs the vehicle application (`operatingSystem`), and an
-  optional guest side under the hypervisor: the groups `guestOperatingSystem`
-  {`guestAndroid`, `noGuestOperatingSystem`} and `guestMiddleware`
-  {`guestAndroidSDV`, `noGuestMiddleware`}. In the SDV feature model, each
-  none choice is named `no<Group>` after its group: `noMiddleware`,
-  `noHypervisor`, `noGuestOperatingSystem` and `noGuestMiddleware` (owner
-  decision of 2026-10-25; before it, the guest choice was `noGuestOS`). The
-  vehicle-target feature model names its none choices `noConcrete<Group>`,
-  like its superset variants. With KVM the main side is the KVM host. The
-  `middleware` group is the middleware that the vehicle application
-  integrates with, so its derivation rules stay. The optional
-  capability `hmiDisplay` has no shared asset yet. Four requires constraints
-  relate the sides: C007 `noHypervisor` requires `noGuestOperatingSystem`,
-  C008 `guestAndroidSDV` requires `guestAndroid`, C009 `androidSDV` requires
-  `guestAndroidSDV` and C011 `autoware` requires `linux`. C010, `hmiDisplay`
-  requires `guestAndroidSDV`, went with ADR 0026 (decision 3).
+  2026-10-21 and 2026-10-22). The platform has a main side and an optional
+  guest side under the hypervisor. The main side is the execution domain that
+  runs the vehicle application (`operatingSystem`). The guest side holds the
+  groups `guestOperatingSystem` {`guestAndroid`, `noGuestOperatingSystem`} and
+  `guestMiddleware` {`guestAndroidSDV`, `noGuestMiddleware`}. In the SDV
+  feature model, each none choice is named `no<Group>` after its group:
+  `noMiddleware`, `noHypervisor`, `noGuestOperatingSystem` and
+  `noGuestMiddleware`. That convention comes from the owner decision of
+  2026-10-25; before it, the guest choice was `noGuestOS`. The vehicle-target
+  feature model names its none choices `noConcrete<Group>`, like its superset
+  variants. With KVM the main side is the KVM host. The `middleware` group is
+  the middleware that the vehicle application integrates with, so its
+  derivation rules stay. The optional capability `hmiDisplay` has no shared
+  asset yet. Four requires constraints relate the sides: C007 `noHypervisor`
+  requires `noGuestOperatingSystem`, C008 `guestAndroidSDV` requires
+  `guestAndroid`, C009 `androidSDV` requires `guestAndroidSDV` and C011
+  `autoware` requires `linux`. C010, `hmiDisplay` requires `guestAndroidSDV`,
+  went with ADR 0026 (decision 3).
 - **Bindings.** One feature binding per shared-asset variant, with the variant
   as client. A binding takes the name of its client,
   `<variation><Variant>Binding`. The superset keeps `OS` in its names
@@ -86,9 +87,9 @@ How the catalogue was restated:
   family to the excluded System 2 concern, the vehicle-target family to the
   deferred vehicle runtime variability.
 - **Projection metadata.** Each feature model carries its catalogue's
-  projection block, and each configuration the name of its projection. The
-  metadata sits in the body of the element it annotates, never in an `about`
-  from outside, because the evaluator reads only the metadata an element owns.
+  projection block, and each configuration carries the name of its projection.
+  The metadata sits in the body of the element it annotates, never in an
+  `about` from outside. The evaluator reads only the metadata an element owns.
 - **Descriptions.** The doc of a configuration is its Bill-of-Features'
   description, a `false` selection is a `[0]` redefinition, and an unlisted
   feature is left unset. Every feature owns a doc, its description: one or
@@ -101,35 +102,36 @@ How the catalogue was restated:
 ## The closed world
 
 The ten derivation rules and the exclusions of Openpilot, Apollo, AutoE2E and
-VisionPilot cover all twenty application-middleware pairs, each exactly once: a
-rule for each allowed pair and an exclusion for each unsupported one. Each rule
-has one application and one middleware premise. Until S7 the rule table was
-also compared with the catalogue's row by row. A configuration that matches no
-rule or several is rejected.
+VisionPilot cover all twenty application-middleware pairs, each exactly once.
+Each allowed pair has a derivation rule, and each unsupported pair has an
+exclusion. Each rule has one application and one middleware premise. Until S7
+the rule table was also compared with the catalogue's row by row. A
+configuration that matches no rule or several is rejected.
 
 The allowed lists of C001 and C003 stay the reviewed source in the rationale
-of their exclusions, and C002's list in its rationale comment. The complement
-check proves that each exclusion set equals the complement of its list over
-the current main-side operating-system options, so a new option fails CI
-until the rules are re-assessed. C002's list names every main-side option:
-the AAOS SDV partner runs in the guest (C009). The requires constraints C007
-to C011 state their rules exactly, so they need no allowed list. A later
-guest operating system, for example, falls under C007 with no edit.
+of their exclusions, and C002's list stays in its rationale comment. The
+complement check proves that each exclusion set equals the complement of its
+list over the current main-side operating-system options. A new option
+therefore fails CI until the rules are re-assessed. C002's list names every
+main-side option: the AAOS SDV partner runs in the guest (C009). The requires
+constraints C007 to C011 state their rules exactly, so they need no allowed
+list. A later guest operating system, for example, falls under C007 with no
+edit.
 
-A test also evaluates the closed world: for every structurally valid
-selection of each feature model, it pins the verdicts that the model's
-groups, exclusions, requires constraints and derivation rules give:
-validity, the constraint IDs and the derived adapter. Structurally invalid
-selections are outside the enumeration, because an exclusion presumes the
-exactly-one structure of its group.
+A test also evaluates the closed world for every structurally valid selection
+of each feature model. It pins the verdicts given by the model's groups,
+exclusions, requires constraints, and derivation rules: validity, the
+constraint IDs, and the derived adapter. Structurally invalid selections are
+outside the enumeration, because an exclusion presumes the exactly-one
+structure of its group.
 
 The pinned counts are a reviewed table. Until S7 the test required the
 verdicts to equal the configurator's on the YAML catalogue, selection by
 selection. The two-sided platform of INC-MW-011 phase 9 changed the SDV
 table. Since then, the test computes the table with its lexical model of the
-model text only. On 2026-10-22, in the phase-9 review, a one-off run of the
-DE4SDV evaluator over a hand-built synthetic mirror of the tree (revision
-1fb1250f) agreed with the table selection by selection. That run is not in
+model text only. In the phase-9 review on 2026-10-22, a one-off run of the
+DE4SDV evaluator checked a hand-built synthetic mirror of the tree (revision
+1fb1250f). That run agreed with the table selection by selection. It is not in
 the repository, and CI does not repeat it.
 
 | Feature model | Structurally valid selections | Valid | Verdict classes |
@@ -138,14 +140,18 @@ the repository, and CI does not repeat it.
 | Engineering execution environments | 27 | 3 | 10 |
 | Vehicle-target execution environments | 8 | 2 | 7 |
 
-The 26,976 valid SDV selections are 218 valid platform and display
-selections of Autoware, Openpilot and Apollo, each with the 112 choices of the
-sensors and the four other capabilities, which no constraint names, and 20
-valid platform and display selections each of AutoE2E and VisionPilot (Linux;
-Eclipse S-CORE, the one pair with a rule), each with the four sensor choices
-that keep the camera and the 16 choices of the four other capabilities. Each
-valid selection derives exactly one adapter, and all ten derivation rules stay
-reachable.
+The 26,976 valid SDV selections break down into two groups:
+
+- Autoware, Openpilot, and Apollo have 218 valid platform and display
+  selections in total. Each pairs with the 112 choices of the sensors and the
+  four other capabilities, which no constraint names.
+- AutoE2E and VisionPilot each have 20 valid platform and display selections
+  (Linux; Eclipse S-CORE, the one pair with a rule). Each pairs with the four
+  sensor choices that keep the camera and the 16 choices of the four other
+  capabilities.
+
+Each valid selection derives exactly one adapter, and all ten derivation rules
+stay reachable.
 
 ## Admission
 
@@ -167,34 +173,37 @@ configuration is admitted when all of these hold:
 - The selections realize exactly one admitted alternative and select every
   derived realization of it. A shared realization is read by intersection
   ([ADR 0023](../architecture-decisions/0023-admit-score-integrated-aebs-reference-member.md),
-  decision 4): each selected choice or leaf with an alternative
-  correspondence names a set of alternatives, and so does a family that
-  corresponds to an alternative as a whole. The configuration realizes the
-  one alternative that all these sets share. When there is no such set, or
-  the sets share no alternative or more than one, it is not admitted. A
-  choice or leaf with no alternative correspondence does not narrow the
-  intersection. While every choice corresponds to one alternative, this
-  gives the same verdicts as the union of the alternatives.
+  decision 4). Each selected choice or leaf with an alternative correspondence
+  names a set of alternatives. A family that corresponds to an alternative as a
+  whole also names a set. The configuration realizes the one alternative that
+  all these sets share. When there is no such set, or the sets share no
+  alternative or more than one, it is not admitted. A choice or leaf with no
+  alternative correspondence does not narrow the intersection. While every
+  choice corresponds to one alternative, this gives the same verdicts as the
+  union of the alternatives.
 - Every common asset that features represent is represented by all of them.
   A choice is exempt only where the realized alternative selects another
-  member of its group. Since INC-MW-011 phase 9 no member needs that
-  exemption: all three run Autoware on Linux on the main side, and the guest
-  choices correspond to both integrated alternatives (ADR 0023). Every
-  member selects the HMI display, common content of every member (ADR 0026).
-  Common content without a feature is part of every member.
+  member of its group. Since INC-MW-011 phase 9, no member needs that
+  exemption. All three run Autoware on Linux on the main side, and the guest
+  choices correspond to both integrated alternatives (ADR 0023). Every member
+  selects the HMI display, common content of every member (ADR 0026). Common
+  content without a feature is part of every member.
 
-So the three governed members of ADR 0014 and ADR 0023 are admitted: the
-standalone member (`aebs_autoware_linux_lidar_camera`), the AAOS-integrated
-member (`middleware_autoware_aaos_sdv_reference`) and the S-CORE-integrated
-member (`middleware_autoware_score_reference`). The other SDV configurations
-are not admitted: Apollo on QNX, and the driving configurations of
-INC-DRIVING-001 (`closed_loop_driving_autoe2e_score_reference`) and
-INC-DRIVING-002 (`driver_assistance_visionpilot_score_reference`), whose
-applications correspond to the deferred driving-stack variability. Nor is any
-configuration of the two execution-environment families: the engineering
-family is the excluded System 2 concern, and the vehicle-target family is
-the deferred vehicle runtime variability. A test computes these verdicts from
-the model. The evaluator of step S2 owns the verdict.
+The three governed members of ADR 0014 and ADR 0023 are therefore admitted:
+
+- the standalone member (`aebs_autoware_linux_lidar_camera`);
+- the AAOS-integrated member (`middleware_autoware_aaos_sdv_reference`);
+- the S-CORE-integrated member (`middleware_autoware_score_reference`).
+
+The other SDV configurations are not admitted. They are Apollo on QNX,
+`closed_loop_driving_autoe2e_score_reference` (INC-DRIVING-001), and
+`driver_assistance_visionpilot_score_reference` (INC-DRIVING-002). The two
+driving configurations fail admission because their applications correspond to
+the deferred driving-stack variability. No configuration of either
+execution-environment family is admitted. The engineering family is the
+excluded System 2 concern, and the vehicle-target family is the deferred
+vehicle runtime variability. A test computes these verdicts from the model. The
+evaluator of step S2 owns the verdict.
 
 ## Features that distinguish no member yet
 
@@ -209,73 +218,73 @@ configuration of their family selects, or that every one selects:
 | Vehicle-target execution environments (1) | NXP compute, Zephyr and native Zephyr | the three "no concrete" choices | none |
 
 The HMI display (INC-MW-011 phase 9) left the table with the scope revision
-of ADR 0023 and ADR 0026: it corresponds to common content, and a
-configuration that is not a member can leave it out, as `autoware` and
-`linux`: of the six SDV configurations, five select the HMI display, the
-three members and the AutoE2E and VisionPilot configurations, and the Apollo
-on QNX configuration leaves it out. No shared
-asset implements the display yet, so no feature binding resolves it. Like the
-sensing and the other capability selections, each projection lists it among
-the selections that SysML does not resolve.
+of ADR 0023 and ADR 0026. It corresponds to common content, and a non-member
+configuration can leave it out, as with `autoware` and `linux`. Specifically,
+of the six SDV configurations, five select the HMI display: the three members,
+the AutoE2E configuration, and the VisionPilot configuration. The Apollo on QNX
+configuration leaves it out. No shared asset implements the display yet, so no
+feature binding resolves it. Like the sensing and the other capability
+selections, each projection lists it among the selections that SysML does not
+resolve.
 
 They stay features. The migration restates the full catalogue, reference-only
 options included (owner decision O1 of the plan), and a family with one
 configuration can distinguish nothing. The ontology classification of ADR 0022
 decision 8 keeps R001 on the ontology `Feature`, the kernel
-`ProductLineFeatureCandidate`: a feature of a PLEML feature model is a
-distinct element, a configurable option of the catalogue. The grouping and
-group features are structure, not member distinctions.
+`ProductLineFeatureCandidate`. A feature of a PLEML feature model is a distinct
+element: a configurable option of the catalogue. The grouping and group
+features are structure, not member distinctions.
 
 ## The production surface
 
-Since the switch the feature models and the member configurations are model
-roots: they are reviewed export roots of the API baseline, validation roots,
-viewer roots and roots of the served model's drift gate, and the method check
+Since the switch, the feature models and member configurations are model roots.
+They serve as reviewed export roots of the API baseline, validation roots,
+viewer roots, and roots of the served model's drift gate. Both the method check
 and the licensed validation run on them. The PLEML library is a pinned
-dependency of the API baseline ([provisioning](pleml-provisioning.md)). The
-fixtures under `feature-configurations/fixtures/` (the invalid configuration
-and the parity probes) are read by no production selector: the export, the
-served model and its drift gate, the licensed validation, the repository and
-naming checks and the viewer leave them out, and the authority job validates
-and serializes them. Only the feature models, their configurations, the
-fixture and the parity probes import PLEML.
+dependency of the API baseline ([provisioning](pleml-provisioning.md)).
+
+No production selector reads the fixtures under
+`feature-configurations/fixtures/` (the invalid configuration and the parity
+probes). The export, the served model and its drift gate, the licensed
+validation, the repository and naming checks, and the viewer leave them out.
+The authority job validates and serializes them. Only the feature models, their
+configurations, the fixture, and the parity probes import PLEML.
 
 ## The authority job
 
 [`privileged-ple-authority.yml`](../../.github/workflows/privileged-ple-authority.yml)
-runs on pull requests that touch these models, their runner, their tests,
-the PLEML pin, the committed receipts or the documents the receipts bind
-(same-repository, allowlisted authors), and on maintainer dispatch. On the
-exact head it:
+runs on maintainer dispatch and on same-repository pull requests from
+allowlisted authors. Pull requests trigger it when they touch these models,
+their runner, their tests, the PLEML pin, the committed receipts, or any
+document the receipts bind. On the exact head, the job performs these steps:
 
-1. installs PLEML 1.1.1 with the production Sysand lock
-   ([provisioning](pleml-provisioning.md)) and byte-checks it against the
-   committed record of its release tag before any step reads it;
-2. runs the unlicensed model, runner and workflow tests;
-3. validates the model roots, the PLEML files among them, and the fixtures
-   with the licensed `syside check`;
-4. serializes them once with the production export options
-   ([`run_ple_authority.py`](../../scripts/run_ple_authority.py)), validates
-   the governed scope as production does, and builds the authority bundle:
-   the PLEML files, the shared-asset supersets, the governed scope, the
-   derivation kernel and the library;
-5. imports the bundle into an ephemeral SysML v2 API and verifies the
-   full-payload readback (the API round trip);
-6. hands the bundle to the entry point of the evaluator (ADR 0022, step S2),
-   `write_receipts` of `scripts/run_pleml_configuration_evaluation.py`, which
-   writes the compressed elements and one receipt per feature model;
-7. runs both checks of the committed receipts with the evaluator's own
-   functions, and fails when either fails. `compare_with_committed` requires
-   their elements to equal the fresh ones; only the run's provenance, which
-   the receipts record beside the elements, may differ. `replay_committed`
-   re-evaluates them from those elements and requires the evaluation to
-   reproduce byte for byte, which catches an edited verdict over genuine
-   elements. A code-identity difference is recorded as an advisory, not a
-   failure;
-8. runs the receipt test on the exact head. It runs after the runner, never
-   before the serialization: a document change leaves the committed receipts
-   stale until the fresh receipts of a run are committed, so the test must
-   not stop the run that writes them.
+1. Install PLEML 1.1.1 with the production Sysand lock
+   ([provisioning](pleml-provisioning.md)). Byte-check it against the committed
+   record of its release tag before any step reads it.
+2. Run the unlicensed model, runner, and workflow tests.
+3. Validate the model roots (including the PLEML files) and the fixtures with
+   the licensed `syside check`.
+4. Serialize them once with the production export options
+   ([`run_ple_authority.py`](../../scripts/run_ple_authority.py)) and validate
+   the governed scope as production does. Build the authority bundle: the PLEML
+   files, shared-asset supersets, governed scope, derivation kernel, and
+   library.
+5. Import the bundle into an ephemeral SysML v2 API and verify the full-payload
+   readback (the API round trip).
+6. Hand the bundle to the evaluator entry point, `write_receipts` of
+   `scripts/run_pleml_configuration_evaluation.py` (ADR 0022, step S2). It
+   writes the compressed elements and one receipt per feature model.
+7. Run both committed-receipt checks with the evaluator's own functions, and
+   fail when either fails. `compare_with_committed` requires committed elements
+   to equal the fresh ones. Only the run's provenance, recorded beside the
+   elements, may differ. `replay_committed` re-evaluates them from those
+   elements and requires the evaluation to reproduce byte for byte. This
+   catches an edited verdict over genuine elements. A code-identity difference
+   is recorded as an advisory, not a failure.
+8. Run the receipt test on the exact head after the runner, never before
+   serialization. A document change leaves committed receipts stale until fresh
+   receipts from a run are committed. The test must not stop the run that
+   writes them.
 
 The library document of the bundle is labelled by its repository path,
 `LIBRARY_PATH` of `de4sdv/semantic/pleml_package.py`.
@@ -289,19 +298,19 @@ layout, are committed in
 stem>.receipt.json` per feature model. The owner said yes to committing them
 on 2026-10-19. Unlicensed CI re-runs the evaluator on the committed elements
 and refuses a receipt that is stale by digest or does not reproduce. Each
-receipt binds the documents of the bundle by digest, so a change to a
-feature model, a configuration, a superset, the governed scope, the kernel or
-the library makes it stale:
+receipt binds every bundle document by digest. A change to a feature model,
+configuration, superset, governed scope, kernel, or library therefore makes the
+receipt stale:
 
-- when a document changes, the authority job writes fresh receipts into
-  `authority/receipts/` of its evidence; commit those;
-- when only the evaluator changes what it reports, the replay fails; refresh
+- When a document changes, the authority job writes fresh receipts into
+  `authority/receipts/` of its evidence; commit those.
+- When only the evaluator changes what it reports, the replay fails; refresh
   the receipts offline with
   `python scripts/run_pleml_configuration_evaluation.py refresh <receipt>...`.
-  A refresh that would change a verdict, a derived variant or an admission
-  writes nothing unless `--accept-verdict-changes` says so: such a change is
-  a rollback trigger and needs a reviewed decision, never a silent rewrite.
-  A code change that still reproduces every receipt only adds an advisory.
+  If a refresh would change a verdict, derived variant, or admission, it writes
+  nothing unless `--accept-verdict-changes` is passed. Such a change is a
+  rollback trigger and needs a reviewed decision, never a silent rewrite. A
+  code change that still reproduces every receipt only adds an advisory.
 
 Both the job and the public CI sync and byte-check the pinned PLEML package
 before the replay, which reads the installed library.
@@ -319,55 +328,59 @@ merge may leave the commit unreachable. Authenticity does not rest on it:
 every licensed run at a later head serializes afresh and requires the
 committed elements to equal its own (`compare_with_committed`).
 
-The unlicensed checks are
-[`test_ple_authority_model.py`](../../tests/test_ple_authority_model.py)
-(the production surface, the shape of the feature models, the agreement and
-complement checks, the closed world, admission, the bindings, correspondences
-and configurations),
-[`test_ple_authority_runner.py`](../../tests/test_ple_authority_runner.py),
-[`test_ple_authority_workflow.py`](../../tests/test_ple_authority_workflow.py)
-and [`test_ple_authority_receipts.py`](../../tests/test_ple_authority_receipts.py)
-(the committed receipts: their files, digests, sources and verdicts, and
-their offline replay).
+The unlicensed checks are:
+
+- [`test_ple_authority_model.py`](../../tests/test_ple_authority_model.py): the
+  production surface, feature-model shape, agreement and complement checks,
+  closed world, admission, bindings, correspondences, and configurations.
+- [`test_ple_authority_runner.py`](../../tests/test_ple_authority_runner.py)
+  and
+  [`test_ple_authority_workflow.py`](../../tests/test_ple_authority_workflow.py).
+- [`test_ple_authority_receipts.py`](../../tests/test_ple_authority_receipts.py):
+  the committed receipts, including their files, digests, sources, verdicts,
+  and offline replay.
+
 They read the model text: the closed-world and admission checks evaluate the
 stated semantics on it, and the other checks pin its shape. Licensed
 validation is the validator, and the evaluator owns the semantics.
 
 ## The configurator
 
-The configurator writes the projections from the receipts:
+The configurator writes the projections from the receipts. Running
 `python tools/configure_variant.py --receipt <receipt> --configuration <name>`
-replays the receipt and generates the projection of one valid configuration
-of the served model. It labels each selection outside the projection by its
-PLEML feature path, and the members of a group by their feature names. It
-refuses to project a fixture (exit 2); `--check-only` reports a fixture's
-verdict. Each committed projection regenerates from its receipt byte for
-byte. The public CI replays every committed receipt
-(`python scripts/run_pleml_configuration_evaluation.py replay ...`).
-A projection is a derived product model, and an increment can complete it in a configured product ([product models](../../model-based-product-line-engineering/product-models/README.md#derived-product-models-and-configured-products)).
+replays the receipt and generates the projection for one valid configuration of
+the served model. It labels each selection outside the projection by its PLEML
+feature path, and the members of a group by their feature names. It refuses to
+project a fixture (exit 2); `--check-only` reports a fixture's verdict. Each
+committed projection regenerates from its receipt byte for byte. The public
+CI replays every committed receipt
+(`python scripts/run_pleml_configuration_evaluation.py replay ...`). A
+projection is a derived product model, and an increment can complete it in a
+configured product ([product models](../../model-based-product-line-engineering/product-models/README.md#derived-product-models-and-configured-products)).
 
 ## The parity probes
 
-`fixtures/parity-probes/` holds 17 PLEML configurations, outside the
-authority roots. Ten restate the probe selections of the retired PLE-S
-record, and seven probe the closed world: the four unsupported
+`fixtures/parity-probes/` holds 17 PLEML configurations outside the authority
+roots. Ten restate the probe selections of the retired PLE-S record, and seven
+probe the closed world. Those seven cover the four unsupported
 application-middleware pairs, one hand-picked adapter, and the two allowed
-pairs that no other configuration exercises, Openpilot with Eclipse S-CORE
-and Apollo without middleware. Since INC-MW-011 phase 9 every probe but the
-one with no integration mode selects a guest side: the two AAOS SDV pair
-probes put the partner in a guest under KVM, and the mixed derived-set probe
-mixes no middleware with an AAOS SDV guest. A new configuration needs
-licensed serialization, so the authority job serializes the probes into the
-receipts like the invalid fixture, and
+pairs that no other configuration exercises. Those two allowed pairs are
+Openpilot with Eclipse S-CORE and Apollo without middleware.
+
+Since INC-MW-011 phase 9, every probe except the one with no integration mode
+selects a guest side. The two AAOS SDV pair probes put the partner in a guest
+under KVM. The mixed derived-set probe mixes no middleware with an AAOS SDV
+guest. Because a new configuration needs licensed serialization, the authority
+job serializes the probes into the receipts like the invalid fixture.
 [`test_ple_authority_receipts.py`](../../tests/test_ple_authority_receipts.py)
 pins the verdict of each.
 
-From step S4 to step S7 the parity check (`scripts/check_pleml_parity.py`)
-compared the receipts with the YAML path on 25 rows: the 8 files of
-`feature-configurations/` and the 17 probes. Each row compared the validity,
-the reasons, the derived variants and the normalised projection body, and
-every run required the histogram of the plan: 16 `equal`, 8 `both-reject`,
-1 `not-expressible` and 0 `defect`. The check, the YAML path it ran and the
+From step S4 to step S7, the parity check (`scripts/check_pleml_parity.py`)
+compared the receipts with the YAML path on 25 rows. Those rows covered the 8
+files of `feature-configurations/` and the 17 probes. Each row compared
+validity, reasons, derived variants, and the normalised projection body. Every
+run required the plan's histogram: 16 `equal`, 8 `both-reject`, 1
+`not-expressible`, and 0 `defect`. The check, the YAML path it ran and the
 retained PLE-S record whose probe selections it froze retired at S7. The
 rollback tag `pleml-yaml-authority-final` keeps them as they were before the
 switch, and the Git history keeps the versions that S7 deleted.

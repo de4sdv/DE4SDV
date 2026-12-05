@@ -1,12 +1,12 @@
 # Option A, kept as the first fallback (rejected as the design)
 
-This directory is the **previous revision** of the observation path, unchanged. It
-was designed first, recommended, and rejected in the S1–S5 review: the
-recommendation rested on a false premise
-(the S-CORE publisher was described as a foreign slice that already runs, when it is
-this slice's own uncompiled code), and MAP-DRIVING-OPERATIONAL-STATE states that the
-interop maps the three events onto **one typed VSIDL message**
-`DrivingOperationalState`. Option B — the current design — is that.
+This directory holds the **previous revision** of the observation path,
+unchanged. It was designed first, recommended, and rejected in the S1–S5
+review. The recommendation rested on a false premise that the S-CORE publisher
+was a foreign slice already running, when it is this slice's uncompiled code.
+Furthermore, MAP-DRIVING-OPERATIONAL-STATE maps the three events onto **one
+typed VSIDL message**, `DrivingOperationalState`. Option B — the current
+design — is that.
 
 ## What it is
 
@@ -20,8 +20,8 @@ S-CORE publisher: protobuf wire format of de4sdv.driving.v1.DrivingOperationalSt
              parser decodes it, the record is built from the parsed message
 ```
 
-The broker fact behind it is true and still stands: a protobuf payload can cross the
-broker only as bytes, because REFLECTION translates a SOME/IP *struct*, and no
+The broker fact behind it still stands: a protobuf payload can cross the broker
+only as bytes. REFLECTION translates a SOME/IP *struct*, and no
 `type_definition` turns protobuf tags into fields.
 
 ## Why it is not the design
@@ -33,18 +33,17 @@ implementer may do because the code was easier.
 
 ## What would have to change to take it
 
-1. **Model amendment** to MAP-DRIVING-OPERATIONAL-STATE (and the ICD's §3 sentence):
-   the topic type is a bytes carrier; the typed message is decoded at the observer.
+1. **Model amendment** to MAP-DRIVING-OPERATIONAL-STATE (and ICD §3): set the
+   topic type to a bytes carrier decoded at the observer.
 2. **Owner decision**, recorded with the reason (a broker limit, or a gate failure
    in option B).
-3. Then: restore the files below into their old places, restore the app's
-   `SlotFramer` + `OperationalDataDecoder` path, and rebuild the core image with the
-   carrier proto and the `INTERPRET_AS_BYTES` mapping. The old
-   `tests/test_contract_and_framing.py` is here too.
+3. Restore the files below and the app's `SlotFramer` + `OperationalDataDecoder`
+   path. Rebuild the core image with the carrier proto and `INTERPRET_AS_BYTES`.
+   The old `tests/test_contract_and_framing.py` is here too.
 
-Cost, from the previous estimate: about 4 h on the VM (the core build is the same
-1.5 h; the app and its slot framing were already written and tested locally), plus
-the paperwork.
+Cost, from the previous estimate: about 4 h on the VM, plus the paperwork. The
+core build takes 1.5 h; the app and slot framing are already written and tested
+locally.
 
 ## What is here
 
@@ -63,8 +62,8 @@ the paperwork.
 | `tests/test_contract_and_framing.py` | the old local contract test (28-field schema, carrier bound, slot layouts) |
 
 **These files are exactly as they were.** Their comments reference the old layout
-(`../observed/`, `app/proto`, `GatewayStateSubscriber.java`, the 28-field table) and
-were not edited, because a fallback is only useful if what it preserves is what was
-reviewed. Read them as a historical record; the `check` steps of the current scripts
-no longer look at this directory, and `stage_ivi_observer.sh check` actively fails if
-a `bytes data` type reappears in `app/`.
+(`../observed/`, `app/proto`, `GatewayStateSubscriber.java`, the 28-field
+table). They stay unedited because a fallback is useful only when it preserves
+what was reviewed. Read them as a historical record; current `check` scripts
+ignore this directory. `stage_ivi_observer.sh check` actively fails if a
+`bytes data` type reappears in `app/`.

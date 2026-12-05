@@ -1,8 +1,8 @@
 # PLEML configuration evaluation
 
 ADR 0022 makes PLEML the configuration-validity authority of the DE4SDV feature
-models and leaves the evaluation to DE4SDV: PLEML defines no derivation, and the
-pinned serializer does not evaluate constraint bodies. This page states what the
+models and leaves the evaluation to DE4SDV. PLEML defines no derivation, and
+the pinned serializer does not evaluate constraint bodies. This page states what the
 evaluator decides, the model shapes it accepts, and how its receipts are kept.
 Nothing here is qualification or compliance evidence, and no PLEML expression is
 ever executed natively.
@@ -78,13 +78,13 @@ binding time and the features-only rule below the root.
 
 A correspondence is a dependency of the tree that carries no binding,
 derivation or configuration role. Its one client is a feature, or the tree
-definition for the whole family, and each supplier is an element the governed
-scope classifies: an admitted alternative of Vehicle Platform Integration
-Mode, common content, or a reference-only, deferred or excluded element. The
-production scope validator reads that classification. A correspondence is
-refused when a grouping feature is its client, or when it names an element the
-scope does not classify or a derived realization, which corresponds to its
-alternative instead.
+definition for the whole family. Each supplier is a governed-scope element: an
+admitted alternative of Vehicle Platform Integration Mode, common content, or a
+reference-only, deferred, or excluded element. The production scope validator
+reads that classification. A correspondence is refused when a grouping feature
+is its client. It is also refused when it names an element outside the scope's
+classification. A derived realization is refused too because it corresponds to
+its alternative instead.
 
 A configuration is admitted when all of these hold:
 
@@ -101,25 +101,27 @@ A configuration is admitted when all of these hold:
   where a member corresponds to that alternative, it selects such a member.
   The alternative is read by intersection
   ([ADR 0023](../architecture-decisions/0023-admit-score-integrated-aebs-reference-member.md),
-  decision 4): each selected choice or leaf with an alternative
-  correspondence, and the family if it corresponds to an alternative,
-  contributes its set of alternatives, and the realized alternative is the
-  one all these sets share. A selection with no set, or whose sets share no
-  alternative or more than one, is not admitted. The reasons keep their
-  texts: "realizes no admitted alternative" when there is no set, and
-  otherwise "realizes more than one admitted alternative: " followed by
-  every alternative that any of them corresponds to. `alternatives_realized`
-  lists the paths per alternative for every alternative correspondence, so
-  it can name an alternative the configuration does not realize; the
-  realized one is `alternative`;
+  decision 4). Each selected choice or leaf with an alternative correspondence
+  contributes its set of alternatives. If the family corresponds to an
+  alternative, it contributes its set too. The realized alternative is the one
+  all these sets share. A selection with no set, or whose sets share no
+  alternative or more than one, is not admitted. The reasons keep their texts:
+  "realizes no admitted alternative" when there is no set. Otherwise the reason
+  is "realizes more than one admitted alternative: " followed by every
+  alternative that any of them corresponds to. `alternatives_realized` lists the
+  paths per alternative for every alternative correspondence, so it can name an
+  alternative the configuration does not realize. The realized one is
+  `alternative`;
 - every choice or leaf that corresponds to a common element is selected. A
   choice is exempt where the alternative's derived realization selects another
   member of its group, because the feature model has one slot there. Common
   content no feature corresponds to is outside the selection surface.
 
-On the feature models this admits the standalone and the AAOS-integrated
-members. It admits neither the reference examples nor the two execution
-environment families.
+On the feature models this admits three member configurations: standalone
+(`aebsAutowareLinuxLidarCamera`), AAOS-integrated
+(`middlewareAutowareAAOSSDVReference`), and S-CORE-integrated
+(`middlewareAutowareSCOREReference`). It admits neither the reference examples
+nor the two execution environment families.
 
 Identity follows ADR 0011:
 
@@ -171,8 +173,8 @@ The evaluator refuses anything outside these shapes:
 - **dependencies.** Every dependency of the model documents is read by exactly
   one feature tree, and none is skipped. A binding, derived variation, rule or
   correspondence with an empty endpoint list is refused. So is one that names
-  no feature of a tree: a premise or source that is no feature, a binding of a
-  derived variant, a correspondence from an element that is no feature. A
+  no feature of a tree. Examples are a premise or source that is no feature, a
+  binding of a derived variant, and a correspondence from a non-feature element. A
   correspondence needs the governed scope among the evaluated elements;
 - **exports.** The production export's options are the accepted ones. Implied
   relationships carry nothing authored, so they are neither refused nor read.
@@ -219,9 +221,9 @@ them. So the same serialization on another commit gives the same elements file.
 against the committed receipts.
 
 A receipt never depends on where it was cut. References are element
-identities: the resource path of a serializer URI depends on the checkout and
-on where the library is provisioned, so the elements file keeps none, and a
-bundle element that carries one is refused. A receipt cut on the licensed
+identities. A serializer URI's resource path depends on the checkout and where
+the library is provisioned, so the elements file keeps none. A bundle element
+carrying one is refused. A receipt cut on the licensed
 runner replays the same in unlicensed CI and locally.
 
 `replay` refuses a receipt in any of these cases:
@@ -243,9 +245,9 @@ receipts. When other code still reproduces
 the receipt, the receipt holds and `replay` reports the difference as an
 advisory. When it does not, `refresh` rewrites the receipt from its intact
 elements and records the new code. It lists every change of a configuration's
-validity, reason classes, derived variants or admission, and writes nothing
-when there is one unless `--accept-verdict-changes` says so: a verdict change
-is a rollback trigger, never a silent rewrite. `pleml_receipts.replay_committed`
+validity, reason classes, derived variants, or admission. When any changes,
+`refresh` writes nothing unless `--accept-verdict-changes` is passed: a verdict
+change is a rollback trigger, never a silent rewrite. `pleml_receipts.replay_committed`
 and `replay_receipts` return the failures as a list, empty when every receipt
 holds, and the `replay` command calls them.
 
@@ -258,17 +260,17 @@ diff.
 the committed receipts' elements.
 
 Until step S7 the receipt format (`de4sdv.pleml-configuration-receipt/v1`)
-also carried a shadow section, computed against the YAML catalogue with the
-configurator's own parser: each feature's catalogue path, the allowed-list
-complement check and the row-by-row comparison with the catalogue's rule
-table. The parity check compared the receipts with the YAML path through
+also carried a shadow section computed against the YAML catalogue with the
+configurator's own parser. It held each feature's catalogue path, the
+allowed-list complement check, and the row-by-row comparison with the
+catalogue's rule table. The parity check compared the receipts with the YAML path through
 primitives of `de4sdv/semantic/pleml_receipts.py`. Both retired with the YAML
 at S7. The receipt format since S7 (`/v2`) has no shadow section. The
 complement check reads the reviewed allowed lists from the rationale in the
-SDV feature model (`tests/test_ple_authority_model.py`), and the writer reads
-its inputs from the evaluated configuration (`writer_inputs`): the projection
-name, the folded description and the explicit optional states.
+SDV feature model (`tests/test_ple_authority_model.py`). The writer reads its
+inputs from the evaluated configuration (`writer_inputs`): the projection name,
+the folded description, and the explicit optional states.
 
-Each reason of an evaluated configuration records where it applies, as data
-beside its prose: `features`, the tree features it names, and for a
-hand-picked derived variant `variations`, the derived variation it chooses.
+Each reason of an evaluated configuration records where it applies as data
+beside its prose. `features` lists the tree features it names. For a
+hand-picked derived variant, `variations` names the derived variation it chooses.

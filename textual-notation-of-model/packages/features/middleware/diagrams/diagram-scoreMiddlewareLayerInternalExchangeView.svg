@@ -14,7 +14,7 @@
   <path d="M 18,52 H 262 V 66 A 6,6 0 0 1 256,72 H 12 V 58 A 6,6 0 0 1 18,52 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 2274,1724 H 2558 V 1762 A 6,6 0 0 1 2552,1768 H 2268 V 1730 A 6,6 0 0 1 2274,1724 Z" fill="#BDDCFF" fill-opacity="1.000" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 18,52 H 2552 A 6,6 0 0 1 2558,58 V 1762 A 6,6 0 0 1 2552,1768 H 18 A 6,6 0 0 1 12,1762 V 58 A 6,6 0 0 1 18,52 Z" fill="none" stroke="#1045A0" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,336 H 1756 A 6,6 0 0 1 1762,342 V 1702 A 6,6 0 0 1 1756,1708 H 34 A 6,6 0 0 1 28,1702 V 342 A 6,6 0 0 1 34,336 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 34,336 H 1446 A 6,6 0 0 1 1452,342 V 1702 A 6,6 0 0 1 1446,1708 H 34 A 6,6 0 0 1 28,1702 V 342 A 6,6 0 0 1 34,336 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1269,212 H 1872 A 6,6 0 0 1 1878,218 V 310 A 6,6 0 0 1 1872,316 H 1269 A 6,6 0 0 1 1263,310 V 218 A 6,6 0 0 1 1269,212 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,212 H 615 A 6,6 0 0 1 621,218 V 310 A 6,6 0 0 1 615,316 H 34 A 6,6 0 0 1 28,310 V 218 A 6,6 0 0 1 34,212 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1904,212 H 2536 A 6,6 0 0 1 2542,218 V 310 A 6,6 0 0 1 2536,316 H 1904 A 6,6 0 0 1 1898,310 V 218 A 6,6 0 0 1 1904,212 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -24,7 +24,7 @@
   <path d="M 915,88 H 1360 A 6,6 0 0 1 1366,94 V 186 A 6,6 0 0 1 1360,192 H 915 A 6,6 0 0 1 909,186 V 94 A 6,6 0 0 1 915,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 34,88 H 422 A 6,6 0 0 1 428,94 V 186 A 6,6 0 0 1 422,192 H 34 A 6,6 0 0 1 28,186 V 94 A 6,6 0 0 1 34,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1392,88 H 1839 A 6,6 0 0 1 1845,94 V 186 A 6,6 0 0 1 1839,192 H 1392 A 6,6 0 0 1 1386,186 V 94 A 6,6 0 0 1 1392,88 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 34,336 H 1756 A 6,6 0 0 1 1762,342 V 372 H 28 V 342 A 6,6 0 0 1 34,336 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 34,336 H 1446 A 6,6 0 0 1 1452,342 V 372 H 28 V 342 A 6,6 0 0 1 34,336 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1269,212 H 1872 A 6,6 0 0 1 1878,218 V 248 H 1263 V 218 A 6,6 0 0 1 1269,212 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,212 H 615 A 6,6 0 0 1 621,218 V 248 H 28 V 218 A 6,6 0 0 1 34,212 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1904,212 H 2536 A 6,6 0 0 1 2542,218 V 248 H 1898 V 218 A 6,6 0 0 1 1904,212 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -34,9 +34,9 @@
   <path d="M 915,88 H 1360 A 6,6 0 0 1 1366,94 V 124 H 909 V 94 A 6,6 0 0 1 915,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 34,88 H 422 A 6,6 0 0 1 428,94 V 124 H 28 V 94 A 6,6 0 0 1 34,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1392,88 H 1839 A 6,6 0 0 1 1845,94 V 124 H 1386 V 94 A 6,6 0 0 1 1392,88 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <polyline points="28,372 1762,372" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="28,406 1762,406" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 34,336 H 1756 A 6,6 0 0 1 1762,342 V 1702 A 6,6 0 0 1 1756,1708 H 34 A 6,6 0 0 1 28,1702 V 342 A 6,6 0 0 1 34,336 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,372 1452,372" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="28,406 1452,406" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 34,336 H 1446 A 6,6 0 0 1 1452,342 V 1702 A 6,6 0 0 1 1446,1708 H 34 A 6,6 0 0 1 28,1702 V 342 A 6,6 0 0 1 34,336 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1263,248 1878,248" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1269,212 H 1872 A 6,6 0 0 1 1878,218 V 310 A 6,6 0 0 1 1872,316 H 1269 A 6,6 0 0 1 1263,310 V 218 A 6,6 0 0 1 1269,212 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="28,248 621,248" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -55,13 +55,13 @@
   <path d="M 34,88 H 422 A 6,6 0 0 1 428,94 V 186 A 6,6 0 0 1 422,192 H 34 A 6,6 0 0 1 28,186 V 94 A 6,6 0 0 1 34,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1386,124 1845,124" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1392,88 H 1839 A 6,6 0 0 1 1845,94 V 186 A 6,6 0 0 1 1839,192 H 1392 A 6,6 0 0 1 1386,186 V 94 A 6,6 0 0 1 1392,88 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 569,561 H 779 A 6,6 0 0 1 785,567 V 769 A 6,6 0 0 1 779,775 H 569 A 6,6 0 0 1 563,769 V 567 A 6,6 0 0 1 569,561 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 622,561 H 707 A 6,6 0 0 1 713,567 V 769 A 6,6 0 0 1 707,775 H 622 A 6,6 0 0 1 616,769 V 567 A 6,6 0 0 1 622,561 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 50,796 H 1019 A 6,6 0 0 1 1025,802 V 1686 A 6,6 0 0 1 1019,1692 H 50 A 6,6 0 0 1 44,1686 V 802 A 6,6 0 0 1 50,796 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 50,422 H 125 A 6,6 0 0 1 131,428 V 534 A 6,6 0 0 1 125,540 H 50 A 6,6 0 0 1 44,534 V 428 A 6,6 0 0 1 50,422 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 50,561 H 272 A 6,6 0 0 1 278,567 V 673 A 6,6 0 0 1 272,679 H 50 A 6,6 0 0 1 44,673 V 567 A 6,6 0 0 1 50,561 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 748,422 H 956 A 6,6 0 0 1 962,428 V 534 A 6,6 0 0 1 956,540 H 748 A 6,6 0 0 1 742,534 V 428 A 6,6 0 0 1 748,422 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 326,421 H 716 A 6,6 0 0 1 722,427 V 519 A 6,6 0 0 1 716,525 H 326 A 6,6 0 0 1 320,519 V 427 A 6,6 0 0 1 326,421 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1199,421 H 1739 A 6,6 0 0 1 1745,427 V 519 A 6,6 0 0 1 1739,525 H 1199 A 6,6 0 0 1 1193,519 V 427 A 6,6 0 0 1 1199,421 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 1071,422 H 1164 A 6,6 0 0 1 1170,428 V 534 A 6,6 0 0 1 1164,540 H 1071 A 6,6 0 0 1 1065,534 V 428 A 6,6 0 0 1 1071,422 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 326,422 H 406 A 6,6 0 0 1 412,428 V 534 A 6,6 0 0 1 406,540 H 326 A 6,6 0 0 1 320,534 V 428 A 6,6 0 0 1 326,422 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 649,421 H 1039 A 6,6 0 0 1 1045,427 V 519 A 6,6 0 0 1 1039,525 H 649 A 6,6 0 0 1 643,519 V 427 A 6,6 0 0 1 649,421 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 50,560 H 590 A 6,6 0 0 1 596,566 V 658 A 6,6 0 0 1 590,664 H 50 A 6,6 0 0 1 44,658 V 566 A 6,6 0 0 1 50,560 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1285,264 H 1573 A 6,6 0 0 1 1579,270 V 294 A 6,6 0 0 1 1573,300 H 1285 A 6,6 0 0 1 1279,294 V 270 A 6,6 0 0 1 1285,264 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1604,264 H 1855 A 6,6 0 0 1 1861,270 V 294 A 6,6 0 0 1 1855,300 H 1604 A 6,6 0 0 1 1598,294 V 270 A 6,6 0 0 1 1604,264 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 50,264 H 349 A 6,6 0 0 1 355,270 V 294 A 6,6 0 0 1 349,300 H 50 A 6,6 0 0 1 44,294 V 270 A 6,6 0 0 1 50,264 Z" fill="#FFFFFF" fill-opacity="1.000"/>
@@ -80,13 +80,13 @@
   <path d="M 255,140 H 406 A 6,6 0 0 1 412,146 V 170 A 6,6 0 0 1 406,176 H 255 A 6,6 0 0 1 249,170 V 146 A 6,6 0 0 1 255,140 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1408,140 H 1611 A 6,6 0 0 1 1617,146 V 170 A 6,6 0 0 1 1611,176 H 1408 A 6,6 0 0 1 1402,170 V 146 A 6,6 0 0 1 1408,140 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 1642,140 H 1822 A 6,6 0 0 1 1828,146 V 170 A 6,6 0 0 1 1822,176 H 1642 A 6,6 0 0 1 1636,170 V 146 A 6,6 0 0 1 1642,140 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 569,561 H 779 A 6,6 0 0 1 785,567 V 597 H 563 V 567 A 6,6 0 0 1 569,561 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 622,561 H 707 A 6,6 0 0 1 713,567 V 597 H 616 V 567 A 6,6 0 0 1 622,561 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 50,796 H 1019 A 6,6 0 0 1 1025,802 V 832 H 44 V 802 A 6,6 0 0 1 50,796 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 50,422 H 125 A 6,6 0 0 1 131,428 V 534 A 6,6 0 0 1 125,540 H 50 A 6,6 0 0 1 44,534 V 428 A 6,6 0 0 1 50,422 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 50,561 H 272 A 6,6 0 0 1 278,567 V 673 A 6,6 0 0 1 272,679 H 50 A 6,6 0 0 1 44,673 V 567 A 6,6 0 0 1 50,561 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 748,422 H 956 A 6,6 0 0 1 962,428 V 534 A 6,6 0 0 1 956,540 H 748 A 6,6 0 0 1 742,534 V 428 A 6,6 0 0 1 748,422 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 326,421 H 716 A 6,6 0 0 1 722,427 V 457 H 320 V 427 A 6,6 0 0 1 326,421 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1199,421 H 1739 A 6,6 0 0 1 1745,427 V 457 H 1193 V 427 A 6,6 0 0 1 1199,421 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 1071,422 H 1164 A 6,6 0 0 1 1170,428 V 534 A 6,6 0 0 1 1164,540 H 1071 A 6,6 0 0 1 1065,534 V 428 A 6,6 0 0 1 1071,422 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 326,422 H 406 A 6,6 0 0 1 412,428 V 534 A 6,6 0 0 1 406,540 H 326 A 6,6 0 0 1 320,534 V 428 A 6,6 0 0 1 326,422 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 649,421 H 1039 A 6,6 0 0 1 1045,427 V 457 H 643 V 427 A 6,6 0 0 1 649,421 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 50,560 H 590 A 6,6 0 0 1 596,566 V 596 H 44 V 566 A 6,6 0 0 1 50,560 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1285,264 H 1573 A 6,6 0 0 1 1579,270 V 294 A 6,6 0 0 1 1573,300 H 1285 A 6,6 0 0 1 1279,294 V 270 A 6,6 0 0 1 1285,264 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1604,264 H 1855 A 6,6 0 0 1 1861,270 V 294 A 6,6 0 0 1 1855,300 H 1604 A 6,6 0 0 1 1598,294 V 270 A 6,6 0 0 1 1604,264 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 50,264 H 349 A 6,6 0 0 1 355,270 V 294 A 6,6 0 0 1 349,300 H 50 A 6,6 0 0 1 44,294 V 270 A 6,6 0 0 1 50,264 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -105,17 +105,17 @@
   <path d="M 255,140 H 406 A 6,6 0 0 1 412,146 V 170 A 6,6 0 0 1 406,176 H 255 A 6,6 0 0 1 249,170 V 146 A 6,6 0 0 1 255,140 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1408,140 H 1611 A 6,6 0 0 1 1617,146 V 170 A 6,6 0 0 1 1611,176 H 1408 A 6,6 0 0 1 1402,170 V 146 A 6,6 0 0 1 1408,140 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 1642,140 H 1822 A 6,6 0 0 1 1828,146 V 170 A 6,6 0 0 1 1822,176 H 1642 A 6,6 0 0 1 1636,170 V 146 A 6,6 0 0 1 1642,140 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <polyline points="563,597 785,597" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 569,561 H 779 A 6,6 0 0 1 785,567 V 769 A 6,6 0 0 1 779,775 H 569 A 6,6 0 0 1 563,769 V 567 A 6,6 0 0 1 569,561 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
+  <polyline points="616,597 713,597" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 622,561 H 707 A 6,6 0 0 1 713,567 V 769 A 6,6 0 0 1 707,775 H 622 A 6,6 0 0 1 616,769 V 567 A 6,6 0 0 1 622,561 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <polyline points="44,832 1025,832" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 50,796 H 1019 A 6,6 0 0 1 1025,802 V 1686 A 6,6 0 0 1 1019,1692 H 50 A 6,6 0 0 1 44,1686 V 802 A 6,6 0 0 1 50,796 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 50,422 H 125 A 6,6 0 0 1 131,428 V 534 A 6,6 0 0 1 125,540 H 50 A 6,6 0 0 1 44,534 V 428 A 6,6 0 0 1 50,422 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
-  <path d="M 50,561 H 272 A 6,6 0 0 1 278,567 V 673 A 6,6 0 0 1 272,679 H 50 A 6,6 0 0 1 44,673 V 567 A 6,6 0 0 1 50,561 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
-  <path d="M 748,422 H 956 A 6,6 0 0 1 962,428 V 534 A 6,6 0 0 1 956,540 H 748 A 6,6 0 0 1 742,534 V 428 A 6,6 0 0 1 748,422 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
-  <polyline points="320,457 722,457" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 326,421 H 716 A 6,6 0 0 1 722,427 V 519 A 6,6 0 0 1 716,525 H 326 A 6,6 0 0 1 320,519 V 427 A 6,6 0 0 1 326,421 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1193,457 1745,457" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1199,421 H 1739 A 6,6 0 0 1 1745,427 V 519 A 6,6 0 0 1 1739,525 H 1199 A 6,6 0 0 1 1193,519 V 427 A 6,6 0 0 1 1199,421 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1071,422 H 1164 A 6,6 0 0 1 1170,428 V 534 A 6,6 0 0 1 1164,540 H 1071 A 6,6 0 0 1 1065,534 V 428 A 6,6 0 0 1 1071,422 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
+  <path d="M 326,422 H 406 A 6,6 0 0 1 412,428 V 534 A 6,6 0 0 1 406,540 H 326 A 6,6 0 0 1 320,534 V 428 A 6,6 0 0 1 326,422 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
+  <polyline points="643,457 1045,457" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 649,421 H 1039 A 6,6 0 0 1 1045,427 V 519 A 6,6 0 0 1 1039,525 H 649 A 6,6 0 0 1 643,519 V 427 A 6,6 0 0 1 649,421 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="44,596 596,596" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 50,560 H 590 A 6,6 0 0 1 596,566 V 658 A 6,6 0 0 1 590,664 H 50 A 6,6 0 0 1 44,658 V 566 A 6,6 0 0 1 50,560 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1285,264 H 1573 A 6,6 0 0 1 1579,270 V 294 A 6,6 0 0 1 1573,300 H 1285 A 6,6 0 0 1 1279,294 V 270 A 6,6 0 0 1 1285,264 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1604,264 H 1855 A 6,6 0 0 1 1861,270 V 294 A 6,6 0 0 1 1855,300 H 1604 A 6,6 0 0 1 1598,294 V 270 A 6,6 0 0 1 1604,264 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 50,264 H 349 A 6,6 0 0 1 355,270 V 294 A 6,6 0 0 1 349,300 H 50 A 6,6 0 0 1 44,294 V 270 A 6,6 0 0 1 50,264 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -150,10 +150,10 @@
   <path d="M 497,848 H 730 A 6,6 0 0 1 736,854 V 878 A 6,6 0 0 1 730,884 H 497 A 6,6 0 0 1 491,878 V 854 A 6,6 0 0 1 497,848 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 66,848 H 226 A 6,6 0 0 1 232,854 V 878 A 6,6 0 0 1 226,884 H 66 A 6,6 0 0 1 60,878 V 854 A 6,6 0 0 1 66,848 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 66,904 H 304 A 6,6 0 0 1 310,910 V 934 A 6,6 0 0 1 304,940 H 66 A 6,6 0 0 1 60,934 V 910 A 6,6 0 0 1 66,904 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 342,473 H 494 A 6,6 0 0 1 500,479 V 503 A 6,6 0 0 1 494,509 H 342 A 6,6 0 0 1 336,503 V 479 A 6,6 0 0 1 342,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 525,473 H 699 A 6,6 0 0 1 705,479 V 503 A 6,6 0 0 1 699,509 H 525 A 6,6 0 0 1 519,503 V 479 A 6,6 0 0 1 525,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1215,473 H 1437 A 6,6 0 0 1 1443,479 V 503 A 6,6 0 0 1 1437,509 H 1215 A 6,6 0 0 1 1209,503 V 479 A 6,6 0 0 1 1215,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
-  <path d="M 1468,473 H 1722 A 6,6 0 0 1 1728,479 V 503 A 6,6 0 0 1 1722,509 H 1468 A 6,6 0 0 1 1462,503 V 479 A 6,6 0 0 1 1468,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 665,473 H 817 A 6,6 0 0 1 823,479 V 503 A 6,6 0 0 1 817,509 H 665 A 6,6 0 0 1 659,503 V 479 A 6,6 0 0 1 665,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 848,473 H 1022 A 6,6 0 0 1 1028,479 V 503 A 6,6 0 0 1 1022,509 H 848 A 6,6 0 0 1 842,503 V 479 A 6,6 0 0 1 848,473 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 66,612 H 288 A 6,6 0 0 1 294,618 V 642 A 6,6 0 0 1 288,648 H 66 A 6,6 0 0 1 60,642 V 618 A 6,6 0 0 1 66,612 Z" fill="#FFFFFF" fill-opacity="1.000"/>
+  <path d="M 319,612 H 573 A 6,6 0 0 1 579,618 V 642 A 6,6 0 0 1 573,648 H 319 A 6,6 0 0 1 313,642 V 618 A 6,6 0 0 1 319,612 Z" fill="#FFFFFF" fill-opacity="1.000"/>
   <path d="M 66,1012 H 245 A 6,6 0 0 1 251,1018 V 1094 A 6,6 0 0 1 245,1100 H 66 A 6,6 0 0 1 60,1094 V 1018 A 6,6 0 0 1 66,1012 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 66,1121 H 324 A 6,6 0 0 1 330,1127 V 1203 A 6,6 0 0 1 324,1209 H 66 A 6,6 0 0 1 60,1203 V 1127 A 6,6 0 0 1 66,1121 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 602,904 H 797 A 6,6 0 0 1 803,910 V 962 A 6,6 0 0 1 797,968 H 602 A 6,6 0 0 1 596,962 V 910 A 6,6 0 0 1 602,904 Z" fill="#C8DCE6" fill-opacity="1.000"/>
@@ -170,10 +170,10 @@
   <path d="M 497,848 H 730 A 6,6 0 0 1 736,854 V 878 A 6,6 0 0 1 730,884 H 497 A 6,6 0 0 1 491,878 V 854 A 6,6 0 0 1 497,848 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 66,848 H 226 A 6,6 0 0 1 232,854 V 878 A 6,6 0 0 1 226,884 H 66 A 6,6 0 0 1 60,878 V 854 A 6,6 0 0 1 66,848 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 66,904 H 304 A 6,6 0 0 1 310,910 V 934 A 6,6 0 0 1 304,940 H 66 A 6,6 0 0 1 60,934 V 910 A 6,6 0 0 1 66,904 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 342,473 H 494 A 6,6 0 0 1 500,479 V 503 A 6,6 0 0 1 494,509 H 342 A 6,6 0 0 1 336,503 V 479 A 6,6 0 0 1 342,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 525,473 H 699 A 6,6 0 0 1 705,479 V 503 A 6,6 0 0 1 699,509 H 525 A 6,6 0 0 1 519,503 V 479 A 6,6 0 0 1 525,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1215,473 H 1437 A 6,6 0 0 1 1443,479 V 503 A 6,6 0 0 1 1437,509 H 1215 A 6,6 0 0 1 1209,503 V 479 A 6,6 0 0 1 1215,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
-  <path d="M 1468,473 H 1722 A 6,6 0 0 1 1728,479 V 503 A 6,6 0 0 1 1722,509 H 1468 A 6,6 0 0 1 1462,503 V 479 A 6,6 0 0 1 1468,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 665,473 H 817 A 6,6 0 0 1 823,479 V 503 A 6,6 0 0 1 817,509 H 665 A 6,6 0 0 1 659,503 V 479 A 6,6 0 0 1 665,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 848,473 H 1022 A 6,6 0 0 1 1028,479 V 503 A 6,6 0 0 1 1022,509 H 848 A 6,6 0 0 1 842,503 V 479 A 6,6 0 0 1 848,473 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 66,612 H 288 A 6,6 0 0 1 294,618 V 642 A 6,6 0 0 1 288,648 H 66 A 6,6 0 0 1 60,642 V 618 A 6,6 0 0 1 66,612 Z" fill="#C8DCE6" fill-opacity="1.000"/>
+  <path d="M 319,612 H 573 A 6,6 0 0 1 579,618 V 642 A 6,6 0 0 1 573,648 H 319 A 6,6 0 0 1 313,642 V 618 A 6,6 0 0 1 319,612 Z" fill="#C8DCE6" fill-opacity="1.000"/>
   <path d="M 66,1012 H 245 A 6,6 0 0 1 251,1018 V 1094 A 6,6 0 0 1 245,1100 H 66 A 6,6 0 0 1 60,1094 V 1018 A 6,6 0 0 1 66,1012 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 66,1121 H 324 A 6,6 0 0 1 330,1127 V 1203 A 6,6 0 0 1 324,1209 H 66 A 6,6 0 0 1 60,1203 V 1127 A 6,6 0 0 1 66,1121 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 602,904 H 797 A 6,6 0 0 1 803,910 V 962 A 6,6 0 0 1 797,968 H 602 A 6,6 0 0 1 596,962 V 910 A 6,6 0 0 1 602,904 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
@@ -190,18 +190,18 @@
   <path d="M 497,848 H 730 A 6,6 0 0 1 736,854 V 878 A 6,6 0 0 1 730,884 H 497 A 6,6 0 0 1 491,878 V 854 A 6,6 0 0 1 497,848 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 66,848 H 226 A 6,6 0 0 1 232,854 V 878 A 6,6 0 0 1 226,884 H 66 A 6,6 0 0 1 60,878 V 854 A 6,6 0 0 1 66,848 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
   <path d="M 66,904 H 304 A 6,6 0 0 1 310,910 V 934 A 6,6 0 0 1 304,940 H 66 A 6,6 0 0 1 60,934 V 910 A 6,6 0 0 1 66,904 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5" stroke-dasharray="8 4"/>
-  <path d="M 342,473 H 494 A 6,6 0 0 1 500,479 V 503 A 6,6 0 0 1 494,509 H 342 A 6,6 0 0 1 336,503 V 479 A 6,6 0 0 1 342,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 525,473 H 699 A 6,6 0 0 1 705,479 V 503 A 6,6 0 0 1 699,509 H 525 A 6,6 0 0 1 519,503 V 479 A 6,6 0 0 1 525,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1215,473 H 1437 A 6,6 0 0 1 1443,479 V 503 A 6,6 0 0 1 1437,509 H 1215 A 6,6 0 0 1 1209,503 V 479 A 6,6 0 0 1 1215,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 1468,473 H 1722 A 6,6 0 0 1 1728,479 V 503 A 6,6 0 0 1 1722,509 H 1468 A 6,6 0 0 1 1462,503 V 479 A 6,6 0 0 1 1468,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 778,571 H 792 V 639 H 778 V 571 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,591 H 806 V 605 H 792 V 591 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,615 H 806 V 629 H 792 V 615 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 778,649 H 792 V 765 H 778 V 649 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,669 H 806 V 683 H 792 V 669 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,693 H 806 V 707 H 792 V 693 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,717 H 806 V 731 H 792 V 717 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 792,741 H 806 V 755 H 792 V 741 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 665,473 H 817 A 6,6 0 0 1 823,479 V 503 A 6,6 0 0 1 817,509 H 665 A 6,6 0 0 1 659,503 V 479 A 6,6 0 0 1 665,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 848,473 H 1022 A 6,6 0 0 1 1028,479 V 503 A 6,6 0 0 1 1022,509 H 848 A 6,6 0 0 1 842,503 V 479 A 6,6 0 0 1 848,473 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 66,612 H 288 A 6,6 0 0 1 294,618 V 642 A 6,6 0 0 1 288,648 H 66 A 6,6 0 0 1 60,642 V 618 A 6,6 0 0 1 66,612 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 319,612 H 573 A 6,6 0 0 1 579,618 V 642 A 6,6 0 0 1 573,648 H 319 A 6,6 0 0 1 313,642 V 618 A 6,6 0 0 1 319,612 Z" fill="none" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 706,571 H 720 V 639 H 706 V 571 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,591 H 734 V 605 H 720 V 591 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,615 H 734 V 629 H 720 V 615 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 706,649 H 720 V 765 H 706 V 649 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,669 H 734 V 683 H 720 V 669 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,693 H 734 V 707 H 720 V 693 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,717 H 734 V 731 H 720 V 717 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 720,741 H 734 V 755 H 720 V 741 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1018,921 H 1032 V 989 H 1018 V 921 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1032,941 H 1046 V 955 H 1032 V 941 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 1032,965 H 1046 V 979 H 1032 V 965 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -218,14 +218,14 @@
   <path d="M 138,452 H 152 V 466 H 138 V 452 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 124,486 H 138 V 530 H 124 V 486 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 138,506 H 152 V 520 H 138 V 506 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 271,571 H 285 V 615 H 271 V 571 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 285,591 H 299 V 605 H 285 V 591 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 271,625 H 285 V 669 H 271 V 625 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 285,645 H 299 V 659 H 285 V 645 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 955,432 H 969 V 476 H 955 V 432 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 969,452 H 983 V 466 H 969 V 452 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 955,486 H 969 V 530 H 955 V 486 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <path d="M 969,506 H 983 V 520 H 969 V 506 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1163,432 H 1177 V 476 H 1163 V 432 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1177,452 H 1191 V 466 H 1177 V 452 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1163,486 H 1177 V 530 H 1163 V 486 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 1177,506 H 1191 V 520 H 1177 V 506 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 405,432 H 419 V 476 H 405 V 432 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 419,452 H 433 V 466 H 419 V 452 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 405,486 H 419 V 530 H 405 V 486 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
+  <path d="M 419,506 H 433 V 520 H 419 V 506 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 244,1022 H 258 V 1090 H 244 V 1022 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 258,1042 H 272 V 1056 H 258 V 1042 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 258,1066 H 272 V 1080 H 258 V 1066 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -264,8 +264,8 @@
   <path d="M 705,1022 H 719 V 1090 H 705 V 1022 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 719,1042 H 733 V 1056 H 719 V 1042 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
   <path d="M 719,1066 H 733 V 1080 H 719 V 1066 Z" fill="#FFFFFF" fill-opacity="1.000" stroke="#336680" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="500,491 517.688,491" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <polyline points="1443,491 1460.688,491" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="823,491 840.688,491" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
+  <polyline points="294,630 311.688,630" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1579,282 1596.688,282" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="355,282 372.688,282" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="2246,282 2263.688,282" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
@@ -275,10 +275,10 @@
   <polyline points="1114,158 1133,158" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="230,158 249,158" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
   <polyline points="1617,158 1636,158" fill="none" stroke="#1A1A1A" stroke-opacity="1.000" stroke-width="0.5"/>
-  <g transform="translate(519,491) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(842,491) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
-  <g transform="translate(1462,491) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
+  <g transform="translate(313,630) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 13.75,4 L 5.75,0 L 13.75,-4" fill="none" stroke="black" stroke-width="1.5" data-render="stroked"/>
   </g>
   <g transform="translate(1598,282) rotate(-180) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
@@ -297,61 +297,61 @@
   <text x="2276" y="1736" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose scoreTwoDomainPhysicalSystem::integrationLayer</tspan></text>
   <text x="2276" y="1748" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">expose scoreTwoDomainPhysicalSystem::integrationLayer::**</tspan></text>
   <text x="2276" y="1760" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">filter not (@ SysML::AllocationUsage)</tspan></text>
-  <text x="895" y="348" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="895" y="364" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">integrationLayer : SCOREMiddlewareIntegrationLayerRealization</tspan></text>
-  <text x="895" y="382.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
+  <text x="740" y="348" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="740" y="364" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">integrationLayer : SCOREMiddlewareIntegrationLayerRealization</tspan></text>
+  <text x="740" y="382.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
   <text x="36" y="398" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^adapter</tspan></text>
-  <text x="670.5" y="573" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
-  <text x="670.5" y="589" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^scoreServices</tspan></text>
-  <text x="670.5" y="607.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
-  <text x="571" y="623" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^launchManager : PhysicalAllocationElement</tspan></text>
-  <text x="571" y="635" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^gatewayd : PhysicalAllocationElement</tspan></text>
-  <text x="571" y="647" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^someipd : PhysicalAllocationElement</tspan></text>
-  <text x="793" y="577.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : MiddlewareAdapterPort</tspan></text>
-  <text x="808" y="599.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareNativeMessages</tspan></text>
-  <g transform="rotate(180,799,598)">
-  <g transform="translate(792,591) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="661" y="573" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
+  <text x="661" y="589" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^scoreServices</tspan></text>
+  <text x="661" y="607.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
+  <text x="624" y="623" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^launchManager</tspan></text>
+  <text x="624" y="635" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^gatewayd</tspan></text>
+  <text x="624" y="647" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^someipd</tspan></text>
+  <text x="721" y="577.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^applicationPort : MiddlewareAdapterPort</tspan></text>
+  <text x="736" y="599.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareNativeMessages</tspan></text>
+  <g transform="rotate(180,727,598)">
+  <g transform="translate(720,591) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="808" y="623.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareLifecycleEvents</tspan></text>
-  <g transform="rotate(180,799,622)">
-  <g transform="translate(792,615) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="736" y="623.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareLifecycleEvents</tspan></text>
+  <g transform="rotate(180,727,622)">
+  <g transform="translate(720,615) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="793" y="655.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^osPort : MiddlewareOSPort</tspan></text>
-  <text x="808" y="677.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^schedulingRequests</tspan></text>
-  <g transform="rotate(180,799,676)">
-  <g transform="translate(792,669) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="721" y="655.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^osPort : MiddlewareOSPort</tspan></text>
+  <text x="736" y="677.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^schedulingRequests</tspan></text>
+  <g transform="rotate(180,727,676)">
+  <g transform="translate(720,669) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="808" y="701.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^memoryAllocation</tspan></text>
-  <g transform="rotate(180,799,700)">
-  <g transform="translate(792,693) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="736" y="701.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^memoryAllocation</tspan></text>
+  <g transform="rotate(180,727,700)">
+  <g transform="translate(720,693) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="808" y="725.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^powerManagement</tspan></text>
-  <g transform="rotate(180,799,724)">
-  <g transform="translate(792,717) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="736" y="725.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^powerManagement</tspan></text>
+  <g transform="rotate(180,727,724)">
+  <g transform="translate(720,717) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="808" y="749.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^watchdogSignals</tspan></text>
-  <g transform="rotate(180,799,748)">
-  <g transform="translate(792,741) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="736" y="749.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^watchdogSignals</tspan></text>
+  <g transform="rotate(180,727,748)">
+  <g transform="translate(720,741) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
@@ -684,55 +684,55 @@
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="157.5" y="573" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="157.5" y="589" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^healthProxyNode : PhysicalAllocationElement</tspan></text>
-  <text x="286" y="577.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareVelocityStatusIn : VelocityReportSubscription</tspan></text>
-  <text x="301" y="599.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^velocityReport : VelocityReportMessage redefines payload</tspan></text>
-  <g transform="rotate(180,292,598)">
-  <g transform="translate(285,591) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="1114" y="434" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="1114" y="450" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^healthProxyNode</tspan></text>
+  <text x="1178" y="438.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareVelocityStatusIn : VelocityReportSubscription</tspan></text>
+  <text x="1193" y="460.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^velocityReport : VelocityReportMessage redefines payload</tspan></text>
+  <g transform="rotate(180,1184,459)">
+  <g transform="translate(1177,452) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="286" y="631.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareVelocityStatusHealthOut : DiagnosticPublication</tspan></text>
-  <text x="301" y="653.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^diagnostics : DiagnosticArrayMessage redefines payload</tspan></text>
-  <g transform="rotate(180,292,652)">
-  <g transform="translate(285,645) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="1178" y="492.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^middlewareVelocityStatusHealthOut : DiagnosticPublication</tspan></text>
+  <text x="1193" y="514.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^diagnostics : DiagnosticArrayMessage redefines payload</tspan></text>
+  <g transform="rotate(180,1184,513)">
+  <g transform="translate(1177,506) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="848.5" y="434" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="848.5" y="450" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^iviFrameRelay : PhysicalAllocationElement</tspan></text>
-  <text x="970" y="438.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^frameTopicIn : DataTunnelPort</tspan></text>
-  <text x="985" y="460.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^topicData</tspan></text>
-  <g transform="rotate(180,976,459)">
-  <g transform="translate(969,452) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="362.5" y="434" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="362.5" y="450" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^iviFrameRelay</tspan></text>
+  <text x="420" y="438.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^frameTopicIn : DataTunnelPort</tspan></text>
+  <text x="435" y="460.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^topicData</tspan></text>
+  <g transform="rotate(180,426,459)">
+  <g transform="translate(419,452) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 7,3 L 10,6 L 7,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="970" y="492.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^aebsSignalFrameOut : AEBSSignalFrameOut</tspan></text>
-  <text x="985" y="514.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^aebsSignalFrame : AEBSSignalFrame</tspan></text>
-  <g transform="rotate(180,976,513)">
-  <g transform="translate(969,506) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
+  <text x="420" y="492.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^aebsSignalFrameOut : AEBSSignalFrameOut</tspan></text>
+  <text x="435" y="514.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^aebsSignalFrame : AEBSSignalFrame</tspan></text>
+  <g transform="rotate(180,426,513)">
+  <g transform="translate(419,506) scale(1.167)" stroke="#336680" stroke-opacity="1.000">
     <path d="M 2,6 L 10,6" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   <path d="M 5,3 L 2,6 L 5,9" fill="none" stroke="black" stroke-width="1" data-render="stroked"/>
   </g>
   </g>
-  <text x="521" y="433" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«connection»</tspan></text>
-  <text x="521" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">frameTopicThroughSDVGatewayToRelay</tspan></text>
-  <text x="418" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
-  <text x="418" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">source ::&gt; sdvGateway.clientPort</tspan></text>
-  <text x="612" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
-  <text x="612" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">target ::&gt; iviFrameRelay.frameTopicIn</tspan></text>
-  <text x="1469" y="433" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«connection»</tspan></text>
-  <text x="1469" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">speedTopicToHealthProxy</tspan></text>
-  <text x="1326" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
-  <text x="1326" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">source ::&gt; adapter.middlewareVelocityStatusOut</tspan></text>
-  <text x="1595" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
-  <text x="1595" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">target ::&gt; healthProxyNode.middlewareVelocityStatusIn</tspan></text>
+  <text x="844" y="433" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«connection»</tspan></text>
+  <text x="844" y="449" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">frameTopicThroughSDVGatewayToRelay</tspan></text>
+  <text x="741" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
+  <text x="741" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">source ::&gt; sdvGateway.clientPort</tspan></text>
+  <text x="935" y="485" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
+  <text x="935" y="501" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">target ::&gt; iviFrameRelay.frameTopicIn</tspan></text>
+  <text x="320" y="572" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«connection»</tspan></text>
+  <text x="320" y="588" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">speedTopicToHealthProxy</tspan></text>
+  <text x="177" y="624" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
+  <text x="177" y="640" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">source ::&gt; adapter.middlewareVelocityStatusOut</tspan></text>
+  <text x="446" y="624" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>
+  <text x="446" y="640" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">target ::&gt; healthProxyNode.middlewareVelocityStatusIn</tspan></text>
   <text x="1570.5" y="224" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«connection»</tspan></text>
   <text x="1570.5" y="240" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">framesToHMIOverGuestLoopback</tspan></text>
   <text x="1429" y="276" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«end»</tspan></text>

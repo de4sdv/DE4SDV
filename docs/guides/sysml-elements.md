@@ -1,13 +1,13 @@
 # Reading the DE4SDV SysML v2 model
 
 DE4SDV expresses its systems model in SysML v2 textual notation. The model is
-not a diagram collection: the `.sysml` files are the source of truth, and the
+not a diagram collection; the `.sysml` files are the source of truth. The
 diagrams you see in the model viewer are rendered *from* the declared views.
 
 This guide explains, on a high level, the element kinds DE4SDV uses and why
-it uses them. It is organized by what the elements *do* — from framing an
-increment to recording evidence — so you can open any `.sysml` file under
-`textual-notation-of-model/packages/` and read it with context.
+it uses them. It is organized by what the elements *do*, from framing an
+increment to recording evidence. As a result, you can open any `.sysml` file
+under `textual-notation-of-model/packages/` and read it with context.
 
 The examples below use real elements from the AEBS and middleware feature
 packages. Element names follow the same pattern across both pilots.
@@ -24,43 +24,44 @@ Every increment produces one or more **packages** (files) that live under
   uses.
 - `architecture/` — platform-stack and execution-environment definitions
   shared across features.
-- `features/aebs/` and `features/middleware/` — the feature pilots; one
-  file per increment slice (`middleware_requirements.sysml`, `aebs_logical_architecture.sysml`,
-  ...).
+- `features/` — the feature slices (`aebs/`, `driving/`, `ee/`, `hmi/`,
+  `middleware/`, and `odd/`); one file per increment slice
+  (`middleware_requirements.sysml`, `aebs_logical_architecture.sysml`, ...).
 
 Packages import only what they need (`private import`) and define their own
-element names. **Why:** a contributor can review one slice — one engineering
-question — without reading the whole model, and the package boundary keeps
-naming collisions and unintended coupling out.
+element names. **Why:** a contributor can review one slice (one engineering
+question) without reading the whole model. The package boundary keeps naming
+collisions and unintended coupling out.
 
 ## The increment shell (every file starts here)
 
-Every slice begins with a part that names the increment and its scope:
+Every slice begins with an occurrence that names the increment and its scope:
 
 ```sysml
-part incMW007 : FeatureIncrement {
+occurrence incMW007 : EngineeringIncrement {
   doc /* INC-MW-007: middleware integration logical architecture. */
 }
 ```
 
 - `incMW007` is the name of an existing increment usage and stays. A new
-  increment declares its own definition specializing `EngineeringIncrement`
-  and a usage typed by it, with a descriptive lowerCamelCase name and its
-  `INC-…` identity as the declared short name:
-  `part def SensorDiagnosticsIncrement :> EngineeringIncrement;` and
-  `part <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`
-  (see the [naming conventions](../naming/naming-conventions.md), §8, and the
-  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md)).
-- `FeatureIncrement` (defined in `de4sdv_method_context.sysml`) is the
-  bounded work package that the slice serves. Specializations exist for
-  needs/requirements increments and similar.
+  increment declares its own occurrence definition specializing
+  `EngineeringIncrement` and an occurrence usage typed by that definition. Give
+  the usage a descriptive lowerCamelCase name and set its `INC-…` identity as
+  the declared short name. For example, write
+  `occurrence def SensorDiagnosticsIncrement :> EngineeringIncrement;` and
+  `occurrence <'INC-EXAMPLE-001'> sensorDiagnosticsIncrement : SensorDiagnosticsIncrement;`.
+  See the [naming conventions](../naming/naming-conventions.md), §8, and the
+  [increment workflow](../../methodologies/sysmod-sysmlv2/increment-workflow.md).
+- `EngineeringIncrement` (defined in `de4sdv_increment_governance.sysml`) is
+  the bounded work episode that the slice serves. Declare phases in the
+  increment charter (`applicablePhases`), not in increment subtypes.
 - `doc /* ... */` blocks carry the rationale and identifier (INC-…), which
   is how the model keeps traceability to the increment workflow.
-- Framing files additionally use `ProblemStatement`, `IncrementScope`,
-  `IncrementEngineeringQuestion`, and `IncrementLifecycleDecision` parts.
-  Trace obligations are declared with an `IncrementTraceObligations` part
-  (the increment and its applicable phases); the traces themselves are the
-  slice's native relationships. The
+- Framing files additionally use `ProblemStatement` requirements plus
+  `IncrementScope`, `IncrementEngineeringQuestion`, and
+  `IncrementLifecycleDecision` items. Declare trace obligations with an
+  `IncrementTraceObligations` or `IncrementCharter` item (the increment and its
+  applicable phases). Native relationships carry the traces themselves. The
   former `IncrementTraceabilityShell` string shell is retired (see
   [W6 transition record](https://github.com/de4sdv/DE4SDV/blob/release-2026-10-11/docs/method-conformance/o4/w6-transition-record.md)).
 
@@ -120,7 +121,7 @@ requirement reqMonitorMiddlewareHealth : MiddlewareHealthMonitoringRequirement {
 }
 ```
 
-- `requirement def` declares the type; the lowercase `requirement` usage
+- `requirement def` declares the type. The lowercase `requirement` usage
   declares a concrete requirement with an ID (`REQ-MW-…`), a `subject`
   (what it constrains), and a verifiable `require constraint statement`.
 - Candidate kinds distinguish functional, safety-constraint,
@@ -130,10 +131,9 @@ requirement reqMonitorMiddlewareHealth : MiddlewareHealthMonitoringRequirement {
 - Stakeholder **needs** stay in their own slice (`middleware_stakeholder_needs.sysml`,
   `aebs-needs-requirements` docs) — needs are not requirements.
 
-**Why:** separating needs from requirements, and typing the requirement
-kind, is what makes the trace chain reviewable: a safety-constraint
-candidate cannot be mistaken for a functional requirement, and a draft
-candidate is visibly a draft.
+**Why:** separating needs from requirements and typing the requirement kind
+make the trace chain reviewable. A safety-constraint candidate cannot be
+mistaken for a functional requirement. A draft candidate is visibly a draft.
 
 ## Architecture elements: parts, ports, items, connections
 
@@ -155,19 +155,19 @@ port def SignalAccessApplicationPort {
 
 - **`part def` / `part`** — the type/usage split: a definition declares the
   structure once; usages place it in a context.
-- **`port def`** with typed `in`/`out` **`item`** — interfaces are explicit:
-  a port says *which* item flows in and out, and the item type carries the
+- **`port def`** with typed `in`/`out` **`item`** — interfaces are explicit.
+  A port says *which* item flows in and out. The item type carries the
   semantics (`VehicleSignalAccessRequest`, `HealthForwardingStatus`, ...).
 - **`attribute`** — typed properties such as scenario identity or timing.
 - **`enum def`** — closed vocabularies (`MiddlewareScenarioIdentity`,
   `MiddlewareEvidenceOutcome`).
 - **`dependency`** — trace links between elements (see below).
 - Functional slices add `action`/flow definitions and state definitions for
-  behavior; allocation from functions to logical elements is modeled as
-  explicit dependencies/metadata, never as a diagram annotation.
+  behavior. Allocation from functions to logical elements uses explicit
+  dependencies or metadata, never a diagram annotation.
 
-**Why:** type/usage separation and typed ports are what make architecture
-composable across product-line variants: the same `MiddlewareIntegrationVandVBench`
+**Why:** type/usage separation and typed ports make architecture composable
+across product-line variants. The same `MiddlewareIntegrationVandVBench`
 definition is reused by six verification cases with only the `scenario`
 attribute changing. Interfaces are checkable by tools and humans alike.
 
@@ -194,7 +194,7 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
 
 - A configured member specializes its member decision in the governed
   product-line scope (here `AAOSIntegratedAutowareAEBSReferenceMember`, a
-  `ProductLineMemberProduct`) and types its platform stack by the projection
+  `ProductLineMemberProduct`). It types its platform stack by the projection
   generated from its configuration. `variation`/`variant` memberships and
   `:>>` selections express *what varies* — see `de4sdv_product_line.sysml`
   and `model-based-product-line-engineering/`.
@@ -241,52 +241,53 @@ part configuredMember : MiddlewareAutowareAAOSSDVConfiguredMember {
 ## Verification, evidence, and verdicts
 
 The verification/evidence slices (`middleware_verification_evidence.sysml`,
-`aebs_*_verification.sysml`, `aebs_nominal_evidence.sysml`) contain the
+`aebs_*_verification.sysml`, `aebs_evidence.sysml`) contain the
 richest element set. The pattern, in order:
 
 1. **Observation items** — `item def` types that capture what was observed
    (`VehicleSpeedTranslationObservation` with input/expected/observed
    values, `MiddlewareLifecycleObservation` with transition flags, ...).
 2. **Retained evidence** — `RetainedMiddlewareEvidence` binds raw
-   observations to identities: configuration, execution environment,
-   contract, raw artifact, independent observer, a `disposition`
-   (planned / observed-bounded / partial / blocked / accepted / rejected),
-   and a **claim boundary**.
+   observations to identities and a **claim boundary**. It records
+   configuration, execution environment, contract, raw artifact, independent
+   observer, and a `disposition`
+   (planned / observed-bounded / partial / blocked / accepted / rejected).
 3. **Evaluation** — `ReplayedMiddlewareEvaluation` turns retained
    evidence into a scenario-scoped evaluation with an `outcome`
    (`passBoundedVerification`, `passBoundedValidation`, `failObservedBehavior`,
    `inconclusiveMissingEvidence`, `blockedTargetRuntime`, `errorEvidence`).
-4. **Outcome → verdict** — a `calc def` (`MapEvidenceOutcomeToVerdict`) maps the
-   outcome enum to a `VerdictKind` (`pass` / `fail` / `error` /
-   `inconclusive`) from the SysML v2 standard library. Blocked or missing
-   evidence can never map to `pass`.
+4. **Outcome → verdict** — `MapEvidenceOutcomeToVerdict` (`calc def`) maps
+   the outcome enum to `VerdictKind` (`pass` / `fail` / `error` /
+   `inconclusive`). `VerdictKind` comes from the SysML v2 standard library.
+   Blocked or missing evidence can never map to `pass`.
 5. **The V&V bench** — `MiddlewareIntegrationVandVBench` pairs the
    **System 1 configured member under evaluation** with the **System 2 test
-   environment**, plus the scenario identity. This makes explicit *what is
-   being evaluated* and *in what environment* — the two are never conflated.
-6. **Acceptance criteria** — `requirement` usages (`AC-MW-010-…`) with a
-   `subject bench` and a `require constraint`; they are the verifiable
+   environment**. It also carries the scenario identity. This makes explicit
+   *what is being evaluated* and *in what environment* — the two are never
+   conflated.
+6. **Acceptance criteria** — `requirement` usages (`AC-MW-010-…`) carry a
+   `subject bench` and a `require constraint`. They state the verifiable
    conditions the verification objectives check.
-7. **Verification cases** — `verification def`/`verification` with a
-   `subject` bench, `objective`s that `verify` acceptance criteria, and a
-   three-action pipeline `collectData → processData → evaluateData` with
-   `@VerificationMethod{ kind = (test, inspect, analyze) }` annotations
-   (from the standard library). A `verificationSystem` part `perform`s the
+7. **Verification cases** — `verification def`/`verification` declares a
+   `subject` bench and `objective`s that `verify` acceptance criteria. It runs
+   the three-action pipeline `collectData → processData → evaluateData`.
+   Standard-library `@VerificationMethod{ kind = (test, inspect, analyze) }`
+   annotations mark the actions. A `verificationSystem` part `perform`s the
    cases.
-8. **Evidence artifacts** — parts typed by the execution-environment
-   evidence hierarchy (`ExecutionEnvironmentEvidenceArtifact` →
-   `InspectedExecutionEnvironmentEvidence`, `PlannedExecutionEnvironmentEvidence`)
-   from `packages/architecture/execution_environments.sysml`. A planned
-   artifact is visibly planned, and its doc comment names the evidence path
-   and its limits (`boundedAAOSBootBaseline010`).
+8. **Evidence artifacts** — items typed by `ExecutionEnvironmentEvidenceArtifact`
+   from `packages/architecture/execution_environments.sysml`. Each item carries
+   orthogonal `maturity` (`ExecutionEnvironmentEvidenceMaturity`) and `method`
+   (`ExecutionEnvironmentEvidenceMethod`) attributes. A planned artifact is
+   visibly marked `planned`. Its doc comment names the evidence path and its
+   limits (`boundedAAOSBootBaseline010`).
 9. **Gaps** — `DeferredProductLineScope` parts (`GAP-MW-025..028`) record
    exactly which evidence does not exist yet.
 
 **Why:** the whole chain exists to make one discipline mechanical: **a
-verdict is only as strong as its evidence, and the model says which
+verdict is only as strong as its evidence.** **The model says which
 environment, which contract, and which claim boundary that evidence belongs
-to.** `planned` or `blocked` can never render as a runtime pass, and every
-gap is a named element that stays visible until closed.
+to.** `planned` or `blocked` can never render as a runtime pass, and every gap
+is a named element that stays visible until closed.
 
 ### Claims, arguments, and counter-claims
 
@@ -317,16 +318,16 @@ requirements:
   record the expected result and add no obligation of their own. A
   requirement without success criteria is listed in a recorded gap.
 - Each verification case verifies the requirements whose success criteria
-  it checks, and binds each requirement's subject to the bench part under
+  it checks. It binds each requirement's subject to the bench part under
   test (`verify reqEvidenceCorrelation { subject visualizationTestSystem =
   verifiedBench.system2Instrument; }`).
 - The evidence-integrity rule that bounds every case's verdict is an
   obligation of the shared evidence record (`RetainedVisualizationEvidence`),
   not an attribute of a requirement. This home was chosen during the
   INC-AEBS-010 walk and is open to owner review.
-- Claims, arguments and counter-claims specialize the kernel
-  `AssuranceClaim`, `AssuranceArgument` and `AssuranceCounterClaim`
-  (`DE4SDV_MethodContext`) and stay outside the requirement lineage.
+- Claims, arguments, and counter-claims are items specializing the kernel
+  `AssuranceClaim`, `AssuranceArgument`, and `AssuranceCounterClaim`
+  (`DE4SDV_AssuranceVocabulary`). They stay outside the requirement lineage.
 
 The middleware slice described above is the immutable closure record of
 INC-MW-010 and keeps its original typing.
@@ -354,12 +355,12 @@ dependency startupValidationToDiscoveryRequirement
 ```
 
 Every phase traces to the prior phase's accepted elements (acceptance
-criteria → requirements → needs → context), and verification/evidence traces
+criteria → requirements → needs → context). Verification and evidence trace
 to the configured member, physical boundary, signal mapping, contract, and
 execution environment. Pilot YAML files only *index* these dependency names;
 they never replace them. **Why:** the trace chain lives in the artifact that
-can be validated, queried, and rendered — and a PR can be reviewed for
-"what traces to what" instead of trusting prose claims.
+can be validated, queried, and rendered. Reviewers can check "what traces to
+what" in a PR instead of trusting prose claims.
 
 ## Element kinds at a glance
 
@@ -379,12 +380,15 @@ can be validated, queried, and rendered — and a PR can be reviewed for
 
 ## What comes from the standard library
 
-Some types are not defined in DE4SDV files: `VerdictKind`, `VerificationMethod`
+Some types are not defined in DE4SDV files. `VerdictKind`, `VerificationMethod`
 (annotation kind), `Views`, and `ScalarValues` come from the SysML v2
-standard library shipped with the pinned modeling environment. DE4SDV types
-always specialize DE4SDV-owned seams (`DE4SDV_MethodContext`,
-`DE4SDV_ProductLine`, `packages/architecture/execution_environments.sysml`)
-so upstream libraries stay behind controlled boundaries — see
+standard library in the pinned modeling environment. DE4SDV types always
+specialize DE4SDV-owned seams so upstream libraries stay behind controlled
+boundaries. Those seams are `DE4SDV_RequirementsKernel`,
+`DE4SDV_IncrementGovernance`, `DE4SDV_AssuranceVocabulary`,
+`DE4SDV_ProductLine`, and `packages/architecture/execution_environments.sysml`.
+See
+[`methodologies/sysmod-sysmlv2/de4sdv-tailoring.md`](../../methodologies/sysmod-sysmlv2/de4sdv-tailoring.md).
 [`methodologies/sysmod-sysmlv2/de4sdv-tailoring.md`](../../methodologies/sysmod-sysmlv2/de4sdv-tailoring.md).
 
 ## Where this fits

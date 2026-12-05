@@ -14,8 +14,14 @@ from de4sdv.semantic.kernel_contract import KernelContract
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REFUSALS = {
+    "FeatureIncrement": (
+        "refused: merged into EngineeringIncrement (register disposition MERGE); "
+        "no separate identity is served"),
     "IncrementTraceabilityShell": (
         "refused: merged into RequiredTraceChain (register disposition MERGE); "
+        "no separate identity is served"),
+    "NeedsRequirementsIncrement": (
+        "refused: merged into EngineeringIncrement (register disposition MERGE); "
         "no separate identity is served"),
     "constrainedBy": "retired; use hasRegulatorySource",
     "deployedTo": "retired; use allocatedTo",

@@ -4,7 +4,7 @@ INC-EE-002 phase 6 breaks the timed zonal vehicle network into seven route-indep
 technology-independent functions and allocates eleven of the thirteen phase 5 requirements across
 seventeen allocations:
 
-- seven AllocatableFunction usages inside EETimedVehicleNetworkFunctionalFlow:
+- seven plain SysML v2 action usages inside EETimedVehicleNetworkFunctionalFlow:
   recordTimedNetworkIdentity, synchronizeNodeClocks, takeTimedDrivingCommand,
   carryTimedDrivingCommand, carryCompetingBackgroundTraffic, checkTimedDrivingCommand, and
   applyTimedDrivingCommand;
@@ -823,7 +823,6 @@ GUIDE_PARAGRAPHS = ['Phase 6 breaks the timed zonal vehicle network into seven f
 SKELETON = """/*…*/
 package DE4SDV_EENetworkTimingFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_EENetworkTimingFraming::EETimedVehicleNetworkSystem;
   private import DE4SDV_EENetworkTimingFraming::eeCompetingLoadExchangeConcern;
   private import DE4SDV_EENetworkTimingFraming::eeTimingClockBehaviorConcern;
@@ -870,38 +869,38 @@ package DE4SDV_EENetworkTimingFunctionalArchitecture {
     doc /*…*/
     in backgroundTraffic : CompetingBackgroundTraffic;
   /* Functions */
-  action def EETimedRecordNetworkIdentity :> AllocatableFunction {
+  action def EETimedRecordNetworkIdentity {
     doc /*…*/
     in commandCarrierIdentityReport : EETimedElementIdentityReport;
     in backgroundCarrierIdentityReport : EETimedElementIdentityReport;
     in clockSyncIdentityReport : EETimedElementIdentityReport;
     in checkIdentityReport : EETimedElementIdentityReport;
     out identityRecord : EETimedNetworkIdentityRecord;
-  action def EETimedSynchronizeNodeClocks :> AllocatableFunction {
+  action def EETimedSynchronizeNodeClocks {
     doc /*…*/
     out localClockReading : EETimedLocalClockReading;
     out clockSyncIdentityReport : EETimedElementIdentityReport;
-  action def EETimedTakeDrivingCommand :> AllocatableFunction {
+  action def EETimedTakeDrivingCommand {
     doc /*…*/
     in drivingCommand : DrivingCommand;
     out takenCommand : DrivingCommand;
-  action def EETimedCarryDrivingCommand :> AllocatableFunction {
+  action def EETimedCarryDrivingCommand {
     doc /*…*/
     in takenCommand : DrivingCommand;
     out carriedCommand : DrivingCommand;
     out commandCarrierIdentityReport : EETimedElementIdentityReport;
-  action def EETimedCarryCompetingBackgroundTraffic :> AllocatableFunction {
+  action def EETimedCarryCompetingBackgroundTraffic {
     doc /*…*/
     in competingTraffic : CompetingBackgroundTraffic;
     out carriedBackgroundTraffic : CompetingBackgroundTraffic;
     out backgroundCarrierIdentityReport : EETimedElementIdentityReport;
-  action def EETimedCheckDrivingCommand :> AllocatableFunction {
+  action def EETimedCheckDrivingCommand {
     doc /*…*/
     in carriedCommand : DrivingCommand;
     in localClockReading : EETimedLocalClockReading;
     out validCommand : DrivingCommand;
     out checkIdentityReport : EETimedElementIdentityReport;
-  action def EETimedApplyDrivingCommand :> AllocatableFunction {
+  action def EETimedApplyDrivingCommand {
     doc /*…*/
     in validCommand : DrivingCommand;
     out appliedCommand : DrivingCommand;
@@ -1308,7 +1307,7 @@ def _guide_section(guide: str, heading: str) -> str:
 
 def test_the_charter_includes_the_phase_6_package():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeNetworkTimingCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.findall(r'"(\w+)"', re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S).group(1))
     assert artifacts.index(PACKAGE) == artifacts.index("DE4SDV_EENetworkTimingNeedsRequirements") + 1
     assert artifacts.count(PACKAGE) == 1
@@ -1319,8 +1318,7 @@ def test_the_charter_includes_the_phase_6_package():
 def test_the_package_declares_the_seven_functions_and_internal_items():
     code = _code()
     assert f"package {PACKAGE} {{" in code
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
-    assert not re.search(r"\bdef\s+AllocatableFunction\b", code), "no local homonym of AllocatableFunction"
+    assert "AllocatableFunction" not in code
     items = re.findall(r"(?m)^  item def (\w+)\s*\{", code)
     assert items == list(INTERNAL_ITEMS)
     for item_name, attrs in INTERNAL_ITEMS.items():
@@ -1328,24 +1326,20 @@ def test_the_package_declares_the_seven_functions_and_internal_items():
         assert _attributes(body) == attrs, item_name
         assert _doc(f"item def {item_name}") == INTERNAL_ITEM_DOCS[item_name], item_name
 
-    defs = re.findall(r"(?m)^  action def (\w+)\s*:>\s*AllocatableFunction\s*\{", code)
-    assert defs == list(FUNCTIONS.values())
-    all_specialized = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: base for name, base in all_specialized if base == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()
-    }
-    assert {name: base for name, base in all_specialized if base != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS
-    }
+    plain_defs = re.findall(r"(?m)^  action def (\w+)\s*\{", code)
+    assert [name for name in plain_defs if name in FUNCTIONS.values()] == list(FUNCTIONS.values())
+    assert set(plain_defs) == {CONTEXT_FUNCTION_ROOT, FLOW, PROCESS, *FUNCTIONS.values()}
+    all_specialized = dict(re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code))
+    assert all_specialized == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
     for fn_usage, fn_def in FUNCTIONS.items():
-        raw_body = braced_body(code, f"action def {fn_def} :> AllocatableFunction")
+        raw_body = braced_body(code, f"action def {fn_def}")
         assert "{" not in raw_body, f"{fn_def}: leaf function owns no nested block"
         params = re.findall(r"\b(in|out)\s+(\w+)\s*:\s*(\w+)\s*;", raw_body)
         assert params == FUNCTION_PARAMETERS[fn_def], fn_def
         assert len(re.findall(r"\b(?:in|out|inout)\b", raw_body)) == len(params), (
             f"{fn_def}: every directed feature must be a pinned parameter"
         )
-        doc = _doc(f"action def {fn_def} :> AllocatableFunction")
+        doc = _doc(f"action def {fn_def}")
         assert doc == FUNCTION_DOCS[fn_def], fn_def
         assert "REQ-EE-" not in doc, f"{fn_def}: no inline REQ-EE- citation in function doc"
     assert re.search(rf"\baction\s+{FLOW_USAGE}\s*:\s*{FLOW}\s*;", code)
@@ -1680,7 +1674,6 @@ def test_the_package_imports_one_by_one():
     imports = re.findall(r"(?m)^  private import ([\w:*]+);", _code())
     assert imports == [
         "DE4SDV_Stakeholders::*",
-        "DE4SDV_TraceVocabulary::AllocatableFunction",
         "DE4SDV_EENetworkTimingFraming::EETimedVehicleNetworkSystem",
         "DE4SDV_EENetworkTimingFraming::eeCompetingLoadExchangeConcern",
         "DE4SDV_EENetworkTimingFraming::eeTimingClockBehaviorConcern",

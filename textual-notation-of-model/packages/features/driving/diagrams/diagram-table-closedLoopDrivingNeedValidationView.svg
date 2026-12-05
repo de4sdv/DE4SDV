@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="648" height="1774" viewBox="0 0 648 1774" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="1874" viewBox="0 0 648 1874" role="img" aria-labelledby="title description">
   <title id="title">table-closedLoopDrivingNeedValidationView</title>
   <desc id="description">table-closedLoopDrivingNeedValidationView. Generated from SysIDE grid CSV.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -14,11 +14,11 @@
   <text x="300" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">Review</tspan>
   </text>
-  <rect x="0" y="94" width="288" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="94" width="288" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">checkpointAuthorityValidationPlan</tspan>
   </text>
-  <rect x="288" y="94" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="288" y="94" width="360" height="360" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="300" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-001, a planned</tspan>
     <tspan x="300" dy="20">stakeholder review that verification</tspan>
@@ -26,118 +26,123 @@
     <tspan x="300" dy="20">out for the occupants. While the driving</tspan>
     <tspan x="300" dy="20">system runs the closed-loop scenario (SC-</tspan>
     <tspan x="300" dy="20">DRIVING-001), does the vehicle follow the</tspan>
-    <tspan x="300" dy="20">route the driver chose, with each steering</tspan>
-    <tspan x="300" dy="20">and acceleration command derived from a</tspan>
-    <tspan x="300" dy="20">plan of the pinned checkpoint, the next</tspan>
-    <tspan x="300" dy="20">camera images reflecting the motion those</tspan>
-    <tspan x="300" dy="20">commands caused, and no autopilot, replay</tspan>
-    <tspan x="300" dy="20">or overlay issuing a command? Known limits</tspan>
-    <tspan x="300" dy="20">that bear on the answer: the pinned</tspan>
-    <tspan x="300" dy="20">checkpoint takes no turn from the route</tspan>
-    <tspan x="300" dy="20">(GAP-DRIVING-011) and does not keep the</tspan>
+    <tspan x="300" dy="20">route the driver chose? In that run, is</tspan>
+    <tspan x="300" dy="20">each steering and acceleration command</tspan>
+    <tspan x="300" dy="20">derived from a plan of the pinned</tspan>
+    <tspan x="300" dy="20">checkpoint? Do the next camera images</tspan>
+    <tspan x="300" dy="20">reflect the motion those commands caused,</tspan>
+    <tspan x="300" dy="20">with no autopilot, replay or overlay</tspan>
+    <tspan x="300" dy="20">issuing a command? Two known limits bear</tspan>
+    <tspan x="300" dy="20">on the answer: - the pinned checkpoint</tspan>
+    <tspan x="300" dy="20">takes no turn from the route   (GAP-</tspan>
+    <tspan x="300" dy="20">DRIVING-011); - it does not keep the</tspan>
     <tspan x="300" dy="20">vehicle in its lane (GAP-DRIVING-012).</tspan>
   </text>
-  <rect x="0" y="434" width="288" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="454" width="288" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">scoreCommandPathValidationPlan</tspan>
   </text>
-  <rect x="288" y="434" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="454" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-002, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. While the closed-loop</tspan>
-    <tspan x="300" dy="20">scenario runs (SC-DRIVING-001), can system</tspan>
-    <tspan x="300" dy="20">architects, software developers and</tspan>
-    <tspan x="300" dy="20">maintainers confirm that every plan and</tspan>
-    <tspan x="300" dy="20">command between planning and actuation</tspan>
-    <tspan x="300" dy="20">passed through Eclipse S-CORE</tspan>
-    <tspan x="300" dy="20">communication, and that no other exchange</tspan>
-    <tspan x="300" dy="20">on that path carried them?</tspan>
+    <tspan x="300" dy="20">stakeholder review for system architects,</tspan>
+    <tspan x="300" dy="20">software developers, and maintainers.</tspan>
+    <tspan x="300" dy="20">While the closed-loop scenario runs (SC-</tspan>
+    <tspan x="300" dy="20">DRIVING-001), can they confirm that every</tspan>
+    <tspan x="300" dy="20">plan and command between planning and</tspan>
+    <tspan x="300" dy="20">actuation passed through Eclipse S-CORE</tspan>
+    <tspan x="300" dy="20">communication? In that run, can they also</tspan>
+    <tspan x="300" dy="20">confirm that no other exchange on that</tspan>
+    <tspan x="300" dy="20">path carried them?</tspan>
   </text>
-  <rect x="0" y="634" width="288" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="674" width="288" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">liveStateValidationPlan</tspan>
   </text>
-  <rect x="288" y="634" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="674" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-003, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. While the observation</tspan>
-    <tspan x="300" dy="20">scenario runs (SC-DRIVING-002), can</tspan>
-    <tspan x="300" dy="20">verification engineers and open-source</tspan>
-    <tspan x="300" dy="20">reviewers confirm that each plan, vehicle</tspan>
-    <tspan x="300" dy="20">state and health item that reached AAOS</tspan>
-    <tspan x="300" dy="20">SDV matches what the driving system</tspan>
+    <tspan x="300" dy="20">stakeholder review by verification</tspan>
+    <tspan x="300" dy="20">engineers and open-source reviewers. While</tspan>
+    <tspan x="300" dy="20">the observation scenario runs (SC-</tspan>
+    <tspan x="300" dy="20">DRIVING-002), they inspect each plan,</tspan>
+    <tspan x="300" dy="20">vehicle state, and health item that</tspan>
+    <tspan x="300" dy="20">reached AAOS SDV. Can they confirm each</tspan>
+    <tspan x="300" dy="20">item matches what the driving system</tspan>
     <tspan x="300" dy="20">produced in that run, with its producer</tspan>
-    <tspan x="300" dy="20">and its time, and that a state that</tspan>
-    <tspan x="300" dy="20">stopped arriving was not shown as live?</tspan>
+    <tspan x="300" dy="20">and its time? Can they confirm that a</tspan>
+    <tspan x="300" dy="20">state that stopped arriving was not shown</tspan>
+    <tspan x="300" dy="20">as live?</tspan>
   </text>
-  <rect x="0" y="854" width="288" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="934" width="288" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">aaosIndependenceValidationPlan</tspan>
   </text>
-  <rect x="288" y="854" width="360" height="200" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="934" width="360" height="220" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-004, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. While AAOS SDV, its</tspan>
-    <tspan x="300" dy="20">application or the path to it is down or</tspan>
-    <tspan x="300" dy="20">late (SC-DRIVING-004), can verification</tspan>
-    <tspan x="300" dy="20">engineers and open-source reviewers</tspan>
-    <tspan x="300" dy="20">confirm that planning and commands go on</tspan>
-    <tspan x="300" dy="20">as in a run with AAOS SDV available, and</tspan>
+    <tspan x="300" dy="20">stakeholder review by verification</tspan>
+    <tspan x="300" dy="20">engineers and open-source reviewers. In</tspan>
+    <tspan x="300" dy="20">SC-DRIVING-004, AAOS SDV, its application,</tspan>
+    <tspan x="300" dy="20">or the path to it is down or late. In that</tspan>
+    <tspan x="300" dy="20">run, can they confirm that planning and</tspan>
+    <tspan x="300" dy="20">commands go on as in a run with AAOS SDV</tspan>
+    <tspan x="300" dy="20">available? In that run, can they confirm</tspan>
     <tspan x="300" dy="20">that the degraded-input response did not</tspan>
     <tspan x="300" dy="20">trigger?</tspan>
   </text>
-  <rect x="0" y="1054" width="288" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1154" width="288" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">degradedResponseValidationPlan</tspan>
   </text>
-  <rect x="288" y="1054" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="1154" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="1178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-005, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. In the degraded input</tspan>
-    <tspan x="300" dy="20">or plan scenario (SC-DRIVING-003), can</tspan>
-    <tspan x="300" dy="20">safety experts and system architects</tspan>
-    <tspan x="300" dy="20">confirm for each injected case (invalid,</tspan>
-    <tspan x="300" dy="20">lost or stale camera images, motion or</tspan>
-    <tspan x="300" dy="20">route; an invalid, late, lost or stale</tspan>
-    <tspan x="300" dy="20">plan) that the vehicle received the</tspan>
-    <tspan x="300" dy="20">defined stop or disable response instead</tspan>
-    <tspan x="300" dy="20">of a command from the last plan, and that</tspan>
-    <tspan x="300" dy="20">the driving system published its degraded</tspan>
-    <tspan x="300" dy="20">state?</tspan>
+    <tspan x="300" dy="20">stakeholder review by safety experts and</tspan>
+    <tspan x="300" dy="20">system architects. In the degraded input</tspan>
+    <tspan x="300" dy="20">or plan scenario (SC-DRIVING-003), they</tspan>
+    <tspan x="300" dy="20">check each injected case: - invalid, lost,</tspan>
+    <tspan x="300" dy="20">or stale camera images, motion or route; -</tspan>
+    <tspan x="300" dy="20">an invalid, late, lost, or stale plan. For</tspan>
+    <tspan x="300" dy="20">each case, can they confirm that the</tspan>
+    <tspan x="300" dy="20">vehicle received the defined stop or</tspan>
+    <tspan x="300" dy="20">disable response instead of a command from</tspan>
+    <tspan x="300" dy="20">the last plan? For each case, can they</tspan>
+    <tspan x="300" dy="20">confirm that the driving system published</tspan>
+    <tspan x="300" dy="20">its degraded state?</tspan>
   </text>
-  <rect x="0" y="1314" width="288" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1434" width="288" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">timeDomainValidationPlan</tspan>
   </text>
-  <rect x="288" y="1314" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="1338" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="1434" width="360" height="240" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-006, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. While the closed-loop</tspan>
-    <tspan x="300" dy="20">scenario runs (SC-DRIVING-001), can</tspan>
-    <tspan x="300" dy="20">verification engineers and systems</tspan>
-    <tspan x="300" dy="20">engineers measure the age of the inputs at</tspan>
-    <tspan x="300" dy="20">actuation, the planning cadence and the</tspan>
-    <tspan x="300" dy="20">transport delay from the times the driving</tspan>
-    <tspan x="300" dy="20">system carries, each in its own time</tspan>
-    <tspan x="300" dy="20">domain, and confirm that no measurement</tspan>
-    <tspan x="300" dy="20">mixes simulation time with wall-clock</tspan>
-    <tspan x="300" dy="20">time?</tspan>
+    <tspan x="300" dy="20">stakeholder review by verification</tspan>
+    <tspan x="300" dy="20">engineers and systems engineers. While the</tspan>
+    <tspan x="300" dy="20">closed-loop scenario runs (SC-</tspan>
+    <tspan x="300" dy="20">DRIVING-001), they use the times the</tspan>
+    <tspan x="300" dy="20">driving system carries. From those times,</tspan>
+    <tspan x="300" dy="20">can they measure input age at actuation,</tspan>
+    <tspan x="300" dy="20">planning cadence, and transport delay,</tspan>
+    <tspan x="300" dy="20">each in its own time domain? Can they also</tspan>
+    <tspan x="300" dy="20">confirm that no measurement mixes</tspan>
+    <tspan x="300" dy="20">simulation time with wall-clock time?</tspan>
   </text>
-  <rect x="0" y="1554" width="288" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1674" width="288" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">rerunValidationPlan</tspan>
   </text>
-  <rect x="288" y="1554" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="300" y="1578" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="288" y="1674" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="300" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="300" dy="0">For NEED-DRIVING-007, a planned</tspan>
-    <tspan x="300" dy="20">stakeholder review. After a bounded</tspan>
-    <tspan x="300" dy="20">closed-loop run, can verification</tspan>
-    <tspan x="300" dy="20">engineers, maintainers and open-source</tspan>
-    <tspan x="300" dy="20">reviewers rerun it from the checkpoint and</tspan>
-    <tspan x="300" dy="20">the configuration the run identifies,</tspan>
-    <tspan x="300" dy="20">together with the scenario that System 2</tspan>
-    <tspan x="300" dy="20">pins, and confirm that a run with another</tspan>
-    <tspan x="300" dy="20">checkpoint identifies that other</tspan>
-    <tspan x="300" dy="20">checkpoint?</tspan>
+    <tspan x="300" dy="20">stakeholder review by verification</tspan>
+    <tspan x="300" dy="20">engineers, maintainers, and open-source</tspan>
+    <tspan x="300" dy="20">reviewers. After a bounded closed-loop</tspan>
+    <tspan x="300" dy="20">run, can they rerun it from the checkpoint</tspan>
+    <tspan x="300" dy="20">and configuration the run identifies, with</tspan>
+    <tspan x="300" dy="20">the scenario System 2 pins? Can they also</tspan>
+    <tspan x="300" dy="20">confirm that a run with another checkpoint</tspan>
+    <tspan x="300" dy="20">identifies that other checkpoint?</tspan>
   </text>
 </svg>

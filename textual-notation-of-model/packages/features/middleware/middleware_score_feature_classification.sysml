@@ -45,9 +45,9 @@ package DE4SDV_MiddlewareSCOREFeatureClassification {
   concern scoreTwoDomainClassificationConcern : ProductLineCapabilityClassificationConcern {
     doc /*
      * Product-line engineers, system architects and open-source reviewers need
-     * the new member-distinguishing characteristic identified as a feature
-     * candidate, with the gap and the scope decisions of 2026-09-01 and
-     * 2026-11-13 that admit its counterpart.
+     * the feature candidate, the gap, and the scope decisions of 2026-09-01
+     * and 2026-11-13 that admit its counterpart. That feature candidate
+     * identifies the new member-distinguishing characteristic.
      */
     subject;
     stakeholder productLineEngineer : ProductLineEngineer;

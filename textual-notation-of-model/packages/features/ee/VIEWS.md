@@ -31,7 +31,7 @@ Shows the model elements selected to address the ee architecture boundary concer
 
 ### `eeVehicleNetworkFunctionBreakdownView`
 
-System architects and verification engineers need the functions of the vehicle network and each requirement of phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase 10 verifies each requirement on its functions.
+System architects and verification engineers need the vehicle-network functions and each phase 5 requirement mapped to the functions that carry it.
 
 - **Source:** `ee_architecture_functional_architecture.sysml`
 - **Viewpoint:** `eeFunctionBreakdownViewpoint` (`SystemFunctionalBreakdownStructureViewpoint`)
@@ -46,7 +46,7 @@ System architects and verification engineers need the functions of the vehicle n
 
 ### `eeVehicleNetworkRequirementFunctionMatrixView`
 
-System architects and verification engineers need the functions of the vehicle network and each requirement of phase 5 mapped to the functions that carry it: phase 7 gives the functions to logical elements, and phase 10 verifies each requirement on its functions.
+System architects and verification engineers need the vehicle-network functions and each phase 5 requirement mapped to the functions that carry it.
 
 - **Source:** `ee_architecture_functional_architecture.sysml`
 - **Viewpoint:** `eeRequirementFunctionViewpoint` (`SystemRequirementTraceabilityViewpoint`)
@@ -75,7 +75,7 @@ Shows the model elements selected to address the ee network fault response conce
 
 ### `eeVehicleNetworkStateTableView`
 
-Safety experts and systems engineers need the states of the actuation ECU in a run, by the valid driving commands that reach it, and the function whose behavior differs in each: before the first valid command, while it applies valid commands, and once more than 200 ms of simulation time pass without a valid driving command, until the run ends.
+Safety experts and systems engineers need the states of the actuation ECU in a run, by the valid driving commands that reach it.
 
 - **Source:** `ee_architecture_functional_architecture.sysml`
 - **Viewpoint:** `eeStateTableViewpoint` (`SystemStateViewpoint`)
@@ -89,7 +89,7 @@ Safety experts and systems engineers need the states of the actuation ECU in a r
 
 ### `eeVehicleNetworkFunctionalInterfaceView`
 
-Systems engineers and software developers need the conceptual interfaces of the vehicle network before phase 7 allocates its functions and phase 8 places elements and software on them: the port at its boundary for each item that crosses it, the direction of that item, and the item that the port's item specializes.
+Systems engineers and software developers need the conceptual interfaces of the vehicle network before phase 7 allocates its functions.
 
 - **Source:** `ee_architecture_functional_architecture.sysml`
 - **Viewpoint:** `eeFunctionalInterfaceViewpoint` (`SystemInterfaceDefinitionViewpoint`)
@@ -105,7 +105,7 @@ Systems engineers and software developers need the conceptual interfaces of the 
 
 ### `eeVehicleNetworkLogicalStructureView`
 
-System architects and software developers need the logical elements of the vehicle network, one level inside its functional boundary, each with the responsibility it carries and its ports, before phase 8 allocates each of them to a physical element: which logical elements there are, and why each stands alone.
+System architects and software developers need the logical elements of the vehicle network, one level inside its functional boundary.
 
 - **Source:** `ee_architecture_logical_architecture.sysml`
 - **Viewpoint:** `eeLogicalStructureViewpoint` (`SystemStructureDefinitionViewpoint`)
@@ -119,7 +119,7 @@ System architects and software developers need the logical elements of the vehic
 
 ### `eeVehicleNetworkFunctionMappingView`
 
-System architects and verification engineers need each function of phase 6 allocated to the logical element that carries it, and each logical element carrying a function: phase 8 allocates each logical element to a physical element, and phase 10 verifies the requirements that their functions carry.
+System architects and verification engineers need each function of phase 6 allocated to the logical element that carries it.
 
 - **Source:** `ee_architecture_logical_architecture.sysml`
 - **Viewpoint:** `eeFunctionMappingViewpoint` (`SystemFunctionMappingViewpoint`)
@@ -133,7 +133,7 @@ System architects and verification engineers need each function of phase 6 alloc
 
 ### `eeVehicleNetworkInternalExchangeView`
 
-Systems engineers and software developers need the exchanges of the vehicle network between its logical elements, the item each carries and its direction: the carried driving commands, which REQ-EE-004, REQ-EE-005 and REQ-EE-007 constrain and whose lack of a valid driving command for more than 200 ms of simulation time starts the stop response of REQ-EE-009; the startup identity reports that the command carrier and the actuation end give the identity recorder before the first driving command of each run is taken for REQ-EE-010 (the startup identity readback decision of 2026-11-29); and the boundary items delegated to the logical element that takes or provides them, the driving command by the one input that REQ-EE-002 keeps.
+Systems engineers and software developers need the exchanges of the vehicle network between its logical elements, each carried item, and its direction.
 
 - **Source:** `ee_architecture_logical_architecture.sysml`
 - **Viewpoint:** `eeInternalExchangeViewpoint` (`SystemInternalExchangeViewpoint`)
@@ -150,7 +150,7 @@ Systems engineers and software developers need the exchanges of the vehicle netw
 
 ### `eeArchitectureNeedsView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the vehicle network with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the vehicle network, with their statements, sources and planned stakeholder reviews.
 
 - **Source:** `ee_architecture_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -164,7 +164,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the v
 
 ### `eeArchitectureNeedValidationView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the vehicle network with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the vehicle network, with their statements, sources and planned stakeholder reviews.
 
 - **Source:** `ee_architecture_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedValidationViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -178,7 +178,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the v
 
 ### `eeArchitectureRequirementsView`
 
-Verification engineers and open-source reviewers need each requirement of the vehicle network traced to the need it derives from, with its source, its rationale, its verification method and its success criteria, to judge whether the requirements answer the needs and can be verified.
+Verification engineers and open-source reviewers need each requirement of the vehicle network traced to the need it derives from.
 
 - **Source:** `ee_architecture_needs_requirements.sysml`
 - **Viewpoint:** `selectedRequirementDefinitionViewpoint` (`SystemRequirementDefinitionViewpoint`)
@@ -194,7 +194,7 @@ Verification engineers and open-source reviewers need each requirement of the ve
 
 ### `eeArchitectureOperationalContextView`
 
-System architects, systems engineers and open-source reviewers need to see what is inside the vehicle network and what is around it: the source of the driving command, the Eclipse S-CORE path and the vehicle, and which item crosses the boundary in which direction.
+System architects, systems engineers and open-source reviewers need to see what is inside the vehicle network and what is around it.
 
 - **Source:** `ee_architecture_operational_context.sysml`
 - **Viewpoint:** `eeArchitectureContextViewpoint` (`OperationalContextDefinitionViewpoint`)
@@ -209,7 +209,7 @@ System architects, systems engineers and open-source reviewers need to see what 
 
 ### `eeArchitectureOperationalStoryView`
 
-Systems engineers, verification engineers and open-source reviewers need the vehicle network told in stakeholder language: the driving command on each of its two routes, a command that a fault makes invalid, and a link of the route that goes down.
+Systems engineers, verification engineers and open-source reviewers need the vehicle network told in stakeholder language.
 
 - **Source:** `ee_architecture_operational_context.sysml`
 - **Viewpoint:** `eeArchitectureStoryViewpoint` (`OperationalStoryViewpoint`)
@@ -240,7 +240,7 @@ Shows the model elements selected to address the ee topology structure concern.
 
 ### `eeVehicleNetworkPhysicalLogicalMappingView`
 
-System architects and verification engineers need each logical element of phase 7 allocated to the nodes of the vehicle network that carry it, and each node that carries one: the network side of the central computer, which carries the identity recorder and the command carrier, the zone controller of the actuation ECU's zone, which carries the command carrier, and the actuation ECU, which carries the actuation end.
+System architects and verification engineers need each phase 7 logical element allocated to the vehicle-network nodes that carry it, and each carrying node identified.
 
 - **Source:** `ee_architecture_physical_ee_realization.sysml`
 - **Viewpoint:** `eePhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
@@ -272,7 +272,7 @@ Shows the model elements selected to address the ee command route exchange conce
 
 ### `eeSoftwarePhysicalStructureView`
 
-System architects and software developers need the software elements, execution layers and local node-level HAL boundaries placed on each active vehicle compute node of INC-EE-001 (central computer network side, actuation zone controller and actuation ECU), without redeclaring the compute nodes of the E/E realization.
+System architects and software developers need the software elements, execution layers and local node-level HAL boundaries on each active vehicle compute node of INC-EE-001.
 
 - **Source:** `ee_architecture_physical_software_realization.sysml`
 - **Viewpoint:** `eeSwPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
@@ -287,7 +287,7 @@ System architects and software developers need the software elements, execution 
 
 ### `eeSoftwarePhysicalLogicalMappingView`
 
-System architects and verification engineers need each logical element of phase 7 allocated to the software elements that carry it across the three active compute nodes: EENetworkIdentityRecorderService for eeIdentityRecorder, EENetworkGatewayService and EEZoneGatewayFirmware for eeCommandCarrier, and EEActuationControlFirmware for eeActuationEnd.
+System architects and verification engineers need each logical element of phase 7 allocated to the software elements carrying it across the three active compute nodes.
 
 - **Source:** `ee_architecture_physical_software_realization.sysml`
 - **Viewpoint:** `eeSwPhysicalLogicalMappingViewpoint` (`PhysicalLogicalMappingViewpoint`)
@@ -301,7 +301,7 @@ System architects and verification engineers need each logical element of phase 
 
 ### `eeSoftwareExchangePathView`
 
-Systems engineers and software developers need the software and local HAL exchange paths across the three active compute nodes: driving commands from the Eclipse S-CORE path through EENetworkGatewayService, local network HALs, EEZoneGatewayFirmware and EEActuationControlFirmware across EEActuationOutputHAL to smart low-level actuators; and startup identity readback returning across those HALs to EENetworkIdentityRecorderService before the first driving command is taken.
+Systems engineers and software developers need the software and local HAL exchange paths across the three active compute nodes.
 
 - **Source:** `ee_architecture_physical_software_realization.sysml`
 - **Viewpoint:** `eeSwExchangeViewpoint` (`PhysicalInternalExchangeViewpoint`)
@@ -319,7 +319,7 @@ Systems engineers and software developers need the software and local HAL exchan
 
 ### `eeProductLineConfigurationView`
 
-Product-line engineers, system architects and open-source reviewers need the variant selections of EE-CONFIG-001 in the platform-stack projection generated from its receipt, the projection of the VisionPilot S-CORE reference configuration.
+Product-line engineers, system architects and open-source reviewers need the variant selections of EE-CONFIG-001 in its receipt-generated platform-stack projection.
 
 - **Source:** `ee_architecture_variability_configuration.sysml`
 - **Viewpoint:** `eeProductLineConfigurationViewpoint` (`ProductLineConfigurationViewpoint`)
@@ -333,7 +333,7 @@ Product-line engineers, system architects and open-source reviewers need the var
 
 ### `eeProductModelAssemblyView`
 
-System architects, verification engineers and open-source reviewers need the assembly of EE-CONFIG-001: the platform-stack projection paired with the phase 8 E/E topology and software realization, and the two bindings linking the central computer's referenced main-side OS and Eclipse S-CORE layers to the selected Linux and Eclipse S-CORE variants, while microcontroller embedded runtime layers stay unbound.
+System architects, verification engineers and open-source reviewers need the assembly of EE-CONFIG-001.
 
 - **Source:** `ee_architecture_variability_configuration.sysml`
 - **Viewpoint:** `eeProductModelAssemblyViewpoint` (`ProductModelAssemblyViewpoint`)
@@ -457,7 +457,7 @@ Systems engineers and software developers need the conceptual interfaces of the 
 
 ### `eeNetworkTimingNeedsView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the timed zonal vehicle network with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the timed zonal vehicle network, with their statements, sources and planned stakeholder reviews.
 
 - **Source:** `ee_network_timing_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedsViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -471,7 +471,7 @@ Systems engineers and product-line engineers need the stakeholder needs of the t
 
 ### `eeNetworkTimingNeedValidationView`
 
-Systems engineers and product-line engineers need the stakeholder needs of the timed zonal vehicle network with their statements and sources, and the planned stakeholder review of each, to judge whether the needs cover the concerns of phase 1.
+Systems engineers and product-line engineers need the stakeholder needs of the timed zonal vehicle network, with their statements, sources and planned stakeholder reviews.
 
 - **Source:** `ee_network_timing_needs_requirements.sysml`
 - **Viewpoint:** `selectedNeedValidationViewpoint` (`StakeholderRequirementDefinitionViewpoint`)
@@ -501,7 +501,7 @@ Verification engineers and open-source reviewers need each requirement of the ti
 
 ### `eeNetworkTimingOperationalContextView`
 
-System architects, systems engineers and open-source reviewers need to see what sits inside the timed zonal vehicle network and what sits around it: the driving-command source, the Eclipse S-CORE path, the external vehicle-domain applications offering competing background traffic, the subject vehicle and the non-actuation destination, and which item crosses the boundary in which direction with no upstream feedback.
+System architects, systems engineers and open-source reviewers need to see what sits inside the timed zonal vehicle network and what sits around it.
 
 - **Source:** `ee_network_timing_operational_context.sysml`
 - **Viewpoint:** `eeNetworkTimingContextViewpoint` (`OperationalContextDefinitionViewpoint`)
@@ -516,7 +516,7 @@ System architects, systems engineers and open-source reviewers need to see what 
 
 ### `eeNetworkTimingOperationalStoryView`
 
-Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network told in stakeholder language: driving-command carriage on the zone-controller route under shaped competing load, on the direct link under concurrent backbone load, under unshaped competing load, under node clock offset or drift, and under faults or untimely commands leading to the stop response.
+Systems engineers, verification engineers and open-source reviewers need the timed zonal vehicle network told in stakeholder language.
 
 - **Source:** `ee_network_timing_operational_context.sysml`
 - **Viewpoint:** `eeNetworkTimingStoryViewpoint` (`OperationalStoryViewpoint`)

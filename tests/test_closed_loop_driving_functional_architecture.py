@@ -360,7 +360,7 @@ def _requirements() -> list[tuple[str, str]]:
 
 def test_the_charter_names_the_package_after_the_needs_and_requirements():
     charter = braced_body(strip_comments(FRAMING.read_text(encoding="utf-8")),
-                          "part closedLoopDrivingCharter : IncrementCharter")
+                          "item closedLoopDrivingCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -370,12 +370,11 @@ def test_the_charter_names_the_package_after_the_needs_and_requirements():
 
 def test_the_seven_functions_are_allocatable_functions_and_nothing_else_is():
     code = _code()
-    functions = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
-    assert {name: typed for name, typed in functions if typed == "AllocatableFunction"} == {
-        name: "AllocatableFunction" for name in FUNCTIONS.values()}
-    assert {name: typed for name, typed in functions if typed != "AllocatableFunction"} == {
-        name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
-    assert code.count("private import DE4SDV_TraceVocabulary::AllocatableFunction;") == 1
+    assert "AllocatableFunction" not in code
+    specialized = re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*([^{;]+?)\s*\{", code)
+    assert dict(specialized) == {name: CONTEXT_FUNCTION_ROOT for name in CONTEXT_FUNCTIONS}
+    plain = set(re.findall(r"\baction\s+def\s+(\w+)\s*\{", code))
+    assert plain - {FLOW, PROCESS, CONTEXT_FUNCTION_ROOT} == set(FUNCTIONS.values())
     assert re.search(rf"\baction\s+def\s+{FLOW}\s*\{{", code), "the flow is a composite, not a function"
     assert set(re.findall(r"\bitem\s+def\s+(\w+)", code)) == (
         INTERNAL_ITEMS | set(BOUNDARY_ITEM_SPECIALIZATIONS) | EXCHANGE_TYPE_ITEMS)
@@ -406,14 +405,13 @@ def test_the_functions_exchange_exactly_these_items():
 
 def test_one_command_path_whose_stop_response_is_a_mode_and_an_actuation_that_stops_on_its_own():
     code = _code()
-    producers = {name for name, body in re.findall(r"\baction\s+def\s+(\w+)\s*:>\s*AllocatableFunction\s*\{([^}]*)\}",
-                                                    code) if re.search(r"\bout\s+\w+\s*:\s*VehicleMotionCommand\b", body)}
+    producers = {name for name in FUNCTIONS.values()
+                 if re.search(r"\bout\s+\w+\s*:\s*VehicleMotionCommand\b", _direct(braced_body(code, f"action def {name}")))}
     assert producers == {"CommandVehicle", "ApplyCommandsAtActuation"}
     into_actuation = {source for source, target in FLOWS if target.startswith("applyCommands.")}
     assert into_actuation == {"commandVehicle.command"}, "no second command source reaches the actuation"
-    assert "while stopped, the stop response" in _doc("action def CommandVehicle :> AllocatableFunction")
-    assert "applies the stop response there itself" in _doc(
-        "action def ApplyCommandsAtActuation :> AllocatableFunction")
+    assert "while stopped, the stop response" in _doc("action def CommandVehicle")
+    assert "applies the stop response there itself" in _doc("action def ApplyCommandsAtActuation")
     for stop in ("reqStopResponseDeceleration", "reqStopResponseSteeringHeld", "reqStandstillAfterStop"):
         assert _allocations()[stop] == {"commandVehicle"}, stop
 
@@ -422,12 +420,12 @@ def test_observation_is_one_way():
     code = _code()
     assert not [flow for flow in FLOWS if flow[0].startswith("publishState.")]
     assert not re.search(r"\bflow\s+from\s+publishState\.", code)
-    functions = [body for body in re.findall(r"action def \w+ :> AllocatableFunction \{[^}]*\}", code)]
+    functions = [_direct(braced_body(code, f"action def {name}")) for name in FUNCTIONS.values()]
     assert not any(re.search(r"\bin\s+\w+\s*:\s*DrivingOperationalState\b", body) for body in functions), \
         "no function of the driving system takes the published state"
     assert not [flow for flow in PROCESS_FLOWS if "presentState" in flow[0]], \
         "the state observer gives nothing back into the process"
-    assert "never waits for a receiver" in _doc("action def PublishOperationalState :> AllocatableFunction")
+    assert "never waits for a receiver" in _doc("action def PublishOperationalState")
 
 
 def test_the_modes_are_those_the_health_of_the_driving_system_names():
@@ -555,8 +553,8 @@ def test_the_exchange_types_describe_the_sensing_without_a_signal_specification(
     # the owner decision of 2026-11-10 on VC-DRIVING-008: the history's speed and acceleration are worked out from the
     # vehicle's positions, as the source does, not kept from the samples; since the owner's decision of 2026-11-13
     # each sample types that position, with the heading
-    assert ("its samples in the order of their sample times, each with the vehicle's position and heading, from "
-            "which the system works out the history REQ-DRIVING-008 asks for") in motion_doc
+    assert ("its samples in the order of their sample times, each with the vehicle's position and heading. "
+            "From them, the system works out the history REQ-DRIVING-008 asks for.") in motion_doc
     assert "from which the system keeps the history" not in motion_doc
 
 
@@ -578,15 +576,17 @@ def test_the_motion_sample_types_the_position_and_heading_the_input_names():
     # one fact stated twice: the sample's doc opens with what its attributes type, each by its word
     sample_doc = _doc("item def EgoMotionSample")
     assert sample_doc.startswith(
-        f"One sample of the vehicle's own motion: its {position} and its {heading} in the frame of the route's map, "
-        f"its {speed}, its {accelerations} and its {yaw_rate}, as ISQ quantities, with its {sample_time} in "
+        "One sample of the vehicle's own motion, carried as ISQ quantities. "
+        f"It records its {position} and its {heading} in the frame of the route's map. "
+        f"It also records its {speed}, its {accelerations}, its {yaw_rate}, and its {sample_time} in "
         "simulation time (REQ-DRIVING-030). "), sample_doc[:270]
     # what the position and the heading are, and what the system takes them for
     for sentence in (
-        "The position is two lengths along the axes of the map's plane, and the heading is the direction of the "
-        "vehicle's longitudinal axis in that plane.",
-        "From the positions the system works out the speed and acceleration of the checkpoint's history "
-        "(REQ-DRIVING-008); at the position and heading of a step it draws the two rasters of the route and its map "
+        "The position is two lengths along the axes of the map's plane.",
+        "The heading is the direction of the vehicle's longitudinal axis in that plane.",
+        "From the positions, the system works out the speed and acceleration of the checkpoint's history "
+        "(REQ-DRIVING-008).",
+        "At the position and heading of a step, it draws the two rasters of the route and its map "
         "(REQ-DRIVING-006, REQ-DRIVING-007).",
     ):
         assert sentence in sample_doc, sentence
@@ -601,15 +601,16 @@ def test_the_motion_sample_types_the_position_and_heading_the_input_names():
     assert "the route from navigation as the route_mask raster" in statements["007"]
     # the guide lists the sample's content in the same words and the same order
     guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
-    assert ("an `EgoMotionInput` is the samples of the vehicle's motion, each an `EgoMotionSample`: the vehicle's "
-            f"{position} and {heading} in the frame of the route's map, its {speed}, {accelerations} and {yaw_rate}, "
-            f"as ISQ quantities, with its {sample_time}. From the positions") in guide
+    assert ("An `EgoMotionInput` holds the samples of the vehicle's motion, each an `EgoMotionSample`. "
+            f"Each sample carries the vehicle's {position} and {heading} in the frame of the route's map, as ISQ "
+            f"quantities. It also carries {speed}, {accelerations} and {yaw_rate}, as ISQ quantities, with its "
+            f"{sample_time}. From the positions,") in guide
     assert ("at the position and heading of a step the two rasters of the route and its map are drawn "
             "(REQ-DRIVING-006, REQ-DRIVING-007).") in guide
 
 
 def test_the_functions_name_no_technology_platform_or_claim():
-    declarations = [f"action def {d} :> AllocatableFunction" for d in FUNCTIONS.values()]
+    declarations = [f"action def {d}" for d in FUNCTIONS.values()]
     declarations += [f"action def {FLOW}"] + [f"item def {item}" for item in sorted(INTERNAL_ITEMS)]
     for declaration in declarations:
         doc = _doc(declaration)
@@ -697,7 +698,7 @@ def test_the_modes_name_the_functions_that_depend_on_them():
     mode_takers = set()
     for name, function in FUNCTIONS.items():
         if re.search(r"\bin\s+mode\s*:\s*DrivingMode\s*;",
-                     braced_body(code, f"action def {function} :> AllocatableFunction")):
+                     braced_body(code, f"action def {function}")):
             mode_takers.add(name)
     assert mode_takers == {"commandVehicle", "publishState"}
     assert "CommandVehicle holds the vehicle at standstill" in _doc("state priming")

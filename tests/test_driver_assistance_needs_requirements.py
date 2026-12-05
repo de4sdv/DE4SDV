@@ -63,20 +63,22 @@ SCENARIOS = {
 REVIEWED_CONCERNS = {
     "emergencyBrakingIndependenceConcern": (
         "needWarnAndBrakeForVehicleAhead",
-        "can safety experts and product-line engineers tell which element of the candidate gave the braking command,",
-        "whether it left the candidate in the driving command or apart from it, and whether that command keeps the "
-        "independence of the protected emergency command path?"),
+        "Can safety experts and product-line engineers tell which element of the candidate gave the braking command?",
+        "- Can they tell whether it left the candidate in the driving command or apart from it? "
+        "- Can they tell whether that command keeps the independence of the protected emergency command path?"),
     "scoreCommandAndWarningPathConcern": (
         "needWarnAndBrakeForVehicleAhead",
         "Can systems engineers and product-line engineers confirm",
-        "that every driving command passed through Eclipse S-CORE to the actuation and every warning request through "
-        "S-CORE to the AAOS SDV, and that no other exchange carried them?"),
+        "that every driving command passed through Eclipse S-CORE to the actuation? "
+        "- Can they also confirm that every warning request passed through S-CORE to the AAOS SDV, and no other "
+        "exchange carried either?"),
     "vehicleTargetCriteriaConcern": (
         "needWarnAndBrakeForVehicleAhead",
-        "can verification engineers and compliance engineers confirm, by the criteria for a vehicle target that "
-        "phase 5 derives,",
-        "Can they trace each of those criteria to the provision of UNECE R152 it is derived from, to the "
-        "product-line requirement it judges and whose obligation it is, and name what the runs cannot show of it?"),
+        "By the criteria for a vehicle target that phase 5 derives, can verification engineers and compliance "
+        "engineers confirm",
+        "- Can they trace each criterion to the UNECE R152 provision it derives from, the product-line requirement "
+        "it judges, and whose obligation it is? "
+        "- Can they also name what the runs cannot show of each criterion?"),
 }
 #: a stakeholder definition -> how a review question or the guide names its members
 ROLE_WORDS = {
@@ -99,9 +101,9 @@ REVIEWERS = {
 NOT_CHECKERS = {"vehicle occupants", "road users"}
 #: the anti-cheating question of each review that watches a run
 ANTI_CHEATING_QUESTIONS = {
-    "SC-DRIVING-016": "and that no autopilot, replay or overlay acts instead of the candidate?",
-    "SC-DRIVING-017": "and that the candidate's own driving command moved the vehicle throughout each run?",
-    "SC-DRIVING-018": "with no recording or overlay in place of either mode?",
+    "SC-DRIVING-016": "In those runs, can they confirm that no autopilot, replay, or overlay acts instead of the candidate?",
+    "SC-DRIVING-017": "The candidate's own driving command moved the vehicle throughout each run.",
+    "SC-DRIVING-018": "Can they confirm that no recording or overlay stood in place of either mode?",
 }
 
 #: the phase 1 concerns this phase reads: every non-boundary concern of the framing
@@ -214,40 +216,46 @@ RATIONALES = {
 #: plan -> its review question
 PLAN_DOCS = {
     "SC-DRIVING-016": (
-        "For NEED-DRIVING-008, a planned stakeholder review. While the stationary and the slower "
-        "moving vehicle target scenarios run (SC-DRIVING-012 and SC-DRIVING-013), can "
-        "verification engineers and compliance engineers confirm, by the criteria for a vehicle "
-        "target that phase 5 derives, that the candidate requests the warning and that its "
-        "driving command brakes the vehicle, and that no autopilot, replay or overlay acts "
-        "instead of the candidate? Can they trace each of those criteria to the provision of "
-        "UNECE R152 it is derived from, to the product-line requirement it judges and whose "
-        "obligation it is, and name what the runs cannot show of it? Can systems engineers and "
-        "product-line engineers confirm that every driving command passed through Eclipse S-CORE "
-        "to the actuation and every warning request through S-CORE to the AAOS SDV, and that no "
-        "other exchange carried them? And can safety experts and product-line engineers tell "
-        "which element of the candidate gave the braking command, whether it left the candidate "
-        "in the driving command or apart from it, and whether that command keeps the independence "
-        "of the protected emergency command path?"),
+        "For NEED-DRIVING-008, a planned stakeholder review. It watches SC-DRIVING-012 (stationary vehicle target) "
+        "and SC-DRIVING-013 (slower moving vehicle target): "
+        "- By the criteria for a vehicle target that phase 5 derives, can verification engineers and compliance "
+        "engineers confirm that the candidate requests the warning? "
+        "- By those same criteria, can they confirm that its driving command brakes the vehicle? "
+        "- In those runs, can they confirm that no autopilot, replay, or overlay acts instead of the candidate? "
+        "- Can they trace each criterion to the UNECE R152 provision it derives from, the product-line requirement "
+        "it judges, and whose obligation it is? "
+        "- Can they also name what the runs cannot show of each criterion? "
+        "- Can systems engineers and product-line engineers confirm that every driving command passed through "
+        "Eclipse S-CORE to the actuation? "
+        "- Can they also confirm that every warning request passed through S-CORE to the AAOS SDV, and no other "
+        "exchange carried either? "
+        "- Can safety experts and product-line engineers tell which element of the candidate gave the braking "
+        "command? "
+        "- Can they tell whether it left the candidate in the driving command or apart from it? "
+        "- Can they tell whether that command keeps the independence of the protected emergency command path?"),
     "SC-DRIVING-017": (
-        "For NEED-DRIVING-009, a planned stakeholder review. While the vehicle drives through the "
-        "curve past the stationary vehicle beyond the guard pipes (SC-DRIVING-014), and while it "
-        "follows the vehicle ahead that turns off (SC-DRIVING-015), can verification engineers "
-        "and compliance engineers confirm, by the criterion that phase 5 states for each "
-        "scenario, that the candidate requests no warning and commands no emergency braking, and "
-        "that the candidate's own driving command moved the vehicle throughout each run?"),
+        "For NEED-DRIVING-009, a planned stakeholder review. It watches two scenarios: "
+        "- SC-DRIVING-014: the vehicle drives through the curve past the stationary vehicle beyond the guard pipes. "
+        "- SC-DRIVING-015: the vehicle follows the vehicle ahead that turns off. "
+        "In both scenarios, can verification engineers and compliance engineers confirm these results by the "
+        "criterion that phase 5 states for each scenario? "
+        "- The candidate requests no warning and commands no emergency braking. "
+        "- The candidate's own driving command moved the vehicle throughout each run."),
     "SC-DRIVING-018": (
-        "For NEED-DRIVING-010, a planned stakeholder review. While the stationary and the slower "
-        "moving vehicle target scenarios run (SC-DRIVING-012 and SC-DRIVING-013), can safety "
-        "experts and verification engineers confirm that the AAOS SDV gave each warning that the "
-        "candidate requested on its display and as a sound, and when each mode began relative to "
-        "the warning request and to the start of the emergency braking, with no recording or "
-        "overlay in place of either mode?"),
+        "For NEED-DRIVING-010, a planned stakeholder review. It watches SC-DRIVING-012 (stationary vehicle target) "
+        "and SC-DRIVING-013 (slower moving vehicle target): "
+        "- Can safety experts and verification engineers confirm that the AAOS SDV gave each candidate-requested "
+        "warning on its display and as a sound? "
+        "- Can they confirm when each mode began relative to the warning request and to the start of the emergency "
+        "braking? "
+        "- Can they confirm that no recording or overlay stood in place of either mode?"),
     "SC-DRIVING-019": (
-        "For NEED-DRIVING-011, a planned stakeholder review. After each run of the four scenarios "
-        "(SC-DRIVING-012, SC-DRIVING-013, SC-DRIVING-014 and SC-DRIVING-015), can verification "
-        "engineers and product-line engineers bind its verdict to the candidate revision and the "
-        "configuration that the run identifies, and confirm that a build with a change that "
-        "upstream has not merged identifies itself as a different candidate?"),
+        "For NEED-DRIVING-011, a planned stakeholder review. It checks each run of SC-DRIVING-012, SC-DRIVING-013, "
+        "SC-DRIVING-014, and SC-DRIVING-015: "
+        "- Can verification engineers and product-line engineers bind each verdict to the candidate revision and "
+        "configuration that the run identifies? "
+        "- Can they confirm that a build with a change that upstream has not merged identifies itself as a "
+        "different candidate?"),
 }
 
 
@@ -281,11 +289,11 @@ def _statement(body: str) -> str:
 
 
 def _plans() -> dict[str, str]:
-    return dict(re.findall(r"\bpart\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
+    return dict(re.findall(r"\boccurrence\s+<'(SC-DRIVING-\d{3})'>\s+(\w+)\s*:\s*ValidationPlanningScenario\b", _code()))
 
 
 def _plan_doc(short: str) -> str:
-    body = braced_body(_raw(), f"part <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
+    body = braced_body(_raw(), f"occurrence <'{short}'> {_plans()[short]} : ValidationPlanningScenario")
     match = re.search(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
     assert match, f"{short} has no doc"
     return _flat(match.group(1))
@@ -462,13 +470,13 @@ def test_two_tables_frame_the_needs_concern_and_show_needs_and_planned_reviews()
     assert re.search(r'attribute\s+constraintLanguage\s*=\s*"English"\s*;', needs_body)
     assert re.search(r'CT::attributeValue\s*\{\s*attribute\s+attributeName\s*=\s*"source"\s*;', needs_body)
     plans_body = braced_body(code, f"view {plans_view} : TVD::TableView")
-    assert "filter @ SysML::PartUsage;" in plans_body
+    assert "filter @ SysML::OccurrenceUsage;" in plans_body
     assert "CT::documentation;" in plans_body and "CT::reqId" not in plans_body
 
 
 def test_the_charter_lists_the_needs_package():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part driverAssistanceCharter : IncrementCharter")
+    charter = braced_body(framing, "item driverAssistanceCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     assert artifacts
     names = re.findall(r'"([^"]+)"', artifacts.group(1))
@@ -495,7 +503,7 @@ def test_the_guide_has_a_phase_4_section_and_names_phase_5_next():
         named = {words for words in ALL_ROLE_WORDS if words in bullets[short].lower()}
         assert named == {ROLE_WORDS[role] for role in roles}, (short, named)
     assert "Three concerns get no need of their own" in section and len(REVIEWED_CONCERNS) == 3
-    assert "only its ROS 2 build reads a live speed and commands a vehicle" in section
+    assert "Only its ROS 2 build reads a live speed and commands a vehicle" in section
     assert not CLAUSE_NUMBER.findall(raw_section), CLAUSE_NUMBER.findall(raw_section)
 
 

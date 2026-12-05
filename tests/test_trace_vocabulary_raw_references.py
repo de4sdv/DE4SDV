@@ -80,7 +80,7 @@ def test_every_reachable_lineage_member_must_be_decidable(mode, member):
     elif mode in {"planning-typing", "allocation-typing"}:
         relationship["type"] = [{"@id": "root-hasValidationScenario"}, member]
     elif mode == "endpoint-root-parent":
-        next(e for e in elements if e["@id"] == "root-Function")["general"] = [member]
+        next(e for e in elements if e["@id"] == "def-Function")["general"] = [member]
     elif mode == "planning-root-parent":
         next(e for e in elements if e["@id"] == "root-hasValidationScenario")["supertype"] = [member]
     elif mode == "unrelated-parent":
@@ -90,18 +90,18 @@ def test_every_reachable_lineage_member_must_be_decidable(mode, member):
         parent = {"@id": "parent", "@type": "Subclassification",
                   "superclassifier": [{"@id": "external", "@uri": "synthetic://library/root"}, member]}
         if mode == "flat-parent":
-            parent["subclassifier"] = {"@id": "root-Function"}
+            parent["subclassifier"] = {"@id": "def-Function"}
             elements.append(parent)
         else:
-            next(e for e in elements if e["@id"] == "root-Function")["ownedRelationship"] = [parent]
+            next(e for e in elements if e["@id"] == "def-Function")["ownedRelationship"] = [parent]
     elif mode == "flat-typing":
         elements.append({"@id": "typing", "@type": "FeatureTyping",
                          "typedFeature": {"@id": "use-Function"},
-                         "type": [{"@id": "root-Function"}, member]})
+                         "type": [{"@id": "def-Function"}, member]})
     else:
         elements.append({"@id": "typing", "@type": "FeatureTyping",
                          "typedFeature": [{"@id": "use-Function"}, member],
-                         "type": {"@id": "root-Function"}})
+                         "type": {"@id": "def-Function"}})
     assert_incomplete(service.semantic_neighbors(source, predicates=[predicate]), predicate)
 
 
@@ -116,9 +116,9 @@ def test_unidentified_raw_relationship_witness_cannot_disappear_from_index(shape
     service, elements, _, _, relationship, source = candidate()
     if shape == "typing":
         witness = {"@type": "FeatureTyping", "typedFeature": {"@id": "use-Function"},
-                   "type": {"@id": "root-Function"}}
+                   "type": {"@id": "def-Function"}}
     else:
-        witness = {"@type": "Subclassification", "subclassifier": {"@id": "root-Function"},
+        witness = {"@type": "Subclassification", "subclassifier": {"@id": "def-Function"},
                    "superclassifier": {"@id": "external", "@uri": "synthetic://library/root"}}
     elements.append(witness)
     assert_incomplete(service.semantic_neighbors(source, predicates=["allocatedTo"]), "allocatedTo")

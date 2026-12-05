@@ -1449,7 +1449,7 @@ def test_the_gap_comments_and_phase_5_header_are_pinned_whole() -> None:
         assert _flat(match.group(1)) == text, name
         for target in targets:
             gap_name = target.split("::")[-1]
-            assert re.search(rf"\bpart\s+{gap_name}\s*:\s*IncrementGap\b", framing_code), gap_name
+            assert re.search(rf"\bitem\s+{gap_name}\s*:\s*IncrementGap\b", framing_code), gap_name
 
     header = raw.split("\npackage ", 1)[0]
     header_inner = re.match(r"\s*/\*(.*?)\*/\s*$", header, re.S)

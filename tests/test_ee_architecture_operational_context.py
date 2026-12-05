@@ -59,7 +59,7 @@ IDENTITY = re.compile(r"\b(?:SC|INC|REQ)-[A-Z]+-\d{3}\b|\b[Pp]hases? \d+(?: (?:t
 #: The phase-0 sentence whose word "form" the model may cite, by its record's name.
 BASELINE_RECORD = "asmEECommandFromDrivingBaseline"
 #: the non-claim that may follow the cited sentence: the baseline states no cadence
-NO_CADENCE = "that baseline states no cadence of the command as such."
+NO_CADENCE = "That baseline states no cadence of the command as such."
 
 
 def _raw() -> str:
@@ -113,7 +113,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
     contexts = re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", code)
     contexts += re.findall(r"\bpart\s+(\w+)\s*:\s*SystemContext\b", framing)
     assert contexts == [CONTEXT]
-    charter = braced_body(framing, "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeArchitectureCharter : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
     # the framing test pins the whole list; later phases append their packages after this one
     assert artifacts and re.findall(r'"([^"]+)"', artifacts.group(1))[:2] == [FRAMING_PACKAGE, PACKAGE]
@@ -122,7 +122,7 @@ def test_the_increment_has_exactly_one_operational_context_named_in_the_charter(
 def test_the_system_of_interest_is_the_charter_network_as_a_black_box():
     code = _code()
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    charter = braced_body(framing, "part eeArchitectureCharter : IncrementCharter")
+    charter = braced_body(framing, "item eeArchitectureCharter : IncrementCharter")
     soi_usage = re.search(r"systemOfInterest\s*=\s*(\w+)\s*;", charter).group(1)
     assert re.search(rf"\bpart\s+{soi_usage}\s*:\s*{SOI_TYPE}\s*;", framing), "the charter's system is the network"
     context = braced_body(code, f"part {CONTEXT} : SystemContext")
@@ -144,8 +144,11 @@ def test_the_boundary_drawn_in_phase_zero_holds():
         assert not re.search(r"(?i)ecu|zone|backbone|\bcan\b|directlink|centralcomputer|gateway|actuat",
                              f"{name} {type_name}"), f"{name}: an element of the network is drawn in the context"
     doc = _doc(raw, f"part {CONTEXT} : SystemContext")
-    for phrase in ("Inside the system of interest, as phase 0 draws it: the network side of the central computer",
-                   "and the actuation ECU on CAN that receives the command and acts on it",
+    for phrase in ("As phase 0 draws it, the system of interest stays a black box until the architecture phases.",
+                   "Inside it are the network side of the central computer, the Ethernet backbone, the two zone "
+                   "controllers, and a CAN bus in each zone.",
+                   "It also includes the direct link and the actuation ECU on CAN, which receives the command and "
+                   "acts on it.",
                    "The source of the driving command on the central computer and the Eclipse S-CORE path are "
                    "System 1 parts outside the vehicle network",
                    "the vehicle only takes the command that the actuation ECU applies"):
@@ -156,19 +159,19 @@ def test_the_boundary_drawn_in_phase_zero_holds():
     assert not re.search(rf"\bprivate\s+import\s+{DA_PACKAGE}::\*", code), "only the two names of DA phase 2"
     assert re.findall(r"\b(?:part|item|action|use case)\s+def\s+(\w+)", code) == [
         "DrivingCommandSource", OPERATION, USE_CASE_DEF], "one new role, the operation and the use case definition"
-    assert re.search(r"\bpart\s+def\s+DrivingCommandSource\s*:>\s*OperationalEntity\s*\{", code)
+    assert re.search(r"\bpart\s+def\s+DrivingCommandSource\s*\{", code)
     assert not re.search(r"\bconcern def\b", code)
 
 
 def test_the_command_source_names_its_increment_and_the_score_path_is_narrowed():
     raw = _raw()
-    source = _doc(raw, "part def DrivingCommandSource :> OperationalEntity")
+    source = _doc(raw, "part def DrivingCommandSource")
     for phrase in ("the driver-assistance candidate of INC-DRIVING-002 gives the driving command",
                    f"({BASELINE_RECORD})", "eeVerificationEnvironment"):
         assert phrase in source, phrase
     score = _doc(raw, "part scorePath : SCORECommandAndWarningPath")
     for phrase in ("hands the driving command to the network side of the central computer (asmEEScoreCommandSource)",
-                   "the scope holds one flow, so it carries no warning request in this increment"):
+                   "The scope holds one flow, so this path carries no warning request in this increment."):
         assert phrase in score, phrase
     assert "takes the command that the actuation ECU applies and sends nothing back" in \
         _doc(raw, "part vehicle : SubjectVehicle")
@@ -233,17 +236,19 @@ def test_the_story_holds_the_four_scenarios():
         assert doc.endswith("No timing claim for a vehicle network is made."), f"{name}: the nonclaim"
     objective = _flat(re.sub(r"(?m)^\s*\*\s?", "", braced_body(
         raw, f"use case def {USE_CASE_DEF} :> SYSMODSystemUseCaseBase").split("objective", 1)[1]))
-    assert ("a time limit counts on the clock of the virtual vehicle and makes no timing claim for a vehicle "
+    assert ("A time limit counts on the clock of the virtual vehicle and makes no timing claim for a vehicle "
             "network.") in objective, "the use case definition's objective keeps its nonclaim"
     direct = _doc(raw, "use case carryCommandOverDirectLink")
-    assert "which passes no zone controller" in direct
+    assert "passing no zone controller" in direct
     assert not re.search(r"(?i)\b(?:ethernet|can)\s+link\b|\bmedium\b", direct), "the medium of the link is open"
     fault = _doc(raw, "use case rejectFaultyCommandOnTheRoute")
     assert "on either route" in fault and "applies no command that it rejects" in fault
     stop = _doc(raw, "use case respondToLinkDownOnTheRoute")
-    for phrase in ("on either route", "the vehicle gets the stop response that the engineering question names",
-                   "REQ-DRIVING-028 of INC-DRIVING-001, not from the driver-assistance increment, whose adapter "
-                   "has no stop response (gapEEActuationEnd).",
+    for phrase in ("on either route",
+                   "the vehicle gets the stop response named in the engineering question, after REQ-DRIVING-028 of "
+                   "INC-DRIVING-001.",
+                   "That response does not come from the driver-assistance increment, whose adapter has no stop "
+                   "response (gapEEActuationEnd).",
                    "the response and its time limit are fixed with the requirements (phase 5)"):
         assert phrase in stop, phrase
     ids = re.findall(r"SC-[A-Z]+-\d{3}", raw)
@@ -337,13 +342,13 @@ def test_operational_views_frame_operational_concerns_and_expose_phase_two():
     # each concern doc holds only its pinned sentences
     assert _doc(raw, "concern eeArchitectureContextConcern : OperationalContextConcern") == (
         "System architects, systems engineers and open-source reviewers need to see what is inside the vehicle "
-        "network and what is around it: the source of the driving command, the Eclipse S-CORE path and the "
-        "vehicle, and which item crosses the boundary in which direction. The actuation ECU is inside; the "
-        "source and the S-CORE path are outside; the vehicle only receives.")
+        "network and what is around it. Around it are the source of the driving command, the Eclipse S-CORE path "
+        "and the vehicle. They also need to see which item crosses the boundary in which direction. The actuation "
+        "ECU is inside; the source and the S-CORE path are outside; the vehicle only receives.")
     assert _doc(raw, "concern eeArchitectureStoryConcern : OperationalStoryConcern") == (
         "Systems engineers, verification engineers and open-source reviewers need the vehicle network told in "
-        "stakeholder language: the driving command on each of its two routes, a command that a fault makes "
-        "invalid, and a link of the route that goes down.")
+        "stakeholder language. The story covers the driving command on each of its two routes. It also covers a "
+        "command that a fault makes invalid and a link of the route that goes down.")
 
 
 def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
@@ -360,7 +365,7 @@ def test_dependencies_trace_the_story_and_the_context_to_phase_zero():
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
     for _, _, supplier in deps:
         name = supplier.split("::")[-1]
-        assert re.search(rf"\b(?:requirement|part)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
+        assert re.search(rf"\b(?:requirement|part|item)\s+{name}\s*:", framing), f"{name} is a phase 0 record"
     abouts = re.findall(r"\bcomment\s+(\w+)\s+about\s+([\w:]+)", raw)
     assert abouts == [("actuationEndComment", f"{FRAMING_PACKAGE}::gapEEActuationEnd"),
                       ("stackAndNetworkBoundaryComment", f"{FRAMING_PACKAGE}::gapEEStackAndNetworkBoundary")]
@@ -406,15 +411,18 @@ def test_the_guide_has_a_phase_two_section():
     flat = _guide_section()
     for phrase in (
             "Phase 2 draws the boundary that Phase 0 states and does not move it.",
-            "Inside the vehicle network: the network side of the central computer, the Ethernet backbone, the two "
-            "zone controllers, a CAN bus in each zone, the direct link and the actuation ECU.",
+            "Inside the vehicle network sit the network side of the central computer, the Ethernet backbone and "
+            "the two zone controllers.",
+            "A CAN bus in each zone, the direct link and the actuation ECU also sit inside.",
             "Around it: the source of the driving command (`DrivingCommandSource`), the Eclipse S-CORE path and "
             "the vehicle, which takes the applied command and sends nothing back.",
-            "`SC-EE-001` carries the command through a zone controller, `SC-EE-002` over the direct link, "
-            "`SC-EE-003` covers a command that is lost, delayed, repeated or corrupted on either route, and "
-            "`SC-EE-004` a link of the route that goes down, after which the vehicle gets the stop response.",
+            "`SC-EE-001` carries the command through a zone controller, and `SC-EE-002` carries it over the "
+            "direct link.",
+            "`SC-EE-003` covers a command that is lost, delayed, repeated or corrupted on either route.",
+            "`SC-EE-004` covers a link of the route going down, after which the vehicle gets the stop response.",
             "The stop response comes from the engineering question and REQ-DRIVING-028 of the closed-loop driving "
-            "increment, not from the driver-assistance increment, whose adapter has no stop response "
+            "increment.",
+            "It does not come from the driver-assistance increment, whose adapter has no stop response "
             "(`gapEEActuationEnd`).",
             "The criteria and their limits are fixed with the requirements in Phase 5, and the verdict for each "
             "route comes from Phase 10.",
@@ -433,15 +441,16 @@ def test_the_guide_names_the_next_obligation_after_phase_two():
                  .split("\n## ", 1)[0])
     # phase 3 records no feature-model delta, and the E/E realization of phase 8 has started; the phase 8 test pins
     # the next obligation's new wording
-    for phrase in ("Phase 3, the capability classification, records no feature-model delta, and review judges it: "
-                   "its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
+    for phrase in ("Phase 3, the capability classification, records no feature-model delta, and review judges it. "
+                   "Its one blocking check has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, "
                    "with a prompt for review.",
-                   "After that baseline, the owner decided on 2026-11-21 to start Phase 4, on 2026-11-22 to go "
-                   "on with Phase 5, on 2026-11-24 to go on with Phase 6, on 2026-11-25 to go on with Phase 7, "
-                   "on 2026-11-26 to go on with Phase 8 in three pull requests, on 2026-11-29 to amend "
-                   "Phases 6 to 8 for startup identity readback, author the software realization of Phase 8, "
-                   "proceed with Phase 9 and complete Phase 10 (slices 10a and 10b), and on 2026-11-30 to close "
-                   "Phase 11 as a retained candidate without reference vehicle-network admission.",
+                   "After that baseline, the owner decided on 2026-11-21 to start Phase 4 and on 2026-11-22 to go "
+                   "on with Phase 5. The owner decided to go on with Phase 6 on 2026-11-24 and Phase 7 on "
+                   "2026-11-25. On 2026-11-26, the owner decided to go on with Phase 8 in three pull requests. On "
+                   "2026-11-29, the owner decided to amend Phases 6 to 8 for startup identity readback and author "
+                   "the software realization of Phase 8. That 2026-11-29 decision also proceeded with Phase 9 and "
+                   "completed Phase 10 (slices 10a and 10b). On 2026-11-30, the owner decided to close Phase 11 "
+                   "as a retained candidate without reference vehicle-network admission.",
                    "The increment ended at its baseline decision."):
         assert phrase in flat, phrase
     assert "The next model obligation is **Phase 4**" not in flat

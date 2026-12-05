@@ -40,7 +40,6 @@
 
 package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_TraceVocabulary::AllocatableFunction;
   private import DE4SDV_ClosedLoopDrivingFraming::degradedInputBehaviorConcern;
   private import DE4SDV_ClosedLoopDrivingFraming::ClosedLoopDrivingSystem;
   private import DE4SDV_OperationalContext::SubjectVehicle;
@@ -63,26 +62,28 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def CheckpointInputs {
     doc /*
-     * The inputs of one step in the form the checkpoint takes: the camera
-     * images with their histories and projection operators, the map_context
-     * and route_mask rasters, and the ego-motion history (REQ-DRIVING-003 to
-     * REQ-DRIVING-008).
+     * The inputs of one step in the form the checkpoint takes
+     * (REQ-DRIVING-003 to REQ-DRIVING-008):
+     * - the camera images with their histories and projection operators;
+     * - the map_context and route_mask rasters;
+     * - the ego-motion history.
      */
   }
 
   item def InputCondition {
     doc /*
-     * For one step: whether the camera history and the ego-motion history are
-     * complete, and the capture times and the validity of the newest camera
-     * images, of the newest motion sample and of the route.
+     * The input condition for one step. It reports whether the camera
+     * history and the ego-motion history are complete. It also reports the
+     * capture times and validity of the newest camera images, the newest
+     * motion sample, and the route.
      */
   }
 
   item def DrivingPlan {
     doc /*
-     * A plan as the terms of the requirements define it, marked with the
-     * capture time of its newest camera image, its production time and the
-     * run record that identifies its checkpoint.
+     * A plan as the terms of the requirements define it. It is marked with
+     * the capture time of its newest camera image, its production time, and
+     * the run record that identifies its checkpoint.
      */
   }
 
@@ -92,20 +93,22 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def RunRecord {
     doc /*
-     * The identity of a run: the SHA-256 of the checkpoint file it loaded, the
-     * AutoE2E source revision it runs and the SHA-256 of its complete
-     * configuration.
+     * The identity of a run:
+     * - the SHA-256 of the checkpoint file it loaded;
+     * - the AutoE2E source revision it runs;
+     * - the SHA-256 of its complete configuration.
      */
   }
 
   item def ActuationState {
     doc /*
-     * For each step, what the actuation did: the command it applied with its
-     * actuation time, or that its own stop response is in force, since when
-     * and why, when no valid command reached it in the limit of
-     * REQ-DRIVING-028. It goes to the publication only, so that the stop the
-     * actuation decides is published with its cause (REQ-DRIVING-029) like
-     * the stop the supervision decides; nothing of it enters the loop.
+     * For each step, this item records what the actuation did. It carries the
+     * applied command with its actuation time. If no valid command reached the
+     * actuation within the REQ-DRIVING-028 limit, it records its own stop
+     * response instead. In that case, it records that the stop response is in
+     * force, since when, and why. It goes to the publication only, and nothing of it enters the loop. That
+     * way, the stop the actuation decides is published with its cause
+     * (REQ-DRIVING-029) like the stop the supervision decides.
      */
   }
 
@@ -150,23 +153,26 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   /* ─────────────────────────────── Functions ─────────────────────────────── */
 
-  action def IdentifyRun :> AllocatableFunction {
+  action def IdentifyRun {
     doc /*
-     * Before the first plan of a run: compares the SHA-256 of the checkpoint
-     * file with the one the configuration names, refuses to plan when they
-     * differ or the configuration names none, and records the run identity.
+     * Before the first plan of a run, compares the SHA-256 of the checkpoint
+     * file with the one the configuration names. If they differ or the
+     * configuration names none, refuses to plan. Records the run identity.
      */
     out runRecord : RunRecord;
   }
 
-  action def AssembleCheckpointInputs :> AllocatableFunction {
+  action def AssembleCheckpointInputs {
     doc /*
-     * Marks each camera image and each motion sample with its capture time and
-     * builds, for each step, the inputs the checkpoint takes: the images in its
-     * camera order and sizes with their histories and projection operators,
-     * the two rasters of the route and its map, and the ego-motion history,
-     * all from inputs captured in the run. Reports whether the histories are
-     * complete and how old and how valid the newest inputs are.
+     * Marks each camera image and each motion sample with its capture time.
+     * For each step, builds the checkpoint inputs only from inputs captured
+     * in the run:
+     * - the images in checkpoint camera order and sizes, with their histories
+     *   and projection operators;
+     * - the two rasters of the route and its map;
+     * - the ego-motion history.
+     * Reports whether the histories are complete and how old and how valid
+     * the newest inputs are.
      */
     in cameraImages : CameraImages;
     in egoMotion : EgoMotionState;
@@ -175,23 +181,26 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out inputCondition : InputCondition;
   }
 
-  action def PlanTrajectory :> AllocatableFunction {
+  action def PlanTrajectory {
     doc /*
      * Makes the plan of a step by inference of the pinned checkpoint on the
-     * inputs of the step, and marks it with the capture time of its newest
-     * camera image, its production time and the run record.
+     * step's inputs. Marks each plan with the capture time of its newest
+     * camera image, its production time, and the run record.
      */
     in checkpointInputs : CheckpointInputs;
     in runRecord : RunRecord;
     out plan : DrivingPlan;
   }
 
-  action def SuperviseDrivingLoop :> AllocatableFunction {
+  action def SuperviseDrivingLoop {
     doc /*
-     * Detects degraded input and plans in the limits of REQ-DRIVING-023 to
-     * REQ-DRIVING-027: camera images missing, invalid or too old, a motion
-     * sample invalid or too old, a route too old or without a route corridor,
-     * a newest valid plan too old at a command, and a plan that is not valid.
+     * Detects degraded input and plans within the limits of REQ-DRIVING-023
+     * to REQ-DRIVING-027:
+     * - camera images missing, invalid, or too old;
+     * - a motion sample invalid or too old;
+     * - a route too old or without a route corridor;
+     * - a newest valid plan too old at a command;
+     * - a plan that is not valid.
      * Sets the mode: priming until both histories are complete, then driving;
      * stopped, with the cause, from its first detection. Passes the newest
      * valid plan on.
@@ -202,15 +211,17 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out validPlan : DrivingPlan;
   }
 
-  action def CommandVehicle :> AllocatableFunction {
+  action def CommandVehicle {
     doc /*
-     * Computes the steering and acceleration commands within the limits of the
-     * vehicle its configuration names: while priming, commands that hold the
-     * vehicle at standstill; while driving, commands from the newest valid plan
-     * and the current motion of the vehicle; while stopped, the stop response,
-     * deceleration to standstill with the steering held, then standstill until
-     * the run ends. Marks each command with the plan it was computed from and
-     * its issue time.
+     * Computes steering and acceleration commands within the limits of the
+     * vehicle its configuration names:
+     * - while priming, commands that hold the vehicle at standstill;
+     * - while driving, commands from the newest valid plan and the current
+     *   motion of the vehicle;
+     * - while stopped, the stop response: deceleration to standstill with
+     *   the steering held, then standstill until the run ends.
+     * Marks each command with the plan it was computed from and its issue
+     * time.
      */
     in validPlan : DrivingPlan;
     in mode : DrivingMode;
@@ -218,13 +229,13 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out command : VehicleMotionCommand;
   }
 
-  action def ApplyCommandsAtActuation :> AllocatableFunction {
+  action def ApplyCommandsAtActuation {
     doc /*
      * Gives each command to the actuation of the vehicle and marks it with its
-     * actuation time. When no valid command has reached the actuation in the
-     * limit of REQ-DRIVING-028, it applies the stop response there itself, so
-     * the vehicle stops also when the command path does not deliver. It
-     * reports its actuation state to the publication: the applied command
+     * actuation time. When no valid command reaches the actuation within the
+     * limit of REQ-DRIVING-028, it applies the stop response there itself.
+     * That way, the vehicle stops also when the command path does not deliver.
+     * It reports its actuation state to the publication: the applied command
      * with its time, or its own stop with the cause.
      */
     in command : VehicleMotionCommand;
@@ -232,14 +243,16 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     out actuationState : ActuationState;
   }
 
-  action def PublishOperationalState :> AllocatableFunction {
+  action def PublishOperationalState {
     doc /*
-     * Publishes for observation each plan, the motion sample of each step, the
-     * health at least periodically and the stop with its cause, whether the
-     * supervision decided it (the mode) or the actuation did (the actuation
-     * state), each with its producer and its time. Publication is one way and
-     * never waits for a receiver, so how the state observer receives it does
-     * not change the plans, the commands or the planning time.
+     * Publishes these items for observation, each with its producer and time:
+     * - each plan and the motion sample of each step;
+     * - the health at least periodically;
+     * - the stop with its cause, whether supervision decided it (the mode) or
+     *   actuation did (the actuation state).
+     * Publication is one way and never waits for a receiver. Therefore, how
+     * the state observer receives it does not change the plans, the commands,
+     * or the planning time.
      */
     in plan : DrivingPlan;
     in motion : EgoMotionState;
@@ -253,9 +266,9 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   action def ClosedLoopDrivingFunctionalFlow {
     doc /*
      * The driving system broken into its functions, and the items they
-     * exchange in one step. The camera images, the ego-motion state and the
-     * route come from the context of phase 2; the commands go to the
-     * actuation of the vehicle, and the operational state to the state
+     * exchange in one step. The camera images, the ego-motion state, and the
+     * route come from the context of phase 2. The commands go to the
+     * actuation of the vehicle, and the operational state goes to the state
      * observer. Only the commands of CommandVehicle reach the actuation, and
      * nothing the publication gives flows back into the loop.
      */
@@ -334,22 +347,24 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     doc /*
      * One cycle of the loop as a process. The participants are the context
      * parts of phase 2 themselves and the system of interest, bound by
-     * reference as the story's actors are: the process declares no part of
+     * reference as the story's actors are. The process declares no part of
      * its own, so the increment has one context. Each participant owns and
-     * performs its functions of the loop, as the swim lane of its function:
-     * navigation gives the route, the vehicle's cameras and motion sensing
-     * give the images and the ego motion, the driving system plans and
-     * commands as one action of the process, the vehicle's actuation applies
-     * the commands, and the state observer presents the published state. The
-     * functions of the context elements are outside the scope of the driving
-     * system; the driving system's functional scope is the one functional
-     * flow usage it performs. The items that cross its boundary are the flows
-     * of the process, each chained through the participant that gives and
-     * the one that takes, in the order the loop runs, and nothing the
-     * observation gives flows back into it. The process states the functional scope, the services the
-     * context elements are expected to give and the exchanges only: no
-     * planning, transport or display technology, no response deadline and no
-     * timing claim is fixed here.
+     * performs its loop functions as a swim lane:
+     * - navigation gives the route;
+     * - the vehicle's cameras and motion sensing give the images and the ego
+     *   motion;
+     * - the driving system plans and commands as one action of the process;
+     * - the vehicle's actuation applies the commands;
+     * - the state observer presents the published state.
+     * The functions of the context elements are outside the scope of the
+     * driving system. The driving system's functional scope is the one
+     * functional flow usage it performs. The items crossing its boundary are
+     * the process flows, chained through the giving and taking participants
+     * in loop order. In that flow, nothing the observation gives flows back
+     * into the loop. The process states only the functional scope, the
+     * services expected from context elements, and the exchanges. No
+     * planning, transport, or display technology, no response deadline, and
+     * no timing claim is fixed here.
      */
     ref part navigation : NavigationSystem = closedLoopDrivingOperationalContext::navigation {
       doc /* Navigation of phase 2: it gives the route, and nothing else. */
@@ -364,7 +379,11 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     }
 
     ref part drivingSystem : ClosedLoopDrivingSystem = closedLoopDrivingOperationalContext::drivingSystem {
-      doc /* The system of interest of phase 2: it performs its whole functional flow, the one usage its functional boundary performs, from the inputs of the checkpoint to the commands and the published state. */
+      doc /*
+       * The system of interest of phase 2. It performs its whole functional
+       * flow, the one usage its functional boundary performs. That flow runs
+       * from the checkpoint inputs to the commands and the published state.
+       */
       perform closedLoopDrivingFunctionalFlow;
     }
 
@@ -386,12 +405,15 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   state def ClosedLoopDrivingModes {
     doc /*
-     * The modes the health of the driving system names. Priming holds the
-     * vehicle at standstill until both histories are complete; driving
-     * commands from the newest valid plan; stopped is the stop response, then
-     * standstill until the run ends, with no transition out. The first
-     * detection of SuperviseDrivingLoop leads to stopped, from priming as from
-     * driving; CommandVehicle computes the commands of each mode.
+     * The modes the health of the driving system names:
+     * - priming holds the vehicle at standstill until both histories are
+     *   complete;
+     * - driving commands from the newest valid plan;
+     * - stopped runs the stop response, then holds standstill until the run
+     *   ends, with no transition out.
+     * The first detection of SuperviseDrivingLoop leads to stopped, from
+     * priming as from driving; CommandVehicle computes the commands of each
+     * mode.
      */
     state priming {
       doc /*
@@ -402,17 +424,17 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
     }
     state driving {
       doc /*
-       * Both histories are complete and no detection has stopped the loop:
+       * Both histories are complete and no detection has stopped the loop.
        * CommandVehicle commands from the newest valid plan, and
-       * PublishOperationalState publishes the plan, the vehicle state and the
-       * health.
+       * PublishOperationalState publishes the plan, the vehicle state, and
+       * the health.
        */
     }
     state stopped {
       doc /*
-       * The stop response, from the first detection of SuperviseDrivingLoop:
-       * CommandVehicle computes the stop response, deceleration to standstill
-       * with the steering held, then standstill, and PublishOperationalState
+       * Active from the first detection of SuperviseDrivingLoop.
+       * CommandVehicle computes the stop response: deceleration to standstill
+       * with the steering held, then standstill. PublishOperationalState
        * publishes the stop with its cause. There is no transition out.
        */
     }
@@ -453,13 +475,14 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def CameraImage {
     doc /*
-     * One image of one of the vehicle's cameras: its position, its capture
-     * time in simulation time (REQ-DRIVING-030), its size in pixels, and the
-     * calibration of its camera, the intrinsic matrix and the pose in the
-     * vehicle frame, from which the projection operator of REQ-DRIVING-005
-     * is built once the image is scaled to the size the checkpoint takes
-     * (REQ-DRIVING-003). The calibration is the camera's and travels with its
-     * images; the driving system builds no calibration of its own.
+     * One image of one of the vehicle's cameras. It carries its position, its
+     * capture time in simulation time (REQ-DRIVING-030), its size in pixels,
+     * and its camera's calibration. That calibration includes the intrinsic
+     * matrix and the pose in the vehicle frame. Once the image is scaled to
+     * the checkpoint size (REQ-DRIVING-003), the projection operator of
+     * REQ-DRIVING-005 is built from that calibration. The calibration is the
+     * camera's and travels with its images; the driving system builds no
+     * calibration of its own.
      */
     attribute position : CameraPosition;
     attribute captureTime : ISQ::DurationValue;
@@ -469,9 +492,9 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def CameraImageInput :> CameraImages {
     doc /*
-     * The camera images as they enter the driving system at its input: for
-     * each step one image per position, the six in the order of
-     * CameraPosition (REQ-DRIVING-003), each with its capture time
+     * The camera images as they enter the driving system at its input. Each
+     * step carries six images, one per position, in the order of
+     * CameraPosition (REQ-DRIVING-003). Each image carries its capture time
      * (REQ-DRIVING-030) and its camera's calibration (REQ-DRIVING-005).
      */
     item image : CameraImage[6] ordered;
@@ -479,20 +502,20 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def EgoMotionSample {
     doc /*
-     * One sample of the vehicle's own motion: its position and its heading in
-     * the frame of the route's map, its speed, its longitudinal and lateral
-     * acceleration and its yaw rate, as ISQ quantities, with its sample time
-     * in simulation time (REQ-DRIVING-030). The position is two lengths along
-     * the axes of the map's plane, and the heading is the direction of the
-     * vehicle's longitudinal axis in that plane. From the positions the
-     * system works out the speed and acceleration of the checkpoint's history
-     * (REQ-DRIVING-008); at the position and heading of a step it draws the
-     * two rasters of the route and its map (REQ-DRIVING-006,
-     * REQ-DRIVING-007). The curvature of the checkpoint's history
-     * (REQ-DRIVING-008) is no sampled quantity: the checkpoint's data derive
-     * it from the yaw rate and the speed. Under the bounded deviation of
-     * asmSourceAuthenticity, the driving system gives the checkpoint yaw rate
-     * and curvature as zero.
+     * One sample of the vehicle's own motion, carried as ISQ quantities. It
+     * records its position and its heading in the frame of the route's map.
+     * It also records its speed, its longitudinal and lateral acceleration,
+     * its yaw rate, and its sample time in simulation time (REQ-DRIVING-030).
+     * The position is two lengths along the axes of the map's plane. The
+     * heading is the direction of the vehicle's longitudinal axis in that
+     * plane. From the positions, the system works out the speed and
+     * acceleration of the checkpoint's history (REQ-DRIVING-008). At the
+     * position and heading of a step, it draws the two rasters of the route
+     * and its map (REQ-DRIVING-006, REQ-DRIVING-007). The curvature of the
+     * checkpoint's history (REQ-DRIVING-008) is no sampled quantity: the
+     * checkpoint's data derive it from the yaw rate and the speed. Under the
+     * bounded deviation of asmSourceAuthenticity, the driving system gives
+     * the checkpoint yaw rate and curvature as zero.
      */
     attribute positionX : ISQ::LengthValue;
     attribute positionY : ISQ::LengthValue;
@@ -506,10 +529,10 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   item def EgoMotionInput :> EgoMotionState {
     doc /*
-     * The vehicle's motion as it enters the driving system at its input: its
-     * samples in the order of their sample times, each with the vehicle's
-     * position and heading, from which the system works out the history
-     * REQ-DRIVING-008 asks for.
+     * The vehicle's motion as it enters the driving system at its input. It
+     * carries its samples in the order of their sample times, each with the
+     * vehicle's position and heading. From them, the system works out the
+     * history REQ-DRIVING-008 asks for.
      */
     item sample : EgoMotionSample[*] ordered;
   }
@@ -554,10 +577,10 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   part def ClosedLoopDrivingFunctionalBoundary :> ClosedLoopDrivingSystem {
     doc /*
      * The driving system at its functional boundary, the one place its
-     * conceptual interfaces are stated: three input ports the context elements
-     * provide and two output ports they take, each with one directed item
-     * typed by an item definition of this package that specializes the item
-     * of phase 2. It performs the functional flow and binds its inputs and
+     * conceptual interfaces are stated. Context elements provide three input
+     * ports and take two output ports. Each port carries one directed item
+     * typed by an item definition of this package that specializes the phase
+     * 2 item. It performs the functional flow and binds its inputs and
      * outputs to the ports. It is not a logical element: neither it nor its
      * ports names a computer, a process, a transport or a technology.
      */
@@ -668,8 +691,8 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   concern closedLoopDrivingFunctionsConcern : FunctionalBehaviorConcern {
     doc /*
      * System architects and verification engineers need the functions of the
-     * driving system and each requirement of phase 5 mapped to the functions
-     * that carry it: phase 7 gives the functions to logical elements, and
+     * driving system and each phase 5 requirement mapped to its carrying
+     * functions. Phase 7 assigns those functions to logical elements, and
      * phase 10 verifies each requirement on its functions.
      */
     subject;
@@ -750,13 +773,15 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   concern closedLoopDrivingProcessConcern : SystemProcessConcern {
     doc /*
-     * System architects and systems engineers need the loop as a process: the
-     * functions navigation, the vehicle's cameras and motion sensing, its
-     * actuation and the state observer perform, which of those functions are
-     * outside the scope of the driving system, what the driving system
-     * provides and what it expects from each context element, and which items
-     * cross its boundary in which direction. No response deadline or timing
-     * claim follows from it.
+     * System architects and systems engineers need the loop shown as a
+     * process:
+     * - the functions navigation, the vehicle's cameras and motion sensing,
+     *   its actuation, and the state observer perform;
+     * - which of those functions are outside the scope of the driving system;
+     * - what the driving system provides and expects from each context
+     *   element;
+     * - which items cross its boundary and in which direction.
+     * No response deadline or timing claim follows from it.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -781,10 +806,11 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
   concern closedLoopDrivingModeDependenceConcern : SystemStateConcern {
     doc /*
      * System architects and software developers need the modes of the
-     * driving system and each function whose behavior differs by mode: what
-     * CommandVehicle commands while priming, while driving and while stopped,
-     * and what PublishOperationalState publishes of the stop and its cause,
-     * so that the behavior of each function is designed and built per mode.
+     * driving system and each function whose behavior differs by mode. That
+     * includes what CommandVehicle commands while priming, driving, and
+     * stopped, and what PublishOperationalState publishes of the stop and
+     * its cause. They use this to design and build each function's behavior
+     * per mode.
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;
@@ -814,12 +840,13 @@ package DE4SDV_ClosedLoopDrivingFunctionalArchitecture {
 
   concern closedLoopDrivingInterfaceConcern : FunctionalInterfaceConcern {
     doc /*
-     * Systems engineers and software developers need the conceptual interfaces
-     * of the driving system before phase 7 allocates the functions and phase 8
-     * places software on them: the port of the functional chain for each item
-     * that crosses its boundary, the direction of that item, and the item of
-     * phase 2 the port's item specializes. Signal typing at a software
-     * contract belongs to phase 8.
+     * Systems engineers and software developers need the driving system's
+     * conceptual interfaces before phase 7 allocates functions and phase 8
+     * places software. Specifically, they need:
+     * - the port of the functional chain for each item crossing the boundary;
+     * - the direction of that item;
+     * - the phase 2 item that the port's item specializes.
+     * Signal typing at a software contract belongs to phase 8.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;

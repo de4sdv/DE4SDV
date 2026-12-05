@@ -49,6 +49,11 @@ except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_program_links
 
 try:
+    from scripts import check_ontology_validation_rules
+except ImportError:  # Direct execution sets scripts/ as sys.path[0].
+    import check_ontology_validation_rules
+
+try:
     from scripts import check_public_hygiene
 except ImportError:  # Direct execution sets scripts/ as sys.path[0].
     import check_public_hygiene
@@ -212,6 +217,7 @@ def main() -> int:
     trace_contract_errors = trace_vocabulary_contract.run_check_errors(root)
     # Residuals block independently of the routing/refusal baseline.
     model_coverage_errors = model_projection_coverage.run_check_errors(root)
+    ontology_rule_errors = check_ontology_validation_rules.run_check_errors(root)
     program_link_errors = check_program_links.run_check_errors(root)
     public_hygiene_errors = check_public_hygiene.run_check_errors(root)
 
@@ -287,6 +293,11 @@ def main() -> int:
         for error in model_coverage_errors:
             print(f"- {error}")
 
+    if ontology_rule_errors:
+        print("Repository check failed. Ontology validation rule errors (scripts/check_ontology_validation_rules.py):")
+        for error in ontology_rule_errors:
+            print(f"- {error}")
+
     if program_link_errors:
         print("Repository check failed. Program governance link errors:")
         for error in program_link_errors:
@@ -312,6 +323,7 @@ def main() -> int:
         or kernel_vocabulary_errors
         or trace_contract_errors
         or model_coverage_errors
+        or ontology_rule_errors
         or program_link_errors
         or public_hygiene_errors
     ):

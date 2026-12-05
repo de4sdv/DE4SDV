@@ -20,8 +20,8 @@ for the proposed live-repository decision.
 
 The initial GUI tool choice for the DE4SDV pilot is Eclipse SysON. The pilot
 uses SysON as the preferred graphical editing environment for the live SysML v2
-repository path while keeping the SysML v2 API boundary explicit so other tools
-can be evaluated later.
+repository path. It keeps the SysML v2 API boundary explicit so other tools can
+be evaluated later.
 
 SysON is currently treated as a pilot tool, not a mandatory production
 dependency for contributors.
@@ -126,15 +126,17 @@ deployment of this API at `sysml-api.de4sdv.org`.
 
 The MCP server is a thin stdio adapter over the existing semantic services. It
 does not query repository text, interpret names, hold a second model copy, or
-expose model writes. Its seven tools are `model_status`, `resolve_element`,
-`inspect_element`, `semantic_neighbors`, `impact`, `trace`, and
-`verification_coverage`.
+expose model writes. It exposes 11 read-only tools. Seven are semantic-graph
+tools: `model_status`, `resolve_element`, `inspect_element`,
+`semantic_neighbors`, `impact`, `trace`, and `verification_coverage`. Four are
+method-process tools: `phase_contract`, `increment_status`, `method_gaps`, and
+`next_obligation`.
 
-The experimental public deployment of this API at `sysml-api.de4sdv.org` can be
-queried through the same server — building a client binding from the deployed
-status document, connecting an agent, and the cold-cache latency profile are
-step-by-step documented in
-[`../docs/guides/query-the-public-model-via-mcp.md`](../docs/guides/query-the-public-model-via-mcp.md).
+The same server can query the experimental public deployment at
+`sysml-api.de4sdv.org`. See
+[`../docs/guides/query-the-public-model-via-mcp.md`](../docs/guides/query-the-public-model-via-mcp.md)
+for building a client binding from the deployed status document, connecting an
+agent, and the cold-cache latency profile.
 
 The runtime contract is explicit:
 
@@ -153,9 +155,10 @@ Equivalent environment variables are available for stdio clients:
 
 The server recomputes the ontology contract identity from its repository path
 and SHA-256 at startup. It refuses semantic operations if that identity differs
-from the validated binding, or if the binding is stale, unvalidated, or does
-not match the expected Git SHA. A fixture-scoped binding remains usable for
-deterministic queries but can never claim the current full-model baseline.
+from the validated binding. It also refuses operations if the binding is stale,
+unvalidated, or does not match the expected Git SHA. A fixture-scoped binding
+remains usable for deterministic queries but can never claim the current
+full-model baseline.
 Results preserve the complete Git/API/ontology authority tuple, exact element
 and relationship UUIDs, ontology predicates, semantic strengths, provenance
 URIs, and explicit gaps.
@@ -183,8 +186,9 @@ Deterministic protocol validation uses the bounded fixture:
 python -m pytest tests/test_semantic_mcp.py -q
 ```
 
-The privileged full-model workflow additionally calls all seven tools through
-an MCP client against the exact imported API commit and retains
+The privileged full-model workflow also validates read-only annotations on all
+11 exposed tools through an MCP client against the exact imported API commit. It
+exercises the seven required semantic proof tools and retains
 `de4sdv-semantic-mcp-validation.json`. That artifact is the authoritative
 full-model protocol proof; a fixture result is not a current-baseline claim.
 Hermes connection and tool invocation prove client interoperability, not a
@@ -227,12 +231,12 @@ The ontology report classifies every ontology class as `mapped`, `native`,
 the mapped source file, declaration name, and API metatype. `unresolved` and
 `ambiguous` block a passed revision binding. Only after this validation passes
 does the importer write a binding containing the ontology contract's repository
-path and SHA-256. The resulting semantic authority is the exact Git revision,
-SysML API project/commit, and ontology contract identity together; none of the
-three may be substituted independently at runtime.
+path and SHA-256. The resulting semantic authority binds the exact Git
+revision, SysML API project/commit, and ontology contract identity together.
+None of the three may be substituted independently at runtime.
 
-The privileged full-model workflow performs these stages against the exact
-reviewed head, runs semantic queries across distinct concerns, and publishes the
+The privileged full-model workflow runs these stages against the exact reviewed
+head and executes semantic queries across distinct concerns. It publishes the
 binding and validation reports as review artifacts. Contributors who cannot run
 the official native parser locally should use that workflow rather than create
 an alternative parser.
@@ -260,9 +264,9 @@ The result contains:
 - explicit model or integration gaps.
 
 Against the full imported baseline, the AEBS query returns the requirement's
-member-product subject through its native `SubjectMembership`, three relevant
-evidence contracts, and the verification cases linked through native
-`RequirementVerificationMembership` objects. It intentionally reports no
+member-product subject through its native `SubjectMembership`. It also returns
+three relevant evidence contracts and the verification cases linked through
+native `RequirementVerificationMembership` objects. It intentionally reports no
 architecture element because the reviewed model does not contain an allocation
 from this requirement to architecture. It also reports that retained evidence
 artifacts remain external. Those are trace gaps, not empty success claims.

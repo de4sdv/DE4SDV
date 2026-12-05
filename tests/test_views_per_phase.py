@@ -210,9 +210,8 @@ def test_the_workflow_and_the_naming_conventions_state_both_realizations():
     flat = " ".join(phases.split())
     for sentence in (
         "Phase 8 has two kinds of realization package.",
-        "In SAF, the physical structure of a system breaks down into hardware, software and mechanical elements within "
-        "one physical domain; the two kinds divide phase 8's content within that domain, and both use the phase 8 "
-        "views of the list below.",
+        "In SAF, physical structure covers hardware, software, and mechanical elements within one physical domain.",
+        "Both kinds divide Phase 8 content within that domain and use the Phase 8 views below.",
         "No kind exists for mechanical elements until an increment has them inside its boundary (owner decision of "
         "2026-11-19).",
     ):
@@ -220,8 +219,8 @@ def test_the_workflow_and_the_naming_conventions_state_both_realizations():
     naming = (ROOT / "docs" / "naming" / "naming-conventions.md").read_text(encoding="utf-8")
     vocabulary = " ".join(naming.split("\n## 9. ", 1)[1].split("\n## 10. ", 1)[0].split())
     assert "| E/E realization | `*_physical_ee_realization.sysml` | `DE4SDV_*PhysicalEERealization` |" in vocabulary
-    assert ("Phase 8 has two kinds of realization package, the software realization (the physical/software "
-            "realization row) and the E/E realization; the increment workflow "
+    assert ("Phase 8 has two kinds of realization package: the software realization (the physical/software "
+            "realization row) and the E/E realization. The increment workflow "
             "(`methodologies/sysmod-sysmlv2/increment-workflow.md`, \"Workflow phases\") states what each "
             "holds.") in vocabulary
     acronyms = " ".join(naming.split("\n## 3. Abbreviation policy\n", 1)[1].split("\n### Project-local", 1)[0].split())

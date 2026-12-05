@@ -26,10 +26,10 @@
 
 package DE4SDV_AEBSPhysicalSoftwareRealization {
   private import DE4SDV_AEBSLogicalArchitecture::*;
-  private import DE4SDV_TraceVocabulary::PhysicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import SAF_Viewpoints::*;
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_MethodContext::*;
+  private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_ROS2Types::*;
   private import SysideViews::**;
   private import Views::*;
@@ -165,16 +165,16 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      */
   }
 
-  part def AutowareAutonomousEmergencyBrakingNode :> PhysicalAllocationElement {
+  part def AutowareAutonomousEmergencyBrakingNode {
     doc /*
      * Concrete rclcpp node class AEB from include/autoware/
      * autonomous_emergency_braking/node.hpp and src/node.cpp.
      *
      * Source-backed behavior includes input polling/transformation, IMU and
-     * control-trajectory path branches, target extraction from point clouds or
-     * predicted objects, RSS-distance collision checking, and an ERROR-level
-     * diagnostic when collision state is active. Branch acceptance and conceptual
-     * coverage are represented separately below.
+     * control-trajectory path branches, and target extraction from point clouds
+     * or predicted objects. It also includes RSS-distance collision checking and
+     * an ERROR-level diagnostic when collision state is active. Branch
+     * acceptance and conceptual coverage are represented separately below.
      */
 
     port pointCloudIn : PointCloud2Subscription {
@@ -234,12 +234,12 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     doc /*
      * Required physical HMI/warning realization. The pinned Autoware AEB node
      * does not realize DriverWarningManagement. The proposed realization is a
-     * separate HMI warning adapter that consumes a typed AEBS warning request
-     * produced before emergency intervention and presents the selected visual,
-     * audible, or haptic warning. Do not derive this warning from the AEB ERROR
-     * diagnostic: that diagnostic reports emergency-stop activation and is too
-     * late and too coarse to represent the warning contract. A typed warning
-     * output or upstream AEB extension remains required.
+     * separate HMI warning adapter. This adapter consumes a typed AEBS warning
+     * request produced before emergency intervention and presents the selected
+     * visual, audible, or haptic warning. Do not derive this warning from the
+     * AEB ERROR diagnostic. That diagnostic reports emergency-stop activation
+     * and is too late and too coarse to represent the warning contract. A typed
+     * warning output or upstream AEB extension remains required.
      */
   }
 
@@ -294,7 +294,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      */
   }
 
-  part def VehicleTargetAEBSPhysicalSoftwareBoundary {
+  #PhysicalSoftwareRealization part def VehicleTargetAEBSPhysicalSoftwareBoundary {
     doc /*
      * INC-AEBS-007 physical software boundary. Only the Autoware source artifact
      * and AEB node are selected realizations. Runtime, HMI, emergency handling,
@@ -302,7 +302,7 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
      * required boundaries for later increments.
      */
 
-    part sourceArtifact : AutowareAEBSourceArtifact;
+    ref part sourceArtifact : AutowareAEBSourceArtifact;
     part aebNode : AutowareAutonomousEmergencyBrakingNode;
 
     // These are the public ports of the selected physical-software boundary.
@@ -415,33 +415,33 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
    * absent realization, a blocked source branch, and an observable source
    * contribution from a true logical-to-physical allocation.
    */
-  part def MissingPhysicalRealizationRecord :> MissingRealizationRecord;
-  part def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;
-  part def PhysicalSourceContributionRecord :> SourceContributionRecord;
+  item def MissingPhysicalRealizationRecord :> MissingRealizationRecord;
+  item def BlockedPhysicalRealizationBranchRecord :> BlockedRealizationBranchRecord;
+  item def PhysicalSourceContributionRecord :> SourceContributionRecord;
 
-  part driverWarningRealizationGap : MissingPhysicalRealizationRecord {
+  item driverWarningRealizationGap : MissingPhysicalRealizationRecord {
     doc /* DriverWarningManagement has no selected physical owner in INC-AEBS-007. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::warningManagement;
     ref part requiredPhysicalRole = requiredWarningProvider;
   }
 
-  part predictedTrajectoryBranchBlocked : BlockedPhysicalRealizationBranchRecord {
+  item predictedTrajectoryBranchBlocked : BlockedPhysicalRealizationBranchRecord {
     doc /*
      * The predicted-trajectory input/path branch is blocked by DEF-AEBS-PHY-001.
      * The IMU branch remains the source-available contribution to the partial
-     * EgoPathPrediction allocation. Resolve this by either moving to a reviewed
-     * upstream revision where the empty-path access is fixed, or by proposing an
-     * upstream patch that initializes the path before path.back() and adds a
-     * regression test. Until that fix is reviewed, the simulation configuration
-     * keeps use_predicted_trajectory false; disabling the branch is containment,
-     * not resolution.
+     * EgoPathPrediction allocation. To resolve this, choose one of two options.
+     * Move to a reviewed upstream revision where the empty-path access is fixed.
+     * Alternatively, propose an upstream patch that initializes the path before
+     * path.back() and adds a regression test. Until that fix is reviewed, the
+     * simulation configuration keeps use_predicted_trajectory false; disabling
+     * the branch is containment, not resolution.
      */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::egoPathPrediction;
     ref part physicalCandidate = physicalSoftware.aebNode;
     ref part pinnedSource = physicalSoftware.sourceArtifact;
   }
 
-  part emergencyDiagnosticContribution : PhysicalSourceContributionRecord {
+  item emergencyDiagnosticContribution : PhysicalSourceContributionRecord {
     doc /*
      * The AEB node contributes an ERROR diagnostic only. It does not realize
      * the conceptual EmergencyInterventionCoordination contract or emit the
@@ -452,13 +452,13 @@ package DE4SDV_AEBSPhysicalSoftwareRealization {
     ref part requiredPhysicalRole = requiredDiagnosticBridge;
   }
 
-  part healthCoverageGap : MissingPhysicalRealizationRecord {
+  item healthCoverageGap : MissingPhysicalRealizationRecord {
     doc /* Complete valid/degraded/unavailable state ownership remains missing. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::healthSupervision;
     ref part requiredPhysicalRole = requiredHealthSupervisor;
   }
 
-  part evidenceCoverageGap : MissingPhysicalRealizationRecord {
+  item evidenceCoverageGap : MissingPhysicalRealizationRecord {
     doc /* Evidence persistence, provenance, retention, and acceptance remain missing. */
     ref part systemRole = DE4SDV_AEBSLogicalArchitecture::system::evidenceRecording;
     ref part requiredPhysicalRole = requiredEvidenceService;

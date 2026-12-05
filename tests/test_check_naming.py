@@ -69,13 +69,13 @@ def test_invalid_subject_is_rejected():
 
 def test_closed_loop_driving_subject_is_registered():
     """A driving capability has its own identity, not an AEBS or transport ID."""
-    text = "part <'INC-DRIVING-001'> closedLoopDrivingIncrement : DrivingIncrement;\n"
+    text = "occurrence <'INC-DRIVING-001'> closedLoopDrivingIncrement : DrivingIncrement;\n"
     assert _sysml_errors(text) == []
 
 
 def test_hmi_display_subject_is_registered():
     """The HMI display has its own identity, not a driving, AEBS or transport ID."""
-    text = "part <'INC-HMI-001'> hmiDisplayIncrement : HmiDisplayIncrement;\n"
+    text = "occurrence <'INC-HMI-001'> hmiDisplayIncrement : HmiDisplayIncrement;\n"
     assert _sysml_errors(text) == []
 
 
@@ -87,13 +87,13 @@ def test_valid_legacy_subject_mw_is_accepted():
 
 def test_ee_architecture_subject_is_registered():
     """The E/E architecture has its own identity, not a driving, AEBS or middleware ID."""
-    text = "part <'INC-EE-001'> eeArchitectureIncrement : EEArchitectureIncrement;\n"
+    text = "occurrence <'INC-EE-001'> eeArchitectureIncrement : EEArchitectureIncrement;\n"
     assert _sysml_errors(text) == []
 
 
 def test_odd_subject_is_registered():
     """ODD work has its own identity, distinct from AEBS, driving, HMI, middleware and E/E."""
-    text = "part <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement;\n"
+    text = "occurrence <'INC-ODD-001'> oddMonitoringIncrement : ODDMonitoringIncrement;\n"
     assert _sysml_errors(text) == []
 
 
@@ -165,7 +165,7 @@ def test_sysml_quoted_charset_fragment_does_not_false_positive():
 
 def test_sysml_short_name_with_unregistered_subject_is_rejected():
     """`<'INC-TEST-001'>` is the increment's identity: its subject must be registered."""
-    errors = _sysml_errors("part <'INC-TEST-001'> incTest : SomeIncrement;\n")
+    errors = _sysml_errors("occurrence <'INC-TEST-001'> incTest : SomeIncrement;\n")
     assert any("'TEST'" in e for e in errors), errors
 
 
@@ -176,7 +176,7 @@ def test_sysml_short_name_with_unregistered_prefix_is_rejected():
 
 def test_sysml_short_names_with_registered_identities_are_accepted():
     text = (
-        "part <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement;\n"
+        "occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement;\n"
         "verification <'VC-AEBS-009D-01'>overrideVerification : SomeVerification;\n"
         "requirement < 'REQ-MW-001' > reqMiddleware : SomeRequirement;\n"
         "requirement <'EC-009D-01'>evidenceContract : SomeContract;\n"
@@ -194,7 +194,7 @@ def test_reserved_example_subject_serves_method_tests():
     """EXAMPLE is reserved for method tests and throwaway increments (decision
     D12), so they never edit the subject registry."""
     assert "EXAMPLE" in check_naming.REGISTERED_SUBJECTS
-    assert _sysml_errors("part <'INC-EXAMPLE-001'> incExample : SomeIncrement;\n") == []
+    assert _sysml_errors("occurrence <'INC-EXAMPLE-001'> incExample : SomeIncrement;\n") == []
     assert _yaml_errors("requirement_id: REQ-EXAMPLE-001\n") == []
 
 

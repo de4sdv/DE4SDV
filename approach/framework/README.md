@@ -4,9 +4,9 @@ Conceptual framework for SDV engineering assets.
 
 ## ASELCM-aligned scope model
 
-DE4SDV uses a three-system framing to separate the product line being engineered,
-the life-cycle management system that engineers and assures it, and the ecosystem
-that evolves that management system.
+DE4SDV uses a three-system framing. It separates the engineered product line,
+the life-cycle management system that engineers and assures it, and the
+ecosystem that evolves that management system.
 
 ### System 1: SDV product line and configured variants
 

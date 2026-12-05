@@ -17,12 +17,11 @@
  */
 
 package DE4SDV_AEBSVisualizationLogicalArchitecture {
-  private import DE4SDV_MethodContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_AEBSVisualizationFraming::*;
   private import DE4SDV_AEBSVisualizationFunctionalArchitecture::*;
   private import DE4SDV_AEBSPhysicalSoftwareRealization::*;
-  private import DE4SDV_TraceVocabulary::LogicalAllocationElement;
+  private import DE4SDV_TraceVocabulary::LogicalArchitecture;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
   private import Views::*;
@@ -90,7 +89,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
    * Logical roles
    * ────────────────────────────────────────── */
 
-  part def NativeAEBSourceRole :> LogicalAllocationElement {
+  part def NativeAEBSourceRole {
     doc /*
      * Logical role of the pinned native Autoware AEB component as a read-only
      * visualization source. It publishes; the visualization never publishes
@@ -101,7 +100,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     port diagnosticsOut : DiagnosticPublication;
   }
 
-  part def De4sdvCoordinatorSourceRole :> LogicalAllocationElement {
+  part def De4sdvCoordinatorSourceRole {
     doc /*
      * Logical role of the existing DE4SDV AEBS coordinator as a read-only
      * visualization source of warning, braking, and lifecycle state.
@@ -111,7 +110,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     port lifecycleStateOut;
   }
 
-  part def VisualizationSourceAdapterRole :> LogicalAllocationElement {
+  part def VisualizationSourceAdapterRole {
     doc /*
      * Read-only source adapter. Subscribes to native AEB and DE4SDV sources,
      * assembles the versioned frame with per-field provenance, validates,
@@ -126,13 +125,13 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     port frameOut : VisualizationFrameOutput;
   }
 
-  part def ReverseFrameTransportRole :> LogicalAllocationElement {
+  part def ReverseFrameTransportRole {
     doc /* Carries accepted frames from the source side to the display side. */
     port frameIn : VisualizationFrameOutput;
     port frameOut : VisualizationFrameInput;
   }
 
-  part def DisplayIngressRole :> LogicalAllocationElement {
+  part def DisplayIngressRole {
     doc /*
      * Display-side ingress: validates received frames and publishes them to
      * the display service. Rejects invalid input without display.
@@ -141,13 +140,13 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     port frameOut : VisualizationPublicationOutput;
   }
 
-  part def DisplayServiceRole :> LogicalAllocationElement {
+  part def DisplayServiceRole {
     doc /* Display-side subscription service between ingress and application. */
     port publishedIn : VisualizationPublicationOutput;
     port subscriptionOut : VisualizationSubscriptionInput;
   }
 
-  part def VisualizationApplicationRole :> LogicalAllocationElement {
+  part def VisualizationApplicationRole {
     doc /*
      * Display application role: subscribes, supervises presentation state,
      * renders AEBS state with provenance, and emits evidence.
@@ -156,12 +155,12 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
     port renderedOut : RenderedStateOutput;
   }
 
-  part def VisualizationEvidenceRole :> LogicalAllocationElement {
+  part def VisualizationEvidenceRole {
     doc /* Records joinable source/bridge/service/display correlation records. */
     port renderedIn : RenderedStateOutput;
   }
 
-  part def VisualizationHealthSupervisorRole :> LogicalAllocationElement {
+  part def VisualizationHealthSupervisorRole {
     doc /*
      * Owns freshness, availability, invalid, and restored dispositions for
      * the visualization presentation. Separate from any System 1 AEBS health
@@ -206,7 +205,7 @@ package DE4SDV_AEBSVisualizationLogicalArchitecture {
       connect application.renderedOut to healthSupervisor.renderedIn;
   }
 
-  part def AEBSVisualizationLogicalSystem {
+  #LogicalArchitecture part def AEBSVisualizationLogicalSystem {
     doc /*
      * Logical observation context: the System 1 source roles (native AEB,
      * DE4SDV coordinator) and the visualization test system that observes

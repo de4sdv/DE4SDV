@@ -87,7 +87,7 @@ def charter_package_files(charter_file: Path, charter: str) -> tuple[Path, ...]:
     refused, not skipped.
     """
     code = strip_comments(charter_file.read_text(encoding="utf-8"))
-    body = braced_body(code, f"part {charter} : IncrementCharter")
+    body = braced_body(code, f"item {charter} : IncrementCharter")
     artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", body, re.DOTALL)
     assert artifacts, f"charter {charter} lists no expectedArtifacts"
     named = re.findall(r'"([^"]*)"', artifacts.group(1))

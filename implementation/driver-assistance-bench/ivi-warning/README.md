@@ -1,9 +1,9 @@
 # Warning request on the guests (INC-DRIVING-002)
 
-Status: draft, not yet validated. The warning request has run on the guests, each time conditional on a permissive IVI:
-in p10-3 run 2 (SID 20261119T130414Z, 2026-11-19, `410293bb`) the IVI app received 21 of 21 test requests from the
-S-CORE host; in p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`) and S1 (SID 20261121T014447Z, 2026-11-21,
-`508649ba`) it received the candidate's requests in every window.
+Status: draft, not yet validated. The warning request has run on the guests, each time conditional on a permissive IVI.
+In p10-3 run 2 (SID 20261119T130414Z, 2026-11-19, `410293bb`) the IVI app received 21 of 21 test requests from
+the S-CORE host. In p10-2 attempt 3 (SID 20261120T092051Z, 2026-11-20, `39a964a2`) and S1 (SID
+20261121T014447Z, 2026-11-21, `508649ba`), it received the candidate's requests in every window.
 
 ## The problem
 
@@ -45,10 +45,9 @@ names of the struct and of the message are the same.
 - `contract/`: the typed Data Tunnel message, a VSIDL publication. The model types `requested` by
   `Vehicle_ADAS_AEBS_DriverWarning_IsActive`, a boolean; the ICD carries it as UINT32 0 or 1.
 - `interop/`: the files of hops 5 to 7. The mapping is generated:
-  `python3 scripts/gen_someip_vsidl.py` (write) or `--check` (stale check). The stack config holds
-  0x4dee and 0x4df0 exactly as the closed-loop driving bench's
-  [`vsomeip_config.json`](../../closed-loop-driving-bench/ivi-observer/interop/vsomeip_config.json)
-  does, with 0x4df1 added; its provider is `__SCORE_SOMEIP_PEER__` until staging renders it.
+  `python3 scripts/gen_someip_vsidl.py` (write) or `--check` (stale check). The stack config keeps 0x4dee and
+  0x4df0 matching the closed-loop bench [`vsomeip_config.json`](../../closed-loop-driving-bench/ivi-observer/interop/vsomeip_config.json),
+  with 0x4df1 added. Its provider stays `__SCORE_SOMEIP_PEER__` until staging renders it.
 - `scripts/stage_sdv_core_interop.sh`: `check`, `render <file>`, `stage`, `validate` (the catalog
   build G1b and a decode of the generated SOME/IP config) and `revert`. It needs `AOSP_TOP` and
   `SCORE_SOMEIP_PEER`, the S-CORE host's address on the segment (192.168.98.1 in the model). The
@@ -86,24 +85,26 @@ another increment's subscriber must work on the same IVI VM, merge the blocks in
 
 - `test_warning_path_ids.py`: the ids are equal in `service_ids.json`, the gateway config, the
   mw::com manifests, someipd's vsomeip config, the SDV Core stack config and the mapping;
-- `test_warning_contract.py`: the message's field names and numbers equal the type definition and
-  the ICD; the mapping is not stale; the ACLs name the same message, unit and subject;
-- `test_warning_golden_bytes.py`: a C++ program built against `payloads.h` prints the encoder's
-  bytes for six vectors; the guest's type definition decodes them to the values computed in Python
-  with `decimal` and `struct`; a prefixed payload is refused;
+- `test_warning_contract.py`: message field names and numbers match the type definition and ICD, and the mapping is
+  current. The ACLs name the same message, unit, and subject;
+- `test_warning_golden_bytes.py`: a C++ program built against `payloads.h` prints the encoder's bytes for six vectors.
+  The guest's type definition decodes them to Python's `decimal` and `struct` values. A prefixed payload is
+  refused;
 - `test_warning_staging.py`: the render keeps 0x4dee and 0x4df0; stage and revert on a synthetic tree.
 
-## What the local tests cannot show
+## What the local tests cannot show (and guest verification status)
 
-These need the phase 10 probe of the guests, and for hops 1 and 2 the probe of the S-CORE path:
+The S-CORE path and `--permissive-ivi` guest chain already ran end-to-end in `p10-3 run 2`, `p10-2 attempt 3`, and
+`S1`. What local tests cannot show, and what remains open for enforcing-IVI target-runtime verification
+(`GAP-DRIVING-014`), includes:
 
 - that the candidate's manifest and gatewayd's agree at run time, and that gatewayd subscribes to the
   event (the probe of the S-CORE path);
 - that the first bytes of each SOME/IP payload on the VXLAN segment are `00 00 00 0x`, the struct
   itself, with no prefix;
-- the ACLs on the real guests: the broker publishes the unit with no `someip_broker_agent` error, the
-  IVI SD agent loads the subject grant and the object policy, and whether the guests ran enforcing
-  or permissive;
-- the timing: 0.1 s from the publisher's send to the app's receipt, measured across the S-CORE
-  host's clock and the IVI VM's free-running clock with a stated bound;
+- the guest ACLs under enforcing IVI (`GAP-DRIVING-014`): the broker publishes the unit with no
+  `someip_broker_agent` error. On the IVI VM, the SD agent must load the subject grant and object policy under
+  enforcing mode (completed runs used `--permissive-ivi`);
+- the timing: 0.1 s from the publisher's send to the app's receipt across both hosts. It is measured between the
+  S-CORE host's clock and the IVI VM's free-running clock with a stated bound;
 - the app: its receipt, the first displayed frame with the warning and the start of the sound.

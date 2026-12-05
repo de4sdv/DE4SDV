@@ -1,9 +1,9 @@
 # agent_logic: the pure decision logic of the DE4SDV driving agent (slice 10b)
 
 The FEO agent of phase 8 has four activities in one chain per 100 ms step.
-Their Rust shells (`agent/src/activities.rs`) call this library through the C
-ABI of `agent_ffi.cpp`; it is the decision logic, with no S-CORE, CARLA,
-Python or wall clock inside:
+Their Rust shells (`agent/src/activities.rs`) call this library via the
+`agent_ffi.cpp` C ABI. It holds the decision logic with no S-CORE, CARLA,
+Python, or wall clock inside:
 
 | activity | entry point | requirements |
 |---|---|---|
@@ -12,8 +12,8 @@ Python or wall clock inside:
 | `commandVehicle` | `Commander::Step` | REQ-DRIVING-011, -012, -020..-022, -026 |
 | log records | `namespace record` | ICD v2 §6, §10 C3/C6, Amendment 1 A5/A7 |
 
-Every age is computed from frame indices (`AgeMs`), never from a float stamp, so
-the same inputs give the same outputs in a test, on the bench and after review.
+Every age uses frame indices (`AgeMs`), never a float stamp. Thus identical
+inputs yield identical outputs in tests, on the bench, and after review.
 The caller passes the monotonic time in; the library never reads a clock.
 
 ## Files
@@ -49,12 +49,11 @@ python3 tests/agent_logic_mutations.py             # 32 mutations, 32 killed, 0 
 ```
 
 `tests/test_records_against_evaluators.py` writes three run directories under
-`.build/runs/` (`plan_stale`, `plan_invalid`, `camera_missing`), runs the C++
-emitter, and reads the resulting `score/drivingAgent.jsonl` with
-`case-evaluators/runio.py` imported from the bench (read-only). It then calls
-`cases.vc026` and `cases.vc027` and requires `passBoundedVerification` from both,
-and requires VC-DRIVING-020..023/032 to stay inconclusive where their evidence comes from
-another component.
+`.build/runs/` (`plan_stale`, `plan_invalid`, `camera_missing`). It runs the C++
+emitter and reads `score/drivingAgent.jsonl` via `case-evaluators/runio.py`
+(read-only). It calls `cases.vc026` and `cases.vc027`, requiring
+`passBoundedVerification` from both. It also requires VC-DRIVING-020..023/032 to
+stay inconclusive when their evidence comes from another component.
 
 The C++ scenario test drives Supervisor+Commander for 100 steps three times:
 priming (0..19) → driving (20..) → a fault at 60 → stop → standstill.
@@ -62,9 +61,9 @@ priming (0..19) → driving (20..) → a fault at 60 → stop → standstill.
   (age 400 ms), and frames 63..99 command −4 m/s²;
 * camera missing: the stop begins at the fault step 60 with kCameraMissing, and
   frames 60..99 command −4 m/s² with the steering held;
-* invalid plan: the stop begins at frame 60 with kPlanInvalid, and no command
-  names the invalid plan (asserted through `cases.vc027` in the Python test and
-  in `TestSupervisorStopLatching`).
+* invalid plan: the stop begins at frame 60 with `kPlanInvalid`, and no command
+  names the invalid plan. Both `cases.vc027` in the Python test and
+  `TestSupervisorStopLatching` assert this.
 
 ## Rule to code
 
@@ -101,8 +100,8 @@ priming (0..19) → driving (20..) → a fault at 60 → stop → standstill.
 field carries a clock suffix or sits in a sibling `clocks` map; payload time
 fields are seconds.
 
-The Python test re-derives this table mechanically: every key marked *read* must
-appear in `runio.py`/`cases.py`, every key marked *component* or *human* must
+The Python test re-derives this table mechanically. Every key marked *read* must
+appear in `runio.py`/`cases.py`. Every key marked *component* or *human* must
 not, so a rename on either side fails the test.
 
 | field | who reads it | matches |
@@ -123,9 +122,9 @@ not, so a rename on either side fails the test.
 | `checkpointExpectedSha256`, `checkpointActualSha256`, `refusalReason` | **not read by the evaluators**: statePublisher maps them to HEALTH 41-43 (`checkpoint_expected_sha256`, …), and VC-DRIVING-035 reads the observer | component |
 | `modeName`, `causeName`, `causeValue`, `speedKmh`, `speedMps`, `commandLaw`, `sampleIndex`, `decision_mono_s`, `bits`/`causes` duplicates in the condition record, `code`, `expectedSha256`, `actualSha256` | humans, log inspection, `strip.py` | human |
 
-`code`/`expectedSha256`/`actualSha256` are ICD v2 §10 C6's `error` record: no
-evaluator reads them today (VC-DRIVING-035 decides from the observer's health), so the
-record is written for the run's evidence, not for a verdict.
+`code`/`expectedSha256`/`actualSha256` are ICD v2 §10 C6's `error` record. No
+evaluator reads them today (VC-DRIVING-035 decides from observer health). Thus
+the record is written for run evidence, not for a verdict.
 
 ## Contradictions found (listed, not silently chosen; C2 and C3 resolved in review)
 
@@ -136,34 +135,35 @@ and rounding. `interfaces/ICD.md` (section 1, simulation time) and the brief
 require frame arithmetic. The two agree whenever `captureTime == frame × 0.1`,
 which the `plan_capture_ms` row of `interfaces/ICD.md` section 3 fixes
 (`= frame × 100`) and `DrivingPlanPayload::captureTime` in `payloads.h` repeats.
-Implemented: `PlanSampleIndex(step_frame, plan_frame)`,
-integer subtraction, clamped 0..63. Note the clamp is defensive: because
-REQ-DRIVING-026 stops at age > 300 ms, k in kDriving is 0..3, so 63 is unreachable
-through `Commander::Step`; `PlanSampleIndex` is public so the clamp is still
-tested (and mutated).
+Implemented: `PlanSampleIndex(step_frame, plan_frame)`, integer subtraction,
+clamped 0..63. Note the clamp is defensive: REQ-DRIVING-026 stops at age >
+300 ms, so `k` in `kDriving` is 0..3. Thus 63 is unreachable through
+`Commander::Step`, though `PlanSampleIndex` is public so tests still cover and
+mutate the clamp.
 
 **C2 — the stop command's `planReference`: newest plan vs VC-DRIVING-022. Resolved in review.**
-The brief said a stop command names the *newest valid plan*. REQ-DRIVING-011 says a
-command names the plan it was computed from, REQ-DRIVING-021 holds the steering at the
-last value computed from a valid plan, and VC-DRIVING-022 (`cases.vc022`) fails any
-command after T0 that names a plan captured after T0. The brief was wrong; the model
-decides. Implemented: the commander keeps the reference and frame of the plan its held
-steering came from (`held_plan_reference_`, `held_plan_frame_`), and every stop
-command names that plan, frozen at the stop; `"none"` when no driving command was ever
-computed. Pinned by `TestCommanderStopModes`, `TestCommanderPlanStale`,
-`TestStopReferenceFrozenInScenario`, by VC-DRIVING-022's predicate over `runio` in
-`test_records_against_evaluators.py` (the run keeps planning after T0, so the check is
-not vacuous; it fails on the old naming), and by a mutation.
+The brief said a stop command names the *newest valid plan*. REQ-DRIVING-011
+says a command names the plan it was computed from. REQ-DRIVING-021 holds
+steering at the last value from a valid plan. VC-DRIVING-022 (`cases.vc022`)
+fails any command after T0 naming a plan captured after T0. The brief was wrong;
+the model decides. Implemented: the commander keeps the reference and frame of
+the plan behind its held steering (`held_plan_reference_`, `held_plan_frame_`).
+Every stop command names that frozen plan, or `"none"` when no driving command
+was computed. Pinned by `TestCommanderStopModes`, `TestCommanderPlanStale`,
+`TestStopReferenceFrozenInScenario`, and a mutation. Also pinned by
+VC-DRIVING-022's predicate over `runio` in `test_records_against_evaluators.py`.
+Because the run keeps planning after T0, the check is non-vacuous and fails on
+the old naming.
 
 **C3 — cause priority when a plan is both stale and invalid. Resolved in review.**
 The brief's rule "lowest `Cause` value wins" made `kPlanStale` (8) outrank
-`kPlanInvalid` (9) at a step where the newest valid plan turns stale as an invalid plan
-arrives, while VC-DRIVING-027 (`cases.vc027`) expects `kPlanInvalid` from the arrival
-step. The model fixes no precedence (REQ-DRIVING-026 and REQ-DRIVING-027 each require the stop
-response). Implemented: one cause per stop in pipeline order (`ICD.md` section 4): the
-input conditions first (lowest value among them), then a plan that arrived in this
-step and is invalid, then the age of the newest valid plan. Pinned by
-`TestPlanInvalidOutranksStaleInOneStep` and two mutations.
+`kPlanInvalid` (9) when the newest valid plan turns stale as an invalid plan
+arrives. However, VC-DRIVING-027 (`cases.vc027`) expects `kPlanInvalid` from the
+arrival step. The model fixes no precedence (REQ-DRIVING-026 and REQ-DRIVING-027
+each require the stop response). Implemented: one cause per stop in pipeline
+order (`ICD.md` section 4). Input conditions come first (lowest value among
+them), then an invalid plan arriving in this step, then the newest valid plan's
+age. Pinned by `TestPlanInvalidOutranksStaleInOneStep` and two mutations.
 
 **C4 — `in.plan` carries no step frame.**
 The commander view is the plan payload (`runio.plans_in`), so its `frameIndex`
@@ -175,52 +175,51 @@ step frame, which is present, so the chain still closes.
 
 ## Decisions beyond the brief
 
-1. **`kRefused` does not report `stop_began`.** The refusal is a mode, not a
-   stop event; the commander still emits the stop command from the first step.
-   VC-DRIVING-035 decides from health and world speed, and `cases.means_stopped` does not
-   count `kRefused` as stopped, so publishing a `stop_response.begin` for a
-   refusal would move VC-DRIVING-029's evidence without a requirement asking for it.
+1. **`kRefused` does not report `stop_began`.** Refusal is a mode, not a stop
+   event; the commander still emits the stop command from step one.
+   VC-DRIVING-035 checks health and world speed, and `cases.means_stopped`
+   excludes `kRefused`. Publishing `stop_response.begin` for a refusal would
+   shift VC-DRIVING-029's evidence without a requirement.
 2. **A present image without a frame index is `kCameraInvalid`.** It cannot be
    dated, and treating "unknown" as fresh would hide a delivery defect. The
    brief lists empty and wrong-size images; this is the third unusable case.
 3. **`EgoMotionSamplePayload.captureTime` is not judged for finiteness.** The
-   rule judges the four measured signals; the capture time is derived from the
-   frame index and never used for an age.
+   rule judges the four measured signals. Capture time is derived from the frame
+   index and never used for an age.
 4. **No announcement ⇒ `kRouteStale` only, not `kRouteEmpty`.** "The newest
    announcement's corridor" does not exist before the first announcement; the
    raster's cell count is still judged.
-5. **`kStarting` retains valid plans.** A valid plan that arrives while starting
-   is kept, so the first clean step drives with it; `has_valid_plan()` is true
-   before the mode leaves kStarting.
-6. **The rate limiter is bypassed in the stop modes.** The held angle equals the
-   last rate-limited value, so reapplying the limiter would be a no-op; skipping
-   it makes the "held, not rate-limited" rule explicit and testable.
-7. **`EndRun` while stopped changes nothing** (first cause wins); `EndRun` while
-   driving latches `kRunEnd` and reports `stop_began` on the next `Step`, or via
-   `stop_pending()` if the shell does not step again.
-8. **A latch while the vehicle already stands still reports kStandstill in the
-   same step**, with `stop_began = true` — the stop began and was complete at
-   once. Pinned by a test.
+5. **`kStarting` retains valid plans.** A valid plan arriving while starting is
+   kept, so the first clean step drives with it. `has_valid_plan()` is true
+   before the mode leaves `kStarting`.
+6. **The rate limiter is bypassed in the stop modes.** Held angle equals the
+   last rate-limited value, so reapplying the limiter is a no-op. Skipping it
+   makes the "held, not rate-limited" rule explicit and testable.
+7. **`EndRun` while stopped changes nothing** (first cause wins). `EndRun`
+   while driving latches `kRunEnd` and reports `stop_began` on the next
+   `Step`, or via `stop_pending()` if stepping stops.
+8. **A latch while standing still reports `kStandstill` in the same step**,
+   with `stop_began = true`. The stop began and was complete at once. Pinned
+   by a test.
 9. **Stop commands carry `plan_capture_sim_ms: null` when no plan ever existed.**
    Honest: there is no plan to name. Such runs are gated out of VC-DRIVING-026
    (`scenarioVariant.fault`), and VC-DRIVING-011 skips commands outside kDriving.
-10. **`out.condition` is an extra record** (`bits`, `causes`, `input_conditions`)
-    that the shell embeds in C2's `out.checkpoint_inputs`; it is not a
-    replacement for that record, which still needs the per-camera metadata
-    VC-DRIVING-023 reads (`vc023` in `case-evaluators/cases.py`).
+10. **`out.condition` is an extra record** (`bits`, `causes`,
+    `input_conditions`) embedded in C2's `out.checkpoint_inputs`. It does not
+    replace that record, which needs per-camera metadata for VC-DRIVING-023
+    (`vc023` in `case-evaluators/cases.py`).
 
 ## Open questions
 
 1. (C2, resolved: the reference is frozen at the stop.)
 2. (C3, resolved: pipeline order.)
-3. The commander's REQ-DRIVING-026 re-check currently *returns* the stop command and
-   reports `plan_stale`; the shell latches `kPlanStale` afterwards. If the shell
-   skips the latch, the mode stays kDriving while the vehicle brakes — should
-   `Commander::Step` also return the cause to latch (a `Cause` field) so the
-   shell cannot forget it?
+3. `Commander::Step` currently *returns* the stop command and `plan_stale`,
+   leaving the shell to latch `kPlanStale`. If the shell skips the latch, mode
+   stays `kDriving` while braking. Should `Commander::Step` also return a
+   `Cause` field?
 4. `mode_changed` is true on the first `Step` (there is no previous mode). The
-   publisher publishes once per step anyway; is the extra "at once" publish at
-   start wanted, or should the first step report `mode_changed = false`?
+   publisher already publishes once per step. Is an extra immediate publish
+   wanted, or should step one set `mode_changed = false`?
 5. `Standstill` also emits `speedKmh` and `speedMps`; the adapter's builder emits
    `speedMps` only. Should the two components share one spelling in
    `stop_response.standstill`? No evaluator reads it today.
@@ -228,16 +227,15 @@ step frame, which is present, so the chain still closes.
 ## Mutation probes
 
 `tests/agent_logic_mutations.py` applies one textual change at a time to
-`agent_logic.h`/`.cpp`, found by its text (exactly once), rebuilds with
-`-Werror`, runs the C++ test, and requires a failure. It restores the source in a
-`finally` and compares SHA-256 with the pre-run values (plus an `.orig` recovery
+`agent_logic.h`/`.cpp` (matched once). It rebuilds with `-Werror`, runs the C++
+test, and requires a failure. It restores the source in a `finally` and compares SHA-256 with the pre-run values (plus an `.orig` recovery
 file if a run is killed).
 
 How the table is produced: `bash tests/run_tests.sh --mutations` runs the script
 and keeps its output in `.build/logic_mutations.log`; the table below is that
 output, copied unchanged. *killed by* names the functions of
-`tests/agent_logic_test.cpp` that hold the failing checks, in the order they
-failed (at most three, then a count), and the number of failing checks
+`tests/agent_logic_test.cpp` that hold the failing checks. They appear in
+failure order (at most three, then a count), followed by failing-check count
 (`tests/mutation_report.py`). The table holds no line numbers, so it changes only
 when a mutation, a rule or a test changes. Latest run (2026-11-11): **32
 mutations, 32 killed, 0 not killed, sources restored byte-identical**.

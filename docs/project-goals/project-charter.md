@@ -10,7 +10,7 @@ Software-Defined Vehicles (SDVs) require coordinated engineering across many dom
 
 ## ASELCM scope framing
 
-DE4SDV uses a three-system scope framing to separate the product line being engineered, the engineering system that manages it, and the ecosystem that evolves that engineering system.
+DE4SDV uses a three-system scope framing. It separates the product line being engineered, the engineering system that manages it, and the ecosystem that evolves that engineering system.
 
 - **System 1: configurable SDV product line and configured vehicle/software variants.**
   This is the engineered system whose features, architectures, interfaces,

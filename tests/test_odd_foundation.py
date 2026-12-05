@@ -27,9 +27,9 @@ WORKFLOW = ROOT / "methodologies/sysmod-sysmlv2/increment-workflow.md"
 SAF_MAP = ROOT / "methodologies/sysmod-sysmlv2/saf-viewpoint-map.md"
 
 ODD_KERNEL_DECLARATIONS = (
-    "part def OperationalDesignDomain",
-    "part def ODDAttributeConstraint",
-    "part def CurrentOperationalDomain",
+    "item def OperationalDesignDomain",
+    "item def ODDAttributeConstraint",
+    "item def CurrentOperationalDomain",
 )
 
 EXPECTED_ENUMS = {
@@ -60,11 +60,11 @@ def test_operational_context_kernel_defines_standalone_odd_types_without_new_ker
     code = strip_comments(OP_CONTEXT.read_text(encoding="utf-8"))
     for decl in ODD_KERNEL_DECLARATIONS:
         assert decl in code, decl
-    for part_name in ("OperationalDesignDomain", "ODDAttributeConstraint", "CurrentOperationalDomain"):
-        assert re.search(rf"\bpart\s+def\s+{part_name}\s*\{{", code), (
-            f"{part_name} must be a standalone part def (like Scenario), not an OperationalEntity actor"
+    for item_name in ("OperationalDesignDomain", "ODDAttributeConstraint", "CurrentOperationalDomain"):
+        assert re.search(rf"\bitem\s+def\s+{item_name}\s*\{{", code), (
+            f"{item_name} must be a standalone item def, not an actor"
         )
-        assert not re.search(rf"\bpart\s+def\s+{part_name}\s*:>\s*OperationalEntity\b", code), part_name
+        assert not re.search(rf"\b(?:item|part)\s+def\s+{item_name}\s*:>\s*OperationalEntity\b", code), item_name
     assert "enum def ODDComplianceState" not in code, "ODDComplianceState lives in DE4SDV_OperationalDomain"
 
 

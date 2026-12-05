@@ -270,7 +270,7 @@ package DE4SDV_AAOSSDVMiddlewareBoundary {
      * The SDV Gateway on IVI: the boundary through which IVI applications and
      * native IVI services reach SDV services. It runs in an IVI VM, not in SDV
      * Core. In android17-release it is the sdv_gateway service of the IVI
-     * image, which also runs the Data Tunnel agent of that VM
+     * image. That service also runs the Data Tunnel agent of that VM
      * (sdv_ivi_base/sdv.agents.rc:33-35 of device/google/sdv at f4bfa128,
      * manifest ad156f32). Native services use it through libsdvgatewayclient,
      * and Java applications through its Java client. A subscriber can
