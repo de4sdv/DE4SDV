@@ -201,6 +201,21 @@ KNOWN_PRESENTATION_NOTES = {
         "stop response, and its times, are in the documentation of "
         "EEVehicleNetworkSystemProcess, whose rows the diagram hides."
     ),
+    "eeNetworkTimingFunctionBreakdownView": (
+        "SysIDE lists the items and the seven functions of "
+        "`eeTimedVehicleNetworkFunctionalFlow` without drawing the internal "
+        "flows. The flows live in `EETimedVehicleNetworkFunctionalFlow`, and "
+        "the requirement allocations live in "
+        "`eeNetworkTimingRequirementFunctionMatrixView`."
+    ),
+    "eeNetworkTimingSystemProcessView": (
+        "The diagram draws the six lanes, the timed vehicle network action "
+        "and the five boundary flows between them. It frames both "
+        "`eeTimingClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` "
+        "(this index prints the first). The timing, clock-offset and "
+        "stop-response sequence lives in `EETimedVehicleNetworkSystemProcess` "
+        "documentation, whose rows the diagram hides."
+    ),
     "hmiDisplayFunctionBreakdownView": (
         "SysIDE lists the items and the five functions of "
         "`hmiDisplayFunctionalFlow` but does not draw the flows between "
