@@ -194,6 +194,12 @@ GRID_METADATA = {
         "system functions (action usages)",
         "logical elements (part usages)",
     ),
+    "matrix-eeNetworkTimingPhysicalLogicalMappingView": GridMetadata(
+        "Timed vehicle network logical-to-physical mapping",
+        "Maps the five logical elements of the timed vehicle network to the four active compute-node elements that carry them.",
+        "logical elements (part usages)",
+        "nodes (part usages)",
+    ),
     "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
         "Vehicle network function-to-logical-element mapping",
         "Maps the five functions of the vehicle network to the three logical elements that carry them.",

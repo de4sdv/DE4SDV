@@ -61,6 +61,7 @@ EE_SW = FEATURES / "ee/ee_architecture_physical_software_realization.sysml"
 EE_TIMING_N = FEATURES / "ee/ee_network_timing_needs_requirements.sysml"
 EE_TIMING_F = FEATURES / "ee/ee_network_timing_functional_architecture.sysml"
 EE_TIMING_L = FEATURES / "ee/ee_network_timing_logical_architecture.sysml"
+EE_TIMING_P = FEATURES / "ee/ee_network_timing_physical_ee_realization.sysml"
 
 RETIRED_MARKERS = (
     "AllocatableFunction",
@@ -97,6 +98,7 @@ LAYER_ANCHORS = {
     EE_P: ("PhysicalEERealization", {"EEVehicleNetworkPhysicalSystem"}),
     EE_SW: ("PhysicalSoftwareRealization", {"EEVehicleNetworkSoftwareSystem"}),
     EE_TIMING_L: ("LogicalArchitecture", {"EETimedVehicleNetworkLogicalSystem"}),
+    EE_TIMING_P: ("PhysicalEERealization", {"EETimedVehicleNetworkPhysicalSystem"}),
 }
 # Governed plain SysML v2 definitions per file: zero marker bases on any definition.
 GOVERNED = {
@@ -148,10 +150,13 @@ GOVERNED = {
     EE_TIMING_L: {"EETimedIdentityRecorder", "EETimedClockSynchronizer",
                   "EETimedCommandCarrier", "EETimedBackgroundCarrier",
                   "EETimedActuationEnd"},
+    EE_TIMING_P: {"EETimedCentralComputerNetworkSide", "EETimedActuationZoneController",
+                  "EETimedOtherZoneController", "EETimedActuationECU"},
 }
 # Domain bases allowed on plain SysML v2 definitions (non-marker domain specialization).
 ALLOWED_DOMAIN_BASES = {
     EE_P: {"ComputeNode"},
+    EE_TIMING_P: {"ComputeNode"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
 PAIRS = {
@@ -209,10 +214,13 @@ ALLOCATION_FILES = {
             (LOGICAL, PHYSICAL)),
     EE_TIMING_F: ((EE_TIMING_F, EE_TIMING_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
     EE_TIMING_L: ((EE_TIMING_L, EE_TIMING_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
+    EE_TIMING_P: ((EE_TIMING_P, EE_TIMING_L), {(LOGICAL, PHYSICAL): 10},
+                  {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, EE_SW, EE_TIMING_F, EE_TIMING_L, KERNEL / "de4sdv_requirements_kernel.sysml")
+                 EE_L, EE_P, EE_SW, EE_TIMING_F, EE_TIMING_L, EE_TIMING_P,
+                 KERNEL / "de4sdv_requirements_kernel.sysml")
 AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
 
 
