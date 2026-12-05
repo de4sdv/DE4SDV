@@ -58,11 +58,13 @@ declarations:
     concern def RegulatoryScopeWithoutComplianceClaimConcern: method-specific concern type
     concern def ProductLineConfigurationConcern: method-specific concern type
     concern def ProductModelAssemblyConcern: method-specific concern type
+    concern def VerificationCaseDefinitionConcern: method-specific concern type
     viewpoint def IncrementFramingViewpoint: method-specific viewpoint type
     viewpoint def ProductLineClassificationViewpoint: method-specific viewpoint type
     viewpoint def RegulatoryScopeViewpoint: method-specific viewpoint type
     viewpoint def ProductLineConfigurationViewpoint: method-specific viewpoint type
     viewpoint def ProductModelAssemblyViewpoint: method-specific viewpoint type
+    viewpoint def VerificationCaseDefinitionViewpoint: method-specific viewpoint type
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml:
     part def System1SDVProductLine: ASELCM System 1 framing system kind, not reusable semantic vocabulary
     part def System2EngineeringAndAssuranceSystem: ASELCM System 2 framing system kind

@@ -300,7 +300,8 @@
   </text>
   <rect x="110" y="1834" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="122" y="1858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="122" dy="0">reqCarryCompetingBackgroundTrafficAcrossBackbone</tspan>
+    <tspan x="122" dy="0">reqCarryCompetingBackgroundTrafficAcross</tspan>
+    <tspan x="122" dy="20">Backbone</tspan>
   </text>
   <rect x="470" y="1834" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="1858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -617,7 +618,8 @@
   </text>
   <rect x="110" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="122" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="122" dy="0">reqApplyValidCommandsUnderClockOffsetAndLoad</tspan>
+    <tspan x="122" dy="0">reqApplyValidCommandsUnderClockOffsetAnd</tspan>
+    <tspan x="122" dy="20">Load</tspan>
   </text>
   <rect x="470" y="4414" width="360" height="740" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="482" y="4438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

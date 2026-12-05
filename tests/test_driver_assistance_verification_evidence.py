@@ -1163,7 +1163,10 @@ def test_the_assurance_view_frames_the_phase_1_assurance_concern_and_links_every
 
 def test_the_views_per_phase_list_names_the_assurance_viewpoint_for_phase_10() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert re.search(r"- \*\*Phase 10\*\* — one tree: `ArgumentationAssuranceViewpoint`", text)
+    phase10 = re.search(r"- \*\*Phase 10\*\*.*?(?=\n- \*\*Phase 11\*\*)", text, re.DOTALL)
+    assert phase10 is not None
+    assert "`ArgumentationAssuranceViewpoint`" in phase10.group(0)
+    assert "`VerificationCaseDefinitionViewpoint` (DE4SDV)" in phase10.group(0)
 
 
 def test_the_package_declares_no_name_that_another_model_package_declares() -> None:

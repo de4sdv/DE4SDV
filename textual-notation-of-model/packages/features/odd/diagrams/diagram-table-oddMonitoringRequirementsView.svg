@@ -100,7 +100,8 @@
   </text>
   <rect x="112" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqEvaluateCODSampleIntoMonitorStateWithin100Ms</tspan>
+    <tspan x="124" dy="0">reqEvaluateCODSampleIntoMonitorStateWithin</tspan>
+    <tspan x="124" dy="20">100Ms</tspan>
   </text>
   <rect x="472" y="434" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -160,7 +161,8 @@
   </text>
   <rect x="112" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqPermitEngagementInsideDeclaredHighwayODD</tspan>
+    <tspan x="124" dy="0">reqPermitEngagementInsideDeclaredHighway</tspan>
+    <tspan x="124" dy="20">ODD</tspan>
   </text>
   <rect x="472" y="834" width="360" height="280" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="858" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -215,7 +217,8 @@
   </text>
   <rect x="112" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqWithholdEngagementOutsideDeclaredHighwayODD</tspan>
+    <tspan x="124" dy="0">reqWithholdEngagementOutsideDeclared</tspan>
+    <tspan x="124" dy="20">HighwayODD</tspan>
   </text>
   <rect x="472" y="1114" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="1138" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -273,7 +276,8 @@
   </text>
   <rect x="112" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqTriggerControlledDisengagementOnODDDeparture</tspan>
+    <tspan x="124" dy="0">reqTriggerControlledDisengagementOnODD</tspan>
+    <tspan x="124" dy="20">Departure</tspan>
   </text>
   <rect x="472" y="1434" width="360" height="380" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="1458" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -341,7 +345,8 @@
   </text>
   <rect x="112" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed</tspan>
+    <tspan x="124" dy="0">reqWithholdEngagementWhenMonitorStateIs</tspan>
+    <tspan x="124" dy="20">UnknownFailClosed</tspan>
   </text>
   <rect x="472" y="1814" width="360" height="340" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -402,7 +407,8 @@
   </text>
   <rect x="112" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqTriggerFailClosedDisengagementOnObservationLoss</tspan>
+    <tspan x="124" dy="0">reqTriggerFailClosedDisengagementOn</tspan>
+    <tspan x="124" dy="20">ObservationLoss</tspan>
   </text>
   <rect x="472" y="2154" width="360" height="480" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="2178" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -477,7 +483,8 @@
   </text>
   <rect x="112" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqPublishMonitorStateAndCauseSeparatelyWithin200Ms</tspan>
+    <tspan x="124" dy="0">reqPublishMonitorStateAndCauseSeparately</tspan>
+    <tspan x="124" dy="20">Within200Ms</tspan>
   </text>
   <rect x="472" y="2634" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -540,7 +547,8 @@
   </text>
   <rect x="112" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqExchangeODDMonitorOutputsOverEclipseSCORE</tspan>
+    <tspan x="124" dy="0">reqExchangeODDMonitorOutputsOverEclipse</tspan>
+    <tspan x="124" dy="20">SCORE</tspan>
   </text>
   <rect x="472" y="3014" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="3038" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -606,7 +614,8 @@
   </text>
   <rect x="112" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqRestoreEligibilityAfter3SecondsContinuousRecovery</tspan>
+    <tspan x="124" dy="0">reqRestoreEligibilityAfter3Seconds</tspan>
+    <tspan x="124" dy="20">ContinuousRecovery</tspan>
   </text>
   <rect x="472" y="3414" width="360" height="320" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="3438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -669,7 +678,8 @@
   </text>
   <rect x="112" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqRequireNewDriverRequestAfterControlledDisengagement</tspan>
+    <tspan x="124" dy="0">reqRequireNewDriverRequestAfterControlled</tspan>
+    <tspan x="124" dy="20">Disengagement</tspan>
   </text>
   <rect x="472" y="3734" width="360" height="260" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="3758" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -726,7 +736,8 @@
   </text>
   <rect x="112" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqIssueZeroCommandsToIndependentEmergencyBrakingPath</tspan>
+    <tspan x="124" dy="0">reqIssueZeroCommandsToIndependentEmergency</tspan>
+    <tspan x="124" dy="20">BrakingPath</tspan>
   </text>
   <rect x="472" y="3994" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="4018" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
@@ -784,7 +795,8 @@
   </text>
   <rect x="112" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="124" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="124" dy="0">reqRecordMonitorRunIdentityBeforeFirstSample</tspan>
+    <tspan x="124" dy="0">reqRecordMonitorRunIdentityBeforeFirst</tspan>
+    <tspan x="124" dy="20">Sample</tspan>
   </text>
   <rect x="472" y="4354" width="360" height="400" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="484" y="4378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">

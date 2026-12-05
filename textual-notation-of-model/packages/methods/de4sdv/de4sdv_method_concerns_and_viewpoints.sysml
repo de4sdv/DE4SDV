@@ -113,6 +113,16 @@ package DE4SDV_MethodViewpoints {
     }
   }
 
+  concern def VerificationCaseDefinitionConcern {
+    require constraint {
+      doc /*
+       * Verification engineers and systems engineers need each verification
+       * case in a reviewable table showing its identifier, verified
+       * requirement, method, scenarios, criteria, and status.
+       */
+    }
+  }
+
   viewpoint def IncrementFramingViewpoint {
     require constraint {
       doc /*
@@ -166,6 +176,17 @@ package DE4SDV_MethodViewpoints {
        * against the selected configuration. The view frames the assembly
        * and trace structure; variant selection stays with the authority of
        * ADR 0022 and the projections generated from it.
+       */
+    }
+  }
+
+  viewpoint def VerificationCaseDefinitionViewpoint {
+    require constraint {
+      doc /*
+       * The view shall list each verification case in a table with its
+       * identifier, case name, verified requirement, method, scenarios,
+       * criteria, and status. Every row binds to a SysML verification case
+       * usage whose objective verifies that requirement.
        */
     }
   }

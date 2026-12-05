@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from scripts.render_grid_csv import GRID_METADATA, render_csv, render_directory
+from scripts.render_grid_csv import GRID_METADATA, _wrap, render_csv, render_directory
 
 
 EXPECTED_MAPPING_AXES = {
@@ -117,3 +117,52 @@ def test_render_directory_uses_diagram_prefix(tmp_path: Path) -> None:
 
     assert outputs == [output_dir / "diagram-requirements.svg"]
     assert outputs[0].is_file()
+
+
+def test_wrap_splits_long_camelcase_identifiers_inside_column_width() -> None:
+    identifier = "eeTimedCarryCommandWithin20MsUnderShapedLoadVerification"
+    lines = _wrap(identifier, 360)
+
+    assert len(lines) == 2
+    assert "".join(lines) == identifier
+    assert all(len(line) <= 42 for line in lines)
+    assert lines == [
+        "eeTimedCarryCommandWithin20MsUnderShaped",
+        "LoadVerification",
+    ]
+
+
+def test_wrap_keeps_short_tokens_and_prose_unchanged() -> None:
+    assert _wrap("VC-EE-016", 110) == ["VC-EE-016"]
+    assert _wrap("Not started. Scenarios: SC-EE-008.", 360) == [
+        "Not started. Scenarios: SC-EE-008."
+    ]
+
+
+def test_render_csv_wraps_long_verification_case_names_without_overflow(tmp_path: Path) -> None:
+    source = tmp_path / "table-sampleVerificationCasesView.csv"
+    source.write_text(
+        "ID,Case,Status\n"
+        "VC-EE-016,eeTimedCarryCommandWithin20MsUnderShapedLoadVerification,Not started\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "diagram-table-sampleVerificationCasesView.svg"
+
+    render_csv(source, output)
+
+    svg = output.read_text(encoding="utf-8")
+    assert ">eeTimedCarryCommandWithin20MsUnderShaped</tspan>" in svg
+    assert ">LoadVerification</tspan>" in svg
+
+
+def test_wrap_prefixed_oversized_hyphenated_token_injects_no_internal_space() -> None:
+    value = "SC-EE-008: ee-timed-carry-command-within-20ms-underShapedLoad"
+    lines = _wrap(value, 360)
+
+    assert all(len(line) <= 42 for line in lines)
+    assert lines == [
+        "SC-EE-008:",
+        "ee-timed-carry-command-within-20ms-under",
+        "ShapedLoad",
+    ]
+    assert "".join(lines[1:]) == "ee-timed-carry-command-within-20ms-underShapedLoad"

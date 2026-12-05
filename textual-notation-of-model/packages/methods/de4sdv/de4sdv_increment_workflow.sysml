@@ -596,7 +596,18 @@ package DE4SDV_IncrementWorkflow {
     doc /* How will requirement satisfaction and stakeholder fitness-for-use be checked?
          * Rules: each verification case verifies a requirement of the increment, and
          * every in-scope requirement is verified by a verification case. Advisory: an
-         * evidence record or status per case. */
+         * evidence record or status per case. Every new or open phase 10 package
+         * publishes a VerificationCaseDefinitionViewpoint table alongside
+         * ArgumentationAssuranceViewpoint. The table uses TVD::TableView filtered to
+         * SysML::VerificationCaseUsage with seven columns: ID, Case, Verifies, Method,
+         * Scenarios, Criteria, and Status. ID and Case read declaredShortName and
+         * declaredName. The five structured columns read verifiedRequirement,
+         * verificationMethod, verificationScenarios, verificationCriteria, and
+         * verificationStatus via CT::attributeValue. verifiedRequirement lists the
+         * comma-separated short names of the requirements verified in the case's
+         * objective. Pre-existing merged phase 10 baselines stay unchanged. The
+         * existing phase 10 model checks do not evaluate table completeness; repository
+         * tests check table schema and verify-target parity. */
     attribute :>> phase = MethodPhase::phase10_vvEvidence;
     in requirement requirements[0..*] : RequirementCandidate;
     out verification verificationCases[1..*];
