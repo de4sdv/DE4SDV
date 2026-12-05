@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="1614" viewBox="0 0 544 1614" role="img" aria-labelledby="title description">
+  <title id="title">Runtime ODD monitor compliance states</title>
+  <desc id="description">The four fail-closed compliance states of the runtime ODD monitor and the functions whose behavior depends on each.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="544" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Runtime ODD monitor compliance states</text>
+  <rect x="0" y="54" width="184" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">State</tspan>
+  </text>
+  <rect x="184" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="196" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="196" dy="0">DependentFunctions</tspan>
+  </text>
+  <rect x="0" y="94" width="184" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddUnknownFailClosed</tspan>
+  </text>
+  <rect x="184" y="94" width="360" height="440" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="196" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="196" dy="0">Monitor state unknownFailClosed (initial</tspan>
+    <tspan x="196" dy="20">state including startup warm-up). Entered</tspan>
+    <tspan x="196" dy="20">when no fresh valid COD sample exists</tspan>
+    <tspan x="196" dy="20">(invalid sample, unknown attribute, non-</tspan>
+    <tspan x="196" dy="20">valid perception health, or age past 200</tspan>
+    <tspan x="196" dy="20">ms). oddGateHighwayEngagement outputs an</tspan>
+    <tspan x="196" dy="20">inhibition gate within 200 ms during pre-</tspan>
+    <tspan x="196" dy="20">activation (REQ-ODD-006). When assistance</tspan>
+    <tspan x="196" dy="20">is active,</tspan>
+    <tspan x="196" dy="20">oddTriggerControlledDisengagement and</tspan>
+    <tspan x="196" dy="20">oddGateHighwayEngagement issue controlled</tspan>
+    <tspan x="196" dy="20">disengagement within 200 ms after an</tspan>
+    <tspan x="196" dy="20">invalid sample (REQ-ODD-007). During</tspan>
+    <tspan x="196" dy="20">active stream silence, they trigger</tspan>
+    <tspan x="196" dy="20">disengagement in (200 ms, 400 ms] after</tspan>
+    <tspan x="196" dy="20">the last fresh sample (REQ-ODD-007).</tspan>
+    <tspan x="196" dy="20">oddEvaluateCODCompliance runs the 3.0 s to</tspan>
+    <tspan x="196" dy="20">3.5 s continuous recovery timer (REQ-</tspan>
+    <tspan x="196" dy="20">ODD-010). oddPublishMonitorStatus</tspan>
+    <tspan x="196" dy="20">publishes state and cause within 200 ms</tspan>
+    <tspan x="196" dy="20">(REQ-ODD-008).</tspan>
+  </text>
+  <rect x="0" y="534" width="184" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddInODD</tspan>
+  </text>
+  <rect x="184" y="534" width="360" height="360" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="196" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="196" dy="0">Monitor state inODD. Entered directly from</tspan>
+    <tspan x="196" dy="20">boundaryWarning when a fresh valid sample</tspan>
+    <tspan x="196" dy="20">satisfies highway bounds with</tspan>
+    <tspan x="196" dy="20">insideAuthorizedZone (REQ-ODD-002).</tspan>
+    <tspan x="196" dy="20">Entered from outOfODD or unknownFailClosed</tspan>
+    <tspan x="196" dy="20">after 3.0 s to 3.5 s of continuous fresh</tspan>
+    <tspan x="196" dy="20">valid in-ODD observations (REQ-ODD-010).</tspan>
+    <tspan x="196" dy="20">oddGateHighwayEngagement permits</tspan>
+    <tspan x="196" dy="20">activation upon a driver request within</tspan>
+    <tspan x="196" dy="20">200 ms, subject to a fresh request after</tspan>
+    <tspan x="196" dy="20">any disengagement (REQ-ODD-003, REQ-</tspan>
+    <tspan x="196" dy="20">ODD-011).</tspan>
+    <tspan x="196" dy="20">oddTriggerControlledDisengagement issues</tspan>
+    <tspan x="196" dy="20">zero triggers while observations stay</tspan>
+    <tspan x="196" dy="20">fresh (REQ-ODD-005, REQ-ODD-007).</tspan>
+    <tspan x="196" dy="20">oddPublishMonitorStatus publishes</tspan>
+    <tspan x="196" dy="20">availability within 200 ms (REQ-ODD-008).</tspan>
+  </text>
+  <rect x="0" y="894" width="184" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddBoundaryWarning</tspan>
+  </text>
+  <rect x="184" y="894" width="360" height="340" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="196" y="918" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="196" dy="0">Monitor state boundaryWarning. Entered</tspan>
+    <tspan x="196" dy="20">from inODD when a fresh valid sample</tspan>
+    <tspan x="196" dy="20">satisfies highway bounds with</tspan>
+    <tspan x="196" dy="20">approachingZoneBoundary (REQ-ODD-002).</tspan>
+    <tspan x="196" dy="20">Entered from outOfODD or unknownFailClosed</tspan>
+    <tspan x="196" dy="20">after 3.0 s to 3.5 s of continuous</tspan>
+    <tspan x="196" dy="20">recovery (REQ-ODD-010).</tspan>
+    <tspan x="196" dy="20">oddGateHighwayEngagement permits</tspan>
+    <tspan x="196" dy="20">activation upon request within 200 ms,</tspan>
+    <tspan x="196" dy="20">subject to post-disengagement manual re-</tspan>
+    <tspan x="196" dy="20">engagement (REQ-ODD-003, REQ-ODD-011).</tspan>
+    <tspan x="196" dy="20">oddTriggerControlledDisengagement issues</tspan>
+    <tspan x="196" dy="20">zero triggers while observations stay</tspan>
+    <tspan x="196" dy="20">fresh (REQ-ODD-005, REQ-ODD-007).</tspan>
+    <tspan x="196" dy="20">oddPublishMonitorStatus publishes boundary</tspan>
+    <tspan x="196" dy="20">warning cause within 200 ms (REQ-ODD-008).</tspan>
+  </text>
+  <rect x="0" y="1234" width="184" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">oddOutOfODD</tspan>
+  </text>
+  <rect x="184" y="1234" width="360" height="380" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="196" y="1258" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="196" dy="0">Monitor state outOfODD. Entered within 100</tspan>
+    <tspan x="196" dy="20">ms when a fresh valid COD sample violates</tspan>
+    <tspan x="196" dy="20">at least one bound of the restrictive</tspan>
+    <tspan x="196" dy="20">highway ODD (REQ-ODD-002).</tspan>
+    <tspan x="196" dy="20">oddGateHighwayEngagement outputs an</tspan>
+    <tspan x="196" dy="20">inhibition gate within 200 ms during pre-</tspan>
+    <tspan x="196" dy="20">activation (REQ-ODD-004). When assistance</tspan>
+    <tspan x="196" dy="20">is active,</tspan>
+    <tspan x="196" dy="20">oddTriggerControlledDisengagement and</tspan>
+    <tspan x="196" dy="20">oddGateHighwayEngagement issue controlled</tspan>
+    <tspan x="196" dy="20">disengagement within 300 ms of the</tspan>
+    <tspan x="196" dy="20">departing sample (REQ-ODD-005).</tspan>
+    <tspan x="196" dy="20">oddEvaluateCODCompliance runs the 3.0 s to</tspan>
+    <tspan x="196" dy="20">3.5 s continuous recovery timer once in-</tspan>
+    <tspan x="196" dy="20">ODD observations resume (REQ-ODD-010).</tspan>
+    <tspan x="196" dy="20">oddPublishMonitorStatus publishes exit or</tspan>
+    <tspan x="196" dy="20">inhibition cause within 200 ms (REQ-</tspan>
+    <tspan x="196" dy="20">ODD-008).</tspan>
+  </text>
+</svg>
