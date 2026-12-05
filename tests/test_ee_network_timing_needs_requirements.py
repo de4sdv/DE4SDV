@@ -460,8 +460,8 @@ PLAN_DOCS = {
 
 GUIDE_STATUS = (
     "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture and E/E realization), proposal.** No software "
-    "realization, implementation, Phase 10 verification run, hardware timing claim, safety claim, "
+    "functional architecture, logical architecture, E/E realization and software realization), proposal.** "
+    "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
     "compliance claim or product-line admission exists in this slice."
 )
 GUIDE_FRAME_BULLET = (
@@ -470,11 +470,10 @@ GUIDE_FRAME_BULLET = (
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
 GUIDE_NEXT_PHASE7 = (
-    "Phase 8 E/E realization is proposed in this slice. The remaining Phase 8 package is "
-    "`DE4SDV_EENetworkTimingPhysicalSoftwareRealization`, which places node software, execution layers, "
-    "local hardware abstraction boundaries and `SoftwareToNodeAssignment` allocations. The next model "
-    "obligation is **Phase 9**, variability and configuration, after the Phase 8 software realization "
-    "lands. This E/E slice clears the `logicalElementAllocatedToPhysicalElement` gate."
+    "Both Phase 8 packages (E/E realization and software realization) are proposed across "
+    "`DE4SDV_EENetworkTimingPhysicalEERealization` and `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. "
+    "They clear the `logicalElementAllocatedToPhysicalElement` gate and assign software across all "
+    "four active compute nodes. The next model obligation is **Phase 9**, variability and configuration."
 )
 
 GUIDE_BULLETS = {

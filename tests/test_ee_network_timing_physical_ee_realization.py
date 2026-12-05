@@ -712,7 +712,7 @@ GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml"
 GUIDE_STATUS = (
     "**Status: Phases 0 to 8 (framing, concerns, context, classification, needs, requirements, "
-    "functional architecture, logical architecture and E/E realization), proposal.**"
+    "functional architecture, logical architecture, E/E realization and software realization), proposal.**"
 )
 
 
@@ -1217,7 +1217,8 @@ def test_charter_and_trace_governance_registrations() -> None:
     framing_code = strip_comments(FRAMING.read_text(encoding="utf-8"))
     charter = braced_body(framing_code, "item eeNetworkTimingCharter : IncrementCharter")
     artifacts = re.findall(r'"([^"]+)"', re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S).group(1))
-    assert artifacts[-1] == PACKAGE
+    assert PACKAGE in artifacts
+    assert artifacts.index(PACKAGE) == artifacts.index(LOGICAL_PACKAGE) + 1
 
     import test_trace_allocation_completeness as trace
 
@@ -1257,7 +1258,7 @@ def test_guide_documents_phase_8_ee_realization_and_next_obligations() -> None:
     ):
         assert phrase in flat_sec, phrase
 
-    # Under a two-PR Phase 8 split, the guide names both the remaining Phase 8 software realization PR and Phase 9.
+    # Both Phase 8 packages are declared and Phase 9 is the next model obligation.
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert "DE4SDV_EENetworkTimingPhysicalSoftwareRealization" in nxt
     assert "**Phase 9**" in nxt
