@@ -194,6 +194,20 @@ GRID_METADATA = {
         "system functions (action usages)",
         "logical elements (part usages)",
     ),
+    "matrix-oddMonitoringRequirementFunctionMatrixView": GridMetadata(
+        "ODD monitor requirements by function",
+        "Each phase 5 requirement and the functions of the runtime ODD monitor that carry it; REQ-ODD-009 and "
+        "REQ-ODD-012 defer to phase 8.",
+        "requirements (requirement usages)",
+        "system functions (action usages)",
+    ),
+    "table-oddMonitoringStateTableView": GridMetadata(
+        "Runtime ODD monitor compliance states",
+        "The four fail-closed compliance states of the runtime ODD monitor and the functions whose behavior "
+        "depends on each.",
+        "states (state usages)",
+        "",
+    ),
     "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
         "Vehicle network function-to-logical-element mapping",
         "Maps the five functions of the vehicle network to the three logical elements that carry them.",
