@@ -1916,7 +1916,11 @@ def test_p1_with_the_capture_and_score_stops_at_their_bounds_the_guest_host_is_s
         (t_cap, t_score, t_pack)
     assert r.ssh(GH, "host_step.sh pack")[0] < r.guest_stops()[0]
     rec = json.loads((r.incoming / "session.json").read_text())
-    assert set(rec["fetched"]) == {"sim", "score", "guest"} and rec["not_fetched"] == [], rec
+    assert set(rec["fetched"]) == {"sim", "score", "guest"} and rec["not_fetched"] == [], (
+        f"fetched={rec.get('fetched')} not_fetched={rec.get('not_fetched')} "
+        f"fetch={rec.get('fetch')} hosts_lost={rec.get('hosts_lost')}\n"
+        f"--- session.log ---\n{r.log}"
+    )
     assert rec["display_capture"]["run1"]["closed_by"] == "session end", rec["display_capture"]
     assert "pre-stop phase's bound reached" not in r.log, r.log
     assert_invariants(r)
