@@ -319,7 +319,15 @@ def build_netns_topology_commands(
         ["ip", "netns", "add", ns_act_zone],
         ["ip", "netns", "add", ns_other_zone],
         ["ip", "netns", "add", ns_act_ecu],
-        ["ip", "netns", "exec", ns_sw, "ip", "link", "add", "vxbr1", "type", "bridge", "vlan_filtering", "1"],
+        ["ip", "netns", "exec", ns_sw, "ip", "link", "set", "lo", "up"],
+        ["ip", "netns", "exec", ns_central, "ip", "link", "set", "lo", "up"],
+        ["ip", "netns", "exec", ns_act_zone, "ip", "link", "set", "lo", "up"],
+        ["ip", "netns", "exec", ns_other_zone, "ip", "link", "set", "lo", "up"],
+        ["ip", "netns", "exec", ns_act_ecu, "ip", "link", "set", "lo", "up"],
+        [
+            "ip", "netns", "exec", ns_sw, "ip", "link", "add", "vxbr1",
+            "type", "bridge", "stp_state", "0", "forward_delay", "0", "vlan_filtering", "1",
+        ],
         ["ip", "netns", "exec", ns_sw, "ip", "link", "set", "vxbr1", "up"],
     ]
 
@@ -483,6 +491,7 @@ def build_node_launch_commands(
             "--stream", str(stream_bin),
             "--count", str(spec.command_count),
             "--period-ms", str(spec.command_cadence_ms),
+            "--linger-ms", "50",
             "--log", str(run_dir / "s1_replayer.jsonl"),
         ],
     }
@@ -608,6 +617,13 @@ def assemble_run_record_from_logs(
             rec["corruptedFromScore"] = True
         actuation_ingress.append(rec)
 
+    run_start_s = score_ingress[0]["issueSimS"] if score_ingress else 0.0
+    run_end_s = (score_ingress[-1]["issueSimS"] + 0.100) if score_ingress else 0.0
+
+    # Bound observed actuation outputs strictly to the Phase 5 Run window
+    # (first driving command through 100 ms after the last driving command) so
+    # post-run process-teardown watchdog ticks past runEndSimS never leak into
+    # judged outputs while any within-run misfire (<= runEndSimS) is preserved.
     actuation_outputs = [
         {
             "mode": str(ev["mode"]),
@@ -617,6 +633,7 @@ def assemble_run_record_from_logs(
             "steeringAngle": float(ev["steeringAngle"]),
         }
         for ev in act_ecu_outs
+        if (not score_ingress) or (float(ev["sim_s"]) <= run_end_s + 1e-6)
     ]
 
     sim_to_wall = 1.0
@@ -707,9 +724,6 @@ def assemble_run_record_from_logs(
     if bg_received_bytes > 0:
         background_forwards.append({"element": "eeTimedEthernetBackbone", "entryBoundary": "competing_load_boundary"})
         background_forwards.append({"element": "eeTimedOtherZoneController", "entryBoundary": "competing_load_boundary"})
-
-    run_start_s = score_ingress[0]["issueSimS"] if score_ingress else 0.0
-    run_end_s = (score_ingress[-1]["issueSimS"] + 0.100) if score_ingress else 0.0
 
     # Filter clock_sync samples strictly to the active run window [epoch_mono_s, last_cmd_mono_s + 0.1] (R1).
     epoch_mono_s = (int(central_cmds[0]["take_mono_ns"]) * 1e-9) if central_cmds else None
@@ -865,12 +879,32 @@ def assemble_run_record_from_logs(
     }
 
 
+def _reset_score_lola_shm() -> None:
+    """Clear stale Eclipse S-CORE LoLa shared-memory and lock files between runs."""
+    lola_dir = Path("/tmp/mw_com_lola")
+    if lola_dir.exists():
+        shutil.rmtree(lola_dir, ignore_errors=True)
+    lola_dir.mkdir(parents=True, exist_ok=True)
+    shm_root = Path("/dev/shm")
+    if shm_root.is_dir():
+        for entry in shm_root.glob("lola*"):
+            try:
+                if entry.is_dir():
+                    shutil.rmtree(entry, ignore_errors=True)
+                else:
+                    entry.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
     """Execute all 24 live timed runs on an authorized Linux x86_64 host."""
     if shutil.which("ip") is None or shutil.which("tc") is None:
         raise RuntimeError(
             "Live timed campaign requires Linux iproute2 (ip + tc) on an authorized x86_64 host."
         )
+    for mod in ("vcan", "vxcan", "sch_htb", "sch_tbf", "cls_flower"):
+        _run_cmd(["modprobe", mod], check=False)
     binaries = (
         "ee_timed_s1_replayer",
         "ee_timed_central_net",
@@ -927,14 +961,16 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
         run_dir.mkdir(parents=True, exist_ok=True)
         for tcmd in build_netns_teardown_commands(prefix):
             _run_cmd(tcmd, check=False)
+        _reset_score_lola_shm()
 
         action = fault_action_for_run(spec)
         bb_tap = action is not None and action.target_link == "eeTimedEthernetBackbone"
         procs: dict[str, subprocess.Popen[str]] = {}
+        proc_fhs: list[Any] = []
+        exit_codes: dict[str, int | None] = {}
         zone_relay: CanFdTimedLinkRelay | None = None
         direct_relay: CanFdTimedLinkRelay | None = None
         bb_log_path = run_dir / "backbone_relay.jsonl"
-        bb_fh: Any = None
         try:
             for scmd in build_netns_topology_commands(
                 prefix=prefix,
@@ -978,8 +1014,10 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
                 ]
                 if action.kind == "link_down":
                     bb_cmd.extend(["--link-down-iface", f"{prefix}_c_sw"])
-                bb_fh = bb_log_path.open("w", encoding="utf-8")
-                procs["bb_relay"] = subprocess.Popen(bb_cmd, stdout=bb_fh, stderr=subprocess.PIPE, text=True)
+                bb_out_fh = bb_log_path.open("w", encoding="utf-8")
+                bb_err_fh = (run_dir / "bb_relay.stderr").open("w", encoding="utf-8")
+                proc_fhs.extend([bb_out_fh, bb_err_fh])
+                procs["bb_relay"] = subprocess.Popen(bb_cmd, stdout=bb_out_fh, stderr=bb_err_fh, text=True)
                 time.sleep(0.2)
 
             launch = build_node_launch_commands(
@@ -996,28 +1034,42 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
                 repo_root=cfg.repo_root,
             )
             for name in ("actuation_ecu", "actuation_zone", "other_zone", "central_net"):
-                procs[name] = subprocess.Popen(launch[name], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                out_fh = (run_dir / f"{name}.stdout").open("w", encoding="utf-8")
+                err_fh = (run_dir / f"{name}.stderr").open("w", encoding="utf-8")
+                proc_fhs.extend([out_fh, err_fh])
+                procs[name] = subprocess.Popen(launch[name], stdout=out_fh, stderr=err_fh, text=True)
             time.sleep(1.0)
-            procs["s1_replayer"] = subprocess.Popen(launch["s1_replayer"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            rep_out_fh = (run_dir / "s1_replayer.stdout").open("w", encoding="utf-8")
+            rep_err_fh = (run_dir / "s1_replayer.stderr").open("w", encoding="utf-8")
+            proc_fhs.extend([rep_out_fh, rep_err_fh])
+            procs["s1_replayer"] = subprocess.Popen(launch["s1_replayer"], stdout=rep_out_fh, stderr=rep_err_fh, text=True)
             procs["s1_replayer"].wait(timeout=max(60, spec.run_duration_ms // 1000 + 30))
-            time.sleep(0.5)
+            time.sleep(0.05)
         finally:
             for p in procs.values():
                 if p.poll() is None:
                     p.send_signal(signal.SIGTERM)
-            for p in procs.values():
+            for name, p in procs.items():
                 try:
-                    p.wait(timeout=5)
+                    exit_codes[name] = p.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     p.kill()
+                    exit_codes[name] = p.wait(timeout=2)
             for rel in (zone_relay, direct_relay):
                 if rel is not None:
                     rel.stop()
                     rel.join(timeout=3)
-            if bb_fh is not None:
-                bb_fh.close()
+            for fh in proc_fhs:
+                try:
+                    fh.close()
+                except OSError:
+                    pass
             for tcmd in build_netns_teardown_commands(prefix):
                 _run_cmd(tcmd, check=False)
+            (run_dir / "process_exit_codes.json").write_text(
+                json.dumps(exit_codes, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
 
         wire_events = _read_jsonl(bb_log_path)
         if zone_relay is not None:
@@ -1050,6 +1102,14 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
             reproduced_hashes_match=bool(indep["independentCheckoutReproduced"]),
         )
         (run_dir / "run_record.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        print(
+            f"[live] {idx:02d}/{len(runs)} {spec.run_id} judged={rec['judged']} "
+            f"score_in={len(rec['observations']['scoreIngress'])} "
+            f"act_in={len(rec['observations']['actuationIngress'])} "
+            f"act_out={len(rec['observations']['actuationOutputs'])} "
+            f"rc={exit_codes}",
+            flush=True,
+        )
         records.append(rec)
 
     topology = projector.build_topology_dict(cfg.repo_root)

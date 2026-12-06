@@ -589,3 +589,136 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
     )
     assert indep["independentCheckoutReproduced"] is True
     assert indep["reproducedFileCount"] == len(sysml_only)
+
+
+def test_live_runner_hardening_post_run_window_netns_and_linger(tmp_path: Path) -> None:
+    from evaluators.evaluate_ee_timed_cases import evaluate_vc_ee_022
+
+    # Netns topology brings loopback up in all 5 namespaces and sets stp_state 0 forward_delay 0.
+    net_cmds = build_netns_topology_commands(
+        prefix="t2", shaping_mode=SHAPED, repo_root=REPO_ROOT, backbone_inline_tap=False
+    )
+    for ns in ("t2_sw", "t2_central", "t2_act_zone", "t2_other_zone", "t2_act_ecu"):
+        assert ["ip", "netns", "exec", ns, "ip", "link", "set", "lo", "up"] in net_cmds
+    assert any(
+        "vxbr1" in c and "stp_state" in c and "forward_delay" in c and "vlan_filtering" in c
+        for c in net_cmds
+    )
+
+    runs = build_canonical_timed_campaign(repo_root=REPO_ROOT)
+    launch = build_node_launch_commands(
+        runs[0],
+        prefix="t2",
+        bin_dir=tmp_path / "bin",
+        generated_dir=tmp_path / "gen",
+        stream_bin=tmp_path / "s1.bin",
+        run_dir=tmp_path / "run",
+        commit_sha="a" * 40,
+        build_hex8="1" * 16,
+        config_hex8="2" * 16,
+        run_nonce=1,
+        repo_root=REPO_ROOT,
+    )
+    rep_cmd = launch["s1_replayer"]
+    assert "--linger-ms" in rep_cmd and rep_cmd[rep_cmd.index("--linger-ms") + 1] == "50"
+
+    # Assemble a fault-free SC-EE-009 run where actuation_ecu emits a post-run
+    # teardown watchdog stop_response past runEndSimS (20.100 s): must be
+    # excluded so VC-EE-022 passes, whereas a genuine within-run misfire
+    # (<= runEndSimS) must still fail VC-EE-022.
+    sc009 = next(r for r in runs if r.run_id == "sc009_direct_backbone_load")
+    plan = build_timed_campaign_plan(repo_root=REPO_ROOT)
+    s1_map = {}
+    central_ev = [
+        {
+            "event": "central.identity_ready",
+            "mono_ns": 900_000_000,
+            "route": "directLinkRoute",
+            "shaping": "shapedStrictPriority",
+            "actuation_zone_build": "aa",
+            "other_zone_build": "bb",
+            "actuation_build": "cc",
+        }
+    ]
+    act_ecu_ev = [{"event": "actuation.ready", "inactive_can_monitor_active": True}]
+    for seq in range(1, 201):
+        issue = seq * 0.1
+        crc = compute_command_crc32(acceleration=-0.5, steering_angle=1.5, issue_sim_s=issue, seq=seq)
+        s1_map[seq] = {"seq": seq, "acceleration": -0.5, "steeringAngle": 1.5, "issueSimS": issue, "checkValue": crc}
+        t_ns = 1_000_000_000 + (seq - 1) * 100_000_000
+        central_ev.append(
+            {"event": "central.command", "seq": seq, "issue_sim_s": issue, "take_sim_s": issue + 0.002, "take_mono_ns": t_ns, "checkValue": crc}
+        )
+        act_ecu_ev.append(
+            {
+                "event": "actuation.command",
+                "seq": seq,
+                "from_zone": False,
+                "steeringAngle": 1.5,
+                "acceleration": -0.5,
+                "issue_sim_s": issue,
+                "checkValue": crc,
+                "crc_ok": True,
+                "local_sim_s": issue + 0.004,
+                "mono_sim_s": issue + 0.004,
+                "rx_mono_ns": t_ns + 2_000_000,
+                "done_mono_ns": t_ns + 2_200_000,
+            }
+        )
+        act_ecu_ev.append(
+            {
+                "event": "out.motion_setpoint",
+                "mode": "valid_command",
+                "seq": seq,
+                "sim_s": issue + 0.004,
+                "acceleration": -0.5,
+                "steeringAngle": 1.5,
+            }
+        )
+    central_ev.append({"event": "central.done", "bg_offered_bytes": 16_000_000})
+
+    # Post-run teardown watchdog tick at last_cmd + 205 ms (> runEndSimS = 20.100 s)
+    act_ecu_post_run = [
+        *act_ecu_ev,
+        {"event": "out.motion_setpoint", "mode": "stop_response", "seq": 200, "sim_s": 20.205, "acceleration": -4.0, "steeringAngle": 1.5},
+        {"event": "actuation.done", "inactive_route_commands": 0},
+    ]
+    rec_post = assemble_run_record_from_logs(
+        sc009,
+        central_events=central_ev,
+        act_zone_events=[{"event": "actuation_zone.ready", "bg_monitor_active": True}, {"event": "actuation_zone.done", "unexpected_background_seen": 0}],
+        other_zone_events=[{"event": "other_zone.ready", "cmd_monitor_active": True}, {"event": "other_zone.done", "unexpected_commands_seen": 0, "forwarded_bg_bytes": 15_500_000}],
+        act_ecu_events=act_ecu_post_run,
+        s1_cmds_by_seq=s1_map,
+        commit_sha="a" * 40,
+        git_diff_sha256="b" * 64,
+        config_digests=plan["configDigests"],
+        generated_runtime_digests=plan["generatedRuntimeDigests"],
+        binary_digests={"ee_timed_central_net": "c" * 64},
+        runtime_shaping_settings=describe_runtime_shaping_settings(SHAPED, load_shaping_parameters(REPO_ROOT)),
+    )
+    assert len(rec_post["observations"]["actuationOutputs"]) == 200
+    assert evaluate_vc_ee_022([rec_post], require_full_run_set=False).verdict == "pass"
+
+    # Genuine within-run misfire at 20.050 s (<= runEndSimS = 20.100 s) MUST still fail VC-EE-022!
+    act_ecu_misfire = [
+        *act_ecu_ev,
+        {"event": "out.motion_setpoint", "mode": "stop_response", "seq": 200, "sim_s": 20.050, "acceleration": -4.0, "steeringAngle": 1.5},
+        {"event": "actuation.done", "inactive_route_commands": 0},
+    ]
+    rec_misfire = assemble_run_record_from_logs(
+        sc009,
+        central_events=central_ev,
+        act_zone_events=[{"event": "actuation_zone.ready", "bg_monitor_active": True}, {"event": "actuation_zone.done", "unexpected_background_seen": 0}],
+        other_zone_events=[{"event": "other_zone.ready", "cmd_monitor_active": True}, {"event": "other_zone.done", "unexpected_commands_seen": 0, "forwarded_bg_bytes": 15_500_000}],
+        act_ecu_events=act_ecu_misfire,
+        s1_cmds_by_seq=s1_map,
+        commit_sha="a" * 40,
+        git_diff_sha256="b" * 64,
+        config_digests=plan["configDigests"],
+        generated_runtime_digests=plan["generatedRuntimeDigests"],
+        binary_digests={"ee_timed_central_net": "c" * 64},
+        runtime_shaping_settings=describe_runtime_shaping_settings(SHAPED, load_shaping_parameters(REPO_ROOT)),
+    )
+    assert len(rec_misfire["observations"]["actuationOutputs"]) == 201
+    assert evaluate_vc_ee_022([rec_misfire], require_full_run_set=False).verdict == "fail"
