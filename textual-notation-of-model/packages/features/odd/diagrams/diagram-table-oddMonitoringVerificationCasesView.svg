@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1566" height="1974" viewBox="0 0 1566 1974" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="1974" viewBox="0 0 1590 1974" role="img" aria-labelledby="title description">
   <title id="title">Runtime ODD monitor verification cases</title>
   <desc id="description">Lists all thirteen INC-ODD-001 verification cases (VC-ODD-001 to VC-ODD-013) with verified requirements, methods, scenarios, criteria, and status.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
   <rect width="100%" height="100%" fill="#ffffff"/>
-  <rect x="0" y="0" width="1566" height="54" fill="#172033"/>
+  <rect x="0" y="0" width="1590" height="54" fill="#172033"/>
   <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Runtime ODD monitor verification cases</text>
   <rect x="0" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -30,7 +30,7 @@
   <text x="1106" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="1106" dy="0">Criteria</tspan>
   </text>
-  <rect x="1454" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="54" width="136" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="1466" dy="0">Status</tspan>
   </text>
@@ -67,9 +67,9 @@
     <tspan x="1106" dy="20">on override or drift; inconclusive if</tspan>
     <tspan x="1106" dy="20">missing or unjudged.</tspan>
   </text>
-  <rect x="1454" y="94" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="94" width="136" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="274" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -100,9 +100,9 @@
     <tspan x="1106" dy="20">time; fail on missing/wrong/multiple state</tspan>
     <tspan x="1106" dy="20">or &gt; 100 ms; inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="274" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="274" width="136" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="394" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -133,9 +133,9 @@
     <tspan x="1106" dy="20">omission, wrong gate, or &gt; 200 ms;</tspan>
     <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="394" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="394" width="136" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="534" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -167,9 +167,9 @@
     <tspan x="1106" dy="20">permit gates; fail on permit, omission, or</tspan>
     <tspan x="1106" dy="20">&gt; 200 ms; inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="534" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="534" width="136" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="654" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -201,9 +201,9 @@
     <tspan x="1106" dy="20">boundaryWarning; fail on breach;</tspan>
     <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="654" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="654" width="136" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="794" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -236,9 +236,9 @@
     <tspan x="1106" dy="20">omission, or &gt; 200 ms; inconclusive if</tspan>
     <tspan x="1106" dy="20">unjudged.</tspan>
   </text>
-  <rect x="1454" y="794" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="794" width="136" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="934" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -271,9 +271,9 @@
     <tspan x="1106" dy="20">fresh valid observation; fail on breach;</tspan>
     <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="934" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="934" width="136" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1074" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -305,9 +305,9 @@
     <tspan x="1106" dy="20">within 200 ms sim time; fail on breach;</tspan>
     <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="1074" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1074" width="136" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1214" width="110" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -342,9 +342,9 @@
     <tspan x="1106" dy="20">bypass; inconclusive if missing or</tspan>
     <tspan x="1106" dy="20">unjudged.</tspan>
   </text>
-  <rect x="1454" y="1214" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1214" width="136" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1394" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -376,9 +376,9 @@
     <tspan x="1106" dy="20">in judged runs; fail on early/late</tspan>
     <tspan x="1106" dy="20">recovery; inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="1394" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1394" width="136" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1534" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -410,9 +410,9 @@
     <tspan x="1106" dy="20">recovery; fail on auto-permit;</tspan>
     <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
   </text>
-  <rect x="1454" y="1534" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1534" width="136" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1674" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -445,9 +445,9 @@
     <tspan x="1106" dy="20">hook or command; inconclusive if missing</tspan>
     <tspan x="1106" dy="20">or unjudged.</tspan>
   </text>
-  <rect x="1454" y="1674" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1674" width="136" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
   <rect x="0" y="1814" width="110" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
@@ -481,8 +481,8 @@
     <tspan x="1106" dy="20">settings; fail on late record or mismatch;</tspan>
     <tspan x="1106" dy="20">inconclusive if missing or unjudged.</tspan>
   </text>
-  <rect x="1454" y="1814" width="112" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1454" y="1814" width="136" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="1466" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
-    <tspan x="1466" dy="0">Not started</tspan>
+    <tspan x="1466" dy="0">Pass (bounded)</tspan>
   </text>
 </svg>
