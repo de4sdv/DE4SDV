@@ -38,8 +38,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from de4sdv.sysml_api.client import ApiClient  # noqa: E402
-
 BENCH_DIR = Path("implementation/odd-monitoring-bench")
 EXPECTED_EXPORT_SCHEMA = "de4sdv-sysml-api-baseline-export/v1"
 EXPECTED_OPENODD_SCHEMA = "de4sdv.openodd.projected_ruleset.v1"
@@ -411,9 +409,14 @@ def load_model_from_api(
     project_id: str,
     commit_id: str,
     token: str | None = None,
-    client: ApiClient | None = None,
+    client: Any = None,
 ) -> ModelSource:
-    api = client or ApiClient(base_url=api_url, token=token)
+    if client is None:
+        from de4sdv.sysml_api.client import ApiClient
+
+        api = ApiClient(base_url=api_url, token=token)
+    else:
+        api = client
     elements = api.get_all(f"/projects/{project_id}/commits/{commit_id}/elements")
     if not isinstance(elements, list) or not elements:
         raise ProjectionError(
@@ -1219,7 +1222,11 @@ def export_all(
         rt_dir = out_dir / "runtime"
         rt_dir.mkdir(parents=True, exist_ok=True)
         for fname, doc in build_runtime_configs(snapshot, openodd_sha256=openodd_sha256).items():
-            raw = canonical_json_bytes(doc)
+            # vsomeip 3.6.1 reads service JSON keys sequentially; service/instance must precede events/eventgroups.
+            if fname == "vsomeip_someipd_odd.json":
+                raw = (json.dumps(doc, indent=2, sort_keys=False) + "\n").encode("utf-8")
+            else:
+                raw = canonical_json_bytes(doc)
             target = rt_dir / fname
             target.write_bytes(raw)
             emitted_runtime[fname] = hashlib.sha256(raw).hexdigest()

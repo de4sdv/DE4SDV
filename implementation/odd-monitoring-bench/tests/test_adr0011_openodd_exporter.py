@@ -140,3 +140,27 @@ def test_plan_campaign_dry_run_emits_21_run_town06_plan(tmp_path: Path, capsys: 
     assert plan_doc["cloud_spend_eur"] == 0.0
     assert plan_doc["total_judged_runs"] == 21
     assert len(plan_doc["runs"]) == 21
+
+
+def test_vsomeip_someipd_config_preserves_service_before_events_key_order(tmp_path: Path) -> None:
+    bundle = build_synthetic_export_bundle()
+    src = exporter.ModelSource(elements=bundle["elements"], git_commit=bundle["git_commit"], source_kind="synthetic")
+    exporter.export_all(src, out_dir=tmp_path, emit_runtime_configs=True)
+
+    vsomeip_path = tmp_path / "runtime" / "vsomeip_someipd_odd.json"
+    raw = vsomeip_path.read_text(encoding="utf-8")
+    svc_block = raw[raw.index('"services"'):]
+    pos_service = svc_block.index('"service"')
+    pos_instance = svc_block.index('"instance"')
+    pos_reliable = svc_block.index('"reliable"')
+    pos_events = svc_block.index('"events"')
+    pos_eventgroups = svc_block.index('"eventgroups"')
+    assert pos_service < pos_instance < pos_reliable < pos_events < pos_eventgroups
+
+    parsed = json.loads(raw)
+    svc = parsed["services"][0]
+    assert svc["service"] == "0x4df4"
+    assert svc["instance"] == "0x0001"
+    assert svc["reliable"] == "30514"
+    assert svc["events"] == [{"event": "0x8001", "is_field": "false", "is_reliable": "true"}]
+    assert svc["eventgroups"] == [{"eventgroup": "0x0001", "events": ["0x8001"]}]

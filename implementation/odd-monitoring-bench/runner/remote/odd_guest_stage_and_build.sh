@@ -13,9 +13,9 @@
 #   4. Requires out/target/product/{sdv_core_cf,sdv_ivi_cf}/previous_build_config.mk and fails closed
 #      if missing so variant mismatch never triggers installclean.
 #   5. Uses fast VSIDL-only sdv_core_cf rebuild (com.android.sdv.someip -> vsomeip_config.json ->
-#      productimage-nodeps -> vendorimage-nodeps -> superimage-nodeps -> vbmetasystemimage ->
-#      vbmetavendorimage -> vbmetaimage) when FAST_VSIDL=1 so vendor.img carries 0x4df4 and
-#      dm-verity never boot-loops.
+#      productimage-nodeps -> vendorimage-nodeps -> vbmetasystemimage -> vbmetaimage ->
+#      superimage-nodeps) when FAST_VSIDL=1 so super.img holds finalized partitions matching
+#      vbmeta_system.img and vbmeta.img (preventing dm-verity boot loops).
 #   6. Verifies crosvm == 0 before modifying images; runs set +eu before sourcing build/envsetup.sh.
 #
 # Usage:
@@ -110,19 +110,34 @@ hash_siblings "$OUT_DIR/sibling_catalogs_before.sha256"
 }
 
 # Require both product previous_build_config.mk files BEFORE touching any tree files (prevent installclean).
+# Supports both 3-part (<product>-<release>-<variant>) and real AOSP 2-part
+# (`PREVIOUS_BUILD_CONFIG := <product>-<variant>`, combined with AOSP_RELEASE, default cp2a).
+AOSP_RELEASE="${AOSP_RELEASE:-cp2a}"
 detect_lunch_strict() {
-  local product=$1 cfg detected
+  local product=$1 cfg detected raw variant
   cfg="$AOSP_ROOT/out/target/product/${product}/previous_build_config.mk"
   if [ ! -f "$cfg" ]; then
     echo "ERROR: missing $cfg; refusing to guess lunch variant (risk of installclean)" >&2
     return 6
   fi
   detected=$(grep -oE "${product}-[A-Za-z0-9_]+-(eng|userdebug|user)" "$cfg" | head -n 1 || true)
-  if [ -z "$detected" ]; then
-    echo "ERROR: could not parse ${product} lunch target from $cfg" >&2
-    return 6
+  if [ -n "$detected" ]; then
+    echo "$detected"
+    return 0
   fi
-  echo "$detected"
+  raw=$(sed -n 's/^PREVIOUS_BUILD_CONFIG := *//p' "$cfg" | head -n 1 | tr -d '[:space:]')
+  if [ -n "$raw" ] && [[ "$raw" == "${product}-"* ]]; then
+    variant="${raw#"${product}-"}"
+    variant="${variant##*-}"
+    case "$variant" in
+      eng|userdebug|user)
+        echo "${product}-${AOSP_RELEASE}-${variant}"
+        return 0
+        ;;
+    esac
+  fi
+  echo "ERROR: could not parse ${product} lunch target from $cfg" >&2
+  return 6
 }
 
 CORE_LUNCH_TARGET=$(detect_lunch_strict sdv_core_cf) || exit 6
@@ -166,8 +181,21 @@ fi
 
 # Live AOSP build step on the guest host (executed only after explicit owner GO).
 # Use set +eu inside the subshell because AOSP build/envsetup.sh references unset variables.
+CORE_OUT="$AOSP_ROOT/out/target/product/sdv_core_cf"
+IVI_OUT="$AOSP_ROOT/out/target/product/sdv_ivi_cf"
 STACK_SRC="$AOSP_ROOT/system/software_defined_vehicle/some_ip/vsomeip_stack/vsomeip_config.json"
-STACK_INSTALLED="$AOSP_ROOT/out/target/product/sdv_core_cf/vendor/etc/someip/vsomeip_config.json"
+STACK_INSTALLED="$CORE_OUT/vendor/etc/someip/vsomeip_config.json"
+
+ivi_img_stat() {
+  local img
+  for img in super.img vbmeta.img; do
+    if [ -f "$IVI_OUT/$img" ]; then
+      stat -c '%n %s %Y' "$IVI_OUT/$img" 2>/dev/null || stat -f '%N %z %m' "$IVI_OUT/$img"
+    fi
+  done
+}
+ivi_img_stat > "$OUT_DIR/ivi_images_before.stat"
+
 (
   set +eu
   cd "$AOSP_ROOT" || exit 1
@@ -178,10 +206,11 @@ STACK_INSTALLED="$AOSP_ROOT/out/target/product/sdv_core_cf/vendor/etc/someip/vso
     m com.android.sdv.someip vsomeip_config.json || exit 1
     cmp -s "$STACK_SRC" "$STACK_INSTALLED" || { echo "ERROR: installed vendor vsomeip_config.json does not match staged tree config" >&2; exit 1; }
     m productimage-nodeps vendorimage-nodeps || exit 1
-    m superimage-nodeps || exit 1
-    m vbmetasystemimage-nodeps || m vbmetasystemimage || exit 1
-    (m vbmetavendorimage-nodeps || m vbmetavendorimage || true)
+    m vbmetasystemimage || exit 1
     m vbmetaimage || exit 1
+    # Repack super.img AFTER vbmetasystemimage/vbmetaimage so super.img holds the exact
+    # finalized system/system_ext/product/vendor partitions signed in vbmeta_system.img & vbmeta.img.
+    m superimage-nodeps || exit 1
     echo "FAST_VSIDL_CORE_REBUILD_DONE"
   else
     lunch "$CORE_LUNCH_TARGET" || exit 1
@@ -195,5 +224,45 @@ STACK_INSTALLED="$AOSP_ROOT/out/target/product/sdv_core_cf/vendor/etc/someip/vso
   echo "ERROR: AOSP ODD guest build failed (see $OUT_DIR/aosp_odd_build.log)" >&2
   exit 1
 }
+
+ivi_img_stat > "$OUT_DIR/ivi_images_after.stat"
+if ! diff -u "$OUT_DIR/ivi_images_before.stat" "$OUT_DIR/ivi_images_after.stat" >/dev/null 2>&1; then
+  echo "ERROR: sdv_ivi_cf images changed during ODDStatusPresentationApplication module build (installclean?)" >&2
+  exit 7
+fi
+
+# Record exact post-build receipts into guest_stage_facts.txt (fetched automatically by odd_live_session.sh).
+{
+  echo "siblings_sha256_before=$(sha256_file "$OUT_DIR/sibling_catalogs_before.sha256" | awk '{print $1}')"
+  echo "siblings_sha256_after=$(sha256_file "$OUT_DIR/sibling_catalogs_after.sha256" | awk '{print $1}')"
+  echo "ivi_images_unchanged=true"
+  echo "installed_vsomeip_sha256=$(sha256_file "$STACK_INSTALLED" | awk '{print $1}')"
+  BINPB=$(find "$AOSP_ROOT/out/soong/.intermediates/system/software_defined_vehicle/samples/some_ip/vsidl_provider_targets/generate_vsidl_files_someip_catalog_protos_with_bp_file" -name 'someip-config.binpb' 2>/dev/null | head -n 1 || true)
+  if [ -n "$BINPB" ]; then
+    echo "someip_config_binpb=$BINPB"
+    echo "someip_config_binpb_sha256=$(sha256_file "$BINPB" | awk '{print $1}')"
+    echo "someip_config_has_odd_unit=$(grep -a -c 'de4sdv-odd-monitor-status' "$BINPB" 2>/dev/null || echo 0)"
+    echo "someip_config_has_cw_unit=$(grep -a -c 'de4sdv-driving-warning-request' "$BINPB" 2>/dev/null || echo 0)"
+  fi
+  for img in super.img vbmeta.img vbmeta_system.img system.img system_ext.img product.img vendor.img; do
+    if [ -f "$CORE_OUT/$img" ]; then
+      echo "core_${img}_sha256=$(sha256_file "$CORE_OUT/$img" | awk '{print $1}')"
+    fi
+  done
+  if [ -f "$CORE_OUT/super.img" ] && [ -f "$CORE_OUT/vbmeta.img" ] && [ -f "$CORE_OUT/vbmeta_system.img" ]; then
+    SUPER_FRESH=true
+    for pimg in system.img system_ext.img product.img vendor.img; do
+      if [ -f "$CORE_OUT/$pimg" ] && [ "$CORE_OUT/$pimg" -nt "$CORE_OUT/super.img" ]; then
+        SUPER_FRESH=false
+      fi
+    done
+    echo "core_super_newer_than_partitions=${SUPER_FRESH}"
+  fi
+  APK_PATH=$(find "$IVI_OUT" -path '*/ODDStatusPresentationApplication/ODDStatusPresentationApplication.apk' 2>/dev/null | head -n 1 || true)
+  if [ -n "$APK_PATH" ]; then
+    echo "odd_app_apk=$APK_PATH"
+    echo "odd_app_apk_sha256=$(sha256_file "$APK_PATH" | awk '{print $1}')"
+  fi
+} >> "$OUT_DIR/guest_stage_facts.txt"
 
 echo "ODD_GUEST_STAGE_AND_BUILD_OK siblings_unchanged=true core_lunch=${CORE_LUNCH_TARGET} ivi_lunch=${IVI_LUNCH_TARGET}"
