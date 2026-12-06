@@ -1018,7 +1018,7 @@ case "$MODE" in
     if [ -n "$REMOTE_AOSP_ROOT" ]; then
       AOSP_ARG="--aosp-root $(shell_quote "$REMOTE_AOSP_ROOT")"
     fi
-    run_workload_interruptible 3600 guest \
+    run_workload_interruptible "${ODD_STAGE_TIMEOUT_S:-4800}" guest \
       "bash $q_stage $AOSP_ARG --topology-json $q_topo --out-dir $q_out" \
       "$SESSION_DIR/logs/mode_stage_guests.log" || { echo "ERROR: stage-guests failed" >&2; exit 4; }
     ;;
