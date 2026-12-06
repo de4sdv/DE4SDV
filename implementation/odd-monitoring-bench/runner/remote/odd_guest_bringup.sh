@@ -197,11 +197,24 @@ case "$ACTION" in
 
   capture)
     {
-      echo "=== POST_CAMPAIGN_SDV_CORE_SOMEIP_LOGCAT $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+      echo "=== POST_CAMPAIGN_SDV_CORE_SOMEIP_SUMMARY $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
       adbt connect "$CORE_ADB" >/dev/null 2>&1 || true
-      adbt -s "$CORE_ADB" logcat -d 2>/dev/null | tr -d '\r' \
-        | grep -iE '4df4|de4sdv-odd-monitor-status|MonitorStatusNotification|someip_broker_agent|SomeIpBroker' \
-        | tail -n 120 || true
+      echo "sdv_core_svc_broker=$(adbt -s "$CORE_ADB" shell getprop init.svc.sdv_someip_broker_agent 2>/dev/null | tr -d '\r')"
+      echo "sdv_core_svc_stack=$(adbt -s "$CORE_ADB" shell getprop init.svc.sdv_someip_stack_agent 2>/dev/null | tr -d '\r')"
+      CORE_LC="$OUT_DIR/.sdv_core_logcat_full.txt"
+      adbt -s "$CORE_ADB" logcat -d 2>/dev/null | tr -d '\r' > "$CORE_LC" || true
+      echo "stack_4df4_register_event_count=$(grep -cE 'sdv_someip_stack_agent:.*REGISTER EVENT.*4df4' "$CORE_LC" 2>/dev/null || echo 0)"
+      echo "stack_4df4_subscribe_count=$(grep -cE 'sdv_someip_stack_agent:.*SUBSCRIBE.*4df4' "$CORE_LC" 2>/dev/null || echo 0)"
+      echo "stack_4df4_unsubscribe_count=$(grep -cE 'sdv_someip_stack_agent:.*UNSUBSCRIBE.*4df4' "$CORE_LC" 2>/dev/null || echo 0)"
+      echo "stack_4df4_local_port_zero_count=$(grep -cE 'local reliable port is zero:.*4df4' "$CORE_LC" 2>/dev/null || echo 0)"
+      echo "broker_odd_line_count=$(grep -ciE 'sdv_someip_broker_agent.*(4df4|19956|de4sdv-odd-monitor-status|MonitorStatusNotification)' "$CORE_LC" 2>/dev/null || echo 0)"
+      echo "=== POST_CAMPAIGN_SDV_CORE_BROKER_LOGCAT ==="
+      grep -iE 'sdv_someip_broker_agent|SomeIpBroker|de4sdv-odd-monitor-status|MonitorStatusNotification' "$CORE_LC" \
+        | tail -n 300 || true
+      echo "=== POST_CAMPAIGN_SDV_CORE_STACK_4DF4_LOGCAT ==="
+      grep -iE 'sdv_someip_stack_agent.*(4df4|30514)|4df4\.0001' "$CORE_LC" \
+        | tail -n 200 || true
+      rm -f "$CORE_LC"
     } >> "$RECEIPTS"
     echo "ODD_GUEST_CAPTURE_OK"
     ;;

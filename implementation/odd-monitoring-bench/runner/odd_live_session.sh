@@ -1051,7 +1051,9 @@ case "$MODE" in
       if ssh_role 30 score "$(shell_quote "$VENV_PY") -c 'import carla'" >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1; then
         SCORE_CARLA_PY="$VENV_PY"
       else
-        WHL_REMOTE=$(ssh_role 30 sim "ls /opt/sim20g4/pkg/Carla-1.0-Linux-Shipping/PythonAPI/carla/dist/carla-*.whl 2>/dev/null | head -n 1" 2>>"$SESSION_DIR/logs/carla_py_setup.log" | tr -d '[:space:]')
+        SIM_BASE="${SIM_ROOT:-/opt/sim20g4}"
+        q_sim_base=$(shell_quote "$SIM_BASE")
+        WHL_REMOTE=$(ssh_role 30 sim "CR=\$(cat $q_sim_base/carla_root 2>/dev/null || echo $q_sim_base/pkg/Carla-1.0-Linux-Shipping); ls \"\$CR\"/PythonAPI/carla/dist/carla-*.whl 2>/dev/null | head -n 1" 2>>"$SESSION_DIR/logs/carla_py_setup.log" | tr -d '[:space:]')
         [ -n "$WHL_REMOTE" ] || { echo "ERROR: could not find CARLA 1.0 wheel on sim host" >&2; exit 4; }
         WHL_LOCAL="$SESSION_DIR/$(basename "$WHL_REMOTE")"
         scp_from_role 120 sim "$WHL_REMOTE" "$WHL_LOCAL" >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1 || { echo "ERROR: failed fetching CARLA wheel from sim" >&2; exit 4; }

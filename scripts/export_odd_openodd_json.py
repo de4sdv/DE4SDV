@@ -1222,7 +1222,11 @@ def export_all(
         rt_dir = out_dir / "runtime"
         rt_dir.mkdir(parents=True, exist_ok=True)
         for fname, doc in build_runtime_configs(snapshot, openodd_sha256=openodd_sha256).items():
-            raw = canonical_json_bytes(doc)
+            # vsomeip 3.6.1 reads service JSON keys sequentially; service/instance must precede events/eventgroups.
+            if fname == "vsomeip_someipd_odd.json":
+                raw = (json.dumps(doc, indent=2, sort_keys=False) + "\n").encode("utf-8")
+            else:
+                raw = canonical_json_bytes(doc)
             target = rt_dir / fname
             target.write_bytes(raw)
             emitted_runtime[fname] = hashlib.sha256(raw).hexdigest()
