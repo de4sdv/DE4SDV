@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1564" height="1574" viewBox="0 0 1564 1574" role="img" aria-labelledby="title description">
+  <title id="title">Timed vehicle network verification cases</title>
+  <desc id="description">Lists all thirteen INC-EE-002 verification cases (VC-EE-011 to VC-EE-023) with verified requirements, methods, scenarios, criteria, and status.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1564" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Timed vehicle network verification cases</text>
+  <rect x="0" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="110" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">Case</tspan>
+  </text>
+  <rect x="470" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">Verifies</tspan>
+  </text>
+  <rect x="580" y="54" width="152" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">Method</tspan>
+  </text>
+  <rect x="732" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">Scenarios</tspan>
+  </text>
+  <rect x="1092" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Criteria</tspan>
+  </text>
+  <rect x="1452" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Status</tspan>
+  </text>
+  <rect x="0" y="94" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-011</tspan>
+  </text>
+  <rect x="110" y="94" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedTopologyExtendsZonalRoutes</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="94" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-011</tspan>
+  </text>
+  <rect x="580" y="94" width="152" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">inspect, analyze</tspan>
+  </text>
+  <rect x="732" y="94" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">Phase 8 realizations and all 24 run</tspan>
+    <tspan x="744" dy="20">configurations</tspan>
+  </text>
+  <rect x="1092" y="94" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if one four-node zonal topology holds</tspan>
+    <tspan x="1104" dy="20">both routes, shaping and clock-sync</tspan>
+    <tspan x="1104" dy="20">elements separate from System 2 controls;</tspan>
+    <tspan x="1104" dy="20">fail on mismatch; inconclusive if missing.</tspan>
+  </text>
+  <rect x="1452" y="94" width="112" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="194" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-012</tspan>
+  </text>
+  <rect x="110" y="194" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedTakeCommandsOnlyFromSCOREPath</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="194" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-012</tspan>
+  </text>
+  <rect x="580" y="194" width="152" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="194" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="194" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if every observed driving command in</tspan>
+    <tspan x="1104" dy="20">judged runs enters only from the Eclipse</tspan>
+    <tspan x="1104" dy="20">S-CORE path; fail on any foreign command;</tspan>
+    <tspan x="1104" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="194" width="112" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="218" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="294" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-013</tspan>
+  </text>
+  <rect x="110" y="294" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedIsolateActiveRouteAndBackgroundPath</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="294" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-013</tspan>
+  </text>
+  <rect x="580" y="294" width="152" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="294" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="294" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if commands stay on active-route</tspan>
+    <tspan x="1104" dy="20">elements and background traffic stays on</tspan>
+    <tspan x="1104" dy="20">the background path in judged runs; fail</tspan>
+    <tspan x="1104" dy="20">on any off-path crossing; inconclusive if</tspan>
+    <tspan x="1104" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1452" y="294" width="112" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="318" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="414" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-014</tspan>
+  </text>
+  <rect x="110" y="414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedCarryUnaffectedCommandsUnchanged</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="414" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-014</tspan>
+  </text>
+  <rect x="580" y="414" width="152" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008, SC-EE-009, SC-EE-011, SC-EE-012</tspan>
+    <tspan x="744" dy="20">(shaped or direct)</tspan>
+  </text>
+  <rect x="1092" y="414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if unaffected commands arrive once,</tspan>
+    <tspan x="1104" dy="20">in order and unchanged at actuation in</tspan>
+    <tspan x="1104" dy="20">judged runs; fail on loss, reorder,</tspan>
+    <tspan x="1104" dy="20">duplication or mutation; inconclusive if</tspan>
+    <tspan x="1104" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1452" y="414" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="534" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-015</tspan>
+  </text>
+  <rect x="110" y="534" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedCarryCompetingBackgroundTraffic</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="534" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-015</tspan>
+  </text>
+  <rect x="580" y="534" width="152" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="534" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (non-backbone-loss</tspan>
+    <tspan x="744" dy="20">runs)</tspan>
+  </text>
+  <rect x="1092" y="534" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if at least 80% of offered competing</tspan>
+    <tspan x="1104" dy="20">background bytes cross the Ethernet</tspan>
+    <tspan x="1104" dy="20">backbone to non-actuation boundary in</tspan>
+    <tspan x="1104" dy="20">judged runs; fail below 80%; inconclusive</tspan>
+    <tspan x="1104" dy="20">if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="534" width="112" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="654" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-016</tspan>
+  </text>
+  <rect x="110" y="654" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedCarryCommandWithin20MsUnderShaped</tspan>
+    <tspan x="122" dy="20">LoadVerification</tspan>
+  </text>
+  <rect x="470" y="654" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-016</tspan>
+  </text>
+  <rect x="580" y="654" width="152" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="654" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008, SC-EE-009, SC-EE-011, SC-EE-012</tspan>
+    <tspan x="744" dy="20">(no 300 ms delay; shaped or direct)</tspan>
+  </text>
+  <rect x="1092" y="654" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if every unaffected command has wall-</tspan>
+    <tspan x="1104" dy="20">clock carriage delay &lt;= 20 ms in judged</tspan>
+    <tspan x="1104" dy="20">runs; fail above 20 ms; inconclusive if</tspan>
+    <tspan x="1104" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1452" y="654" width="112" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="754" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-017</tspan>
+  </text>
+  <rect x="110" y="754" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedBoundDelaySpreadWithin5Ms</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="754" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-017</tspan>
+  </text>
+  <rect x="580" y="754" width="152" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="754" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008, SC-EE-009, SC-EE-011 (fault-</tspan>
+    <tspan x="744" dy="20">free; shaped or direct)</tspan>
+  </text>
+  <rect x="1092" y="754" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if all commands arrive and nearest-</tspan>
+    <tspan x="1104" dy="20">rank p99 minus p50 wall-clock delay spread</tspan>
+    <tspan x="1104" dy="20">is &lt;= 5 ms over &gt;= 200 commands; fail on</tspan>
+    <tspan x="1104" dy="20">miss or &gt; 5 ms; inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="754" width="112" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="854" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-018</tspan>
+  </text>
+  <rect x="110" y="854" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedKeepNodeClockOffsetWithin5Ms</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="854" width="110" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-018</tspan>
+  </text>
+  <rect x="580" y="854" width="152" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="854" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008, SC-EE-009, sync SC-EE-011,</tspan>
+    <tspan x="744" dy="20">loss/rep/corrupt SC-EE-012</tspan>
+  </text>
+  <rect x="1092" y="854" width="360" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if every remote node keeps clock-</tspan>
+    <tspan x="1104" dy="20">offset magnitude &lt;= 5 ms wall-clock time</tspan>
+    <tspan x="1104" dy="20">relative to central node in judged runs;</tspan>
+    <tspan x="1104" dy="20">fail above 5 ms; inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="854" width="112" height="100" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="878" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="954" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-019</tspan>
+  </text>
+  <rect x="110" y="954" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedApplyValidCommandsUnderClockOffset</tspan>
+    <tspan x="122" dy="20">AndLoadVerification</tspan>
+  </text>
+  <rect x="470" y="954" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-019</tspan>
+  </text>
+  <rect x="580" y="954" width="152" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="954" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="954" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if actuation applies every qualifying</tspan>
+    <tspan x="1104" dy="20">valid command (check, seq+1, age in [-5,</tspan>
+    <tspan x="1104" dy="20">+100] ms sim time vs actuation local</tspan>
+    <tspan x="1104" dy="20">clock, before stop and &lt;= 200 ms sim time)</tspan>
+    <tspan x="1104" dy="20">without queued delay; fail on miss/delay;</tspan>
+    <tspan x="1104" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="954" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="978" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1094" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-020</tspan>
+  </text>
+  <rect x="110" y="1094" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedPassDetectionPartsUnchangedUnder</tspan>
+    <tspan x="122" dy="20">LoadVerification</tspan>
+  </text>
+  <rect x="470" y="1094" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-020</tspan>
+  </text>
+  <rect x="580" y="1094" width="152" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">analyze</tspan>
+  </text>
+  <rect x="732" y="1094" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">Phase 8 realizations, transit code and SC-</tspan>
+    <tspan x="744" dy="20">EE-010 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="1094" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if every route element passes</tspan>
+    <tspan x="1104" dy="20">issueTime, sequenceCount and checkValue</tspan>
+    <tspan x="1104" dy="20">unchanged without recomputation in judged</tspan>
+    <tspan x="1104" dy="20">runs; fail on mutation or recomputation;</tspan>
+    <tspan x="1104" dy="20">inconclusive if missing or unjudged.</tspan>
+  </text>
+  <rect x="1452" y="1094" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="1118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1214" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-021</tspan>
+  </text>
+  <rect x="110" y="1214" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedGiveOnlyLastValidCommandUnderLoad</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="1214" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-021</tspan>
+  </text>
+  <rect x="580" y="1214" width="152" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="1214" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="1214" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if pre-stop actuation output matches</tspan>
+    <tspan x="1104" dy="20">only the last valid applied command (none</tspan>
+    <tspan x="1104" dy="20">before first); fail on any</tspan>
+    <tspan x="1104" dy="20">invalid/uncommanded output; inconclusive</tspan>
+    <tspan x="1104" dy="20">if unjudged.</tspan>
+  </text>
+  <rect x="1452" y="1214" width="112" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1334" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-022</tspan>
+  </text>
+  <rect x="110" y="1334" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedStartStopResponseAfter200MsUnder</tspan>
+    <tspan x="122" dy="20">LoadVerification</tspan>
+  </text>
+  <rect x="470" y="1334" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-022</tspan>
+  </text>
+  <rect x="580" y="1334" width="152" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="1334" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes)</tspan>
+  </text>
+  <rect x="1092" y="1334" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if absence &gt; 200 ms sim time starts 4</tspan>
+    <tspan x="1104" dy="20">m/s^2 stop in (200, 300] ms, holds to run</tspan>
+    <tspan x="1104" dy="20">end, applies no late command and never</tspan>
+    <tspan x="1104" dy="20">misfires; fail on breach; inconclusive if</tspan>
+    <tspan x="1104" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1452" y="1334" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="1358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1454" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-EE-023</tspan>
+  </text>
+  <rect x="110" y="1454" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">eeTimedRecordTimedNetworkIdentity</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="1454" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-EE-023</tspan>
+  </text>
+  <rect x="580" y="1454" width="152" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="592" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="592" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="732" y="1454" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="744" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="744" dy="0">SC-EE-008 to SC-EE-012 (both routes,</tspan>
+    <tspan x="744" dy="20">independent checkout per run)</tspan>
+  </text>
+  <rect x="1092" y="1454" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1104" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1104" dy="0">Pass if each run records timed network</tspan>
+    <tspan x="1104" dy="20">identity before first command and checkout</tspan>
+    <tspan x="1104" dy="20">plus diff reproduces every file SHA-256</tspan>
+    <tspan x="1104" dy="20">and setting; fail on mismatch/late record;</tspan>
+    <tspan x="1104" dy="20">inconclusive if missing.</tspan>
+  </text>
+  <rect x="1452" y="1454" width="112" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1464" y="1478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1464" dy="0">Not started</tspan>
+  </text>
+</svg>

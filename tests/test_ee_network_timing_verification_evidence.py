@@ -501,14 +501,15 @@ def test_assurance_claims_arguments_counter_claims_and_view_frame_ee_timing_verd
 
     expected_total_deps = (
         len(ENVIRONMENT_DEPENDENCIES)
+        + 3  # System 2 bench topology realization, configured-product, and stream bindings
         + len(CLAIM_SUPPORT_DEPS)
         + len(ARGUMENT_CASE_CITATIONS)
         + len(COUNTER_CLAIMS)
     )
     assert len(re.findall(r"\bdependency\b", code)) == expected_total_deps
 
-    views = re.findall(r"(?m)^  view\s+(\w+)\s*\{", code)
-    assert views == ["eeNetworkTimingAssuranceView"]
+    views = re.findall(r"(?m)^  view\s+(\w+)(?:\s*:\s*[\w:]+)?\s*\{", code)
+    assert views == ["eeNetworkTimingAssuranceView", "eeNetworkTimingVerificationCasesView"]
     vbody = braced_body(code, "view eeNetworkTimingAssuranceView")
     assert re.search(
         r"viewpoint\s+eeNetworkTimingAssuranceViewpoint\s*:\s*ArgumentationAssuranceViewpoint\s*\{\s*"
@@ -537,8 +538,134 @@ def test_assurance_claims_arguments_counter_claims_and_view_frame_ee_timing_verd
     actual_exposed = re.findall(r"\bexpose\s+([^;]+);", vbody)
     assert actual_exposed == required_exposed
 
+    # Verification-case definition table view and concern.
+    concerns = re.findall(r"(?m)^  concern\s+(\w+)\s*:\s*(\w+)\s*\{", code)
+    assert concerns == [
+        ("eeNetworkTimingVerificationCasesConcern", "VerificationCaseDefinitionConcern")
+    ]
+    cbody = braced_body(code, "concern eeNetworkTimingVerificationCasesConcern : VerificationCaseDefinitionConcern")
+    assert set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", cbody)) == {
+        "VerificationEngineer",
+        "SystemsEngineer",
+        "OpenSourceReviewer",
+    }
+    tbody = braced_body(code, "view eeNetworkTimingVerificationCasesView : TVD::TableView")
+    assert re.search(
+        r"viewpoint\s+eeNetworkTimingVerificationCasesViewpoint\s*:\s*VerificationCaseDefinitionViewpoint\s*\{\s*"
+        r"frame\s+eeNetworkTimingVerificationCasesConcern\s*;\s*\}",
+        tbody,
+    )
+    assert re.findall(r"\bexpose\s+([^;]+);", tbody) == [c[1] for c in CASES]
+
     import test_views_per_phase as vpp
     assert not any(inc == "INC-EE-002" for inc, _v in vpp.KNOWN_DEVIATIONS)
+
+
+def test_system_2_timed_bench_runtime_topology_binds_phase_8_nodes_links_and_profiles() -> None:
+    code = _code()
+    flat_code = _flat(code)
+
+    for dep_name, src, dst in (
+        (
+            "eeTimedBenchTopologyRealizesVerificationSystem",
+            "eeTimedBenchRuntimeTopology",
+            "eeTimedVehicleNetworkVerificationSystem",
+        ),
+        (
+            "eeTimedBenchTopologyBindsConfiguredProduct",
+            "eeTimedBenchRuntimeTopology",
+            "DE4SDV_EENetworkTimingVariabilityConfiguration::configuredProduct",
+        ),
+        (
+            "eeTimedBenchStreamFromDrivingEvidence",
+            "eeTimedBenchRuntimeTopology",
+            "slowerAt30FirstRunEvidence",
+        ),
+    ):
+        assert f"dependency {dep_name} from {src} to {dst};" in flat_code, dep_name
+
+    topo = braced_body(code, "part eeTimedBenchRuntimeTopology : EETimedBenchRuntimeTopology")
+    assert 'attribute :>> vxedgeVersion = "0.35.1";' in topo
+    assert 'attribute :>> vehicleName = "de4sdv-ee-inc-002";' in topo
+    assert 'attribute :>> ethernetBridge = "vxbr1";' in topo
+    assert 'attribute :>> ethernetSubnet = "10.78.0.0/24";' in topo
+
+    # All four System 1 compute nodes bound via ReferenceSubsetting (never redeclared).
+    for part_name, phys_node in (
+        ("centralNodeDeployment", "eeTimedCentralComputer"),
+        ("actuationZoneNodeDeployment", "eeTimedActuationZoneController"),
+        ("otherZoneNodeDeployment", "eeTimedOtherZoneController"),
+        ("actuationEcuNodeDeployment", "eeTimedActuationECU"),
+    ):
+        pbody = braced_body(topo, f"part :>> {part_name}")
+        assert (
+            f"ref part realizedNode references eeTimedVehicleNetworkPhysicalSystem.{phys_node};"
+            in _flat(pbody)
+        ), part_name
+
+    # All four System 1 network links bound via ReferenceSubsetting.
+    for part_name, phys_link in (
+        ("ethernetBackboneDeployment", "eeTimedEthernetBackbone"),
+        ("actuationZoneCanDeployment", "eeTimedActuationZoneCANFDBus"),
+        ("otherZoneCanDeployment", "eeTimedOtherZoneCANFDBus"),
+        ("directCanDeployment", "eeTimedDirectCANFDLink"),
+    ):
+        pbody = braced_body(topo, f"part :>> {part_name}")
+        assert (
+            f"ref part realizedLink references eeTimedVehicleNetworkPhysicalSystem.{phys_link};"
+            in _flat(pbody)
+        ), part_name
+
+    # Shaping, competing load, clock-sync, and 24-run campaign schedule profiles.
+    shaping = braced_body(topo, "part :>> shapingProfile")
+    assert 'attribute :>> shapingDiscipline = "ieee_8021q_strict_priority_vlan_pcp";' in shaping
+    assert 'attribute :>> linuxQdisc = "tc_htb_shared_10mbps_strict_priority";' in shaping
+    assert "attribute :>> sharedBackboneRateMbps = 10;" in shaping
+    assert 'attribute :>> timestampingMode = "SO_TIMESTAMPING_SOFTWARE";' in shaping
+
+    load = braced_body(topo, "part :>> competingLoadProfile")
+    assert "attribute :>> commandCountPerRun = 200;" in load
+    assert "attribute :>> commandCadenceMs = 100;" in load
+    assert "attribute :>> backgroundPacketBytes = 1400;" in load
+    assert "attribute :>> minimumBackgroundCarriagePercent = 80;" in load
+
+    sync = braced_body(topo, "part :>> clockSyncProfile")
+    assert 'attribute :>> ethernetSyncProtocol = "ieee_8021as_gptp_software_servo";' in sync
+    assert 'attribute :>> canSyncProtocol = "autosar_cantsyn_sync_followup_software_servo";' in sync
+    assert "attribute :>> commandCanFrameId = 291;" in sync
+    assert "attribute :>> clockOffsetToleranceMs = 5;" in sync
+    assert "attribute :>> injectedOffsetMagnitudeMs = 150;" in sync
+    assert "attribute :>> stopAbsenceThresholdMs = 200;" in sync
+    assert "attribute :>> stopOnsetCeilingMs = 300;" in sync
+
+    # Route and background path specs list only deployed internal System 1 nodes and links.
+    zone_route = braced_body(topo, "part :>> zoneRouteSpec")
+    assert (
+        '("eeTimedCentralComputer", "eeTimedEthernetBackbone", "eeTimedActuationZoneController", '
+        '"eeTimedActuationZoneCANFDBus", "eeTimedActuationECU")'
+    ) in _flat(zone_route)
+    direct_route = braced_body(topo, "part :>> directRouteSpec")
+    assert '("eeTimedCentralComputer", "eeTimedDirectCANFDLink", "eeTimedActuationECU")' in _flat(direct_route)
+    bg_path = braced_body(topo, "part :>> backgroundPathSpec")
+    assert '("eeTimedCentralComputer", "eeTimedEthernetBackbone", "eeTimedOtherZoneController")' in _flat(bg_path)
+    assert "eeTimedNonActuationDestination" not in bg_path
+
+    sched = braced_body(topo, "part :>> campaignSchedule")
+    assert "attribute :>> totalJudgedRuns = 24;" in sched
+    assert "attribute :>> shapedZoneRuns = 1;" in sched
+    assert "attribute :>> unshapedControlRuns = 1;" in sched
+    assert "attribute :>> directRouteRuns = 1;" in sched
+    assert "attribute :>> clockSyncAndOffsetRuns = 6;" in sched
+    assert "attribute :>> faultRuns = 15;" in sched
+    assert "attribute :>> delayFaultMs = 300;" in sched
+
+    stream = braced_body(topo, "part :>> recordedCommandStreamBinding")
+    assert 'attribute :>> sourceIncrement = "INC-DRIVING-002";' in stream
+    assert 'attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";' in stream
+    assert "attribute :>> replayedCommandCountPerRun = 200;" in stream
+
+    config_roles = re.findall(r'part\s*:>>\s*(\w+ConfigRole)\s*\{', topo)
+    assert len(config_roles) == 11, config_roles
 
 
 def test_naming_lexical_hygiene_and_unique_top_level_names() -> None:
@@ -587,8 +714,8 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
     frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
     assert (
         f"[SysML verification and evidence]({GUIDE_LINK}): "
-        "Phase 10 (slice 10a) planned verification cases (`VC-EE-011` to `VC-EE-023`), "
-        "outcome and evidence schemas, assurance claims, counter-claims and assurance view."
+        "Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`), "
+        "System 2 timed bench deployment model, assurance structure and two review views."
     ) in frame_sec
 
     assert guide.count(GUIDE_HEADING + "\n") == 1
@@ -615,6 +742,9 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "VVStatus::NotStarted",
         "gapEETimingVerificationEnvironmentOpen",
         "eeNetworkTimingAssuranceView",
+        "eeNetworkTimingVerificationCasesView",
+        "eeNetworkTimingVerificationCasesConcern",
+        "eeTimedBenchRuntimeTopology",
         "eeTimingVerdictConcern",
         "tests/test_ee_network_timing_verification_evidence.py",
     ):
