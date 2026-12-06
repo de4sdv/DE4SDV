@@ -1,0 +1,488 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1566" height="1974" viewBox="0 0 1566 1974" role="img" aria-labelledby="title description">
+  <title id="title">Runtime ODD monitor verification cases</title>
+  <desc id="description">Lists all thirteen INC-ODD-001 verification cases (VC-ODD-001 to VC-ODD-013) with verified requirements, methods, scenarios, criteria, and status.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1566" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Runtime ODD monitor verification cases</text>
+  <rect x="0" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="110" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">Case</tspan>
+  </text>
+  <rect x="470" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">Verifies</tspan>
+  </text>
+  <rect x="582" y="54" width="152" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">Method</tspan>
+  </text>
+  <rect x="734" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">Scenarios</tspan>
+  </text>
+  <rect x="1094" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Criteria</tspan>
+  </text>
+  <rect x="1454" y="54" width="112" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Status</tspan>
+  </text>
+  <rect x="0" y="94" width="110" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-001</tspan>
+  </text>
+  <rect x="110" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddLoadProjectedRulesetVerification</tspan>
+  </text>
+  <rect x="470" y="94" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-001</tspan>
+  </text>
+  <rect x="582" y="94" width="152" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">inspect, analyze</tspan>
+  </text>
+  <rect x="734" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">Phase 8 realization, full monitor</tspan>
+    <tspan x="746" dy="20">software, and judged runs (SC-ODD-001 to</tspan>
+    <tspan x="746" dy="20">SC-ODD-006)</tspan>
+  </text>
+  <rect x="1094" y="94" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if realization inspection and judged</tspan>
+    <tspan x="1106" dy="20">run identity records show the full runtime</tspan>
+    <tspan x="1106" dy="20">ODD monitor reads every bound solely from</tspan>
+    <tspan x="1106" dy="20">deterministic SysML-projected</tspan>
+    <tspan x="1106" dy="20">highway_corridor.openodd.json with zero</tspan>
+    <tspan x="1106" dy="20">overrides and zero parallel copies; fail</tspan>
+    <tspan x="1106" dy="20">on override or drift; inconclusive if</tspan>
+    <tspan x="1106" dy="20">missing or unjudged.</tspan>
+  </text>
+  <rect x="1454" y="94" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="274" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-002</tspan>
+  </text>
+  <rect x="110" y="274" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddEvaluateCODSampleWithin100Ms</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="274" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-002</tspan>
+  </text>
+  <rect x="582" y="274" width="152" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="274" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1094" y="274" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if every COD sample in judged runs</tspan>
+    <tspan x="1106" dy="20">yields one exact monitor state matching</tspan>
+    <tspan x="1106" dy="20">ODD and freshness rules within 100 ms sim</tspan>
+    <tspan x="1106" dy="20">time; fail on missing/wrong/multiple state</tspan>
+    <tspan x="1106" dy="20">or &gt; 100 ms; inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="274" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="394" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-003</tspan>
+  </text>
+  <rect x="110" y="394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddPermitEngagementInsideODDVerification</tspan>
+  </text>
+  <rect x="470" y="394" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-003</tspan>
+  </text>
+  <rect x="582" y="394" width="152" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-001</tspan>
+  </text>
+  <rect x="1094" y="394" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if every driver activation request in</tspan>
+    <tspan x="1106" dy="20">judged SC-ODD-001 runs after startup</tspan>
+    <tspan x="1106" dy="20">recovery in inODD or boundaryWarning emits</tspan>
+    <tspan x="1106" dy="20">permit within 200 ms sim time; fail on</tspan>
+    <tspan x="1106" dy="20">omission, wrong gate, or &gt; 200 ms;</tspan>
+    <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="394" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="534" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-004</tspan>
+  </text>
+  <rect x="110" y="534" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddWithholdEngagementOutsideODD</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="534" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-004</tspan>
+  </text>
+  <rect x="582" y="534" width="152" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="534" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-002 (each declared highway ODD</tspan>
+    <tspan x="746" dy="20">attribute outside bounds)</tspan>
+  </text>
+  <rect x="1094" y="534" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if every activation request while</tspan>
+    <tspan x="1106" dy="20">outOfODD in judged SC-ODD-002 runs emits</tspan>
+    <tspan x="1106" dy="20">inhibit within 200 ms sim time and zero</tspan>
+    <tspan x="1106" dy="20">permit gates; fail on permit, omission, or</tspan>
+    <tspan x="1106" dy="20">&gt; 200 ms; inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="534" width="112" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="654" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-005</tspan>
+  </text>
+  <rect x="110" y="654" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddTriggerControlledDisengagementOn</tspan>
+    <tspan x="122" dy="20">DepartureVerification</tspan>
+  </text>
+  <rect x="470" y="654" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-005</tspan>
+  </text>
+  <rect x="582" y="654" width="152" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="654" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-003, SC-ODD-004</tspan>
+  </text>
+  <rect x="1094" y="654" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if active departure in judged SC-</tspan>
+    <tspan x="1106" dy="20">ODD-003 and SC-ODD-004 runs issues</tspan>
+    <tspan x="1106" dy="20">controlledDisengage within 300 ms sim time</tspan>
+    <tspan x="1106" dy="20">and zero triggers while inODD or</tspan>
+    <tspan x="1106" dy="20">boundaryWarning; fail on breach;</tspan>
+    <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="654" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="678" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="794" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-006</tspan>
+  </text>
+  <rect x="110" y="794" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddWithholdEngagementWhenUnknownFailClosed</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="794" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-006</tspan>
+  </text>
+  <rect x="582" y="794" width="152" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="794" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-005 (pre-activation, startup warm-</tspan>
+    <tspan x="746" dy="20">up, invalid sample, silence)</tspan>
+  </text>
+  <rect x="1094" y="794" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if every activation request while</tspan>
+    <tspan x="1106" dy="20">unknownFailClosed in judged SC-ODD-005</tspan>
+    <tspan x="1106" dy="20">runs emits inhibit within 200 ms sim time</tspan>
+    <tspan x="1106" dy="20">and zero permit gates; fail on permit,</tspan>
+    <tspan x="1106" dy="20">omission, or &gt; 200 ms; inconclusive if</tspan>
+    <tspan x="1106" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1454" y="794" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="818" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="934" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-007</tspan>
+  </text>
+  <rect x="110" y="934" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddTriggerFailClosedDisengagementOnLoss</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="934" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-007</tspan>
+  </text>
+  <rect x="582" y="934" width="152" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="934" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-005 (active invalid COD sample and</tspan>
+    <tspan x="746" dy="20">stream silence)</tspan>
+  </text>
+  <rect x="1094" y="934" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if invalid sample triggers</tspan>
+    <tspan x="1106" dy="20">controlledDisengage &lt;= 200 ms, silence &gt;</tspan>
+    <tspan x="1106" dy="20">200 ms triggers in (200, 400] ms sim time,</tspan>
+    <tspan x="1106" dy="20">and zero triggers occur &lt;= 200 ms after a</tspan>
+    <tspan x="1106" dy="20">fresh valid observation; fail on breach;</tspan>
+    <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="934" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1074" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-008</tspan>
+  </text>
+  <rect x="110" y="1074" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddPublishStateAndCauseSeparatelyWithin200</tspan>
+    <tspan x="122" dy="20">MsVerification</tspan>
+  </text>
+  <rect x="470" y="1074" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-008</tspan>
+  </text>
+  <rect x="582" y="1074" width="152" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="1074" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1094" y="1074" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if every state transition and</tspan>
+    <tspan x="1106" dy="20">inhibition event in judged runs emits</tspan>
+    <tspan x="1106" dy="20">exact state and cause on the dedicated ODD</tspan>
+    <tspan x="1106" dy="20">channel separate from collision warnings</tspan>
+    <tspan x="1106" dy="20">within 200 ms sim time; fail on breach;</tspan>
+    <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1074" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1098" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1214" width="110" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-009</tspan>
+  </text>
+  <rect x="110" y="1214" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddExchangeMonitorOutputsOverSCORE</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="1214" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-009</tspan>
+  </text>
+  <rect x="582" y="1214" width="152" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="1214" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">Phase 8 realization and SC-ODD-001 to SC-</tspan>
+    <tspan x="746" dy="20">ODD-006</tspan>
+  </text>
+  <rect x="1094" y="1214" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if realization inspection and judged</tspan>
+    <tspan x="1106" dy="20">run bus traces confirm all permit/inhibit</tspan>
+    <tspan x="1106" dy="20">gates and controlled disengagement</tspan>
+    <tspan x="1106" dy="20">triggers traverse Eclipse S-CORE to</tspan>
+    <tspan x="1106" dy="20">candidate and status publications traverse</tspan>
+    <tspan x="1106" dy="20">Eclipse S-CORE toward AAOS SDV; fail on</tspan>
+    <tspan x="1106" dy="20">bypass; inconclusive if missing or</tspan>
+    <tspan x="1106" dy="20">unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1214" width="112" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1394" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-010</tspan>
+  </text>
+  <rect x="110" y="1394" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddRestoreEligibilityAfter3SecondsRecovery</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="1394" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-010</tspan>
+  </text>
+  <rect x="582" y="1394" width="152" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="1394" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-006 and startup warm-up</tspan>
+  </text>
+  <rect x="1094" y="1394" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if monitor stays outOfODD or</tspan>
+    <tspan x="1106" dy="20">unknownFailClosed &lt; 3.0 s (resetting on</tspan>
+    <tspan x="1106" dy="20">interruption) and restores inODD or</tspan>
+    <tspan x="1106" dy="20">boundaryWarning in [3.0, 3.5] s sim time</tspan>
+    <tspan x="1106" dy="20">in judged runs; fail on early/late</tspan>
+    <tspan x="1106" dy="20">recovery; inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1394" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1534" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-011</tspan>
+  </text>
+  <rect x="110" y="1534" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddRequireNewDriverRequestAfter</tspan>
+    <tspan x="122" dy="20">DisengagementVerification</tspan>
+  </text>
+  <rect x="470" y="1534" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-011</tspan>
+  </text>
+  <rect x="582" y="1534" width="152" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="1534" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-006</tspan>
+  </text>
+  <rect x="1094" y="1534" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if post-disengagement judged SC-</tspan>
+    <tspan x="1106" dy="20">ODD-006 runs emit zero permit gates on</tspan>
+    <tspan x="1106" dy="20">eligibility return and emit permit only</tspan>
+    <tspan x="1106" dy="20">after a new driver request strictly after</tspan>
+    <tspan x="1106" dy="20">recovery; fail on auto-permit;</tspan>
+    <tspan x="1106" dy="20">inconclusive if unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1534" width="112" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1674" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-012</tspan>
+  </text>
+  <rect x="110" y="1674" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddIssueZeroCommandsToIndependentAEBS</tspan>
+    <tspan x="122" dy="20">Verification</tspan>
+  </text>
+  <rect x="470" y="1674" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-012</tspan>
+  </text>
+  <rect x="582" y="1674" width="152" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">analyze</tspan>
+  </text>
+  <rect x="734" y="1674" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">Phase 8 realization, monitor code and SC-</tspan>
+    <tspan x="746" dy="20">ODD-001 to SC-ODD-006</tspan>
+  </text>
+  <rect x="1094" y="1674" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if realization analysis and judged</tspan>
+    <tspan x="1106" dy="20">run bus traces show zero static</tspan>
+    <tspan x="1106" dy="20">interfaces, commands, gates, or state</tspan>
+    <tspan x="1106" dy="20">overrides to protected AEBS; fail on any</tspan>
+    <tspan x="1106" dy="20">hook or command; inconclusive if missing</tspan>
+    <tspan x="1106" dy="20">or unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1674" width="112" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1698" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+  <rect x="0" y="1814" width="110" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">VC-ODD-013</tspan>
+  </text>
+  <rect x="110" y="1814" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">oddRecordMonitorRunIdentityBeforeFirst</tspan>
+    <tspan x="122" dy="20">SampleVerification</tspan>
+  </text>
+  <rect x="470" y="1814" width="112" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="482" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="482" dy="0">REQ-ODD-013</tspan>
+  </text>
+  <rect x="582" y="1814" width="152" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="594" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="594" dy="0">test, analyze</tspan>
+  </text>
+  <rect x="734" y="1814" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="746" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="746" dy="0">SC-ODD-001 to SC-ODD-006 (independent</tspan>
+    <tspan x="746" dy="20">checkout and re-projection per run)</tspan>
+  </text>
+  <rect x="1094" y="1814" width="360" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1106" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1106" dy="0">Pass if each judged run writes</tspan>
+    <tspan x="1106" dy="20">odd_run_identity.json before first COD</tspan>
+    <tspan x="1106" dy="20">sample and checkout plus diff plus</tspan>
+    <tspan x="1106" dy="20">projection reproduces</tspan>
+    <tspan x="1106" dy="20">highway_corridor.openodd.json SHA-256 and</tspan>
+    <tspan x="1106" dy="20">settings; fail on late record or mismatch;</tspan>
+    <tspan x="1106" dy="20">inconclusive if missing or unjudged.</tspan>
+  </text>
+  <rect x="1454" y="1814" width="112" height="160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1466" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1466" dy="0">Not started</tspan>
+  </text>
+</svg>

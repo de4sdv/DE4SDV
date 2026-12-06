@@ -524,17 +524,19 @@ def test_guide_documents_phase_9_and_advances_next_obligation_to_phase_10() -> N
     assert (
         guide.index("## Physical and software realization (Phase 8)")
         < guide.index(GUIDE_HEADING)
+        < guide.index("## Verification and evidence (Phase 10, slice 10a)")
         < guide.index("## What the framing already records as open")
     )
     assert (
-        "**Status: Phases 0 to 9, proposal.** Coverage includes framing, concerns, "
+        "**Status: Phases 0 to 10a, proposal.** Coverage includes framing, concerns, "
         "operational context, capability classification, needs, requirements, "
-        "architecture, physical realization and variability configuration."
+        "architecture, physical realization, variability configuration and planned "
+        "verification cases."
     ) in flat
-    assert "The next model obligation is **Phase 10**" in flat
+    assert "The next model obligation is **Phase 10 (slice 10b)**" in flat
     assert "The next model obligation is **Phase 9**" not in flat
     assert flat.count("The next model obligation is") == 1
-    assert "Phase 10 onward waits for a further decision of the owner." in flat
+    assert "Phase 10b onward waits for a further decision of the owner." in flat
 
     raw_sec = guide.split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
     assert all(len(line) <= 79 or "](" in line for line in raw_sec.splitlines()), "wrap guide Phase 9 at 79 chars"
