@@ -1,0 +1,89 @@
+{
+  "schema": "de4sdv.odd_retained_inspection_and_reproduction.v1",
+  "campaignId": "odd-live-20261206",
+  "sessionId": "stage3-live-campaign-20261206T163546Z",
+  "increment": "INC-ODD-001",
+  "configurationIdentity": "ODD-CONFIG-001",
+  "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+  "modelGitCommit": "7d619309124f8b4da2de9f2aa1684ad7ffc3bec4",
+  "zeroOddSysmlDiffToExecutionCommit": true,
+  "executionCommit": "7ecb7ac87ea42de84780268bd1ffff71c26f5338",
+  "testedFeatureCommit": "595eb71eb3e09ba37c4decafb36b2c98a389bef1",
+  "executionTree": "e5735996ce6bef73af2841767673917750e841ae",
+  "realizationInspection": {
+    "evidenceId": "EVID-ODD-022",
+    "sysmlItemName": "oddMonitorRealizationAndStaticInspectionEvidence",
+    "configurationIdentity": "ODD-CONFIG-001",
+    "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+    "modelRevision": "7d619309124f8b4da2de9f2aa1684ad7ffc3bec4",
+    "inspectedRealization": "ODDMonitoringPhysicalSystem, ODDComplianceMonitorSoftwareRealization, ODDRulesetAndIdentityService, ODDComplianceMonitorSCOREApplication, ODDObservationIngressModule, ODDComplianceEngineModule, ODDEngagementGateModule, ODDStatusPublisherModule, ODDEngagementGateConsumer",
+    "inspectorIdentity": "de4sdv-static-realization-inspector",
+    "claimBoundary": "Static source inspection for ODD-CONFIG-001 only; makes no safety or SOTIF claim.",
+    "scannedFiles": [
+      "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/openodd_loader.hpp",
+      "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/payloads.hpp",
+      "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/score_mw_com_services.hpp",
+      "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/sha256.hpp",
+      "implementation/odd-monitoring-bench/monitor/include/de4sdv/odd_monitor/monitor_core.hpp",
+      "implementation/odd-monitoring-bench/monitor/include/de4sdv/odd_monitor/ruleset_identity_service.hpp",
+      "implementation/odd-monitoring-bench/monitor/src/odd_compliance_monitor_score_main.cpp",
+      "implementation/odd-monitoring-bench/monitor/src/odd_monitor_offline_driver.cpp",
+      "implementation/odd-monitoring-bench/monitor/src/odd_ruleset_identity_score_main.cpp",
+      "implementation/odd-monitoring-bench/candidate-gate/include/de4sdv/odd_candidate_gate/engagement_gate_consumer.hpp"
+    ],
+    "zeroHardcodedThresholdOverrides": true,
+    "hardcodedOverrideHits": [],
+    "zeroParallelOddCopies": true,
+    "parallelOddCopyHits": [],
+    "zeroAebsStaticInterfaces": true,
+    "aebsStaticHits": [],
+    "scorePathRealized": true,
+    "scorePathMissing": []
+  },
+  "independentOpenOddReproduction": {
+    "reproducedFromCommit": "7ecb7ac87ea42de84780268bd1ffff71c26f5338",
+    "executionTree": "e5735996ce6bef73af2841767673917750e841ae",
+    "exportBundleSha256": "93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7",
+    "reproducedOpenOddSha256": "acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f",
+    "matchesAll21RunIdentities": true,
+    "projectedRuntimeFilesMatched": 11,
+    "vsomeipServiceBeforeEventsKeyOrderVerified": true,
+    "zeroStrayCommittedArtifactsVerified": true,
+    "configRoleCount": 11,
+    "mismatches": 0
+  },
+  "liveSomeIpAndGuestReceipts": {
+    "sdvCoreGetenforce": "Enforcing",
+    "sdvIviGetenforce": "Enforcing",
+    "sdvCoreSiblings0x4deeTo0x4df3Unchanged": true,
+    "sdvIviImagesUnchanged": true,
+    "remoteSubscribeAcceptedRuns": 21,
+    "localNetworkServiceSubscribedRuns": 21,
+    "rejectedSubscriptions": 0,
+    "vsomeipKeyOrderBugWarnings": 0,
+    "oddAppApkBuiltSha256": "e6dbfa5335bd1784f081a247a65bcffdf8dce56a981f02cb1ab8b5de436b69d9",
+    "oddAppApkInstalledOnIvi": false
+  },
+  "residualCaveats": [
+    {
+      "code": "F1",
+      "severity": "bounded-scope",
+      "summary": "Roadway class, zone status, precipitation, visibility, and illumination arrive from CARLA Town06_Opt external world telemetry (mw::com 7422), not onboard camera estimation (gapODDObservabilityOracleVsOnboard)."
+    },
+    {
+      "code": "F2",
+      "severity": "bounded-scope",
+      "summary": "The mw::com 7423 engagement-gate consumer seam ran live as standalone odd_candidate_gate_consumer (0/21 mismatches against monitor gates); wiring inside the VisionPilot score_interface stays deferred (GAP-ODD-001)."
+    },
+    {
+      "code": "F3",
+      "severity": "bounded-scope",
+      "summary": "sdv_core_cf staged 0x4df4 and de4sdv-odd-monitor-status under Enforcing and accepted live TCP subscriptions across 21/21 runs, and ODDStatusPresentationApplication APK compiled cleanly (e6dbfa53...), but the APK was not installed or launched on sdv_ivi_cf (Scope 1A kept sdv_ivi_cf images untouched; GAP-ODD-002)."
+    },
+    {
+      "code": "F4",
+      "severity": "bounded-scope",
+      "summary": "sdv_someip_broker_agent emits no per-frame INFO log line on reflection forwarding; live wire proof stops at accepted reliable SOME/IP 0x4df4 subscription and LocalNetworkService mw::com 7424 forwarding into Enforcing sdv_core_cf."
+    }
+  ]
+}

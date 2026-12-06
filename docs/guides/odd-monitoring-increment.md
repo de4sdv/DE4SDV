@@ -9,12 +9,14 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phases 0 to 10a, proposal.** Coverage includes framing, concerns,
-operational context, capability classification, needs, requirements,
-architecture, physical realization, variability configuration and planned
-verification cases. No runtime implementation or executed Phase 10b
-verification run exists in this slice. No hardware sensor, safety, SOTIF,
-compliance or product-line admission claim exists either.
+**Status: Phases 0 to 10 (slices 10a and 10b), proposal.** Coverage includes
+framing, concerns, operational context, capability classification, needs,
+requirements, architecture, physical realization, variability configuration and
+Phase 10 verification and evidence. Bounded closed-loop verification evidence
+for `ODD-CONFIG-001` is retained from campaign `odd-live-20261206` at commit
+`7ecb7ac8` (`EVID-ODD-001` to `EVID-ODD-022`, `13/13` pass). No operational
+validation, hardware sensor, on-road, safety, SOTIF, compliance or product-line
+admission claim exists in this slice.
 
 ## Authoritative frame
 
@@ -50,10 +52,14 @@ compliance or product-line admission claim exists either.
   product `ODD-CONFIG-001`, receipt binding, central-computer bindings,
   inherited gap traces and two Phase 9 review views.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml):
-  `DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen planned
-  verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure and
-  two Phase 10 review views. It also holds the System 2 bench runtime model
-  and `GAP-ODD-003`.
+  `DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen verification
+  cases (`VC-ODD-001` to `VC-ODD-013`) and twenty-two retained evidence records
+  (`EVID-ODD-001` to `EVID-ODD-022`). It also holds the assurance structure,
+  two Phase 10 review views, the System 2 bench runtime model and
+  `GAP-ODD-003`.
+- [Retained evidence bundle (`odd-live-20261206`)](../../implementation/odd-monitoring-bench/evidence/odd-live-20261206/README.md):
+  verdicts, twenty-one-run metrics, static inspection and OpenODD reproduction
+  records, and `570` raw archive SHA-256 digests at commit `7ecb7ac8`.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -360,9 +366,11 @@ The [requirements](../../textual-notation-of-model/packages/features/odd/odd_mon
 state what the runtime ODD monitor shall do and how each obligation is
 verified. Each requirement takes the runtime ODD monitor as its subject and
 derives from one Phase 4 need via `DerivesFromNeed`. Each carries one
-verification method, explicit success criteria and `VVStatus::NotStarted`. An
-owner decision of 2026-12-01 raised the proposal cap from ten to thirteen
-requirements so every obligation stays singular with clean Rule 5 isolation.
+verification method and explicit success criteria. Phase 5 initialized each
+requirement at `VVStatus::NotStarted`, and Phase 10b closed all thirteen to
+`VVStatus::Completed`. An owner decision of 2026-12-01 raised the proposal cap
+from ten to thirteen requirements so every obligation stays singular with clean
+Rule 5 isolation.
 
 Phase 5 sets candidate highway ODD scenery bounds (`motorway` or
 `dividedHighway`, `clear` lane markings, authorized or approaching zone).
@@ -413,10 +421,10 @@ at the `100 ms` bench tick cadence:
 
 One Phase 5 table view publishes this set: `oddMonitoringRequirementsView`
 (`SystemRequirementDefinitionViewpoint` framing
-`oddMonitoringRequirementTraceConcern`). Empirical feasibility of every
-candidate threshold waits for the `Town06_Opt` readiness probe. No hardware
-sensor, on-road, safety, SOTIF, compliance or product-line admission claim is
-made.
+`oddMonitoringRequirementTraceConcern`). Phase 5 left empirical feasibility of
+every candidate threshold to the `Town06_Opt` readiness probe, later confirmed
+in probe P1 and Phase 10b. No hardware sensor, on-road, safety, SOTIF,
+compliance or product-line admission claim is made.
 
 ## Functional architecture (Phase 6)
 
@@ -584,10 +592,11 @@ elements carry `REQ-ODD-009` and `REQ-ODD-012`. Comments on the Phase 0 gaps
 and assumptions record `Town06_Opt` readiness probe P1 (`2026-12-05`, run
 `odd-p1-20261205T224415Z`, CARLA 1.0 commit `14ac3b1a50`) as simulated
 feasibility data only. Those records document Unreal Engine 5.8 fog and night
-visual bounds and server-side camera isolation of `GAP-DRIVING-014`. Two
-concrete realization gaps stay open for Phase 10: `GAP-ODD-001` covers the
+visual bounds and server-side camera isolation of `GAP-DRIVING-014`. Phase 8
+recorded two realization gaps carried into Phase 10: `GAP-ODD-001` covers the
 candidate `mw::com` `7423` gate consumer seam. `GAP-ODD-002` covers the AAOS
-SDV `0x4df4` broker catalog, Data Tunnel topic and IVI presentation app.
+SDV `0x4df4` broker catalog, Data Tunnel topic and IVI presentation app. Phase
+10b kept residual bounds of both gaps in `GAP-ODD-003`.
 
 Three canonical views publish Phase 8: the physical structure tree
 (`oddMonitoringPhysicalStructureView`, answering
@@ -647,47 +656,41 @@ constraint, shared asset, configuration, receipt or projection.
   reuse, receipt integrity, layer bindings, Rule 5 links, views, naming
   registration, prose clarity and guide parity.
 
-## Verification and evidence (Phase 10, slice 10a)
+## Verification and evidence (Phase 10, slices 10a and 10b)
 
 [`odd_monitoring_verification_evidence.sysml`](../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml)
-adds `DE4SDV_ODDMonitoringVerificationEvidence` with thirteen planned
-verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure and two
-Phase 10 review views. No case has started, no retained evidence instance
-exists, and every requirement keeps `VVStatus::NotStarted`. Stakeholder need
-validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and slice
-10a adds no validation case.
+adds `DE4SDV_ODDMonitoringVerificationEvidence` with thirteen verification
+cases (`VC-ODD-001` to `VC-ODD-013`), twenty-two retained evidence records
+(`EVID-ODD-001` to `EVID-ODD-022`), assurance structure and two Phase 10 review
+views. Judged closed-loop campaign `odd-live-20261206` executed on `Town06_Opt`
+at merged commit `7ecb7ac8` (tested feature commit `595eb71e`, identical tree
+`e5735996`). All thirteen cases yield `Pass (bounded)`
+(`passBoundedVerification`, `13 pass`, `0 fail`, `0 inconclusive`, `0 error`),
+and all thirteen requirements carry `VVStatus::Completed`. Stakeholder need
+validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and Phase
+10 adds no validation case.
 
 - **Subject binding and methods.** `ODDMonitoringVerificationBench` references
   `ODD-CONFIG-001` and binds `oddVerifiedMonitor` to `oddMonitorSoftware`.
   Thirteen verification cases map one-to-one to `REQ-ODD-001` through
   `REQ-ODD-013` with zero `satisfy` statements. `VC-ODD-001` (`REQ-ODD-001`)
-  uses `inspect` on the Phase 8 realization and full monitor software
-  (`ODDRulesetAndIdentityService` and `ODDComplianceMonitorSCOREApplication`).
-  It also inspects each judged run's `odd_run_identity.json` against the single
-  on-the-fly `highway_corridor.openodd.json` file. `VC-ODD-012` (`REQ-ODD-012`)
-  uses `analyze` on both realization structure and bus traces across
-  `SC-ODD-001` to `SC-ODD-006`. Eleven `test` cases (`VC-ODD-002` to
-  `VC-ODD-011` and `VC-ODD-013`) evaluate judged closed-loop runs on
-  `Town06_Opt`, with `VC-ODD-009` (`REQ-ODD-009`) reading both realization
-  inspection and bus traces.
-- **Outcome map and evidence schemas.** `ODDMonitoringScenarioIdentity` names
+  inspects the Phase 8 realization, full monitor software (`EVID-ODD-022`), and
+  every judged run's `odd_run_identity.json` (`EVID-ODD-001` to
+  `EVID-ODD-021`). `VC-ODD-012` (`REQ-ODD-012`) analyzes both static code and
+  bus traces across `SC-ODD-001` to `SC-ODD-006`. Eleven `test` cases
+  (`VC-ODD-002` to `VC-ODD-011` and `VC-ODD-013`) evaluate all twenty-one
+  judged closed-loop runs on `Town06_Opt`. `VC-ODD-009` (`REQ-ODD-009`) reads
+  both realization inspection and bus traces.
+- **Outcome map and retained records.** `ODDMonitoringScenarioIdentity` names
   `SC-ODD-001` to `SC-ODD-006`, and `ODDMonitoringEvidenceOutcome` maps six
   outcomes onto `VerdictKind` via `MapODDMonitoringEvidenceOutcomeToVerdict`.
-  Two schemas define future retained records:
-  `RetainedODDMonitoringRunEvidence` and
-  `RetainedODDMonitoringRealizationInspection`, both binding `ODD-CONFIG-001`
-  and its receipt SHA-256. Missing, partial or unjudged records yield
-  `inconclusiveMissingEvidence`, never pass.
-- **System 2 environment and open gap.** `oddMonitoringVerificationSystem`
-  performs all thirteen cases and traces to
-  `oddMonitoringVerificationEnvironment`. `GAP-ODD-003`
-  (`gapODDVerificationEnvironmentOpen`) continues open framing and Phase 8 gaps
-  (`GAP-ODD-001`, `GAP-ODD-002`, `gapODDOpenODDProjectionContractOpen`,
-  `gapODDObservabilityOracleVsOnboard`, `gapODDCameraPathLossCarryover`) and
-  framing assumptions (`asmODDSimulatedWorldStandsIn`,
-  `asmODDDeclaredBoundsSufficientForIncrement`). It bounds readiness probe P1
-  (`odd-p1-20261205T224415Z`) as simulated feasibility data only.
-- **System 2 projection and bench runtime model (slice 10b-1).**
+  Two schemas define the retained records: `RetainedODDMonitoringRunEvidence`
+  (`EVID-ODD-001` to `EVID-ODD-021`) and
+  `RetainedODDMonitoringRealizationInspection` (`EVID-ODD-022`), both binding
+  `ODD-CONFIG-001` and its receipt SHA-256. Missing, partial or unjudged
+  records yield `inconclusiveMissingEvidence`, never pass. An adversarial
+  missing-run check confirmed `13/13` `inconclusiveMissingEvidence`.
+- **System 2 bench runtime model and ADR 0011 projection (slice 10b-1).**
   `oddMonitoringBenchRuntimeTopology` specifies the machine-readable highway
   ODD ruleset bounds (`projectedRulesetSpec`), four Eclipse S-CORE process
   bindings (`3620` to `3623`), and six `mw::com` contracts (`7420` to `7425`).
@@ -697,22 +700,44 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and slice
   `7310`, `7404`, `7411`, `7412`, `7413`, and `0x4df1`. It also specifies the
   twenty-one-run judged schedule across `SC-ODD-001` to `SC-ODD-006` and eleven
   `REQ-ODD-013` configuration roles. System 1 software elements and AAOS SDV
-  guests bind via `ReferenceSubsetting`. ADR 0011 projection emits
-  `highway_corridor.openodd.json` and runtime configs on demand with zero
-  committed YAML or JSON copies. No run has started and no verdict follows from
-  this model.
+  guests bind via `ReferenceSubsetting`. ADR 0011 projection emitted
+  `highway_corridor.openodd.json` (`acc96cee...`) and eleven ephemeral runtime
+  configs on demand with zero committed YAML or JSON copies. Clean checkout at
+  commit `7ecb7ac8` reproduced that digest and all eleven runtime configs with
+  zero mismatches.
+- **Live campaign results and residual bounds (`GAP-ODD-003`).**
+  `oddMonitoringVerificationSystem` executed all thirteen cases in campaign
+  `odd-live-20261206` over CARLA `1.0-14ac3b1a5` (`Town06_Opt`), native C++20
+  Eclipse S-CORE `0.6.0` binaries, and `Enforcing` AAOS SDV guests
+  (`CP2A.260605.016`). Across all twenty-one runs, `1,372/1,372` COD samples
+  matched the reference oracle with `10.179 ms` worst evaluation latency
+  (`<= 100 ms`), `0` collisions, and `0.0` weather error. `60/60` status frames
+  traversed `mw::com 7424` and `0x4df4` (`21/21` accepted `sdv_core_cf` TCP
+  subscriptions, `0` rejections), with `0` static or runtime AEBS writes.
+  `GAP-ODD-003` (`gapODDVerificationEnvironmentOpen`) keeps four explicit
+  bounds open for Phase 11 disposition. External CARLA telemetry drives
+  `mw::com 7422` (`gapODDObservabilityOracleVsOnboard`), and standalone
+  `odd_candidate_gate_consumer` leaves VisionPilot internal wiring deferred
+  (`GAP-ODD-001`). The compiled IVI APK (`e6dbfa53...`) stayed uninstalled on
+  `sdv_ivi_cf` (`GAP-ODD-002`), and `sdv_someip_broker_agent` logs no
+  per-frame INFO lines.
+- **Committed evidence bundle.** Small machine-readable records sit in
+  [`implementation/odd-monitoring-bench/evidence/odd-live-20261206/`](../../implementation/odd-monitoring-bench/evidence/odd-live-20261206/README.md)
+  (`verdicts.json`, `session_summary.json`, `inspection_and_reproduction.json`
+  and `570` `SHA256SUMS` digests).
 - **Assurance structure and review views.** Seven claims and seven supporting
   arguments cover all seven non-boundary Phase 1 concerns and all thirteen
-  cases. Each claim stays marked as a claim to prove before execution. Fourteen
+  cases, bounded to `ODD-CONFIG-001` on simulated `Town06_Opt`. Fourteen
   counter-claims bind to all eight framing out-of-scope items, assumptions, the
   engineering question and open gaps. `oddMonitoringAssuranceView` frames
-  `oddVerdictAndProjectionAssuranceConcern`, and
-  `oddMonitoringVerificationCasesView` frames
+  `oddVerdictAndProjectionAssuranceConcern` with all twenty-two retained
+  evidence records, and `oddMonitoringVerificationCasesView` frames
   `oddMonitoringVerificationCasesConcern` with all seven canonical columns.
-  `tests/test_odd_monitoring_verification_evidence.py` pins the charter,
-  enums, schemas, bench binding, all thirteen cases and the System 2 topology.
-  It also pins assurance links, both views, lexical hygiene, prose clarity and
-  guide parity.
+  `tests/test_odd_monitoring_verification_evidence.py` and
+  `tests/test_odd_monitoring_live_evidence.py` pin the charter, enums, schemas,
+  bench binding, all thirteen cases and twenty-two retained records. They also
+  pin the System 2 topology, assurance links, both views, evidence bundle,
+  lexical hygiene, prose clarity and guide parity.
 
 ## What the framing already records as open
 
@@ -794,12 +819,16 @@ context, capability classification, stakeholder needs and requirements. On
 2026-12-05, the owner advanced Phases 6 and 7, ran `Town06_Opt` readiness probe
 P1 (`odd-p1-20261205T224415Z`) and advanced Phase 8. On 2026-12-06, the owner
 decided Rule 5 scoping for `oddComplianceMonitorSystem`, advanced Phase 9
-(`ODD-CONFIG-001`) and advanced Phase 10a verification planning. Phase 3
-records no feature-model delta, and review judges it. Its one blocking check
-has nothing to evaluate, so the Method Check lists Phase 3 as vacuous, with a
-prompt for review. Phase 10b onward waits for a further decision of the owner.
-The next model obligation is **Phase 10 (slice 10b)**: build the exporter,
-monitor software, guest display and bench, then collect retained evidence. That
+(`ODD-CONFIG-001`) and advanced Phase 10a verification planning. On the same
+date, Phase 10b live campaign `odd-live-20261206` executed at commit
+`7ecb7ac8` (`EVID-ODD-001` to `EVID-ODD-022`, `13/13` pass, `REQ-ODD-001` to
+`REQ-ODD-013` at `VVStatus::Completed`). Phase 3 records no feature-model
+delta, and review judges it. Its one blocking check has nothing to evaluate, so
+the Method Check lists Phase 3 as vacuous, with a prompt for review. Phase 11
+onward waits for a further decision of the owner. The next model obligation is
+**Phase 11 (baseline)**: baseline decision, gap dispositions and lifecycle
+admission judgment (`incrementHasBaselineDecision`,
+`baselineDecisionStatesDisposition` and `openGapStatesDisposition`). That
 configuration stays outside governed product-line scope under ADR 0014.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
@@ -816,7 +845,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_odd_monitoring_variability_configuration.py tests/test_odd_monitoring_verification_evidence.py tests/test_verification_case_tables.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_odd_monitoring_variability_configuration.py tests/test_odd_monitoring_verification_evidence.py tests/test_odd_monitoring_live_evidence.py tests/test_verification_case_tables.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python

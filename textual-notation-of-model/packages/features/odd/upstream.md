@@ -103,6 +103,29 @@ informs in DE4SDV and what it does not support.
   scoping, initializing and consolidating ODD boundaries with explicit
   rationale.
 
+## Verification bench
+
+Recorded for Phase 10 of `INC-ODD-001` (`2026-12-06`). These entries record the
+pinned upstream software exercised by the System 2 verification bench in
+[`implementation/odd-monitoring-bench/`](../../../../implementation/odd-monitoring-bench/README.md)
+for judged campaign `odd-live-20261206`
+([`odd_monitoring_verification_evidence.sysml`](odd_monitoring_verification_evidence.sysml)).
+They are not System 1 production selections.
+
+- CARLA `1.0` (commit `14ac3b1a50`, map `Carla/Maps/Town06_Opt`), pinned in
+  [`odd_monitoring_verification_evidence.sysml`](odd_monitoring_verification_evidence.sysml).
+  Supports: closed-loop highway corridor simulation and external weather,
+  visibility, illumination, roadway and zone telemetry (`mw::com 7422`).
+- Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`
+  `0.2.17`, overlaid via the `inc_someip_gateway` workspace recorded in
+  [`implementation/odd-monitoring-bench/score-build/build_odd_score_bench.sh`](../../../../implementation/odd-monitoring-bench/score-build/build_odd_score_bench.sh)).
+  Supports: `mw::com` LoLa shared-memory services `7420` to `7425`, `gatewayd`,
+  and `someipd` (`0x4df4`, TCP `30514`).
+- AAOS SDV Cuttlefish guests (`sdv_core_cf` and `sdv_ivi_cf`, build
+  `CP2A.260605.016`, both `Enforcing`). Supports: live SOME/IP `0x4df4`
+  subscription intake and `de4sdv-odd-monitor-status` staging without modifying
+  sibling services `0x4dee` to `0x4df3` or `sdv_ivi_cf` images.
+
 ## Upstream contact
 
 DE4SDV has contacted no standards body, paper author or upstream software

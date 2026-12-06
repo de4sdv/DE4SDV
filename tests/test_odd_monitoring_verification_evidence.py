@@ -313,7 +313,7 @@ CLAIM_SPECS = [
             "within 200 ms of simulation time (REQ-ODD-004)",
             "within 300 ms of simulation time (REQ-ODD-005)",
             "requires a new driver request after recovery (REQ-ODD-011)",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-003, VC-ODD-004, VC-ODD-005, and VC-ODD-011",
             "Excludes on-road operation, driver monitoring, and lateral Minimal Risk Maneuver claims.",
         ),
     ),
@@ -323,7 +323,7 @@ CLAIM_SPECS = [
         (
             "within 100 ms of simulation time into one monitor state (REQ-ODD-002)",
             "restrictive highway ODD and freshness rules",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-002 (1,372/1,372 samples, worst latency 10.179 ms",
             "Excludes onboard weather or lux sensing and safety claims.",
         ),
     ),
@@ -334,7 +334,7 @@ CLAIM_SPECS = [
             "within 200 ms of simulation time (REQ-ODD-006)",
             "within 200 ms or in (200 ms, 400 ms] of simulation time (REQ-ODD-007)",
             "3.0 s to 3.5 s of simulation time of continuous fresh valid in-ODD samples (REQ-ODD-010)",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-006, VC-ODD-007, and VC-ODD-010",
             "Excludes hardware sensor fault models and safety or SOTIF claims.",
         ),
     ),
@@ -344,7 +344,7 @@ CLAIM_SPECS = [
         (
             "within 200 ms of simulation time (REQ-ODD-008)",
             "separately from collision warnings",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-008 (60/60 status frames on 7424 / 0x4df4",
             "without claiming onboard weather perception.",
         ),
     ),
@@ -354,7 +354,7 @@ CLAIM_SPECS = [
         (
             "full realized monitor loads every bound solely from one deterministic SysML-projected highway_corridor.openodd.json",
             "zero overrides and zero parallel copies (REQ-ODD-001)",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-001 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021).",
             "Excludes multi-member ODD variability and ADR 0014 scope admission.",
         ),
     ),
@@ -365,7 +365,7 @@ CLAIM_SPECS = [
             "traverses Eclipse S-CORE to the candidate",
             "traverses Eclipse S-CORE toward AAOS SDV (REQ-ODD-009)",
             "zero commands, gates, or overrides to independent emergency braking (REQ-ODD-012)",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-009 and VC-ODD-012 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021)",
             "Makes no freedom-from-interference or safety claim.",
         ),
     ),
@@ -376,7 +376,7 @@ CLAIM_SPECS = [
             "Every requirement REQ-ODD-001 to REQ-ODD-013 meets its pre-agreed verification criteria across the judged run set with explicit pass verdicts.",
             "odd_run_identity.json before its first COD sample",
             "highway_corridor.openodd.json SHA-256 digests (REQ-ODD-013)",
-            "Claim to prove: no case has started.",
+            "Supported for ODD-CONFIG-001 by VC-ODD-001 to VC-ODD-013 (13/13 Pass (bounded), EVID-ODD-001 to EVID-ODD-022)",
             "Holds only when all thirteen cases yield passBoundedVerification on a judged run set bound to ODD-CONFIG-001; any fail falsifies this claim.",
         ),
     ),
@@ -538,23 +538,54 @@ COUNTER_CLAIM_SPECS = [
     (
         "oddCounterClaimEnvironmentOpenNoVerdict",
         "gapODDVerificationEnvironmentOpen",
-        ("No verification case has started and no retained evidence exists", "GAP-ODD-003 (gapODDVerificationEnvironmentOpen)"),
+        (
+            "Bounded residual scope: campaign odd-live-20261206 yields Pass (bounded) on all thirteen cases",
+            "Explicit residual bounds remain open in GAP-ODD-003 for phase 11 disposition.",
+        ),
     ),
 ]
 
 COUNTER_CLAIMS = [(cc, target) for cc, target, _phrases in COUNTER_CLAIM_SPECS]
 
-GUIDE_HEADING = "## Verification and evidence (Phase 10, slice 10a)"
+RETAINED_RUN_EVIDENCE_ITEMS = [
+    "oddRun01NominalClearDayEvidence",
+    "oddRun02LightRainBoundaryWarningEvidence",
+    "oddRun03RoadwayClassInhibitEvidence",
+    "oddRun04LaneMarkingsInhibitEvidence",
+    "oddRun05AuthorizedZoneInhibitEvidence",
+    "oddRun06PrecipitationInhibitEvidence",
+    "oddRun07VisibilityInhibitEvidence",
+    "oddRun08IlluminationInhibitEvidence",
+    "oddRun09EgoSpeedInhibitEvidence",
+    "oddRun10HeavyRainExitEvidence",
+    "oddRun11DenseFogExitEvidence",
+    "oddRun12NightExitEvidence",
+    "oddRun13OverspeedExitEvidence",
+    "oddRun14ZoneBoundaryExitEvidence",
+    "oddRun15PreactStartupWarmupEvidence",
+    "oddRun16PreactInvalidSampleEvidence",
+    "oddRun17PreactStreamSilenceEvidence",
+    "oddRun18ActiveInvalidSampleEvidence",
+    "oddRun19ActiveStreamSilenceEvidence",
+    "oddRun20CleanRecoveryManualReengageEvidence",
+    "oddRun21InterruptedRecoveryTimerResetEvidence",
+]
+RETAINED_INSPECTION_ITEMS = ["oddMonitorRealizationAndStaticInspectionEvidence"]
+RETAINED_EVIDENCE_ITEMS = [*RETAINED_RUN_EVIDENCE_ITEMS, *RETAINED_INSPECTION_ITEMS]
+
+GUIDE_HEADING = "## Verification and evidence (Phase 10, slices 10a and 10b)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml"
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 10a, proposal.** Coverage includes framing, concerns, "
-    "operational context, capability classification, needs, requirements, "
-    "architecture, physical realization, variability configuration and planned "
-    "verification cases."
+    "**Status: Phases 0 to 10 (slices 10a and 10b), proposal.** Coverage includes "
+    "framing, concerns, operational context, capability classification, needs, "
+    "requirements, architecture, physical realization, variability configuration and "
+    "Phase 10 verification and evidence."
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10 (slice 10b)**: build the exporter, "
-    "monitor software, guest display and bench, then collect retained evidence."
+    "The next model obligation is **Phase 11 (baseline)**: baseline decision, "
+    "gap dispositions and lifecycle admission judgment "
+    "(`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and "
+    "`openGapStatesDisposition`)."
 )
 
 
@@ -586,7 +617,7 @@ def test_the_charter_names_phase_10_after_phase_9() -> None:
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
-def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instances() -> None:
+def test_bounded_enums_total_verdict_map_and_retained_evidence_instances() -> None:
     code = _code()
     raw = _raw()
     for enum_name, expected in (
@@ -628,7 +659,7 @@ def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instance
         "mw::com 7420 startup ruleset bounds",
         "in-process ODDComplianceAssessment outputs separately from engagement gates",
         "collision warning 0x4df1 channel separation",
-        "Missing, partial, or unjudged records give inconclusive, never pass. No record exists.",
+        "Missing, partial, or unjudged records give inconclusive, never pass. Twenty-one retained run records (EVID-ODD-001 to EVID-ODD-021) exist from campaign odd-live-20261206.",
     ):
         assert phrase in run_doc, phrase
 
@@ -641,11 +672,11 @@ def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instance
         "ODDRulesetAndIdentityService, and ODDComplianceMonitorSCOREApplication",
         "ODDObservationIngressModule and ODDComplianceEngineModule",
         "zero hard-coded threshold overrides anywhere in monitor software",
-        "Missing or partial records give inconclusive, never pass. No record exists.",
+        "Missing or partial records give inconclusive, never pass. One retained static realization inspection record (EVID-ODD-022) exists from campaign odd-live-20261206.",
     ):
         assert phrase in insp_doc, phrase
 
-    # Pin exact top-level item definitions and item usages so no rogue evidence instance can sneak in.
+    # Pin exact top-level item definitions and item usages (gap + 22 retained evidence + claims/args/counter-claims).
     top_item_defs = re.findall(r"(?m)^  item\s+def\s+(\w+)\b", code)
     assert top_item_defs == [
         "RetainedODDMonitoringRunEvidence",
@@ -657,15 +688,16 @@ def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instance
     top_items = re.findall(r"(?m)^  item\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b", code)
     assert top_items == [
         "gapODDVerificationEnvironmentOpen",
+        *RETAINED_EVIDENCE_ITEMS,
         *CLAIMS,
         *ARGUMENTS,
         *(cc for cc, _ in COUNTER_CLAIMS),
     ]
-    assert not re.search(r"\bEVID-ODD-\d+\b", raw)
+    assert len(set(re.findall(r"\bEVID-ODD-\d{3}\b", raw))) == 22
 
     needs_code = _code(NEEDS)
     statuses = re.findall(r"attribute\s*:>>\s*verificationStatus\s*=\s*(VVStatus::\w+)\s*;", needs_code)
-    assert statuses == ["VVStatus::NotStarted"] * len(CASES)
+    assert statuses == ["VVStatus::Completed"] * len(CASES)
 
 
 def test_verification_bench_binds_odd_config_001_and_tracks_open_system_2_environment() -> None:
@@ -686,17 +718,16 @@ def test_verification_bench_binds_odd_config_001_and_tracks_open_system_2_enviro
 
     gap_doc = _doc_flat(braced_body(raw, "item <'GAP-ODD-003'> gapODDVerificationEnvironmentOpen : IncrementGap"))
     for token in (
-        "odd-p1-20261205T224415Z",
-        "checked simulated feasibility only across the seven OD attributes",
-        "That probe gives no phase 10 verification verdict.",
+        "odd-live-20261206",
+        "7ecb7ac8",
+        "EVID-ODD-001 to EVID-ODD-021",
+        "EVID-ODD-022",
         "asmODDDeclaredBoundsSufficientForIncrement",
-        "highway_corridor.openodd.json",
-        "odd_run_identity.json",
-        "ADR 0011",
+        "gapODDObservabilityOracleVsOnboard",
         "GAP-ODD-001",
         "GAP-ODD-002",
-        "ODD-CONFIG-001",
-        "No case has started and no retained evidence exists.",
+        "sdv_someip_broker_agent",
+        "phase 11 disposition",
     ):
         assert token in gap_doc, token
 
@@ -759,7 +790,7 @@ def test_thirteen_verification_cases_verify_req_odd_001_to_013_one_to_one_with_e
         assert f'attribute verificationMethod : ScalarValues::String = "{table_method}";' in dbody, def_name
         assert f'attribute verificationScenarios : ScalarValues::String = "{table_scenarios}";' in dbody, def_name
         assert f'attribute verificationCriteria : ScalarValues::String = "{table_criteria}";' in dbody, def_name
-        assert 'attribute verificationStatus : ScalarValues::String = "Not started";' in dbody, def_name
+        assert 'attribute verificationStatus : ScalarValues::String = "Pass (bounded)";' in dbody, def_name
         assert "processData confirms a judged run set." in dbody_raw, def_name
         assert "missing, partial, or unjudged records give inconclusiveMissingEvidence." in dbody_raw, def_name
 
@@ -899,6 +930,7 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
         *(c[1] for c in CASES),
         "RetainedODDMonitoringRunEvidence",
         "RetainedODDMonitoringRealizationInspection",
+        *RETAINED_EVIDENCE_ITEMS,
         "ODDMonitoringVerificationBench",
         "gapODDVerificationEnvironmentOpen",
         *(target for _, target in COUNTER_CLAIMS if target != "gapODDVerificationEnvironmentOpen"),
@@ -1429,15 +1461,16 @@ def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_dec
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
+def test_the_guide_has_a_phase_10_section_and_names_phase_11_next() -> None:
     guide = _raw(GUIDE)
     frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
     assert (
         f"[SysML verification and evidence]({GUIDE_LINK}): "
-        "`DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen planned "
-        "verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure and "
-        "two Phase 10 review views. It also holds the System 2 bench runtime model "
-        "and `GAP-ODD-003`."
+        "`DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen verification "
+        "cases (`VC-ODD-001` to `VC-ODD-013`) and twenty-two retained evidence records "
+        "(`EVID-ODD-001` to `EVID-ODD-022`). It also holds the assurance structure, "
+        "two Phase 10 review views, the System 2 bench runtime model and "
+        "`GAP-ODD-003`."
     ) in frame_sec
 
     assert guide.count(GUIDE_HEADING + "\n") == 1
@@ -1448,12 +1481,18 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
     )
     raw_section = guide.split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
     assert f"]({GUIDE_LINK})" in raw_section
-    assert all(len(line) <= 79 or "](" in line for line in raw_section.splitlines()), "wrap guide Phase 10a at 79 chars"
+    assert all(len(line) <= 79 or "](" in line for line in raw_section.splitlines()), "wrap guide Phase 10 at 79 chars"
     section = _flat(raw_section)
     for token in (
         PACKAGE,
         "VC-ODD-001",
         "VC-ODD-013",
+        "EVID-ODD-001",
+        "EVID-ODD-022",
+        "odd-live-20261206",
+        "7ecb7ac8",
+        "Pass (bounded)",
+        "VVStatus::Completed",
         "REQ-ODD-001",
         "REQ-ODD-009",
         "REQ-ODD-012",
@@ -1463,18 +1502,13 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "SC-ODD-006",
         "SC-ODD-007",
         "SC-ODD-016",
-        "slice 10a adds no validation case",
-        "ODDRulesetAndIdentityService",
-        "ODDComplianceMonitorSCOREApplication",
+        "Phase 10 adds no validation case",
         "highway_corridor.openodd.json",
         "odd_run_identity.json",
         "RetainedODDMonitoringRunEvidence",
         "RetainedODDMonitoringRealizationInspection",
-        "VVStatus::NotStarted",
         "GAP-ODD-003",
         "gapODDVerificationEnvironmentOpen",
-        "asmODDDeclaredBoundsSufficientForIncrement",
-        "odd-p1-20261205T224415Z",
         "Fourteen counter-claims",
         "oddMonitoringAssuranceView",
         "oddMonitoringVerificationCasesView",
@@ -1484,6 +1518,7 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "projectedRulesetSpec",
         "twenty-one-run judged schedule",
         "tests/test_odd_monitoring_verification_evidence.py",
+        "tests/test_odd_monitoring_live_evidence.py",
     ):
         assert token in section, token
 
@@ -1492,7 +1527,8 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
     assert flat.count("The next model obligation is") == 1
-    assert "Phase 10b onward waits for a further decision of the owner." in nxt
+    assert "Phase 11 onward waits for a further decision of the owner." in nxt
     check = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_odd_monitoring_verification_evidence.py" in check
+    assert "tests/test_odd_monitoring_live_evidence.py" in check
     assert "tests/test_verification_case_tables.py" in check

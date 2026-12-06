@@ -697,7 +697,7 @@ def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
         stripped = strip_comments(body)
         assert f"subject oddComplianceMonitor :> {SYSTEM_OF_INTEREST};" in stripped
         assert re.findall(r"\bsubject\b", stripped) == ["subject"], f"{short_id}: exactly one subject"
-        assert "attribute :>> verificationStatus = VVStatus::NotStarted;" in stripped
+        assert "attribute :>> verificationStatus = VVStatus::Completed;" in stripped
         assert _attr(body, "verificationMethod") == method, short_id
 
         stmt = _statement(body)

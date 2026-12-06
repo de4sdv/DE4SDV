@@ -495,7 +495,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "This is a design constraint on single-source Operational Design Domain (ODD) configuration provenance. Loading operational bounds exclusively from the deterministic SysML-projected ruleset prevents drift between the modeled highway corridor ODD and runtime monitor evaluation, ensuring no hand-edited parallel ODD copy exists (gapODDOpenODDProjectionContractOpen). Phases 6 to 8 define the projection schema and ruleset loader component (oddMonitorRealizationStructureConcern). This requirement stays platform-neutral and makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "inspect";
     attribute :>> successCriteria = "Met when inspection of the Phase 8 realization and the monitor run identity of each judged run of the run set shows that the runtime ODD monitor reads every highway ODD bound solely from the projected ODD ruleset generated deterministically from the SysML highway ODD specification, with zero hard-coded threshold overrides and zero hand-edited parallel ODD copies.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-002'> reqEvaluateCODSampleIntoMonitorStateWithin100Ms : FunctionalRequirementCandidate {
@@ -505,7 +505,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "At the 100 ms simulation-time tick cadence inherited from INC-DRIVING-002 (asmODDBuildsOnDrivingBaseline), evaluating each incoming Current Operational Domain (COD) sample within 100 ms of simulation time keeps monitor state classification synchronized to one simulation tick across roadway class, lane markings, authorized zone, precipitation, visibility range (at least 150 m), daylight illumination, ego speed (at most 113 km/h from gapDeclaredOperatingConditions) and perception health (gapODDNumericBoundsAndDeadlinesOpen). Every evaluation result holds for the simulated environment and configuration only and makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each judged run of the run set, every COD sample received by the runtime ODD monitor yields exactly one monitor state matching the restrictive highway ODD and fresh valid observation rules within 100 ms of simulation time from sample receipt.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-003'> reqPermitEngagementInsideDeclaredHighwayODD : FunctionalRequirementCandidate {
@@ -515,7 +515,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Prevents a trivially blocked Operational Design Domain (ODD) monitor from passing inhibition requirements by refusing every activation request. Allowing 200 ms of simulation time covers one 100 ms evaluation tick (REQ-ODD-002) plus one 100 ms gating output tick after startup warm-up completes (gapODDNumericBoundsAndDeadlinesOpen, gapODDCameraPathLossCarryover). Every verdict holds for the simulated configuration only and makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each nominal judged run (SC-ODD-001) once startup recovery completes and the monitor state is inODD or boundaryWarning, each driver activation request produces an engagement permit gate within 200 ms of simulation time.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-004'> reqWithholdEngagementOutsideDeclaredHighwayODD : FunctionalRequirementCandidate {
@@ -525,7 +525,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Enforces pre-activation Operational Design Domain (ODD) gating across every declared highway attribute (roadway class, lane markings, authorized zone, precipitation, visibility range, ambient illumination and ego speed) whenever a driver requests highway driving assistance outside the restrictive highway ODD (gapODDNumericBoundsAndDeadlinesOpen). The 200 ms of simulation time bound aligns with one 100 ms evaluation tick plus one 100 ms gating tick, with zero engagement permit gates emitted while outOfODD. Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each pre-activation inhibition judged run of SC-ODD-002 covering each declared highway ODD attribute outside bounds, each driver activation request while outOfODD produces an engagement inhibition gate within 200 ms of simulation time and zero engagement permit gates.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-005'> reqTriggerControlledDisengagementOnODDDeparture : FunctionalRequirementCandidate {
@@ -535,7 +535,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Resolves the bounded System 1 fallback choice (gapODDFallbackMechanismOpen) as controlled disengagement with driver handover notification, matching Level 2 highway assistance while keeping Minimal Risk Maneuver lateral control out of scope (oddMrmVehicleControlOutOfScope). The ceiling of 300 ms of simulation time covers up to 100 ms for Current Operational Domain (COD) evaluation (REQ-ODD-002) plus 200 ms for disengagement trigger assertion across weather, visibility, illumination, speed-ceiling and zone-boundary departures (gapODDNumericBoundsAndDeadlinesOpen). Every verdict holds for the simulated configuration only and makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each active departure judged run of SC-ODD-003 (precipitation, visibility, illumination) and SC-ODD-004 (ego speed above 113 km/h, zone exit), the runtime ODD monitor issues the controlled disengagement trigger within 300 ms of simulation time after the first fresh valid observation violating the restrictive highway ODD, and issues zero controlled disengagement triggers while the monitor state remains inODD or boundaryWarning.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-006'> reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed : FunctionalRequirementCandidate {
@@ -545,7 +545,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Enforces pre-activation fail-closed behavior whenever required Operational Design Domain (ODD) or perception-health observations are stale (age above 200 ms of simulation time), invalid, unknown or unavailable, including during initial startup warm-up when the S-CORE GPU host drops camera images in the first 5 s (GAP-DRIVING-014, gapODDCameraPathLossCarryover). Withholding engagement until startup recovery completes (REQ-ODD-010) prevents ungrounded activation and prevents startup-induced inconclusive verdicts. Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each pre-activation judged run of SC-ODD-005 (including startup warm-up, invalid COD samples and stream silence exceeding 200 ms of simulation time), each driver activation request while unknownFailClosed produces an engagement inhibition gate within 200 ms of simulation time and zero engagement permit gates.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-007'> reqTriggerFailClosedDisengagementOnObservationLoss : FunctionalRequirementCandidate {
@@ -555,7 +555,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Derives the 200 ms of simulation time freshness limit from two 100 ms input periods so a single late sample does not trigger a false exit while sustained stream silence expires strictly after 200 ms (gapODDNumericBoundsAndDeadlinesOpen). During stream silence, expiration detection on the next 100 ms evaluation tick (at most 300 ms after the last fresh valid observation) plus trigger assertion within 100 ms yields the (200 ms, 400 ms] window of simulation time; an explicit invalid Current Operational Domain (COD) sample (unknown attribute, false validity flag or non-valid perception health) enters unknownFailClosed within 100 ms and triggers controlled disengagement within 200 ms. Startup warm-up stays separate because System 2 injects SC-ODD-005 active faults only after startup recovery completes and assistance is engaged (gapODDCameraPathLossCarryover). Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each active observation-loss judged run of SC-ODD-005, each explicit invalid COD sample causes the controlled disengagement trigger within 200 ms of simulation time, each stream silence exceeding 200 ms of simulation time causes the controlled disengagement trigger later than 200 ms and at most 400 ms of simulation time after the last fresh valid observation, and zero controlled disengagement triggers occur at or before 200 ms of simulation time after a fresh valid observation.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-008'> reqPublishMonitorStateAndCauseSeparatelyWithin200Ms : FunctionalRequirementCandidate {
@@ -565,7 +565,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Informs the occupant of Operational Design Domain (ODD) availability, pre-activation inhibition reason and runtime exit cause within 200 ms of simulation time on a dedicated status channel kept distinct from collision warnings (gapODDHmiPresentationBoundaryOpen). Leaves downstream display rendering on the guest platform outside this monitor boundary while verifying the monitor's own publication contract across every state transition and inhibition event. Separating onboard observable inputs from external world feeds stays open for Phases 6 to 8 and the readiness probe (gapODDObservabilityOracleVsOnboard). Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each judged run of SC-ODD-001 to SC-ODD-006, every monitor state transition and every engagement inhibition event produces a monitor status publication on the dedicated ODD status channel (separate from collision warnings) naming the current monitor state and active cause code within 200 ms of simulation time.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-009'> reqExchangeODDMonitorOutputsOverEclipseSCORE : RequirementCandidate {
@@ -575,7 +575,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "This is a design constraint on the runtime integration boundary over Eclipse S-CORE toward the INC-DRIVING-002 driver-assistance candidate and the Android Automotive Operating System (AAOS) Software-Defined Vehicle (SDV) guest (asmODDBuildsOnDrivingBaseline, Eclipse S-CORE monitoring path concern of NEED-ODD-003). Isolating Eclipse S-CORE and AAOS SDV into REQ-ODD-009 follows Rule 5 so Phase 9 links only REQ-ODD-009 to the features eclipseSCORE and guestAndroidSDV while the remaining twelve requirements stay platform-neutral. AAOS SDV presentation separation from collision warnings waits for Phases 6 to 8 (gapODDHmiPresentationBoundaryOpen). Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each judged run of SC-ODD-001 to SC-ODD-006, inspection of the Phase 8 realization and runtime bus traces confirms that every engagement permit gate, engagement inhibition gate and controlled disengagement trigger traverses Eclipse S-CORE to the driver-assistance candidate and every monitor status publication traverses Eclipse S-CORE toward the AAOS SDV guest.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-010'> reqRestoreEligibilityAfter3SecondsContinuousRecovery : FunctionalRequirementCandidate {
@@ -585,7 +585,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Prevents rapid oscillation at highway Operational Design Domain (ODD) boundaries by requiring 3.0 s of simulation time of continuous fresh valid observations inside the restrictive highway ODD before leaving outOfODD or unknownFailClosed (gapODDNumericBoundsAndDeadlinesOpen). Adding the 3.5 s of simulation time upper bound (five 100 ms ticks past 3.0 s) prevents a stuck monitor that never recovers from passing vacuously while keeping recovery hysteresis deterministic for startup warm-up and post-exit recovery in SC-ODD-006. Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each recovery judged run of SC-ODD-006 and each startup warm-up, the monitor state stays outOfODD or unknownFailClosed throughout any interval shorter than 3.0 s of simulation time (resetting its timer on any intervening violation or invalid COD sample) and transitions to inODD or boundaryWarning at least 3.0 s and at most 3.5 s of simulation time after continuous fresh valid in-ODD observations begin.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-011'> reqRequireNewDriverRequestAfterControlledDisengagement : FunctionalRequirementCandidate {
@@ -595,7 +595,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Prevents uncommanded automatic re-engagement of highway driving assistance after an Operational Design Domain (ODD) exit or observation-loss disengagement once highway conditions return inside bounds. Separating explicit manual re-engagement from the 3.0 s to 3.5 s recovery hysteresis interval (REQ-ODD-010) makes each post-exit engagement-gating transition independently verifiable in SC-ODD-006. Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each recovery judged run of SC-ODD-006 following a controlled disengagement trigger, the runtime ODD monitor outputs zero engagement permit gates upon restoring inODD or boundaryWarning eligibility and outputs an engagement permit gate only after a new driver activation request arrives strictly after eligibility restoration.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-012'> reqIssueZeroCommandsToIndependentEmergencyBrakingPath : RequirementCandidate {
@@ -605,7 +605,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "This is a design constraint preserving the protected Autoware Automatic Emergency Braking System (AEBS) application and its independent emergency command path across every Operational Design Domain (ODD) monitor state (oddAEBSModificationOutOfScope, Eclipse S-CORE monitoring path concern of NEED-ODD-009). Because runtime testing alone cannot prove the absence of hidden control paths or dormant write hooks to the protected AEBS path, verification combines static analysis of the Phase 8 realization with bus-trace inspection across SC-ODD-001 to SC-ODD-006. Makes no freedom-from-interference claim and no safety claim.";
     attribute :>> verificationMethod = "analyze";
     attribute :>> successCriteria = "Met when the run set is judged and analysis of the Phase 8 realization together with runtime bus traces across each judged run of SC-ODD-001 to SC-ODD-006 shows zero static interfaces, zero commands, zero engagement gates and zero state overrides from the runtime ODD monitor to the protected AEBS application or emergency command path.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   requirement <'REQ-ODD-013'> reqRecordMonitorRunIdentityBeforeFirstSample : FunctionalRequirementCandidate {
@@ -615,7 +615,7 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
     attribute :>> rationale = "Binds every pass or fail verdict across SC-ODD-001 to SC-ODD-006 reproducibly to the exact SysML-projected ASAM OpenODD artifact, projected Operational Design Domain (ODD) ruleset files, DE4SDV commit, source diff and verbatim non-file runtime settings that ran, answering oddVerdictAndProjectionAssuranceConcern. Checking out the named commit, applying the source diff and running deterministic projection reproduces every recorded SHA-256 file digest with zero hand-edited parallel ODD copies (gapODDOpenODDProjectionContractOpen). Simulator builds, scenario tables, weather injectors and evaluators belong to System 2 and are bound there (asmODDSimulatedWorldStandsIn). Makes no hardware sensor claim and no safety claim.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when each judged run of the run set records its monitor run identity before the runtime ODD monitor evaluates its first COD sample; when the hashed files match the projected ASAM OpenODD artifact and projected ODD ruleset files named in Phase 8; when checking out the named commit, applying the recorded source diff and running deterministic projection reproduces every recorded SHA-256 digest; and when every recorded non-file runtime setting matches the verbatim setting applied to the run.";
-    attribute :>> verificationStatus = VVStatus::NotStarted;
+    attribute :>> verificationStatus = VVStatus::Completed;
   }
 
   connection loadDeterministicProjectedODDRulesetDerivation : DerivesFromNeed

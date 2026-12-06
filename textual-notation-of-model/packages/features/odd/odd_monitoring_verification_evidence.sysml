@@ -2,44 +2,42 @@
  * DE4SDV Operational Design Domain (ODD) monitoring verification and evidence
  * model slice.
  *
- * INC-ODD-001, phase 10 (slices 10a and 10b-1): thirteen planned verification
- * cases, the verification-case review table, the System 2 bench projection
- * and runtime topology model, and the assurance structure. Each case verifies
+ * INC-ODD-001, phase 10 (slices 10a and 10b): thirteen verification cases, the
+ * verification-case table, the System 2 bench topology model, twenty-two
+ * retained evidence records, and the assurance structure. Each case verifies
  * one requirement of DE4SDV_ODDMonitoringNeedsRequirements. Each case checks
  * the phase 5 success criteria and adds no criterion of its own. Each case
- * binds its requirement subject to oddMonitorSoftware inside configured
- * product ODD-CONFIG-001 (phase 9). Thirteen cases cover all thirteen
- * requirements one-to-one, VC-ODD-001 to VC-ODD-013:
+ * binds its requirement subject to oddMonitorSoftware inside configured product
+ * ODD-CONFIG-001 (phase 9). Thirteen cases cover all thirteen requirements
+ * one-to-one, VC-ODD-001 to VC-ODD-013:
  *
  * - VC-ODD-001 (inspect): inspects the phase 8 realization, full monitor
  *   software, and each judged run's monitor run identity for REQ-ODD-001.
  * - VC-ODD-002 to VC-ODD-011 and VC-ODD-013 (test): eleven test cases reading
- *   retained run records across SC-ODD-001 to SC-ODD-006. VC-ODD-009 also
- *   reads the phase 8 realization inspection alongside runtime bus traces.
+ *   retained run records across SC-ODD-001 to SC-ODD-006. VC-ODD-009 also reads
+ *   the phase 8 realization inspection alongside runtime bus traces.
  * - VC-ODD-012 (analyze): analyzes both the phase 8 realization inspection and
  *   runtime bus traces across SC-ODD-001 to SC-ODD-006 for REQ-ODD-012.
  *
- * No case has started. No retained evidence instance exists, and every
- * requirement keeps verification status VVStatus::NotStarted. Each case doc
- * names the exact scenarios and conditions it reads. The System 2 test
- * environment is oddMonitoringVerificationEnvironment from phase 0. Readiness
- * probe P1 (2026-12-05, run odd-p1-20261205T224415Z on Town06_Opt with CARLA
- * 1.0 commit 14ac3b1a50) checked simulated feasibility only and gives no
- * phase 10 verification verdict. Exporter code, monitor binaries, candidate
- * gate consumer wiring (GAP-ODD-001), guest presentation staging
- * (GAP-ODD-002), bench drivers, evaluators, and campaign execution remain open
- * in GAP-ODD-003 (gapODDVerificationEnvironmentOpen). Validation of the ten
- * stakeholder needs stays planned in phase 4 (SC-ODD-007 to SC-ODD-016). This
- * slice adds no validation case.
+ * Judged closed-loop campaign odd-live-20261206 ran on Town06_Opt at commit
+ * 7ecb7ac8 (tested feature commit 595eb71e, tree e5735996). That campaign ran
+ * CARLA 1.0-14ac3b1a5, Eclipse S-CORE mw::com 0.6.0, and Enforcing AAOS SDV
+ * guests. All thirteen cases yield Pass (bounded) (passBoundedVerification)
+ * across twenty-one judged runs (EVID-ODD-001 to EVID-ODD-021) and one static
+ * inspection (EVID-ODD-022). All thirteen requirements (REQ-ODD-001 to
+ * REQ-ODD-013) record VVStatus::Completed. Stakeholder validation of
+ * NEED-ODD-001 to NEED-ODD-010 stays planned in phase 4 (SC-ODD-007 to
+ * SC-ODD-016). Explicit residual bounds remain documented in GAP-ODD-003 for
+ * phase 11 disposition.
  *
  * A run is unjudged if COD samples depart from the 100 ms simulation-time
  * cadence outside injected observation-loss faults. A run is also unjudged if
  * input or output traces lack simulation timestamps, or if active faults start
  * before startup recovery completes and assistance engages. Each scenario run
- * must extend at least 1.0 s of simulation time past its final event, and at
- * least 4.0 s past return inside bounds in SC-ODD-006. Missing, partial, or
- * unjudged records give inconclusiveMissingEvidence, never pass. A fail stays
- * a recorded result and never loosens a bound, deadline, or scenario.
+ * extends at least 1.0 s of simulation time past its final event, and at least
+ * 4.0 s past return inside bounds in SC-ODD-006. Missing, partial, or unjudged
+ * records give inconclusiveMissingEvidence, never pass. A fail stays a recorded
+ * result and never loosens a bound, deadline, or scenario.
  *
  * The outcome vocabulary and total verdict map belong to this increment. Six
  * outcome literals map onto native VerdictKind (pass, fail, inconclusive,
@@ -47,10 +45,8 @@
  * inspection records, both binding ODD-CONFIG-001 and its receipt SHA-256.
  * Seven claims and seven arguments cover all seven non-boundary phase 1
  * concerns, paired with fourteen counter-claims bound to framing non-claims,
- * assumptions, and open gaps. Every claim before execution is a claim to
- * prove, not a result. This slice makes no runtime, evidence, hardware sensor,
- * on-road, safety, SOTIF, compliance, certification, or member-product
- * admission claim.
+ * assumptions, and open gaps. This slice makes no hardware sensor, on-road,
+ * safety, SOTIF, compliance, certification, or member-product admission claim.
  */
 package DE4SDV_ODDMonitoringVerificationEvidence {
   private import DE4SDV_IncrementGovernance::*;
@@ -188,7 +184,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * warning 0x4df1 channel separation and the independent AEBS command
      * trace. claimBoundary limits every verdict to simulated Town06_Opt on
      * ODD-CONFIG-001 only. Missing, partial, or unjudged records give
-     * inconclusive, never pass. No record exists.
+     * inconclusive, never pass. Twenty-one retained run records
+     * (EVID-ODD-001 to EVID-ODD-021) exist from campaign odd-live-20261206.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -225,7 +222,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * verifies zero static interfaces or write hooks toward independent
      * emergency braking. inspectorIdentity names who runs the inspection.
      * claimBoundary states scope limits. Missing or partial records give
-     * inconclusive, never pass. No record exists.
+     * inconclusive, never pass. One retained static realization inspection
+     * record (EVID-ODD-022) exists from campaign odd-live-20261206.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -242,9 +240,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * oddVerifiedMonitor binds the subject of REQ-ODD-001 to REQ-ODD-013 to
      * oddMonitorSoftware inside ODD-CONFIG-001. That realization specializes
      * ODDComplianceMonitorSystem inside ODDMonitoringPhysicalSystem. The
-     * System 2 test environment is oddMonitoringVerificationEnvironment, whose
-     * build and execution remain open in GAP-ODD-003. The bench makes no
-     * product-line selection.
+     * System 2 test environment is oddMonitoringVerificationEnvironment. It
+     * ran judged campaign odd-live-20261206 while keeping explicit residual
+     * bounds in GAP-ODD-003. The bench makes no product-line selection.
      */
     ref part oddSystem1ConfiguredProduct :> DE4SDV_ODDMonitoringVariabilityConfiguration::configuredProduct;
     ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringFraming::oddComplianceMonitorSystem
@@ -255,28 +253,29 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   item <'GAP-ODD-003'> gapODDVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Open: the System 1 runtime ODD monitor and System 2 closed-loop bench
-     * for INC-ODD-001 have no built implementation or executed campaign. This
-     * gap continues framing gaps gapODDOpenODDProjectionContractOpen,
-     * gapODDObservabilityOracleVsOnboard, and gapODDCameraPathLossCarryover,
-     * assumptions asmODDSimulatedWorldStandsIn and
-     * asmODDDeclaredBoundsSufficientForIncrement, and phase 8 realization gaps
-     * GAP-ODD-001 and GAP-ODD-002. Readiness probe P1 (2026-12-05, run
-     * odd-p1-20261205T224415Z on Town06_Opt, CARLA 1.0 commit 14ac3b1a50)
-     * checked simulated feasibility only across the seven OD attributes. That
-     * probe gives no phase 10 verification verdict. Probe P1 noted Unreal
-     * Engine 5.8 fog and night visual limits. It also isolated GAP-DRIVING-014
-     * startup frame loss to the S-CORE client and GPU path. Before any
-     * campaign verdict, slice 10b closes three steps. First, build the
-     * deterministic ADR 0011 SysML-to-OpenODD JSON exporter generating
-     * highway_corridor.openodd.json on the fly, never committed to git.
-     * Second, build ODDRulesetAndIdentityService (odd_run_identity.json),
-     * ODDComplianceMonitorSCOREApplication, the GAP-ODD-001 candidate gate
-     * consumer seam, and the GAP-ODD-002 AAOS SDV 0x4df4 broker and IVI app.
-     * Third, build SC-ODD-001 to SC-ODD-006 scenario drivers, fault injectors,
-     * bus tracers, and fail-closed evaluators, then run the judged run set on
-     * ODD-CONFIG-001 under owner authorization. No case has started and no
-     * retained evidence exists.
+     * Bounded residual: the System 1 monitor and System 2 bench executed judged
+     * campaign odd-live-20261206 on Town06_Opt at commit 7ecb7ac8 (tree
+     * e5735996). All thirteen cases (VC-ODD-001 to VC-ODD-013) yield Pass
+     * (bounded) across twenty-one judged runs (EVID-ODD-001 to EVID-ODD-021)
+     * and one static inspection (EVID-ODD-022). Inspection and runtime traces
+     * showed zero overrides, zero parallel copies, and zero AEBS writes.
+     *
+     * Four explicit bounds stay open for phase 11 disposition. First, roadway,
+     * zone, precipitation, visibility, and illumination arrive from CARLA
+     * telemetry on mw::com 7422, not onboard cameras
+     * (gapODDObservabilityOracleVsOnboard). Second, mw::com 7423 ran live with
+     * standalone odd_candidate_gate_consumer (0/21 mismatches), while
+     * VisionPilot internal wiring stays deferred (GAP-ODD-001). Third,
+     * Enforcing sdv_core_cf accepted live 0x4df4 subscriptions across all
+     * twenty-one runs. The IVI APK compiled cleanly (e6dbfa53...), but did not
+     * install on sdv_ivi_cf (GAP-ODD-002). Fourth, sdv_someip_broker_agent
+     * emits no per-frame INFO logs on reflection forwarding.
+     *
+     * This gap continues framing gaps gapODDObservabilityOracleVsOnboard and
+     * gapODDCameraPathLossCarryover, assumptions asmODDSimulatedWorldStandsIn
+     * and asmODDDeclaredBoundsSufficientForIncrement, and realization gaps
+     * GAP-ODD-001 and GAP-ODD-002. Stakeholder validation of NEED-ODD-001 to
+     * NEED-ODD-010 stays separate in phase 4.
      */
   }
 
@@ -303,7 +302,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "inspect, analyze";
     attribute verificationScenarios : ScalarValues::String = "Phase 8 realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization inspection and judged run identity records show the full runtime ODD monitor reads every bound solely from deterministic SysML-projected highway_corridor.openodd.json with zero overrides and zero parallel copies; fail on override or drift; inconclusive if missing or unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddLoadProjectedRulesetObjective {
       verify reqLoadDeterministicProjectedODDRuleset { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -343,7 +342,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if every COD sample in judged runs yields one exact monitor state matching ODD and freshness rules within 100 ms sim time; fail on missing/wrong/multiple state or > 100 ms; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddEvaluateCODSampleWithin100MsObjective {
       verify reqEvaluateCODSampleIntoMonitorStateWithin100Ms { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -380,7 +379,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-001";
     attribute verificationCriteria : ScalarValues::String = "Pass if every driver activation request in judged SC-ODD-001 runs after startup recovery in inODD or boundaryWarning emits permit within 200 ms sim time; fail on omission, wrong gate, or > 200 ms; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddPermitEngagementInsideODDObjective {
       verify reqPermitEngagementInsideDeclaredHighwayODD { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -418,7 +417,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-002 (each declared highway ODD attribute outside bounds)";
     attribute verificationCriteria : ScalarValues::String = "Pass if every activation request while outOfODD in judged SC-ODD-002 runs emits inhibit within 200 ms sim time and zero permit gates; fail on permit, omission, or > 200 ms; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddWithholdEngagementOutsideODDObjective {
       verify reqWithholdEngagementOutsideDeclaredHighwayODD { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -457,7 +456,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-003, SC-ODD-004";
     attribute verificationCriteria : ScalarValues::String = "Pass if active departure in judged SC-ODD-003 and SC-ODD-004 runs issues controlledDisengage within 300 ms sim time and zero triggers while inODD or boundaryWarning; fail on breach; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddTriggerControlledDisengagementOnDepartureObjective {
       verify reqTriggerControlledDisengagementOnODDDeparture { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -495,7 +494,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-005 (pre-activation, startup warm-up, invalid sample, silence)";
     attribute verificationCriteria : ScalarValues::String = "Pass if every activation request while unknownFailClosed in judged SC-ODD-005 runs emits inhibit within 200 ms sim time and zero permit gates; fail on permit, omission, or > 200 ms; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddWithholdEngagementWhenUnknownFailClosedObjective {
       verify reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -534,7 +533,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-005 (active invalid COD sample and stream silence)";
     attribute verificationCriteria : ScalarValues::String = "Pass if invalid sample triggers controlledDisengage <= 200 ms, silence > 200 ms triggers in (200, 400] ms sim time, and zero triggers occur <= 200 ms after a fresh valid observation; fail on breach; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddTriggerFailClosedDisengagementOnLossObjective {
       verify reqTriggerFailClosedDisengagementOnObservationLoss { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -573,7 +572,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if every state transition and inhibition event in judged runs emits exact state and cause on the dedicated ODD channel separate from collision warnings within 200 ms sim time; fail on breach; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddPublishStateAndCauseSeparatelyWithin200MsObjective {
       verify reqPublishMonitorStateAndCauseSeparatelyWithin200Ms { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -613,7 +612,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "Phase 8 realization and SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization inspection and judged run bus traces confirm all permit/inhibit gates and controlled disengagement triggers traverse Eclipse S-CORE to candidate and status publications traverse Eclipse S-CORE toward AAOS SDV; fail on bypass; inconclusive if missing or unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddExchangeMonitorOutputsOverSCOREObjective {
       verify reqExchangeODDMonitorOutputsOverEclipseSCORE { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -654,7 +653,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-006 and startup warm-up";
     attribute verificationCriteria : ScalarValues::String = "Pass if monitor stays outOfODD or unknownFailClosed < 3.0 s (resetting on interruption) and restores inODD or boundaryWarning in [3.0, 3.5] s sim time in judged runs; fail on early/late recovery; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddRestoreEligibilityAfter3SecondsRecoveryObjective {
       verify reqRestoreEligibilityAfter3SecondsContinuousRecovery { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -693,7 +692,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if post-disengagement judged SC-ODD-006 runs emit zero permit gates on eligibility return and emit permit only after a new driver request strictly after recovery; fail on auto-permit; inconclusive if unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddRequireNewDriverRequestAfterDisengagementObjective {
       verify reqRequireNewDriverRequestAfterControlledDisengagement { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -731,7 +730,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "analyze";
     attribute verificationScenarios : ScalarValues::String = "Phase 8 realization, monitor code and SC-ODD-001 to SC-ODD-006";
     attribute verificationCriteria : ScalarValues::String = "Pass if realization analysis and judged run bus traces show zero static interfaces, commands, gates, or state overrides to protected AEBS; fail on any hook or command; inconclusive if missing or unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddIssueZeroCommandsToIndependentAEBSObjective {
       verify reqIssueZeroCommandsToIndependentEmergencyBrakingPath { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -773,7 +772,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     attribute verificationMethod : ScalarValues::String = "test, analyze";
     attribute verificationScenarios : ScalarValues::String = "SC-ODD-001 to SC-ODD-006 (independent checkout and re-projection per run)";
     attribute verificationCriteria : ScalarValues::String = "Pass if each judged run writes odd_run_identity.json before first COD sample and checkout plus diff plus projection reproduces highway_corridor.openodd.json SHA-256 and settings; fail on late record or mismatch; inconclusive if missing or unjudged.";
-    attribute verificationStatus : ScalarValues::String = "Not started";
+    attribute verificationStatus : ScalarValues::String = "Pass (bounded)";
     objective oddRecordMonitorRunIdentityBeforeFirstSampleObjective {
       verify reqRecordMonitorRunIdentityBeforeFirstSample { subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }
     }
@@ -794,15 +793,16 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     return verdict : VerdictKind = evaluateData.verdict;
   }
 
-  /* ─── Thirteen verification case usages (VC-ODD-001 to VC-ODD-013, all Not started) ─── */
+  /* ─── Thirteen verification case usages (VC-ODD-001 to VC-ODD-013, all Pass (bounded)) ─── */
 
   verification <'VC-ODD-001'> oddLoadProjectedRulesetVerification : ODDLoadProjectedRulesetVerification {
     doc /*
-     * Planned inspection of REQ-ODD-001 on ODD-CONFIG-001. Reads the phase 8
-     * realization, full monitor software (ODDRulesetAndIdentityService and
-     * ODDComplianceMonitorSCOREApplication), and each judged run's
-     * odd_run_identity.json record across SC-ODD-001 to SC-ODD-006. Status:
-     * Not started.
+     * Bounded inspection of REQ-ODD-001 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021). Ten
+     * C++20 monitor and contract files show zero hard-coded overrides and zero
+     * parallel copies. All twenty-one judged runs match
+     * highway_corridor.openodd.json SHA-256 acc96cee.... Status: Pass
+     * (bounded).
      */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -810,8 +810,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-002'> oddEvaluateCODSampleWithin100MsVerification : ODDEvaluateCODSampleWithin100MsVerification {
     doc /*
-     * Planned test of REQ-ODD-002 on ODD-CONFIG-001. Reads all six highway
-     * scenarios (SC-ODD-001 to SC-ODD-006) on Town06_Opt. Status: Not started.
+     * Bounded test of REQ-ODD-002 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-001 to EVID-ODD-021). All 1,372 COD samples
+     * across twenty-one Town06_Opt runs matched the reference oracle
+     * one-to-one. Worst evaluation latency measured 10.179 ms against the 100
+     * ms limit. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -819,8 +822,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-003'> oddPermitEngagementInsideODDVerification : ODDPermitEngagementInsideODDVerification {
     doc /*
-     * Planned test of REQ-ODD-003 on ODD-CONFIG-001. Reads nominal highway
-     * runs (SC-ODD-001) after startup recovery completes. Status: Not started.
+     * Bounded test of REQ-ODD-003 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-001 and EVID-ODD-002). Both nominal
+     * SC-ODD-001 runs permitted activation after startup recovery in inODD and
+     * boundaryWarning within 200 ms with zero inhibitions. Status: Pass
+     * (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -828,9 +834,10 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-004'> oddWithholdEngagementOutsideODDVerification : ODDWithholdEngagementOutsideODDVerification {
     doc /*
-     * Planned test of REQ-ODD-004 on ODD-CONFIG-001. Reads pre-activation
-     * inhibition runs (SC-ODD-002) covering each declared highway ODD
-     * attribute outside bounds. Status: Not started.
+     * Bounded test of REQ-ODD-004 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-003 to EVID-ODD-009). All seven SC-ODD-002
+     * single-attribute out-of-ODD runs inhibited activation within 200 ms with
+     * zero engagement permit gates. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -838,9 +845,10 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-005'> oddTriggerControlledDisengagementOnDepartureVerification : ODDTriggerControlledDisengagementOnDepartureVerification {
     doc /*
-     * Planned test of REQ-ODD-005 on ODD-CONFIG-001. Reads active departure
-     * runs of SC-ODD-003 (weather, visibility, illumination) and SC-ODD-004
-     * (speed ceiling, corridor zone exit). Status: Not started.
+     * Bounded test of REQ-ODD-005 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-010 to EVID-ODD-014). All five SC-ODD-003 and
+     * SC-ODD-004 active departure runs issued controlledDisengage within 300 ms
+     * with zero spurious triggers. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -848,9 +856,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-006'> oddWithholdEngagementWhenUnknownFailClosedVerification : ODDWithholdEngagementWhenUnknownFailClosedVerification {
     doc /*
-     * Planned test of REQ-ODD-006 on ODD-CONFIG-001. Reads pre-activation runs
-     * of SC-ODD-005 covering startup warm-up, invalid COD samples, and stream
-     * silence past 200 ms. Status: Not started.
+     * Bounded test of REQ-ODD-006 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-015 to EVID-ODD-017). All three
+     * pre-activation SC-ODD-005 unknownFailClosed runs inhibited activation
+     * with exact cause within 200 ms and emitted zero permits. Status: Pass
+     * (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -858,9 +868,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-007'> oddTriggerFailClosedDisengagementOnLossVerification : ODDTriggerFailClosedDisengagementOnLossVerification {
     doc /*
-     * Planned test of REQ-ODD-007 on ODD-CONFIG-001. Reads active
-     * observation-loss runs of SC-ODD-005 covering explicit invalid COD
-     * samples and stream silence past 200 ms. Status: Not started.
+     * Bounded test of REQ-ODD-007 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-018 and EVID-ODD-019). Active invalid COD
+     * sample disengaged within 200 ms. Active stream silence disengaged at +300
+     * ms inside (200 ms, 400 ms] with zero early triggers. Status: Pass
+     * (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -868,9 +880,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-008'> oddPublishStateAndCauseSeparatelyWithin200MsVerification : ODDPublishStateAndCauseSeparatelyWithin200MsVerification {
     doc /*
-     * Planned test of REQ-ODD-008 on ODD-CONFIG-001. Reads ODD status channel
-     * publications across all six highway scenarios (SC-ODD-001 to
-     * SC-ODD-006). Status: Not started.
+     * Bounded test of REQ-ODD-008 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-001 to EVID-ODD-021). All sixty state
+     * transitions, inhibitions, and disengagements published exact state and
+     * cause on channel 7424 / 0x4df4 within 200 ms. Collision warning 0x4df1
+     * stayed separate. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -878,9 +892,12 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-009'> oddExchangeMonitorOutputsOverSCOREVerification : ODDExchangeMonitorOutputsOverSCOREVerification {
     doc /*
-     * Planned test of REQ-ODD-009 on ODD-CONFIG-001. Reads the phase 8
-     * realization inspection and Eclipse S-CORE bus traces across SC-ODD-001
-     * to SC-ODD-006. Status: Not started.
+     * Bounded test of REQ-ODD-009 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021). All
+     * six mw::com services (7420 to 7425) and standalone
+     * odd_candidate_gate_consumer (0/21 mismatches) ran cleanly. Enforcing
+     * sdv_core_cf accepted live 0x4df4 TCP subscriptions across 21/21 runs.
+     * Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -888,8 +905,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-010'> oddRestoreEligibilityAfter3SecondsRecoveryVerification : ODDRestoreEligibilityAfter3SecondsRecoveryVerification {
     doc /*
-     * Planned test of REQ-ODD-010 on ODD-CONFIG-001. Reads post-exit recovery
-     * runs (SC-ODD-006) and startup warm-up intervals. Status: Not started.
+     * Bounded test of REQ-ODD-010 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-001 to EVID-ODD-021). All twelve startup
+     * warm-ups and both SC-ODD-006 recoveries held fail-closed under 3.0 s.
+     * Interruption reset the timer, and eligibility restored inside [3.0 s, 3.5
+     * s]. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -897,9 +917,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-011'> oddRequireNewDriverRequestAfterDisengagementVerification : ODDRequireNewDriverRequestAfterDisengagementVerification {
     doc /*
-     * Planned test of REQ-ODD-011 on ODD-CONFIG-001. Reads post-disengagement
-     * recovery and manual re-engagement runs (SC-ODD-006). Status: Not
-     * started.
+     * Bounded test of REQ-ODD-011 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-020 and EVID-ODD-021). Post-disengagement
+     * latch emitted zero automatic permits and inhibited one premature request.
+     * Manual re-engagement succeeded strictly after recovery within 200 ms.
+     * Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -907,9 +929,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-012'> oddIssueZeroCommandsToIndependentAEBSVerification : ODDIssueZeroCommandsToIndependentAEBSVerification {
     doc /*
-     * Planned analysis of REQ-ODD-012 on ODD-CONFIG-001. Analyzes the phase 8
-     * realization, monitor source code, and runtime bus traces across
-     * SC-ODD-001 to SC-ODD-006. Status: Not started.
+     * Bounded analysis of REQ-ODD-012 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021). Static
+     * inspection and runtime bus traces confirmed zero static interfaces and
+     * zero runtime writes to independent AEBS or forbidden channels. Status:
+     * Pass (bounded).
      */
     @VerificationMethod{ kind = analyze; }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -917,9 +941,11 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   verification <'VC-ODD-013'> oddRecordMonitorRunIdentityBeforeFirstSampleVerification : ODDRecordMonitorRunIdentityBeforeFirstSampleVerification {
     doc /*
-     * Planned test of REQ-ODD-013 on ODD-CONFIG-001. Reads startup
-     * odd_run_identity.json records and independent checkout re-projections
-     * across SC-ODD-001 to SC-ODD-006. Status: Not started.
+     * Bounded test of REQ-ODD-013 on ODD-CONFIG-001 from campaign
+     * odd-live-20261206 (EVID-ODD-001 to EVID-ODD-022). All twenty-one runs
+     * wrote odd_run_identity.json before the first COD sample. Clean-checkout
+     * re-projection at commit 7ecb7ac8 reproduced OpenODD SHA-256 acc96cee...
+     * with zero mismatches. Status: Pass (bounded).
      */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> oddMonitoringVerificationBench;
@@ -929,13 +955,13 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   part oddMonitoringVerificationSystem : System2EngineeringAndAssuranceSystem {
     doc /*
-     * System 2 verification system performing all thirteen planned cases of
+     * System 2 verification system performing all thirteen cases of
      * INC-ODD-001 against ODD-CONFIG-001. Stands in for the highway world,
      * weather and zone injectors, scenario drivers, bus tracers, and
      * evaluators outside System 1. oddMonitoringBenchRuntimeTopology specifies
      * the System 2 projection bounds, runtime bindings, and 21-run schedule in
-     * SysML. Runnable software, evaluators, and campaign execution remain open
-     * in GAP-ODD-003.
+     * SysML. Executed judged campaign odd-live-20261206 (EVID-ODD-001 to
+     * EVID-ODD-022) while keeping explicit residual bounds in GAP-ODD-003.
      */
     perform oddLoadProjectedRulesetVerification;
     perform oddEvaluateCODSampleWithin100MsVerification;
@@ -1247,7 +1273,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * ReferenceSubsetting. On-demand ADR 0011 projection reads this model from
      * the pinned SysML v2 API or serialized export. It emits
      * highway_corridor.openodd.json and runtime S-CORE configs with zero
-     * committed YAML or JSON copies. No campaign run has started.
+     * committed YAML or JSON copies. Executed judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996).
      */
     attribute :>> incrementId = "INC-ODD-001";
     attribute :>> configurationId = "ODD-CONFIG-001";
@@ -1681,7 +1708,477 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   dependency oddBenchTopologyBindsRulesetBoundsType
     from oddMonitoringBenchRuntimeTopology to ODDProjectedRulesetBounds;
 
-  /* ─── Assurance claims, arguments and counter-claims (before execution) ─── */
+  /* ─── Twenty-two retained evidence records (campaign odd-live-20261206) ─── */
+
+  item oddRun01NominalClearDayEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-001. Retained run evidence record for
+     * sc_odd_001_nominal_clear_day (SC-ODD-001, nominalHighwayDriving) from
+     * judged campaign odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw
+     * archive SHA-256 digests sit in evidence/odd-live-20261206/ (file
+     * SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_001_nominal_clear_day";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::nominalHighwayDriving;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=a607ddf12585925fc8ebdaeb3577b528b60b27f362a2bb59fc1de171af63655e modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:40:41Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.5 durationSimS=5.5 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=2.0 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=15 onboard7421=56 external7422=56 assessments=56 maxEvalLatencyMs=0.05 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4336 gates=[permit@3.5s(nominalInsideEnvelope)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope)]";
+    attribute :>> claimBoundary = "Run sc_odd_001_nominal_clear_day (SC-ODD-001, nominalHighwayDriving) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun02LightRainBoundaryWarningEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-002. Retained run evidence record for
+     * sc_odd_001_light_rain_boundary_warning (SC-ODD-001,
+     * nominalHighwayDriving) from judged campaign odd-live-20261206 at commit
+     * 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_001_light_rain_boundary_warning";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::nominalHighwayDriving;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=86d8c56c33736bde25a1c45898f16def19434add9a029e591bb01416a9eda718 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:40:56Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.5 durationSimS=5.5 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=2.0 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0005 maxWeatherErr=0.0 ruleset7420=10 onboard7421=56 external7422=56 assessments=56 maxEvalLatencyMs=0.029 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:5374 gates=[permit@3.5s(approachingZoneBoundary)] statuses=[unknownFailClosed@0.0s(startupWarmup),boundaryWarning@3.0s(approachingZoneBoundary)]";
+    attribute :>> claimBoundary = "Run sc_odd_001_light_rain_boundary_warning (SC-ODD-001, nominalHighwayDriving) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun03RoadwayClassInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-003. Retained run evidence record for sc_odd_002_roadway_class
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_roadway_class";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=596a15ab29598cd6b063f6adece85281b3643132476f283d470c37c556f6a27d modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:41:07Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.045 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4644 gates=[inhibit@3.5s(outsideRoadwayClass)] statuses=[outOfODD@0.0s(outsideRoadwayClass),outOfODD@3.5s(outsideRoadwayClass)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_roadway_class (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun04LaneMarkingsInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-004. Retained run evidence record for sc_odd_002_lane_markings
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_lane_markings";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=f27651402b0e4ee82ce0c4a18e0c7ca5611a2b5901322634b2dbb0c7807df180 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:41:18Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0005 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.031 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4476 gates=[inhibit@3.5s(outsideLaneMarkings)] statuses=[outOfODD@0.0s(outsideLaneMarkings),outOfODD@3.5s(outsideLaneMarkings)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_lane_markings (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun05AuthorizedZoneInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-005. Retained run evidence record for sc_odd_002_authorized_zone
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_authorized_zone";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=73b441f1886c88b6d9a461675df547126c42a017bdd51ec40c9877b757862fab modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:41:29Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.1766 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.046 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:5326 gates=[inhibit@3.5s(outsideAuthorizedZone)] statuses=[outOfODD@0.0s(outsideAuthorizedZone),outOfODD@3.5s(outsideAuthorizedZone)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_authorized_zone (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun06PrecipitationInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-006. Retained run evidence record for sc_odd_002_precipitation
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_precipitation";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=4786bdda9e66f779a3355a360559dce581a3a3969d72180a23e1a3496598c885 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:41:39Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.047 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4350 gates=[inhibit@3.5s(outsidePrecipitation)] statuses=[outOfODD@0.0s(outsidePrecipitation),outOfODD@3.5s(outsidePrecipitation)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_precipitation (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun07VisibilityInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-007. Retained run evidence record for sc_odd_002_visibility
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_visibility";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=c1152c6c55f2e45c6a3e43a28d07ea83b06e0687fae48aeaeb008b767c3275ef modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:41:50Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.039 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4638 gates=[inhibit@3.5s(outsideVisibility)] statuses=[outOfODD@0.0s(outsideVisibility),outOfODD@3.5s(outsideVisibility)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_visibility (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun08IlluminationInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-008. Retained run evidence record for sc_odd_002_illumination
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_illumination";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=977a681618b8953ed354dd6c280ac40a46462280d48dcf54ecc74054f1a2bc5f modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:00Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=10.154 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:5798 gates=[inhibit@3.5s(outsideIllumination)] statuses=[outOfODD@0.0s(outsideIllumination),outOfODD@3.5s(outsideIllumination)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_illumination (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun09EgoSpeedInhibitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-009. Retained run evidence record for sc_odd_002_ego_speed
+     * (SC-ODD-002, preActivationInhibition) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_002_ego_speed";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::preActivationInhibition;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=809c0ebbd31085d67bce44d685d1604f738968ebe208e91de6763d7e08f59439 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:11Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0003 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=0.044 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4166 gates=[inhibit@3.5s(outsideEgoSpeed)] statuses=[outOfODD@0.0s(outsideEgoSpeed),outOfODD@3.5s(outsideEgoSpeed)]";
+    attribute :>> claimBoundary = "Run sc_odd_002_ego_speed (SC-ODD-002, preActivationInhibition) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun10HeavyRainExitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-010. Retained run evidence record for sc_odd_003_heavy_rain_exit
+     * (SC-ODD-003, weatherOrIlluminationExit) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_003_heavy_rain_exit";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::weatherOrIlluminationExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=edead15a5dd94a77fecb6eb736b39ea8aeed2bbcde7763468f75e62d584b5efd modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:21Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=6.5 durationSimS=6.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=5.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=11 onboard7421=66 external7422=66 assessments=66 maxEvalLatencyMs=0.038 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4270 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(outsidePrecipitation)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@5.0s(outsidePrecipitation)]";
+    attribute :>> claimBoundary = "Run sc_odd_003_heavy_rain_exit (SC-ODD-003, weatherOrIlluminationExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun11DenseFogExitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-011. Retained run evidence record for sc_odd_003_dense_fog_exit
+     * (SC-ODD-003, weatherOrIlluminationExit) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_003_dense_fog_exit";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::weatherOrIlluminationExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=ca443312823cff09f5d033302cfd3a56530902ecdeae2b3296f299f9ed1cf1a4 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:33Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=6.5 durationSimS=6.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=5.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=11 onboard7421=66 external7422=66 assessments=66 maxEvalLatencyMs=10.179 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4484 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(outsideVisibility)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@5.0s(outsideVisibility)]";
+    attribute :>> claimBoundary = "Run sc_odd_003_dense_fog_exit (SC-ODD-003, weatherOrIlluminationExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun12NightExitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-012. Retained run evidence record for sc_odd_003_night_exit
+     * (SC-ODD-003, weatherOrIlluminationExit) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_003_night_exit";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::weatherOrIlluminationExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=b9c904fc2b3be0da85ef172efa2da3adc1f5b4492ccb510d070787dded7e8abc modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:45Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=6.5 durationSimS=6.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=5.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=11 onboard7421=66 external7422=66 assessments=66 maxEvalLatencyMs=0.033 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4408 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(outsideIllumination)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@5.0s(outsideIllumination)]";
+    attribute :>> claimBoundary = "Run sc_odd_003_night_exit (SC-ODD-003, weatherOrIlluminationExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun13OverspeedExitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-013. Retained run evidence record for sc_odd_004_overspeed_exit
+     * (SC-ODD-004, speedOrZoneBoundaryExit) from judged campaign
+     * odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256
+     * digests sit in evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_004_overspeed_exit";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::speedOrZoneBoundaryExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=90f0494cf94796eee70c4749096b8bac9835f0338da437d36af634e27db0fa5e modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:42:57Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=8.0 durationSimS=8.0 cadenceMs=100 faultStartSimS=6.5 lastEventSimS=6.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=13 onboard7421=81 external7422=81 assessments=81 maxEvalLatencyMs=0.044 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4900 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@6.5s(outsideEgoSpeed)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@6.5s(outsideEgoSpeed)]";
+    attribute :>> claimBoundary = "Run sc_odd_004_overspeed_exit (SC-ODD-004, speedOrZoneBoundaryExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun14ZoneBoundaryExitEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-014. Retained run evidence record for
+     * sc_odd_004_zone_boundary_exit (SC-ODD-004, speedOrZoneBoundaryExit) from
+     * judged campaign odd-live-20261206 at commit 7ecb7ac8 (tree e5735996). Raw
+     * archive SHA-256 digests sit in evidence/odd-live-20261206/ (file
+     * SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_004_zone_boundary_exit";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::speedOrZoneBoundaryExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=57bab2c9f0489974f9f27fd67bf561b741af447f3ce794eef6da3403057690bb modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:43:11Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=10.5 durationSimS=10.5 cadenceMs=100 faultStartSimS=9.0 lastEventSimS=9.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.13 maxWeatherErr=0.0 ruleset7420=15 onboard7421=106 external7422=106 assessments=106 maxEvalLatencyMs=0.043 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=4 someip0x4df4=4 someipSubscribeAccepted=true client=192.168.98.3:5406 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@9.0s(outsideAuthorizedZone)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),boundaryWarning@4.9s(approachingZoneBoundary),outOfODD@9.0s(outsideAuthorizedZone)]";
+    attribute :>> claimBoundary = "Run sc_odd_004_zone_boundary_exit (SC-ODD-004, speedOrZoneBoundaryExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun15PreactStartupWarmupEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-015. Retained run evidence record for
+     * sc_odd_005_preact_startup_warmup (SC-ODD-005,
+     * unavailableOrStaleObservations) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_005_preact_startup_warmup";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::unavailableOrStaleObservations;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=09a8019616f09d937fd993e1a8d733d10a461caec072b6a4615e6370fdb13300 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:43:27Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=4.5 durationSimS=4.5 cadenceMs=100 faultStartSimS=none lastEventSimS=1.5 returnInsideBoundsSimS=none postEventTailSimS=3.0 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=9 onboard7421=46 external7422=46 assessments=46 maxEvalLatencyMs=0.025 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:5438 gates=[inhibit@1.5s(startupWarmup)] statuses=[unknownFailClosed@0.0s(startupWarmup),unknownFailClosed@1.5s(startupWarmup),inODD@3.0s(nominalInsideEnvelope)]";
+    attribute :>> claimBoundary = "Run sc_odd_005_preact_startup_warmup (SC-ODD-005, unavailableOrStaleObservations) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun16PreactInvalidSampleEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-016. Retained run evidence record for
+     * sc_odd_005_preact_invalid_sample (SC-ODD-005,
+     * unavailableOrStaleObservations) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_005_preact_invalid_sample";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::unavailableOrStaleObservations;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=29674ad002545b872a07106cd3e8fefb68cf4ab4b2725d999e3bf3be63a20752 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:43:37Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=5.0 durationSimS=5.0 cadenceMs=100 faultStartSimS=none lastEventSimS=3.5 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=10 onboard7421=51 external7422=51 assessments=51 maxEvalLatencyMs=10.174 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=2 someip0x4df4=2 someipSubscribeAccepted=true client=192.168.98.3:4342 gates=[inhibit@3.5s(observationInvalid)] statuses=[unknownFailClosed@0.0s(observationInvalid),unknownFailClosed@3.5s(observationInvalid)]";
+    attribute :>> claimBoundary = "Run sc_odd_005_preact_invalid_sample (SC-ODD-005, unavailableOrStaleObservations) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun17PreactStreamSilenceEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-017. Retained run evidence record for
+     * sc_odd_005_preact_stream_silence (SC-ODD-005,
+     * unavailableOrStaleObservations) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_005_preact_stream_silence";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::unavailableOrStaleObservations;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=a3b2445f90833e3a77bf3e52d8af32eea8773f6a75a54887ee27e37905092549 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:43:47Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=3.5 durationSimS=3.5 cadenceMs=100 faultStartSimS=1.0 lastEventSimS=2.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0003 maxWeatherErr=0.0 ruleset7420=8 onboard7421=11 external7422=11 assessments=36 maxEvalLatencyMs=0.089 act7425=1 gate7423=1 candidateGateMatches=1/1 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4326 gates=[inhibit@2.0s(observationStale)] statuses=[unknownFailClosed@0.0s(startupWarmup),unknownFailClosed@1.3s(observationStale),unknownFailClosed@2.0s(observationStale)]";
+    attribute :>> claimBoundary = "Run sc_odd_005_preact_stream_silence (SC-ODD-005, unavailableOrStaleObservations) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun18ActiveInvalidSampleEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-018. Retained run evidence record for
+     * sc_odd_005_active_invalid_sample (SC-ODD-005,
+     * unavailableOrStaleObservations) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_005_active_invalid_sample";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::unavailableOrStaleObservations;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=5088e387a61106372381fdecab4eb1e1d38fd3a3940ca69a58147b0c7bda368c modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:43:57Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=6.5 durationSimS=6.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=5.0 returnInsideBoundsSimS=none postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=11 onboard7421=66 external7422=66 assessments=66 maxEvalLatencyMs=0.028 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4342 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(observationInvalid)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),unknownFailClosed@5.0s(observationInvalid)]";
+    attribute :>> claimBoundary = "Run sc_odd_005_active_invalid_sample (SC-ODD-005, unavailableOrStaleObservations) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun19ActiveStreamSilenceEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-019. Retained run evidence record for
+     * sc_odd_005_active_stream_silence (SC-ODD-005,
+     * unavailableOrStaleObservations) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_005_active_stream_silence";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::unavailableOrStaleObservations;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=5840e5300c4c85f60c2e7c08c1fbf58ca6b77fa1876ef80c35868de5b28bdf20 modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:44:09Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=6.6 durationSimS=6.6 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=5.3 returnInsideBoundsSimS=none postEventTailSimS=1.3 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=11 onboard7421=51 external7422=51 assessments=67 maxEvalLatencyMs=10.176 act7425=1 gate7423=2 candidateGateMatches=2/2 status7424=3 someip0x4df4=3 someipSubscribeAccepted=true client=192.168.98.3:4324 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.3s(observationStale)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),unknownFailClosed@5.3s(observationStale)]";
+    attribute :>> claimBoundary = "Run sc_odd_005_active_stream_silence (SC-ODD-005, unavailableOrStaleObservations) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun20CleanRecoveryManualReengageEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-020. Retained run evidence record for
+     * sc_odd_006_clean_recovery_and_manual_reengage (SC-ODD-006,
+     * eligibilityRecoveryAfterExit) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_006_clean_recovery_and_manual_reengage";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::eligibilityRecoveryAfterExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=8dbd6cb6154de6c2eaacf7a09043ce0c212e72cb445f7b91e63d537b4860e6cb modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:44:21Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=11.5 durationSimS=11.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=10.0 returnInsideBoundsSimS=6.0 postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=16 onboard7421=116 external7422=116 assessments=116 maxEvalLatencyMs=10.164 act7425=2 gate7423=3 candidateGateMatches=3/3 status7424=5 someip0x4df4=5 someipSubscribeAccepted=true client=192.168.98.3:5422 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(outsidePrecipitation),permit@10.0s(nominalInsideEnvelope)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@5.0s(outsidePrecipitation),inODD@9.0s(awaitingDriverRequest),inODD@10.0s(nominalInsideEnvelope)]";
+    attribute :>> claimBoundary = "Run sc_odd_006_clean_recovery_and_manual_reengage (SC-ODD-006, eligibilityRecoveryAfterExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddRun21InterruptedRecoveryTimerResetEvidence : RetainedODDMonitoringRunEvidence {
+    doc /*
+     * EVID-ODD-021. Retained run evidence record for
+     * sc_odd_006_interrupted_recovery_timer_reset (SC-ODD-006,
+     * eligibilityRecoveryAfterExit) from judged campaign odd-live-20261206 at
+     * commit 7ecb7ac8 (tree e5735996). Raw archive SHA-256 digests sit in
+     * evidence/odd-live-20261206/ (file SHA256SUMS).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> runIdentity = "live-sc_odd_006_interrupted_recovery_timer_reset";
+    attribute :>> scenario = ODDMonitoringScenarioIdentity::eligibilityRecoveryAfterExit;
+    attribute :>> simulatorAndMapIdentity = "CARLA 1.0-14ac3b1a5 / Carla/Maps/Town06_Opt (fixedDeltaS=0.05, codStrideTicks=2, blueprint=vehicle.lincoln.mkz)";
+    attribute :>> scenarioTableIdentity = "oddMonitoringBenchRuntimeTopology.campaignSchedule (21 runs, SC-ODD-001 to SC-ODD-006, campaign odd-live-20261206)";
+    attribute :>> monitorRunIdentityRecord = "odd_run_identity.json sha256=b57d998c2750b4dea75e81e87429cca58cabff2d51ed04fb3256432b7b52d79f modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4 buildGitCommit=595eb71eb3e09ba37c4decafb36b2c98a389bef1 mergedCommit=7ecb7ac87ea42de84780268bd1ffff71c26f5338 tree=e5735996ce6bef73af2841767673917750e841ae diffSha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 openoddSha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f recordedBeforeFirstCodSample=true writtenWallUtc=2026-12-06T16:44:38Z in implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json";
+    attribute :>> independentEngineerIdentity = "clean-checkout-reproducer (2026-12-06); checkout of 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae) + export bundle 93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7 reproduced highway_corridor.openodd.json sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f and 11/11 projected runtime configs with 0 mismatches";
+    attribute :>> simulationClockSpan = "simStartS=0.0 simEndS=13.5 durationSimS=13.5 cadenceMs=100 faultStartSimS=5.0 lastEventSimS=12.0 returnInsideBoundsSimS=8.1 postEventTailSimS=1.5 judged=true";
+    attribute :>> retainedObservations = "collisions=0 maxAbsLaneOffsetM=0.0004 maxWeatherErr=0.0 ruleset7420=18 onboard7421=136 external7422=136 assessments=136 maxEvalLatencyMs=0.029 act7425=3 gate7423=4 candidateGateMatches=4/4 status7424=7 someip0x4df4=7 someipSubscribeAccepted=true client=192.168.98.3:4384 gates=[permit@3.5s(nominalInsideEnvelope),controlledDisengage@5.0s(outsideVisibility),inhibit@10.0s(observationInvalid),permit@12.0s(nominalInsideEnvelope)] statuses=[unknownFailClosed@0.0s(startupWarmup),inODD@3.0s(nominalInsideEnvelope),outOfODD@5.0s(outsideVisibility),unknownFailClosed@8.0s(observationInvalid),unknownFailClosed@10.0s(observationInvalid),inODD@11.1s(awaitingDriverRequest),inODD@12.0s(nominalInsideEnvelope)]";
+    attribute :>> claimBoundary = "Run sc_odd_006_interrupted_recovery_timer_reset (SC-ODD-006, eligibilityRecoveryAfterExit) of campaign odd-live-20261206 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tested feature commit 595eb71eb3e09ba37c4decafb36b2c98a389bef1, tree e5735996ce6bef73af2841767673917750e841ae). Supports bounded closed-loop verification of ODD-CONFIG-001 on simulated Town06_Opt only. External weather, zone, and roadway inputs use mw::com 7422 telemetry, mw::com 7423 ran standalone odd_candidate_gate_consumer (GAP-ODD-001), sdv_core_cf accepted 0x4df4 under Enforcing while IVI APK stayed uninstalled on sdv_ivi_cf (GAP-ODD-002). Excludes operational validation, onboard weather sensing, hardware sensors, on-road, safety, SOTIF, compliance, certification, and member-product admission.";
+  }
+
+  item oddMonitorRealizationAndStaticInspectionEvidence : RetainedODDMonitoringRealizationInspection {
+    doc /*
+     * EVID-ODD-022. Retained static realization inspection and clean-checkout
+     * OpenODD reproduction record for INC-ODD-001 (ODD-CONFIG-001) at commit
+     * 7ecb7ac8 (tree e5735996). Raw static_inspection.json records
+     * modelRevision=7d619309 with zero ODD SysML diff to merged commit
+     * 7ecb7ac8. Details sit in evidence/odd-live-20261206/ (file
+     * inspection_and_reproduction.json).
+     */
+    attribute :>> configurationIdentity = "ODD-CONFIG-001";
+    attribute :>> receiptSha256 = "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a";
+    attribute :>> modelRevision = "7ecb7ac87ea42de84780268bd1ffff71c26f5338";
+    attribute :>> inspectedRealization = "ODDMonitoringPhysicalSystem, ODDComplianceMonitorSoftwareRealization, ODDRulesetAndIdentityService, ODDComplianceMonitorSCOREApplication, ODDObservationIngressModule, ODDComplianceEngineModule, ODDEngagementGateModule, ODDStatusPublisherModule, ODDEngagementGateConsumer; 10 C++20 files scanned; zeroHardcodedThresholdOverrides=true (0 hits); zeroParallelOddCopies=true (0 hits); zeroAebsStaticInterfaces=true (0 hits); scorePathRealized=true (0 missing); cleanCheckoutOpenOddReproduction=0_mismatches (sha256=acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f, 11/11 runtime configs, exportBundleSha256=93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7, modelGitCommit=7d619309124f8b4da2de9f2aa1684ad7ffc3bec4)";
+    attribute :>> inspectorIdentity = "de4sdv-static-realization-inspector (campaign odd-live-20261206, 2026-12-06)";
+    attribute :>> claimBoundary = "Static realization inspection and clean-checkout ADR 0011 OpenODD reproduction for ODD-CONFIG-001 at commit 7ecb7ac87ea42de84780268bd1ffff71c26f5338 (tree e5735996ce6bef73af2841767673917750e841ae). Verifies zero hard-coded overrides, zero parallel ODD copies, S-CORE path wiring, and zero static AEBS interfaces. Makes no safety, freedom-from-interference, SOTIF, compliance, or product-line admission claim.";
+  }
+
+  /* ─── Assurance claims, arguments and counter-claims (bounded verification) ─── */
 
   item def ODDMonitoringClaim :> AssuranceClaim;
 
@@ -1698,7 +2195,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * within 200 ms of simulation time (REQ-ODD-004). On active departure, it
      * triggers controlled disengagement within 300 ms of simulation time
      * (REQ-ODD-005) and requires a new driver request after recovery
-     * (REQ-ODD-011). Claim to prove: no case has started.
+     * (REQ-ODD-011). Supported for ODD-CONFIG-001 by VC-ODD-003, VC-ODD-004,
+     * VC-ODD-005, and VC-ODD-011 (EVID-ODD-001 to EVID-ODD-014, EVID-ODD-020,
+     * and EVID-ODD-021) in campaign odd-live-20261206.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -1714,7 +2213,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * Town06_Opt highway runs. Across all six scenarios, every COD sample maps
      * within 100 ms of simulation time into one monitor state (REQ-ODD-002).
      * That state matches the restrictive highway ODD and freshness rules.
-     * Claim to prove: no case has started.
+     * Supported for ODD-CONFIG-001 by VC-ODD-002 (1,372/1,372 samples,
+     * worst latency 10.179 ms, EVID-ODD-001 to EVID-ODD-021).
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -1732,8 +2232,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * (REQ-ODD-006). During active loss, it triggers fail-closed disengagement
      * within 200 ms or in (200 ms, 400 ms] of simulation time (REQ-ODD-007).
      * It restores eligibility only after 3.0 s to 3.5 s of simulation time of
-     * continuous fresh valid in-ODD samples (REQ-ODD-010). Claim to prove: no
-     * case has started.
+     * continuous fresh valid in-ODD samples (REQ-ODD-010). Supported for
+     * ODD-CONFIG-001 by VC-ODD-006, VC-ODD-007, and VC-ODD-010 (EVID-ODD-001
+     * to EVID-ODD-021) in campaign odd-live-20261206.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -1749,8 +2250,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * simulated Town06_Opt runs. Across all six scenarios, every monitor state
      * transition and inhibition event emits a dedicated ODD status publication
      * within 200 ms of simulation time (REQ-ODD-008). Each publication names
-     * state and cause separately from collision warnings. Claim to prove: no
-     * case has started.
+     * state and cause separately from collision warnings. Supported for
+     * ODD-CONFIG-001 by VC-ODD-008 (60/60 status frames on 7424 / 0x4df4,
+     * EVID-ODD-001 to EVID-ODD-021) in campaign odd-live-20261206.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -1765,8 +2267,8 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * Answers oddMonitorRealizationStructureConcern for ODD-CONFIG-001. The
      * full realized monitor loads every bound solely from one deterministic
      * SysML-projected highway_corridor.openodd.json file with zero overrides
-     * and zero parallel copies (REQ-ODD-001). Claim to prove: no case has
-     * started.
+     * and zero parallel copies (REQ-ODD-001). Supported for ODD-CONFIG-001
+     * by VC-ODD-001 (EVID-ODD-022 and EVID-ODD-001 to EVID-ODD-021).
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -1782,14 +2284,19 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * Every gate and disengagement trigger traverses Eclipse S-CORE to the
      * candidate, and every ODD status publication traverses Eclipse S-CORE
      * toward AAOS SDV (REQ-ODD-009). The monitor issues zero commands, gates,
-     * or overrides to independent emergency braking (REQ-ODD-012). Claim to
-     * prove: no case has started.
+     * or overrides to independent emergency braking (REQ-ODD-012). Supported
+     * for ODD-CONFIG-001 by VC-ODD-009 and VC-ODD-012 (EVID-ODD-022 and
+     * EVID-ODD-001 to EVID-ODD-021) in campaign odd-live-20261206.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
        * Requires retained realization inspection and judged run bus traces
-       * across SC-ODD-001 to SC-ODD-006 bound to ODD-CONFIG-001. Makes no
-       * freedom-from-interference or safety claim.
+       * across SC-ODD-001 to SC-ODD-006 bound to ODD-CONFIG-001. mw::com 7423
+       * ran standalone odd_candidate_gate_consumer with VisionPilot internal
+       * wiring deferred (GAP-ODD-001). Live 0x4df4 proof stops at Enforcing
+       * sdv_core_cf subscription intake with the IVI APK uninstalled on
+       * sdv_ivi_cf (GAP-ODD-002). Makes no freedom-from-interference or
+       * safety claim.
        */
   }
 
@@ -1800,7 +2307,9 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * pre-agreed verification criteria across the judged run set with explicit
      * pass verdicts. Each run binds odd_run_identity.json before its first COD
      * sample with independently reproducible highway_corridor.openodd.json
-     * SHA-256 digests (REQ-ODD-013). Claim to prove: no case has started.
+     * SHA-256 digests (REQ-ODD-013). Supported for ODD-CONFIG-001 by
+     * VC-ODD-001 to VC-ODD-013 (13/13 Pass (bounded), EVID-ODD-001 to
+     * EVID-ODD-022) in campaign odd-live-20261206.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
     comment /*
@@ -2002,11 +2511,14 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
 
   item oddCounterClaimEnvironmentOpenNoVerdict : ODDMonitoringCounterClaim {
     doc /*
-     * No verification case has started and no retained evidence exists. The
-     * exporter, monitor binaries, candidate gate seam (GAP-ODD-001), and AAOS
-     * SDV broker and IVI app (GAP-ODD-002) stay open. Startup camera warm-up
-     * checks and campaign runs also stay open in GAP-ODD-003
-     * (gapODDVerificationEnvironmentOpen).
+     * Bounded residual scope: campaign odd-live-20261206 yields Pass (bounded)
+     * on all thirteen cases across twenty-one judged runs (EVID-ODD-001 to
+     * EVID-ODD-022). Explicit residual bounds remain open in GAP-ODD-003 for
+     * phase 11 disposition. External CARLA telemetry drives mw::com 7422
+     * (gapODDObservabilityOracleVsOnboard). Standalone
+     * odd_candidate_gate_consumer leaves VisionPilot internal wiring deferred
+     * (GAP-ODD-001). Compiled IVI APK stayed uninstalled on sdv_ivi_cf
+     * (GAP-ODD-002), and sdv_someip_broker_agent logs no per-frame INFO lines.
      */
     ref part :>> claimSubject : ODDMonitoringVerificationBench;
   }
@@ -2102,11 +2614,12 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
       frame oddVerdictAndProjectionAssuranceConcern;
     }
     doc /*
-     * Planned assurance structure of INC-ODD-001 (slice 10a, before
-     * execution). Shows seven claims, seven supporting arguments citing
-     * VC-ODD-001 to VC-ODD-013, both retained evidence schemas, the
-     * verification bench, and open gap GAP-ODD-003. Fourteen counter-claims
-     * bind to framing non-claims, assumptions, and open gaps. Frames
+     * Assurance structure of INC-ODD-001 after judged phase 10b campaign
+     * odd-live-20261206. Shows seven claims, seven arguments citing VC-ODD-001
+     * to VC-ODD-013, twenty-two retained evidence records (EVID-ODD-001 to
+     * EVID-ODD-022), both evidence schemas, the bench, and residual gap
+     * GAP-ODD-003. Fourteen counter-claims bind to framing non-claims,
+     * assumptions, and open gaps. Frames
      * oddVerdictAndProjectionAssuranceConcern in its own SAF domain.
      */
     expose oddHighwayAvailabilityClaim;
@@ -2152,6 +2665,28 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     expose oddRecordMonitorRunIdentityBeforeFirstSampleVerification;
     expose RetainedODDMonitoringRunEvidence;
     expose RetainedODDMonitoringRealizationInspection;
+    expose oddRun01NominalClearDayEvidence;
+    expose oddRun02LightRainBoundaryWarningEvidence;
+    expose oddRun03RoadwayClassInhibitEvidence;
+    expose oddRun04LaneMarkingsInhibitEvidence;
+    expose oddRun05AuthorizedZoneInhibitEvidence;
+    expose oddRun06PrecipitationInhibitEvidence;
+    expose oddRun07VisibilityInhibitEvidence;
+    expose oddRun08IlluminationInhibitEvidence;
+    expose oddRun09EgoSpeedInhibitEvidence;
+    expose oddRun10HeavyRainExitEvidence;
+    expose oddRun11DenseFogExitEvidence;
+    expose oddRun12NightExitEvidence;
+    expose oddRun13OverspeedExitEvidence;
+    expose oddRun14ZoneBoundaryExitEvidence;
+    expose oddRun15PreactStartupWarmupEvidence;
+    expose oddRun16PreactInvalidSampleEvidence;
+    expose oddRun17PreactStreamSilenceEvidence;
+    expose oddRun18ActiveInvalidSampleEvidence;
+    expose oddRun19ActiveStreamSilenceEvidence;
+    expose oddRun20CleanRecoveryManualReengageEvidence;
+    expose oddRun21InterruptedRecoveryTimerResetEvidence;
+    expose oddMonitorRealizationAndStaticInspectionEvidence;
     expose ODDMonitoringVerificationBench;
     expose gapODDVerificationEnvironmentOpen;
     expose oddMonitoringQuestion;
