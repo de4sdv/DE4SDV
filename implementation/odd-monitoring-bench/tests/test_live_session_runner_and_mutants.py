@@ -367,7 +367,7 @@ def test_happy_paths_real_da_hosts_schema_spot_set_scheduling_and_watchdog(tmp_p
     expired = (datetime.now(timezone.utc) - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
     real_states = {
         "sim-vm-1": {"status": "TERMINATED", "lastStartTimestamp": "", "ip": "192.0.2.10", "provisioningModel": "SPOT", "terminationTime": expired, "instanceTerminationAction": "STOP"},
-        "score-vm-1": {"status": "TERMINATED", "lastStartTimestamp": "", "ip": "192.0.2.11", "provisioningModel": "STANDARD", "terminationTime": "", "instanceTerminationAction": ""},
+        "score-vm-1": {"status": "TERMINATED", "lastStartTimestamp": "", "ip": "192.0.2.11", "provisioningModel": "STANDARD", "terminationTime": expired, "instanceTerminationAction": "STOP"},
         "guest-vm-1": {"status": "TERMINATED", "lastStartTimestamp": "", "ip": "192.0.2.12", "provisioningModel": "SPOT", "terminationTime": expired, "instanceTerminationAction": "STOP"},
     }
 
@@ -424,7 +424,7 @@ def test_happy_paths_real_da_hosts_schema_spot_set_scheduling_and_watchdog(tmp_p
             assert final_state[vm]["status"] == "TERMINATED", (mode, vm, final_state[vm])
 
         calls = Path(cloud["log_file"]).read_text(encoding="utf-8")
-        assert '"set-scheduling"' in calls if ("sim" in expected_roles or "guest" in expected_roles) else True
+        assert '"set-scheduling"' in calls  # Both SPOT and STANDARD VMs with expired terminationTime refresh!
         assert '"update"' not in calls
         assert "odd_kit_" in calls  # Verified kit uploaded via scp before arming safety nets!
         if mode == "stage-guests":
@@ -741,11 +741,13 @@ def test_guest_stage_and_build_real_aosp_path_variant_fail_closed_and_sibling_gu
     assert p_no_cfg.returncode == 6
     assert "previous_build_config.mk" in p_no_cfg.stderr
 
-    # Seed both product previous_build_config.mk files + prior Cuttlefish logs.
-    for prod, target in (("sdv_core_cf", "sdv_core_cf-cp2a-eng"), ("sdv_ivi_cf", "sdv_ivi_cf-trunk_staging-userdebug")):
-        d = aosp / "out" / "target" / "product" / prod
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "previous_build_config.mk").write_text(f"TARGET_PRODUCT := {target}\n", encoding="utf-8")
+    # Seed both product previous_build_config.mk files: real AOSP 2-part format for core AND 3-part for IVI!
+    core_d = aosp / "out" / "target" / "product" / "sdv_core_cf"
+    core_d.mkdir(parents=True, exist_ok=True)
+    (core_d / "previous_build_config.mk").write_text("PREVIOUS_BUILD_CONFIG := sdv_core_cf-eng\n", encoding="utf-8")
+    ivi_d = aosp / "out" / "target" / "product" / "sdv_ivi_cf"
+    ivi_d.mkdir(parents=True, exist_ok=True)
+    (ivi_d / "previous_build_config.mk").write_text("TARGET_PRODUCT := sdv_ivi_cf-trunk_staging-userdebug\n", encoding="utf-8")
     cvd_logs = tmp_path / "fake_cvd" / "g1" / "instances" / "1" / "logs"
     cvd_logs.mkdir(parents=True)
     (cvd_logs / "logcat").write_text("prior-boot-line\n", encoding="utf-8")
@@ -771,6 +773,7 @@ def test_guest_stage_and_build_real_aosp_path_variant_fail_closed_and_sibling_gu
     )
     assert p.returncode == 0, p.stdout + p.stderr
     assert "ODD_GUEST_STAGE_DRY_RUN_OK" in p.stdout
+    assert "core_lunch=sdv_core_cf-cp2a-eng" in p.stdout
     assert "ivi_lunch=sdv_ivi_cf-trunk_staging-userdebug" in p.stdout
     assert (cat_parent / "de4sdv_odd_monitor" / "de4sdv_odd_monitor_status_notification.vsidl").is_file()
     assert (aosp / "packages" / "apps" / "ODDStatusPresentationApplication" / "Android.bp").is_file()

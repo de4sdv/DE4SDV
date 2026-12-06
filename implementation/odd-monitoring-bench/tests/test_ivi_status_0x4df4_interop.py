@@ -97,11 +97,12 @@ def test_vsidl_generation_and_idempotent_staging_preserve_0x4df1_collision_warni
         "acceptances": [
             {
                 "address": "192.168.98.1",
-                "reliable": [
-                    {"first": "30509", "last": "30509", "type": "secure"},
-                    {"first": "30511", "last": "30511", "type": "secure"},
-                ],
-            }
+                "reliable": [{"first": "30509", "last": "30509", "type": "secure"}],
+            },
+            {
+                "address": "192.168.98.1",
+                "reliable": [{"first": "30511", "last": "30511", "type": "secure"}],
+            },
         ],
     }
     stack_cfg.write_text(json.dumps(orig_stack, indent=2), encoding="utf-8")
@@ -128,10 +129,10 @@ def test_vsidl_generation_and_idempotent_staging_preserve_0x4df1_collision_warni
     assert svc_map["0x4df4"]["reliable"] == {"port": "30514", "enable-magic-cookies": "false"}
     assert svc_map["0x4df4"]["events"] == [{"event": "0x8001", "is_field": "false", "is_reliable": "true"}]
     assert {"service": "0x4df4", "instance": "0x0001"} in staged_stack["secure-services"]
-    peer_acc = next(a for a in staged_stack["acceptances"] if a["address"] == "192.168.98.1")
-    assert {"first": "30514", "last": "30514", "type": "secure"} in peer_acc["reliable"]
-    assert {"first": "30509", "last": "30509", "type": "secure"} in peer_acc["reliable"]
-    assert {"first": "30511", "last": "30511", "type": "secure"} in peer_acc["reliable"]
+    all_peer_rel = [r for a in staged_stack["acceptances"] if a["address"] == "192.168.98.1" for r in a["reliable"]]
+    assert {"first": "30514", "last": "30514", "type": "secure"} in all_peer_rel
+    assert {"first": "30509", "last": "30509", "type": "secure"} in all_peer_rel
+    assert {"first": "30511", "last": "30511", "type": "secure"} in all_peer_rel
 
     # Fail-closed check: removing any required shared AOSP file must abort with exit 2.
     stack_cfg.unlink()

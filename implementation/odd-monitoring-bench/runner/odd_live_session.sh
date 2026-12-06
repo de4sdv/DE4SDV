@@ -785,7 +785,7 @@ for r in ${ROLES[@]+"${ROLES[@]}"}; do
 done
 
 # ==============================================================================
-# Gate 6: Refresh expired Spot terminationTime via `instances set-scheduling` (keeping STOP).
+# Gate 6: Refresh expired terminationTime (SPOT or STANDARD) via `instances set-scheduling` (keeping STOP).
 # ==============================================================================
 refresh_spot_termination_if_needed() {
   local role=$1
@@ -807,8 +807,6 @@ from datetime import datetime, timedelta, timezone
 
 doc = json.loads(sys.argv[1])
 sched = doc.get("scheduling") or {}
-if sched.get("provisioningModel") != "SPOT":
-    raise SystemExit(0)
 term = str(sched.get("terminationTime") or "").strip()
 if not term:
     raise SystemExit(0)
@@ -826,7 +824,7 @@ if (dt_utc - now).total_seconds() < min_rem:
 PY
 )
   if [ -n "$new_term" ]; then
-    echo "SPOT_REFRESH role=$role vm=$vm new_termination_time=$new_term action=STOP"
+    echo "TERMINATION_REFRESH role=$role vm=$vm new_termination_time=$new_term action=STOP"
     gc 45 "$proj" compute instances set-scheduling "$vm" --zone="$zone" \
       --termination-time="$new_term" \
       --instance-termination-action=STOP \
