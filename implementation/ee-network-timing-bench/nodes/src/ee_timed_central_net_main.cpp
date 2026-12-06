@@ -71,7 +71,6 @@ struct TimedGatewayRuntimeState {
                    de4sdv::ee_timed_bench::RouteKindName(res.route),
                    static_cast<unsigned>(res.vlanPcpUsed),
                    res.forwarded ? "true" : "false");
-      std::fflush(log);
     }
   }
 };
@@ -153,6 +152,9 @@ int main(int argc, char** argv) {
 
   std::FILE* log = logPath.empty() ? stdout : std::fopen(logPath.c_str(), "w");
   if (log == nullptr) return 2;
+  if (log != stdout) {
+    (void)std::setvbuf(log, nullptr, _IOFBF, 262144);
+  }
 
   de4sdv::ee_timed_bench::LinuxTimedCentralNetworkHAL hal(
       localIp, static_cast<std::uint16_t>(cmdBindPort),
@@ -299,6 +301,7 @@ int main(int argc, char** argv) {
                static_cast<unsigned long long>(clockSync.DirectCanSyncRoundsSent()),
                static_cast<unsigned long long>(bgTraffic.OfferedFrames()),
                static_cast<unsigned long long>(bgTraffic.OfferedBytes()));
+  std::fflush(log);
   if (log != stdout) std::fclose(log);
   return (expectCount > 0 && state.received < expectCount) ? 10 : 0;
 }

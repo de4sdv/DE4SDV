@@ -59,7 +59,6 @@ class ObservingTimedActuationZoneHAL final : public de4sdv::ee_timed_bench::EETi
       std::fprintf(log_,
                    "{\"event\":\"actuation_zone.cmd_in\",\"payload_hex\":\"%s\",\"mono_s\":%.9f}\n",
                    hex.c_str(), MonotonicS());
-      std::fflush(log_);
     }
     return true;
   }
@@ -80,7 +79,6 @@ class ObservingTimedActuationZoneHAL final : public de4sdv::ee_timed_bench::EETi
       std::fprintf(log_,
                    "{\"event\":\"actuation_zone.cmd_out\",\"payload_hex\":\"%s\",\"mono_s\":%.9f}\n",
                    hex.c_str(), MonotonicS());
-      std::fflush(log_);
     }
     return ok;
   }
@@ -142,6 +140,9 @@ int main(int argc, char** argv) {
 
   std::FILE* log = logPath.empty() ? stdout : std::fopen(logPath.c_str(), "w");
   if (log == nullptr) return 1;
+  if (log != stdout) {
+    (void)std::setvbuf(log, nullptr, _IOFBF, 262144);
+  }
 
   de4sdv::ee_timed_bench::LinuxTimedActuationZoneHAL hal(
       bindIp, static_cast<std::uint16_t>(cmdPort), static_cast<std::uint16_t>(idPort),
@@ -177,7 +178,6 @@ int main(int argc, char** argv) {
                    static_cast<unsigned long long>(syncCount),
                    fw.ClockSync().LocalSimTimeS(nowMonoS), nowMonoS,
                    static_cast<unsigned long long>(fw.ClockSync().CanTSynRoundsBridged()));
-      std::fflush(log);
     }
     if (n == 0) {
       std::this_thread::sleep_for(std::chrono::microseconds(250));
@@ -196,6 +196,7 @@ int main(int argc, char** argv) {
                static_cast<unsigned long long>(fw.ClockSync().EthernetSyncApplied()),
                static_cast<unsigned long long>(fw.ClockSync().CanTSynRoundsBridged()),
                static_cast<unsigned long long>(fw.IgnoredPackets()));
+  std::fflush(log);
   if (log != stdout) std::fclose(log);
   return 0;
 }

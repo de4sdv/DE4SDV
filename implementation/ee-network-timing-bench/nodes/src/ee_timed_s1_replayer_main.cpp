@@ -78,6 +78,9 @@ int main(int argc, char** argv) {
 
   std::FILE* log = logPath.empty() ? stdout : std::fopen(logPath.c_str(), "w");
   if (log == nullptr) return 5;
+  if (log != stdout) {
+    (void)std::setvbuf(log, nullptr, _IOFBF, 262144);
+  }
 
   score::mw::com::runtime::InitializeRuntime(
       score::mw::com::runtime::RuntimeConfiguration{manifest});
@@ -108,13 +111,13 @@ int main(int argc, char** argv) {
                  "\"tx_mono_ns\":%lld,\"checkValue\":%u}\n",
                  cmd.sequenceCount, cmd.issueTime, static_cast<long long>(txMonoNs),
                  cmd.checkValue);
-    std::fflush(log);
     std::this_thread::sleep_until(
         streamStart + std::chrono::milliseconds(static_cast<std::int64_t>(sent) * periodMs));
   }
   std::this_thread::sleep_for(std::chrono::milliseconds(lingerMs));
   skel.StopOfferService();
   std::fprintf(log, "{\"event\":\"replayer.done\",\"sent\":%d}\n", sent);
+  std::fflush(log);
   if (log != stdout) std::fclose(log);
   return 0;
 }

@@ -80,6 +80,9 @@ int main(int argc, char** argv) {
 
   std::FILE* log = logPath.empty() ? stdout : std::fopen(logPath.c_str(), "w");
   if (log == nullptr) return 1;
+  if (log != stdout) {
+    (void)std::setvbuf(log, nullptr, _IOFBF, 262144);
+  }
 
   de4sdv::ee_timed_bench::LinuxTimedOtherZoneHAL hal(
       bindIp, static_cast<std::uint16_t>(cmdMonitorPort), static_cast<std::uint16_t>(idPort),
@@ -111,7 +114,6 @@ int main(int argc, char** argv) {
                    "\"local_sim_s\":%.9f,\"mono_s\":%.9f}\n",
                    static_cast<unsigned long long>(syncCount),
                    fw.ClockSync().LocalSimTimeS(nowMonoS), nowMonoS);
-      std::fflush(log);
     }
     if (n == 0) {
       std::this_thread::sleep_for(std::chrono::microseconds(250));
@@ -128,6 +130,7 @@ int main(int argc, char** argv) {
                static_cast<unsigned long long>(fw.UnexpectedCommandsSeen()),
                static_cast<unsigned long long>(fw.ClockSync().EthernetSyncApplied()),
                static_cast<unsigned long long>(fw.IgnoredPackets()));
+  std::fflush(log);
   if (log != stdout) std::fclose(log);
   return 0;
 }

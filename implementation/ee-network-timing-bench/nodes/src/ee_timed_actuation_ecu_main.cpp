@@ -91,6 +91,9 @@ int main(int argc, char** argv) {
 
   std::FILE* log = logPath.empty() ? stdout : std::fopen(logPath.c_str(), "w");
   if (log == nullptr) return 1;
+  if (log != stdout) {
+    (void)std::setvbuf(log, nullptr, _IOFBF, 262144);
+  }
 
   de4sdv::ee_timed_bench::LinuxTimedActuationNetworkHAL netHal(zoneCan, directCan);
   if (!netHal.ok()) {
@@ -144,7 +147,6 @@ int main(int argc, char** argv) {
                        static_cast<unsigned long long>(clockSync.SyncUpdatesApplied()),
                        syncedSimS, rxMonoS,
                        clockSync.InjectionActive() ? "true" : "false");
-          std::fflush(log);
         }
       }
       return;
@@ -192,7 +194,6 @@ int main(int argc, char** argv) {
           dec.localSyncedSimTimeS, dec.monotonicSimTimeS,
           static_cast<long long>(rxMonoNs), static_cast<long long>(doneMonoNs),
           dec.commandAgeMs, fw.StopResponseLatched() ? "true" : "false");
-      std::fflush(log);
 
       if (!injectionTriggered && injectAfterSeq > 0 && injectOffsetMs != 0.0 &&
           dec.accepted && static_cast<int>(dec.sequenceCount) >= injectAfterSeq) {
@@ -202,7 +203,6 @@ int main(int argc, char** argv) {
                      "{\"event\":\"system2.clock_offset_injected\",\"offset_ms\":%.3f,"
                      "\"after_seq\":%u,\"mono_sim_s\":%.6f}\n",
                      injectOffsetMs, dec.sequenceCount, monoSimS);
-        std::fflush(log);
       }
     }
   };
@@ -225,7 +225,6 @@ int main(int argc, char** argv) {
         std::fprintf(log,
                      "{\"event\":\"actuation.stop_watchdog\",\"mono_sim_s\":%.6f}\n",
                      monoSimS);
-        std::fflush(log);
       }
     }
     if (work == 0) {
@@ -242,6 +241,7 @@ int main(int argc, char** argv) {
                static_cast<unsigned long long>(fw.InactiveRouteCommandCount()),
                static_cast<unsigned long long>(clockSync.SyncUpdatesApplied()),
                fw.StopResponseLatched() ? "true" : "false", fw.StopStartMonoSimTimeS());
+  std::fflush(log);
   if (log != stdout) std::fclose(log);
   return 0;
 }

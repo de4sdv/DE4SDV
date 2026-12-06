@@ -98,4 +98,5 @@ cat "${LOG_DIR}/build_sha256sums.txt"
 "${BAZEL_BIN}" mod explain score_communication score_baselibs > "${LOG_DIR}/bazel_mod_explain.txt" 2>&1 || true
 
 date -u > "${LOG_DIR}/build_end_utc.txt"
+sync
 echo "EE_TIMED_BENCH_BUILD_OK"
