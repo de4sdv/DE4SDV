@@ -302,15 +302,8 @@ RETAINED_EVIDENCE_ITEMS = [
 
 GUIDE_HEADING = "## Verification and evidence (Phase 10, slices 10a and 10b)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml"
-GUIDE_STATUS = (
-    "**Status: Phases 0 to 10 (framing through variability configuration and "
-    "Phase 10 verification and evidence, slices 10a and 10b), proposal.**"
-)
-GUIDE_NEXT = (
-    "The next model obligation is **Phase 11**: the baseline decision, gap dispositions and "
-    "lifecycle admission judgment (`incrementHasBaselineDecision`, "
-    "`baselineDecisionStatesDisposition` and `openGapStatesDisposition`)."
-)
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
+GUIDE_NEXT = "The increment ended at its baseline decision."
 
 
 def _raw(path: Path = SLICE) -> str:
@@ -793,6 +786,6 @@ def test_the_guide_has_a_phase_10_section_and_names_phase_11_next() -> None:
     assert flat.count(GUIDE_STATUS) == 1
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     check = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_network_timing_verification_evidence.py" in check

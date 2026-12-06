@@ -259,7 +259,13 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * a CLI-gated SC-EE-011 offset-injection hook. Third, replay covered the
      * first 200 commands open-loop, and phase 4 stakeholder validation
      * (SC-EE-013 to SC-EE-016) stays open.
+     *
+     * At the baseline decision: deferred to a later increment. Residual
+     * System 2 bench limits cover vxedge vehicle up containers, CLI-gated
+     * SC-EE-011 offset injection and open-loop 200-command replay. They also
+     * include planned phase 4 stakeholder validation (SC-EE-013 to SC-EE-016).
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ─── Thirteen verification case definitions (one per requirement REQ-EE-011..023) ─── */

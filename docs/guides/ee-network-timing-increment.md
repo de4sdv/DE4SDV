@@ -14,19 +14,24 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
-**Status: Phases 0 to 10 (framing through variability configuration and
-Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded
-software-virtual verification evidence for `EE-CONFIG-002` is retained from
-campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to
-`EVID-EE-045`, 13/13 pass under independent V&V audit). No operational
-validation, hardware timing claim, safety claim, compliance claim or
-product-line admission exists in this slice.
+**Status: baselined (Phase 11).** The baseline decision
+(`eeNetworkTimingBaselineDecision`, `BL-EE-002-P11`, owner decision of
+2026-12-06) accepts the increment deliverables as a candidate. Those
+deliverables are the Phase 0 to 10 model (`EE-CONFIG-002`), the
+pure-SysML-projected bench at `eb23f669`, and retained campaign
+`ee-timed-c2-20261206`. Campaign `ee-timed-c2-20261206` produced 24/24 runs
+and 13/13 `pass` verdicts (`VC-EE-011` to `VC-EE-023`). The decision advances
+this candidate toward reference admission and does not admit it to the product
+line; see [Baseline (Phase 11)](#baseline-phase-11). No operational
+validation, hardware timing, safety, compliance or product-line admission is
+claimed.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_network_timing_framing.sysml):
   `INC-EE-002`, its engineering question, charter, scope, assumptions, open
-  gaps, boundary concern and Phase 1 concerns.
+  gaps, boundary concern, Phase 1 concerns and the baseline decision of
+  Phase 11.
 - [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_network_timing_operational_context.sysml):
   the Phase 2 operational context of the timed zonal vehicle network and its
   story of five scenarios (`SC-EE-008` to `SC-EE-012`).
@@ -855,6 +860,70 @@ Two views publish Phase 10: `eeNetworkTimingAssuranceView` (a tree framing
 verdict map, schemas and 26 retained items. They also pin the bench topology,
 assurance structure, both views, evidence bundle and this section.
 
+## Baseline (Phase 11)
+
+`ee_network_timing_framing.sysml` holds the baseline decision of the
+increment, `eeNetworkTimingBaselineDecision` (BL-EE-002-P11). Each of the 11
+gap records across the increment packages states the disposition the baseline
+gives it. The framing view shows the baseline decision beside the framing
+decision it answers.
+
+- **Accepted: the increment model, bench and bounded timing evidence.** The
+  baseline accepts the SysML model of phases 0 to 10 (`EE-CONFIG-002`), the
+  pure-SysML-projected bench at merged commit `eb23f669`, and retained
+  campaign `ee-timed-c2-20261206`. Campaign `ee-timed-c2-20261206` holds
+  `EVID-EE-020` to `EVID-EE-045`, 24/24 runs, and 13/13 `pass` verdicts under
+  unmodified evaluators and independent audit. By the owner decision of
+  2026-12-06, the baseline advances the timed zonal vehicle network as a
+  candidate toward reference admission. That candidate combines `IEEE 802.1Q`
+  strict-priority shaping with `IEEE 802.1AS` and `CanTSyn` clock sync across
+  both routes. It does not admit this topology as the reference vehicle
+  network of the product line. Product-line admission waits for closed-loop
+  driving, CAN sensor feedback, hardware-in-the-loop calibration, safety-path
+  containment (`gapEESafetyPathArchitecture`) and ADR 0014 scope change
+  control.
+- **Known limits: accepted, open in this baseline.**
+  `gapEETimingHostJitterAndPreemptRt`: non-PREEMPT_RT host scheduling jitter
+  on cloud kernel `7.0.0-1017-gcp` remains an open software-testbed limit.
+  Paired shaping control and percentile bounds separate host noise from
+  queuing effects without proving hardware or PREEMPT_RT determinism.
+- **Deferred to a later increment.** `gapEETimingReferenceAdmissionOpen`
+  defers closed-loop driving, CAN sensor feedback, hardware-in-the-loop
+  calibration, safety-path containment (gapEESafetyPathArchitecture) and
+  ADR 0014 product-line scope admission. `gapEETimedSwRuntimeNotSelected`
+  defers concrete System 1 OS, MCU RTOS and vehicle-target hardware board
+  selection. `gapEETimingVerificationEnvironmentOpen` defers residual System 2
+  bench limits: `vxedge vehicle up` containers, CLI-gated `SC-EE-011` offset
+  injection and open-loop 200-command replay. It also defers planned Phase 4
+  validation (`SC-EE-013` to `SC-EE-016`).
+- **Withdrawn at the baseline decision.** Seven gaps have premises that no
+  longer hold after phases 5 to 10; their records stay so earlier references
+  keep their subject. Those gaps are `gapEETimingBudgetsNotSet`,
+  `gapEETimingShapingMechanismOpen`, `gapEETimingClockSyncModelOpen`,
+  `gapEETimingTestbedOrchestrationOpen`, `gapEETimedConfigurationNamedByRole`,
+  `gapEETimedNodeSoftwareOpen` and `gapEETimedSwImplementationOpen`.
+
+| Case | Verdict | Bounded evidence summary (`ee-timed-c2-20261206` at `eb23f669`) |
+| --- | --- | --- |
+| VC-EE-011 | pass | Inspection (`EVID-EE-044`) confirms one topology holding both routes, IEEE 802.1Q shaping, clock sync and zero committed YAML or JSON copies. |
+| VC-EE-012 | pass | All 24 runs confirm every driving command enters the timed vehicle network solely from Eclipse S-CORE `mw::com`. |
+| VC-EE-013 | pass | All 24 runs isolate driving commands to the active route and keep background frames off actuation interfaces. |
+| VC-EE-014 | pass | All 23 shaped or direct runs carry every unaffected driving command once, in order and unchanged to actuation. |
+| VC-EE-015 | pass | All 23 non-backbone-loss runs carry 100.0% of offered competing background bytes (limit >= 80.0%); backbone link-down carries 19.4%. |
+| VC-EE-016 | pass | Across all 20 shaped or direct non-delay runs (3,508 commands), max unaffected carriage delay stays at 2.004 ms (limit <= 20.0 ms). |
+| VC-EE-017 | pass | All 8 shaped or direct fault-free runs hold 0.333 to 0.696 ms spread (<= 5.0 ms). `SC-EE-008` beats `SC-EE-010` 92x (0.548 vs 50.429 ms). |
+| VC-EE-018 | pass | All 13 synchronized shaped or direct runs (no delay or link-down) hold per-run max clock offset at 0.867 to 1.667 ms (<= 5.0 ms). |
+| VC-EE-019 | pass | All 24 runs apply valid commands upon arrival check across `[-5.0, +100.0] ms` and drop commands outside tolerance. |
+| VC-EE-020 | pass | Analysis (`EVID-EE-045`) and 4,239 traces confirm zero transit recomputation and verbatim bad-CRC pass-through at `eeTimedActuationZoneController`. |
+| VC-EE-021 | pass | All 24 runs keep actuation output equal to the latest valid command until stop response; no invalid command applies. |
+| VC-EE-022 | pass | All 16 stop runs latch `-4.00 m/s^2` in 200.019 to 200.568 ms; all 8 non-stop runs record zero misfires. |
+| VC-EE-023 | pass | All 24 runs match 11/11 source digests, 6/6 projected runtime digests and 5/5 binary digests, verified on clean checkout. |
+
+No hardware timing, PREEMPT_RT determinism, operational validation, safety,
+freedom-from-interference, on-road, compliance, type-approval, certification,
+homologation or product-line admission claim follows from this baseline. Every
+verdict holds for the executed software-testbed configuration only.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -927,20 +996,24 @@ from this framing.
 
 ## Next obligation and execution limits
 
-Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. Phase 3, the capability
+The increment ended at its baseline decision. Use the Method Check of the
+reviewed pull request to see the state of the model-content gates. It is not
+proof that earlier engineering work is complete. Phase 3, the capability
 classification, records no feature-model delta, and review judges it. Its one
 blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
-The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 10
-(slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence`
-with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26
-records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and
-`REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model
-obligation is **Phase 11**: the baseline decision, gap dispositions and
-lifecycle admission judgment (`incrementHasBaselineDecision`,
-`baselineDecisionStatesDisposition` and `openGapStatesDisposition`).
+The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phases 1
+to 10 progressed under owner decisions through 2026-12-06, with campaign
+`ee-timed-c2-20261206` at commit `eb23f669` retaining `EVID-EE-020` to
+`EVID-EE-045` (`REQ-EE-011` to `REQ-EE-023` at `VVStatus::Completed`). On
+2026-12-06, the owner decided to close Phase 11 (`BL-EE-002-P11`) advancing
+the timed zonal vehicle network as a candidate without reference admission.
+Later increments take up what this baseline defers: closed-loop driving, CAN
+sensor feedback, hardware-in-the-loop calibration and safety-path containment
+(`gapEESafetyPathArchitecture`). Later increments also take up System 1
+runtime selection, residual System 2 bench limits, stakeholder validation
+(`SC-EE-013` to `SC-EE-016`) and ADR 0014 scope change control.
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -963,6 +1036,7 @@ tests/test_ee_network_timing_physical_software_realization.py
 tests/test_ee_network_timing_variability_configuration.py
 tests/test_ee_network_timing_verification_evidence.py
 tests/test_ee_network_timing_c2_evidence.py
+tests/test_ee_network_timing_baseline.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.

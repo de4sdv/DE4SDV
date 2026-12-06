@@ -51,17 +51,19 @@ configuration or model validation as runtime proof.
   evaluators. Neither the bench nor its retained evidence is evidence of
   record for any member product.
 - [`ee-network-timing-bench`](ee-network-timing-bench/README.md)
-  — INC-EE-002 Phase 10 (slices 10a and 10b) timed virtual E/E bench for
-  `EE-CONFIG-002`. Bounded software-virtual verification evidence is retained
-  in [`evidence/ee-timed-c2-20261206/`](ee-network-timing-bench/evidence/ee-timed-c2-20261206/README.md)
+  — INC-EE-002 Phase 11 baselined (`BL-EE-002-P11`) timed virtual E/E bench
+  for `EE-CONFIG-002`. Bounded software-virtual verification evidence is
+  retained in
+  [`evidence/ee-timed-c2-20261206/`](ee-network-timing-bench/evidence/ee-timed-c2-20261206/README.md)
   (`ee-timed-c2-20261206` at `eb23f669`, 24/24 runs judged, 13/13
-  `VC-EE-011`..`VC-EE-023` `pass` under independent V&V audit). The bench
-  provides C++20 Phase 8 HAL-backed node cores, Linux x86_64 daemons, and
-  on-demand SysML-projected runtime manifests (zero committed YAML or JSON
-  configs). It also provides the 24-run `SC-EE-008`..`SC-EE-012` campaign
-  harness and thirteen fail-closed evaluators. Neither the bench nor its
-  retained evidence is operational validation, hardware timing, safety, or
-  member-product admission.
+  `VC-EE-011`..`VC-EE-023` `pass` under independent V&V audit). It advances as
+  a candidate without reference vehicle-network admission. The bench provides
+  C++20 Phase 8 HAL-backed node cores, Linux x86_64 daemons, and on-demand
+  SysML-projected runtime manifests (zero committed YAML or JSON configs). It
+  also provides the 24-run `SC-EE-008`..`SC-EE-012` campaign harness and
+  thirteen fail-closed evaluators. Neither the bench nor its retained evidence
+  is operational validation, hardware timing, safety, or member-product
+  admission.
 - [`odd-monitoring-bench`](odd-monitoring-bench/README.md)
   — INC-ODD-001 slice 10b-2 runtime ODD monitor and offline verification bench
   for `ODD-CONFIG-001`. It provides the ADR 0011 SysML-to-ASAM OpenODD 1.0.0

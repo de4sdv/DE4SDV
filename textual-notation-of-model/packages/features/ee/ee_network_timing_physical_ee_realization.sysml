@@ -1337,7 +1337,14 @@ package DE4SDV_EENetworkTimingPhysicalEERealization {
      * entry, active-route setting and node software configurations. Concrete
      * repository paths come with Phase 10 implementation before REQ-EE-023
      * verification runs.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 10 binds all eleven source configuration paths and six ephemeral
+     * runtime artifacts by SHA-256 in eeTimedBenchRuntimeTopology and records
+     * pass for VC-EE-023 (EVID-EE-020 to EVID-EE-043). The record stays so
+     * earlier references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   item gapEETimedNodeSoftwareOpen : IncrementGap {
@@ -1349,7 +1356,14 @@ package DE4SDV_EENetworkTimingPhysicalEERealization {
      * Eclipse S-CORE contexts, competing-load contexts and actuator motion
      * set-points also belong to
      * DE4SDV_EENetworkTimingPhysicalSoftwareRealization.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * DE4SDV_EENetworkTimingPhysicalSoftwareRealization models all ten
+     * software elements, five local HALs, twelve signal mappings and ten
+     * SoftwareToNodeAssignment allocations. The record stays so earlier
+     * references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   /* ─── Views framing all three Phase 1 Physical concerns ─── */

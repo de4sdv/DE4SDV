@@ -1260,7 +1260,13 @@ package DE4SDV_EENetworkTimingPhysicalSoftwareRealization {
      * Phase 8 selects no concrete OS distribution, MCU RTOS or vehicle-target
      * hardware board. Runtime selection belongs to Phase 9 configuration and
      * Phase 10 software testbed realization.
+     *
+     * At the baseline decision: deferred to a later increment. Phase 10 uses
+     * a Linux System 2 software-testbed runtime only. Concrete System 1 OS
+     * distribution, MCU RTOS and vehicle-target hardware board selection
+     * remain open.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item gapEETimedSwImplementationOpen : IncrementGap {
@@ -1271,7 +1277,14 @@ package DE4SDV_EENetworkTimingPhysicalSoftwareRealization {
      * shaping configuration file or IEEE 802.1AS and CanTSyn daemon exists for
      * INC-EE-002 in the repository. Implementation and executed verdicts
      * belong to Phase 10.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * All five C++20 S-CORE node binaries, HAL adapters, campaign runner and
+     * thirteen evaluators ran at merged commit eb23f669 (ee-timed-c2-20261206,
+     * 13/13 pass verdicts). The record stays so earlier references keep their
+     * subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
 
   /* ─── Concerns and views of the software realization ─── */

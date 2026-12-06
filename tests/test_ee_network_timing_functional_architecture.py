@@ -759,7 +759,7 @@ PROCESS_VIEW_NOTE = ('The diagram draws the six lanes, the timed vehicle network
  '`EETimedVehicleNetworkSystemProcess` documentation, whose rows the diagram hides.')
 
 GUIDE_HEADING = "## Functional architecture (Phase 6)"
-GUIDE_STATUS_NEW = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded software-virtual verification evidence for `EE-CONFIG-002` is retained from campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to `EVID-EE-045`, 13/13 pass under independent V&V audit). No operational validation, hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice.'
+GUIDE_STATUS_NEW = "**Status: baselined (Phase 11).**"
 GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification, Phase 4 stakeholder needs and Phase 5 requirements, proposal.**"
@@ -768,7 +768,7 @@ GUIDE_FRAME_BULLET = (
     f"[SysML functional architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml): Phase 6 functions, flows, actuation states, "
     "conceptual boundary interfaces, requirement allocations and five review views."
 )
-GUIDE_NEXT_NEW = 'Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26 records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and `REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
+GUIDE_NEXT_NEW = "The increment ended at its baseline decision."
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 6**"
 GUIDE_PARAGRAPHS = ['Phase 6 breaks the timed zonal vehicle network into seven functions in '
  '[DE4SDV_EENetworkTimingFunctionalArchitecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml). '

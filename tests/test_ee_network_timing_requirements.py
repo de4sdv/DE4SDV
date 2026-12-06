@@ -988,7 +988,7 @@ COLUMNS = (
 )
 
 GUIDE_HEADING = "## Requirements (Phase 5)"
-GUIDE_STATUS_NEW = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded software-virtual verification evidence for `EE-CONFIG-002` is retained from campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to `EVID-EE-045`, 13/13 pass under independent V&V audit). No operational validation, hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice.'
+GUIDE_STATUS_NEW = "**Status: baselined (Phase 11).**"
 GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification and Phase 4 stakeholder needs, proposal.**"
@@ -998,7 +998,7 @@ GUIDE_FRAME_BULLET = (
     "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
-GUIDE_NEXT_NEW = 'Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26 records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and `REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
+GUIDE_NEXT_NEW = "The increment ended at its baseline decision."
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
 GUIDE_NON_CLAIM_SENTENCES = (

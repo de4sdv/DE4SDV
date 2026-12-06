@@ -1,9 +1,10 @@
 /*
- * DE4SDV E/E vehicle-network timing: Phase 0 framing and the Phase 1
- * concerns only. One increment spans framing, realization and verification on
- * a software testbed for Ethernet timing, traffic shaping under competing
- * load and node clock synchronization. The framing asserts no implementation,
- * no runtime result, no product-line admission and no compliance.
+ * DE4SDV E/E vehicle-network timing: Phase 0 framing, the Phase 1 concerns
+ * and the baseline decision of Phase 11. One increment spans framing,
+ * realization, verification on a software testbed for Ethernet timing,
+ * traffic shaping under competing load and node clock synchronization, and
+ * the baseline decision. The framing asserts no implementation, no runtime
+ * result, no product-line admission and no compliance.
  */
 package DE4SDV_EENetworkTimingFraming {
   private import DE4SDV_IncrementGovernance::*;
@@ -323,7 +324,13 @@ package DE4SDV_EENetworkTimingFraming {
      * latency, jitter or clock-offset limits for a driving command under
      * competing load. Phase 5 derives explicit latency, jitter and
      * clock-offset budgets with explicit time-domain bindings.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 5 defines explicit budgets across REQ-EE-011 to REQ-EE-023, and
+     * Phase 10 verifies all thirteen in ee-timed-c2-20261206. The record stays
+     * so earlier references keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapEETimingShapingMechanismOpen : IncrementGap {
     doc /*
@@ -333,7 +340,13 @@ package DE4SDV_EENetworkTimingFraming {
      * strict-priority queuing with VLAN priority classes. How competing
      * background traffic classes are parameterized is also open for Phases 6
      * to 8.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 8 selects IEEE 802.1Q strict-priority VLAN PCP queuing and
+     * parameterizes competing flows, verified in SC-EE-008 versus SC-EE-010.
+     * Hardware TSN gating belongs to a later increment.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapEETimingClockSyncModelOpen : IncrementGap {
     doc /*
@@ -342,7 +355,13 @@ package DE4SDV_EENetworkTimingFraming {
      * 802.1AS / gPTP or bounded per-node clock-offset tolerance. How the
      * Linux host testbed emulates or runs that synchronization belongs to the
      * readiness probe and Phase 10 bench selection.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 8 selects IEEE 802.1AS on Ethernet and CanTSyn on CAN FD, and
+     * Phase 10 verifies software clock servos across all four nodes
+     * (VC-EE-018). Hardware PTP clocks stay outside this increment.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapEETimingTestbedOrchestrationOpen : IncrementGap {
     doc /*
@@ -352,7 +371,14 @@ package DE4SDV_EENetworkTimingFraming {
      * in the folder upstream record. The other extends DE4SDV's Linux
      * namespace harness with veth, tc queuing disciplines or OVS, linuxptp or
      * container clock-offset controls, and vxcan.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 10 selects and runs isolated Linux ip netns namespaces with
+     * offline vxedge 0.35.1 manifest validation in ee-timed-c2-20261206.
+     * Residual container-orchestration limits stay open in
+     * gapEETimingVerificationEnvironmentOpen.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapEETimingHostJitterAndPreemptRt : IncrementGap {
     doc /*
@@ -363,7 +389,13 @@ package DE4SDV_EENetworkTimingFraming {
      * the host readiness probe and Phase 10. This separation uses measurement
      * criteria and System 2 testbed methods, such as paired unshaped control
      * versus shaped treatment and kernel SO_TIMESTAMPING.
+     *
+     * At the baseline decision: accepted as a known limit, open in this
+     * baseline. Campaign ee-timed-c2-20261206 separates shaped (0.548 ms
+     * spread) from unshaped (50.429 ms spread) on non-PREEMPT_RT kernel
+     * 7.0.0-1017-gcp without claiming PREEMPT_RT or hardware determinism.
      */
+    attribute :>> disposition = LifecycleDisposition::accepted;
   }
   item gapEETimingReferenceAdmissionOpen : IncrementGap {
     doc /*
@@ -374,7 +406,13 @@ package DE4SDV_EENetworkTimingFraming {
      * governed product-line scope admission (ADR 0014). Reference
      * vehicle-network admission stays open for the owner decision after
      * INC-EE-002 and follow-up increments.
+     *
+     * At the baseline decision: deferred to a later increment. Closed-loop
+     * driving, CAN sensor feedback, hardware-in-the-loop calibration,
+     * safety-path containment and ADR 0014 product-line scope admission stay
+     * outside INC-EE-002.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item eeNetworkTimingCharter : IncrementCharter {
@@ -598,6 +636,78 @@ package DE4SDV_EENetworkTimingFraming {
     stakeholder verificationEngineer : VerificationEngineer;
   }
 
+  item eeNetworkTimingBaselineDecision : IncrementBaselineDecision {
+    doc /*
+     * BL-EE-002-P11. The baseline of INC-EE-002 accepts the timed zonal
+     * vehicle-network increment as built. It covers Phases 0 to 10
+     * (EE-CONFIG-002) and the pure-SysML-projected System 2 timed bench at
+     * merged commit eb23f669. The bench runs four isolated Linux ip netns
+     * namespaces over Eclipse S-CORE LoLa SHM, shared 10 Mbps Ethernet and
+     * SocketCAN FD. It exercises both routes under competing background load.
+     *
+     * This answers eeNetworkTimingDecision by the owner decision of
+     * 2026-12-06. The baseline advances the timed zonal vehicle network as a
+     * candidate toward reference vehicle-network admission. That candidate
+     * combines IEEE 802.1Q strict-priority shaping with IEEE 802.1AS and
+     * CanTSyn clock sync across both routes. It does not admit this topology
+     * as the reference vehicle network of the product line. Product-line
+     * admission waits for later increments covering closed-loop driving, CAN
+     * sensor feedback, hardware-in-the-loop calibration, safety-path
+     * containment (gapEESafetyPathArchitecture) and ADR 0014 scope change
+     * control.
+     *
+     * The evidence it accepts: campaign ee-timed-c2-20261206 at merged commit
+     * eb23f669 (EVID-EE-020 to EVID-EE-045). That campaign covers all 24
+     * judged runs across SC-EE-008 to SC-EE-012 under unmodified eb23f669
+     * evaluators, independent audit and off-VM clean checkout hash
+     * reproduction. All thirteen verification cases (VC-EE-011 to VC-EE-023)
+     * yield verdict pass (passBoundedVerification) within the
+     * software-testbed claim boundary. Unaffected carriage stays within
+     * 2.004 ms across 20 shaped or direct non-delay runs (limit <= 20.0 ms).
+     * Paired shaping tightens spread 92x (0.548 ms in SC-EE-008 versus
+     * 50.429 ms in SC-EE-010) at 100.0% background carriage. Fault-free
+     * shaped or direct spread spans 0.333 to 0.696 ms across 8 runs (limit
+     * <= 5.0 ms). Across 13 synchronized shaped or direct runs without delay
+     * or link-down, per-run max clock offset spans 0.867 to 1.667 ms (<=
+     * 5.0 ms). All 16 stop runs latch -4.00 m/s^2 in
+     * 200.019 to 200.568 ms with zero misfires on all 8 non-stop runs.
+     * Transit integrity holds across 4,239 traces with live bad-CRC
+     * passthrough at eeTimedActuationZoneController. Offline vxedge 0.35.1
+     * manifest validate exits 0 while live runs use isolated ip netns
+     * namespaces rather than vxedge vehicle up containers.
+     *
+     * Accepted as a known limit, open in this baseline: non-PREEMPT_RT host
+     * scheduling jitter on cloud kernel 7.0.0-1017-gcp
+     * (gapEETimingHostJitterAndPreemptRt).
+     *
+     * Deferred to a later increment: closed-loop driving, CAN sensor
+     * feedback, hardware-in-the-loop calibration, safety-path containment and
+     * ADR 0014 product-line scope admission
+     * (gapEETimingReferenceAdmissionOpen). It also defers concrete System 1
+     * OS, MCU RTOS and vehicle-target hardware board selection
+     * (gapEETimedSwRuntimeNotSelected). Residual System 2 bench limits stay
+     * deferred in gapEETimingVerificationEnvironmentOpen. Those limits cover
+     * vxedge vehicle up containers, CLI-gated SC-EE-011 offset injection,
+     * open-loop 200-command replay and planned validation (SC-EE-013 to
+     * SC-EE-016).
+     *
+     * Withdrawn at the baseline decision: seven framing and phase 8 gaps
+     * whose premises no longer hold after phases 5 to 10. Records stay so
+     * earlier references keep their subject: gapEETimingBudgetsNotSet,
+     * gapEETimingShapingMechanismOpen, gapEETimingClockSyncModelOpen,
+     * gapEETimingTestbedOrchestrationOpen,
+     * gapEETimedConfigurationNamedByRole, gapEETimedNodeSoftwareOpen and
+     * gapEETimedSwImplementationOpen.
+     *
+     * No hardware timing, PREEMPT_RT determinism, operational validation,
+     * safety, freedom-from-interference, on-road, compliance, type-approval,
+     * certification, homologation or product-line admission claim follows
+     * from this baseline. Every verdict holds for the executed
+     * software-testbed configuration only (asmEETimingSoftwareTestbedBounds).
+     */
+    attribute :>> disposition = LifecycleDisposition::accepted;
+  }
+
   view eeNetworkTimingFramingView {
     viewpoint eeNetworkTimingFramingViewpoint : IncrementFramingViewpoint {
       frame eeNetworkTimingBoundary;
@@ -614,6 +724,7 @@ package DE4SDV_EENetworkTimingFraming {
     expose eeNetworkTimingProblem;
     expose eeNetworkTimingQuestion;
     expose eeNetworkTimingDecision;
+    expose eeNetworkTimingBaselineDecision;
     expose eeTimedVehicleNetworkSystem;
     expose eeNetworkTimingScope;
     expose eeNetworkTimingBoundary;
