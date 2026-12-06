@@ -608,13 +608,8 @@ VIEWS = {
 
 GUIDE_HEADING = "## Software realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml"
-GUIDE_STATUS = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.**"
-)
-GUIDE_NEXT = (
-    "The next model obligation is **Phase 10 (slice 10b)**, System 2 timed bench realization, "
-    "runnable bench implementation and retained evidence."
-)
+GUIDE_STATUS = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.**'
+GUIDE_NEXT = 'The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
 
 
 def _raw() -> str:

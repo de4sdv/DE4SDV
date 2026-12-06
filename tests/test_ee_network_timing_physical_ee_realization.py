@@ -710,9 +710,7 @@ STAND_IN_PHRASES = (
 
 GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml"
-GUIDE_STATUS = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.**"
-)
+GUIDE_STATUS = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.**'
 
 
 def _raw() -> str:
@@ -1260,6 +1258,6 @@ def test_guide_documents_phase_8_ee_realization_and_next_obligations() -> None:
     # Phase 10a verification cases are proposed and Phase 10 (slice 10b) is the next model obligation.
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert "DE4SDV_EENetworkTimingVerificationEvidence" in nxt
-    assert "**Phase 10 (slice 10b)**" in nxt
+    assert "**Phase 11**" in nxt
     check_sec = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_network_timing_physical_ee_realization.py" in check_sec

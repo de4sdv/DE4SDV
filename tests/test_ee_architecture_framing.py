@@ -921,13 +921,15 @@ def test_the_guide_lists_each_gap_as_an_open_point_in_the_models_own_words():
 #: readings of the record across framing, phase 8, and phase 10
 UPSTREAM_INTRO = (
     "# E/E architecture: upstream provenance These are the public sources that the E/E architecture increments, "
-    "INC-EE-001 and INC-EE-002, read or use in their System 2 bench. The INC-EE-001 framing reads them for its "
+    "INC-EE-001 and INC-EE-002, read or use in their System 2 benches. The INC-EE-001 framing reads them for its "
     "gap on the zone controller route. Phase 8 reads them for the transport of the command frame. Phase 10 uses "
-    "them for the INC-EE-001 System 2 verification bench. The INC-EE-002 framing reads them for candidate System 2 "
-    "testbed context. No upstream implementation is vendored. "
+    "them for the INC-EE-001 and INC-EE-002 System 2 verification benches. No upstream implementation is "
+    "vendored. "
     "[ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml) records retained "
-    "bounded verification evidence from the INC-EE-001 System 2 bench (`ee-s2-20261129`). That evidence is not "
-    "operational validation, hardware timing, safety, or product-line admission."
+    "bounded verification evidence from the INC-EE-001 System 2 bench (`ee-s2-20261129`). "
+    "[ee_network_timing_verification_evidence.sysml](ee_network_timing_verification_evidence.sysml) records "
+    "retained bounded verification evidence from the INC-EE-002 System 2 bench (`ee-timed-c2-20261206`). Neither "
+    "evidence set is operational validation, hardware timing, safety, or product-line admission."
 )
 UPSTREAM_FRAME_TRANSPORT = (
     "Read for phase 8 of INC-EE-001 on 2026-11-26. It is the source of the IEEE 1722 packet of the [E/E "
@@ -965,8 +967,8 @@ def test_the_upstream_record_holds_the_sources_of_the_route_gap():
     intro = _flat(record.split("\n## ", 1)[0])
     for phrase in ("The INC-EE-001 framing reads them for its gap on the zone controller route.",
                    "Phase 8 reads them for the transport of the command frame.",
-                   "Phase 10 uses them for the INC-EE-001 System 2 verification bench.",
-                   "The INC-EE-002 framing reads them for candidate System 2 testbed context.",
+                   "Phase 10 uses them for the INC-EE-001 and INC-EE-002 System 2 verification benches.",
+                   "records retained bounded verification evidence from the INC-EE-002 System 2 bench (`ee-timed-c2-20261206`).",
                    "No upstream implementation is vendored.",
                    "records retained bounded verification evidence from the INC-EE-001 System 2 bench "
                    "(`ee-s2-20261129`)."):

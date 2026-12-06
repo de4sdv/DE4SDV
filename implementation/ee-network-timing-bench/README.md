@@ -5,13 +5,17 @@ software for `INC-EE-002` (`EE-CONFIG-002`).
 
 ## Execution maturity and non-claims
 
-This directory holds offline implementation code, manifest projection tooling,
-evaluators, and unit tests only. No live 24-run campaign has run. No
-verification evidence is retained, and every `REQ-EE-011`..`REQ-EE-023` status
-remains `NotStarted`.
+Bounded software-virtual verification evidence for `EE-CONFIG-002` sits under
+[`evidence/ee-timed-c2-20261206/`](evidence/ee-timed-c2-20261206/README.md).
+Campaign `ee-timed-c2-20261206` ran at merged commit
+`eb23f669672b1368b3714834c5b963a593ba7075` (24/24 runs judged, 13/13
+`VC-EE-011`..`VC-EE-023` `pass` under independent V&V audit). All thirteen
+requirements (`REQ-EE-011`..`REQ-EE-023`) carry process status
+`VVStatus::Completed`.
 
-Nothing here makes a hardware timing, safety, freedom-from-interference,
-compliance, certification, or member-product admission claim.
+Nothing here makes an operational validation, hardware timing, PREEMPT_RT,
+safety, freedom-from-interference, compliance, certification, or member-product
+admission claim.
 
 ## Architecture and SysML projection
 

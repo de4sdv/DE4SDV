@@ -1,0 +1,125 @@
+{
+  "schema": "de4sdv.ee_timed_phase10b_inspection_and_reproduction.v1",
+  "sessionId": "EE-TIMED-C2-20261206T030528Z",
+  "increment": "INC-EE-002",
+  "configurationIdentity": "EE-CONFIG-002",
+  "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+  "executionCommit": "eb23f669672b1368b3714834c5b963a593ba7075",
+  "executionTree": "b5376a378901ad32f059eb63bccb4fe6ee1f50ee",
+  "auditorIdentity": "independent-vv-auditor (read-only fresh-eyes audit)",
+  "auditTimestampUtc": "2026-12-06T03:30:11Z",
+  "topologyInspection": {
+    "evidenceId": "EVID-EE-044",
+    "sysmlItemName": "eeTimedTopologyAndConfigInspectionEvidence",
+    "inspectedRealization": "DE4SDV_EENetworkTimingPhysicalEERealization, DE4SDV_EENetworkTimingPhysicalSoftwareRealization, DE4SDV_EENetworkTimingVariabilityConfiguration (EE-CONFIG-002), DE4SDV_EENetworkTimingFraming, DE4SDV_EENetworkTimingVerificationEvidence, VM-generated manifests (topology.json, vxedge/parts.yaml, vxedge/vehicle.yaml, mw_com_config_central_net.json, mw_com_config_replayer.json), and all 24 run records of EE-TIMED-C2-20261206T030528Z at commit eb23f669672b1368b3714834c5b963a593ba7075",
+    "inspectorIdentity": "independent-vv-auditor (read-only fresh-eyes audit, 2026-12-06T03:30:11Z)",
+    "phase8TopologyVerified": true,
+    "bothRoutesPresent": true,
+    "shapingElementsPresent": true,
+    "clockSyncElementsOnAllFourNodes": true,
+    "separatedFromSystem2ClockControls": true,
+    "allRunConfigurationsInspected": true,
+    "configurationMismatchFound": false,
+    "claimBoundary": "Bounded realization and configuration inspection of EE-CONFIG-002 at commit eb23f669672b1368b3714834c5b963a593ba7075. Confirms one four-node zonal topology, both routes, IEEE 802.1Q strict-priority shaping, four-node clock-sync elements separate from System 2 controls, and 24/24 run configDigests parity. Excludes hardware timing, safety, compliance, operational validation, and product-line admission."
+  },
+  "transitCodeAnalysis": {
+    "evidenceId": "EVID-EE-045",
+    "sysmlItemName": "eeTimedTransitDetectionPartsAnalysisEvidence",
+    "inspectedRealization": "implementation/ee-network-timing-bench/{contracts,nodes,runner}, implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/{driving_command.h,ieee1722_acf_can.h}, DE4SDV_EENetworkTimingPhysicalEERealization, and DE4SDV_EENetworkTimingPhysicalSoftwareRealization at commit eb23f669672b1368b3714834c5b963a593ba7075",
+    "inspectorIdentity": "independent-vv-auditor (read-only fresh-eyes audit, 2026-12-06T03:30:11Z)",
+    "transitCodeAnalyzed": true,
+    "phase8RealizationAnalyzed": true,
+    "recomputationFound": false,
+    "alterationFound": false,
+    "inspectedTransitElements": [
+      "eeTimedCentralComputer",
+      "eeTimedEthernetBackbone",
+      "eeTimedActuationZoneController",
+      "eeTimedActuationZoneCANFDBus",
+      "eeTimedDirectCANFDLink"
+    ],
+    "checkedTransitFiles": [
+      "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h",
+      "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/ieee1722_acf_can.h",
+      "implementation/ee-network-timing-bench/contracts/include/de4sdv/ee_timed_bench/clock_sync_protocol.h",
+      "implementation/ee-network-timing-bench/contracts/include/de4sdv/ee_timed_bench/timed_identity_protocol.h",
+      "implementation/ee-network-timing-bench/contracts/include/de4sdv/ee_timed_bench/timed_node_hals.h",
+      "implementation/ee-network-timing-bench/nodes/src/timed_central_network_core.cpp",
+      "implementation/ee-network-timing-bench/nodes/src/timed_zone_gateway_core.cpp",
+      "implementation/ee-network-timing-bench/nodes/src/ee_timed_central_net_main.cpp",
+      "implementation/ee-network-timing-bench/nodes/src/ee_timed_actuation_zone_main.cpp",
+      "implementation/ee-network-timing-bench/nodes/src/linux_timed_hals.h",
+      "implementation/ee-network-timing-bench/runner/shaping_control.py",
+      "implementation/ee-network-timing-bench/runner/live_timed_campaign.py"
+    ],
+    "transitTraceRecordsChecked": 4239,
+    "alteredRecords": 0,
+    "backboneCorruptionLiveProof": {
+      "runIdentity": "sc012_zone_backbone_corruption",
+      "element": "eeTimedActuationZoneController",
+      "seq": 40,
+      "issueSimS": 1519.8394813323466,
+      "checkValue": 647747439,
+      "zoneInCrcOk": false,
+      "zoneOutCrcOk": false,
+      "actuationRejectionReason": "corruption",
+      "stopOnsetMs": 200.45
+    },
+    "claimBoundary": "Bounded transit-code, Phase 8 realization, and SC-EE-010..012 wire-parity analysis of EE-CONFIG-002 at commit eb23f669672b1368b3714834c5b963a593ba7075. Confirms zero recomputation or alteration of issueTime, sequenceCount, or checkValue across all five transit elements, including verbatim bad-CRC passthrough at eeTimedActuationZoneController."
+  },
+  "independentConfigReproduction": {
+    "reproducedFromCleanGitArchiveCommit": "eb23f669672b1368b3714834c5b963a593ba7075",
+    "executionTree": "b5376a378901ad32f059eb63bccb4fe6ee1f50ee",
+    "trackedFilesVerifiedByteForByte": 109,
+    "configDigestsMatched": 11,
+    "generatedRuntimeDigestsMatched": 6,
+    "binaryDigestsMatched": 5,
+    "mismatches": 0,
+    "allHashesMatchByteForByte": true,
+    "reproducedOffVmByIndependentAuditor": true
+  },
+  "residualCaveats": [
+    {
+      "code": "F1",
+      "severity": "low",
+      "summary": "vxedge 0.35.1 manifest validate exited 0 on SysML-projected vehicle.yaml and parts.yaml, while live 24-run execution ran native C++20 -c opt binaries in isolated Linux ip netns namespaces with tc htb/tbf and SocketCAN FD vxcan/vcan on non-PREEMPT_RT kernel 7.0.0-1017-gcp rather than vxedge vehicle up containers or physical hardware."
+    },
+    {
+      "code": "F2",
+      "severity": "low",
+      "summary": "While Phase 8 and Phase 9 SysML models keep System 1 strictly separate from System 2 controls, SoftwareClockServo includes the CLI-gated System 2 offset-injection hook used solely by SC-EE-011 +/-150 ms runs (inactive in all 20 non-injection runs)."
+    },
+    {
+      "code": "F3",
+      "severity": "low",
+      "summary": "assemble_run_record_from_logs encodes structural defaults for actuation-ECU Ethernet absence (no NIC in ns_act_ecu) and coarse judgedChecks flags; independent raw-JSONL audit verified simToWallRatio in [0.999982, 1.000013], S-CORE share <= 1.413 ms, and 11,594-11,595 offered background frames (16.23 MB offered across all 24 runs; 100.0% received in 23 non-backbone-loss runs and 2,252 frames / 19.4% received in sc012_zone_backbone_link_down)."
+    },
+    {
+      "code": "F4",
+      "severity": "low",
+      "summary": "Runtime transitDetectionParts logs eeTimedActuationZoneController on zoneControllerRoute and eeTimedCentralComputer on directLinkRoute; preservation across all five transit elements is established jointly by static code analysis, elementForwards, and VC-EE-014."
+    },
+    {
+      "code": "F5",
+      "severity": "low",
+      "summary": "On all 8 non-stop runs, raw actuation_ecu.jsonl records one post-run teardown stop_response at runEndSimS + 99.7..100.7 ms during daemon linger before SIGTERM; zero stop misfires occurred within the Phase 5 Run window [runStartSimS, runEndSimS]."
+    },
+    {
+      "code": "F6",
+      "severity": "low",
+      "summary": "SC-EE-010 unshaped control reaches 51.456 ms max and 50.429 ms p99-p50 spread (violating REQ-EE-016 and REQ-EE-017 without exceeding the 100 ms age ceiling), and SC-EE-012 delay_300ms models ordered head-of-line FIFO link queueing."
+    },
+    {
+      "code": "F7",
+      "severity": "low",
+      "summary": "central_net.stderr and s1_replayer.stderr contain only the benign S-CORE mw::log console-fallback notice; off-VM independent audit provides the independent clean-checkout reproduction required by REQ-EE-023."
+    }
+  ],
+  "explicitNonClaims": [
+    "Bounded software-virtual E/E timing verification of EE-CONFIG-002 at eb23f669 only -- not operational validation against stakeholder needs (SC-EE-013..SC-EE-016 remain planned).",
+    "Executed via open-loop replay of the first 200 contiguous commands (20.0 s) of INC-DRIVING-002 SC-DRIVING-013@30/r1, not closed-loop CARLA driving or upstream CAN sensor feedback.",
+    "No claim that vxedge vehicle up launched containers (vxedge 0.35.1 validated the SysML-projected manifests offline; execution used isolated Linux ip netns namespaces).",
+    "No claim of hardware Ethernet NIC/PHY/TSN offload, physical CAN bit timing, hardware PTP oscillators, MCU RTOS timing, or PREEMPT_RT host determinism.",
+    "No claim of functional safety (ISO 26262 / ASIL), freedom from interference, cybersecurity, UNECE R152 compliance, type approval, certification, or governed product-line member admission (ADR 0014 stays open)."
+  ]
+}

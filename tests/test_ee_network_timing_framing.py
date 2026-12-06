@@ -712,8 +712,9 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.**" in flat
-    assert "The next model obligation is **Phase 10 (slice 10b)**" in flat
+    assert '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.**' in flat
+    assert "The next model obligation is **Phase 11**" in flat
+    assert "The next model obligation is **Phase 10**" not in flat
     assert "The next model obligation is **Phase 9**" not in flat
     assert "The next model obligation is **Phase 8**" not in flat
     assert "The next model obligation is **Phase 7**" not in flat
@@ -725,7 +726,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance structure are proposed" in flat
+    assert "Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"occurrence <'{IDENTITY}'> eeNetworkTimingIncrement : EENetworkTimingIncrement")
@@ -821,7 +822,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
 def test_upstream_index_and_record_link_live_vxedge_repo_and_contact() -> None:
     index_text = INDEX.read_text(encoding="utf-8")
     assert "https://github.com/vxedge/vxedge" in index_text
-    assert "candidate System 2 testbed named in the `INC-EE-002` framing (unselected pending readiness probe)" in index_text
+    assert "network-timing (`INC-EE-002`) benches" in index_text
     assert "docs/guides/ee-network-timing-increment.md" in index_text
 
     upstream_text = _flat(UPSTREAM_RECORD.read_text(encoding="utf-8"))
