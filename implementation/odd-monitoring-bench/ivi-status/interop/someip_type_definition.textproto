@@ -1,0 +1,24 @@
+# DE4SDV INC-ODD-001 (GAP-ODD-002): SOME/IP 0x4df4 16-byte big-endian struct definition.
+#
+# Matches EncodeStatusNotificationSomeIp (contracts/include/de4sdv/odd_bench/payloads.hpp)
+# and de4sdv.odd.v1.MonitorStatusNotification (REFLECTION mode, matching field names verbatim).
+# Length field size ZERO: payload starts directly at compliance_state.
+type_definition {
+  length_field_size: ZERO
+  field {
+    field_name: "compliance_state"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "cause"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "issue_time_sim_ms"
+    field_type { someip_primitive: UINT32 }
+  }
+  field {
+    field_name: "sequence_count"
+    field_type { someip_primitive: UINT32 }
+  }
+}

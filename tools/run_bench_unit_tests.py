@@ -130,6 +130,14 @@ SUITES: list[dict[str, object]] = [
         "tests": ["implementation/ee-network-timing-bench/tests"],
         "pythonpath": ["implementation/ee-network-timing-bench"],
     },
+    {
+        "name": "odd-monitoring-bench (INC-ODD-001)",
+        "tests": ["implementation/odd-monitoring-bench/tests"],
+        "pythonpath": [
+            "implementation/odd-monitoring-bench/tests",
+            "implementation/odd-monitoring-bench/runner",
+        ],
+    },
 ]
 
 

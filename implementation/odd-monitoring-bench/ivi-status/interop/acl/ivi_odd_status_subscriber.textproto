@@ -1,0 +1,12 @@
+# AAOS SDV IVI subscriber ACL for ODDStatusPresentationApplication (GAP-ODD-002).
+# Read-only subscribe permission on de4sdv-odd-monitor-status; zero publish permission.
+rules {
+  subject {
+    package_name: "org.de4sdv.oddstatus"
+    bundle_name: "ODDStatusPresentation"
+  }
+  object {
+    service_unit: "de4sdv-odd-monitor-status"
+  }
+  permission: SUBSCRIBE
+}
