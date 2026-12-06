@@ -408,7 +408,8 @@ package DE4SDV_ODDMonitoringFraming {
       "DE4SDV_ODDMonitoringFunctionalArchitecture",
       "DE4SDV_ODDMonitoringLogicalArchitecture",
       "DE4SDV_ODDMonitoringPhysicalSoftwareRealization",
-      "DE4SDV_ODDMonitoringVariabilityConfiguration"
+      "DE4SDV_ODDMonitoringVariabilityConfiguration",
+      "DE4SDV_ODDMonitoringVerificationEvidence"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question, physical space and scope",

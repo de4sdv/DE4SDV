@@ -238,6 +238,11 @@ GRID_METADATA = {
         "logical elements (part usages)",
         "software elements (part usages)",
     ),
+    "table-oddMonitoringVerificationCasesView": GridMetadata(
+        "Runtime ODD monitor verification cases",
+        "Lists all thirteen INC-ODD-001 verification cases (VC-ODD-001 to VC-ODD-013) with verified requirements, "
+        "methods, scenarios, criteria, and status.",
+    ),
     "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
         "Vehicle network function-to-logical-element mapping",
         "Maps the five functions of the vehicle network to the three logical elements that carry them.",

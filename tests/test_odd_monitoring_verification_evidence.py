@@ -1,0 +1,1048 @@
+"""INC-ODD-001 phase 10 (slice 10a): planned verification cases and assurance structure.
+
+Lexical and structural pins on DE4SDV_ODDMonitoringVerificationEvidence, not semantic validation:
+
+- charter placement right after DE4SDV_ODDMonitoringVariabilityConfiguration;
+- bounded scenario (SC-ODD-001..SC-ODD-006) and evidence-outcome enums plus a total verdict map
+  onto VerdictKind;
+- two retained evidence record schemas (RetainedODDMonitoringRunEvidence and
+  RetainedODDMonitoringRealizationInspection) with exact (name, type) attributes, binding
+  ODD-CONFIG-001, receipt SHA-256 and the single generated-on-the-fly
+  highway_corridor.openodd.json / odd_run_identity.json contract, with zero retained instances in
+  slice 10a and every requirement REQ-ODD-001..REQ-ODD-013 kept at VVStatus::NotStarted;
+- verification bench ODDMonitoringVerificationBench binding ODD-CONFIG-001 and oddMonitorSoftware
+  (no member-product claim), System 2 performer oddMonitoringVerificationSystem, and open gap
+  GAP-ODD-003 (gapODDVerificationEnvironmentOpen) continuing open framing and Phase 8 gaps and
+  assumptions while bounding readiness probe P1 (odd-p1-20261205T224415Z) as feasibility data only;
+- thirteen 1:1 verification case definitions and usages (VC-ODD-001..VC-ODD-013) matching
+  REQ-ODD-001..REQ-ODD-013 methods (inspect for REQ-ODD-001, analyze for REQ-ODD-012, test for the
+  other eleven), exact verificationMethod/Scenarios/Criteria/Status attributes, judged-run and
+  inconclusive rules, and zero satisfy statements;
+- seven assurance claims covering all seven non-boundary Phase 1 concerns parsed from framing,
+  seven supporting arguments citing all thirteen verification cases, fourteen counter-claims
+  binding all eight framing OutOfScopeItems plus assumptions, engineering question and open gaps,
+  and both canonical Phase 10 views (oddMonitoringAssuranceView framing
+  oddVerdictAndProjectionAssuranceConcern and oddMonitoringVerificationCasesView framing
+  oddMonitoringVerificationCasesConcern) plus GRID_METADATA and VIEWS.md parity;
+- unique top-level declared names, naming acceptance, lexical hygiene, prose clarity (slice and
+  guide Phase 10a), single OpenODD JSON discipline (zero YAML or second-JSON drift) and guide
+  Phase 10a parity.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import check_naming, check_prose_clarity  # noqa: E402
+from scripts.render_grid_csv import GRID_METADATA  # noqa: E402
+from sysml_shapes import braced_body, strip_comments  # noqa: E402
+from test_odd_monitoring_framing import APPROVAL, DATED, PAST_BEHAVIOR  # noqa: E402
+from test_odd_monitoring_physical_software_realization import (  # noqa: E402
+    CLAUSE_NUMBER,
+    GENERIC_REVIEWERS,
+)
+
+ODD = ROOT / "textual-notation-of-model" / "packages" / "features" / "odd"
+SLICE = ODD / "odd_monitoring_verification_evidence.sysml"
+FRAMING = ODD / "odd_monitoring_framing.sysml"
+NEEDS = ODD / "odd_monitoring_needs_requirements.sysml"
+VIEWS_INDEX = ODD / "VIEWS.md"
+GUIDE = ROOT / "docs" / "guides" / "odd-monitoring-increment.md"
+MODEL_ROOTS = (ROOT / "textual-notation-of-model", ROOT / "model-based-product-line-engineering")
+
+PACKAGE = "DE4SDV_ODDMonitoringVerificationEvidence"
+PREV_PACKAGE = "DE4SDV_ODDMonitoringVariabilityConfiguration"
+
+SCENARIOS = [
+    "nominalHighwayDriving",
+    "preActivationInhibition",
+    "weatherOrIlluminationExit",
+    "speedOrZoneBoundaryExit",
+    "unavailableOrStaleObservations",
+    "eligibilityRecoveryAfterExit",
+]
+
+OUTCOMES = [
+    "passBoundedVerification",
+    "passBoundedValidation",
+    "failObservedBehavior",
+    "inconclusiveMissingEvidence",
+    "blockedTargetRuntime",
+    "errorEvidence",
+]
+
+RUN_EVIDENCE_ATTRS = [
+    ("configurationIdentity", "ScalarValues::String"),
+    ("receiptSha256", "ScalarValues::String"),
+    ("modelRevision", "ScalarValues::String"),
+    ("runIdentity", "ScalarValues::String"),
+    ("scenario", "ODDMonitoringScenarioIdentity"),
+    ("simulatorAndMapIdentity", "ScalarValues::String"),
+    ("scenarioTableIdentity", "ScalarValues::String"),
+    ("monitorRunIdentityRecord", "ScalarValues::String"),
+    ("independentEngineerIdentity", "ScalarValues::String"),
+    ("simulationClockSpan", "ScalarValues::String"),
+    ("retainedObservations", "ScalarValues::String"),
+    ("claimBoundary", "ScalarValues::String"),
+]
+
+INSPECTION_EVIDENCE_ATTRS = [
+    ("configurationIdentity", "ScalarValues::String"),
+    ("receiptSha256", "ScalarValues::String"),
+    ("modelRevision", "ScalarValues::String"),
+    ("inspectedRealization", "ScalarValues::String"),
+    ("inspectorIdentity", "ScalarValues::String"),
+    ("claimBoundary", "ScalarValues::String"),
+]
+
+#: (VC ID, usage name, def name, verified requirement usage, collectData method,
+#:  usage VerificationMethod, collect outputs kind, table Method, table Scenarios, table Criteria)
+CASES = [
+    (
+        "VC-ODD-001",
+        "oddLoadProjectedRulesetVerification",
+        "ODDLoadProjectedRulesetVerification",
+        "reqLoadDeterministicProjectedODDRuleset",
+        "inspect",
+        "(inspect, analyze)",
+        "both",
+        "inspect, analyze",
+        "Phase 8 realization, full monitor software, and judged runs (SC-ODD-001 to SC-ODD-006)",
+        "Pass if realization inspection and judged run identity records show the full runtime ODD monitor reads every bound solely from deterministic SysML-projected highway_corridor.openodd.json with zero overrides and zero parallel copies; fail on override or drift; inconclusive if missing or unjudged.",
+    ),
+    (
+        "VC-ODD-002",
+        "oddEvaluateCODSampleWithin100MsVerification",
+        "ODDEvaluateCODSampleWithin100MsVerification",
+        "reqEvaluateCODSampleIntoMonitorStateWithin100Ms",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-001 to SC-ODD-006",
+        "Pass if every COD sample in judged runs yields one exact monitor state matching ODD and freshness rules within 100 ms sim time; fail on missing/wrong/multiple state or > 100 ms; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-003",
+        "oddPermitEngagementInsideODDVerification",
+        "ODDPermitEngagementInsideODDVerification",
+        "reqPermitEngagementInsideDeclaredHighwayODD",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-001",
+        "Pass if every driver activation request in judged SC-ODD-001 runs after startup recovery in inODD or boundaryWarning emits permit within 200 ms sim time; fail on omission, wrong gate, or > 200 ms; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-004",
+        "oddWithholdEngagementOutsideODDVerification",
+        "ODDWithholdEngagementOutsideODDVerification",
+        "reqWithholdEngagementOutsideDeclaredHighwayODD",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-002 (each declared highway ODD attribute outside bounds)",
+        "Pass if every activation request while outOfODD in judged SC-ODD-002 runs emits inhibit within 200 ms sim time and zero permit gates; fail on permit, omission, or > 200 ms; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-005",
+        "oddTriggerControlledDisengagementOnDepartureVerification",
+        "ODDTriggerControlledDisengagementOnDepartureVerification",
+        "reqTriggerControlledDisengagementOnODDDeparture",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-003, SC-ODD-004",
+        "Pass if active departure in judged SC-ODD-003 and SC-ODD-004 runs issues controlledDisengage within 300 ms sim time and zero triggers while inODD or boundaryWarning; fail on breach; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-006",
+        "oddWithholdEngagementWhenUnknownFailClosedVerification",
+        "ODDWithholdEngagementWhenUnknownFailClosedVerification",
+        "reqWithholdEngagementWhenMonitorStateIsUnknownFailClosed",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-005 (pre-activation, startup warm-up, invalid sample, silence)",
+        "Pass if every activation request while unknownFailClosed in judged SC-ODD-005 runs emits inhibit within 200 ms sim time and zero permit gates; fail on permit, omission, or > 200 ms; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-007",
+        "oddTriggerFailClosedDisengagementOnLossVerification",
+        "ODDTriggerFailClosedDisengagementOnLossVerification",
+        "reqTriggerFailClosedDisengagementOnObservationLoss",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-005 (active invalid COD sample and stream silence)",
+        "Pass if invalid sample triggers controlledDisengage <= 200 ms, silence > 200 ms triggers in (200, 400] ms sim time, and zero triggers occur <= 200 ms after a fresh valid observation; fail on breach; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-008",
+        "oddPublishStateAndCauseSeparatelyWithin200MsVerification",
+        "ODDPublishStateAndCauseSeparatelyWithin200MsVerification",
+        "reqPublishMonitorStateAndCauseSeparatelyWithin200Ms",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-001 to SC-ODD-006",
+        "Pass if every state transition and inhibition event in judged runs emits exact state and cause on the dedicated ODD channel separate from collision warnings within 200 ms sim time; fail on breach; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-009",
+        "oddExchangeMonitorOutputsOverSCOREVerification",
+        "ODDExchangeMonitorOutputsOverSCOREVerification",
+        "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+        "test",
+        "(test, analyze)",
+        "both",
+        "test, analyze",
+        "Phase 8 realization and SC-ODD-001 to SC-ODD-006",
+        "Pass if realization inspection and judged run bus traces confirm all permit/inhibit gates and controlled disengagement triggers traverse Eclipse S-CORE to candidate and status publications traverse Eclipse S-CORE toward AAOS SDV; fail on bypass; inconclusive if missing or unjudged.",
+    ),
+    (
+        "VC-ODD-010",
+        "oddRestoreEligibilityAfter3SecondsRecoveryVerification",
+        "ODDRestoreEligibilityAfter3SecondsRecoveryVerification",
+        "reqRestoreEligibilityAfter3SecondsContinuousRecovery",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-006 and startup warm-up",
+        "Pass if monitor stays outOfODD or unknownFailClosed < 3.0 s (resetting on interruption) and restores inODD or boundaryWarning in [3.0, 3.5] s sim time in judged runs; fail on early/late recovery; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-011",
+        "oddRequireNewDriverRequestAfterDisengagementVerification",
+        "ODDRequireNewDriverRequestAfterDisengagementVerification",
+        "reqRequireNewDriverRequestAfterControlledDisengagement",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-006",
+        "Pass if post-disengagement judged SC-ODD-006 runs emit zero permit gates on eligibility return and emit permit only after a new driver request strictly after recovery; fail on auto-permit; inconclusive if unjudged.",
+    ),
+    (
+        "VC-ODD-012",
+        "oddIssueZeroCommandsToIndependentAEBSVerification",
+        "ODDIssueZeroCommandsToIndependentAEBSVerification",
+        "reqIssueZeroCommandsToIndependentEmergencyBrakingPath",
+        "analyze",
+        "analyze",
+        "both",
+        "analyze",
+        "Phase 8 realization, monitor code and SC-ODD-001 to SC-ODD-006",
+        "Pass if realization analysis and judged run bus traces show zero static interfaces, commands, gates, or state overrides to protected AEBS; fail on any hook or command; inconclusive if missing or unjudged.",
+    ),
+    (
+        "VC-ODD-013",
+        "oddRecordMonitorRunIdentityBeforeFirstSampleVerification",
+        "ODDRecordMonitorRunIdentityBeforeFirstSampleVerification",
+        "reqRecordMonitorRunIdentityBeforeFirstSample",
+        "test",
+        "(test, analyze)",
+        "run",
+        "test, analyze",
+        "SC-ODD-001 to SC-ODD-006 (independent checkout and re-projection per run)",
+        "Pass if each judged run writes odd_run_identity.json before first COD sample and checkout plus diff plus projection reproduces highway_corridor.openodd.json SHA-256 and settings; fail on late record or mismatch; inconclusive if missing or unjudged.",
+    ),
+]
+
+ENVIRONMENT_DEPENDENCIES = {
+    "oddVerificationSystemIsVerificationEnvironment": (
+        "oddMonitoringVerificationSystem",
+        "oddMonitoringVerificationEnvironment",
+    ),
+    "oddEnvironmentGapOnVerificationSystem": (
+        "gapODDVerificationEnvironmentOpen",
+        "oddMonitoringVerificationSystem",
+    ),
+    "oddEnvironmentGapContinuesOpenODDProjection": (
+        "gapODDVerificationEnvironmentOpen",
+        "gapODDOpenODDProjectionContractOpen",
+    ),
+    "oddEnvironmentGapContinuesObservabilityBoundary": (
+        "gapODDVerificationEnvironmentOpen",
+        "gapODDObservabilityOracleVsOnboard",
+    ),
+    "oddEnvironmentGapContinuesCameraCarryover": (
+        "gapODDVerificationEnvironmentOpen",
+        "gapODDCameraPathLossCarryover",
+    ),
+    "oddEnvironmentGapContinuesCandidateGateConsumer": (
+        "gapODDVerificationEnvironmentOpen",
+        "gapODDCandidateGateConsumerUnbuilt",
+    ),
+    "oddEnvironmentGapContinuesStatusGuestBrokerAndApp": (
+        "gapODDVerificationEnvironmentOpen",
+        "gapODDStatusGuestBrokerAndAppUnbuilt",
+    ),
+    "oddEnvironmentGapContinuesSimulatedWorldAssumption": (
+        "gapODDVerificationEnvironmentOpen",
+        "asmODDSimulatedWorldStandsIn",
+    ),
+    "oddEnvironmentGapContinuesDeclaredBoundsAssumption": (
+        "gapODDVerificationEnvironmentOpen",
+        "asmODDDeclaredBoundsSufficientForIncrement",
+    ),
+}
+
+#: (claim name, answered Phase 1 concern, pinned scope/criterion phrases)
+CLAIM_SPECS = [
+    (
+        "oddHighwayAvailabilityClaim",
+        "oddHighwayAvailabilityConcern",
+        (
+            "After startup recovery completes inside the declared highway ODD",
+            "within 200 ms of simulation time (REQ-ODD-003)",
+            "within 200 ms of simulation time (REQ-ODD-004)",
+            "within 300 ms of simulation time (REQ-ODD-005)",
+            "requires a new driver request after recovery (REQ-ODD-011)",
+            "Claim to prove: no case has started.",
+            "Excludes on-road operation, driver monitoring, and lateral Minimal Risk Maneuver claims.",
+        ),
+    ),
+    (
+        "oddOperationalStateClassificationClaim",
+        "oddOperationalStateConcern",
+        (
+            "within 100 ms of simulation time into one monitor state (REQ-ODD-002)",
+            "restrictive highway ODD and freshness rules",
+            "Claim to prove: no case has started.",
+            "Excludes onboard weather or lux sensing and safety claims.",
+        ),
+    ),
+    (
+        "oddFailClosedMonitorStateClaim",
+        "oddFailClosedMonitorStateConcern",
+        (
+            "within 200 ms of simulation time (REQ-ODD-006)",
+            "within 200 ms or in (200 ms, 400 ms] of simulation time (REQ-ODD-007)",
+            "3.0 s to 3.5 s of simulation time of continuous fresh valid in-ODD samples (REQ-ODD-010)",
+            "Claim to prove: no case has started.",
+            "Excludes hardware sensor fault models and safety or SOTIF claims.",
+        ),
+    ),
+    (
+        "oddBoundaryNotificationExchangeClaim",
+        "oddBoundaryObservationExchangeConcern",
+        (
+            "within 200 ms of simulation time (REQ-ODD-008)",
+            "separately from collision warnings",
+            "Claim to prove: no case has started.",
+            "without claiming onboard weather perception.",
+        ),
+    ),
+    (
+        "oddMonitorRealizationStructureClaim",
+        "oddMonitorRealizationStructureConcern",
+        (
+            "full realized monitor loads every bound solely from one deterministic SysML-projected highway_corridor.openodd.json",
+            "zero overrides and zero parallel copies (REQ-ODD-001)",
+            "Claim to prove: no case has started.",
+            "Excludes multi-member ODD variability and ADR 0014 scope admission.",
+        ),
+    ),
+    (
+        "oddScoreMonitorAndAEBSIsolationClaim",
+        "oddScoreMonitorAndNotificationPathConcern",
+        (
+            "traverses Eclipse S-CORE to the candidate",
+            "traverses Eclipse S-CORE toward AAOS SDV (REQ-ODD-009)",
+            "zero commands, gates, or overrides to independent emergency braking (REQ-ODD-012)",
+            "Claim to prove: no case has started.",
+            "Makes no freedom-from-interference or safety claim.",
+        ),
+    ),
+    (
+        "oddVerdictAndProjectionAssuranceClaim",
+        "oddVerdictAndProjectionAssuranceConcern",
+        (
+            "Every requirement REQ-ODD-001 to REQ-ODD-013 meets its pre-agreed verification criteria across the judged run set with explicit pass verdicts.",
+            "odd_run_identity.json before its first COD sample",
+            "highway_corridor.openodd.json SHA-256 digests (REQ-ODD-013)",
+            "Claim to prove: no case has started.",
+            "Holds only when all thirteen cases yield passBoundedVerification on a judged run set bound to ODD-CONFIG-001; any fail falsifies this claim.",
+        ),
+    ),
+]
+
+CLAIMS = [c[0] for c in CLAIM_SPECS]
+
+ARGUMENTS = [
+    "oddHighwayAvailabilityArgument",
+    "oddOperationalStateClassificationArgument",
+    "oddFailClosedMonitorStateArgument",
+    "oddBoundaryNotificationExchangeArgument",
+    "oddMonitorRealizationStructureArgument",
+    "oddScoreMonitorAndAEBSIsolationArgument",
+    "oddVerdictAndProjectionAssuranceArgument",
+]
+
+CLAIM_SUPPORT_DEPS = {
+    "oddClaimSupportedByHighwayAvailabilityArgument": (
+        "oddHighwayAvailabilityClaim",
+        "oddHighwayAvailabilityArgument",
+    ),
+    "oddClaimSupportedByOperationalStateArgument": (
+        "oddOperationalStateClassificationClaim",
+        "oddOperationalStateClassificationArgument",
+    ),
+    "oddClaimSupportedByFailClosedStateArgument": (
+        "oddFailClosedMonitorStateClaim",
+        "oddFailClosedMonitorStateArgument",
+    ),
+    "oddClaimSupportedByBoundaryNotificationArgument": (
+        "oddBoundaryNotificationExchangeClaim",
+        "oddBoundaryNotificationExchangeArgument",
+    ),
+    "oddClaimSupportedByRealizationStructureArgument": (
+        "oddMonitorRealizationStructureClaim",
+        "oddMonitorRealizationStructureArgument",
+    ),
+    "oddClaimSupportedByScoreAndAEBSIsolationArgument": (
+        "oddScoreMonitorAndAEBSIsolationClaim",
+        "oddScoreMonitorAndAEBSIsolationArgument",
+    ),
+    "oddClaimSupportedByVerdictAssuranceArgument": (
+        "oddVerdictAndProjectionAssuranceClaim",
+        "oddVerdictAndProjectionAssuranceArgument",
+    ),
+}
+
+ARGUMENT_CASE_CITATIONS = {
+    "oddHighwayAvailabilityArgumentCitesCases": (
+        "oddHighwayAvailabilityArgument",
+        [
+            "oddPermitEngagementInsideODDVerification",
+            "oddWithholdEngagementOutsideODDVerification",
+            "oddTriggerControlledDisengagementOnDepartureVerification",
+            "oddRequireNewDriverRequestAfterDisengagementVerification",
+        ],
+    ),
+    "oddOperationalStateArgumentCitesCases": (
+        "oddOperationalStateClassificationArgument",
+        ["oddEvaluateCODSampleWithin100MsVerification"],
+    ),
+    "oddFailClosedStateArgumentCitesCases": (
+        "oddFailClosedMonitorStateArgument",
+        [
+            "oddWithholdEngagementWhenUnknownFailClosedVerification",
+            "oddTriggerFailClosedDisengagementOnLossVerification",
+            "oddRestoreEligibilityAfter3SecondsRecoveryVerification",
+        ],
+    ),
+    "oddBoundaryNotificationArgumentCitesCases": (
+        "oddBoundaryNotificationExchangeArgument",
+        ["oddPublishStateAndCauseSeparatelyWithin200MsVerification"],
+    ),
+    "oddRealizationStructureArgumentCitesCases": (
+        "oddMonitorRealizationStructureArgument",
+        ["oddLoadProjectedRulesetVerification"],
+    ),
+    "oddScoreAndAEBSIsolationArgumentCitesCases": (
+        "oddScoreMonitorAndAEBSIsolationArgument",
+        [
+            "oddExchangeMonitorOutputsOverSCOREVerification",
+            "oddIssueZeroCommandsToIndependentAEBSVerification",
+        ],
+    ),
+    "oddVerdictAssuranceArgumentCitesCases": (
+        "oddVerdictAndProjectionAssuranceArgument",
+        [c[1] for c in CASES],
+    ),
+}
+
+#: (counter-claim name, bound target, pinned denial phrases)
+COUNTER_CLAIM_SPECS = [
+    (
+        "oddCounterClaimProseOrSunnyDayIsNoVerdict",
+        "oddMonitoringQuestion",
+        ("prose operating-conditions note or an informal sunny-day run is not an answer", "(oddMonitoringQuestion)"),
+    ),
+    (
+        "oddCounterClaimSimulatedTown06WorldOnly",
+        "asmODDSimulatedWorldStandsIn",
+        ("closed-loop CARLA simulation on Town06_Opt and ODD-CONFIG-001 only", "no physical weather, real sensor, real GNSS, or on-road evidence"),
+    ),
+    (
+        "oddCounterClaimExternalWorldOracleNotOnboardSensing",
+        "gapODDObservabilityOracleVsOnboard",
+        ("external world telemetry (mw::com 7422), not onboard camera estimation", "barring onboard meteorological claims"),
+    ),
+    (
+        "oddCounterClaimDrivingBaselineIsNoODDEvidence",
+        "asmODDBuildsOnDrivingBaseline",
+        ("BL-DRIVING-002-P11) records provide no verification evidence for any REQ-ODD requirement", "(asmODDBuildsOnDrivingBaseline)"),
+    ),
+    (
+        "oddCounterClaimNoFullTaxonomyCoverage",
+        "oddFullTaxonomyOutOfScope",
+        ("Exhaustive ISO 34503 or ASAM OpenODD 1.0.0 attribute modeling", "stays outside this increment (oddFullTaxonomyOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoOODOMSOrVisionLanguageMonitoring",
+        "oddOodOmsMonitoringOutOfScope",
+        ("out-of-distribution (OOD) monitoring", "stay outside this increment (oddOodOmsMonitoringOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoDriverAttentionMonitoring",
+        "oddDriverMonitoringOutOfScope",
+        ("Driver attention monitoring", "stay outside this increment (oddDriverMonitoringOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoLateralMRMControl",
+        "oddMrmVehicleControlOutOfScope",
+        ("Minimal Risk Maneuver (MRM) lateral lane-change planning", "stays outside this increment (oddMrmVehicleControlOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoProtectedAEBSModification",
+        "oddAEBSModificationOutOfScope",
+        ("neither alter nor re-verify the protected Autoware AEBS application", "(oddAEBSModificationOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoMultiMemberODDVariability",
+        "oddProductLineVariabilityOutOfScope",
+        ("Multi-member ODD product-line comparison", "stays outside this single-configuration increment (oddProductLineVariabilityOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoOnRoadOrSensorCalibration",
+        "oddOnRoadAndSensorsOutOfScope",
+        ("No on-road vehicle operation, physical meteorological or perception sensor calibration", "(oddOnRoadAndSensorsOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoSafetySOTIFOrCompliance",
+        "oddSafetyComplianceOutOfScope",
+        ("No safety case, ASIL allocation, SOTIF release argument", "certification claim follows from any case (oddSafetyComplianceOutOfScope)"),
+    ),
+    (
+        "oddCounterClaimNoMemberProductOrScopeAdmission",
+        "gapODDProductLineAdmissionOpen",
+        ("ODD-CONFIG-001 is no member product", "grant no ADR 0014 governed product-line scope admission"),
+    ),
+    (
+        "oddCounterClaimEnvironmentOpenNoVerdict",
+        "gapODDVerificationEnvironmentOpen",
+        ("No verification case has started and no retained evidence exists", "GAP-ODD-003 (gapODDVerificationEnvironmentOpen)"),
+    ),
+]
+
+COUNTER_CLAIMS = [(cc, target) for cc, target, _phrases in COUNTER_CLAIM_SPECS]
+
+GUIDE_HEADING = "## Verification and evidence (Phase 10, slice 10a)"
+GUIDE_LINK = "../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml"
+GUIDE_STATUS = (
+    "**Status: Phases 0 to 10a, proposal.** Coverage includes framing, concerns, "
+    "operational context, capability classification, needs, requirements, "
+    "architecture, physical realization, variability configuration and planned "
+    "verification cases."
+)
+GUIDE_NEXT = (
+    "The next model obligation is **Phase 10 (slice 10b)**: build the exporter, "
+    "monitor software, guest display and bench, then collect retained evidence."
+)
+
+
+def _raw(path: Path = SLICE) -> str:
+    assert path.exists(), f"missing file: {path}"
+    return path.read_text(encoding="utf-8")
+
+
+def _code(path: Path = SLICE) -> str:
+    return strip_comments(_raw(path))
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _doc_flat(text: str) -> str:
+    return _flat(re.sub(r"(?m)^\s*\*\s?", " ", text))
+
+
+def test_the_charter_names_phase_10_after_phase_9() -> None:
+    charter = braced_body(_code(FRAMING), "item oddMonitoringCharter : IncrementCharter")
+    artifacts = re.search(r"expectedArtifacts\s*=\s*\((.*?)\);", charter, re.S)
+    assert artifacts
+    names = re.findall(r'"([^"]+)"', artifacts.group(1))
+    assert names.index(PACKAGE) == names.index(PREV_PACKAGE) + 1
+    assert names[-1] == PACKAGE
+    assert names.count(PACKAGE) == 1
+    assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
+
+
+def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instances() -> None:
+    code = _code()
+    raw = _raw()
+    for enum_name, expected in (
+        ("ODDMonitoringScenarioIdentity", SCENARIOS),
+        ("ODDMonitoringEvidenceOutcome", OUTCOMES),
+    ):
+        body = braced_body(code, f"enum def {enum_name}")
+        literals = re.findall(r"(?m)^\s*(\w+)\s*;", body)
+        assert literals == expected, (enum_name, literals)
+
+    outcome_doc = _doc_flat(braced_body(raw, "enum def ODDMonitoringEvidenceOutcome"))
+    for phrase in (
+        "Evidence meeting every clause gives passBoundedVerification",
+        "evidence violating any clause gives failObservedBehavior",
+        "Missing, partial, or unjudged run evidence gives inconclusiveMissingEvidence",
+        "passBoundedValidation is reserved for validation, which no case here performs",
+    ):
+        assert phrase in outcome_doc, phrase
+
+    calc = braced_body(code, "calc def MapODDMonitoringEvidenceOutcomeToVerdict")
+    assert _flat(calc) == (
+        "in outcome : ODDMonitoringEvidenceOutcome; "
+        "return verdict : VerdictKind = "
+        "if outcome == ODDMonitoringEvidenceOutcome::passBoundedVerification? VerdictKind::pass "
+        "else if outcome == ODDMonitoringEvidenceOutcome::passBoundedValidation? VerdictKind::pass "
+        "else if outcome == ODDMonitoringEvidenceOutcome::failObservedBehavior? VerdictKind::fail "
+        "else if outcome == ODDMonitoringEvidenceOutcome::errorEvidence? VerdictKind::error "
+        "else VerdictKind::inconclusive;"
+    )
+
+    run_schema = braced_body(code, "item def RetainedODDMonitoringRunEvidence")
+    run_attrs = re.findall(r"(?m)^\s*attribute\s+(\w+)\s*:\s*([\w:]+)\s*;", run_schema)
+    assert run_attrs == RUN_EVIDENCE_ATTRS
+    assert len(re.findall(r"\battribute\b", run_schema)) == len(RUN_EVIDENCE_ATTRS)
+    run_doc = _doc_flat(braced_body(raw, "item def RetainedODDMonitoringRunEvidence"))
+    for phrase in (
+        "100 ms sample cadence compliance outside injected faults",
+        "at least 1.0 s, and at least 4.0 s past return inside bounds in SC-ODD-006",
+        "mw::com 7420 startup ruleset bounds",
+        "in-process ODDComplianceAssessment outputs separately from engagement gates",
+        "collision warning 0x4df1 channel separation",
+        "Missing, partial, or unjudged records give inconclusive, never pass. No record exists.",
+    ):
+        assert phrase in run_doc, phrase
+
+    insp_schema = braced_body(code, "item def RetainedODDMonitoringRealizationInspection")
+    insp_attrs = re.findall(r"(?m)^\s*attribute\s+(\w+)\s*:\s*([\w:]+)\s*;", insp_schema)
+    assert insp_attrs == INSPECTION_EVIDENCE_ATTRS
+    assert len(re.findall(r"\battribute\b", insp_schema)) == len(INSPECTION_EVIDENCE_ATTRS)
+    insp_doc = _doc_flat(braced_body(raw, "item def RetainedODDMonitoringRealizationInspection"))
+    for phrase in (
+        "ODDRulesetAndIdentityService, and ODDComplianceMonitorSCOREApplication",
+        "ODDObservationIngressModule and ODDComplianceEngineModule",
+        "zero hard-coded threshold overrides anywhere in monitor software",
+        "Missing or partial records give inconclusive, never pass. No record exists.",
+    ):
+        assert phrase in insp_doc, phrase
+
+    # Pin exact top-level item definitions and item usages so no rogue evidence instance can sneak in.
+    top_item_defs = re.findall(r"(?m)^  item\s+def\s+(\w+)\b", code)
+    assert top_item_defs == [
+        "RetainedODDMonitoringRunEvidence",
+        "RetainedODDMonitoringRealizationInspection",
+        "ODDMonitoringClaim",
+        "ODDMonitoringArgument",
+        "ODDMonitoringCounterClaim",
+    ]
+    top_items = re.findall(r"(?m)^  item\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b", code)
+    assert top_items == [
+        "gapODDVerificationEnvironmentOpen",
+        *CLAIMS,
+        *ARGUMENTS,
+        *(cc for cc, _ in COUNTER_CLAIMS),
+    ]
+    assert not re.search(r"\bEVID-ODD-\d+\b", raw)
+
+    needs_code = _code(NEEDS)
+    statuses = re.findall(r"attribute\s*:>>\s*verificationStatus\s*=\s*(VVStatus::\w+)\s*;", needs_code)
+    assert statuses == ["VVStatus::NotStarted"] * len(CASES)
+
+
+def test_verification_bench_binds_odd_config_001_and_tracks_open_system_2_environment() -> None:
+    code = _code()
+    raw = _raw()
+    bench = braced_body(code, "part def ODDMonitoringVerificationBench")
+    assert (
+        "ref part oddSystem1ConfiguredProduct :> DE4SDV_ODDMonitoringVariabilityConfiguration::configuredProduct;"
+        in _flat(bench)
+    )
+    assert (
+        "ref part oddVerifiedMonitor :> DE4SDV_ODDMonitoringFraming::oddComplianceMonitorSystem "
+        "= oddSystem1ConfiguredProduct.oddMonitoringRealization.centralComputer.oddMonitorSoftware;"
+    ) in _flat(bench)
+    assert len(re.findall(r"\bpart\b", bench)) == 2
+    assert "part oddMonitoringVerificationBench : ODDMonitoringVerificationBench;" in code
+    assert "item <'GAP-ODD-003'> gapODDVerificationEnvironmentOpen : IncrementGap {" in code
+
+    gap_doc = _doc_flat(braced_body(raw, "item <'GAP-ODD-003'> gapODDVerificationEnvironmentOpen : IncrementGap"))
+    for token in (
+        "odd-p1-20261205T224415Z",
+        "checked simulated feasibility only across the seven OD attributes",
+        "That probe gives no phase 10 verification verdict.",
+        "asmODDDeclaredBoundsSufficientForIncrement",
+        "highway_corridor.openodd.json",
+        "odd_run_identity.json",
+        "ADR 0011",
+        "GAP-ODD-001",
+        "GAP-ODD-002",
+        "ODD-CONFIG-001",
+        "No case has started and no retained evidence exists.",
+    ):
+        assert token in gap_doc, token
+
+    vsys = braced_body(code, "part oddMonitoringVerificationSystem : System2EngineeringAndAssuranceSystem")
+    performs = re.findall(r"(?m)^\s*perform\s+(\w+)\s*;", vsys)
+    assert performs == [c[1] for c in CASES]
+    assert len(re.findall(r"\bperform\b", vsys)) == len(CASES)
+
+    flat_code = _flat(code)
+    for dep_name, (src, dst) in ENVIRONMENT_DEPENDENCIES.items():
+        assert f"dependency {dep_name} from {src} to {dst};" in flat_code, dep_name
+
+
+def test_thirteen_verification_cases_verify_req_odd_001_to_013_one_to_one_with_exact_methods() -> None:
+    code = _code()
+    raw = _raw()
+    needs_code = _code(NEEDS)
+
+    # Every requirement in INC-ODD-001 has an exact 1:1 verification case.
+    req_decls = re.findall(r"requirement\s+<'REQ-ODD-(\d+)'>\s+(\w+)\s*:", needs_code)
+    assert [name for _, name in req_decls] == [c[3] for c in CASES]
+
+    vc_defs = re.findall(r"(?m)^  verification\s+def\s+(\w+)\s*\{", code)
+    assert vc_defs == [c[2] for c in CASES]
+    assert len(re.findall(r"\bverification\s+def\b", code)) == len(CASES)
+
+    vc_usages = re.findall(r"(?m)^  verification\s+<'([A-Z-]+-\d+)'>\s+(\w+)\s*:\s*(\w+)\s*\{", code)
+    assert vc_usages == [(c[0], c[1], c[2]) for c in CASES]
+    assert len(re.findall(r"(?m)^  verification\s+(?!def\b)", code)) == len(CASES)
+
+    # Zero satisfy relationships anywhere in Phase 10a.
+    assert not re.search(r"\bsatisfy\b", code)
+
+    for (
+        vc_id,
+        usage_name,
+        def_name,
+        req_name,
+        collect_method,
+        usage_method,
+        outputs_kind,
+        table_method,
+        table_scenarios,
+        table_criteria,
+    ) in CASES:
+        req_num = vc_id.split("-")[-1]
+        req_body = braced_body(needs_code, f"requirement <'REQ-ODD-{req_num}'> {req_name}")
+        m_req = re.search(r'attribute\s*:>>\s*verificationMethod\s*=\s*"(\w+)"\s*;', req_body)
+        assert m_req and m_req.group(1) == collect_method, (vc_id, req_name, m_req)
+
+        dbody = braced_body(code, f"verification def {def_name}")
+        dbody_raw = _doc_flat(braced_body(raw, f"verification def {def_name}"))
+        assert "subject verifiedBench : ODDMonitoringVerificationBench;" in dbody, def_name
+        assert (
+            f"verify {req_name} {{ subject oddComplianceMonitor = verifiedBench.oddVerifiedMonitor; }}"
+            in _flat(dbody)
+        ), def_name
+        assert len(re.findall(r"\bverify\b", dbody)) == 1, def_name
+        assert f'attribute verifiedRequirement : ScalarValues::String = "REQ-ODD-{req_num}";' in dbody, def_name
+        assert f'attribute verificationMethod : ScalarValues::String = "{table_method}";' in dbody, def_name
+        assert f'attribute verificationScenarios : ScalarValues::String = "{table_scenarios}";' in dbody, def_name
+        assert f'attribute verificationCriteria : ScalarValues::String = "{table_criteria}";' in dbody, def_name
+        assert 'attribute verificationStatus : ScalarValues::String = "Not started";' in dbody, def_name
+        assert "processData confirms a judged run set." in dbody_raw, def_name
+        assert "missing, partial, or unjudged records give inconclusiveMissingEvidence." in dbody_raw, def_name
+
+        collect_body = braced_body(dbody, "action collectData")
+        assert f"@VerificationMethod{{ kind = {collect_method}; }}" in _flat(collect_body), def_name
+        process_body = braced_body(dbody, "action processData")
+        assert "@VerificationMethod{ kind = analyze; }" in _flat(process_body), def_name
+
+        if outputs_kind == "both":
+            assert "out item retainedInspection : RetainedODDMonitoringRealizationInspection;" in collect_body, def_name
+            assert "out item retainedRunEvidence : RetainedODDMonitoringRunEvidence;" in collect_body, def_name
+            assert (
+                "in item retainedInspection : RetainedODDMonitoringRealizationInspection = collectData.retainedInspection;"
+                in _flat(process_body)
+            ), def_name
+            assert (
+                "in item retainedRunEvidence : RetainedODDMonitoringRunEvidence = collectData.retainedRunEvidence;"
+                in _flat(process_body)
+            ), def_name
+        else:
+            assert "out item retainedEvidence : RetainedODDMonitoringRunEvidence;" in collect_body, def_name
+            assert (
+                "in item retainedEvidence : RetainedODDMonitoringRunEvidence = collectData.retainedEvidence;"
+                in _flat(process_body)
+            ), def_name
+
+        assert "out evaluatedOutcome : ODDMonitoringEvidenceOutcome;" in process_body, def_name
+        eval_body = braced_body(dbody, "action evaluateData")
+        assert "@VerificationMethod{ kind = analyze; }" in _flat(eval_body), def_name
+        assert (
+            "in evaluatedOutcome : ODDMonitoringEvidenceOutcome = processData.evaluatedOutcome;"
+            in _flat(eval_body)
+        ), def_name
+        assert (
+            "out verdict : VerdictKind = MapODDMonitoringEvidenceOutcomeToVerdict(evaluatedOutcome);"
+            in eval_body
+        ), def_name
+        assert "return verdict : VerdictKind = evaluateData.verdict;" in dbody, def_name
+
+        ubody = braced_body(code, f"verification <'{vc_id}'> {usage_name} : {def_name}")
+        assert f"@VerificationMethod{{ kind = {usage_method}; }}" in _flat(ubody), vc_id
+        assert "subject verifiedBench :> oddMonitoringVerificationBench;" in ubody, vc_id
+
+
+def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> None:
+    code = _code()
+    raw = _raw()
+    flat_code = _flat(code)
+    framing_code = _code(FRAMING)
+
+    assert "item def ODDMonitoringClaim :> AssuranceClaim;" in code
+    assert "item def ODDMonitoringArgument :> AssuranceArgument;" in code
+    assert "item def ODDMonitoringCounterClaim :> AssuranceCounterClaim;" in code
+
+    claims = re.findall(r"(?m)^  item\s+(\w+)\s*:\s*ODDMonitoringClaim\s*\{", code)
+    assert claims == CLAIMS
+    arguments = re.findall(r"(?m)^  item\s+(\w+)\s*:\s*ODDMonitoringArgument\s*\{", code)
+    assert arguments == ARGUMENTS
+    counter_claims = re.findall(r"(?m)^  item\s+(\w+)\s*:\s*ODDMonitoringCounterClaim\s*\{", code)
+    assert counter_claims == [cc for cc, _target in COUNTER_CLAIMS]
+
+    for item_name, item_type in (
+        *((c, "ODDMonitoringClaim") for c in CLAIMS),
+        *((a, "ODDMonitoringArgument") for a in ARGUMENTS),
+        *((cc, "ODDMonitoringCounterClaim") for cc, _ in COUNTER_CLAIMS),
+    ):
+        body = braced_body(code, f"item {item_name} : {item_type}")
+        assert "ref part :>> claimSubject : ODDMonitoringVerificationBench;" in body, item_name
+
+    # Cross-check all 7 non-boundary Phase 1 concerns parsed from framing are answered by the 7 claims.
+    framing_concerns = [
+        name
+        for name, kind in re.findall(r"(?m)^  concern\s+(\w+)\s*:\s*(\w+)\s*\{", framing_code)
+        if kind != "IncrementBoundaryConcern"
+    ]
+    assert [concern for _claim, concern, _phrases in CLAIM_SPECS] == framing_concerns
+    for claim_name, concern_name, phrases in CLAIM_SPECS:
+        c_raw = _doc_flat(braced_body(raw, f"item {claim_name} : ODDMonitoringClaim"))
+        assert f"Answers {concern_name} for ODD-CONFIG-001" in c_raw, claim_name
+        for phrase in phrases:
+            assert phrase in c_raw, (claim_name, phrase)
+
+    # Every argument enforces strict pass/fail/open semantics.
+    for arg_name in ARGUMENTS:
+        a_raw = _doc_flat(braced_body(raw, f"item {arg_name} : ODDMonitoringArgument"))
+        assert "yields pass, fails on fail, and stays open on inconclusive or error." in a_raw or (
+            "yield pass, fails on any fail, and stays open on inconclusive or error." in a_raw
+        ), arg_name
+
+    # Cross-check all 8 framing OutOfScopeItems are formally bound by counter-claims.
+    framing_oos = set(re.findall(r"(?m)^  item\s+(\w+)\s*:\s*OutOfScopeItem\s*\{", framing_code))
+    bound_targets = {target for _cc, target in COUNTER_CLAIMS}
+    assert framing_oos <= bound_targets, f"unbound OutOfScopeItem(s): {sorted(framing_oos - bound_targets)}"
+    for cc_name, _target, phrases in COUNTER_CLAIM_SPECS:
+        cc_raw = _doc_flat(braced_body(raw, f"item {cc_name} : ODDMonitoringCounterClaim"))
+        for phrase in phrases:
+            assert phrase in cc_raw, (cc_name, phrase)
+
+    for dep_name, (claim, arg) in CLAIM_SUPPORT_DEPS.items():
+        assert f"dependency {dep_name} from {arg} to {claim};" in flat_code, dep_name
+
+    for dep_name, (arg, expected_cases) in ARGUMENT_CASE_CITATIONS.items():
+        m = re.search(rf"\bdependency\s+{dep_name}\s+from\s+{arg}\s+to\s+([^;]+);", code, re.S)
+        assert m, dep_name
+        cited = [s.strip() for s in m.group(1).split(",")]
+        assert cited == expected_cases, (dep_name, cited)
+
+    for cc_name, target in COUNTER_CLAIMS:
+        assert f"dependency {cc_name}BoundTo from {cc_name} to {target};" in flat_code, cc_name
+
+    expected_total_deps = (
+        len(ENVIRONMENT_DEPENDENCIES)
+        + len(CLAIM_SUPPORT_DEPS)
+        + len(ARGUMENT_CASE_CITATIONS)
+        + len(COUNTER_CLAIMS)
+    )
+    assert len(re.findall(r"\bdependency\b", code)) == expected_total_deps
+
+    views = re.findall(r"(?m)^  view\s+(\w+)(?:\s*:\s*[\w:]+)?\s*\{", code)
+    assert views == ["oddMonitoringAssuranceView", "oddMonitoringVerificationCasesView"]
+    vbody = braced_body(code, "view oddMonitoringAssuranceView")
+    assert re.search(
+        r"viewpoint\s+oddMonitoringAssuranceViewpoint\s*:\s*ArgumentationAssuranceViewpoint\s*\{\s*"
+        r"frame\s+oddVerdictAndProjectionAssuranceConcern\s*;\s*\}",
+        vbody,
+    )
+    assert "attribute maxCompartmentEntries = 0;" in vbody
+    assert "attribute showAnnotationRows = false;" in vbody
+    assert "render asTreeDiagram;" in vbody
+    assert "::**" not in vbody and "::*;" not in vbody
+
+    required_exposed = [
+        *CLAIMS,
+        *ARGUMENTS,
+        *(cc for cc, _ in COUNTER_CLAIMS),
+        *(c[1] for c in CASES),
+        "RetainedODDMonitoringRunEvidence",
+        "RetainedODDMonitoringRealizationInspection",
+        "ODDMonitoringVerificationBench",
+        "gapODDVerificationEnvironmentOpen",
+        *(target for _, target in COUNTER_CLAIMS if target != "gapODDVerificationEnvironmentOpen"),
+        *CLAIM_SUPPORT_DEPS,
+        *ARGUMENT_CASE_CITATIONS,
+        *(f"{cc}BoundTo" for cc, _ in COUNTER_CLAIMS),
+    ]
+    actual_exposed = re.findall(r"\bexpose\s+([^;]+);", vbody)
+    assert actual_exposed == required_exposed
+
+    # Verification-case definition table view, concern, grid metadata, and VIEWS.md parity.
+    concerns = re.findall(r"(?m)^  concern\s+(\w+)\s*:\s*(\w+)\s*\{", code)
+    assert concerns == [
+        ("oddMonitoringVerificationCasesConcern", "VerificationCaseDefinitionConcern")
+    ]
+    cbody = braced_body(code, "concern oddMonitoringVerificationCasesConcern : VerificationCaseDefinitionConcern")
+    assert "subject;" in cbody
+    assert set(re.findall(r"\bstakeholder\s+\w+\s*:\s*(\w+)\s*;", cbody)) == {
+        "VerificationEngineer",
+        "SystemsEngineer",
+        "OpenSourceReviewer",
+    }
+    tbody = braced_body(code, "view oddMonitoringVerificationCasesView : TVD::TableView")
+    assert re.search(
+        r"viewpoint\s+oddMonitoringVerificationCasesViewpoint\s*:\s*VerificationCaseDefinitionViewpoint\s*\{\s*"
+        r"frame\s+oddMonitoringVerificationCasesConcern\s*;\s*\}",
+        tbody,
+    )
+    assert re.findall(r"\bexpose\s+([^;]+);", tbody) == [c[1] for c in CASES]
+    assert "table-oddMonitoringVerificationCasesView" in GRID_METADATA
+
+    index = _raw(VIEWS_INDEX)
+    section = index.split("## `odd_monitoring_verification_evidence.sysml`", 1)[1].split("\n## ", 1)[0]
+    assert re.findall(r"^### `(\w+)`", section, re.M) == views
+
+    import test_views_per_phase as vpp
+    assert not any(inc == "INC-ODD-001" for inc, _v in vpp.KNOWN_DEVIATIONS)
+
+
+def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_declarations() -> None:
+    raw = _raw(SLICE)
+    code = _code(SLICE)
+    prose = _flat(" ".join(re.sub(r"(?m)^\s*\*\s?", " ", m) for m in re.findall(r"/\*(.*?)\*/", raw, re.S)))
+    guide_p10 = _raw(GUIDE).split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
+
+    assert check_naming.check_identifier_tokens_in_text(raw, display_path=SLICE.name, suffix=".sysml") == []
+    assert check_naming.check_identifier_tokens_in_text(_raw(GUIDE), display_path=GUIDE.name, suffix=".md") == []
+    assert check_prose_clarity.check_text(raw, path=SLICE.relative_to(ROOT).as_posix(), suffix=".sysml") == []
+    assert check_prose_clarity.check_text(guide_p10, path=GUIDE.relative_to(ROOT).as_posix(), suffix=".md") == []
+
+    for label, text in ((SLICE.name, raw), ("guide Phase 10a section", guide_p10)):
+        assert not PAST_BEHAVIOR.findall(text), (label, PAST_BEHAVIOR.findall(text))
+        assert not APPROVAL.findall(text), (label, APPROVAL.findall(text))
+        assert not DATED.findall(text), (label, DATED.findall(text))
+        assert not CLAUSE_NUMBER.findall(text), (label, CLAUSE_NUMBER.findall(text))
+        assert not re.search(r"\bODD-P\d+\b", text), label
+        assert not re.search(r"(?i)\b(?:the owner said|owner's words|in his words|he said)\b", _flat(text)), label
+        assert not re.search(r"(?i)\b(?:issue|pull request|PR)\s*#?\d+|#\d{2,}", _flat(text)), label
+        for forbidden in ("highway_corridor.openodd.yaml", "odd_monitor_ruleset.json"):
+            assert forbidden not in text, (label, forbidden)
+
+    for label, text in ((f"{SLICE.name} prose", prose), ("guide Phase 10a section", guide_p10)):
+        assert not GENERIC_REVIEWERS.findall(text), (label, GENERIC_REVIEWERS.findall(text))
+
+    code_no_strings = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)
+    assert not re.search(r"\b(?:realizedBy|validatedBy|constrainedBy|satisfy)\b", code_no_strings)
+    assert all(ord(ch) < 128 for ch in code_no_strings), "non-ASCII character in SysML code"
+
+    decl = re.compile(
+        r"(?m)^  (?:enum|calc|item|part|verification|requirement|dependency|concern|view)"
+        r"(?:\s+def)?\s+(?:<'[^']+'>\s+)?(\w+)\b"
+    )
+    body = braced_body(code, f"package {PACKAGE}")
+    declared = set(decl.findall(body))
+    assert len(declared) >= 95
+    taken: dict[str, list[str]] = {}
+    for root in MODEL_ROOTS:
+        for path in sorted(root.rglob("*.sysml")):
+            if path == SLICE:
+                continue
+            other = set(decl.findall(_code(path)))
+            for name in sorted(declared & other):
+                taken.setdefault(name, []).append(path.name)
+    assert not taken, f"declared in another package too: {taken}"
+
+
+def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
+    guide = _raw(GUIDE)
+    frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
+    assert (
+        f"[SysML verification and evidence]({GUIDE_LINK}): "
+        "`DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen planned "
+        "verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure, "
+        "`GAP-ODD-003` and two Phase 10 review views."
+    ) in frame_sec
+
+    assert guide.count(GUIDE_HEADING + "\n") == 1
+    assert (
+        guide.index("## Variability and configuration (Phase 9)")
+        < guide.index(GUIDE_HEADING)
+        < guide.index("## What the framing already records as open")
+    )
+    raw_section = guide.split(GUIDE_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
+    assert f"]({GUIDE_LINK})" in raw_section
+    assert all(len(line) <= 79 or "](" in line for line in raw_section.splitlines()), "wrap guide Phase 10a at 79 chars"
+    section = _flat(raw_section)
+    for token in (
+        PACKAGE,
+        "VC-ODD-001",
+        "VC-ODD-013",
+        "REQ-ODD-001",
+        "REQ-ODD-009",
+        "REQ-ODD-012",
+        "REQ-ODD-013",
+        "ODD-CONFIG-001",
+        "SC-ODD-001",
+        "SC-ODD-006",
+        "SC-ODD-007",
+        "SC-ODD-016",
+        "slice 10a adds no validation case",
+        "ODDRulesetAndIdentityService",
+        "ODDComplianceMonitorSCOREApplication",
+        "highway_corridor.openodd.json",
+        "odd_run_identity.json",
+        "RetainedODDMonitoringRunEvidence",
+        "RetainedODDMonitoringRealizationInspection",
+        "VVStatus::NotStarted",
+        "GAP-ODD-003",
+        "gapODDVerificationEnvironmentOpen",
+        "asmODDDeclaredBoundsSufficientForIncrement",
+        "odd-p1-20261205T224415Z",
+        "Fourteen counter-claims",
+        "oddMonitoringAssuranceView",
+        "oddMonitoringVerificationCasesView",
+        "oddMonitoringVerificationCasesConcern",
+        "oddVerdictAndProjectionAssuranceConcern",
+        "tests/test_odd_monitoring_verification_evidence.py",
+    ):
+        assert token in section, token
+
+    flat = _flat(guide)
+    assert flat.count(GUIDE_STATUS) == 1
+    nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
+    assert nxt.count(GUIDE_NEXT) == 1
+    assert flat.count("The next model obligation is") == 1
+    assert "Phase 10b onward waits for a further decision of the owner." in nxt
+    check = _flat(guide.split("## Check the framing change", 1)[1])
+    assert "tests/test_odd_monitoring_verification_evidence.py" in check
+    assert "tests/test_verification_case_tables.py" in check
