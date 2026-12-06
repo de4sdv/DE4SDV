@@ -353,35 +353,40 @@ int main(int argc, char** argv) {
   };
 
   auto drain_inputs = [&]() {
-    sub_7421.Drain(
-        [](lola::OnboardObservationProxy& p) -> auto& { return p.onboard_observation; },
-        [&](const de4sdv::odd_bench::ODDOnboardObservationEventPayload& ob) {
-          const long long key = TickKeyMs(ob.sample_time_s);
-          auto& bucket = pending_ticks[key];
-          if (!bucket.onboard.has_value() && !bucket.external.has_value()) {
-            bucket.first_receipt_tp = std::chrono::steady_clock::now();
-            bucket.sim_time_s = ob.sample_time_s;
-          }
-          bucket.onboard = ob;
-        });
+    for (int pass = 0; pass < 64; ++pass) {
+      std::size_t drained = 0;
+      drained += sub_7421.Drain(
+          [](lola::OnboardObservationProxy& p) -> auto& { return p.onboard_observation; },
+          [&](const de4sdv::odd_bench::ODDOnboardObservationEventPayload& ob) {
+            const long long key = TickKeyMs(ob.sample_time_s);
+            auto& bucket = pending_ticks[key];
+            if (!bucket.onboard.has_value() && !bucket.external.has_value()) {
+              bucket.first_receipt_tp = std::chrono::steady_clock::now();
+              bucket.sim_time_s = ob.sample_time_s;
+            }
+            bucket.onboard = ob;
+          });
 
-    sub_7422.Drain(
-        [](lola::ExternalWorldObservationProxy& p) -> auto& { return p.external_world_observation; },
-        [&](const de4sdv::odd_bench::ODDExternalWorldObservationEventPayload& ex) {
-          const long long key = TickKeyMs(ex.sample_time_s);
-          auto& bucket = pending_ticks[key];
-          if (!bucket.onboard.has_value() && !bucket.external.has_value()) {
-            bucket.first_receipt_tp = std::chrono::steady_clock::now();
-            bucket.sim_time_s = ex.sample_time_s;
-          }
-          bucket.external = ex;
-        });
+      drained += sub_7422.Drain(
+          [](lola::ExternalWorldObservationProxy& p) -> auto& { return p.external_world_observation; },
+          [&](const de4sdv::odd_bench::ODDExternalWorldObservationEventPayload& ex) {
+            const long long key = TickKeyMs(ex.sample_time_s);
+            auto& bucket = pending_ticks[key];
+            if (!bucket.onboard.has_value() && !bucket.external.has_value()) {
+              bucket.first_receipt_tp = std::chrono::steady_clock::now();
+              bucket.sim_time_s = ex.sample_time_s;
+            }
+            bucket.external = ex;
+          });
 
-    sub_7425.Drain(
-        [](lola::ActivationRequestProxy& p) -> auto& { return p.activation_request; },
-        [&](const de4sdv::odd_bench::ODDActivationRequestEventPayload& req) {
-          pending_activations.push_back(req);
-        });
+      drained += sub_7425.Drain(
+          [](lola::ActivationRequestProxy& p) -> auto& { return p.activation_request; },
+          [&](const de4sdv::odd_bench::ODDActivationRequestEventPayload& req) {
+            pending_activations.push_back(req);
+          });
+
+      if (drained == 0) break;
+    }
   };
 
   auto step_ready_buckets = [&](std::chrono::steady_clock::time_point now, bool flush_all) -> bool {

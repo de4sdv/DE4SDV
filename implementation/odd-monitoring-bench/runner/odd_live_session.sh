@@ -466,11 +466,19 @@ stop_watchdog_proc() {
   fi
 }
 
+kill_pid_tree() {
+  local sig=$1 pid=$2 child
+  for child in $(pgrep -P "$pid" 2>/dev/null || true); do
+    kill_pid_tree "$sig" "$child"
+  done
+  kill "-$sig" "$pid" 2>/dev/null || true
+}
+
 stop_workload_proc() {
   if [ -n "$WORKLOAD_PID" ]; then
-    kill -TERM "$WORKLOAD_PID" 2>/dev/null || true
+    kill_pid_tree TERM "$WORKLOAD_PID"
     sleep 0.2
-    kill -KILL "$WORKLOAD_PID" 2>/dev/null || true
+    kill_pid_tree KILL "$WORKLOAD_PID"
     wait "$WORKLOAD_PID" 2>/dev/null || true
     WORKLOAD_PID=""
   fi
