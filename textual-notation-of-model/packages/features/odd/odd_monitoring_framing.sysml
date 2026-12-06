@@ -136,6 +136,18 @@ package DE4SDV_ODDMonitoringFraming {
   }
   part oddComplianceMonitorSystem : ODDComplianceMonitorSystem;
 
+  /* Rule 5 of the increment workflow (dependency form, phase 9, owner
+   * decision of 2026-12-06): INC-ODD-001 scopes one restrictive highway ODD
+   * monitor for the INC-DRIVING-002 VisionPilot candidate. So
+   * oddComplianceMonitorSystem depends on visionPilot, keeping the twelve
+   * platform-neutral highway ODD requirements off Autoware AEBS members.
+   * Whether a future scope decision takes runtime ODD monitoring as common
+   * content or as an optional feature stays open
+   * (gapODDProductLineAdmissionOpen). */
+  dependency oddComplianceMonitorSystemOnVisionPilotFeature
+    from oddComplianceMonitorSystem
+    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot;
+
   item oddMonitoringScope : IncrementScope {
     doc /*
      * This increment formalizes a restrictive SysML v2 ODD specification over
@@ -395,7 +407,8 @@ package DE4SDV_ODDMonitoringFraming {
       "DE4SDV_ODDMonitoringNeedsRequirements",
       "DE4SDV_ODDMonitoringFunctionalArchitecture",
       "DE4SDV_ODDMonitoringLogicalArchitecture",
-      "DE4SDV_ODDMonitoringPhysicalSoftwareRealization"
+      "DE4SDV_ODDMonitoringPhysicalSoftwareRealization",
+      "DE4SDV_ODDMonitoringVariabilityConfiguration"
     );
     attribute :>> expectedReviewEvidence = (
       "owner confirmation of the engineering question, physical space and scope",

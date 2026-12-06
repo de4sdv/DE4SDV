@@ -752,15 +752,39 @@ def test_phase_five_requirements_derivations_gtwr_and_rule5_isolation() -> None:
         assert f"- {head}:" in terms_text, f"missing term definition: {head}"
         assert head.lower() in all_req_lower, f"unused defined term: {head}"
 
-    # No feature-model link to subject or any requirement across all model roots before Phase 9.
+    # Rule 5 feature-model links (Phase 9, owner decision of 2026-12-06):
+    # oddComplianceMonitorSystem -> visionPilot (in framing); only REQ-ODD-009 -> eclipseSCORE + guestAndroidSDV.
     watched = {"oddComplianceMonitorSystem", *REQUIREMENTS, *(spec[0] for spec in REQUIREMENTS.values())}
-    dep_re = re.compile(r"\bdependency\b[^;]*\bfrom\s+([^;\s]+)\s+to\s+([^;]+);")
+    allowed = {
+        (
+            "odd_monitoring_framing.sysml",
+            "oddComplianceMonitorSystem",
+            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::visionPilot",
+        ),
+        (
+            "odd_monitoring_needs_requirements.sysml",
+            "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE",
+        ),
+        (
+            "odd_monitoring_needs_requirements.sysml",
+            "reqExchangeODDMonitorOutputsOverEclipseSCORE",
+            "DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV",
+        ),
+    }
+    found_links: set[tuple[str, str, str]] = set()
+    dep_re = re.compile(r"\bdependency\b[^;{]*\bfrom\b(.*?)\bto\b([^;]+);", re.S)
     for root in MODEL_ROOTS:
         for path in sorted(root.rglob("*.sysml")):
-            for client, supplier in dep_re.findall(strip_comments(path.read_text(encoding="utf-8"))):
-                if "SDVProductLineFeatureTree" in supplier or "PLEML" in supplier:
-                    bare = client.split("::")[-1].strip("'\"<>")
-                    assert bare not in watched, f"premature feature link in {path}: {client} -> {supplier}"
+            for clients_raw, suppliers_raw in dep_re.findall(strip_comments(path.read_text(encoding="utf-8"))):
+                clients = [c.strip().split("::")[-1].strip("'\"<>") for c in clients_raw.split(",") if c.strip()]
+                suppliers = [" ".join(s.split()) for s in suppliers_raw.split(",") if s.strip()]
+                for supplier in suppliers:
+                    if any(tok in supplier for tok in ("SDVProductLineFeatureTree", "PLEML", "DE4SDV_SDVPlatformStack")):
+                        for bare in clients:
+                            if bare in watched:
+                                found_links.add((path.name, bare, supplier))
+    assert found_links == allowed, found_links
 
 
 def test_phase_five_gap_comments_view_and_guide_parity() -> None:

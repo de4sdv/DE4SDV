@@ -645,6 +645,20 @@ package DE4SDV_ODDMonitoringNeedsRequirements {
   connection recordMonitorRunIdentityBeforeFirstSampleDerivation : DerivesFromNeed
     connect needMonitorIdentifiesProjectedODDAndConfigurationPerRun to reqRecordMonitorRunIdentityBeforeFirstSample;
 
+  /* Rule 5 of the increment workflow (dependency form, phase 9, owner
+   * decision of 2026-12-06): oddComplianceMonitorSystem brings visionPilot
+   * from the framing. Only REQ-ODD-009 names Eclipse S-CORE and the AAOS SDV
+   * guest, so it carries two dependencies on eclipseSCORE and
+   * guestAndroidSDV. The remaining twelve requirements carry zero feature
+   * links of their own. Under the future single-link binding form of ADR
+   * 0027, that two-feature pair returns to the owner for migration. */
+  dependency reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE
+    from reqExchangeODDMonitorOutputsOverEclipseSCORE
+    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::eclipseSCORE;
+  dependency reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV
+    from reqExchangeODDMonitorOutputsOverEclipseSCORE
+    to DE4SDV_SDVProductLineFeatureModel::SDVProductLineFeatureTree::platformStack::guestAndroidSDV;
+
   comment oddBoundsAndFallbackFixedInPhase5 about DE4SDV_ODDMonitoringFraming::gapODDNumericBoundsAndDeadlinesOpen
     /*
      * What phase 5 fixes of gapODDNumericBoundsAndDeadlinesOpen,

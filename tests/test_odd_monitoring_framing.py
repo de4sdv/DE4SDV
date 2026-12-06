@@ -448,6 +448,7 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
         "DE4SDV_ODDMonitoringFunctionalArchitecture",
         "DE4SDV_ODDMonitoringLogicalArchitecture",
         "DE4SDV_ODDMonitoringPhysicalSoftwareRealization",
+        "DE4SDV_ODDMonitoringVariabilityConfiguration",
     ], "charter names only packages with content now"
 
     assert _declared("InScopeItem") == set(IN_SCOPE)
@@ -692,11 +693,12 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
     assert (
-        "**Status: Phases 0 to 8 (framing, concerns, operational context, capability "
-        "classification, needs, requirements, functional architecture, logical architecture "
-        "and physical and software realization), proposal.**"
+        "**Status: Phases 0 to 9, proposal.** Coverage includes framing, concerns, "
+        "operational context, capability classification, needs, requirements, "
+        "architecture, physical realization and variability configuration."
     ) in flat
-    assert "The next model obligation is **Phase 9**" in flat
+    assert "The next model obligation is **Phase 10**" in flat
+    assert "The next model obligation is **Phase 9**" not in flat
     assert "The next model obligation is **Phase 8**" not in flat
     assert "The next model obligation is **Phase 7**" not in flat
     assert "The next model obligation is **Phase 6**" not in flat
@@ -707,7 +709,7 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     assert "The next model obligation is **Phase 1**" not in flat
     assert flat.count("The next model obligation is") == 1
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 9 onward waits for a further decision of the owner." in flat
+    assert "Phase 10 onward waits for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"occurrence <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
