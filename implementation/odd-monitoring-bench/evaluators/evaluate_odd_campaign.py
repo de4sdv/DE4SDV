@@ -426,7 +426,11 @@ def inspect_monitor_realization_static(repo_root: Path, topology: dict[str, Any]
         score_path_missing.append("missing broker_acl_append.textproto")
     else:
         b_acl = _strip_hash_comments(broker_acl_file.read_text(encoding="utf-8"))
-        if topology["guestNotification"]["dataTunnelServiceUnit"] not in b_acl or "permission: PUBLISH" not in b_acl:
+        if (
+            "publisher {" not in b_acl
+            or f'topic: "{topology["guestNotification"]["dataTunnelServiceUnit"]}"' not in b_acl
+            or f'message: "{topology["guestNotification"]["dataTunnelTopic"]}"' not in b_acl
+        ):
             score_path_missing.append("invalid broker_acl_append.textproto")
     ivi_acl_file = bench_root / "ivi-status" / "interop" / "acl" / "ivi_odd_status_subscriber.textproto"
     if not ivi_acl_file.is_file():

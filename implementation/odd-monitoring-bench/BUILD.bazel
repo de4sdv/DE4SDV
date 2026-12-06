@@ -1,4 +1,7 @@
-# Bazel build targets for DE4SDV INC-ODD-001 System 1 runtime ODD monitor & wire contracts.
+# Bazel build targets for DE4SDV INC-ODD-001 System 1 runtime ODD monitor, candidate gate seam,
+# and System 2 S-CORE bridge executables.
+# Live S-CORE 0.6.0 LoLa targets linking @score_communication//score/mw/com are staged by
+# score-build/build_odd_score_bench.sh using score-build/score_workspace.BUILD.bazel.
 
 package(default_visibility = ["//visibility:public"])
 
@@ -7,6 +10,7 @@ cc_library(
     hdrs = [
         "contracts/include/de4sdv/odd_bench/openodd_loader.hpp",
         "contracts/include/de4sdv/odd_bench/payloads.hpp",
+        "contracts/include/de4sdv/odd_bench/score_mw_com_services.hpp",
         "contracts/include/de4sdv/odd_bench/sha256.hpp",
     ],
     includes = ["contracts/include"],
@@ -47,6 +51,24 @@ cc_binary(
     name = "odd_compliance_monitor",
     srcs = ["monitor/src/odd_compliance_monitor_score_main.cpp"],
     deps = [":odd_monitor_core"],
+)
+
+cc_binary(
+    name = "odd_candidate_gate_consumer",
+    srcs = ["candidate-gate/src/odd_candidate_gate_score_main.cpp"],
+    deps = [":odd_candidate_gate"],
+)
+
+cc_binary(
+    name = "odd_world_publisher",
+    srcs = ["world-side/score_bridge/odd_world_publisher_score_main.cpp"],
+    deps = [":odd_bench_contracts"],
+)
+
+cc_binary(
+    name = "odd_bus_observer",
+    srcs = ["world-side/score_bridge/odd_bus_observer_score_main.cpp"],
+    deps = [":odd_bench_contracts"],
 )
 
 cc_test(

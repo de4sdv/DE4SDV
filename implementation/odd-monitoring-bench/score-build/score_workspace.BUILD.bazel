@@ -1,0 +1,98 @@
+# Eclipse S-CORE 0.6.0 FEO workspace overlay package (//de4sdv_odd_bench) for INC-ODD-001 (GAP-ODD-003).
+# Staged by score-build/build_odd_score_bench.sh into the S-CORE workspace alongside
+# gateway_include/score/serializer/pre_serialized_data.h (verified by SHA-256).
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "gateway_pre_serialized_data",
+    hdrs = ["gateway_include/score/serializer/pre_serialized_data.h"],
+    includes = ["gateway_include"],
+)
+
+cc_library(
+    name = "odd_bench_contracts",
+    hdrs = [
+        "contracts/include/de4sdv/odd_bench/openodd_loader.hpp",
+        "contracts/include/de4sdv/odd_bench/payloads.hpp",
+        "contracts/include/de4sdv/odd_bench/score_mw_com_services.hpp",
+        "contracts/include/de4sdv/odd_bench/sha256.hpp",
+    ],
+    defines = ["DE4SDV_WITH_SCORE_MW_COM"],
+    includes = ["contracts/include"],
+    deps = [
+        ":gateway_pre_serialized_data",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_library(
+    name = "odd_monitor_core",
+    hdrs = [
+        "monitor/include/de4sdv/odd_monitor/monitor_core.hpp",
+        "monitor/include/de4sdv/odd_monitor/ruleset_identity_service.hpp",
+    ],
+    includes = ["monitor/include"],
+    deps = [":odd_bench_contracts"],
+)
+
+cc_library(
+    name = "odd_candidate_gate",
+    hdrs = [
+        "candidate-gate/include/de4sdv/odd_candidate_gate/engagement_gate_consumer.hpp",
+    ],
+    includes = ["candidate-gate/include"],
+    deps = [":odd_bench_contracts"],
+)
+
+cc_binary(
+    name = "odd_ruleset_and_identity_service",
+    srcs = ["monitor/src/odd_ruleset_identity_score_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":odd_monitor_core",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "odd_compliance_monitor",
+    srcs = ["monitor/src/odd_compliance_monitor_score_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":odd_monitor_core",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "odd_candidate_gate_consumer",
+    srcs = ["candidate-gate/src/odd_candidate_gate_score_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":odd_candidate_gate",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "odd_world_publisher",
+    srcs = ["world-side/score_bridge/odd_world_publisher_score_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":odd_bench_contracts",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "odd_bus_observer",
+    srcs = ["world-side/score_bridge/odd_bus_observer_score_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":odd_bench_contracts",
+        "@score_communication//score/mw/com",
+    ],
+)
