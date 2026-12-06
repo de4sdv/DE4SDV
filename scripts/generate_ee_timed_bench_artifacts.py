@@ -1,0 +1,1093 @@
+#!/usr/bin/env python3
+"""Project INC-EE-002 timed virtual E/E bench manifests and case catalogue from SysML v2.
+
+Makes the INC-EE-002 SysML v2 model (``DE4SDV_EENetworkTimingVerificationEvidence``,
+``DE4SDV_EENetworkTimingPhysicalEERealization``,
+``DE4SDV_EENetworkTimingPhysicalSoftwareRealization``,
+``DE4SDV_EENetworkTimingVariabilityConfiguration``,
+``DE4SDV_EENetworkTimingNeedsRequirements``, and
+``DE4SDV_EENetworkTimingFraming``) the single authoritative source of truth for
+runtime configuration — with **zero** generated YAML or JSON copies committed
+under ``implementation/ee-network-timing-bench/``.
+
+Offline evaluators, planners, and tests consume the projected Python structures
+directly in memory (``build_topology_dict``, ``build_case_catalogue_dict``,
+``render_runtime_artifacts``). Build and live-run scripts materialize ephemeral
+files on demand into a session directory via ``--out-dir <dir>``:
+
+- ``<dir>/config/topology.json``
+- ``<dir>/config/vxedge/vehicle.yaml``
+- ``<dir>/config/vxedge/parts.yaml``
+- ``<dir>/config/mw_com_config_replayer.json``
+- ``<dir>/config/mw_com_config_central_net.json``
+- ``<dir>/evaluators/ee_timed_case_catalogue.json``
+
+The SysML extraction is lexical and fails closed: comments and ``doc`` bodies
+are stripped while preserving string literals, every referenced System 1 compute
+node and link is verified against
+``DE4SDV_EENetworkTimingPhysicalEERealization::EETimedVehicleNetworkPhysicalSystem``,
+every ``hopElements`` entry is verified to be a deployed internal node or link,
+every ``vxedge``, shaping, load, clock-sync, and campaign-schedule attribute is
+extracted from SysML, and ``--verify`` fails closed if any stray ``.yaml``,
+``.yml``, or ``.json`` file exists under ``implementation/ee-network-timing-bench/``
+outside ``evidence/``. SysIDE remains the semantic validation authority.
+
+Usage::
+
+    python3 scripts/generate_ee_timed_bench_artifacts.py --verify
+    python3 scripts/generate_ee_timed_bench_artifacts.py --out-dir /tmp/ee-timed-session/generated
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+EE_MODEL_DIR = "textual-notation-of-model/packages/features/ee"
+BENCH_DIR = "implementation/ee-network-timing-bench"
+
+FRAMING_PATH = f"{EE_MODEL_DIR}/ee_network_timing_framing.sysml"
+NEEDS_PATH = f"{EE_MODEL_DIR}/ee_network_timing_needs_requirements.sysml"
+PHYSICAL_EE_PATH = f"{EE_MODEL_DIR}/ee_network_timing_physical_ee_realization.sysml"
+PHYSICAL_SW_PATH = f"{EE_MODEL_DIR}/ee_network_timing_physical_software_realization.sysml"
+CONFIG_PATH = f"{EE_MODEL_DIR}/ee_network_timing_variability_configuration.sysml"
+EVIDENCE_PATH = f"{EE_MODEL_DIR}/ee_network_timing_verification_evidence.sysml"
+
+VERDICT_KINDS = ("pass", "fail", "inconclusive", "error")
+
+NODE_DEPLOYMENT_ORDER = (
+    "centralNodeDeployment",
+    "actuationZoneNodeDeployment",
+    "otherZoneNodeDeployment",
+    "actuationEcuNodeDeployment",
+)
+
+LINK_DEPLOYMENT_ORDER = (
+    "ethernetBackboneDeployment",
+    "actuationZoneCanDeployment",
+    "otherZoneCanDeployment",
+    "directCanDeployment",
+)
+
+PATH_SPEC_ORDER = (
+    "zoneRouteSpec",
+    "directRouteSpec",
+    "backgroundPathSpec",
+)
+
+SCORE_BINDING_ORDER = (
+    "scoreReplayerBinding",
+    "scoreCentralNetBinding",
+)
+
+CONFIG_ROLE_ORDER = (
+    "payloadLayoutConfigRole",
+    "shapingProfileConfigRole",
+    "clockSyncConfigRole",
+    "routingConfigRole",
+    "deploymentModelConfigRole",
+    "physicalEERealizationConfigRole",
+    "physicalSoftwareRealizationConfigRole",
+    "variabilityConfigRole",
+    "requirementsModelConfigRole",
+    "framingModelConfigRole",
+    "projectionSerializerConfigRole",
+)
+
+RUNTIME_ARTIFACT_KEYS: tuple[str, ...] = (
+    "config/topology.json",
+    "config/vxedge/vehicle.yaml",
+    "config/vxedge/parts.yaml",
+    "config/mw_com_config_replayer.json",
+    "config/mw_com_config_central_net.json",
+    "evaluators/ee_timed_case_catalogue.json",
+)
+
+
+class GenerationError(RuntimeError):
+    """Fail-closed error raised on missing, duplicate, or inconsistent SysML data."""
+
+
+def strip_comments_and_docs(text: str) -> str:
+    """Remove SysML /* ... */ and // comments while preserving string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    quote: str | None = None
+    while i < n:
+        ch = text[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end == -1:
+                raise GenerationError("Unterminated block comment in SysML source")
+            out.append(" " * (end + 2 - i))
+            i = end + 2
+            continue
+        if text.startswith("//", i):
+            end = text.find("\n", i + 2)
+            if end == -1:
+                break
+            out.append(" " * (end - i))
+            i = end
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def braced_body(code: str, header_pattern: str, *, label: str) -> str:
+    """Extract the unique balanced `{ ... }` body following ``header_pattern``."""
+    matches = list(re.finditer(header_pattern + r"\s*\{", code))
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected exactly 1 match for {label} ({header_pattern}), found {len(matches)}"
+        )
+    start = matches[0].end()
+    depth = 1
+    i = start
+    quote: str | None = None
+    n = len(code)
+    while i < n:
+        ch = code[i]
+        if quote is not None:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return code[start:i]
+        i += 1
+    raise GenerationError(f"Unbalanced braces for {label}")
+
+
+def _extract_string_attr(body: str, attr_name: str, *, context: str) -> str:
+    pattern = rf'\battribute\s+(?::>>\s+)?{re.escape(attr_name)}(?:\s*:\s*[\w:]+)?\s*=\s*"((?:[^"\\]|\\.)*)"\s*;'
+    matches = re.findall(pattern, body)
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected exactly 1 string attribute {attr_name!r} in {context}, found {len(matches)}"
+        )
+    return json.loads(f'"{matches[0]}"')
+
+
+def _extract_int_attr(body: str, attr_name: str, *, context: str) -> int:
+    pattern = rf"\battribute\s+(?::>>\s+)?{re.escape(attr_name)}(?:\s*:\s*[\w:]+)?\s*=\s*(-?\d+)\s*;"
+    matches = re.findall(pattern, body)
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected exactly 1 integer attribute {attr_name!r} in {context}, found {len(matches)}"
+        )
+    return int(matches[0])
+
+
+def _extract_string_list_attr(body: str, attr_name: str, *, context: str) -> list[str]:
+    pattern = rf"\battribute\s+(?::>>\s+)?{re.escape(attr_name)}\s*=\s*\(([^;]*)\)\s*;"
+    matches = re.findall(pattern, body, re.S)
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected exactly 1 string-list attribute {attr_name!r} in {context}, found {len(matches)}"
+        )
+    raw = matches[0].strip()
+    if not raw:
+        return []
+    items = re.findall(r'"((?:[^"\\]|\\.)*)"', raw)
+    remainder = re.sub(r'"(?:[^"\\]|\\.)*"', "", raw)
+    remainder = re.sub(r"[\s,]+", "", remainder)
+    if remainder:
+        raise GenerationError(
+            f"Malformed string-list attribute {attr_name!r} in {context}: leftover {remainder!r}"
+        )
+    return [json.loads(f'"{item}"') for item in items]
+
+
+def _extract_optional_enum_attr(
+    body: str, attr_name: str, enum_name: str, *, context: str
+) -> str | None:
+    pattern = (
+        rf"\battribute\s+(?::>>\s+)?{re.escape(attr_name)}\s*=\s*"
+        rf"{re.escape(enum_name)}::(\w+)\s*;"
+    )
+    matches = re.findall(pattern, body)
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected at most 1 enum attribute {attr_name!r} ({enum_name}) in {context}, found {len(matches)}"
+        )
+    return matches[0]
+
+
+def _extract_ref_part_member(body: str, ref_name: str, owner_usage: str, *, context: str) -> str:
+    pattern = (
+        rf"\bref\s+part\s+{re.escape(ref_name)}\s+references\s+"
+        rf"{re.escape(owner_usage)}\.(\w+)\s*;"
+    )
+    matches = re.findall(pattern, body)
+    if len(matches) != 1:
+        raise GenerationError(
+            f"Expected exactly 1 ref part {ref_name!r} references {owner_usage}.<member> in {context}, found {len(matches)}"
+        )
+    return matches[0]
+
+
+def _extract_enum_literals(code: str, enum_name: str) -> list[str]:
+    body = braced_body(
+        code, rf"\benum\s+def\s+{re.escape(enum_name)}\b", label=f"enum def {enum_name}"
+    )
+    literals = re.findall(r"(?m)^\s*(\w+)\s*;", body)
+    if not literals or len(literals) != len(set(literals)):
+        raise GenerationError(f"Invalid or duplicate enum literals in {enum_name}: {literals}")
+    return literals
+
+
+def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
+    calc = braced_body(
+        code,
+        r"\bcalc\s+def\s+MapEETimedVehicleNetworkEvidenceOutcomeToVerdict\b",
+        label="MapEETimedVehicleNetworkEvidenceOutcomeToVerdict",
+    )
+    explicit: dict[str, str] = {}
+    for outcome, verdict in re.findall(
+        r"outcome\s*==\s*EETimedVehicleNetworkEvidenceOutcome::(\w+)\s*\?\s*VerdictKind::(\w+)",
+        calc,
+    ):
+        if outcome not in outcomes:
+            raise GenerationError(f"Unknown outcome literal {outcome!r} in verdict calc")
+        if verdict not in VERDICT_KINDS:
+            raise GenerationError(f"Unknown VerdictKind {verdict!r} in verdict calc")
+        if outcome in explicit:
+            raise GenerationError(f"Duplicate verdict branch for outcome {outcome!r}")
+        explicit[outcome] = verdict
+    else_matches = re.findall(r"\belse\s+VerdictKind::(\w+)\s*;", calc)
+    if len(else_matches) != 1 or else_matches[0] not in VERDICT_KINDS:
+        raise GenerationError(
+            f"Expected single else VerdictKind branch in verdict calc, found {else_matches}"
+        )
+    default_verdict = else_matches[0]
+    verdict_map = {outcome: explicit.get(outcome, default_verdict) for outcome in outcomes}
+    if set(verdict_map.values()) != set(VERDICT_KINDS):
+        raise GenerationError(f"Verdict map does not cover all VerdictKind literals: {verdict_map}")
+    return verdict_map
+
+
+def _extract_increment_and_config(framing_code: str, config_code: str) -> tuple[str, str]:
+    inc_matches = re.findall(r"\boccurrence\s+<'([^']+)'>\s+eeNetworkTimingIncrement\b", framing_code)
+    if len(inc_matches) != 1:
+        raise GenerationError(f"Expected 1 INC-EE short name in framing, found {inc_matches}")
+    cfg_matches = re.findall(r"\bpart\s+<'([^']+)'>\s+configuredProduct\b", config_code)
+    if len(cfg_matches) != 1:
+        raise GenerationError(f"Expected 1 EE-CONFIG short name in variability config, found {cfg_matches}")
+    return inc_matches[0], cfg_matches[0]
+
+
+def _extract_physical_system_parts(physical_code: str) -> set[str]:
+    sys_body = braced_body(
+        physical_code,
+        r"\bpart\s+def\s+EETimedVehicleNetworkPhysicalSystem\b",
+        label="EETimedVehicleNetworkPhysicalSystem",
+    )
+    parts = set(re.findall(r"(?m)^\s*part\s+(\w+)\s*:", sys_body))
+    if not parts:
+        raise GenerationError("No parts found inside EETimedVehicleNetworkPhysicalSystem")
+    return parts
+
+
+def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dict[str, Any]]:
+    req_by_usage: dict[str, tuple[str, str]] = {}
+    for m in re.finditer(r"\brequirement\s+<'(REQ-EE-\d+)'>\s+(\w+)\s*:\s*\w+\s*\{", needs_code):
+        req_id, req_usage = m.group(1), m.group(2)
+        if req_usage in req_by_usage:
+            raise GenerationError(f"Duplicate requirement usage {req_usage!r}")
+        req_body = braced_body(
+            needs_code,
+            rf"\brequirement\s+<'{re.escape(req_id)}'>\s+{re.escape(req_usage)}\s*:\s*\w+",
+            label=f"requirement {req_id}",
+        )
+        method = _extract_string_attr(req_body, "verificationMethod", context=req_id)
+        req_by_usage[req_usage] = (req_id, method)
+
+    def_info: dict[str, dict[str, str]] = {}
+    for m in re.finditer(r"(?m)^\s*verification\s+def\s+(\w+)\s*\{", evidence_code):
+        def_name = m.group(1)
+        def_body = braced_body(
+            evidence_code,
+            rf"(?m)^\s*verification\s+def\s+{re.escape(def_name)}",
+            label=f"verification def {def_name}",
+        )
+        verifies = re.findall(r"\bverify\s+(\w+)\s*\{", def_body)
+        if len(verifies) != 1 or verifies[0] not in req_by_usage:
+            raise GenerationError(
+                f"verification def {def_name} must verify exactly 1 known REQ-EE requirement, found {verifies}"
+            )
+        collect_body = braced_body(def_body, r"\baction\s+collectData\b", label=f"{def_name}.collectData")
+        methods = re.findall(r"@VerificationMethod\s*\{\s*kind\s*=\s*(\w+)\s*;\s*\}", collect_body)
+        if len(methods) != 1:
+            raise GenerationError(
+                f"Expected 1 collectData @VerificationMethod in {def_name}, found {methods}"
+            )
+        req_id, req_method = req_by_usage[verifies[0]]
+        if methods[0] != req_method:
+            raise GenerationError(
+                f"{def_name} collectData method {methods[0]!r} != {req_id} verificationMethod {req_method!r}"
+            )
+        declared_req = _extract_string_attr(def_body, "verifiedRequirement", context=def_name)
+        if declared_req != req_id:
+            raise GenerationError(
+                f"{def_name} verifiedRequirement {declared_req!r} != objective verify target {req_id!r}"
+            )
+        def_info[def_name] = {
+            "requirementId": req_id,
+            "requirementUsage": verifies[0],
+            "collectMethod": methods[0],
+            "tableMethod": _extract_string_attr(def_body, "verificationMethod", context=def_name),
+            "scenarios": _extract_string_attr(def_body, "verificationScenarios", context=def_name),
+            "criteria": _extract_string_attr(def_body, "verificationCriteria", context=def_name),
+            "status": _extract_string_attr(def_body, "verificationStatus", context=def_name),
+        }
+
+    cases: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for m in re.finditer(
+        r"(?m)^\s*verification\s+<'(VC-EE-\d+)'>\s+(\w+)\s*:\s*(\w+)\s*\{", evidence_code
+    ):
+        case_id, usage_name, def_name = m.group(1), m.group(2), m.group(3)
+        if case_id in seen_ids:
+            raise GenerationError(f"Duplicate verification case ID {case_id!r}")
+        if def_name not in def_info:
+            raise GenerationError(f"{case_id} references unknown verification def {def_name!r}")
+        seen_ids.add(case_id)
+        info = def_info[def_name]
+        cases.append(
+            {
+                "caseId": case_id,
+                "caseUsage": usage_name,
+                "caseDefinition": def_name,
+                "requirementId": info["requirementId"],
+                "requirementUsage": info["requirementUsage"],
+                "method": info["collectMethod"],
+                "tableMethod": info["tableMethod"],
+                "scenarios": info["scenarios"],
+                "criteria": info["criteria"],
+                "status": info["status"],
+            }
+        )
+    if len(cases) != 13:
+        raise GenerationError(f"Expected 13 INC-EE-002 verification cases, found {len(cases)}")
+    return cases
+
+
+def _extract_runtime_topology(
+    evidence_code: str,
+    physical_parts: set[str],
+    valid_routes: list[str],
+) -> dict[str, Any]:
+    topo_body = braced_body(
+        evidence_code,
+        r"\bpart\s+eeTimedBenchRuntimeTopology\s*:\s*EETimedBenchRuntimeTopology",
+        label="eeTimedBenchRuntimeTopology",
+    )
+
+    vehicle_meta = {
+        "vxedgeApiVersion": _extract_string_attr(topo_body, "vxedgeApiVersion", context="topology"),
+        "vxedgeVersion": _extract_string_attr(topo_body, "vxedgeVersion", context="topology"),
+        "vehicleName": _extract_string_attr(topo_body, "vehicleName", context="topology"),
+        "vehicleClass": _extract_string_attr(topo_body, "vehicleClass", context="topology"),
+        "vehicleSubtype": _extract_string_attr(topo_body, "vehicleSubtype", context="topology"),
+        "baselineId": _extract_string_attr(topo_body, "baselineId", context="topology"),
+        "vehicleDescription": _extract_string_attr(topo_body, "vehicleDescription", context="topology"),
+        "ethernetBridge": _extract_string_attr(topo_body, "ethernetBridge", context="topology"),
+        "ethernetSubnet": _extract_string_attr(topo_body, "ethernetSubnet", context="topology"),
+        "ethernetSliceId": _extract_string_attr(topo_body, "ethernetSliceId", context="topology"),
+        "ethernetSliceDescription": _extract_string_attr(
+            topo_body, "ethernetSliceDescription", context="topology"
+        ),
+    }
+
+    nodes: list[dict[str, Any]] = []
+    node_sysml_names: set[str] = set()
+    for part_name in NODE_DEPLOYMENT_ORDER:
+        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        realized = _extract_ref_part_member(
+            pbody, "realizedNode", "eeTimedVehicleNetworkPhysicalSystem", context=part_name
+        )
+        if realized not in physical_parts:
+            raise GenerationError(
+                f"{part_name} references {realized!r}, not found in EETimedVehicleNetworkPhysicalSystem"
+            )
+        node_sysml_names.add(realized)
+        nodes.append(
+            {
+                "deploymentPart": part_name,
+                "sysmlElement": realized,
+                "deviceId": _extract_string_attr(pbody, "deviceId", context=part_name),
+                "nodeRole": _extract_string_attr(pbody, "nodeRole", context=part_name),
+                "vxedgeRole": _extract_string_attr(pbody, "vxedgeRole", context=part_name),
+                "vxedgeZone": _extract_string_attr(pbody, "vxedgeZone", context=part_name),
+                "vxedgeFunctionId": _extract_string_attr(pbody, "vxedgeFunctionId", context=part_name),
+                "backend": _extract_string_attr(pbody, "backend", context=part_name),
+                "networkSlice": _extract_string_attr(pbody, "networkSlice", context=part_name),
+                "ethernetPort": _extract_string_attr(pbody, "ethernetPort", context=part_name),
+                "backboneIpCidr": _extract_string_attr(pbody, "backboneIpCidr", context=part_name),
+                "backbonePort": _extract_int_attr(pbody, "backbonePort", context=part_name),
+                "identityPort": _extract_int_attr(pbody, "identityPort", context=part_name),
+                "clockSyncPort": _extract_int_attr(pbody, "clockSyncPort", context=part_name),
+                "backgroundPort": _extract_int_attr(pbody, "backgroundPort", context=part_name),
+                "canInterfaces": _extract_string_list_attr(pbody, "canInterfaces", context=part_name),
+                "clockRole": _extract_string_attr(pbody, "clockRole", context=part_name),
+                "containerPartId": _extract_string_attr(pbody, "containerPartId", context=part_name),
+                "containerImageRef": _extract_string_attr(pbody, "containerImageRef", context=part_name),
+                "containerCapabilities": _extract_string_list_attr(
+                    pbody, "containerCapabilities", context=part_name
+                ),
+            }
+        )
+
+    links: list[dict[str, Any]] = []
+    link_sysml_names: set[str] = set()
+    for part_name in LINK_DEPLOYMENT_ORDER:
+        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        realized = _extract_ref_part_member(
+            pbody, "realizedLink", "eeTimedVehicleNetworkPhysicalSystem", context=part_name
+        )
+        if realized not in physical_parts:
+            raise GenerationError(
+                f"{part_name} references {realized!r}, not found in EETimedVehicleNetworkPhysicalSystem"
+            )
+        endpoints = _extract_string_list_attr(pbody, "endpoints", context=part_name)
+        bad_ep = [ep for ep in endpoints if ep not in node_sysml_names]
+        if bad_ep:
+            raise GenerationError(f"{part_name} references unknown endpoint node(s): {bad_ep}")
+        link_sysml_names.add(realized)
+        links.append(
+            {
+                "deploymentPart": part_name,
+                "sysmlElement": realized,
+                "linkKind": _extract_string_attr(pbody, "linkKind", context=part_name),
+                "protocol": _extract_string_attr(pbody, "protocol", context=part_name),
+                "mtu": _extract_int_attr(pbody, "mtu", context=part_name),
+                "payloadBytes": _extract_int_attr(pbody, "payloadBytes", context=part_name),
+                "rateLimitMbps": _extract_int_attr(pbody, "rateLimitMbps", context=part_name),
+                "endpoints": endpoints,
+            }
+        )
+
+    deployed_elements = node_sysml_names | link_sysml_names
+    routes: dict[str, list[str]] = {}
+    background_path: list[str] = []
+    for part_name in PATH_SPEC_ORDER:
+        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        path_kind = _extract_string_attr(pbody, "pathKind", context=part_name)
+        hops = _extract_string_list_attr(pbody, "hopElements", context=part_name)
+        bad_hops = [h for h in hops if h not in deployed_elements]
+        if bad_hops:
+            raise GenerationError(f"{part_name} references undeployed hop element(s): {bad_hops}")
+        route_lit = _extract_optional_enum_attr(
+            pbody, "route", "EETimedVehicleNetworkRouteIdentity", context=part_name
+        )
+        if path_kind == "command_route":
+            if route_lit not in valid_routes:
+                raise GenerationError(f"{part_name} invalid route enum {route_lit!r}")
+            routes[route_lit] = hops
+        elif path_kind == "background_path":
+            if route_lit is not None:
+                raise GenerationError(f"{part_name} background_path must not bind a command route")
+            background_path = hops
+        else:
+            raise GenerationError(f"{part_name} unknown pathKind {path_kind!r}")
+    if set(routes) != set(valid_routes) or not background_path:
+        raise GenerationError("Topology missing required command routes or background_path")
+
+    shaping_body = braced_body(topo_body, r"\bpart\s+:>>\s+shapingProfile", label="shapingProfile")
+    shaping_profile = {
+        "shapingDiscipline": _extract_string_attr(shaping_body, "shapingDiscipline", context="shapingProfile"),
+        "linuxQdisc": _extract_string_attr(shaping_body, "linuxQdisc", context="shapingProfile"),
+        "unshapedControlQdisc": _extract_string_attr(shaping_body, "unshapedControlQdisc", context="shapingProfile"),
+        "sharedBackboneRateMbps": _extract_int_attr(shaping_body, "sharedBackboneRateMbps", context="shapingProfile"),
+        "vlanId": _extract_int_attr(shaping_body, "vlanId", context="shapingProfile"),
+        "highPriorityPcp": _extract_int_attr(shaping_body, "highPriorityPcp", context="shapingProfile"),
+        "highPriorityClass": _extract_string_attr(shaping_body, "highPriorityClass", context="shapingProfile"),
+        "backgroundPcp": _extract_int_attr(shaping_body, "backgroundPcp", context="shapingProfile"),
+        "backgroundClass": _extract_string_attr(shaping_body, "backgroundClass", context="shapingProfile"),
+        "timestampingMode": _extract_string_attr(shaping_body, "timestampingMode", context="shapingProfile"),
+        "pairedControlSoleDifference": _extract_string_attr(
+            shaping_body, "pairedControlSoleDifference", context="shapingProfile"
+        ),
+    }
+
+    load_body = braced_body(topo_body, r"\bpart\s+:>>\s+competingLoadProfile", label="competingLoadProfile")
+    competing_load = {
+        "commandCountPerRun": _extract_int_attr(load_body, "commandCountPerRun", context="competingLoadProfile"),
+        "commandCadenceMs": _extract_int_attr(load_body, "commandCadenceMs", context="competingLoadProfile"),
+        "backgroundPacketBytes": _extract_int_attr(load_body, "backgroundPacketBytes", context="competingLoadProfile"),
+        "steadyIntervalUs": _extract_int_attr(load_body, "steadyIntervalUs", context="competingLoadProfile"),
+        "burstPeriodMs": _extract_int_attr(load_body, "burstPeriodMs", context="competingLoadProfile"),
+        "burstPacketCount": _extract_int_attr(load_body, "burstPacketCount", context="competingLoadProfile"),
+        "minimumBackgroundCarriagePercent": _extract_int_attr(
+            load_body, "minimumBackgroundCarriagePercent", context="competingLoadProfile"
+        ),
+        "sourceEndpoint": _extract_string_attr(load_body, "sourceEndpoint", context="competingLoadProfile"),
+        "destinationEndpoint": _extract_string_attr(load_body, "destinationEndpoint", context="competingLoadProfile"),
+    }
+    for ep_key in ("sourceEndpoint", "destinationEndpoint"):
+        if competing_load[ep_key] not in node_sysml_names:
+            raise GenerationError(f"competingLoadProfile.{ep_key} unknown node {competing_load[ep_key]!r}")
+
+    sync_body = braced_body(topo_body, r"\bpart\s+:>>\s+clockSyncProfile", label="clockSyncProfile")
+    clock_sync = {
+        "ethernetSyncProtocol": _extract_string_attr(sync_body, "ethernetSyncProtocol", context="clockSyncProfile"),
+        "canSyncProtocol": _extract_string_attr(sync_body, "canSyncProtocol", context="clockSyncProfile"),
+        "syncRateHz": _extract_int_attr(sync_body, "syncRateHz", context="clockSyncProfile"),
+        "canSyncFrameId": _extract_int_attr(sync_body, "canSyncFrameId", context="clockSyncProfile"),
+        "canFollowUpFrameId": _extract_int_attr(sync_body, "canFollowUpFrameId", context="clockSyncProfile"),
+        "commandCanFrameId": _extract_int_attr(sync_body, "commandCanFrameId", context="clockSyncProfile"),
+        "clockOffsetToleranceMs": _extract_int_attr(sync_body, "clockOffsetToleranceMs", context="clockSyncProfile"),
+        "injectedOffsetMagnitudeMs": _extract_int_attr(
+            sync_body, "injectedOffsetMagnitudeMs", context="clockSyncProfile"
+        ),
+        "nominalServoDriftPpm": _extract_int_attr(sync_body, "nominalServoDriftPpm", context="clockSyncProfile"),
+        "commandAgeMinMs": _extract_int_attr(sync_body, "commandAgeMinMs", context="clockSyncProfile"),
+        "commandAgeMaxMs": _extract_int_attr(sync_body, "commandAgeMaxMs", context="clockSyncProfile"),
+        "stopAbsenceThresholdMs": _extract_int_attr(sync_body, "stopAbsenceThresholdMs", context="clockSyncProfile"),
+        "stopOnsetCeilingMs": _extract_int_attr(sync_body, "stopOnsetCeilingMs", context="clockSyncProfile"),
+    }
+
+    sched_body = braced_body(topo_body, r"\bpart\s+:>>\s+campaignSchedule", label="campaignSchedule")
+    campaign_schedule = {
+        "totalJudgedRuns": _extract_int_attr(sched_body, "totalJudgedRuns", context="campaignSchedule"),
+        "shapedZoneRuns": _extract_int_attr(sched_body, "shapedZoneRuns", context="campaignSchedule"),
+        "unshapedControlRuns": _extract_int_attr(sched_body, "unshapedControlRuns", context="campaignSchedule"),
+        "directRouteRuns": _extract_int_attr(sched_body, "directRouteRuns", context="campaignSchedule"),
+        "clockSyncAndOffsetRuns": _extract_int_attr(
+            sched_body, "clockSyncAndOffsetRuns", context="campaignSchedule"
+        ),
+        "faultRuns": _extract_int_attr(sched_body, "faultRuns", context="campaignSchedule"),
+        "delayFaultMs": _extract_int_attr(sched_body, "delayFaultMs", context="campaignSchedule"),
+        "orchestrationMode": _extract_string_attr(sched_body, "orchestrationMode", context="campaignSchedule"),
+    }
+    expected_sum = (
+        campaign_schedule["shapedZoneRuns"]
+        + campaign_schedule["unshapedControlRuns"]
+        + campaign_schedule["directRouteRuns"]
+        + campaign_schedule["clockSyncAndOffsetRuns"]
+        + campaign_schedule["faultRuns"]
+    )
+    if expected_sum != campaign_schedule["totalJudgedRuns"]:
+        raise GenerationError(
+            f"campaignSchedule run sum {expected_sum} != totalJudgedRuns {campaign_schedule['totalJudgedRuns']}"
+        )
+
+    score_bindings: list[dict[str, Any]] = []
+    for part_name in SCORE_BINDING_ORDER:
+        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        score_bindings.append(
+            {
+                "configRole": _extract_string_attr(pbody, "configRole", context=part_name),
+                "outputFilename": _extract_string_attr(pbody, "outputFilename", context=part_name),
+                "applicationId": _extract_int_attr(pbody, "applicationId", context=part_name),
+                "serviceTypeName": _extract_string_attr(pbody, "serviceTypeName", context=part_name),
+                "versionMajor": _extract_int_attr(pbody, "versionMajor", context=part_name),
+                "versionMinor": _extract_int_attr(pbody, "versionMinor", context=part_name),
+                "transportBinding": _extract_string_attr(pbody, "transportBinding", context=part_name),
+                "serviceId": _extract_int_attr(pbody, "serviceId", context=part_name),
+                "eventName": _extract_string_attr(pbody, "eventName", context=part_name),
+                "eventId": _extract_int_attr(pbody, "eventId", context=part_name),
+                "instanceSpecifier": _extract_string_attr(pbody, "instanceSpecifier", context=part_name),
+                "instanceId": _extract_int_attr(pbody, "instanceId", context=part_name),
+                "libraryAsilLiteral": _extract_string_attr(pbody, "libraryAsilLiteral", context=part_name),
+                "numberOfSampleSlots": _extract_int_attr(pbody, "numberOfSampleSlots", context=part_name),
+                "maxSubscribers": _extract_int_attr(pbody, "maxSubscribers", context=part_name),
+                "scoreCommunicationVersion": _extract_string_attr(
+                    pbody, "scoreCommunicationVersion", context=part_name
+                ),
+                "scoreBaselibsVersion": _extract_string_attr(
+                    pbody, "scoreBaselibsVersion", context=part_name
+                ),
+            }
+        )
+
+    stream_body = braced_body(
+        topo_body, r"\bpart\s+:>>\s+recordedCommandStreamBinding", label="recordedCommandStreamBinding"
+    )
+    recorded_stream = {
+        "sourceIncrement": _extract_string_attr(stream_body, "sourceIncrement", context="stream"),
+        "sourceRunIdentity": _extract_string_attr(stream_body, "sourceRunIdentity", context="stream"),
+        "sourceArtifactPath": _extract_string_attr(stream_body, "sourceArtifactPath", context="stream"),
+        "streamSha256": _extract_string_attr(stream_body, "streamSha256", context="stream"),
+        "acceptedCommandCount": _extract_int_attr(stream_body, "acceptedCommandCount", context="stream"),
+        "replayedCommandCountPerRun": _extract_int_attr(
+            stream_body, "replayedCommandCountPerRun", context="stream"
+        ),
+        "commandPayloadBytes": _extract_int_attr(stream_body, "commandPayloadBytes", context="stream"),
+        "checkAlgorithm": _extract_string_attr(stream_body, "checkAlgorithm", context="stream"),
+    }
+
+    config_roles: list[dict[str, str]] = []
+    for part_name in CONFIG_ROLE_ORDER:
+        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        config_roles.append(
+            {
+                "partName": part_name,
+                "roleName": _extract_string_attr(pbody, "roleName", context=part_name),
+                "repoPath": _extract_string_attr(pbody, "repoPath", context=part_name),
+            }
+        )
+
+    return {
+        "vehicle": vehicle_meta,
+        "nodes": nodes,
+        "links": links,
+        "routes": routes,
+        "backgroundPath": background_path,
+        "shapingProfile": shaping_profile,
+        "competingLoadProfile": competing_load,
+        "clockSyncProfile": clock_sync,
+        "campaignSchedule": campaign_schedule,
+        "scoreBindings": score_bindings,
+        "recordedCommandStream": recorded_stream,
+        "configurationRoles": config_roles,
+    }
+
+
+REQUIRED_PHASE8_SW_ELEMENTS: tuple[str, ...] = (
+    "EETimedNetworkIdentityRecorderService",
+    "EETimedNetworkGatewayService",
+    "EETimedBackgroundTrafficService",
+    "EETimedCentralClockSyncService",
+    "EETimedActuationZoneGatewayFirmware",
+    "EETimedActuationZoneClockSyncFirmware",
+    "EETimedOtherZoneBackgroundFirmware",
+    "EETimedOtherZoneClockSyncFirmware",
+    "EETimedActuationControlFirmware",
+    "EETimedActuationClockSyncFirmware",
+)
+
+
+def _verify_physical_software_elements(physical_sw_code: str) -> None:
+    missing = [
+        name
+        for name in REQUIRED_PHASE8_SW_ELEMENTS
+        if not re.search(rf"\bpart\s+def\s+{re.escape(name)}\b", physical_sw_code)
+    ]
+    if missing:
+        raise GenerationError(
+            f"Missing expected Phase 8 software realization element(s) in {PHYSICAL_SW_PATH}: {missing}"
+        )
+
+
+def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
+    """Read and parse all authoritative INC-EE-002 SysML v2 packages into one snapshot."""
+    paths = {
+        "framing": repo_root / FRAMING_PATH,
+        "needs": repo_root / NEEDS_PATH,
+        "physical_ee": repo_root / PHYSICAL_EE_PATH,
+        "physical_sw": repo_root / PHYSICAL_SW_PATH,
+        "config": repo_root / CONFIG_PATH,
+        "evidence": repo_root / EVIDENCE_PATH,
+    }
+    for key, path in paths.items():
+        if not path.is_file():
+            raise GenerationError(f"Missing authoritative SysML model file ({key}): {path}")
+
+    framing_code = strip_comments_and_docs(paths["framing"].read_text(encoding="utf-8"))
+    needs_code = strip_comments_and_docs(paths["needs"].read_text(encoding="utf-8"))
+    physical_ee_code = strip_comments_and_docs(paths["physical_ee"].read_text(encoding="utf-8"))
+    physical_sw_code = strip_comments_and_docs(paths["physical_sw"].read_text(encoding="utf-8"))
+    config_code = strip_comments_and_docs(paths["config"].read_text(encoding="utf-8"))
+    evidence_code = strip_comments_and_docs(paths["evidence"].read_text(encoding="utf-8"))
+
+    _verify_physical_software_elements(physical_sw_code)
+    increment_id, config_id = _extract_increment_and_config(framing_code, config_code)
+    physical_parts = _extract_physical_system_parts(physical_ee_code)
+
+    scenarios = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkScenarioIdentity")
+    routes = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkRouteIdentity")
+    shaping_modes = _extract_enum_literals(evidence_code, "EETimedTrafficShapingMode")
+    clock_conditions = _extract_enum_literals(evidence_code, "EETimedClockTestCondition")
+    outcomes = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkEvidenceOutcome")
+    verdict_map = _extract_verdict_map(evidence_code, outcomes)
+    cases = _extract_verification_cases(evidence_code, needs_code)
+    topology = _extract_runtime_topology(evidence_code, physical_parts, routes)
+
+    return {
+        "increment": increment_id,
+        "configurationIdentity": config_id,
+        "scenarios": scenarios,
+        "routeLiterals": routes,
+        "shapingModes": shaping_modes,
+        "clockConditions": clock_conditions,
+        "outcomes": outcomes,
+        "verdictMap": verdict_map,
+        "cases": cases,
+        **topology,
+    }
+
+
+def build_topology_dict(repo_root: Path = ROOT) -> dict[str, Any]:
+    """Build the authoritative in-memory topology, shaping, clock-sync, and schedule dict."""
+    snap = extract_model_snapshot(repo_root)
+    return {
+        "schema": "de4sdv.ee_timed_bench_topology.v1",
+        "increment": snap["increment"],
+        "configurationIdentity": snap["configurationIdentity"],
+        "sourceModel": EVIDENCE_PATH,
+        "vehicle": snap["vehicle"],
+        "nodes": snap["nodes"],
+        "links": snap["links"],
+        "routes": snap["routes"],
+        "backgroundPath": snap["backgroundPath"],
+        "shapingProfile": snap["shapingProfile"],
+        "competingLoadProfile": snap["competingLoadProfile"],
+        "clockSyncProfile": snap["clockSyncProfile"],
+        "campaignSchedule": snap["campaignSchedule"],
+        "scoreRuntime": {
+            "scoreCommunicationVersion": snap["scoreBindings"][0]["scoreCommunicationVersion"],
+            "scoreBaselibsVersion": snap["scoreBindings"][0]["scoreBaselibsVersion"],
+            "bindings": snap["scoreBindings"],
+        },
+        "recordedCommandStream": snap["recordedCommandStream"],
+        "configurationRoles": snap["configurationRoles"],
+    }
+
+
+def build_case_catalogue_dict(repo_root: Path = ROOT) -> dict[str, Any]:
+    """Build the authoritative in-memory Phase 10 case catalogue and verdict map dict."""
+    snap = extract_model_snapshot(repo_root)
+    return {
+        "schema": "de4sdv.ee_timed_case_catalogue.v1",
+        "increment": snap["increment"],
+        "configurationIdentity": snap["configurationIdentity"],
+        "sourceModel": EVIDENCE_PATH,
+        "routes": snap["routeLiterals"],
+        "scenarios": snap["scenarios"],
+        "shapingModes": snap["shapingModes"],
+        "clockConditions": snap["clockConditions"],
+        "outcomes": snap["outcomes"],
+        "verdictMap": snap["verdictMap"],
+        "cases": snap["cases"],
+    }
+
+
+def _render_vxedge_vehicle_yaml(snap: dict[str, Any]) -> str:
+    """Render ``vehicle.yaml`` matching the proven ``vxedge 0.35.1`` manifest schema."""
+    v = snap["vehicle"]
+    zones: dict[str, dict[str, Any]] = {}
+    devices: dict[str, dict[str, str]] = {}
+    functions: dict[str, dict[str, str]] = {}
+    links: list[dict[str, Any]] = []
+
+    for node in snap["nodes"]:
+        dev_id = node["deviceId"]
+        vx_zone = node["vxedgeZone"]
+        fn_id = node["vxedgeFunctionId"]
+        zones.setdefault(vx_zone, {})
+        devices[dev_id] = {
+            "role": node["vxedgeRole"],
+            "zone": vx_zone,
+            "backend": node["backend"],
+        }
+        functions[fn_id] = {"deployed_on": dev_id}
+        if node["backboneIpCidr"]:
+            if not node["ethernetPort"]:
+                raise GenerationError(f"Node {dev_id!r} declares backboneIpCidr without ethernetPort")
+            links.append(
+                {
+                    "id": f"link-{dev_id}",
+                    "endpoints": [
+                        {
+                            "node": dev_id,
+                            "port": node["ethernetPort"],
+                            "ip": node["backboneIpCidr"],
+                        }
+                    ],
+                    "slice": node["networkSlice"],
+                }
+            )
+
+    payload = {
+        "kind": "vehicle",
+        "id": v["vehicleName"],
+        "class": v["vehicleClass"],
+        "subtype": v["vehicleSubtype"],
+        "zones": zones,
+        "devices": devices,
+        "functions": functions,
+        "links": links,
+    }
+    header = (
+        "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
+        f"# Source: {EVIDENCE_PATH} (eeTimedBenchRuntimeTopology)\n"
+        "# Materialize: python3 scripts/generate_ee_timed_bench_artifacts.py --out-dir <dir>\n"
+    )
+    return header + yaml.safe_dump(payload, sort_keys=False, width=100)
+
+
+def _render_vxedge_parts_yaml(snap: dict[str, Any]) -> str:
+    """Render ``parts.yaml`` matching the proven ``vxedge 0.35.1`` baseline schema."""
+    v = snap["vehicle"]
+    parts_by_id: dict[str, dict[str, Any]] = {}
+    part_order: list[str] = []
+    for node in snap["nodes"]:
+        pid = node["containerPartId"]
+        fn_id = node["vxedgeFunctionId"]
+        if pid not in parts_by_id:
+            part_order.append(pid)
+            parts_by_id[pid] = {
+                "ref": node["containerImageRef"],
+                "target_ids": [fn_id],
+                "run": {"cap_add": list(node["containerCapabilities"])},
+            }
+        else:
+            existing = parts_by_id[pid]
+            if existing["ref"] != node["containerImageRef"]:
+                raise GenerationError(f"Conflicting containerImageRef for part {pid!r}")
+            if existing["run"]["cap_add"] != list(node["containerCapabilities"]):
+                raise GenerationError(f"Conflicting containerCapabilities for part {pid!r}")
+            existing["target_ids"].append(fn_id)
+
+    payload = {
+        "kind": "baseline",
+        "id": v["baselineId"],
+        "parts": [parts_by_id[pid] for pid in part_order],
+    }
+    header = (
+        "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
+        f"# Source: {EVIDENCE_PATH} (eeTimedBenchRuntimeTopology)\n"
+        "# Materialize: python3 scripts/generate_ee_timed_bench_artifacts.py --out-dir <dir>\n"
+    )
+    return header + yaml.safe_dump(payload, sort_keys=False, width=100)
+
+
+def _render_mw_com_config_json(binding: dict[str, Any]) -> str:
+    doc = {
+        "serviceTypes": [
+            {
+                "serviceTypeName": binding["serviceTypeName"],
+                "version": {
+                    "major": binding["versionMajor"],
+                    "minor": binding["versionMinor"],
+                },
+                "bindings": [
+                    {
+                        "binding": binding["transportBinding"],
+                        "serviceId": binding["serviceId"],
+                        "events": [
+                            {
+                                "eventName": binding["eventName"],
+                                "eventId": binding["eventId"],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+        "serviceInstances": [
+            {
+                "instanceSpecifier": binding["instanceSpecifier"],
+                "serviceTypeName": binding["serviceTypeName"],
+                "version": {
+                    "major": binding["versionMajor"],
+                    "minor": binding["versionMinor"],
+                },
+                "instances": [
+                    {
+                        "instanceId": binding["instanceId"],
+                        "asil-level": binding["libraryAsilLiteral"],
+                        "binding": binding["transportBinding"],
+                        "events": [
+                            {
+                                "eventName": binding["eventName"],
+                                "numberOfSampleSlots": binding["numberOfSampleSlots"],
+                                "maxSubscribers": binding["maxSubscribers"],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+        "global": {
+            "asil-level": binding["libraryAsilLiteral"],
+            "applicationID": binding["applicationId"],
+        },
+    }
+    return json.dumps(doc, indent=4) + "\n"
+
+
+def render_runtime_artifacts(repo_root: Path = ROOT) -> dict[str, str]:
+    """Project all 6 ephemeral runtime files as ``{out_rel_path: content}``."""
+    snap = extract_model_snapshot(repo_root)
+    topo_doc = build_topology_dict(repo_root)
+    cat_doc = build_case_catalogue_dict(repo_root)
+    outputs: dict[str, str] = {
+        "config/topology.json": json.dumps(topo_doc, indent=2) + "\n",
+        "config/vxedge/vehicle.yaml": _render_vxedge_vehicle_yaml(snap),
+        "config/vxedge/parts.yaml": _render_vxedge_parts_yaml(snap),
+        "evaluators/ee_timed_case_catalogue.json": json.dumps(cat_doc, indent=2) + "\n",
+    }
+    for binding in snap["scoreBindings"]:
+        outputs[f"config/{binding['outputFilename']}"] = _render_mw_com_config_json(binding)
+    if set(outputs) != set(RUNTIME_ARTIFACT_KEYS):
+        raise GenerationError(
+            f"Projected runtime keys {sorted(outputs)} != expected {sorted(RUNTIME_ARTIFACT_KEYS)}"
+        )
+    return outputs
+
+
+def write_runtime_artifacts(out_dir: Path, repo_root: Path = ROOT) -> dict[str, str]:
+    """Materialize all 6 runtime files into ``out_dir`` and return ``{rel_path: sha256}``."""
+    resolved_out = out_dir.resolve()
+    bench_abs = (repo_root / BENCH_DIR).resolve()
+    if resolved_out == bench_abs or bench_abs in resolved_out.parents:
+        raise GenerationError(
+            f"Refusing to materialize ephemeral runtime files inside {BENCH_DIR}: {resolved_out}"
+        )
+    outputs = render_runtime_artifacts(repo_root)
+    digests: dict[str, str] = {}
+    for rel, content in sorted(outputs.items()):
+        path = resolved_out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = content.encode("utf-8")
+        path.write_bytes(raw)
+        digests[rel] = hashlib.sha256(raw).hexdigest()
+    return digests
+
+
+def find_forbidden_committed_artifacts(repo_root: Path = ROOT) -> list[str]:
+    """Return any stray YAML/JSON files present under ``implementation/ee-network-timing-bench``."""
+    bench_root = repo_root / BENCH_DIR
+    if not bench_root.is_dir():
+        return []
+    evidence_root = bench_root / "evidence"
+    found: list[str] = []
+    for path in sorted(bench_root.rglob("*")):
+        if not path.is_file():
+            continue
+        if evidence_root in path.parents:
+            continue
+        if path.suffix.lower() in {".yaml", ".yml", ".json"}:
+            found.append(str(path.relative_to(repo_root)))
+    return found
+
+
+def verify_sysml_projection(repo_root: Path = ROOT) -> dict[str, str]:
+    """Fail-closed check: SysML extracts cleanly, projects valid YAML/JSON, and zero copies sit in repo."""
+    snap = extract_model_snapshot(repo_root)
+    missing_roles = [
+        role["repoPath"]
+        for role in snap["configurationRoles"]
+        if not (repo_root / role["repoPath"]).is_file()
+    ]
+    if missing_roles:
+        raise GenerationError(f"Missing authoritative configurationRole file(s): {missing_roles}")
+
+    outputs = render_runtime_artifacts(repo_root)
+    vehicle = yaml.safe_load(outputs["config/vxedge/vehicle.yaml"])
+    parts = yaml.safe_load(outputs["config/vxedge/parts.yaml"])
+    topo = json.loads(outputs["config/topology.json"])
+    catalogue = json.loads(outputs["evaluators/ee_timed_case_catalogue.json"])
+    rep = json.loads(outputs["config/mw_com_config_replayer.json"])
+    sub = json.loads(outputs["config/mw_com_config_central_net.json"])
+
+    if vehicle["kind"] != "vehicle" or parts["kind"] != "baseline":
+        raise GenerationError("Projected vxedge manifests failed kind check")
+    for req_k in ("id", "class", "subtype", "zones", "devices", "functions", "links"):
+        if req_k not in vehicle:
+            raise GenerationError(f"Projected vehicle.yaml missing vxedge 0.35.1 key {req_k!r}")
+    for fn_id, fn_spec in vehicle["functions"].items():
+        if fn_spec["deployed_on"] not in vehicle["devices"]:
+            raise GenerationError(f"Function {fn_id!r} references unknown device {fn_spec['deployed_on']!r}")
+    for part in parts["parts"]:
+        if "ref" not in part or "run" not in part:
+            raise GenerationError(f"Projected parts.yaml entry missing vxedge 0.35.1 ref/run: {part}")
+        for tid in part["target_ids"]:
+            if tid not in vehicle["functions"]:
+                raise GenerationError(f"Baseline part target_id {tid!r} missing from vehicle.yaml functions")
+    if rep["global"]["applicationID"] == sub["global"]["applicationID"]:
+        raise GenerationError("S-CORE replayer and central subscriber must have distinct applicationIDs")
+    if (
+        len(catalogue["cases"]) != 13
+        or len(topo["nodes"]) != 4
+        or len(topo["links"]) != 4
+        or topo["campaignSchedule"]["totalJudgedRuns"] != 24
+    ):
+        raise GenerationError("Projected topology/catalogue/schedule cardinality mismatch")
+
+    stray = find_forbidden_committed_artifacts(repo_root)
+    if stray:
+        raise GenerationError(
+            f"Forbidden generated YAML/JSON file(s) found under {BENCH_DIR}: {stray}. "
+            "SysML v2 is the sole committed source of truth; materialize ephemerally via --out-dir."
+        )
+
+    return {
+        rel: hashlib.sha256(content.encode("utf-8")).hexdigest()
+        for rel, content in sorted(outputs.items())
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify SysML extraction, in-memory projection, and absence of committed YAML/JSON copies",
+    )
+    mode.add_argument(
+        "--out-dir",
+        type=Path,
+        help="Materialize all 6 ephemeral runtime manifests and case catalogue into this directory",
+    )
+    parser.add_argument("--repo-root", type=Path, default=ROOT, help="Repository root override")
+    args = parser.parse_args(argv)
+
+    try:
+        if args.verify:
+            digests = verify_sysml_projection(args.repo_root)
+            print("INC-EE-002 SysML projection verified (zero committed YAML/JSON copies):")
+            for rel, digest in digests.items():
+                print(f"  {rel}: {digest}")
+            return 0
+        digests = write_runtime_artifacts(args.out_dir, args.repo_root)
+        print(f"Materialized {len(digests)} ephemeral INC-EE-002 runtime artifacts into {args.out_dir}:")
+        for rel, digest in digests.items():
+            print(f"  {rel}: {digest}")
+        return 0
+    except GenerationError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
