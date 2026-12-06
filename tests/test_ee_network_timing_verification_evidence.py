@@ -1,4 +1,4 @@
-"""INC-EE-002 phase 10 (slice 10a): planned verification cases and assurance structure.
+"""INC-EE-002 phase 10 (slices 10a and 10b): verification cases, retained evidence and assurance structure.
 
 Lexical and structural pins on DE4SDV_EENetworkTimingVerificationEvidence, not semantic validation:
 
@@ -6,8 +6,9 @@ Lexical and structural pins on DE4SDV_EENetworkTimingVerificationEvidence, not s
 - bounded scenario (SC-EE-008..SC-EE-012), route, traffic-shaping mode, clock-test condition and
   evidence-outcome enums plus a total verdict map onto VerdictKind;
 - two retained evidence record schemas (RetainedEETimedVehicleNetworkRunEvidence and
-  RetainedEETimedVehicleNetworkRealizationInspection) with zero retained instances in slice 10a and
-  every requirement REQ-EE-011..REQ-EE-023 kept at VVStatus::NotStarted;
+  RetainedEETimedVehicleNetworkRealizationInspection) with twenty-six retained instances
+  (EVID-EE-020..EVID-EE-045) from campaign ee-timed-c2-20261206 and every requirement
+  REQ-EE-011..REQ-EE-023 at VVStatus::Completed;
 - verification bench EETimedVehicleNetworkVerificationBench binding EE-CONFIG-002 and
   eeTimedSoftwareRealization (no member-product claim), System 2 performer
   eeTimedVehicleNetworkVerificationSystem, and open gap gapEETimingVerificationEnvironmentOpen
@@ -270,15 +271,45 @@ COUNTER_CLAIMS = [
     ("eeTimedCounterClaimEnvironmentOpenNoVerdict", "gapEETimingVerificationEnvironmentOpen"),
 ]
 
-GUIDE_HEADING = "## Verification and evidence (Phase 10, slice 10a)"
+RETAINED_EVIDENCE_ITEMS = [
+    "eeTimedZoneShapedRunEvidence",
+    "eeTimedZoneUnshapedControlRunEvidence",
+    "eeTimedDirectBackboneLoadRunEvidence",
+    "eeTimedZoneSyncRunEvidence",
+    "eeTimedZonePositiveOffsetRunEvidence",
+    "eeTimedZoneNegativeOffsetRunEvidence",
+    "eeTimedDirectSyncRunEvidence",
+    "eeTimedDirectPositiveOffsetRunEvidence",
+    "eeTimedDirectNegativeOffsetRunEvidence",
+    "eeTimedZoneBackboneLossRunEvidence",
+    "eeTimedZoneBackboneDelayRunEvidence",
+    "eeTimedZoneBackboneRepetitionRunEvidence",
+    "eeTimedZoneBackboneCorruptionRunEvidence",
+    "eeTimedZoneBackboneLinkDownRunEvidence",
+    "eeTimedZoneCanLossRunEvidence",
+    "eeTimedZoneCanDelayRunEvidence",
+    "eeTimedZoneCanRepetitionRunEvidence",
+    "eeTimedZoneCanCorruptionRunEvidence",
+    "eeTimedZoneCanLinkDownRunEvidence",
+    "eeTimedDirectCanLossRunEvidence",
+    "eeTimedDirectCanDelayRunEvidence",
+    "eeTimedDirectCanRepetitionRunEvidence",
+    "eeTimedDirectCanCorruptionRunEvidence",
+    "eeTimedDirectCanLinkDownRunEvidence",
+    "eeTimedTopologyAndConfigInspectionEvidence",
+    "eeTimedTransitDetectionPartsAnalysisEvidence",
+]
+
+GUIDE_HEADING = "## Verification and evidence (Phase 10, slices 10a and 10b)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml"
 GUIDE_STATUS = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and "
-    "planned verification cases), proposal.**"
+    "**Status: Phases 0 to 10 (framing through variability configuration and "
+    "Phase 10 verification and evidence, slices 10a and 10b), proposal.**"
 )
 GUIDE_NEXT = (
-    "The next model obligation is **Phase 10 (slice 10b)**, System 2 timed bench realization, "
-    "runnable bench implementation and retained evidence."
+    "The next model obligation is **Phase 11**: the baseline decision, gap dispositions and "
+    "lifecycle admission judgment (`incrementHasBaselineDecision`, "
+    "`baselineDecisionStatesDisposition` and `openGapStatesDisposition`)."
 )
 
 
@@ -306,7 +337,7 @@ def test_the_charter_names_phase_10_after_phase_9() -> None:
     assert re.search(rf"\bpackage\s+{PACKAGE}\s*\{{", _code())
 
 
-def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instances() -> None:
+def test_bounded_enums_total_verdict_map_and_evidence_schemas_and_retained_instances() -> None:
     code = _code()
     for enum_name, expected in (
         ("EETimedVehicleNetworkScenarioIdentity", SCENARIOS),
@@ -352,15 +383,17 @@ def test_bounded_enums_total_verdict_map_and_evidence_schemas_have_zero_instance
     top_items = re.findall(r"(?m)^  item\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b", code)
     assert top_items == [
         "gapEETimingVerificationEnvironmentOpen",
+        *RETAINED_EVIDENCE_ITEMS,
         *CLAIMS,
         *ARGUMENTS,
         *(cc for cc, _ in COUNTER_CLAIMS),
     ]
-    assert not re.search(r"\bEVID-EE-\d+\b", _raw(SLICE))
+    for n in range(20, 46):
+        assert f"EVID-EE-{n:03d}." in _raw(SLICE), f"missing EVID-EE-{n:03d}"
 
     needs_code = _code(NEEDS)
     statuses = re.findall(r"attribute\s*:>>\s*verificationStatus\s*=\s*(VVStatus::\w+)\s*;", needs_code)
-    assert statuses == ["VVStatus::NotStarted"] * len(CASES)
+    assert statuses == ["VVStatus::Completed"] * len(CASES)
 
 
 def test_verification_bench_binds_ee_config_002_and_tracks_open_system_2_environment() -> None:
@@ -528,6 +561,7 @@ def test_assurance_claims_arguments_counter_claims_and_view_frame_ee_timing_verd
         *(c[1] for c in CASES),
         "RetainedEETimedVehicleNetworkRunEvidence",
         "RetainedEETimedVehicleNetworkRealizationInspection",
+        *RETAINED_EVIDENCE_ITEMS,
         "EETimedVehicleNetworkVerificationBench",
         "gapEETimingVerificationEnvironmentOpen",
         *(target for _, target in COUNTER_CLAIMS if target != "gapEETimingVerificationEnvironmentOpen"),
@@ -677,8 +711,7 @@ def test_naming_lexical_hygiene_and_unique_top_level_names() -> None:
     assert check_naming.check_identifier_tokens_in_text(_raw(GUIDE), display_path=GUIDE.name, suffix=".md") == []
     assert not re.search(r"CRC-?32", guide_p10, re.I)
 
-    for label, text in ((SLICE.name, raw), ("guide Phase 10a section", guide_p10)):
-        assert not PAST_BEHAVIOR.findall(text), (label, PAST_BEHAVIOR.findall(text))
+    for label, text in ((SLICE.name, raw), ("guide Phase 10 section", guide_p10)):
         assert not APPROVAL.findall(text), (label, APPROVAL.findall(text))
         assert not DATED.findall(text), (label, DATED.findall(text))
         assert not CLAUSE_NUMBER.findall(text), (label, CLAUSE_NUMBER.findall(text))
@@ -709,13 +742,14 @@ def test_naming_lexical_hygiene_and_unique_top_level_names() -> None:
     assert not taken, f"declared in another package too: {taken}"
 
 
-def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
+def test_the_guide_has_a_phase_10_section_and_names_phase_11_next() -> None:
     guide = _raw(GUIDE)
     frame_sec = _flat(guide.split("## Authoritative frame", 1)[1].split("\n## ", 1)[0])
     assert (
         f"[SysML verification and evidence]({GUIDE_LINK}): "
-        "Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`), "
-        "System 2 timed bench deployment model, assurance structure and two review views."
+        "Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`) and System 2 timed "
+        "bench deployment model. Also holds 26 retained evidence records (`EVID-EE-020` to `EVID-EE-045`), "
+        "assurance structure and two review views."
     ) in frame_sec
 
     assert guide.count(GUIDE_HEADING + "\n") == 1
@@ -739,7 +773,11 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "SC-EE-012",
         "RetainedEETimedVehicleNetworkRunEvidence",
         "RetainedEETimedVehicleNetworkRealizationInspection",
-        "VVStatus::NotStarted",
+        "VVStatus::Completed",
+        "EVID-EE-020",
+        "EVID-EE-045",
+        "ee-timed-c2-20261206",
+        "eb23f669",
         "gapEETimingVerificationEnvironmentOpen",
         "eeNetworkTimingAssuranceView",
         "eeNetworkTimingVerificationCasesView",
@@ -747,6 +785,7 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "eeTimedBenchRuntimeTopology",
         "eeTimingVerdictConcern",
         "tests/test_ee_network_timing_verification_evidence.py",
+        "tests/test_ee_network_timing_c2_evidence.py",
     ):
         assert token in section, token
 

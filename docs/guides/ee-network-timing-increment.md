@@ -14,9 +14,12 @@ timing, Ethernet traffic shaping and node clock-synchronization rung toward
 that admission, for one configuration. It applies to that zonal vehicle
 network between the central computer and an actuation ECU on CAN.
 
-**Status: Phases 0 to 10a (framing through variability configuration and
-planned verification cases), proposal.** No implementation, Phase 10
-verification run, hardware timing claim, safety claim, compliance claim or
+**Status: Phases 0 to 10 (framing through variability configuration and
+Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded
+software-virtual verification evidence for `EE-CONFIG-002` is retained from
+campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to
+`EVID-EE-045`, 13/13 pass under independent V&V audit). No operational
+validation, hardware timing claim, safety claim, compliance claim or
 product-line admission exists in this slice.
 
 ## Authoritative frame
@@ -53,8 +56,12 @@ product-line admission exists in this slice.
   `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
   Phase 8 traces, inherited product gaps and two review views.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml):
-  Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`), System 2 timed
-  bench deployment model, assurance structure and two review views.
+  Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`) and System 2 timed
+  bench deployment model. Also holds 26 retained evidence records
+  (`EVID-EE-020` to `EVID-EE-045`), assurance structure and two review views.
+- [Retained evidence bundle (`ee-timed-c2-20261206`)](../../implementation/ee-network-timing-bench/evidence/ee-timed-c2-20261206/README.md):
+  verdicts, 24-run metrics, inspection and reproduction records, and 443 raw
+  archive SHA-256 digests at commit `eb23f669`.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -790,57 +797,63 @@ and proves no runtime behavior, timing budget or requirement satisfaction.
 projection, receipt SHA-256, bindings, gap inheritance, Rule 5 link, two
 views, naming registration and this section.
 
-## Verification and evidence (Phase 10, slice 10a)
+## Verification and evidence (Phase 10, slices 10a and 10b)
 
-The first slice of Phase 10 defines thirteen planned verification cases and
-the assurance structure in
+Phase 10 defines thirteen verification cases, the System 2 timed bench model
+and twenty-six retained evidence records in
 [verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml),
-`DE4SDV_EENetworkTimingVerificationEvidence`. Thirteen cases (`VC-EE-011` to
-`VC-EE-023`) verify `REQ-EE-011` to `REQ-EE-023` one-to-one without adding
-extra criteria. Each binds its subject to the timed vehicle network
-realization inside `EE-CONFIG-002`.
+`DE4SDV_EENetworkTimingVerificationEvidence`. That package also holds the
+assurance structure. Thirteen cases (`VC-EE-011` to `VC-EE-023`) verify
+`REQ-EE-011` to `REQ-EE-023` one-to-one without adding extra criteria. Each
+binds its subject to the timed vehicle network realization inside
+`EE-CONFIG-002`.
 
 - **Methods and coverage:** `VC-EE-011` inspects the Phase 8 realizations and
-  run-set configuration files (`REQ-EE-011`). `VC-EE-020` analyzes the Phase 8
-  realizations, transit code and retained `SC-EE-010` to `SC-EE-012` records
-  (`REQ-EE-020`). The other eleven cases (`VC-EE-012` to `VC-EE-019` and
-  `VC-EE-021` to `VC-EE-023`) test judged paired runs across `SC-EE-008` to
-  `SC-EE-012`. They cover both routes (`zoneControllerRoute` and
+  run-set configuration files (`REQ-EE-011`, `EVID-EE-044`). `VC-EE-020`
+  analyzes the Phase 8 realizations, transit code and retained `SC-EE-010` to
+  `SC-EE-012` records (`REQ-EE-020`, `EVID-EE-045`). The other eleven cases
+  (`VC-EE-012` to `VC-EE-019` and `VC-EE-021` to `VC-EE-023`) test all 24
+  judged paired runs across `SC-EE-008` to `SC-EE-012` (`EVID-EE-020` to
+  `EVID-EE-043`). They cover both routes (`zoneControllerRoute` and
   `directLinkRoute`).
-- **Verdict discipline and record schemas:** Each case runs a collect, process
-  and evaluate pipeline mapping six outcomes onto native `VerdictKind`
-  (`pass`, `fail`, `inconclusive`, `error`). Missing, partial, unpaired or
-  unjudged runs yield `inconclusive`, never `pass`. Two schemas define the
-  retained records: `RetainedEETimedVehicleNetworkRunEvidence` and
-  `RetainedEETimedVehicleNetworkRealizationInspection`. No case has started,
-  no retained instance exists and every requirement keeps
-  `VVStatus::NotStarted`.
-- **Assurance claims and open environment:** Five claims and five arguments
-  cover the topology, shaping, clock-sync, command-protection and verdict
-  concerns. Nine counter-claims bind to framing non-claims and open gaps.
-  The host readiness probe of 2026-12-05 confirmed kernel feasibility only
-  and establishes no verdict. Runnable software, evaluators and campaign
-  execution stay open (`gapEETimingVerificationEnvironmentOpen`). Need
+- **Verdict discipline and retained records:** Each case maps six outcomes
+  onto native `VerdictKind` (`pass`, `fail`, `inconclusive`, `error`). Two
+  schemas define the retained records:
+  `RetainedEETimedVehicleNetworkRunEvidence` and
+  `RetainedEETimedVehicleNetworkRealizationInspection`. Campaign
+  `ee-timed-c2-20261206` at merged commit `eb23f669` ran all 24
+  judged runs (`125/125` daemon exits `0`, `443/443` raw archive `SHA256SUMS`
+  verified) under independent V&V audit. All thirteen cases yield
+  `passBoundedVerification` (`pass`), and `REQ-EE-011` to `REQ-EE-023` carry
+  process status `VVStatus::Completed`.
+- **Key measured bounds:** Across all 20 non-delay shaped or direct runs
+  (`3,508` unaffected commands), worst-case wall-clock carriage delay was
+  `2.004 ms` (`<= 20.0 ms`). Paired `SC-EE-008` shaped (`0.548 ms` spread,
+  `1.458 ms` max) beat `SC-EE-010` unshaped (`50.429 ms` spread, `51.456 ms`
+  max) by 92x at `100.0%` background carriage. All 8 fault-free runs held
+  `0.333` to `0.696 ms` spread (`<= 5.0 ms`). All 13 synchronized runs held
+  per-run max remote clock offset of `0.867` to `1.667 ms` (`<= 5.0 ms`). All
+  16 stop runs latched `-4.00 m/s^2` in `200.019` to `200.568 ms`, with zero
+  misfires on all 8 non-stop runs.
+- **System 2 deployment and residual limits:** `eeTimedBenchRuntimeTopology`
+  projects six ephemeral runtime artifacts on demand with zero committed
+  configuration YAML or JSON copies. `vxedge 0.35.1 manifest validate` exited
+  0 while live runs used isolated Linux `ip netns` namespaces on
+  non-PREEMPT_RT kernel `7.0.0-1017-gcp`. Residual limits stay recorded in
+  `gapEETimingVerificationEnvironmentOpen` for Phase 11 disposition, and need
   validation stays planned in Phase 4 (`SC-EE-013` to `SC-EE-016`).
-- **System 2 timed bench deployment model:** `eeTimedBenchRuntimeTopology`
-  specifies the four-node virtual-vehicle container topology and virtual CAN
-  FD links inside SysML. It also sets the shared-10-Mbps `tc htb`
-  strict-priority shaping profile, competing load profile and `IEEE 802.1AS`
-  plus `CanTSyn` software clock-sync profile. It binds Eclipse S-CORE
-  `mw::com` ingress, the twenty-four-run paired schedule, eleven `REQ-EE-023`
-  configuration roles and the pinned `INC-DRIVING-002` stream
-  (`slowerAt30FirstRunEvidence`). Every node and link uses
-  `ReferenceSubsetting` to the Phase 8 E/E realization so manifests project
-  on demand with zero committed YAML or JSON copies. No run has started and
-  no verdict follows from this deployment specification.
+- **Committed evidence bundle:** Small machine-readable records sit in
+  [`implementation/ee-network-timing-bench/evidence/ee-timed-c2-20261206/`](../../implementation/ee-network-timing-bench/evidence/ee-timed-c2-20261206/README.md)
+  (`ee-timed-c2-20261206`).
 
-Two views publish Phase 10 before execution: `eeNetworkTimingAssuranceView`
-(a tree framing `eeTimingVerdictConcern`) and
+Two views publish Phase 10: `eeNetworkTimingAssuranceView` (a tree framing
+`eeTimingVerdictConcern` with all 26 retained evidence items) and
 `eeNetworkTimingVerificationCasesView` (a seven-column table framing
 `eeNetworkTimingVerificationCasesConcern`).
-`tests/test_ee_network_timing_verification_evidence.py` pins all thirteen
-cases, enums, verdict map, schemas, System 2 bench topology, claims,
-arguments, counter-claims, both views and this section.
+`tests/test_ee_network_timing_verification_evidence.py` and
+`tests/test_ee_network_timing_c2_evidence.py` pin all thirteen cases, enums,
+verdict map, schemas and 26 retained items. They also pin the bench topology,
+assurance structure, both views, evidence bundle and this section.
 
 ## What the framing already records as open
 
@@ -921,12 +934,13 @@ blocking check has nothing to evaluate, so the Method Check lists Phase 3 as
 vacuous, with a prompt for review.
 
 The owner decided on 2026-11-30 to start `INC-EE-002` and frame it. Phase 10
-(slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned
-assurance structure are proposed in
-`DE4SDV_EENetworkTimingVerificationEvidence`, keeping every requirement at
-`VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**,
-System 2 timed bench realization, runnable bench implementation and retained
-evidence.
+(slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence`
+with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26
+records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and
+`REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model
+obligation is **Phase 11**: the baseline decision, gap dispositions and
+lifecycle admission judgment (`incrementHasBaselineDecision`,
+`baselineDecisionStatesDisposition` and `openGapStatesDisposition`).
 
 Before any paid cloud readiness probe or campaign, refresh the regional price,
 capacity and available credit. Before that run, obtain the owner's
@@ -948,6 +962,7 @@ tests/test_ee_network_timing_physical_ee_realization.py
 tests/test_ee_network_timing_physical_software_realization.py
 tests/test_ee_network_timing_variability_configuration.py
 tests/test_ee_network_timing_verification_evidence.py
+tests/test_ee_network_timing_c2_evidence.py
 tests/test_views_per_phase.py
 tests/test_concern_docs_name_their_holders.py -q`. These are repository and
 lexical checks, not SysML semantic validation and not runtime verification.

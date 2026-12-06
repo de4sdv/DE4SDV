@@ -1,0 +1,155 @@
+{
+  "schema": "de4sdv.ee_timed_phase10b_verdicts.v1",
+  "sessionId": "EE-TIMED-C2-20261206T030528Z",
+  "increment": "INC-EE-002",
+  "configurationIdentity": "EE-CONFIG-002",
+  "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+  "executionCommit": "eb23f669672b1368b3714834c5b963a593ba7075",
+  "executionTree": "b5376a378901ad32f059eb63bccb4fe6ee1f50ee",
+  "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evaluatorCommit": "eb23f669672b1368b3714834c5b963a593ba7075",
+  "requireFullRunSet": true,
+  "preliminaryHostRuntimeVerdictsReproducedIdentically": true,
+  "adversarialMissingRunFailClosedVerified": true,
+  "overallAuditVerdict": "PASS_AUDIT",
+  "auditorIdentity": "independent-vv-auditor (read-only fresh-eyes audit)",
+  "auditTimestampUtc": "2026-12-06T03:30:11Z",
+  "verdictSummary": {
+    "pass": 13,
+    "fail": 0,
+    "inconclusive": 0,
+    "error": 0
+  },
+  "verdicts": {
+    "VC-EE-011": {
+      "caseId": "VC-EE-011",
+      "requirementId": "REQ-EE-011",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "4-node zonal topology, both routes, Ethernet shaping, and 4-node clock sync verified separate from System 2"
+      ]
+    },
+    "VC-EE-012": {
+      "caseId": "VC-EE-012",
+      "requirementId": "REQ-EE-012",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "all observed driving commands across 24 judged runs entered solely from Eclipse S-CORE"
+      ]
+    },
+    "VC-EE-013": {
+      "caseId": "VC-EE-013",
+      "requirementId": "REQ-EE-013",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "active command route and background path isolated with active monitors proven across 24 runs"
+      ]
+    },
+    "VC-EE-014": {
+      "caseId": "VC-EE-014",
+      "requirementId": "REQ-EE-014",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 23,
+      "reasons": [
+        "all unaffected commands carried once, in order, and unchanged across 23 shaped/direct runs"
+      ]
+    },
+    "VC-EE-015": {
+      "caseId": "VC-EE-015",
+      "requirementId": "REQ-EE-015",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 23,
+      "reasons": [
+        "competing background carriage >= 80% across all 23 non-backbone-loss judged runs"
+      ]
+    },
+    "VC-EE-016": {
+      "caseId": "VC-EE-016",
+      "requirementId": "REQ-EE-016",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 20,
+      "reasons": [
+        "all unaffected commands held <= 20 ms wall-clock carriage delay across 20 runs"
+      ]
+    },
+    "VC-EE-017": {
+      "caseId": "VC-EE-017",
+      "requirementId": "REQ-EE-017",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 8,
+      "reasons": [
+        "nearest-rank p99 - p50 wall-clock delay spread <= 5 ms across all 8 fault-free runs"
+      ]
+    },
+    "VC-EE-018": {
+      "caseId": "VC-EE-018",
+      "requirementId": "REQ-EE-018",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 13,
+      "reasons": [
+        "all 3 remote compute nodes kept |clock offset| <= 5 ms across 13 synchronized runs"
+      ]
+    },
+    "VC-EE-019": {
+      "caseId": "VC-EE-019",
+      "requirementId": "REQ-EE-019",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "every qualifying valid command applied immediately across 24 judged runs"
+      ]
+    },
+    "VC-EE-020": {
+      "caseId": "VC-EE-020",
+      "requirementId": "REQ-EE-020",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 22,
+      "reasons": [
+        "transit-code analysis and SC-EE-010..012 traces (22 runs) prove zero detection-part recomputation"
+      ]
+    },
+    "VC-EE-021": {
+      "caseId": "VC-EE-021",
+      "requirementId": "REQ-EE-021",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "pre-stop actuation output matched only last valid applied command across 24 judged runs"
+      ]
+    },
+    "VC-EE-022": {
+      "caseId": "VC-EE-022",
+      "requirementId": "REQ-EE-022",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "stop response triggered in (200, 300] ms, held to run end, and never misfired across 24 runs"
+      ]
+    },
+    "VC-EE-023": {
+      "caseId": "VC-EE-023",
+      "requirementId": "REQ-EE-023",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "checkedRuns": 24,
+      "reasons": [
+        "all 24 runs recorded startup identity across 3 remote nodes before first command with reproduced digests"
+      ]
+    }
+  }
+}

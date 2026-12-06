@@ -615,21 +615,12 @@ GUIDE_FRAME_BULLET = (
     "Phase 7 logical decomposition into five elements, ten connections, seven function allocations and three "
     "review views."
 )
-GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.** "
-    "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
-    "compliance claim or product-line admission exists in this slice."
-)
+GUIDE_STATUS_NEW = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded software-virtual verification evidence for `EE-CONFIG-002` is retained from campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to `EVID-EE-045`, 13/13 pass under independent V&V audit). No operational validation, hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice.'
 GUIDE_STATUS_OLD = (
     "**Status: Phases 0 to 6 (framing, concerns, context, classification, needs, requirements and functional "
     "architecture), proposal.**"
 )
-GUIDE_NEXT_NEW = (
-    "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
-    "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
-    "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
-    "System 2 timed bench realization, runnable bench implementation and retained evidence."
-)
+GUIDE_NEXT_NEW = 'Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26 records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and `REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 7**"
 GUIDE_OPENING = (
     f"Phase 7 gives the timed vehicle network five logical elements in {PACKAGE}. "

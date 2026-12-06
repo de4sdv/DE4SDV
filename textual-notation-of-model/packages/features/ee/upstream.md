@@ -1,15 +1,18 @@
 # E/E architecture: upstream provenance
 
 These are the public sources that the E/E architecture increments, INC-EE-001
-and INC-EE-002, read or use in their System 2 bench. The INC-EE-001 framing
+and INC-EE-002, read or use in their System 2 benches. The INC-EE-001 framing
 reads them for its gap on the zone controller route. Phase 8 reads them for the
-transport of the command frame. Phase 10 uses them for the INC-EE-001 System 2
-verification bench. The INC-EE-002 framing reads them for candidate System 2
-testbed context. No upstream implementation is vendored.
+transport of the command frame. Phase 10 uses them for the INC-EE-001 and
+INC-EE-002 System 2 verification benches. No upstream implementation is
+vendored.
 [ee_architecture_verification_evidence.sysml](ee_architecture_verification_evidence.sysml)
 records retained bounded verification evidence from the INC-EE-001 System 2
-bench (`ee-s2-20261129`). That evidence is not operational validation, hardware
-timing, safety, or product-line admission.
+bench (`ee-s2-20261129`).
+[ee_network_timing_verification_evidence.sysml](ee_network_timing_verification_evidence.sysml)
+records retained bounded verification evidence from the INC-EE-002 System 2
+bench (`ee-timed-c2-20261206`). Neither evidence set is operational validation,
+hardware timing, safety, or product-line admission.
 
 ## Zone controller route
 
@@ -87,10 +90,13 @@ This increment reads no further upstream code for it.
 
 ## Verification bench
 
-Recorded for phase 10 of INC-EE-001 on 2026-11-30. These entries record the
-upstream tooling and middleware used by the System 2 verification bench in
+Recorded for Phase 10 of `INC-EE-001` (`2026-11-30`) and `INC-EE-002`
+(`2026-12-06`). These entries record the upstream tooling and middleware used
+by the System 2 verification benches in
 [`implementation/ee-architecture-bench/`](../../../../implementation/ee-architecture-bench/README.md)
-for campaign `ee-s2-20261129`. They are not System 1 production selections.
+(`ee-s2-20261129`) and
+[`implementation/ee-network-timing-bench/`](../../../../implementation/ee-network-timing-bench/README.md)
+(`ee-timed-c2-20261206`). They are not System 1 production selections.
 
 - [vxedge](https://vxedge.dev) ([control plane](https://github.com/vxedge/vxedge),
   [documentation](https://github.com/vxedge/docs)),
@@ -110,15 +116,25 @@ for campaign `ee-s2-20261129`. They are not System 1 production selections.
   used the `0.30.0` binary installed on the test host. The INC-EE-002 framing
   read the [vxedge collaboration page](https://vxedge.dev/collaborate/) on
   2026-11-30. That page lists TSN gateway shaping (802.1Qbv/Qav and gPTP) and
-  closed-loop autonomy as open problems rather than shipped capabilities. No
-  INC-EE-002 bench selects or runs vxedge.
+  closed-loop autonomy as open problems rather than shipped capabilities. For
+  `INC-EE-002` Phase 10 (`ee-timed-c2-20261206`, recorded on 2026-12-06),
+  [`ee_network_timing_verification_evidence.sysml`](ee_network_timing_verification_evidence.sysml)
+  (`eeTimedBenchRuntimeTopology`) holds schema `vxedge.io/v1` and CLI version
+  `0.35.1`.
+  [`generate_ee_timed_bench_artifacts.py`](../../../../scripts/generate_ee_timed_bench_artifacts.py)
+  projects `vehicle.yaml` and `parts.yaml` on demand. `vxedge 0.35.1 manifest
+  validate` exited 0 on those manifests. Live execution ran native C++20
+  binaries in isolated Linux `ip netns` namespaces, not `vxedge vehicle up`
+  containers.
 - Eclipse S-CORE `mw::com` (`score_communication` `0.6.0` and `score_baselibs`
   `0.2.17`, overlaid via the `inc_someip_gateway` workspace recorded in
-  [`BUILD.bazel`](../../../../implementation/ee-architecture-bench/BUILD.bazel)
+  [`BUILD.bazel`](../../../../implementation/ee-architecture-bench/BUILD.bazel),
+  [`ee_architecture_verification_evidence.sysml`](ee_architecture_verification_evidence.sysml),
+  [`implementation/ee-network-timing-bench/BUILD.bazel`](../../../../implementation/ee-network-timing-bench/BUILD.bazel),
   and
-  [`ee_architecture_verification_evidence.sysml`](ee_architecture_verification_evidence.sysml)).
+  [`ee_network_timing_verification_evidence.sysml`](ee_network_timing_verification_evidence.sysml)).
   Supports: the central-computer command boundary between the command replayer
-  and the central network gateway daemon in the System 2 bench.
+  and the central network gateway daemon in both E/E System 2 benches.
 
 ## Upstream contact
 

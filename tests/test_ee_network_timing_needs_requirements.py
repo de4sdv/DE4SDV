@@ -458,22 +458,13 @@ PLAN_DOCS = {
     ),
 }
 
-GUIDE_STATUS = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.** "
-    "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
-    "compliance claim or product-line admission exists in this slice."
-)
+GUIDE_STATUS = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded software-virtual verification evidence for `EE-CONFIG-002` is retained from campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to `EVID-EE-045`, 13/13 pass under independent V&V audit). No operational validation, hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice.'
 GUIDE_FRAME_BULLET = (
     f"[SysML stakeholder needs and requirements]({GUIDE_MODEL_LINK}): Phase 4 stakeholder needs "
     "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
-GUIDE_NEXT_PHASE7 = (
-    "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
-    "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
-    "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
-    "System 2 timed bench realization, runnable bench implementation and retained evidence."
-)
+GUIDE_NEXT_PHASE7 = 'Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26 records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and `REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
 
 GUIDE_BULLETS = {
     "NEED-EE-004": (

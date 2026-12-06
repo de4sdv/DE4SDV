@@ -988,11 +988,7 @@ COLUMNS = (
 )
 
 GUIDE_HEADING = "## Requirements (Phase 5)"
-GUIDE_STATUS_NEW = (
-    "**Status: Phases 0 to 10a (framing through variability configuration and planned verification cases), proposal.** "
-    "No implementation, Phase 10 verification run, hardware timing claim, safety claim, "
-    "compliance claim or product-line admission exists in this slice."
-)
+GUIDE_STATUS_NEW = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.** Bounded software-virtual verification evidence for `EE-CONFIG-002` is retained from campaign `ee-timed-c2-20261206` at commit `eb23f669` (`EVID-EE-020` to `EVID-EE-045`, 13/13 pass under independent V&V audit). No operational validation, hardware timing claim, safety claim, compliance claim or product-line admission exists in this slice.'
 GUIDE_STATUS_OLD = (
     "**Status: Phase 0 framing, Phase 1 concerns, Phase 2 operational context, Phase 3 capability "
     "classification and Phase 4 stakeholder needs, proposal.**"
@@ -1002,12 +998,7 @@ GUIDE_FRAME_BULLET = (
     "(`NEED-EE-004` to `NEED-EE-007`) and planned stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It "
     "also holds Phase 5 requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views."
 )
-GUIDE_NEXT_NEW = (
-    "Phase 10 (slice 10a) verification cases (`VC-EE-011` to `VC-EE-023`) and planned assurance "
-    "structure are proposed in `DE4SDV_EENetworkTimingVerificationEvidence`, keeping every "
-    "requirement at `VVStatus::NotStarted`. The next model obligation is **Phase 10 (slice 10b)**, "
-    "System 2 timed bench realization, runnable bench implementation and retained evidence."
-)
+GUIDE_NEXT_NEW = 'Phase 10 (slices 10a and 10b) sits in `DE4SDV_EENetworkTimingVerificationEvidence` with `VC-EE-011` to `VC-EE-023` and `EVID-EE-020` to `EVID-EE-045`. Those 26 records come from campaign `ee-timed-c2-20261206` at commit `eb23f669`, and `REQ-EE-011` to `REQ-EE-023` carry `VVStatus::Completed`. The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
 GUIDE_NEXT_OLD = "The next model obligation is **Phase 5**"
 
 GUIDE_NON_CLAIM_SENTENCES = (
@@ -1262,7 +1253,7 @@ def test_each_requirement_has_its_subject_one_statement_and_its_attributes() -> 
         assert lines[3].startswith('attribute :>> rationale = "') and lines[3].endswith('";'), name
         assert lines[4] == f'attribute :>> verificationMethod = "{method}";', (name, lines[4])
         assert lines[5].startswith('attribute :>> successCriteria = "Met when') and lines[5].endswith('";'), name
-        assert lines[6] == "attribute :>> verificationStatus = VVStatus::NotStarted;", (name, lines[6])
+        assert lines[6] == "attribute :>> verificationStatus = VVStatus::Completed;", (name, lines[6])
         assert len(re.findall(r"\brequire\b", code)) == 1, (name, "one require constraint")
         assert len(re.findall(r"\bverificationStatus\b", code)) == 1, name
 
