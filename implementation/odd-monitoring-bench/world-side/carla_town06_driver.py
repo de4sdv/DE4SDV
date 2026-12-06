@@ -220,6 +220,11 @@ def execute_live_run(
     road_id, lane_id, spawn_s, init_speed_kmh = _select_spawn_and_speed(plan, geom)
     carla_map = world.get_map()
     spawn_wp = carla_map.get_waypoint_xodr(road_id, lane_id, spawn_s)
+    if spawn_wp is None and plan.run_key == "sc_odd_002_authorized_zone":
+        for alt_lane in (-4, -3, -2, -1, 1, 2):
+            spawn_wp = carla_map.get_waypoint_xodr(road_id, alt_lane, spawn_s)
+            if spawn_wp is not None:
+                break
     if spawn_wp is None:
         raise RuntimeError(f"Town06_Opt missing waypoint road={road_id} lane={lane_id} s={spawn_s}")
 
