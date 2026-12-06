@@ -9,9 +9,9 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phases 0 to 8 (framing, concerns, operational context, capability
-classification, needs, requirements, functional architecture, logical
-architecture and physical and software realization), proposal.** No
+**Status: Phases 0 to 9, proposal.** Coverage includes framing, concerns,
+operational context, capability classification, needs, requirements,
+architecture, physical realization and variability configuration. No
 implementation or Phase 10 verification run exists in this slice. No hardware
 sensor, safety, SOTIF, compliance or product-line admission claim exists
 either.
@@ -45,6 +45,10 @@ either.
   SysML v2 software elements, five allocations and seven signal mappings. It
   also holds three requirement dependencies, two realization gaps
   (`GAP-ODD-001`, `GAP-ODD-002`) and three review views.
+- [SysML variability and configuration](../../textual-notation-of-model/packages/features/odd/odd_monitoring_variability_configuration.sysml):
+  `DE4SDV_ODDMonitoringVariabilityConfiguration`, holding the configured
+  product `ODD-CONFIG-001`, receipt binding, central-computer bindings,
+  inherited gap traces and two Phase 9 review views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -590,6 +594,54 @@ exchange diagram (`oddMonitoringPhysicalInternalExchangeView`) answers
 boundary, five allocations, seven signal mappings, channel separation, AEBS
 isolation, three views, prose clarity and guide parity.
 
+## Variability and configuration (Phase 9)
+
+[`odd_monitoring_variability_configuration.sysml`](../../textual-notation-of-model/packages/features/odd/odd_monitoring_variability_configuration.sysml)
+places `ODDMonitoringPhysicalSystem` into one configured product
+(`ODD-CONFIG-001`) under `DE4SDV_ODDMonitoringVariabilityConfiguration`.
+Phase 3 recorded no feature-model delta, so Phase 9 adds no feature,
+constraint, shared asset, configuration, receipt or projection.
+
+- **Reused configuration.** `ODD-CONFIG-001` reuses the existing VisionPilot
+  S-CORE reference configuration (`driverAssistanceVisionPilotSCOREReference`)
+  and its generated projection (`DriverAssistanceVisionPilotSCOREReference`).
+  That configuration selects VisionPilot, Eclipse S-CORE, Linux and KVM on the
+  main side, plus Android and AAOS SDV middleware on the guest side. It also
+  selects camera sensing, the HMI display, adaptive cruise control and
+  lane-keep assist. This increment claims nothing of adaptive cruise control or
+  lane-keep assist. The committed receipt (`sdv_product_line.receipt.json`)
+  records the configuration as **valid, and the governed scope does not admit
+  it**. Because no PLEML model or configuration changes, the privileged PLE
+  authority workflow does not run.
+- **Configured product assembly.**
+  `ODDMonitoringVisionPilotSCOREConfiguredProduct` specializes
+  `ProductLineConfiguredProduct` and no member-product type. It composes
+  `oddPlatformStack` (`DriverAssistanceVisionPilotSCOREReference`) beside
+  `oddMonitoringRealization` (`ODDMonitoringPhysicalSystem`). Two bindings
+  (`oddCentralComputerOSBoundToSelectedOperatingSystem` and
+  `oddCentralComputerHypervisorBoundToSelectedHypervisor`) equate the central
+  computer's referenced `os` and `hypervisor` to Linux and KVM. Main-side
+  `scoreServices` (`EclipseSCORE`) and guest VM layers (`AndroidHLOS`,
+  `AndroidSDVMiddleware`) remain owned beside `oddPlatformStack` and stay
+  type-guarded. `ODD-CONFIG-001` binds the exact receipt SHA-256 and traces
+  `GAP-ODD-001`, `GAP-ODD-002` and `gapODDProductLineAdmissionOpen`.
+- **Rule 5 links (owner decision of 2026-12-06).** In the framing package,
+  `oddComplianceMonitorSystemOnVisionPilotFeature` links
+  `oddComplianceMonitorSystem` to `visionPilot`. That keeps the twelve
+  platform-neutral highway ODD requirements off Autoware AEBS members while
+  future scope admission stays open. In the needs and requirements package,
+  `reqExchangeODDMonitorOutputsOverEclipseSCOREOnEclipseSCORE` and
+  `reqExchangeODDMonitorOutputsOverEclipseSCOREOnGuestAndroidSDV` link only
+  `REQ-ODD-009` to `eclipseSCORE` and `guestAndroidSDV`. The remaining twelve
+  requirements carry zero feature links of their own.
+- **Views and checks.** Two tree views publish Phase 9:
+  `oddProductLineConfigurationView` (seven projected layer selections) and
+  `oddProductModelAssemblyView` (definition, parts, bindings and the
+  `configuredProduct` usage `ODD-CONFIG-001`).
+  `tests/test_odd_monitoring_variability_configuration.py` pins configuration
+  reuse, receipt integrity, layer bindings, Rule 5 links, views, naming
+  registration, prose clarity and guide parity.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -668,13 +720,16 @@ obligation, not the phase number alone. On 2026-12-01, the owner started
 `INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
 context, capability classification, stakeholder needs and requirements. On
 2026-12-05, the owner advanced Phases 6 and 7, ran `Town06_Opt` readiness probe
-P1 (`odd-p1-20261205T224415Z`) and advanced Phase 8. Phase 3 records no
-feature-model delta, and review judges it. Its one blocking check has nothing
-to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for
-review. Phase 9 onward waits for a further decision of the owner. The next
-model obligation is **Phase 9**: bind Phase 8 to the reused `INC-DRIVING-002`
-platform-stack projection (`ODD-CONFIG-001`). That configuration stays outside
-governed product-line scope under ADR 0014.
+P1 (`odd-p1-20261205T224415Z`) and advanced Phase 8. On 2026-12-06, the owner
+decided Rule 5 scoping for `oddComplianceMonitorSystem` and advanced Phase 9
+(`ODD-CONFIG-001`). Phase 3 records no feature-model delta, and review judges
+it. Its one blocking check has nothing to evaluate, so the Method Check lists
+Phase 3 as vacuous, with a prompt for review. Phase 10 onward waits for a
+further decision of the owner. The next model obligation is **Phase 10**:
+author verification cases, assurance claims and counter-claims bound to
+`ODD-CONFIG-001`, then collect closed-loop verification evidence after
+implementation. That configuration stays outside governed product-line scope
+under ADR 0014.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -690,7 +745,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_odd_monitoring_variability_configuration.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
