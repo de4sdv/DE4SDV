@@ -51,8 +51,9 @@ compliance or product-line admission claim exists either.
   inherited gap traces and two Phase 9 review views.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml):
   `DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen planned
-  verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure,
-  `GAP-ODD-003` and two Phase 10 review views.
+  verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure and
+  two Phase 10 review views. It also holds the System 2 bench runtime model
+  and `GAP-ODD-003`.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -686,6 +687,20 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and slice
   framing assumptions (`asmODDSimulatedWorldStandsIn`,
   `asmODDDeclaredBoundsSufficientForIncrement`). It bounds readiness probe P1
   (`odd-p1-20261205T224415Z`) as simulated feasibility data only.
+- **System 2 projection and bench runtime model (slice 10b-1).**
+  `oddMonitoringBenchRuntimeTopology` specifies the machine-readable highway
+  ODD ruleset bounds (`projectedRulesetSpec`), four Eclipse S-CORE process
+  bindings (`3620` to `3623`), and six `mw::com` contracts (`7420` to `7425`).
+  It binds SOME/IP `0x4df4` (TCP `30514`), Data Tunnel topic
+  `de4sdv.odd.v1.MonitorStatusNotification` (`de4sdv-odd-monitor-status`), and
+  `Town06_Opt` geometry plus five weather presets. It forbids monitor writes to
+  `7310`, `7404`, `7411`, `7412`, `7413`, and `0x4df1`. It also specifies the
+  twenty-one-run judged schedule across `SC-ODD-001` to `SC-ODD-006` and eleven
+  `REQ-ODD-013` configuration roles. System 1 software elements and AAOS SDV
+  guests bind via `ReferenceSubsetting`. ADR 0011 projection emits
+  `highway_corridor.openodd.json` and runtime configs on demand with zero
+  committed YAML or JSON copies. No run has started and no verdict follows from
+  this model.
 - **Assurance structure and review views.** Seven claims and seven supporting
   arguments cover all seven non-boundary Phase 1 concerns and all thirteen
   cases. Each claim stays marked as a claim to prove before execution. Fourteen
@@ -695,8 +710,9 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and slice
   `oddMonitoringVerificationCasesView` frames
   `oddMonitoringVerificationCasesConcern` with all seven canonical columns.
   `tests/test_odd_monitoring_verification_evidence.py` pins the charter,
-  enums, schemas, bench binding, all thirteen cases, assurance links, both
-  views, lexical hygiene, prose clarity and guide parity.
+  enums, schemas, bench binding, all thirteen cases and the System 2 topology.
+  It also pins assurance links, both views, lexical hygiene, prose clarity and
+  guide parity.
 
 ## What the framing already records as open
 

@@ -2,11 +2,12 @@
  * DE4SDV Operational Design Domain (ODD) monitoring verification and evidence
  * model slice.
  *
- * INC-ODD-001, phase 10 (slice 10a): thirteen planned verification cases, the
- * verification-case review table, and the assurance structure. Each case
- * verifies one requirement of DE4SDV_ODDMonitoringNeedsRequirements. Each case
- * checks the phase 5 success criteria and adds no criterion of its own. Each
- * case binds its requirement subject to oddMonitorSoftware inside configured
+ * INC-ODD-001, phase 10 (slices 10a and 10b-1): thirteen planned verification
+ * cases, the verification-case review table, the System 2 bench projection
+ * and runtime topology model, and the assurance structure. Each case verifies
+ * one requirement of DE4SDV_ODDMonitoringNeedsRequirements. Each case checks
+ * the phase 5 success criteria and adds no criterion of its own. Each case
+ * binds its requirement subject to oddMonitorSoftware inside configured
  * product ODD-CONFIG-001 (phase 9). Thirteen cases cover all thirteen
  * requirements one-to-one, VC-ODD-001 to VC-ODD-013:
  *
@@ -59,6 +60,15 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
   private import DE4SDV_Stakeholders::SystemsEngineer;
   private import DE4SDV_Stakeholders::VerificationEngineer;
+  private import DE4SDV_OperationalDomain::RoadwayClass;
+  private import DE4SDV_OperationalDomain::LaneMarkingState;
+  private import DE4SDV_OperationalDomain::OperationalZoneStatus;
+  private import DE4SDV_OperationalDomain::PrecipitationClass;
+  private import DE4SDV_OperationalDomain::IlluminationClass;
+  private import DE4SDV_OperationalDomain::PerceptionInputHealth;
+  private import DE4SDV_OperationalDomain::ODDComplianceState;
+  private import DE4SDV_ODDMonitoringOperationalContext::highwayCorridorODD;
+  private import DE4SDV_ODDMonitoringFunctionalArchitecture::ODDProjectedRulesetBounds;
   private import DE4SDV_ODDMonitoringNeedsRequirements::*;
   private import DE4SDV_ODDMonitoringFraming::asmODDBuildsOnDrivingBaseline;
   private import DE4SDV_ODDMonitoringFraming::asmODDDeclaredBoundsSufficientForIncrement;
@@ -80,6 +90,7 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
   private import DE4SDV_ODDMonitoringFraming::oddVerdictAndProjectionAssuranceConcern;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::gapODDCandidateGateConsumerUnbuilt;
   private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::gapODDStatusGuestBrokerAndAppUnbuilt;
+  private import DE4SDV_ODDMonitoringPhysicalSoftwareRealization::oddMonitoringPhysicalSystem;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import SAF_Viewpoints::*;
@@ -921,8 +932,10 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * System 2 verification system performing all thirteen planned cases of
      * INC-ODD-001 against ODD-CONFIG-001. Stands in for the highway world,
      * weather and zone injectors, scenario drivers, bus tracers, and
-     * evaluators outside System 1. Build and execution remain open in
-     * GAP-ODD-003.
+     * evaluators outside System 1. oddMonitoringBenchRuntimeTopology specifies
+     * the System 2 projection bounds, runtime bindings, and 21-run schedule in
+     * SysML. Runnable software, evaluators, and campaign execution remain open
+     * in GAP-ODD-003.
      */
     perform oddLoadProjectedRulesetVerification;
     perform oddEvaluateCODSampleWithin100MsVerification;
@@ -957,6 +970,716 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
     from gapODDVerificationEnvironmentOpen to asmODDSimulatedWorldStandsIn;
   dependency oddEnvironmentGapContinuesDeclaredBoundsAssumption
     from gapODDVerificationEnvironmentOpen to asmODDDeclaredBoundsSufficientForIncrement;
+
+  /* ─── System 2 ODD projection and bench runtime topology specification ─── */
+
+  part def ODDMonitoringProjectedRulesetSpec {
+    doc /*
+     * Machine-readable highway ODD ruleset bounds and deadlines inside SysML.
+     * The System 2 exporter reads this element from the pinned SysML v2 API or
+     * serialized model export (ADR 0011). It generates one read-only ASAM
+     * OpenODD 1.0.0 JSON file (highway_corridor.openodd.json) on the fly,
+     * never committed to git. Zero redundant YAML copy and zero hard-coded
+     * overrides exist. Every operational enum attribute reuses
+     * DE4SDV_OperationalDomain types directly.
+     */
+    attribute openOddVersion : ScalarValues::String;
+    attribute oddSpecificationMode : ScalarValues::String;
+    attribute artifactFilename : ScalarValues::String;
+    attribute moduleName : ScalarValues::String;
+    attribute taxonomyName : ScalarValues::String;
+    attribute runIdentityFilename : ScalarValues::String;
+    attribute allowedRoadwayClasses : RoadwayClass[1..*] ordered;
+    attribute allowedLaneMarkingStates : LaneMarkingState[1..*] ordered;
+    attribute allowedZoneStatuses : OperationalZoneStatus[1..*] ordered;
+    attribute boundaryWarningZoneStatus : OperationalZoneStatus;
+    attribute allowedPrecipitations : PrecipitationClass[1..*] ordered;
+    attribute allowedIlluminations : IlluminationClass[1..*] ordered;
+    attribute requiredPerceptionHealth : PerceptionInputHealth;
+    attribute startupComplianceState : ODDComplianceState;
+    attribute minVisibilityRangeMeters : ScalarValues::Real;
+    attribute maxEgoSpeedKmh : ScalarValues::Real;
+    attribute freshnessCeilingMs : ScalarValues::Integer;
+    attribute recoveryWindowMinimumMs : ScalarValues::Integer;
+    attribute recoveryWindowMaximumMs : ScalarValues::Integer;
+    attribute codCadenceMs : ScalarValues::Integer;
+    attribute evaluationDeadlineMs : ScalarValues::Integer;
+    attribute activationGateDeadlineMs : ScalarValues::Integer;
+    attribute departureDisengageDeadlineMs : ScalarValues::Integer;
+    attribute invalidSampleDisengageDeadlineMs : ScalarValues::Integer;
+    attribute silenceDisengageDeadlineMs : ScalarValues::Integer;
+    attribute statusPublishDeadlineMs : ScalarValues::Integer;
+  }
+
+  part def ODDMonitoringBenchProcessDeployment {
+    doc /*
+     * System 2 Eclipse S-CORE process deployment binding for one System 1
+     * software element on the central computer. Each concrete usage references
+     * its phase 8 System 1 element via ReferenceSubsetting rather than
+     * declaring a new System 1 part. Runtime configs project on demand from
+     * this model with zero committed copies.
+     */
+    attribute processName : ScalarValues::String;
+    attribute configRole : ScalarValues::String;
+    attribute mwComConfigFilename : ScalarValues::String;
+    attribute applicationId : ScalarValues::Integer;
+    attribute launchOrder : ScalarValues::Integer;
+    attribute publishedServiceIds : ScalarValues::Integer[0..*] ordered;
+    attribute subscribedServiceIds : ScalarValues::Integer[0..*] ordered;
+    attribute republishRateHz : ScalarValues::Integer;
+    attribute scoreCommunicationVersion : ScalarValues::String;
+    attribute scoreBaselibsVersion : ScalarValues::String;
+  }
+
+  part def ODDMonitoringBenchScoreEventBinding {
+    doc /*
+     * System 2 Eclipse S-CORE mw::com event contract binding for one
+     * INC-ODD-001 interface (service IDs 7420 to 7425). Each usage mirrors one
+     * phase 8 signal mapping record (MAP-ODD-RULESET-BOUNDS to
+     * MAP-ODD-STATUS-NOTIFICATION). libraryAsilLiteral carries only the token
+     * required by the Eclipse S-CORE LoLa schema and makes no safety claim
+     * (oddSafetyComplianceOutOfScope).
+     */
+    attribute mappingId : ScalarValues::String;
+    attribute payloadRole : ScalarValues::String;
+    attribute serviceTypeName : ScalarValues::String;
+    attribute versionMajor : ScalarValues::Integer;
+    attribute versionMinor : ScalarValues::Integer;
+    attribute transportBinding : ScalarValues::String;
+    attribute serviceId : ScalarValues::Integer;
+    attribute eventName : ScalarValues::String;
+    attribute eventId : ScalarValues::Integer;
+    attribute instanceSpecifier : ScalarValues::String;
+    attribute instanceId : ScalarValues::Integer;
+    attribute libraryAsilLiteral : ScalarValues::String;
+    attribute numberOfSampleSlots : ScalarValues::Integer;
+    attribute maxSubscribers : ScalarValues::Integer;
+    attribute samplePayloadBytes : ScalarValues::Integer;
+    attribute vssTypedField : ScalarValues::String;
+  }
+
+  part def ODDMonitoringBenchGuestNotificationBinding {
+    doc /*
+     * System 2 SOME/IP 0x4df4 and AAOS SDV guest notification path binding.
+     * Concrete usages reference the phase 8 SDV Core guest and IVI
+     * presentation app via ReferenceSubsetting. Every service identifier,
+     * TCP port, and Data Tunnel unit stays strictly separate from collision
+     * warning 0x4df1 (TCP 30511) and kept bench services.
+     */
+    attribute someIpServiceIdHex : ScalarValues::String;
+    attribute someIpServiceIdDecimal : ScalarValues::Integer;
+    attribute someIpInstanceIdHex : ScalarValues::String;
+    attribute someIpEventIdHex : ScalarValues::String;
+    attribute someIpEventIdDecimal : ScalarValues::Integer;
+    attribute someIpEventGroupIdHex : ScalarValues::String;
+    attribute someIpTransport : ScalarValues::String;
+    attribute someIpTcpPort : ScalarValues::Integer;
+    attribute someIpPayloadBytes : ScalarValues::Integer;
+    attribute someIpByteOrder : ScalarValues::String;
+    attribute someIpUnicastAddress : ScalarValues::String;
+    attribute someIpNetmask : ScalarValues::String;
+    attribute someIpNetworkName : ScalarValues::String;
+    attribute gatewayServiceTypeName : ScalarValues::String;
+    attribute dataTunnelTopic : ScalarValues::String;
+    attribute dataTunnelServiceUnit : ScalarValues::String;
+    attribute sdvCoreCatalogDir : ScalarValues::String;
+    attribute iviPackageName : ScalarValues::String;
+    attribute iviBundleName : ScalarValues::String;
+    attribute collisionWarningServiceIdHex : ScalarValues::String;
+    attribute collisionWarningServiceUnit : ScalarValues::String;
+    attribute keptDisjointSomeIpServices : ScalarValues::String[1..*] ordered;
+  }
+
+  part def ODDMonitoringBenchHarnessBinding {
+    doc /*
+     * System 2 auxiliary Eclipse S-CORE harness application IDs and explicit
+     * forbidden write targets for REQ-ODD-008, REQ-ODD-009, and REQ-ODD-012.
+     * The monitor software must never publish to AEBS signal-frame, driving
+     * command, candidate record, or collision warning channels. The protected
+     * Autoware AEBS emergency braking command stays off mw::com entirely
+     * (REQ-MW-017).
+     */
+    attribute candidateGateConsumerAppId : ScalarValues::Integer;
+    attribute reusedCandidateAppId : ScalarValues::Integer;
+    attribute worldPublisherAppId : ScalarValues::Integer;
+    attribute busObserverAppId : ScalarValues::Integer;
+    attribute forbiddenMonitorWriteServiceIds : ScalarValues::Integer[1..*] ordered;
+    attribute forbiddenMonitorWriteSomeIpHex : ScalarValues::String[1..*] ordered;
+  }
+
+  part def ODDMonitoringBenchCorridorGeometryProfile {
+    doc /*
+     * System 2 Town06_Opt highway corridor geometry and speed targets grounded
+     * in readiness probe P1 (odd-p1-20261205T224415Z). Road 40 lane -5 holds
+     * the authorized highway corridor with clear markings and approaching-zone
+     * warning from 420.0 m. Road 71 holds zone exit and road 29 lane -6 holds
+     * missing lane markings.
+     */
+    attribute corridorRoadId : ScalarValues::Integer;
+    attribute corridorLaneId : ScalarValues::Integer;
+    attribute corridorLengthMeters : ScalarValues::Real;
+    attribute nominalSpawnSMeters : ScalarValues::Real;
+    attribute approachingZoneStartSMeters : ScalarValues::Real;
+    attribute zoneExitSpawnSMeters : ScalarValues::Real;
+    attribute exitRoadId : ScalarValues::Integer;
+    attribute missingMarkingRoadId : ScalarValues::Integer;
+    attribute missingMarkingLaneId : ScalarValues::Integer;
+    attribute missingMarkingSMeters : ScalarValues::Real;
+    attribute clearMarkingSMeters : ScalarValues::Real;
+    attribute nominalCruiseSpeedKmh : ScalarValues::Real;
+    attribute overspeedTargetKmh : ScalarValues::Real;
+    attribute zoneExitCruiseSpeedKmh : ScalarValues::Real;
+    attribute maxAbsLaneOffsetMeters : ScalarValues::Real;
+  }
+
+  part def ODDMonitoringBenchWeatherPreset {
+    doc /*
+     * One System 2 CARLA 1.0 WeatherParameters preset on Town06_Opt paired
+     * with its external world telemetry mapping. Presets come from readiness
+     * probe P1 (odd-p1-20261205T224415Z). They supply external world
+     * telemetry only and make no onboard camera sensing claim.
+     */
+    attribute presetName : ScalarValues::String;
+    attribute cloudiness : ScalarValues::Real;
+    attribute precipitationPercent : ScalarValues::Real;
+    attribute fogDensity : ScalarValues::Real;
+    attribute fogDistanceMeters : ScalarValues::Real;
+    attribute fogFalloff : ScalarValues::Real;
+    attribute sunAltitudeDegrees : ScalarValues::Real;
+    attribute mappedPrecipitation : PrecipitationClass;
+    attribute mappedVisibilityMeters : ScalarValues::Real;
+    attribute mappedIllumination : IlluminationClass;
+    attribute expectedInOdd : ScalarValues::Boolean;
+  }
+
+  part def ODDMonitoringBenchCampaignSchedule {
+    doc /*
+     * Complete Phase 10 closed-loop judged campaign schedule for INC-ODD-001
+     * across SC-ODD-001 to SC-ODD-006. Twenty-one judged runs cover nominal
+     * engagement and all seven pre-activation ODD attribute inhibitions. They
+     * also cover weather, speed, and zone exits, all five observation-loss
+     * sub-cases, and recovery hysteresis with manual re-engagement.
+     */
+    attribute totalJudgedRuns : ScalarValues::Integer;
+    attribute nominalHighwayRuns : ScalarValues::Integer;
+    attribute preActivationInhibitionRuns : ScalarValues::Integer;
+    attribute weatherOrIlluminationExitRuns : ScalarValues::Integer;
+    attribute speedOrZoneBoundaryExitRuns : ScalarValues::Integer;
+    attribute unavailableOrStaleObservationRuns : ScalarValues::Integer;
+    attribute eligibilityRecoveryRuns : ScalarValues::Integer;
+    attribute judgedRunKeys : ScalarValues::String[1..*] ordered;
+    attribute orchestrationMode : ScalarValues::String;
+  }
+
+  part def ODDMonitoringBenchConfigurationRoleBinding {
+    doc /*
+     * Concrete repository path fulfilling one REQ-ODD-013 configuration role
+     * for INC-ODD-001. Each role binds an authoritative SysML package, the
+     * ADR 0011 OpenODD exporter, or the wire contract header entering run
+     * identity reproduction.
+     */
+    attribute roleName : ScalarValues::String;
+    attribute repoPath : ScalarValues::String;
+  }
+
+  part def ODDMonitoringBenchRuntimeTopology {
+    doc /*
+     * System 2 projection and bench runtime topology specification for
+     * INC-ODD-001 on ODD-CONFIG-001. It holds the machine-readable highway ODD
+     * bounds, Eclipse S-CORE process bindings, and mw::com 7420 to 7425
+     * contracts. It also binds SOME/IP 0x4df4, AAOS SDV guest paths,
+     * Town06_Opt geometry, weather presets, the 21-run schedule, and
+     * REQ-ODD-013 roles. It serves as the single SysML source for on-demand
+     * ADR 0011 projection with zero committed YAML or JSON copies. Verdicts
+     * follow solely from retained campaign evidence, never from this
+     * specification alone.
+     */
+    attribute incrementId : ScalarValues::String;
+    attribute configurationId : ScalarValues::String;
+    attribute benchId : ScalarValues::String;
+    attribute simulatorMap : ScalarValues::String;
+    attribute simulatorVersionPin : ScalarValues::String;
+    attribute vehicleBlueprint : ScalarValues::String;
+    attribute fixedDeltaSeconds : ScalarValues::Real;
+    attribute codStrideTicks : ScalarValues::Integer;
+    attribute minPostEventTailSeconds : ScalarValues::Real;
+    attribute minRecoveryTailSeconds : ScalarValues::Real;
+    attribute candidateBaselineRef : ScalarValues::String;
+    attribute candidateCommitPin : ScalarValues::String;
+    part projectedRulesetSpec : ODDMonitoringProjectedRulesetSpec;
+    part rulesetIdentityServiceDeployment : ODDMonitoringBenchProcessDeployment;
+    part complianceMonitorAppDeployment : ODDMonitoringBenchProcessDeployment;
+    part gatewaydDeployment : ODDMonitoringBenchProcessDeployment;
+    part someipdDeployment : ODDMonitoringBenchProcessDeployment;
+    part rulesetBoundsEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part onboardObservationEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part externalWorldObservationEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part engagementGateEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part statusNotificationEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part activationRequestEventBinding : ODDMonitoringBenchScoreEventBinding;
+    part someIpAndGuestNotificationBinding : ODDMonitoringBenchGuestNotificationBinding;
+    part benchHarnessBinding : ODDMonitoringBenchHarnessBinding;
+    part corridorGeometryProfile : ODDMonitoringBenchCorridorGeometryProfile;
+    part clearDayPreset : ODDMonitoringBenchWeatherPreset;
+    part lightRainPreset : ODDMonitoringBenchWeatherPreset;
+    part heavyRainPreset : ODDMonitoringBenchWeatherPreset;
+    part denseFogPreset : ODDMonitoringBenchWeatherPreset;
+    part nightDarkPreset : ODDMonitoringBenchWeatherPreset;
+    part campaignSchedule : ODDMonitoringBenchCampaignSchedule;
+    part framingModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part operationalDomainModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part operationalContextModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part needsRequirementsModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part functionalArchitectureModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part logicalArchitectureModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part physicalSoftwareModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part variabilityConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part verificationEvidenceModelConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part openOddExporterConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+    part benchContractsConfigRole : ODDMonitoringBenchConfigurationRoleBinding;
+  }
+
+  part oddMonitoringBenchRuntimeTopology : ODDMonitoringBenchRuntimeTopology {
+    doc /*
+     * Concrete System 2 projection and bench runtime model for INC-ODD-001 on
+     * ODD-CONFIG-001. Every System 1 software element and AAOS SDV guest part
+     * references DE4SDV_ODDMonitoringPhysicalSoftwareRealization via
+     * ReferenceSubsetting. On-demand ADR 0011 projection reads this model from
+     * the pinned SysML v2 API or serialized export. It emits
+     * highway_corridor.openodd.json and runtime S-CORE configs with zero
+     * committed YAML or JSON copies. No campaign run has started.
+     */
+    attribute :>> incrementId = "INC-ODD-001";
+    attribute :>> configurationId = "ODD-CONFIG-001";
+    attribute :>> benchId = "de4sdv-odd-inc-001";
+    attribute :>> simulatorMap = "Town06_Opt";
+    attribute :>> simulatorVersionPin = "carla-1.0-14ac3b1a50";
+    attribute :>> vehicleBlueprint = "vehicle.lincoln.mkz";
+    attribute :>> fixedDeltaSeconds = 0.05;
+    attribute :>> codStrideTicks = 2;
+    attribute :>> minPostEventTailSeconds = 1.0;
+    attribute :>> minRecoveryTailSeconds = 4.0;
+    attribute :>> candidateBaselineRef = "BL-DRIVING-002-P11";
+    attribute :>> candidateCommitPin = "014e0e7a";
+
+    part :>> projectedRulesetSpec {
+      attribute :>> openOddVersion = "1.0.0";
+      attribute :>> oddSpecificationMode = "restrictive";
+      attribute :>> artifactFilename = "highway_corridor.openodd.json";
+      attribute :>> moduleName = "european_divided_highway_corridor_odd";
+      attribute :>> taxonomyName = "de4sdv_operational_domain_highway_v1";
+      attribute :>> runIdentityFilename = "odd_run_identity.json";
+      attribute :>> allowedRoadwayClasses = (RoadwayClass::motorway, RoadwayClass::dividedHighway);
+      attribute :>> allowedLaneMarkingStates = LaneMarkingState::clear;
+      attribute :>> allowedZoneStatuses = (OperationalZoneStatus::insideAuthorizedZone, OperationalZoneStatus::approachingZoneBoundary);
+      attribute :>> boundaryWarningZoneStatus = OperationalZoneStatus::approachingZoneBoundary;
+      attribute :>> allowedPrecipitations = (PrecipitationClass::none, PrecipitationClass::lightRain);
+      attribute :>> allowedIlluminations = IlluminationClass::daylight;
+      attribute :>> requiredPerceptionHealth = PerceptionInputHealth::valid;
+      attribute :>> startupComplianceState = ODDComplianceState::unknownFailClosed;
+      attribute :>> minVisibilityRangeMeters = 150.0;
+      attribute :>> maxEgoSpeedKmh = 113.0;
+      attribute :>> freshnessCeilingMs = 200;
+      attribute :>> recoveryWindowMinimumMs = 3000;
+      attribute :>> recoveryWindowMaximumMs = 3500;
+      attribute :>> codCadenceMs = 100;
+      attribute :>> evaluationDeadlineMs = 100;
+      attribute :>> activationGateDeadlineMs = 200;
+      attribute :>> departureDisengageDeadlineMs = 300;
+      attribute :>> invalidSampleDisengageDeadlineMs = 200;
+      attribute :>> silenceDisengageDeadlineMs = 400;
+      attribute :>> statusPublishDeadlineMs = 200;
+    }
+
+    part :>> rulesetIdentityServiceDeployment {
+      ref part realizedElement references oddMonitoringPhysicalSystem.centralComputer.oddMonitorSoftware.oddRulesetAndIdentityService;
+      attribute :>> processName = "odd_ruleset_and_identity_service";
+      attribute :>> configRole = "ruleset_and_identity_publisher";
+      attribute :>> mwComConfigFilename = "mw_com_config_odd_ruleset_identity.json";
+      attribute :>> applicationId = 3620;
+      attribute :>> launchOrder = 1;
+      attribute :>> publishedServiceIds = 7420;
+      attribute :>> republishRateHz = 1;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> complianceMonitorAppDeployment {
+      ref part realizedElement references oddMonitoringPhysicalSystem.centralComputer.oddMonitorSoftware.oddComplianceMonitorApplication;
+      attribute :>> processName = "odd_compliance_monitor";
+      attribute :>> configRole = "compliance_monitor_application";
+      attribute :>> mwComConfigFilename = "mw_com_config_odd_monitor.json";
+      attribute :>> applicationId = 3621;
+      attribute :>> launchOrder = 4;
+      attribute :>> publishedServiceIds = (7423, 7424);
+      attribute :>> subscribedServiceIds = (7420, 7421, 7422, 7425);
+      attribute :>> republishRateHz = 0;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> gatewaydDeployment {
+      ref part realizedElement references oddMonitoringPhysicalSystem.centralComputer.scoreServices.gatewayd;
+      attribute :>> processName = "odd_gatewayd";
+      attribute :>> configRole = "someip_gateway_daemon";
+      attribute :>> mwComConfigFilename = "mw_com_config_odd_gatewayd.json";
+      attribute :>> applicationId = 3622;
+      attribute :>> launchOrder = 3;
+      attribute :>> subscribedServiceIds = (7424, 6400);
+      attribute :>> republishRateHz = 0;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> someipdDeployment {
+      ref part realizedElement references oddMonitoringPhysicalSystem.centralComputer.scoreServices.someipd;
+      attribute :>> processName = "odd_someipd";
+      attribute :>> configRole = "someip_daemon";
+      attribute :>> mwComConfigFilename = "mw_com_config_odd_someipd.json";
+      attribute :>> applicationId = 3623;
+      attribute :>> launchOrder = 2;
+      attribute :>> publishedServiceIds = 6400;
+      attribute :>> republishRateHz = 0;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> rulesetBoundsEventBinding {
+      attribute :>> mappingId = "MAP-ODD-RULESET-BOUNDS";
+      attribute :>> payloadRole = "startup_ruleset_bounds";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/RulesetBounds";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7420;
+      attribute :>> eventName = "ruleset_bounds";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/ruleset_bounds";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 20;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 256;
+      attribute :>> vssTypedField = "";
+    }
+
+    part :>> onboardObservationEventBinding {
+      attribute :>> mappingId = "MAP-ODD-ONBOARD-OBSERVATION";
+      attribute :>> payloadRole = "onboard_vss_speed_and_perception";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/OnboardObservation";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7421;
+      attribute :>> eventName = "onboard_observation";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/onboard_observation";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 32;
+      attribute :>> vssTypedField = "egoSpeed:Vehicle_Speed";
+    }
+
+    part :>> externalWorldObservationEventBinding {
+      attribute :>> mappingId = "MAP-ODD-EXTERNAL-WORLD-OBSERVATION";
+      attribute :>> payloadRole = "external_world_and_map_zone";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/ExternalWorldObservation";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7422;
+      attribute :>> eventName = "external_world_observation";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/external_world_observation";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 40;
+      attribute :>> vssTypedField = "";
+    }
+
+    part :>> engagementGateEventBinding {
+      attribute :>> mappingId = "MAP-ODD-ENGAGEMENT-GATE";
+      attribute :>> payloadRole = "engagement_gate_to_candidate_only";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/EngagementGate";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7423;
+      attribute :>> eventName = "engagement_gate";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/engagement_gate";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 24;
+      attribute :>> vssTypedField = "";
+    }
+
+    part :>> statusNotificationEventBinding {
+      attribute :>> mappingId = "MAP-ODD-STATUS-NOTIFICATION";
+      attribute :>> payloadRole = "status_notification_one_way_to_gateway";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/StatusNotification";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7424;
+      attribute :>> eventName = "status_notification";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/status_notification";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 2048;
+      attribute :>> vssTypedField = "";
+    }
+
+    part :>> activationRequestEventBinding {
+      attribute :>> mappingId = "MAP-ODD-ACTIVATION-REQUEST";
+      attribute :>> payloadRole = "driver_activation_request";
+      attribute :>> serviceTypeName = "/de4sdv/odd_monitor/ActivationRequest";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7425;
+      attribute :>> eventName = "activation_request";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/odd_monitor/activation_request";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "QM";
+      attribute :>> numberOfSampleSlots = 20;
+      attribute :>> maxSubscribers = 2;
+      attribute :>> samplePayloadBytes = 16;
+      attribute :>> vssTypedField = "";
+    }
+
+    part :>> someIpAndGuestNotificationBinding {
+      ref part realizedSDVCoreGuest references oddMonitoringPhysicalSystem.oddSDVCoreGuest;
+      ref part realizedIVIPresentation references oddMonitoringPhysicalSystem.oddIVIGuest.oddStatusPresentation;
+      attribute :>> someIpServiceIdHex = "0x4df4";
+      attribute :>> someIpServiceIdDecimal = 19956;
+      attribute :>> someIpInstanceIdHex = "0x0001";
+      attribute :>> someIpEventIdHex = "0x8001";
+      attribute :>> someIpEventIdDecimal = 32769;
+      attribute :>> someIpEventGroupIdHex = "0x0001";
+      attribute :>> someIpTransport = "TCP";
+      attribute :>> someIpTcpPort = 30514;
+      attribute :>> someIpPayloadBytes = 16;
+      attribute :>> someIpByteOrder = "big-endian";
+      attribute :>> someIpUnicastAddress = "192.168.98.1";
+      attribute :>> someIpNetmask = "255.255.255.0";
+      attribute :>> someIpNetworkName = "de4sdvodd";
+      attribute :>> gatewayServiceTypeName = "de4sdv_odd_monitor_status_notification";
+      attribute :>> dataTunnelTopic = "de4sdv.odd.v1.MonitorStatusNotification";
+      attribute :>> dataTunnelServiceUnit = "de4sdv-odd-monitor-status";
+      attribute :>> sdvCoreCatalogDir = "de4sdv_odd_monitor";
+      attribute :>> iviPackageName = "org.de4sdv.oddstatus";
+      attribute :>> iviBundleName = "ODDStatusPresentation";
+      attribute :>> collisionWarningServiceIdHex = "0x4df1";
+      attribute :>> collisionWarningServiceUnit = "de4sdv-driving-warning-request";
+      attribute :>> keptDisjointSomeIpServices = ("0x4dee:30509", "0x4df0:30510", "0x4df1:30511", "0x4df2:30512", "0x4df3:30513");
+    }
+
+    part :>> benchHarnessBinding {
+      attribute :>> candidateGateConsumerAppId = 3624;
+      attribute :>> reusedCandidateAppId = 3412;
+      attribute :>> worldPublisherAppId = 3625;
+      attribute :>> busObserverAppId = 3626;
+      attribute :>> forbiddenMonitorWriteServiceIds = (7310, 7404, 7411, 7412, 7413);
+      attribute :>> forbiddenMonitorWriteSomeIpHex = ("0x4dee", "0x4df0", "0x4df1", "0x4df2", "0x4df3");
+    }
+
+    part :>> corridorGeometryProfile {
+      attribute :>> corridorRoadId = 40;
+      attribute :>> corridorLaneId = -5;
+      attribute :>> corridorLengthMeters = 470.6;
+      attribute :>> nominalSpawnSMeters = 10.0;
+      attribute :>> approachingZoneStartSMeters = 420.0;
+      attribute :>> zoneExitSpawnSMeters = 360.0;
+      attribute :>> exitRoadId = 71;
+      attribute :>> missingMarkingRoadId = 29;
+      attribute :>> missingMarkingLaneId = -6;
+      attribute :>> missingMarkingSMeters = 50.0;
+      attribute :>> clearMarkingSMeters = 100.0;
+      attribute :>> nominalCruiseSpeedKmh = 90.0;
+      attribute :>> overspeedTargetKmh = 122.4;
+      attribute :>> zoneExitCruiseSpeedKmh = 43.2;
+      attribute :>> maxAbsLaneOffsetMeters = 1.2;
+    }
+
+    part :>> clearDayPreset {
+      attribute :>> presetName = "clear_day";
+      attribute :>> cloudiness = 10.0;
+      attribute :>> precipitationPercent = 0.0;
+      attribute :>> fogDensity = 0.0;
+      attribute :>> fogDistanceMeters = 1000.0;
+      attribute :>> fogFalloff = 0.2;
+      attribute :>> sunAltitudeDegrees = 45.0;
+      attribute :>> mappedPrecipitation = PrecipitationClass::none;
+      attribute :>> mappedVisibilityMeters = 1000.0;
+      attribute :>> mappedIllumination = IlluminationClass::daylight;
+      attribute :>> expectedInOdd = true;
+    }
+
+    part :>> lightRainPreset {
+      attribute :>> presetName = "light_rain";
+      attribute :>> cloudiness = 60.0;
+      attribute :>> precipitationPercent = 20.0;
+      attribute :>> fogDensity = 5.0;
+      attribute :>> fogDistanceMeters = 300.0;
+      attribute :>> fogFalloff = 0.5;
+      attribute :>> sunAltitudeDegrees = 45.0;
+      attribute :>> mappedPrecipitation = PrecipitationClass::lightRain;
+      attribute :>> mappedVisibilityMeters = 300.0;
+      attribute :>> mappedIllumination = IlluminationClass::daylight;
+      attribute :>> expectedInOdd = true;
+    }
+
+    part :>> heavyRainPreset {
+      attribute :>> presetName = "heavy_rain";
+      attribute :>> cloudiness = 85.0;
+      attribute :>> precipitationPercent = 80.0;
+      attribute :>> fogDensity = 10.0;
+      attribute :>> fogDistanceMeters = 200.0;
+      attribute :>> fogFalloff = 0.5;
+      attribute :>> sunAltitudeDegrees = 45.0;
+      attribute :>> mappedPrecipitation = PrecipitationClass::heavyRain;
+      attribute :>> mappedVisibilityMeters = 200.0;
+      attribute :>> mappedIllumination = IlluminationClass::daylight;
+      attribute :>> expectedInOdd = false;
+    }
+
+    part :>> denseFogPreset {
+      attribute :>> presetName = "dense_fog";
+      attribute :>> cloudiness = 10.0;
+      attribute :>> precipitationPercent = 0.0;
+      attribute :>> fogDensity = 80.0;
+      attribute :>> fogDistanceMeters = 30.0;
+      attribute :>> fogFalloff = 2.0;
+      attribute :>> sunAltitudeDegrees = 45.0;
+      attribute :>> mappedPrecipitation = PrecipitationClass::none;
+      attribute :>> mappedVisibilityMeters = 30.0;
+      attribute :>> mappedIllumination = IlluminationClass::daylight;
+      attribute :>> expectedInOdd = false;
+    }
+
+    part :>> nightDarkPreset {
+      attribute :>> presetName = "night_dark";
+      attribute :>> cloudiness = 10.0;
+      attribute :>> precipitationPercent = 0.0;
+      attribute :>> fogDensity = 0.0;
+      attribute :>> fogDistanceMeters = 1000.0;
+      attribute :>> fogFalloff = 0.2;
+      attribute :>> sunAltitudeDegrees = -15.0;
+      attribute :>> mappedPrecipitation = PrecipitationClass::none;
+      attribute :>> mappedVisibilityMeters = 1000.0;
+      attribute :>> mappedIllumination = IlluminationClass::night;
+      attribute :>> expectedInOdd = false;
+    }
+
+    part :>> campaignSchedule {
+      attribute :>> totalJudgedRuns = 21;
+      attribute :>> nominalHighwayRuns = 2;
+      attribute :>> preActivationInhibitionRuns = 7;
+      attribute :>> weatherOrIlluminationExitRuns = 3;
+      attribute :>> speedOrZoneBoundaryExitRuns = 2;
+      attribute :>> unavailableOrStaleObservationRuns = 5;
+      attribute :>> eligibilityRecoveryRuns = 2;
+      attribute :>> judgedRunKeys = (
+        "sc_odd_001_nominal_clear_day",
+        "sc_odd_001_light_rain_boundary_warning",
+        "sc_odd_002_roadway_class",
+        "sc_odd_002_lane_markings",
+        "sc_odd_002_authorized_zone",
+        "sc_odd_002_precipitation",
+        "sc_odd_002_visibility",
+        "sc_odd_002_illumination",
+        "sc_odd_002_ego_speed",
+        "sc_odd_003_heavy_rain_exit",
+        "sc_odd_003_dense_fog_exit",
+        "sc_odd_003_night_exit",
+        "sc_odd_004_overspeed_exit",
+        "sc_odd_004_zone_boundary_exit",
+        "sc_odd_005_preact_startup_warmup",
+        "sc_odd_005_preact_invalid_sample",
+        "sc_odd_005_preact_stream_silence",
+        "sc_odd_005_active_invalid_sample",
+        "sc_odd_005_active_stream_silence",
+        "sc_odd_006_clean_recovery_and_manual_reengage",
+        "sc_odd_006_interrupted_recovery_timer_reset"
+      );
+      attribute :>> orchestrationMode = "two_host_carla_score_and_aaos_sdv_bench_with_adr0011_openodd_projection";
+    }
+
+    part :>> framingModelConfigRole {
+      attribute :>> roleName = "sysml_framing";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml";
+    }
+
+    part :>> operationalDomainModelConfigRole {
+      attribute :>> roleName = "sysml_operational_domain_types";
+      attribute :>> repoPath = "textual-notation-of-model/packages/architecture/operational_domain.sysml";
+    }
+
+    part :>> operationalContextModelConfigRole {
+      attribute :>> roleName = "sysml_operational_context";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml";
+    }
+
+    part :>> needsRequirementsModelConfigRole {
+      attribute :>> roleName = "sysml_needs_and_requirements";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml";
+    }
+
+    part :>> functionalArchitectureModelConfigRole {
+      attribute :>> roleName = "sysml_functional_architecture";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml";
+    }
+
+    part :>> logicalArchitectureModelConfigRole {
+      attribute :>> roleName = "sysml_logical_architecture";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml";
+    }
+
+    part :>> physicalSoftwareModelConfigRole {
+      attribute :>> roleName = "sysml_physical_software_realization";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml";
+    }
+
+    part :>> variabilityConfigRole {
+      attribute :>> roleName = "sysml_variability_configuration";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_variability_configuration.sysml";
+    }
+
+    part :>> verificationEvidenceModelConfigRole {
+      attribute :>> roleName = "sysml_verification_and_bench_topology";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml";
+    }
+
+    part :>> openOddExporterConfigRole {
+      attribute :>> roleName = "adr0011_openodd_json_exporter";
+      attribute :>> repoPath = "scripts/export_odd_openodd_json.py";
+    }
+
+    part :>> benchContractsConfigRole {
+      attribute :>> roleName = "wire_payload_contracts";
+      attribute :>> repoPath = "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/payloads.hpp";
+    }
+  }
+
+  dependency oddBenchTopologyRealizesVerificationSystem
+    from oddMonitoringBenchRuntimeTopology to oddMonitoringVerificationSystem;
+  dependency oddBenchTopologyBindsConfiguredProduct
+    from oddMonitoringBenchRuntimeTopology to DE4SDV_ODDMonitoringVariabilityConfiguration::configuredProduct;
+  dependency oddBenchTopologyProjectsHighwayODD
+    from oddMonitoringBenchRuntimeTopology to highwayCorridorODD;
+  dependency oddBenchTopologyBindsRulesetBoundsType
+    from oddMonitoringBenchRuntimeTopology to ODDProjectedRulesetBounds;
 
   /* ─── Assurance claims, arguments and counter-claims (before execution) ─── */
 
