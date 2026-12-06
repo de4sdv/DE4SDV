@@ -153,9 +153,11 @@ if argv[:3] == ["compute", "instances", "set-scheduling"]:
     raise SystemExit(0)
 
 if argv[:3] == ["compute", "instances", "start"]:
+    from datetime import datetime, timedelta, timezone
     vm = argv[3]
     state[vm]["status"] = "RUNNING"
-    state[vm]["lastStartTimestamp"] = os.environ.get("FAKE_START_TS", "2026-12-06T00:00:00.000-08:00")
+    default_pacific_now = (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%S.000-08:00")
+    state[vm]["lastStartTimestamp"] = os.environ.get("FAKE_START_TS", default_pacific_now)
     state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
     if os.environ.get("FAKE_START_TIMEOUT_AFTER_ACCEPT") == vm:
         raise SystemExit(124)
@@ -417,7 +419,9 @@ def test_happy_paths_real_da_hosts_schema_spot_set_scheduling_and_watchdog(tmp_p
         assert summary["left_running_roles"] == []
         assert [v["role"] for v in summary["started_vms"]] == expected_roles
         for v in summary["started_vms"]:
-            assert v["last_start_utc"] == "2026-12-06T08:00:00Z", v
+            assert v["last_start_raw"].endswith("-08:00"), v
+            expected_utc = datetime.fromisoformat(v["last_start_raw"]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            assert v["last_start_utc"] == expected_utc, v
 
         final_state = json.loads(Path(cloud["state_file"]).read_text(encoding="utf-8"))
         for vm in ("sim-vm-1", "score-vm-1", "guest-vm-1"):

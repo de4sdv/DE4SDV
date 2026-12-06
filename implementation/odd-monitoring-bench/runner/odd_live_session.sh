@@ -904,15 +904,26 @@ wait_ssh_ready() {
 }
 
 upload_verified_file() {
-  local role=$1 local_file=$2 remote_file=$3 expected_sha q_rfile q_rdir q_sha
+  local role=$1 local_file=$2 remote_file=$3 expected_sha q_rfile q_rdir q_sha fsize tmp_gz q_rgz
   expected_sha=$(local_sha256 "$local_file")
   q_rfile=$(shell_quote "$remote_file")
   q_rdir=$(shell_quote "$(dirname "$remote_file")")
   q_sha=$(shell_quote "$expected_sha")
   ssh_role 30 "$role" "mkdir -p $q_rdir" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
-  scp_to_role 120 "$role" "$local_file" "$remote_file" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
-  ssh_role 30 "$role" "printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
-    >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  fsize=$(wc -c < "$local_file" | tr -d '[:space:]')
+  if [ "${fsize:-0}" -ge 1048576 ] && command -v gzip >/dev/null 2>&1; then
+    tmp_gz="$SESSION_DIR/upload_$(basename "$local_file").gz"
+    gzip -6 -c "$local_file" > "$tmp_gz" || return 1
+    q_rgz=$(shell_quote "${remote_file}.gz")
+    scp_to_role 300 "$role" "$tmp_gz" "${remote_file}.gz" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || { rm -f "$tmp_gz"; return 1; }
+    rm -f "$tmp_gz"
+    ssh_role 60 "$role" "gzip -dc $q_rgz > $q_rfile && rm -f $q_rgz && printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
+      >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  else
+    scp_to_role 120 "$role" "$local_file" "$remote_file" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+    ssh_role 30 "$role" "printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
+      >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  fi
   return 0
 }
 
