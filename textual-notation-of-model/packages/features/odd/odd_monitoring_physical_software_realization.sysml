@@ -902,7 +902,13 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      * seam to enforce pre-activation inhibition and controlled disengagement
      * stays open for phase 10. That seam must leave VisionPilot decision
      * modules and independent emergency braking unaltered.
+     *
+     * At the baseline decision: deferred to a later increment. Phase 10 ran
+     * mw::com 7423 live with standalone odd_candidate_gate_consumer (0/21
+     * mismatches against monitor gates). Integrating that consumer inside the
+     * VisionPilot score_interface stays deferred.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item <'GAP-ODD-002'> gapODDStatusGuestBrokerAndAppUnbuilt : IncrementGap {
@@ -913,7 +919,14 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
      * ODDStatusPresentationApplication is also unbuilt and unstaged in the
      * guest images. Staging both separately from collision warning 0x4df1
      * remains open for phase 10.
+     *
+     * At the baseline decision: deferred to a later increment. Phase 10
+     * staged 0x4df4 and de4sdv-odd-monitor-status on Enforcing sdv_core_cf
+     * (21/21 accepted live subscriptions, 0x4dee to 0x4df3 unchanged) and
+     * built the ODDStatusPresentationApplication APK (e6dbfa53...).
+     * Installing and running the APK on sdv_ivi_cf stays deferred.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ───────────── Concerns and views of phase 8 ───────────── */

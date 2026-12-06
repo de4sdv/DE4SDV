@@ -276,7 +276,15 @@ package DE4SDV_ODDMonitoringVerificationEvidence {
      * and asmODDDeclaredBoundsSufficientForIncrement, and realization gaps
      * GAP-ODD-001 and GAP-ODD-002. Stakeholder validation of NEED-ODD-001 to
      * NEED-ODD-010 stays separate in phase 4.
+     *
+     * At the baseline decision: deferred to a later increment. Residual
+     * System 2 bench limits cover VisionPilot internal gate wiring
+     * (GAP-ODD-001), IVI APK install on sdv_ivi_cf (GAP-ODD-002), and
+     * sdv_someip_broker_agent per-frame INFO log visibility. They also
+     * include planned phase 4 stakeholder validation (SC-ODD-007 to
+     * SC-ODD-016).
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ─── Thirteen verification case definitions (one per requirement REQ-ODD-001..013) ─── */

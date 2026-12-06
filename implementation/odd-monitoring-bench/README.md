@@ -4,14 +4,16 @@ This folder holds the `INC-ODD-001` (`ODD-CONFIG-001`) software implementation,
 Eclipse S-CORE `mw::com` live harness, CARLA `Town06_Opt` driver and offline
 verification bench.
 
-**Status: bounded Phase 10b verification evidence retained.** Judged live
+**Status: Phase 11 baselined (`BL-ODD-001-P11`, 2026-12-06).** Judged live
 campaign `odd-live-20261206` executed on `Town06_Opt` at merged commit
 `7ecb7ac8` (tested feature commit `595eb71e`, identical tree `e5735996`).
 Machine-readable evidence sits in
 [`evidence/odd-live-20261206/`](evidence/odd-live-20261206/README.md)
 (`21/21` runs judged, `13/13` `VC-ODD-001`..`VC-ODD-013` `Pass (bounded)`),
-and all thirteen requirements carry `VVStatus::Completed`. Explicit residual
-bounds stay open in `GAP-ODD-003` for Phase 11 disposition. No operational
+and all thirteen requirements carry `VVStatus::Completed`. The baseline
+establishes this pattern as a candidate and does not admit `ODD-CONFIG-001` or
+runtime ODD monitoring to governed product-line scope under ADR 0014. Explicit
+residual bounds stay deferred in `GAP-ODD-001` to `GAP-ODD-003`. No operational
 validation, hardware sensor, on-road, safety, SOTIF, compliance or product-line
 admission claim follows.
 

@@ -431,7 +431,8 @@ def test_phase_zero_package_structure_charter_and_scope_items() -> None:
     assert "part oddComplianceMonitorSystem : ODDComplianceMonitorSystem;" in code
     assert "item oddMonitoringScope : IncrementScope" in code
     assert "part oddMonitoringVerificationEnvironment : System2EngineeringAndAssuranceSystem" in code
-    assert "IncrementBaselineDecision" not in code, "framing package holds no baseline decision before phase 11"
+    assert "item oddMonitoringBaselineDecision : IncrementBaselineDecision" in code, \
+        "phase 11 records the baseline decision beside the framing decision"
 
     charter = braced_body(code, "item oddMonitoringCharter : IncrementCharter")
     assert "ref occurrence :>> increment = oddMonitoringIncrement;" in charter
@@ -497,7 +498,7 @@ def test_assumptions_and_gaps_are_undisposed_and_grounded() -> None:
             assert phrase in doc, (name, phrase)
     for name, phrase in GAPS.items():
         assert phrase in _doc(f"item {name} : IncrementGap"), name
-    assert "disposition" not in code, "framing gaps carry no disposition before phase 11"
+    assert "LifecycleDisposition::" in code, "phase 11 records a disposition on every framing gap"
 
 
 def test_boundary_and_phase_one_concerns_are_framed_and_exposed() -> None:
@@ -643,7 +644,7 @@ def test_framing_has_no_verification_approval_past_behavior_or_dated_words() -> 
     assert "ProductLineMemberProduct" not in raw
     header = raw.split("package", 1)[0]
     for phrase in (
-        "Phase 0 framing and Phase 1 concerns only",
+        "Phase 0 framing, the Phase 1 concerns and the baseline decision of Phase 11",
         "no implementation",
         "no runtime result",
         "no product-line admission",
@@ -693,26 +694,11 @@ def test_identity_is_unique_registered_and_declarations_do_not_collide() -> None
 def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     flat = _flat(guide)
-    assert (
-        "**Status: Phases 0 to 10 (slices 10a and 10b), proposal.** Coverage includes "
-        "framing, concerns, operational context, capability classification, needs, "
-        "requirements, architecture, physical realization, variability configuration and "
-        "Phase 10 verification and evidence."
-    ) in flat
-    assert "The next model obligation is **Phase 11 (baseline)**" in flat
-    assert "The next model obligation is **Phase 10" not in flat
-    assert "The next model obligation is **Phase 9**" not in flat
-    assert "The next model obligation is **Phase 8**" not in flat
-    assert "The next model obligation is **Phase 7**" not in flat
-    assert "The next model obligation is **Phase 6**" not in flat
-    assert "The next model obligation is **Phase 5**" not in flat
-    assert "The next model obligation is **Phase 4**" not in flat
-    assert "The next model obligation is **Phase 3**" not in flat
-    assert "The next model obligation is **Phase 2**" not in flat
-    assert "The next model obligation is **Phase 1**" not in flat
-    assert flat.count("The next model obligation is") == 1
+    assert "**Status: baselined (Phase 11).**" in flat
+    assert "Phase 10 verification and evidence." not in flat
+    assert "The increment ended at its baseline decision." in flat
+    assert "The next model obligation is" not in flat
     assert "A readiness probe comes before the architecture rests on what it tests" in flat
-    assert "Phase 11 onward waits for a further decision of the owner." in flat
     assert "These are repository and lexical checks, not SysML semantic validation and not runtime verification." in flat
 
     inc_doc = _doc(f"occurrence <'{IDENTITY}'> oddMonitoringIncrement : ODDMonitoringIncrement")
@@ -779,7 +765,8 @@ def test_guide_quotes_question_decision_scope_concerns_gaps_and_boundaries() -> 
     bullets = re.findall(r"(?ms)^- \*\*(.+?)\*\*\s+\(`(\w+)`\)\.\s+(.*?)(?=^- \*\*|\n\n|\Z)", open_points)
     assert [(name, label) for label, name, _body in bullets] == list(OPEN_POINTS.items())
     for _label, name, body in bullets:
-        assert _flat(body) == _doc(f"item {name} : IncrementGap"), name
+        original_gap_doc = _doc(f"item {name} : IncrementGap").split(" At the baseline decision:", 1)[0]
+        assert _flat(body) == original_gap_doc, name
 
     boundaries = _flat(guide.split("## Boundaries", 1)[1].split("\n## ", 1)[0])
     for phrase in (

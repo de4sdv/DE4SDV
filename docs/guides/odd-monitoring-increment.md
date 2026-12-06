@@ -9,20 +9,25 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phases 0 to 10 (slices 10a and 10b), proposal.** Coverage includes
-framing, concerns, operational context, capability classification, needs,
-requirements, architecture, physical realization, variability configuration and
-Phase 10 verification and evidence. Bounded closed-loop verification evidence
-for `ODD-CONFIG-001` is retained from campaign `odd-live-20261206` at commit
-`7ecb7ac8` (`EVID-ODD-001` to `EVID-ODD-022`, `13/13` pass). No operational
-validation, hardware sensor, on-road, safety, SOTIF, compliance or product-line
-admission claim exists in this slice.
+**Status: baselined (Phase 11).** The baseline decision
+(`oddMonitoringBaselineDecision`, `BL-ODD-001-P11`, owner decision of
+2026-12-06) accepts the increment deliverables as a candidate. Those
+deliverables are the Phase 0 to 10 model (`ODD-CONFIG-001`), the
+pure-SysML-projected bench at `7ecb7ac8`, and retained campaign
+`odd-live-20261206`. Campaign `odd-live-20261206` produced `21/21` runs and
+`13/13` `pass` verdicts (`VC-ODD-001` to `VC-ODD-013`). The decision
+establishes this highway ODD monitoring pattern as a candidate and does not
+admit it to governed product-line scope; see
+[Baseline (Phase 11)](#baseline-phase-11). No operational validation, hardware
+sensor, on-road, safety, SOTIF, compliance or product-line admission claim
+follows.
 
 ## Authoritative frame
 
 - [SysML framing model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml):
   `INC-ODD-001`, its engineering question, charter, scope, assumptions, open
-  gaps, boundary concern and Phase 1 concerns.
+  gaps, boundary concern, Phase 1 concerns and the baseline decision of Phase
+  11.
 - [SysML operational context model](../../textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml):
   `DE4SDV_ODDMonitoringOperationalContext`, holding the operational context,
   `HighwayCorridorODD`, boundary flows, six scenarios (`SC-ODD-001` to
@@ -714,7 +719,7 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and Phase
   (`<= 100 ms`), `0` collisions, and `0.0` weather error. `60/60` status frames
   traversed `mw::com 7424` and `0x4df4` (`21/21` accepted `sdv_core_cf` TCP
   subscriptions, `0` rejections), with `0` static or runtime AEBS writes.
-  `GAP-ODD-003` (`gapODDVerificationEnvironmentOpen`) keeps four explicit
+  `GAP-ODD-003` (`gapODDVerificationEnvironmentOpen`) kept four explicit
   bounds open for Phase 11 disposition. External CARLA telemetry drives
   `mw::com 7422` (`gapODDObservabilityOracleVsOnboard`), and standalone
   `odd_candidate_gate_consumer` leaves VisionPilot internal wiring deferred
@@ -738,6 +743,77 @@ validation stays planned in Phase 4 (`SC-ODD-007` to `SC-ODD-016`), and Phase
   bench binding, all thirteen cases and twenty-two retained records. They also
   pin the System 2 topology, assurance links, both views, evidence bundle,
   lexical hygiene, prose clarity and guide parity.
+
+## Baseline (Phase 11)
+
+`odd_monitoring_framing.sysml` holds the baseline decision of the increment,
+`oddMonitoringBaselineDecision` (`BL-ODD-001-P11`). Each of the 10 gap records
+across the increment packages states the disposition the baseline gives it.
+The framing view shows the baseline decision beside the framing decision it
+answers.
+
+- **Accepted: the increment model, bench and bounded ODD evidence.** The
+  baseline accepts the SysML model of phases 0 to 10 (`ODD-CONFIG-001`), the
+  pure-SysML-projected bench at merged commit `7ecb7ac8`, and retained campaign
+  `odd-live-20261206`. Campaign `odd-live-20261206` holds `EVID-ODD-001` to
+  `EVID-ODD-022`, `21/21` judged runs, and `13/13` `pass` verdicts under
+  unmodified evaluators and independent audit. By the owner decision of
+  2026-12-06, the baseline establishes DE4SDV's SysML v2 ODD model, OpenODD
+  projection, and Eclipse S-CORE runtime ODD monitor as a candidate. It does
+  not admit `ODD-CONFIG-001` or runtime ODD monitoring to governed
+  product-line scope under ADR 0014. Product-line admission waits for
+  multi-member ODD variability, VisionPilot internal gate wiring
+  (`GAP-ODD-001`), and IVI APK installation (`GAP-ODD-002`). It also waits for
+  ML OOD or OMS monitoring, lateral Minimal Risk Maneuver control, and physical
+  sensor calibration. Stakeholder validation (`SC-ODD-007` to `SC-ODD-016`) and
+  ADR 0014 scope change control wait as well.
+- **Known limits: accepted, open in this baseline.**
+  `gapODDObservabilityOracleVsOnboard`: external CARLA world and map-zone
+  telemetry on `mw::com 7422` stands in for onboard weather and visibility
+  perception. System 1 keeps onboard speed and perception inputs separate on
+  `mw::com 7421` without claiming onboard meteorological sensing.
+- **Deferred to a later increment.** `gapODDProductLineAdmissionOpen` defers
+  multi-member ODD variability, ML OOD or OMS monitoring, lateral MRM control,
+  sensor calibration, and ADR 0014 scope admission.
+  `gapODDCandidateGateConsumerUnbuilt` (`GAP-ODD-001`) defers wiring the
+  `mw::com 7423` gate consumer inside VisionPilot's `score_interface` beyond
+  standalone `odd_candidate_gate_consumer`.
+  `gapODDStatusGuestBrokerAndAppUnbuilt` (`GAP-ODD-002`) defers installing and
+  running the compiled `ODDStatusPresentationApplication` APK on `sdv_ivi_cf`.
+  `gapODDVerificationEnvironmentOpen` (`GAP-ODD-003`) defers residual System 2
+  bench limits, `sdv_someip_broker_agent` reflection-log visibility, and
+  planned Phase 4 stakeholder validation (`SC-ODD-007` to `SC-ODD-016`).
+- **Withdrawn at the baseline decision.** Five framing gaps no longer hold
+  after Phases 5 to 10. Their records stay so earlier references keep their
+  subject: `gapODDNumericBoundsAndDeadlinesOpen`,
+  `gapODDFallbackMechanismOpen`, `gapODDOpenODDProjectionContractOpen`,
+  `gapODDCameraPathLossCarryover`, and `gapODDHmiPresentationBoundaryOpen`.
+
+| Case | Verdict | Bounded evidence (`odd-live-20261206` at `7ecb7ac8`) |
+| --- | --- | --- |
+| VC-ODD-001 | pass | `10` C++20 files: `0` overrides, `0` parallel copies; `21/21` OpenODD SHA-256 `acc96cee...` (`EVID-ODD-022`, `EVID-ODD-001`..`021`). |
+| VC-ODD-002 | pass | `1,372/1,372` COD samples matched oracle 1:1; worst evaluation latency `10.179 ms <= 100 ms` (`EVID-ODD-001`..`021`). |
+| VC-ODD-003 | pass | Both `SC-ODD-001` nominal runs permitted activation in `inODD` and `boundaryWarning` `<= 200 ms`, `0` inhibits (`EVID-ODD-001`..`002`). |
+| VC-ODD-004 | pass | All `7/7` `SC-ODD-002` single-attribute out-of-ODD runs inhibited `<= 200 ms`, `0` permits (`EVID-ODD-003`..`009`). |
+| VC-ODD-005 | pass | All `5/5` `SC-ODD-003` and `SC-ODD-004` active departures issued `controlledDisengage` `<= 300 ms`, `0` spurious (`EVID-ODD-010`..`014`). |
+| VC-ODD-006 | pass | All `3/3` pre-activation `SC-ODD-005` `unknownFailClosed` runs inhibited with exact cause `<= 200 ms`, `0` permits (`EVID-ODD-015`..`017`). |
+| VC-ODD-007 | pass | Active invalid sample disengaged `<= 200 ms`; active silence disengaged at `+300 ms` in `(200, 400] ms`, `0` early (`EVID-ODD-018`..`019`). |
+| VC-ODD-008 | pass | `60/60` state transitions and inhibitions published exact state and cause on `7424`/`0x4df4` `<= 200 ms`, separate from `0x4df1` (`EVID-ODD-001`..`021`). |
+| VC-ODD-009 | pass | All `6` `mw::com` services (`7420`..`7425`), standalone consumer (`0/21` mismatches), and `21/21` `sdv_core_cf` `0x4df4` subscriptions (`EVID-ODD-022`, `001`..`021`). |
+| VC-ODD-010 | pass | `12/12` startup warm-ups and `2/2` `SC-ODD-006` recoveries held fail-closed `< 3.0 s`, reset on interruption, restored in `[3.0, 3.5] s` (`EVID-ODD-001`..`021`). |
+| VC-ODD-011 | pass | Post-disengagement latch emitted `0` auto-permits, inhibited `1` premature request, permitted manual re-engage `<= 200 ms` (`EVID-ODD-020`..`021`). |
+| VC-ODD-012 | pass | Static inspection and runtime bus traces confirmed `0` static interfaces and `0` runtime writes to AEBS (`EVID-ODD-022`, `001`..`021`). |
+| VC-ODD-013 | pass | `21/21` runs wrote `odd_run_identity.json` pre-COD; clean `7ecb7ac8` re-projection reproduced `acc96cee...` and `11/11` configs (`0` mismatches). |
+
+No onboard meteorological perception, hardware sensor, on-road, operational
+validation, safety, SOTIF, freedom-from-interference, compliance,
+type-approval, certification, homologation, or product-line admission claim
+follows from this baseline. Every verdict holds for the executed `Town06_Opt`
+configuration only (`asmODDSimulatedWorldStandsIn`).
+
+`tests/test_odd_monitoring_baseline.py` pins `oddMonitoringBaselineDecision`,
+all 10 gap dispositions, the framing-view exposure, non-admission wording,
+prose clarity, and this section.
 
 ## What the framing already records as open
 
@@ -812,24 +888,24 @@ argument, compliance or product-line admission follows from this framing.
 
 ## Next obligation and execution limits
 
-Use the Method Check of the reviewed pull request to select the next
-obligation, not the phase number alone. On 2026-12-01, the owner started
+The increment ended at its baseline decision. On 2026-12-01, the owner started
 `INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
 context, capability classification, stakeholder needs and requirements. On
 2026-12-05, the owner advanced Phases 6 and 7, ran `Town06_Opt` readiness probe
 P1 (`odd-p1-20261205T224415Z`) and advanced Phase 8. On 2026-12-06, the owner
-decided Rule 5 scoping for `oddComplianceMonitorSystem`, advanced Phase 9
-(`ODD-CONFIG-001`) and advanced Phase 10a verification planning. On the same
-date, Phase 10b live campaign `odd-live-20261206` executed at commit
-`7ecb7ac8` (`EVID-ODD-001` to `EVID-ODD-022`, `13/13` pass, `REQ-ODD-001` to
-`REQ-ODD-013` at `VVStatus::Completed`). Phase 3 records no feature-model
-delta, and review judges it. Its one blocking check has nothing to evaluate, so
-the Method Check lists Phase 3 as vacuous, with a prompt for review. Phase 11
-onward waits for a further decision of the owner. The next model obligation is
-**Phase 11 (baseline)**: baseline decision, gap dispositions and lifecycle
-admission judgment (`incrementHasBaselineDecision`,
-`baselineDecisionStatesDisposition` and `openGapStatesDisposition`). That
-configuration stays outside governed product-line scope under ADR 0014.
+decided Rule 5 scoping for `oddComplianceMonitorSystem` and advanced Phases 9
+and 10a. On the same date, Phase 10b campaign `odd-live-20261206` ran at
+commit `7ecb7ac8` (`EVID-ODD-001` to `EVID-ODD-022`, `13/13` pass,
+`REQ-ODD-001` to `REQ-ODD-013` at `VVStatus::Completed`). On 2026-12-06, the
+owner closed Phase 11 (`BL-ODD-001-P11`), establishing the highway ODD
+monitoring pattern as a candidate without ADR 0014 product-line scope
+admission. Phase 3 records no feature-model delta, and review judges it. Its
+one blocking check has nothing to evaluate, so the Method Check lists Phase 3
+as vacuous, with a prompt for review. Later increments take up multi-member ODD
+variability, VisionPilot internal gate wiring (`GAP-ODD-001`), and IVI APK
+installation (`GAP-ODD-002`). They also take up ML OOD or OMS monitoring,
+lateral MRM control, sensor calibration, stakeholder validation (`SC-ODD-007`
+to `SC-ODD-016`), and ADR 0014 scope change control.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -845,7 +921,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_odd_monitoring_variability_configuration.py tests/test_odd_monitoring_verification_evidence.py tests/test_odd_monitoring_live_evidence.py tests/test_verification_case_tables.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_odd_monitoring_variability_configuration.py tests/test_odd_monitoring_verification_evidence.py tests/test_odd_monitoring_live_evidence.py tests/test_odd_monitoring_baseline.py tests/test_verification_case_tables.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python
