@@ -65,12 +65,13 @@ configuration or model validation as runtime proof.
   is operational validation, hardware timing, safety, or member-product
   admission.
 - [`odd-monitoring-bench`](odd-monitoring-bench/README.md)
-  — INC-ODD-001 Phase 10b runtime ODD monitor and closed-loop verification
-  bench for `ODD-CONFIG-001`. Bounded closed-loop verification evidence is
-  retained in
+  — INC-ODD-001 Phase 11 baselined (`BL-ODD-001-P11`) runtime ODD monitor and
+  closed-loop verification bench for `ODD-CONFIG-001`. Bounded closed-loop
+  verification evidence is retained in
   [`evidence/odd-live-20261206/`](odd-monitoring-bench/evidence/odd-live-20261206/README.md)
   (`odd-live-20261206` at `7ecb7ac8`, `21/21` runs judged, `13/13`
-  `VC-ODD-001`..`VC-ODD-013` `pass`). The bench provides the ADR 0011
+  `VC-ODD-001`..`VC-ODD-013` `pass`). It advances as a candidate without
+  product-line scope admission. The bench provides the ADR 0011
   SysML-to-ASAM OpenODD 1.0.0 JSON exporter (zero committed YAML or JSON) and
   C++20 Eclipse S-CORE monitor. It also provides the candidate gate seam
   (`GAP-ODD-001`), AAOS SDV `0x4df4` broker and IVI app (`GAP-ODD-002`), live

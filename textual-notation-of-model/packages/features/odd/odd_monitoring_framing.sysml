@@ -1,11 +1,12 @@
 /*
- * DE4SDV Operational Design Domain (ODD) monitoring: Phase 0 framing and
- * Phase 1 concerns only. One increment spans framing, realization and
- * closed-loop verification of a restrictive SysML v2 ODD specification and
- * runtime ODD monitor. The increment builds alongside the INC-DRIVING-002
- * camera-only driver-assistance candidate and projects ASAM OpenODD 1.0.0
- * deterministically. The framing asserts no implementation, no runtime result,
- * no product-line admission and no compliance.
+ * DE4SDV Operational Design Domain (ODD) monitoring: Phase 0 framing, the
+ * Phase 1 concerns and the baseline decision of Phase 11. One increment spans
+ * framing, realization, closed-loop verification of a restrictive SysML v2 ODD
+ * specification and runtime ODD monitor, and the baseline decision. The
+ * increment builds alongside the INC-DRIVING-002 camera-only driver-assistance
+ * candidate and projects ASAM OpenODD 1.0.0 deterministically. The framing
+ * asserts no implementation, no runtime result, no product-line admission and
+ * no compliance.
  */
 package DE4SDV_ODDMonitoringFraming {
   private import DE4SDV_IncrementGovernance::*;
@@ -324,7 +325,14 @@ package DE4SDV_ODDMonitoringFraming {
      * recovery hysteresis rules. Phase 5 derives concrete numeric thresholds,
      * deadlines and fail-closed criteria with explicit simulation-time
      * bindings.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 5 defines explicit ODD bounds, deadlines, freshness and recovery
+     * rules across REQ-ODD-001 to REQ-ODD-013, and Phase 10 verifies all
+     * thirteen in odd-live-20261206. The record stays so earlier references
+     * keep their subject.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapODDObservabilityOracleVsOnboard : IncrementGap {
     doc /*
@@ -335,7 +343,13 @@ package DE4SDV_ODDMonitoringFraming {
      * and the readiness probe. How bench-injected environmental feeds stay
      * bounded against overclaiming onboard weather perception stays open
      * there too.
+     *
+     * At the baseline decision: accepted as a known limit, open in this
+     * baseline. System 1 isolates onboard speed and perception inputs
+     * (mw::com 7421) from external CARLA telemetry (mw::com 7422). Onboard
+     * meteorological perception remains outside this baseline.
      */
+    attribute :>> disposition = LifecycleDisposition::accepted;
   }
   item gapODDFallbackMechanismOpen : IncrementGap {
     doc /*
@@ -344,7 +358,14 @@ package DE4SDV_ODDMonitoringFraming {
      * options are engagement inhibition, bounded longitudinal deceleration
      * over Eclipse S-CORE or controlled disengagement with handover request
      * while keeping AEBS independent.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 5 selects controlled disengagement with driver notification over
+     * Eclipse S-CORE, leaving independent AEBS unaltered. Phase 10 verifies
+     * VC-ODD-005, VC-ODD-007, VC-ODD-011 and VC-ODD-012 in odd-live-20261206.
+     * Lateral Minimal Risk Maneuver control belongs to a later increment.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapODDOpenODDProjectionContractOpen : IncrementGap {
     doc /*
@@ -352,7 +373,14 @@ package DE4SDV_ODDMonitoringFraming {
      * open for Phases 6 to 8 and Phase 10. The YAML or JSON layout stays open
      * there too. The projection keeps SysML v2 as the single source of truth
      * with no hand-edited mirror files.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 8 and Phase 10 establish deterministic ADR 0011 JSON projection
+     * into highway_corridor.openodd.json with zero committed copies. Clean
+     * checkout at commit 7ecb7ac8 reproduces SHA-256 acc96cee... with zero
+     * mismatches (VC-ODD-001, VC-ODD-013).
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapODDCameraPathLossCarryover : IncrementGap {
     doc /*
@@ -362,14 +390,28 @@ package DE4SDV_ODDMonitoringFraming {
      * from runtime perception loss is open for Phase 5 criteria, the
      * readiness probe and Phase 10. That rule keeps Phase 10 verdicts free of
      * startup-induced inconclusive results.
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phase 5 sets unknownFailClosed startup warm-up until 3.0 s to 3.5 s of
+     * valid in-ODD samples (REQ-ODD-006, REQ-ODD-010). Phase 10 verifies all
+     * twelve startup warm-ups cleanly in odd-live-20261206. GAP-DRIVING-014
+     * itself stays in INC-DRIVING-002.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapODDHmiPresentationBoundaryOpen : IncrementGap {
     doc /*
      * How AAOS SDV presents ODD state, inhibition reason and exit cause is
      * open for Phases 2 and 6 to 8. That presentation must not collide with
      * the independent AEBS collision warning (gapDriverHmiInProductLine).
+     *
+     * At the baseline decision: withdrawn because the premise no longer holds.
+     * Phases 2 and 6 to 8 define the one-way path over mw::com 7424 and
+     * SOME/IP 0x4df4 (TCP 30514), separate from collision warning 0x4df1.
+     * Phase 10 verifies VC-ODD-008 and VC-ODD-009. Runtime IVI APK install
+     * stays deferred in GAP-ODD-002 and GAP-ODD-003.
      */
+    attribute :>> disposition = LifecycleDisposition::invalidated;
   }
   item gapODDProductLineAdmissionOpen : IncrementGap {
     doc /*
@@ -379,7 +421,15 @@ package DE4SDV_ODDMonitoringFraming {
      * monitoring, lateral Minimal Risk Maneuver control, sensor calibration
      * and ADR 0014 scope admission also stay outside. Any scope promotion
      * waits for a separate owner decision.
+     *
+     * At the baseline decision: deferred to a later increment. This baseline
+     * establishes the single-configuration ODD pattern as a candidate. It
+     * does not admit ODD-CONFIG-001 or runtime ODD monitoring to governed
+     * product-line scope under ADR 0014. Multi-member ODD variability, ML OOD
+     * or OMS monitoring, lateral MRM control and sensor calibration wait for
+     * later increments.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item oddMonitoringCharter : IncrementCharter {
@@ -590,6 +640,76 @@ package DE4SDV_ODDMonitoringFraming {
     stakeholder verificationEngineer : VerificationEngineer;
   }
 
+  item oddMonitoringBaselineDecision : IncrementBaselineDecision {
+    doc /*
+     * BL-ODD-001-P11. The baseline of INC-ODD-001 accepts the highway ODD
+     * monitoring increment as built. It covers Phases 0 to 10 (ODD-CONFIG-001)
+     * and the pure-SysML-projected ADR 0011 exporter and runtime bench at
+     * merged commit 7ecb7ac8 (tested commit 595eb71e, tree e5735996). The
+     * bench runs CARLA 1.0-14ac3b1a5 on Town06_Opt and native C++20 Eclipse
+     * S-CORE 0.6.0 mw::com binaries (services 7420 to 7425). It also runs
+     * Enforcing AAOS SDV guests (CP2A.260605.016) over SOME/IP 0x4df4 (TCP
+     * 30514).
+     *
+     * This answers oddMonitoringDecision by the owner decision of 2026-12-06.
+     * The baseline establishes DE4SDV's SysML v2 ODD specification, ASAM
+     * OpenODD 1.0.0 JSON projection, and Eclipse S-CORE runtime ODD monitor as
+     * a candidate for ODD-CONFIG-001. It does not admit ODD-CONFIG-001 or
+     * runtime ODD monitoring to governed product-line scope under ADR 0014.
+     * Product-line admission waits for later increments covering multi-member
+     * ODD variability, VisionPilot internal gate wiring (GAP-ODD-001), and
+     * IVI APK installation (GAP-ODD-002). It also waits for ML OOD or OMS
+     * monitoring, lateral Minimal Risk Maneuver control, and physical sensor
+     * calibration. Stakeholder validation (SC-ODD-007 to SC-ODD-016) and ADR
+     * 0014 scope change control wait as well.
+     *
+     * The evidence it accepts: campaign odd-live-20261206 at merged commit
+     * 7ecb7ac8 (EVID-ODD-001 to EVID-ODD-022). That campaign covers all 21
+     * judged Town06_Opt runs across SC-ODD-001 to SC-ODD-006 under unmodified
+     * 7ecb7ac8 evaluators, independent V&V audit, and clean-checkout hash
+     * reproduction. All thirteen verification cases (VC-ODD-001 to
+     * VC-ODD-013) yield verdict pass (passBoundedVerification) within the
+     * simulated Town06_Opt claim boundary. All 1,372 COD samples match the
+     * reference oracle one-to-one with 10.179 ms worst evaluation latency
+     * (limit <= 100 ms), zero collisions, and 0.0 weather readback error.
+     * All 33 engagement gates match standalone odd_candidate_gate_consumer
+     * (0/21 mismatches). All 60 status frames traverse mw::com 7424 and
+     * 0x4df4 (21/21 accepted sdv_core_cf TCP subscriptions, 0 rejections,
+     * 0x4dee to 0x4df3 unchanged). Static inspection and bus traces show zero
+     * hard-coded overrides, zero parallel ODD copies, and zero static or
+     * runtime AEBS writes. Clean-checkout projection at commit 7ecb7ac8
+     * reproduces highway_corridor.openodd.json SHA-256 acc96cee... and 11/11
+     * runtime configs with zero mismatches.
+     *
+     * Accepted as a known limit, open in this baseline: external CARLA
+     * telemetry on mw::com 7422 stands in for onboard weather perception
+     * (gapODDObservabilityOracleVsOnboard).
+     *
+     * Deferred to a later increment: multi-member ODD variability, ML OOD or
+     * OMS monitoring, lateral MRM control, sensor calibration, and ADR 0014
+     * scope admission (gapODDProductLineAdmissionOpen). VisionPilot internal
+     * score_interface gate wiring stays deferred in
+     * gapODDCandidateGateConsumerUnbuilt (GAP-ODD-001). Installing the
+     * compiled IVI APK on sdv_ivi_cf stays deferred in
+     * gapODDStatusGuestBrokerAndAppUnbuilt (GAP-ODD-002). Residual System 2
+     * bench limits and planned phase 4 validation (SC-ODD-007 to SC-ODD-016)
+     * stay deferred in gapODDVerificationEnvironmentOpen (GAP-ODD-003).
+     *
+     * Withdrawn at the baseline decision: five framing gaps whose premises no
+     * longer hold after phases 5 to 10. Records stay so earlier references
+     * keep their subject: gapODDNumericBoundsAndDeadlinesOpen,
+     * gapODDFallbackMechanismOpen, gapODDOpenODDProjectionContractOpen,
+     * gapODDCameraPathLossCarryover, and gapODDHmiPresentationBoundaryOpen.
+     *
+     * No onboard meteorological perception, hardware sensor, on-road,
+     * operational validation, safety, SOTIF, freedom-from-interference,
+     * compliance, type-approval, certification, homologation, or product-line
+     * admission claim follows from this baseline. Every verdict holds for the
+     * executed Town06_Opt configuration only (asmODDSimulatedWorldStandsIn).
+     */
+    attribute :>> disposition = LifecycleDisposition::accepted;
+  }
+
   view oddMonitoringFramingView {
     viewpoint oddMonitoringFramingViewpoint : IncrementFramingViewpoint {
       frame oddMonitoringBoundary;
@@ -606,6 +726,7 @@ package DE4SDV_ODDMonitoringFraming {
     expose oddMonitoringProblem;
     expose oddMonitoringQuestion;
     expose oddMonitoringDecision;
+    expose oddMonitoringBaselineDecision;
     expose oddComplianceMonitorSystem;
     expose oddMonitoringScope;
     expose oddMonitoringBoundary;

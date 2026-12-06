@@ -649,18 +649,9 @@ def test_guide_documents_phase_8_and_advances_next_obligation_to_phase_9() -> No
         < guide.index("## Variability and configuration (Phase 9)")
         < guide.index("## What the framing already records as open")
     )
-    assert (
-        "**Status: Phases 0 to 10 (slices 10a and 10b), proposal.** Coverage includes "
-        "framing, concerns, operational context, capability classification, needs, "
-        "requirements, architecture, physical realization, variability configuration and "
-        "Phase 10 verification and evidence."
-    ) in flat
-    assert "The next model obligation is **Phase 11 (baseline)**" in flat
-    assert "The next model obligation is **Phase 10" not in flat
-    assert "The next model obligation is **Phase 9**" not in flat
-    assert "The next model obligation is **Phase 8**" not in flat
-    assert flat.count("The next model obligation is") == 1
-    assert "Phase 11 onward waits for a further decision of the owner." in flat
+    assert "**Status: baselined (Phase 11).**" in flat
+    assert "The increment ended at its baseline decision." in flat
+    assert "The next model obligation is" not in flat
 
     sec = guide.split("## Physical and software realization (Phase 8)\n", 1)[1].split("\n## ", 1)[0]
     for token in (
