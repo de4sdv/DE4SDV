@@ -1,0 +1,25 @@
+// DE4SDV INC-ODD-001 (GAP-ODD-002): ODD monitor status notification on AAOS SDV guests.
+//
+// Typed Data Tunnel message for service unit `de4sdv-odd-monitor-status` over SOME/IP 0x4df4
+// (TCP 30514, event 0x8001, eventgroup 0x0001). Strictly separate from collision warning
+// `0x4df1` (`de4sdv-driving-warning-request`, `de4sdv.driving.v1.CollisionWarningRequest`).
+//
+// The AAOS SDV Core SOME/IP broker matches struct fields BY NAME in REFLECTION mode, so field
+// names here and in `interop/someip_type_definition.textproto` stay identical.
+syntax = "proto3";
+
+package de4sdv.odd.v1;
+
+import "sdv/vsidl/v1/annotations.proto";
+
+message MonitorStatusNotification {
+  option (.sdv.vsidl.v1.publication) = {
+    model : SINGLE_PUB
+    message_count : 32
+  };
+
+  uint32 compliance_state = 1;   // ODDComplianceState wire value (0..3)
+  uint32 cause = 2;              // ODDStatusCause wire value (0..12)
+  uint32 issue_time_sim_ms = 3;  // simulation ms
+  uint32 sequence_count = 4;     // monotonic sequence count from 1
+}

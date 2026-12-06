@@ -1,0 +1,12 @@
+# AAOS SDV Core broker ACL append for INC-ODD-001 (GAP-ODD-002).
+# Publishes strictly one-way on de4sdv-odd-monitor-status; never touches de4sdv-driving-warning-request.
+rules {
+  subject {
+    package_name: "com.android.sdv.someip"
+    bundle_name: "SomeIpBroker"
+  }
+  object {
+    service_unit: "de4sdv-odd-monitor-status"
+  }
+  permission: PUBLISH
+}

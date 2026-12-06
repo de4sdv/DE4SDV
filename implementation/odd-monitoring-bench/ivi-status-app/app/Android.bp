@@ -1,0 +1,11 @@
+// Android Soong build file for ODDStatusPresentationApplication (INC-ODD-001, GAP-ODD-002).
+// Subscribes read-only to Data Tunnel unit `de4sdv-odd-monitor-status` (`0x4df4`),
+// completely separate from `org.de4sdv.collisionwarning` (`0x4df1`).
+android_app {
+    name: "ODDStatusPresentationApplication",
+    srcs: ["src/**/*.java"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: false,
+}
