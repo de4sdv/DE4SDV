@@ -189,6 +189,11 @@ GRID_METADATA = {
         "states (state usages)",
         "",
     ),
+    "table-eeNetworkTimingVerificationCasesView": GridMetadata(
+        "Timed vehicle network verification cases",
+        "Lists all thirteen INC-EE-002 verification cases (VC-EE-011 to VC-EE-023) with verified requirements, "
+        "methods, scenarios, criteria, and status.",
+    ),
     "matrix-eeNetworkTimingFunctionMappingView": GridMetadata(
         "Timed vehicle network function-to-logical-element mapping",
         "Maps the seven functions of the timed vehicle network to the five logical elements that carry them.",

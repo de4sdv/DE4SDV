@@ -1,8 +1,10 @@
 /*
  * DE4SDV E/E vehicle-network timing verification and evidence model slice.
  *
- * INC-EE-002, phase 10, first slice (slice 10a): the thirteen planned
- * verification cases and assurance structure. Each case verifies one
+ * INC-EE-002, phase 10 (slice 10a plus System 2 bench realization and
+ * verification-case table): the thirteen planned verification cases, the
+ * verification-case review table, the System 2 virtual E/E timed bench
+ * deployment model and the assurance structure. Each case verifies one
  * requirement of DE4SDV_EENetworkTimingNeedsRequirements. Each checks the
  * success criteria stated in phase 5 and adds no criterion of its own. Each
  * binds its requirement subject to the timed vehicle network realization
@@ -23,8 +25,10 @@
  * names the exact scenarios, routes and conditions it reads. The System 2
  * test environment is the framing's eeNetworkTimingVerificationEnvironment.
  * The host readiness probe of 2026-12-05 confirmed kernel feasibility on
- * the Linux testbed and gives no verification verdict. System 2 bench
- * realization, runnable software, concrete configurations and campaign
+ * the Linux testbed and gives no verification verdict.
+ * eeTimedBenchRuntimeTopology specifies the System 2 virtual E/E timed bench
+ * deployment inside SysML with zero committed YAML or JSON copies. Runnable
+ * node software, evaluators, concrete serializer outputs and paired campaign
  * execution stay open in gapEETimingVerificationEnvironmentOpen.
  * Validation of the four stakeholder needs stays planned in phase 4
  * (SC-EE-013 to SC-EE-016); this slice adds no validation case.
@@ -52,6 +56,11 @@
 package DE4SDV_EENetworkTimingVerificationEvidence {
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_AssuranceVocabulary::*;
+  private import DE4SDV_MethodViewpoints::VerificationCaseDefinitionConcern;
+  private import DE4SDV_MethodViewpoints::VerificationCaseDefinitionViewpoint;
+  private import DE4SDV_Stakeholders::OpenSourceReviewer;
+  private import DE4SDV_Stakeholders::SystemsEngineer;
+  private import DE4SDV_Stakeholders::VerificationEngineer;
   private import DE4SDV_EENetworkTimingNeedsRequirements::*;
   private import DE4SDV_EENetworkTimingFraming::asmEETimingControlledLoadComparison;
   private import DE4SDV_EENetworkTimingFraming::asmEETimingSoftwareTestbedBounds;
@@ -65,12 +74,16 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
   private import DE4SDV_EENetworkTimingFraming::gapEETimingHostJitterAndPreemptRt;
   private import DE4SDV_EENetworkTimingFraming::gapEETimingReferenceAdmissionOpen;
   private import DE4SDV_EENetworkTimingFraming::gapEETimingTestbedOrchestrationOpen;
+  private import DE4SDV_EENetworkTimingPhysicalEERealization::eeTimedVehicleNetworkPhysicalSystem;
   private import DE4SDV_EENetworkTimingPhysicalEERealization::gapEETimedConfigurationNamedByRole;
   private import DE4SDV_EENetworkTimingPhysicalSoftwareRealization::gapEETimedSwImplementationOpen;
   private import DE4SDV_EENetworkTimingPhysicalSoftwareRealization::gapEETimedSwRuntimeNotSelected;
+  private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
   private import VerificationCases::*;
   private import VerificationMethodKind::*;
   private import SAF_Viewpoints::*;
+  private import SysideViews::*;
+  private import SysideViews::TableViewDefinitions::*;
   private import Views::*;
 
   enum def EETimedVehicleNetworkScenarioIdentity {
@@ -181,7 +194,7 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * boundary take, transit hops, actuation arrival, carriage delays,
      * background byte ratios, node clock offsets and stop-response onset.
      * claimBoundary states scope and exclusions. No retained instance exists
-     * in slice 10a.
+     * before campaign execution.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -212,7 +225,7 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * records. It binds EE-CONFIG-002, receiptSha256, modelRevision,
      * inspectedRealization, inspectorIdentity and claimBoundary. Missing or
      * partial records give inconclusive, never pass. No retained instance
-     * exists in slice 10a.
+     * exists before campaign execution.
      */
     attribute configurationIdentity : ScalarValues::String;
     attribute receiptSha256 : ScalarValues::String;
@@ -243,23 +256,23 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
 
   item gapEETimingVerificationEnvironmentOpen : IncrementGap {
     doc /*
-     * Open: the System 2 software testbed for INC-EE-002 is neither realized
-     * nor executed. It continues framing gaps
+     * Open: the System 2 software testbed for INC-EE-002 has no runnable
+     * implementation or executed campaign. It continues framing gaps
      * gapEETimingTestbedOrchestrationOpen and
      * gapEETimingHostJitterAndPreemptRt, assumptions
      * asmEETimingSoftwareTestbedBounds and
      * asmEETimingControlledLoadComparison, and phase 8 gaps
      * gapEETimedConfigurationNamedByRole, gapEETimedSwRuntimeNotSelected and
      * gapEETimedSwImplementationOpen. The host readiness probe of 2026-12-05
-     * confirmed kernel feasibility on the non-PREEMPT_RT Linux testbed,
-     * establishing no Phase 10 verdict. Before any campaign verdict, slice
-     * 10b must close four steps. First, model the System 2 virtual E/E timed
-     * bench realization and orchestration path. Second, build the runnable
-     * node software, shaping, competing load, software clock servos, fault
-     * injectors and evaluators. Third, supply the concrete phase 8
-     * configuration files and independent checkout digests. Fourth, execute
-     * the full paired run set on EE-CONFIG-002 under owner authorization. No
-     * case has started and no retained evidence exists in slice 10a.
+     * confirmed kernel feasibility on the non-PREEMPT_RT Linux testbed, and
+     * eeTimedBenchRuntimeTopology models the System 2 deployment structure in
+     * SysML. Neither establishes a Phase 10 verdict. Before any campaign
+     * verdict, slice 10b closes three steps. First, build runnable node
+     * software, shaping, competing load, software clock servos, fault
+     * injectors and evaluators. Second, implement the pure-SysML runtime
+     * projector and independent checkout digest checks. Third, execute the
+     * full 24-run paired campaign on EE-CONFIG-002 under owner authorization.
+     * No case has started and no retained evidence exists.
      */
   }
 
@@ -278,6 +291,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * missing or partial records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-011";
+    attribute verificationMethod : ScalarValues::String = "inspect, analyze";
+    attribute verificationScenarios : ScalarValues::String = "Phase 8 realizations and all 24 run configurations";
+    attribute verificationCriteria : ScalarValues::String = "Pass if one four-node zonal topology holds both routes, shaping and clock-sync elements separate from System 2 controls; fail on mismatch; inconclusive if missing.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedTopologyExtendsZonalRoutesObjective {
       verify reqTimedTopologyExtendsZonalRoutes { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -311,6 +329,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-012";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if every observed driving command in judged runs enters only from the Eclipse S-CORE path; fail on any foreign command; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedTakeCommandsOnlyFromSCOREPathObjective {
       verify reqTakeCommandsOnlyFromSCOREPath { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -347,6 +370,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-013";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if commands stay on active-route elements and background traffic stays on the background path in judged runs; fail on any off-path crossing; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedIsolateActiveRouteAndBackgroundPathObjective {
       verify reqIsolateActiveRouteAndBackgroundPath { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -380,6 +408,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * or unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-014";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008, SC-EE-009, SC-EE-011, SC-EE-012 (shaped or direct)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if unaffected commands arrive once, in order and unchanged at actuation in judged runs; fail on loss, reorder, duplication or mutation; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedCarryUnaffectedCommandsUnchangedObjective {
       verify reqCarryUnaffectedCommandsUnchanged { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -413,6 +446,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-015";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (non-backbone-loss runs)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if at least 80% of offered competing background bytes cross the Ethernet backbone to non-actuation boundary in judged runs; fail below 80%; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedCarryCompetingBackgroundTrafficObjective {
       verify reqCarryCompetingBackgroundTrafficAcrossBackbone {
         subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork;
@@ -449,6 +487,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-016";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008, SC-EE-009, SC-EE-011, SC-EE-012 (no 300 ms delay; shaped or direct)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if every unaffected command has wall-clock carriage delay <= 20 ms in judged runs; fail above 20 ms; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedCarryCommandWithin20MsUnderShapedLoadObjective {
       verify reqCarryCommandWithin20MsUnderShapedLoad { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -482,6 +525,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-017";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008, SC-EE-009, SC-EE-011 (fault-free; shaped or direct)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if all commands arrive and nearest-rank p99 minus p50 wall-clock delay spread is <= 5 ms over >= 200 commands; fail on miss or > 5 ms; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedBoundDelaySpreadWithin5MsObjective {
       verify reqBoundDelaySpreadWithin5Ms { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -516,6 +564,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-018";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008, SC-EE-009, sync SC-EE-011, loss/rep/corrupt SC-EE-012";
+    attribute verificationCriteria : ScalarValues::String = "Pass if every remote node keeps clock-offset magnitude <= 5 ms wall-clock time relative to central node in judged runs; fail above 5 ms; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedKeepNodeClockOffsetWithin5MsObjective {
       verify reqKeepNodeClockOffsetWithin5Ms { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -552,6 +605,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-019";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if actuation applies every qualifying valid command (check, seq+1, age in [-5, +100] ms sim time vs actuation local clock, before stop and <= 200 ms sim time) without queued delay; fail on miss/delay; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedApplyValidCommandsUnderClockOffsetAndLoadObjective {
       verify reqApplyValidCommandsUnderClockOffsetAndLoad { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -586,6 +644,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-020";
+    attribute verificationMethod : ScalarValues::String = "analyze";
+    attribute verificationScenarios : ScalarValues::String = "Phase 8 realizations, transit code and SC-EE-010 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if every route element passes issueTime, sequenceCount and checkValue unchanged without recomputation in judged runs; fail on mutation or recomputation; inconclusive if missing or unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedPassDetectionPartsUnchangedUnderLoadObjective {
       verify reqPassDetectionPartsUnchangedUnderLoad { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -623,6 +686,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * partial or unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-021";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if pre-stop actuation output matches only the last valid applied command (none before first); fail on any invalid/uncommanded output; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedGiveOnlyLastValidCommandUnderLoadObjective {
       verify reqGiveOnlyLastValidCommandUnderLoad { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -659,6 +727,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * unjudged records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-022";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if absence > 200 ms sim time starts 4 m/s^2 stop in (200, 300] ms, holds to run end, applies no late command and never misfires; fail on breach; inconclusive if unjudged.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedStartStopResponseAfter200MsUnderLoadObjective {
       verify reqStartStopResponseAfter200MsUnderLoad { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -695,6 +768,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
      * records give inconclusiveMissingEvidence.
      */
     subject verifiedBench : EETimedVehicleNetworkVerificationBench;
+    attribute verifiedRequirement : ScalarValues::String = "REQ-EE-023";
+    attribute verificationMethod : ScalarValues::String = "test, analyze";
+    attribute verificationScenarios : ScalarValues::String = "SC-EE-008 to SC-EE-012 (both routes, independent checkout per run)";
+    attribute verificationCriteria : ScalarValues::String = "Pass if each run records timed network identity before first command and checkout plus diff reproduces every file SHA-256 and setting; fail on mismatch/late record; inconclusive if missing.";
+    attribute verificationStatus : ScalarValues::String = "Not started";
     objective eeTimedRecordTimedNetworkIdentityObjective {
       verify reqRecordTimedNetworkIdentity { subject timedVehicleNetwork = verifiedBench.eeTimedVerifiedNetwork; }
     }
@@ -858,8 +936,10 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
   part eeTimedVehicleNetworkVerificationSystem {
     doc /*
      * System 2 verification performer for INC-EE-002, corresponding to
-     * eeNetworkTimingVerificationEnvironment. System 2 bench realization and
-     * campaign execution stay open in gapEETimingVerificationEnvironmentOpen.
+     * eeNetworkTimingVerificationEnvironment. eeTimedBenchRuntimeTopology
+     * specifies the System 2 bench deployment in SysML. Runnable software,
+     * evaluators and campaign execution stay open in
+     * gapEETimingVerificationEnvironmentOpen.
      */
     perform eeTimedTopologyExtendsZonalRoutesVerification;
     perform eeTimedTakeCommandsOnlyFromSCOREPathVerification;
@@ -894,6 +974,578 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     from gapEETimingVerificationEnvironmentOpen to gapEETimedSwRuntimeNotSelected;
   dependency eeTimedEnvironmentGapContinuesSwImplementation
     from gapEETimingVerificationEnvironmentOpen to gapEETimedSwImplementationOpen;
+
+  /* ─── System 2 virtual E/E timed bench deployment specification ─── */
+
+  part def EETimedBenchNodeDeployment {
+    doc /*
+     * System 2 virtual-vehicle container deployment binding for one System 1
+     * timed vehicle compute node. Each concrete usage references its System 1
+     * compute node via ReferenceSubsetting rather than declaring a new node.
+     * Runtime manifests projected on demand therefore stay synchronized with
+     * the model.
+     */
+    attribute deviceId : ScalarValues::String;
+    attribute nodeRole : ScalarValues::String;
+    attribute vxedgeRole : ScalarValues::String;
+    attribute vxedgeZone : ScalarValues::String;
+    attribute vxedgeFunctionId : ScalarValues::String;
+    attribute backend : ScalarValues::String;
+    attribute networkSlice : ScalarValues::String;
+    attribute ethernetPort : ScalarValues::String;
+    attribute backboneIpCidr : ScalarValues::String;
+    attribute backbonePort : ScalarValues::Integer;
+    attribute identityPort : ScalarValues::Integer;
+    attribute clockSyncPort : ScalarValues::Integer;
+    attribute backgroundPort : ScalarValues::Integer;
+    attribute canInterfaces : ScalarValues::String[0..*] ordered;
+    attribute clockRole : ScalarValues::String;
+    attribute containerPartId : ScalarValues::String;
+    attribute containerImageRef : ScalarValues::String;
+    attribute containerCapabilities : ScalarValues::String[0..*] ordered;
+  }
+
+  part def EETimedBenchLinkDeployment {
+    doc /*
+     * System 2 virtual-vehicle link deployment binding for one System 1 timed
+     * vehicle network link. Each concrete usage references its System 1 link
+     * part via ReferenceSubsetting.
+     */
+    attribute linkKind : ScalarValues::String;
+    attribute protocol : ScalarValues::String;
+    attribute mtu : ScalarValues::Integer;
+    attribute payloadBytes : ScalarValues::Integer;
+    attribute rateLimitMbps : ScalarValues::Integer;
+    attribute endpoints : ScalarValues::String[1..*] ordered;
+  }
+
+  part def EETimedBenchRouteSpec {
+    doc /*
+     * Ordered System 1 hop sequence traversed on one command route or the
+     * competing background path inside the single four-node virtual-vehicle
+     * topology.
+     */
+    attribute pathKind : ScalarValues::String;
+    attribute route : EETimedVehicleNetworkRouteIdentity[0..1];
+    attribute hopElements : ScalarValues::String[1..*] ordered;
+  }
+
+  part def EETimedBenchShapingProfile {
+    doc /*
+     * System 2 Ethernet traffic-shaping parameters realizing IEEE 802.1Q
+     * strict-priority VLAN PCP queuing on one shared 10 Mbps Linux tc htb
+     * root. Paired SC-EE-008 and SC-EE-010 runs share the same 10 Mbps wire
+     * ceiling and differ solely in whether Ethernet shaping is active.
+     */
+    attribute shapingDiscipline : ScalarValues::String;
+    attribute linuxQdisc : ScalarValues::String;
+    attribute unshapedControlQdisc : ScalarValues::String;
+    attribute sharedBackboneRateMbps : ScalarValues::Integer;
+    attribute vlanId : ScalarValues::Integer;
+    attribute highPriorityPcp : ScalarValues::Integer;
+    attribute highPriorityClass : ScalarValues::String;
+    attribute backgroundPcp : ScalarValues::Integer;
+    attribute backgroundClass : ScalarValues::String;
+    attribute timestampingMode : ScalarValues::String;
+    attribute pairedControlSoleDifference : ScalarValues::String;
+  }
+
+  part def EETimedBenchCompetingLoadProfile {
+    doc /*
+     * Deterministic competing background Ethernet load profile replayed by
+     * System 2 across paired runs. Both SC-EE-008 and SC-EE-010 offer the
+     * exact same steady and bulk-burst packet stream.
+     */
+    attribute commandCountPerRun : ScalarValues::Integer;
+    attribute commandCadenceMs : ScalarValues::Integer;
+    attribute backgroundPacketBytes : ScalarValues::Integer;
+    attribute steadyIntervalUs : ScalarValues::Integer;
+    attribute burstPeriodMs : ScalarValues::Integer;
+    attribute burstPacketCount : ScalarValues::Integer;
+    attribute minimumBackgroundCarriagePercent : ScalarValues::Integer;
+    attribute sourceEndpoint : ScalarValues::String;
+    attribute destinationEndpoint : ScalarValues::String;
+  }
+
+  part def EETimedBenchClockSyncProfile {
+    doc /*
+     * System 2 software clock-synchronization parameters for IEEE 802.1AS
+     * Ethernet sync and CanTSyn CAN FD sync across all four compute nodes.
+     * It also pins the System 2 offset-injection and actuation timing bounds
+     * used across SC-EE-011 and SC-EE-012.
+     */
+    attribute ethernetSyncProtocol : ScalarValues::String;
+    attribute canSyncProtocol : ScalarValues::String;
+    attribute syncRateHz : ScalarValues::Integer;
+    attribute canSyncFrameId : ScalarValues::Integer;
+    attribute canFollowUpFrameId : ScalarValues::Integer;
+    attribute commandCanFrameId : ScalarValues::Integer;
+    attribute clockOffsetToleranceMs : ScalarValues::Integer;
+    attribute injectedOffsetMagnitudeMs : ScalarValues::Integer;
+    attribute nominalServoDriftPpm : ScalarValues::Integer;
+    attribute commandAgeMinMs : ScalarValues::Integer;
+    attribute commandAgeMaxMs : ScalarValues::Integer;
+    attribute stopAbsenceThresholdMs : ScalarValues::Integer;
+    attribute stopOnsetCeilingMs : ScalarValues::Integer;
+  }
+
+  part def EETimedBenchCampaignSchedule {
+    doc /*
+     * Complete Phase 5 paired test campaign schedule for INC-EE-002. It
+     * enumerates all twenty-four judged runs across SC-EE-008 to SC-EE-012
+     * and records the System 2 orchestration boundary.
+     */
+    attribute totalJudgedRuns : ScalarValues::Integer;
+    attribute shapedZoneRuns : ScalarValues::Integer;
+    attribute unshapedControlRuns : ScalarValues::Integer;
+    attribute directRouteRuns : ScalarValues::Integer;
+    attribute clockSyncAndOffsetRuns : ScalarValues::Integer;
+    attribute faultRuns : ScalarValues::Integer;
+    attribute delayFaultMs : ScalarValues::Integer;
+    attribute orchestrationMode : ScalarValues::String;
+  }
+
+  part def EETimedBenchScoreApplicationBinding {
+    doc /*
+     * System 2 Eclipse S-CORE mw::com application binding on the central
+     * computer for the INC-DRIVING-002 driving-command service interface.
+     * libraryAsilLiteral carries only the token required by the Eclipse
+     * S-CORE LoLa schema and makes no safety claim (eeTimingSafetyFFIOutOfScope).
+     */
+    attribute configRole : ScalarValues::String;
+    attribute outputFilename : ScalarValues::String;
+    attribute applicationId : ScalarValues::Integer;
+    attribute serviceTypeName : ScalarValues::String;
+    attribute versionMajor : ScalarValues::Integer;
+    attribute versionMinor : ScalarValues::Integer;
+    attribute transportBinding : ScalarValues::String;
+    attribute serviceId : ScalarValues::Integer;
+    attribute eventName : ScalarValues::String;
+    attribute eventId : ScalarValues::Integer;
+    attribute instanceSpecifier : ScalarValues::String;
+    attribute instanceId : ScalarValues::Integer;
+    attribute libraryAsilLiteral : ScalarValues::String;
+    attribute numberOfSampleSlots : ScalarValues::Integer;
+    attribute maxSubscribers : ScalarValues::Integer;
+    attribute scoreCommunicationVersion : ScalarValues::String;
+    attribute scoreBaselibsVersion : ScalarValues::String;
+  }
+
+  part def EETimedBenchRecordedStreamBinding {
+    doc /*
+     * System 2 recorded driving-command stream binding for INC-EE-002 runs.
+     * It pins the retained INC-DRIVING-002 run record
+     * (slowerAt30FirstRunEvidence), its SHA-256 digest and its command frame
+     * shape.
+     */
+    attribute sourceIncrement : ScalarValues::String;
+    attribute sourceRunIdentity : ScalarValues::String;
+    attribute sourceArtifactPath : ScalarValues::String;
+    attribute streamSha256 : ScalarValues::String;
+    attribute acceptedCommandCount : ScalarValues::Integer;
+    attribute replayedCommandCountPerRun : ScalarValues::Integer;
+    attribute commandPayloadBytes : ScalarValues::Integer;
+    attribute checkAlgorithm : ScalarValues::String;
+  }
+
+  part def EETimedBenchConfigurationRoleBinding {
+    doc /*
+     * Concrete repository path fulfilling one REQ-EE-023 timed network
+     * configuration file role inside the virtual E/E timed bench. It links
+     * gapEETimedConfigurationNamedByRole to authoritative SysML, contract and
+     * projection inputs.
+     */
+    attribute roleName : ScalarValues::String;
+    attribute repoPath : ScalarValues::String;
+  }
+
+  part def EETimedBenchRuntimeTopology {
+    doc /*
+     * System 2 virtual E/E timed bench deployment specification for
+     * INC-EE-002. It binds all four System 1 compute nodes, all four network
+     * links, traffic shaping, competing load and clock synchronization. It
+     * also binds Eclipse S-CORE ingress and the twenty-four-run paired
+     * schedule. It serves as the single SysML source for on-demand manifest
+     * projection with zero committed YAML or JSON copies. Verdicts follow
+     * solely from retained campaign evidence, never from this deployment
+     * specification alone.
+     */
+    attribute vxedgeApiVersion : ScalarValues::String;
+    attribute vxedgeVersion : ScalarValues::String;
+    attribute vehicleName : ScalarValues::String;
+    attribute vehicleClass : ScalarValues::String;
+    attribute vehicleSubtype : ScalarValues::String;
+    attribute baselineId : ScalarValues::String;
+    attribute vehicleDescription : ScalarValues::String;
+    attribute ethernetBridge : ScalarValues::String;
+    attribute ethernetSubnet : ScalarValues::String;
+    attribute ethernetSliceId : ScalarValues::String;
+    attribute ethernetSliceDescription : ScalarValues::String;
+    part centralNodeDeployment : EETimedBenchNodeDeployment;
+    part actuationZoneNodeDeployment : EETimedBenchNodeDeployment;
+    part otherZoneNodeDeployment : EETimedBenchNodeDeployment;
+    part actuationEcuNodeDeployment : EETimedBenchNodeDeployment;
+    part ethernetBackboneDeployment : EETimedBenchLinkDeployment;
+    part actuationZoneCanDeployment : EETimedBenchLinkDeployment;
+    part otherZoneCanDeployment : EETimedBenchLinkDeployment;
+    part directCanDeployment : EETimedBenchLinkDeployment;
+    part zoneRouteSpec : EETimedBenchRouteSpec;
+    part directRouteSpec : EETimedBenchRouteSpec;
+    part backgroundPathSpec : EETimedBenchRouteSpec;
+    part shapingProfile : EETimedBenchShapingProfile;
+    part competingLoadProfile : EETimedBenchCompetingLoadProfile;
+    part clockSyncProfile : EETimedBenchClockSyncProfile;
+    part campaignSchedule : EETimedBenchCampaignSchedule;
+    part scoreReplayerBinding : EETimedBenchScoreApplicationBinding;
+    part scoreCentralNetBinding : EETimedBenchScoreApplicationBinding;
+    part recordedCommandStreamBinding : EETimedBenchRecordedStreamBinding;
+    part payloadLayoutConfigRole : EETimedBenchConfigurationRoleBinding;
+    part shapingProfileConfigRole : EETimedBenchConfigurationRoleBinding;
+    part clockSyncConfigRole : EETimedBenchConfigurationRoleBinding;
+    part routingConfigRole : EETimedBenchConfigurationRoleBinding;
+    part deploymentModelConfigRole : EETimedBenchConfigurationRoleBinding;
+    part physicalEERealizationConfigRole : EETimedBenchConfigurationRoleBinding;
+    part physicalSoftwareRealizationConfigRole : EETimedBenchConfigurationRoleBinding;
+    part variabilityConfigRole : EETimedBenchConfigurationRoleBinding;
+    part requirementsModelConfigRole : EETimedBenchConfigurationRoleBinding;
+    part framingModelConfigRole : EETimedBenchConfigurationRoleBinding;
+    part projectionSerializerConfigRole : EETimedBenchConfigurationRoleBinding;
+  }
+
+  part eeTimedBenchRuntimeTopology : EETimedBenchRuntimeTopology {
+    doc /*
+     * Concrete System 2 deployment model of the INC-EE-002 virtual E/E timed
+     * bench for EE-CONFIG-002. Every System 1 compute node and link is
+     * referenced from DE4SDV_EENetworkTimingPhysicalEERealization via
+     * ReferenceSubsetting. Projected vehicle manifests target vxedge 0.35.1
+     * schema validation. CAN-only actuation-ECU links, tc htb shaping and
+     * software clock servos belong to DE4SDV's isolated container harness.
+     * Runtime manifests project on demand from this element with zero
+     * committed YAML or JSON copies. No campaign run has started.
+     */
+    attribute :>> vxedgeApiVersion = "vxedge.io/v1";
+    attribute :>> vxedgeVersion = "0.35.1";
+    attribute :>> vehicleName = "de4sdv-ee-inc-002";
+    attribute :>> vehicleClass = "road";
+    attribute :>> vehicleSubtype = "car";
+    attribute :>> baselineId = "bl-de4sdv-ee-inc-002";
+    attribute :>> vehicleDescription = "INC-EE-002 timed four-node dual-route zonal E/E verification vehicle with IEEE 802.1Q strict-priority shaping, competing background load and IEEE 802.1AS plus CanTSyn clock sync.";
+    attribute :>> ethernetBridge = "vxbr1";
+    attribute :>> ethernetSubnet = "10.78.0.0/24";
+    attribute :>> ethernetSliceId = "timed-actuation-backbone";
+    attribute :>> ethernetSliceDescription = "Shared 10 Mbps Ethernet backbone slice carrying high-priority IEEE 1722 commands, IEEE 802.1AS clock sync and lower-priority competing background load.";
+
+    part :>> centralNodeDeployment {
+      ref part realizedNode references eeTimedVehicleNetworkPhysicalSystem.eeTimedCentralComputer;
+      attribute :>> deviceId = "central-hpc";
+      attribute :>> nodeRole = "central_computer";
+      attribute :>> vxedgeRole = "hpc";
+      attribute :>> vxedgeZone = "central";
+      attribute :>> vxedgeFunctionId = "fn-timed-central-hpc";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "timed-actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
+      attribute :>> backboneIpCidr = "10.78.0.10/24";
+      attribute :>> backbonePort = 17221;
+      attribute :>> identityPort = 17222;
+      attribute :>> clockSyncPort = 17319;
+      attribute :>> backgroundPort = 17400;
+      attribute :>> canInterfaces = ("canfd_direct");
+      attribute :>> clockRole = "gptp_grandmaster_and_direct_cantsyn_master";
+      attribute :>> containerPartId = "ee-timed-central-node";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-timed-central-node:inc-ee-002";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> actuationZoneNodeDeployment {
+      ref part realizedNode references eeTimedVehicleNetworkPhysicalSystem.eeTimedActuationZoneController;
+      attribute :>> deviceId = "zone-actuation";
+      attribute :>> nodeRole = "actuation_zone_controller";
+      attribute :>> vxedgeRole = "zone-controller";
+      attribute :>> vxedgeZone = "front-left";
+      attribute :>> vxedgeFunctionId = "fn-timed-zone-actuation";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "timed-actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
+      attribute :>> backboneIpCidr = "10.78.0.20/24";
+      attribute :>> backbonePort = 17220;
+      attribute :>> identityPort = 17222;
+      attribute :>> clockSyncPort = 17319;
+      attribute :>> backgroundPort = 0;
+      attribute :>> canInterfaces = ("canfd_zone");
+      attribute :>> clockRole = "gptp_follower_and_zone_cantsyn_master";
+      attribute :>> containerPartId = "ee-timed-zone-node";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-timed-zone-node:inc-ee-002";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> otherZoneNodeDeployment {
+      ref part realizedNode references eeTimedVehicleNetworkPhysicalSystem.eeTimedOtherZoneController;
+      attribute :>> deviceId = "zone-other";
+      attribute :>> nodeRole = "other_zone_controller";
+      attribute :>> vxedgeRole = "zone-controller";
+      attribute :>> vxedgeZone = "rear-left";
+      attribute :>> vxedgeFunctionId = "fn-timed-zone-other";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "timed-actuation-backbone";
+      attribute :>> ethernetPort = "eth0";
+      attribute :>> backboneIpCidr = "10.78.0.30/24";
+      attribute :>> backbonePort = 17220;
+      attribute :>> identityPort = 17222;
+      attribute :>> clockSyncPort = 17319;
+      attribute :>> backgroundPort = 17400;
+      attribute :>> canInterfaces = ("canfd_other");
+      attribute :>> clockRole = "gptp_follower";
+      attribute :>> containerPartId = "ee-timed-zone-node";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-timed-zone-node:inc-ee-002";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> actuationEcuNodeDeployment {
+      ref part realizedNode references eeTimedVehicleNetworkPhysicalSystem.eeTimedActuationECU;
+      attribute :>> deviceId = "actuation-ecu";
+      attribute :>> nodeRole = "actuation_ecu";
+      attribute :>> vxedgeRole = "ecu";
+      attribute :>> vxedgeZone = "front-right";
+      attribute :>> vxedgeFunctionId = "fn-timed-actuation-ecu";
+      attribute :>> backend = "container";
+      attribute :>> networkSlice = "none";
+      attribute :>> ethernetPort = "";
+      attribute :>> backboneIpCidr = "";
+      attribute :>> backbonePort = 0;
+      attribute :>> identityPort = 0;
+      attribute :>> clockSyncPort = 0;
+      attribute :>> backgroundPort = 0;
+      attribute :>> canInterfaces = ("canfd_zone", "canfd_direct");
+      attribute :>> clockRole = "cantsyn_follower";
+      attribute :>> containerPartId = "ee-timed-actuation-node";
+      attribute :>> containerImageRef = "localhost/de4sdv/ee-timed-actuation-node:inc-ee-002";
+      attribute :>> containerCapabilities = ("NET_ADMIN");
+    }
+
+    part :>> ethernetBackboneDeployment {
+      ref part realizedLink references eeTimedVehicleNetworkPhysicalSystem.eeTimedEthernetBackbone;
+      attribute :>> linkKind = "ethernet_bridge_vlan_htb";
+      attribute :>> protocol = "ieee1722_ntscf_acf_can_ieee8021q_ieee8021as";
+      attribute :>> mtu = 1500;
+      attribute :>> payloadBytes = 44;
+      attribute :>> rateLimitMbps = 10;
+      attribute :>> endpoints = ("eeTimedCentralComputer", "eeTimedActuationZoneController", "eeTimedOtherZoneController");
+    }
+
+    part :>> actuationZoneCanDeployment {
+      ref part realizedLink references eeTimedVehicleNetworkPhysicalSystem.eeTimedActuationZoneCANFDBus;
+      attribute :>> linkKind = "vxcan_fd";
+      attribute :>> protocol = "can_fd_and_cantsyn";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> rateLimitMbps = 0;
+      attribute :>> endpoints = ("eeTimedActuationZoneController", "eeTimedActuationECU");
+    }
+
+    part :>> otherZoneCanDeployment {
+      ref part realizedLink references eeTimedVehicleNetworkPhysicalSystem.eeTimedOtherZoneCANFDBus;
+      attribute :>> linkKind = "vcan_fd";
+      attribute :>> protocol = "can_fd";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> rateLimitMbps = 0;
+      attribute :>> endpoints = ("eeTimedOtherZoneController");
+    }
+
+    part :>> directCanDeployment {
+      ref part realizedLink references eeTimedVehicleNetworkPhysicalSystem.eeTimedDirectCANFDLink;
+      attribute :>> linkKind = "vxcan_fd";
+      attribute :>> protocol = "can_fd_and_cantsyn";
+      attribute :>> mtu = 72;
+      attribute :>> payloadBytes = 24;
+      attribute :>> rateLimitMbps = 0;
+      attribute :>> endpoints = ("eeTimedCentralComputer", "eeTimedActuationECU");
+    }
+
+    part :>> zoneRouteSpec {
+      attribute :>> pathKind = "command_route";
+      attribute :>> route = EETimedVehicleNetworkRouteIdentity::zoneControllerRoute;
+      attribute :>> hopElements = ("eeTimedCentralComputer", "eeTimedEthernetBackbone", "eeTimedActuationZoneController", "eeTimedActuationZoneCANFDBus", "eeTimedActuationECU");
+    }
+
+    part :>> directRouteSpec {
+      attribute :>> pathKind = "command_route";
+      attribute :>> route = EETimedVehicleNetworkRouteIdentity::directLinkRoute;
+      attribute :>> hopElements = ("eeTimedCentralComputer", "eeTimedDirectCANFDLink", "eeTimedActuationECU");
+    }
+
+    part :>> backgroundPathSpec {
+      attribute :>> pathKind = "background_path";
+      attribute :>> hopElements = ("eeTimedCentralComputer", "eeTimedEthernetBackbone", "eeTimedOtherZoneController");
+    }
+
+    part :>> shapingProfile {
+      attribute :>> shapingDiscipline = "ieee_8021q_strict_priority_vlan_pcp";
+      attribute :>> linuxQdisc = "tc_htb_shared_10mbps_strict_priority";
+      attribute :>> unshapedControlQdisc = "tc_tbf_10mbps_fifo";
+      attribute :>> sharedBackboneRateMbps = 10;
+      attribute :>> vlanId = 100;
+      attribute :>> highPriorityPcp = 6;
+      attribute :>> highPriorityClass = "1:10";
+      attribute :>> backgroundPcp = 0;
+      attribute :>> backgroundClass = "1:20";
+      attribute :>> timestampingMode = "SO_TIMESTAMPING_SOFTWARE";
+      attribute :>> pairedControlSoleDifference = "ethernet_shaping_active";
+    }
+
+    part :>> competingLoadProfile {
+      attribute :>> commandCountPerRun = 200;
+      attribute :>> commandCadenceMs = 100;
+      attribute :>> backgroundPacketBytes = 1400;
+      attribute :>> steadyIntervalUs = 2500;
+      attribute :>> burstPeriodMs = 250;
+      attribute :>> burstPacketCount = 46;
+      attribute :>> minimumBackgroundCarriagePercent = 80;
+      attribute :>> sourceEndpoint = "eeTimedCentralComputer";
+      attribute :>> destinationEndpoint = "eeTimedOtherZoneController";
+    }
+
+    part :>> clockSyncProfile {
+      attribute :>> ethernetSyncProtocol = "ieee_8021as_gptp_software_servo";
+      attribute :>> canSyncProtocol = "autosar_cantsyn_sync_followup_software_servo";
+      attribute :>> syncRateHz = 8;
+      attribute :>> canSyncFrameId = 128;
+      attribute :>> canFollowUpFrameId = 129;
+      attribute :>> commandCanFrameId = 291;
+      attribute :>> clockOffsetToleranceMs = 5;
+      attribute :>> injectedOffsetMagnitudeMs = 150;
+      attribute :>> nominalServoDriftPpm = 250;
+      attribute :>> commandAgeMinMs = -5;
+      attribute :>> commandAgeMaxMs = 100;
+      attribute :>> stopAbsenceThresholdMs = 200;
+      attribute :>> stopOnsetCeilingMs = 300;
+    }
+
+    part :>> campaignSchedule {
+      attribute :>> totalJudgedRuns = 24;
+      attribute :>> shapedZoneRuns = 1;
+      attribute :>> unshapedControlRuns = 1;
+      attribute :>> directRouteRuns = 1;
+      attribute :>> clockSyncAndOffsetRuns = 6;
+      attribute :>> faultRuns = 15;
+      attribute :>> delayFaultMs = 300;
+      attribute :>> orchestrationMode = "isolated_linux_netns_and_containers_with_vxedge_manifest_projection";
+    }
+
+    part :>> scoreReplayerBinding {
+      attribute :>> configRole = "replayer_publisher";
+      attribute :>> outputFilename = "mw_com_config_replayer.json";
+      attribute :>> applicationId = 3512;
+      attribute :>> serviceTypeName = "/de4sdv/driver_assistance/DrivingCommand";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7411;
+      attribute :>> eventName = "driving_command";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/driver_assistance/driving_command";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "B";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 1;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> scoreCentralNetBinding {
+      attribute :>> configRole = "central_network_subscriber";
+      attribute :>> outputFilename = "mw_com_config_central_net.json";
+      attribute :>> applicationId = 3513;
+      attribute :>> serviceTypeName = "/de4sdv/driver_assistance/DrivingCommand";
+      attribute :>> versionMajor = 1;
+      attribute :>> versionMinor = 0;
+      attribute :>> transportBinding = "SHM";
+      attribute :>> serviceId = 7411;
+      attribute :>> eventName = "driving_command";
+      attribute :>> eventId = 1;
+      attribute :>> instanceSpecifier = "de4sdv/driver_assistance/driving_command";
+      attribute :>> instanceId = 1;
+      attribute :>> libraryAsilLiteral = "B";
+      attribute :>> numberOfSampleSlots = 25;
+      attribute :>> maxSubscribers = 1;
+      attribute :>> scoreCommunicationVersion = "0.6.0";
+      attribute :>> scoreBaselibsVersion = "0.2.17";
+    }
+
+    part :>> recordedCommandStreamBinding {
+      attribute :>> sourceIncrement = "INC-DRIVING-002";
+      attribute :>> sourceRunIdentity = "SC-DRIVING-013@30/r1";
+      attribute :>> sourceArtifactPath = "score/out/score_013_30_r1/score_side/run/score/actuationAdapter.jsonl";
+      attribute :>> streamSha256 = "19b9b6e8f82f480cf621687d7b51a6e7c41190495c52a54ffb7f0f7b300ac1a6";
+      attribute :>> acceptedCommandCount = 562;
+      attribute :>> replayedCommandCountPerRun = 200;
+      attribute :>> commandPayloadBytes = 24;
+      attribute :>> checkAlgorithm = "IEEE 802.3 CRC32";
+    }
+
+    part :>> payloadLayoutConfigRole {
+      attribute :>> roleName = "frame_layout";
+      attribute :>> repoPath = "implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h";
+    }
+
+    part :>> shapingProfileConfigRole {
+      attribute :>> roleName = "shaping_and_traffic_classes";
+      attribute :>> repoPath = "implementation/ee-network-timing-bench/runner/shaping_control.py";
+    }
+
+    part :>> clockSyncConfigRole {
+      attribute :>> roleName = "clock_sync_parameters";
+      attribute :>> repoPath = "implementation/ee-network-timing-bench/contracts/include/de4sdv/ee_timed_bench/clock_sync_protocol.h";
+    }
+
+    part :>> routingConfigRole {
+      attribute :>> roleName = "zone_routing_and_active_route";
+      attribute :>> repoPath = "implementation/ee-network-timing-bench/runner/campaign_schedule.py";
+    }
+
+    part :>> deploymentModelConfigRole {
+      attribute :>> roleName = "sysml_bench_deployment_model";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml";
+    }
+
+    part :>> physicalEERealizationConfigRole {
+      attribute :>> roleName = "sysml_physical_ee_realization";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml";
+    }
+
+    part :>> physicalSoftwareRealizationConfigRole {
+      attribute :>> roleName = "sysml_physical_software_realization";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml";
+    }
+
+    part :>> variabilityConfigRole {
+      attribute :>> roleName = "sysml_variability_configuration";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml";
+    }
+
+    part :>> requirementsModelConfigRole {
+      attribute :>> roleName = "sysml_needs_and_requirements";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml";
+    }
+
+    part :>> framingModelConfigRole {
+      attribute :>> roleName = "sysml_framing";
+      attribute :>> repoPath = "textual-notation-of-model/packages/features/ee/ee_network_timing_framing.sysml";
+    }
+
+    part :>> projectionSerializerConfigRole {
+      attribute :>> roleName = "runtime_projection_serializer";
+      attribute :>> repoPath = "scripts/generate_ee_timed_bench_artifacts.py";
+    }
+  }
+
+  dependency eeTimedBenchTopologyRealizesVerificationSystem
+    from eeTimedBenchRuntimeTopology to eeTimedVehicleNetworkVerificationSystem;
+  dependency eeTimedBenchTopologyBindsConfiguredProduct
+    from eeTimedBenchRuntimeTopology to DE4SDV_EENetworkTimingVariabilityConfiguration::configuredProduct;
+  dependency eeTimedBenchStreamFromDrivingEvidence
+    from eeTimedBenchRuntimeTopology to slowerAt30FirstRunEvidence;
 
   /* ─── Assurance claims, arguments and counter-claims (before execution) ─── */
 
@@ -1114,9 +1766,11 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
 
   item eeTimedCounterClaimEnvironmentOpenNoVerdict : EENetworkTimingCounterClaim {
     doc /*
-     * No verification case has started and no retained evidence record exists
-     * in slice 10a. System 2 bench realization, runnable software and campaign
-     * execution remain open in gapEETimingVerificationEnvironmentOpen.
+     * No verification case has started and no retained evidence record
+     * exists. eeTimedBenchRuntimeTopology models the System 2 bench
+     * deployment in SysML without establishing a verdict. Runnable software,
+     * evaluators and campaign execution stay open in
+     * gapEETimingVerificationEnvironmentOpen.
      */
     ref part :>> claimSubject : EETimedVehicleNetworkVerificationBench;
   }
@@ -1267,5 +1921,81 @@ package DE4SDV_EENetworkTimingVerificationEvidence {
     attribute maxCompartmentEntries = 0;
     attribute showAnnotationRows = false;
     render asTreeDiagram;
+  }
+
+  /* ─── Phase 10 verification-case definition table view ─── */
+
+  concern eeNetworkTimingVerificationCasesConcern : VerificationCaseDefinitionConcern {
+    doc /*
+     * Verification engineers, systems engineers and open-source reviewers
+     * need all thirteen INC-EE-002 verification cases (VC-EE-011 to
+     * VC-EE-023) in one reviewable table. Each row binds to a SysML
+     * verification case usage and shows its identifier, verified
+     * requirement, method, scenarios, criteria and status.
+     */
+    subject;
+    stakeholder verificationEngineer : VerificationEngineer;
+    stakeholder systemsEngineer : SystemsEngineer;
+    stakeholder reviewer : OpenSourceReviewer;
+  }
+
+  view eeNetworkTimingVerificationCasesView : TVD::TableView {
+    viewpoint eeNetworkTimingVerificationCasesViewpoint : VerificationCaseDefinitionViewpoint {
+      frame eeNetworkTimingVerificationCasesConcern;
+    }
+    doc /*
+     * Review table of all thirteen INC-EE-002 verification cases (VC-EE-011
+     * to VC-EE-023) verifying REQ-EE-011 to REQ-EE-023 one-to-one. Each row
+     * binds to a verification case usage and shows its identifier, case
+     * name, verified requirement, method, scenarios, criteria and status.
+     */
+    expose eeTimedTopologyExtendsZonalRoutesVerification;
+    expose eeTimedTakeCommandsOnlyFromSCOREPathVerification;
+    expose eeTimedIsolateActiveRouteAndBackgroundPathVerification;
+    expose eeTimedCarryUnaffectedCommandsUnchangedVerification;
+    expose eeTimedCarryCompetingBackgroundTrafficVerification;
+    expose eeTimedCarryCommandWithin20MsUnderShapedLoadVerification;
+    expose eeTimedBoundDelaySpreadWithin5MsVerification;
+    expose eeTimedKeepNodeClockOffsetWithin5MsVerification;
+    expose eeTimedApplyValidCommandsUnderClockOffsetAndLoadVerification;
+    expose eeTimedPassDetectionPartsUnchangedUnderLoadVerification;
+    expose eeTimedGiveOnlyLastValidCommandUnderLoadVerification;
+    expose eeTimedStartStopResponseAfter200MsUnderLoadVerification;
+    expose eeTimedRecordTimedNetworkIdentityVerification;
+    filter @ SysML::VerificationCaseUsage;
+    attribute :>> includeReferenceElements = true;
+    attribute :>> maxRowHeight = 300;
+    view ID :> columnViews {
+      attribute :>> featureToRender = CT::declaredShortName;
+    }
+    view Case :> columnViews {
+      attribute :>> featureToRender = CT::declaredName;
+    }
+    view Verifies :> columnViews {
+      attribute :>> featureToRender = CT::attributeValue {
+        attribute attributeName = "verifiedRequirement";
+      }
+    }
+    view Method :> columnViews {
+      attribute :>> featureToRender = CT::attributeValue {
+        attribute attributeName = "verificationMethod";
+      }
+    }
+    view Scenarios :> columnViews {
+      attribute :>> featureToRender = CT::attributeValue {
+        attribute attributeName = "verificationScenarios";
+      }
+    }
+    view Criteria :> columnViews {
+      attribute :>> featureToRender = CT::attributeValue {
+        attribute attributeName = "verificationCriteria";
+      }
+      attribute :>> columnWidth = 360;
+    }
+    view Status :> columnViews {
+      attribute :>> featureToRender = CT::attributeValue {
+        attribute attributeName = "verificationStatus";
+      }
+    }
   }
 }

@@ -53,9 +53,8 @@ product-line admission exists in this slice.
   `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
   Phase 8 traces, inherited product gaps and two review views.
 - [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml):
-  Phase 10 (slice 10a) planned verification cases (`VC-EE-011` to
-  `VC-EE-023`), outcome and evidence schemas, assurance claims, counter-claims
-  and assurance view.
+  Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`), System 2 timed
+  bench deployment model, assurance structure and two review views.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
@@ -820,15 +819,28 @@ realization inside `EE-CONFIG-002`.
   cover the topology, shaping, clock-sync, command-protection and verdict
   concerns. Nine counter-claims bind to framing non-claims and open gaps.
   The host readiness probe of 2026-12-05 confirmed kernel feasibility only
-  and establishes no verdict. System 2 bench realization, runnable software
-  and campaign execution stay open (`gapEETimingVerificationEnvironmentOpen`).
-  Need validation stays planned in Phase 4 (`SC-EE-013` to `SC-EE-016`).
+  and establishes no verdict. Runnable software, evaluators and campaign
+  execution stay open (`gapEETimingVerificationEnvironmentOpen`). Need
+  validation stays planned in Phase 4 (`SC-EE-013` to `SC-EE-016`).
+- **System 2 timed bench deployment model:** `eeTimedBenchRuntimeTopology`
+  specifies the four-node virtual-vehicle container topology and virtual CAN
+  FD links inside SysML. It also sets the shared-10-Mbps `tc htb`
+  strict-priority shaping profile, competing load profile and `IEEE 802.1AS`
+  plus `CanTSyn` software clock-sync profile. It binds Eclipse S-CORE
+  `mw::com` ingress, the twenty-four-run paired schedule, eleven `REQ-EE-023`
+  configuration roles and the pinned `INC-DRIVING-002` stream
+  (`slowerAt30FirstRunEvidence`). Every node and link uses
+  `ReferenceSubsetting` to the Phase 8 E/E realization so manifests project
+  on demand with zero committed YAML or JSON copies. No run has started and
+  no verdict follows from this deployment specification.
 
-One tree view (`eeNetworkTimingAssuranceView`, framing
-`eeTimingVerdictConcern`) publishes the planned assurance structure before
-execution. `tests/test_ee_network_timing_verification_evidence.py` pins all
-thirteen cases, enums, verdict map, schemas, claims, arguments,
-counter-claims, view and this section.
+Two views publish Phase 10 before execution: `eeNetworkTimingAssuranceView`
+(a tree framing `eeTimingVerdictConcern`) and
+`eeNetworkTimingVerificationCasesView` (a seven-column table framing
+`eeNetworkTimingVerificationCasesConcern`).
+`tests/test_ee_network_timing_verification_evidence.py` pins all thirteen
+cases, enums, verdict map, schemas, System 2 bench topology, claims,
+arguments, counter-claims, both views and this section.
 
 ## What the framing already records as open
 
@@ -945,5 +957,5 @@ The framing, operational context, operational story, stakeholder needs, planned
 validation review and requirements views come from that Syside run. The five
 Phase 6 functional views and three Phase 7 logical views come from that run.
 The three Phase 8 E/E views, three Phase 8 software views and two Phase 9
-configuration views come from that run. The Phase 10a assurance view and
-published diagrams come from that same run.
+configuration views come from that run. The Phase 10 assurance view,
+verification-case table view and published diagrams come from that same run.
