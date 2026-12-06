@@ -1,4 +1,5 @@
-"""INC-ODD-001 phase 10 (slice 10a): planned verification cases and assurance structure.
+"""INC-ODD-001 phase 10 (slices 10a and 10b-1): planned verification cases,
+System 2 bench runtime topology, and assurance structure.
 
 Lexical and structural pins on DE4SDV_ODDMonitoringVerificationEvidence, not semantic validation:
 
@@ -871,6 +872,7 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
 
     expected_total_deps = (
         len(ENVIRONMENT_DEPENDENCIES)
+        + 4  # System 2 bench topology realization, configured-product, highway ODD, and ruleset bounds bindings
         + len(CLAIM_SUPPORT_DEPS)
         + len(ARGUMENT_CASE_CITATIONS)
         + len(COUNTER_CLAIMS)
@@ -936,6 +938,442 @@ def test_assurance_claims_arguments_counter_claims_and_both_phase_10_views() -> 
     assert not any(inc == "INC-ODD-001" for inc, _v in vpp.KNOWN_DEVIATIONS)
 
 
+def test_system_2_odd_bench_runtime_topology_binds_ruleset_score_guest_geometry_and_schedule() -> None:
+    code = _code()
+    flat_code = _flat(code)
+
+    # Pin exact top-level part definitions and usages so zero System 1 parts sneak into Phase 10.
+    top_part_defs = re.findall(r"(?m)^  part\s+def\s+(\w+)\b", code)
+    assert top_part_defs == [
+        "ODDMonitoringVerificationBench",
+        "ODDMonitoringProjectedRulesetSpec",
+        "ODDMonitoringBenchProcessDeployment",
+        "ODDMonitoringBenchScoreEventBinding",
+        "ODDMonitoringBenchGuestNotificationBinding",
+        "ODDMonitoringBenchHarnessBinding",
+        "ODDMonitoringBenchCorridorGeometryProfile",
+        "ODDMonitoringBenchWeatherPreset",
+        "ODDMonitoringBenchCampaignSchedule",
+        "ODDMonitoringBenchConfigurationRoleBinding",
+        "ODDMonitoringBenchRuntimeTopology",
+    ]
+    top_parts = re.findall(r"(?m)^  part\s+(?!def\b)(\w+)\b", code)
+    assert top_parts == [
+        "oddMonitoringVerificationBench",
+        "oddMonitoringVerificationSystem",
+        "oddMonitoringBenchRuntimeTopology",
+    ]
+
+    for dep_name, src, dst in (
+        (
+            "oddBenchTopologyRealizesVerificationSystem",
+            "oddMonitoringBenchRuntimeTopology",
+            "oddMonitoringVerificationSystem",
+        ),
+        (
+            "oddBenchTopologyBindsConfiguredProduct",
+            "oddMonitoringBenchRuntimeTopology",
+            "DE4SDV_ODDMonitoringVariabilityConfiguration::configuredProduct",
+        ),
+        (
+            "oddBenchTopologyProjectsHighwayODD",
+            "oddMonitoringBenchRuntimeTopology",
+            "highwayCorridorODD",
+        ),
+        (
+            "oddBenchTopologyBindsRulesetBoundsType",
+            "oddMonitoringBenchRuntimeTopology",
+            "ODDProjectedRulesetBounds",
+        ),
+    ):
+        assert f"dependency {dep_name} from {src} to {dst};" in flat_code, dep_name
+
+    topo = braced_body(code, "part oddMonitoringBenchRuntimeTopology : ODDMonitoringBenchRuntimeTopology")
+    assert 'attribute :>> incrementId = "INC-ODD-001";' in topo
+    assert 'attribute :>> configurationId = "ODD-CONFIG-001";' in topo
+    assert 'attribute :>> benchId = "de4sdv-odd-inc-001";' in topo
+    assert 'attribute :>> simulatorMap = "Town06_Opt";' in topo
+    assert 'attribute :>> simulatorVersionPin = "carla-1.0-14ac3b1a50";' in topo
+    assert 'attribute :>> vehicleBlueprint = "vehicle.lincoln.mkz";' in topo
+    assert "attribute :>> fixedDeltaSeconds = 0.05;" in topo
+    assert "attribute :>> codStrideTicks = 2;" in topo
+    assert "attribute :>> minPostEventTailSeconds = 1.0;" in topo
+    assert "attribute :>> minRecoveryTailSeconds = 4.0;" in topo
+    assert 'attribute :>> candidateBaselineRef = "BL-DRIVING-002-P11";' in topo
+    assert 'attribute :>> candidateCommitPin = "014e0e7a";' in topo
+
+    # Machine-readable highway ODD ruleset bounds and deadlines for ADR 0011 JSON projection.
+    ruleset = braced_body(topo, "part :>> projectedRulesetSpec")
+    for expected in (
+        'attribute :>> openOddVersion = "1.0.0";',
+        'attribute :>> oddSpecificationMode = "restrictive";',
+        'attribute :>> artifactFilename = "highway_corridor.openodd.json";',
+        'attribute :>> moduleName = "european_divided_highway_corridor_odd";',
+        'attribute :>> taxonomyName = "de4sdv_operational_domain_highway_v1";',
+        'attribute :>> runIdentityFilename = "odd_run_identity.json";',
+        "attribute :>> allowedRoadwayClasses = (RoadwayClass::motorway, RoadwayClass::dividedHighway);",
+        "attribute :>> allowedLaneMarkingStates = LaneMarkingState::clear;",
+        "attribute :>> allowedZoneStatuses = (OperationalZoneStatus::insideAuthorizedZone, OperationalZoneStatus::approachingZoneBoundary);",
+        "attribute :>> boundaryWarningZoneStatus = OperationalZoneStatus::approachingZoneBoundary;",
+        "attribute :>> allowedPrecipitations = (PrecipitationClass::none, PrecipitationClass::lightRain);",
+        "attribute :>> allowedIlluminations = IlluminationClass::daylight;",
+        "attribute :>> requiredPerceptionHealth = PerceptionInputHealth::valid;",
+        "attribute :>> startupComplianceState = ODDComplianceState::unknownFailClosed;",
+        "attribute :>> minVisibilityRangeMeters = 150.0;",
+        "attribute :>> maxEgoSpeedKmh = 113.0;",
+        "attribute :>> freshnessCeilingMs = 200;",
+        "attribute :>> recoveryWindowMinimumMs = 3000;",
+        "attribute :>> recoveryWindowMaximumMs = 3500;",
+        "attribute :>> codCadenceMs = 100;",
+        "attribute :>> evaluationDeadlineMs = 100;",
+        "attribute :>> activationGateDeadlineMs = 200;",
+        "attribute :>> departureDisengageDeadlineMs = 300;",
+        "attribute :>> invalidSampleDisengageDeadlineMs = 200;",
+        "attribute :>> silenceDisengageDeadlineMs = 400;",
+        "attribute :>> statusPublishDeadlineMs = 200;",
+    ):
+        assert expected in _flat(ruleset), expected
+
+    allowed_precips = {"none", "lightRain"}
+    allowed_illums = {"daylight"}
+    min_vis_m = 150.0
+    max_speed_kmh = 113.0
+
+    # Forbidden write targets (AEBS signal frame, driving command, warning, candidate record).
+    harness = braced_body(topo, "part :>> benchHarnessBinding")
+    forbidden_svcs = (7310, 7404, 7411, 7412, 7413)
+    assert f"attribute :>> forbiddenMonitorWriteServiceIds = {forbidden_svcs};" in _flat(harness)
+    assert 'attribute :>> forbiddenMonitorWriteSomeIpHex = ("0x4dee", "0x4df0", "0x4df1", "0x4df2", "0x4df3");' in _flat(
+        harness
+    )
+
+    # Four System 1 S-CORE processes bound via ReferenceSubsetting with unique IDs and valid launch order.
+    seen_app_ids: set[int] = set()
+    launch_orders: dict[str, int] = {}
+    for (
+        part_name,
+        phys_ref,
+        proc_name,
+        cfg_file,
+        expected_app_id,
+        expected_order,
+        pub_expr,
+        sub_expr,
+        repub_hz,
+    ) in (
+        (
+            "rulesetIdentityServiceDeployment",
+            "oddMonitoringPhysicalSystem.centralComputer.oddMonitorSoftware.oddRulesetAndIdentityService",
+            "odd_ruleset_and_identity_service",
+            "mw_com_config_odd_ruleset_identity.json",
+            3620,
+            1,
+            "7420",
+            None,
+            1,
+        ),
+        (
+            "someipdDeployment",
+            "oddMonitoringPhysicalSystem.centralComputer.scoreServices.someipd",
+            "odd_someipd",
+            "mw_com_config_odd_someipd.json",
+            3623,
+            2,
+            "6400",
+            None,
+            0,
+        ),
+        (
+            "gatewaydDeployment",
+            "oddMonitoringPhysicalSystem.centralComputer.scoreServices.gatewayd",
+            "odd_gatewayd",
+            "mw_com_config_odd_gatewayd.json",
+            3622,
+            3,
+            None,
+            "(7424, 6400)",
+            0,
+        ),
+        (
+            "complianceMonitorAppDeployment",
+            "oddMonitoringPhysicalSystem.centralComputer.oddMonitorSoftware.oddComplianceMonitorApplication",
+            "odd_compliance_monitor",
+            "mw_com_config_odd_monitor.json",
+            3621,
+            4,
+            "(7423, 7424)",
+            "(7420, 7421, 7422, 7425)",
+            0,
+        ),
+    ):
+        pbody = braced_body(topo, f"part :>> {part_name}")
+        pflat = _flat(pbody)
+        assert f"ref part realizedElement references {phys_ref};" in pflat, part_name
+        assert f'attribute :>> processName = "{proc_name}";' in pbody, part_name
+        assert f'attribute :>> mwComConfigFilename = "{cfg_file}";' in pbody, part_name
+        assert f"attribute :>> applicationId = {expected_app_id};" in pbody, part_name
+        assert f"attribute :>> launchOrder = {expected_order};" in pbody, part_name
+        assert f"attribute :>> republishRateHz = {repub_hz};" in pbody, part_name
+        if pub_expr is not None:
+            assert f"attribute :>> publishedServiceIds = {pub_expr};" in pflat, part_name
+            pub_ids = {int(x) for x in re.findall(r"\d+", pub_expr)}
+            assert pub_ids.isdisjoint(forbidden_svcs), (part_name, pub_ids)
+        else:
+            assert "publishedServiceIds" not in pbody, part_name
+        if sub_expr is not None:
+            assert f"attribute :>> subscribedServiceIds = {sub_expr};" in pflat, part_name
+        else:
+            assert "subscribedServiceIds" not in pbody, part_name
+        assert expected_app_id not in seen_app_ids
+        seen_app_ids.add(expected_app_id)
+        launch_orders[part_name] = expected_order
+    assert launch_orders["rulesetIdentityServiceDeployment"] < launch_orders["complianceMonitorAppDeployment"]
+    assert launch_orders["someipdDeployment"] < launch_orders["gatewaydDeployment"]
+    assert launch_orders["gatewaydDeployment"] < launch_orders["complianceMonitorAppDeployment"]
+
+    # Six Eclipse S-CORE mw::com event contracts (7420..7425) matching Phase 8 mappings and LoLa slot rules.
+    seen_service_ids: set[int] = set()
+    for (
+        part_name,
+        mapping_id,
+        svc_type,
+        svc_id,
+        ev_name,
+        spec,
+        slots,
+        max_sub,
+        payload_bytes,
+        vss_field,
+    ) in (
+        (
+            "rulesetBoundsEventBinding",
+            "MAP-ODD-RULESET-BOUNDS",
+            "/de4sdv/odd_monitor/RulesetBounds",
+            7420,
+            "ruleset_bounds",
+            "de4sdv/odd_monitor/ruleset_bounds",
+            20,
+            2,
+            256,
+            "",
+        ),
+        (
+            "onboardObservationEventBinding",
+            "MAP-ODD-ONBOARD-OBSERVATION",
+            "/de4sdv/odd_monitor/OnboardObservation",
+            7421,
+            "onboard_observation",
+            "de4sdv/odd_monitor/onboard_observation",
+            25,
+            2,
+            32,
+            "egoSpeed:Vehicle_Speed",
+        ),
+        (
+            "externalWorldObservationEventBinding",
+            "MAP-ODD-EXTERNAL-WORLD-OBSERVATION",
+            "/de4sdv/odd_monitor/ExternalWorldObservation",
+            7422,
+            "external_world_observation",
+            "de4sdv/odd_monitor/external_world_observation",
+            25,
+            2,
+            40,
+            "",
+        ),
+        (
+            "engagementGateEventBinding",
+            "MAP-ODD-ENGAGEMENT-GATE",
+            "/de4sdv/odd_monitor/EngagementGate",
+            7423,
+            "engagement_gate",
+            "de4sdv/odd_monitor/engagement_gate",
+            25,
+            2,
+            24,
+            "",
+        ),
+        (
+            "statusNotificationEventBinding",
+            "MAP-ODD-STATUS-NOTIFICATION",
+            "/de4sdv/odd_monitor/StatusNotification",
+            7424,
+            "status_notification",
+            "de4sdv/odd_monitor/status_notification",
+            25,
+            2,
+            2048,
+            "",
+        ),
+        (
+            "activationRequestEventBinding",
+            "MAP-ODD-ACTIVATION-REQUEST",
+            "/de4sdv/odd_monitor/ActivationRequest",
+            7425,
+            "activation_request",
+            "de4sdv/odd_monitor/activation_request",
+            20,
+            2,
+            16,
+            "",
+        ),
+    ):
+        ebody = braced_body(topo, f"part :>> {part_name}")
+        assert f'attribute :>> mappingId = "{mapping_id}";' in ebody, part_name
+        assert f'attribute :>> serviceTypeName = "{svc_type}";' in ebody, part_name
+        assert 'attribute :>> transportBinding = "SHM";' in ebody, part_name
+        assert f"attribute :>> serviceId = {svc_id};" in ebody, part_name
+        assert f'attribute :>> eventName = "{ev_name}";' in ebody, part_name
+        assert "attribute :>> eventId = 1;" in ebody, part_name
+        assert f'attribute :>> instanceSpecifier = "{spec}";' in ebody, part_name
+        assert 'attribute :>> libraryAsilLiteral = "QM";' in ebody, part_name
+        assert f"attribute :>> numberOfSampleSlots = {slots};" in ebody, part_name
+        assert f"attribute :>> maxSubscribers = {max_sub};" in ebody, part_name
+        assert f"attribute :>> samplePayloadBytes = {payload_bytes};" in ebody, part_name
+        assert f'attribute :>> vssTypedField = "{vss_field}";' in ebody, part_name
+        # LoLa enforceMaxSamples capacity check: >= max_sub * 8 + 1 (and >= 21 for gatewayd kMaxSampleCount=10).
+        min_slots = 21 if svc_id == 7424 else (max_sub * 8 + 1)
+        assert slots >= min_slots, (part_name, slots, min_slots)
+        assert svc_id not in seen_service_ids
+        assert svc_id not in forbidden_svcs
+        seen_service_ids.add(svc_id)
+
+    # SOME/IP 0x4df4 and AAOS SDV guest notification path references Phase 8 guests and stays disjoint from 0x4df1.
+    guest = braced_body(topo, "part :>> someIpAndGuestNotificationBinding")
+    gflat = _flat(guest)
+    assert "ref part realizedSDVCoreGuest references oddMonitoringPhysicalSystem.oddSDVCoreGuest;" in gflat
+    assert (
+        "ref part realizedIVIPresentation references oddMonitoringPhysicalSystem.oddIVIGuest.oddStatusPresentation;"
+        in gflat
+    )
+    assert 'attribute :>> someIpServiceIdHex = "0x4df4";' in guest
+    assert f"attribute :>> someIpServiceIdDecimal = {int('0x4df4', 16)};" in guest
+    assert 'attribute :>> someIpInstanceIdHex = "0x0001";' in guest
+    assert 'attribute :>> someIpEventIdHex = "0x8001";' in guest
+    assert f"attribute :>> someIpEventIdDecimal = {int('0x8001', 16)};" in guest
+    assert 'attribute :>> someIpEventGroupIdHex = "0x0001";' in guest
+    assert 'attribute :>> someIpTransport = "TCP";' in guest
+    assert "attribute :>> someIpTcpPort = 30514;" in guest
+    assert "attribute :>> someIpPayloadBytes = 16;" in guest
+    assert 'attribute :>> someIpByteOrder = "big-endian";' in guest
+    assert 'attribute :>> someIpUnicastAddress = "192.168.98.1";' in guest
+    assert 'attribute :>> someIpNetworkName = "de4sdvodd";' in guest
+    assert 'attribute :>> dataTunnelTopic = "de4sdv.odd.v1.MonitorStatusNotification";' in guest
+    assert 'attribute :>> dataTunnelServiceUnit = "de4sdv-odd-monitor-status";' in guest
+    assert 'attribute :>> iviPackageName = "org.de4sdv.oddstatus";' in guest
+    assert 'attribute :>> iviBundleName = "ODDStatusPresentation";' in guest
+    assert 'attribute :>> collisionWarningServiceIdHex = "0x4df1";' in guest
+    assert 'attribute :>> collisionWarningServiceUnit = "de4sdv-driving-warning-request";' in guest
+    assert (
+        'attribute :>> keptDisjointSomeIpServices = '
+        '("0x4dee:30509", "0x4df0:30510", "0x4df1:30511", "0x4df2:30512", "0x4df3:30513");'
+    ) in gflat
+
+    # Harness application IDs stay disjoint from monitor apps.
+    for app_attr, app_id in (
+        ("candidateGateConsumerAppId", 3624),
+        ("reusedCandidateAppId", 3412),
+        ("worldPublisherAppId", 3625),
+        ("busObserverAppId", 3626),
+    ):
+        assert f"attribute :>> {app_attr} = {app_id};" in harness
+        assert app_id not in seen_app_ids
+        seen_app_ids.add(app_id)
+
+    # Town06_Opt corridor geometry grounded in readiness probe P1 with monotone s and speed sanity.
+    geom = braced_body(topo, "part :>> corridorGeometryProfile")
+    assert "attribute :>> corridorRoadId = 40;" in geom
+    assert "attribute :>> corridorLaneId = -5;" in geom
+    assert "attribute :>> exitRoadId = 71;" in geom
+    assert "attribute :>> missingMarkingRoadId = 29;" in geom
+    assert "attribute :>> missingMarkingLaneId = -6;" in geom
+
+    def _real_attr(body: str, name: str) -> float:
+        m = re.search(rf"attribute\s*:>>\s*{name}\s*=\s*(-?\d+(?:\.\d+)?)\s*;", body)
+        assert m, f"missing real attr {name}"
+        return float(m.group(1))
+
+    s_spawn = _real_attr(geom, "nominalSpawnSMeters")
+    s_clear = _real_attr(geom, "clearMarkingSMeters")
+    s_exit_spawn = _real_attr(geom, "zoneExitSpawnSMeters")
+    s_approach = _real_attr(geom, "approachingZoneStartSMeters")
+    s_len = _real_attr(geom, "corridorLengthMeters")
+    assert 0.0 < s_spawn < s_clear < s_exit_spawn < s_approach < s_len
+    assert _real_attr(geom, "nominalCruiseSpeedKmh") <= max_speed_kmh
+    assert _real_attr(geom, "zoneExitCruiseSpeedKmh") <= max_speed_kmh
+    assert _real_attr(geom, "overspeedTargetKmh") > max_speed_kmh
+
+    # All five weather presets match projectedRulesetSpec bounds mathematically.
+    for preset_part, preset_name, exp_precip, exp_vis, exp_illum, exp_in_odd in (
+        ("clearDayPreset", "clear_day", "none", 1000.0, "daylight", True),
+        ("lightRainPreset", "light_rain", "lightRain", 300.0, "daylight", True),
+        ("heavyRainPreset", "heavy_rain", "heavyRain", 200.0, "daylight", False),
+        ("denseFogPreset", "dense_fog", "none", 30.0, "daylight", False),
+        ("nightDarkPreset", "night_dark", "none", 1000.0, "night", False),
+    ):
+        pbody = braced_body(topo, f"part :>> {preset_part}")
+        assert f'attribute :>> presetName = "{preset_name}";' in pbody, preset_part
+        assert f"attribute :>> mappedPrecipitation = PrecipitationClass::{exp_precip};" in pbody, preset_part
+        assert f"attribute :>> mappedVisibilityMeters = {exp_vis};" in pbody, preset_part
+        assert f"attribute :>> mappedIllumination = IlluminationClass::{exp_illum};" in pbody, preset_part
+        computed_in_odd = (
+            exp_precip in allowed_precips and exp_vis >= min_vis_m and exp_illum in allowed_illums
+        )
+        assert computed_in_odd is exp_in_odd, preset_part
+        assert f"attribute :>> expectedInOdd = {'true' if exp_in_odd else 'false'};" in pbody, preset_part
+
+    # Complete 21-run judged schedule across SC-ODD-001..SC-ODD-006.
+    sched = braced_body(topo, "part :>> campaignSchedule")
+    counts = {
+        "nominalHighwayRuns": 2,
+        "preActivationInhibitionRuns": 7,
+        "weatherOrIlluminationExitRuns": 3,
+        "speedOrZoneBoundaryExitRuns": 2,
+        "unavailableOrStaleObservationRuns": 5,
+        "eligibilityRecoveryRuns": 2,
+    }
+    assert f"attribute :>> totalJudgedRuns = {sum(counts.values())};" in sched
+    for attr, count in counts.items():
+        assert f"attribute :>> {attr} = {count};" in sched
+    m_keys = re.search(r"attribute\s*:>>\s*judgedRunKeys\s*=\s*\((.*?)\)\s*;", sched, re.S)
+    assert m_keys
+    run_keys = re.findall(r'"([^"]+)"', m_keys.group(1))
+    assert len(run_keys) == 21
+    assert len(set(run_keys)) == 21
+    for prefix, count in (
+        ("sc_odd_001_", 2),
+        ("sc_odd_002_", 7),
+        ("sc_odd_003_", 3),
+        ("sc_odd_004_", 2),
+        ("sc_odd_005_", 5),
+        ("sc_odd_006_", 2),
+    ):
+        assert sum(k.startswith(prefix) for k in run_keys) == count, prefix
+
+    # Eleven REQ-ODD-013 configuration roles: unique names/paths, and all 9 SysML files exist on disk.
+    config_roles = re.findall(r"part\s*:>>\s*(\w+ConfigRole)\s*\{", topo)
+    assert len(config_roles) == 11, config_roles
+    seen_role_names: set[str] = set()
+    seen_role_paths: set[str] = set()
+    sysml_role_count = 0
+    for role_part in config_roles:
+        rbody = braced_body(topo, f"part :>> {role_part}")
+        m_rn = re.search(r'attribute\s*:>>\s*roleName\s*=\s*"([^"]+)"\s*;', rbody)
+        m_rp = re.search(r'attribute\s*:>>\s*repoPath\s*=\s*"([^"]+)"\s*;', rbody)
+        assert m_rn and m_rp, role_part
+        role_name, repo_path = m_rn.group(1), m_rp.group(1)
+        assert role_name not in seen_role_names, role_name
+        assert repo_path not in seen_role_paths, repo_path
+        seen_role_names.add(role_name)
+        seen_role_paths.add(repo_path)
+        if repo_path.endswith(".sysml"):
+            sysml_role_count += 1
+            assert (ROOT / repo_path).is_file(), f"missing authoritative SysML config role: {repo_path}"
+    assert sysml_role_count == 9
+    assert "scripts/export_odd_openodd_json.py" in seen_role_paths
+    assert "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/payloads.hpp" in seen_role_paths
+
+
 def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_declarations() -> None:
     raw = _raw(SLICE)
     code = _code(SLICE)
@@ -965,6 +1403,14 @@ def test_naming_lexical_hygiene_prose_clarity_single_openodd_json_and_unique_dec
     assert not re.search(r"\b(?:realizedBy|validatedBy|constrainedBy|satisfy)\b", code_no_strings)
     assert all(ord(ch) < 128 for ch in code_no_strings), "non-ASCII character in SysML code"
 
+    # Wrap all doc comments at <= 80 characters.
+    long_doc_lines = [
+        (lineno, len(line), line)
+        for lineno, line in enumerate(raw.splitlines(), 1)
+        if line.lstrip().startswith("*") and len(line) > 80
+    ]
+    assert not long_doc_lines, f"SysML doc comment lines > 80 chars: {long_doc_lines[:5]}"
+
     decl = re.compile(
         r"(?m)^  (?:enum|calc|item|part|verification|requirement|dependency|concern|view)"
         r"(?:\s+def)?\s+(?:<'[^']+'>\s+)?(\w+)\b"
@@ -989,8 +1435,9 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
     assert (
         f"[SysML verification and evidence]({GUIDE_LINK}): "
         "`DE4SDV_ODDMonitoringVerificationEvidence`, holding thirteen planned "
-        "verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure, "
-        "`GAP-ODD-003` and two Phase 10 review views."
+        "verification cases (`VC-ODD-001` to `VC-ODD-013`), assurance structure and "
+        "two Phase 10 review views. It also holds the System 2 bench runtime model "
+        "and `GAP-ODD-003`."
     ) in frame_sec
 
     assert guide.count(GUIDE_HEADING + "\n") == 1
@@ -1033,6 +1480,9 @@ def test_the_guide_has_a_phase_10a_section_and_names_slice_10b_next() -> None:
         "oddMonitoringVerificationCasesView",
         "oddMonitoringVerificationCasesConcern",
         "oddVerdictAndProjectionAssuranceConcern",
+        "oddMonitoringBenchRuntimeTopology",
+        "projectedRulesetSpec",
+        "twenty-one-run judged schedule",
         "tests/test_odd_monitoring_verification_evidence.py",
     ):
         assert token in section, token
