@@ -536,12 +536,15 @@ Five plain SysML v2 software elements realize the five logical elements
 one-to-one across two Eclipse S-CORE C++ programs:
 
 - `ODDRulesetAndIdentityService` (standalone startup service started first by
-  Launch Manager) carries `oddRulesetAuthority`. It reads highway ODD bounds
-  exclusively from deterministic SysML-projected `odd_monitor_ruleset.json`
-  paired with `highway_corridor.openodd.yaml`. It writes
-  `odd_run_identity.json` with SHA-256 digests, build commit, source diff and
-  settings, then publishes active bounds on `mw::com` `7420` at `1 Hz` for
-  late subscribers.
+  Launch Manager) carries `oddRulesetAuthority`. A System 2 exporter reads the
+  pinned SysML v2 API or serialized model export (ADR 0011) at build or run
+  time. It generates one ASAM OpenODD 1.0.0 JSON file
+  (`highway_corridor.openodd.json`), never committed to git, with zero
+  redundant YAML copy. `ODDRulesetAndIdentityService` loads highway ODD bounds
+  offline exclusively from that JSON file. It writes `odd_run_identity.json`
+  with the SHA-256 digest, build commit, source diff and launch settings. Then
+  it publishes active bounds on `mw::com` `7420` at `1 Hz` for late
+  subscribers.
 - `ODDObservationIngressModule` (inside `ODDComplianceMonitorSCOREApplication`)
   carries `oddObservationSupervisor`. It subscribes to onboard vehicle
   observations on `mw::com` `7421`, typing `egoSpeed` at the port by COVESA VSS

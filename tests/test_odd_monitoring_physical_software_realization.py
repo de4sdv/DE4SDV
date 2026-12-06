@@ -97,9 +97,7 @@ ITEMS = {
         "ODDProjectedRulesetBounds",
         [
             ("openOddArtifactName", "String"),
-            ("rulesetArtifactName", "String"),
             ("openOddSha256", "String"),
-            ("rulesetSha256", "String"),
         ],
     ),
     "ODDOnboardObservationEventPayload": (
@@ -488,9 +486,24 @@ def test_projected_artifacts_channel_separation_comments_and_gaps() -> None:
     raw = _raw()
     code = _code()
 
-    # Deterministic SysML-projected artifacts named for REQ-ODD-001 and REQ-ODD-013.
-    for artifact in ("highway_corridor.openodd.yaml", "odd_monitor_ruleset.json", "odd_run_identity.json"):
+    # Single generated-on-the-fly ASAM OpenODD 1.0.0 JSON artifact (ADR 0011) and run identity record.
+    for artifact in (
+        "highway_corridor.openodd.json",
+        "odd_run_identity.json",
+        "ADR 0011",
+        "serialized model export",
+        "never committed to git",
+    ):
         assert artifact in raw, artifact
+
+    # Guard against reintroducing a redundant YAML + second-JSON split.
+    for forbidden in (
+        "highway_corridor.openodd.yaml",
+        "odd_monitor_ruleset.json",
+        "rulesetArtifactName",
+        "rulesetSha256",
+    ):
+        assert forbidden not in raw, forbidden
 
     # Distinct Eclipse S-CORE mw::com, SOME/IP, and AAOS SDV Data Tunnel channel IDs from kept benches.
     for token in (
@@ -656,9 +669,10 @@ def test_guide_documents_phase_8_and_advances_next_obligation_to_phase_9() -> No
         "ODDEngagementGateModule",
         "ODDStatusPublisherModule",
         "ODDStatusPresentationApplication",
-        "highway_corridor.openodd.yaml",
-        "odd_monitor_ruleset.json",
+        "highway_corridor.openodd.json",
         "odd_run_identity.json",
+        "ADR 0011",
+        "never committed to git",
         "Vehicle_Speed",
         "7420",
         "7421",
@@ -680,4 +694,6 @@ def test_guide_documents_phase_8_and_advances_next_obligation_to_phase_9() -> No
         "tests/test_odd_monitoring_physical_software_realization.py",
     ):
         assert token in sec, token
+    for forbidden in ("highway_corridor.openodd.yaml", "odd_monitor_ruleset.json"):
+        assert forbidden not in guide, forbidden
     assert "../../textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml" in guide

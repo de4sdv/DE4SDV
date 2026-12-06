@@ -20,13 +20,15 @@
  *
  * Placement on the vehicle's central computer:
  * - ODDRulesetAndIdentityService is a standalone Eclipse S-CORE C++ startup
- *   application started first by the Launch Manager. It loads all highway ODD
- *   bounds exclusively from the deterministic SysML-projected runtime ruleset
- *   (odd_monitor_ruleset.json) paired with the projected ASAM OpenODD 1.0.0
- *   artifact (highway_corridor.openodd.yaml). It records the monitor run
- *   identity (odd_run_identity.json) with SHA-256 digests, build commit,
- *   source diff, and verbatim settings before publishing active bounds over
- *   mw::com (7420). It carries oddRulesetAuthority (REQ-ODD-001, REQ-ODD-013).
+ *   application started first by the Launch Manager. A deterministic System 2
+ *   exporter reads the pinned SysML v2 API or serialized model export
+ *   (ADR 0011). It generates one ASAM OpenODD 1.0.0 JSON file
+ *   (highway_corridor.openodd.json) on the fly, never committed to git.
+ *   ODDRulesetAndIdentityService loads all highway ODD bounds exclusively from
+ *   that single offline JSON file with zero redundant YAML copy. It writes
+ *   odd_run_identity.json with the SHA-256 digest, build commit, source diff,
+ *   and launch settings, then publishes active bounds over mw::com (7420). It
+ *   carries oddRulesetAuthority (REQ-ODD-001, REQ-ODD-013).
  * - ODDComplianceMonitorSCOREApplication is one deterministic Eclipse S-CORE
  *   C++ process linking mw::com with no ROS 2 dependency. It owns four modules
  *   mapping one-to-one to the four runtime logical elements of phase 7:
@@ -121,14 +123,11 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
     doc /*
      * Concrete startup ruleset payload published over mw::com 7420 by
      * ODDRulesetAndIdentityService. It carries the loaded highway ODD bounds
-     * plus the filenames and SHA-256 digests of highway_corridor.openodd.yaml
-     * and odd_monitor_ruleset.json. No hard-coded override exists
-     * (MAP-ODD-RULESET-BOUNDS).
+     * plus the filename and SHA-256 digest of highway_corridor.openodd.json.
+     * No hard-coded override exists (MAP-ODD-RULESET-BOUNDS).
      */
     attribute openOddArtifactName : String;
-    attribute rulesetArtifactName : String;
     attribute openOddSha256 : String;
-    attribute rulesetSha256 : String;
   }
 
   item def ODDOnboardObservationEventPayload :> OnboardOperatingObservation {
@@ -282,13 +281,15 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
     doc /*
      * Carries oddRulesetAuthority of phase 7 (REQ-ODD-001, REQ-ODD-013). This
      * standalone Eclipse S-CORE C++ startup service starts first under the
-     * Launch Manager before the monitor process launches. It reads all highway
-     * ODD bounds exclusively from the deterministic SysML-projected runtime
-     * ruleset odd_monitor_ruleset.json paired with
-     * highway_corridor.openodd.yaml. It embeds zero hard-coded bound
-     * overrides. First, it computes SHA-256 digests of both projected files and
-     * writes odd_run_identity.json with commit, diff, and launch settings. Then
-     * it publishes active bounds on mw::com 7420 and re-publishes them at 1 Hz
+     * Launch Manager before the monitor process launches. It loads all highway
+     * ODD bounds offline and exclusively from one generated-on-the-fly ASAM
+     * OpenODD 1.0.0 JSON file (highway_corridor.openodd.json). A System 2
+     * exporter generates that file from the pinned SysML v2 API or serialized
+     * model export (ADR 0011), never committed to git. This service embeds
+     * zero hard-coded bound overrides and needs no YAML parser. First, it
+     * computes the SHA-256 digest of highway_corridor.openodd.json and writes
+     * odd_run_identity.json with commit, diff, and launch settings. Then it
+     * publishes active bounds on mw::com 7420 and re-publishes them at 1 Hz
      * for late subscribers. It takes zero downstream input.
      */
     port rulesetBoundsOut : ODDRulesetBoundsEventOut;
@@ -634,20 +635,20 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
     to oddMonitoringPhysicalSystem.centralComputer.oddMonitorSoftware.oddRulesetAndIdentityService.rulesetBoundsOut {
     item <'MAP-ODD-RULESET-BOUNDS'> oddRulesetBoundsMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * Startup projected ODD ruleset bounds and artifact digests published on
+       * Startup projected ODD ruleset bounds and artifact digest published on
        * mw::com 7420 by ODDRulesetAndIdentityService before the first COD
        * sample. Configuration and digest metadata, not a vehicle signal.
        */
-      attribute :>> semanticSource = "deterministic SysML-projected highway ODD ruleset bounds and SHA-256 digests of highway_corridor.openodd.yaml and odd_monitor_ruleset.json recorded alongside odd_run_identity.json; configuration metadata, no vehicle signal";
-      attribute :>> softwareContractArtifact = "in: deterministic SysML-projected highway_corridor.openodd.yaml and odd_monitor_ruleset.json; out: mw::com event de4sdv/odd_monitor/ruleset_bounds (service ID 7420) and startup identity record file odd_run_identity.json, candidate";
+      attribute :>> semanticSource = "deterministic SysML-projected highway ODD bounds and SHA-256 digest of the single ASAM OpenODD 1.0.0 JSON file highway_corridor.openodd.json recorded in odd_run_identity.json; configuration metadata, no vehicle signal";
+      attribute :>> softwareContractArtifact = "in: single generated-on-the-fly ASAM OpenODD 1.0.0 JSON file highway_corridor.openodd.json (never committed to git); out: mw::com event de4sdv/odd_monitor/ruleset_bounds (service ID 7420) and startup identity record file odd_run_identity.json, candidate";
       attribute :>> softwareContractMessage = "ODDRulesetBoundsPayload, published at startup and re-published at 1 Hz while active so late-subscribing monitor processes receive bounds deterministically, candidate";
-      attribute :>> softwareContractField = "allowedRoadwayClasses, allowedLaneMarkingStates, allowedZoneStatuses, allowedPrecipitations, allowedIlluminations, requiredPerceptionHealth, minVisibilityRange, maxEgoSpeed, freshnessCeiling, recoveryWindowMinimum, recoveryWindowMaximum, openOddArtifactName, rulesetArtifactName, openOddSha256, rulesetSha256";
-      attribute :>> dataTypeAndUnit = "enumerated sets matching DE4SDV_OperationalDomain; visibility in m; ego speed ceiling in km/h; durations in ms; artifact names and hexadecimal SHA-256 strings";
+      attribute :>> softwareContractField = "allowedRoadwayClasses, allowedLaneMarkingStates, allowedZoneStatuses, allowedPrecipitations, allowedIlluminations, requiredPerceptionHealth, minVisibilityRange, maxEgoSpeed, freshnessCeiling, recoveryWindowMinimum, recoveryWindowMaximum, openOddArtifactName, openOddSha256";
+      attribute :>> dataTypeAndUnit = "enumerated sets matching DE4SDV_OperationalDomain; visibility in m; ego speed ceiling in km/h; durations in ms; artifact name and hexadecimal SHA-256 string";
       attribute :>> timingQualityAndState = "published at startup before first COD sample and re-published at 1 Hz while active (mw::com has no transient-local durability); Launch Manager starts ODDRulesetAndIdentityService first; monitor stays in unknownFailClosed until valid bounds arrive";
-      attribute :>> transformationRule = "direct deterministic projection from SysML v2 to highway_corridor.openodd.yaml and odd_monitor_ruleset.json with zero hand-edited parallel copies and zero hard-coded overrides";
+      attribute :>> transformationRule = "direct deterministic projection from the pinned SysML v2 API or serialized model export (ADR 0011) to one ASAM OpenODD 1.0.0 JSON file (highway_corridor.openodd.json) generated at build or run time, never committed to git, with zero redundant YAML and zero hard-coded overrides";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "build the deterministic SysML-to-OpenODD and ruleset generator plus startup loader, then verify REQ-ODD-001 and REQ-ODD-013 in phase 10";
+      attribute :>> nextAction = "build the deterministic SysML-to-OpenODD JSON exporter (reading the pinned SysML v2 API or serialized model export per ADR 0011) plus offline startup loader, then verify REQ-ODD-001 and REQ-ODD-013 in phase 10";
       attribute :>> evidenceOrGap = "no runtime evidence of record; framing gap gapODDOpenODDProjectionContractOpen";
     }
   }
@@ -829,15 +830,18 @@ package DE4SDV_ODDMonitoringPhysicalSoftwareRealization {
 
   comment phase8OpenODDProjectionContractPlaced about gapODDOpenODDProjectionContractOpen
     /*
-     * Placed for phase 8 artifact naming, open for phase 10 generator and
-     * verification. SysML v2 stays the single source of truth, projecting two
-     * deterministic read-only files: highway_corridor.openodd.yaml (ASAM
-     * OpenODD 1.0.0 subset) and odd_monitor_ruleset.json (runtime monitor
-     * ruleset). ODDRulesetAndIdentityService loads odd_monitor_ruleset.json
-     * exclusively with zero hard-coded overrides and records both SHA-256
-     * digests in odd_run_identity.json before the first COD sample
-     * (REQ-ODD-001, REQ-ODD-013). Generator code and schema tests belong to
-     * phase 10.
+     * Placed for phase 8 artifact contract, open for phase 10 exporter and
+     * verification. SysML v2 stays the single source of truth. At build or run
+     * time, a deterministic System 2 exporter reads the pinned SysML v2 API or
+     * serialized model export (ADR 0011). It generates one read-only ASAM
+     * OpenODD 1.0.0 JSON file (highway_corridor.openodd.json), never committed
+     * to git. That single JSON file serves as both the projected ASAM OpenODD
+     * artifact and the runtime monitor ruleset (REQ-ODD-001, REQ-ODD-013).
+     * Eclipse S-CORE needs no YAML parser and keeps zero redundant YAML copy.
+     * ODDRulesetAndIdentityService loads highway_corridor.openodd.json offline
+     * with zero hard-coded overrides and records its SHA-256 digest in
+     * odd_run_identity.json before the first COD sample. Exporter code and
+     * schema tests belong to phase 10.
      */
 
   comment phase8CameraPathLossCarryoverNoted about gapODDCameraPathLossCarryover
