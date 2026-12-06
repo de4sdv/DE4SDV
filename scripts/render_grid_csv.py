@@ -232,6 +232,12 @@ GRID_METADATA = {
         "system functions (action usages)",
         "logical elements (part usages)",
     ),
+    "matrix-oddMonitoringPhysicalLogicalMappingView": GridMetadata(
+        "ODD monitor logical-to-software mapping",
+        "Maps the five logical elements of the runtime ODD monitor to the five software elements that carry them.",
+        "logical elements (part usages)",
+        "software elements (part usages)",
+    ),
     "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
         "Vehicle network function-to-logical-element mapping",
         "Maps the five functions of the vehicle network to the three logical elements that carry them.",

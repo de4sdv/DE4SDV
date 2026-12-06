@@ -9,11 +9,12 @@ v2 ODD specification over a European divided highway corridor. It also frames a
 deterministic ASAM OpenODD 1.0.0 projection and an onboard runtime ODD monitor
 on Eclipse S-CORE with AAOS SDV notification for one configuration.
 
-**Status: Phases 0 to 7 (framing, concerns, operational context, capability
-classification, needs, requirements, functional architecture and logical
-architecture), proposal.** No physical realization, implementation or
-simulation run exists in this slice. No hardware sensor, safety, SOTIF,
-compliance or product-line admission claim exists either.
+**Status: Phases 0 to 8 (framing, concerns, operational context, capability
+classification, needs, requirements, functional architecture, logical
+architecture and physical and software realization), proposal.** No
+implementation or Phase 10 verification run exists in this slice. No hardware
+sensor, safety, SOTIF, compliance or product-line admission claim exists
+either.
 
 ## Authoritative frame
 
@@ -39,6 +40,11 @@ compliance or product-line admission claim exists either.
 - [SysML logical architecture](../../textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml):
   `DE4SDV_ODDMonitoringLogicalArchitecture`, holding five logical elements,
   eleven connections, seven function allocations and three review views.
+- [SysML physical and software realization](../../textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml):
+  `DE4SDV_ODDMonitoringPhysicalSoftwareRealization`, holding five plain
+  SysML v2 software elements, five allocations and seven signal mappings. It
+  also holds three requirement dependencies, two realization gaps
+  (`GAP-ODD-001`, `GAP-ODD-002`) and three review views.
 - [Preceding baseline (`INC-DRIVING-002`)](driver-assistance-increment.md):
   the `BL-DRIVING-002-P11` baseline and open operating-conditions gap
   (`gapDeclaredOperatingConditions`) that this increment builds on.
@@ -512,6 +518,78 @@ interconnection diagram (`oddMonitoringInternalExchangeView`).
 eleven connections, acyclic one-way flow, seven allocations, three views,
 package skeleton and guide parity.
 
+## Physical and software realization (Phase 8)
+
+Phase 8 places the five Phase 7 logical elements onto System 1 software in
+`DE4SDV_ODDMonitoringPhysicalSoftwareRealization`.
+`ODDComplianceMonitorSoftwareRealization` specializes
+`ODDComplianceMonitorSystem` under the `PhysicalSoftwareRealization` anchor
+(ADR 0028) and keeps the Phase 0 boundary intact. `ODDMonitoringCentralComputer`
+hosts the monitor on the main side beside reused Eclipse S-CORE services and
+references generic `OSPlatformLayer` and `HypervisorLayer` layers for Phase 9
+binding. Two AAOS SDV guests (`ODDMonitoringSDVCoreGuest` and
+`ODDMonitoringIVIGuest`) carry one-way ODD status notifications to
+`ODDStatusPresentationApplication`. No System 2 simulator host or bench guest
+host appears as a System 1 part, and this increment declares no E/E topology.
+
+Five plain SysML v2 software elements realize the five logical elements
+one-to-one across two Eclipse S-CORE C++ programs:
+
+- `ODDRulesetAndIdentityService` (standalone startup service started first by
+  Launch Manager) carries `oddRulesetAuthority`. A System 2 exporter reads the
+  pinned SysML v2 API or serialized model export (ADR 0011) at build or run
+  time. It generates one ASAM OpenODD 1.0.0 JSON file
+  (`highway_corridor.openodd.json`), never committed to git, with zero
+  redundant YAML copy. `ODDRulesetAndIdentityService` loads highway ODD bounds
+  offline exclusively from that JSON file. It writes `odd_run_identity.json`
+  with the SHA-256 digest, build commit, source diff and launch settings. Then
+  it publishes active bounds on `mw::com` `7420` at `1 Hz` for late
+  subscribers.
+- `ODDObservationIngressModule` (inside `ODDComplianceMonitorSCOREApplication`)
+  carries `oddObservationSupervisor`. It subscribes to onboard vehicle
+  observations on `mw::com` `7421`, typing `egoSpeed` at the port by COVESA VSS
+  `Vehicle_Speed`. External world and map-zone telemetry stays separate on
+  `mw::com` `7422` (non-VSS).
+- `ODDComplianceEngineModule` carries `oddComplianceEvaluator`. It starts in
+  `unknownFailClosed`, classifies supervised samples within `100 ms` of
+  simulation time and enforces `3.0 s` to `3.5 s` continuous recovery
+  hysteresis.
+- `ODDEngagementGateModule` carries `oddEngagementGate`. It receives activation
+  requests on `mw::com` `7425`, tracks active assistance and holds the manual
+  re-engagement latch. It publishes permit, inhibit and controlled
+  disengagement gates on `mw::com` `7423` toward the `INC-DRIVING-002`
+  candidate (`REQ-ODD-009`). Zero port or command touches the independent
+  emergency braking path (`REQ-ODD-012`).
+- `ODDStatusPublisherModule` carries `oddStatusPublisher`. It publishes state
+  and active cause strictly one-way on `mw::com` `7424` through `gatewayd` and
+  `someipd` (`REQ-ODD-009`). SOME/IP `0x4df4` (TCP `30514`) and AAOS SDV Core
+  Data Tunnel (`de4sdv.odd.v1.MonitorStatusNotification`,
+  `de4sdv-odd-monitor-status`) carry notifications through IVI SDV Gateway to
+  `ODDStatusPresentationApplication`. That path stays separate from collision
+  warning `0x4df1` (TCP `30511`) and HMI services `0x4df2` and `0x4df3`.
+
+Seven complete `SystemToSoftwareSignalMappingCandidate` records cover every
+crossing logical element (`MAP-ODD-RULESET-BOUNDS` through
+`MAP-ODD-STATUS-NOTIFICATION`). Native dependencies from the realizing
+elements carry `REQ-ODD-009` and `REQ-ODD-012`. Comments on the Phase 0 gaps
+and assumptions record `Town06_Opt` readiness probe P1 (`2026-12-05`, run
+`odd-p1-20261205T224415Z`, CARLA 1.0 commit `14ac3b1a50`) as simulated
+feasibility data only. Those records document Unreal Engine 5.8 fog and night
+visual bounds and server-side camera isolation of `GAP-DRIVING-014`. Two
+concrete realization gaps stay open for Phase 10: `GAP-ODD-001` covers the
+candidate `mw::com` `7423` gate consumer seam. `GAP-ODD-002` covers the AAOS
+SDV `0x4df4` broker catalog, Data Tunnel topic and IVI presentation app.
+
+Three canonical views publish Phase 8: the physical structure tree
+(`oddMonitoringPhysicalStructureView`, answering
+`oddMonitorRealizationStructureConcern`) and the logical-to-software mapping
+matrix (`oddMonitoringPhysicalLogicalMappingView`). The physical internal
+exchange diagram (`oddMonitoringPhysicalInternalExchangeView`) answers
+`oddScoreMonitorAndNotificationPathConcern`.
+`tests/test_odd_monitoring_physical_software_realization.py` pins the System 1
+boundary, five allocations, seven signal mappings, channel separation, AEBS
+isolation, three views, prose clarity and guide parity.
+
 ## What the framing already records as open
 
 Each point is a gap of the model, in the model's own words.
@@ -589,15 +667,14 @@ Use the Method Check of the reviewed pull request to select the next
 obligation, not the phase number alone. On 2026-12-01, the owner started
 `INC-ODD-001` and advanced Phases 0 to 5 through framing, concerns, operational
 context, capability classification, stakeholder needs and requirements. On
-2026-12-05, the owner advanced Phase 6 functional architecture and Phase 7
-logical architecture, placing the `Town06_Opt` readiness probe before Phase 8
-physical realization. Phase 3 records no feature-model delta, and review judges
-it. Its one blocking check has nothing to evaluate, so the Method Check lists
-Phase 3 as vacuous, with a prompt for review. Phase 8 onward and any readiness
-probe wait for a further decision of the owner. The next model obligation is
-**Phase 8**: allocate the five logical elements to physical and software
-elements (`logicalElementAllocatedToPhysicalElement`) after the readiness probe
-checks `Town06_Opt` observability.
+2026-12-05, the owner advanced Phases 6 and 7, ran `Town06_Opt` readiness probe
+P1 (`odd-p1-20261205T224415Z`) and advanced Phase 8. Phase 3 records no
+feature-model delta, and review judges it. Its one blocking check has nothing
+to evaluate, so the Method Check lists Phase 3 as vacuous, with a prompt for
+review. Phase 9 onward waits for a further decision of the owner. The next
+model obligation is **Phase 9**: bind Phase 8 to the reused `INC-DRIVING-002`
+platform-stack projection (`ODD-CONFIG-001`). That configuration stays outside
+governed product-line scope under ADR 0014.
 
 Before any paid cloud readiness probe or campaign, follow three rules:
 
@@ -613,7 +690,7 @@ Starting this increment launches no compute and authorizes no spend.
 2. Run `python scripts/check_repo.py`.
 3. Run `python scripts/smoke_test.py`.
 4. Run `python scripts/check_prose_clarity.py --base origin/main --worktree`.
-5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
+5. Run `python -m pytest tests/test_odd_monitoring_framing.py tests/test_odd_monitoring_operational_context.py tests/test_odd_monitoring_capability_classification.py tests/test_odd_monitoring_needs_requirements.py tests/test_odd_monitoring_functional_architecture.py tests/test_odd_monitoring_logical_architecture.py tests/test_odd_monitoring_physical_software_realization.py tests/test_views_per_phase.py tests/test_concern_docs_name_their_holders.py tests/test_trace_allocation_completeness.py -q`.
 
 These are repository and lexical checks, not SysML semantic validation and not
 runtime verification. If a licensed validator is available, run `python

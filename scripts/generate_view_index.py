@@ -242,6 +242,16 @@ KNOWN_PRESENTATION_NOTES = {
         "and recovery hysteresis sequence live in `ODDMonitoringSystemProcess` "
         "documentation, whose rows the diagram hides."
     ),
+    "oddMonitoringPhysicalInternalExchangeView": (
+        "The diagram draws the Eclipse S-CORE monitor chain from startup "
+        "ruleset loading through observation ingress, compliance evaluation, "
+        "engagement gating and one-way ODD status publication across "
+        "`gatewayd`, `someipd`, `oddSDVCoreGuest` and `oddIVIGuest`. Inside "
+        "`oddSDVCoreGuest`, the SDV Core platform stays compact and its two "
+        "boundary bindings (`statusSomeIpIn` and `statusTopicOut`) render as "
+        "`=` end boxes. The operating system, hypervisor and Launch Manager "
+        "appear in `oddMonitoringPhysicalStructureView`."
+    ),
     "middlewareAdapterBoundaryExchangeView": (
         "The adapter and the AAOS SDV boundary are dashed «ref part» boxes. The "
         "boundary refers to them; in the configured member `MW-CONFIG-001` the "
