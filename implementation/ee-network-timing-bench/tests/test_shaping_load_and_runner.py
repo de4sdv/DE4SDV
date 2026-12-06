@@ -722,3 +722,26 @@ def test_live_runner_hardening_post_run_window_netns_and_linger(tmp_path: Path) 
     )
     assert len(rec_misfire["observations"]["actuationOutputs"]) == 201
     assert evaluate_vc_ee_022([rec_misfire], require_full_run_set=False).verdict == "fail"
+
+
+def test_telemetry_logging_buffered_outside_forwarding_hot_path() -> None:
+    daemon_mains = (
+        BENCH_ROOT / "nodes/src/ee_timed_actuation_zone_main.cpp",
+        BENCH_ROOT / "nodes/src/ee_timed_actuation_ecu_main.cpp",
+        BENCH_ROOT / "nodes/src/ee_timed_other_zone_main.cpp",
+        BENCH_ROOT / "nodes/src/ee_timed_central_net_main.cpp",
+        BENCH_ROOT / "nodes/src/ee_timed_s1_replayer_main.cpp",
+    )
+    for src_path in daemon_mains:
+        txt = src_path.read_text(encoding="utf-8")
+        assert "_IOFBF, 262144" in txt, f"{src_path.name} must enable 256 KiB buffered telemetry"
+        assert "std::fflush(log);\n  if (log != stdout) std::fclose(log);" in txt, (
+            f"{src_path.name} must flush buffered telemetry cleanly on exit"
+        )
+    # ObservingTimedActuationZoneHAL and JsonlTimedActuationOutputHAL must not call fflush on each packet.
+    az_txt = (BENCH_ROOT / "nodes/src/ee_timed_actuation_zone_main.cpp").read_text(encoding="utf-8")
+    assert "std::fflush(log_);" not in az_txt
+    hal_txt = (BENCH_ROOT / "nodes/src/linux_timed_hals.h").read_text(encoding="utf-8")
+    assert "std::fflush(out_);" not in hal_txt
+    build_txt = (BENCH_ROOT / "runner/build_linux_nodes.sh").read_text(encoding="utf-8")
+    assert "\nsync\n" in build_txt

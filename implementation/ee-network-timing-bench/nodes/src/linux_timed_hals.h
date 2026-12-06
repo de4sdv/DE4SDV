@@ -490,7 +490,6 @@ class JsonlTimedActuationOutputHAL final : public EETimedActuationOutputHAL {
         "\"seq\":%u,\"acceleration\":%.9g,\"steeringAngle\":%.9g}\n",
         modeStr, sp.appliedSimTimeS, sp.sourceSequenceCount,
         static_cast<double>(sp.accelerationMps2), static_cast<double>(sp.steeringAngleDeg));
-    std::fflush(out_);
     return true;
   }
 
