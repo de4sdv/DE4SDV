@@ -1,0 +1,159 @@
+{
+  "schema": "de4sdv.odd_retained_verdicts.v1",
+  "campaignId": "odd-live-20261206",
+  "sessionId": "stage3-live-campaign-20261206T163546Z",
+  "increment": "INC-ODD-001",
+  "configurationIdentity": "ODD-CONFIG-001",
+  "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+  "modelGitCommit": "7d619309124f8b4da2de9f2aa1684ad7ffc3bec4",
+  "executionCommit": "7ecb7ac87ea42de84780268bd1ffff71c26f5338",
+  "testedFeatureCommit": "595eb71eb3e09ba37c4decafb36b2c98a389bef1",
+  "executionTree": "e5735996ce6bef73af2841767673917750e841ae",
+  "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "exportBundleSha256": "93fd053cd40fbfa928bcdaf7f7ccb7ecd382c34e434d7a48debaeacf2c112fd7",
+  "expectedOpenOddSha256": "acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f",
+  "archiveFile": "odd_campaign_out.tar.gz",
+  "archiveBytes": 189732,
+  "archiveSha256": "db6d0b2f39095f230800fa5fdc67f708f19fd43bbcdb63bb98568a8db804dc0c",
+  "guestReceiptsSha256": "7fe907425fa49ec60cfec764e44d484a33584cdd2bd9022de88440dec1ddaf89",
+  "evidenceTier": "live_town06_score_aaos_campaign",
+  "adversarialMissingRunFailClosedVerified": true,
+  "verdictSummary": {
+    "pass": 13,
+    "fail": 0,
+    "inconclusive": 0,
+    "error": 0
+  },
+  "cases": [
+    {
+      "caseId": "VC-ODD-001",
+      "requirementId": "REQ-ODD-001",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "Verified zero overrides, zero parallel copies, and exact SHA-256 across 21 runs."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-002",
+      "requirementId": "REQ-ODD-002",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 1372 COD samples across 21 runs matched oracle 1:1 within 100 ms."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-003",
+      "requirementId": "REQ-ODD-003",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "SC-ODD-001 permitted both inODD and boundaryWarning requests within 200 ms with zero inhibitions."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-004",
+      "requirementId": "REQ-ODD-004",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 7 SC-ODD-002 out-of-ODD attributes inhibited within 200 ms with zero permits."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-005",
+      "requirementId": "REQ-ODD-005",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 5 SC-ODD-003/004 active departures triggered exact controlledDisengage within 300 ms with zero spurious triggers."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-006",
+      "requirementId": "REQ-ODD-006",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 3 SC-ODD-005 pre-activation unknownFailClosed cases inhibited with exact cause within 200 ms."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-007",
+      "requirementId": "REQ-ODD-007",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "Active invalid sample (<= 200 ms) and silence ((200, 400] ms) verified with exact cause."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-008",
+      "requirementId": "REQ-ODD-008",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All state/cause transitions, inhibitions, and disengagements published on 0x4df4 within 200 ms."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-009",
+      "requirementId": "REQ-ODD-009",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 6 mw::com services (7420..7425) and 0x4df4:30514 -> de4sdv-odd-monitor-status verified across all 21 runs."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-010",
+      "requirementId": "REQ-ODD-010",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 12 startup warmups and both SC-ODD-006 recoveries held fail-closed < 3000 ms and restored inside [3000, 3500] ms."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-011",
+      "requirementId": "REQ-ODD-011",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "Post-disengagement latch inhibited 1 premature request(s), emitted zero auto-permits, and permitted manual re-engage within 200 ms."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-012",
+      "requirementId": "REQ-ODD-012",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "Zero static interfaces and zero runtime writes to independent AEBS or forbidden channels across all 21 runs."
+      ],
+      "details": {}
+    },
+    {
+      "caseId": "VC-ODD-013",
+      "requirementId": "REQ-ODD-013",
+      "outcome": "passBoundedVerification",
+      "verdict": "pass",
+      "reasons": [
+        "All 21 runs wrote odd_run_identity.json before first COD sample with verified provenance and SHA-256."
+      ],
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,1506 @@
+{
+  "schema": "de4sdv.odd_retained_session_summary.v1",
+  "campaignId": "odd-live-20261206",
+  "sessionId": "stage3-live-campaign-20261206T163546Z",
+  "increment": "INC-ODD-001",
+  "configurationIdentity": "ODD-CONFIG-001",
+  "receiptSha256": "328e5d633846a935888a5c7fbc870e6f766f30df8903621287838b6a2407675a",
+  "modelGitCommit": "7d619309124f8b4da2de9f2aa1684ad7ffc3bec4",
+  "executionCommit": "7ecb7ac87ea42de84780268bd1ffff71c26f5338",
+  "testedFeatureCommit": "595eb71eb3e09ba37c4decafb36b2c98a389bef1",
+  "executionTree": "e5735996ce6bef73af2841767673917750e841ae",
+  "gitDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedAtUtc": "2026-12-06T16:35:47Z",
+  "endedAtUtc": "2026-12-06T16:48:09Z",
+  "finalExitCode": 0,
+  "leftRunningRoles": [],
+  "simulator": {
+    "version": "1.0-14ac3b1a5",
+    "map": "Carla/Maps/Town06_Opt",
+    "fixedDeltaSeconds": 0.05,
+    "codCadenceMs": 100
+  },
+  "scoreHost": {
+    "executionMode": "score_lola_mw_com_live",
+    "scoreCommunicationVersion": "0.6.0",
+    "scoreBaselibsVersion": "0.2.17",
+    "someipServiceIdHex": "0x4df4",
+    "someipTcpPort": 30514,
+    "vxlanInterface": "vx98",
+    "scoreHostOverlayIp": "192.168.98.1",
+    "sdvCoreOverlayIp": "192.168.98.3"
+  },
+  "aaosGuests": {
+    "stageSessionId": "stage2-stage-guests-20261206T083701Z",
+    "sdvCoreProduct": "sdv_core_cf",
+    "sdvCoreBuildId": "CP2A.260605.016",
+    "sdvCoreVbmetaDigest": "e69f0e183c6daf16b7763d83b7b686cf4c679f12e4becdb67cd0be2785dd867c",
+    "sdvCoreGetenforce": "Enforcing",
+    "sdvCoreSomeipEnable": true,
+    "sdvCoreVsomeip4df4Count": 2,
+    "sdvCoreBinpbOddUnitCount": 1,
+    "sdvCoreBinpbCwUnitCount": 1,
+    "sdvCoreSvcBroker": "running",
+    "sdvCoreSvcStack": "running",
+    "stack4df4RegisterEventCount": 21,
+    "stack4df4SubscribeCount": 21,
+    "stack4df4UnsubscribeCount": 42,
+    "stack4df4SubscribeReceiptGrepCount": 63,
+    "stack4df4SubscribeCountNote": "Raw guest receipt grep -c SUBSCRIBE matched 21 exact SUBSCRIBE plus 42 UNSUBSCRIBE lines.",
+    "sdvCoreSiblingsSha256Before": "f1ba071d8a83e5e42dac642b830c5600b53eb9b3c97633d8ebb25c8e5acfab86",
+    "sdvCoreSiblingsSha256After": "f1ba071d8a83e5e42dac642b830c5600b53eb9b3c97633d8ebb25c8e5acfab86",
+    "sdvCoreSiblingsUnchanged": true,
+    "sdvCoreInstalledVsomeipSha256": "94927f64bdad88fb0d7ea55ffe6f8e690dce6171fecbd4af99bad2790da514d1",
+    "sdvCoreBinpbSha256": "6836586bc73d399f395994ea5c6406ac5c6e29ad9237434ea5cb68a3af593328",
+    "sdvCoreSuperImgSha256": "4e2c22fa08821a3e1ee9ab586c8a8b8192eb62355c8da80fed57ba0802297b25",
+    "sdvCoreVbmetaImgSha256": "8e7fbf313ebd3fd113ef69f5d7bc8a96d29568f6a339972d2c7cc8ea178b3722",
+    "sdvCoreVbmetaSystemImgSha256": "ad92996eb07a6569a3cb33c6bae0d468d40a453c8f757920580898c17696a065",
+    "sdvIviProduct": "sdv_ivi_cf",
+    "sdvIviBuildId": "CP2A.260605.016",
+    "sdvIviVbmetaDigest": "d668fcbb41024f3a946e97bd5c05a92d328cc1a11c9ebe408f4d32d938abeef8",
+    "sdvIviGetenforce": "Enforcing",
+    "sdvIviImagesUnchanged": true,
+    "oddAppApkBuilt": true,
+    "oddAppApkInstalledOnIvi": false,
+    "oddAppApkSha256": "e6dbfa5335bd1784f081a247a65bcffdf8dce56a981f02cb1ab8b5de436b69d9",
+    "crosvmProcessesAfterStop": 0
+  },
+  "campaignTotals": {
+    "runCount": 21,
+    "judgedRunCount": 21,
+    "extractedRawFileCount": 568,
+    "sha256SumsEntries": 570,
+    "totalJsonlLines": 10245,
+    "totalCodSamplesEvaluated": 1372,
+    "totalEngagementGates7423": 33,
+    "candidateGateConsumerMismatches": 0,
+    "totalStatusFrames7424And0x4df4": 60,
+    "totalCollisions": 0,
+    "maxWeatherReadbackError": 0.0,
+    "maxStraightLaneOffsetM": 0.0005,
+    "maxExitRampLaneOffsetM": 0.1766,
+    "worstEvalLatencyMs": 10.179,
+    "someipRemoteSubscribeAcceptedRuns": 21,
+    "someipLocalNetworkServiceSubscribedRuns": 21,
+    "someipRejectedSubscriptions": 0,
+    "someipKeyOrderBugWarnings": 0
+  },
+  "openoddSha256": "acc96cee77574cf3df12712d1741b7bdf69932e6746abb299ba1c5b5c14c196f",
+  "configRoleDigests": {
+    "sysml_framing": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml",
+      "sha256": "3c38fa0a215a5d0412e3007830008fde4936cd9611a9eed1b96b5958a34c383f"
+    },
+    "sysml_operational_domain_types": {
+      "repoPath": "textual-notation-of-model/packages/architecture/operational_domain.sysml",
+      "sha256": "e75c5102263b7675b3b6809b9cb1964f4ce72f46e5ba688d933872dc336f5f18"
+    },
+    "sysml_operational_context": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_operational_context.sysml",
+      "sha256": "cf1e93e0ea3634c3916f4a5e2ca794b2c831ee6771f4757614523cb246e27149"
+    },
+    "sysml_needs_and_requirements": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_needs_requirements.sysml",
+      "sha256": "ce0450692c0e80a46a7ed3d68e917bd4dd0c9a868cec864d546ff3233e4c38a1"
+    },
+    "sysml_functional_architecture": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_functional_architecture.sysml",
+      "sha256": "1120444bf5a35d4e45968837b544c05ef61679c4ead7c2f6e34112959611f1ad"
+    },
+    "sysml_logical_architecture": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_logical_architecture.sysml",
+      "sha256": "85cab08c02bc65556f14fce037d104b9ee59d1f7e23c4aea24d223077a43f7e5"
+    },
+    "sysml_physical_software_realization": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_physical_software_realization.sysml",
+      "sha256": "15e3c1dc77b2480eb3bf024d5a3e623679c9e9f09e40a9be52dd6323ff6f4925"
+    },
+    "sysml_variability_configuration": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_variability_configuration.sysml",
+      "sha256": "8ac937360c51b2f828d946959cff3a22fdcf9e296431dff66b8b85ac86ffc07b"
+    },
+    "sysml_verification_and_bench_topology": {
+      "repoPath": "textual-notation-of-model/packages/features/odd/odd_monitoring_verification_evidence.sysml",
+      "sha256": "759a58642d51b35671562ab8a713033990be103f3de053938dab77f17dafa981"
+    },
+    "adr0011_openodd_json_exporter": {
+      "repoPath": "scripts/export_odd_openodd_json.py",
+      "sha256": "71cfaba9335f342726cf29f382e204e7ac2c3d8b4d2ebd9e690a504c03436379"
+    },
+    "wire_payload_contracts": {
+      "repoPath": "implementation/odd-monitoring-bench/contracts/include/de4sdv/odd_bench/payloads.hpp",
+      "sha256": "790de6e6d140eef217b6f36141064d8c7462ce3d22bce52a4c75aa4ee09ee1ca"
+    }
+  },
+  "projectedRuntimeDigests": {
+    "launch_manager_config_odd.json": "365448b57e9156b6d0e598508c6916acad456979b05c8f938de13b11c74223d7",
+    "mw_com_config_odd_bus_observer.json": "2e96ece29707483a2882e4d2808ce1217fca359cb0063cbd54efae7466679487",
+    "mw_com_config_odd_candidate_gate.json": "922c9029bf1cc9f8ee786580026e4b5116c9af4575a6ec1cc97e00efedc1c1e0",
+    "mw_com_config_odd_gatewayd.json": "7d75115f6629cc6617bc3d5ecf26a8654b9cb3a38b2a55bdf8835e4d2a64c756",
+    "mw_com_config_odd_monitor.json": "07d7b583da69cba8e89969dab8bf90333773b053501f848ebb27ee6b8f3ae6cc",
+    "mw_com_config_odd_ruleset_identity.json": "4898360e69d193f46d429d91e8fdb2480936aaec6c8745e091c838ce743f1603",
+    "mw_com_config_odd_someipd.json": "a83e43b2a388d33759002e7dc96682cd5b138197b4ec49028667c094e444e185",
+    "mw_com_config_odd_world_publisher.json": "538dd5ab83b9414f9aa4c8ebff94ffb6d07ada5d0db0ed5156d144ddde0b0ae1",
+    "odd_bench_topology.json": "8f1be0c345d5d84944038fa548dd3d3a104e6b0a28610df1f43172e6b8e795c4",
+    "someip_gateway_config_odd.json": "fe5aa67d0ead462e17862c78cecbfbf3a74334bc4061bc0b4c323b02a64e8c86",
+    "vsomeip_someipd_odd.json": "3986a6e947745f757e6eb283f2acf3bc30587c8067973edfb855a47bf63305a4"
+  },
+  "runs": [
+    {
+      "evidenceId": "EVID-ODD-001",
+      "runKey": "sc_odd_001_nominal_clear_day",
+      "runIdentity": "live-sc_odd_001_nominal_clear_day",
+      "scenarioId": "SC-ODD-001",
+      "scenarioEnum": "nominalHighwayDriving",
+      "durationSimS": 5.5,
+      "simStartS": 0.0,
+      "simEndS": 5.5,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 15,
+      "onboard7421Count": 56,
+      "external7422Count": 56,
+      "assessmentCount": 56,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.05,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4336",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "a607ddf12585925fc8ebdaeb3577b528b60b27f362a2bb59fc1de171af63655e",
+      "writtenWallUtc": "2026-12-06T16:40:41Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-002",
+      "runKey": "sc_odd_001_light_rain_boundary_warning",
+      "runIdentity": "live-sc_odd_001_light_rain_boundary_warning",
+      "scenarioId": "SC-ODD-001",
+      "scenarioEnum": "nominalHighwayDriving",
+      "durationSimS": 5.5,
+      "simStartS": 0.0,
+      "simEndS": 5.5,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0005,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 56,
+      "external7422Count": 56,
+      "assessmentCount": 56,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.029,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5374",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "86d8c56c33736bde25a1c45898f16def19434add9a029e591bb01416a9eda718",
+      "writtenWallUtc": "2026-12-06T16:40:56Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "approachingZoneBoundary",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "boundaryWarning",
+          "cause": "approachingZoneBoundary"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-003",
+      "runKey": "sc_odd_002_roadway_class",
+      "runIdentity": "live-sc_odd_002_roadway_class",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.045,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4644",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "596a15ab29598cd6b063f6adece85281b3643132476f283d470c37c556f6a27d",
+      "writtenWallUtc": "2026-12-06T16:41:07Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideRoadwayClass",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideRoadwayClass"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideRoadwayClass"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-004",
+      "runKey": "sc_odd_002_lane_markings",
+      "runIdentity": "live-sc_odd_002_lane_markings",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0005,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.031,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4476",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "f27651402b0e4ee82ce0c4a18e0c7ca5611a2b5901322634b2dbb0c7807df180",
+      "writtenWallUtc": "2026-12-06T16:41:18Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideLaneMarkings",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideLaneMarkings"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideLaneMarkings"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-005",
+      "runKey": "sc_odd_002_authorized_zone",
+      "runIdentity": "live-sc_odd_002_authorized_zone",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.1766,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.046,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5326",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "73b441f1886c88b6d9a461675df547126c42a017bdd51ec40c9877b757862fab",
+      "writtenWallUtc": "2026-12-06T16:41:29Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideAuthorizedZone",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideAuthorizedZone"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideAuthorizedZone"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-006",
+      "runKey": "sc_odd_002_precipitation",
+      "runIdentity": "live-sc_odd_002_precipitation",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.047,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4350",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "4786bdda9e66f779a3355a360559dce581a3a3969d72180a23e1a3496598c885",
+      "writtenWallUtc": "2026-12-06T16:41:39Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsidePrecipitation",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsidePrecipitation"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsidePrecipitation"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-007",
+      "runKey": "sc_odd_002_visibility",
+      "runIdentity": "live-sc_odd_002_visibility",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.039,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4638",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "c1152c6c55f2e45c6a3e43a28d07ea83b06e0687fae48aeaeb008b767c3275ef",
+      "writtenWallUtc": "2026-12-06T16:41:50Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideVisibility",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideVisibility"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideVisibility"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-008",
+      "runKey": "sc_odd_002_illumination",
+      "runIdentity": "live-sc_odd_002_illumination",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 10.154,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5798",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "977a681618b8953ed354dd6c280ac40a46462280d48dcf54ecc74054f1a2bc5f",
+      "writtenWallUtc": "2026-12-06T16:42:00Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideIllumination",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideIllumination"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideIllumination"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-009",
+      "runKey": "sc_odd_002_ego_speed",
+      "runIdentity": "live-sc_odd_002_ego_speed",
+      "scenarioId": "SC-ODD-002",
+      "scenarioEnum": "preActivationInhibition",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0003,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 0.044,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4166",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "809c0ebbd31085d67bce44d685d1604f738968ebe208e91de6763d7e08f59439",
+      "writtenWallUtc": "2026-12-06T16:42:11Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "outsideEgoSpeed",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "outOfODD",
+          "cause": "outsideEgoSpeed"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "outOfODD",
+          "cause": "outsideEgoSpeed"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-010",
+      "runKey": "sc_odd_003_heavy_rain_exit",
+      "runIdentity": "live-sc_odd_003_heavy_rain_exit",
+      "scenarioId": "SC-ODD-003",
+      "scenarioEnum": "weatherOrIlluminationExit",
+      "durationSimS": 6.5,
+      "simStartS": 0.0,
+      "simEndS": 6.5,
+      "faultStartS": 5.0,
+      "lastEventS": 5.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 11,
+      "onboard7421Count": 66,
+      "external7422Count": 66,
+      "assessmentCount": 66,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.038,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4270",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "edead15a5dd94a77fecb6eb736b39ea8aeed2bbcde7763468f75e62d584b5efd",
+      "writtenWallUtc": "2026-12-06T16:42:21Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsidePrecipitation",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "outOfODD",
+          "cause": "outsidePrecipitation"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-011",
+      "runKey": "sc_odd_003_dense_fog_exit",
+      "runIdentity": "live-sc_odd_003_dense_fog_exit",
+      "scenarioId": "SC-ODD-003",
+      "scenarioEnum": "weatherOrIlluminationExit",
+      "durationSimS": 6.5,
+      "simStartS": 0.0,
+      "simEndS": 6.5,
+      "faultStartS": 5.0,
+      "lastEventS": 5.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 11,
+      "onboard7421Count": 66,
+      "external7422Count": 66,
+      "assessmentCount": 66,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 10.179,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4484",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "ca443312823cff09f5d033302cfd3a56530902ecdeae2b3296f299f9ed1cf1a4",
+      "writtenWallUtc": "2026-12-06T16:42:33Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsideVisibility",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "outOfODD",
+          "cause": "outsideVisibility"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-012",
+      "runKey": "sc_odd_003_night_exit",
+      "runIdentity": "live-sc_odd_003_night_exit",
+      "scenarioId": "SC-ODD-003",
+      "scenarioEnum": "weatherOrIlluminationExit",
+      "durationSimS": 6.5,
+      "simStartS": 0.0,
+      "simEndS": 6.5,
+      "faultStartS": 5.0,
+      "lastEventS": 5.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 11,
+      "onboard7421Count": 66,
+      "external7422Count": 66,
+      "assessmentCount": 66,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.033,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4408",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "b9c904fc2b3be0da85ef172efa2da3adc1f5b4492ccb510d070787dded7e8abc",
+      "writtenWallUtc": "2026-12-06T16:42:45Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsideIllumination",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "outOfODD",
+          "cause": "outsideIllumination"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-013",
+      "runKey": "sc_odd_004_overspeed_exit",
+      "runIdentity": "live-sc_odd_004_overspeed_exit",
+      "scenarioId": "SC-ODD-004",
+      "scenarioEnum": "speedOrZoneBoundaryExit",
+      "durationSimS": 8.0,
+      "simStartS": 0.0,
+      "simEndS": 8.0,
+      "faultStartS": 6.5,
+      "lastEventS": 6.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 13,
+      "onboard7421Count": 81,
+      "external7422Count": 81,
+      "assessmentCount": 81,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.044,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4900",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "90f0494cf94796eee70c4749096b8bac9835f0338da437d36af634e27db0fa5e",
+      "writtenWallUtc": "2026-12-06T16:42:57Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 6.5,
+          "gateKind": "controlledDisengage",
+          "cause": "outsideEgoSpeed",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 6.5,
+          "state": "outOfODD",
+          "cause": "outsideEgoSpeed"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-014",
+      "runKey": "sc_odd_004_zone_boundary_exit",
+      "runIdentity": "live-sc_odd_004_zone_boundary_exit",
+      "scenarioId": "SC-ODD-004",
+      "scenarioEnum": "speedOrZoneBoundaryExit",
+      "durationSimS": 10.5,
+      "simStartS": 0.0,
+      "simEndS": 10.5,
+      "faultStartS": 9.0,
+      "lastEventS": 9.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.13,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 15,
+      "onboard7421Count": 106,
+      "external7422Count": 106,
+      "assessmentCount": 106,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 4,
+      "someip0x4df4FrameCount": 4,
+      "maxEvalLatencyMs": 0.043,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5406",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "57bab2c9f0489974f9f27fd67bf561b741af447f3ce794eef6da3403057690bb",
+      "writtenWallUtc": "2026-12-06T16:43:11Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 9.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsideAuthorizedZone",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 4.9,
+          "state": "boundaryWarning",
+          "cause": "approachingZoneBoundary"
+        },
+        {
+          "seq": 4,
+          "issueTimeS": 9.0,
+          "state": "outOfODD",
+          "cause": "outsideAuthorizedZone"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-015",
+      "runKey": "sc_odd_005_preact_startup_warmup",
+      "runIdentity": "live-sc_odd_005_preact_startup_warmup",
+      "scenarioId": "SC-ODD-005",
+      "scenarioEnum": "unavailableOrStaleObservations",
+      "durationSimS": 4.5,
+      "simStartS": 0.0,
+      "simEndS": 4.5,
+      "faultStartS": null,
+      "lastEventS": 1.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 9,
+      "onboard7421Count": 46,
+      "external7422Count": 46,
+      "assessmentCount": 46,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.025,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5438",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "09a8019616f09d937fd993e1a8d733d10a461caec072b6a4615e6370fdb13300",
+      "writtenWallUtc": "2026-12-06T16:43:27Z",
+      "gates": [
+        {
+          "issueTimeS": 1.5,
+          "gateKind": "inhibit",
+          "cause": "startupWarmup",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 1.5,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-016",
+      "runKey": "sc_odd_005_preact_invalid_sample",
+      "runIdentity": "live-sc_odd_005_preact_invalid_sample",
+      "scenarioId": "SC-ODD-005",
+      "scenarioEnum": "unavailableOrStaleObservations",
+      "durationSimS": 5.0,
+      "simStartS": 0.0,
+      "simEndS": 5.0,
+      "faultStartS": null,
+      "lastEventS": 3.5,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 10,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 51,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 2,
+      "someip0x4df4FrameCount": 2,
+      "maxEvalLatencyMs": 10.174,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4342",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "29674ad002545b872a07106cd3e8fefb68cf4ab4b2725d999e3bf3be63a20752",
+      "writtenWallUtc": "2026-12-06T16:43:37Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "inhibit",
+          "cause": "observationInvalid",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "observationInvalid"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.5,
+          "state": "unknownFailClosed",
+          "cause": "observationInvalid"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-017",
+      "runKey": "sc_odd_005_preact_stream_silence",
+      "runIdentity": "live-sc_odd_005_preact_stream_silence",
+      "scenarioId": "SC-ODD-005",
+      "scenarioEnum": "unavailableOrStaleObservations",
+      "durationSimS": 3.5,
+      "simStartS": 0.0,
+      "simEndS": 3.5,
+      "faultStartS": 1.0,
+      "lastEventS": 2.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": false,
+      "silenceFaultRun": true,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0003,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 8,
+      "onboard7421Count": 11,
+      "external7422Count": 11,
+      "assessmentCount": 36,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 1,
+      "candidateGateConsumerCount": 1,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.089,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4326",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "a3b2445f90833e3a77bf3e52d8af32eea8773f6a75a54887ee27e37905092549",
+      "writtenWallUtc": "2026-12-06T16:43:47Z",
+      "gates": [
+        {
+          "issueTimeS": 2.0,
+          "gateKind": "inhibit",
+          "cause": "observationStale",
+          "seq": 1
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 1.3,
+          "state": "unknownFailClosed",
+          "cause": "observationStale"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 2.0,
+          "state": "unknownFailClosed",
+          "cause": "observationStale"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-018",
+      "runKey": "sc_odd_005_active_invalid_sample",
+      "runIdentity": "live-sc_odd_005_active_invalid_sample",
+      "scenarioId": "SC-ODD-005",
+      "scenarioEnum": "unavailableOrStaleObservations",
+      "durationSimS": 6.5,
+      "simStartS": 0.0,
+      "simEndS": 6.5,
+      "faultStartS": 5.0,
+      "lastEventS": 5.0,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 11,
+      "onboard7421Count": 66,
+      "external7422Count": 66,
+      "assessmentCount": 66,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 0.028,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4342",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "5088e387a61106372381fdecab4eb1e1d38fd3a3940ca69a58147b0c7bda368c",
+      "writtenWallUtc": "2026-12-06T16:43:57Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "observationInvalid",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "unknownFailClosed",
+          "cause": "observationInvalid"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-019",
+      "runKey": "sc_odd_005_active_stream_silence",
+      "runIdentity": "live-sc_odd_005_active_stream_silence",
+      "scenarioId": "SC-ODD-005",
+      "scenarioEnum": "unavailableOrStaleObservations",
+      "durationSimS": 6.6,
+      "simStartS": 0.0,
+      "simEndS": 6.6,
+      "faultStartS": 5.0,
+      "lastEventS": 5.3,
+      "returnInsideBoundsS": null,
+      "activeFaultRun": true,
+      "silenceFaultRun": true,
+      "recoveryRun": false,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 11,
+      "onboard7421Count": 51,
+      "external7422Count": 51,
+      "assessmentCount": 67,
+      "activation7425RequestCount": 1,
+      "gate7423Count": 2,
+      "candidateGateConsumerCount": 2,
+      "status7424Count": 3,
+      "someip0x4df4FrameCount": 3,
+      "maxEvalLatencyMs": 10.176,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4324",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "5840e5300c4c85f60c2e7c08c1fbf58ca6b77fa1876ef80c35868de5b28bdf20",
+      "writtenWallUtc": "2026-12-06T16:44:09Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.3,
+          "gateKind": "controlledDisengage",
+          "cause": "observationStale",
+          "seq": 2
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.3,
+          "state": "unknownFailClosed",
+          "cause": "observationStale"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-020",
+      "runKey": "sc_odd_006_clean_recovery_and_manual_reengage",
+      "runIdentity": "live-sc_odd_006_clean_recovery_and_manual_reengage",
+      "scenarioId": "SC-ODD-006",
+      "scenarioEnum": "eligibilityRecoveryAfterExit",
+      "durationSimS": 11.5,
+      "simStartS": 0.0,
+      "simEndS": 11.5,
+      "faultStartS": 5.0,
+      "lastEventS": 10.0,
+      "returnInsideBoundsS": 6.0,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": true,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 16,
+      "onboard7421Count": 116,
+      "external7422Count": 116,
+      "assessmentCount": 116,
+      "activation7425RequestCount": 2,
+      "gate7423Count": 3,
+      "candidateGateConsumerCount": 3,
+      "status7424Count": 5,
+      "someip0x4df4FrameCount": 5,
+      "maxEvalLatencyMs": 10.164,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:5422",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "8dbd6cb6154de6c2eaacf7a09043ce0c212e72cb445f7b91e63d537b4860e6cb",
+      "writtenWallUtc": "2026-12-06T16:44:21Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsidePrecipitation",
+          "seq": 2
+        },
+        {
+          "issueTimeS": 10.0,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 3
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "outOfODD",
+          "cause": "outsidePrecipitation"
+        },
+        {
+          "seq": 4,
+          "issueTimeS": 9.0,
+          "state": "inODD",
+          "cause": "awaitingDriverRequest"
+        },
+        {
+          "seq": 5,
+          "issueTimeS": 10.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        }
+      ]
+    },
+    {
+      "evidenceId": "EVID-ODD-021",
+      "runKey": "sc_odd_006_interrupted_recovery_timer_reset",
+      "runIdentity": "live-sc_odd_006_interrupted_recovery_timer_reset",
+      "scenarioId": "SC-ODD-006",
+      "scenarioEnum": "eligibilityRecoveryAfterExit",
+      "durationSimS": 13.5,
+      "simStartS": 0.0,
+      "simEndS": 13.5,
+      "faultStartS": 5.0,
+      "lastEventS": 12.0,
+      "returnInsideBoundsS": 8.1,
+      "activeFaultRun": true,
+      "silenceFaultRun": false,
+      "recoveryRun": true,
+      "collisionsCount": 0,
+      "maxAbsLaneOffsetM": 0.0004,
+      "maxWeatherReadbackError": 0.0,
+      "ruleset7420Count": 18,
+      "onboard7421Count": 136,
+      "external7422Count": 136,
+      "assessmentCount": 136,
+      "activation7425RequestCount": 3,
+      "gate7423Count": 4,
+      "candidateGateConsumerCount": 4,
+      "status7424Count": 7,
+      "someip0x4df4FrameCount": 7,
+      "maxEvalLatencyMs": 0.029,
+      "someipRemoteSubscribeAccepted": true,
+      "someipRemoteClientEndpoint": "192.168.98.3:4384",
+      "someipLocalNetworkServiceSubscribed": true,
+      "oddRunIdentitySha256": "b57d998c2750b4dea75e81e87429cca58cabff2d51ed04fb3256432b7b52d79f",
+      "writtenWallUtc": "2026-12-06T16:44:38Z",
+      "gates": [
+        {
+          "issueTimeS": 3.5,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 1
+        },
+        {
+          "issueTimeS": 5.0,
+          "gateKind": "controlledDisengage",
+          "cause": "outsideVisibility",
+          "seq": 2
+        },
+        {
+          "issueTimeS": 10.0,
+          "gateKind": "inhibit",
+          "cause": "observationInvalid",
+          "seq": 3
+        },
+        {
+          "issueTimeS": 12.0,
+          "gateKind": "permit",
+          "cause": "nominalInsideEnvelope",
+          "seq": 4
+        }
+      ],
+      "statusSequence": [
+        {
+          "seq": 1,
+          "issueTimeS": 0.0,
+          "state": "unknownFailClosed",
+          "cause": "startupWarmup"
+        },
+        {
+          "seq": 2,
+          "issueTimeS": 3.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        },
+        {
+          "seq": 3,
+          "issueTimeS": 5.0,
+          "state": "outOfODD",
+          "cause": "outsideVisibility"
+        },
+        {
+          "seq": 4,
+          "issueTimeS": 8.0,
+          "state": "unknownFailClosed",
+          "cause": "observationInvalid"
+        },
+        {
+          "seq": 5,
+          "issueTimeS": 10.0,
+          "state": "unknownFailClosed",
+          "cause": "observationInvalid"
+        },
+        {
+          "seq": 6,
+          "issueTimeS": 11.1,
+          "state": "inODD",
+          "cause": "awaitingDriverRequest"
+        },
+        {
+          "seq": 7,
+          "issueTimeS": 12.0,
+          "state": "inODD",
+          "cause": "nominalInsideEnvelope"
+        }
+      ]
+    }
+  ]
+}

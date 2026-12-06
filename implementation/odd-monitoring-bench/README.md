@@ -4,12 +4,16 @@ This folder holds the `INC-ODD-001` (`ODD-CONFIG-001`) software implementation,
 Eclipse S-CORE `mw::com` live harness, CARLA `Town06_Opt` driver and offline
 verification bench.
 
-**Status: zero-spend harness and offline rehearsal only.** No live `Town06_Opt`
-campaign has run and no Phase 10 verification evidence is retained.
-`GAP-ODD-003` stays open until the live Eclipse S-CORE build and campaign run
-on cloud hosts. All thirteen requirements keep `VVStatus::NotStarted`. No
-hardware sensor, on-road, safety, SOTIF, compliance or product-line admission
-claim follows.
+**Status: bounded Phase 10b verification evidence retained.** Judged live
+campaign `odd-live-20261206` executed on `Town06_Opt` at merged commit
+`7ecb7ac8` (tested feature commit `595eb71e`, identical tree `e5735996`).
+Machine-readable evidence sits in
+[`evidence/odd-live-20261206/`](evidence/odd-live-20261206/README.md)
+(`21/21` runs judged, `13/13` `VC-ODD-001`..`VC-ODD-013` `Pass (bounded)`),
+and all thirteen requirements carry `VVStatus::Completed`. Explicit residual
+bounds stay open in `GAP-ODD-003` for Phase 11 disposition. No operational
+validation, hardware sensor, on-road, safety, SOTIF, compliance or product-line
+admission claim follows.
 
 ## Single SysML source and on-demand ADR 0011 projection
 
@@ -60,6 +64,10 @@ confirm zero stray YAML or JSON files exist in git.
   (`odd_watchdog.sh`) and remote host safety, staging and campaign scripts.
 - `evaluators/`: fail-closed deterministic evaluators for `VC-ODD-001` to
   `VC-ODD-013` mapping outcomes through `MapODDMonitoringEvidenceOutcomeToVerdict`.
+- [`evidence/odd-live-20261206/`](evidence/odd-live-20261206/README.md):
+  retained Phase 10b live campaign evidence (`verdicts.json`,
+  `session_summary.json`, `inspection_and_reproduction.json` and `570`
+  `SHA256SUMS` digests at commit `7ecb7ac8`).
 - `tests/`: ADR 0011 exporter, C++20 monitor, mock Eclipse S-CORE builds,
   candidate gate, `0x4df4` interop, fake-CARLA `Town06_Opt` 21-run campaign,
   fake-cloud session lifecycle, safety-net and mutation tests.
