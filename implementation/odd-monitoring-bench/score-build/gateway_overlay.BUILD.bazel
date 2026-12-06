@@ -1,0 +1,14 @@
+# Eclipse S-CORE inc_someip_gateway overlay package (//de4sdv_odd_monitor) for INC-ODD-001.
+# Staged on demand by score-build/build_odd_score_bench.sh alongside ADR 0011 projected
+# someip_gateway_config_odd.json (never committed to git).
+load("//bazel/tools:someip_config.bzl", "generate_someip_config_bin")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(glob(["*.json"]))
+
+generate_someip_config_bin(
+    name = "someip_gateway_config_odd",
+    json = "someip_gateway_config_odd.json",
+    output = "someip_gateway_config_odd.bin",
+)

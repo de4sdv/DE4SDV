@@ -49,21 +49,97 @@ def test_vsidl_generation_and_idempotent_staging_preserve_0x4df1_collision_warni
     topo_path = Path(proj["runtime_dir"]) / "odd_bench_topology.json"
 
     fake_aosp = tmp_path / "fake_aosp"
-    existing_cw = fake_aosp / "samples" / "some_ip" / "catalog" / "de4sdv_driver_assistance" / "sentinel.txt"
+    sdv_root = fake_aosp / "system" / "software_defined_vehicle"
+    cat_root = sdv_root / "samples" / "some_ip" / "catalog"
+    existing_cw = cat_root / "de4sdv_driver_assistance" / "sentinel.txt"
     existing_cw.parent.mkdir(parents=True, exist_ok=True)
     existing_cw.write_text("0x4df1 untouched", encoding="utf-8")
+
+    # Seed realistic AOSP broker.vsidl, publisher-schema someip_acl.textproto, and vsomeip_config.json carrying 0x4dee..0x4df1.
+    broker_vsidl = cat_root / "agent" / "broker.vsidl"
+    broker_vsidl.parent.mkdir(parents=True, exist_ok=True)
+    broker_vsidl.write_text(
+        'service_bundle {\n  publisher {\n    message: "de4sdv.driving.v1.CollisionWarningRequest"\n  }\n}\n',
+        encoding="utf-8",
+    )
+    broker_acl = sdv_root / "samples" / "some_ip" / "config" / "broker_apex" / "someip_acl.textproto"
+    broker_acl.parent.mkdir(parents=True, exist_ok=True)
+    broker_acl.write_text(
+        'publisher {\n  message: "de4sdv.driving.v1.CollisionWarningRequest"\n  topic: "de4sdv-driving-warning-request"\n}\n',
+        encoding="utf-8",
+    )
+    stack_cfg = sdv_root / "some_ip" / "vsomeip_stack" / "vsomeip_config.json"
+    stack_cfg.parent.mkdir(parents=True, exist_ok=True)
+    orig_stack = {
+        "unicast": "192.168.98.3",
+        "services": [
+            {
+                "service": "0x4dee",
+                "instance": "0x0001",
+                "unicast": "192.168.98.1",
+                "reliable": {"port": "30509", "enable-magic-cookies": "false"},
+                "events": [{"event": "0x8001", "is_field": "false", "is_reliable": "true"}],
+                "eventgroups": [{"eventgroup": "0x0001", "events": ["0x8001"]}],
+            },
+            {
+                "service": "0x4df1",
+                "instance": "0x0001",
+                "unicast": "192.168.98.1",
+                "reliable": {"port": "30511", "enable-magic-cookies": "false"},
+                "events": [{"event": "0x8001", "is_field": "false", "is_reliable": "true"}],
+                "eventgroups": [{"eventgroup": "0x0001", "events": ["0x8001"]}],
+            },
+        ],
+        "secure-services": [
+            {"service": "0x4dee", "instance": "0x0001"},
+            {"service": "0x4df1", "instance": "0x0001"},
+        ],
+        "acceptances": [
+            {
+                "address": "192.168.98.1",
+                "reliable": [
+                    {"first": "30509", "last": "30509", "type": "secure"},
+                    {"first": "30511", "last": "30511", "type": "secure"},
+                ],
+            }
+        ],
+    }
+    stack_cfg.write_text(json.dumps(orig_stack, indent=2), encoding="utf-8")
 
     stage_script = BENCH / "ivi-status" / "scripts" / "stage_sdv_core_odd_interop.sh"
     for _ in range(2):  # run twice to prove idempotency
         proc = subprocess.run(["bash", str(stage_script), str(fake_aosp), str(topo_path)], capture_output=True, text=True)
         assert proc.returncode == 0, proc.stderr
 
-    # Existing 0x4df1 catalog untouched.
+    # Existing 0x4dee/0x4df1 catalog, broker, ACL, and vsomeip entries remain preserved byte-equally.
     assert existing_cw.read_text(encoding="utf-8") == "0x4df1 untouched"
+    assert broker_vsidl.read_text(encoding="utf-8").count('message: "de4sdv.odd.v1.MonitorStatusNotification"') == 1
+    assert 'message: "de4sdv.driving.v1.CollisionWarningRequest"' in broker_vsidl.read_text(encoding="utf-8")
+    acl_txt = broker_acl.read_text(encoding="utf-8")
+    assert acl_txt.count('topic: "de4sdv-odd-monitor-status"') == 1
+    assert 'message: "de4sdv.odd.v1.MonitorStatusNotification"' in acl_txt
+    assert 'topic: "de4sdv-driving-warning-request"' in acl_txt
 
-    vsidl = (
-        fake_aosp / "samples" / "some_ip" / "catalog" / "de4sdv_odd_monitor" / "de4sdv_odd_monitor_status_notification.vsidl"
-    ).read_text(encoding="utf-8")
+    staged_stack = json.loads(stack_cfg.read_text(encoding="utf-8"))
+    svc_map = {s["service"]: s for s in staged_stack["services"]}
+    assert list(svc_map.keys()) == ["0x4dee", "0x4df1", "0x4df4"]
+    assert svc_map["0x4dee"] == orig_stack["services"][0]
+    assert svc_map["0x4df1"] == orig_stack["services"][1]
+    assert svc_map["0x4df4"]["reliable"] == {"port": "30514", "enable-magic-cookies": "false"}
+    assert svc_map["0x4df4"]["events"] == [{"event": "0x8001", "is_field": "false", "is_reliable": "true"}]
+    assert {"service": "0x4df4", "instance": "0x0001"} in staged_stack["secure-services"]
+    peer_acc = next(a for a in staged_stack["acceptances"] if a["address"] == "192.168.98.1")
+    assert {"first": "30514", "last": "30514", "type": "secure"} in peer_acc["reliable"]
+    assert {"first": "30509", "last": "30509", "type": "secure"} in peer_acc["reliable"]
+    assert {"first": "30511", "last": "30511", "type": "secure"} in peer_acc["reliable"]
+
+    # Fail-closed check: removing any required shared AOSP file must abort with exit 2.
+    stack_cfg.unlink()
+    proc_missing = subprocess.run(["bash", str(stage_script), str(fake_aosp), str(topo_path)], capture_output=True, text=True)
+    assert proc_missing.returncode == 2
+    assert "vsomeip_config.json" in proc_missing.stderr
+
+    vsidl = (cat_root / "de4sdv_odd_monitor" / "de4sdv_odd_monitor_status_notification.vsidl").read_text(encoding="utf-8")
     assert "someip_service_id: 0x4df4" in vsidl
     assert "instance_id: 0x0001" in vsidl
     assert "group_id: 0x0001" in vsidl
@@ -85,8 +161,9 @@ def test_acl_is_strictly_one_way_and_hosts_env_has_placeholders_only() -> None:
         (BENCH / "ivi-status" / "interop" / "acl" / "ivi_odd_status_subscriber.textproto").read_text(encoding="utf-8")
     )
 
-    assert 'service_unit: "de4sdv-odd-monitor-status"' in broker_acl
-    assert "permission: PUBLISH" in broker_acl
+    assert 'message: "de4sdv.odd.v1.MonitorStatusNotification"' in broker_acl
+    assert 'topic: "de4sdv-odd-monitor-status"' in broker_acl
+    assert "publisher {" in broker_acl
     assert "de4sdv-driving-warning-request" not in broker_acl
 
     assert 'package_name: "org.de4sdv.oddstatus"' in ivi_acl

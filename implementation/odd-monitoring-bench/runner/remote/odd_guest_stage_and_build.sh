@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Scoped AAOS SDV guest staging, fast VSIDL-only sdv_core_cf rebuild, and ODDStatusPresentationApplication
+# build on the protected AAOS guest host (GAP-ODD-002, owner scope 1A).
+#
+# Guardrails enforced fail-closed:
+#   1. Defaults AOSP_ROOT to ${AOSP_TOP:-$HOME/aosp} (--aosp-root optional); refuses if AOSP root,
+#      --topology-json, or system/software_defined_vehicle/samples/some_ip/catalog is missing, or
+#      if free disk < DISK_FLOOR_GB.
+#   2. Hashes every sibling catalog under system/software_defined_vehicle/samples/some_ip/catalog/
+#      (0x4dee..0x4df3, excluding de4sdv_odd_monitor and agent/broker.vsidl) BEFORE and AFTER staging;
+#      fails closed if the sibling hash list is empty OR if any sibling catalog file changed.
+#   3. Copies existing Cuttlefish group logs off to OUT_DIR/prior_cvd_logs/ BEFORE any fresh guest boot.
+#   4. Requires out/target/product/{sdv_core_cf,sdv_ivi_cf}/previous_build_config.mk and fails closed
+#      if missing so variant mismatch never triggers installclean.
+#   5. Uses fast VSIDL-only sdv_core_cf rebuild (com.android.sdv.someip -> vsomeip_config.json ->
+#      productimage-nodeps -> vendorimage-nodeps -> superimage-nodeps -> vbmetasystemimage ->
+#      vbmetavendorimage -> vbmetaimage) when FAST_VSIDL=1 so vendor.img carries 0x4df4 and
+#      dm-verity never boot-loops.
+#   6. Verifies crosvm == 0 before modifying images; runs set +eu before sourcing build/envsetup.sh.
+#
+# Usage:
+#   odd_guest_stage_and_build.sh [--aosp-root <dir>] --topology-json <file> --out-dir <dir> [--dry-run]
+set -Eeuo pipefail
+
+HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+BENCH=$(cd -- "$HERE/../.." && pwd)
+IVI_STATUS="$BENCH/ivi-status"
+IVI_APP="$BENCH/ivi-status-app/app"
+
+AOSP_ROOT="${AOSP_TOP:-$HOME/aosp}"
+TOPOLOGY_JSON=""
+OUT_DIR=""
+DISK_FLOOR_GB="${DISK_FLOOR_GB:-32}"
+FAST_VSIDL="${FAST_VSIDL:-1}"
+DRY_RUN=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --aosp-root) AOSP_ROOT=${2:?--aosp-root requires a dir}; shift 2 ;;
+    --topology-json) TOPOLOGY_JSON=${2:?--topology-json requires a file}; shift 2 ;;
+    --out-dir) OUT_DIR=${2:?--out-dir requires a dir}; shift 2 ;;
+    --disk-floor-gb) DISK_FLOOR_GB=${2:?--disk-floor-gb requires an integer}; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+[ -n "$AOSP_ROOT" ] && [ -d "$AOSP_ROOT" ] || { echo "ERROR: missing AOSP root dir: $AOSP_ROOT" >&2; exit 2; }
+[ -n "$TOPOLOGY_JSON" ] && [ -f "$TOPOLOGY_JSON" ] || { echo "ERROR: missing --topology-json: $TOPOLOGY_JSON" >&2; exit 2; }
+[ -n "$OUT_DIR" ] || { echo "ERROR: --out-dir is required" >&2; exit 2; }
+[[ "$DISK_FLOOR_GB" =~ ^[0-9]+$ ]] || { echo "ERROR: invalid --disk-floor-gb '$DISK_FLOOR_GB'" >&2; exit 2; }
+
+mkdir -p "$OUT_DIR"
+AOSP_ROOT=$(cd -- "$AOSP_ROOT" && pwd -P)
+
+# Disk floor pre-check (POSIX df -Pk works on both Linux and macOS).
+FREE_GB=$(df -Pk "$AOSP_ROOT" | awk 'NR==2 {print int($4 / 1048576)}')
+echo "free_disk_gb=${FREE_GB:-0} floor_gb=${DISK_FLOOR_GB}"
+[ "${FREE_GB:-0}" -ge "$DISK_FLOOR_GB" ] || { echo "ERROR: free disk ${FREE_GB:-0} GiB < floor ${DISK_FLOOR_GB} GiB" >&2; exit 3; }
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1"
+  else
+    shasum -a 256 "$1"
+  fi
+}
+
+crosvm_count() {
+  local n rc
+  n=$(pgrep -c -x crosvm 2>/dev/null)
+  rc=$?
+  if [ "$rc" -le 1 ] && [[ "$n" =~ ^[0-9]+$ ]]; then
+    echo "$n"
+  else
+    echo "unknown"
+  fi
+}
+
+# Require real AOSP SDV SOME/IP catalog root (never stage into a wrong top-level samples/ path).
+CATALOG_PARENT="$AOSP_ROOT/system/software_defined_vehicle/samples/some_ip/catalog"
+[ -d "$CATALOG_PARENT" ] || { echo "ERROR: missing real AOSP SOME/IP catalog dir: $CATALOG_PARENT" >&2; exit 2; }
+
+# Backup prior Cuttlefish logs if any exist (never delete prior logs before saving them).
+CVD_ROOT="${ODD_CVD_ROOT:-/var/tmp/cvd}"
+if [ -d "$CVD_ROOT" ]; then
+  mkdir -p "$OUT_DIR/prior_cvd_logs"
+  find "$CVD_ROOT" -maxdepth 4 -path "*/instances/*/logs" -type d 2>/dev/null | while IFS= read -r ldir; do
+    rel=$(echo "$ldir" | tr '/' '_')
+    cp -a "$ldir" "$OUT_DIR/prior_cvd_logs/$rel" 2>/dev/null || true
+  done
+fi
+
+# Hash every sibling catalog directory (excluding de4sdv_odd_monitor and agent/broker.vsidl) BEFORE staging.
+hash_siblings() {
+  local out_file=$1
+  (
+    cd "$CATALOG_PARENT"
+    find . -mindepth 2 -type f ! -path "./de4sdv_odd_monitor/*" ! -path "./agent/broker.vsidl" \
+      | LC_ALL=C sort | while IFS= read -r f; do
+          sha256_file "$f"
+        done
+  ) > "$out_file"
+}
+hash_siblings "$OUT_DIR/sibling_catalogs_before.sha256"
+[ -s "$OUT_DIR/sibling_catalogs_before.sha256" ] || {
+  echo "ERROR: zero sibling SOME/IP catalog files found under $CATALOG_PARENT; refusing blind staging" >&2
+  exit 2
+}
+
+# Require both product previous_build_config.mk files BEFORE touching any tree files (prevent installclean).
+detect_lunch_strict() {
+  local product=$1 cfg detected
+  cfg="$AOSP_ROOT/out/target/product/${product}/previous_build_config.mk"
+  if [ ! -f "$cfg" ]; then
+    echo "ERROR: missing $cfg; refusing to guess lunch variant (risk of installclean)" >&2
+    return 6
+  fi
+  detected=$(grep -oE "${product}-[A-Za-z0-9_]+-(eng|userdebug|user)" "$cfg" | head -n 1 || true)
+  if [ -z "$detected" ]; then
+    echo "ERROR: could not parse ${product} lunch target from $cfg" >&2
+    return 6
+  fi
+  echo "$detected"
+}
+
+CORE_LUNCH_TARGET=$(detect_lunch_strict sdv_core_cf) || exit 6
+IVI_LUNCH_TARGET=$(detect_lunch_strict sdv_ivi_cf) || exit 6
+
+# Stage de4sdv_odd_monitor (0x4df4) idempotently into catalog + broker.vsidl + someip_acl.textproto + vsomeip_config.json.
+bash "$IVI_STATUS/scripts/stage_sdv_core_odd_interop.sh" "$AOSP_ROOT" "$TOPOLOGY_JSON"
+
+# Stage ODDStatusPresentationApplication Android app sources.
+APP_DST="$AOSP_ROOT/packages/apps/ODDStatusPresentationApplication"
+mkdir -p "$APP_DST"
+cp -a "$IVI_APP/." "$APP_DST/"
+
+# Prove zero modification to sibling 0x4dee..0x4df3 catalogs.
+hash_siblings "$OUT_DIR/sibling_catalogs_after.sha256"
+if ! diff -u "$OUT_DIR/sibling_catalogs_before.sha256" "$OUT_DIR/sibling_catalogs_after.sha256" > "$OUT_DIR/sibling_diff.txt"; then
+  echo "ERROR: sibling SOME/IP catalog files changed during staging! See $OUT_DIR/sibling_diff.txt" >&2
+  exit 4
+fi
+rm -f "$OUT_DIR/sibling_diff.txt"
+
+cat > "$OUT_DIR/guest_stage_facts.txt" <<EOF
+detected_core_lunch=${CORE_LUNCH_TARGET}
+detected_ivi_lunch=${IVI_LUNCH_TARGET}
+free_disk_gb=${FREE_GB:-0}
+fast_vsidl=${FAST_VSIDL}
+app_target=ODDStatusPresentationApplication
+EOF
+
+if [ "$DRY_RUN" = 1 ]; then
+  echo "ODD_GUEST_STAGE_DRY_RUN_OK siblings_unchanged=true core_lunch=${CORE_LUNCH_TARGET} ivi_lunch=${IVI_LUNCH_TARGET}"
+  exit 0
+fi
+
+# Refuse to rebuild images while any Cuttlefish guest is still running (crosvm must be verified 0).
+N_CROSVM=$(crosvm_count)
+if [ "$N_CROSVM" != "0" ]; then
+  echo "ERROR: refusing live AOSP image rebuild while crosvm_count=${N_CROSVM} (stop Cuttlefish guests first)" >&2
+  exit 5
+fi
+
+# Live AOSP build step on the guest host (executed only after explicit owner GO).
+# Use set +eu inside the subshell because AOSP build/envsetup.sh references unset variables.
+STACK_SRC="$AOSP_ROOT/system/software_defined_vehicle/some_ip/vsomeip_stack/vsomeip_config.json"
+STACK_INSTALLED="$AOSP_ROOT/out/target/product/sdv_core_cf/vendor/etc/someip/vsomeip_config.json"
+(
+  set +eu
+  cd "$AOSP_ROOT" || exit 1
+  # shellcheck disable=SC1091
+  source build/envsetup.sh || exit 1
+  if [ "$FAST_VSIDL" = 1 ]; then
+    lunch "$CORE_LUNCH_TARGET" || exit 1
+    m com.android.sdv.someip vsomeip_config.json || exit 1
+    cmp -s "$STACK_SRC" "$STACK_INSTALLED" || { echo "ERROR: installed vendor vsomeip_config.json does not match staged tree config" >&2; exit 1; }
+    m productimage-nodeps vendorimage-nodeps || exit 1
+    m superimage-nodeps || exit 1
+    m vbmetasystemimage-nodeps || m vbmetasystemimage || exit 1
+    (m vbmetavendorimage-nodeps || m vbmetavendorimage || true)
+    m vbmetaimage || exit 1
+    echo "FAST_VSIDL_CORE_REBUILD_DONE"
+  else
+    lunch "$CORE_LUNCH_TARGET" || exit 1
+    m || exit 1
+    cmp -s "$STACK_SRC" "$STACK_INSTALLED" || { echo "ERROR: installed vendor vsomeip_config.json does not match staged tree config" >&2; exit 1; }
+  fi
+  lunch "$IVI_LUNCH_TARGET" || exit 1
+  m ODDStatusPresentationApplication || exit 1
+) > "$OUT_DIR/aosp_odd_build.log" 2>&1 || {
+  tail -n 40 "$OUT_DIR/aosp_odd_build.log" >&2 || true
+  echo "ERROR: AOSP ODD guest build failed (see $OUT_DIR/aosp_odd_build.log)" >&2
+  exit 1
+}
+
+echo "ODD_GUEST_STAGE_AND_BUILD_OK siblings_unchanged=true core_lunch=${CORE_LUNCH_TARGET} ivi_lunch=${IVI_LUNCH_TARGET}"

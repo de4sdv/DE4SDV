@@ -1,12 +1,7 @@
-# AAOS SDV Core broker ACL append for INC-ODD-001 (GAP-ODD-002).
-# Publishes strictly one-way on de4sdv-odd-monitor-status; never touches de4sdv-driving-warning-request.
-rules {
-  subject {
-    package_name: "com.android.sdv.someip"
-    bundle_name: "SomeIpBroker"
-  }
-  object {
-    service_unit: "de4sdv-odd-monitor-status"
-  }
-  permission: PUBLISH
+# Appended once to the SOME/IP broker authorization policy in the AAOS SDV Core tree
+# (system/software_defined_vehicle/samples/some_ip/config/broker_apex/someip_acl.textproto).
+# One-way PUBLISH authorization for 0x4df4 -> de4sdv-odd-monitor-status (preserves 0x4dee..0x4df3).
+publisher {
+  message: "de4sdv.odd.v1.MonitorStatusNotification"
+  topic: "de4sdv-odd-monitor-status"
 }

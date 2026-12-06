@@ -1,13 +1,15 @@
 # Operational Design Domain monitoring bench (`INC-ODD-001`)
 
-This folder holds the Phase 10b-2 software implementation and offline
-verification bench for `INC-ODD-001` (`ODD-CONFIG-001`).
+This folder holds the `INC-ODD-001` (`ODD-CONFIG-001`) software implementation,
+Eclipse S-CORE `mw::com` live harness, CARLA `Town06_Opt` driver and offline
+verification bench.
 
-**Status: offline implementation, C++20 unit tests and rehearsal only.** No live
-`Town06_Opt` CARLA campaign has run and no Phase 10 verification evidence is
-retained. `GAP-ODD-003` stays open and all thirteen requirements keep
-`VVStatus::NotStarted`. No hardware sensor, on-road, safety, SOTIF, compliance
-or product-line admission claim follows.
+**Status: zero-spend harness and offline rehearsal only.** No live `Town06_Opt`
+campaign has run and no Phase 10 verification evidence is retained.
+`GAP-ODD-003` stays open until the live Eclipse S-CORE build and campaign run
+on cloud hosts. All thirteen requirements keep `VVStatus::NotStarted`. No
+hardware sensor, on-road, safety, SOTIF, compliance or product-line admission
+claim follows.
 
 ## Single SysML source and on-demand ADR 0011 projection
 
@@ -34,28 +36,48 @@ confirm zero stray YAML or JSON files exist in git.
 ## Contents
 
 - `contracts/include/de4sdv/odd_bench/`: C++20 wire payloads for `mw::com`
-  `7420` to `7425`, 16-byte big-endian SOME/IP `0x4df4` codec, SHA-256 helper
-  and offline `highway_corridor.openodd.json` loader. Zero hard-coded highway
-  threshold overrides and zero AEBS interfaces exist.
-- `monitor/`: C++20 cores for `ODDRulesetAndIdentityService` (writes
-  `odd_run_identity.json` before the first COD sample) and
-  `ODDComplianceMonitorSCOREApplication`. Includes all four monitor modules,
-  Eclipse S-CORE mains, `BUILD.bazel`, and native C++20 unit tests.
+  `7420` to `7425`, Eclipse S-CORE 0.6.0 `mw::com` LoLa traits, 16-byte
+  big-endian SOME/IP `0x4df4` codec, SHA-256 helper and OpenODD loader. Zero
+  hard-coded highway threshold overrides and zero AEBS interfaces exist.
+- `monitor/` and `score-build/`: C++20 cores and Eclipse S-CORE 0.6.0 `mw::com`
+  executables for `ODDRulesetAndIdentityService` and
+  `ODDComplianceMonitorSCOREApplication`, plus Bazel overlays and
+  `build_odd_score_bench.sh` (`--dry-run` verified).
 - `candidate-gate/` (`GAP-ODD-001`): bounded `mw::com 7423` engagement-gate
-  consumer seam wrapping candidate command publication without altering
-  `implementation/driver-assistance-bench/` or protected AEBS.
+  consumer executable and library seam wrapping candidate command publication
+  without altering `implementation/driver-assistance-bench/` or AEBS.
 - `ivi-status/` and `ivi-status-app/` (`GAP-ODD-002`): AAOS SDV Core `0x4df4`
   (TCP `30514`) protobuf (`de4sdv.odd.v1.MonitorStatusNotification`), SOME/IP
-  type definition, and on-demand VSIDL generator. Includes one-way ACLs,
-  idempotent staging preserving `0x4dee` to `0x4df3`, and
+  type definition and on-demand VSIDL generator. Includes one-way ACLs,
+  sibling-preserving staging (`0x4dee` to `0x4df3`) and
   `ODDStatusPresentationApplication`.
-- `world-side/` and `runner/`: 21-run `SC-ODD-001` to `SC-ODD-006` scenario
-  catalog, placeholder `hosts.env`, dry-run campaign planner and offline C++20
-  closed-loop rehearsal runner (`offline_rehearsal_not_phase10_evidence`).
+- `world-side/`: 21-run `SC-ODD-001` to `SC-ODD-006` scenario catalog, live
+  CARLA 1.0 `Town06_Opt` closed-loop driver (`carla_town06_driver.py`) and
+  System 2 Eclipse S-CORE bridge executables (`odd_world_publisher` and
+  `odd_bus_observer`).
+- `runner/`: placeholder `hosts.env`, offline C++20 rehearsal runner, fail-closed
+  live session orchestrator (`odd_live_session.sh`), cumulative-cost watchdog
+  (`odd_watchdog.sh`) and remote host safety, staging and campaign scripts.
 - `evaluators/`: fail-closed deterministic evaluators for `VC-ODD-001` to
   `VC-ODD-013` mapping outcomes through `MapODDMonitoringEvidenceOutcomeToVerdict`.
-- `tests/`: ADR 0011 exporter, C++20 monitor, candidate gate, `0x4df4` interop,
-  21-run offline rehearsal and 20 hostile evaluator mutation tests.
+- `tests/`: ADR 0011 exporter, C++20 monitor, mock Eclipse S-CORE builds,
+  candidate gate, `0x4df4` interop, fake-CARLA `Town06_Opt` 21-run campaign,
+  fake-cloud session lifecycle, safety-net and mutation tests.
+
+## Live session pre-flight gates
+
+`runner/odd_live_session.sh` supports `build-score`, `stage-guests` and
+`live-campaign`. Before starting any cloud VM, it enforces five fail-closed
+checks:
+
+1. Verify `--go-decision-id` is marked `APPROVED` without `HELD`, `NO-GO`,
+   `REJECTED` or `BLOCKED` in `--decisions-file`.
+2. Verify every entry in `--freeze-manifest` matches `--freeze-root` by SHA-256.
+3. Require `--owner-ok-guest-host` whenever the protected AAOS guest host is in
+   scope.
+4. Refuse placeholder `bench-*` hosts or projects outside `--dry-run`.
+5. Confirm every target VM is `TERMINATED` before start and refresh expired Spot
+   `terminationTime` while keeping `instanceTerminationAction=STOP`.
 
 ## Running unit tests
 
