@@ -738,6 +738,8 @@ cleanup() {
       touch_heartbeat
       scp_from_role 60 guest "$REMOTE_OUT_ROOT/$SESSION_ID/guest_stage_facts.txt" "$SESSION_DIR/fetched/guest_stage_facts.txt" \
         >> "$SESSION_DIR/logs/fetch.log" 2>&1 || true
+      scp_from_role 60 guest "$REMOTE_OUT_ROOT/$SESSION_ID/guest_live_receipts.txt" "$SESSION_DIR/fetched/guest_live_receipts.txt" \
+        >> "$SESSION_DIR/logs/fetch.log" 2>&1 || true
     fi
   done
 
@@ -785,7 +787,7 @@ for r in ${ROLES[@]+"${ROLES[@]}"}; do
 done
 
 # ==============================================================================
-# Gate 6: Refresh expired Spot terminationTime via `instances set-scheduling` (keeping STOP).
+# Gate 6: Refresh expired terminationTime (SPOT or STANDARD) via `instances set-scheduling` (keeping STOP).
 # ==============================================================================
 refresh_spot_termination_if_needed() {
   local role=$1
@@ -807,8 +809,6 @@ from datetime import datetime, timedelta, timezone
 
 doc = json.loads(sys.argv[1])
 sched = doc.get("scheduling") or {}
-if sched.get("provisioningModel") != "SPOT":
-    raise SystemExit(0)
 term = str(sched.get("terminationTime") or "").strip()
 if not term:
     raise SystemExit(0)
@@ -826,7 +826,7 @@ if (dt_utc - now).total_seconds() < min_rem:
 PY
 )
   if [ -n "$new_term" ]; then
-    echo "SPOT_REFRESH role=$role vm=$vm new_termination_time=$new_term action=STOP"
+    echo "TERMINATION_REFRESH role=$role vm=$vm new_termination_time=$new_term action=STOP"
     gc 45 "$proj" compute instances set-scheduling "$vm" --zone="$zone" \
       --termination-time="$new_term" \
       --instance-termination-action=STOP \
@@ -906,15 +906,26 @@ wait_ssh_ready() {
 }
 
 upload_verified_file() {
-  local role=$1 local_file=$2 remote_file=$3 expected_sha q_rfile q_rdir q_sha
+  local role=$1 local_file=$2 remote_file=$3 expected_sha q_rfile q_rdir q_sha fsize tmp_gz q_rgz
   expected_sha=$(local_sha256 "$local_file")
   q_rfile=$(shell_quote "$remote_file")
   q_rdir=$(shell_quote "$(dirname "$remote_file")")
   q_sha=$(shell_quote "$expected_sha")
   ssh_role 30 "$role" "mkdir -p $q_rdir" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
-  scp_to_role 120 "$role" "$local_file" "$remote_file" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
-  ssh_role 30 "$role" "printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
-    >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  fsize=$(wc -c < "$local_file" | tr -d '[:space:]')
+  if [ "${fsize:-0}" -ge 1048576 ] && command -v gzip >/dev/null 2>&1; then
+    tmp_gz="$SESSION_DIR/upload_$(basename "$local_file").gz"
+    gzip -6 -c "$local_file" > "$tmp_gz" || return 1
+    q_rgz=$(shell_quote "${remote_file}.gz")
+    scp_to_role 300 "$role" "$tmp_gz" "${remote_file}.gz" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || { rm -f "$tmp_gz"; return 1; }
+    rm -f "$tmp_gz"
+    ssh_role 60 "$role" "gzip -dc $q_rgz > $q_rfile && rm -f $q_rgz && printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
+      >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  else
+    scp_to_role 120 "$role" "$local_file" "$remote_file" >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+    ssh_role 30 "$role" "printf '%s  %s\n' $q_sha $q_rfile | sha256sum -c --quiet -" \
+      >> "$SESSION_DIR/logs/upload_${role}.log" 2>&1 || return 1
+  fi
   return 0
 }
 
@@ -1020,7 +1031,7 @@ case "$MODE" in
     if [ -n "$REMOTE_AOSP_ROOT" ]; then
       AOSP_ARG="--aosp-root $(shell_quote "$REMOTE_AOSP_ROOT")"
     fi
-    run_workload_interruptible 3600 guest \
+    run_workload_interruptible "${ODD_STAGE_TIMEOUT_S:-4800}" guest \
       "bash $q_stage $AOSP_ARG --topology-json $q_topo --out-dir $q_out" \
       "$SESSION_DIR/logs/mode_stage_guests.log" || { echo "ERROR: stage-guests failed" >&2; exit 4; }
     ;;
@@ -1034,10 +1045,33 @@ case "$MODE" in
       "bash $q_sim_setup --out-dir $q_sim_out --carla-port $q_port" \
       "$SESSION_DIR/logs/sim_setup.log" || { echo "ERROR: sim CARLA setup failed" >&2; exit 4; }
 
-    # 2. If guest host is in scope, execute explicit guest bring-up, then attach vx98 VXLAN bridge on guest and score.
+    # 2. Ensure score host has a CARLA 1.0 Python binary (bootstrapping from sim's pinned cp310 wheel if needed).
+    if [ "$DRY" != 1 ] && [ "$SCORE_CARLA_PY" = "auto" ]; then
+      VENV_PY="$REMOTE_SCORE_ROOT/carla-venv/bin/python"
+      if ssh_role 30 score "$(shell_quote "$VENV_PY") -c 'import carla'" >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1; then
+        SCORE_CARLA_PY="$VENV_PY"
+      else
+        SIM_BASE="${SIM_ROOT:-/opt/sim20g4}"
+        q_sim_base=$(shell_quote "$SIM_BASE")
+        WHL_REMOTE=$(ssh_role 30 sim "CR=\$(cat $q_sim_base/carla_root 2>/dev/null || echo $q_sim_base/pkg/Carla-1.0-Linux-Shipping); ls \"\$CR\"/PythonAPI/carla/dist/carla-*.whl 2>/dev/null | head -n 1" 2>>"$SESSION_DIR/logs/carla_py_setup.log" | tr -d '[:space:]')
+        [ -n "$WHL_REMOTE" ] || { echo "ERROR: could not find CARLA 1.0 wheel on sim host" >&2; exit 4; }
+        WHL_LOCAL="$SESSION_DIR/$(basename "$WHL_REMOTE")"
+        scp_from_role 120 sim "$WHL_REMOTE" "$WHL_LOCAL" >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1 || { echo "ERROR: failed fetching CARLA wheel from sim" >&2; exit 4; }
+        WHL_SCORE="/tmp/$(basename "$WHL_REMOTE")"
+        scp_to_role 120 score "$WHL_LOCAL" "$WHL_SCORE" >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1 || { echo "ERROR: failed uploading CARLA wheel to score" >&2; exit 4; }
+        rm -f "$WHL_LOCAL"
+        q_venv=$(shell_quote "$REMOTE_SCORE_ROOT/carla-venv")
+        q_whl=$(shell_quote "$WHL_SCORE")
+        ssh_role 180 score "python3 -m venv $q_venv && $q_venv/bin/pip install --quiet --upgrade pip && $q_venv/bin/pip install --quiet $q_whl && rm -f $q_whl && $q_venv/bin/python -c 'import carla; print(carla.__file__)'" \
+          >> "$SESSION_DIR/logs/carla_py_setup.log" 2>&1 || { echo "ERROR: failed installing CARLA wheel on score host" >&2; exit 4; }
+        SCORE_CARLA_PY="$VENV_PY"
+      fi
+    fi
+
+    # 3. If guest host is in scope, execute explicit guest bring-up, attach vx98 VXLAN bridge, and flush neighbor caches.
     USE_SOMEIP_FLAG="0"
     if role_in_scope guest; then
-      run_workload_interruptible 600 guest \
+      run_workload_interruptible "${ODD_GUEST_BRINGUP_TIMEOUT_S:-900}" guest \
         "$GUEST_BRINGUP_CMD" \
         "$SESSION_DIR/logs/guest_bringup.log" || { echo "ERROR: guest bring-up failed" >&2; exit 4; }
 
@@ -1053,10 +1087,16 @@ case "$MODE" in
       ssh_role 45 score "sudo bash $q_vxlan host-half add $q_gip" \
         >> "$SESSION_DIR/logs/vxlan_score.log" 2>&1 || { echo "ERROR: score host-half vx98 VXLAN setup failed" >&2; exit 4; }
       VXLAN_ROLES_UP+=("score")
+      if [ "$DRY" != 1 ]; then
+        q_gb=$(shell_quote "$REMOTE_BENCH_DIR/runner/remote/odd_guest_bringup.sh")
+        q_gout=$(shell_quote "$REMOTE_OUT_ROOT/$SESSION_ID")
+        ssh_role 60 guest "bash $q_gb neigh-flush --out-dir $q_gout" \
+          >> "$SESSION_DIR/logs/vxlan_guest.log" 2>&1 || true
+      fi
       USE_SOMEIP_FLAG="1"
     fi
 
-    # 3. Execute live 21-run S-CORE + CARLA campaign on score host.
+    # 4. Execute live 21-run S-CORE + CARLA campaign on score host.
     [ -n "$LIVE_CARLA_IP" ] || { echo "ERROR: missing internal IP for sim host" >&2; exit 4; }
     q_camp=$(shell_quote "$REMOTE_BENCH_DIR/runner/remote/odd_score_run_campaign.sh")
     q_bdir=$(shell_quote "$REMOTE_SCORE_ROOT/bundle")
@@ -1067,6 +1107,14 @@ case "$MODE" in
     run_workload_interruptible 2400 score \
       "bash $q_camp --bundle-dir $q_bdir --out-dir $q_out --carla-host $q_ip --carla-port $q_port --carla-python $q_py --build-commit $q_sha --use-someip-daemons $USE_SOMEIP_FLAG" \
       "$SESSION_DIR/logs/mode_live_campaign.log" || { echo "ERROR: live-campaign failed" >&2; exit 4; }
+
+    # 5. Capture post-campaign sdv_core_cf SOME/IP 0x4df4 logcat receipts before stopping guests.
+    if role_in_scope guest && [ "$DRY" != 1 ]; then
+      q_gb=$(shell_quote "$REMOTE_BENCH_DIR/runner/remote/odd_guest_bringup.sh")
+      q_gout=$(shell_quote "$REMOTE_OUT_ROOT/$SESSION_ID")
+      ssh_role 60 guest "bash $q_gb capture --out-dir $q_gout" \
+        >> "$SESSION_DIR/logs/guest_capture.log" 2>&1 || true
+    fi
     ;;
 esac
 

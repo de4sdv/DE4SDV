@@ -148,25 +148,28 @@ SCORE_BIN="$EXEC_ROOT/${FIRST_OUT%/de4sdv_odd_bench/odd_compliance_monitor}"
 echo "=== [4/4] Packing $BUNDLE_DIR with SHA256SUMS ==="
 for b in odd_ruleset_and_identity_service odd_compliance_monitor odd_candidate_gate_consumer \
          odd_world_publisher odd_bus_observer; do
-  cp -L "$SCORE_BIN/de4sdv_odd_bench/$b" "$BUNDLE_DIR/bin/$b"
+  cp -Lf "$SCORE_BIN/de4sdv_odd_bench/$b" "$BUNDLE_DIR/bin/$b"
   chmod 0755 "$BUNDLE_DIR/bin/$b"
 done
-cp -L "$GW_BIN/score/gatewayd/gatewayd" "$BUNDLE_DIR/bin/gatewayd"
-cp -L "$GW_BIN/score/someipd/someipd" "$BUNDLE_DIR/bin/someipd"
+cp -Lf "$GW_BIN/score/gatewayd/gatewayd" "$BUNDLE_DIR/bin/gatewayd"
+cp -Lf "$GW_BIN/score/someipd/someipd" "$BUNDLE_DIR/bin/someipd"
 chmod 0755 "$BUNDLE_DIR/bin/gatewayd" "$BUNDLE_DIR/bin/someipd"
 
 mkdir -p "$BUNDLE_DIR/lib"
 SER_SO=$(find -L "$GW_BIN/score/serializer" -maxdepth 1 -name 'score_com_serializer.so' -print -quit)
 [ -n "$SER_SO" ] || { echo "ERROR: score_com_serializer.so not found under $GW_BIN/score/serializer" >&2; exit 1; }
-cp -L "$SER_SO" "$BUNDLE_DIR/lib/"
+cp -Lf "$SER_SO" "$BUNDLE_DIR/lib/"
+chmod 0755 "$BUNDLE_DIR/lib/score_com_serializer.so"
 
 VSOMEIP_SO=$(find -L "$GW_BIN" -name 'libvsomeip3.so.3' -not -path '*.runfiles*' -print -quit)
 [ -n "$VSOMEIP_SO" ] || { echo "ERROR: libvsomeip3.so.3 not found under $GW_BIN" >&2; exit 1; }
 VSOMEIP_DIR=$(dirname "$VSOMEIP_SO")
-cp -L "$VSOMEIP_DIR"/libvsomeip3*.so.3 "$BUNDLE_DIR/lib/"
-cp -L "$GW_BIN/de4sdv_odd_monitor/someip_gateway_config_odd.bin" "$BUNDLE_DIR/config/"
-cp "$OPENODD_JSON" "$BUNDLE_DIR/config/highway_corridor.openodd.json"
-cp "$RUNTIME_DIR"/*.json "$BUNDLE_DIR/config/"
+cp -Lf "$VSOMEIP_DIR"/libvsomeip3*.so.3 "$BUNDLE_DIR/lib/"
+chmod 0755 "$BUNDLE_DIR/lib"/libvsomeip3*.so.3
+cp -Lf "$GW_BIN/de4sdv_odd_monitor/someip_gateway_config_odd.bin" "$BUNDLE_DIR/config/"
+chmod 0644 "$BUNDLE_DIR/config/someip_gateway_config_odd.bin"
+cp -f "$OPENODD_JSON" "$BUNDLE_DIR/config/highway_corridor.openodd.json"
+cp -f "$RUNTIME_DIR"/*.json "$BUNDLE_DIR/config/"
 
 (
   cd "$BUNDLE_DIR"

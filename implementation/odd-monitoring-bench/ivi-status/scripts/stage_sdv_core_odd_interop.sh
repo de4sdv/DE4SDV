@@ -175,15 +175,21 @@ if sec_entry not in secure:
     secure.append(sec_entry)
 
 # Merge reliable port acceptance for peer address without disturbing any prior address/port range.
+# Real AOSP vsomeip_config.json may contain multiple separate acceptance entries for the same peer IP.
 acceptances = after.setdefault("acceptances", [])
 port_rule = {"first": port_str, "last": port_str, "type": "secure"}
-peer_entry = next((a for a in acceptances if isinstance(a, dict) and a.get("address") == peer), None)
-if peer_entry is None:
-    acceptances.append({"address": peer, "reliable": [port_rule]})
-else:
-    rel = peer_entry.setdefault("reliable", [])
-    if port_rule not in rel:
-        rel.append(port_rule)
+all_peer_rules = [
+    r
+    for a in acceptances
+    if isinstance(a, dict) and a.get("address") == peer
+    for r in a.get("reliable", [])
+]
+if port_rule not in all_peer_rules:
+    peer_entry = next((a for a in acceptances if isinstance(a, dict) and a.get("address") == peer), None)
+    if peer_entry is None:
+        acceptances.append({"address": peer, "reliable": [port_rule]})
+    else:
+        peer_entry.setdefault("reliable", []).append(port_rule)
 
 # Verify EVERY pre-existing service, secure-service, and acceptance entry is preserved unchanged.
 after_svc_by_id = {str(s.get("service", "")).lower(): s for s in after["services"]}
@@ -194,7 +200,9 @@ for prev_s in orig_services:
 for prev_sec in orig_secure:
     if prev_sec not in after["secure-services"]:
         raise SystemExit(f"ERROR: pre-existing secure-service {prev_sec} dropped")
-after_acc_by_addr = {a["address"]: a.get("reliable", []) for a in after["acceptances"]}
+after_acc_by_addr = {}
+for a in after["acceptances"]:
+    after_acc_by_addr.setdefault(a["address"], []).extend(a.get("reliable", []))
 for prev_acc in orig_acceptances:
     for r in prev_acc.get("reliable", []):
         if r not in after_acc_by_addr.get(prev_acc["address"], []):

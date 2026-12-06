@@ -35,8 +35,10 @@ case "$ROLE:$ACTION" in
     ip link set vx98 up
     ip addr del "$ADDR" dev "$BR" 2>/dev/null || true
     ip addr show dev "$BR" | grep -q "${MOVED%/*}/" || ip addr add "$MOVED" dev "$BR"
+    ip route replace 224.0.0.0/4 dev "$BR"
     ;;
   guest-host:remove)
+    ip route del 224.0.0.0/4 dev "$BR" 2>/dev/null || true
     ip link del vx98 2>/dev/null || true
     ip addr del "$MOVED" dev "$BR" 2>/dev/null || true
     ip addr show dev "$BR" | grep -q "${ADDR%/*}/" || ip addr add "$ADDR" dev "$BR"
