@@ -1,0 +1,98 @@
+# DE4SDV timed virtual E/E bench (INC-EE-002): Bazel build definitions for the
+# Eclipse S-CORE Communication v0.6.0 overlay workspace (score_communication
+# 0.6.0 and score_baselibs 0.2.17). Reuses //de4sdv_ee_bench:ee_contracts
+# directly with zero duplicated wire-layout headers.
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "ee_timed_contracts",
+    hdrs = [
+        "contracts/include/de4sdv/ee_timed_bench/clock_sync_protocol.h",
+        "contracts/include/de4sdv/ee_timed_bench/timed_identity_protocol.h",
+        "contracts/include/de4sdv/ee_timed_bench/timed_node_hals.h",
+    ],
+    includes = ["contracts/include"],
+    deps = ["//de4sdv_ee_bench:ee_contracts"],
+)
+
+cc_library(
+    name = "ee_timed_node_cores",
+    srcs = [
+        "nodes/src/timed_actuation_control_core.cpp",
+        "nodes/src/timed_central_network_core.cpp",
+        "nodes/src/timed_zone_gateway_core.cpp",
+    ],
+    hdrs = [
+        "nodes/include/de4sdv/ee_timed_bench/timed_actuation_control_core.h",
+        "nodes/include/de4sdv/ee_timed_bench/timed_central_network_core.h",
+        "nodes/include/de4sdv/ee_timed_bench/timed_zone_gateway_core.h",
+    ],
+    includes = ["nodes/include"],
+    deps = [":ee_timed_contracts"],
+)
+
+cc_library(
+    name = "linux_timed_hals",
+    hdrs = ["nodes/src/linux_timed_hals.h"],
+    includes = ["nodes/src"],
+    deps = [":ee_timed_contracts"],
+)
+
+cc_binary(
+    name = "ee_timed_s1_replayer",
+    srcs = ["nodes/src/ee_timed_s1_replayer_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        "//de4sdv_ee_bench:ee_contracts",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "ee_timed_central_net",
+    srcs = ["nodes/src/ee_timed_central_net_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_timed_node_cores",
+        ":linux_timed_hals",
+        "@score_communication//score/mw/com",
+    ],
+)
+
+cc_binary(
+    name = "ee_timed_actuation_zone",
+    srcs = ["nodes/src/ee_timed_actuation_zone_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_timed_node_cores",
+        ":linux_timed_hals",
+    ],
+)
+
+cc_binary(
+    name = "ee_timed_other_zone",
+    srcs = ["nodes/src/ee_timed_other_zone_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_timed_node_cores",
+        ":linux_timed_hals",
+    ],
+)
+
+cc_binary(
+    name = "ee_timed_actuation_ecu",
+    srcs = ["nodes/src/ee_timed_actuation_ecu_main.cpp"],
+    linkopts = ["-lpthread"],
+    deps = [
+        ":ee_timed_node_cores",
+        ":linux_timed_hals",
+    ],
+)
+
+cc_test(
+    name = "ee_timed_nodes_cpp_test",
+    srcs = ["nodes/tests/test_ee_timed_nodes_cpp.cpp"],
+    deps = [":ee_timed_node_cores"],
+)

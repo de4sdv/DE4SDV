@@ -125,6 +125,11 @@ SUITES: list[dict[str, object]] = [
         "tests": ["implementation/ee-architecture-bench/tests"],
         "pythonpath": ["implementation/ee-architecture-bench"],
     },
+    {
+        "name": "ee-network-timing-bench (INC-EE-002)",
+        "tests": ["implementation/ee-network-timing-bench/tests"],
+        "pythonpath": ["implementation/ee-network-timing-bench"],
+    },
 ]
 
 

@@ -1,0 +1,85 @@
+# Timed Virtual E/E Bench (`INC-EE-002`)
+
+This bench implements the System 2 virtual E/E timed testbed and System 1 node
+software for `INC-EE-002` (`EE-CONFIG-002`).
+
+## Execution maturity and non-claims
+
+This directory holds offline implementation code, manifest projection tooling,
+evaluators, and unit tests only. No live 24-run campaign has run. No
+verification evidence is retained, and every `REQ-EE-011`..`REQ-EE-023` status
+remains `NotStarted`.
+
+Nothing here makes a hardware timing, safety, freedom-from-interference,
+compliance, certification, or member-product admission claim.
+
+## Architecture and SysML projection
+
+`DE4SDV_EENetworkTimingVerificationEvidence::eeTimedBenchRuntimeTopology` is
+the sole committed source of truth for runtime manifests and the case
+catalogue. Zero generated YAML or JSON files sit under this directory.
+
+The pure-SysML projector
+[`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
+verifies all eleven `REQ-EE-023` configuration roles and materializes six
+ephemeral runtime files on demand outside this directory:
+
+- `config/topology.json`
+- `config/vxedge/vehicle.yaml`
+- `config/vxedge/parts.yaml`
+- `config/mw_com_config_replayer.json` (Eclipse S-CORE `applicationID = 3512`)
+- `config/mw_com_config_central_net.json` (Eclipse S-CORE `applicationID = 3513`)
+- `evaluators/ee_timed_case_catalogue.json`
+
+Driving-command wire layout is reused directly from
+[`implementation/ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h`](../ee-architecture-bench/contracts/include/de4sdv/ee_bench/driving_command.h)
+with zero copy.
+
+## Directory layout
+
+- [`contracts/include/de4sdv/ee_timed_bench/`](contracts/include/de4sdv/ee_timed_bench/clock_sync_protocol.h)
+  — IEEE 802.1AS Ethernet sync, CanTSyn CAN FD sync, competing background
+  header, and software clock servo. Also holds the startup identity protocol
+  and Phase 8 node HALs.
+- [`nodes/`](nodes/include/de4sdv/ee_timed_bench/timed_actuation_control_core.h)
+  — Portable C++20 Phase 8 node cores across all four compute nodes, five
+  Linux x86_64 daemons wired to Eclipse S-CORE `mw::com`, and C++20 unit tests.
+- [`runner/`](runner/run_timed_campaign.py)
+  — Authoritative strict-priority VLAN PCP shaping versus unshaped FIFO control
+  (`shaping_control.py`) and the 24-run paired schedule
+  (`campaign_schedule.py`). Also holds `competing_load.py`, `wire_faults.py`,
+  `live_timed_campaign.py`, `run_timed_campaign.py`, `build_linux_nodes.sh`,
+  and placeholder `hosts.env`.
+- [`evaluators/`](evaluators/evaluate_ee_timed_cases.py)
+  — SysML-bound verdict schema (`verdict_schema.py`) and thirteen fail-closed
+  evaluators (`VC-EE-011`..`VC-EE-023`) separating `pass`, `fail`,
+  `inconclusive`, and `error`.
+- [`tests/`](tests/test_vc_ee_timed_evaluators.py)
+  — Offline contract, C++20 compilation, byte-parity, runner, and
+  hostile-mutation pytest suites.
+
+## Local offline verification
+
+Run the projector check, dry-run planner, and full offline bench suite:
+
+```bash
+python3 scripts/generate_ee_timed_bench_artifacts.py --verify
+PYTHONPATH=implementation/ee-network-timing-bench \
+  python3 implementation/ee-network-timing-bench/runner/run_timed_campaign.py --dry-run
+python3 tools/run_bench_unit_tests.py --suite "ee-network-timing-bench (INC-EE-002)"
+```
+
+## Key engineering contracts
+
+- **Command age window (`REQ-EE-019`, `REQ-EE-021`):** the actuation ECU checks
+  command issue time across `[-5.0 ms, +100.0 ms]` of simulation time against
+  its local synchronized clock.
+- **Stop response (`REQ-EE-022`):** continuous monotonic elapsed absence above
+  `200.0 ms` stays separate from synchronized clock steps. It latches
+  `-4.0 m/s^2` within `(200.0, 300.0] ms`, holds to run end, and drops later
+  commands.
+- **Detection-part integrity (`REQ-EE-020`):** no transit element recomputes
+  issue time, sequence count, or check value.
+- **Paired control (`SC-EE-008` / `SC-EE-010`):** both runs share the `10 Mbps`
+  backbone ceiling, commit, build, and competing load. They differ solely in
+  Ethernet traffic shaping.

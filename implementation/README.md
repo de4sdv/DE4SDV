@@ -50,3 +50,10 @@ configuration or model validation as runtime proof.
   also provides the 17-run `SC-EE-001`..`SC-EE-004` runner and fail-closed
   evaluators. Neither the bench nor its retained evidence is evidence of
   record for any member product.
+- [`ee-network-timing-bench`](ee-network-timing-bench/README.md)
+  — INC-EE-002 slice 10b timed virtual E/E bench for `EE-CONFIG-002`.
+  It provides C++20 Phase 8 HAL-backed node cores, Linux x86_64 daemons, and
+  on-demand SysML-projected runtime manifests (zero committed YAML or JSON).
+  It also provides the 24-run `SC-EE-008`..`SC-EE-012` campaign harness and
+  thirteen fail-closed `VC-EE-011`..`VC-EE-023` evaluators. Offline bench code
+  and unit tests only; no campaign has run and no evidence is retained.
