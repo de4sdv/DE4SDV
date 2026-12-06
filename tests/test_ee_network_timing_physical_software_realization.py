@@ -608,8 +608,8 @@ VIEWS = {
 
 GUIDE_HEADING = "## Software realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml"
-GUIDE_STATUS = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.**'
-GUIDE_NEXT = 'The next model obligation is **Phase 11**: the baseline decision, gap dispositions and lifecycle admission judgment (`incrementHasBaselineDecision`, `baselineDecisionStatesDisposition` and `openGapStatesDisposition`).'
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
+GUIDE_NEXT = "The increment ended at its baseline decision."
 
 
 def _raw() -> str:
@@ -981,9 +981,13 @@ def test_comments_and_gaps_record_decisions_and_open_work():
     gaps = re.findall(r"(?m)^\s*item\s+(?:<'[^']+'>\s+)?(\w+)\s*:\s*IncrementGap\s*\{", body)
     assert gaps == GAPS
     assert not re.search(r"item\s+<'[^']+'>\s+gapEETimedSw", body)
+    expected_dispositions = {
+        "gapEETimedSwRuntimeNotSelected": "LifecycleDisposition::deferred",
+        "gapEETimedSwImplementationOpen": "LifecycleDisposition::invalidated",
+    }
     for gap_name in GAPS:
         gbody = braced_body(body, f"item {gap_name} : IncrementGap")
-        assert "disposition" not in gbody, gap_name
+        assert f"attribute :>> disposition = {expected_dispositions[gap_name]};" in gbody, gap_name
 
 
 def test_views_concerns_and_grid_metadata_are_complete():
@@ -1163,6 +1167,6 @@ def test_the_guide_has_a_phase_8_software_section_and_names_phase_9_next():
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
     assert nxt.count(GUIDE_NEXT) == 1
     assert "The remaining Phase 8 package is" not in nxt
-    assert flat.count("The next model obligation is") == 1
+    assert "The next model obligation is" not in flat
     check = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_network_timing_physical_software_realization.py" in check

@@ -710,7 +710,7 @@ STAND_IN_PHRASES = (
 
 GUIDE_HEADING = "## E/E realization (Phase 8)"
 GUIDE_LINK = "../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml"
-GUIDE_STATUS = '**Status: Phases 0 to 10 (framing through variability configuration and Phase 10 verification and evidence, slices 10a and 10b), proposal.**'
+GUIDE_STATUS = "**Status: baselined (Phase 11).**"
 
 
 def _raw() -> str:
@@ -1090,9 +1090,13 @@ def test_dependencies_comments_and_gaps_are_complete() -> None:
 
     assert re.findall(r"\bitem\s+(\w+)\s*:\s*IncrementGap\s*\{", code) == GAPS
     assert len(re.findall(r"\bIncrementGap\b", code)) == len(GAPS)
+    expected_dispositions = {
+        "gapEETimedConfigurationNamedByRole": "LifecycleDisposition::invalidated",
+        "gapEETimedNodeSoftwareOpen": "LifecycleDisposition::invalidated",
+    }
     for gap in GAPS:
         body = braced_body(code, f"item {gap} : IncrementGap")
-        assert "disposition" not in body, f"{gap}: phase 8 gaps carry no disposition before phase 11"
+        assert f"attribute :>> disposition = {expected_dispositions[gap]};" in body, gap
     cfg_doc = _doc("item gapEETimedConfigurationNamedByRole : IncrementGap")
     assert "REQ-EE-023" in cfg_doc and "IEEE 802.1Q" in cfg_doc and "IEEE 802.1AS" in cfg_doc and "CanTSyn" in cfg_doc
     sw_doc = _doc("item gapEETimedNodeSoftwareOpen : IncrementGap")
@@ -1255,9 +1259,10 @@ def test_guide_documents_phase_8_ee_realization_and_next_obligations() -> None:
     ):
         assert phrase in flat_sec, phrase
 
-    # Phase 10a verification cases are proposed and Phase 10 (slice 10b) is the next model obligation.
+    # Phase 11 baselined the increment (BL-EE-002-P11).
     nxt = _flat(guide.split("## Next obligation and execution limits", 1)[1].split("\n## ", 1)[0])
-    assert "DE4SDV_EENetworkTimingVerificationEvidence" in nxt
-    assert "**Phase 11**" in nxt
+    assert nxt.startswith("The increment ended at its baseline decision.")
+    assert "BL-EE-002-P11" in nxt
+    assert "The next model obligation is" not in flat
     check_sec = _flat(guide.split("## Check the framing change", 1)[1])
     assert "tests/test_ee_network_timing_physical_ee_realization.py" in check_sec

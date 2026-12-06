@@ -1,5 +1,12 @@
 # Timed Virtual E/E Bench (`INC-EE-002`)
 
+**Status: Phase 11 baselined (`BL-EE-002-P11`, 2026-12-06).** Bounded
+software-virtual verification evidence is retained for `EE-CONFIG-002` at
+commit `eb23f669` (`ee-timed-c2-20261206`, 13/13 `pass`). This baseline
+advances the timed zonal topology as a candidate and does not admit it as the
+product-line reference vehicle network. It makes no operational validation,
+hardware timing, safety, compliance, or product-line member admission claim.
+
 This bench implements the System 2 virtual E/E timed testbed and System 1 node
 software for `INC-EE-002` (`EE-CONFIG-002`).
 
