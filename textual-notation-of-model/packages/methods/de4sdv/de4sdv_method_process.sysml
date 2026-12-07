@@ -4,7 +4,7 @@
  * This package models the DE4SDV workflow phases from
  * methodologies/sysmod-sysmlv2/increment-workflow.md as a SysML v2 model
  * (living shared-asset Phases 1 to 10 plus View Publication under ADR 0029,
- * with legacy Phases 0 and 11 kept during Stage 4 transition).
+ * with legacy Phases 0 and 11 kept for unmigrated slices).
  * The phase sequence and feedback loops are documented in
  * methodologies/sysmod-sysmlv2/process-mapping.md (PR #74) as a mermaid
  * diagram. This SysML model provides the structured data: the phase
@@ -24,10 +24,10 @@ package DE4SDV_MethodProcess {
   /* ─── Method phases ─── */
 
   enum def MethodPhase {
-    doc /* Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); legacy increments also use phase0_incrementFraming and baseline closure during Stage 4 transition. */
+    doc /* Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); unmigrated legacy slices also use phase0_incrementFraming and baseline closure. */
 
     phase0_incrementFraming {
-      doc /* Legacy Stage 4 transition only: increment framing. Active work packages move to GitHub Issues under ADR 0029. */
+      doc /* Legacy increment framing for unmigrated slices only. Active work packages live in GitHub Issues under ADR 0029. */
     }
     phase1_concernFraming {
       doc /* Who cares and why? Architecture Management/Operational domain. */
@@ -60,7 +60,7 @@ package DE4SDV_MethodProcess {
       doc /* How will satisfaction be checked? Architecture Management/Conceptual domain. */
     }
     phase11_baseline {
-      doc /* View Publication for living domains (PublishViews) and legacy Stage 4 baseline closure. Living baselines close in configuration-management/baselines/ under ADR 0029. */
+      doc /* View Publication for living domains (PublishViews) and legacy baseline closure. Living baselines close in configuration-management/baselines/ under ADR 0029. */
     }
   }
 

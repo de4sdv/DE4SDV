@@ -395,7 +395,7 @@ package DE4SDV_IncrementWorkflow {
          * and a combination that neither form covers goes to the owner. A requirement
          * whose subject has no link, and that has none of its own, is core. The
          * configuration evaluator reads both FeatureBinding and DerivedVariantBinding
-         * forms and lists active requirements per configuration. For unmigrated Stage 4
+         * forms and lists active requirements per configuration. For unmigrated legacy
          * slices whose existing links have not moved yet, the dependency form governs. In
          * that form, a dependency of the requirement or its system of interest names
          * a feature. Its target is the feature, a variant bound to or derived from it,

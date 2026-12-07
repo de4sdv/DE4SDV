@@ -1090,3 +1090,30 @@ def test_a1_a2_a3_a6_a7_a9_a10_a11_fresh_eyes_regressions(tmp_path: Path) -> Non
     resolved_secondary = resolve_product(v11, "EEReferenceProductArch")
     assert resolved_secondary.resolved is True
     assert resolved_secondary.product_id == "ee_reference_product"
+
+
+def test_method_docs_and_sysml_contain_no_internal_rollout_stage_jargon() -> None:
+    """Permanent hygiene guard: contributor-facing method docs, guides, SysML method models, SVGs,
+    issue templates, and living evaluators must never leak internal plan stage numbers (Stage 0..5)."""
+    stage_re = re.compile(r"\bstage\s+[0-9][a-z]?\b", re.IGNORECASE)
+    targets = [
+        *sorted((ROOT / "methodologies/sysmod-sysmlv2").glob("*.md")),
+        *sorted((ROOT / "docs/guides").glob("*.md")),
+        *sorted((ROOT / "textual-notation-of-model/packages/methods/de4sdv").glob("*.sysml")),
+        *sorted((ROOT / "textual-notation-of-model/packages/methods/de4sdv/diagrams").glob("*.svg")),
+        ROOT / "de4sdv/semantic/living_scope.py",
+        ROOT / "de4sdv/semantic/living_evaluation.py",
+        *sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.yml")),
+    ]
+    violations: list[str] = []
+    for path in targets:
+        if not path.is_file():
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            match = stage_re.search(line)
+            if match:
+                violations.append(f"{path.relative_to(ROOT)}:{lineno}: {match.group(0)!r}")
+    assert violations == [], (
+        "Internal rollout stage numbers belong in docs/plans/ or ADRs, not contributor docs or SysML models: "
+        f"{violations}"
+    )

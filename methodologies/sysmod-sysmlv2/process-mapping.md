@@ -126,7 +126,7 @@ readiness.
 Frame the increment scope, owner, engineering question, and
 assumptions. Produce an increment charter YAML + SysML v2 package.
 Under ADR 0029, living-model framing moves to GitHub Issues and
-Milestones. This phase stays for Stage 4 transition slices only.
+Milestones. This phase stays for unmigrated legacy slices only.
 
 ### Phase 1 — Concern framing
 

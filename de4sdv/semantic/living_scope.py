@@ -12,8 +12,8 @@ without requiring per-increment charters or ``expectedArtifacts`` lists:
 - **Configured product models** (``ProductScope``): documents under
   ``model-based-product-line-engineering/product-models/``. Each product scope
   binds to its PLEML ``#featureConfiguration`` via either PLEML ``FCFGB``
-  metadata (unified Stage 5 form) or its ``ProductModelProjectionName`` match
-  (dual-mode Stage 4 transition form).
+  metadata (unified product-model form) or its ``ProductModelProjectionName`` match
+  (transitional legacy projection form).
 
 All kernel and library lineage checks use ingestion-validated identity or
 exact pinned ``(source, metatype, declaredName)`` identity (ADR 0011); source

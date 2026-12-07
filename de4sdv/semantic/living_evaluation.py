@@ -143,7 +143,7 @@ LIVING_DOMAIN_EXECUTABLE_PHASES: tuple[str, ...] = tuple(
     phase for phase in LIVING_PHASES if phase != "phase9_variabilityConfiguration"
 )
 
-#: Charter-only check IDs retired from living domain evaluation (kept for legacy Stage 4 dual-mode only).
+#: Charter-only check IDs retired from living domain evaluation (kept for legacy dual-mode only).
 CHARTER_ONLY_CHECKS: frozenset[str] = frozenset({
     "incrementShortName",
     "charterReferencesIncrement",
@@ -214,7 +214,7 @@ def _load_receipts_index(receipts_dir: Path | None) -> dict[str, dict[str, Any]]
 
 
 # ---------------------------------------------------------------------------
-# Three model-resident PLEML #MethodCheck rules (ADR 0029 Stage 3)
+# Three model-resident PLEML #MethodCheck rules (ADR 0029)
 # ---------------------------------------------------------------------------
 
 
@@ -447,7 +447,7 @@ def check_product_model_fcfgb_parity(
     *,
     receipts_index: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> me.PredicateOutcome:
-    """Validate product-model configuration binding (PLEML ``FCFGB`` or Stage 4 legacy projection) and receipt parity."""
+    """Validate product-model configuration binding (PLEML ``FCFGB`` or legacy projection) and receipt parity."""
     targets = (product,) if product is not None else discover_products(view)
     if not targets:
         return satisfied([], diagnostics=("no product models under product-models/ in scope",))
@@ -477,7 +477,7 @@ def check_product_model_fcfgb_parity(
             continue
         if item.binding_mode in {BINDING_MODE_LEGACY, BINDING_MODE_LEGACY_COMPOSITE}:
             notes.append(
-                f"{label} uses Stage 4 transitional {item.binding_mode} binding (upgrade to PLEML FCFGB in Stage 5)"
+                f"{label} uses transitional {item.binding_mode} binding (regenerate with PLEML FCFGB when migrated)"
             )
         if not receipts_index:
             needs_receipts = True

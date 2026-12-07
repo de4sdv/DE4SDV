@@ -40,15 +40,15 @@ Active increment framing lives in GitHub, not in SysML boilerplate:
 - **PLEML bindings:** Put `#FeatureBinding` and `#DerivedVariantBinding` links in `model-based-product-line-engineering/feature-models/`, never inside `shared-assets/`.
 - **Published views:** The licensed export loads every `.sysml` file automatically. When a folder declares views, commit its `VIEWS.md` (`python scripts/generate_view_index.py <folder>`) and the rendered SVGs from the `syside-diagrams` CI artifact.
 
-### Legacy Stage 4 transition: charter-scoped slices (`packages/features/` only)
+### Legacy charter-scoped slices (`packages/features/`, transitional)
 
-During Stage 4 consolidation, unmigrated slices under `textual-notation-of-model/packages/features/<area>/` remain evaluated in dual mode through their existing `EngineeringIncrement` short name, `IncrementCharter`, `expectedArtifacts`, and `systemOfInterest` references. New engineering work must not add charters or files under `packages/features/`. Stage 5 deletes `packages/features/` and retires legacy increment-charter mode completely.
+Unmigrated slices under `textual-notation-of-model/packages/features/<area>/` remain evaluated in dual mode through their existing `EngineeringIncrement` short name, `IncrementCharter`, `expectedArtifacts`, and `systemOfInterest` references. New engineering work must not add charters or files under `packages/features/`. Once those slices move into `packages/shared-assets/`, legacy charter mode retires completely.
 
 ### Method rules and the increment workflow model
 
 These method rules govern living shared-asset domains (`LivingModelWorkflow`) and product models (`ValidateProductModel`):
 
-1. **Work package and living governance (ADR 0029).** Track active `INC-*` framing in GitHub Issues ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), never as SysML charters. Keep `IncrementAssumption`, `IncrementGap`, and stakeholder concerns inside `shared-assets/<domain>/`. Legacy `packages/features/` slices keep Phase 0 charters during Stage 4 only.
+1. **Work package and living governance (ADR 0029).** Track active `INC-*` framing in GitHub Issues ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), never as SysML charters. Keep `IncrementAssumption`, `IncrementGap`, and stakeholder concerns inside `shared-assets/<domain>/`. Unmigrated `packages/features/` slices keep legacy Phase 0 charters until migrated.
 2. **Needs.** Each need owns a `require constraint` statement of its own. A
    constraint inherited from its definition does not count. Each need has at
    least one stakeholder and at least one planned validation scenario. It also
@@ -102,7 +102,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
      reads both `#FeatureBinding` and `#DerivedVariantBinding`, and each
      configuration's receipt lists active requirements and verification cases
      ([ADR 0027](../../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
-   - **Stage 4 transition.** For unmigrated legacy `packages/features/` slices
+   - **Legacy transition.** For unmigrated legacy `packages/features/` slices
      whose existing links have not moved into `feature-models/` yet, the
      dependency form governs. New living `shared-assets/` work uses
      `#FeatureBinding` and `#DerivedVariantBinding` in `feature-models/`.
@@ -328,7 +328,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     needs. So no check counts stakeholder parts: such a part would only
     restate them (rule 11). A frame owned by a need or a requirement does not
     count (rule 3). Nor does a viewpoint of another view.
-15. **Published views (`PublishViews`; legacy Stage 4 Phase 11).** Living domains
+15. **Published views (`PublishViews`; legacy Phase 11).** Living domains
     publish views continuously without a model-resident baseline decision. Each view
     of the domain or increment (rule 14) has a viewpoint of its own or of its
     definition. That viewpoint frames a concern through its own frame or a frame of
@@ -337,7 +337,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     views. Both checks block and judge the model only. The pull request, its review,
     and the rendered diagrams are judged outside the model. CI checks the diagrams
     and each folder's `VIEWS.md`. CI also checks that each view uses a viewpoint
-    from the [views-per-phase list](#views-per-phase) for its phase. Legacy Stage 4
+    from the [views-per-phase list](#views-per-phase) for its phase. Legacy
     `packages/features/` increments declaring Phase 11 still require
     `publishedViews[1..*]`. Review judges the rest.
     - **Visibility (advisory).** Each applicable phase with content has at
@@ -375,7 +375,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     The kernel types these steps (owner decisions of 2026-10-28 and 2026-10-29).
     All checks here block. Living domains follow Rule 17 and close baselines in
     `configuration-management/baselines/` with Git tags. Legacy Phase 11
-    bullets below apply only to unmigrated Stage 4 `packages/features/` slices:
+    bullets below apply only to unmigrated `packages/features/` slices:
     - **Phase 9.** The increment declares at least one configured product
       (`configuredProducts[1..*]`, typed by `ProductLineConfiguredProduct`),
       and exactly one feature configuration configures each
@@ -419,7 +419,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
       request evaluates the export of its head.
       `variationPoints[0..*]` and `physicalElements[0..*]` stay untyped and
       unchecked: a native variation point has no selector.
-    - **Legacy Phase 11 (`packages/features/` only).** Unmigrated Stage 4 slices
+    - **Legacy Phase 11 (`packages/features/` only).** Unmigrated legacy slices
       declare one `IncrementBaselineDecision` with a `LifecycleDisposition`
       (`accepted`, `deferred`, `invalidated`). Each open `IncrementGap` in that
       slice states its disposition (`dispositionStated`). Living
@@ -445,7 +445,7 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     (`system2Isolation`).
 
 [`DE4SDV_IncrementWorkflow`](../../textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml)
-models the living workflow (`LivingModelWorkflow`) across engineering Phases 1 to 10, PLEML product-model validation (`ValidateProductModel`), and View Publication (`PublishViews`). Legacy `IncrementWorkflow` remains alongside it during Stage 4 dual mode for unmigrated `packages/features/` slices only. Each step definition states its phase question, its phase, and the artifacts it reads and produces as typed parameters.
+models the living workflow (`LivingModelWorkflow`) across engineering Phases 1 to 10, PLEML product-model validation (`ValidateProductModel`), and View Publication (`PublishViews`). Legacy `IncrementWorkflow` remains alongside it in dual mode for unmigrated `packages/features/` slices only. Each step definition states its phase question, its phase, and the artifacts it reads and produces as typed parameters.
 
 The checks of these rules are `MethodCheck` metadata inside the step definitions, one check per rule clause, each about the step parameter it constrains. The check identifier names the evaluation, an unknown identifier fails closed, and `advisory = true` marks the advisory checks. Declaring a check is not evaluating it, and no check result is a conformance, acceptance, or certification claim.
 
@@ -474,7 +474,7 @@ Living shared-asset domains (`textual-notation-of-model/packages/shared-assets/<
 | 10. V&V and evidence | How will requirement satisfaction and stakeholder fitness-for-use be checked? | Architecture Management / Conceptual | verification cases, validation scenarios, evidence records, living open gaps |
 | View publication | Which published views frame stakeholder concerns and expose living model content? | Architecture Management | published views, rendered SysIDE diagrams, `VIEWS.md` index |
 
-During Stage 4 dual mode, unmigrated `packages/features/` slices keep their legacy Phase 0 charters and Phase 11 `IncrementBaselineDecision` records until Stage 5 retires `packages/features/`.
+Until migration completes, unmigrated `packages/features/` slices keep their legacy Phase 0 charters and Phase 11 `IncrementBaselineDecision` records.
 
 Items are typed with VSS only from phase 8 on (rule 13; owner decision of
 2026-11-04). The functional and logical items of phases 6 and 7 stay
@@ -544,7 +544,7 @@ for a relation no proven form shows. A hand-drawn or proprietary-tool diagram
 is not a deliverable: it cannot be regenerated and byte-compared in CI.
 
 - **Phase 1** — one view, a tree: `IncrementFramingViewpoint` (DE4SDV). It
-  frames every concern and living assumption of the domain. Legacy Stage 4
+  frames every concern and living assumption of the domain. Unmigrated legacy
   slices also hold Phase 0 framing here.
 - **Phase 2** — two trees, plus one table when the increment defines
   operational states or operating-envelope transitions.
@@ -585,7 +585,7 @@ is not a deliverable: it cannot be regenerated and byte-compared in CI.
 - **View publication** — no separate view beyond the phase views above.
   Published views expose living model content (`PublishViews`). Baseline
   closure lives in `configuration-management/baselines/` and Git tags. Legacy
-  Stage 4 baseline decisions have no view.
+  baseline decisions have no view.
 
 About eighteen views cover a domain across all engineering phases, each answering a different question. Phase 6 carries five because functions, exchanges, modes, and interfaces all first appear there. A table split in two for column width (needs and their planned reviews) is not a second question. Views published before this list stay as they are so we do not reopen accepted slices for tidy-up. `tests/test_views_per_phase.py` reads this list and verifies viewpoints against each phase. Review judges view content and completeness.
 
@@ -808,10 +808,10 @@ Generated views, reports, and model snapshots are publication artifacts. They ar
 
 Follow-up engineering work evolves living 150% shared assets under
 `textual-notation-of-model/packages/shared-assets/<domain>/` instead of cloning
-frozen per-increment files. During Stage 4 consolidation, `scripts/method_check.py`
+frozen per-increment files. While legacy slices migrate, `scripts/method_check.py`
 runs in controlled dual mode. It evaluates living `shared-assets/` domains,
 product models, and remaining legacy `packages/features/` charters together.
-Stage 5 retires legacy increment-charter mode once `packages/features/` is empty.
+Legacy increment-charter mode retires once `packages/features/` is empty.
 
 ### Living-model and PLEML checks
 
@@ -829,7 +829,7 @@ concerns stay inside their owning `shared-assets/<domain>/` package.
   element carries at most one binding link ([ADR 0027](../../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
 - `productModelFcfgbParity`: every product model under
   `model-based-product-line-engineering/product-models/` binds to one valid
-  `#featureConfiguration` via `@PLEML::FCFGB` (or Stage 4 transitional
+  `#featureConfiguration` via `@PLEML::FCFGB` (or transitional legacy
   projection parity) and matches its committed receipt.
 - `system2Isolation`: System 2 feature models
   (`engineering_execution_environments.sysml`) and verification assets stay

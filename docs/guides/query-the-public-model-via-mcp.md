@@ -228,7 +228,7 @@ For example, over an export of the model,
     "qualified_name": "DE4SDV_MethodProcess::MethodPhase",
     "keyword": "enum def",
     "owning_package": {"qualified_name": "DE4SDV_MethodProcess"},
-    "documentation": ["Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); legacy increments also use phase0_incrementFraming and baseline closure during Stage 4 transition."],
+    "documentation": ["Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); unmigrated legacy slices also use phase0_incrementFraming and baseline closure."],
     "definition": {
       "supertypes": [],
       "owned_features": [],
