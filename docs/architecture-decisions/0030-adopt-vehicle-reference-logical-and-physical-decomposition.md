@@ -41,27 +41,27 @@ separation between the logical vehicle root and the physical vehicle
 realization root:
 
 1. **Separate Logical and Physical vehicle roots under `packages/shared-assets/vehicle/`:**
-   - `SDVVehicleLogicalSystem` is the Level 1 **hardware- and platform-agnostic
+   - `VehicleLogicalSystem` is the Level 1 **hardware- and platform-agnostic
      logical vehicle root** (SAF Conceptual Domain). It composes only Level 2
      logical vehicle subsystems. It never composes operating systems,
      hypervisors, middleware implementations, compute targets, or physical E/E
      hardware.
-   - `SDVVehiclePhysicalSystem` is the Level 1 **physical vehicle realization
+   - `VehiclePhysicalSystem` is the Level 1 **physical vehicle realization
      root** (SAF Physical Domain). It composes the physical E/E architecture,
      physical software platform stack (`SDVPlatformStack`), vehicle compute
      targets (`VehicleTargetExecutionEnvironment`), physical sensor assemblies,
      and allocated software realizations.
-   - Logical elements in `SDVVehicleLogicalSystem` map to physical realization
-     elements in `SDVVehiclePhysicalSystem` through SysML `allocate`
+   - Logical elements in `VehicleLogicalSystem` map to physical realization
+     elements in `VehiclePhysicalSystem` through SysML `allocate`
      relationships rather than mixed composition.
-   - `SDVVehicleRequirements` targets `SDVVehicleLogicalSystem` as its subject.
+   - `VehicleRequirements` targets `VehicleLogicalSystem` as its subject.
      It holds whole-vehicle cross-domain requirements and composes Level 2
      subsystem requirement specifications while each domain keeps owning its own
      needs and requirements in its own folder.
 
 2. **Adopt a three-level logical hierarchy before the Physical handoff:**
-   - **Level 1 — Vehicle System:** `SDVVehicleLogicalSystem` (logical) and
-     `SDVVehiclePhysicalSystem` (physical).
+   - **Level 1 — Vehicle System:** `VehicleLogicalSystem` (logical) and
+     `VehiclePhysicalSystem` (physical).
    - **Level 2 — Vehicle Subsystems (Logical Domains):** coarse, generation-stable
      functional domains:
      - **Active today:**
@@ -106,7 +106,7 @@ realization root:
        isolated from System 1).
    - Deferred Level 2 domains (`Drive / Vehicle Motion`, `Energy / Power`,
      `Body / Comfort`, `Connectivity / V2X`) are **not** given empty stub
-     folders or empty placeholder parts in `SDVVehicleLogicalSystem` until real
+     folders or empty placeholder parts in `VehicleLogicalSystem` until real
      needs, requirements, or interface contracts exist for them (ADR 0021).
 
 ## Consequences

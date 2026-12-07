@@ -36,7 +36,7 @@ Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-l
 
 ```text
 textual-notation-of-model/packages/shared-assets/
-  vehicle/             # Level 1 SDVVehicleLogicalSystem, SDVVehiclePhysicalSystem, SDVVehicleRequirements
+  vehicle/             # Level 1 VehicleLogicalSystem, VehiclePhysicalSystem, VehicleRequirements
   adas-ad/             # Level 2 ADAS/AD subsystem (Level 3 sensing, driving/AEBS, and ODD monitoring)
   hmi/                 # Level 2 HMI/Cockpit subsystem
   ee-vehicle-network/  # Consolidated zonal E/E vehicle network (INC-EE-001 + INC-EE-002) and logical transport
@@ -212,7 +212,7 @@ separate reviewable PRs. Keep every PR focused on one domain.
 
 Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md) (separate logical and physical vehicle roots; `ADAS/AD` groups sensing, driving, and ODD at Level 3):
 
-1. **Stage 4a (Vehicle root and ADAS sensing):** Create `shared-assets/vehicle/` (`SDVVehicleLogicalSystem`, `SDVVehiclePhysicalSystem`, `SDVVehicleRequirements`) and move sensing into `shared-assets/adas-ad/`.
+1. **Stage 4a (Vehicle root and ADAS sensing):** Create `shared-assets/vehicle/` (`VehicleLogicalSystem`, `VehiclePhysicalSystem`, `VehicleRequirements`) and move sensing into `shared-assets/adas-ad/`.
 2. **Stage 4b (Pilot — E/E vehicle network):** Collapse `INC-EE-001` and `INC-EE-002` into `shared-assets/ee-vehicle-network/` and `shared-assets/verification/ee_verification.sysml`.
 3. **Stage 4c (Platform stack and middleware):** Consolidate `middleware_*` (`androidSDV`, `eclipseSCORE`, `none`) into `shared-assets/platform-stack/` and living verification cases.
 4. **Stage 4d (ADAS/AD):** Consolidate AEBS, driving, and ODD under `shared-assets/adas-ad/`; move the visualization bench to `verification/`.

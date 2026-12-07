@@ -1,16 +1,16 @@
 /*
- * Living 150% top-level SDV vehicle system roots (ADR 0029, ADR 0030).
+ * Living 150% top-level vehicle system roots (ADR 0029, ADR 0030).
  *
  * Separates the hardware-agnostic logical vehicle root
- * (SDVVehicleLogicalSystem) from the physical vehicle realization root
- * (SDVVehiclePhysicalSystem). Domain models join these roots as they
+ * (VehicleLogicalSystem) from the physical vehicle realization root
+ * (VehiclePhysicalSystem). Domain models join these roots as they
  * consolidate into textual-notation-of-model/packages/shared-assets/.
  *
  * System 2 engineering, simulation, and verification environments stay outside
  * this package.
  */
 
-package DE4SDV_SDVVehicleSystem {
+package DE4SDV_VehicleSystem {
   private import DE4SDV_SDVPlatformStack::SDVPlatformStack;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
   private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;
@@ -28,7 +28,7 @@ package DE4SDV_SDVVehicleSystem {
    * Level 1 Logical Vehicle Root (SAF Conceptual Domain)
    * ────────────────────────────────────────── */
 
-  part def SDVVehicleLogicalSystem {
+  part def VehicleLogicalSystem {
     doc /*
      * Living 150% Level 1 logical vehicle root. Composes hardware-agnostic
      * Level 2 System 1 vehicle subsystems only, with no operating systems,
@@ -36,7 +36,7 @@ package DE4SDV_SDVVehicleSystem {
      */
   }
 
-  part sdvVehicleLogicalSystem : SDVVehicleLogicalSystem {
+  part vehicleLogicalSystem : VehicleLogicalSystem {
     doc /*
      * Concrete Level 1 logical vehicle root usage for structural inspection
      * of the hardware-agnostic vehicle decomposition.
@@ -47,7 +47,7 @@ package DE4SDV_SDVVehicleSystem {
    * Level 1 Physical Vehicle Root (SAF Physical Domain)
    * ────────────────────────────────────────── */
 
-  part def SDVVehiclePhysicalSystem {
+  part def VehiclePhysicalSystem {
     doc /*
      * Living 150% Level 1 physical vehicle realization root. Composes the
      * physical platform stack, vehicle sensing assembly, and target compute
@@ -58,7 +58,7 @@ package DE4SDV_SDVVehicleSystem {
     part vehicleComputeTarget : VehicleTargetExecutionEnvironment;
   }
 
-  part sdvVehiclePhysicalSystem : SDVVehiclePhysicalSystem {
+  part vehiclePhysicalSystem : VehiclePhysicalSystem {
     doc /*
      * Concrete Level 1 physical vehicle root usage for structural inspection
      * of the shared platform, sensing, and target compute realization.
@@ -71,8 +71,8 @@ package DE4SDV_SDVVehicleSystem {
 
   item vehicleLogicalPhysicalSeparationAssumption : IncrementAssumption {
     doc /*
-     * SDVVehicleLogicalSystem owns hardware-agnostic System 1 domains only,
-     * while SDVVehiclePhysicalSystem owns physical E/E and software-platform
+     * VehicleLogicalSystem owns hardware-agnostic System 1 domains only,
+     * while VehiclePhysicalSystem owns physical E/E and software-platform
      * realizations. System 2 verification environments remain isolated.
      */
   }
@@ -81,7 +81,7 @@ package DE4SDV_SDVVehicleSystem {
     doc /*
      * Level 2 logical subsystems (ADAS/AD, HMI/Cockpit, and Vehicle Base
      * Services) remain under packages/features/ until consolidated into
-     * shared-assets/ and composed into SDVVehicleLogicalSystem.
+     * shared-assets/ and composed into VehicleLogicalSystem.
      */
   }
 
@@ -107,19 +107,19 @@ package DE4SDV_SDVVehicleSystem {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  view sdvVehicleLogicalStructureView {
+  view vehicleLogicalStructureView {
     viewpoint selectedLogicalStructureViewpoint : SystemStructureDefinitionViewpoint {
       frame vehicleLogicalStructureConcern;
     }
 
-    expose sdvVehicleLogicalSystem;
+    expose vehicleLogicalSystem;
     filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
 
   concern vehiclePhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
-     * Reviewers need to inspect how SDVVehiclePhysicalSystem composes the
+     * Reviewers need to inspect how VehiclePhysicalSystem composes the
      * shared platform stack, vehicle sensing assembly, and target compute
      * environment.
      */
@@ -128,15 +128,15 @@ package DE4SDV_SDVVehicleSystem {
     stakeholder reviewer : OpenSourceReviewer;
   }
 
-  view sdvVehiclePhysicalStructureView {
+  view vehiclePhysicalStructureView {
     viewpoint selectedPhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint {
       frame vehiclePhysicalStructureConcern;
     }
 
-    expose sdvVehiclePhysicalSystem;
-    expose sdvVehiclePhysicalSystem::platformStack;
-    expose sdvVehiclePhysicalSystem::sensingAssembly;
-    expose sdvVehiclePhysicalSystem::vehicleComputeTarget;
+    expose vehiclePhysicalSystem;
+    expose vehiclePhysicalSystem::platformStack;
+    expose vehiclePhysicalSystem::sensingAssembly;
+    expose vehiclePhysicalSystem::vehicleComputeTarget;
     filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }

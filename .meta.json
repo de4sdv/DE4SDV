@@ -15,8 +15,8 @@
     "DE4SDV_ExecutionEnvironments": "textual-notation-of-model/packages/architecture/execution_environments.sysml",
     "DE4SDV_ROS2Types": "textual-notation-of-model/packages/architecture/ros2_types.sysml",
     "DE4SDV_SDVPlatformStack": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
-    "DE4SDV_SDVVehicleRequirements": "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_requirements.sysml",
-    "DE4SDV_SDVVehicleSystem": "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_system.sysml",
+    "DE4SDV_VehicleRequirements": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml",
+    "DE4SDV_VehicleSystem": "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml",
     "DE4SDV_VehicleSensingBoundary": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
     "DE4SDV_AEBSVisualizationFraming": "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml",
     "DE4SDV_AEBSVisualizationFunctionalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_visualization_functional_architecture.sysml",
@@ -130,11 +130,11 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_requirements.sysml": {
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_system.sysml": {
+    "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml": {
       "value": "",
       "algorithm": "NONE"
     },
