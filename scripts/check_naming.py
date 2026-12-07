@@ -613,16 +613,32 @@ def check_identifier_tokens() -> list[str]:
 # Lexical naming lint only: ASCII or single-quoted declaration names.
 # Relationship endpoints and SysML semantics remain the licensed validator's job.
 _DECLARATION_NAME = re.compile(
-    r"\b(?:dependency|part|item|enum|concern|view|viewpoint|requirement|"
-    r"verification|calc|action|port|flow|attribute|ref|package|constraint|"
+    r"\b(?:ref\s+)?(?:dependency|part|item|enum|concern|view|viewpoint|requirement|"
+    r"verification|calc|action|port|flow|attribute|package|constraint|"
     r"connection|allocation|interface|state|analysis|use\s+case|"
     r"occurrence|metadata)\s+"
-    r"(?:def\s+)?(?P<name>'(?:\\.|[^'\\])*'|[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:def\s+)?(?:<[^>]+>\s+)?(?P<name>'(?:\\.|[^'\\])*'|[A-Za-z_][A-Za-z0-9_]*)"
+    r"|\bref\s+(?:<[^>]+>\s+)?(?P<ref_name>'(?:\\.|[^'\\])*'|[A-Za-z_][A-Za-z0-9_]*)"
 )
 _NAMING_PROSE = re.compile(
     r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*', re.DOTALL
 )
 _COMPACT_TRACE_NAME = re.compile(r"^(?:req(?:s[12])?|need|s[12])\d", re.IGNORECASE)
+_PROJECT_PREFIX = re.compile(r"^(?:DE4SDV_|de4sdv_|DE4SDV(?=[A-Z])|de4sdv(?=[A-Z]))")
+_REDUNDANT_SDV_VEHICLE = re.compile(r"(?:sdv[\s_-]?vehicle|vehicle[\s_-]?sdv)", re.IGNORECASE)
+
+
+def has_redundant_sdv_vehicle(name: str) -> bool:
+    """Reject adjacent redundant SDV+Vehicle names (SDV already expands to Vehicle).
+
+    Strips the DE4SDV project prefix (underscore or camelCase/PascalCase
+    boundary) so valid names such as DE4SDV_VehicleSystem,
+    de4sdvVehicleSpeedAdapterSource, and de4sdv_vehicle_system.sysml pass,
+    while DE4SDV_SDVVehicleSystem, SDVVehicleLogicalSystem, VehicleSDVSystem,
+    'SDV Vehicle System', and sdv_vehicle_system.sysml fail.
+    """
+    stem = _PROJECT_PREFIX.sub("", name)
+    return bool(_REDUNDANT_SDV_VEHICLE.search(stem))
 
 
 def has_role_shorthand(name: str) -> bool:
@@ -637,13 +653,19 @@ def has_role_shorthand(name: str) -> bool:
 
 
 def check_declaration_names_in_text(text: str, display_path: str) -> list[str]:
-    """Reject compact role/trace names, preserving IDs in prose and strings."""
+    """Reject compact role/trace names and redundant SDV+Vehicle names."""
     code = _NAMING_PROSE.sub(lambda m: "\n" * m.group().count("\n"), text)
     errors = []
     for match in _DECLARATION_NAME.finditer(code):
-        name = match.group("name").strip("'")
+        raw = match.group("name") or match.group("ref_name")
+        name = raw.strip("'")
         if _COMPACT_TRACE_NAME.search(name) or has_role_shorthand(name):
             errors.append(f"compact declaration name '{name}' in {display_path}")
+        if has_redundant_sdv_vehicle(name):
+            errors.append(
+                f"redundant SDV+Vehicle declaration name '{name}' "
+                f"(naming-conventions.md section 8) in {display_path}"
+            )
     return errors
 
 
@@ -666,6 +688,28 @@ def check_sysml_declaration_names() -> list[str]:
     return errors
 
 
+def check_sysml_filename(name: str, display_path: str) -> list[str]:
+    """Validate one project-owned SysML filename against naming-conventions.md."""
+    errors: list[str] = []
+    if name != name.lower():
+        errors.append(f"SysML filename not lower_snake_case: {display_path}")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*\.sysml", name):
+        errors.append(
+            f"SysML filename violates lower_snake_case grammar: {display_path}"
+        )
+    if name not in _RECORD_EXEMPTIONS and _CONCERN_NUMBER.search(name):
+        errors.append(
+            f"canonical concern filename embeds an increment number "
+            f"(naming-conventions.md section 7): {display_path}"
+        )
+    if has_redundant_sdv_vehicle(name):
+        errors.append(
+            f"SysML filename combines redundant SDV and Vehicle "
+            f"(naming-conventions.md section 8): {display_path}"
+        )
+    return errors
+
+
 def check_sysml_filenames() -> list[str]:
     """Project-owned SysML filenames must be lower_snake_case and canonical."""
     errors: list[str] = []
@@ -678,20 +722,7 @@ def check_sysml_filenames() -> list[str]:
             name = path.name
             if str(path.relative_to(ROOT)) in _UPSTREAM_NAMED_FILES:
                 continue
-            if name != name.lower():
-                errors.append(
-                    f"SysML filename not lower_snake_case: {path.relative_to(ROOT)}"
-                )
-            if not re.fullmatch(r"[a-z][a-z0-9_]*\.sysml", name):
-                errors.append(
-                    f"SysML filename violates lower_snake_case grammar: "
-                    f"{path.relative_to(ROOT)}"
-                )
-            if name not in _RECORD_EXEMPTIONS and _CONCERN_NUMBER.search(name):
-                errors.append(
-                    f"canonical concern filename embeds an increment number "
-                    f"(naming-conventions.md section 7): {path.relative_to(ROOT)}"
-                )
+            errors.extend(check_sysml_filename(name, str(path.relative_to(ROOT))))
     return errors
 
 

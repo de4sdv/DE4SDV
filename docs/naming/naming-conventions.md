@@ -104,9 +104,10 @@ repository-wide bare-name substitution.
 
 The naming gate inspects declaration names (including `dependency`) across
 active project-owned package, product-model, and product-line scoping roots.
-It rejects compact trace-number stems and redundant role shorthand, including
-numeric continuations. It preserves technology tokens such as `ROS2` and
-`PointCloud2`, explicit architectural roles, and lifecycle record identities.
+It rejects compact trace-number stems, redundant role shorthand (including
+numeric continuations), and adjacent redundant `SDV` + `Vehicle` tokens. It
+preserves technology tokens such as `ROS2` and `PointCloud2`, explicit
+architectural roles, and lifecycle record identities.
 Upstream libraries, snapshots and synthetic fixtures are excluded. This is
 lexical naming lint over ASCII and single-quoted declaration names, not a
 SysML semantic parser or a claim that every naming policy is machine-proven.
@@ -132,6 +133,7 @@ These are natural engineering terms and must not be expanded for style:
 | `viz` | `visualization` |
 | `arch` | `architecture` |
 | `ver` | `verification` |
+| `SDVVehicle` / `VehicleSDV` / `sdv_vehicle` | `Vehicle` / `vehicle` (never combine `SDV` and `Vehicle`, because `SDV` already expands to Software-Defined Vehicle) |
 | `S1` / `S2` embedded role shorthand | Omit when the owning package/definition already establishes the role. Add a concern qualifier when the remainder would be generic. Preserve registered trace IDs and technology names such as `ROS2`. Explicit role names such as `system2Instrumentation` remain valid when needed to distinguish architectural roles. |
 
 `MW` as a **registered subject-namespace code** (see §6) remains valid inside
@@ -433,6 +435,15 @@ new work must never follow it.
 - **Definitions (`part def`, `requirement def`, enums, …):** semantic
   PascalCase, no lifecycle numbers unless the definition intentionally is
   that lifecycle record.
+- **`Vehicle` vs `SDV` naming:** Never combine `SDV` and `Vehicle` in
+  filenames, packages, or declarations (`sdv_vehicle_*`, `SDVVehicle*`,
+  `VehicleSDV*`). Use `Vehicle*` for whole-vehicle and domain-level assets
+  (`DE4SDV_VehicleSystem`, `VehicleLogicalSystem`, `VehiclePhysicalSystem`,
+  `VehicleRequirements`). This keeps logical roots realization-neutral and
+  avoids `DE4SDV_SDV*` repetition. Reserve `SDV*` for the product-line
+  identity (`SDVProductLine`) and concrete SDV platform or middleware
+  realization components (`SDVPlatformStack`, `SDVCoreBoundary`,
+  `DE4SDV_AAOSSDVMiddlewareBoundary`).
 - **Usages/instances:** lowerCamelCase (`memberProduct`). A new increment
   usage is named for what the increment is about and carries its `INC-…`
   identity as its declared short name. Write
@@ -514,6 +525,8 @@ objective rules:
 
 - project-owned SysML filename shape;
 - unexplained increment-number patterns in canonical concern filenames;
+- adjacent redundant `SDV` + `Vehicle` tokens in project-owned SysML
+  filenames and declarations;
 - the abbreviation policy for new names;
 - registered identifier prefixes and subject namespaces;
 - stale generated-diagram filenames.

@@ -115,6 +115,8 @@ Each record's own Status section is authoritative.
   discovery](0028-slim-method-kernel-to-normative-structural-discovery.md)
 - [ADR 0029: Adopt living 150% shared assets and full PLEML-based
   MBPLE](0029-adopt-living-shared-assets-and-full-pleml-mbple.md)
+- [ADR 0030: Adopt a vehicle reference logical and physical
+  decomposition](0030-adopt-vehicle-reference-logical-and-physical-decomposition.md)
 
 ## Template
 

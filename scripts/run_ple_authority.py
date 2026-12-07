@@ -34,7 +34,7 @@ import platform
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Sequence
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -336,6 +336,302 @@ def _repository_bytes(label: str) -> bytes:
     return (ROOT / label).read_bytes()
 
 
+_REVERSE_SHARED_ASSET_ELEMENT_TYPES = frozenset({
+    "RequirementDefinition",
+    "RequirementUsage",
+    "VerificationCaseDefinition",
+    "VerificationCaseUsage",
+})
+_CONTAINER_DEF_TYPES = frozenset({
+    "ActionDefinition",
+    "ConnectionDefinition",
+    "InterfaceDefinition",
+    "ItemDefinition",
+    "OccurrenceDefinition",
+    "PartDefinition",
+    "PortDefinition",
+    "RequirementDefinition",
+})
+_IMPORT_RELATIONSHIP_TYPES = frozenset({"MembershipImport", "NamespaceImport"})
+_PROJECTION_METADATA_NAME = "ProductModelProjection"
+_PROJECTION_KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+
+
+def _iter_referenced_ids(value: object, *, top_level: bool = False) -> Iterable[str]:
+    """Yield every serialized SysML ``@id`` reference nested inside ``value``."""
+    if isinstance(value, dict):
+        if not top_level:
+            identifier = element_id(value)
+            if identifier:
+                yield identifier
+        for key, item in value.items():
+            if top_level and key in {"@id", "elementId", "id"}:
+                continue
+            yield from _iter_referenced_ids(item, top_level=False)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _iter_referenced_ids(item, top_level=False)
+
+
+def _declared_name(elem: dict[str, Any]) -> str:
+    return str(elem.get("declaredName") or elem.get("name") or "")
+
+
+def _projection_roots_from_seeds(
+    documents: Documents,
+    by_id: dict[str, dict[str, Any]],
+    seeds: Sequence[str],
+) -> set[tuple[str, str]]:
+    """Extract ``(packageName, ownerName)`` pairs from ``@ProductModelProjection`` metadata on seed documents."""
+    proj_def_ids = {
+        identifier
+        for label in seeds
+        for elem in documents.get(label, ())
+        if (identifier := element_id(elem))
+        and elem.get("@type") == "MetadataDefinition"
+        and _declared_name(elem) == _PROJECTION_METADATA_NAME
+        and (label == _PROJECTION_KERNEL_SOURCE or _PROJECTION_KERNEL_SOURCE not in documents)
+    }
+    if not proj_def_ids:
+        return set()
+
+    pairs: set[tuple[str, str]] = set()
+    for label in seeds:
+        for elem in documents.get(label, ()):
+            if elem.get("@type") != "MetadataUsage":
+                continue
+            rel_ids = [rid for item in (elem.get("ownedRelationship") or ()) if (rid := element_id(item))]
+            typed_as_projection = False
+            for rid in rel_ids:
+                rel = by_id.get(rid)
+                if rel is None or rel.get("@type") != "FeatureTyping":
+                    continue
+                if element_id(rel.get("type")) in proj_def_ids or element_id(rel.get("general")) in proj_def_ids:
+                    typed_as_projection = True
+                    break
+            if not typed_as_projection:
+                continue
+
+            fields: dict[str, str] = {}
+            for rid in rel_ids:
+                rel = by_id.get(rid)
+                if rel is None or rel.get("@type") not in {"FeatureMembership", "OwningMembership"}:
+                    continue
+                member_id = element_id(rel.get("memberElement"))
+                if member_id is None:
+                    owned = rel.get("ownedRelatedElement") or ()
+                    member_id = element_id(owned[0]) if owned else None
+                member = by_id.get(member_id) if member_id else None
+                if member is None:
+                    continue
+
+                field_name = _declared_name(member) or str(rel.get("memberName") or "")
+                literal_val: str | None = None
+                for crel_ref in member.get("ownedRelationship") or ():
+                    crel = by_id.get(element_id(crel_ref) or "")
+                    if crel is None:
+                        continue
+                    ctype = crel.get("@type")
+                    if ctype == "Redefinition":
+                        redef = by_id.get(element_id(crel.get("redefinedFeature")) or "")
+                        if redef is not None and _declared_name(redef):
+                            field_name = _declared_name(redef)
+                    elif ctype == "FeatureValue":
+                        val_id = element_id(crel.get("memberElement"))
+                        if val_id is None:
+                            owned_vals = crel.get("ownedRelatedElement") or ()
+                            val_id = element_id(owned_vals[0]) if owned_vals else None
+                        val_elem = by_id.get(val_id) if val_id else None
+                        if val_elem is not None and isinstance(val_elem.get("value"), str):
+                            literal_val = val_elem["value"]
+                if field_name and literal_val is not None:
+                    fields[field_name] = literal_val
+
+            pkg_name = fields.get("packageName")
+            owner_name = fields.get("ownerName")
+            if pkg_name and owner_name:
+                pairs.add((pkg_name, owner_name))
+    return pairs
+
+
+def _matching_projection_candidate_docs(
+    documents: Documents,
+    by_id: dict[str, dict[str, Any]],
+    candidate_set: set[str],
+    projection_pairs: set[tuple[str, str]],
+) -> set[str]:
+    """Candidate shared-asset docs declaring a ``(Package, container definition)`` named by ``@ProductModelProjection``."""
+    if not projection_pairs:
+        return set()
+    matched: set[str] = set()
+    for cand in sorted(candidate_set):
+        for elem in documents.get(cand, ()):
+            if elem.get("@type") not in {"Package", "LibraryPackage"}:
+                continue
+            pkg_name = _declared_name(elem)
+            if not pkg_name:
+                continue
+            for rel_ref in elem.get("ownedRelationship") or ():
+                rel = by_id.get(element_id(rel_ref) or "")
+                if rel is None or rel.get("@type") not in {"OwningMembership", "FeatureMembership"}:
+                    continue
+                member_id = element_id(rel.get("memberElement"))
+                if member_id is None:
+                    owned = rel.get("ownedRelatedElement") or ()
+                    member_id = element_id(owned[0]) if owned else None
+                member = by_id.get(member_id) if member_id else None
+                if member is None or member.get("@type") not in _CONTAINER_DEF_TYPES:
+                    continue
+                if (pkg_name, _declared_name(member)) in projection_pairs:
+                    matched.add(cand)
+                    break
+    return matched
+
+
+def _reverse_requirement_or_vc_target_docs(
+    documents: Documents,
+    by_id: dict[str, dict[str, Any]],
+    elem_to_doc: dict[str, str],
+    cand: str,
+) -> set[str]:
+    """External docs referenced inside the owned subtrees of Requirement/VerificationCase elements in ``cand``.
+
+    Walks only owned subtrees of ``Requirement*`` and ``VerificationCase*``
+    declarations (ignoring top-level ``NamespaceImport``/``MembershipImport``
+    and unrelated package members) so bare package imports never pull unrelated
+    verification or requirement files into the authority bundle.
+    """
+    elements = documents.get(cand, ())
+    roots = [
+        identifier
+        for elem in elements
+        if (identifier := element_id(elem))
+        and str(elem.get("@type") or "") in _REVERSE_SHARED_ASSET_ELEMENT_TYPES
+    ]
+    if not roots:
+        return set()
+
+    visited: set[str] = set()
+    stack = list(roots)
+    targets: set[str] = set()
+    while stack:
+        current_id = stack.pop()
+        if current_id in visited:
+            continue
+        visited.add(current_id)
+        elem = by_id.get(current_id)
+        if elem is None or elem_to_doc.get(current_id) != cand:
+            continue
+        if str(elem.get("@type") or "") in _IMPORT_RELATIONSHIP_TYPES:
+            continue
+        for ref_id in _iter_referenced_ids(elem, top_level=True):
+            target_doc = elem_to_doc.get(ref_id)
+            if target_doc and target_doc != cand:
+                targets.add(target_doc)
+        for child_key in ("ownedRelationship", "ownedRelatedElement"):
+            for child_ref in elem.get(child_key) or ():
+                child_id = element_id(child_ref)
+                if child_id and child_id not in visited and elem_to_doc.get(child_id) == cand:
+                    stack.append(child_id)
+        member_id = element_id(elem.get("memberElement"))
+        if (
+            member_id
+            and member_id not in visited
+            and elem_to_doc.get(member_id) == cand
+            and str(elem.get("@type") or "") not in _IMPORT_RELATIONSHIP_TYPES
+        ):
+            stack.append(member_id)
+    return targets
+
+
+def referenced_shared_asset_sources(
+    documents: Documents,
+    *,
+    seed_labels: Sequence[str] | None = None,
+    shared_candidates: Sequence[str] | None = None,
+) -> tuple[str, ...]:
+    """Shared-asset files transitively reached from the authority bundle seeds.
+
+    Starts from ``seed_labels`` and any ``shared_candidates`` document naming a
+    ``(Package, container definition)`` targeted by ``@ProductModelProjection``
+    metadata on a seed document. Walks serialized ``@id`` references forward
+    into ``shared_candidates``, then adds any candidate whose ``Requirement*``
+    or ``VerificationCase*`` owned subtrees reference an already-included
+    shared-asset file, continuing forward from newly added files. Reverse
+    closure targets only included ``shared_candidates`` (not static
+    ``REFERENCED_SOURCES``) until remaining supersets move under
+    ``SHARED_ASSETS_DIR``. Unreferenced files under ``SHARED_ASSETS_DIR`` stay
+    outside the authority bundle until a feature model binds or projects them.
+    """
+    seeds = (
+        tuple(seed_labels)
+        if seed_labels is not None
+        else (LIBRARY["label"], *AUTHORITY_SOURCES, *FIXTURES, *REFERENCED_SOURCES)
+    )
+    candidates = (
+        tuple(shared_candidates)
+        if shared_candidates is not None
+        else tuple(path for path in shared_asset_sources() if path in documents)
+    )
+    candidate_set = {path for path in candidates if path in documents}
+    if not candidate_set:
+        return ()
+
+    by_id: dict[str, dict[str, Any]] = {}
+    elem_to_doc: dict[str, str] = {}
+    for label, elements in documents.items():
+        for elem in elements:
+            identifier = element_id(elem)
+            if identifier:
+                by_id[identifier] = elem
+                elem_to_doc[identifier] = label
+
+    def _doc_target_docs(doc_label: str) -> set[str]:
+        targets: set[str] = set()
+        for elem in documents.get(doc_label, ()):
+            for ref_id in _iter_referenced_ids(elem, top_level=True):
+                target_doc = elem_to_doc.get(ref_id)
+                if target_doc and target_doc != doc_label:
+                    targets.add(target_doc)
+        return targets
+
+    present_seeds = [label for label in seeds if label in documents]
+    included: set[str] = set(present_seeds)
+    included_shared: set[str] = set()
+    queue: list[str] = list(present_seeds)
+
+    projection_pairs = _projection_roots_from_seeds(documents, by_id, present_seeds)
+    for matched_doc in sorted(_matching_projection_candidate_docs(documents, by_id, candidate_set, projection_pairs)):
+        if matched_doc not in included:
+            included.add(matched_doc)
+            included_shared.add(matched_doc)
+            queue.append(matched_doc)
+
+    while True:
+        while queue:
+            current = queue.pop(0)
+            for target_doc in _doc_target_docs(current):
+                if target_doc in candidate_set and target_doc not in included:
+                    included.add(target_doc)
+                    included_shared.add(target_doc)
+                    queue.append(target_doc)
+
+        if not included_shared:
+            break
+
+        added_reverse = False
+        for cand in sorted(candidate_set - included):
+            if _reverse_requirement_or_vc_target_docs(documents, by_id, elem_to_doc, cand) & included_shared:
+                included.add(cand)
+                included_shared.add(cand)
+                queue.append(cand)
+                added_reverse = True
+        if not added_reverse:
+            break
+
+    return tuple(sorted(included_shared))
+
+
 def authority_bundle(documents: Documents, executor: str, library_bytes: bytes,
                      read=_repository_bytes) -> BaselineExportBundle:
     """The authority documents as one export bundle, with their source manifest.
@@ -344,7 +640,7 @@ def authority_bundle(documents: Documents, executor: str, library_bytes: bytes,
     pruned and recorded by the production bundle builder; nothing is
     reconstructed from text.
     """
-    dynamic_shared = tuple(path for path in shared_asset_sources() if path in documents)
+    dynamic_shared = referenced_shared_asset_sources(documents)
     labels = tuple(dict.fromkeys((LIBRARY["label"], *AUTHORITY_SOURCES, *FIXTURES, *REFERENCED_SOURCES, *dynamic_shared)))
     missing = [label for label in labels if label not in documents]
     if missing:
@@ -464,8 +760,14 @@ def run(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     scope = validate_scope_elements(*flatten(production))
     (out / "governed-scope-validation.json").write_text(json.dumps(scope, indent=2, sort_keys=True) + "\n")
     bundle = authority_bundle(documents, executor, library_bytes)
-    record.update(serializer_version=version, elements=_write_elements(bundle, out),
-                  element_count=len(bundle.elements), external_reference_count=len(bundle.external_references))
+    record.update(
+        referenced_shared_assets=[
+            entry["path"] for entry in bundle.source_manifest
+            if entry["path"].startswith(f"{SHARED_ASSETS_DIR}/")
+        ],
+        serializer_version=version, elements=_write_elements(bundle, out),
+        element_count=len(bundle.elements), external_reference_count=len(bundle.external_references),
+    )
     record["api_round_trip"] = round_trip(bundle, args.api_url)
 
     record["evaluation"] = evaluate(bundle, executor, out)

@@ -51,3 +51,50 @@ def test_declaration_naming_is_wired_into_repository_gate(monkeypatch):
     monkeypatch.setattr(check_naming, 'check_sysml_declaration_names',
                         lambda: ['synthetic declaration violation'])
     assert 'synthetic declaration violation' in check_naming.run_all_checks()
+
+
+def test_redundant_sdv_vehicle_declarations_and_filenames_are_rejected():
+    check_decl = check_naming.check_declaration_names_in_text
+    for bad in (
+        "package DE4SDV_SDVVehicleSystem {}",
+        "part def SDVVehicleLogicalSystem {}",
+        "part sdvVehiclePhysicalSystem : VehiclePhysicalSystem;",
+        "ref part sdvVehicleProxy : VehicleLogicalSystem;",
+        "requirement <'REQ-001'> sdvVehicleLatency {}",
+        "part def 'SDV Vehicle System' {}",
+        "part def 'sdv-vehicle-root' {}",
+        "part def DE4SDVSDVVehicleSystem {}",
+        "requirement def VehicleSDVRequirements {}",
+        "view sdvVehicleLogicalStructureView {}",
+    ):
+        assert check_decl(bad, "synthetic.sysml"), bad
+
+    for good in (
+        "package DE4SDV_VehicleSystem {}",
+        "package DE4SDV_VehicleSensingBoundary {}",
+        "package DE4SDV_SDVPlatformStack {}",
+        "part def VehicleLogicalSystem {}",
+        "part def VehiclePhysicalSystem {}",
+        "part def SDVPlatformStack {}",
+        "part def SDVProductLine {}",
+        "part de4sdvVehicleSpeedAdapterSource : VehicleLogicalSystem;",
+        "ref part de4sdvVehicleSpeedAdapterSource : VehicleLogicalSystem;",
+        "part def DE4SDVVehicleSpeedAdapter {}",
+        "requirement def VehicleRequirements {}",
+        "view vehicleLogicalStructureView {}",
+    ):
+        assert check_decl(good, "synthetic.sysml") == [], good
+
+    for bad_file in (
+        "sdv_vehicle_system.sysml",
+        "de4sdv_sdv_vehicle_system.sysml",
+        "vehicle_sdv_requirements.sysml",
+    ):
+        assert check_naming.check_sysml_filename(bad_file, bad_file), bad_file
+    for good_file in (
+        "vehicle_system.sysml",
+        "de4sdv_vehicle_system.sysml",
+        "vehicle_requirements.sysml",
+        "sdv_platform_stack.sysml",
+    ):
+        assert check_naming.check_sysml_filename(good_file, good_file) == [], good_file

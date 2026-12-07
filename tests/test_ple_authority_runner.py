@@ -237,6 +237,161 @@ def test_the_authority_bundle_holds_exactly_the_authority_documents() -> None:
         runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: b"source")
 
 
+def test_authority_bundle_excludes_unreferenced_shared_assets(monkeypatch) -> None:
+    """Unreferenced files under packages/shared-assets/ stay out of the receipt bundle."""
+    unreferenced = f"{runner.SHARED_ASSETS_DIR}/vehicle/vehicle_system.sysml"
+    documents = _documents()
+    documents[unreferenced] = [{"@id": "veh#0", "@type": "Package"}]
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda root=runner.ROOT: (unreferenced,))
+    read: list[str] = []
+    bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: read.append(label) or b"source")
+    assert unreferenced not in read
+    assert unreferenced not in set(bundle.element_sources.values())
+
+
+def test_authority_bundle_includes_referenced_shared_assets_and_verifiers(monkeypatch) -> None:
+    """Feature-model references pull in shared-asset targets, transitive dependencies, and verifiers."""
+    domain_req = f"{runner.SHARED_ASSETS_DIR}/ee-vehicle-network/ee_requirements.sysml"
+    vehicle_root = f"{runner.SHARED_ASSETS_DIR}/vehicle/vehicle_system.sysml"
+    verifier = f"{runner.SHARED_ASSETS_DIR}/verification/ee_verification.sysml"
+    verifier_helper = f"{runner.SHARED_ASSETS_DIR}/verification/ee_testbench.sysml"
+    unrelated = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
+
+    documents = _documents()
+    # Feature model binds directly to domain_req.
+    documents[runner.FEATURE_MODELS[0]].append({
+        "@id": "fm#binding",
+        "@type": "Dependency",
+        "client": [{"@id": "ee-req#0"}],
+        "supplier": [{"@id": f"{runner.FEATURE_MODELS[0]}#0"}],
+    })
+    # domain_req references vehicle_root (forward transitive dependency).
+    documents[domain_req] = [
+        {"@id": "ee-req#0", "@type": "RequirementUsage", "subject": {"@id": "veh-root#0"}},
+    ]
+    documents[vehicle_root] = [
+        {"@id": "veh-root#0", "@type": "PartDefinition"},
+    ]
+    # verifier verifies domain_req (reverse closure via ownedRelationship) and depends on verifier_helper (forward closure).
+    documents[verifier] = [
+        {"@id": "vc#0", "@type": "VerificationCaseUsage", "ownedRelationship": [{"@id": "vc#sub"}, {"@id": "vc#tb"}]},
+        {"@id": "vc#sub", "@type": "ReferenceSubsetting", "referencedFeature": {"@id": "ee-req#0"}},
+        {"@id": "vc#tb", "@type": "FeatureTyping", "type": {"@id": "tb#0"}},
+    ]
+    documents[verifier_helper] = [
+        {"@id": "tb#0", "@type": "PartDefinition"},
+    ]
+    # unrelated has no path from seeds or included shared assets.
+    documents[unrelated] = [
+        {"@id": "sens#0", "@type": "PartDefinition"},
+    ]
+    candidates = (domain_req, vehicle_root, verifier, verifier_helper, unrelated)
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda root=runner.ROOT: candidates)
+
+    read: list[str] = []
+    bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: read.append(label) or b"source")
+    included_sources = set(bundle.element_sources.values())
+    assert {domain_req, vehicle_root, verifier, verifier_helper} <= included_sources
+    assert unrelated not in included_sources
+    assert unrelated not in read
+
+
+def test_authority_bundle_resolves_product_model_projection_roots_and_requirements(monkeypatch) -> None:
+    """@ProductModelProjection string literals pull in the named root package and its requirements."""
+    vehicle_sys = f"{runner.SHARED_ASSETS_DIR}/vehicle/vehicle_system.sysml"
+    vehicle_req = f"{runner.SHARED_ASSETS_DIR}/vehicle/vehicle_requirements.sysml"
+    sensing = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
+    unrelated = f"{runner.SHARED_ASSETS_DIR}/other/unused.sysml"
+
+    documents = _documents()
+    kernel = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+    documents[kernel].extend([
+        {"@id": "pmp#def", "@type": "MetadataDefinition", "declaredName": "ProductModelProjection"},
+        {"@id": "pmp#attr_pkg", "@type": "AttributeUsage", "declaredName": "packageName"},
+        {"@id": "pmp#attr_owner", "@type": "AttributeUsage", "declaredName": "ownerName"},
+    ])
+    documents[runner.FEATURE_MODELS[0]].extend([
+        {
+            "@id": "fm#pmp",
+            "@type": "MetadataUsage",
+            "ownedRelationship": [{"@id": "fm#pmp_ft"}, {"@id": "fm#pmp_m1"}, {"@id": "fm#pmp_m2"}],
+        },
+        {"@id": "fm#pmp_ft", "@type": "FeatureTyping", "type": {"@id": "pmp#def"}},
+        {"@id": "fm#pmp_m1", "@type": "FeatureMembership", "memberElement": {"@id": "fm#pmp_f1"}},
+        {"@id": "fm#pmp_f1", "@type": "ReferenceUsage", "ownedRelationship": [{"@id": "fm#pmp_r1"}, {"@id": "fm#pmp_v1"}]},
+        {"@id": "fm#pmp_r1", "@type": "Redefinition", "redefinedFeature": {"@id": "pmp#attr_pkg"}},
+        {"@id": "fm#pmp_v1", "@type": "FeatureValue", "memberElement": {"@id": "fm#pmp_lit1"}},
+        {"@id": "fm#pmp_lit1", "@type": "LiteralString", "value": "DE4SDV_VehicleSystem"},
+        {"@id": "fm#pmp_m2", "@type": "FeatureMembership", "memberElement": {"@id": "fm#pmp_f2"}},
+        {"@id": "fm#pmp_f2", "@type": "ReferenceUsage", "ownedRelationship": [{"@id": "fm#pmp_r2"}, {"@id": "fm#pmp_v2"}]},
+        {"@id": "fm#pmp_r2", "@type": "Redefinition", "redefinedFeature": {"@id": "pmp#attr_owner"}},
+        {"@id": "fm#pmp_v2", "@type": "FeatureValue", "memberElement": {"@id": "fm#pmp_lit2"}},
+        {"@id": "fm#pmp_lit2", "@type": "LiteralString", "value": "VehiclePhysicalSystem"},
+    ])
+    # vehicle_sys composes sensing; no @id reference points to vehicle_sys from feature_models.
+    documents[vehicle_sys] = [
+        {"@id": "veh#pkg", "@type": "Package", "declaredName": "DE4SDV_VehicleSystem",
+         "ownedRelationship": [{"@id": "veh#om"}]},
+        {"@id": "veh#om", "@type": "OwningMembership", "memberElement": {"@id": "veh#def"}},
+        {"@id": "veh#def", "@type": "PartDefinition", "declaredName": "VehiclePhysicalSystem",
+         "ownedRelationship": [{"@id": "veh#fm_sens"}]},
+        {"@id": "veh#fm_sens", "@type": "FeatureMembership", "memberElement": {"@id": "veh#sens_part"}},
+        {"@id": "veh#sens_part", "@type": "PartUsage", "type": [{"@id": "sens#def"}]},
+    ]
+    documents[sensing] = [
+        {"@id": "sens#def", "@type": "PartDefinition", "declaredName": "VehicleSensingAssembly"},
+    ]
+    # vehicle_req targets VehiclePhysicalSystem via SubjectMembership -> ReferenceUsage -> FeatureTyping.
+    documents[vehicle_req] = [
+        {"@id": "vreq#def", "@type": "RequirementDefinition", "declaredName": "VehicleRequirements",
+         "ownedRelationship": [{"@id": "vreq#sm"}]},
+        {"@id": "vreq#sm", "@type": "SubjectMembership", "memberElement": {"@id": "vreq#subj"}},
+        {"@id": "vreq#subj", "@type": "ReferenceUsage", "ownedRelationship": [{"@id": "vreq#ft"}]},
+        {"@id": "vreq#ft", "@type": "FeatureTyping", "type": {"@id": "veh#def"}},
+    ]
+    documents[unrelated] = [
+        {"@id": "unrel#pkg", "@type": "Package", "declaredName": "DE4SDV_Unrelated"},
+    ]
+
+    candidates = (vehicle_sys, vehicle_req, sensing, unrelated)
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda root=runner.ROOT: candidates)
+
+    bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: b"source")
+    included_sources = set(bundle.element_sources.values())
+    assert {vehicle_sys, vehicle_req, sensing} <= included_sources
+    assert unrelated not in included_sources
+
+
+def test_authority_bundle_excludes_unrelated_vc_with_bare_namespace_import(monkeypatch) -> None:
+    """A VerificationCase file with only a package NamespaceImport into an included asset stays excluded."""
+    included_asset = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
+    bare_import_vc = f"{runner.SHARED_ASSETS_DIR}/verification/unrelated_vc.sysml"
+
+    documents = _documents()
+    documents[runner.FEATURE_MODELS[0]].append({
+        "@id": "fm#bind_sens",
+        "@type": "Dependency",
+        "client": [{"@id": "sens#asm"}],
+        "supplier": [{"@id": f"{runner.FEATURE_MODELS[0]}#0"}],
+    })
+    documents[included_asset] = [
+        {"@id": "sens#pkg", "@type": "Package", "declaredName": "DE4SDV_VehicleSensingBoundary"},
+        {"@id": "sens#asm", "@type": "PartDefinition", "declaredName": "VehicleSensingAssembly"},
+    ]
+    documents[bare_import_vc] = [
+        {"@id": "uvc#pkg", "@type": "Package", "ownedRelationship": [{"@id": "uvc#imp"}, {"@id": "uvc#om"}]},
+        {"@id": "uvc#imp", "@type": "NamespaceImport", "importedNamespace": {"@id": "sens#pkg"}},
+        {"@id": "uvc#om", "@type": "OwningMembership", "memberElement": {"@id": "uvc#vc"}},
+        {"@id": "uvc#vc", "@type": "VerificationCaseUsage", "declaredName": "unrelatedCase"},
+    ]
+    monkeypatch.setattr(runner, "shared_asset_sources", lambda root=runner.ROOT: (included_asset, bare_import_vc))
+
+    bundle = runner.authority_bundle(documents, "a" * 40, b"library", read=lambda label: b"source")
+    included_sources = set(bundle.element_sources.values())
+    assert included_asset in included_sources
+    assert bare_import_vc not in included_sources
+
+
 @pytest.mark.parametrize("url", ["http://localhost:9000", "https://127.0.0.1:9000", "http://10.0.0.1:9000",
                                  "http://127.0.0.1:0", "http://127.0.0.1:99999", "http://127.0.0.1"])
 def test_the_round_trip_writes_only_to_an_ephemeral_loopback_api(url) -> None:
@@ -381,6 +536,7 @@ def test_a_run_writes_the_receipts_and_runs_both_checks_of_the_committed_ones(
         "receipts": ["sdv_product_line.receipt.json"], "committed": runner.RECEIPTS_DIR,
         "comparison": comparison, "replay": replay, "failures": failures + comparison + replay}
     assert record["api_round_trip"] == {"verified": True}
+    assert record["referenced_shared_assets"] == []
     assert record["qualified"] is False and record["native_expression_executed"] is False
     assert record["authority_effective"] is True and record["executor_revision"] == "b" * 40
     # The governed scope is validated on the production documents only.

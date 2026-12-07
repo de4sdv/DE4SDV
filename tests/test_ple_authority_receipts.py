@@ -114,10 +114,26 @@ def test_the_receipts_bind_the_documents_of_this_tree_by_digest() -> None:
     The library is the installed pinned package, which the public CI syncs
     before the suite; elsewhere it may be absent.
     """
+    required_paths = [
+        runner.LIBRARY["label"],
+        *runner.AUTHORITY_SOURCES,
+        *runner.FIXTURES,
+        *runner.REFERENCED_SOURCES,
+    ]
+    available_shared = set(runner.shared_asset_sources())
+    payload = pleml_receipts.read_elements(RECEIPTS / ELEMENTS)
+    committed_docs: dict[str, list[dict]] = {}
+    for elem in payload["elements"]:
+        source_path = payload["element_sources"][elem["@id"]]
+        committed_docs.setdefault(source_path, []).append(elem)
+    expected_shared = list(runner.referenced_shared_asset_sources(committed_docs))
     for name, receipt in _receipts().items():
         paths = [source["path"] for source in receipt["sources"]]
-        assert sorted(paths) == sorted([runner.LIBRARY["label"], *runner.AUTHORITY_SOURCES, *runner.FIXTURES,
-                                        *runner.REFERENCED_SOURCES, *runner.shared_asset_sources()]), name
+        assert len(paths) == len(set(paths)), name
+        assert set(required_paths) <= set(paths), name
+        extra_paths = set(paths) - set(required_paths)
+        assert extra_paths <= available_shared, (name, sorted(extra_paths - available_shared))
+        assert sorted(extra_paths) == expected_shared, name
         var_digests = receipt.get("variability_digests") or {}
         scope_path = (receipt.get("evaluation") or {}).get("admission_authority")
         for source in receipt["sources"]:

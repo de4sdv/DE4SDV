@@ -59,11 +59,13 @@ define the increment workflow, method process, conformance, and SYSMOD adapter
 `de4sdv_method_conformance.sysml`, `de4sdv_sysmod_adapter.sysml`). That folder
 also defines ontology rules, product-line derivation, and trace vocabulary
 (`de4sdv_ontology_validation_rules.sysml`,
-`de4sdv_product_line_derivation.sysml`, `de4sdv_trace_vocabulary.sysml`). Shared
-platform packages live under [`packages/architecture/`](packages/architecture/),
-and feature increment packages live under
-[`packages/features/`](packages/features/) (`aebs`, `driving`, `ee`, `hmi`,
-`middleware`, `odd`).
+`de4sdv_product_line_derivation.sysml`, `de4sdv_trace_vocabulary.sysml`). Living
+150% shared-asset domain packages live under
+[`packages/shared-assets/`](packages/shared-assets/) (`adas-ad`, `vehicle`).
+Shared platform packages live under
+[`packages/architecture/`](packages/architecture/), and feature increment
+packages live under [`packages/features/`](packages/features/) (`aebs`,
+`driving`, `ee`, `hmi`, `middleware`, `odd`).
 
 Feature packages import from both packages and select the relevant
 `viewpoint def` elements. Each feature package adds feature-specific concern

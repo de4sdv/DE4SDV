@@ -32,16 +32,15 @@ Nothing in this plan is evidence, qualification, or a compliance claim.
 
 ### Target `shared-assets/` layout
 
+Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md):
+
 ```text
 textual-notation-of-model/packages/shared-assets/
-  vehicle/             # 150% SDVVehicleSystem root, shared requirements root, cross-domain wiring
-  platform-stack/      # SDVPlatformStack variations (moved from packages/architecture/)
-  sensing/             # VehicleSensingBoundary variations (moved from packages/architecture/)
-  driving/             # Shared driving and AEBS core plus Autoware, VisionPilot, AutoE2E variants
-  middleware/          # Unified middleware asset with AAOS SDV, Eclipse S-CORE, and none variants
-  hmi/                 # HMI display subsystem
-  ee-vehicle-network/  # Consolidated zonal E/E vehicle network (INC-EE-001 + INC-EE-002)
-  odd/                 # Highway ODD specification and runtime monitor
+  vehicle/             # Level 1 VehicleLogicalSystem, VehiclePhysicalSystem, VehicleRequirements
+  adas-ad/             # Level 2 ADAS/AD subsystem (Level 3 sensing, driving/AEBS, and ODD monitoring)
+  hmi/                 # Level 2 HMI/Cockpit subsystem
+  ee-vehicle-network/  # Consolidated zonal E/E vehicle network (INC-EE-001 + INC-EE-002) and logical transport
+  platform-stack/      # SDVPlatformStack, middleware variants (AAOS SDV, Eclipse S-CORE, none), target compute
   verification/        # Living Verification Cases (VC-*) and System 2 bench architectures
 ```
 
@@ -211,12 +210,13 @@ separate reviewable PRs. Keep every PR focused on one domain.
 
 ### Consolidation order
 
-1. **Stage 4a (Vehicle root & shared infrastructure):** Create `shared-assets/vehicle/` (`SDVVehicleSystem` and shared requirements root) and wire `platform-stack/` and `sensing/`.
-2. **Stage 4b (Pilot — E/E vehicle network):** Collapse `INC-EE-001` and `INC-EE-002` into one living `shared-assets/ee-vehicle-network/` plus `shared-assets/verification/ee_verification.sysml`.
-3. **Stage 4c (Middleware):** Consolidate `INC-MW-001`–`011` (`middleware_*`) into `shared-assets/middleware/` with native `variation`/`variant` (`androidSDV`, `eclipseSCORE`, `none`) and living verification cases.
-4. **Stage 4d (Driving/AEBS):** Consolidate AEBS and driving into `shared-assets/driving/` with stack variants; move visualization bench to `verification/`.
-5. **Stage 4e (HMI):** Move `hmi_display_*` into `shared-assets/hmi/` plus living `verification/hmi_verification.sysml`.
-6. **Stage 4f (ODD):** Move `odd_monitoring_*` into `shared-assets/odd/` plus living `verification/odd_verification.sysml`.
+Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md) (separate logical and physical vehicle roots; `ADAS/AD` groups sensing, driving, and ODD at Level 3):
+
+1. **Stage 4a (Vehicle root and ADAS sensing):** Create `shared-assets/vehicle/` (`VehicleLogicalSystem`, `VehiclePhysicalSystem`, `VehicleRequirements`) and move sensing into `shared-assets/adas-ad/`.
+2. **Stage 4b (Pilot — E/E vehicle network):** Collapse `INC-EE-001` and `INC-EE-002` into `shared-assets/ee-vehicle-network/` and `shared-assets/verification/ee_verification.sysml`.
+3. **Stage 4c (Platform stack and middleware):** Consolidate `middleware_*` (`androidSDV`, `eclipseSCORE`, `none`) into `shared-assets/platform-stack/` and living verification cases.
+4. **Stage 4d (ADAS/AD):** Consolidate AEBS, driving, and ODD under `shared-assets/adas-ad/`; move the visualization bench to `verification/`.
+5. **Stage 4e (HMI/Cockpit):** Consolidate `hmi_display_*` into `shared-assets/hmi/` and `shared-assets/verification/hmi_verification.sysml`.
 
 ### Rules for every Stage 4 PR
 
@@ -274,8 +274,7 @@ separate reviewable PRs. Keep every PR focused on one domain.
   pre-refactor model, tests, and evidence state permanently.
 - Stage 2 ships behind unit and parity tests before any existing `.sysml`
   package moves.
-- Stage 4b (E/E pilot) proves the full workflow, Method Check, diagram render,
-  and evidence provenance on the highest-duplication domain before migrating the
-  other five domains.
+- Stage 4b (E/E pilot) proves the workflow, Method Check, diagram render, and
+  evidence provenance before the remaining three Stage 4 domain PRs run.
 - Privileged PLE receipt cuts are batched to Stage 5 (and one optional pilot cut
   after Stage 2) to avoid repeated licensed workflow churn.
