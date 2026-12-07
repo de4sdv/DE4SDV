@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "ccfdab389f96220dc6984566bea6cad274a6e01384ae934d5ca44d875e024df2",
+    "content_sha256": "7a60e044c455ac8c53a5d544602502f8390c41513ff41dad902b58fc6c614132",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "4415057e248af63693e7c1c59254aecc0fce93f6b4bf9b080ebcb4eb08cfed58"
+    "sha256": "673791e90f6bba05834faf5164d458909bfeadff4555f00e9f774725f381cc02"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -229,7 +229,7 @@
             "binding": "vehicleApplicationAutowareBinding",
             "element_id": "36b3aa1b-e6aa-531b-b00e-9491b3d5952e",
             "feature": "platformStack.autoware",
-            "feature_id": "57b25f2e-40dd-572c-b0d1-0caf98a6534f",
+            "feature_id": "62f1cdbd-15dc-52d4-91ca-e286220ceaed",
             "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-AUTOWARE",
             "variant": "autoware",
             "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
@@ -240,7 +240,7 @@
             "binding": "vehicleApplicationOpenpilotBinding",
             "element_id": "14a90813-5fec-5f04-becf-8bc89d1bb0ee",
             "feature": "platformStack.openpilot",
-            "feature_id": "815281a6-1bf2-561e-b7a3-958b7e6f95a7",
+            "feature_id": "ad7da59f-e0ba-5bdf-9621-989a8365f0b9",
             "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-OPENPILOT",
             "variant": "openpilot",
             "variant_id": "38794787-572a-5580-a43f-eff38e74390a",
@@ -251,7 +251,7 @@
             "binding": "vehicleApplicationApolloBinding",
             "element_id": "8cbfcc6b-1b45-5fdc-b71b-3da05b8edd91",
             "feature": "platformStack.apollo",
-            "feature_id": "274d7221-b68e-5224-a489-e0487f08ee45",
+            "feature_id": "41ffefce-6bb6-55bc-8746-b3ce1386ec68",
             "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-APOLLO",
             "variant": "apollo",
             "variant_id": "70a07927-c9df-5415-87a9-aefbdf14ab59",
@@ -262,7 +262,7 @@
             "binding": "vehicleApplicationAutoE2EBinding",
             "element_id": "cf814fc9-5cbb-5a54-9643-46ceea60eb72",
             "feature": "platformStack.autoE2E",
-            "feature_id": "ee805841-a86f-5b0c-9b68-ec24f8e2a138",
+            "feature_id": "4d1ef595-0486-5c73-9d87-76778b3d3f5e",
             "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-AUTOE2E",
             "variant": "autoE2E",
             "variant_id": "7a065f22-46e5-5cf9-a7bf-6023832b487c",
@@ -273,7 +273,7 @@
             "binding": "vehicleApplicationVisionPilotBinding",
             "element_id": "49cadd75-fee3-5ccd-a318-9fab25b35a89",
             "feature": "platformStack.visionPilot",
-            "feature_id": "9fc8857f-0b23-59e7-b14b-bb6af3c38b43",
+            "feature_id": "ceb11ef1-7ff1-5987-a6f0-d30ca22bb599",
             "feature_short_name": "F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT",
             "variant": "visionPilot",
             "variant_id": "b6ee4158-ef59-5ca1-9011-e859c2f7ac41",
@@ -284,7 +284,7 @@
             "binding": "middlewareEclipseSCOREBinding",
             "element_id": "d4ca66db-2ad3-541b-a7c2-7f96a40b7c7f",
             "feature": "platformStack.eclipseSCORE",
-            "feature_id": "289f9d85-ebdb-525c-b96c-149625e1e5dd",
+            "feature_id": "75dfc3da-815c-5ec0-8d09-f82b8452f74f",
             "feature_short_name": "F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE",
             "variant": "eclipseSCORE",
             "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
@@ -295,7 +295,7 @@
             "binding": "middlewareAndroidSDVBinding",
             "element_id": "21764b42-7aa1-5903-9579-be22d72b3c35",
             "feature": "platformStack.androidSDV",
-            "feature_id": "17d69440-2797-5293-b094-2226eac77fca",
+            "feature_id": "edaa9764-a864-5c11-902f-7a03383a5415",
             "feature_short_name": "F-PLATFORM-MIDDLEWARE-ANDROID-SDV",
             "variant": "androidSDV",
             "variant_id": "7249f096-905b-5aa7-8cbf-eb3f11935803",
@@ -306,7 +306,7 @@
             "binding": "middlewareAUTOSARAdaptiveBinding",
             "element_id": "609be61d-e493-55ea-81c1-b88eeb1cf38e",
             "feature": "platformStack.autosarAdaptive",
-            "feature_id": "c9878d15-8c2a-5835-8e99-deb583d16ce3",
+            "feature_id": "a1e6a02c-350a-5914-a52c-71e473df6aff",
             "feature_short_name": "F-PLATFORM-MIDDLEWARE-AUTOSAR-ADAPTIVE",
             "variant": "autosarAdaptive",
             "variant_id": "100f7e51-a30b-5951-828e-2b520b9e1147",
@@ -317,7 +317,7 @@
             "binding": "middlewareNoneBinding",
             "element_id": "23926f94-8740-5de9-9d31-bcfe7df5c16e",
             "feature": "platformStack.noMiddleware",
-            "feature_id": "c70c1c3e-87f9-50c3-b64d-99e97b7ebbbd",
+            "feature_id": "7f621941-a92f-54a6-a403-1d508b5be71d",
             "feature_short_name": "F-PLATFORM-MIDDLEWARE-NONE",
             "variant": "none",
             "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
@@ -328,7 +328,7 @@
             "binding": "osPlatformLinuxBinding",
             "element_id": "46753ba2-5ed6-58e1-a589-a764c6618d18",
             "feature": "platformStack.linux",
-            "feature_id": "6b514b6c-fe01-5912-a26d-122fc2be9b51",
+            "feature_id": "584cac40-478d-5494-93c3-1d7b149e1d95",
             "feature_short_name": "F-PLATFORM-OS-LINUX",
             "variant": "linux",
             "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
@@ -339,7 +339,7 @@
             "binding": "osPlatformAndroidBinding",
             "element_id": "d0580514-5b0b-5528-8163-93ab08f27721",
             "feature": "platformStack.android",
-            "feature_id": "211be20e-8e81-516a-be9a-589f0de351bb",
+            "feature_id": "cf89909e-7781-595c-ad0c-74b536f6f4db",
             "feature_short_name": "F-PLATFORM-OS-ANDROID",
             "variant": "android",
             "variant_id": "9fe145b5-a5cd-5d92-ba08-6fac1d1b9f2b",
@@ -350,7 +350,7 @@
             "binding": "osPlatformQNXBinding",
             "element_id": "42927ccd-7803-568c-abee-b34c0ab2cecc",
             "feature": "platformStack.qnx",
-            "feature_id": "3a79fce9-bd8e-59a8-a43c-4250c255b1e3",
+            "feature_id": "938420cf-9c9a-51ac-b691-bacb6974bd86",
             "feature_short_name": "F-PLATFORM-OS-QNX",
             "variant": "qnx",
             "variant_id": "0abcdde1-fdb3-578b-95da-c10132b08323",
@@ -361,7 +361,7 @@
             "binding": "hypervisorQVMBinding",
             "element_id": "57703f7c-a33e-580d-a28d-264c2928bfa1",
             "feature": "platformStack.qvm",
-            "feature_id": "f146d779-4548-528b-93c6-b7b8cdf4f115",
+            "feature_id": "471309f7-52ea-5941-8788-d31086b32279",
             "feature_short_name": "F-PLATFORM-HYPERVISOR-QVM",
             "variant": "qvm",
             "variant_id": "8d6a70f9-387c-5834-b180-1273438ce108",
@@ -372,7 +372,7 @@
             "binding": "hypervisorACRNBinding",
             "element_id": "cdbe197d-4cf0-5ef2-b8ee-51031daf91c9",
             "feature": "platformStack.acrn",
-            "feature_id": "15ef0585-70b0-5fe9-a4ee-c2bacb2a17d9",
+            "feature_id": "8bb573b2-f393-5421-a3b8-c14d50e58288",
             "feature_short_name": "F-PLATFORM-HYPERVISOR-ACRN",
             "variant": "acrn",
             "variant_id": "21f11945-cb18-5a6d-a5f1-5d20a5447188",
@@ -383,7 +383,7 @@
             "binding": "hypervisorKVMBinding",
             "element_id": "611116ba-f62d-5d7c-9cee-2d8e8c499c5f",
             "feature": "platformStack.kvm",
-            "feature_id": "60f8efc8-48d1-586a-9929-2f1e59a7ef48",
+            "feature_id": "53bdafb5-1715-53fd-a21a-e30f5797e6d1",
             "feature_short_name": "F-PLATFORM-HYPERVISOR-KVM",
             "variant": "kvm",
             "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
@@ -394,7 +394,7 @@
             "binding": "hypervisorNoneBinding",
             "element_id": "ed596296-7355-52a7-b0fd-fcb1a551db43",
             "feature": "platformStack.noHypervisor",
-            "feature_id": "94c73d48-0e10-57f9-9047-f54b1ccf8f23",
+            "feature_id": "1a87e99e-f003-5b2d-9f63-de35dbbceffb",
             "feature_short_name": "F-PLATFORM-HYPERVISOR-NONE",
             "variant": "none",
             "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
@@ -405,7 +405,7 @@
             "binding": "guestOSPlatformAndroidBinding",
             "element_id": "4e288c1a-658d-5486-ae6d-52e0a239fc0d",
             "feature": "platformStack.guestAndroid",
-            "feature_id": "1c482d61-0ef6-558b-8f5b-f805ddf05bc1",
+            "feature_id": "10e24648-38d5-514f-8af8-05c401e286fc",
             "feature_short_name": "F-PLATFORM-GUEST-OS-ANDROID",
             "variant": "android",
             "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
@@ -416,7 +416,7 @@
             "binding": "guestOSPlatformNoneBinding",
             "element_id": "7463638f-2ae1-571a-a2a1-4d4182325148",
             "feature": "platformStack.noGuestOperatingSystem",
-            "feature_id": "dd89bc5f-f540-5df5-ac64-71ebeb43de9f",
+            "feature_id": "21a7a2bb-0e07-5bc4-9fe5-ae66f9deb68c",
             "feature_short_name": "F-PLATFORM-GUEST-OS-NONE",
             "variant": "none",
             "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
@@ -427,7 +427,7 @@
             "binding": "guestMiddlewareAndroidSDVBinding",
             "element_id": "0bd9b3da-e34a-530c-8d0b-68299dc0dc34",
             "feature": "platformStack.guestAndroidSDV",
-            "feature_id": "2be2d405-7d5c-56e3-9e65-aed336bc41ca",
+            "feature_id": "44ff9b49-dc88-522b-bc63-c4817f72ad4f",
             "feature_short_name": "F-PLATFORM-GUEST-MIDDLEWARE-ANDROID-SDV",
             "variant": "androidSDV",
             "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
@@ -438,7 +438,7 @@
             "binding": "guestMiddlewareNoneBinding",
             "element_id": "15137536-42ed-54f9-8a2b-baedf944671a",
             "feature": "platformStack.noGuestMiddleware",
-            "feature_id": "9482ba91-a86b-5b61-b3d8-55b5fb6ff99b",
+            "feature_id": "c5d277db-fbf2-5b15-8450-7b5435f2d9a2",
             "feature_short_name": "F-PLATFORM-GUEST-MIDDLEWARE-NONE",
             "variant": "none",
             "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
@@ -448,6 +448,9 @@
         ],
         "configurations": [
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": true,
               "alternative": "standalone",
@@ -523,50 +526,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "AEBS reference member product.\nAutoware on Linux, single-domain (no middleware, no hypervisor,\nno guest side).\nLiDAR + camera perception, IMU + wheel odometry common.\nVehicle-target AEBS only (no pedestrian/bicycle detection).\nThe HMI display, common content of every member (ADR 0026), on\nthe Linux side: that display does not exist yet.",
             "element_id": "01c24551-6a90-5b5e-a730-5d80b95f4943",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "AEBSAutowareLinuxLidarCamera",
             "reasons": [],
             "selected": [
@@ -634,6 +695,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -722,50 +786,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "apolloEclipseSCORERule",
                 "variant": "apolloToSCORE",
                 "variant_id": "c5373e15-5571-59ca-bccb-e84e72098f48",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorQVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "qvm",
                 "variant_id": "8d6a70f9-387c-5834-b180-1273438ce108",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareEclipseSCOREBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "eclipseSCORE",
                 "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformQNXBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "qnx",
                 "variant_id": "0abcdde1-fdb3-578b-95da-c10132b08323",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationApolloBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "apollo",
                 "variant_id": "70a07927-c9df-5415-87a9-aefbdf14ab59",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Mixed-criticality reference configuration.\nApollo (ADAS) on Eclipse S-CORE on QNX with QNX QVM hypervisor.\nVehicle-target AEBS only.",
             "element_id": "4cb14e8b-0ba2-5712-8ff7-2352425e0df3",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "ApolloQNXQVMVariant",
             "reasons": [],
             "selected": [
@@ -832,6 +954,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "scoreIntegrated",
@@ -919,50 +1044,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autoE2EEclipseSCORERule",
                 "variant": "autoE2EToSCORE",
                 "variant_id": "1081802d-e6bd-56c6-bcd8-08577694547f",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformAndroidBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "android",
                 "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorKVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "kvm",
                 "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareEclipseSCOREBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "eclipseSCORE",
                 "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutoE2EBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoE2E",
                 "variant_id": "7a065f22-46e5-5cf9-a7bf-6023832b487c",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Closed-loop driving reference configuration on one SoC: AutoE2E\non Eclipse S-CORE on Linux on the main side, which is also the\nKVM host, and an AAOS SDV guest under KVM that shows the driving\nsystem's operational state on a display. Cameras only: AutoE2E\nplans from camera images, so LiDAR and radar are absent (C012\nrequires the camera and leaves the others selectable).\nVehicle-target AEBS only (no pedestrian/bicycle detection).",
             "element_id": "79d0e341-1f7c-55aa-b506-8b6a11cb3657",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "ClosedLoopDrivingAutoE2ESCOREReference",
             "reasons": [],
             "selected": [
@@ -1029,6 +1212,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "scoreIntegrated",
@@ -1116,50 +1302,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "visionPilotEclipseSCORERule",
                 "variant": "visionPilotToSCORE",
                 "variant_id": "3f218304-a226-5387-8bb9-884d358b51f4",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformAndroidBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "android",
                 "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorKVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "kvm",
                 "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareEclipseSCOREBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "eclipseSCORE",
                 "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationVisionPilotBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "visionPilot",
                 "variant_id": "b6ee4158-ef59-5ca1-9011-e859c2f7ac41",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Driver-assistance reference configuration on one SoC:\nVisionPilot on Eclipse S-CORE on Linux on the main side, which\nis also the KVM host, and an AAOS SDV guest under KVM that\ngives the collision warning on a display. Camera only:\nVisionPilot reads one front-camera image, so LiDAR and radar\nare absent (C014 requires the camera and leaves the others\nselectable). Vehicle-target AEBS only (no pedestrian or\nbicycle detection). It selects adaptive cruise control and\nlane-keep assist: VisionPilot runs a speed-following and a\nlane-keeping function, which no case of INC-DRIVING-002\njudges.",
             "element_id": "a8a52ceb-4747-546c-a21f-e5bb21220c8f",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "DriverAssistanceVisionPilotSCOREReference",
             "reasons": [],
             "selected": [
@@ -1228,6 +1472,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -1316,6 +1563,8 @@
             "derived_variants": [],
             "description": "Deliberately invalid: S-CORE + Android HLOS.\nShould fail constraint C001, and C011 for Autoware on Android.",
             "element_id": "f6f84832-f880-58bf-930c-3f29e0e785c8",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "InvalidSCOREAndroidVariant",
             "reasons": [
               {
@@ -1404,6 +1653,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -1484,50 +1736,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe catalogue-only-adaptive-cruise-control. Adaptive\ncruise control enabled, a catalogue option without a governed\nelement.",
             "element_id": "78e84e25-4e3a-5583-a288-160fbadb2ea3",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "AdaptiveCruiseControlProbe",
             "reasons": [],
             "selected": [
@@ -1595,6 +1905,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "aaosIntegrated",
@@ -1683,6 +1996,8 @@
             "derived_variants": [],
             "description": "Parity probe unsupported-apollo-android-sdv. Apollo with\nAndroid SDV, a pair without a derivation rule. The AAOS SDV\npartner runs in the guest under KVM, so the pair exclusion is\nthe only reason.",
             "element_id": "5a96f3dc-939f-5790-9dda-26bc49885d30",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "ApolloAndroidSDVPairProbe",
             "reasons": [
               {
@@ -1761,6 +2076,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -1844,6 +2162,8 @@
             "derived_variants": [],
             "description": "Parity probe unsupported-apollo-autosar-adaptive. Apollo with\nAUTOSAR Adaptive, a pair without a derivation rule.",
             "element_id": "c944220d-d91a-5274-951f-17b079d8d519",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "ApolloAUTOSARAdaptivePairProbe",
             "reasons": [
               {
@@ -1922,6 +2242,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -2004,50 +2327,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "apolloNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationApolloBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "apollo",
                 "variant_id": "70a07927-c9df-5415-87a9-aefbdf14ab59",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe pair-apollo-no-middleware. Apollo without\nmiddleware, an allowed pair that no other row exercises.",
             "element_id": "9a3fb85e-9957-5ba1-90f8-a5d2a7ee8582",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "ApolloNoMiddlewarePairProbe",
             "reasons": [],
             "selected": [
@@ -2114,6 +2495,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -2193,50 +2577,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareAUTOSARAdaptiveRule",
                 "variant": "autowareToAUTOSAR",
                 "variant_id": "c0e51cce-a97b-507a-bbd1-80559bfd53c1",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorACRNBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "acrn",
                 "variant_id": "21f11945-cb18-5a6d-a5f1-5d20a5447188",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareAUTOSARAdaptiveBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autosarAdaptive",
                 "variant_id": "100f7e51-a30b-5951-828e-2b520b9e1147",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-09-autosar-acrn. AUTOSAR Adaptive with the ACRN\nhypervisor, on Linux.",
             "element_id": "f14629b3-347d-5b78-92d0-e4986e314f64",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "AUTOSARAdaptiveACRNProbe",
             "reasons": [],
             "selected": [
@@ -2303,6 +2745,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -2396,6 +2841,8 @@
             "derived_variants": [],
             "description": "Parity probe both-alternatives. Both integration modes at once,\nwith two choices each for the middleware, the operating system,\nthe hypervisor, the guest operating system and the guest\nmiddleware.",
             "element_id": "b8cdf549-f370-549e-8145-7de1713b1631",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "BothIntegrationModesProbe",
             "reasons": [
               {
@@ -2508,6 +2955,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -2589,50 +3039,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-10-camera-only. The camera as the only\nperception sensor.",
             "element_id": "f1512a2e-d407-539d-a072-f2cfd8480c8b",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "CameraOnlySensingProbe",
             "reasons": [],
             "selected": [
@@ -2698,6 +3206,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -2778,6 +3289,8 @@
             "derived_variants": [],
             "description": "Parity probe hand-picked-adapter. The application-middleware\nadapter chosen by hand, although only its derivation may choose\nit.",
             "element_id": "a6926f29-009c-55b9-aded-d2e51b3ead9d",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "HandPickedAdapterProbe",
             "reasons": [
               {
@@ -2854,6 +3367,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -2935,50 +3451,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-10-lidar-only. LiDAR as the only perception\nsensor.",
             "element_id": "666d406c-c331-5cd2-8e04-a5feaf3b13c2",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "LidarOnlySensingProbe",
             "reasons": [],
             "selected": [
@@ -3044,6 +3618,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -3131,50 +3708,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformAndroidBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "android",
                 "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorKVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "kvm",
                 "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe derived-set-mixed. No middleware, with KVM and an\nAAOS SDV guest, which mixes the realizations of both integration\nmodes. Until INC-MW-011 phase 9 it selected Android SDV on Linux\nwithout a hypervisor; the AAOS SDV partner now needs the guest\n(C009), and a guest needs a hypervisor (C007).",
             "element_id": "35e9d0a3-a1fa-50a2-8ab0-adf3a250f0b7",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "MixedDerivedSetProbe",
             "reasons": [],
             "selected": [
@@ -3241,6 +3876,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -3317,6 +3955,8 @@
             "derived_variants": [],
             "description": "Parity probe no-alternative. No integration mode: no\nmiddleware, operating system, hypervisor, guest operating system\nor guest middleware is chosen.",
             "element_id": "0a0ce0c9-6a14-5d67-a38e-ec2fb73210ef",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "NoIntegrationModeProbe",
             "reasons": [
               {
@@ -3430,6 +4070,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "aaosIntegrated",
@@ -3518,6 +4161,8 @@
             "derived_variants": [],
             "description": "Parity probe unsupported-openpilot-android-sdv. Openpilot with\nAndroid SDV, a pair without a derivation rule. The AAOS SDV\npartner runs in the guest under KVM, so the pair exclusion is\nthe only reason.",
             "element_id": "0bc6cd05-8f74-5bf6-8f32-a504e7f35ee6",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "OpenpilotAndroidSDVPairProbe",
             "reasons": [
               {
@@ -3596,6 +4241,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -3679,6 +4327,8 @@
             "derived_variants": [],
             "description": "Parity probe unsupported-openpilot-autosar-adaptive. Openpilot\nwith AUTOSAR Adaptive, a pair without a derivation rule.",
             "element_id": "903d3f46-0623-57d1-aa2c-97c9dcc358a7",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "OpenpilotAUTOSARAdaptivePairProbe",
             "reasons": [
               {
@@ -3757,6 +4407,9 @@
             "valid": false
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": null,
@@ -3842,50 +4495,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "openpilotEclipseSCORERule",
                 "variant": "openpilotToSCORE",
                 "variant_id": "b6410af7-3eb6-5856-977e-036a276bc71f",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareEclipseSCOREBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "eclipseSCORE",
                 "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationOpenpilotBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "openpilot",
                 "variant_id": "38794787-572a-5580-a43f-eff38e74390a",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe pair-openpilot-eclipse-score. Openpilot with\nEclipse S-CORE, an allowed pair that no other row exercises.",
             "element_id": "c0d7ffe8-db7a-5494-b29c-baeb95019c1a",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "OpenpilotEclipseSCOREPairProbe",
             "reasons": [],
             "selected": [
@@ -3952,6 +4663,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -4034,50 +4748,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "openpilotNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationOpenpilotBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "openpilot",
                 "variant_id": "38794787-572a-5580-a43f-eff38e74390a",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-10-openpilot-no-middleware. Openpilot without\nmiddleware.",
             "element_id": "5ee232af-4baf-5fcd-94e0-c8da8ebadbf4",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "OpenpilotNoMiddlewareProbe",
             "reasons": [],
             "selected": [
@@ -4144,6 +4916,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": false,
               "alternative": "standalone",
@@ -4227,50 +5002,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-10-radar-only. Radar as the only perception\nsensor.",
             "element_id": "3709ca4b-c011-5789-9d37-7d194617837d",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "RadarOnlySensingProbe",
             "reasons": [],
             "selected": [
@@ -4336,6 +5169,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": true,
               "alternative": "standalone",
@@ -4411,50 +5247,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareNoMiddlewareRule",
                 "variant": "none",
                 "variant_id": "4d5d88d4-d00e-576d-8c5f-1d39c0963350",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "2d66b811-dd82-54e1-8bf6-f0c782ab1257",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "99a8dcda-11fe-5d5f-9305-0ead21392957",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "f605a4bc-33da-5a7a-a414-764a041406f8",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareNoneBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "none",
                 "variant_id": "b9825418-9bb9-57a7-8e57-67c9078d47a5",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Parity probe ug-10-vehicle-target-aebs-false. The common\nvehicle-target AEBS capability switched off, which a bill of\nfeatures could state and a PLEML configuration cannot, because\ncommon content has no feature. It selects the HMI display, common\ncontent of every member since ADR 0026, so it still probes only\nthe common vehicle-target AEBS switched off.",
             "element_id": "0cf0519e-2863-54a5-9b96-b7c6df5bb524",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "VehicleTargetAEBSOffProbe",
             "reasons": [],
             "selected": [
@@ -4522,6 +5416,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": true,
               "alternative": "aaosIntegrated",
@@ -4602,50 +5499,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareAndroidSDVRule",
                 "variant": "autowareToAAOSSDV",
                 "variant_id": "7aa95899-b3cf-5377-9676-a282a9cfc561",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformAndroidBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "android",
                 "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorKVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "kvm",
                 "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "7249f096-905b-5aa7-8cbf-eb3f11935803",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "Planned Autoware + AAOS SDV middleware reference member on one\nSoC, with LiDAR and camera perception. Autoware runs on its ROS\n2/Linux application runtime on the main side, which is also the\nKVM host. The AAOS SDV middleware runs in the AAOS SDV guest under\nKVM, which holds the HMI display, common content of every member\n(ADR 0026).\nCross-domain transport remains unresolved. This configuration\nand its projection do not prove provider, generated binding,\ndiscovery, transport, adapter deployment, ROS 2 publication,\nAutoware observation, safety, compliance, or runtime\ninteroperability.\n\nConfiguration management note: this is MW-CONFIG-001, and the\nidentity is not renumbered. Until INC-MW-011 phase 9 its single\noperating-system selection was Android HLOS, and it had no guest\nside. E-MW-011 to E-MW-014, BL-MW-010-P12 and CLM-MW-010-01 were\nretained against that pre-correction content, at the INC-MW-010\nbaseline revision b8170f6953567b07164b8c02be05be137f8047f0. Their\nrecords are not edited.\n\nOn 2026-11-13 the HMI display became common content of every\nmember (ADR 0026), and this configuration selects it. Until then\nits guest was the SDV Core platform domain without a display\n(owner decisions D3 of 2026-10-21 and D2 V3 of 2026-10-22). The\nINC-MW-010 records stay retained against the earlier content and\nare not edited.",
             "element_id": "e4b7316b-9878-5127-af74-e525e518be3a",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "MiddlewareAutowareAAOSSDVReference",
             "reasons": [],
             "selected": [
@@ -4713,6 +5668,9 @@
             "valid": true
           },
           {
+            "active_elements": [],
+            "active_requirements": [],
+            "active_verification_cases": [],
             "admission": {
               "admitted": true,
               "alternative": "scoreIntegrated",
@@ -4793,50 +5751,108 @@
             "derived_variants": [
               {
                 "derivation": "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "rule": "autowareEclipseSCORERule",
                 "variant": "autowareToSCORE",
                 "variant_id": "ad3688f6-00c0-5341-a3b7-e7b5c0b12a11",
-                "variation": "applicationMiddlewareAdapter"
+                "variation": "applicationMiddlewareAdapter",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "applicationMiddlewareAdapter"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestMiddlewareAndroidSDVBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "androidSDV",
                 "variant_id": "b2a42812-989d-5511-beae-413f8316bf53",
-                "variation": "guestMiddleware"
+                "variation": "guestMiddleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestMiddleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "guestOSPlatformAndroidBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "android",
                 "variant_id": "bbffe2c8-6872-5e78-8244-397edf4baf79",
-                "variation": "guestOSPlatform"
+                "variation": "guestOSPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "guestOSPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "hypervisorKVMBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "kvm",
                 "variant_id": "81032cdb-ae10-58eb-b691-ca5cc2b8ade0",
-                "variation": "hypervisor"
+                "variation": "hypervisor",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "hypervisor"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "middlewareEclipseSCOREBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "eclipseSCORE",
                 "variant_id": "db135c9e-c653-5275-8a88-409a0fa4afea",
-                "variation": "middleware"
+                "variation": "middleware",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "middleware"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "osPlatformLinuxBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "linux",
                 "variant_id": "a6fea382-a4e0-55ec-b42f-736e915fcd02",
-                "variation": "osPlatform"
+                "variation": "osPlatform",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "osPlatform"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               },
               {
                 "binding": "vehicleApplicationAutowareBinding",
+                "projection_owner": "DE4SDV_SDVPlatformStack::SDVPlatformStack",
                 "variant": "autoware",
                 "variant_id": "c18b4ccc-8f57-5241-8f90-3ce459469a32",
-                "variation": "vehicleApplication"
+                "variation": "vehicleApplication",
+                "variation_kind": "PartUsage",
+                "variation_path": [
+                  "vehicleApplication"
+                ],
+                "variation_path_kinds": [
+                  "PartUsage"
+                ]
               }
             ],
             "description": "S-CORE-integrated reference member (ADR 0023) on one SoC: Autoware on\nEclipse S-CORE on Linux on the main side, which is also the KVM\nhost, and an AAOS SDV guest under KVM that shows the HMI on a\ndisplay. Vehicle-target AEBS only (no pedestrian/bicycle\ndetection).",
             "element_id": "935078fc-afd7-56f8-8510-d578c2c19b8b",
+            "inactive_elements": [],
+            "optional_resolutions": [],
             "projection_name": "MiddlewareAutowareSCOREReference",
             "reasons": [],
             "selected": [
@@ -4906,7 +5922,7 @@
         ],
         "constraints": [
           {
-            "element_id": "fcce3d62-e17a-58e8-a2c2-f536d4a021ba",
+            "element_id": "c0b72e6b-8950-5816-a543-40f0ea5bd5cb",
             "kind": "requires",
             "operand_a": [
               "platformStack.autoware"
@@ -4919,7 +5935,7 @@
             "short_name": "C011"
           },
           {
-            "element_id": "2ee4ee0e-c2d2-5c86-993c-13c83c32bacb",
+            "element_id": "d28d0a78-2483-57bf-bc13-7a3d076f7de4",
             "kind": "xor",
             "operand_a": [
               "platformStack.openpilot"
@@ -4933,7 +5949,7 @@
             "short_name": null
           },
           {
-            "element_id": "9c583bce-5e55-5e9c-a563-73cef566620c",
+            "element_id": "f436ec6f-011c-5cf9-a817-0b08d63f4b55",
             "kind": "xor",
             "operand_a": [
               "platformStack.apollo"
@@ -4947,7 +5963,7 @@
             "short_name": null
           },
           {
-            "element_id": "9a996d65-125b-5df7-ade1-268173ed7071",
+            "element_id": "1b67e6ae-d384-572a-a065-897eaf40a852",
             "kind": "requires",
             "operand_a": [
               "platformStack.autoE2E"
@@ -4960,7 +5976,7 @@
             "short_name": "C012"
           },
           {
-            "element_id": "d22d1ec9-c090-504a-86c5-6703c13f6ff5",
+            "element_id": "07154fbd-fd82-5164-bd5f-c41da0958e24",
             "kind": "requires",
             "operand_a": [
               "platformStack.autoE2E"
@@ -4973,7 +5989,7 @@
             "short_name": "C013"
           },
           {
-            "element_id": "81369efd-b641-5f77-a392-f8cd7d3bb5e3",
+            "element_id": "0f0bfda3-8fd2-5714-88eb-b57b2745f633",
             "kind": "xor",
             "operand_a": [
               "platformStack.autoE2E"
@@ -4988,7 +6004,7 @@
             "short_name": null
           },
           {
-            "element_id": "61804cc1-87a2-5dd4-b9c3-84687ad19fc4",
+            "element_id": "fa4a7724-1194-5742-98a0-92e2f9639eb0",
             "kind": "requires",
             "operand_a": [
               "platformStack.visionPilot"
@@ -5001,7 +6017,7 @@
             "short_name": "C014"
           },
           {
-            "element_id": "43dc971b-b61a-5c65-89d9-0a17bdb6bfdc",
+            "element_id": "e9872a75-a60d-5c17-acf3-28723c8fbbc6",
             "kind": "requires",
             "operand_a": [
               "platformStack.visionPilot"
@@ -5014,7 +6030,7 @@
             "short_name": "C015"
           },
           {
-            "element_id": "c9a207dc-303f-5096-b078-b6a256900304",
+            "element_id": "1d33011c-f11f-5864-97f1-3f30fc2bcc50",
             "kind": "xor",
             "operand_a": [
               "platformStack.visionPilot"
@@ -5029,7 +6045,7 @@
             "short_name": null
           },
           {
-            "element_id": "87b0b01c-2654-5466-8ddb-1624f8222381",
+            "element_id": "1fb24843-66cb-57b0-a23c-67dde64983ab",
             "kind": "xor",
             "operand_a": [
               "platformStack.eclipseSCORE"
@@ -5042,7 +6058,7 @@
             "short_name": "C001"
           },
           {
-            "element_id": "6fc4c96a-4cc2-5482-bcbe-1a304e1ecb1e",
+            "element_id": "3f97368b-483e-5f69-8e34-84196d3fba18",
             "kind": "requires",
             "operand_a": [
               "platformStack.androidSDV"
@@ -5055,7 +6071,7 @@
             "short_name": "C009"
           },
           {
-            "element_id": "b97c81f1-a300-5d56-aa8d-98511eb7a6d0",
+            "element_id": "0db3d4e0-c279-5c1f-81a9-479115158ac3",
             "kind": "xor",
             "operand_a": [
               "platformStack.autosarAdaptive"
@@ -5068,7 +6084,7 @@
             "short_name": "C003"
           },
           {
-            "element_id": "5d8e123d-a317-5d1e-b07f-48559846fd3a",
+            "element_id": "06ea7e0b-bb8b-5110-8bf8-793102c0b95d",
             "kind": "xor",
             "operand_a": [
               "platformStack.acrn"
@@ -5081,7 +6097,7 @@
             "short_name": "C004"
           },
           {
-            "element_id": "29c43f93-2716-5025-a82c-f28d8ec1d6c4",
+            "element_id": "4c741f84-ff77-5f5b-8b0b-c9efed1c79f7",
             "kind": "xor",
             "operand_a": [
               "platformStack.kvm"
@@ -5094,7 +6110,7 @@
             "short_name": "C005"
           },
           {
-            "element_id": "221926ea-831e-59dc-a1e6-544bb5d965b1",
+            "element_id": "129e78e2-d6e6-5856-8181-df1c83933219",
             "kind": "requires",
             "operand_a": [
               "platformStack.noHypervisor"
@@ -5107,7 +6123,7 @@
             "short_name": "C007"
           },
           {
-            "element_id": "d8e7c9b3-837c-5222-94b9-3e213f74a688",
+            "element_id": "9316264f-1613-58ab-a8cd-bfb0f29a1a26",
             "kind": "requires",
             "operand_a": [
               "platformStack.guestAndroidSDV"
@@ -5307,6 +6323,30 @@
           },
           {
             "classification": "deferred",
+            "correspondence": "pedestrianDetectionCorrespondsToExpandedAEBSCapabilityVariability",
+            "element_id": "ebbe5ee3-91cb-5ab6-951c-86a1407ee4b0",
+            "feature": "capabilities.pedestrianDetection",
+            "governed": "expandedAEBSCapabilityVariability",
+            "governed_id": "bbc3a850-629e-546f-aeaa-0ac014f3935b"
+          },
+          {
+            "classification": "deferred",
+            "correspondence": "bicycleDetectionCorrespondsToExpandedAEBSCapabilityVariability",
+            "element_id": "a15b0347-4fd4-5eb5-9c89-4215a4a86a03",
+            "feature": "capabilities.bicycleDetection",
+            "governed": "expandedAEBSCapabilityVariability",
+            "governed_id": "bbc3a850-629e-546f-aeaa-0ac014f3935b"
+          },
+          {
+            "classification": "common",
+            "correspondence": "hmiDisplayCorrespondsToCommonDriverHMIDisplay",
+            "element_id": "8e5888b8-30ae-5708-9d28-5707bec754bc",
+            "feature": "capabilities.hmiDisplay",
+            "governed": "driverHMIDisplay",
+            "governed_id": "2b3d31db-428d-5b81-99fd-e50b898e42be"
+          },
+          {
+            "classification": "deferred",
             "correspondence": "perceptionSensorsCorrespondToSensingVariability",
             "element_id": "b5d8b8f9-6506-558e-b44e-367724836a47",
             "feature": "sensingBoundary.perceptionSensors",
@@ -5336,30 +6376,6 @@
             "feature": "sensingBoundary.camera",
             "governed": "currentSensingBaseline",
             "governed_id": "91f6fc6d-08e0-5723-b1b4-7be532d8d4f7"
-          },
-          {
-            "classification": "deferred",
-            "correspondence": "pedestrianDetectionCorrespondsToExpandedAEBSCapabilityVariability",
-            "element_id": "ebbe5ee3-91cb-5ab6-951c-86a1407ee4b0",
-            "feature": "capabilities.pedestrianDetection",
-            "governed": "expandedAEBSCapabilityVariability",
-            "governed_id": "bbc3a850-629e-546f-aeaa-0ac014f3935b"
-          },
-          {
-            "classification": "deferred",
-            "correspondence": "bicycleDetectionCorrespondsToExpandedAEBSCapabilityVariability",
-            "element_id": "a15b0347-4fd4-5eb5-9c89-4215a4a86a03",
-            "feature": "capabilities.bicycleDetection",
-            "governed": "expandedAEBSCapabilityVariability",
-            "governed_id": "bbc3a850-629e-546f-aeaa-0ac014f3935b"
-          },
-          {
-            "classification": "common",
-            "correspondence": "hmiDisplayCorrespondsToCommonDriverHMIDisplay",
-            "element_id": "8e5888b8-30ae-5708-9d28-5707bec754bc",
-            "feature": "capabilities.hmiDisplay",
-            "governed": "driverHMIDisplay",
-            "governed_id": "2b3d31db-428d-5b81-99fd-e50b898e42be"
           }
         ],
         "derivations": [
@@ -5484,6 +6500,7 @@
             "binding_time": "Development",
             "element_id": "3b6d50a4-d95e-5c0f-8d46-3e4cd9dabe73",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 1,
@@ -5497,8 +6514,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "ba5e5c71-0e05-5f90-a737-55f208da4678",
+            "element_id": "e1c0f3a8-e513-5f7d-a370-29f2a484a8c3",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.autoware",
               "platformStack.openpilot",
@@ -5518,8 +6536,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "57b25f2e-40dd-572c-b0d1-0caf98a6534f",
+            "element_id": "62f1cdbd-15dc-52d4-91ca-e286220ceaed",
             "group": "platformStack.vehicleApplication",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5533,8 +6552,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "815281a6-1bf2-561e-b7a3-958b7e6f95a7",
+            "element_id": "ad7da59f-e0ba-5bdf-9621-989a8365f0b9",
             "group": "platformStack.vehicleApplication",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5548,8 +6568,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "274d7221-b68e-5224-a489-e0487f08ee45",
+            "element_id": "41ffefce-6bb6-55bc-8746-b3ce1386ec68",
             "group": "platformStack.vehicleApplication",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5563,8 +6584,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "ee805841-a86f-5b0c-9b68-ec24f8e2a138",
+            "element_id": "4d1ef595-0486-5c73-9d87-76778b3d3f5e",
             "group": "platformStack.vehicleApplication",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5578,8 +6600,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "9fc8857f-0b23-59e7-b14b-bb6af3c38b43",
+            "element_id": "ceb11ef1-7ff1-5987-a6f0-d30ca22bb599",
             "group": "platformStack.vehicleApplication",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5593,8 +6616,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "61cba809-31a4-5868-86ac-f1959f56393b",
+            "element_id": "14d28fc6-f7ce-5fe6-84a1-0ccf57b80e23",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.eclipseSCORE",
               "platformStack.androidSDV",
@@ -5613,8 +6637,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "289f9d85-ebdb-525c-b96c-149625e1e5dd",
+            "element_id": "75dfc3da-815c-5ec0-8d09-f82b8452f74f",
             "group": "platformStack.middleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5628,8 +6653,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "17d69440-2797-5293-b094-2226eac77fca",
+            "element_id": "edaa9764-a864-5c11-902f-7a03383a5415",
             "group": "platformStack.middleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5643,8 +6669,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "c9878d15-8c2a-5835-8e99-deb583d16ce3",
+            "element_id": "a1e6a02c-350a-5914-a52c-71e473df6aff",
             "group": "platformStack.middleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5658,8 +6685,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "c70c1c3e-87f9-50c3-b64d-99e97b7ebbbd",
+            "element_id": "7f621941-a92f-54a6-a403-1d508b5be71d",
             "group": "platformStack.middleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5673,8 +6701,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "8e709b1f-9f3f-55a0-8622-10a181d4f834",
+            "element_id": "d90a1c3a-1960-5904-9a95-a9ad3950fb8e",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.linux",
               "platformStack.android",
@@ -5692,8 +6721,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "6b514b6c-fe01-5912-a26d-122fc2be9b51",
+            "element_id": "584cac40-478d-5494-93c3-1d7b149e1d95",
             "group": "platformStack.operatingSystem",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5707,8 +6737,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "211be20e-8e81-516a-be9a-589f0de351bb",
+            "element_id": "cf89909e-7781-595c-ad0c-74b536f6f4db",
             "group": "platformStack.operatingSystem",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5722,8 +6753,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "3a79fce9-bd8e-59a8-a43c-4250c255b1e3",
+            "element_id": "938420cf-9c9a-51ac-b691-bacb6974bd86",
             "group": "platformStack.operatingSystem",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5737,8 +6769,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "c3a068ee-0d00-58e1-8e8e-68e20d4f61fd",
+            "element_id": "54151066-9b42-5c07-a477-8f7ff14a677d",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.qvm",
               "platformStack.acrn",
@@ -5757,8 +6790,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "f146d779-4548-528b-93c6-b7b8cdf4f115",
+            "element_id": "471309f7-52ea-5941-8788-d31086b32279",
             "group": "platformStack.hypervisor",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5772,8 +6806,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "15ef0585-70b0-5fe9-a4ee-c2bacb2a17d9",
+            "element_id": "8bb573b2-f393-5421-a3b8-c14d50e58288",
             "group": "platformStack.hypervisor",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5787,8 +6822,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "60f8efc8-48d1-586a-9929-2f1e59a7ef48",
+            "element_id": "53bdafb5-1715-53fd-a21a-e30f5797e6d1",
             "group": "platformStack.hypervisor",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5802,8 +6838,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "94c73d48-0e10-57f9-9047-f54b1ccf8f23",
+            "element_id": "1a87e99e-f003-5b2d-9f63-de35dbbceffb",
             "group": "platformStack.hypervisor",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5817,8 +6854,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "2e6d425b-e2b6-5104-bc3c-af3c6d177897",
+            "element_id": "aa16835f-c618-5db2-abf8-537cee1ff75c",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.guestAndroid",
               "platformStack.noGuestOperatingSystem"
@@ -5835,8 +6873,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "1c482d61-0ef6-558b-8f5b-f805ddf05bc1",
+            "element_id": "10e24648-38d5-514f-8af8-05c401e286fc",
             "group": "platformStack.guestOperatingSystem",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5850,8 +6889,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "dd89bc5f-f540-5df5-ac64-71ebeb43de9f",
+            "element_id": "21a7a2bb-0e07-5bc4-9fe5-ae66f9deb68c",
             "group": "platformStack.guestOperatingSystem",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5865,8 +6905,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "9889de89-c286-500b-be3d-5e2c9c0e368f",
+            "element_id": "6901d382-313f-5ead-b4ef-7851ede3477f",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "platformStack.guestAndroidSDV",
               "platformStack.noGuestMiddleware"
@@ -5883,8 +6924,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "2be2d405-7d5c-56e3-9e65-aed336bc41ca",
+            "element_id": "44ff9b49-dc88-522b-bc63-c4817f72ad4f",
             "group": "platformStack.guestMiddleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5898,8 +6940,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "9482ba91-a86b-5b61-b3d8-55b5fb6ff99b",
+            "element_id": "c5d277db-fbf2-5b15-8450-7b5435f2d9a2",
             "group": "platformStack.guestMiddleware",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5915,6 +6958,7 @@
             "binding_time": "Development",
             "element_id": "b1dc0c90-30d0-5b28-b7b8-ec1bb9590119",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 1,
@@ -5928,8 +6972,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "4a1aa3cb-8084-5f0e-ba25-afb94ee2cb93",
+            "element_id": "d9f8b198-c845-5b55-86df-071beaeef382",
             "group": null,
+            "is_authoritative": true,
             "members": [
               "sensingBoundary.lidar",
               "sensingBoundary.radar",
@@ -5947,8 +6992,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "ed3512dc-e6ef-54e5-a553-3ec71b11d7e6",
+            "element_id": "15ffdc8b-f6d3-59c4-9595-7e5cd2ad2706",
             "group": "sensingBoundary.perceptionSensors",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5962,8 +7008,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "55056761-7d40-593d-a2a5-91f63f31c2b8",
+            "element_id": "769cb1df-fc41-577a-b0b3-a589fb57da4b",
             "group": "sensingBoundary.perceptionSensors",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5977,8 +7024,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "bb99bef7-1032-5311-98cd-2c6243842294",
+            "element_id": "f52ee41d-a319-5f2a-853e-9c3266bd7bba",
             "group": "sensingBoundary.perceptionSensors",
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -5994,6 +7042,7 @@
             "binding_time": "Development",
             "element_id": "04f70269-b83c-5525-a319-977f4d2ed15a",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 1,
@@ -6007,8 +7056,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "40edf052-0851-556e-ad05-5f3db968a10b",
+            "element_id": "cfe66c39-95b1-57fc-9598-1a1a073226ac",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -6022,8 +7072,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "05e85fc0-bbfb-562f-946b-221b3fdfe3a2",
+            "element_id": "eee10975-7dc5-50e6-88c0-2dddbebeb483",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -6037,8 +7088,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "dd6417e4-5c14-5b2c-867a-61a0004614b3",
+            "element_id": "0c435806-943d-555a-b3e3-9d7caf05acbd",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -6052,8 +7104,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "7e3dcf74-b100-5294-ac2a-aaa440eadd45",
+            "element_id": "20d7e2a6-444d-58d1-9031-dbe2bc4b9639",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -6067,8 +7120,9 @@
           },
           {
             "binding_time": "Development",
-            "element_id": "903196dd-42a6-569a-8662-9f09f95b9502",
+            "element_id": "666f0e77-519c-5dcb-8eb7-662fd2404dd5",
             "group": null,
+            "is_authoritative": true,
             "members": [],
             "multiplicity": {
               "lower": 0,
@@ -6087,6 +7141,11 @@
           "owner": "SDVPlatformStack",
           "package": "DE4SDV_SDVPlatformStack"
         },
+        "sub_tree_sources": [
+          "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+          "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+          "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml"
+        ],
         "tree": {
           "element_id": "27165698-1c2e-5466-9e5b-f191cbe3ee35",
           "name": "SDVProductLineFeatureTree",
@@ -6097,6 +7156,7 @@
     ],
     "kernel_bindings": {
       "DerivationRule": "b96ac9b3-70eb-54df-aa05-761bd369e4f2",
+      "DerivedVariantBinding": "8434722e-9196-5bc3-9bbb-c8ad30e97e5f",
       "DerivedVariation": "dcd0afa7-3827-57d4-9974-cf92e7c86eab",
       "ProductModelProjection": "d64e7d12-b679-58b0-bcb6-4cbcccc2ea78",
       "ProductModelProjectionName": "494c25ff-5daf-56c3-8d3f-0abb285028c3",
@@ -6129,7 +7189,10 @@
       "model-based-product-line-engineering/feature-configurations/fixtures/parity-probes/vehicle_target_aebs_off_probe.sysml",
       "model-based-product-line-engineering/feature-configurations/middleware_autoware_aaos_sdv_reference.sysml",
       "model-based-product-line-engineering/feature-configurations/middleware_autoware_score_reference.sysml",
-      "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
+      "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+      "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
+      "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+      "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml"
     ],
     "native_expression_executed": false,
     "qualified": false,
@@ -6137,12 +7200,12 @@
   },
   "evaluator": {
     "modules": {
-      "de4sdv/semantic/pleml_configuration.py": "d09ec0d30111720774541fe9c5fc534552256d6f6f59bedd4ff9d9d8cfce44da",
-      "de4sdv/semantic/pleml_package.py": "8d09409d802616780641fcfb8c86b41c21faeedb1a75989c17dfb76ef3cc9dfe",
-      "de4sdv/semantic/pleml_receipts.py": "325bd1f47d9608a223354b7d78708709fb110ba56d50ecea0f7637ee3dfea1d7",
-      "scripts/run_pleml_configuration_evaluation.py": "ade6a0c5077948162d99e975dfd5e115a395ee7ace70e180cb53c7b7fbaae12e"
+      "de4sdv/semantic/pleml_configuration.py": "f8906567a4d51df2ad3f6e7fee4427f0ff9b9bd907f309d9d9bb8105c1e2ffff",
+      "de4sdv/semantic/pleml_package.py": "db293e802099ccdc788be8522fe74e23fa881fc44d896d97d456bd6fc3a170f0",
+      "de4sdv/semantic/pleml_receipts.py": "28d87dee28f937a698038301f034ddba8244c4872bb8a5b7113804fcf7eec0a2",
+      "scripts/run_pleml_configuration_evaluation.py": "354385c88dca920211c2462561e702488923f829704aaff7087dc249d2508e8f"
     },
-    "sha256": "19301cb06126940c3cad88efb67ac463469f8235de2796daa2b2210099918fc8"
+    "sha256": "771b3cb6f8d2a8812bb8f0af53588f0c6e245a80314326797e76ddab673110bf"
   },
   "feature_models": [
     "SDVProductLineFeatureModel"
@@ -6179,12 +7242,15 @@
     "model-based-product-line-engineering/feature-configurations/fixtures/parity-probes/vehicle_target_aebs_off_probe.sysml",
     "model-based-product-line-engineering/feature-configurations/middleware_autoware_aaos_sdv_reference.sysml",
     "model-based-product-line-engineering/feature-configurations/middleware_autoware_score_reference.sysml",
-    "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
+    "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+    "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
+    "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+    "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml"
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "173628069951575b8d38828f8767122d6489abc3",
-    "executor_revision": "173628069951575b8d38828f8767122d6489abc3"
+    "bundle_git_commit": "a29ba20b528e420467cbd6df0cac48e058b0133e",
+    "executor_revision": "a29ba20b528e420467cbd6df0cac48e058b0133e"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -6370,15 +7436,33 @@
     },
     {
       "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+      "sha256": "7a3de61f015e05725c99cd4677dc6f686a3897420202844f6fd460cce50707a4",
+      "size": 14861
+    },
+    {
+      "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
-      "sha256": "fba5a3eeb598f1e0764d15fc1256548c48db18e66f0c8e76bffdfa820201429f",
-      "size": 42484
+      "sha256": "6bcc07c0ea71dc0c2f855ec83adf4a702702c7449e3b6998863c73ff8d96d1f7",
+      "size": 25659
+    },
+    {
+      "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+      "sha256": "f5c966e96f833f9d2e52956f844c4913aa6bf9d02f69ccf1773b4433f2d881e6",
+      "size": 2173
     },
     {
       "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/vehicle_execution_environments.sysml",
       "sha256": "5eca98314b25467e717b75cba46ec6a374885fc19579a2713ae6512b2d6f0026",
       "size": 8583
+    },
+    {
+      "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml",
+      "sha256": "ec0f8524d0b26b2b3b7519c3e98f84ff53c0a7c1c2cd21bfa97fa49c2222761b",
+      "size": 1761
     },
     {
       "authority": "reviewed",
@@ -6401,8 +7485,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
-      "sha256": "6d7ce30706274624070de793f5174a81d5673ec82900b527a09ade92cc5cc854",
-      "size": 5858
+      "sha256": "393990bccb525e254eacfb802a40cb512f88176e93c4cb228b02414c909e32f7",
+      "size": 6532
     }
   ]
 }
