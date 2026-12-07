@@ -109,8 +109,8 @@
     <tspan x="332" dy="20">the actuation ECU on CAN FD. Can they also</tspan>
     <tspan x="332" dy="20">tell whether System 1 synchronization</tspan>
     <tspan x="332" dy="20">roles stay distinct from System 2 software</tspan>
-    <tspan x="332" dy="20">testbed clock controls</tspan>
-    <tspan x="332" dy="20">(asmEESoftwareTestbedBounds)?</tspan>
+    <tspan x="332" dy="20">testbed clock controls (software-testbed</tspan>
+    <tspan x="332" dy="20">boundary assumption)?</tspan>
   </text>
   <rect x="0" y="1814" width="320" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
