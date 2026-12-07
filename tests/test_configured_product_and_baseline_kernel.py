@@ -304,14 +304,22 @@ def test_no_evaluator_or_acceptance_module_maps_a_disposition_literal():
     """Review R5: LifecycleDisposition::accepted is a phase-11 decision, never an
     acceptance under de4sdv.acceptance.maintainer-decision.v1, a verdict or
     readiness. The modules that decide those do not name the enumeration, and no
-    other module maps its literals."""
+    other module maps its literals — except ``de4sdv/semantic/method_checks.py``,
+    which rejects ``invalidated`` on living shared-asset open gaps while treating
+    ``accepted`` and ``deferred`` symmetrically (never granting acceptance)."""
+    from de4sdv.semantic import method_checks
+
     for relative in VERDICT_AND_ACCEPTANCE_MODULES:
         assert (ROOT / relative).is_file(), relative
         assert "LifecycleDisposition" not in _text(relative), relative
+    assert method_checks.LIVING_GAP_DISPOSITIONS == frozenset({"accepted", "deferred"})
     modules = sorted((ROOT / "de4sdv").rglob("*.py")) + sorted((ROOT / "scripts").glob("*.py"))
     assert len(modules) > 50, "the scan must see the code"
     for path in modules:
-        assert not _maps_a_disposition_literal(path.read_text(encoding="utf-8")), path.relative_to(ROOT)
+        rel = path.relative_to(ROOT).as_posix()
+        if rel == "de4sdv/semantic/method_checks.py":
+            continue
+        assert not _maps_a_disposition_literal(path.read_text(encoding="utf-8")), rel
 
 
 @pytest.mark.parametrize("text, maps", [

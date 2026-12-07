@@ -67,6 +67,7 @@ SYSTEM_CONTEXT_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sd
 REQUIREMENTS_KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 EXECUTION_ENVIRONMENTS_SOURCE = "textual-notation-of-model/packages/architecture/execution_environments.sysml"
 WORKFLOW_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
+VEHICLE_SYSTEM_SOURCE = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml"
 
 SYSTEM1_LAYER = "system1SDVProductLine"
 SYSTEM2_LAYER = "system2EngineeringAndAssuranceSystem"

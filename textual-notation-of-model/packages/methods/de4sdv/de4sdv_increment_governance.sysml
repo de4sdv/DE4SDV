@@ -77,7 +77,7 @@ package DE4SDV_IncrementGovernance {
   item def IncrementGap {
     doc /* A known missing trace link, missing evidence item, unresolved uncertainty, or unproven claim that must not be hidden. */
     attribute disposition : LifecycleDisposition[0..1] {
-      doc /* Legacy Phase 11 disposition while an unmigrated increment gap stays open. Living shared-asset gaps remain open without a model-resident baseline disposition. */
+      doc /* Explicit disposition for an open gap. Living shared-asset gaps state accepted or deferred and never remain invalidated. */
     }
   }
 

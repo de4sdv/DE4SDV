@@ -55,12 +55,14 @@ from .living_scope import (
     BINDING_MODE_LEGACY,
     BINDING_MODE_LEGACY_COMPOSITE,
     BINDING_MODE_UNBOUND,
+    FEATURE_CONFIGS_PREFIX,
     FEATURE_MODELS_PREFIX,
     PRODUCT_MODELS_PREFIX,
     SHARED_ASSETS_PREFIX,
     SYSTEM1_LAYER,
     SYSTEM2_FEATURE_MODEL,
     SYSTEM2_LAYER,
+    VEHICLE_SYSTEM_SOURCE,
     VERIFICATION_DOMAIN_ID,
     DomainScope,
     ProductScope,
@@ -73,10 +75,13 @@ from .living_scope import (
     is_derived_variation,
     is_pleml_feature,
     is_pleml_feature_binding,
+    is_pleml_feature_configuration,
+    is_pleml_feature_model,
     is_pleml_feature_tree,
     resolve_domain,
     resolve_engineering_exec_env_def,
     resolve_functional_requirement_def,
+    resolve_pinned_definition,
     resolve_product,
     resolve_system_context_def,
 )
@@ -96,12 +101,15 @@ from .method_checks import (
 from .relation_checks import (
     LOGICAL_ARCHITECTURE_ANCHOR,
     PHYSICAL_EE_REALIZATION_ANCHOR,
+    PHYSICAL_REALIZATION_ANCHOR,
     PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     MethodSideInput,
     anchor_roots,
     architecture_allocations_in_scope,
     check_relation,
     compute_node_lineage,
+    conflicting_layer_anchor_reason,
+    package_import_records,
     performed_system_functions,
     software_to_node_assignments,
     structural_layer_parts,
@@ -688,7 +696,130 @@ def check_system2_isolation(view: ModelView) -> me.PredicateOutcome:
     return satisfied(witnesses[:10], witnesses=witnesses[:10])
 
 
+def _pleml_feature_and_config_packages(view: ModelView) -> tuple[set[str], set[str]]:
+    """Return ``(packages, elements)`` for PLEML ``#featureTree``, ``#featureModel``, and
+    ``#featureConfiguration`` packages (discovered semantically via PLEML metadata and reinforced
+    by ``feature-models/`` and ``feature-configurations/`` source roots)."""
+    pkgs: set[str] = set()
+    for elem_id in view.index.by_id:
+        metas = element_metadata_usages(view, elem_id)
+        if any(
+            is_pleml_feature_tree(view, m)
+            or is_pleml_feature_model(view, m)
+            or is_pleml_feature_configuration(view, m)
+            for m in metas
+        ):
+            top = view.top_package(elem_id)
+            if top:
+                pkgs.add(top)
+            owner = view.index.owner_of(elem_id)
+            if owner and str(view.element(owner).get("@type") or "") in {"Package", "LibraryPackage"}:
+                pkgs.add(owner)
+    for eid, raw_src in view.sources.items():
+        src = _norm(raw_src)
+        if src.startswith(FEATURE_MODELS_PREFIX) or src.startswith(FEATURE_CONFIGS_PREFIX):
+            top = view.top_package(eid)
+            if top:
+                pkgs.add(top)
+    elements: set[str] = set(pkgs)
+    pending = list(pkgs)
+    while pending:
+        cur = pending.pop()
+        for child in view.index.owned_members(cur):
+            if child not in elements:
+                elements.add(child)
+                pending.append(child)
+    return pkgs, elements
+
+
+def check_shared_assets_free_of_feature_model_imports(view: ModelView) -> me.PredicateOutcome:
+    """M3 (ADR 0027 / ADR 0029): No System 1 ``shared-assets/`` package may import a PLEML
+    ``#featureTree`` or ``#featureConfiguration`` package (or member) or own a ``#FeatureBinding``
+    or ``#DerivedVariantBinding`` dependency."""
+    sys1_domains = [d for d in discover_domains(view) if d.system_layer == SYSTEM1_LAYER]
+    if not sys1_domains:
+        return satisfied([], diagnostics=("no System 1 shared-assets/ domains in scope",))
+
+    pleml_pkgs, pleml_elems = _pleml_feature_and_config_packages(view)
+    sys1_pkg_to_domain: dict[str, str] = {}
+    sys1_elem_to_domain: dict[str, str] = {}
+    witnesses: list[str] = []
+    for dom in sys1_domains:
+        for pkg in dom.packages:
+            sys1_pkg_to_domain[pkg] = dom.domain_id
+            witnesses.append(pkg)
+        for eid in (*dom.packages, *dom.scope_closure):
+            sys1_elem_to_domain[eid] = dom.domain_id
+
+    problems: list[str] = []
+    seen_violations: set[tuple[str, str]] = set()
+
+    # 1. Forbid NamespaceImport / MembershipImport from System 1 shared-assets/ into PLEML trees/configs.
+    for rec in package_import_records(view):
+        dom_id = sys1_pkg_to_domain.get(rec.importer_top)
+        if dom_id is None:
+            continue
+        target_top = view.top_package(rec.target) if rec.target in view.index.by_id else None
+        if rec.target in pleml_pkgs or rec.target in pleml_elems or (target_top is not None and target_top in pleml_pkgs):
+            key = (rec.import_id, rec.target)
+            if key not in seen_violations:
+                seen_violations.add(key)
+                problems.append(
+                    f"System 1 shared-asset domain {dom_id} ({view.label(rec.importer_top)}) imports PLEML "
+                    f"feature/configuration target {view.label(rec.target)} via {rec.kind}; ADR 0027 requires "
+                    "one-way bindings owned in feature-models/ without feature-model imports in shared-assets/"
+                )
+
+    # Belt-and-suspenders: also catch any import element sourced under System 1 shared-assets/ outside a package.
+    for eid, raw_src in sorted(view.sources.items()):
+        dom_id = domain_id_from_source(raw_src)
+        if dom_id is None or dom_id == VERIFICATION_DOMAIN_ID or eid not in view.index.by_id:
+            continue
+        kind = str(view.element(eid).get("@type") or "")
+        if kind not in {"NamespaceImport", "MembershipImport"}:
+            continue
+        for ref_key, target in _referenced_targets(view, eid):
+            target_top = view.top_package(target) if target in view.index.by_id else None
+            if target in pleml_pkgs or target in pleml_elems or (target_top is not None and target_top in pleml_pkgs):
+                key = (eid, target)
+                if key not in seen_violations:
+                    seen_violations.add(key)
+                    problems.append(
+                        f"System 1 shared-asset domain {dom_id} ({_norm(raw_src)}) imports PLEML "
+                        f"feature/configuration target {view.label(target)} via {kind} ({ref_key}); "
+                        "ADR 0027 forbids feature-model imports in shared-assets/"
+                    )
+
+    # 2. Forbid System 1 shared-assets/ packages from owning #FeatureBinding / #DerivedVariantBinding dependencies.
+    for dep_id, kind in _binding_dependencies(view):
+        dep_top = view.top_package(dep_id)
+        dom_id = sys1_elem_to_domain.get(dep_id) or (sys1_pkg_to_domain.get(dep_top) if dep_top else None)
+        if dom_id is None:
+            src_dom = domain_id_from_source(view.source_of(dep_id))
+            if src_dom is not None and src_dom != VERIFICATION_DOMAIN_ID:
+                dom_id = src_dom
+        if dom_id is not None:
+            problems.append(
+                f"System 1 shared-asset domain {dom_id} owns #{kind} dependency {view.label(dep_id)}; "
+                f"ADR 0027 requires one-way bindings in {FEATURE_MODELS_PREFIX}, never inside {SHARED_ASSETS_PREFIX}"
+            )
+            witnesses.append(dep_id)
+
+    if problems:
+        return violated(problems[0], diagnostics=problems[1:], witnesses=witnesses[:10])
+    return satisfied(witnesses[:10], witnesses=witnesses[:10])
+
+
 # Adapters for NAMED_CHECKS registration in method_checks.py
+def method_check_shared_assets_free_of_feature_model_imports(
+    view: ModelView, _increment: IncrementScope, subject_id: str
+) -> me.PredicateOutcome:
+    res = check_shared_assets_free_of_feature_model_imports(view)
+    if res.status == "satisfied" and not res.targets:
+        return satisfied([subject_id], diagnostics=res.diagnostics)
+    return res
+
+
 def method_check_feature_binding_integrity(
     view: ModelView, _increment: IncrementScope, subject_id: str
 ) -> me.PredicateOutcome:
@@ -1913,16 +2044,38 @@ def evaluate_domain(
                 subjects=functions, required=False, domain_scope=domain,
             ))
 
-    # Phase 7: Logical architecture (uses scope_closure)
+    # Phase 7: Logical architecture (uses scope_closure + VehicleLogicalSystem root purity)
     logical_parts: list[str] = []
+    logical_anchor_roots: list[str] = []
     logical_error: str | None = None
     try:
         logical_parts = list(
             structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure, leaves_only=True)
         )
+        logical_anchor_roots = list(anchor_roots(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure))
     except (IdentityNotFoundError, MethodSideInput) as exc:
         logical_error = str(exc)
-    if logical_parts or logical_error is not None:
+
+    vehicle_logical_roots: list[str] = []
+    if domain.domain_id == "vehicle":
+        vls_def = resolve_pinned_definition(
+            view,
+            source_path=VEHICLE_SYSTEM_SOURCE,
+            metatype="PartDefinition",
+            declared_name="VehicleLogicalSystem",
+        )
+        if vls_def is not None and vls_def in closure_set:
+            vehicle_logical_roots.append(vls_def)
+        else:
+            for elem in domain.scope_closure:
+                if (
+                    str(view.element(elem).get("@type") or "") == "PartDefinition"
+                    and str(view.element(elem).get("declaredName") or "") == "VehicleLogicalSystem"
+                ):
+                    vehicle_logical_roots.append(elem)
+    logical_purity_subjects = list(ordered(view, [*logical_anchor_roots, *vehicle_logical_roots]))
+
+    if logical_parts or logical_purity_subjects or logical_error is not None:
         active_phases.append("phase7_logicalArchitecture")
         if logical_error is not None:
             gates.append(_indeterminate_gate(
@@ -1931,14 +2084,20 @@ def evaluate_domain(
                 predicate="allocatedTo",
                 detail=logical_error,
             ))
+            gates.append(_indeterminate_gate(
+                gate_id="logicalArchitecturePurity",
+                phase="phase7_logicalArchitecture",
+                predicate="logicalArchitecturePurity",
+                detail=logical_error,
+            ))
         else:
-            if functions:
+            if functions and logical_parts:
                 gates.append(_run_subject_check(
                     view, adapter, gate_id="functionAllocatedToLogicalElement",
                     phase="phase7_logicalArchitecture", check_id="allocatedTo",
                     subjects=functions, required=True, domain_scope=domain,
                 ))
-            if not arch_alloc_emitted:
+            if logical_parts and not arch_alloc_emitted:
                 if arch_allocs_error is not None:
                     gates.append(_indeterminate_gate(
                         gate_id="logicalArchitectureAllocationValid",
@@ -1954,22 +2113,42 @@ def evaluate_domain(
                         subjects=arch_allocs, required=True, domain_scope=domain,
                     ))
                     arch_alloc_emitted = True
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="logicalElementCarriesFunction",
-                phase="phase7_logicalArchitecture", check_id="receivesAllocation",
-                subjects=logical_parts, required=False, domain_scope=domain,
-            ))
+            if logical_purity_subjects:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="logicalArchitecturePurity",
+                    phase="phase7_logicalArchitecture", check_id="logicalArchitecturePurity",
+                    subjects=logical_purity_subjects, required=True, domain_scope=domain,
+                ))
+            if logical_parts:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="logicalElementCarriesFunction",
+                    phase="phase7_logicalArchitecture", check_id="receivesAllocation",
+                    subjects=logical_parts, required=False, domain_scope=domain,
+                ))
 
-    # Phase 8: Physical realization (uses scope_closure for anchors, compute nodes, and assignments)
+    # Phase 8: Physical realization (uses scope_closure for anchors, discipline purity, compute nodes, and assignments)
     physical_parts: list[str] = []
+    physical_anchor_roots: list[str] = []
     physical_errors: list[str] = []
     for anchor in (PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
         try:
             physical_parts.extend(structural_layer_parts(view, anchor, scope=domain.scope_closure))
         except (IdentityNotFoundError, MethodSideInput) as exc:
             physical_errors.append(str(exc))
+    for anchor in (PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR, PHYSICAL_REALIZATION_ANCHOR):
+        try:
+            physical_anchor_roots.extend(anchor_roots(view, anchor, scope=domain.scope_closure))
+        except (IdentityNotFoundError, MethodSideInput) as exc:
+            if str(exc) not in physical_errors:
+                physical_errors.append(str(exc))
+    conflicting_anchor_elems = [
+        elem for elem in domain.scope_closure
+        if str(view.element(elem).get("@type") or "") in {"PartDefinition", "PartUsage"}
+        and conflicting_layer_anchor_reason(view, elem) is not None
+    ]
     physical_parts = list(ordered(view, physical_parts))
-    if physical_parts or physical_errors:
+    physical_purity_subjects = list(ordered(view, [*physical_anchor_roots, *conflicting_anchor_elems]))
+    if physical_parts or physical_purity_subjects or physical_errors:
         active_phases.append("phase8_physicalRealization")
         if physical_errors:
             gates.append(_indeterminate_gate(
@@ -1978,12 +2157,25 @@ def evaluate_domain(
                 predicate="allocatedTo",
                 detail="; ".join(physical_errors),
             ))
-        elif logical_parts:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="logicalElementAllocatedToPhysicalElement",
-                phase="phase8_physicalRealization", check_id="allocatedTo",
-                subjects=logical_parts, required=True, domain_scope=domain,
+            gates.append(_indeterminate_gate(
+                gate_id="physicalDisciplinePurity",
+                phase="phase8_physicalRealization",
+                predicate="physicalDisciplinePurity",
+                detail="; ".join(physical_errors),
             ))
+        else:
+            if physical_parts and logical_parts:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="logicalElementAllocatedToPhysicalElement",
+                    phase="phase8_physicalRealization", check_id="allocatedTo",
+                    subjects=logical_parts, required=True, domain_scope=domain,
+                ))
+            if physical_purity_subjects:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="physicalDisciplinePurity",
+                    phase="phase8_physicalRealization", check_id="physicalDisciplinePurity",
+                    subjects=physical_purity_subjects, required=True, domain_scope=domain,
+                ))
         if physical_parts:
             if not arch_alloc_emitted:
                 if arch_allocs_error is not None:
@@ -2064,21 +2256,27 @@ def evaluate_domain(
                 subjects=domain.requirements, required=True, domain_scope=domain,
             ))
 
-    # View Publication (living PublishViews: no IncrementBaselineDecision!)
-    if domain.views:
+    # View Publication & living gap governance (PublishViews: no IncrementBaselineDecision!)
+    if domain.views or domain.open_gaps:
         active_phases.append("phase11_baseline")
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="livingViewFramesConcern", phase="phase11_baseline",
-            check_id="viewpointFramesConcern", subjects=domain.views, required=True, domain_scope=domain,
-        ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="livingViewExposesContent", phase="phase11_baseline",
-            check_id="exposesModelContent", subjects=domain.views, required=True, domain_scope=domain,
-        ))
-        if domain.concerns:
+        if domain.views:
             gates.append(_run_subject_check(
-                view, adapter, gate_id="livingConcernAnsweredInDomain", phase="phase11_baseline",
-                check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False, domain_scope=domain,
+                view, adapter, gate_id="livingViewFramesConcern", phase="phase11_baseline",
+                check_id="viewpointFramesConcern", subjects=domain.views, required=True, domain_scope=domain,
+            ))
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="livingViewExposesContent", phase="phase11_baseline",
+                check_id="exposesModelContent", subjects=domain.views, required=True, domain_scope=domain,
+            ))
+            if domain.concerns:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="livingConcernAnsweredInDomain", phase="phase11_baseline",
+                    check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False, domain_scope=domain,
+                ))
+        if domain.open_gaps:
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="livingOpenGapStatesDisposition", phase="phase11_baseline",
+                check_id="livingOpenGapStatesDisposition", subjects=domain.open_gaps, required=True, domain_scope=domain,
             ))
 
     return DomainEvaluation(
@@ -2159,6 +2357,7 @@ class PlemlCorpusContext:
     receipts_index: Mapping[str, Mapping[str, Any]]
     feature_binding_outcome: me.PredicateOutcome
     system2_isolation_outcome: me.PredicateOutcome
+    shared_assets_import_purity_outcome: me.PredicateOutcome
 
 
 def build_pleml_corpus_context(
@@ -2166,11 +2365,13 @@ def build_pleml_corpus_context(
     *,
     receipts_dir: Path | None = RECEIPTS_DIR,
 ) -> PlemlCorpusContext:
-    """Compute corpus-level receipts index, feature-binding integrity, and System 2 isolation once per view."""
+    """Compute corpus-level receipts index, feature-binding integrity, System 2 isolation, and ADR 0027
+    shared-assets import purity once per view."""
     return PlemlCorpusContext(
         receipts_index=_load_receipts_index(receipts_dir),
         feature_binding_outcome=check_feature_binding_integrity(view),
         system2_isolation_outcome=check_system2_isolation(view),
+        shared_assets_import_purity_outcome=check_shared_assets_free_of_feature_model_imports(view),
     )
 
 
@@ -2464,6 +2665,13 @@ def evaluate_product(
             ctx.system2_isolation_outcome,
             where=where,
         ),
+        _outcome_to_gate(
+            view,
+            "sharedAssetsFreeOfFeatureModelImports",
+            "sharedAssetsFreeOfFeatureModelImports",
+            ctx.shared_assets_import_purity_outcome,
+            where=SHARED_ASSETS_PREFIX,
+        ),
     )
     return ProductEvaluation(
         product_id=product.product_id,
@@ -2482,7 +2690,7 @@ def evaluate_pleml_integrity(
     receipts_dir: Path | None = RECEIPTS_DIR,
     corpus_context: PlemlCorpusContext | None = None,
 ) -> dict[str, Any]:
-    """Run the three corpus-level PLEML #MethodCheck rules once for continuous CI reporting."""
+    """Run the four corpus-level PLEML #MethodCheck rules once for continuous CI reporting."""
     ctx = corpus_context or build_pleml_corpus_context(view, receipts_dir=receipts_dir)
     gates = (
         _outcome_to_gate(
@@ -2505,6 +2713,13 @@ def evaluate_pleml_integrity(
             "system2Isolation",
             ctx.system2_isolation_outcome,
             where=FEATURE_MODELS_PREFIX,
+        ),
+        _outcome_to_gate(
+            view,
+            "sharedAssetsFreeOfFeatureModelImports",
+            "sharedAssetsFreeOfFeatureModelImports",
+            ctx.shared_assets_import_purity_outcome,
+            where=SHARED_ASSETS_PREFIX,
         ),
     )
     return {

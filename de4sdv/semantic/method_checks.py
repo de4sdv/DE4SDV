@@ -94,6 +94,7 @@ from .relation_checks import (
     allocation_ends,
     allocation_hops,
     anchor_roots,
+    anchored_or_root_composite_members,
     carried_vss_paths,
     chained_feature,
     check_relation,
@@ -103,14 +104,19 @@ from .relation_checks import (
     compute_node_imports,
     compute_node_lineage,
     compute_node_near_misses,
+    conflicting_layer_anchor_reason,
     connected_peers,
     connection_ends,
+    direct_layer_anchor_kinds,
+    ee_anchor_root_ids,
     element_name,
     endpoint_in_class,
     execution_infrastructure_lineage,
+    forbidden_logical_infrastructure_lineages,
     in_class,
     inside_execution_environment,
     is_physical_ee_element,
+    is_physical_element,
     is_physical_sw_element,
     kernel_lineage,
     mapping_records,
@@ -118,12 +124,15 @@ from .relation_checks import (
     membership_members,
     narrowed_features,
     native_allocation_rows,
+    physical_anchor_root_ids,
     port_reading,
     relation_checks,
     saf_domains,
     signal_mappings,
+    software_infrastructure_lineages,
     software_to_node_assignments,
     stated_texts,
+    sw_anchor_root_ids,
     type_lineage,
     ungrounded_allocations,
     unreadable_allocations,
@@ -2116,6 +2125,220 @@ def _disposition_stated(view: ModelView, increment: IncrementScope, subject_id: 
                     "invalidated)")
 
 
+#: Dispositions permitted on an open IncrementGap inside living shared-assets/ (never invalidated).
+LIVING_GAP_DISPOSITIONS = frozenset({"accepted", "deferred"})
+
+
+def _living_open_gap_states_disposition(
+    view: ModelView, increment: IncrementScope, subject_id: str
+) -> me.PredicateOutcome:
+    """M4: Each open ``IncrementGap`` in a living shared-asset domain states an explicit
+    ``LifecycleDisposition`` of ``accepted`` or ``deferred`` and never remains ``invalidated``."""
+    literal = lifecycle_disposition(view, subject_id)
+    if literal is None:
+        return violated(
+            f"{_name(view, subject_id)} states no living disposition of its own: add "
+            "'attribute :>> disposition = LifecycleDisposition::accepted;' or "
+            "'attribute :>> disposition = LifecycleDisposition::deferred;' "
+            "(a value set only on a definition does not count)"
+        )
+    lit_name = str(view.index.name_of(literal) or "")
+    if lit_name == "invalidated":
+        return violated(
+            f"{_name(view, subject_id)} states disposition LifecycleDisposition::invalidated, "
+            "which is forbidden in living shared-assets/: remove an invalidated gap from the living "
+            "model or reclassify it as accepted or deferred",
+            witnesses=[subject_id],
+        )
+    if lit_name not in LIVING_GAP_DISPOSITIONS:
+        return violated(
+            f"{_name(view, subject_id)} states unsupported living disposition {lit_name!r}; "
+            "expected LifecycleDisposition::accepted or LifecycleDisposition::deferred",
+            witnesses=[subject_id],
+        )
+    return satisfied([literal], [subject_id])
+
+
+def _logical_architecture_purity(
+    view: ModelView, increment: IncrementScope, subject_id: str
+) -> me.PredicateOutcome:
+    """M1: No ``#LogicalArchitecture`` root (nor ``VehicleLogicalSystem``) may compose
+    ``ComputeNode``, ``OperatingSystem``, ``ExecutionRuntime``, ``ExecutionEnvironment``,
+    or any part typed by a ``#PhysicalEERealization`` / ``#PhysicalSoftwareRealization`` root.
+    Respects ADR 0028 Decision 1 (package-local ``same_package_only=True`` traversal)."""
+    subject_name = _name(view, subject_id)
+    subject_kind = str(view.element(subject_id).get("@type") or "")
+    forbidden_infra = forbidden_logical_infrastructure_lineages(view)
+    phys_roots = physical_anchor_root_ids(view)
+    problems: list[str] = []
+    witnesses: list[str] = []
+
+    if subject_kind == "PartDefinition":
+        generals = set(view.index.generals(subject_id))
+        for infra_name, lineage in forbidden_infra.items():
+            if lineage and (generals & lineage):
+                problems.append(
+                    f"{subject_name} specializes forbidden execution infrastructure {infra_name}; "
+                    f"#{LOGICAL_ARCHITECTURE_ANCHOR} roots must stay hardware- and platform-agnostic"
+                )
+                witnesses.append(subject_id)
+        phys_generals = sorted(generals & phys_roots)
+        if phys_generals:
+            problems.append(
+                f"{subject_name} specializes physical realization root {_name(view, phys_generals[0])}; "
+                "logical roots must stay separate from physical realizations"
+            )
+            witnesses.append(subject_id)
+        parts_to_check = list(anchored_or_root_composite_members(view, subject_id))
+    else:
+        parts_to_check = [
+            subject_id,
+            *[p for p in composite_descendant_parts(view, subject_id, same_package_only=True) if p != subject_id],
+        ]
+
+    for part in parts_to_check:
+        part_name = _name(view, part)
+        lineage = set(type_lineage(view, part))
+        for infra_name, infra_lin in forbidden_infra.items():
+            if infra_lin and (lineage & infra_lin):
+                problems.append(
+                    f"{subject_name} composes {part_name} typed by {infra_name}; "
+                    f"#{LOGICAL_ARCHITECTURE_ANCHOR} and VehicleLogicalSystem must not compose "
+                    "ComputeNode, OperatingSystem, ExecutionRuntime, or ExecutionEnvironment"
+                )
+                witnesses.append(part)
+        direct_kinds = direct_layer_anchor_kinds(view, part)
+        phys_types = sorted(lineage & phys_roots)
+        if phys_types:
+            problems.append(
+                f"{subject_name} composes {part_name} typed by physical realization root "
+                f"{_name(view, phys_types[0])}; link logical to physical via allocate instead"
+            )
+            witnesses.append(part)
+        elif direct_kinds & {"physical-ee", "physical-sw", "physical-other"}:
+            problems.append(
+                f"{subject_name} composes physically anchored part {part_name}; "
+                "keep logical roots free of physical realization anchors"
+            )
+            witnesses.append(part)
+        elif is_physical_element(view, part):
+            problems.append(
+                f"{subject_name} composes part {part_name} that also belongs to a physical realization root"
+            )
+            witnesses.append(part)
+
+    if problems:
+        return violated(problems[0], diagnostics=problems[1:], witnesses=list(dict.fromkeys(witnesses)))
+    return satisfied([subject_id])
+
+
+def _physical_discipline_purity(
+    view: ModelView, increment: IncrementScope, subject_id: str
+) -> me.PredicateOutcome:
+    """M2: (a) No ``#PhysicalEERealization`` root may compose ``OperatingSystem`` or
+    ``ExecutionRuntime`` (or a ``#PhysicalSoftwareRealization`` part); (b) no single
+    ``PartDefinition``/``PartUsage`` may carry conflicting layer anchors even before
+    allocations exist. Respects ADR 0028 Decision 1 (``same_package_only=True``)."""
+    subject_name = _name(view, subject_id)
+    subject_kind = str(view.element(subject_id).get("@type") or "")
+    sw_infra = software_infrastructure_lineages(view)
+    ee_roots = ee_anchor_root_ids(view)
+    sw_roots = sw_anchor_root_ids(view)
+    problems: list[str] = []
+    witnesses: list[str] = []
+
+    # (b) Conflicting direct or structural layer anchors on subject, same-package ancestors, or composite members.
+    checked_conflicts: set[str] = set()
+
+    def check_conflict(elem_id: str) -> None:
+        if elem_id in checked_conflicts:
+            return
+        checked_conflicts.add(elem_id)
+        reason = conflicting_layer_anchor_reason(view, elem_id)
+        if reason is not None:
+            problems.append(reason)
+            witnesses.append(elem_id)
+
+    check_conflict(subject_id)
+    if subject_kind == "PartDefinition":
+        for member in anchored_or_root_composite_members(view, subject_id):
+            check_conflict(member)
+        top_pkg = view.top_package(subject_id)
+        for inst in view.index.typed_usages(subject_id):
+            if top_pkg is None or view.top_package(inst) == top_pkg:
+                check_conflict(inst)
+    else:
+        for member in composite_descendant_parts(view, subject_id, same_package_only=True):
+            check_conflict(member)
+        top_pkg = view.top_package(subject_id)
+        cur = view.index.owner_of(subject_id)
+        seen_up = {subject_id}
+        while cur and cur not in seen_up and (top_pkg is None or view.top_package(cur) == top_pkg):
+            seen_up.add(cur)
+            if str(view.element(cur).get("@type") or "") in {"PartDefinition", "PartUsage"}:
+                check_conflict(cur)
+            cur = view.index.owner_of(cur)
+
+    # (a) #PhysicalEERealization must not compose OperatingSystem, ExecutionRuntime, or #PhysicalSoftwareRealization.
+    is_ee_subject = (subject_id in ee_roots) or is_physical_ee_element(view, subject_id)
+    if is_ee_subject:
+        if subject_kind == "PartDefinition":
+            generals = set(view.index.generals(subject_id))
+            for infra_name, infra_lin in sw_infra.items():
+                if infra_lin and (generals & infra_lin):
+                    problems.append(
+                        f"{subject_name} (#{PHYSICAL_EE_REALIZATION_ANCHOR}) specializes software "
+                        f"infrastructure {infra_name}; place {infra_name} inside "
+                        f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
+                    )
+                    witnesses.append(subject_id)
+            ee_parts = list(anchored_or_root_composite_members(view, subject_id))
+        else:
+            ee_parts = [
+                subject_id,
+                *[p for p in composite_descendant_parts(view, subject_id, same_package_only=True) if p != subject_id],
+            ]
+        for part in ee_parts:
+            part_name = _name(view, part)
+            lineage = set(type_lineage(view, part))
+            for infra_name, infra_lin in sw_infra.items():
+                if infra_lin and (lineage & infra_lin):
+                    problems.append(
+                        f"{part_name} inside #{PHYSICAL_EE_REALIZATION_ANCHOR} root {subject_name} is typed "
+                        f"by software infrastructure {infra_name}; OperatingSystem and ExecutionRuntime "
+                        f"belong inside #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}, never #{PHYSICAL_EE_REALIZATION_ANCHOR}"
+                    )
+                    witnesses.append(part)
+            sw_types = sorted(lineage & sw_roots)
+            if sw_types:
+                problems.append(
+                    f"{part_name} inside #{PHYSICAL_EE_REALIZATION_ANCHOR} root {subject_name} is typed "
+                    f"by #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} root {_name(view, sw_types[0])}; "
+                    f"use {SOFTWARE_TO_NODE_ASSIGNMENT} instead of composing software inside E/E"
+                )
+                witnesses.append(part)
+            elif "physical-sw" in direct_layer_anchor_kinds(view, part):
+                problems.append(
+                    f"{part_name} inside #{PHYSICAL_EE_REALIZATION_ANCHOR} root {subject_name} carries "
+                    f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}; keep E/E and Software roots separate"
+                )
+                witnesses.append(part)
+
+    if problems:
+        return violated(problems[0], diagnostics=problems[1:], witnesses=list(dict.fromkeys(witnesses)))
+    return satisfied([subject_id])
+
+
+def _shared_assets_free_of_feature_model_imports(
+    view: ModelView, increment: IncrementScope, subject_id: str
+) -> me.PredicateOutcome:
+    """M3: No System 1 shared-assets/ package may import a PLEML #featureTree / #featureConfiguration
+    package or own a #FeatureBinding / #DerivedVariantBinding dependency (ADR 0027)."""
+    from .living_evaluation import method_check_shared_assets_free_of_feature_model_imports
+
+    return method_check_shared_assets_free_of_feature_model_imports(view, increment, subject_id)
+
+
 def _feature_binding_integrity(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
     """Validate PLEML #FeatureBinding and DE4SDV #DerivedVariantBinding target integrity and one-link rule."""
     from .living_evaluation import method_check_feature_binding_integrity
@@ -2187,6 +2410,10 @@ NAMED_CHECKS: Mapping[str, CheckFunction] = MappingProxyType({
     "phaseContentPublished": _phase_content_published,
     "configuredByOneConfiguration": _configured_by_one_configuration,
     "dispositionStated": _disposition_stated,
+    "livingOpenGapStatesDisposition": _living_open_gap_states_disposition,
+    "logicalArchitecturePurity": _logical_architecture_purity,
+    "physicalDisciplinePurity": _physical_discipline_purity,
+    "sharedAssetsFreeOfFeatureModelImports": _shared_assets_free_of_feature_model_imports,
     "featureBindingIntegrity": _feature_binding_integrity,
     "productModelFcfgbParity": _product_model_fcfgb_parity,
     "system2Isolation": _system2_isolation,
@@ -2197,8 +2424,10 @@ CHECK_MAXIMUM: Mapping[str, int] = MappingProxyType({
     check: 1 for check in ("incrementShortName", "charterReferencesIncrement", "ownedByIncrementPackage",
                            "charterOwner", "sourceAttribute", "rationaleAttribute", "oneNativeSubject",
                            "oneVerificationMethodKind", "successCriteriaAttribute", "configuredByOneConfiguration",
-                           "dispositionStated", "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
-                           "softwareToNodeAssignmentValid", "architectureAllocationValid")
+                           "dispositionStated", "livingOpenGapStatesDisposition", "logicalArchitecturePurity",
+                           "physicalDisciplinePurity", "computeNodeDeclaredInEERealization",
+                           "computeNodeDeclaredOnce", "softwareToNodeAssignmentValid",
+                           "architectureAllocationValid")
 })
 
 

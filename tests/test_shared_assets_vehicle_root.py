@@ -276,19 +276,19 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
 
     b.usage("ItemUsage", "vehicleLogicalPhysicalSeparationAssumption", veh_pkg, [b.kernel_definition("Assumption")])
     enum_def = b.kernel_definition("LifecycleDisposition")
+    disp_literals = b.enumeration("LifecycleDisposition", ("accepted", "deferred", "invalidated"))
     gap_def = b.kernel_definition("Gap")
     try:
-        gap_disp_feat = b.feature_of(gap_def, "disposition")
+        gap_disp = b.feature_of(gap_def, "disposition")
     except KeyError:
-        gap_disp_feat = b.usage("AttributeUsage", "disposition", gap_def, [enum_def], membership="FeatureMembership")
-    deferred_lit = b.members(enum_def)["deferred"]
+        gap_disp = b.usage("AttributeUsage", "disposition", gap_def, [enum_def], membership="FeatureMembership")
     for gap_name in (
         "vehicleLogicalDomainsConsolidationGap",
         "vehiclePlatformStackConsolidationGap",
         "vehicleTransitionalMixedAssetsSplitGap",
     ):
         gap_usage = b.usage("ItemUsage", gap_name, veh_pkg, [gap_def])
-        b.attribute(gap_usage, "disposition", deferred_lit, redefines=gap_disp_feat)
+        b.attribute(gap_usage, "disposition", disp_literals["deferred"], redefines=gap_disp)
 
     logical_concern = b.usage("ConcernUsage", "vehicleLogicalStructureConcern", veh_pkg, [conceptual_concern_def])
     b.subject(logical_concern, logical_def)
@@ -345,7 +345,7 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert veh_status["counts"]["advisory"] == 0
     assert veh_status["counts"]["assumptions"] == 1
     assert veh_status["counts"]["open_gaps"] == 3
-    assert {"phase1_concernFraming", "phase11_baseline"} <= set(veh_status["domain"]["active_phases"]) <= {
+    assert set(veh_status["domain"]["active_phases"]) == {
         "phase1_concernFraming",
         "phase7_logicalArchitecture",
         "phase11_baseline",
