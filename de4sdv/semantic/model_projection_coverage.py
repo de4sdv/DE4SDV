@@ -49,6 +49,7 @@ BASELINE_SCHEMA = "de4sdv.model-authority-coverage-baseline/v3"
 KERNEL_INTERNAL_PATH = "de4sdv/semantic/contract-data/kernel-internal-declarations.yaml"
 KERNEL_INTERNAL_SCHEMA = "de4sdv.kernel-internal-declarations/v1"
 FEATURES_DIRECTORY = "textual-notation-of-model/packages/features"
+SHARED_ASSETS_DIRECTORY = "textual-notation-of-model/packages/shared-assets"
 MODE = "blocking"
 
 
@@ -82,12 +83,13 @@ def _governed_declarations(root: Path, directory: str) -> list[tuple[str, str]]:
 
 def _feature_declarations(root: Path) -> list[tuple[str, str]]:
     pairs = []
-    base = Path(root) / FEATURES_DIRECTORY
-    if base.is_dir():
-        for path in sorted(base.rglob("*.sysml")):
-            relative = path.relative_to(root).as_posix()
-            for declaration in sorted(_sysml_definitions(path.read_text(encoding="utf-8"))):
-                pairs.append((relative, declaration))
+    for rel_dir in (FEATURES_DIRECTORY, SHARED_ASSETS_DIRECTORY):
+        base = Path(root) / rel_dir
+        if base.is_dir():
+            for path in sorted(base.rglob("*.sysml")):
+                relative = path.relative_to(root).as_posix()
+                for declaration in sorted(_sysml_definitions(path.read_text(encoding="utf-8"))):
+                    pairs.append((relative, declaration))
     return pairs
 
 

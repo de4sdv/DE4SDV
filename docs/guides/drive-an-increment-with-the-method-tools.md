@@ -2,9 +2,10 @@
 
 The DE4SDV method lives in the model. The steps of the increment workflow and
 the method checks about their artifacts state what each phase of an increment
-must contain. Four read-only tools evaluate one increment against those checks.
-An agent or person runs the loop **next → author → gaps**: the agent authors
-model content, and the deterministic evaluation judges it.
+must contain. Six read-only method tools evaluate living `shared-assets/`
+domains, configured `product-models/`, and legacy transition increments against
+those checks. An agent or person runs the loop **next → author → gaps**: the
+agent authors model content, and the deterministic evaluation judges it.
 
 ## Method representation
 
@@ -91,33 +92,40 @@ Check ids resolve in `de4sdv/semantic/method_checks.py`; an unknown id makes the
 method invalid. `de4sdv/semantic/increment_workflow.py` is the only module that
 knows this representation.
 
-## The four tools
+## The method tools
 
-The three evaluation tools require the increment identifier, and
-`phase_contract` takes it optionally. The identifier is the registered
-`INC-<SUBJECT>-<SEQ>` identity carried as the increment usage's declared short
-name, for example
+Under [ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+`domain_status` and `product_status` evaluate living `shared-assets/` domains
+and configured `product-models/`. `next_obligation` and `method_gaps` accept
+exactly one target: `domain`, `product`, or a legacy transition `increment`.
+`increment_status` requires a legacy transition `increment`, and
+`phase_contract` takes an optional `increment`.
+
+A legacy transition identifier is the registered `INC-<SUBJECT>-<SEQ>` short
+name on the increment usage, for example
 `occurrence <'INC-AEBS-010'> incAEBS010 : VisualizationIncrement`
 (see [naming conventions](../naming/naming-conventions.md)). `phase` is an
 optional `MethodPhase` literal, such as `phase4_needs`, that filters the answer.
 
 | Tool | Answers |
 | --- | --- |
-| `next_obligation(increment, phase?)` | The first check the agent can act on, in workflow order. It includes the failing elements, what to author, and the package. `reason` always states why it was chosen, or why none is open |
-| `method_gaps(increment, phase?)` | Every unmet blocking check (with its subjects) and the advisory notes |
-| `increment_status(increment, phase?)` | Per phase: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`. A declared phase without executable checks is listed as such. In that case, the method blocks its exit, never a gap |
-| `phase_contract(phase?, increment?)` | Every workflow step with what it declares (`steps`), the checks themselves (`gates`), and for an increment whether each applies; never a verdict |
+| `domain_status(domain?, phase?)` | Continuous readiness, per-phase status, living assumptions, open gaps, and verification coverage for living `shared-assets/` domains. Omit `domain` to list every discovered domain |
+| `product_status(product?)` | PLEML configuration validity, governed admission, `FCFGB` binding parity, and System 2 isolation for configured `product-models/`. Omit `product` to list every product model |
+| `next_obligation(increment?, phase?, domain?, product?)` | The first actionable blocking check in workflow order for one `domain`, `product`, or legacy `increment`. It includes failing elements, what to author, and the package. `reason` states why it was chosen, or why none is open |
+| `method_gaps(increment?, phase?, domain?, product?)` | Every unmet blocking check (with its subjects) and the advisory notes for one `domain`, `product`, or legacy `increment` |
+| `increment_status(increment, phase?)` | Per phase for one legacy transition increment: the aggregate verdict and whether the phase exit is `READY` or `BLOCKED`. A declared phase without executable checks is listed as `CONTRACT_UNAVAILABLE` |
+| `phase_contract(phase?, increment?)` | Every workflow step with its declared inputs and outputs (`steps`), executable checks (`gates`), and optional applicability for one legacy increment; never a verdict |
 
-The three evaluation tools project one evaluation of the increment, so their
-answers carry the same `evaluation_key`. Each answer also says what it
-covers: see coverage and revision below.
+Evaluation answers for the same target project one evaluation, so their answers
+carry the same `evaluation_key`. Each answer also says what it covers: see
+coverage and revision below.
 
 To learn a definition an answer names, pass its qualified name to
 `inspect_element`. You can pass a check's `subject_type`, a step parameter's
 `type`, or a step's `definition`, for example
 `DE4SDV_IncrementWorkflow::IncrementCharter`. `inspect_element` lists the
 definition's owned and inherited features with their keywords, types, and
-multiplicities. For an enumeration, it lists the values, such as the 13
+multiplicities. For an enumeration, it lists the values, such as the 12
 `MethodPhase` literals (see
 [name an element, describe a definition](query-the-public-model-via-mcp.md#name-an-element-describe-a-definition)).
 A `subject_type` without `::`, such as `ConcernUsage`, is the SysML metaclass
@@ -655,7 +663,14 @@ is also listed in `not_evaluated` with its `usage`, `charters`, and `reason`
 (outcome `not-evaluated`). The summary shows it as a "not evaluated" row: the
 method finds an increment only by its identifier, so it never evaluates one
 without it. The artifact also holds one `<increment id>.json` per increment and
-the summary as `method-check.md`. The export stays available for three days as
+the summary as `method-check.md`. Under ADR 0029, `method-check.json` also
+records top-level `domains`, `products`, and `pleml_checks` blocks. `domains`
+reports continuous per-phase readiness for every discovered `shared-assets/`
+domain. `products` reports configuration validity, admission, binding parity,
+and System 2 isolation for every configured product model. `pleml_checks`
+reports PLEML structural checks (`featureBindingsResolve`,
+`productModelsMatchFcfgb`, and `system2IsolatedFromSystem1`) whenever
+feature models exist. The export stays available for three days as
 `method-check-export-<sha>`, so you can repeat the evaluation locally with
 `--phase` or another `--query`.
 

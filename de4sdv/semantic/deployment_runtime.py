@@ -284,6 +284,10 @@ def build_deployment_runtime(root: "str | Path" = ROOT, *, api_url: str,
                                       expected_git_revision=check.expected_git_revision,
                                       service_class=DeployedQueryService)
     service.startup = check
+    if check.head == check.expected_git_revision:
+        candidate_receipts = check.root / "model-based-product-line-engineering/feature-models/receipts"
+        if candidate_receipts.is_dir():
+            service.receipts_dir = candidate_receipts
     repository.install_corpus_guard(service._guard)
     return service
 

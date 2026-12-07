@@ -85,7 +85,7 @@ KNOWN_DEVIATIONS = {
 }
 
 SECTION = "### Views per phase\n"
-ENTRY = re.compile(r"^- \*\*Phases? ([\d and]+)\*\*", re.MULTILINE)
+ENTRY = re.compile(r"^- \*\*(Phases? [\d and]+|View publication)\*\*", re.MULTILINE)
 VIEW = re.compile(r"^\s*view\s+(\w+)\s*(?::\s*[\w:]+)?\s*\{", re.MULTILINE)
 VIEWPOINT = re.compile(r"\bviewpoint\s+\w+\s*:\s*([\w:]+)")
 VIEWPOINT_NAME = re.compile(r"`(\w+Viewpoint)`")
@@ -139,9 +139,18 @@ def _canonical_list() -> dict[int, set[str]]:
     canonical: dict[int, set[str]] = {}
     for header, body in zip(entries[::2], entries[1::2]):
         names = set(VIEWPOINT_NAME.findall(body.split("\n- ", 1)[0]))
-        for phase in (int(number) for number in re.findall(r"\d+", header)):
+        if header == "View publication":
+            # Stage 4 dual-mode mapping: View publication supersedes legacy Phase 11 views.
+            assert 11 not in canonical, "phase 11 appears twice in the list"
+            canonical[11] = names
+            continue
+        phases = [int(number) for number in re.findall(r"\d+", header)]
+        for phase in phases:
             assert phase not in canonical, f"phase {phase} appears twice in the list"
             canonical[phase] = names
+        # Stage 4 dual-mode mapping: legacy packages/features/ Phase 0 framing shares Phase 1's view.
+        if phases == [1] and 0 not in canonical:
+            canonical[0] = names
     assert sorted(canonical) == list(range(12)), sorted(canonical)
     return canonical
 

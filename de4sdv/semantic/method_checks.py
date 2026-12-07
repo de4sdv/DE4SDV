@@ -2116,6 +2116,27 @@ def _disposition_stated(view: ModelView, increment: IncrementScope, subject_id: 
                     "invalidated)")
 
 
+def _feature_binding_integrity(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
+    """Validate PLEML #FeatureBinding and DE4SDV #DerivedVariantBinding target integrity and one-link rule."""
+    from .living_evaluation import method_check_feature_binding_integrity
+
+    return method_check_feature_binding_integrity(view, increment, subject_id)
+
+
+def _product_model_fcfgb_parity(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
+    """Validate product-model configuration binding (PLEML FCFGB or transitional projection) and receipt parity."""
+    from .living_evaluation import method_check_product_model_fcfgb_parity
+
+    return method_check_product_model_fcfgb_parity(view, increment, subject_id)
+
+
+def _system2_isolation(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
+    """Verify System 2 feature models and verification assets stay isolated from System 1 product-line models."""
+    from .living_evaluation import method_check_system2_isolation
+
+    return method_check_system2_isolation(view, increment, subject_id)
+
+
 _expected_artifacts_cover_content.member = SCOPE_ATTRIBUTE  # type: ignore[attr-defined]
 _subject_is_system_of_interest.member = SYSTEM_OF_INTEREST_ATTRIBUTE  # type: ignore[attr-defined]
 _context_system_of_interest.member = CONTEXT_SYSTEM_OF_INTEREST  # type: ignore[attr-defined]
@@ -2166,6 +2187,9 @@ NAMED_CHECKS: Mapping[str, CheckFunction] = MappingProxyType({
     "phaseContentPublished": _phase_content_published,
     "configuredByOneConfiguration": _configured_by_one_configuration,
     "dispositionStated": _disposition_stated,
+    "featureBindingIntegrity": _feature_binding_integrity,
+    "productModelFcfgbParity": _product_model_fcfgb_parity,
+    "system2Isolation": _system2_isolation,
 })
 
 #: Check id -> the most distinct targets the check accepts (absent: unbounded).

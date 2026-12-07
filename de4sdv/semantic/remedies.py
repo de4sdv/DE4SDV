@@ -943,6 +943,9 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "concernAnsweredInDomain": lambda request: _concern_answered_in_domain(request),
     "configuredByOneConfiguration": lambda request: _configured_by_one_configuration(request),
     "dispositionStated": lambda request: _disposition_stated(request),
+    "featureBindingIntegrity": lambda request: _feature_binding_integrity_remedy(request),
+    "productModelFcfgbParity": lambda request: _product_model_fcfgb_parity_remedy(request),
+    "system2Isolation": lambda request: _system2_isolation_remedy(request),
 }
 
 
@@ -2018,3 +2021,32 @@ def _physical_part_non_orphan(request: _Request) -> Remedy:
         f"justify {target} with an incoming logical allocation, execution-infrastructure type, "
         "structural connection, or requirement dependency"
     )
+
+
+def _feature_binding_integrity_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.declarations.append("#FeatureBinding dependency <bindingName> from <sharedAssetElement> to <feature>;")
+    lines.notes.append(
+        "Every PLEML #FeatureBinding must target a feature inside a #featureTree, every #DerivedVariantBinding "
+        "must target a derived variant, and each shared-asset element may carry at most one binding link (ADR 0027)."
+    )
+    return lines.remedy("fix or remove the invalid or duplicate feature binding in the feature-model document")
+
+
+def _product_model_fcfgb_parity_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.declarations.append('@FCFGB { featureConfiguration = "<configurationName>"; featureModel = "<featureModelName>"; }')
+    lines.notes.append(
+        "Regenerate the product model from its committed PLEML receipt using tools/configure_variant.py so its "
+        "binding and projection match a valid #featureConfiguration."
+    )
+    return lines.remedy("bind the product model to one valid feature configuration and matching committed receipt")
+
+
+def _system2_isolation_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.notes.append(
+        "Keep engineering_execution_environments.sysml isolated from System 1 feature models, and keep System 2 "
+        "ExecutionEnvironment hosts outside System 1 shared-asset physical realization roots."
+    )
+    return lines.remedy("remove cross-system references between System 2 and System 1 models")

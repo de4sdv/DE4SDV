@@ -163,13 +163,31 @@ def test_workflow_orders_one_step_per_phase_and_makes_later_steps_optional() -> 
 
 def test_each_step_asks_its_phase_question_and_declares_artifacts() -> None:
     table = WORKFLOW_DOC.read_text(encoding="utf-8")
+    # ADR 0029 living engineering table: Phases 1 to 10 plus View publication
+    # (work-package framing lives in GitHub; baseline closure lives in CM).
     questions = re.findall(r"^\| \d+\. [^|]+\| ([^|]+?) \|", table, re.MULTILINE)
-    assert len(questions) == 12
+    assert len(questions) == 10
     text = WORKFLOW_FILE.read_text(encoding="utf-8")
-    for (_, _, definition), question in zip(_steps(), questions):
+    living_phase_steps = [
+        definition for _, _, definition in _steps()
+        if definition not in {"FrameIncrement", "DecideBaseline"}
+    ]
+    assert len(living_phase_steps) == 10
+    for definition, question in zip(living_phase_steps, questions):
         start = text.index(f"action def {definition} :> IncrementStep")
         doc = re.search(r"doc\s*/\*(.*?)\*/", text[start:], re.DOTALL).group(1)
         assert " ".join(question.split()) in " ".join(doc.replace("*", " ").split()), definition
+        assert re.search(r"\bout\s+\w+\s+\w+", _step_body(definition)), definition
+    view_pub = re.search(r"^\| View publication \| ([^|]+?) \|", table, re.MULTILINE)
+    assert view_pub is not None
+    pub_start = text.index("action def PublishViews :> IncrementStep")
+    pub_doc = re.search(r"doc\s*/\*(.*?)\*/", text[pub_start:], re.DOTALL).group(1)
+    assert " ".join(view_pub.group(1).split()) in " ".join(pub_doc.replace("*", " ").split())
+    # Legacy transition steps still declare a question and out parameter during Stage 4.
+    for definition in ("FrameIncrement", "DecideBaseline"):
+        start = text.index(f"action def {definition} :> IncrementStep")
+        doc = re.search(r"doc\s*/\*(.*?)\*/", text[start:], re.DOTALL).group(1)
+        assert "?" in doc, definition
         assert re.search(r"\bout\s+\w+\s+\w+", _step_body(definition)), definition
 
 
@@ -232,11 +250,11 @@ ARCHITECTURE_PARAMETERS = {
 #: base, so the check also sees a characteristic that is no feature candidate.
 REMAINING_PARAMETERS = {
     "FrameConcerns": [
-        ("in", "requirement", "problemStatement", "", "ProblemStatement"),
+        ("in", "requirement", "problemStatement", "[0..1]", "ProblemStatement"),
         ("out", "part", "stakeholders", "[1..*]", "Stakeholder"),
         ("out", "concern", "concerns", "[1..*]", "")],
     "SpecifyOperationalContext": [
-        ("in", "requirement", "problemStatement", "", "ProblemStatement"),
+        ("in", "requirement", "problemStatement", "[0..1]", "ProblemStatement"),
         ("out", "part", "operationalContext", "", "SystemContext")],
     "ClassifyCapabilities": [
         ("in", "part", "operationalContext", "", "SystemContext"),
@@ -509,10 +527,11 @@ def test_rule_5_states_the_same_binding_rule_in_both_homes() -> None:
         assert not [phrase for phrase in RULE_5_RETIRED if phrase in home]
 
 
-def test_rule_5_keeps_the_dependency_form_until_the_evaluator_reads_the_links() -> None:
+def test_rule_5_reflects_shipped_evaluator_and_stage4_transition() -> None:
     section, _ = _rule_5_homes()
-    assert ("Until both land and the existing links have moved, the dependency form governs, and no slice "
-            "declares a link the evaluator refuses.") in section
+    assert ("For unmigrated legacy `packages/features/` slices whose existing links have not moved "
+            "into `feature-models/` yet, the dependency form governs.") in section
+    assert "New living `shared-assets/` work uses `#FeatureBinding` and `#DerivedVariantBinding` in `feature-models/`." in section
     assert f"(../../docs/architecture-decisions/{ADR_0027})" in section
 
 
@@ -580,7 +599,7 @@ def test_the_phase_2_home_in_the_kernel_is_the_steps_own_doc() -> None:
     the rule is no longer in the step's home."""
     kernel = WORKFLOW_FILE.read_text(encoding="utf-8")
     assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence not in _phase_2_odd_homes(kernel)[1]]
-    for parameter in ("    in requirement problemStatement : ProblemStatement;",
+    for parameter in ("    in requirement problemStatement[0..1] : ProblemStatement;",
                       "    out part operationalContext : SystemContext;"):
         home = _phase_2_odd_homes(_moved_onto(kernel, STEP_2, parameter))[1]
         assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence in home], parameter

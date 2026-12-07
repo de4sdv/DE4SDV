@@ -121,36 +121,67 @@ def create_mcp_server(service: SemanticQueryService) -> FastMCP:
         return service.phase_contract(phase, increment=increment)
 
     @mcp.tool(annotations=_READ_ONLY, structured_output=True)
+    def domain_status(domain: str | None = None, phase: str | None = None) -> dict[str, Any]:
+        """Continuous readiness, per-phase status, living assumptions, open gaps, and verification
+        coverage of living shared-asset domains (`textual-notation-of-model/packages/shared-assets/<domain>/`)
+        at the bound revision (ADR 0029). Omit `domain` to list every discovered domain and its summary;
+        pass a `lower-kebab-case` domain id (for example `ee-vehicle-network` or `driving`) for one domain's
+        full per-phase status. If the revision does not declare the domain, `domain.resolution` is
+        `not-declared`."""
+        return service.domain_status(phase, domain=domain)
+
+    @mcp.tool(annotations=_READ_ONLY, structured_output=True)
+    def product_status(product: str | None = None) -> dict[str, Any]:
+        """Product-centric readiness, PLEML configuration validity, governed portfolio admission,
+        PLEML `FCFGB` binding parity, and System 2 isolation of configured product models
+        (`model-based-product-line-engineering/product-models/`) at the bound revision (ADR 0029). Omit
+        `product` to list every product model; pass a product-model stem, part definition name, or feature
+        configuration name for one product's full status. If the revision does not declare the product,
+        `product.resolution` is `not-declared`."""
+        return service.product_status(product=product)
+
+    @mcp.tool(annotations=_READ_ONLY, structured_output=True)
     def increment_status(increment: str, phase: str | None = None) -> dict[str, Any]:
-        """Per-phase status of one increment at the bound revision: aggregate verdict and phase-exit
-        readiness of the executable checks. A declared phase without executable checks is listed with
-        its step's declared outputs, never evaluated. Such a phase's exit is BLOCKED by the method
-        (CONTRACT_UNAVAILABLE), never by a gap. A declared phase whose blocking checks are all not
+        """Per-phase status of one legacy transition increment at the bound revision: aggregate verdict
+        and phase-exit readiness of the executable checks. A declared phase without executable checks is
+        listed with its step's declared outputs, never evaluated. Such a phase's exit is BLOCKED by the
+        method (CONTRACT_UNAVAILABLE), never by a gap. A declared phase whose blocking checks are all not
         applicable is READY and marked `vacuous: true`, with `evaluated` (advisory checks evaluated);
         readiness stays READY or BLOCKED. `coverage` names the phases the verdicts cover. If the
         revision does not declare the increment, `increment.resolution` is `not-declared`."""
         return service.increment_status(phase, increment=increment)
 
     @mcp.tool(annotations=_READ_ONLY, structured_output=True)
-    def method_gaps(increment: str, phase: str | None = None) -> dict[str, Any]:
-        """Unmet blocking gates of one increment at the bound revision, with subjects and what to author,
-        plus advisory notes. `what_to_author` and `authoring` give the SysML to write, built from the step
-        parameter the check is about: qualified type names, the `private import` lines and the order of
-        declarations (`phases`: the MethodPhase literals, for the applicable-phases check). Only phases
-        with executable checks have gates: an empty list says nothing about the
-        declared phases `coverage` lists without executable checks."""
-        return service.method_gaps(phase, increment=increment)
+    def method_gaps(
+        increment: str | None = None,
+        phase: str | None = None,
+        domain: str | None = None,
+        product: str | None = None,
+    ) -> dict[str, Any]:
+        """Unmet blocking gates and advisory notes of one living shared-asset `domain`, configured
+        `product`, or legacy transition `increment` at the bound revision (pass exactly one target), with
+        what to author (`authoring`: declarations with qualified type names, their `private import` lines,
+        types, notes and, for the applicable-phases check, the MethodPhase literals in `phases`).
+        `what_to_author` is built from the step parameter the check is about, and `coverage` names the
+        phases covered. Only phases with executable checks have gates."""
+        return service.method_gaps(phase, increment=increment, domain=domain, product=product)
 
     @mcp.tool(annotations=_READ_ONLY, structured_output=True)
-    def next_obligation(increment: str, phase: str | None = None) -> dict[str, Any]:
-        """The first actionable gate of one increment at the bound revision, in workflow order (step order,
-        then check order), with what to author (`authoring`: declarations with qualified type names, their
-        `private import` lines, types, notes and, for the applicable-phases check, the MethodPhase literals
-        in `phases`) and where. `reason` always says why. `vacuous_phases` lists the vacuous phases before
-        `next` (within `phase`), each with a review `prompt`: advisory, it never blocks, never changes
-        `next` and needs no model record to clear. When
-        `increment.resolution` is `not-declared`, the bound revision does not declare the increment: work
-        on a branch is evaluated by the PR Method Check, not by this revision."""
-        return service.next_obligation(phase, increment=increment)
+    def next_obligation(
+        increment: str | None = None,
+        phase: str | None = None,
+        domain: str | None = None,
+        product: str | None = None,
+    ) -> dict[str, Any]:
+        """The first actionable blocking gate of one living shared-asset `domain`, configured `product`,
+        or legacy transition `increment` at the bound revision, in workflow order (pass exactly one
+        target), with what to author (`authoring`: declarations with qualified type names, their
+        `private import` lines, types, notes and, for the applicable-phases check, the MethodPhase
+        literals in `phases`) and where. `reason` always says why. For legacy increments,
+        `vacuous_phases` lists the vacuous phases before `next` (within `phase`), each with a review
+        `prompt`: advisory, it never blocks, never changes `next` and needs no model record to clear.
+        When `increment.resolution` is `not-declared`, the bound revision does not declare the increment:
+        work on a branch is evaluated by the PR Method Check, not by this revision."""
+        return service.next_obligation(phase, increment=increment, domain=domain, product=product)
 
     return mcp

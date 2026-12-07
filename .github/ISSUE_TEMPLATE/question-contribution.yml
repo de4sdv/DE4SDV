@@ -7,8 +7,9 @@ body:
     attributes:
       value: |
         Use this template to ask a question about the project or to propose a
-        contribution that does not fit the model correction, model use-case,
-        simulation, docs/methodology, or Mattermost invite templates.
+        contribution that does not fit the engineering increment, model
+        correction, model use-case, simulation, docs/methodology, or Mattermost
+        invite templates.
 
         For informal questions and early ideas,
         [GitHub Discussions](https://github.com/de4sdv/DE4SDV/discussions) are
