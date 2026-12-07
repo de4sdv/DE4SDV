@@ -62,6 +62,105 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def variability_content(data: bytes) -> bytes:
+    """Normalize SysML v2 text to its variability-bearing structural token stream.
+
+    Strips line comments (``// ...``), block comments (``/* ... */``), anonymous
+    ``doc /* ... */`` blocks and non-significant whitespace while preserving
+    string literals, unrestricted names, named ``doc`` elements and every
+    structural declaration token. Routine prose edits in living shared assets
+    keep the same digest; any structural edit changes it.
+    """
+    text = data.decode("utf-8", errors="surrogateescape")
+    tokens: list[str] = []
+    i = 0
+    length = len(text)
+    while i < length:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if ch == "/" and i + 1 < length and text[i + 1] == "/":
+            end = text.find("\n", i + 2)
+            i = length if end == -1 else end + 1
+            continue
+        if ch == "/" and i + 1 < length and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            i = length if end == -1 else end + 2
+            continue
+        if ch in {'"', "'"}:
+            quote = ch
+            j = i + 1
+            while j < length:
+                if text[j] == "\\" and j + 1 < length:
+                    j += 2
+                    continue
+                if text[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            tokens.append(text[i:j])
+            i = j
+            continue
+        if ch.isalpha() or ch == "_":
+            j = i + 1
+            while j < length and (text[j].isalnum() or text[j] == "_"):
+                j += 1
+            word = text[i:j]
+            if word == "doc":
+                k = j
+                while k < length and text[k].isspace():
+                    k += 1
+                if k + 1 < length and text[k] == "/" and text[k + 1] == "*":
+                    end = text.find("*/", k + 2)
+                    i = length if end == -1 else end + 2
+                    continue
+            tokens.append(word)
+            i = j
+            continue
+        if ch.isdigit():
+            j = i + 1
+            while j < length and text[j].isdigit():
+                j += 1
+            tokens.append(text[i:j])
+            i = j
+            continue
+        tokens.append(ch)
+        i += 1
+    return "\n".join(tokens).encode("utf-8", errors="surrogateescape")
+
+
+def variability_sha256(data: bytes) -> str:
+    """SHA-256 of the variability-bearing structural tokens of a shared-asset SysML file."""
+    return sha256(variability_content(data))
+
+
+def is_variability_digested_source(
+    source: Mapping[str, Any], *, library_source: str, kernel_source: str, scope_source: str | None
+) -> bool:
+    """Whether ``source`` is a living shared-asset document eligible for variability-bearing digest checking."""
+    path = source.get("path")
+    if not isinstance(path, str) or source.get("authority") != "reviewed":
+        return False
+    return path not in {library_source, kernel_source, scope_source}
+
+
+def collect_variability_digests(payload: Mapping[str, Any], root: Path = ROOT) -> dict[str, str]:
+    """Compute variability-bearing digests for every living shared-asset source present under ``root``."""
+    scope_path = SCOPE_SOURCE if SCOPE_SOURCE in set(payload["element_sources"].values()) else None
+    digests: dict[str, str] = {}
+    for source in payload.get("source_manifest") or []:
+        if not is_variability_digested_source(
+            source, library_source=payload["library_source"], kernel_source=payload["kernel_source"],
+            scope_source=scope_path,
+        ):
+            continue
+        path = root / source["path"]
+        if path.is_file():
+            digests[source["path"]] = variability_sha256(path.read_bytes())
+    return digests
+
+
 def canonical(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
@@ -222,11 +321,11 @@ def evaluator_digest() -> str:
 
 def build_receipt(payload: Mapping[str, Any], *, elements_file: str, elements_sha256: str,
                   model_sources: Iterable[str] | None = None, provenance: Mapping[str, Any] | None = None,
-                  contract: Any = None) -> dict[str, Any]:
+                  contract: Any = None, variability_digests: Mapping[str, str] | None = None) -> dict[str, Any]:
     """The receipt of the feature models in ``model_sources``: inputs by digest and the evaluation."""
     models = sorted(payload["model_sources"] if model_sources is None else model_sources)
     evaluation = evaluate_payload(payload, model_sources=models, contract=contract)
-    return {
+    receipt: dict[str, Any] = {
         "schema": RECEIPT_SCHEMA,
         "feature_models": [item["feature_model"] for item in evaluation["feature_models"]],
         "model_sources": models,
@@ -240,6 +339,9 @@ def build_receipt(payload: Mapping[str, Any], *, elements_file: str, elements_sh
         "native_expression_executed": False,
         "qualified": False,
     }
+    if variability_digests:
+        receipt["variability_digests"] = dict(sorted(variability_digests.items()))
+    return receipt
 
 
 def _tracked(root: Path, relative: str) -> bool:
@@ -275,10 +377,22 @@ def stale_reasons(receipt: Mapping[str, Any], receipt_path: Path, root: Path = R
     if payload["library_source"] != pinned["path"] or library is None or library.get("sha256") != pinned["sha256"]:
         reasons.append("the elements were not serialized with the pinned PLEML library; rerun the licensed "
                        "evaluation")
+    var_digests = receipt.get("variability_digests") or {}
+    scope_path = (receipt.get("evaluation") or {}).get("admission_authority")
     for source in receipt.get("sources") or []:
         path = root / source["path"]
         if path.is_file():
-            if sha256(path.read_bytes()) != source.get("sha256"):
+            raw = path.read_bytes()
+            if source["path"] in var_digests:
+                if not is_variability_digested_source(
+                    source, library_source=payload["library_source"], kernel_source=payload["kernel_source"],
+                    scope_source=scope_path,
+                ):
+                    reasons.append(f"{source['path']} must be checked by full file digest, not variability digest")
+                elif variability_sha256(raw) != var_digests[source["path"]]:
+                    reasons.append(f"{source['path']} variability structure changed after the serialization; rerun "
+                                   "the licensed evaluation")
+            elif sha256(raw) != source.get("sha256"):
                 reasons.append(f"{source['path']} changed after the serialization; rerun the licensed evaluation")
         elif source["path"] == pinned["path"]:
             reasons.append(f"the pinned PLEML library {source['path']} is missing; run sysand sync at the "
@@ -286,6 +400,25 @@ def stale_reasons(receipt: Mapping[str, Any], receipt_path: Path, root: Path = R
         else:
             reasons.append(f"{source['path']} is missing; rerun the licensed evaluation")
     return reasons
+
+
+def source_advisories(receipt: Mapping[str, Any], root: Path = ROOT) -> list[str]:
+    """Provenance advisories when a shared-asset file changed only in prose/comments since serialization."""
+    var_digests = receipt.get("variability_digests") or {}
+    if not var_digests:
+        return []
+    advisories: list[str] = []
+    for source in receipt.get("sources") or []:
+        rel = source.get("path")
+        if rel not in var_digests:
+            continue
+        path = root / rel
+        if not path.is_file():
+            continue
+        raw = path.read_bytes()
+        if sha256(raw) != source.get("sha256") and variability_sha256(raw) == var_digests[rel]:
+            advisories.append(f"{rel}: prose-only change since serialization; variability structure unchanged")
+    return advisories
 
 
 def evaluator_advisories(receipt: Mapping[str, Any]) -> list[str]:
@@ -324,7 +457,8 @@ def refreshed(receipt_path: Path, root: Path = ROOT, *, contract: Any = None) ->
     payload = read_elements(receipt_path.parent / receipt["elements"]["path"])
     fresh = build_receipt(payload, elements_file=receipt["elements"]["path"],
                           elements_sha256=receipt["elements"]["sha256"], model_sources=receipt.get("model_sources"),
-                          provenance=receipt.get("provenance"), contract=contract)
+                          provenance=receipt.get("provenance"), contract=contract,
+                          variability_digests=receipt.get("variability_digests"))
     previous = (receipt.get("evaluator") or {}).get("sha256")
     if previous != fresh["evaluator"]["sha256"]:
         fresh["evaluator"]["refreshed_from"] = previous

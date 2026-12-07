@@ -191,6 +191,9 @@ class PlemlGraph:
                                                     member_name=name, declaredName=name)
         lib["Feature::bindingTime"] = self.own(lib["Feature"], "FeatureMembership", "AttributeUsage",
                                                member_name="bindingTime", declaredName="bindingTime")
+        lib["Feature::externalRepresentation"] = self.own(lib["Feature"], "FeatureMembership", "AttributeUsage",
+                                                          member_name="externalRepresentation",
+                                                          declaredName="externalRepresentation")
         for name in ("featureConstraints", "requiresFeatures", "xorFeatures", "impliesFeatures"):
             lib[f"Feature::{name}"] = self.own(lib["Feature"], "FeatureMembership", "AssertConstraintUsage",
                                                member_name=name, declaredName=name)
@@ -210,7 +213,7 @@ class PlemlGraph:
         package = self.element("Package", self.kernel, declaredName="DE4SDV_ProductLineDerivation")
         self.kernel_defs: dict[str, str] = {}
         self.kernel_features: dict[tuple[str, str], str] = {}
-        for role, (kind, name, fields) in names.definitions().items():
+        for role, (kind, name, fields) in names.all_definitions().items():
             definition = self.own(package, "OwningMembership", kind, member_name=name, declaredName=name)
             self.kernel_defs[role] = definition
             for field in fields:
@@ -329,6 +332,24 @@ class PlemlGraph:
         self.redefines(attribute, self.lib["Feature::bindingTime"])
         self.reference_value(attribute, [self.lib[literal]])
 
+    def external_representation(self, owner: str, target_ref: str) -> None:
+        attribute = self.own(owner, "FeatureMembership", "AttributeUsage", member_name="externalRepresentation",
+                             name="externalRepresentation")
+        self.redefines(attribute, self.lib["Feature::externalRepresentation"])
+        self.literal_value(attribute, target_ref)
+
+    def composed_subtree(self, owner: str, name: str, sub_tree_def: str,
+                         multiplicity: tuple[int, int | None] = (1, 1), *, short: str | None = None) -> str:
+        """``#featureTree occurrence <short> name[m] : SubTreeDef;`` nested inside a parent feature tree."""
+        props: dict[str, Any] = {"declaredName": name, "isComposite": True, "isVariable": True, "isVariation": False}
+        if short:
+            props["declaredShortName"] = short
+        usage = self.own(owner, "FeatureMembership", "OccurrenceUsage", member_name=name, **props)
+        self.keyword(usage, "FeatureTreeMetadata")
+        self.multiplicity(usage, *multiplicity)
+        self.typed(usage, sub_tree_def)
+        return usage
+
     def constraint(self, owner: str, kind: str, operand_a: Sequence[str | None], operand_b: Sequence[str | None], *,
                    short: str | None = None, name: str | None = None) -> str:
         """``assert constraint <short> :>> <kind>Features { ... }``, or ``<short> name :> <kind>Features`` when named.
@@ -424,21 +445,61 @@ class PlemlGraph:
 
     # -- shared assets and bindings --------------------------------------------------------
 
-    def shared_assets(self, package: str = "SyntheticSharedAssets", owner: str = "SyntheticStack") -> str:
-        assets_package = self.element("Package", self.assets, declaredName=package)
-        self.asset_owner = self.own(assets_package, "OwningMembership", "PartDefinition", member_name=owner,
+    def shared_assets(self, package: str = "SyntheticSharedAssets", owner: str = "SyntheticStack", *,
+                      document: str | None = None, owner_kind: str = "PartDefinition") -> str:
+        doc = document or self.assets
+        assets_package = self.element("Package", doc, declaredName=package)
+        self.asset_package = assets_package
+        self.asset_owner = self.own(assets_package, "OwningMembership", owner_kind, member_name=owner,
                                     declaredName=owner, isVariation=False)
         return self.asset_owner
 
-    def variation(self, name: str, variants: Iterable[str], *, owner: str | None = None) -> dict[str, str]:
+    def variation(self, name: str, variants: Iterable[str], *, owner: str | None = None,
+                  kind: str = "PartUsage") -> dict[str, str]:
         owner = owner or self.asset_owner
-        variation = self.own(owner, "FeatureMembership", "PartUsage", member_name=name, declaredName=name,
+        variation = self.own(owner, "FeatureMembership", kind, member_name=name, declaredName=name,
                              isVariation=True)
         result = {"@variation": variation}
         for variant in variants:
-            result[variant] = self.own(variation, "VariantMembership", "PartUsage", member_name=variant,
+            result[variant] = self.own(variation, "VariantMembership", kind, member_name=variant,
                                        declaredName=variant, isVariation=False)
         return result
+
+    def optional_element(self, owner: str, name: str, *, kind: str = "PartUsage", short: str | None = None,
+                         typed_by: str | None = None) -> str:
+        props: dict[str, Any] = {"declaredName": name, "isComposite": True, "isVariable": True, "isVariation": False}
+        if short:
+            props["declaredShortName"] = short
+        usage = self.own(owner, "FeatureMembership", kind, member_name=name, **props)
+        self.multiplicity(usage, 0, 1)
+        if typed_by is not None:
+            self.typed(usage, typed_by)
+        return usage
+
+    def subject(self, owner: str, name: str, subject_type: str) -> str:
+        param = self.own(owner, "SubjectMembership", "ReferenceUsage", member_name=name, declaredName=name)
+        self.typed(param, subject_type)
+        return param
+
+    def verification_case(self, package: str, name: str, verified_reqs: Sequence[str], *,
+                          subject_type: str | None = None, short: str | None = None) -> str:
+        props: dict[str, Any] = {"declaredName": name, "isVariation": False}
+        if short:
+            props["declaredShortName"] = short
+        vc = self.own(package, "OwningMembership", "VerificationCaseDefinition", member_name=name, **props)
+        if subject_type is not None:
+            self.subject(vc, "subjectUnderTest", subject_type)
+        objective = self.own(vc, "ObjectiveMembership", "RequirementUsage", member_name="objective", name="objective")
+        for idx, req in enumerate(verified_reqs):
+            shadow = self.own(objective, "RequirementVerificationMembership", "RequirementUsage",
+                              member_name=f"verified{idx}", name=f"verified{idx}")
+            self.relate(shadow, "ReferenceSubsetting", general=ref(req), subsettedFeature=ref(req),
+                        specific=ref(shadow), subsettingFeature=ref(shadow))
+        return vc
+
+    def derived_variant_binding(self, element: str, derived_variant: str, *, name: str | None = None) -> str:
+        name = name or f"{self.by_id[element]['declaredName']}Follows{self.by_id[derived_variant]['declaredName']}"
+        return self.dependency([element], [derived_variant], self.kernel_defs["derived_variant_binding"], name=name)
 
     def dependency(self, clients: Sequence[str], suppliers: Sequence[str], metadata: str | None, *,
                    name: str | None = None, short: str | None = None, shape: str = "both") -> str:
@@ -536,12 +597,12 @@ class PlemlGraph:
 
 
 def synthetic_contract(kernel_file: str = evaluator.KERNEL_SOURCE, names: Any = evaluator.KERNEL) -> Any:
-    """A kernel contract whose five derivation classes are file-mapped as the S2k contract maps them."""
+    """A kernel contract whose derivation classes (core + optional ADR 0027) are file-mapped."""
     from de4sdv.semantic.kernel_contract import KernelContract
     from tests.model_contract_fixtures import synthetic_identity
 
     classes = {name: {"kernel": {"file": kernel_file, "declaration": f"metadata def {name}"}}
-               for _, name, _ in names.definitions().values()}
+               for _, name, _ in names.all_definitions().values()}
     return KernelContract.from_records(classes=classes, relationships={},
                                        identity=synthetic_identity("pleml-configuration"))
 
