@@ -1,6 +1,9 @@
 # Configuration Management
 
 Baselines, change control, versioning, release evidence, and traceability.
+Controlled baseline summaries live in [`baseline-register.md`](baseline-register.md),
+and individual baseline decision records live under `baselines/`
+([ADR 0029](../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)).
 
 ## Baseline scope
 

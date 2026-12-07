@@ -11,7 +11,7 @@ Nothing in this plan is evidence, qualification, or a compliance claim.
 |---|---|
 | D1 | Keep governed portfolio admission separate from this modeling cleanup. Candidate configurations still get unified product models with `admitted: false`. |
 | D2 | Treat `INC-EE-001` and `INC-EE-002` as variation in time toward one E/E architecture. Collapse both into one living E/E shared asset. |
-| D3 | Retire `packages/features/` and frozen per-increment `.sysml` files on `main`. Separate living `packages/shared-assets/` from GitHub `INC-*` work packages and `docs/baselines/`. |
+| D3 | Retire `packages/features/` and frozen per-increment `.sysml` files on `main`. Separate living `packages/shared-assets/` from GitHub `INC-*` work packages and `configuration-management/baselines/`. |
 | D4 | Tag `main` (`1ff71fdc`) before moving any model file. Keep old `BL-*-P11` verdicts bound to their executed commits and avoid fresh runtime claims. |
 | D5 | Support connected multi-tree PLEML feature models across vehicle, technical/platform, and subsystem variability while keeping System 2 separate. |
 | D6 | Keep engineering Phases 1 to 10 in the SysML method model. Re-scope deterministic checks and Semantic MCP from increment charters to domains and product models. |
@@ -28,7 +28,7 @@ Nothing in this plan is evidence, qualification, or a compliance claim.
 | **Living 150% shared assets** | `textual-notation-of-model/packages/shared-assets/` holds one living model per domain plus reusable `verification/` cases and benches. |
 | **Method in the model** | `textual-notation-of-model/packages/methods/de4sdv/` holds Phases 1 to 10 rules and `#MethodCheck` metadata over domains and product models. |
 | **Active increments (`INC-*`)** | GitHub Issues, Milestones, and project board fields (`Increment`, `Gate`, `Start date`, `Target date`) track active work packages. |
-| **Closed baselines (`BL-*`)** | `docs/baselines/BL-*.md`, external evidence manifests, and immutable Git tags (`baseline/BL-*`) hold frozen historical records. |
+| **Closed baselines (`BL-*`)** | `configuration-management/baselines/BL-*.md`, external evidence manifests, and immutable Git tags (`baseline/BL-*`) hold frozen historical records. |
 
 ### Target `shared-assets/` layout
 
@@ -72,10 +72,10 @@ files change in this stage.
 
 1. Review and merge [ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md) and this plan.
 2. Cut immutable Git tag `baseline/pre-mbple-consolidation-2026-12` on `1ff71fdc` after owner approval.
-3. Add concise historical records in `docs/baselines/` for every closed baseline at `1ff71fdc`.
+3. Add concise historical records in `configuration-management/baselines/` for every closed baseline at `1ff71fdc`.
 4. Link each baseline note to its commit SHA, retained evidence manifest, and open gaps.
 
-### Historical baselines anchored in `docs/baselines/`
+### Historical baselines anchored in `configuration-management/baselines/`
 
 - `BL-MW-010-P12` and `BL-MW-011-P12` (AAOS SDV and Eclipse S-CORE middleware realizations)
 - `BL-DRIVING-001-P11` and `BL-DRIVING-002-P11` (AutoE2E closed-loop driving and VisionPilot driver assistance)
@@ -187,7 +187,7 @@ living `shared-assets/` domains and unified product models.
 5. Update `scripts/method_check.py` to evaluate every `shared-assets/` domain and every product model continuously on CI.
 6. Keep eight Semantic MCP graph tools intact (`model_status`, `resolve_element`, `inspect_element`, `semantic_neighbors`, `impact`, `trace`, `verification_coverage`, `phase_contract`).
 7. Upgrade `increment_status` to `domain_status` and `product_status`, and re-scope `method_gaps` and `next_obligation`.
-8. Document the GitHub `INC-*` work-package template, `docs/baselines/` closure format, and product-centric SE→PM readiness contract.
+8. Document the GitHub `INC-*` work-package template, `configuration-management/baselines/` closure format, and product-centric SE→PM readiness contract.
 
 ### Transition support
 
@@ -224,10 +224,10 @@ separate reviewable PRs. Keep every PR focused on one domain.
 - Keep living assumptions, open gaps, and ISO/IEC/IEEE 42010 view concerns
   inside the consolidated domain package.
 - Strip per-increment framing charters, `OutOfScopeItem` lists, and
-  `IncrementBaselineDecision` blocks (already anchored in `docs/baselines/` and
+  `IncrementBaselineDecision` blocks (already anchored in `configuration-management/baselines/` and
   the Stage 0 Git tag).
 - Record an explicit refactor-equivalence provenance comment pointing to the
-  prior baseline tag and `docs/baselines/BL-*.md` record.
+  prior baseline tag and `configuration-management/baselines/BL-*.md` record.
 - Never claim fresh runtime test execution on a refactored model until a real
   bench campaign runs on it.
 - Update or replace old path-pinned unit tests cleanly within the same domain
@@ -257,7 +257,7 @@ separate reviewable PRs. Keep every PR focused on one domain.
 5. Regenerate every unified `@PLEML::FCFGB` product model in `model-based-product-line-engineering/product-models/` with `tools/configure_variant.py`.
 6. Update `tools/sysml_html_viewer/feature_configurator_data.py` and viewer views to reflect the unified product models and domain/product readiness.
 7. Run exact-head Semantic API ingestion and owner-approved production viewer deployment.
-8. Cut Git tag `baseline/mbple-pleml-consolidation-complete` and record `docs/baselines/mbple-pleml-consolidation-complete.md`.
+8. Cut Git tag `baseline/mbple-pleml-consolidation-complete` and record `configuration-management/baselines/mbple-pleml-consolidation-complete.md`.
 
 ### Exit check
 

@@ -56,7 +56,7 @@ Semantic API.
 
 1. **Separate variation in time (CM) from variation in space (PLE).**
    - Configuration management (Git commits, immutable `baseline/BL-*` Git tags,
-     and Markdown baseline notes under `docs/baselines/`) manages evolution over
+     and Markdown baseline notes under `configuration-management/baselines/`) manages evolution over
      time.
    - PLEML feature models, PLEML feature configurations, and SysML v2
      variability (`variation`/`variant` plus `[0..1]` optional elements) manage
@@ -128,13 +128,13 @@ Semantic API.
      `IncrementBaselineDecision`) from live `main` SysML roots.
 
 5. **Anchor active increments in GitHub and closed baselines in Git tags and
-   `docs/baselines/`.**
+   `configuration-management/baselines/`.**
    - Active increments (`INC-*`) live as GitHub Issues and Milestones linked to
      the GitHub project board (`Increment`, `Gate`, `Start date`,
      `Target date`), stating the engineering question, scope, out-of-scope,
      variability impact, target `shared-assets/` paths, and exit criteria.
    - Closed baselines are recorded in concise Markdown records under
-     `docs/baselines/BL-*.md` backed by external evidence manifests and an
+     `configuration-management/baselines/BL-*.md` backed by external evidence manifests and an
      immutable Git tag (`baseline/BL-*`).
 
 6. **Preserve and re-scope method-in-the-model, deterministic checks, and
@@ -160,7 +160,7 @@ Semantic API.
 7. **Refactor all existing domains forward with honest evidence provenance.**
    - Before modifying any model file, create the immutable Git tag
      `baseline/pre-mbple-consolidation-2026-12` at `1ff71fdc` and record
-     concise historical baseline pointers in `docs/baselines/` for all seven
+     concise historical baseline pointers in `configuration-management/baselines/` for all seven
      formal closed baselines (`BL-MW-010-P12`, `BL-MW-011-P12`,
      `BL-DRIVING-001-P11`, `BL-DRIVING-002-P11`, `BL-EE-001-P11`,
      `BL-EE-002-P11`, and `BL-ODD-001-P11`) plus the pre-refactor snapshots of
