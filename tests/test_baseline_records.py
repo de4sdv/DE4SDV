@@ -34,6 +34,14 @@ def _git_object_exists(spec: str) -> bool:
     return result.returncode == 0
 
 
+def _git_commit_is_ancestor_of_head(sha: str) -> bool:
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", sha, "HEAD"],
+        capture_output=True, check=False,
+    )
+    return result.returncode == 0
+
+
 def _looks_like_sha(sha: str, context: str) -> bool:
     if len(sha) == 40:
         return True
@@ -43,7 +51,7 @@ def _looks_like_sha(sha: str, context: str) -> bool:
 
 
 def test_baseline_records_cite_reachable_git_shas_unless_qualified() -> None:
-    """Every commit SHA cited in baseline records and register must resolve in Git unless qualified."""
+    """Every commit SHA cited in baseline records and register must be reachable from HEAD unless qualified."""
     records = [*sorted(BASELINES_DIR.glob("*.md")), BASELINE_REGISTER]
     assert len(records) > 1, "expected baseline records under configuration-management/baselines/"
     unreachable: list[str] = []
@@ -56,7 +64,7 @@ def test_baseline_records_cite_reachable_git_shas_unless_qualified() -> None:
                 continue
             if _EXEMPT_SHA_CONTEXT.search(ctx):
                 continue
-            if not _git_object_exists(sha):
+            if not _git_commit_is_ancestor_of_head(sha):
                 unreachable.append(f"{path.relative_to(ROOT)}: `{sha}` (context: {ctx.strip()!r})")
     assert unreachable == [], f"Unreachable unqualified SHAs in baseline records: {unreachable}"
 

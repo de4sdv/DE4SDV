@@ -4,7 +4,7 @@ Status: controlled
 
 | Baseline ID | ASELCM system | Scope | Version/tag | Date | Change reference | Evidence |
 |---|---|---|---|---|---|---|
-| BL-MW-010-P12 | System 1 + System 2 | INC-MW-010 bounded middleware V&V evidence ([record](baselines/bl-mw-010-p12.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`; `INC-MW-010@Phase12`) | 2026-08-27 | boundedBaselineDecision010 | E-MW-011; E-MW-012; E-MW-013; E-MW-014 |
+| BL-MW-010-P12 | System 1 + System 2 | INC-MW-010 bounded middleware V&V evidence ([record](baselines/bl-mw-010-p12.md); archived at `baseline/pre-mbple-consolidation-2026-12`, `1ff71fdc`) | INC-MW-010@Phase12 | 2026-08-27 | boundedBaselineDecision010 | E-MW-011; E-MW-012; E-MW-013; E-MW-014 |
 | BL-MW-011-P12 | System 1 + System 2 | INC-MW-011 Eclipse S-CORE middleware realization ([record](baselines/bl-mw-011-p12.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-01 | scoreMiddlewareBaselineDecision011 | Retained S-CORE windows (`MW-CONFIG-002`) |
 | BL-DRIVING-001-P11 | System 1 + System 2 | INC-DRIVING-001 AutoE2E closed-loop driving as built ([record](baselines/bl-driving-001-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-13 | closedLoopDrivingBaselineDecision | None accepted (`DRIVING-CONFIG-001`) |
 | BL-DRIVING-002-P11 | System 1 + System 2 | INC-DRIVING-002 VisionPilot driver assistance ([record](baselines/bl-driving-002-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-21 | driverAssistanceBaselineDecision | Session S1 `20261121T014447Z` (merged `3f9f4f30`, pre-squash `508649ba`) |
