@@ -762,10 +762,245 @@ def check_view_diagram_names() -> list[str]:
     return errors
 
 
+# Living System 1 shared-assets root (architecture-layer naming lint applies here only;
+# unmigrated packages/features/ slices stay undisturbed until consolidated).
+LIVING_SHARED_ASSETS_ROOT = ROOT / "textual-notation-of-model/packages/shared-assets"
+
+# Identifier token splitter (CamelCase, acronyms, snake_case, digits): avoids
+# substring false positives on English words such as Speed, Steering, Closed,
+# Loss, Pose, Cross, or Host.
+_IDENT_TOKEN = re.compile(r"[A-Z]+(?=[A-Z][a-z]|[^A-Za-z]|$)|[A-Z]?[a-z]+|[0-9]+")
+
+# Single-word and adjacent-pair tokens forbidden in hardware-agnostic logical
+# architecture names (naming-conventions.md section 8).
+_FORBIDDEN_LOGICAL_TOKENS = frozenset({
+    "ee",
+    "physical",
+    "software",
+    "hardware",
+    "os",
+    "middleware",
+    "score",
+    "aaos",
+})
+_FORBIDDEN_VEHICLE_LOGICAL_PAIRS = frozenset({
+    ("platform", "stack"),
+    ("execution", "environment"),
+})
+
+_ANCHORED_PART_DEF = re.compile(
+    r"(?P<prefix>(?:(?:#(?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*|abstract)\s+)+)"
+    r"part\s+def\s+(?:<[^>]+>\s+)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:\s*(?::>|specializes)\s*(?P<bases>[A-Za-z_][A-Za-z0-9_:\s,]*?))?"
+    r"\s*(?=[{;])"
+)
+_ANCHOR_TAG = re.compile(r"#(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)")
+_VEHICLE_LOGICAL_HEADER = re.compile(
+    r"\bpart\s+def\s+(?:<[^>]+>\s+)?VehicleLogicalSystem\b[^{;]*\{"
+)
+_VEHICLE_PHYSICAL_HEADER = re.compile(
+    r"\bpart\s+def\s+(?:<[^>]+>\s+)?VehiclePhysicalSystem\b[^{;]*\{"
+)
+_COMPOSED_PART_USAGE = re.compile(
+    r"(?P<ref>\bref\s+)?\bpart\s+(?!def\b)(?:<[^>]+>\s+)?"
+    r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:\s*\[[^\]]*\])?"
+    r"(?:\s*(?::>>|:>|\b(?:redefines|subsets)\b)\s*[A-Za-z_][A-Za-z0-9_:]*)*"
+    r"(?:\s*(?::(?![>=])|\bdefined\s+by\b)\s*(?P<types>[A-Za-z_][A-Za-z0-9_:\s,]*?))?"
+    r"(?:\s*\[[^\]]*\])?"
+    r"(?=\s*(?:;|{|:>>|:>|:=|=|\b(?:redefines|subsets)\b))"
+)
+
+
+def split_identifier_tokens(name: str) -> list[str]:
+    """Split a PascalCase, camelCase, acronym, or snake_case identifier into lowercase tokens."""
+    return [tok.lower() for tok in _IDENT_TOKEN.findall(name)]
+
+
+def _last_segment(qualified: str) -> str:
+    return qualified.strip().split("::")[-1].strip()
+
+
+def _forbidden_logical_hits(name: str, *, include_pairs: bool = False) -> list[str]:
+    tokens = split_identifier_tokens(name)
+    hits: list[str] = []
+    for tok in tokens:
+        if tok in _FORBIDDEN_LOGICAL_TOKENS and tok not in hits:
+            hits.append(tok)
+    if include_pairs:
+        for left, right in zip(tokens, tokens[1:]):
+            if (left, right) in _FORBIDDEN_VEHICLE_LOGICAL_PAIRS:
+                label = f"{left}+{right}"
+                if label not in hits:
+                    hits.append(label)
+    return hits
+
+
+def _ends_with_bare_physical(name: str) -> bool:
+    tokens = split_identifier_tokens(name)
+    if not tokens:
+        return False
+    return tokens[-1] == "physical" or tuple(tokens[-2:]) == ("physical", "system")
+
+
+def _extract_braced_bodies(code: str, header: re.Pattern[str]) -> list[str]:
+    bodies: list[str] = []
+    for match in header.finditer(code):
+        open_idx = match.end() - 1
+        if open_idx < 0 or code[open_idx] != "{":
+            continue
+        depth = 0
+        end_idx = None
+        for idx in range(open_idx, len(code)):
+            ch = code[idx]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end_idx = idx
+                    break
+        if end_idx is not None:
+            bodies.append(code[open_idx + 1 : end_idx])
+    return bodies
+
+
+def check_shared_assets_architecture_names_in_text(
+    text: str, display_path: str
+) -> list[str]:
+    """Enforce deterministic architecture-layer naming rules on living shared-assets SysML.
+
+    Public seam for unit tests and repository checks:
+    1. #PhysicalEERealization part def names must end with 'EERealization'.
+    2. #PhysicalSoftwareRealization part def names must end with 'SoftwareRealization'.
+    3. #LogicalArchitecture part def names must end with 'LogicalSystem' or
+       'LogicalArchitecture' and avoid physical/platform tokens in both their
+       own name and any direct specialization base.
+    4. Composed parts inside part def VehicleLogicalSystem must avoid physical,
+       E/E, software, hardware, platform-stack, and execution-environment tokens
+       in both part names and declared types.
+    5. Composed parts inside part def VehiclePhysicalSystem must not use bare
+       '*Physical' or '*PhysicalSystem' part names or declared types.
+    """
+    code = _NAMING_PROSE.sub(lambda m: "\n" * m.group().count("\n"), text)
+    errors: list[str] = []
+
+    for match in _ANCHORED_PART_DEF.finditer(code):
+        anchors = set(_ANCHOR_TAG.findall(match.group("prefix")))
+        if not anchors:
+            continue
+        name = match.group("name")
+        if "PhysicalEERealization" in anchors and not name.endswith("EERealization"):
+            errors.append(
+                f"#PhysicalEERealization part def '{name}' must end with "
+                f"'EERealization' (naming-conventions.md section 8) in {display_path}"
+            )
+        if "PhysicalSoftwareRealization" in anchors and not name.endswith("SoftwareRealization"):
+            errors.append(
+                f"#PhysicalSoftwareRealization part def '{name}' must end with "
+                f"'SoftwareRealization' (naming-conventions.md section 8) in {display_path}"
+            )
+        if "LogicalArchitecture" in anchors:
+            if not (name.endswith("LogicalSystem") or name.endswith("LogicalArchitecture")):
+                errors.append(
+                    f"#LogicalArchitecture part def '{name}' must end with "
+                    f"'LogicalSystem' or 'LogicalArchitecture' "
+                    f"(naming-conventions.md section 8) in {display_path}"
+                )
+            name_hits = _forbidden_logical_hits(name)
+            if name_hits:
+                errors.append(
+                    f"#LogicalArchitecture part def '{name}' contains forbidden "
+                    f"realization token(s) {', '.join(name_hits)} "
+                    f"(naming-conventions.md section 8) in {display_path}"
+                )
+            raw_bases = match.group("bases") or ""
+            for raw_base in raw_bases.split(","):
+                base = _last_segment(raw_base)
+                if not base:
+                    continue
+                base_hits = _forbidden_logical_hits(base)
+                if base_hits:
+                    errors.append(
+                        f"#LogicalArchitecture part def '{name}' specializes '{base}' "
+                        f"with forbidden realization token(s) {', '.join(base_hits)} "
+                        f"(naming-conventions.md section 8) in {display_path}"
+                    )
+
+    for body in _extract_braced_bodies(code, _VEHICLE_LOGICAL_HEADER):
+        for match in _COMPOSED_PART_USAGE.finditer(body):
+            if match.group("ref"):
+                continue
+            part_name = match.group("name")
+            part_hits = _forbidden_logical_hits(part_name, include_pairs=True)
+            if part_hits:
+                errors.append(
+                    f"VehicleLogicalSystem composed part '{part_name}' contains forbidden "
+                    f"realization token(s) {', '.join(part_hits)} "
+                    f"(naming-conventions.md section 8) in {display_path}"
+                )
+            raw_types = match.group("types") or ""
+            for raw_type in raw_types.split(","):
+                type_name = _last_segment(raw_type)
+                if not type_name:
+                    continue
+                type_hits = _forbidden_logical_hits(type_name, include_pairs=True)
+                if type_hits:
+                    errors.append(
+                        f"VehicleLogicalSystem composed part '{part_name}' type '{type_name}' "
+                        f"contains forbidden realization token(s) {', '.join(type_hits)} "
+                        f"(naming-conventions.md section 8) in {display_path}"
+                    )
+
+    for body in _extract_braced_bodies(code, _VEHICLE_PHYSICAL_HEADER):
+        for match in _COMPOSED_PART_USAGE.finditer(body):
+            if match.group("ref"):
+                continue
+            part_name = match.group("name")
+            if _ends_with_bare_physical(part_name):
+                errors.append(
+                    f"VehiclePhysicalSystem composed part '{part_name}' uses bare "
+                    f"'*Physical'/'*PhysicalSystem' naming; use explicit discipline naming "
+                    f"(naming-conventions.md section 8) in {display_path}"
+                )
+            raw_types = match.group("types") or ""
+            for raw_type in raw_types.split(","):
+                type_name = _last_segment(raw_type)
+                if not type_name:
+                    continue
+                if _ends_with_bare_physical(type_name):
+                    errors.append(
+                        f"VehiclePhysicalSystem composed part '{part_name}' type '{type_name}' "
+                        f"uses bare '*Physical'/'*PhysicalSystem' naming; use explicit "
+                        f"'*EERealization'/'*SoftwareRealization' discipline naming "
+                        f"(naming-conventions.md section 8) in {display_path}"
+                    )
+
+    return errors
+
+
+def check_living_shared_assets_architecture_names() -> list[str]:
+    """Run architecture-layer naming lint over living shared-assets/ SysML files only."""
+    if not LIVING_SHARED_ASSETS_ROOT.is_dir():
+        return []
+    errors: list[str] = []
+    for path in sorted(LIVING_SHARED_ASSETS_ROOT.rglob("*.sysml")):
+        if _is_exempt_sysml(path):
+            continue
+        errors.extend(
+            check_shared_assets_architecture_names_in_text(
+                path.read_text(encoding="utf-8"),
+                str(path.relative_to(ROOT)),
+            )
+        )
+    return errors
+
+
 def run_all_checks() -> list[str]:
     errors: list[str] = []
     errors.extend(check_sysml_filenames())
     errors.extend(check_sysml_declaration_names())
+    errors.extend(check_living_shared_assets_architecture_names())
     errors.extend(check_identifier_tokens())
     errors.extend(check_view_diagram_names())
     return errors

@@ -494,6 +494,10 @@ package DE4SDV_IncrementWorkflow {
       doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
       :>> check = "architectureAllocationValid";
     }
+    metadata logicalArchitecturePurity : MethodCheck about logicalElements {
+      doc /* No `#LogicalArchitecture` root or `VehicleLogicalSystem` composes execution infrastructure or physical realization parts. Layer purity only; no realization claim. */
+      :>> check = "logicalArchitecturePurity";
+    }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
       doc /* Advisory: each logical element of the increment receives an allocation from a function. No necessity or completeness claim. */
       :>> check = "receivesAllocation";
@@ -531,6 +535,10 @@ package DE4SDV_IncrementWorkflow {
     metadata physicalArchitectureAllocationValid : MethodCheck about architectureAllocations {
       doc /* Each non-kernel allocation in scope grounds in one valid allocatedTo end pair without overlapping or unrecognized layer anchors. Allocation structure only; no satisfaction claim. */
       :>> check = "architectureAllocationValid";
+    }
+    metadata physicalDisciplinePurity : MethodCheck about physicalElements {
+      doc /* No `#PhysicalEERealization` root composes `OperatingSystem` or `ExecutionRuntime`, and no element carries conflicting layer anchors. Structural discipline purity only. */
+      :>> check = "physicalDisciplinePurity";
     }
     metadata physicalPartEarnsItsPlace : MethodCheck about physicalElements {
       doc /* Advisory: each physical part of the system of interest receives allocation, specializes execution infrastructure, joins `SoftwareToNodeAssignment`, connects to peers, or traces to a requirement. */
@@ -722,6 +730,7 @@ package DE4SDV_IncrementWorkflow {
     in ref featureBindings[0..*];
     out ref productModels[0..*];
     in ref system2Boundaries[0..*];
+    in ref sharedAssets[0..*];
 
     metadata featureBindingsResolve : MethodCheck about featureBindings {
       doc /* Each PLEML FeatureBinding and DerivedVariantBinding resolves to valid feature and asset targets with at most one binding per element. */
@@ -735,6 +744,10 @@ package DE4SDV_IncrementWorkflow {
       doc /* System 2 feature models and verification benches stay isolated from System 1 feature trees and shared-asset realization roots. */
       :>> check = "system2Isolation";
     }
+    metadata sharedAssetsFreeOfFeatureModelImports : MethodCheck about sharedAssets {
+      doc /* No System 1 `shared-assets/` package imports a PLEML `#featureTree` or `#featureConfiguration` package or owns a `#FeatureBinding` or `#DerivedVariantBinding` dependency. */
+      :>> check = "sharedAssetsFreeOfFeatureModelImports";
+    }
   }
 
   action def PublishViews :> IncrementStep {
@@ -746,6 +759,7 @@ package DE4SDV_IncrementWorkflow {
     attribute :>> phase = MethodPhase::phase11_baseline;
     in concern concerns[0..*];
     out view publishedViews[0..*];
+    out item openGaps[0..*] : IncrementGap;
 
     metadata livingViewFramesConcern : MethodCheck about publishedViews {
       doc /* Each published view of a living domain has a viewpoint that frames a concern. */
@@ -754,6 +768,10 @@ package DE4SDV_IncrementWorkflow {
     metadata livingViewExposesContent : MethodCheck about publishedViews {
       doc /* Each published view of a living domain, or an owned sub-view, exposes model content. */
       :>> check = "exposesModelContent";
+    }
+    metadata livingOpenGapStatesDisposition : MethodCheck about openGaps {
+      doc /* Each open `IncrementGap` in a living domain states an explicit `accepted` or `deferred` disposition and never remains `invalidated`. */
+      :>> check = "livingOpenGapStatesDisposition";
     }
     metadata livingConcernAnsweredInDomain : MethodCheck about concerns {
       doc /* Advisory: each SAF-typed concern in a living domain is framed by a viewpoint of its SAF domain. */

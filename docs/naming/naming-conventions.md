@@ -464,6 +464,34 @@ new work must never follow it.
   Sysand library files (`.sysand/lib/…`) also keep their exact external
   spelling.
 
+### Living shared-assets architecture naming
+
+Living System 1 shared-asset packages under
+`textual-notation-of-model/packages/shared-assets/` enforce explicit
+architecture-layer naming rules (legacy slices under `packages/features/` stay
+exempt until consolidated):
+
+- **E/E realization roots (`#PhysicalEERealization`):** Every anchored
+  `part def` name must end with `EERealization`. Bare `*Physical` or
+  `*PhysicalSystem` suffixes are forbidden.
+- **Software realization roots (`#PhysicalSoftwareRealization`):** Every
+  anchored `part def` name must end with `SoftwareRealization`.
+- **Logical architecture roots (`#LogicalArchitecture`):** Every anchored
+  `part def` name must end with `LogicalSystem` or `LogicalArchitecture`.
+  Neither its name nor its direct specialization base may carry `EE`,
+  `Physical`, `Software`, `Hardware`, `OS`, `Middleware`, `SCORE`, or `AAOS`
+  tokens.
+- **`VehicleLogicalSystem` composition:** Composed part names and types inside
+  `part def VehicleLogicalSystem` must stay technology-neutral. They must not
+  contain `EE`, `Physical`, `Software`, `Hardware`, `OS`, `Middleware`,
+  `SCORE`, `AAOS`, `PlatformStack`, or `ExecutionEnvironment` tokens.
+- **`VehiclePhysicalSystem` composition:** Composed part names and types inside
+  `part def VehiclePhysicalSystem` must not end with bare `Physical` or
+  `PhysicalSystem`. Anchored discipline parts use explicit `*EERealization` and
+  `*SoftwareRealization` names. Transitional mixed-layer assets
+  (`SDVPlatformStack`, `VehicleSensingAssembly`,
+  `VehicleTargetExecutionEnvironment`) remain valid until split.
+
 ## 9. Canonical engineering-concern vocabulary
 
 Enduring concern partitions per subject (AEBS shown; middleware uses the
@@ -527,6 +555,8 @@ objective rules:
 - unexplained increment-number patterns in canonical concern filenames;
 - adjacent redundant `SDV` + `Vehicle` tokens in project-owned SysML
   filenames and declarations;
+- living shared-assets architecture-layer suffixes and logical/physical root
+  composition names (§8);
 - the abbreviation policy for new names;
 - registered identifier prefixes and subject namespaces;
 - stale generated-diagram filenames.

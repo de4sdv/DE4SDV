@@ -943,6 +943,10 @@ _NAMED: Mapping[str, Callable[[_Request], Remedy]] = {
     "concernAnsweredInDomain": lambda request: _concern_answered_in_domain(request),
     "configuredByOneConfiguration": lambda request: _configured_by_one_configuration(request),
     "dispositionStated": lambda request: _disposition_stated(request),
+    "livingOpenGapStatesDisposition": lambda request: _living_open_gap_states_disposition_remedy(request),
+    "logicalArchitecturePurity": lambda request: _logical_architecture_purity_remedy(request),
+    "physicalDisciplinePurity": lambda request: _physical_discipline_purity_remedy(request),
+    "sharedAssetsFreeOfFeatureModelImports": lambda request: _shared_assets_free_of_feature_model_imports_remedy(request),
     "featureBindingIntegrity": lambda request: _feature_binding_integrity_remedy(request),
     "productModelFcfgbParity": lambda request: _product_model_fcfgb_parity_remedy(request),
     "system2Isolation": lambda request: _system2_isolation_remedy(request),
@@ -2050,3 +2054,69 @@ def _system2_isolation_remedy(request: _Request) -> Remedy:
         "ExecutionEnvironment hosts outside System 1 shared-asset physical realization roots."
     )
     return lines.remedy("remove cross-system references between System 2 and System 1 models")
+
+
+def _logical_architecture_purity_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.notes.append(
+        f"Keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and VehicleLogicalSystem hardware- and platform-agnostic: "
+        "move ComputeNode, OperatingSystem, ExecutionRuntime, ExecutionEnvironment, and physical realization parts "
+        f"into #{PHYSICAL_EE_REALIZATION_ANCHOR} or #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} roots and link logical "
+        "elements to physical realizations with allocate."
+    )
+    if request.subject is None:
+        lines.declarations.append("allocation <name> allocate <logicalElement> to <physicalElement>;")
+        return lines.remedy(
+            f"keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and VehicleLogicalSystem free of execution infrastructure and "
+            "physical realization composition, linking logical to physical elements with allocate"
+        )
+    target = request.view.label(request.subject)
+    return lines.remedy(f"remove execution infrastructure and physical realization composition from {target}")
+
+
+def _physical_discipline_purity_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.notes.append(
+        f"Place OperatingSystem and ExecutionRuntime parts inside #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}, never "
+        f"inside #{PHYSICAL_EE_REALIZATION_ANCHOR}, and assign at most one non-conflicting layer anchor "
+        f"(#{LOGICAL_ARCHITECTURE_ANCHOR}, #{PHYSICAL_EE_REALIZATION_ANCHOR}, or "
+        f"#{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}) per element."
+    )
+    if request.subject is None:
+        lines.declarations.append("part <softwareElement>;")
+        return lines.remedy(
+            f"keep software infrastructure inside #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}, separate from "
+            f"#{PHYSICAL_EE_REALIZATION_ANCHOR}, and assign at most one non-conflicting layer anchor per element"
+        )
+    target = request.view.label(request.subject)
+    return lines.remedy(f"separate conflicting layer anchors and move software infrastructure out of E/E in {target}")
+
+
+def _shared_assets_free_of_feature_model_imports_remedy(request: _Request) -> Remedy:
+    lines = _lines(request)
+    lines.notes.append(
+        "ADR 0027 requires one-way variability bindings: remove PLEML #featureTree and #featureConfiguration "
+        "imports from System 1 shared-assets/ packages and move #FeatureBinding / #DerivedVariantBinding "
+        "dependencies into model-based-product-line-engineering/feature-models/."
+    )
+    return lines.remedy("remove feature-model imports and owned feature bindings from System 1 shared-assets/ packages")
+
+
+def _living_open_gap_states_disposition_remedy(request: _Request) -> Remedy:
+    view = request.view
+    lines = _lines(request)
+    enum = _kernel(view, "LifecycleDisposition")
+    if enum is None:
+        return _method_side("the lifecycle disposition has no validated kernel binding")(request)
+    literals = view.qualified_name(enum) or view.index.name_of(enum) or "LifecycleDisposition"
+    line = "attribute :>> disposition = <disposition>;"
+    lines.notes.append(
+        f"<disposition> is {literals}::accepted or {literals}::deferred: living shared-asset gaps must not "
+        "remain invalidated (remove invalidated or resolved gaps from the living model instead). Each gap "
+        "states its own disposition; a value set only on a definition does not count."
+    )
+    if request.subject is not None:
+        lines.declarations.append(_existing_member(lines, request.subject, line))
+        return lines.remedy(f"state an accepted or deferred living disposition on {view.label(request.subject)}")
+    lines.declarations.append(_declaration(lines, [line], name=_subject_name(request), container="item"))
+    return lines.remedy(f"declare {_parameter_phrase(request)} with an accepted or deferred disposition")

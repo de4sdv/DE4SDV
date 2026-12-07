@@ -16,6 +16,7 @@ package DE4SDV_VehicleSystem {
   private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;
   private import DE4SDV_IncrementGovernance::IncrementAssumption;
   private import DE4SDV_IncrementGovernance::IncrementGap;
+  private import DE4SDV_IncrementGovernance::LifecycleDisposition;
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
   private import DE4SDV_Stakeholders::SystemsEngineer;
   private import SAF_Viewpoints::ConceptualStructureConcern;
@@ -83,6 +84,7 @@ package DE4SDV_VehicleSystem {
      * Services) remain under packages/features/ until consolidated into
      * shared-assets/ and composed into VehicleLogicalSystem.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item vehiclePlatformStackConsolidationGap : IncrementGap {
@@ -91,6 +93,7 @@ package DE4SDV_VehicleSystem {
      * packages/architecture/ until feature-model bindings migrate to
      * shared-assets/ and configuration receipts regenerate together.
      */
+    attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   /* ──────────────────────────────────────────
