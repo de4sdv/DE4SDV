@@ -4,10 +4,11 @@
 
 Accepted
 
-Accepted on 2026-12-07 via PR #663 (`6dde03d6`). This record defines the
-model-based product line engineering (MBPLE) cleanup for DE4SDV using PLEML
-`1.1.1`, living shared assets, unified product models, and continuous method
-conformance. It takes effect progressively through the
+Proposed on 2026-12-07 via PR #663 (`6dde03d6`) and accepted via PR #664
+(`995761b1`). This record defines the model-based product line engineering
+(MBPLE) cleanup for DE4SDV using PLEML `1.1.1`, living shared assets, unified
+product models, and continuous method conformance. It takes effect progressively
+through the
 [MBPLE and PLEML migration plan](../plans/2026-12-07-mbple-pleml-shared-assets-cleanup.md).
 
 ## Context

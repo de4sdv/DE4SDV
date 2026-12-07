@@ -1,7 +1,12 @@
 # Shared Assets
 
-This directory is a reference, not a storage location. The actual SysML v2
-shared asset supersets live under `textual-notation-of-model/packages/architecture/`:
+This directory is a transitional pointer, not a storage location. Current
+SysML v2 shared-asset supersets live under
+`textual-notation-of-model/packages/architecture/`. Under
+[ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+living shared assets consolidate into
+`textual-notation-of-model/packages/shared-assets/`. This pointer directory
+retires once migration finishes.
 
 | Shared asset | Configurable owners |
 |---|---|

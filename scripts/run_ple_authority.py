@@ -119,6 +119,20 @@ REFERENCED_SOURCES = (
     f"{PLE}/scoping/de4sdv_aebs_product_line_scope.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
 )
+#: Directory where living shared-asset SysML files reside under ADR 0029.
+SHARED_ASSETS_DIR = "textual-notation-of-model/packages/shared-assets"
+
+
+def shared_asset_sources(root: Path = ROOT) -> tuple[str, ...]:
+    """Sorted repository-relative paths of living shared-asset SysML files under ``SHARED_ASSETS_DIR``."""
+    base = root / SHARED_ASSETS_DIR
+    if not base.is_dir():
+        return ()
+    return tuple(sorted(
+        path.relative_to(root).as_posix()
+        for path in base.rglob("*.sysml")
+        if path.is_file() and not path.is_symlink()
+    ))
 
 #: The pinned PLEML library: PLEML 1.1.1 as the production Sysand lock installs it
 #: (ADR 0022, decision 1), byte-checked against the committed record of its release
@@ -330,7 +344,8 @@ def authority_bundle(documents: Documents, executor: str, library_bytes: bytes,
     pruned and recorded by the production bundle builder; nothing is
     reconstructed from text.
     """
-    labels = (LIBRARY["label"], *AUTHORITY_SOURCES, *FIXTURES, *REFERENCED_SOURCES)
+    dynamic_shared = tuple(path for path in shared_asset_sources() if path in documents)
+    labels = tuple(dict.fromkeys((LIBRARY["label"], *AUTHORITY_SOURCES, *FIXTURES, *REFERENCED_SOURCES, *dynamic_shared)))
     missing = [label for label in labels if label not in documents]
     if missing:
         raise ValueError(f"authority documents missing from the serialization: {missing}")
@@ -379,13 +394,19 @@ def evaluate(bundle: BaselineExportBundle, executor: str, out: Path) -> dict[str
     """
     result = write_receipts(bundle, out / "receipts", serializer={
         "name": "syside", "version": SERIALIZER_VERSION, "options": "production export",
-        "executor_revision": executor}, name=RECEIPTS_NAME)
+        "executor_revision": executor}, name=RECEIPTS_NAME, source_root=ROOT)
     committed = ROOT / RECEIPTS_DIR
     comparison = pleml_receipts.compare_with_committed(result["receipts"], committed)
     replay = pleml_receipts.replay_committed(committed, ROOT)
-    advisories = sorted({advisory for path in committed.glob("*.receipt.json")
-                         for advisory in pleml_receipts.evaluator_advisories(
-                             json.loads(path.read_text(encoding="utf-8")))})
+    advisories = sorted({
+        advisory
+        for path in committed.glob("*.receipt.json")
+        for loaded in (json.loads(path.read_text(encoding="utf-8")),)
+        for advisory in (
+            *pleml_receipts.evaluator_advisories(loaded),
+            *pleml_receipts.source_advisories(loaded, ROOT),
+        )
+    })
     failures = [*result["failures"], *comparison, *replay]
     return {
         "status": "failed" if failures else "evaluated",

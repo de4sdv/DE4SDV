@@ -5,7 +5,8 @@
 - **Configuration:** `ODD-CONFIG-001` (`ODDMonitoringVisionPilotSCOREConfiguredProduct`)
 - **Decision date:** 2026-12-06
 - **Disposition:** Accepted as built (bounded Town06_Opt simulated candidate)
-- **Executed bench:** merged commit `7ecb7ac8` (tested `595eb71e`, tree `e5735996`), campaign `odd-live-20261206` (`EVID-ODD-001` to `EVID-ODD-022`)
+- **Executed bench:** merged commit `7ecb7ac8` (pre-squash tested `595eb71e`, tree `e5735996`), campaign `odd-live-20261206` (`EVID-ODD-001` to `EVID-ODD-022`)
+- **Retained evidence manifest:** `implementation/odd-monitoring-bench/evidence/odd-live-20261206/SHA256SUMS` (`implementation/odd-monitoring-bench/evidence/odd-live-20261206/verdicts.json`, `implementation/odd-monitoring-bench/evidence/odd-live-20261206/session_summary.json`)
 - **Pre-refactor anchor:** commit `1ff71fdc` (tag `baseline/pre-mbple-consolidation-2026-12`)
 - **Original SysML record:** `textual-notation-of-model/packages/features/odd/odd_monitoring_framing.sysml` (`oddMonitoringBaselineDecision`)
 
