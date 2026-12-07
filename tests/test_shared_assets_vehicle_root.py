@@ -250,8 +250,17 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     physical_usage = b.usage("PartUsage", "vehiclePhysicalSystem", veh_pkg, [physical_def])
 
     b.usage("ItemUsage", "vehicleLogicalPhysicalSeparationAssumption", veh_pkg, [b.kernel_definition("Assumption")])
-    b.usage("ItemUsage", "vehicleLogicalDomainsConsolidationGap", veh_pkg, [b.kernel_definition("Gap")])
-    b.usage("ItemUsage", "vehiclePlatformStackConsolidationGap", veh_pkg, [b.kernel_definition("Gap")])
+    enum_def = b.kernel_definition("LifecycleDisposition")
+    disp_literals = b.enumeration("LifecycleDisposition", ("accepted", "deferred", "invalidated"))
+    gap_def = b.kernel_definition("Gap")
+    try:
+        gap_disp = b.feature_of(gap_def, "disposition")
+    except KeyError:
+        gap_disp = b.usage("AttributeUsage", "disposition", gap_def, [enum_def], membership="FeatureMembership")
+    g1 = b.usage("ItemUsage", "vehicleLogicalDomainsConsolidationGap", veh_pkg, [gap_def])
+    b.attribute(g1, "disposition", disp_literals["deferred"], redefines=gap_disp)
+    g2 = b.usage("ItemUsage", "vehiclePlatformStackConsolidationGap", veh_pkg, [gap_def])
+    b.attribute(g2, "disposition", disp_literals["deferred"], redefines=gap_disp)
 
     logical_concern = b.usage("ConcernUsage", "vehicleLogicalStructureConcern", veh_pkg, [conceptual_concern_def])
     b.subject(logical_concern, logical_def)
@@ -308,7 +317,11 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert veh_status["counts"]["advisory"] == 0
     assert veh_status["counts"]["assumptions"] == 1
     assert veh_status["counts"]["open_gaps"] == 2
-    assert set(veh_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
+    assert set(veh_status["domain"]["active_phases"]) == {
+        "phase1_concernFraming",
+        "phase7_logicalArchitecture",
+        "phase11_baseline",
+    }
 
     adas_status = evaluate_domain(view, "adas-ad", revision=REVISION).status()
     assert adas_status["readiness"] == "READY"

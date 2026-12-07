@@ -557,3 +557,195 @@ def test_aggregate_scanner_governs_tracked_file_under_ignored_dir(
     assert any(
         "tracked_bad.sysml" in error and "BAD-" in error for error in errors
     ), errors
+
+
+# ---------------------------------------------------------------------------
+# Living shared-assets architecture naming rules (naming-conventions.md §8)
+# ---------------------------------------------------------------------------
+
+
+def _arch_errors(text: str, name: str = "shared-assets/vehicle/fixture.sysml") -> list[str]:
+    return check_naming.check_shared_assets_architecture_names_in_text(text, display_path=name)
+
+
+def test_living_shared_assets_architecture_naming_accepts_canonical_forms_and_english_words():
+    """Canonical anchor suffixes, technology-neutral logical roots, English words with ee/os
+    substrings, and transitional VehiclePhysicalSystem parts all pass with zero findings."""
+    text = """
+    package DE4SDV_VehicleNetworkFixture {
+      #LogicalArchitecture
+      part def VehicleNetworkLogicalSystem :> VehicleNetworkFunctionalBoundary {
+        part vehicleSpeedMonitor : VehicleSpeedSensor;
+        part steeringPoseEstimator : SteeringPoseUnit;
+        part closedLoopLossGuard : CrossHostObserver;
+      }
+
+      #LogicalArchitecture
+      part def SteeringPoseLogicalArchitecture {
+        part speedController : VehicleSpeedController;
+      }
+
+      #PhysicalEERealization
+      part def VehicleNetworkEERealization {
+        part zonalController : CentralComputeNode;
+      }
+
+      #PhysicalSoftwareRealization
+      part def VehicleNetworkSoftwareRealization {
+        part transportDaemon : TransportRuntime;
+      }
+
+      part def VehicleLogicalSystem {
+        doc /* Mentions EE, Physical, PlatformStack, ExecutionEnvironment in prose only. */
+        part vehicleNetwork : VehicleNetworkLogicalSystem;
+        part vehicleSpeed : VehicleSpeedLogicalSystem;
+        part closedLoopSteering : SteeringPoseLogicalArchitecture;
+      }
+
+      part def VehiclePhysicalSystem {
+        doc /* Mentions PhysicalSystem in prose only. */
+        part platformStack : SDVPlatformStack;
+        part sensingAssembly : VehicleSensingAssembly;
+        part vehicleComputeTarget : VehicleTargetExecutionEnvironment;
+        part vehicleNetworkEERealization : VehicleNetworkEERealization;
+        part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;
+      }
+    }
+    """
+    assert _arch_errors(text) == []
+
+
+def test_living_shared_assets_architecture_naming_rejects_bad_ee_and_sw_anchor_suffixes():
+    """#PhysicalEERealization must end with EERealization; #PhysicalSoftwareRealization
+    must end with SoftwareRealization."""
+    bad_ee = """
+    package DE4SDV_BadEE {
+      #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {}
+      #DE4SDV_ArchitectureLayerAnchors::PhysicalEERealization
+      abstract part def VehicleNetworkPhysical {}
+    }
+    """
+    ee_errors = _arch_errors(bad_ee)
+    assert len(ee_errors) == 2, ee_errors
+    assert any("EEVehicleNetworkPhysicalSystem" in e and "EERealization" in e for e in ee_errors)
+    assert any("VehicleNetworkPhysical" in e and "EERealization" in e for e in ee_errors)
+
+    bad_sw = """
+    package DE4SDV_BadSW {
+      #PhysicalSoftwareRealization part def VehicleNetworkSoftwareSystem {}
+      #PhysicalSoftwareRealization part def VehicleNetworkPhysical {}
+    }
+    """
+    sw_errors = _arch_errors(bad_sw)
+    assert len(sw_errors) == 2, sw_errors
+    assert any("VehicleNetworkSoftwareSystem" in e and "SoftwareRealization" in e for e in sw_errors)
+    assert any("VehicleNetworkPhysical" in e and "SoftwareRealization" in e for e in sw_errors)
+
+
+def test_living_shared_assets_architecture_naming_rejects_non_neutral_logical_roots_and_bases():
+    """#LogicalArchitecture roots require LogicalSystem/LogicalArchitecture suffix and must
+    avoid EE/Physical/Software/Hardware/OS/Middleware/SCORE/AAOS in both name and :> base."""
+    bad_logical = """
+    package DE4SDV_BadLogical {
+      #LogicalArchitecture part def VehicleNetworkSystem {}
+      #LogicalArchitecture part def EEVehicleNetworkLogicalSystem {}
+      #LogicalArchitecture part def VehicleOSLogicalSystem {}
+      #LogicalArchitecture part def AAOSMiddlewareLogicalArchitecture {}
+      #LogicalArchitecture part def SCOREHardwareLogicalSystem {}
+      #LogicalArchitecture part def VehicleNetworkLogicalSystem :> DE4SDV_Old::EEVehicleNetworkSystem {}
+      #LogicalArchitecture part def VehicleControlLogicalArchitecture :> PhysicalSoftwareBase {}
+    }
+    """
+    errors = _arch_errors(bad_logical)
+    assert any("VehicleNetworkSystem" in e and "LogicalSystem" in e for e in errors), errors
+    assert any("EEVehicleNetworkLogicalSystem" in e and "ee" in e for e in errors), errors
+    assert any("VehicleOSLogicalSystem" in e and "os" in e for e in errors), errors
+    assert any("AAOSMiddlewareLogicalArchitecture" in e and "aaos" in e and "middleware" in e for e in errors), errors
+    assert any("SCOREHardwareLogicalSystem" in e and "score" in e and "hardware" in e for e in errors), errors
+    assert any("EEVehicleNetworkSystem" in e and "specializes" in e and "ee" in e for e in errors), errors
+    assert any("PhysicalSoftwareBase" in e and "physical" in e and "software" in e for e in errors), errors
+
+
+def test_living_shared_assets_vehicle_logical_system_rejects_physical_and_platform_parts():
+    """Composed parts inside VehicleLogicalSystem must reject EE, Physical, Software,
+    Hardware, OS, Middleware, SCORE, AAOS, PlatformStack, and ExecutionEnvironment."""
+    bad_vls = """
+    package DE4SDV_VehicleSystem {
+      part def VehicleLogicalSystem {
+        part validNested : ValidLogicalSubsystem {
+          attribute speed = 1;
+        }
+        part eeNetwork : VehicleNetworkLogicalSystem;
+        part platformStack : DE4SDV_SDVPlatformStack::SDVPlatformStack;
+        part computeTarget : VehicleTargetExecutionEnvironment;
+        part softwareNode : AAOSMiddlewareUnit;
+        part hardwareBus : SCOREPhysicalBus;
+        part redefPart :>> baseSlot : HardwareExecutionEnvironment;
+        ref part externalRef : EERefAllowedByRefOnly;
+      }
+    }
+    """
+    errors = _arch_errors(bad_vls)
+    assert any("'eeNetwork'" in e and "ee" in e for e in errors), errors
+    assert any("'platformStack'" in e and "platform+stack" in e for e in errors), errors
+    assert any("'SDVPlatformStack'" in e and "platform+stack" in e for e in errors), errors
+    assert any("'VehicleTargetExecutionEnvironment'" in e and "execution+environment" in e for e in errors), errors
+    assert any("'softwareNode'" in e and "software" in e for e in errors), errors
+    assert any("'AAOSMiddlewareUnit'" in e and "aaos" in e and "middleware" in e for e in errors), errors
+    assert any("'hardwareBus'" in e and "hardware" in e for e in errors), errors
+    assert any("'SCOREPhysicalBus'" in e and "score" in e and "physical" in e for e in errors), errors
+    assert any("'HardwareExecutionEnvironment'" in e and "hardware" in e and "execution+environment" in e for e in errors), errors
+    assert not any("externalRef" in e for e in errors), errors
+    assert not any("validNested" in e for e in errors), errors
+
+
+def test_living_shared_assets_vehicle_physical_system_rejects_bare_physical_parts():
+    """Composed parts inside VehiclePhysicalSystem must reject bare *Physical/*PhysicalSystem
+    part names or types (requiring explicit *EERealization/*SoftwareRealization naming)."""
+    bad_vps = """
+    package DE4SDV_VehicleSystem {
+      part def VehiclePhysicalSystem {
+        part platformStack : SDVPlatformStack;
+        part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;
+        part vehicleNetworkPhysical : VehicleNetworkPhysicalSystem;
+        part legacyBus : EEVehicleNetworkPhysical;
+      }
+    }
+    """
+    errors = _arch_errors(bad_vps)
+    assert any("'vehicleNetworkPhysical'" in e for e in errors), errors
+    assert any("'VehicleNetworkPhysicalSystem'" in e for e in errors), errors
+    assert any("'EEVehicleNetworkPhysical'" in e for e in errors), errors
+    assert not any("platformStack" in e for e in errors), errors
+    assert not any("vehicleNetworkSoftwareRealization" in e for e in errors), errors
+
+
+def test_living_shared_assets_architecture_naming_passes_on_real_repo_and_ignores_features(tmp_path: Path):
+    """Real living shared-assets/ tree passes cleanly, and unmigrated packages/features/ is not flagged."""
+    assert check_naming.check_living_shared_assets_architecture_names() == []
+
+    # Prove scope isolation: a violating file under packages/features/ is ignored by the
+    # living shared-assets checker, while the same violation under packages/shared-assets/ fails.
+    features_bad = tmp_path / "textual-notation-of-model/packages/features/legacy/legacy.sysml"
+    features_bad.parent.mkdir(parents=True)
+    features_bad.write_text("#PhysicalEERealization part def LegacyPhysical {}\n", encoding="utf-8")
+
+    shared_dir = tmp_path / "textual-notation-of-model/packages/shared-assets/sample"
+    shared_dir.mkdir(parents=True)
+    shared_ok = shared_dir / "sample_ok.sysml"
+    shared_ok.write_text("#PhysicalEERealization part def SampleEERealization {}\n", encoding="utf-8")
+
+    orig_root = check_naming.ROOT
+    orig_shared = check_naming.LIVING_SHARED_ASSETS_ROOT
+    try:
+        check_naming.ROOT = tmp_path
+        check_naming.LIVING_SHARED_ASSETS_ROOT = tmp_path / "textual-notation-of-model/packages/shared-assets"
+        assert check_naming.check_living_shared_assets_architecture_names() == []
+
+        shared_bad = shared_dir / "sample_bad.sysml"
+        shared_bad.write_text("#PhysicalEERealization part def SamplePhysicalSystem {}\n", encoding="utf-8")
+        errs = check_naming.check_living_shared_assets_architecture_names()
+        assert len(errs) == 1 and "SamplePhysicalSystem" in errs[0], errs
+    finally:
+        check_naming.ROOT = orig_root
+        check_naming.LIVING_SHARED_ASSETS_ROOT = orig_shared

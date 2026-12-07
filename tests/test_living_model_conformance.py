@@ -132,9 +132,17 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
     assumption = b.usage(
         "ItemUsage", "eeClockSyncAssumption", ee_pkg, typed_by=[b.kernel_definition("Assumption")]
     )
+    enum_def = b.kernel_definition("LifecycleDisposition")
+    disp_literals = b.enumeration("LifecycleDisposition", ("accepted", "deferred", "invalidated"))
+    gap_def = b.kernel_definition("Gap")
+    try:
+        gap_disp = b.feature_of(gap_def, "disposition")
+    except KeyError:
+        gap_disp = b.usage("AttributeUsage", "disposition", gap_def, [enum_def], membership="FeatureMembership")
     gap = b.usage(
-        "ItemUsage", "eeHardwareDelayGap", ee_pkg, typed_by=[b.kernel_definition("Gap")]
+        "ItemUsage", "eeHardwareDelayGap", ee_pkg, typed_by=[gap_def]
     )
+    b.attribute(gap, "disposition", disp_literals["deferred"], redefines=gap_disp)
 
     # Living need with statement, stakeholder, source, rationale, and validation scenario.
     need = b.usage("RequirementUsage", "needBoundedNetworkLatency", ee_pkg, typed_by=[b.kernel_definition("Need")])
@@ -312,9 +320,17 @@ def test_model_resident_living_workflow_and_pleml_checks_are_declared_and_regist
         "featureBindingsResolve": "featureBindingIntegrity",
         "productModelsMatchFcfgb": "productModelFcfgbParity",
         "system2IsolatedFromSystem1": "system2Isolation",
+        "sharedAssetsFreeOfFeatureModelImports": "sharedAssetsFreeOfFeatureModelImports",
     }
     for check_id in checks.values():
         assert check_id in NAMED_CHECKS
+
+    pub_body = braced_body(wf_code, "action def PublishViews :> IncrementStep")
+    pub_checks = dict(
+        re.findall(r'metadata\s+(\w+)\s*:\s*MethodCheck\s+about\s+\w+\s*\{[^}]*:>>\s*check\s*=\s*"(\w+)"', pub_body)
+    )
+    assert pub_checks["livingOpenGapStatesDisposition"] == "livingOpenGapStatesDisposition"
+    assert "livingOpenGapStatesDisposition" in NAMED_CHECKS
 
     living_body = braced_body(wf_code, "action def LivingModelWorkflow")
     assert "validateProductModel" in living_body

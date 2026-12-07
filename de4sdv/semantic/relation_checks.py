@@ -650,6 +650,58 @@ def _optional_library_lineage(view: ModelView, pin: str) -> frozenset[str]:
         return frozenset()
 
 
+def _norm_source(path: str) -> str:
+    return path.replace("\\", "/").lstrip("./")
+
+
+def resolve_library_pin_lineage(view: ModelView, pin: str) -> frozenset[str]:
+    """Lineage of a library pin via validated ``view.library_element`` binding, falling back to exact
+    pinned ``(source, metatype, declaredName)`` identity (ADR 0011) for synthetic views without a
+    populated library-binding table."""
+    try:
+        return view.index.specializations(view.library_element(pin))
+    except IdentityNotFoundError:
+        pass
+    mapping = LIBRARY_PINS.get(pin)
+    if mapping is None or not view.sources:
+        return frozenset()
+    decl = str(mapping.declaration or "").strip()
+    if decl.startswith("part def "):
+        metatype, name = "PartDefinition", decl[len("part def "):].strip()
+    elif decl.startswith("metadata def "):
+        metatype, name = "MetadataDefinition", decl[len("metadata def "):].strip()
+    else:
+        return frozenset()
+    target_src = _norm_source(mapping.file)
+    matches = [
+        eid
+        for eid in view.index.elements_of_type(metatype)
+        if _norm_source(view.source_of(eid)) == target_src
+        and str(view.element(eid).get("declaredName") or view.element(eid).get("name") or "") == name
+    ]
+    if len(matches) != 1:
+        return frozenset()
+    return view.index.specializations(matches[0])
+
+
+def forbidden_logical_infrastructure_lineages(view: ModelView) -> dict[str, frozenset[str]]:
+    """Named lineages forbidden inside ``#LogicalArchitecture`` roots and ``VehicleLogicalSystem``."""
+    return {
+        "ComputeNode": resolve_library_pin_lineage(view, COMPUTE_NODE),
+        "OperatingSystem": resolve_library_pin_lineage(view, OPERATING_SYSTEM),
+        "ExecutionRuntime": resolve_library_pin_lineage(view, EXECUTION_RUNTIME),
+        "ExecutionEnvironment": resolve_library_pin_lineage(view, EXECUTION_ENVIRONMENT),
+    }
+
+
+def software_infrastructure_lineages(view: ModelView) -> dict[str, frozenset[str]]:
+    """Software execution-infrastructure lineages forbidden inside ``#PhysicalEERealization`` roots."""
+    return {
+        "OperatingSystem": resolve_library_pin_lineage(view, OPERATING_SYSTEM),
+        "ExecutionRuntime": resolve_library_pin_lineage(view, EXECUTION_RUNTIME),
+    }
+
+
 def compute_node_lineage(view: ModelView) -> frozenset[str]:
     """Hardware compute-node lineage from the bound
     ``DE4SDV_ExecutionEnvironments::ComputeNode`` library pin. Raises
@@ -973,6 +1025,91 @@ def has_overlapping_layer_anchors(view: ModelView, element_id: str) -> bool:
     ``PhysicalRealization`` anchor (``#PhysicalEERealization`` or ``#PhysicalSoftwareRealization``)."""
     tags = structural_layer_map(view).get(element_id, frozenset())
     return _LAYER_LOGICAL in tags and bool(tags & _PHYSICAL_LAYERS)
+
+
+_DIRECT_PHYSICAL_KINDS = frozenset({_LAYER_PHYSICAL_EE, _LAYER_PHYSICAL_SW, "physical-other"})
+
+
+def direct_layer_anchor_kinds(view: ModelView, element_id: str) -> frozenset[str]:
+    """Direct architectural layer anchor kinds on ``element_id`` (never inherited across ``:>``)."""
+    annotations = _direct_annotations(view).get(element_id, ())
+    if not annotations:
+        return frozenset()
+    logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+    ee_lin = _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
+    sw_lin = _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+    phys_lin = _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
+    other_phys_lin = phys_lin - ee_lin - sw_lin
+    kinds: set[str] = set()
+    for md in annotations:
+        typed = view.index.typed_by(md)
+        if logical_lin and (typed & logical_lin):
+            kinds.add(_LAYER_LOGICAL)
+        if ee_lin and (typed & ee_lin):
+            kinds.add(_LAYER_PHYSICAL_EE)
+        if sw_lin and (typed & sw_lin):
+            kinds.add(_LAYER_PHYSICAL_SW)
+        if other_phys_lin and (typed & other_phys_lin):
+            kinds.add("physical-other")
+    return frozenset(kinds)
+
+
+def conflicting_layer_anchor_reason(view: ModelView, element_id: str) -> str | None:
+    """Return a diagnostic when ``element_id`` directly carries or structurally sits under conflicting
+    architectural layer anchors (``#LogicalArchitecture`` + ``#Physical*Realization``, or
+    ``#PhysicalEERealization`` + ``#PhysicalSoftwareRealization``), else ``None``."""
+    direct = direct_layer_anchor_kinds(view, element_id)
+    if _LAYER_LOGICAL in direct and (direct & _DIRECT_PHYSICAL_KINDS):
+        return (
+            f"{element_name(view, element_id)} carries conflicting layer anchors: "
+            f"#{LOGICAL_ARCHITECTURE_ANCHOR} combined with a #{PHYSICAL_REALIZATION_ANCHOR} anchor"
+        )
+    if _LAYER_PHYSICAL_EE in direct and _LAYER_PHYSICAL_SW in direct:
+        return (
+            f"{element_name(view, element_id)} carries conflicting physical discipline anchors: "
+            f"#{PHYSICAL_EE_REALIZATION_ANCHOR} and #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
+        )
+    tags = structural_layer_map(view).get(element_id, frozenset())
+    if _LAYER_LOGICAL in tags and (tags & _PHYSICAL_LAYERS):
+        return (
+            f"{element_name(view, element_id)} sits under conflicting layer anchors: "
+            f"#{LOGICAL_ARCHITECTURE_ANCHOR} and #{PHYSICAL_REALIZATION_ANCHOR}"
+        )
+    if _LAYER_PHYSICAL_EE in tags and _LAYER_PHYSICAL_SW in tags:
+        return (
+            f"{element_name(view, element_id)} sits under conflicting physical discipline anchors: "
+            f"#{PHYSICAL_EE_REALIZATION_ANCHOR} and #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR}"
+        )
+    return None
+
+
+def physical_anchor_root_ids(view: ModelView) -> frozenset[str]:
+    """Every ``PartDefinition`` and ``PartUsage`` directly annotated with any ``PhysicalRealization``
+    anchor (``#PhysicalEERealization``, ``#PhysicalSoftwareRealization``, or ``#PhysicalRealization``)."""
+    phys_lin = (
+        _optional_kernel_lineage(view, PHYSICAL_REALIZATION_ANCHOR)
+        | _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)
+        | _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR)
+    )
+    return frozenset(_anchor_roots_for_lineage(view, phys_lin))
+
+
+def ee_anchor_root_ids(view: ModelView) -> frozenset[str]:
+    """Every ``PartDefinition`` and ``PartUsage`` directly annotated with ``#PhysicalEERealization``."""
+    return frozenset(_anchor_roots_for_lineage(view, _optional_kernel_lineage(view, PHYSICAL_EE_REALIZATION_ANCHOR)))
+
+
+def sw_anchor_root_ids(view: ModelView) -> frozenset[str]:
+    """Every ``PartDefinition`` and ``PartUsage`` directly annotated with ``#PhysicalSoftwareRealization``."""
+    return frozenset(
+        _anchor_roots_for_lineage(view, _optional_kernel_lineage(view, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR))
+    )
+
+
+def anchored_or_root_composite_members(view: ModelView, root_id: str) -> tuple[str, ...]:
+    """Composite descendant ``PartUsage``s beneath ``root_id`` (``same_package_only=True``, ADR 0028 Decision 1),
+    including same-package ``PartUsage`` instances typed by ``root_id`` when ``root_id`` is a ``PartDefinition``."""
+    return _anchored_layer_members(view, root_id)
 
 
 def structural_layer_parts(
@@ -1663,6 +1800,11 @@ def _import_records(view: ModelView) -> tuple[_ImportRecord, ...]:
         return tuple(records)
 
     return view.index.memo("package-import-records", build)
+
+
+def package_import_records(view: ModelView) -> tuple[_ImportRecord, ...]:
+    """Public accessor for all KerML ``NamespaceImport`` and ``MembershipImport`` records in ``view``."""
+    return _import_records(view)
 
 
 def compute_node_imports(view: ModelView, node_id: str) -> list[tuple[str, str, str]]:

@@ -60,7 +60,7 @@ CHECKS_BY_STEP = {
     },
     "DefineLogicalArchitecture": {
         "functionAllocatedToLogicalElement", "logicalArchitectureAllocationValid",
-        "logicalElementCarriesFunction",
+        "logicalElementCarriesFunction", "logicalArchitecturePurity",
     },
     "DefinePhysicalRealization": {
         "logicalElementAllocatedToPhysicalElement", "physicalArchitectureAllocationValid",
@@ -68,6 +68,7 @@ CHECKS_BY_STEP = {
         "crossingHasSignalMapping", "signalMappingNamesSemanticSource",
         "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
         "softwareToNodeAssignmentValid", "computeNodeHasSoftwareAssignment",
+        "physicalDisciplinePurity",
     },
     "PlanVerificationAndEvidence": {
         "verificationCaseVerifiesRequirement", "requirementVerifiedByVerificationCase",
@@ -113,6 +114,7 @@ CHECK_REGISTRY = {
     "oneVerificationMethodKind", "successCriteriaAttribute",
     "allocatedTo", "populationMember", "architectureAllocationValid", "carriedByArchitecture",
     "receivesAllocation", "physicalPartNonOrphan",
+    "logicalArchitecturePurity", "physicalDisciplinePurity",
     "signalMappingRecorded", "semanticSourceNamed",
     "computeNodeDeclaredInEERealization", "computeNodeDeclaredOnce",
     "softwareToNodeAssignmentValid", "computeNodeSoftwareAssignment",
