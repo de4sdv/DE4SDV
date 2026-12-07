@@ -189,31 +189,18 @@ KNOWN_PRESENTATION_NOTES = {
         "carries are in `driverAssistanceRequirementFunctionMappingView`."
     ),
     "eeVehicleNetworkFunctionBreakdownView": (
-        "SysIDE lists the items and the five functions of "
-        "`eeVehicleNetworkFunctionalFlow` but does not draw the flows between "
-        "them. The flows are modeled in the source, in the action definition "
-        "`EEVehicleNetworkFunctionalFlow`, and the requirements each function "
-        "carries are in `eeVehicleNetworkRequirementFunctionMatrixView`."
+        "SysIDE lists the items and the seven functions of "
+        "`eeVehicleNetworkFunctionalFlow` without drawing internal flows. "
+        "The flows live in `EEVehicleNetworkFunctionalFlow`, and the "
+        "requirement allocations live in "
+        "`eeVehicleNetworkRequirementFunctionMatrixView`."
     ),
     "eeVehicleNetworkSystemProcessView": (
-        "The diagram draws the four lanes, the action of the vehicle network "
-        "and the three flows between them. The sequence from a fault to the "
-        "stop response, and its times, are in the documentation of "
-        "EEVehicleNetworkSystemProcess, whose rows the diagram hides."
-    ),
-    "eeNetworkTimingFunctionBreakdownView": (
-        "SysIDE lists the items and the seven functions of "
-        "`eeTimedVehicleNetworkFunctionalFlow` without drawing the internal "
-        "flows. The flows live in `EETimedVehicleNetworkFunctionalFlow`, and "
-        "the requirement allocations live in "
-        "`eeNetworkTimingRequirementFunctionMatrixView`."
-    ),
-    "eeNetworkTimingSystemProcessView": (
-        "The diagram draws the six lanes, the timed vehicle network action "
-        "and the five boundary flows between them. It frames both "
-        "`eeTimingClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` "
-        "(this index prints the first). The timing, clock-offset and "
-        "stop-response sequence lives in `EETimedVehicleNetworkSystemProcess` "
+        "The diagram draws the six lanes, the vehicle-network action, and the "
+        "five boundary flows between them. It frames both "
+        "`eeClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` "
+        "(this index prints the first). The timing, clock-offset, and "
+        "stop-response sequence lives in `EEVehicleNetworkSystemProcess` "
         "documentation, whose rows the diagram hides."
     ),
     "hmiDisplayFunctionBreakdownView": (
@@ -468,6 +455,8 @@ def _folder_title(folder: Path) -> str:
         return "AEBS Views"
     if folder.name == "de4sdv":
         return "DE4SDV Method Views"
+    if folder.name == "ee-vehicle-network":
+        return "E/E Vehicle Network Views"
     if folder.name == "product-models":
         return "Product Model Views"
     label = folder.name.replace("_", " ").replace("-", " ").title()

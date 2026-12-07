@@ -1,0 +1,396 @@
+"""Consolidated E/E vehicle-network living shared-asset and verification tests (ADR 0029, ADR 0030)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from de4sdv.semantic import method_evaluator as me
+from de4sdv.semantic.increment_scope import ModelView
+from de4sdv.semantic.living_evaluation import check_system2_isolation, evaluate_domain
+from de4sdv.semantic.living_scope import (
+    EXECUTION_ENVIRONMENTS_SOURCE,
+    SHARED_ASSETS_PREFIX,
+    SYSTEM1_LAYER,
+    SYSTEM2_FEATURE_MODEL,
+    SYSTEM2_LAYER,
+    SYSTEM_CONTEXT_SOURCE,
+    discover_domains,
+)
+from de4sdv.semantic.relation_checks import COMPUTE_NODE, SAF_CATALOGUE, SAF_DOMAINS
+from increment_model_fixtures import cut_method_builder, ref
+from scripts import generate_ee_timed_bench_artifacts as ee_projector
+from scripts import generate_view_index, list_view_folders
+from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
+from test_revision_index import _traversal
+
+ROOT = Path(__file__).resolve().parents[1]
+SHARED_ASSETS = MODEL_ROOT / "packages" / "shared-assets"
+EE_DIR = SHARED_ASSETS / "ee-vehicle-network"
+VERIF_DIR = SHARED_ASSETS / "verification"
+LEGACY_EE_DIR = MODEL_ROOT / "packages" / "features" / "ee"
+
+SYSTEM_FILE = EE_DIR / "ee_vehicle_network_system.sysml"
+OP_CONTEXT_FILE = EE_DIR / "ee_vehicle_network_operational_context.sysml"
+NEEDS_REQ_FILE = EE_DIR / "ee_vehicle_network_needs_requirements.sysml"
+FUNC_FILE = EE_DIR / "ee_vehicle_network_functional_architecture.sysml"
+LOGICAL_FILE = EE_DIR / "ee_vehicle_network_logical_architecture.sysml"
+PHYS_EE_FILE = EE_DIR / "ee_vehicle_network_physical_ee_realization.sysml"
+PHYS_SW_FILE = EE_DIR / "ee_vehicle_network_physical_software_realization.sysml"
+VERIF_FILE = VERIF_DIR / "ee_verification.sysml"
+
+ALL_EE_SYSTEM1_FILES = (
+    SYSTEM_FILE,
+    OP_CONTEXT_FILE,
+    NEEDS_REQ_FILE,
+    FUNC_FILE,
+    LOGICAL_FILE,
+    PHYS_EE_FILE,
+    PHYS_SW_FILE,
+)
+REVISION = me.RevisionIdentity("b" * 40, "project-ee-network", "commit-ee-network", "full-model")
+
+
+def test_legacy_features_ee_retired_and_living_files_present() -> None:
+    """packages/features/ee/ and the superseded INC-EE-001 projector are retired; living files exist."""
+    assert not LEGACY_EE_DIR.exists()
+    assert not (ROOT / "scripts" / "generate_ee_bench_artifacts.py").exists()
+    for path in (*ALL_EE_SYSTEM1_FILES, EE_DIR / "upstream.md", VERIF_FILE):
+        assert path.is_file(), path
+
+
+def test_system1_ee_files_clean_of_clone_prefixes_charters_invalidated_gaps_and_sys2_leaks() -> None:
+    """Living System 1 E/E files drop EETimed clone prefixes, Phase 0/9/11 shells, and System 2 imports."""
+    for path in ALL_EE_SYSTEM1_FILES:
+        raw = path.read_text(encoding="utf-8")
+        code = strip_comments(raw)
+        assert "EETimed" not in code, path
+        assert "eeTimed" not in code, path
+        assert "EENetworkTiming" not in code, path
+        assert "eeNetworkTiming" not in code, path
+        assert "EngineeringIncrement" not in code, path
+        assert "IncrementCharter" not in code, path
+        assert "IncrementBaselineDecision" not in code, path
+        assert "OutOfScopeItem" not in code, path
+        assert "LifecycleDisposition::invalidated" not in code, path
+        assert "DE4SDV_SDVProductLineFeatureModel" not in code, path
+        assert "DE4SDV_EEVehicleNetworkVerification" not in code, path
+        assert "System2EngineeringAndAssuranceSystem" not in code, path
+        assert "EngineeringExecutionEnvironment" not in code, path
+        assert "baseline/pre-mbple-consolidation-2026-12" in raw, path
+
+
+def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers() -> None:
+    """All 6 active System 1 gaps, 4 needs, 13 requirements, and 13 System 2 verification cases align 1:1."""
+    sys_code = strip_comments(SYSTEM_FILE.read_text(encoding="utf-8"))
+    for gap in (
+        "gapEEZoneRouteInVehicles",
+        "gapEESafetyPathArchitecture",
+        "gapEEBrakeHandoff",
+        "gapEEReferenceAdmissionOpen",
+    ):
+        assert f"item {gap} : IncrementGap" in sys_code, gap
+
+    phys_ee_code = strip_comments(PHYS_EE_FILE.read_text(encoding="utf-8"))
+    assert "item gapEECentralComputerHandover : IncrementGap" in phys_ee_code
+
+    phys_sw_code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    assert "item gapEESwRuntimeNotSelected : IncrementGap" in phys_sw_code
+
+    req_code = strip_comments(NEEDS_REQ_FILE.read_text(encoding="utf-8"))
+    need_ids = re.findall(r"requirement\s+<'(NEED-EE-\d+)'>", req_code)
+    req_ids = re.findall(r"requirement\s+<'(REQ-EE-\d+)'>", req_code)
+    assert need_ids == [f"NEED-EE-{i:03d}" for i in range(4, 8)]
+    assert req_ids == [f"REQ-EE-{i:03d}" for i in range(11, 24)]
+    assert "requirement def EEVehicleNetworkRequirements" in req_code
+
+    verif_code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
+    vc_ids = re.findall(r"verification\s+<'(VC-EE-\d+)'>", verif_code)
+    assert vc_ids == [f"VC-EE-{i:03d}" for i in range(11, 24)]
+    assert "part eeVerificationEnvironment : System2EngineeringAndAssuranceSystem" in verif_code
+    assert "item gapEEHostJitterAndPreemptRt : IncrementGap" in verif_code
+    assert "item gapEEVerificationEnvironmentOpen : IncrementGap" in verif_code
+    assert "private import DE4SDV_EEVehicleNetworkVariabilityConfiguration" not in verif_code
+    assert "private import DE4SDV_EENetworkTimingVariabilityConfiguration" not in verif_code
+    # Historical BL-EE-002-P11 evidence string payloads keep their verbatim eb23f669 package names.
+    assert "DE4SDV_EENetworkTimingVariabilityConfiguration (EE-CONFIG-002)" in verif_code
+
+
+def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> None:
+    """list_view_folders discovers ee-vehicle-network and verification; VIEWS.md and SVGs match declared views."""
+    folders = list_view_folders.view_folders(repository=ROOT)
+    assert "textual-notation-of-model/packages/shared-assets/ee-vehicle-network" in folders
+    assert "textual-notation-of-model/packages/shared-assets/verification" in folders
+    assert "textual-notation-of-model/packages/features/ee" not in folders
+
+    for folder, expected_heading, expected_count in (
+        (EE_DIR, "# E/E Vehicle Network Views", 19),
+        (VERIF_DIR, "# Verification Views", 2),
+    ):
+        collected = generate_view_index.collect_views(folder)
+        specs = [spec for _path, view_specs in collected for spec in view_specs]
+        assert len(specs) == expected_count, (folder, [s.name for s in specs])
+        views_md = folder / "VIEWS.md"
+        assert views_md.is_file(), views_md
+        md_text = views_md.read_text(encoding="utf-8")
+        assert md_text.startswith(expected_heading + "\n"), (folder, md_text.splitlines()[:1])
+        for spec in specs:
+            fname = generate_view_index.artifact_filename(spec.name, spec.view_type)
+            svg = folder / "diagrams" / fname
+            assert svg.is_file(), svg
+            svg_text = svg.read_text(encoding="utf-8")
+            assert "«end»" not in svg_text, svg
+            assert f"### `{spec.name}`" in md_text
+            assert f"![{spec.name}](diagrams/{fname})" in md_text
+
+
+def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
+    """scripts/generate_ee_timed_bench_artifacts.py projects 6 ephemeral artifacts cleanly from shared-assets/."""
+    digests = ee_projector.verify_sysml_projection(ROOT)
+    assert set(digests) == set(ee_projector.RUNTIME_ARTIFACT_KEYS)
+    topo = ee_projector.build_topology_dict(ROOT)
+    assert topo["increment"] == "ee-vehicle-network"
+    assert topo["configurationIdentity"] == "EE-CONFIG-002"
+    assert len(topo["configurationRoles"]) == 10
+    assert {n["sysmlElement"] for n in topo["nodes"]} == {
+        "eeCentralComputer",
+        "eeActuationZoneController",
+        "eeOtherZoneController",
+        "eeActuationECU",
+    }
+    assert {l["sysmlElement"] for l in topo["links"]} == {
+        "eeEthernetBackbone",
+        "eeActuationZoneCANFDBus",
+        "eeOtherZoneCANFDBus",
+        "eeDirectCANFDLink",
+    }
+
+
+def _verify_committed_evidence_dir(
+    evidence_dir: Path,
+    *,
+    expected_commit: str,
+    expected_case_count: int,
+    min_manifest_entries: int,
+) -> None:
+    sums_file = evidence_dir / "SHA256SUMS"
+    assert sums_file.is_file(), sums_file
+    entries = [line.strip() for line in sums_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(entries) >= min_manifest_entries, (evidence_dir, len(entries))
+    for line in entries:
+        digest, _rel = line.split(None, 1)
+        assert re.fullmatch(r"[0-9a-f]{64}", digest), (evidence_dir, line)
+
+    for required_file in ("README.md", "inspection_and_reproduction.json", "session_summary.json", "verdicts.json"):
+        target = evidence_dir / required_file
+        assert target.is_file(), target
+        if required_file.endswith(".json"):
+            json.loads(target.read_text(encoding="utf-8"))
+
+    verdicts_doc = json.loads((evidence_dir / "verdicts.json").read_text(encoding="utf-8"))
+    summary_doc = json.loads((evidence_dir / "session_summary.json").read_text(encoding="utf-8"))
+    assert expected_commit in json.dumps(summary_doc)
+    verdict_items = verdicts_doc.get("verdicts") or verdicts_doc.get("cases") or verdicts_doc
+    if isinstance(verdict_items, dict):
+        assert len(verdict_items) == expected_case_count
+        assert all(
+            (v.get("verdict") if isinstance(v, dict) else v) == "pass"
+            for v in verdict_items.values()
+        )
+    else:
+        assert len(verdict_items) == expected_case_count
+        assert all(item.get("verdict") == "pass" for item in verdict_items)
+
+
+def test_retained_historical_ee_baseline_evidence_digests_remain_intact() -> None:
+    """Immutable retained BL-EE-001-P11 and BL-EE-002-P11 campaign artifacts remain byte-intact."""
+    ee1_dir = ROOT / "implementation/ee-architecture-bench/evidence/ee-s2-20261129"
+    ee2_dir = ROOT / "implementation/ee-network-timing-bench/evidence/ee-timed-c2-20261206"
+    _verify_committed_evidence_dir(
+        ee1_dir, expected_commit="95d63671", expected_case_count=10, min_manifest_entries=200
+    )
+    _verify_committed_evidence_dir(
+        ee2_dir, expected_commit="eb23f669", expected_case_count=13, min_manifest_entries=400
+    )
+
+
+def _build_living_ee_and_verification_model_view() -> ModelView:
+    """Build a ModelView mirroring living ee-vehicle-network and verification cross-domain evaluation."""
+    b = cut_method_builder("ee-living")
+    ee_sys_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_system.sysml"
+    ee_req_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml"
+    ee_log_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml"
+    ee_phy_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
+    ee_sw_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
+    verif_src = SHARED_ASSETS_PREFIX + "verification/ee_verification.sysml"
+
+    saf_pkg = b.package("SAF_Viewpoints", source=SAF_CATALOGUE)
+    saf_roots: dict[tuple[str, str], dict[str, Any]] = {}
+    for domain in SAF_DOMAINS:
+        for keyword, kind in (("concern", "ConcernDefinition"), ("viewpoint", "ViewpointDefinition")):
+            saf_roots[(domain, keyword)] = b.definition(kind, f"{domain}Domain{keyword.capitalize()}", saf_pkg)
+    req_concern_def = b.definition("ConcernDefinition", "RequirementTraceConcern", saf_pkg, [saf_roots[("Conceptual", "concern")]])
+    req_vp_def = b.definition("ViewpointDefinition", "SystemRequirementDefinitionViewpoint", saf_pkg, [saf_roots[("Conceptual", "viewpoint")]])
+    assur_concern_def = b.definition("ConcernDefinition", "ArgumentationAssuranceConcern", saf_pkg, [saf_roots[("ArchitectureManagement", "concern")]])
+    assur_vp_def = b.definition("ViewpointDefinition", "ArgumentationAssuranceViewpoint", saf_pkg, [saf_roots[("ArchitectureManagement", "viewpoint")]])
+
+    stk_pkg = b.package("DE4SDV_Stakeholders", source="textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml")
+    se_def = b.definition("PartDefinition", "SystemsEngineer", stk_pkg, [b.kernel_definition("Stakeholder")])
+    ve_def = b.definition("PartDefinition", "VerificationEngineer", stk_pkg, [b.kernel_definition("Stakeholder")])
+
+    exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_SOURCE)
+    compute_node_def = b.definition("PartDefinition", "ComputeNode", exec_pkg)
+    b.definition("PartDefinition", "EngineeringExecutionEnvironment", exec_pkg)
+    sys2_fm_pkg = b.package("DE4SDV_EngineeringExecutionEnvironmentsFeatureModel", source=SYSTEM2_FEATURE_MODEL)
+    b.definition("PartDefinition", "EngineeringExecutionEnvironmentFeatureTree", sys2_fm_pkg)
+
+    # System 1 ee-vehicle-network domain (reuse cut_method_builder's real kernel SystemContext & successCriteria)
+    ee_op_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_operational_context.sysml"
+    ee_fn_src = SHARED_ASSETS_PREFIX + "ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml"
+
+    sys_ctx_def = next(
+        e for e in b.elements
+        if e.get("declaredName") == "SystemContext" and b.sources.get(e["@id"]) == SYSTEM_CONTEXT_SOURCE
+    )
+    ctx_soi_feat = next(
+        e for e in b.elements
+        if e.get("declaredName") == "systemOfInterest" and b.sources.get(e["@id"]) == SYSTEM_CONTEXT_SOURCE
+    )
+    success_criteria_feat = next(
+        e for e in b.elements
+        if e.get("declaredName") == "successCriteria" and e.get("@type") == "AttributeUsage"
+    )
+
+    sys_pkg = b.package("DE4SDV_EEVehicleNetworkSystem", source=ee_sys_src)
+    soi_def = b.definition("PartDefinition", "EEVehicleNetworkSystem", sys_pkg)
+    b.usage("ItemUsage", "asmEECommandFromDrivingBaseline", sys_pkg, [b.kernel_definition("Assumption")])
+    b.usage("ItemUsage", "gapEEReferenceAdmissionOpen", sys_pkg, [b.kernel_definition("Gap")])
+
+    op_pkg = b.package("DE4SDV_EEVehicleNetworkOperationalContext", source=ee_op_src)
+    op_ctx = b.usage("PartUsage", "eeVehicleNetworkOperationalContext", op_pkg, [sys_ctx_def])
+    op_soi = b.usage("PartUsage", "eeSoi", op_ctx, [soi_def], membership="FeatureMembership")
+    b.relationship(
+        "Redefinition",
+        op_soi,
+        general=ref(ctx_soi_feat),
+        specific=ref(op_soi),
+        subsettedFeature=ref(ctx_soi_feat),
+        subsettingFeature=ref(op_soi),
+        redefinedFeature=ref(ctx_soi_feat),
+        redefiningFeature=ref(op_soi),
+    )
+
+    req_pkg = b.package("DE4SDV_EEVehicleNetworkNeedsRequirements", source=ee_req_src)
+    need = b.usage("RequirementUsage", "needBoundedCommandCarriage", req_pkg, typed_by=[b.kernel_definition("Need")])
+    b.subject(need, soi_def)
+    b.stakeholder(need, "systemsEngineer", se_def)
+    b.statement(need)
+    b.attribute(need, "source", "eeVehicleCommandConcern", redefines=b.library_feature("source"))
+    b.attribute(need, "rationale", "Bounded carriage across zonal network.", redefines=b.library_feature("rationale"))
+    val_scn = b.usage(
+        "OccurrenceUsage", "boundedValidationPlan", req_pkg, typed_by=[b.kernel_definition("ValidationPlanningScenario")]
+    )
+    b.connection(
+        "valPlanBoundedCarriage",
+        req_pkg,
+        b.kernel_definition("ValidationPlanningAssociation"),
+        [("validatedNeed", need), ("validationScenario", val_scn)],
+    )
+
+    req = b.usage("RequirementUsage", "reqCarryCommandWithin20Ms", req_pkg, typed_by=[b.kernel_definition("Requirement")])
+    b.subject(req, soi_def)
+    b.statement(req)
+    b.attribute(req, "verificationMethod", "test", redefines=b.library_feature("verificationMethod"))
+    b.attribute(req, "successCriteria", "<= 20 ms", redefines=success_criteria_feat)
+    b.connection(
+        "deriveCarryCommandWithin20Ms",
+        req_pkg,
+        b.kernel_definition("DerivesFromNeed"),
+        [("need", need), ("derivedRequirement", req)],
+    )
+
+    req_concern = b.usage("ConcernUsage", "eeVehicleNetworkRequirementTraceConcern", req_pkg, [req_concern_def])
+    b.subject(req_concern, soi_def)
+    b.stakeholder(req_concern, "verificationEngineer", ve_def)
+    req_view = b.usage("ViewUsage", "eeVehicleNetworkRequirementsView", req_pkg)
+    req_vp = b.usage("ViewpointUsage", "selectedReqVp", req_view, [req_vp_def], membership="ViewRenderingMembership")
+    b.frame(req_vp, req_concern)
+    b.relationship("MembershipExpose", req_view, importedMembership=dict(req["owningRelationship"]))
+
+    fn_pkg = b.package("DE4SDV_EEVehicleNetworkFunctionalArchitecture", source=ee_fn_src)
+    fn_def = b.definition("ActionDefinition", "EECarryDrivingCommand", fn_pkg)
+    flow_def = b.definition("ActionDefinition", "EEVehicleNetworkFunctionalFlow", fn_pkg)
+    fn_carry = b.usage("ActionUsage", "carryDrivingCommand", flow_def, [fn_def], membership="FeatureMembership")
+    flow = b.usage("ActionUsage", "eeVehicleNetworkFunctionalFlow", fn_pkg, [flow_def])
+    b.perform(soi_def, flow)
+    b.allocation("allocReqToCarry", fn_pkg, req, fn_carry)
+
+    log_pkg = b.package("DE4SDV_EEVehicleNetworkLogicalArchitecture", source=ee_log_src)
+    log_root = b.definition("PartDefinition", "EEVehicleNetworkLogicalSystem", log_pkg, [soi_def])
+    b.annotate(log_root, b.kernel_definition("LogicalArchitecture"))
+    cmd_carrier_def = b.definition("PartDefinition", "EECommandCarrier", log_pkg)
+    cmd_carrier = b.usage("PartUsage", "eeCommandCarrier", log_root, [cmd_carrier_def], membership="FeatureMembership", isComposite=True)
+    b.allocation("allocCarryToCarrier", log_pkg, fn_carry, cmd_carrier)
+
+    phy_pkg = b.package("DE4SDV_EEVehicleNetworkPhysicalEERealization", source=ee_phy_src)
+    phy_root = b.definition("PartDefinition", "EEVehicleNetworkPhysicalSystem", phy_pkg)
+    b.annotate(phy_root, b.kernel_definition("PhysicalEERealization"))
+    central_def = b.definition("PartDefinition", "EECentralComputer", phy_pkg, [compute_node_def])
+    central_node = b.usage("PartUsage", "eeCentralComputer", phy_root, [central_def], membership="FeatureMembership", isComposite=True)
+    b.allocation("allocCarrierToCentral", phy_pkg, cmd_carrier, central_node)
+
+    sw_pkg = b.package("DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
+    sw_root = b.definition("PartDefinition", "EEVehicleNetworkSoftwareSystem", sw_pkg, [soi_def])
+    b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
+    gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
+    gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
+    b.allocation("allocCarrierToGw", sw_pkg, cmd_carrier, gw_sw)
+    b.allocation("assignGwToCentral", sw_pkg, gw_sw, central_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+
+    # System 2 verification domain (one-way import into System 1)
+    verif_pkg = b.package("DE4SDV_EEVehicleNetworkVerification", source=verif_src)
+    b.relationship("MembershipImport", verif_pkg, importedMembership=dict(req["owningRelationship"]))
+    vc = b.usage("VerificationCaseUsage", "vcCarryCommandWithin20Ms", verif_pkg)
+    b.objective(vc, "verifyCarryCommandWithin20Ms", [req])
+    assur_concern = b.usage("ConcernUsage", "eeVerdictConcern", verif_pkg, [assur_concern_def])
+    b.subject(assur_concern, soi_def)
+    b.stakeholder(assur_concern, "verificationEngineer", ve_def)
+    assur_view = b.usage("ViewUsage", "eeVehicleNetworkAssuranceView", verif_pkg)
+    assur_vp = b.usage("ViewpointUsage", "selectedAssurVp", assur_view, [assur_vp_def], membership="ViewRenderingMembership")
+    b.frame(assur_vp, assur_concern)
+    b.relationship("MembershipExpose", assur_view, importedMembership=dict(vc["owningRelationship"]))
+
+    return ModelView(
+        b.elements,
+        _traversal(b),
+        sources=b.sources,
+        library_bindings={COMPUTE_NODE: compute_node_def["@id"]},
+    )
+
+
+def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_verification() -> None:
+    """Living ee-vehicle-network and verification domains evaluate READY with 0 blocking, 0 advisory, and isolation PASS."""
+    view = _build_living_ee_and_verification_model_view()
+    domains = {d.domain_id: d for d in discover_domains(view)}
+    assert sorted(domains) == ["ee-vehicle-network", "verification"]
+    assert domains["ee-vehicle-network"].system_layer == SYSTEM1_LAYER
+    assert domains["verification"].system_layer == SYSTEM2_LAYER
+
+    ee_status = evaluate_domain(view, "ee-vehicle-network", revision=REVISION).status()
+    assert ee_status["readiness"] == "READY", ee_status
+    assert ee_status["conformance_verdict"] == "PASS", ee_status
+    assert ee_status["counts"]["blocking"] == 0, ee_status
+    assert ee_status["counts"]["advisory"] == 0, ee_status
+    assert ee_status["verification_coverage"]["requirements_verified"] == 1
+
+    verif_status = evaluate_domain(view, "verification", revision=REVISION).status()
+    assert verif_status["readiness"] == "READY", verif_status
+    assert verif_status["conformance_verdict"] == "PASS", verif_status
+    assert verif_status["counts"]["blocking"] == 0, verif_status
+    assert verif_status["counts"]["advisory"] == 0, verif_status
+
+    iso = check_system2_isolation(view)
+    assert iso.status == "satisfied", iso.diagnostics

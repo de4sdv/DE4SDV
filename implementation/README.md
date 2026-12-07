@@ -40,30 +40,27 @@ configuration or model validation as runtime proof.
   the first look's scene form, scene app, host render harness, stand-in scenes,
   and replay translator. Not evidence of record.
 - [`ee-architecture-bench`](ee-architecture-bench/README.md)
-  — INC-EE-001 Phase 11 baselined (`BL-EE-001-P11`) virtual E/E bench. Bounded
-  virtual-vehicle verification evidence is retained for `EE-CONFIG-001`
-  (`ee-s2-20261129` at `95d63671`, 17/17 runs judged, 10/10
-  `VC-EE-001`..`VC-EE-010` `pass` under independent V&V audit). It is retained
-  as a candidate without reference vehicle-network admission. The bench
-  provides C++20 Phase 8 HAL-backed node cores, Linux/S-CORE daemons, and
-  on-demand SysML-projected runtime manifests (zero committed YAML/JSON). It
-  also provides the 17-run `SC-EE-001`..`SC-EE-004` runner and fail-closed
-  evaluators. Neither the bench nor its retained evidence is evidence of
-  record for any member product.
+  — Historical `INC-EE-001` archive (`BL-EE-001-P11`, 2026-11-30). Retains the
+  immutable `ee-s2-20261129` evidence (`95d63671`, 17/17 runs, 10/10 `pass`)
+  and the shared C++20 `contracts/` headers reused by
+  `ee-network-timing-bench`. Superseded as the active E/E bench by
+  `ee-network-timing-bench` after consolidation under
+  `packages/shared-assets/ee-vehicle-network/`. Neither the archive nor its
+  evidence is evidence of record for any member product.
 - [`ee-network-timing-bench`](ee-network-timing-bench/README.md)
-  — INC-EE-002 Phase 11 baselined (`BL-EE-002-P11`) timed virtual E/E bench
-  for `EE-CONFIG-002`. Bounded software-virtual verification evidence is
-  retained in
+  — Active living E/E verification bench for `shared-assets/ee-vehicle-network/`
+  with retained `BL-EE-002-P11` evidence (`EE-CONFIG-002`). Bounded
+  software-virtual verification evidence is retained in
   [`evidence/ee-timed-c2-20261206/`](ee-network-timing-bench/evidence/ee-timed-c2-20261206/README.md)
-  (`ee-timed-c2-20261206` at `eb23f669`, 24/24 runs judged, 13/13
-  `VC-EE-011`..`VC-EE-023` `pass` under independent V&V audit). It advances as
-  a candidate without reference vehicle-network admission. The bench provides
-  C++20 Phase 8 HAL-backed node cores, Linux x86_64 daemons, and on-demand
-  SysML-projected runtime manifests (zero committed YAML or JSON configs). It
-  also provides the 24-run `SC-EE-008`..`SC-EE-012` campaign harness and
-  thirteen fail-closed evaluators. Neither the bench nor its retained evidence
-  is operational validation, hardware timing, safety, or member-product
-  admission.
+  (`eb23f669`, 24/24 runs, 13/13 `pass`). That evidence holds by
+  refactor-equivalence under ADR 0029 with no fresh runtime execution on
+  consolidated paths. It advances as a candidate without reference
+  vehicle-network admission. The bench provides C++20 Phase 8 HAL-backed node
+  cores, Linux x86_64 daemons, and on-demand SysML-projected runtime manifests
+  (zero committed YAML or JSON configs). It also provides the 24-run
+  `SC-EE-008`..`SC-EE-012` campaign harness and thirteen fail-closed
+  evaluators. Neither the bench nor its retained evidence is operational
+  validation, hardware timing, safety, or member-product admission.
 - [`odd-monitoring-bench`](odd-monitoring-bench/README.md)
   — INC-ODD-001 Phase 11 baselined (`BL-ODD-001-P11`) runtime ODD monitor and
   closed-loop verification bench for `ODD-CONFIG-001`. Bounded closed-loop

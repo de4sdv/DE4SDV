@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1712" height="684" viewBox="0 0 1712 684" role="img" aria-labelledby="title description">
+  <title id="title">E/E vehicle network requirements by function</title>
+  <desc id="description">Each requirement and the functions of the E/E vehicle network that carry it; REQ-EE-011 and REQ-EE-013 are structural constraints realized in physical architecture.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1712" height="84" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">E/E vehicle network requirements by function</text>
+  <text x="12" y="62" font-family="Inter, Arial, sans-serif" font-size="13" fill="#d9e2f2">Rows ↓: requirements (requirement usages)   |   Columns →: system functions (action usages)</text>
+  <rect x="0" y="84" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0"></tspan>
+  </text>
+  <rect x="360" y="84" width="192" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0">recordNetworkIdentity</tspan>
+  </text>
+  <rect x="552" y="84" width="192" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0">synchronizeNodeClocks</tspan>
+  </text>
+  <rect x="744" y="84" width="168" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0">takeDrivingCommand</tspan>
+  </text>
+  <rect x="912" y="84" width="176" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0">carryDrivingCommand</tspan>
+  </text>
+  <rect x="1088" y="84" width="272" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0">carryCompetingBackgroundTraffic</tspan>
+  </text>
+  <rect x="1360" y="84" width="176" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0">checkDrivingCommand</tspan>
+  </text>
+  <rect x="1536" y="84" width="176" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="108" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0">applyDrivingCommand</tspan>
+  </text>
+  <rect x="0" y="124" width="360" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqTopologyExtendsZonalRoutes</tspan>
+  </text>
+  <rect x="360" y="124" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="124" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="124" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="124" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="124" width="272" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="124" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="124" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="148" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="164" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqTakeCommandsOnlyFromSCOREPath</tspan>
+  </text>
+  <rect x="360" y="164" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="164" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="164" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="747" y="167" width="162" height="34" rx="5" fill="#dff4e5"/>
+  <text x="828.0" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="828.0" dy="0">↗</tspan>
+  </text>
+  <rect x="912" y="164" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="164" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="164" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="164" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="188" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="204" width="360" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqIsolateActiveRouteAndBackgroundPath</tspan>
+  </text>
+  <rect x="360" y="204" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="204" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="204" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="204" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="204" width="272" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="204" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="204" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="228" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="244" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqCarryUnaffectedCommandsUnchanged</tspan>
+  </text>
+  <rect x="360" y="244" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="244" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="244" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="244" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="915" y="247" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1000.0" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1000.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1088" y="244" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="244" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="244" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="268" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="284" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqCarryCompetingBackgroundTrafficAcross</tspan>
+    <tspan x="12" dy="20">Backbone</tspan>
+  </text>
+  <rect x="360" y="284" width="192" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="284" width="192" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="284" width="168" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="284" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="284" width="272" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1091" y="287" width="266" height="54" rx="5" fill="#dff4e5"/>
+  <text x="1224.0" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1224.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1360" y="284" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="284" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="308" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="344" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqCarryCommandWithin20MsUnderShapedLoad</tspan>
+  </text>
+  <rect x="360" y="344" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="344" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="344" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="344" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="915" y="347" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1000.0" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1000.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1088" y="344" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="344" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1363" y="347" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1448.0" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1448.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1536" y="344" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1539" y="347" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1624.0" y="368" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1624.0" dy="0">↗</tspan>
+  </text>
+  <rect x="0" y="384" width="360" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqBoundDelaySpreadWithin5Ms</tspan>
+  </text>
+  <rect x="360" y="384" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="384" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="384" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="384" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="915" y="387" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1000.0" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1000.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1088" y="384" width="272" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="384" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1363" y="387" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1448.0" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1448.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1536" y="384" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1539" y="387" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1624.0" y="408" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1624.0" dy="0">↗</tspan>
+  </text>
+  <rect x="0" y="424" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqKeepNodeClockOffsetWithin5Ms</tspan>
+  </text>
+  <rect x="360" y="424" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="424" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="555" y="427" width="186" height="34" rx="5" fill="#dff4e5"/>
+  <text x="648.0" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="648.0" dy="0">↗</tspan>
+  </text>
+  <rect x="744" y="424" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="424" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="424" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="424" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="424" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="448" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="464" width="360" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqApplyValidCommandsUnderClockOffsetAnd</tspan>
+    <tspan x="12" dy="20">Load</tspan>
+  </text>
+  <rect x="360" y="464" width="192" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="464" width="192" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="464" width="168" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="464" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="464" width="272" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="464" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1363" y="467" width="170" height="54" rx="5" fill="#dff4e5"/>
+  <text x="1448.0" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1448.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1536" y="464" width="176" height="60" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1539" y="467" width="170" height="54" rx="5" fill="#dff4e5"/>
+  <text x="1624.0" y="488" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1624.0" dy="0">↗</tspan>
+  </text>
+  <rect x="0" y="524" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqPassDetectionPartsUnchangedUnderLoad</tspan>
+  </text>
+  <rect x="360" y="524" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="524" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="524" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="524" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="915" y="527" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1000.0" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1000.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1088" y="524" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="524" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="524" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="548" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+  <rect x="0" y="564" width="360" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqGiveOnlyLastValidCommandUnderLoad</tspan>
+  </text>
+  <rect x="360" y="564" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="564" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="564" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="564" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="564" width="272" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="564" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1363" y="567" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1448.0" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1448.0" dy="0">↗</tspan>
+  </text>
+  <rect x="1536" y="564" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1539" y="567" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1624.0" y="588" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1624.0" dy="0">↗</tspan>
+  </text>
+  <rect x="0" y="604" width="360" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqStartStopResponseAfter200MsUnderLoad</tspan>
+  </text>
+  <rect x="360" y="604" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="372" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="372" dy="0"></tspan>
+  </text>
+  <rect x="552" y="604" width="192" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="604" width="168" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="604" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="604" width="272" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="604" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="604" width="176" height="40" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="1539" y="607" width="170" height="34" rx="5" fill="#dff4e5"/>
+  <text x="1624.0" y="628" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="1624.0" dy="0">↗</tspan>
+  </text>
+  <rect x="0" y="644" width="360" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">reqRecordNetworkIdentity</tspan>
+  </text>
+  <rect x="360" y="644" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="363" y="647" width="186" height="34" rx="5" fill="#dff4e5"/>
+  <text x="456.0" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="middle">
+    <tspan x="456.0" dy="0">↗</tspan>
+  </text>
+  <rect x="552" y="644" width="192" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="564" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="564" dy="0"></tspan>
+  </text>
+  <rect x="744" y="644" width="168" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="756" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="756" dy="0"></tspan>
+  </text>
+  <rect x="912" y="644" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="924" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="924" dy="0"></tspan>
+  </text>
+  <rect x="1088" y="644" width="272" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1100" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1100" dy="0"></tspan>
+  </text>
+  <rect x="1360" y="644" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1372" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1372" dy="0"></tspan>
+  </text>
+  <rect x="1536" y="644" width="176" height="40" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1548" y="668" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1548" dy="0"></tspan>
+  </text>
+</svg>

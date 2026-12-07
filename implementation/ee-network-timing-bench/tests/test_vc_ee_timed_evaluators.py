@@ -51,7 +51,7 @@ SHAPING_PARAMS = load_shaping_parameters(REPO_ROOT)
 
 def _valid_topology_inspection() -> dict[str, Any]:
     return {
-        "inspectedRealization": "DE4SDV_EENetworkTimingPhysicalEERealization + PhysicalSoftwareRealization",
+        "inspectedRealization": "DE4SDV_EEVehicleNetworkPhysicalEERealization + PhysicalSoftwareRealization",
         "inspectorIdentity": "independent-vv-auditor",
         "phase8TopologyVerified": True,
         "bothRoutesPresent": True,
@@ -170,7 +170,7 @@ def _build_synthetic_run(spec: TimedCampaignRunSpec) -> dict[str, Any]:
             affected_flag = True
 
         # Transit trace (includes bad-CRC passthrough for backbone corruption!)
-        if spec.fault_kind == "corruption" and spec.target_link == "eeTimedEthernetBackbone" and seq == trig:
+        if spec.fault_kind == "corruption" and spec.target_link == "eeEthernetBackbone" and seq == trig:
             in_crc_ok = False
             out_crc_ok = False
         else:
@@ -178,7 +178,7 @@ def _build_synthetic_run(spec: TimedCampaignRunSpec) -> dict[str, Any]:
             out_crc_ok = True
         transit.append(
             {
-                "element": "eeTimedActuationZoneController" if is_zone else "eeTimedCentralComputer",
+                "element": "eeActuationZoneController" if is_zone else "eeCentralComputer",
                 "seq": seq,
                 "inDetectionParts": {
                     "issueSimS": issue_s,
@@ -272,7 +272,7 @@ def _build_synthetic_run(spec: TimedCampaignRunSpec) -> dict[str, Any]:
             }
         )
 
-    is_bb_down = spec.fault_kind == "link_down" and spec.target_link == "eeTimedEthernetBackbone"
+    is_bb_down = spec.fault_kind == "link_down" and spec.target_link == "eeEthernetBackbone"
     ext_settings = {
         **describe_runtime_shaping_settings(spec.shaping_mode, SHAPING_PARAMS),
         "clockCondition": spec.clock_condition,
@@ -339,9 +339,9 @@ def _build_synthetic_run(spec: TimedCampaignRunSpec) -> dict[str, Any]:
                 "receivedAtNonActuationBoundaryBytes": 3_000_000 if is_bb_down else 15_800_000,
             },
             "nodeClockOffsetsMs": {
-                "eeTimedActuationZoneController": [0.1, -0.2, 0.3],
-                "eeTimedOtherZoneController": [-0.1, 0.2, -0.3],
-                "eeTimedActuationECU": [0.4, -0.4, 0.5],
+                "eeActuationZoneController": [0.1, -0.2, 0.3],
+                "eeOtherZoneController": [-0.1, 0.2, -0.3],
+                "eeActuationECU": [0.4, -0.4, 0.5],
             },
             "transitDetectionParts": transit,
         },
@@ -433,7 +433,7 @@ def test_vc_ee_017_fail_mutation_spread_above_5ms_and_missing_cmd() -> None:
 
 def test_vc_ee_018_fail_mutation_clock_offset_above_5ms() -> None:
     runs = _build_passing_24_run_campaign()
-    runs[0]["observations"]["nodeClockOffsetsMs"]["eeTimedActuationECU"].append(-5.05)
+    runs[0]["observations"]["nodeClockOffsetsMs"]["eeActuationECU"].append(-5.05)
     assert evaluate_vc_ee_018(runs).verdict == "fail"
 
 
@@ -501,7 +501,7 @@ def test_vc_ee_023_fail_mutations_late_record_missing_node_and_bad_repro() -> No
     assert evaluate_vc_ee_023(runs).verdict == "fail"
 
     runs2 = _build_passing_24_run_campaign()
-    runs2[0]["timedNetworkIdentityRecord"]["startupReadbackNodes"].remove("eeTimedOtherZoneController")
+    runs2[0]["timedNetworkIdentityRecord"]["startupReadbackNodes"].remove("eeOtherZoneController")
     assert evaluate_vc_ee_023(runs2).verdict == "fail"
 
     runs3 = _build_passing_24_run_campaign()
@@ -564,7 +564,7 @@ def test_hostile_error_mutations_bool_as_int_nan_and_schema() -> None:
 
     # 4. NaN in clock offset trace
     runs4 = _build_passing_24_run_campaign()
-    runs4[0]["observations"]["nodeClockOffsetsMs"]["eeTimedActuationECU"][0] = float("inf")
+    runs4[0]["observations"]["nodeClockOffsetsMs"]["eeActuationECU"][0] = float("inf")
     assert evaluate_vc_ee_018(runs4).outcome == Outcome.ERROR_EVIDENCE
 
     # 5. Non-bool in affectedByFault

@@ -1,5 +1,13 @@
 # E/E vehicle-network timing increment (`INC-EE-002`)
 
+> **Historical baseline record (`BL-EE-002-P11`).** Living E/E vehicle-network
+> engineering now consolidates `INC-EE-001` and `INC-EE-002` under
+> `textual-notation-of-model/packages/shared-assets/ee-vehicle-network/` and
+> `textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml`
+> (ADR 0029, ADR 0030). Original Phase 0, 3, 9, and 11 increment records stay
+> preserved at tag `baseline/pre-mbple-consolidation-2026-12` (commit
+> `1ff71fdc`) and commit `eb23f669`.
+
 [INC-EE-001](ee-architecture-increment.md) (`BL-EE-001-P11`) established
 functional driving-command carriage, transit integrity, isolation and stop
 response on a four-node zonal vehicle network. That baseline ran with zero
@@ -28,39 +36,38 @@ claimed.
 
 ## Authoritative frame
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_network_timing_framing.sysml):
-  `INC-EE-002`, its engineering question, charter, scope, assumptions, open
-  gaps, boundary concern, Phase 1 concerns and the baseline decision of
-  Phase 11.
-- [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_network_timing_operational_context.sysml):
+- [Baseline record (`BL-EE-002-P11`)](../../configuration-management/baselines/bl-ee-002-p11.md):
+  accepted `INC-EE-002` baseline decision, `EE-CONFIG-002` configuration,
+  evidence summary, and pointer to the archived Phase 0 to 11 model at commit
+  `1ff71fdc`.
+- [Living E/E vehicle-network system model](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_system.sysml):
+  living System 1 root, assumptions, open gaps, and shared ISO 42010 concerns.
+- [SysML operational context](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_operational_context.sysml):
   the Phase 2 operational context of the timed zonal vehicle network and its
   story of five scenarios (`SC-EE-008` to `SC-EE-012`).
-- [SysML capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml):
-  the Phase 3 empty feature-model delta and open scope decisions under
-  ADR 0014, ADR 0023 and ADR 0026.
-- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml):
+- [SysML stakeholder needs and requirements](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml):
   Phase 4 stakeholder needs (`NEED-EE-004` to `NEED-EE-007`) and planned
   stakeholder reviews (`SC-EE-013` to `SC-EE-016`). It also holds Phase 5
   requirements (`REQ-EE-011` to `REQ-EE-023`), derivations and table views.
-- [SysML functional architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml):
+- [SysML functional architecture](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml):
   Phase 6 functions, flows, actuation states, conceptual boundary interfaces,
   requirement allocations and five review views.
-- [SysML logical architecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_logical_architecture.sysml):
+- [SysML logical architecture](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml):
   Phase 7 logical decomposition into five elements, ten connections, seven
   function allocations and three review views.
-- [SysML physical E/E realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml):
+- [SysML physical E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml):
   Phase 8 E/E realization of four active compute nodes, four links and wire
   items. It adds IEEE 802.1Q shaping, IEEE 802.1AS and CanTSyn synchronization,
   and three review views.
-- [SysML physical software realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml):
+- [SysML physical software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml):
   Phase 8 software realization of ten software elements, execution layers and
   five local node HALs. It adds `SoftwareToNodeAssignment` placements across
   all four compute nodes and three review views.
-- [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml):
+- [SysML variability and configuration](../../configuration-management/baselines/bl-ee-002-p11.md):
   Phase 9 configured product (`EE-CONFIG-002`), reusing
   `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
   Phase 8 traces, inherited product gaps and two review views.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml):
+- [SysML verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml):
   Phase 10 verification cases (`VC-EE-011` to `VC-EE-023`) and System 2 timed
   bench deployment model. Also holds 26 retained evidence records
   (`EVID-EE-020` to `EVID-EE-045`), assurance structure and two review views.
@@ -70,9 +77,9 @@ claimed.
 - [Preceding baseline (`INC-EE-001`)](ee-architecture-increment.md):
   the four-node zonal topology, command-frame format and `BL-EE-001-P11`
   baseline decision that this increment builds on.
-- [Syside framing review view](../../textual-notation-of-model/packages/features/ee/VIEWS.md):
+- [Living E/E views](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/VIEWS.md):
   the generated model review artifact, not a runtime architecture claim.
-- [Upstream provenance](../../textual-notation-of-model/packages/features/ee/upstream.md):
+- [Upstream provenance](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/upstream.md):
   the shared E/E folder upstream provenance and contact record.
 
 Orkun Yilmaz owns the increment. One identity (`INC-EE-002`) covers phases 0
@@ -270,7 +277,7 @@ is made.
 ## Capability classification (Phase 3)
 
 The increment adds no characteristic that distinguishes member products. Its
-[capability classification](../../textual-notation-of-model/packages/features/ee/ee_network_timing_capability_classification.sysml)
+[capability classification](../../configuration-management/baselines/bl-ee-002-p11.md)
 records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
 
@@ -312,7 +319,7 @@ nothing to evaluate. Review judges the classification.
 ## Stakeholder needs (Phase 4)
 
 The [stakeholder
-needs](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml)
+needs](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml)
 say what the parties of the Phase 1 concerns expect of the timed zonal vehicle
 network. Each need is held by the parties it serves and leads its source with
 the concern it comes from. Each has one planned stakeholder review on the
@@ -367,7 +374,7 @@ a planned review. Review judges whether the needs are the right ones.
 
 ## Requirements (Phase 5)
 
-The [requirements](../../textual-notation-of-model/packages/features/ee/ee_network_timing_needs_requirements.sysml)
+The [requirements](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml)
 state what the timed zonal vehicle network shall do and how each obligation is
 verified. Each has one subject, the timed vehicle network, and derives from
 one Phase 4 need via `DerivesFromNeed`. Each carries one verification method
@@ -504,7 +511,7 @@ verification method. Review judges whether the requirements are the right ones.
 ## Functional architecture (Phase 6)
 
 Phase 6 breaks the timed zonal vehicle network into seven functions in
-[DE4SDV_EENetworkTimingFunctionalArchitecture](../../textual-notation-of-model/packages/features/ee/ee_network_timing_functional_architecture.sysml).
+[DE4SDV_EENetworkTimingFunctionalArchitecture](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml).
 Those functions are `recordTimedNetworkIdentity`, `synchronizeNodeClocks`,
 `takeTimedDrivingCommand`, `carryTimedDrivingCommand`,
 `carryCompetingBackgroundTraffic`, `checkTimedDrivingCommand` and
@@ -614,7 +621,7 @@ skeleton and guide parity.
 ## E/E realization (Phase 8)
 
 Phase 8 realizes the timed zonal vehicle network in two packages. The first is
-the [E/E realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_ee_realization.sysml),
+the [E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml),
 `DE4SDV_EENetworkTimingPhysicalEERealization`: four active compute nodes, four
 links, wire items, priority shaping and node clock synchronization. The second
 package, `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`, places node
@@ -694,7 +701,7 @@ nodes, four links, wire items, 25 connections, path isolation, ten allocations,
 ## Software realization (Phase 8)
 
 The second Phase 8 package is the
-[software realization](../../textual-notation-of-model/packages/features/ee/ee_network_timing_physical_software_realization.sysml),
+[software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml),
 `DE4SDV_EENetworkTimingPhysicalSoftwareRealization`. It imports all four
 active compute nodes from `DE4SDV_EENetworkTimingPhysicalEERealization` and
 never redeclares them. Ten single-responsibility software elements realize the
@@ -767,7 +774,7 @@ signal mappings, three views and this section.
 ## Variability and configuration (Phase 9)
 
 Phase 9 defines the configured product `EE-CONFIG-002` in the
-[variability and configuration slice](../../textual-notation-of-model/packages/features/ee/ee_network_timing_variability_configuration.sysml),
+[variability and configuration slice](../../configuration-management/baselines/bl-ee-002-p11.md),
 `DE4SDV_EENetworkTimingVariabilityConfiguration`. Phase 3 records no
 feature-model delta for the timed zonal vehicle network. `EE-CONFIG-002`
 therefore reuses the existing VisionPilot S-CORE reference configuration
@@ -806,7 +813,7 @@ views, naming registration and this section.
 
 Phase 10 defines thirteen verification cases, the System 2 timed bench model
 and twenty-six retained evidence records in
-[verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_network_timing_verification_evidence.sysml),
+[verification and evidence](../../textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml),
 `DE4SDV_EENetworkTimingVerificationEvidence`. That package also holds the
 assurance structure. Thirteen cases (`VC-EE-011` to `VC-EE-023`) verify
 `REQ-EE-011` to `REQ-EE-023` one-to-one without adding extra criteria. Each

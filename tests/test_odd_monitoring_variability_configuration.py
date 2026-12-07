@@ -58,12 +58,6 @@ DRIVING_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "
 HMI_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "hmi" / (
     "hmi_display_variability_configuration.sysml"
 )
-EE_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "ee" / (
-    "ee_architecture_variability_configuration.sysml"
-)
-EE002_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "ee" / (
-    "ee_network_timing_variability_configuration.sysml"
-)
 PLE = ROOT / "model-based-product-line-engineering"
 CONFIGURATION = PLE / "feature-configurations" / "driver_assistance_visionpilot_score_reference.sysml"
 PRODUCT_MODEL = PLE / "product-models" / "driver_assistance_visionpilot_score_reference.sysml"
@@ -311,8 +305,6 @@ def test_odd_config_001_binds_exact_committed_receipt_and_reuses_without_ple_cha
     assert re.findall(pattern, _raw(SLICE)) == [digest] == [DIGEST]
     assert re.findall(pattern, _raw(DRIVING_SLICE)) == [digest]
     assert re.findall(pattern, _raw(HMI_SLICE)) == [digest]
-    assert re.findall(pattern, _raw(EE_SLICE)) == [digest]
-    assert re.findall(pattern, _raw(EE002_SLICE)) == [digest]
     (header,) = re.findall(r"\* Receipt SHA-256: ([0-9a-f]{64})", _raw(PRODUCT_MODEL))
     assert header == digest
 

@@ -9,6 +9,7 @@
 
 package DE4SDV_VehicleRequirements {
   private import DE4SDV_VehicleSystem::VehicleLogicalSystem;
+  private import DE4SDV_EEVehicleNetworkNeedsRequirements::EEVehicleNetworkRequirements;
 
   requirement def VehicleRequirements {
     doc /*
@@ -17,5 +18,6 @@ package DE4SDV_VehicleRequirements {
      * requirement specifications as domains consolidate.
      */
     subject vehicle : VehicleLogicalSystem;
+    requirement eeVehicleNetworkRequirements : EEVehicleNetworkRequirements;
   }
 }

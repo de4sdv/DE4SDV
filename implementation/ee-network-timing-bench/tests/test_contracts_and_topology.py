@@ -75,7 +75,7 @@ def test_cli_verify_and_ephemeral_out_dir_materialization(tmp_path: Path) -> Non
     assert topo["clockSyncProfile"]["canSyncFrameId"] == 128      # 0x080u
     assert topo["clockSyncProfile"]["canFollowUpFrameId"] == 129  # 0x081u
     assert topo["campaignSchedule"]["totalJudgedRuns"] == 24
-    assert len(topo["configurationRoles"]) == 11
+    assert len(topo["configurationRoles"]) == 10
     assert len(cat["cases"]) == 13
 
 
@@ -85,7 +85,7 @@ def test_refuses_materializing_inside_bench_directory() -> None:
 
 
 def test_verdict_schema_bindings_match_sysml() -> None:
-    assert INCREMENT_ID == "INC-EE-002"
+    assert INCREMENT_ID == "ee-vehicle-network"
     assert CONFIGURATION_IDENTITY == "EE-CONFIG-002"
     assert len(CASE_REQUIREMENTS) == 13
     for idx in range(11, 24):

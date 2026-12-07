@@ -121,12 +121,7 @@ SUITES: list[dict[str, object]] = [
         "pythonpath": ["implementation/hmi-display-bench/scene-form"],
     },
     {
-        "name": "ee-architecture-bench (INC-EE-001)",
-        "tests": ["implementation/ee-architecture-bench/tests"],
-        "pythonpath": ["implementation/ee-architecture-bench"],
-    },
-    {
-        "name": "ee-network-timing-bench (INC-EE-002)",
+        "name": "ee-network-timing-bench (ee-vehicle-network)",
         "tests": ["implementation/ee-network-timing-bench/tests"],
         "pythonpath": ["implementation/ee-network-timing-bench"],
     },

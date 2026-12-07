@@ -62,13 +62,16 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "SDVPlatformStack" not in logical_body
     assert "VehicleTargetExecutionEnvironment" not in logical_body
     assert "VehicleSensingAssembly" not in logical_body
+    assert "part vehicleNetworkLogical : EEVehicleNetworkLogicalSystem;" in logical_body
     assert "part vehicleLogicalSystem : VehicleLogicalSystem" in sys_code
 
-    # Level 1 Physical realization root composes shared physical platform, sensing, and target compute.
+    # Level 1 Physical realization root composes shared physical platform, sensing, target compute, and E/E realization.
     physical_body = braced_body(sys_code, "part def VehiclePhysicalSystem")
     assert "part platformStack : SDVPlatformStack;" in physical_body
     assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
     assert "part vehicleComputeTarget : VehicleTargetExecutionEnvironment;" in physical_body
+    assert "part vehicleNetworkPhysical : EEVehicleNetworkPhysicalSystem;" in physical_body
+    assert "part vehicleNetworkSoftware : EEVehicleNetworkSoftwareSystem;" in physical_body
     assert "part vehiclePhysicalSystem : VehiclePhysicalSystem" in sys_code
 
     # Living governance items without per-increment charter boilerplate.
@@ -86,6 +89,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "viewpoint selectedLogicalStructureViewpoint : SystemStructureDefinitionViewpoint" in logical_view
     assert "frame vehicleLogicalStructureConcern;" in logical_view
     assert "expose vehicleLogicalSystem;" in logical_view
+    assert "expose vehicleLogicalSystem::vehicleNetworkLogical;" in logical_view
     assert "render asTreeDiagram;" in logical_view
 
     physical_concern = braced_body(sys_code, "concern vehiclePhysicalStructureConcern : PhysicalStructureConcern")
@@ -98,14 +102,18 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehiclePhysicalSystem::platformStack;" in physical_view
     assert "expose vehiclePhysicalSystem::sensingAssembly;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleComputeTarget;" in physical_view
+    assert "expose vehiclePhysicalSystem::vehicleNetworkPhysical;" in physical_view
+    assert "expose vehiclePhysicalSystem::vehicleNetworkSoftware;" in physical_view
     assert "render asTreeDiagram;" in physical_view
 
-    # Requirements root targets the Level 1 logical vehicle root.
+    # Requirements root targets the Level 1 logical vehicle root and composes E/E requirements.
     req_code = strip_comments(VEHICLE_REQ_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleRequirements" in req_code
     assert "private import DE4SDV_VehicleSystem::VehicleLogicalSystem;" in req_code
+    assert "private import DE4SDV_EEVehicleNetworkNeedsRequirements::EEVehicleNetworkRequirements;" in req_code
     req_body = braced_body(req_code, "requirement def VehicleRequirements")
     assert "subject vehicle : VehicleLogicalSystem;" in req_body
+    assert "requirement eeVehicleNetworkRequirements : EEVehicleNetworkRequirements;" in req_body
 
 
 def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> None:
@@ -123,11 +131,14 @@ def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> No
 
 def test_shared_assets_system1_isolation_and_no_rollout_jargon() -> None:
     """System 1 living shared assets stay isolated from System 2 and contain no rollout stage jargon."""
+    verification_dir = SHARED_ASSETS / "verification"
     for sysml_file in sorted(SHARED_ASSETS.rglob("*.sysml")):
         raw = sysml_file.read_text(encoding="utf-8")
         code = strip_comments(raw)
-        assert "EngineeringExecutionEnvironment" not in code, sysml_file
-        assert "shared-assets/verification" not in code, sysml_file
+        if not sysml_file.is_relative_to(verification_dir):
+            assert "EngineeringExecutionEnvironment" not in code, sysml_file
+            assert "shared-assets/verification" not in code, sysml_file
+            assert "DE4SDV_EEVehicleNetworkVerification" not in code, sysml_file
         assert not _ROLLOUT_STAGE_RE.search(raw), f"rollout stage jargon found in {sysml_file}"
 
     for svg_file in sorted(SHARED_ASSETS.rglob("*.svg")):

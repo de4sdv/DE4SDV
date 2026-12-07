@@ -1,14 +1,17 @@
-# Timed Virtual E/E Bench (`INC-EE-002`)
+# Timed Virtual E/E Bench (`ee-vehicle-network` / `BL-EE-002-P11`)
 
-**Status: Phase 11 baselined (`BL-EE-002-P11`, 2026-12-06).** Bounded
-software-virtual verification evidence is retained for `EE-CONFIG-002` at
-commit `eb23f669` (`ee-timed-c2-20261206`, 13/13 `pass`). This baseline
-advances the timed zonal topology as a candidate and does not admit it as the
-product-line reference vehicle network. It makes no operational validation,
-hardware timing, safety, compliance, or product-line member admission claim.
+**Status: Active living E/E verification bench; `BL-EE-002-P11` retained by
+refactor-equivalence (ADR 0029).** Bounded software-virtual verification
+evidence is retained for `EE-CONFIG-002` at commit `eb23f669`
+(`ee-timed-c2-20261206`, 13/13 `pass`). No fresh live runtime campaign ran
+after consolidating the E/E model under `packages/shared-assets/`. This
+baseline advances the timed zonal topology as a candidate and does not admit
+it as the product-line reference vehicle network. It makes no operational
+validation, hardware timing, safety, compliance, or product-line member
+admission claim.
 
 This bench implements the System 2 virtual E/E timed testbed and System 1 node
-software for `INC-EE-002` (`EE-CONFIG-002`).
+software for the living `ee-vehicle-network` model (`EE-CONFIG-002`).
 
 ## Execution maturity and non-claims
 
@@ -26,13 +29,13 @@ admission claim.
 
 ## Architecture and SysML projection
 
-`DE4SDV_EENetworkTimingVerificationEvidence::eeTimedBenchRuntimeTopology` is
+`DE4SDV_EEVehicleNetworkVerification::eeBenchRuntimeTopology` is
 the sole committed source of truth for runtime manifests and the case
 catalogue. Zero generated YAML or JSON files sit under this directory.
 
 The pure-SysML projector
 [`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
-verifies all eleven `REQ-EE-023` configuration roles and materializes six
+verifies all ten `REQ-EE-023` configuration roles and materializes six
 ephemeral runtime files on demand outside this directory:
 
 - `config/topology.json`
@@ -77,7 +80,7 @@ Run the projector check, dry-run planner, and full offline bench suite:
 python3 scripts/generate_ee_timed_bench_artifacts.py --verify
 PYTHONPATH=implementation/ee-network-timing-bench \
   python3 implementation/ee-network-timing-bench/runner/run_timed_campaign.py --dry-run
-python3 tools/run_bench_unit_tests.py --suite "ee-network-timing-bench (INC-EE-002)"
+python3 tools/run_bench_unit_tests.py --suite "ee-network-timing-bench (ee-vehicle-network)"
 ```
 
 ## Key engineering contracts

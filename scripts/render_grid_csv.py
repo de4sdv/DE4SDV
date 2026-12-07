@@ -162,55 +162,53 @@ GRID_METADATA = {
         "",
     ),
     "matrix-eeVehicleNetworkRequirementFunctionMatrixView": GridMetadata(
-        "Vehicle network requirements by function",
-        "Each requirement of phase 5 and the functions of the vehicle network that carry it; no function carries "
-        "REQ-EE-001 or REQ-EE-003 in this phase.",
+        "E/E vehicle network requirements by function",
+        "Each requirement and the functions of the E/E vehicle network that carry it; REQ-EE-011 and "
+        "REQ-EE-013 are structural constraints realized in physical architecture.",
         "requirements (requirement usages)",
         "system functions (action usages)",
     ),
     "table-eeVehicleNetworkStateTableView": GridMetadata(
-        "Vehicle network states",
-        "The states of the actuation ECU in a run, by the valid driving commands that reach it, and the function "
-        "whose behavior differs in each.",
-        "states (state usages)",
-        "",
-    ),
-    "matrix-eeNetworkTimingRequirementFunctionMatrixView": GridMetadata(
-        "Timed vehicle network requirements by function",
-        "Each phase 5 requirement and the functions of the timed vehicle network that carry it; REQ-EE-011 and "
-        "REQ-EE-013 defer to phases 7 and 8.",
-        "requirements (requirement usages)",
-        "system functions (action usages)",
-    ),
-    "table-eeNetworkTimingStateTableView": GridMetadata(
-        "Timed vehicle network actuation states",
+        "E/E vehicle network actuation states",
         "The states of the actuation ECU in a run, by valid driving commands and monotonic absence time, and "
         "the dependent function.",
         "states (state usages)",
         "",
     ),
-    "table-eeNetworkTimingVerificationCasesView": GridMetadata(
-        "Timed vehicle network verification cases",
-        "Lists all thirteen INC-EE-002 verification cases (VC-EE-011 to VC-EE-023) with verified requirements, "
-        "methods, scenarios, criteria, and status.",
+    "table-eeVehicleNetworkVerificationCasesView": GridMetadata(
+        "E/E vehicle network verification cases",
+        "Lists all thirteen E/E vehicle-network verification cases (VC-EE-011 to VC-EE-023) with verified "
+        "requirements, methods, scenarios, criteria, and status.",
     ),
-    "matrix-eeNetworkTimingFunctionMappingView": GridMetadata(
-        "Timed vehicle network function-to-logical-element mapping",
-        "Maps the seven functions of the timed vehicle network to the five logical elements that carry them.",
+    "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
+        "E/E vehicle network function-to-logical-element mapping",
+        "Maps the seven functions of the E/E vehicle network to the five logical elements that carry them.",
         "system functions (action usages)",
         "logical elements (part usages)",
     ),
-    "matrix-eeNetworkTimingPhysicalLogicalMappingView": GridMetadata(
-        "Timed vehicle network logical-to-physical mapping",
-        "Maps the five logical elements of the timed vehicle network to the four active compute-node elements that carry them.",
+    "matrix-eeVehicleNetworkPhysicalLogicalMappingView": GridMetadata(
+        "E/E vehicle network logical-to-physical mapping",
+        "Maps the five logical elements of the E/E vehicle network to the four active compute-node elements that carry them.",
         "logical elements (part usages)",
         "nodes (part usages)",
     ),
-    "matrix-eeNetworkTimingSoftwareLogicalMappingView": GridMetadata(
-        "Timed vehicle network logical-to-software mapping",
-        "Maps the five logical elements of the timed vehicle network to the ten software elements across all four active compute nodes.",
+    "matrix-eeVehicleNetworkSoftwareLogicalMappingView": GridMetadata(
+        "E/E vehicle network logical-to-software mapping",
+        "Maps the five logical elements of the E/E vehicle network to the ten software elements across all four active compute nodes.",
         "logical elements (part usages)",
         "software elements (part usages)",
+    ),
+    "table-eeVehicleNetworkNeedsView": GridMetadata(
+        "E/E vehicle network stakeholder needs",
+        "Lists stakeholder needs (NEED-EE-004 to NEED-EE-007) with their authoritative natural-language statements.",
+    ),
+    "table-eeVehicleNetworkNeedValidationView": GridMetadata(
+        "E/E vehicle network need validation plans",
+        "Lists the planned stakeholder validation scenarios (SC-EE-013 to SC-EE-016) covering NEED-EE-004 to NEED-EE-007.",
+    ),
+    "table-eeVehicleNetworkRequirementsView": GridMetadata(
+        "E/E vehicle network design-input requirements",
+        "Lists all thirteen design-input requirements (REQ-EE-011 to REQ-EE-023) with statements, rationale, methods, and criteria.",
     ),
     "matrix-oddMonitoringRequirementFunctionMatrixView": GridMetadata(
         "ODD monitor requirements by function",
@@ -242,24 +240,6 @@ GRID_METADATA = {
         "Runtime ODD monitor verification cases",
         "Lists all thirteen INC-ODD-001 verification cases (VC-ODD-001 to VC-ODD-013) with verified requirements, "
         "methods, scenarios, criteria, and status.",
-    ),
-    "matrix-eeVehicleNetworkFunctionMappingView": GridMetadata(
-        "Vehicle network function-to-logical-element mapping",
-        "Maps the five functions of the vehicle network to the three logical elements that carry them.",
-        "system functions (action usages)",
-        "logical elements (part usages)",
-    ),
-    "matrix-eeVehicleNetworkPhysicalLogicalMappingView": GridMetadata(
-        "Vehicle network logical-to-physical mapping",
-        "Maps the three logical elements of the vehicle network to the three nodes that carry them.",
-        "logical elements (part usages)",
-        "nodes (part usages)",
-    ),
-    "matrix-eeSoftwarePhysicalLogicalMappingView": GridMetadata(
-        "Vehicle network logical-to-software mapping",
-        "Maps the three logical elements of the vehicle network to the four software elements that carry them across the active compute nodes.",
-        "logical elements (part usages)",
-        "software elements (part usages)",
     ),
     "table-middlewareProductLineClassificationView": GridMetadata(
         "Middleware product-line classification",

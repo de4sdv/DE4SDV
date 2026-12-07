@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inline System 2 Layer-2 Ethernet fault injector & wire-tap for eeTimedEthernetBackbone.
+"""Inline System 2 Layer-2 Ethernet fault injector & wire-tap for eeEthernetBackbone.
 
 Placed strictly on the actuation-zone switch leg inside the dedicated switch
 namespace during ``SC-EE-012`` Ethernet backbone fault runs so the shared

@@ -55,16 +55,16 @@ ROUTE_ELEMENTS: dict[str, set[str]] = {
 }
 BACKGROUND_ELEMENTS: set[str] = set(_TOPOLOGY["backgroundPath"])
 REMOTE_COMPUTE_NODES: tuple[str, ...] = (
-    "eeTimedActuationZoneController",
-    "eeTimedOtherZoneController",
-    "eeTimedActuationECU",
+    "eeActuationZoneController",
+    "eeOtherZoneController",
+    "eeActuationECU",
 )
 ALL_TRANSIT_ELEMENTS: set[str] = {
-    "eeTimedCentralComputer",
-    "eeTimedEthernetBackbone",
-    "eeTimedActuationZoneController",
-    "eeTimedActuationZoneCANFDBus",
-    "eeTimedDirectCANFDLink",
+    "eeCentralComputer",
+    "eeEthernetBackbone",
+    "eeActuationZoneController",
+    "eeActuationZoneCANFDBus",
+    "eeDirectCANFDLink",
 }
 
 REQUIRED_CONFIG_KEYS: set[str] = {
@@ -73,9 +73,9 @@ REQUIRED_CONFIG_KEYS: set[str] = {
 REQUIRED_RUNTIME_PROJECTION_KEYS: set[str] = set(_PROJECTOR.RUNTIME_ARTIFACT_KEYS)
 
 REQUIRED_ACTIVE_FAULT_LINKS: tuple[tuple[str, str], ...] = (
-    (Route.ZONE_CONTROLLER_ROUTE.value, "eeTimedEthernetBackbone"),
-    (Route.ZONE_CONTROLLER_ROUTE.value, "eeTimedActuationZoneCANFDBus"),
-    (Route.DIRECT_LINK_ROUTE.value, "eeTimedDirectCANFDLink"),
+    (Route.ZONE_CONTROLLER_ROUTE.value, "eeEthernetBackbone"),
+    (Route.ZONE_CONTROLLER_ROUTE.value, "eeActuationZoneCANFDBus"),
+    (Route.DIRECT_LINK_ROUTE.value, "eeDirectCANFDLink"),
 )
 FAULT_KINDS: tuple[str, ...] = ("loss", "delay_300ms", "repetition", "corruption", "link_down")
 
@@ -700,7 +700,7 @@ def evaluate_vc_ee_013(
                 cid, rid, Outcome.INCONCLUSIVE_MISSING_EVIDENCE,
                 [f"{run_id}: empty elementForwards trace"], checked_runs=len(runs)
             )
-        is_bb_down = run.get("faultKind") == "link_down" and run.get("targetLink") == "eeTimedEthernetBackbone"
+        is_bb_down = run.get("faultKind") == "link_down" and run.get("targetLink") == "eeEthernetBackbone"
         if not is_bb_down and not bg_fwds:
             return make_result(
                 cid, rid, Outcome.INCONCLUSIVE_MISSING_EVIDENCE,
@@ -817,7 +817,7 @@ def evaluate_vc_ee_015(
 
     scoped = [
         r for r in runs
-        if not (r.get("faultKind") == "link_down" and r.get("targetLink") == "eeTimedEthernetBackbone")
+        if not (r.get("faultKind") == "link_down" and r.get("targetLink") == "eeEthernetBackbone")
     ]
     if not scoped:
         return make_result(cid, rid, Outcome.INCONCLUSIVE_MISSING_EVIDENCE, ["no non-backbone-loss runs supplied"])
@@ -1188,7 +1188,7 @@ def evaluate_vc_ee_020(
                 cid, rid, Outcome.INCONCLUSIVE_MISSING_EVIDENCE,
                 [f"{run_id}: missing/empty transitDetectionParts"], checked_runs=len(scoped)
             )
-        route_transit_els = ROUTE_ELEMENTS[run["route"]] - {"eeTimedActuationECU"}
+        route_transit_els = ROUTE_ELEMENTS[run["route"]] - {"eeActuationECU"}
         act_in = run["observations"].get("actuationIngress")
         expected_traced_seqs = (
             {int(c["seq"]) for c in act_in if isinstance(c, dict) and _is_int(c.get("seq"))}
@@ -1235,7 +1235,7 @@ def evaluate_vc_ee_020(
             )
         if (
             run.get("faultKind") == "corruption"
-            and run.get("targetLink") == "eeTimedEthernetBackbone"
+            and run.get("targetLink") == "eeEthernetBackbone"
             and not saw_corrupted_passthrough
         ):
             failures.append(f"{run_id}: backbone corruption run lacked observed bad-CRC passthrough at zone gateway")

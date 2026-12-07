@@ -99,10 +99,11 @@ SVG:
 
 - [architecture](../../textual-notation-of-model/packages/architecture/VIEWS.md)
 - [shared assets: ADAS/AD](../../textual-notation-of-model/packages/shared-assets/adas-ad/VIEWS.md)
+- [shared assets: E/E vehicle network](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/VIEWS.md)
 - [shared assets: vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/VIEWS.md)
+- [shared assets: verification](../../textual-notation-of-model/packages/shared-assets/verification/VIEWS.md)
 - [AEBS](../../textual-notation-of-model/packages/features/aebs/VIEWS.md)
 - [driving](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
-- [E/E](../../textual-notation-of-model/packages/features/ee/VIEWS.md)
 - [HMI](../../textual-notation-of-model/packages/features/hmi/VIEWS.md)
 - [middleware](../../textual-notation-of-model/packages/features/middleware/VIEWS.md)
 - [ODD](../../textual-notation-of-model/packages/features/odd/VIEWS.md)

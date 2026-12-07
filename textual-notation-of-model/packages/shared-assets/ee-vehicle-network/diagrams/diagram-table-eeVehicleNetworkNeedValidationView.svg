@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="2794" viewBox="0 0 680 2794" role="img" aria-labelledby="title description">
+  <title id="title">E/E vehicle network need validation plans</title>
+  <desc id="description">Lists the planned stakeholder validation scenarios (SC-EE-013 to SC-EE-016) covering NEED-EE-004 to NEED-EE-007.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="680" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">E/E vehicle network need validation plans</text>
+  <rect x="0" y="54" width="320" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">Plan</tspan>
+  </text>
+  <rect x="320" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="332" dy="0">Review</tspan>
+  </text>
+  <rect x="0" y="94" width="320" height="1180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">boundedCommandCarriageValidationPlan</tspan>
+  </text>
+  <rect x="320" y="94" width="360" height="1180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="332" dy="0">For NEED-EE-004, a planned stakeholder</tspan>
+    <tspan x="332" dy="20">review. This review runs across SC-EE-008,</tspan>
+    <tspan x="332" dy="20">SC-EE-009 and SC-EE-010. Those cover the</tspan>
+    <tspan x="332" dy="20">zone-controller route under shaped</tspan>
+    <tspan x="332" dy="20">competing load, the direct link under</tspan>
+    <tspan x="332" dy="20">concurrent backbone load and the zone-</tspan>
+    <tspan x="332" dy="20">controller route under unshaped competing</tspan>
+    <tspan x="332" dy="20">load. On each route, can systems engineers</tspan>
+    <tspan x="332" dy="20">and verification engineers confirm whether</tspan>
+    <tspan x="332" dy="20">the actuation ECU applies the driving</tspan>
+    <tspan x="332" dy="20">command that the central computer gave?</tspan>
+    <tspan x="332" dy="20">Can they confirm whether it does so within</tspan>
+    <tspan x="332" dy="20">bounded end-to-end delay and variation</tspan>
+    <tspan x="332" dy="20">while competing background traffic shares</tspan>
+    <tspan x="332" dy="20">the network? Can systems engineers and</tspan>
+    <tspan x="332" dy="20">safety experts tell which external</tspan>
+    <tspan x="332" dy="20">vehicle-domain applications exchange</tspan>
+    <tspan x="332" dy="20">competing background traffic across the</tspan>
+    <tspan x="332" dy="20">system boundary alongside the driving</tspan>
+    <tspan x="332" dy="20">command? Can they tell which conceptual</tspan>
+    <tspan x="332" dy="20">bulk-burst and steady background traffic</tspan>
+    <tspan x="332" dy="20">flows enter the timed vehicle network? Can</tspan>
+    <tspan x="332" dy="20">they tell which flows leave toward their</tspan>
+    <tspan x="332" dy="20">non-actuation destination separately from</tspan>
+    <tspan x="332" dy="20">the actuation output to the vehicle? Can</tspan>
+    <tspan x="332" dy="20">system architects and systems engineers</tspan>
+    <tspan x="332" dy="20">tell which internal physical roles</tspan>
+    <tspan x="332" dy="20">exchange the driving command alongside</tspan>
+    <tspan x="332" dy="20">competing background flows? The driving</tspan>
+    <tspan x="332" dy="20">command enters across the Eclipse S-CORE</tspan>
+    <tspan x="332" dy="20">boundary interface. It goes onto the zone-</tspan>
+    <tspan x="332" dy="20">controller route across the shared</tspan>
+    <tspan x="332" dy="20">Ethernet backbone or over the direct CAN</tspan>
+    <tspan x="332" dy="20">FD link. That direct link bypasses the</tspan>
+    <tspan x="332" dy="20">backbone and zone controllers under</tspan>
+    <tspan x="332" dy="20">concurrent backbone load. Competing</tspan>
+    <tspan x="332" dy="20">background flows enter across the</tspan>
+    <tspan x="332" dy="20">competing-load boundary interface and</tspan>
+    <tspan x="332" dy="20">leave across the non-actuation boundary</tspan>
+    <tspan x="332" dy="20">interface via the Ethernet backbone and</tspan>
+    <tspan x="332" dy="20">non-actuation zone. Can they tell where</tspan>
+    <tspan x="332" dy="20">Ethernet traffic shaping and priority</tspan>
+    <tspan x="332" dy="20">separation govern backbone and node egress</tspan>
+    <tspan x="332" dy="20">queuing? Can they tell whether they keep</tspan>
+    <tspan x="332" dy="20">actuation routes isolated from competing</tspan>
+    <tspan x="332" dy="20">traffic and the non-actuation zone free of</tspan>
+    <tspan x="332" dy="20">actuation commands? Can system architects</tspan>
+    <tspan x="332" dy="20">and product-line engineers tell which</tspan>
+    <tspan x="332" dy="20">physical and software elements extend the</tspan>
+    <tspan x="332" dy="20">reused INC-EE-001 four-node zonal vehicle-</tspan>
+    <tspan x="332" dy="20">network topology? Those extensions provide</tspan>
+    <tspan x="332" dy="20">Ethernet traffic shaping, priority queuing</tspan>
+    <tspan x="332" dy="20">and node clock synchronization. Can they</tspan>
+    <tspan x="332" dy="20">tell in which internal role each element</tspan>
+    <tspan x="332" dy="20">is used? Can they also tell whether</tspan>
+    <tspan x="332" dy="20">reference vehicle-network admission stays</tspan>
+    <tspan x="332" dy="20">open beyond this increment</tspan>
+    <tspan x="332" dy="20">(gapEEReferenceAdmissionOpen)?</tspan>
+  </text>
+  <rect x="0" y="1274" width="320" height="540" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">nodeClockOffsetValidationPlan</tspan>
+  </text>
+  <rect x="320" y="1274" width="360" height="540" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="332" dy="0">For NEED-EE-005, a planned stakeholder</tspan>
+    <tspan x="332" dy="20">review. This review runs during node clock</tspan>
+    <tspan x="332" dy="20">synchronization, clock offset and drift</tspan>
+    <tspan x="332" dy="20">under competing background traffic on</tspan>
+    <tspan x="332" dy="20">either route (SC-EE-011). When node clock</tspan>
+    <tspan x="332" dy="20">offset and drift remain within their</tspan>
+    <tspan x="332" dy="20">bound, can verification engineers and</tspan>
+    <tspan x="332" dy="20">systems engineers confirm the actuation</tspan>
+    <tspan x="332" dy="20">ECU's response? Specifically, can they</tspan>
+    <tspan x="332" dy="20">confirm whether it applies each valid</tspan>
+    <tspan x="332" dy="20">driving command that the central computer</tspan>
+    <tspan x="332" dy="20">gave? Can system architects and systems</tspan>
+    <tspan x="332" dy="20">engineers tell which physical and software</tspan>
+    <tspan x="332" dy="20">element roles across the four compute</tspan>
+    <tspan x="332" dy="20">nodes realize the conceptual roles? Those</tspan>
+    <tspan x="332" dy="20">conceptual roles are node clock-</tspan>
+    <tspan x="332" dy="20">synchronization and clock-offset-handling</tspan>
+    <tspan x="332" dy="20">roles (gapEETimingClockSyncModelOpen).</tspan>
+    <tspan x="332" dy="20">Those four compute nodes are the central</tspan>
+    <tspan x="332" dy="20">computer network side, two zone</tspan>
+    <tspan x="332" dy="20">controllers on the Ethernet backbone, and</tspan>
+    <tspan x="332" dy="20">the actuation ECU on CAN FD. Can they also</tspan>
+    <tspan x="332" dy="20">tell whether System 1 synchronization</tspan>
+    <tspan x="332" dy="20">roles stay distinct from System 2 software</tspan>
+    <tspan x="332" dy="20">testbed clock controls</tspan>
+    <tspan x="332" dy="20">(asmEESoftwareTestbedBounds)?</tspan>
+  </text>
+  <rect x="0" y="1814" width="320" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">faultAndUntimelyCommandValidationPlan</tspan>
+  </text>
+  <rect x="320" y="1814" width="360" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="332" dy="0">For NEED-EE-006, a planned stakeholder</tspan>
+    <tspan x="332" dy="20">review. This review runs across SC-EE-010,</tspan>
+    <tspan x="332" dy="20">SC-EE-011 and SC-EE-012. Those cover</tspan>
+    <tspan x="332" dy="20">unshaped competing load on the zone-</tspan>
+    <tspan x="332" dy="20">controller route and node clock offset</tspan>
+    <tspan x="332" dy="20">beyond tolerance. They also cover a</tspan>
+    <tspan x="332" dy="20">command fault, untimely command or link</tspan>
+    <tspan x="332" dy="20">loss under competing background traffic.</tspan>
+    <tspan x="332" dy="20">Can verification engineers and safety</tspan>
+    <tspan x="332" dy="20">experts confirm whether the actuation ECU</tspan>
+    <tspan x="332" dy="20">applied any driving command made invalid</tspan>
+    <tspan x="332" dy="20">or older than its age bound? When no valid</tspan>
+    <tspan x="332" dy="20">command reached actuation within its</tspan>
+    <tspan x="332" dy="20">bound, can they confirm whether the stop</tspan>
+    <tspan x="332" dy="20">response followed, and when? Can safety</tspan>
+    <tspan x="332" dy="20">experts and systems engineers follow the</tspan>
+    <tspan x="332" dy="20">temporal ordering and sequence from</tspan>
+    <tspan x="332" dy="20">driving-command issue through transit</tspan>
+    <tspan x="332" dy="20">under competing load? That sequence</tspan>
+    <tspan x="332" dy="20">continues to arrival check and actuation</tspan>
+    <tspan x="332" dy="20">response, independent of the elements and</tspan>
+    <tspan x="332" dy="20">protocols that realize synchronization. It</tspan>
+    <tspan x="332" dy="20">includes the effect of clock offset and</tspan>
+    <tspan x="332" dy="20">drift on command age validity, end-to-end</tspan>
+    <tspan x="332" dy="20">delay and variation bounds. It also</tspan>
+    <tspan x="332" dy="20">includes preservation of the command-</tspan>
+    <tspan x="332" dy="20">detection and stop-response behavior of</tspan>
+    <tspan x="332" dy="20">INC-EE-001.</tspan>
+  </text>
+  <rect x="0" y="2394" width="320" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">runIdentityValidationPlan</tspan>
+  </text>
+  <rect x="320" y="2394" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="2418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="332" dy="0">For NEED-EE-007, a planned stakeholder</tspan>
+    <tspan x="332" dy="20">review. This review runs across SC-EE-008</tspan>
+    <tspan x="332" dy="20">to SC-EE-012. Those cover shaped competing</tspan>
+    <tspan x="332" dy="20">load on the zone-controller route,</tspan>
+    <tspan x="332" dy="20">concurrent backbone load on the direct</tspan>
+    <tspan x="332" dy="20">link and unshaped competing load. They</tspan>
+    <tspan x="332" dy="20">also cover node clock offset or drift, and</tspan>
+    <tspan x="332" dy="20">command faults or link loss under load.</tspan>
+    <tspan x="332" dy="20">From each run, can verification engineers</tspan>
+    <tspan x="332" dy="20">and product-line engineers tell which</tspan>
+    <tspan x="332" dy="20">route carried the driving command? Can</tspan>
+    <tspan x="332" dy="20">they tell which topology, traffic-shaping</tspan>
+    <tspan x="332" dy="20">configuration, clock configuration and</tspan>
+    <tspan x="332" dy="20">revision of the timed vehicle network ran?</tspan>
+    <tspan x="332" dy="20">Can they also tell whether each paired</tspan>
+    <tspan x="332" dy="20">unshaped and shaped verdict is bound to</tspan>
+    <tspan x="332" dy="20">them? That binding sits alongside the</tspan>
+    <tspan x="332" dy="20">System 2 load profile, testbed</tspan>
+    <tspan x="332" dy="20">orchestration and host kernel.</tspan>
+  </text>
+</svg>

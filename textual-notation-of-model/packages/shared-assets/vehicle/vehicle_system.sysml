@@ -14,6 +14,9 @@ package DE4SDV_VehicleSystem {
   private import DE4SDV_SDVPlatformStack::SDVPlatformStack;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
   private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;
+  private import DE4SDV_EEVehicleNetworkLogicalArchitecture::EEVehicleNetworkLogicalSystem;
+  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEVehicleNetworkPhysicalSystem;
+  private import DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization::EEVehicleNetworkSoftwareSystem;
   private import DE4SDV_IncrementGovernance::IncrementAssumption;
   private import DE4SDV_IncrementGovernance::IncrementGap;
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
@@ -34,6 +37,7 @@ package DE4SDV_VehicleSystem {
      * Level 2 System 1 vehicle subsystems only, with no operating systems,
      * hypervisors, middleware, or hardware nodes.
      */
+    part vehicleNetworkLogical : EEVehicleNetworkLogicalSystem;
   }
 
   part vehicleLogicalSystem : VehicleLogicalSystem {
@@ -50,18 +54,20 @@ package DE4SDV_VehicleSystem {
   part def VehiclePhysicalSystem {
     doc /*
      * Living 150% Level 1 physical vehicle realization root. Composes the
-     * physical platform stack, vehicle sensing assembly, and target compute
-     * environment without System 2 hosts.
+     * physical platform stack, vehicle sensing assembly, target compute
+     * environment, and zonal E/E vehicle network without System 2 hosts.
      */
     part platformStack : SDVPlatformStack;
     part sensingAssembly : VehicleSensingAssembly;
     part vehicleComputeTarget : VehicleTargetExecutionEnvironment;
+    part vehicleNetworkPhysical : EEVehicleNetworkPhysicalSystem;
+    part vehicleNetworkSoftware : EEVehicleNetworkSoftwareSystem;
   }
 
   part vehiclePhysicalSystem : VehiclePhysicalSystem {
     doc /*
      * Concrete Level 1 physical vehicle root usage for structural inspection
-     * of the shared platform, sensing, and target compute realization.
+     * of the shared platform, sensing, target compute, and E/E realization.
      */
   }
 
@@ -79,9 +85,9 @@ package DE4SDV_VehicleSystem {
 
   item vehicleLogicalDomainsConsolidationGap : IncrementGap {
     doc /*
-     * Level 2 logical subsystems (ADAS/AD, HMI/Cockpit, and Vehicle Base
-     * Services) remain under packages/features/ until consolidated into
-     * shared-assets/ and composed into VehicleLogicalSystem.
+     * ADAS/AD and HMI/Cockpit logical subsystems remain under
+     * packages/features/ until consolidated into shared-assets/ and composed
+     * into VehicleLogicalSystem alongside the E/E vehicle network.
      */
   }
 
@@ -113,6 +119,7 @@ package DE4SDV_VehicleSystem {
     }
 
     expose vehicleLogicalSystem;
+    expose vehicleLogicalSystem::vehicleNetworkLogical;
     filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
@@ -120,8 +127,8 @@ package DE4SDV_VehicleSystem {
   concern vehiclePhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
      * Reviewers need to inspect how VehiclePhysicalSystem composes the
-     * shared platform stack, vehicle sensing assembly, and target compute
-     * environment.
+     * shared platform stack, vehicle sensing assembly, target compute
+     * environment, and E/E vehicle-network realization.
      */
     subject;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -137,6 +144,8 @@ package DE4SDV_VehicleSystem {
     expose vehiclePhysicalSystem::platformStack;
     expose vehiclePhysicalSystem::sensingAssembly;
     expose vehiclePhysicalSystem::vehicleComputeTarget;
+    expose vehiclePhysicalSystem::vehicleNetworkPhysical;
+    expose vehiclePhysicalSystem::vehicleNetworkSoftware;
     filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }

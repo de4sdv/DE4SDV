@@ -45,8 +45,6 @@ CHARTERS = {
     "INC-HMI-001": ("features/hmi/hmi_display_framing.sysml", "hmiDisplayCharter"),
     "INC-AEBS-010": ("features/aebs/aebs_visualization_framing.sysml", "visualizationTraceObligations"),
     "INC-MW-011": ("features/middleware/middleware_score_framing.sysml", "scoreMiddlewareCharter"),
-    "INC-EE-001": ("features/ee/ee_architecture_framing.sysml", "eeArchitectureCharter"),
-    "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml", "eeNetworkTimingCharter"),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml", "oddMonitoringCharter"),
 }
 
@@ -225,7 +223,7 @@ def test_phase_8_has_a_software_and_an_ee_realization():
     has them inside its boundary (owner decision of 2026-11-19)."""
     assert {suffix for suffix, phases in PACKAGE_PHASES.items() if 8 in phases} == {
         "PhysicalSoftwareRealization", "PhysicalEERealization"}
-    assert _phases_of("DE4SDV_EEArchitecturePhysicalEERealization") == (8,)
+    assert _phases_of("DE4SDV_EEVehicleNetworkPhysicalEERealization") == (8,)
     assert _phases_of("DE4SDV_AEBSPhysicalSoftwareRealization") == (8,)
 
 

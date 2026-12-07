@@ -1,7 +1,7 @@
 """Authoritative Ethernet traffic-shaping controller for INC-EE-002 (REQ-EE-011, REQ-EE-016, REQ-EE-017).
 
 This module fulfills ``shapingProfileConfigRole`` declared in
-``eeTimedBenchRuntimeTopology``. It reads every shaping parameter directly in
+``eeBenchRuntimeTopology``. It reads every shaping parameter directly in
 memory from SysML v2 (via ``scripts/generate_ee_timed_bench_artifacts.py``) and
 emits exact, deterministic Linux ``ip`` / ``tc`` command sequences for:
 
