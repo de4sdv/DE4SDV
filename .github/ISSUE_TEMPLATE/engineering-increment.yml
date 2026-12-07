@@ -1,0 +1,67 @@
+name: Engineering increment (INC-*)
+description: Track an active DE4SDV engineering increment against living shared assets (ADR 0029)
+title: "[INC-<SUBJECT>-<SEQ>] <short engineering title>"
+labels: ["lane:modeling", "size:M"]
+body:
+  - type: input
+    id: increment_id
+    attributes:
+      label: Increment ID
+      description: Registered identifier matching docs/naming/naming-conventions.md
+      placeholder: "INC-EE-003"
+    validations:
+      required: true
+  - type: textarea
+    id: engineering_question
+    attributes:
+      label: Engineering question
+      description: State the single engineering question or lifecycle decision this increment answers.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: In scope
+      description: List the living shared-asset changes, engineering layers (Phases 1 to 10), and artifacts in scope.
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: State explicit exclusions and deferred items.
+    validations:
+      required: true
+  - type: textarea
+    id: variability_impact
+    attributes:
+      label: Variability impact (PLEML)
+      description: State whether this increment touches common core only, adds PLEML features, or updates product-model bindings.
+    validations:
+      required: true
+  - type: textarea
+    id: target_paths
+    attributes:
+      label: Target shared-assets paths
+      description: Name the living domain packages and benches to evolve in place.
+      placeholder: "textual-notation-of-model/packages/shared-assets/<domain>/, implementation/<bench>/"
+    validations:
+      required: true
+  - type: textarea
+    id: exit_criteria
+    attributes:
+      label: Exit criteria and baseline closure
+      description: List required SysML validation, continuous Method Check targets, verification cases, and baseline tag/record requirements.
+    validations:
+      required: true
+  - type: checkboxes
+    id: guardrails
+    attributes:
+      label: Engineering hygiene checks
+      options:
+        - label: Evolves living shared-assets/ in place without cloning frozen increment packages
+          required: true
+        - label: Records living assumptions, open gaps, and stakeholder concerns in SysML
+          required: true
+        - label: Makes zero unsupported compliance, certification, or fresh runtime-execution claims
+          required: true

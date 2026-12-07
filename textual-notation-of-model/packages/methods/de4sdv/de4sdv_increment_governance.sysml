@@ -63,6 +63,13 @@ package DE4SDV_IncrementGovernance {
    * reference identity and typing role for R003 derivation origins. Referencing
    * an ADR does not make its decision accepted or its status current. */
 
+  /* Living shared-asset governance (ADR 0029): IncrementAssumption and
+   * IncrementGap remain active inside textual-notation-of-model/packages/shared-assets/<domain>/.
+   * Per-increment framing items (EngineeringIncrement, InScopeItem,
+   * OutOfScopeItem, IncrementScope, IncrementEngineeringQuestion,
+   * IncrementLifecycleDecision, IncrementBaselineDecision) remain in dual-mode
+   * transition for packages/features/ until Stage 5 retires legacy charters. */
+
   item def IncrementAssumption {
     doc /* A stated condition treated as true for the purpose of an increment, model, scenario, analysis, or evidence record. */
   }

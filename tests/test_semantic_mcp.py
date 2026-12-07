@@ -576,8 +576,10 @@ def test_mcp_surface_exposes_only_the_declared_read_only_semantic_tools(
         "impact",
         "trace",
         "verification_coverage",
-        # Lane C method-conformance surfaces (frozen baseline Section 13)
+        # Lane C method-conformance & ADR 0029 living readiness surfaces
         "phase_contract",
+        "domain_status",
+        "product_status",
         "increment_status",
         "method_gaps",
         "next_obligation",
@@ -703,8 +705,10 @@ def test_mcp_server_over_the_service_exposes_the_read_only_tools(semantic_servic
             "impact",
             "trace",
             "verification_coverage",
-            # Lane C method-conformance surfaces (frozen baseline Section 13)
+            # Lane C method-conformance & ADR 0029 living readiness surfaces
             "phase_contract",
+            "domain_status",
+            "product_status",
             "increment_status",
             "method_gaps",
             "next_obligation",

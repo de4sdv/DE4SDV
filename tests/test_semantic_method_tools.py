@@ -76,10 +76,13 @@ def test_mcp_tools_take_the_increment_and_an_optional_phase() -> None:
     service, _scenario, _repository = _service()
     server = create_mcp_server(service)
     tools = {tool.name: tool for tool in server._tool_manager.list_tools()}
-    for name in ("increment_status", "method_gaps", "next_obligation"):
+    assert tools["increment_status"].parameters["required"] == ["increment"]
+    assert set(tools["increment_status"].parameters["properties"]) == {"increment", "phase"}
+    for name in ("method_gaps", "next_obligation"):
         schema = tools[name].parameters
-        assert schema["required"] == ["increment"], name
-        assert set(schema["properties"]) == {"increment", "phase"}, name
+        assert set(schema["properties"]) == {"increment", "phase", "domain", "product"}, name
+    assert set(tools["domain_status"].parameters["properties"]) == {"domain", "phase"}
+    assert set(tools["product_status"].parameters["properties"]) == {"product"}
     assert "required" not in tools["phase_contract"].parameters or not tools["phase_contract"].parameters["required"]
     status = _call(server, "increment_status", {"increment": INCREMENT, "phase": P4})
     assert [block["phase"] for block in status["phases"]] == [P4]

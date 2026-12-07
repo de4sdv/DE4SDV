@@ -63,11 +63,12 @@ package DE4SDV_MethodProcess {
   }
 
   /* ─── Scoped trace obligations ─── */
-  /* Per-increment obligations live in DE4SDV_IncrementWorkflow. No universal
-   * category-string chain is active. Increment framing always applies; each
-   * later step applies when the increment charter lists its phase, and the
-   * steps of those phases declare the checks. Source relationships and
-   * artifact identities, not populated shells, witness the required traces. */
+  /* Living shared-asset domains and product models apply engineering Phases 1
+   * to 10 plus View Publication continuously (ADR 0029). Active INC-* work
+   * packages live in GitHub; frozen baselines live in
+   * configuration-management/baselines/ and Git tags. Legacy increment-charter
+   * scoping (phase0_incrementFraming and IncrementBaselineDecision) remains in
+   * dual-mode transition only until all domains leave packages/features/. */
 
   /* ─── Recurring system-to-software signal mapping control ─── */
 

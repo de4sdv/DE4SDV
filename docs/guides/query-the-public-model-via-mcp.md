@@ -150,7 +150,9 @@ treat anything less as a gap, not a fact.
 | `impact` | Revision-bound requirement impact with strengths and gaps |
 | `trace` | Bounded path between two elements, ontology-mapped edges only |
 | `verification_coverage` | Verification cases covering a requirement, or explicit gaps |
-| `next_obligation`, `method_gaps`, `increment_status`, `phase_contract` | One increment (required, except for `phase_contract`) against the workflow its charter declares in the model; see [drive an increment with the method tools](drive-an-increment-with-the-method-tools.md) |
+| `domain_status` | Living `shared-assets/` domain readiness, per-phase status, assumptions, open gaps, and verification coverage ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
+| `product_status` | Product-model configuration validity, governed admission, PLEML binding parity, and System 2 isolation ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
+| `next_obligation`, `method_gaps`, `increment_status`, `phase_contract` | Actionable gates and contracts for a living `domain`, `product`, or legacy transition `increment`; see [drive an increment with the method tools](drive-an-increment-with-the-method-tools.md) |
 
 All tools are read-only and deterministic; results carry exact element and
 relationship UUIDs and provenance URIs of the form

@@ -26,9 +26,11 @@ from scripts.validate_semantic_mcp import (
     validate_tool_surface,
 )
 
-#: Additive, strictly read-only method-conformance tools.
+#: Additive, strictly read-only method-conformance and living readiness tools.
 METHOD_TOOLS = (
     "phase_contract",
+    "domain_status",
+    "product_status",
     "increment_status",
     "method_gaps",
     "next_obligation",
@@ -77,7 +79,7 @@ def test_required_seven_tools_pass() -> None:
 def test_seven_required_plus_method_read_only_tools_pass() -> None:
     tools = required_tools() + [tool(name) for name in METHOD_TOOLS]
     counts = validate_tool_surface(tools)
-    assert counts == {"exposed_tool_count": 11, "required_tool_count": 7}
+    assert counts == {"exposed_tool_count": 13, "required_tool_count": 7}
 
 
 # ---------------------------------------------------------------------------
@@ -167,7 +169,7 @@ def test_declared_server_surface_satisfies_required_subset() -> None:
     listed = server._tool_manager.list_tools()
 
     counts = validate_tool_surface(listed)
-    assert counts == {"exposed_tool_count": 11, "required_tool_count": 7}
+    assert counts == {"exposed_tool_count": 13, "required_tool_count": 7}
     names = {listed_tool.name for listed_tool in listed}
     assert REQUIRED_SEMANTIC_PROOF_TOOLS <= names
     assert set(METHOD_TOOLS) <= names

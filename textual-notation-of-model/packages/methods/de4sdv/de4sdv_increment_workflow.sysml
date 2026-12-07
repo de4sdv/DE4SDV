@@ -690,4 +690,91 @@ package DE4SDV_IncrementWorkflow {
       :>> advisory = true;
     }
   }
+
+  /* ─── Living shared-asset and product-model workflow (ADR 0029) ─── */
+
+  item def DomainEvaluationScope {
+    doc /* Continuous evaluation scope for one living shared-asset domain. It binds the domain identifier, root package prefix, and system layer without an increment charter. */
+    attribute domainId : String;
+    attribute rootPackagePrefix : String;
+    attribute systemLayer : String;
+  }
+
+  item def ProductEvaluationScope {
+    doc /* Continuous evaluation scope for one configured product model. It binds the feature configuration name, product-model package, and PLEML receipt digest. */
+    attribute configurationName : String;
+    attribute productModelPackage : String;
+    attribute receiptSha256 : String;
+  }
+
+  action def ValidateProductModel :> IncrementStep {
+    doc /* Do feature bindings, product models, and System 2 boundaries stay consistent?
+         * Rules: every PLEML FeatureBinding and DerivedVariantBinding resolves
+         * cleanly without duplicate links on one element. Every product model
+         * under product-models/ matches its feature configuration and committed
+         * receipt. System 2 feature models and verification assets stay isolated
+         * from System 1 product-line models. */
+    attribute :>> phase = MethodPhase::phase9_variabilityConfiguration;
+    in part featureBindings[0..*];
+    out part productModels[0..*];
+    in part system2Boundaries[0..*];
+
+    metadata featureBindingsResolve : MethodCheck about featureBindings {
+      doc /* Each PLEML FeatureBinding and DerivedVariantBinding resolves to valid feature and asset targets with at most one binding per element. */
+      :>> check = "featureBindingIntegrity";
+    }
+    metadata productModelsMatchFcfgb : MethodCheck about productModels {
+      doc /* Each product model binds to one valid feature configuration via PLEML FCFGB or transitional projection parity and matches its committed receipt. */
+      :>> check = "productModelFcfgbParity";
+    }
+    metadata system2IsolatedFromSystem1 : MethodCheck about system2Boundaries {
+      doc /* System 2 feature models and verification benches stay isolated from System 1 feature trees and shared-asset realization roots. */
+      :>> check = "system2Isolation";
+    }
+  }
+
+  action def PublishViews :> IncrementStep {
+    doc /* Which published views frame stakeholder concerns and expose living model content?
+         * Rules: every published view in a living shared-asset domain frames a
+         * stakeholder concern and exposes model content without requiring a
+         * model-resident increment baseline decision. */
+    attribute :>> phase = MethodPhase::phase11_baseline;
+    in concern concerns[0..*];
+    out view publishedViews[0..*];
+
+    metadata livingViewFramesConcern : MethodCheck about publishedViews {
+      doc /* Each published view of a living domain has a viewpoint that frames a concern. */
+      :>> check = "viewpointFramesConcern";
+    }
+    metadata livingViewExposesContent : MethodCheck about publishedViews {
+      doc /* Each published view of a living domain, or an owned sub-view, exposes model content. */
+      :>> check = "exposesModelContent";
+    }
+    metadata livingConcernAnsweredInDomain : MethodCheck about concerns {
+      doc /* Advisory: each SAF-typed concern in a living domain is framed by a viewpoint of its SAF domain. */
+      :>> check = "concernAnsweredInDomain";
+      :>> advisory = true;
+    }
+  }
+
+  action def LivingModelWorkflow {
+    doc /* Continuous engineering workflow for living shared-asset domains and
+         * product models (ADR 0029). It runs engineering Phases 1 to 10, PLEML
+         * product-model validation, and View Publication without per-increment
+         * framing charters or model-resident baseline decisions. */
+    first start;
+    then action frameConcerns[0..1] : FrameConcerns;
+    then action specifyOperationalContext[0..1] : SpecifyOperationalContext;
+    then action classifyCapabilities[0..1] : ClassifyCapabilities;
+    then action elaborateNeeds[0..1] : ElaborateNeeds;
+    then action specifyRequirements[0..1] : SpecifyRequirements;
+    then action defineFunctionalArchitecture[0..1] : DefineFunctionalArchitecture;
+    then action defineLogicalArchitecture[0..1] : DefineLogicalArchitecture;
+    then action definePhysicalRealization[0..1] : DefinePhysicalRealization;
+    then action defineVariabilityAndConfiguration[0..1] : DefineVariabilityAndConfiguration;
+    then action validateProductModel[0..1] : ValidateProductModel;
+    then action planVerificationAndEvidence[0..1] : PlanVerificationAndEvidence;
+    then action publishViews[0..1] : PublishViews;
+    then done;
+  }
 }

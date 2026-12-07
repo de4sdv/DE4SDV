@@ -53,6 +53,16 @@ declarations:
       artifact parameters); not an ontology class
     action def DecideBaseline: increment-workflow step definition (method structure with phase and artifact
       parameters); not an ontology class
+    action def ValidateProductModel: living-model PLEML validation step definition (FeatureBinding integrity,
+      FCFGB parity, System 2 isolation); method structure, not an ontology class
+    action def PublishViews: living-model view-publication step definition without increment baseline decision;
+      method structure, not an ontology class
+    action def LivingModelWorkflow: continuous living-model workflow across Phases 1 to 10, PLEML validation,
+      and View Publication (ADR 0029); method structure, not an ontology class
+    item def DomainEvaluationScope: living shared-asset domain evaluation scope record (ADR 0029); evaluation
+      plumbing, not a projected ontology class
+    item def ProductEvaluationScope: configured product-model evaluation scope record (ADR 0029); evaluation
+      plumbing, not a projected ontology class
   textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml:
     concern def ProductLineCapabilityClassificationConcern: method-specific concern type
     concern def RegulatoryScopeWithoutComplianceClaimConcern: method-specific concern type

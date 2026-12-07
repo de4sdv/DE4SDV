@@ -1986,9 +1986,15 @@ def test_query_service_refuses_unconfigured_method_queries() -> None:
         bare.phase_contract(_pilot_phase())
     with pytest.raises(RuntimeError, match="no revision binding"):
         bare.increment_status(_pilot_phase(), increment="INC-X-001")
-    # The evaluation surfaces require the increment.
-    for call in (bare.increment_status, bare.method_gaps, bare.next_obligation):
-        with pytest.raises(TypeError, match="increment"):
+    with pytest.raises(RuntimeError, match="no revision binding"):
+        bare.domain_status(_pilot_phase(), domain="ee-vehicle-network")
+    with pytest.raises(RuntimeError, match="no revision binding"):
+        bare.product_status(product="aebs_autoware_linux_lidar_camera")
+    # The legacy increment surface requires an increment; scoped surfaces require exactly one target.
+    with pytest.raises(TypeError, match="increment"):
+        bare.increment_status(_pilot_phase())
+    for call in (bare.method_gaps, bare.next_obligation):
+        with pytest.raises(ValueError, match="exactly one of increment, domain, or product"):
             call(_pilot_phase())
 
 
@@ -2002,6 +2008,8 @@ def test_mcp_surface_exposes_c_owned_method_tools() -> None:
     tools = {tool.name for tool in server._tool_manager.list_tools()}
     assert {
         "phase_contract",
+        "domain_status",
+        "product_status",
         "increment_status",
         "method_gaps",
         "next_obligation",

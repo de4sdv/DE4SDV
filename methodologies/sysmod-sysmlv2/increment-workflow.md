@@ -886,3 +886,87 @@ Generated views, reports, and model snapshots are publication artifacts. They ar
 - date or baseline reference,
 - known limitations,
 - reviewer expectations.
+
+## Living shared assets, continuous checks, and SE-to-PM readiness (ADR 0029)
+
+Follow-up engineering work evolves living 150% shared assets under
+`textual-notation-of-model/packages/shared-assets/<domain>/` instead of cloning
+frozen per-increment files. During Stage 4 consolidation, `scripts/method_check.py`
+runs in controlled dual mode. It evaluates living `shared-assets/` domains,
+product models, and remaining legacy `packages/features/` charters together.
+Stage 5 retires legacy increment-charter mode once `packages/features/` is empty.
+
+### Living-model and PLEML checks
+
+Continuous conformance retains engineering Phases 1 to 10 and View Publication
+(`DE4SDV_IncrementWorkflow::LivingModelWorkflow`). It drops charter-only Phase 0
+framing checks and model-resident baseline decisions for living domains. Living
+assumptions (`IncrementAssumption`), open gaps (`IncrementGap`), and stakeholder
+concerns stay inside their owning `shared-assets/<domain>/` package.
+
+`DE4SDV_IncrementWorkflow::ValidateProductModel` adds three model-resident
+`#MethodCheck` rules:
+
+- `featureBindingIntegrity`: every PLEML `#FeatureBinding` and DE4SDV
+  `#DerivedVariantBinding` resolves to valid endpoints. Each shared-asset
+  element carries at most one binding link ([ADR 0027](../../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
+- `productModelFcfgbParity`: every product model under
+  `model-based-product-line-engineering/product-models/` binds to one valid
+  `#featureConfiguration` via `@PLEML::FCFGB` (or Stage 4 transitional
+  projection parity) and matches its committed receipt.
+- `system2Isolation`: System 2 feature models
+  (`engineering_execution_environments.sysml`) and verification assets stay
+  isolated from System 1 feature trees and shared-asset realization roots.
+
+### GitHub `INC-*` work-package template
+
+Track active engineering increments in GitHub Issues and Milestones using
+[engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml).
+Every `INC-*` work package states:
+
+- **Increment ID and owner:** registered `INC-<SUBJECT>-<SEQ>` identifier and
+  project-board fields (`Increment`, `Gate`, `Start date`, `Target date`).
+- **Engineering question:** the single question or decision the increment
+  answers.
+- **In scope and out of scope:** explicit scope boundaries and deferred work.
+- **Variability impact:** whether the work adds PLEML features, modifies
+  variation points, or touches common core only.
+- **Target `shared-assets/` paths:** exact living domain packages and test
+  suites the increment updates.
+- **Exit criteria:** required SysML checks, verification cases, diagrams, and
+  review evidence.
+
+### Baseline closure format
+
+Record every closed engineering baseline outside live SysML roots under
+[configuration-management/README.md](../../configuration-management/README.md)
+(`configuration-management/baselines/`):
+
+1. Cut an immutable annotated Git tag (`baseline/BL-*` or
+   `baseline/<milestone>`) on the exact merged commit.
+2. Add a concise Markdown record `configuration-management/baselines/BL-*.md`
+   naming the tag, commit SHA, scope, retained evidence manifest paths, and open
+   gaps.
+3. Keep runtime verification verdicts permanently bound to their executed
+   commit SHA. Refactored models record inspection-based refactor equivalence
+   and make zero fresh runtime claims until re-verified.
+
+### Product-centric SE-to-PM readiness contract
+
+The Semantic MCP exposes read-only engineering readiness at the bound revision
+without storing live PM status inside SysML:
+
+- `domain_status(domain?, phase?)`: lists every living `shared-assets/` domain
+  or reports one domain's per-phase readiness, living assumptions, open gaps,
+  and verification coverage.
+- `product_status(product?)`: lists every configured product model or reports
+  one product's configuration validity, governed portfolio admission,
+  `@PLEML::FCFGB` binding mode, PLEML check verdicts, and active verification
+  coverage.
+- `method_gaps(domain? | product? | increment?, phase?)` and
+  `next_obligation(domain? | product? | increment?, phase?)`: report blocking
+  gaps and the next actionable gate for a living domain, a product model, or a
+  legacy transition increment.
+
+Program-management tools read these read-only outputs alongside GitHub Issues
+and Milestones. They never duplicate work-package state back into SysML.
