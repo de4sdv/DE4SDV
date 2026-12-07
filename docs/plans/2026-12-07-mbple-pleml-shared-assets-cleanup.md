@@ -77,12 +77,11 @@ files change in this stage.
 
 ### Historical baselines anchored in `docs/baselines/`
 
-- `BL-AEBS-001` through `BL-AEBS-010` (AEBS system, verification campaigns, and visualization bench)
-- `BL-MW-010` and `BL-MW-011` (AAOS SDV and Eclipse S-CORE middleware realizations)
-- `BL-DRIVING-001` and `BL-DRIVING-002` (AutoE2E closed-loop driving and VisionPilot driver assistance)
-- `BL-HMI-001` (HMI display realization)
-- `BL-EE-001` and `BL-EE-002` (zonal E/E architecture and timed zonal E/E)
-- `BL-ODD-001` (highway ODD monitoring)
+- `BL-MW-010-P12` and `BL-MW-011-P12` (AAOS SDV and Eclipse S-CORE middleware realizations)
+- `BL-DRIVING-001-P11` and `BL-DRIVING-002-P11` (AutoE2E closed-loop driving and VisionPilot driver assistance)
+- `BL-EE-001-P11` and `BL-EE-002-P11` (zonal E/E architecture and timed zonal E/E)
+- `BL-ODD-001-P11` (highway ODD monitoring)
+- Pre-refactor snapshot note for AEBS (`INC-AEBS-001` to `INC-AEBS-010`) and HMI (`INC-HMI-001`), which carry no formal `BL-*` ID at `1ff71fdc`
 
 ### Exit check
 
