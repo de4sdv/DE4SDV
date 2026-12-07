@@ -7,19 +7,17 @@ without requiring per-increment charters or ``expectedArtifacts`` lists:
   source documents live under ``textual-notation-of-model/packages/shared-assets/<domain>/``.
   One domain scope owns every package under that ``lower-kebab-case`` folder
   and extracts its living assumptions, open gaps, concerns, needs,
-  requirements, verification cases, views, and structurally derived system of
-  interest.
-- **Configured product models** (``ProductScope``): top-level packages whose
-  source documents live under ``model-based-product-line-engineering/product-models/``.
-  Each product scope binds to its PLEML ``#featureConfiguration`` via either
-  PLEML ``FCFGB`` metadata (unified Stage 5 form) or its
-  ``ProductModelProjectionName`` match (dual-mode Stage 4 transition form).
+  requirements (excluding ``EvidenceContract`` usages), verification cases,
+  views, and structurally derived system of interest.
+- **Configured product models** (``ProductScope``): documents under
+  ``model-based-product-line-engineering/product-models/``. Each product scope
+  binds to its PLEML ``#featureConfiguration`` via either PLEML ``FCFGB``
+  metadata (unified Stage 5 form) or its ``ProductModelProjectionName`` match
+  (dual-mode Stage 4 transition form).
 
-All kernel lineage checks use ingestion-validated identity (ADR 0011); source
-paths come only from ``ModelView.sources`` (populated by both full-model
-exports and API revision bindings with ``export_documents``). When source
-provenance is unavailable on a view, discovery records an explicit problem
-rather than guessing from element names.
+All kernel and library lineage checks use ingestion-validated identity or
+exact pinned ``(source, metatype, declaredName)`` identity (ADR 0011); source
+paths come only from ``ModelView.sources``.
 """
 
 from __future__ import annotations
@@ -27,11 +25,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import reference_ids
 
+from . import pleml_package
 from .increment_scope import (
     IDENTITY_PROBLEM,
     PROBLEM_INVALID,
@@ -41,6 +40,13 @@ from .increment_scope import (
     ModelView,
     ordered,
 )
+from .relation_checks import (
+    LOGICAL_ARCHITECTURE_ANCHOR,
+    PHYSICAL_EE_REALIZATION_ANCHOR,
+    PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
+    MethodSideInput,
+    anchor_roots,
+)
 
 #: Living shared-assets root under the textual model tree.
 SHARED_ASSETS_PREFIX = "textual-notation-of-model/packages/shared-assets/"
@@ -49,10 +55,18 @@ PRODUCT_MODELS_PREFIX = "model-based-product-line-engineering/product-models/"
 #: PLEML feature-model and feature-configuration roots.
 FEATURE_MODELS_PREFIX = "model-based-product-line-engineering/feature-models/"
 FEATURE_CONFIGS_PREFIX = "model-based-product-line-engineering/feature-configurations/"
+FEATURE_CONFIGS_FIXTURES_PREFIX = FEATURE_CONFIGS_PREFIX + "fixtures/"
 #: System 2 engineering execution-environment feature model (isolated from System 1).
 SYSTEM2_FEATURE_MODEL = "model-based-product-line-engineering/feature-models/engineering_execution_environments.sysml"
 #: Domain holding reusable System 2 verification cases and testbench architectures.
 VERIFICATION_DOMAIN_ID = "verification"
+
+#: Exact pinned source files for kernel-internal / architecture definitions (ADR 0011).
+PLEML_LIBRARY_PATH = pleml_package.LIBRARY_PATH.as_posix()
+SYSTEM_CONTEXT_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml"
+REQUIREMENTS_KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
+EXECUTION_ENVIRONMENTS_SOURCE = "textual-notation-of-model/packages/architecture/execution_environments.sysml"
+WORKFLOW_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
 
 SYSTEM1_LAYER = "system1SDVProductLine"
 SYSTEM2_LAYER = "system2EngineeringAndAssuranceSystem"
@@ -70,14 +84,11 @@ _ASSUMPTION_CLASS = "Assumption"
 _GAP_CLASS = "Gap"
 _NEED_CLASS = "Need"
 _REQUIREMENT_CLASS = "Requirement"
+_EVIDENCE_CONTRACT_CLASS = "EvidenceContract"
 _PROBLEM_STATEMENT_CLASS = "ProblemStatement"
 _PROJECTION_NAME_CLASS = "ProductModelProjectionName"
 _DERIVED_VARIANT_BINDING_CLASS = "DerivedVariantBinding"
 _DERIVED_VARIATION_CLASS = "DerivedVariation"
-_LOGICAL_ANCHOR = "LogicalArchitecture"
-_PHYSICAL_EE_ANCHOR = "PhysicalEERealization"
-_PHYSICAL_SW_ANCHOR = "PhysicalSoftwareRealization"
-_CONTEXT_SYSTEM_OF_INTEREST = "systemOfInterest"
 
 
 class DomainIdentifierError(ValueError):
@@ -144,6 +155,23 @@ def _package_contents(view: ModelView, package: str) -> list[str]:
     return found
 
 
+def _package_descendants(view: ModelView, packages: Sequence[str]) -> tuple[str, ...]:
+    """Every element owned at any depth under ``packages`` (full scope closure)."""
+    found: list[str] = []
+    seen: set[str] = set()
+    pending = list(packages)
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        for member in view.index.owned_members(current):
+            if member not in seen:
+                found.append(member)
+                pending.append(member)
+    return ordered(view, found)
+
+
 def _top_level_packages(view: ModelView) -> list[str]:
     """Every top-level Package/LibraryPackage in ``view`` (no owning package)."""
     found = []
@@ -162,58 +190,185 @@ def _safe_in_lineage(view: ModelView, element_id: str, ontology_class: str) -> b
         return False
 
 
-def _context_system_of_interest(view: ModelView, elements: Sequence[str]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+# ---------------------------------------------------------------------------
+# Pinned ADR 0011 identity helpers for kernel-internal / library definitions
+# ---------------------------------------------------------------------------
+
+
+def resolve_pinned_definition(
+    view: ModelView,
+    *,
+    source_path: str,
+    metatype: str,
+    declared_name: str,
+) -> str | None:
+    """Resolve one exact definition by ``(source, @type, declaredName)`` (ADR 0011)."""
+    target_src = _normalize_source(source_path)
+    matches = [
+        eid
+        for eid in view.index.elements_of_type(metatype)
+        if _normalize_source(view.source_of(eid)) == target_src
+        and str(view.element(eid).get("declaredName") or view.element(eid).get("name") or "") == declared_name
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def resolve_system_context_def(view: ModelView) -> str | None:
+    """Resolve ``DE4SDV_OperationalContext::SystemContext`` by pinned source or workflow parameter typing."""
+    pinned = resolve_pinned_definition(
+        view,
+        source_path=SYSTEM_CONTEXT_SOURCE,
+        metatype="PartDefinition",
+        declared_name="SystemContext",
+    )
+    if pinned is not None:
+        return pinned
+    # Fallback to SpecifyOperationalContext::operationalContext typing in the pinned workflow file.
+    step = resolve_pinned_definition(
+        view,
+        source_path=WORKFLOW_SOURCE,
+        metatype="ActionDefinition",
+        declared_name="SpecifyOperationalContext",
+    )
+    if step is not None:
+        param = view.index.feature(step, "operationalContext")
+        if param is not None:
+            typed = sorted(view.index.typed_by(param))
+            if len(typed) == 1:
+                return typed[0]
+    return None
+
+
+def resolve_functional_requirement_def(view: ModelView) -> str | None:
+    """Resolve ``DE4SDV_RequirementsKernel::FunctionalRequirementCandidate`` by pinned source or workflow typing."""
+    pinned = resolve_pinned_definition(
+        view,
+        source_path=REQUIREMENTS_KERNEL_SOURCE,
+        metatype="RequirementDefinition",
+        declared_name="FunctionalRequirementCandidate",
+    )
+    if pinned is not None:
+        return pinned
+    # Fallback to DefineFunctionalArchitecture::functionalRequirements typing in the pinned workflow file.
+    step = resolve_pinned_definition(
+        view,
+        source_path=WORKFLOW_SOURCE,
+        metatype="ActionDefinition",
+        declared_name="DefineFunctionalArchitecture",
+    )
+    if step is not None:
+        param = view.index.feature(step, "functionalRequirements")
+        if param is not None:
+            typed = sorted(view.index.typed_by(param))
+            if len(typed) == 1:
+                return typed[0]
+    return None
+
+
+def resolve_engineering_exec_env_def(view: ModelView) -> str | None:
+    """Resolve ``DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment`` by pinned source."""
+    return resolve_pinned_definition(
+        view,
+        source_path=EXECUTION_ENVIRONMENTS_SOURCE,
+        metatype="PartDefinition",
+        declared_name="EngineeringExecutionEnvironment",
+    )
+
+
+def definition_supertype_closure(view: ModelView, definition_id: str) -> set[str]:
+    """Transitive specialization/subclassification closure of a definition, including itself."""
+    closure: set[str] = set()
+    pending = [definition_id]
+    while pending:
+        current = pending.pop()
+        if current in closure or current not in view.index.by_id:
+            continue
+        closure.add(current)
+        for rel in view.index.owned_relationships(current, "Subclassification", "Specialization"):
+            for key in ("general", "superclassifier"):
+                for target in reference_ids(rel.get(key)):
+                    if target not in closure:
+                        pending.append(target)
+    return closure
+
+
+def in_definition_lineage(view: ModelView, element_id: str, target_def_id: str) -> bool:
+    """True when ``element_id`` (a usage or definition) is typed by or specializes ``target_def_id``."""
+    kind = str(view.element(element_id).get("@type") or "")
+    if kind.endswith("Definition"):
+        return target_def_id in definition_supertype_closure(view, element_id)
+    for direct_type in view.index.typed_by(element_id):
+        if target_def_id in definition_supertype_closure(view, direct_type):
+            return True
+    return False
+
+
+def _context_system_of_interest(
+    view: ModelView,
+    elements: Sequence[str],
+    closure: Sequence[str],
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """Derive system-of-interest usages and types structurally from SystemContext or layer-anchored roots."""
+    from .method_checks import bound_targets, context_system_of_interest
+
     usages: list[str] = []
     types: list[str] = []
     seen_usages: set[str] = set()
     seen_types: set[str] = set()
 
     def record_usage(uid: str) -> None:
+        if uid not in view.index.by_id:
+            return
+        kind = str(view.element(uid).get("@type") or "")
+        if kind.endswith("Definition"):
+            record_type(uid)
+            return
         if uid not in seen_usages:
             seen_usages.add(uid)
             usages.append(uid)
         for tid in sorted(view.index.typed_by(uid)):
-            if tid not in seen_types:
-                seen_types.add(tid)
-                types.append(tid)
+            record_type(tid)
 
-    # 1. Any part redefining SystemContext::systemOfInterest in the domain.
-    for element in elements:
-        if str(view.element(element).get("@type")) != "PartUsage":
-            continue
-        for member in view.index.owned_members(element):
-            if str(view.element(member).get("@type")) != "PartUsage":
-                continue
-            redefined = {
-                str(target)
-                for rel in view.index.owned_relationships(member, "Redefinition")
-                for target in reference_ids(rel.get("redefinedFeature"))
-            }
-            redefined_names = {
-                str(view.element(target).get("declaredName") or view.element(target).get("name") or "")
-                for target in redefined
-            }
-            if _CONTEXT_SYSTEM_OF_INTEREST in redefined_names or (
-                str(view.element(member).get("declaredName") or "") == _CONTEXT_SYSTEM_OF_INTEREST
-            ):
-                record_usage(member)
-                for leaf in view.index.value_leaves(member):
-                    if leaf.kind == "reference" and leaf.value:
-                        record_usage(str(leaf.value))
+    def record_type(tid: str) -> None:
+        if tid in view.index.by_id and tid not in seen_types:
+            seen_types.add(tid)
+            types.append(tid)
 
-    # 2. Fallback: layer-anchored root part usages (#LogicalArchitecture / #Physical*Realization).
-    if not usages:
-        anchor_classes = (_LOGICAL_ANCHOR, _PHYSICAL_EE_ANCHOR, _PHYSICAL_SW_ANCHOR)
-        for element in elements:
-            if str(view.element(element).get("@type")) != "PartUsage":
+    # 1. Pinned DE4SDV_OperationalContext::SystemContext lineage only (PartUsage and PartDefinition).
+    sys_ctx_def = resolve_system_context_def(view)
+    if sys_ctx_def is not None:
+        for element in closure:
+            kind = str(view.element(element).get("@type") or "")
+            if kind not in {"PartUsage", "PartDefinition"}:
                 continue
-            metas = [
-                m for m in view.index.owned_members(element)
-                if str(view.element(m).get("@type")) == "MetadataUsage"
-            ]
-            if any(_safe_in_lineage(view, meta, anchor) for meta in metas for anchor in anchor_classes):
-                record_usage(element)
+            if not in_definition_lineage(view, element, sys_ctx_def):
+                continue
+            _declared, systems = context_system_of_interest(view, element)
+            for sys_feat in systems:
+                record_usage(sys_feat)
+                targets, _problems = bound_targets(view, sys_feat)
+                for target in targets:
+                    record_usage(target)
+
+    # 2. Fallback: layer-anchored roots (#LogicalArchitecture / #Physical*Realization) via anchor_roots
+    #    over the full scope closure (handles both PartDefinition and PartUsage roots and Annotation anchors).
+    if not usages and not types:
+        anchor_classes = (
+            LOGICAL_ARCHITECTURE_ANCHOR,
+            PHYSICAL_EE_REALIZATION_ANCHOR,
+            PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
+        )
+        for anchor in anchor_classes:
+            try:
+                roots = anchor_roots(view, anchor, scope=closure)
+            except (IdentityNotFoundError, MethodSideInput):
+                continue
+            for root_id in roots:
+                kind = str(view.element(root_id).get("@type") or "")
+                if kind == "PartDefinition":
+                    record_type(root_id)
+                elif kind == "PartUsage":
+                    record_usage(root_id)
 
     return tuple(usages), tuple(types)
 
@@ -228,6 +383,7 @@ class DomainScope:
     packages: tuple[str, ...] = ()
     source_files: tuple[str, ...] = ()
     elements: tuple[str, ...] = ()
+    scope_closure: tuple[str, ...] = ()
     system_of_interest: tuple[str, ...] = ()
     system_of_interest_types: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
@@ -235,6 +391,7 @@ class DomainScope:
     concerns: tuple[str, ...] = ()
     needs: tuple[str, ...] = ()
     requirements: tuple[str, ...] = ()
+    evidence_contracts: tuple[str, ...] = ()
     verification_cases: tuple[str, ...] = ()
     views: tuple[str, ...] = ()
     problems: Mapping[str, tuple[str, str]] = field(default_factory=dict)
@@ -262,18 +419,20 @@ class DomainScope:
 def _build_domain_scope(view: ModelView, domain_id: str, packages: Sequence[str]) -> DomainScope:
     ordered_pkgs = ordered(view, packages)
     elements = ordered(view, [elem for pkg in ordered_pkgs for elem in _package_contents(view, pkg)])
+    closure = _package_descendants(view, ordered_pkgs)
     sources = tuple(sorted({
         _normalize_source(view.source_of(item))
         for item in (*ordered_pkgs, *elements)
         if view.source_of(item)
     }))
-    soi_usages, soi_types = _context_system_of_interest(view, elements)
+    soi_usages, soi_types = _context_system_of_interest(view, elements, closure)
 
     assumptions: list[str] = []
     open_gaps: list[str] = []
     concerns: list[str] = []
     needs: list[str] = []
     requirements: list[str] = []
+    evidence_contracts: list[str] = []
     verification_cases: list[str] = []
     views: list[str] = []
 
@@ -290,6 +449,8 @@ def _build_domain_scope(view: ModelView, domain_id: str, packages: Sequence[str]
         elif kind == "RequirementUsage":
             if _safe_in_lineage(view, elem, _NEED_CLASS):
                 needs.append(elem)
+            elif _safe_in_lineage(view, elem, _EVIDENCE_CONTRACT_CLASS):
+                evidence_contracts.append(elem)
             elif (
                 _safe_in_lineage(view, elem, _REQUIREMENT_CLASS)
                 and not _safe_in_lineage(view, elem, _PROBLEM_STATEMENT_CLASS)
@@ -310,6 +471,7 @@ def _build_domain_scope(view: ModelView, domain_id: str, packages: Sequence[str]
         packages=ordered_pkgs,
         source_files=sources,
         elements=elements,
+        scope_closure=closure,
         system_of_interest=soi_usages,
         system_of_interest_types=soi_types,
         assumptions=tuple(assumptions),
@@ -317,6 +479,7 @@ def _build_domain_scope(view: ModelView, domain_id: str, packages: Sequence[str]
         concerns=tuple(concerns),
         needs=tuple(needs),
         requirements=tuple(requirements),
+        evidence_contracts=tuple(evidence_contracts),
         verification_cases=tuple(verification_cases),
         views=tuple(views),
     )
@@ -372,8 +535,36 @@ def resolve_domain(view: ModelView, domain_id: str) -> DomainScope:
 # ---------------------------------------------------------------------------
 
 
+def _annotation_metadata_index(view: ModelView) -> dict[str, list[str]]:
+    """Lazy reverse index of Annotation.annotatedElement -> attached MetadataUsage IDs."""
+    cached = getattr(view, "_living_annotation_meta_index", None)
+    if cached is not None:
+        return cached
+    index: dict[str, list[str]] = {}
+    for ann_id in view.index.elements_of_type("Annotation"):
+        ann = view.element(ann_id)
+        targets = reference_ids(ann.get("annotatedElement"))
+        if not targets:
+            continue
+        metas = [
+            cid for cid in reference_ids(ann.get("ownedRelatedElement"))
+            if str(view.element(cid).get("@type") or "") == "MetadataUsage"
+        ]
+        # Also handle MetadataUsage owning an Annotation (`about X` form).
+        owner = view.index.owner_of(ann_id)
+        if owner and str(view.element(owner).get("@type") or "") == "MetadataUsage":
+            metas.append(owner)
+        for target in targets:
+            bucket = index.setdefault(target, [])
+            for meta in metas:
+                if meta not in bucket:
+                    bucket.append(meta)
+    setattr(view, "_living_annotation_meta_index", index)
+    return index
+
+
 def element_metadata_usages(view: ModelView, elem_id: str) -> list[str]:
-    """Return all MetadataUsage IDs attached to ``elem_id`` via Annotation or OwningMembership."""
+    """Return all MetadataUsage IDs attached to ``elem_id`` via owned Annotation/OwningMembership or ``about``."""
     found: list[str] = []
     seen: set[str] = set()
     elem = view.element(elem_id)
@@ -385,22 +576,15 @@ def element_metadata_usages(view: ModelView, elem_id: str) -> list[str]:
             if str(view.element(child_id).get("@type") or "") == "MetadataUsage":
                 seen.add(child_id)
                 found.append(child_id)
+    for meta_id in _annotation_metadata_index(view).get(elem_id, ()):
+        if meta_id not in seen:
+            seen.add(meta_id)
+            found.append(meta_id)
     return found
 
 
-def _metadata_type_names(view: ModelView, meta_id: str) -> set[str]:
-    names: set[str] = set()
-    for tid in view.index.typed_by(meta_id):
-        el = view.element(tid)
-        for key in ("declaredName", "name", "declaredShortName"):
-            val = el.get(key)
-            if isinstance(val, str) and val:
-                names.add(val)
-    return names
-
-
 def _is_pleml_metadata(view: ModelView, meta_id: str, *accepted_names: str) -> bool:
-    """True when ``meta_id`` is a MetadataUsage typed by one of ``accepted_names`` in the PLEML package."""
+    """True when ``meta_id`` is a MetadataUsage typed by one of ``accepted_names`` in the pinned PLEML library."""
     if str(view.element(meta_id).get("@type") or "") != "MetadataUsage":
         return False
     accepted = set(accepted_names)
@@ -413,10 +597,17 @@ def _is_pleml_metadata(view: ModelView, meta_id: str, *accepted_names: str) -> b
         }
         if not (names & accepted):
             continue
-        owner = view.index.owner_of(tid)
-        owner_name = (view.element(owner).get("declaredName") or view.element(owner).get("name")) if owner else ""
         src = _normalize_source(view.source_of(tid))
-        if owner_name == "PLEML" or src.endswith("PLEML.sysml") or not src:
+        if not src or (src != PLEML_LIBRARY_PATH and not src.endswith("/PLEML.sysml")):
+            continue
+        owner = view.index.owner_of(tid)
+        owner_el = view.element(owner) if owner else {}
+        owner_names = {
+            str(owner_el.get(k))
+            for k in ("declaredShortName", "declaredName", "name")
+            if isinstance(owner_el.get(k), str) and owner_el.get(k)
+        }
+        if owner_names & {"PLEML", "ProductLineEngineeringModelingLanguage"}:
             return True
     return False
 
@@ -424,25 +615,21 @@ def _is_pleml_metadata(view: ModelView, meta_id: str, *accepted_names: str) -> b
 def _feature_configurations(view: ModelView) -> dict[str, dict[str, Any]]:
     """Map configuration element_id -> metadata (declaredName, projection_name, source)."""
     found: dict[str, dict[str, Any]] = {}
-    proj_class_bound = True
-    try:
-        view.kernel_element(_PROJECTION_NAME_CLASS)
-    except IdentityNotFoundError:
-        proj_class_bound = False
-
-    for elem_id in view.index.elements_of_type("OccurrenceUsage"):
+    candidates = [
+        *view.index.elements_of_type("OccurrenceUsage"),
+        *view.index.elements_of_type("OccurrenceDefinition"),
+    ]
+    for elem_id in candidates:
+        src = _normalize_source(view.source_of(elem_id))
+        if not src.startswith(FEATURE_CONFIGS_PREFIX) or src.startswith(FEATURE_CONFIGS_FIXTURES_PREFIX):
+            continue
         metas = element_metadata_usages(view, elem_id)
-        is_cfg = any(is_pleml_feature_configuration(view, m) for m in metas)
-        if not is_cfg:
+        if not any(is_pleml_feature_configuration(view, m) for m in metas):
             continue
         name = str(view.element(elem_id).get("declaredName") or view.element(elem_id).get("name") or "")
         proj_name = None
         for meta in metas:
-            is_proj_meta = (
-                (_safe_in_lineage(view, meta, _PROJECTION_NAME_CLASS) if proj_class_bound else False)
-                or "ProductModelProjectionName" in _metadata_type_names(view, meta)
-            )
-            if is_proj_meta:
+            if _safe_in_lineage(view, meta, _PROJECTION_NAME_CLASS):
                 vals = [
                     str(leaf.value)
                     for leaf in view.index.feature_values(meta, "partDefinitionName")
@@ -454,7 +641,7 @@ def _feature_configurations(view: ModelView) -> dict[str, dict[str, Any]]:
             "element_id": elem_id,
             "name": name,
             "projection_name": proj_name,
-            "source": _normalize_source(view.source_of(elem_id)),
+            "source": src,
         }
     return found
 
@@ -472,6 +659,7 @@ class ProductScope:
     product_package_name: str | None = None
     product_part_def_id: str | None = None
     product_part_def_name: str | None = None
+    part_definition_names: tuple[str, ...] = ()
     source_file: str = ""
     binding_mode: str = BINDING_MODE_UNBOUND
     fcfgb_metadata_ids: tuple[str, ...] = ()
@@ -491,8 +679,6 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
         info["projection_name"]: info for info in configs.values() if info["projection_name"]
     }
 
-    # Group elements by product-model source document (supports both packaged FCFGB
-    # product models and bare top-level PartDefinition legacy flat projections).
     by_source: dict[str, list[str]] = {}
     for eid, raw_src in view.sources.items():
         src = _normalize_source(raw_src)
@@ -503,6 +689,11 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
     for src in sorted(by_source):
         doc_elements = ordered(view, by_source[src])
         stem = Path(src).stem
+        root_namespaces = [
+            e for e in doc_elements
+            if str(view.element(e).get("@type") or "") == "Namespace"
+            and view.index.owner_of(e) is None
+        ]
         top_pkgs = [
             e for e in doc_elements
             if str(view.element(e).get("@type") or "") in _PACKAGE_TYPES
@@ -519,14 +710,18 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
         )
         contents = ordered(view, _package_contents(view, pkg)) if pkg is not None else doc_elements
 
-        # Check for PLEML FCFGB metadata on package, root namespace, or owned definitions.
+        # Check for PLEML FCFGB metadata on root namespace, package, or owned definitions.
         fcfgb_ids: list[str] = []
         fcfgb_cfg_name: str | None = None
         fcfgb_fm_name: str | None = None
-        holders = ([pkg] if pkg is not None else []) + list(contents)
+        holders = [*root_namespaces, *([pkg] if pkg is not None else []), *contents]
+        seen_fcfgb: set[str] = set()
         for holder in holders:
             for meta in element_metadata_usages(view, holder):
+                if meta in seen_fcfgb:
+                    continue
                 if _is_pleml_metadata(view, meta, "FeatureConfigurationBinding", "FCFGB"):
+                    seen_fcfgb.add(meta)
                     fcfgb_ids.append(meta)
                     cfg_vals = [
                         str(leaf.value)
@@ -547,9 +742,14 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
             elem for elem in contents
             if str(view.element(elem).get("@type") or "") == "PartDefinition"
         ]
-        if not pkg and not part_defs:
+        if not pkg and not part_defs and not fcfgb_ids:
             continue
 
+        all_pd_names = tuple(
+            str(view.element(pd).get("declaredName") or view.element(pd).get("name") or "")
+            for pd in part_defs
+            if str(view.element(pd).get("declaredName") or view.element(pd).get("name") or "")
+        )
         primary_pd = None
         for pd in part_defs:
             pd_name_cand = str(view.element(pd).get("declaredName") or view.element(pd).get("name") or "")
@@ -574,7 +774,6 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
             binding_mode = BINDING_MODE_LEGACY
             matched_cfg = by_proj_name[pd_name]
         elif primary_pd is not None:
-            # Transitional composite product model composing a generated projection part.
             for member in view.index.owned_members(primary_pd):
                 if str(view.element(member).get("@type") or "") != "PartUsage":
                     continue
@@ -601,6 +800,7 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
                 product_package_name=pkg_name,
                 product_part_def_id=primary_pd,
                 product_part_def_name=pd_name,
+                part_definition_names=all_pd_names,
                 source_file=src,
                 binding_mode=binding_mode,
                 fcfgb_metadata_ids=tuple(ordered(view, fcfgb_ids)),
@@ -633,6 +833,7 @@ def resolve_product(view: ModelView, product_id: str) -> ProductScope:
             item.configuration_name or "",
             item.product_part_def_name or "",
             item.product_package_name or "",
+            *item.part_definition_names,
         }
     ]
     if len(matches) == 1:
@@ -659,21 +860,22 @@ def resolve_product(view: ModelView, product_id: str) -> ProductScope:
 
 
 def is_derived_variant_binding(view: ModelView, meta_id: str) -> bool:
-    """True when ``meta_id`` is a DE4SDV ``DerivedVariantBinding`` metadata usage."""
+    """True when ``meta_id`` is a validated DE4SDV ``DerivedVariantBinding`` metadata usage (ADR 0011)."""
     if str(view.element(meta_id).get("@type") or "") != "MetadataUsage":
         return False
-    if _safe_in_lineage(view, meta_id, _DERIVED_VARIANT_BINDING_CLASS):
-        return True
-    return _DERIVED_VARIANT_BINDING_CLASS in _metadata_type_names(view, meta_id)
+    return _safe_in_lineage(view, meta_id, _DERIVED_VARIANT_BINDING_CLASS)
 
 
 def is_derived_variation(view: ModelView, meta_id: str) -> bool:
-    """True when ``meta_id`` is a DE4SDV ``DerivedVariation`` metadata usage."""
+    """True when ``meta_id`` is a validated DE4SDV ``DerivedVariation`` metadata usage (ADR 0011)."""
     if str(view.element(meta_id).get("@type") or "") != "MetadataUsage":
         return False
-    if _safe_in_lineage(view, meta_id, _DERIVED_VARIATION_CLASS):
-        return True
-    return _DERIVED_VARIATION_CLASS in _metadata_type_names(view, meta_id)
+    return _safe_in_lineage(view, meta_id, _DERIVED_VARIATION_CLASS)
+
+
+def is_pleml_feature(view: ModelView, meta_id: str) -> bool:
+    """True when ``meta_id`` is a PLEML ``FeatureMetadata`` (short ``feature``) metadata usage."""
+    return _is_pleml_metadata(view, meta_id, "FeatureMetadata", "feature")
 
 
 def is_pleml_feature_binding(view: ModelView, meta_id: str) -> bool:

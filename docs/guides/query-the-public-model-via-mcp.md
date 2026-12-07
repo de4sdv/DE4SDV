@@ -152,7 +152,9 @@ treat anything less as a gap, not a fact.
 | `verification_coverage` | Verification cases covering a requirement, or explicit gaps |
 | `domain_status` | Living `shared-assets/` domain readiness, per-phase status, assumptions, open gaps, and verification coverage ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
 | `product_status` | Product-model configuration validity, governed admission, PLEML binding parity, and System 2 isolation ([ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md)) |
-| `next_obligation`, `method_gaps`, `increment_status`, `phase_contract` | Actionable gates and contracts for a living `domain`, `product`, or legacy transition `increment`; see [drive an increment with the method tools](drive-an-increment-with-the-method-tools.md) |
+| `next_obligation`, `method_gaps` | Actionable blocking gates and advisory notes for one living `domain`, configured `product`, or legacy transition `increment`; see [drive an increment with the method tools](drive-an-increment-with-the-method-tools.md) |
+| `increment_status` | Per-phase readiness and verdicts for one legacy transition `increment` (pass `increment`, optional `phase`) |
+| `phase_contract` | Workflow steps, declared inputs/outputs, and executable gates for the bound revision (optional `phase`, optional legacy `increment`); never a verdict |
 
 All tools are read-only and deterministic; results carry exact element and
 relationship UUIDs and provenance URIs of the form
@@ -226,7 +228,7 @@ For example, over an export of the model,
     "qualified_name": "DE4SDV_MethodProcess::MethodPhase",
     "keyword": "enum def",
     "owning_package": {"qualified_name": "DE4SDV_MethodProcess"},
-    "documentation": ["One of the 12 phases of the DE4SDV increment workflow."],
+    "documentation": ["Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); legacy increments also use phase0_incrementFraming and baseline closure during Stage 4 transition."],
     "definition": {
       "supertypes": [],
       "owned_features": [],

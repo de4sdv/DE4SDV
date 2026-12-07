@@ -5,9 +5,10 @@ requiring per-increment charters or ``expectedArtifacts`` declarations:
 
 - **Living shared-asset domains** (``evaluate_domain`` -> ``DomainEvaluation``):
   reuses the existing MBSE/MBPLE check functions in
-  :mod:`de4sdv.semantic.method_checks` across engineering Phases 1 to 10 and
-  View Publication for every package under
-  ``textual-notation-of-model/packages/shared-assets/<domain>/``. Charter-only
+  :mod:`de4sdv.semantic.method_checks` across engineering Phases 1 to 8,
+  Phase 10, and View Publication for every package under
+  ``textual-notation-of-model/packages/shared-assets/<domain>/``. Phase 9
+  belongs to product-model evaluation (``ProductEvaluation``). Charter-only
   checks (Phase 0 framing and model-resident ``IncrementBaselineDecision``)
   never run on living domains.
 - **Configured product models** (``evaluate_product`` -> ``ProductEvaluation``):
@@ -22,8 +23,9 @@ requiring per-increment charters or ``expectedArtifacts`` declarations:
      isolated from System 1 feature trees and shared-asset realization roots).
 
 All projections (``status``, ``gaps``, ``next_obligation``) share one
-deterministic ``evaluation_key`` and emit explicit claim boundaries and
-frozen result-algebra states (:mod:`de4sdv.semantic.method_evaluator`).
+deterministic ``evaluation_key``, attach remedies from
+:mod:`de4sdv.semantic.remedies`, and follow the frozen result algebra
+(:mod:`de4sdv.semantic.method_evaluator`).
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import reference_ids
 
 from . import method_evaluator as me
+from . import remedies
 from .increment_scope import (
     IDENTITY_PROBLEM,
     PROBLEM_INVALID,
@@ -63,28 +66,42 @@ from .living_scope import (
     ProductScope,
     discover_domains,
     discover_products,
+    domain_id_from_source,
     element_metadata_usages,
+    in_definition_lineage,
     is_derived_variant_binding,
     is_derived_variation,
+    is_pleml_feature,
     is_pleml_feature_binding,
     is_pleml_feature_tree,
     resolve_domain,
+    resolve_engineering_exec_env_def,
+    resolve_functional_requirement_def,
     resolve_product,
+    resolve_system_context_def,
 )
-from .method_checks import NAMED_CHECKS, relation_holds, satisfied, violated
+from .method_checks import (
+    NAMED_CHECKS,
+    bound_targets,
+    context_part_owners,
+    context_system_of_interest,
+    increment_use_cases,
+    indeterminate,
+    narrowed_features,
+    relation_holds,
+    satisfied,
+    use_case_parameters,
+    violated,
+)
 from .relation_checks import (
-    COMPUTE_NODE,
     LOGICAL_ARCHITECTURE_ANCHOR,
     PHYSICAL_EE_REALIZATION_ANCHOR,
     PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
-    SIGNAL_MAPPING,
-    SOFTWARE_TO_NODE_ASSIGNMENT,
     MethodSideInput,
     anchor_roots,
     architecture_allocations_in_scope,
     check_relation,
     compute_node_lineage,
-    inside_execution_environment,
     performed_system_functions,
     software_to_node_assignments,
     structural_layer_parts,
@@ -119,6 +136,11 @@ LIVING_PHASES: tuple[str, ...] = (
     "phase9_variabilityConfiguration",
     "phase10_vvEvidence",
     "phase11_baseline",
+)
+
+#: Phases executable on a living shared-asset domain (Phase 9 belongs to ProductEvaluation).
+LIVING_DOMAIN_EXECUTABLE_PHASES: tuple[str, ...] = tuple(
+    phase for phase in LIVING_PHASES if phase != "phase9_variabilityConfiguration"
 )
 
 #: Charter-only check IDs retired from living domain evaluation (kept for legacy Stage 4 dual-mode only).
@@ -164,22 +186,25 @@ def _load_receipts_index(receipts_dir: Path | None) -> dict[str, dict[str, Any]]
     indexed: dict[str, dict[str, Any]] = {}
     for path in sorted(receipts_dir.glob("*.receipt.json")):
         try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            doc = json.loads(raw.decode("utf-8"))
         except (OSError, ValueError):
             continue
-        receipt_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        receipt_sha = hashlib.sha256(raw).hexdigest()
         evaluation = doc.get("evaluation") if isinstance(doc.get("evaluation"), Mapping) else {}
-        models = evaluation.get("feature_models") or doc.get("models") or ()
+        models = evaluation.get("feature_models") or ()
         for model in models:
             fm_name = str(model.get("feature_model") or "")
+            integrity_errors = list(model.get("integrity_errors") or ())
             for cfg in model.get("configurations") or ():
                 entry = {
                     "receipt_file": path.name,
                     "receipt_sha256": receipt_sha,
                     "feature_model": fm_name,
+                    "integrity_errors": integrity_errors,
                     "configuration": cfg,
                 }
-                name = str(cfg.get("configuration") or cfg.get("name") or "")
+                name = str(cfg.get("configuration") or "")
                 proj = str(cfg.get("projection_name") or "")
                 if name:
                     indexed[name] = entry
@@ -195,29 +220,43 @@ def _load_receipts_index(receipts_dir: Path | None) -> dict[str, dict[str, Any]]
 
 def _dependency_endpoints(view: ModelView, dep_id: str) -> tuple[list[str], list[str]]:
     elem = view.element(dep_id)
-    clients = [cid for cid in reference_ids(elem.get("client")) if cid]
-    suppliers = [sid for sid in reference_ids(elem.get("supplier")) if sid]
+    clients = [cid for cid in (reference_ids(elem.get("client")) or reference_ids(elem.get("source"))) if cid]
+    suppliers = [sid for sid in (reference_ids(elem.get("supplier")) or reference_ids(elem.get("target"))) if sid]
     return clients, suppliers
 
 
-def _feature_tree_elements(view: ModelView) -> set[str]:
-    """All elements owned under any PLEML #featureTree PartDefinition or OccurrenceUsage."""
-    roots: list[str] = []
+def _feature_tree_features(view: ModelView) -> set[str]:
+    """Every ``#feature``-annotated usage owned under any PLEML ``#featureTree`` (descending into composed sub-trees)."""
+    tree_roots: list[str] = []
     for elem_id, elem in view.index.by_id.items():
         if elem.get("@type") not in {"PartDefinition", "OccurrenceUsage", "OccurrenceDefinition"}:
             continue
         metas = element_metadata_usages(view, elem_id)
         if any(is_pleml_feature_tree(view, m) for m in metas):
-            roots.append(elem_id)
-    members: set[str] = set(roots)
-    pending = list(roots)
+            tree_roots.append(elem_id)
+
+    features: set[str] = set()
+    visited: set[str] = set()
+    pending = list(tree_roots)
     while pending:
         current = pending.pop()
+        if current in visited or current not in view.index.by_id:
+            continue
+        visited.add(current)
         for child in view.index.owned_members(current):
-            if child not in members:
-                members.add(child)
-                pending.append(child)
-    return members
+            child_kind = str(view.element(child).get("@type") or "")
+            if child_kind in {"Comment", "Documentation", "MetadataUsage"}:
+                continue
+            child_metas = element_metadata_usages(view, child)
+            if any(is_pleml_feature(view, m) for m in child_metas):
+                features.add(child)
+            pending.append(child)
+            # Descend into composed sub-tree definitions typed by a #featureTree OccurrenceDefinition/PartDefinition.
+            if any(is_pleml_feature_tree(view, m) for m in child_metas):
+                for tid in view.index.typed_by(child):
+                    if tid not in visited:
+                        pending.append(tid)
+    return features
 
 
 def _binding_dependencies(view: ModelView) -> list[tuple[str, str]]:
@@ -233,7 +272,7 @@ def _binding_dependencies(view: ModelView) -> list[tuple[str, str]]:
 
 
 def _derived_variation_variants(view: ModelView) -> set[str]:
-    """Elements that are variants of a `#DerivedVariation`-bound variation usage."""
+    """Only VariantMembership-owned variant elements of a ``#DerivedVariation``-bound variation usage."""
     variants: set[str] = set()
     for dep_id in view.index.elements_of_type("Dependency"):
         metas = element_metadata_usages(view, dep_id)
@@ -241,23 +280,34 @@ def _derived_variation_variants(view: ModelView) -> set[str]:
             continue
         clients, _suppliers = _dependency_endpoints(view, dep_id)
         for client in clients:
-            variants.add(client)
-            for child in view.index.owned_members(client):
-                variants.add(child)
+            if client not in view.index.by_id:
+                continue
+            for rel in view.index.owned_relationships(client, "VariantMembership"):
+                for target in (
+                    reference_ids(rel.get("ownedVariantUsage"))
+                    or reference_ids(rel.get("memberElement"))
+                    or reference_ids(rel.get("ownedRelatedElement"))
+                ):
+                    if target in view.index.by_id and target != client:
+                        kind = str(view.element(target).get("@type") or "")
+                        if kind not in {"Comment", "Documentation", "MetadataUsage"}:
+                            variants.add(target)
     return variants
 
 
 def check_feature_binding_integrity(view: ModelView, subject_id: str | None = None) -> me.PredicateOutcome:
-    """Validate `#FeatureBinding` and `#DerivedVariantBinding` dependencies (ADR 0027 / ADR 0029).
+    """Validate ``#FeatureBinding`` and ``#DerivedVariantBinding`` dependencies (ADR 0027 / ADR 0029).
 
     Checks:
-    1. Every binding has at least one resolvable client and supplier in the corpus;
-    2. For `#FeatureBinding`, suppliers resolve to features inside a `#featureTree` (when feature trees
-       are present in the corpus);
-    3. ADR 0027 one-link rule: no shared-asset element carries more than one feature/derived-variant
+    1. Every binding has at least one resolvable client and exactly one resolvable supplier in the corpus;
+    2. For ``#FeatureBinding``, supplier resolves to a ``#feature`` inside a ``#featureTree`` (fails closed
+       when no ``#featureTree`` features exist);
+    3. For ``#DerivedVariantBinding``, supplier resolves to a ``VariantMembership`` variant of a
+       ``#DerivedVariation`` (fails closed when no derived variants exist);
+    4. ADR 0027 one-link rule: no shared-asset element carries more than one feature/derived-variant
        binding link;
-    4. System 1 vs System 2 boundary: no binding links an element in `engineering_execution_environments.sysml`
-       with a System 1 feature model or System 1 shared-asset element.
+    5. System 1 vs System 2 boundary: no binding links ``engineering_execution_environments.sysml`` or
+       ``shared-assets/verification/`` with System 1 feature models or System 1 shared assets.
     """
     bindings = _binding_dependencies(view)
     if subject_id is not None and subject_id in dict(bindings):
@@ -268,13 +318,13 @@ def check_feature_binding_integrity(view: ModelView, subject_id: str | None = No
     if not target_bindings:
         return satisfied([], diagnostics=("no #FeatureBinding or #DerivedVariantBinding dependencies in scope",))
 
-    tree_elements = _feature_tree_elements(view)
+    tree_features = _feature_tree_features(view)
     derived_variants = _derived_variation_variants(view)
+    eng_env_def = resolve_engineering_exec_env_def(view)
     client_bindings: dict[str, list[str]] = {}
     problems: list[str] = []
     witnesses: list[str] = []
 
-    # Build global client->bindings map for ADR 0027 one-link duplicate detection.
     for dep_id, _kind in bindings:
         clients, _suppliers = _dependency_endpoints(view, dep_id)
         for client in clients:
@@ -283,44 +333,86 @@ def check_feature_binding_integrity(view: ModelView, subject_id: str | None = No
     for dep_id, kind in target_bindings:
         dep_label = view.label(dep_id)
         clients, suppliers = _dependency_endpoints(view, dep_id)
-        if not clients or not suppliers:
+        if not clients or len(suppliers) != 1:
             problems.append(
-                f"{dep_label} ({kind}) is missing a client or supplier endpoint "
+                f"{dep_label} ({kind}) must have at least one client and exactly one supplier "
                 f"(clients={len(clients)}, suppliers={len(suppliers)})"
             )
             continue
         for cid in clients:
             if cid not in view.index.by_id:
                 problems.append(f"{dep_label} ({kind}) client {cid} does not resolve in the model corpus")
-        for sid in suppliers:
-            if sid not in view.index.by_id:
-                problems.append(f"{dep_label} ({kind}) supplier {sid} does not resolve in the model corpus")
-                continue
-            if kind == "FeatureBinding" and tree_elements and sid not in tree_elements:
+        sid = suppliers[0]
+        if sid not in view.index.by_id:
+            problems.append(f"{dep_label} ({kind}) supplier {sid} does not resolve in the model corpus")
+        elif kind == "FeatureBinding" and sid not in tree_features:
+            if not tree_features:
                 problems.append(
-                    f"{dep_label} (FeatureBinding) supplier {view.label(sid)} is not a feature in a PLEML #featureTree"
+                    f"{dep_label} (FeatureBinding) cannot validate supplier {view.label(sid)}: "
+                    "no #feature elements exist in any PLEML #featureTree"
                 )
-            if kind == "DerivedVariantBinding" and derived_variants and sid not in derived_variants:
+            else:
+                problems.append(
+                    f"{dep_label} (FeatureBinding) supplier {view.label(sid)} is not a #feature in a PLEML #featureTree"
+                )
+        elif kind == "DerivedVariantBinding" and sid not in derived_variants:
+            if not derived_variants:
+                problems.append(
+                    f"{dep_label} (DerivedVariantBinding) cannot validate supplier {view.label(sid)}: "
+                    "no VariantMembership variants exist under any #DerivedVariation"
+                )
+            else:
                 problems.append(
                     f"{dep_label} (DerivedVariantBinding) supplier {view.label(sid)} is not a derived variant"
                 )
-        # System 1 / System 2 cross-binding check.
+
+        # Rule 5 / ADR 0027 placement + System 1 / System 2 cross-binding check.
         dep_src = _norm(view.source_of(dep_id))
-        dep_is_sys2 = dep_src == SYSTEM2_FEATURE_MODEL
+        if dep_src.startswith(SHARED_ASSETS_PREFIX):
+            problems.append(
+                f"{dep_label} ({kind}) is authored in {dep_src}; ADR 0027 / Rule 5 requires bindings in {FEATURE_MODELS_PREFIX}"
+            )
+        dep_domain = domain_id_from_source(dep_src)
+        dep_is_sys2 = dep_src == SYSTEM2_FEATURE_MODEL or dep_domain == VERIFICATION_DOMAIN_ID
+        dep_is_sys1 = (
+            (dep_src.startswith(FEATURE_MODELS_PREFIX) and dep_src != SYSTEM2_FEATURE_MODEL)
+            or (dep_domain is not None and dep_domain != VERIFICATION_DOMAIN_ID)
+        )
+        ep_has_sys1 = dep_is_sys1
+        ep_has_sys2 = dep_is_sys2
         for endpoint in (*clients, *suppliers):
             ep_src = _norm(view.source_of(endpoint))
-            if not ep_src:
-                continue
-            ep_is_sys2_fm = ep_src == SYSTEM2_FEATURE_MODEL
-            ep_is_sys1_fm = ep_src.startswith(FEATURE_MODELS_PREFIX) and not ep_is_sys2_fm
-            if dep_is_sys2 and ep_is_sys1_fm:
-                problems.append(
-                    f"{dep_label} ({kind}) crosses System 2 ({SYSTEM2_FEATURE_MODEL}) into System 1 feature model {ep_src}"
+            ep_domain = domain_id_from_source(ep_src) if ep_src else None
+            ep_is_sys2 = (
+                ep_src == SYSTEM2_FEATURE_MODEL
+                or ep_domain == VERIFICATION_DOMAIN_ID
+                or (
+                    eng_env_def is not None
+                    and endpoint in view.index.by_id
+                    and in_definition_lineage(view, endpoint, eng_env_def)
                 )
-            elif not dep_is_sys2 and dep_src.startswith(FEATURE_MODELS_PREFIX) and ep_is_sys2_fm:
+            )
+            ep_is_sys1 = (
+                (ep_src.startswith(FEATURE_MODELS_PREFIX) and ep_src != SYSTEM2_FEATURE_MODEL)
+                or (ep_domain is not None and ep_domain != VERIFICATION_DOMAIN_ID)
+            )
+            if ep_is_sys1:
+                ep_has_sys1 = True
+            if ep_is_sys2:
+                ep_has_sys2 = True
+            if dep_is_sys2 and ep_is_sys1:
                 problems.append(
-                    f"{dep_label} ({kind}) crosses System 1 ({dep_src}) into System 2 feature model {SYSTEM2_FEATURE_MODEL}"
+                    f"{dep_label} ({kind}) crosses System 2 ({dep_src}) into System 1 asset {ep_src}"
                 )
+            elif dep_is_sys1 and ep_is_sys2:
+                problems.append(
+                    f"{dep_label} ({kind}) crosses System 1 ({dep_src}) into System 2 asset {ep_src}"
+                )
+        if ep_has_sys1 and ep_has_sys2 and not (dep_is_sys1 or dep_is_sys2):
+            problems.append(
+                f"{dep_label} ({kind}) links System 1 and System 2 endpoints across boundary"
+            )
+
         for cid in clients:
             if len(client_bindings.get(cid, ())) > 1:
                 others = ", ".join(view.label(d) for d in client_bindings[cid])
@@ -334,13 +426,28 @@ def check_feature_binding_integrity(view: ModelView, subject_id: str | None = No
     return satisfied(witnesses, witnesses=witnesses)
 
 
+def _matches_projection_name(product: ProductScope, rec_proj: str) -> bool:
+    """True when ``product`` declares ``rec_proj`` directly or in multi-projection ``<Name>_<Owner>`` FCFGB form."""
+    if not rec_proj:
+        return True
+    if product.binding_mode == BINDING_MODE_LEGACY_COMPOSITE:
+        return True
+    if product.product_part_def_name == rec_proj:
+        return True
+    if any(name == rec_proj or name.startswith(f"{rec_proj}_") for name in product.part_definition_names):
+        return True
+    if product.binding_mode == BINDING_MODE_FCFGB and product.product_package_name == f"DE4SDV_{rec_proj}ProductModel":
+        return True
+    return False
+
+
 def check_product_model_fcfgb_parity(
     view: ModelView,
     product: ProductScope | None = None,
     *,
     receipts_index: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> me.PredicateOutcome:
-    """Validate product-model configuration binding (PLEML `FCFGB` or Stage 4 legacy projection) and receipt parity."""
+    """Validate product-model configuration binding (PLEML ``FCFGB`` or Stage 4 legacy projection) and receipt parity."""
     targets = (product,) if product is not None else discover_products(view)
     if not targets:
         return satisfied([], diagnostics=("no product models under product-models/ in scope",))
@@ -348,11 +455,14 @@ def check_product_model_fcfgb_parity(
     problems: list[str] = []
     witnesses: list[str] = []
     notes: list[str] = []
+    needs_receipts = False
 
     for item in targets:
         label = item.product_package_name or item.product_id
         if item.product_package_id:
             witnesses.append(item.product_package_id)
+        elif item.product_part_def_id:
+            witnesses.append(item.product_part_def_id)
         if item.binding_mode == BINDING_MODE_UNBOUND:
             problems.append(
                 f"product model {label} ({item.source_file}) binds to no valid #featureConfiguration "
@@ -369,51 +479,106 @@ def check_product_model_fcfgb_parity(
             notes.append(
                 f"{label} uses Stage 4 transitional {item.binding_mode} binding (upgrade to PLEML FCFGB in Stage 5)"
             )
+        if not receipts_index:
+            needs_receipts = True
+            continue
 
-        # Receipt parity check when committed receipts are supplied.
-        if receipts_index:
-            receipt_entry = (
-                receipts_index.get(item.configuration_name or "")
-                or receipts_index.get(item.product_part_def_name or "")
+        receipt_entry = (
+            receipts_index.get(item.configuration_name or "")
+            or receipts_index.get(item.product_part_def_name or "")
+        )
+        if receipt_entry is None:
+            problems.append(
+                f"product model {label} ({item.configuration_name or item.product_part_def_name}) "
+                "has no matching entry in committed PLEML receipts"
             )
-            if receipt_entry is None:
-                problems.append(
-                    f"product model {label} ({item.configuration_name or item.product_part_def_name}) "
-                    "has no matching entry in committed PLEML receipts"
-                )
-                continue
-            cfg_rec = receipt_entry["configuration"]
-            if cfg_rec.get("valid") is not True:
-                problems.append(
-                    f"product model {label} binds configuration {cfg_rec.get('name')!r} whose receipt verdict is invalid"
-                )
-            rec_proj = str(cfg_rec.get("projection_name") or "")
-            if (
-                item.binding_mode != BINDING_MODE_LEGACY_COMPOSITE
-                and rec_proj
-                and item.product_part_def_name
-                and item.product_part_def_name != rec_proj
-            ):
-                problems.append(
-                    f"product model {label} declares part definition {item.product_part_def_name!r}, "
-                    f"but its receipt expects {rec_proj!r}"
-                )
+            continue
+        if receipt_entry.get("integrity_errors"):
+            problems.append(
+                f"product model {label} receipt {receipt_entry.get('receipt_file')} records feature-model "
+                f"integrity errors: {receipt_entry['integrity_errors'][0]}"
+            )
+        rec_fm = str(receipt_entry.get("feature_model") or "")
+        if item.feature_model_name and rec_fm and item.feature_model_name != rec_fm:
+            problems.append(
+                f"product model {label} FCFGB names featureModel {item.feature_model_name!r}, "
+                f"but its receipt names {rec_fm!r}"
+            )
+        cfg_rec = receipt_entry["configuration"]
+        cfg_label = cfg_rec.get("configuration") or cfg_rec.get("name") or item.configuration_name
+        if cfg_rec.get("valid") is not True:
+            problems.append(
+                f"product model {label} binds configuration {cfg_label!r} whose receipt verdict is invalid"
+            )
+        rec_proj = str(cfg_rec.get("projection_name") or "")
+        if rec_proj and not _matches_projection_name(item, rec_proj):
+            problems.append(
+                f"product model {label} declares part definition {item.product_part_def_name!r}, "
+                f"but its receipt expects {rec_proj!r}"
+            )
 
     if problems:
         return violated(problems[0], diagnostics=[*problems[1:], *notes], witnesses=witnesses)
+    if needs_receipts:
+        return indeterminate(
+            "evaluation-input:pleml-receipts",
+            "committed PLEML configuration receipts are unavailable for this revision; "
+            "product-model parity cannot be verified without revision-matched receipts",
+        )
     return satisfied(witnesses, witnesses=witnesses, diagnostics=notes)
+
+
+def _referenced_targets(view: ModelView, eid: str) -> list[tuple[str, str]]:
+    """Every ``(relation_label, target_id)`` referenced by ``eid``, including MembershipImport and FeatureChain."""
+    elem = view.element(eid)
+    found: list[tuple[str, str]] = []
+    ref_keys = (
+        "importedNamespace", "general", "superclassifier",
+        "type", "client", "supplier", "source", "target",
+        "subsettedFeature", "redefinedFeature", "chainingFeature",
+    )
+    for key in ref_keys:
+        for target in reference_ids(elem.get(key)):
+            found.append((key, target))
+    # SysIDE 0.10.3 MembershipImport uses importedMembership -> OwningMembership.memberElement.
+    if elem.get("@type") == "MembershipImport":
+        for mem_id in reference_ids(elem.get("importedMembership")):
+            if mem_id in view.index.by_id:
+                mem = view.element(mem_id)
+                for target in reference_ids(mem.get("memberElement")) or reference_ids(mem.get("ownedRelatedElement")):
+                    found.append(("importedMembership", target))
+    # FeatureReferenceExpression / FeatureChainExpression referents via Membership, FeatureMembership, FeatureChaining.
+    if elem.get("@type") in {"FeatureReferenceExpression", "FeatureChainExpression"}:
+        for rel_id in reference_ids(elem.get("ownedRelationship")):
+            if rel_id not in view.index.by_id:
+                continue
+            rel = view.element(rel_id)
+            rtype = str(rel.get("@type") or "")
+            if rtype in {"Membership", "FeatureMembership"}:
+                for target in reference_ids(rel.get("memberElement")) or reference_ids(rel.get("ownedRelatedElement")):
+                    found.append((rtype, target))
+            elif rtype == "FeatureChaining":
+                for target in reference_ids(rel.get("chainingFeature")):
+                    found.append(("FeatureChaining", target))
+    return found
 
 
 def check_system2_isolation(view: ModelView) -> me.PredicateOutcome:
     """Verify strict System 1 vs System 2 isolation across feature models and living shared assets.
 
     Checks:
-    1. System 2 feature model (`engineering_execution_environments.sysml`) has zero imports,
-       specializations, typings, or dependencies referencing any System 1 feature model, and vice versa;
-    2. No System 1 living domain (`shared-assets/<domain>/` other than `verification`) composes an
-       `ExecutionEnvironment`-owned host inside `#PhysicalEERealization` or `#PhysicalSoftwareRealization`.
+    1. System 2 feature model (``engineering_execution_environments.sysml``) has zero imports,
+       specializations, typings, expressions, or dependencies referencing any System 1 feature model,
+       and vice versa;
+    2. No System 1 living domain (``shared-assets/<domain>/`` other than ``verification``) imports,
+       specializes, types by, or composes elements from ``shared-assets/verification/`` or
+       ``engineering_execution_environments.sysml``;
+    3. No System 1 physical realization root (``#PhysicalEERealization`` / ``#PhysicalSoftwareRealization``)
+       sits inside or composes/types a System 2 ``EngineeringExecutionEnvironment`` (while permitting
+       System 1 ``VehicleTargetExecutionEnvironment``).
     """
     problems: list[str] = []
+    indeterminate_reasons: list[str] = []
     witnesses: list[str] = []
 
     sys2_fm_elements = {
@@ -424,60 +589,102 @@ def check_system2_isolation(view: ModelView) -> me.PredicateOutcome:
         eid for eid, src in view.sources.items()
         if _norm(src).startswith(FEATURE_MODELS_PREFIX) and _norm(src) != SYSTEM2_FEATURE_MODEL
     }
+    sys2_verif_elements = {
+        eid for eid, src in view.sources.items()
+        if domain_id_from_source(src) == VERIFICATION_DOMAIN_ID
+    }
 
-    # 1. Check imports and relationships crossing between System 1 and System 2 feature models.
-    ref_keys = (
-        "importedNamespace", "importedElement", "general", "superclassifier",
-        "type", "client", "supplier", "subsettedFeature", "redefinedFeature",
-    )
+    # 1. Cross-boundary references between System 1 and System 2 feature models.
     for eid in ordered(view, sys2_fm_elements | sys1_fm_elements):
-        elem = view.element(eid)
         is_sys2 = eid in sys2_fm_elements
         other_set = sys1_fm_elements if is_sys2 else sys2_fm_elements
-        for key in ref_keys:
-            for target in reference_ids(elem.get(key)):
-                if target in other_set:
-                    side = "System 2" if is_sys2 else "System 1"
-                    other_side = "System 1" if is_sys2 else "System 2"
-                    problems.append(
-                        f"{side} feature-model element {view.label(eid)} references {other_side} "
-                        f"feature-model element {view.label(target)} via {key}"
-                    )
-        # Also inspect FeatureReferenceExpression referent links.
-        if elem.get("@type") == "FeatureReferenceExpression":
-            for rel_id in reference_ids(elem.get("ownedRelationship")):
-                rel = view.element(rel_id)
-                if rel.get("@type") == "Membership":
-                    for target in reference_ids(rel.get("memberElement")):
-                        if target in other_set:
-                            side = "System 2" if is_sys2 else "System 1"
-                            other_side = "System 1" if is_sys2 else "System 2"
-                            problems.append(
-                                f"{side} feature-model expression in {view.source_of(eid)} references "
-                                f"{other_side} element {view.label(target)}"
-                            )
+        for key, target in _referenced_targets(view, eid):
+            if target in other_set:
+                side = "System 2" if is_sys2 else "System 1"
+                other_side = "System 1" if is_sys2 else "System 2"
+                problems.append(
+                    f"{side} feature-model element {view.label(eid)} references {other_side} "
+                    f"feature-model element {view.label(target)} via {key}"
+                )
         witnesses.append(eid)
 
-    # 2. Check System 1 living shared-asset domains do not pull System 2 ExecutionEnvironment hosts
-    #    inside physical realization roots or reference verification-domain testbench parts as System 1 realizations.
+    # 2 & 3. System 1 living shared-asset domains isolated from System 2 verification/ & EngineeringExecutionEnvironment.
+    eng_env_def = resolve_engineering_exec_env_def(view)
+    forbidden_for_sys1 = sys2_fm_elements | sys2_verif_elements
+
     for domain in discover_domains(view):
         if domain.system_layer != SYSTEM1_LAYER:
             continue
+        # 2. Forbid System 1 shared-asset elements & relationships (including NamespaceImport/MembershipImport)
+        #    from referencing verification/ or System 2 feature model.
+        sys1_dom_elements = (
+            {eid for eid, src in view.sources.items() if domain_id_from_source(src) == domain.domain_id}
+            | set(domain.packages)
+            | set(domain.scope_closure)
+        )
+        for eid in ordered(view, sys1_dom_elements):
+            for key, target in _referenced_targets(view, eid):
+                if target in forbidden_for_sys1:
+                    problems.append(
+                        f"System 1 domain {domain.domain_id} element {view.label(eid)} references System 2 "
+                        f"element {view.label(target)} ({_norm(view.source_of(target))}) via {key}"
+                    )
+        # 3. Walk ancestors and composed descendants/types of System 1 physical roots for EngineeringExecutionEnvironment.
         for anchor_class in (PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
             try:
-                roots = anchor_roots(view, anchor_class, scope=domain.elements)
-            except (IdentityNotFoundError, MethodSideInput):
+                roots = anchor_roots(view, anchor_class, scope=domain.scope_closure)
+            except (IdentityNotFoundError, MethodSideInput) as exc:
+                indeterminate_reasons.append(f"{domain.domain_id}/{anchor_class}: {exc}")
+                continue
+            if roots and eng_env_def is None:
+                indeterminate_reasons.append(
+                    f"{domain.domain_id}/{anchor_class}: "
+                    "DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment is unbound"
+                )
                 continue
             for root_id in roots:
-                if inside_execution_environment(view, root_id):
-                    problems.append(
-                        f"System 1 domain {domain.domain_id} physical root {view.label(root_id)} "
-                        "composes inside a System 2 ExecutionEnvironment"
-                    )
                 witnesses.append(root_id)
+                assert eng_env_def is not None
+                # Walk ancestors.
+                cur = root_id
+                seen_up: set[str] = set()
+                while cur and cur not in seen_up:
+                    seen_up.add(cur)
+                    if in_definition_lineage(view, cur, eng_env_def):
+                        problems.append(
+                            f"System 1 domain {domain.domain_id} physical root {view.label(root_id)} "
+                            "is inside a System 2 EngineeringExecutionEnvironment"
+                        )
+                        break
+                    cur = view.index.owner_of(cur)
+                # Walk composed descendants and their typing definitions.
+                pending_down = [root_id]
+                seen_down: set[str] = set()
+                while pending_down:
+                    node = pending_down.pop()
+                    if node in seen_down or node not in view.index.by_id:
+                        continue
+                    seen_down.add(node)
+                    if in_definition_lineage(view, node, eng_env_def):
+                        problems.append(
+                            f"System 1 domain {domain.domain_id} physical root {view.label(root_id)} "
+                            f"composes System 2 EngineeringExecutionEnvironment ({view.label(node)})"
+                        )
+                        break
+                    for child in view.index.owned_members(node):
+                        if child not in seen_down:
+                            pending_down.append(child)
+                    for tid in view.index.typed_by(node):
+                        if tid not in seen_down and tid in view.index.by_id:
+                            pending_down.append(tid)
 
     if problems:
         return violated(problems[0], diagnostics=problems[1:], witnesses=witnesses[:10])
+    if indeterminate_reasons:
+        return indeterminate(
+            "method-pin:system2-isolation",
+            f"System 2 isolation anchor check could not run: {indeterminate_reasons[0]}",
+        )
     return satisfied(witnesses[:10], witnesses=witnesses[:10])
 
 
@@ -493,9 +700,14 @@ def method_check_product_model_fcfgb_parity(
 ) -> me.PredicateOutcome:
     products = [
         item for item in discover_products(view)
-        if subject_id in {item.product_package_id, item.product_part_def_id}
+        if subject_id in {item.product_package_id, item.product_part_def_id, item.product_id}
     ]
-    return check_product_model_fcfgb_parity(view, products[0] if products else None)
+    if not products:
+        return violated(
+            f"{view.label(subject_id)} is not a discovered product model under {PRODUCT_MODELS_PREFIX}"
+        )
+    # Fail closed unless revision-matched receipts are supplied via ProductEvaluation / PlemlCorpusContext.
+    return check_product_model_fcfgb_parity(view, products[0], receipts_index=None)
 
 
 def method_check_system2_isolation(
@@ -517,16 +729,30 @@ class LivingGateResult:
     phase: str
     predicate: str
     required: bool
-    verdict: str  # PASS | FAIL | NOT_APPLICABLE
+    verdict: str | None  # PASS | FAIL | NOT_APPLICABLE | None (when INDETERMINATE)
     coverage: str
     state: str
     reason_codes: tuple[str, ...]
     subjects: tuple[Mapping[str, Any], ...] = ()
     diagnostics: tuple[str, ...] = ()
     claim_boundary: str = LIVING_CLAIM_BOUNDARY
+    remedy: remedies.Remedy | None = None
+    where: str | None = None
+
+    @property
+    def is_blocking_violation(self) -> bool:
+        return self.required and self.state == me.STATE_COMPLETE and self.verdict == me.VERDICT_FAIL
+
+    @property
+    def is_method_side_blocker(self) -> bool:
+        return self.required and self.state == me.STATE_INDETERMINATE
+
+    @property
+    def is_advisory_finding(self) -> bool:
+        return not self.required and self.verdict == me.VERDICT_FAIL
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "gate": self.gate_id,
             "phase": self.phase,
             "predicate": self.predicate,
@@ -539,6 +765,36 @@ class LivingGateResult:
             "diagnostics": list(self.diagnostics),
             "claim_boundary": self.claim_boundary,
         }
+        if self.remedy is not None and self.remedy.instruction:
+            payload["what_to_author"] = self.remedy.text
+            payload["authoring"] = self.remedy.authoring()
+        if self.where:
+            payload["where"] = self.where
+        return payload
+
+
+def _build_remedy(
+    view: ModelView,
+    predicate: str,
+    *,
+    subject: str | None = None,
+    scope: IncrementScope | None = None,
+) -> remedies.Remedy | None:
+    try:
+        rem = remedies.check_remedy(view, predicate, subject=subject, scope=scope)
+    except Exception:
+        return None
+    return rem if rem and rem.instruction else None
+
+
+def _where_for_domain(view: ModelView, scope: DomainScope, first_subject_id: str | None) -> str:
+    if first_subject_id and first_subject_id in view.index.by_id:
+        src = view.source_of(first_subject_id)
+        if src:
+            return _norm(src)
+    if scope.source_files:
+        return scope.source_files[0]
+    return f"{SHARED_ASSETS_PREFIX}{scope.domain_id}/"
 
 
 def _run_subject_check(
@@ -550,6 +806,7 @@ def _run_subject_check(
     check_id: str,
     subjects: Sequence[str],
     required: bool = True,
+    domain_scope: DomainScope | None = None,
 ) -> LivingGateResult:
     if not subjects:
         return LivingGateResult(
@@ -571,25 +828,31 @@ def _run_subject_check(
     open_subjects: list[dict[str, Any]] = []
     all_diagnostics: list[str] = []
     any_indeterminate = False
+    first_subject_id: str | None = None
 
     for sid in subjects:
         try:
             res = fn(view, scope, sid)
-        except MethodSideInput as missing:
+        except (MethodSideInput, IdentityNotFoundError) as missing:
             any_indeterminate = True
+            detail = missing.detail if isinstance(missing, MethodSideInput) else str(missing)
+            if first_subject_id is None:
+                first_subject_id = sid
             open_subjects.append({
                 **view.describe(sid),
                 "status": "indeterminate",
                 "reason_codes": [me.INPUT_UNAVAILABLE],
-                "diagnostics": [missing.detail],
+                "diagnostics": [detail],
             })
-            all_diagnostics.append(missing.detail)
+            all_diagnostics.append(detail)
             continue
 
         if res.status == "satisfied":
             continue
         if res.status == "indeterminate":
             any_indeterminate = True
+        if first_subject_id is None:
+            first_subject_id = sid
         open_subjects.append({
             **view.describe(sid),
             "status": res.status,
@@ -609,18 +872,24 @@ def _run_subject_check(
             state=me.STATE_COMPLETE,
             reason_codes=(),
         )
+
+    rem = _build_remedy(view, check_id, subject=first_subject_id, scope=scope)
+    where = _where_for_domain(view, domain_scope, first_subject_id) if domain_scope is not None else None
+
     if any_indeterminate and all(s["status"] == "indeterminate" for s in open_subjects):
         return LivingGateResult(
             gate_id=gate_id,
             phase=phase,
             predicate=check_id,
             required=required,
-            verdict=me.VERDICT_FAIL,
+            verdict=None,
             coverage=me.COVERAGE_ASSESSED,
             state=me.STATE_INDETERMINATE,
             reason_codes=(me.INPUT_UNAVAILABLE,),
             subjects=tuple(open_subjects),
             diagnostics=tuple(all_diagnostics[:10]),
+            remedy=rem,
+            where=where,
         )
     return LivingGateResult(
         gate_id=gate_id,
@@ -633,12 +902,410 @@ def _run_subject_check(
         reason_codes=(me.REQUIRED_RELATION_MISSING,),
         subjects=tuple(open_subjects),
         diagnostics=tuple(all_diagnostics[:10]),
+        remedy=rem,
+        where=where,
     )
+
+
+def _indeterminate_gate(
+    *,
+    gate_id: str,
+    phase: str,
+    predicate: str,
+    detail: str,
+    required: bool = True,
+    claim_boundary: str = LIVING_CLAIM_BOUNDARY,
+) -> LivingGateResult:
+    return LivingGateResult(
+        gate_id=gate_id,
+        phase=phase,
+        predicate=predicate,
+        required=required,
+        verdict=None,
+        coverage=me.COVERAGE_ASSESSED,
+        state=me.STATE_INDETERMINATE,
+        reason_codes=(me.INPUT_UNAVAILABLE,),
+        diagnostics=(detail,),
+        claim_boundary=claim_boundary,
+    )
+
+
+def _check_living_context_system_of_interest(
+    view: ModelView,
+    contexts: Sequence[str],
+    domain: DomainScope,
+    *,
+    phase: str = "phase2_operationalContext",
+) -> LivingGateResult:
+    """Charter-free Phase 2 check: each SystemContext redefines systemOfInterest to a resolved Part."""
+    open_subjects: list[dict[str, Any]] = []
+    any_indeterminate = False
+    for ctx_id in contexts:
+        name = view.label(ctx_id)
+        declared, systems = context_system_of_interest(view, ctx_id)
+        if declared is None:
+            any_indeterminate = True
+            open_subjects.append({
+                **view.describe(ctx_id),
+                "status": "indeterminate",
+                "reason_codes": [me.INPUT_UNAVAILABLE],
+                "diagnostics": [f"no definition typing {name} declares a systemOfInterest feature"],
+            })
+            continue
+        if not systems:
+            open_subjects.append({
+                **view.describe(ctx_id),
+                "status": "violated",
+                "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                "diagnostics": [f"{name} does not redefine systemOfInterest"],
+            })
+            continue
+        resolved_part = False
+        for sys_feat in systems:
+            targets, _probs = bound_targets(view, sys_feat)
+            if any(
+                str(view.element(t).get("@type") or "") in {"PartUsage", "PartDefinition"}
+                for t in targets
+            ):
+                resolved_part = True
+                break
+            if any(
+                str(view.element(t).get("@type") or "") == "PartDefinition"
+                for t in view.index.typed_by(sys_feat)
+            ):
+                resolved_part = True
+                break
+        if not resolved_part:
+            open_subjects.append({
+                **view.describe(ctx_id),
+                "status": "violated",
+                "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                "diagnostics": [f"{name}'s systemOfInterest redefinition does not resolve to a PartUsage or PartDefinition"],
+            })
+
+    if not open_subjects:
+        return LivingGateResult(
+            gate_id="operationalContextHoldsSystemOfInterest",
+            phase=phase,
+            predicate="contextSystemOfInterest",
+            required=True,
+            verdict=me.VERDICT_PASS,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(),
+        )
+    first_id = str(open_subjects[0].get("element_id") or "") or None
+    rem = remedies.Remedy(
+        instruction="Redefine systemOfInterest inside the operational SystemContext to a resolved system part or part definition.",
+        declarations=("part :>> systemOfInterest : <SystemOfInterestPartDef>;",),
+    )
+    where = _where_for_domain(view, domain, first_id)
+    if any_indeterminate and all(s["status"] == "indeterminate" for s in open_subjects):
+        return LivingGateResult(
+            gate_id="operationalContextHoldsSystemOfInterest",
+            phase=phase,
+            predicate="contextSystemOfInterest",
+            required=True,
+            verdict=None,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_INDETERMINATE,
+            reason_codes=(me.INPUT_UNAVAILABLE,),
+            subjects=tuple(open_subjects),
+            diagnostics=tuple(s["diagnostics"][0] for s in open_subjects[:10]),
+            remedy=rem,
+            where=where,
+        )
+    return LivingGateResult(
+        gate_id="operationalContextHoldsSystemOfInterest",
+        phase=phase,
+        predicate="contextSystemOfInterest",
+        required=True,
+        verdict=me.VERDICT_FAIL,
+        coverage=me.COVERAGE_ASSESSED,
+        state=me.STATE_COMPLETE,
+        reason_codes=(me.REQUIRED_RELATION_MISSING,),
+        subjects=tuple(open_subjects),
+        diagnostics=tuple(s["diagnostics"][0] for s in open_subjects[:10]),
+        remedy=rem,
+        where=where,
+    )
+
+
+def _is_owned_within(view: ModelView, element: str, roots: set[str]) -> bool:
+    """Whether one of ``roots`` owns ``element`` at any depth (``element`` itself excluded)."""
+    current, seen = view.index.owner_of(element), {element}
+    while current and current not in seen:
+        if current in roots:
+            return True
+        seen.add(current)
+        current = view.index.owner_of(current)
+    return False
+
+
+def _check_living_story_bindings(
+    view: ModelView,
+    contexts: Sequence[str],
+    domain: DomainScope,
+    adapter: IncrementScope,
+    *,
+    phase: str = "phase2_operationalContext",
+) -> tuple[LivingGateResult, LivingGateResult]:
+    """Multi-context living-domain Phase 2 story checks (subject and actors within one domain SystemContext)."""
+    use_cases = increment_use_cases(view, adapter)
+    if not use_cases:
+        na_subj = LivingGateResult(
+            gate_id="storyBindsSubjectToSystemOfInterest",
+            phase=phase,
+            predicate="storySubjectBound",
+            required=True,
+            verdict=me.VERDICT_NOT_APPLICABLE,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(me.NOT_APPLICABLE_REASON,),
+            diagnostics=(me.NO_ELIGIBLE_SUBJECTS,),
+        )
+        na_act = LivingGateResult(
+            gate_id="storyBindsActorsToContextParts",
+            phase=phase,
+            predicate="storyActorsBound",
+            required=True,
+            verdict=me.VERDICT_NOT_APPLICABLE,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(me.NOT_APPLICABLE_REASON,),
+            diagnostics=(me.NO_ELIGIBLE_SUBJECTS,),
+        )
+        return na_subj, na_act
+
+    # Precompute each SystemContext's systemOfInterest set and surrounding part owners.
+    ctx_info: list[tuple[str, set[str], set[str], set[str]]] = []
+    any_undeclared = False
+    for ctx_id in contexts:
+        declared, found = context_system_of_interest(view, ctx_id)
+        if declared is None:
+            any_undeclared = True
+            continue
+        if not found:
+            continue
+        soi_set = set(found)
+        all_soi = {*found, declared}
+        roots = context_part_owners(view, ctx_id, declared)
+        ctx_info.append((ctx_id, soi_set, all_soi, roots))
+
+    if not ctx_info:
+        if any_undeclared:
+            return (
+                _indeterminate_gate(
+                    gate_id="storyBindsSubjectToSystemOfInterest",
+                    phase=phase,
+                    predicate="storySubjectBound",
+                    detail="no SystemContext in domain declares a systemOfInterest feature",
+                ),
+                _indeterminate_gate(
+                    gate_id="storyBindsActorsToContextParts",
+                    phase=phase,
+                    predicate="storyActorsBound",
+                    detail="no SystemContext in domain declares a systemOfInterest feature",
+                ),
+            )
+        detail = "no SystemContext in domain redefines systemOfInterest, so no use case can bind its subject or actors"
+        rem_subj = _build_remedy(view, "storySubjectBound", subject=contexts[0], scope=adapter)
+        rem_act = _build_remedy(view, "storyActorsBound", subject=contexts[0], scope=adapter)
+        where = _where_for_domain(view, domain, contexts[0])
+        return (
+            LivingGateResult(
+                gate_id="storyBindsSubjectToSystemOfInterest",
+                phase=phase,
+                predicate="storySubjectBound",
+                required=True,
+                verdict=me.VERDICT_FAIL,
+                coverage=me.COVERAGE_ASSESSED,
+                state=me.STATE_COMPLETE,
+                reason_codes=(me.REQUIRED_RELATION_MISSING,),
+                subjects=tuple(
+                    {**view.describe(c), "status": "violated", "reason_codes": [me.REQUIRED_RELATION_MISSING], "diagnostics": [detail]}
+                    for c in contexts
+                ),
+                diagnostics=(detail,),
+                remedy=rem_subj,
+                where=where,
+            ),
+            LivingGateResult(
+                gate_id="storyBindsActorsToContextParts",
+                phase=phase,
+                predicate="storyActorsBound",
+                required=True,
+                verdict=me.VERDICT_FAIL,
+                coverage=me.COVERAGE_ASSESSED,
+                state=me.STATE_COMPLETE,
+                reason_codes=(me.REQUIRED_RELATION_MISSING,),
+                subjects=tuple(
+                    {**view.describe(c), "status": "violated", "reason_codes": [me.REQUIRED_RELATION_MISSING], "diagnostics": [detail]}
+                    for c in contexts
+                ),
+                diagnostics=(detail,),
+                remedy=rem_act,
+                where=where,
+            ),
+        )
+
+    subj_open: list[dict[str, Any]] = []
+    act_open: list[dict[str, Any]] = []
+    total_actors = 0
+
+    for uc in use_cases:
+        subjects = use_case_parameters(view, uc, "SubjectMembership")
+        matched_ctxs: list[tuple[str, set[str], set[str], set[str]]] = []
+        if not subjects:
+            subj_open.append({
+                **view.describe(uc),
+                "status": "violated",
+                "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                "diagnostics": [f"{view.label(uc)} declares no subject"],
+            })
+        else:
+            targets, unreadable = bound_targets(view, subjects[0])
+            if not targets:
+                why = f"binds its subject {view.label(subjects[0])} to no usage" + (
+                    f" that can be read ({'; '.join(unreadable)})" if unreadable else ""
+                )
+                subj_open.append({
+                    **view.describe(uc),
+                    "status": "violated",
+                    "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                    "diagnostics": [f"{view.label(uc)} {why}"],
+                })
+            else:
+                for entry in ctx_info:
+                    _cid, soi_set, _all_soi, _roots = entry
+                    if any(soi_set & set(narrowed_features(view, t)) for t in targets):
+                        matched_ctxs.append(entry)
+                if not matched_ctxs:
+                    ctx_names = ", ".join(view.label(c[0]) for c in ctx_info)
+                    target_names = ", ".join(view.label(t) for t in targets)
+                    subj_open.append({
+                        **view.describe(uc),
+                        "status": "violated",
+                        "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                        "diagnostics": [
+                            f"{view.label(uc)} binds its subject to {target_names}, not to the system of interest of {ctx_names}"
+                        ],
+                    })
+
+        # Actors of one use case must all bind to parts around systemOfInterest in ONE consistent context.
+        candidate_ctxs = matched_ctxs or ctx_info
+        actors = use_case_parameters(view, uc, "ActorMembership")
+        total_actors += len(actors)
+        uc_actor_diags: list[str] = []
+        if actors:
+            per_ctx_diags: list[list[str]] = []
+            for _cid, _soi_set, all_soi, roots in candidate_ctxs:
+                ctx_diags: list[str] = []
+                for actor in actors:
+                    targets, unreadable = bound_targets(view, actor)
+                    actor_name = view.index.name_of(actor) or actor
+                    if not targets:
+                        why = "is bound to no usage" + (f" that can be read ({'; '.join(unreadable)})" if unreadable else "")
+                        ctx_diags.append(f"{view.label(uc)}: actor {actor_name} {why}")
+                        continue
+                    if not any(
+                        _is_owned_within(view, t, roots)
+                        and not (all_soi & set(narrowed_features(view, t)))
+                        and not _is_owned_within(view, t, all_soi)
+                        for t in targets
+                    ):
+                        target_names = ", ".join(view.label(t) for t in targets)
+                        ctx_diags.append(
+                            f"{view.label(uc)}: actor {actor_name} is bound to {target_names}, "
+                            f"no part of {view.label(_cid)} around its system of interest"
+                        )
+                per_ctx_diags.append(ctx_diags)
+            if not any(len(d) == 0 for d in per_ctx_diags):
+                # Report the closest candidate context's diagnostics (fewest failing actors).
+                uc_actor_diags = min(per_ctx_diags, key=len)
+        if uc_actor_diags:
+            act_open.append({
+                **view.describe(uc),
+                "status": "violated",
+                "reason_codes": [me.REQUIRED_RELATION_MISSING],
+                "diagnostics": uc_actor_diags,
+            })
+
+    if not subj_open:
+        subj_gate = LivingGateResult(
+            gate_id="storyBindsSubjectToSystemOfInterest",
+            phase=phase,
+            predicate="storySubjectBound",
+            required=True,
+            verdict=me.VERDICT_PASS,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(),
+        )
+    else:
+        first_subj = str(subj_open[0].get("element_id") or "") or contexts[0]
+        subj_gate = LivingGateResult(
+            gate_id="storyBindsSubjectToSystemOfInterest",
+            phase=phase,
+            predicate="storySubjectBound",
+            required=True,
+            verdict=me.VERDICT_FAIL,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(me.REQUIRED_RELATION_MISSING,),
+            subjects=tuple(subj_open),
+            diagnostics=tuple(d for s in subj_open for d in s["diagnostics"])[:10],
+            remedy=_build_remedy(view, "storySubjectBound", subject=contexts[0], scope=adapter),
+            where=_where_for_domain(view, domain, first_subj),
+        )
+
+    if total_actors == 0:
+        act_gate = LivingGateResult(
+            gate_id="storyBindsActorsToContextParts",
+            phase=phase,
+            predicate="storyActorsBound",
+            required=True,
+            verdict=me.VERDICT_NOT_APPLICABLE,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(me.NOT_APPLICABLE_REASON,),
+            diagnostics=("no use case in the domain declares an actor",),
+        )
+    elif not act_open:
+        act_gate = LivingGateResult(
+            gate_id="storyBindsActorsToContextParts",
+            phase=phase,
+            predicate="storyActorsBound",
+            required=True,
+            verdict=me.VERDICT_PASS,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(),
+        )
+    else:
+        first_act = str(act_open[0].get("element_id") or "") or contexts[0]
+        act_gate = LivingGateResult(
+            gate_id="storyBindsActorsToContextParts",
+            phase=phase,
+            predicate="storyActorsBound",
+            required=True,
+            verdict=me.VERDICT_FAIL,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_COMPLETE,
+            reason_codes=(me.REQUIRED_RELATION_MISSING,),
+            subjects=tuple(act_open),
+            diagnostics=tuple(d for s in act_open for d in s["diagnostics"])[:10],
+            remedy=_build_remedy(view, "storyActorsBound", subject=contexts[0], scope=adapter),
+            where=_where_for_domain(view, domain, first_act),
+        )
+    return subj_gate, act_gate
 
 
 def _check_verification_case_verifies_any_requirement(
     view: ModelView,
     cases: Sequence[str],
+    domain: DomainScope,
+    adapter: IncrementScope,
     *,
     phase: str = "phase10_vvEvidence",
 ) -> LivingGateResult:
@@ -647,7 +1314,7 @@ def _check_verification_case_verifies_any_requirement(
         return LivingGateResult(
             gate_id="verificationCaseVerifiesRequirement",
             phase=phase,
-            predicate="verifiesRequirement",
+            predicate="verify",
             required=True,
             verdict=me.VERDICT_NOT_APPLICABLE,
             coverage=me.COVERAGE_ASSESSED,
@@ -655,47 +1322,51 @@ def _check_verification_case_verifies_any_requirement(
             reason_codes=(me.NOT_APPLICABLE_REASON,),
             diagnostics=(me.NO_ELIGIBLE_SUBJECTS,),
         )
-    # Collect every VerificationCaseUsage -> verified requirement via RequirementVerificationMembership.
-    verified_by_case: dict[str, set[str]] = {}
-    for mem_id in view.index.elements_of_type("RequirementVerificationMembership"):
-        mem = view.element(mem_id)
-        reqs = reference_ids(mem.get("verifiedRequirement")) or reference_ids(mem.get("memberElement"))
-        # Walk up ownership from membership -> ObjectiveMembership/RequirementUsage -> VerificationCaseUsage.
-        owners = reference_ids(mem.get("owningRelatedElement"))
-        current = owners[0] if owners else view.index.owner_of(mem_id)
-        seen: set[str] = set()
-        while current and current not in seen:
-            seen.add(current)
-            if str(view.element(current).get("@type") or "") == "VerificationCaseUsage":
-                verified_by_case.setdefault(current, set()).update(reqs)
-                break
-            current = view.index.owner_of(current)
+    try:
+        view.kernel_element("Requirement")
+    except IdentityNotFoundError as exc:
+        return _indeterminate_gate(
+            gate_id="verificationCaseVerifiesRequirement",
+            phase=phase,
+            predicate="verify",
+            detail=f"Requirement kernel class is unbound: {exc}",
+        )
 
     open_subjects: list[dict[str, Any]] = []
     for cid in cases:
-        if not verified_by_case.get(cid):
+        res = check_relation(view, "verify", cid)
+        verified_reqs = [
+            target for target, _witness in res.hops
+            if target in view.index.by_id and _safe_in_lineage(view, target, "Requirement")
+        ]
+        if not verified_reqs:
             open_subjects.append({
                 **view.describe(cid),
                 "status": "violated",
                 "reason_codes": [me.REQUIRED_RELATION_MISSING],
-                "diagnostics": [f"{view.label(cid)} verifies no requirement in its objective"],
+                "diagnostics": [f"{view.label(cid)} verifies no Requirement in its objective or typing definition"],
             })
 
     if not open_subjects:
         return LivingGateResult(
             gate_id="verificationCaseVerifiesRequirement",
             phase=phase,
-            predicate="verifiesRequirement",
+            predicate="verify",
             required=True,
             verdict=me.VERDICT_PASS,
             coverage=me.COVERAGE_ASSESSED,
             state=me.STATE_COMPLETE,
             reason_codes=(),
         )
+    first_id = str(open_subjects[0].get("element_id") or "") or None
+    rem = _build_remedy(view, "verify", subject=first_id, scope=adapter) or remedies.Remedy(
+        instruction="Verify at least one requirement inside the verification case objective.",
+        declarations=("objective { verify <requirementUsage>; }",),
+    )
     return LivingGateResult(
         gate_id="verificationCaseVerifiesRequirement",
         phase=phase,
-        predicate="verifiesRequirement",
+        predicate="verify",
         required=True,
         verdict=me.VERDICT_FAIL,
         coverage=me.COVERAGE_ASSESSED,
@@ -703,6 +1374,8 @@ def _check_verification_case_verifies_any_requirement(
         reason_codes=(me.REQUIRED_RELATION_MISSING,),
         subjects=tuple(open_subjects),
         diagnostics=tuple(s["diagnostics"][0] for s in open_subjects[:10]),
+        remedy=rem,
+        where=_where_for_domain(view, domain, first_id),
     )
 
 
@@ -752,10 +1425,29 @@ class DomainEvaluation:
             "revision": _revision_dict(self.revision),
             "packages": list(self.scope.packages),
             "active_phases": list(self.active_phases),
-            "gate_verdicts": [(g.gate_id, g.verdict, g.state) for g in self.gates],
+            "gate_verdicts": [
+                (
+                    g.gate_id,
+                    g.verdict,
+                    g.state,
+                    [str(s.get("element_id") or "") for s in g.subjects],
+                )
+                for g in self.gates
+            ],
+            "verification_counts": {
+                "total": self.verification_summary.get("requirements_total", 0),
+                "verified": self.verification_summary.get("requirements_verified", 0),
+            },
         }
         encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(encoded).hexdigest()
+
+    def _coverage_block(self) -> dict[str, Any]:
+        return {
+            "executable_phases": list(LIVING_DOMAIN_EXECUTABLE_PHASES),
+            "active_phases": list(self.active_phases),
+            "unexecutable_phases": ["phase9_variabilityConfiguration"],
+        }
 
     def _resolution(self) -> dict[str, Any]:
         if self.scope.resolved:
@@ -796,6 +1488,7 @@ class DomainEvaluation:
             "evaluation_key": self.evaluation_key,
             "domain": self._domain_block(),
             "revision": _revision_dict(self.revision),
+            "coverage": self._coverage_block(),
             "claim_boundary": LIVING_CLAIM_BOUNDARY,
         }
 
@@ -808,6 +1501,8 @@ class DomainEvaluation:
 
     def status(self, phase: str | None = None) -> dict[str, Any]:
         response = self._header("domain_status")
+        if phase is not None and phase not in LIVING_PHASES:
+            raise ValueError(f"{phase!r} is not a living engineering MethodPhase literal")
         if not self.scope.resolved:
             response.update(
                 executable_contract_available=True,
@@ -817,6 +1512,32 @@ class DomainEvaluation:
                 conformance_verdict=None,
                 reason_codes=[me.SCOPE_RESOLUTION_ERROR if IDENTITY_PROBLEM in self.scope.problems else me.INPUT_UNAVAILABLE],
                 phases=[],
+                method_side_blockers=[],
+                verification_coverage=dict(self.verification_summary),
+            )
+            return response
+
+        if phase == "phase9_variabilityConfiguration":
+            response.update(
+                executable_contract_available=False,
+                readiness="BLOCKED",
+                assessment_coverage=me.COVERAGE_UNASSESSED,
+                evaluation_state=None,
+                conformance_verdict=None,
+                reason_codes=[me.CONTRACT_UNAVAILABLE],
+                phases=[{
+                    "phase": phase,
+                    "conformance_verdict": None,
+                    "phase_exit": "BLOCKED",
+                    "gates": {},
+                    "blocking_failures": 0,
+                    "advisory_findings": 0,
+                    "exit_note": (
+                        "Phase 9 variability and product-model checks belong to ProductEvaluation "
+                        "(query product_status instead of domain_status)."
+                    ),
+                }],
+                method_side_blockers=[],
                 verification_coverage=dict(self.verification_summary),
             )
             return response
@@ -825,11 +1546,19 @@ class DomainEvaluation:
         phases_to_report = [phase] if phase is not None else list(self.active_phases)
         phase_blocks: list[dict[str, Any]] = []
         any_blocking_fail = False
+        any_indeterminate = False
+        any_pass = False
+
         for ph in phases_to_report:
             ph_gates = [g for g in selected if g.phase == ph]
             req_gates = [g for g in ph_gates if g.required]
-            req_fails = [g for g in req_gates if g.verdict == me.VERDICT_FAIL]
-            if req_fails:
+            req_indet = [g for g in req_gates if g.is_method_side_blocker]
+            req_fails = [g for g in req_gates if g.is_blocking_violation]
+            if req_indet:
+                any_indeterminate = True
+                ph_verdict = None
+                ph_exit = "BLOCKED"
+            elif req_fails:
                 any_blocking_fail = True
                 ph_verdict = me.VERDICT_FAIL
                 ph_exit = "BLOCKED"
@@ -837,6 +1566,7 @@ class DomainEvaluation:
                 ph_verdict = me.VERDICT_NOT_APPLICABLE
                 ph_exit = "READY"
             else:
+                any_pass = True
                 ph_verdict = me.VERDICT_PASS
                 ph_exit = "READY"
             phase_blocks.append({
@@ -845,20 +1575,45 @@ class DomainEvaluation:
                 "phase_exit": ph_exit,
                 "gates": {g.gate_id: g.verdict for g in ph_gates},
                 "blocking_failures": len(req_fails),
-                "advisory_findings": sum(1 for g in ph_gates if not g.required and g.verdict == me.VERDICT_FAIL),
+                "method_side_blockers": len(req_indet),
+                "advisory_findings": sum(1 for g in ph_gates if g.is_advisory_finding),
             })
+
+        method_side_blockers = [g.as_dict() for g in selected if g.is_method_side_blocker]
+        if any_indeterminate:
+            readiness = "BLOCKED"
+            eval_state = me.STATE_INDETERMINATE
+            verdict: str | None = None
+            reasons = [me.INPUT_UNAVAILABLE]
+        elif any_blocking_fail:
+            readiness = "BLOCKED"
+            eval_state = me.STATE_COMPLETE
+            verdict = me.VERDICT_FAIL
+            reasons = [me.REQUIRED_RELATION_MISSING]
+        elif not selected or (not any_pass and all(g.verdict == me.VERDICT_NOT_APPLICABLE for g in selected if g.required)):
+            readiness = "READY"
+            eval_state = me.STATE_COMPLETE
+            verdict = me.VERDICT_NOT_APPLICABLE
+            reasons = [me.NOT_APPLICABLE_REASON]
+        else:
+            readiness = "READY"
+            eval_state = me.STATE_COMPLETE
+            verdict = me.VERDICT_PASS
+            reasons = []
 
         response.update(
             executable_contract_available=True,
-            readiness="BLOCKED" if any_blocking_fail else "READY",
+            readiness=readiness,
             assessment_coverage=me.COVERAGE_ASSESSED,
-            evaluation_state=me.STATE_COMPLETE,
-            conformance_verdict=me.VERDICT_FAIL if any_blocking_fail else me.VERDICT_PASS,
-            reason_codes=[me.REQUIRED_RELATION_MISSING] if any_blocking_fail else [],
+            evaluation_state=eval_state,
+            conformance_verdict=verdict,
+            reason_codes=reasons,
             phases=phase_blocks,
+            method_side_blockers=method_side_blockers,
             counts={
-                "blocking": sum(1 for g in selected if g.required and g.verdict == me.VERDICT_FAIL),
-                "advisory": sum(1 for g in selected if not g.required and g.verdict == me.VERDICT_FAIL),
+                "blocking": sum(1 for g in selected if g.is_blocking_violation),
+                "method_side_blockers": len(method_side_blockers),
+                "advisory": sum(1 for g in selected if g.is_advisory_finding),
                 "assumptions": len(self.scope.assumptions),
                 "open_gaps": len(self.scope.open_gaps),
             },
@@ -868,43 +1623,84 @@ class DomainEvaluation:
 
     def gaps(self, phase: str | None = None) -> dict[str, Any]:
         response = self._header("method_gaps")
-        if not self.scope.resolved:
-            response.update(blocking=[], advisory=[], counts={"violation": 0, "input-problem": 0})
+        if phase is not None and phase not in LIVING_PHASES:
+            raise ValueError(f"{phase!r} is not a living engineering MethodPhase literal")
+        if not self.scope.resolved or phase == "phase9_variabilityConfiguration":
+            response.update(
+                blocking=[],
+                advisory=[],
+                method_side_blockers=[],
+                counts={"violation": 0, "input-problem": 0},
+            )
             return response
         selected = self._filtered_gates(phase)
-        blocking = [g.as_dict() for g in selected if g.required and g.verdict == me.VERDICT_FAIL]
-        advisory = [g.as_dict() for g in selected if not g.required and g.verdict == me.VERDICT_FAIL]
+        blocking = [g.as_dict() for g in selected if g.is_blocking_violation]
+        method_side = [g.as_dict() for g in selected if g.is_method_side_blocker]
+        advisory = [g.as_dict() for g in selected if g.is_advisory_finding]
         response.update(
             blocking=blocking,
             advisory=advisory,
+            method_side_blockers=method_side,
             counts={
-                "violation": sum(1 for g in blocking if g["evaluation_state"] == me.STATE_COMPLETE),
-                "input-problem": sum(1 for g in blocking if g["evaluation_state"] != me.STATE_COMPLETE),
+                "violation": len(blocking),
+                "input-problem": len(method_side),
             },
         )
         return response
 
     def next_obligation(self, phase: str | None = None) -> dict[str, Any]:
         response = self._header("next_obligation")
+        if phase is not None and phase not in LIVING_PHASES:
+            raise ValueError(f"{phase!r} is not a living engineering MethodPhase literal")
         if not self.scope.resolved:
-            response.update(next=None, reason=self._resolution().get("message", "domain not resolved"))
+            response.update(
+                next=None,
+                method_side_blockers=[],
+                reason=self._resolution().get("message", "domain not resolved"),
+            )
+            return response
+        if phase == "phase9_variabilityConfiguration":
+            response.update(
+                next=None,
+                method_side_blockers=[],
+                reason="Phase 9 checks belong to ProductEvaluation (query product_status instead).",
+            )
             return response
         selected = self._filtered_gates(phase)
+        method_side = [g.as_dict() for g in selected if g.is_method_side_blocker]
         for gate in selected:
-            if gate.required and gate.verdict == me.VERDICT_FAIL:
+            if gate.is_blocking_violation:
+                next_entry: dict[str, Any] = {
+                    "stage": gate.phase,
+                    "gate": gate.gate_id,
+                    "predicate": gate.predicate,
+                    "kind": "violation",
+                    "subjects": [dict(s) for s in gate.subjects],
+                    "diagnostics": list(gate.diagnostics),
+                }
+                if gate.remedy is not None and gate.remedy.instruction:
+                    next_entry["what_to_author"] = gate.remedy.text
+                    next_entry["authoring"] = gate.remedy.authoring()
+                if gate.where:
+                    next_entry["where"] = gate.where
                 response.update(
-                    next={
-                        "stage": gate.phase,
-                        "gate": gate.gate_id,
-                        "predicate": gate.predicate,
-                        "kind": "violation" if gate.state == me.STATE_COMPLETE else "input-problem",
-                        "subjects": [dict(s) for s in gate.subjects],
-                        "diagnostics": list(gate.diagnostics),
-                    },
+                    next=next_entry,
+                    method_side_blockers=method_side,
                     reason="the first open blocking check in living-domain phase order",
                 )
                 return response
-        response.update(next=None, reason="every required living-domain check passes or is not applicable")
+        if method_side:
+            response.update(
+                next=None,
+                method_side_blockers=method_side,
+                reason="blocked by method-side input problem(s); see method_side_blockers",
+            )
+            return response
+        response.update(
+            next=None,
+            method_side_blockers=[],
+            reason="every required living-domain check passes or is not applicable",
+        )
         return response
 
 
@@ -914,7 +1710,7 @@ def evaluate_domain(
     *,
     revision: me.RevisionIdentity,
 ) -> DomainEvaluation:
-    """Evaluate one living shared-asset domain across applicable engineering Phases 1 to 10 and View Publication."""
+    """Evaluate one living shared-asset domain across applicable engineering Phases 1 to 8, 10, and View Publication."""
     domain = resolve_domain(view, domain_id)
     if not domain.resolved:
         return DomainEvaluation(
@@ -927,42 +1723,80 @@ def evaluate_domain(
             verification_summary=_domain_verification_summary(view, domain),
         )
 
-    adapter = domain.as_increment_scope(declared_phases=LIVING_PHASES)
+    adapter = domain.as_increment_scope(declared_phases=LIVING_DOMAIN_EXECUTABLE_PHASES)
     gates: list[LivingGateResult] = []
     active_phases: list[str] = []
+    has_soi = bool(domain.system_of_interest or domain.system_of_interest_types)
+    closure_set = set(domain.scope_closure)
 
     # Phase 1: Concern framing
     if domain.concerns:
         active_phases.append("phase1_concernFraming")
         gates.append(_run_subject_check(
             view, adapter, gate_id="concernHasStakeholder", phase="phase1_concernFraming",
-            check_id="stakeholderMember", subjects=domain.concerns, required=True,
+            check_id="stakeholderMember", subjects=domain.concerns, required=True, domain_scope=domain,
         ))
         gates.append(_run_subject_check(
             view, adapter, gate_id="concernFramedByViewpoint", phase="phase1_concernFraming",
-            check_id="framedByViewpoint", subjects=domain.concerns, required=True,
+            check_id="framedByViewpoint", subjects=domain.concerns, required=True, domain_scope=domain,
         ))
 
-    # Phase 2: Operational context
-    contexts = [
-        elem for elem in domain.elements
-        if str(view.element(elem).get("@type") or "") == "PartUsage"
-        and _safe_in_lineage(view, elem, "SystemContext")
-    ]
+    # Phase 2: Operational context (pinned DE4SDV_OperationalContext::SystemContext)
+    sys_ctx_def = resolve_system_context_def(view)
+    contexts: list[str] = []
+    if sys_ctx_def is not None:
+        contexts = [
+            elem for elem in domain.elements
+            if str(view.element(elem).get("@type") or "") == "PartUsage"
+            and in_definition_lineage(view, elem, sys_ctx_def)
+        ]
+    else:
+        use_cases = [
+            elem for elem in domain.scope_closure
+            if str(view.element(elem).get("@type") or "") == "UseCaseUsage"
+        ]
+        if use_cases:
+            active_phases.append("phase2_operationalContext")
+            gates.append(_indeterminate_gate(
+                gate_id="operationalContextHoldsSystemOfInterest",
+                phase="phase2_operationalContext",
+                predicate="contextSystemOfInterest",
+                detail="DE4SDV_OperationalContext::SystemContext definition is unbound in this view",
+            ))
     if contexts:
         active_phases.append("phase2_operationalContext")
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="operationalContextHoldsSystemOfInterest", phase="phase2_operationalContext",
-            check_id="contextSystemOfInterest", subjects=contexts, required=True,
-        ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="storyBindsSubjectToSystemOfInterest", phase="phase2_operationalContext",
-            check_id="storySubjectBound", subjects=contexts, required=True,
-        ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="storyBindsActorsToContextParts", phase="phase2_operationalContext",
-            check_id="storyActorsBound", subjects=contexts, required=True,
-        ))
+        gates.append(_check_living_context_system_of_interest(view, contexts, domain))
+        subj_gate, act_gate = _check_living_story_bindings(view, contexts, domain, adapter)
+        gates.append(subj_gate)
+        gates.append(act_gate)
+    elif sys_ctx_def is not None:
+        dangling_use_cases = increment_use_cases(view, adapter)
+        if dangling_use_cases:
+            active_phases.append("phase2_operationalContext")
+            detail = (
+                f"domain {domain.domain_id} declares {len(dangling_use_cases)} use case(s) "
+                "without an operational SystemContext"
+            )
+            gates.append(LivingGateResult(
+                gate_id="operationalContextHoldsSystemOfInterest",
+                phase="phase2_operationalContext",
+                predicate="contextSystemOfInterest",
+                required=True,
+                verdict=me.VERDICT_FAIL,
+                coverage=me.COVERAGE_ASSESSED,
+                state=me.STATE_COMPLETE,
+                reason_codes=(me.REQUIRED_RELATION_MISSING,),
+                subjects=tuple(
+                    {**view.describe(u), "status": "violated", "reason_codes": [me.REQUIRED_RELATION_MISSING], "diagnostics": [detail]}
+                    for u in dangling_use_cases
+                ),
+                diagnostics=(detail,),
+                remedy=remedies.Remedy(
+                    instruction="Declare an operational SystemContext usage redefining systemOfInterest for the domain's use cases.",
+                    declarations=("part <operationalContext> : SystemContext { part :>> systemOfInterest : <SystemOfInterestDef>; }",),
+                ),
+                where=_where_for_domain(view, domain, dangling_use_cases[0]),
+            ))
 
     # Phase 3: Capability classification
     characteristics = [
@@ -974,7 +1808,7 @@ def evaluate_domain(
         active_phases.append("phase3_capabilityClassification")
         gates.append(_run_subject_check(
             view, adapter, gate_id="characteristicIsFeatureDelta", phase="phase3_capabilityClassification",
-            check_id="featureDeltaOnly", subjects=characteristics, required=True,
+            check_id="featureDeltaOnly", subjects=characteristics, required=True, domain_scope=domain,
         ))
 
     # Phase 4: Stakeholder needs
@@ -988,11 +1822,11 @@ def evaluate_domain(
             ("needHasValidationScenario", "hasValidationScenario", True),
             ("needSubjectIsSystemOfInterest", "subjectIsSystemOfInterest", False),
         ):
-            if cid == "subjectIsSystemOfInterest" and not domain.system_of_interest:
+            if cid == "subjectIsSystemOfInterest" and not has_soi:
                 continue
             gates.append(_run_subject_check(
                 view, adapter, gate_id=gid, phase="phase4_needs", check_id=cid,
-                subjects=domain.needs, required=req,
+                subjects=domain.needs, required=req, domain_scope=domain,
             ))
 
     # Phase 5: Requirements
@@ -1006,146 +1840,228 @@ def evaluate_domain(
             ("requirementStatesSuccessCriteria", "successCriteriaAttribute", False),
             ("requirementSubjectIsSystemOfInterest", "subjectIsSystemOfInterest", False),
         ):
-            if cid == "subjectIsSystemOfInterest" and not domain.system_of_interest:
+            if cid == "subjectIsSystemOfInterest" and not has_soi:
                 continue
             gates.append(_run_subject_check(
                 view, adapter, gate_id=gid, phase="phase5_requirements", check_id=cid,
-                subjects=domain.requirements, required=req,
+                subjects=domain.requirements, required=req, domain_scope=domain,
             ))
 
-    # Phase 6: Functional architecture (only when domain has performed/owned functions)
-    try:
-        functions = list(performed_system_functions(view, adapter)) if domain.system_of_interest else []
-    except (IdentityNotFoundError, MethodSideInput):
-        functions = []
-    func_reqs = [
-        r for r in domain.requirements
-        if any(
-            str(view.element(t).get("declaredName") or "") == "FunctionalRequirementCandidate"
-            for t in view.index.typed_by(r)
-        )
-    ]
+    # Architecture allocations (evaluated once in the earliest active architecture phase).
+    arch_allocs: list[str] = []
+    arch_allocs_error: str | None = None
     try:
         arch_allocs = list(architecture_allocations_in_scope(view, adapter))
-    except (IdentityNotFoundError, MethodSideInput):
-        arch_allocs = []
-    if functions:
-        active_phases.append("phase6_functionalArchitecture")
-        if func_reqs:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="functionalRequirementAllocatedToFunction",
-                phase="phase6_functionalArchitecture", check_id="allocatedTo",
-                subjects=func_reqs, required=True,
-            ))
-        if arch_allocs:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="functionalArchitectureAllocationValid",
-                phase="phase6_functionalArchitecture", check_id="architectureAllocationValid",
-                subjects=arch_allocs, required=True,
-            ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="functionCarriesRequirement",
-            phase="phase6_functionalArchitecture", check_id="receivesAllocation",
-            subjects=functions, required=False,
-        ))
+    except (IdentityNotFoundError, MethodSideInput) as exc:
+        arch_allocs_error = str(exc)
+    arch_alloc_emitted = False
 
-    # Phase 7: Logical architecture
+    # Phase 6: Functional architecture (uses pinned FunctionalRequirementCandidate and has_soi)
+    functions: list[str] = []
+    functions_error: str | None = None
+    if has_soi:
+        try:
+            functions = list(performed_system_functions(view, adapter))
+        except (IdentityNotFoundError, MethodSideInput) as exc:
+            functions_error = str(exc)
+    func_req_def = resolve_functional_requirement_def(view)
+    func_reqs = [
+        r for r in domain.requirements
+        if func_req_def is not None and in_definition_lineage(view, r, func_req_def)
+    ]
+    if functions or functions_error is not None:
+        active_phases.append("phase6_functionalArchitecture")
+        if functions_error is not None:
+            gates.append(_indeterminate_gate(
+                gate_id="functionalRequirementAllocatedToFunction",
+                phase="phase6_functionalArchitecture",
+                predicate="allocatedTo",
+                detail=functions_error,
+            ))
+        else:
+            if domain.requirements and func_req_def is None:
+                gates.append(_indeterminate_gate(
+                    gate_id="functionalRequirementAllocatedToFunction",
+                    phase="phase6_functionalArchitecture",
+                    predicate="allocatedTo",
+                    detail="DE4SDV_RequirementsKernel::FunctionalRequirementCandidate is unbound in this view",
+                ))
+            elif func_reqs:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="functionalRequirementAllocatedToFunction",
+                    phase="phase6_functionalArchitecture", check_id="allocatedTo",
+                    subjects=func_reqs, required=True, domain_scope=domain,
+                ))
+            if arch_allocs_error is not None:
+                gates.append(_indeterminate_gate(
+                    gate_id="functionalArchitectureAllocationValid",
+                    phase="phase6_functionalArchitecture",
+                    predicate="architectureAllocationValid",
+                    detail=arch_allocs_error,
+                ))
+                arch_alloc_emitted = True
+            elif arch_allocs:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="functionalArchitectureAllocationValid",
+                    phase="phase6_functionalArchitecture", check_id="architectureAllocationValid",
+                    subjects=arch_allocs, required=True, domain_scope=domain,
+                ))
+                arch_alloc_emitted = True
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="functionCarriesRequirement",
+                phase="phase6_functionalArchitecture", check_id="receivesAllocation",
+                subjects=functions, required=False, domain_scope=domain,
+            ))
+
+    # Phase 7: Logical architecture (uses scope_closure)
+    logical_parts: list[str] = []
+    logical_error: str | None = None
     try:
         logical_parts = list(
-            structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.elements, leaves_only=True)
+            structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure, leaves_only=True)
         )
-    except (IdentityNotFoundError, MethodSideInput):
-        logical_parts = []
-    if logical_parts:
+    except (IdentityNotFoundError, MethodSideInput) as exc:
+        logical_error = str(exc)
+    if logical_parts or logical_error is not None:
         active_phases.append("phase7_logicalArchitecture")
-        if functions:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="functionAllocatedToLogicalElement",
-                phase="phase7_logicalArchitecture", check_id="allocatedTo",
-                subjects=functions, required=True,
+        if logical_error is not None:
+            gates.append(_indeterminate_gate(
+                gate_id="functionAllocatedToLogicalElement",
+                phase="phase7_logicalArchitecture",
+                predicate="allocatedTo",
+                detail=logical_error,
             ))
-        if arch_allocs:
+        else:
+            if functions:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="functionAllocatedToLogicalElement",
+                    phase="phase7_logicalArchitecture", check_id="allocatedTo",
+                    subjects=functions, required=True, domain_scope=domain,
+                ))
+            if not arch_alloc_emitted:
+                if arch_allocs_error is not None:
+                    gates.append(_indeterminate_gate(
+                        gate_id="logicalArchitectureAllocationValid",
+                        phase="phase7_logicalArchitecture",
+                        predicate="architectureAllocationValid",
+                        detail=arch_allocs_error,
+                    ))
+                    arch_alloc_emitted = True
+                elif arch_allocs:
+                    gates.append(_run_subject_check(
+                        view, adapter, gate_id="logicalArchitectureAllocationValid",
+                        phase="phase7_logicalArchitecture", check_id="architectureAllocationValid",
+                        subjects=arch_allocs, required=True, domain_scope=domain,
+                    ))
+                    arch_alloc_emitted = True
             gates.append(_run_subject_check(
-                view, adapter, gate_id="logicalArchitectureAllocationValid",
-                phase="phase7_logicalArchitecture", check_id="architectureAllocationValid",
-                subjects=arch_allocs, required=True,
+                view, adapter, gate_id="logicalElementCarriesFunction",
+                phase="phase7_logicalArchitecture", check_id="receivesAllocation",
+                subjects=logical_parts, required=False, domain_scope=domain,
             ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="logicalElementCarriesFunction",
-            phase="phase7_logicalArchitecture", check_id="receivesAllocation",
-            subjects=logical_parts, required=False,
-        ))
 
-    # Phase 8: Physical realization
+    # Phase 8: Physical realization (uses scope_closure for anchors, compute nodes, and assignments)
     physical_parts: list[str] = []
+    physical_errors: list[str] = []
     for anchor in (PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
         try:
-            physical_parts.extend(structural_layer_parts(view, anchor, scope=domain.elements))
-        except (IdentityNotFoundError, MethodSideInput):
-            continue
+            physical_parts.extend(structural_layer_parts(view, anchor, scope=domain.scope_closure))
+        except (IdentityNotFoundError, MethodSideInput) as exc:
+            physical_errors.append(str(exc))
     physical_parts = list(ordered(view, physical_parts))
-    if physical_parts:
+    if physical_parts or physical_errors:
         active_phases.append("phase8_physicalRealization")
-        if logical_parts:
+        if physical_errors:
+            gates.append(_indeterminate_gate(
+                gate_id="logicalElementAllocatedToPhysicalElement",
+                phase="phase8_physicalRealization",
+                predicate="allocatedTo",
+                detail="; ".join(physical_errors),
+            ))
+        elif logical_parts:
             gates.append(_run_subject_check(
                 view, adapter, gate_id="logicalElementAllocatedToPhysicalElement",
                 phase="phase8_physicalRealization", check_id="allocatedTo",
-                subjects=logical_parts, required=True,
+                subjects=logical_parts, required=True, domain_scope=domain,
             ))
-        if arch_allocs:
+        if physical_parts:
+            if not arch_alloc_emitted:
+                if arch_allocs_error is not None:
+                    gates.append(_indeterminate_gate(
+                        gate_id="physicalArchitectureAllocationValid",
+                        phase="phase8_physicalRealization",
+                        predicate="architectureAllocationValid",
+                        detail=arch_allocs_error,
+                    ))
+                elif arch_allocs:
+                    gates.append(_run_subject_check(
+                        view, adapter, gate_id="physicalArchitectureAllocationValid",
+                        phase="phase8_physicalRealization", check_id="architectureAllocationValid",
+                        subjects=arch_allocs, required=True, domain_scope=domain,
+                    ))
             gates.append(_run_subject_check(
-                view, adapter, gate_id="physicalArchitectureAllocationValid",
-                phase="phase8_physicalRealization", check_id="architectureAllocationValid",
-                subjects=arch_allocs, required=True,
+                view, adapter, gate_id="physicalPartEarnsItsPlace",
+                phase="phase8_physicalRealization", check_id="physicalPartNonOrphan",
+                subjects=physical_parts, required=False, domain_scope=domain,
             ))
-        gates.append(_run_subject_check(
-            view, adapter, gate_id="physicalPartEarnsItsPlace",
-            phase="phase8_physicalRealization", check_id="physicalPartNonOrphan",
-            subjects=physical_parts, required=False,
-        ))
-        try:
-            cn_lineage = compute_node_lineage(view)
-            c_nodes = [p for p in physical_parts if view.index.typed_by(p) & cn_lineage]
-        except (IdentityNotFoundError, MethodSideInput):
-            c_nodes = []
-        if c_nodes:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="computeNodeDeclaredInEERealization",
-                phase="phase8_physicalRealization", check_id="computeNodeDeclaredInEERealization",
-                subjects=c_nodes, required=True,
-            ))
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="computeNodeDeclaredOnce",
-                phase="phase8_physicalRealization", check_id="computeNodeDeclaredOnce",
-                subjects=c_nodes, required=True,
-            ))
-        try:
-            domain_set = set(domain.elements)
-            assignments = [a for a in software_to_node_assignments(view) if a in domain_set]
-        except (IdentityNotFoundError, MethodSideInput):
-            assignments = []
-        if assignments:
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="softwareToNodeAssignmentValid",
-                phase="phase8_physicalRealization", check_id="softwareToNodeAssignmentValid",
-                subjects=assignments, required=True,
-            ))
+            try:
+                cn_lineage = compute_node_lineage(view)
+                c_nodes = [
+                    p for p in domain.scope_closure
+                    if str(view.element(p).get("@type") or "") == "PartUsage"
+                    and (view.index.typed_by(p) & cn_lineage)
+                ]
+            except (IdentityNotFoundError, MethodSideInput) as exc:
+                c_nodes = []
+                gates.append(_indeterminate_gate(
+                    gate_id="computeNodeDeclaredInEERealization",
+                    phase="phase8_physicalRealization",
+                    predicate="computeNodeDeclaredInEERealization",
+                    detail=str(exc),
+                ))
+            if c_nodes:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="computeNodeDeclaredInEERealization",
+                    phase="phase8_physicalRealization", check_id="computeNodeDeclaredInEERealization",
+                    subjects=c_nodes, required=True, domain_scope=domain,
+                ))
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="computeNodeDeclaredOnce",
+                    phase="phase8_physicalRealization", check_id="computeNodeDeclaredOnce",
+                    subjects=c_nodes, required=True, domain_scope=domain,
+                ))
+            try:
+                assignments = [a for a in software_to_node_assignments(view) if a in closure_set]
+            except (IdentityNotFoundError, MethodSideInput) as exc:
+                assignments = []
+                gates.append(_indeterminate_gate(
+                    gate_id="softwareToNodeAssignmentValid",
+                    phase="phase8_physicalRealization",
+                    predicate="softwareToNodeAssignmentValid",
+                    detail=str(exc),
+                ))
+            if assignments:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="softwareToNodeAssignmentValid",
+                    phase="phase8_physicalRealization", check_id="softwareToNodeAssignmentValid",
+                    subjects=assignments, required=True, domain_scope=domain,
+                ))
 
     # Phase 10: Verification & Evidence
     if domain.requirements or domain.verification_cases:
         active_phases.append("phase10_vvEvidence")
         if domain.verification_cases:
-            gates.append(_check_verification_case_verifies_any_requirement(view, domain.verification_cases))
+            gates.append(_check_verification_case_verifies_any_requirement(view, domain.verification_cases, domain, adapter))
             gates.append(_run_subject_check(
                 view, adapter, gate_id="verificationCaseHasEvidenceRecordOrStatus",
                 phase="phase10_vvEvidence", check_id="evidenceRecordOrStatus",
-                subjects=domain.verification_cases, required=False,
+                subjects=domain.verification_cases, required=False, domain_scope=domain,
             ))
         if domain.requirements:
             gates.append(_run_subject_check(
                 view, adapter, gate_id="requirementVerifiedByVerificationCase",
                 phase="phase10_vvEvidence", check_id="verifiedBy",
-                subjects=domain.requirements, required=True,
+                subjects=domain.requirements, required=True, domain_scope=domain,
             ))
 
     # View Publication (living PublishViews: no IncrementBaselineDecision!)
@@ -1153,16 +2069,16 @@ def evaluate_domain(
         active_phases.append("phase11_baseline")
         gates.append(_run_subject_check(
             view, adapter, gate_id="livingViewFramesConcern", phase="phase11_baseline",
-            check_id="viewpointFramesConcern", subjects=domain.views, required=True,
+            check_id="viewpointFramesConcern", subjects=domain.views, required=True, domain_scope=domain,
         ))
         gates.append(_run_subject_check(
             view, adapter, gate_id="livingViewExposesContent", phase="phase11_baseline",
-            check_id="exposesModelContent", subjects=domain.views, required=True,
+            check_id="exposesModelContent", subjects=domain.views, required=True, domain_scope=domain,
         ))
         if domain.concerns:
             gates.append(_run_subject_check(
                 view, adapter, gate_id="livingConcernAnsweredInDomain", phase="phase11_baseline",
-                check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False,
+                check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False, domain_scope=domain,
             ))
 
     return DomainEvaluation(
@@ -1182,12 +2098,14 @@ def evaluate_domain(
 
 
 def _outcome_to_gate(
+    view: ModelView,
     gate_id: str,
     predicate: str,
     outcome: me.PredicateOutcome,
     *,
     phase: str = "phase9_variabilityConfiguration",
     required: bool = True,
+    where: str | None = None,
 ) -> LivingGateResult:
     if outcome.status == "satisfied":
         return LivingGateResult(
@@ -1202,6 +2120,22 @@ def _outcome_to_gate(
             diagnostics=tuple(outcome.diagnostics),
             claim_boundary=PRODUCT_CLAIM_BOUNDARY,
         )
+    rem = _build_remedy(view, predicate)
+    if outcome.status == "indeterminate":
+        return LivingGateResult(
+            gate_id=gate_id,
+            phase=phase,
+            predicate=predicate,
+            required=required,
+            verdict=None,
+            coverage=me.COVERAGE_ASSESSED,
+            state=me.STATE_INDETERMINATE,
+            reason_codes=tuple(outcome.reason_codes or (me.INPUT_UNAVAILABLE,)),
+            diagnostics=tuple(outcome.diagnostics),
+            claim_boundary=PRODUCT_CLAIM_BOUNDARY,
+            remedy=rem,
+            where=where,
+        )
     return LivingGateResult(
         gate_id=gate_id,
         phase=phase,
@@ -1209,10 +2143,34 @@ def _outcome_to_gate(
         required=required,
         verdict=me.VERDICT_FAIL,
         coverage=me.COVERAGE_ASSESSED,
-        state=me.STATE_COMPLETE if outcome.status == "violated" else me.STATE_INDETERMINATE,
+        state=me.STATE_COMPLETE,
         reason_codes=tuple(outcome.reason_codes or (me.REQUIRED_RELATION_MISSING,)),
         diagnostics=tuple(outcome.diagnostics),
         claim_boundary=PRODUCT_CLAIM_BOUNDARY,
+        remedy=rem,
+        where=where,
+    )
+
+
+@dataclass(frozen=True)
+class PlemlCorpusContext:
+    """Precomputed corpus-level PLEML state shared across all product evaluations on one ModelView."""
+
+    receipts_index: Mapping[str, Mapping[str, Any]]
+    feature_binding_outcome: me.PredicateOutcome
+    system2_isolation_outcome: me.PredicateOutcome
+
+
+def build_pleml_corpus_context(
+    view: ModelView,
+    *,
+    receipts_dir: Path | None = RECEIPTS_DIR,
+) -> PlemlCorpusContext:
+    """Compute corpus-level receipts index, feature-binding integrity, and System 2 isolation once per view."""
+    return PlemlCorpusContext(
+        receipts_index=_load_receipts_index(receipts_dir),
+        feature_binding_outcome=check_feature_binding_integrity(view),
+        system2_isolation_outcome=check_system2_isolation(view),
     )
 
 
@@ -1230,16 +2188,32 @@ class ProductEvaluation:
 
     @property
     def evaluation_key(self) -> str:
+        cfg = (self.receipt_entry or {}).get("configuration") or {}
+        admission = cfg.get("admission") if isinstance(cfg.get("admission"), Mapping) else {}
         payload = {
             "scope_kind": "productModel",
             "product_id": self.product_id,
             "revision": _revision_dict(self.revision),
             "package": self.scope.product_package_id,
             "binding_mode": self.scope.binding_mode,
-            "gate_verdicts": [(g.gate_id, g.verdict, g.state) for g in self.gates],
+            "receipt_sha256": (self.receipt_entry or {}).get("receipt_sha256"),
+            "configuration_valid": cfg.get("valid") if cfg else None,
+            "portfolio_admitted": admission.get("admitted") if admission.get("evaluated") else None,
+            "verification_summary": dict(self.verification_summary),
+            "gate_verdicts": [
+                (g.gate_id, g.verdict, g.state, list(g.diagnostics[:3]))
+                for g in self.gates
+            ],
         }
         encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(encoded).hexdigest()
+
+    def _coverage_block(self) -> dict[str, Any]:
+        return {
+            "executable_phases": ["phase9_variabilityConfiguration"],
+            "active_phases": ["phase9_variabilityConfiguration"] if self.scope.resolved else [],
+            "unexecutable_phases": [],
+        }
 
     def _resolution(self) -> dict[str, Any]:
         if self.scope.resolved:
@@ -1285,6 +2259,7 @@ class ProductEvaluation:
             "evaluation_key": self.evaluation_key,
             "product": self._product_block(),
             "revision": _revision_dict(self.revision),
+            "coverage": self._coverage_block(),
             "claim_boundary": PRODUCT_CLAIM_BOUNDARY,
         }
 
@@ -1299,22 +2274,42 @@ class ProductEvaluation:
                 conformance_verdict=None,
                 reason_codes=[me.SCOPE_RESOLUTION_ERROR if IDENTITY_PROBLEM in self.scope.problems else me.INPUT_UNAVAILABLE],
                 gates={},
+                method_side_blockers=[],
                 verification_coverage=dict(self.verification_summary),
             )
             return response
 
-        req_fails = [g for g in self.gates if g.required and g.verdict == me.VERDICT_FAIL]
+        req_indet = [g for g in self.gates if g.is_method_side_blocker]
+        req_fails = [g for g in self.gates if g.is_blocking_violation]
+        if req_indet:
+            readiness = "BLOCKED"
+            eval_state = me.STATE_INDETERMINATE
+            verdict: str | None = None
+            reasons = [me.INPUT_UNAVAILABLE]
+        elif req_fails:
+            readiness = "BLOCKED"
+            eval_state = me.STATE_COMPLETE
+            verdict = me.VERDICT_FAIL
+            reasons = [me.REQUIRED_RELATION_MISSING]
+        else:
+            readiness = "READY"
+            eval_state = me.STATE_COMPLETE
+            verdict = me.VERDICT_PASS
+            reasons = []
+
         response.update(
             executable_contract_available=True,
-            readiness="BLOCKED" if req_fails else "READY",
+            readiness=readiness,
             assessment_coverage=me.COVERAGE_ASSESSED,
-            evaluation_state=me.STATE_COMPLETE,
-            conformance_verdict=me.VERDICT_FAIL if req_fails else me.VERDICT_PASS,
-            reason_codes=[me.REQUIRED_RELATION_MISSING] if req_fails else [],
+            evaluation_state=eval_state,
+            conformance_verdict=verdict,
+            reason_codes=reasons,
             gates={g.gate_id: g.verdict for g in self.gates},
+            method_side_blockers=[g.as_dict() for g in req_indet],
             counts={
                 "blocking": len(req_fails),
-                "advisory": sum(1 for g in self.gates if not g.required and g.verdict == me.VERDICT_FAIL),
+                "method_side_blockers": len(req_indet),
+                "advisory": sum(1 for g in self.gates if g.is_advisory_finding),
             },
             verification_coverage=dict(self.verification_summary),
         )
@@ -1323,16 +2318,23 @@ class ProductEvaluation:
     def gaps(self) -> dict[str, Any]:
         response = self._header("method_gaps")
         if not self.scope.resolved:
-            response.update(blocking=[], advisory=[], counts={"violation": 0, "input-problem": 0})
+            response.update(
+                blocking=[],
+                advisory=[],
+                method_side_blockers=[],
+                counts={"violation": 0, "input-problem": 0},
+            )
             return response
-        blocking = [g.as_dict() for g in self.gates if g.required and g.verdict == me.VERDICT_FAIL]
-        advisory = [g.as_dict() for g in self.gates if not g.required and g.verdict == me.VERDICT_FAIL]
+        blocking = [g.as_dict() for g in self.gates if g.is_blocking_violation]
+        method_side = [g.as_dict() for g in self.gates if g.is_method_side_blocker]
+        advisory = [g.as_dict() for g in self.gates if g.is_advisory_finding]
         response.update(
             blocking=blocking,
             advisory=advisory,
+            method_side_blockers=method_side,
             counts={
-                "violation": sum(1 for g in blocking if g["evaluation_state"] == me.STATE_COMPLETE),
-                "input-problem": sum(1 for g in blocking if g["evaluation_state"] != me.STATE_COMPLETE),
+                "violation": len(blocking),
+                "input-problem": len(method_side),
             },
         )
         return response
@@ -1340,22 +2342,45 @@ class ProductEvaluation:
     def next_obligation(self) -> dict[str, Any]:
         response = self._header("next_obligation")
         if not self.scope.resolved:
-            response.update(next=None, reason=self._resolution().get("message", "product model not resolved"))
+            response.update(
+                next=None,
+                method_side_blockers=[],
+                reason=self._resolution().get("message", "product model not resolved"),
+            )
             return response
+        method_side = [g.as_dict() for g in self.gates if g.is_method_side_blocker]
         for gate in self.gates:
-            if gate.required and gate.verdict == me.VERDICT_FAIL:
+            if gate.is_blocking_violation:
+                next_entry: dict[str, Any] = {
+                    "stage": gate.phase,
+                    "gate": gate.gate_id,
+                    "predicate": gate.predicate,
+                    "kind": "violation",
+                    "diagnostics": list(gate.diagnostics),
+                }
+                if gate.remedy is not None and gate.remedy.instruction:
+                    next_entry["what_to_author"] = gate.remedy.text
+                    next_entry["authoring"] = gate.remedy.authoring()
+                if gate.where:
+                    next_entry["where"] = gate.where
                 response.update(
-                    next={
-                        "stage": gate.phase,
-                        "gate": gate.gate_id,
-                        "predicate": gate.predicate,
-                        "kind": "violation" if gate.state == me.STATE_COMPLETE else "input-problem",
-                        "diagnostics": list(gate.diagnostics),
-                    },
+                    next=next_entry,
+                    method_side_blockers=method_side,
                     reason="the first open blocking PLEML product-model check",
                 )
                 return response
-        response.update(next=None, reason="every required PLEML product-model check passes")
+        if method_side:
+            response.update(
+                next=None,
+                method_side_blockers=method_side,
+                reason="blocked by method-side input problem(s); see method_side_blockers",
+            )
+            return response
+        response.update(
+            next=None,
+            method_side_blockers=[],
+            reason="every required PLEML product-model check passes",
+        )
         return response
 
 
@@ -1364,12 +2389,22 @@ def _product_verification_summary(
 ) -> dict[str, Any]:
     cfg = (receipt_entry or {}).get("configuration") or {}
     active_reqs = list(cfg.get("active_requirements") or ())
+    has_active_vc_field = "active_verification_cases" in cfg
     active_vcs = list(cfg.get("active_verification_cases") or ())
+    active_vc_ids = {
+        str(vc.get("element_id") if isinstance(vc, Mapping) else vc)
+        for vc in active_vcs
+        if (vc.get("element_id") if isinstance(vc, Mapping) else vc)
+    }
     verified = 0
     for req_ref in active_reqs:
         req_id = req_ref.get("element_id") if isinstance(req_ref, Mapping) else str(req_ref)
         if req_id and req_id in view.index.by_id:
-            if check_relation(view, "verifiedBy", req_id).hops:
+            hops = check_relation(view, "verifiedBy", req_id).hops
+            if has_active_vc_field:
+                if any(target in active_vc_ids for target, _w in hops):
+                    verified += 1
+            elif hops:
                 verified += 1
     return {
         "active_requirements_total": len(active_reqs),
@@ -1384,10 +2419,12 @@ def evaluate_product(
     *,
     revision: me.RevisionIdentity,
     receipts_dir: Path | None = RECEIPTS_DIR,
+    corpus_context: PlemlCorpusContext | None = None,
 ) -> ProductEvaluation:
     """Evaluate one configured product model against the three PLEML #MethodCheck rules and receipts."""
     product = resolve_product(view, product_id)
-    receipts_index = _load_receipts_index(receipts_dir)
+    ctx = corpus_context or build_pleml_corpus_context(view, receipts_dir=receipts_dir)
+    receipts_index = ctx.receipts_index
     receipt_entry = (
         receipts_index.get(product.configuration_name or "")
         or receipts_index.get(product.product_part_def_name or "")
@@ -1404,21 +2441,28 @@ def evaluate_product(
             verification_summary=_product_verification_summary(view, None),
         )
 
+    where = product.source_file or PRODUCT_MODELS_PREFIX
     gates = (
         _outcome_to_gate(
+            view,
             "featureBindingsResolve",
             "featureBindingIntegrity",
-            check_feature_binding_integrity(view),
+            ctx.feature_binding_outcome,
+            where=FEATURE_MODELS_PREFIX,
         ),
         _outcome_to_gate(
+            view,
             "productModelsMatchFcfgb",
             "productModelFcfgbParity",
             check_product_model_fcfgb_parity(view, product, receipts_index=receipts_index),
+            where=where,
         ),
         _outcome_to_gate(
+            view,
             "system2IsolatedFromSystem1",
             "system2Isolation",
-            check_system2_isolation(view),
+            ctx.system2_isolation_outcome,
+            where=where,
         ),
     )
     return ProductEvaluation(
@@ -1436,45 +2480,58 @@ def evaluate_pleml_integrity(
     view: ModelView,
     *,
     receipts_dir: Path | None = RECEIPTS_DIR,
+    corpus_context: PlemlCorpusContext | None = None,
 ) -> dict[str, Any]:
     """Run the three corpus-level PLEML #MethodCheck rules once for continuous CI reporting."""
-    receipts_index = _load_receipts_index(receipts_dir)
+    ctx = corpus_context or build_pleml_corpus_context(view, receipts_dir=receipts_dir)
     gates = (
         _outcome_to_gate(
+            view,
             "featureBindingsResolve",
             "featureBindingIntegrity",
-            check_feature_binding_integrity(view),
+            ctx.feature_binding_outcome,
+            where=FEATURE_MODELS_PREFIX,
         ),
         _outcome_to_gate(
+            view,
             "productModelsMatchFcfgb",
             "productModelFcfgbParity",
-            check_product_model_fcfgb_parity(view, None, receipts_index=receipts_index),
+            check_product_model_fcfgb_parity(view, None, receipts_index=ctx.receipts_index),
+            where=PRODUCT_MODELS_PREFIX,
         ),
         _outcome_to_gate(
+            view,
             "system2IsolatedFromSystem1",
             "system2Isolation",
-            check_system2_isolation(view),
+            ctx.system2_isolation_outcome,
+            where=FEATURE_MODELS_PREFIX,
         ),
     )
     return {
         "gates": {g.gate_id: g.as_dict() for g in gates},
-        "blocking_failures": sum(1 for g in gates if g.required and g.verdict == me.VERDICT_FAIL),
+        "blocking_failures": sum(1 for g in gates if g.is_blocking_violation or g.is_method_side_blocker),
         "claim_boundary": PRODUCT_CLAIM_BOUNDARY,
     }
 
 
 def list_domains_status(
-    view: ModelView, *, revision: me.RevisionIdentity
+    view: ModelView,
+    *,
+    revision: me.RevisionIdentity,
+    evaluations: Sequence[DomainEvaluation] | None = None,
 ) -> dict[str, Any]:
     """Summary status of every living shared-asset domain at the bound revision."""
-    domains = discover_domains(view)
+    evals = (
+        list(evaluations)
+        if evaluations is not None
+        else [evaluate_domain(view, dom.domain_id, revision=revision) for dom in discover_domains(view)]
+    )
     items = []
-    for dom in domains:
-        ev = evaluate_domain(view, dom.domain_id, revision=revision)
+    for ev in evals:
         st = ev.status()
         items.append({
-            "id": dom.domain_id,
-            "system_layer": dom.system_layer,
+            "id": ev.domain_id,
+            "system_layer": ev.scope.system_layer,
             "readiness": st["readiness"],
             "conformance_verdict": st["conformance_verdict"],
             "active_phases": list(ev.active_phases),
@@ -1497,16 +2554,23 @@ def list_products_status(
     *,
     revision: me.RevisionIdentity,
     receipts_dir: Path | None = RECEIPTS_DIR,
+    evaluations: Sequence[ProductEvaluation] | None = None,
 ) -> dict[str, Any]:
     """Summary status of every configured product model at the bound revision."""
-    products = discover_products(view)
+    if evaluations is not None:
+        evals = list(evaluations)
+    else:
+        ctx = build_pleml_corpus_context(view, receipts_dir=receipts_dir)
+        evals = [
+            evaluate_product(view, prod.product_id, revision=revision, receipts_dir=receipts_dir, corpus_context=ctx)
+            for prod in discover_products(view)
+        ]
     items = []
-    for prod in products:
-        ev = evaluate_product(view, prod.product_id, revision=revision, receipts_dir=receipts_dir)
+    for ev in evals:
         st = ev.status()
         pblock = st["product"]
         items.append({
-            "id": prod.product_id,
+            "id": ev.scope.product_id,
             "configuration_name": pblock.get("configuration_name"),
             "feature_model": pblock.get("feature_model"),
             "binding_mode": pblock.get("binding_mode"),

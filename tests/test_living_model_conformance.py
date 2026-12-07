@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
+import inspect
 import json
+import lzma
 import re
 from pathlib import Path
 from typing import Any
@@ -11,9 +14,11 @@ from typing import Any
 import pytest
 
 from de4sdv.semantic import method_evaluator as me
+from de4sdv.semantic.export_evaluation import export_view, load_export_snapshot
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.living_evaluation import (
     CHARTER_ONLY_CHECKS,
+    RECEIPTS_DIR,
     check_feature_binding_integrity,
     check_product_model_fcfgb_parity,
     check_system2_isolation,
@@ -46,7 +51,7 @@ from de4sdv.semantic.method_checks import NAMED_CHECKS
 from de4sdv.sysml_api.export_documents import ExportDocuments, documents_digest
 from de4sdv.sysml_api.repository import SysMLRepository
 from de4sdv.sysml_api.served_model import ServedModel, digest_of_element_digests, element_digests
-from increment_model_fixtures import cut_method_builder, ref
+from increment_model_fixtures import GENUINE_EXPORT, cut_method_builder, ref
 from model_contract_fixtures import binding, model_service
 from scripts import method_check
 from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
@@ -98,6 +103,8 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
     pleml_pkg = b.package("PLEML", source=pleml_src)
     md_tree = b.definition("MetadataDefinition", "FeatureTreeMetadata", pleml_pkg)
     md_tree["declaredShortName"] = "featureTree"
+    md_feat = b.definition("MetadataDefinition", "FeatureMetadata", pleml_pkg)
+    md_feat["declaredShortName"] = "feature"
     md_fb = b.definition("MetadataDefinition", "FeatureBinding", pleml_pkg)
     md_fb["declaredShortName"] = "FB"
     md_fc = b.definition("MetadataDefinition", "FeatureConfigurationMetadata", pleml_pkg)
@@ -167,19 +174,21 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
     vc = b.usage("VerificationCaseUsage", "vcBoundedLatency", verif_pkg)
     b.objective(vc, "verifyBoundedLatency", [req])
 
-    # System 1 PLEML feature model & System 2 isolated feature model.
+    # System 1 PLEML feature model & System 2 isolated feature model (with real #feature & VariantMembership).
     fm1_pkg = b.package("DE4SDV_SDVProductLineFeatureModel", source=sys1_fm_src)
     tree1 = b.definition("PartDefinition", "SDVProductLineFeatureTree", fm1_pkg)
     _annotate(b, tree1, md_tree)
     feat_eth = b.usage("PartUsage", "zonalEthernet", tree1)
+    _annotate(b, feat_eth, md_feat)
 
-    # Valid #FeatureBinding from shared-asset system usage -> feature in #featureTree.
+    # Valid #FeatureBinding from shared-asset system usage -> #feature in #featureTree.
     fb_dep = b.dependency("bindEEEthernet", fm1_pkg, sys_usage, feat_eth)
     _annotate(b, fb_dep, md_fb)
 
-    # Valid #DerivedVariation + #DerivedVariantBinding.
+    # Valid #DerivedVariation + VariantMembership + #DerivedVariantBinding.
     var_part = b.usage("PartUsage", "adapterVariation", ee_pkg)
-    var_choice = b.usage("PartUsage", "scoreAdapter", var_part)
+    var_part["isVariation"] = True
+    var_choice = b.usage("PartUsage", "scoreAdapter", var_part, membership="VariantMembership")
     dv_dep = b.dependency("derivedAdapterVar", fm1_pkg, var_part, feat_eth)
     _annotate(b, dv_dep, b.kernel_definition("DerivedVariation"))
     dvb_dep = b.dependency("bindReqToAdapter", fm1_pkg, req, var_choice)
@@ -190,6 +199,7 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
     tree2 = b.definition("PartDefinition", "EngineeringExecutionEnvironmentFeatureTree", fm2_pkg)
     _annotate(b, tree2, md_tree)
     feat_host = b.usage("PartUsage", "linuxHost", tree2)
+    _annotate(b, feat_host, md_feat)
 
     # Feature configuration.
     fc_pkg = b.package("DE4SDV_EEReferenceConfig", source=fc_src)
@@ -229,41 +239,61 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
         "vc": vc,
         "fm1_pkg": fm1_pkg,
         "fm2_pkg": fm2_pkg,
+        "tree1": tree1,
         "feat_eth": feat_eth,
         "feat_host": feat_host,
         "md_fb": md_fb,
+        "md_feat": md_feat,
+        "var_part": var_part,
+        "var_choice": var_choice,
+        "sys_def": sys_def,
         "pm_pkg": pm_pkg,
         "pm_pd": pm_pd,
     }
 
 
-def _write_synthetic_receipt(tmp_path: Path, *, valid: bool = True, admitted: bool = False, proj_name: str = "EEReferenceProduct", req_id: str | None = None) -> Path:
+def _write_synthetic_receipt(
+    tmp_path: Path,
+    *,
+    valid: bool = True,
+    admitted: bool = False,
+    proj_name: str = "EEReferenceProduct",
+    feature_model: str = "SDVProductLineFeatureModel",
+    integrity_errors: list[str] | None = None,
+    req_id: str | None = None,
+    vc_id: str | None = None,
+) -> Path:
+    """Write a synthetic receipt using the real committed schema (evaluation.feature_models[*].configurations[*])."""
     rdir = tmp_path / "receipts"
     rdir.mkdir(parents=True, exist_ok=True)
     receipt = {
-        "models": [
-            {
-                "feature_model": "SDVProductLineFeatureModel",
-                "configurations": [
-                    {
-                        "name": "eeReferenceConfig",
-                        "projection_name": proj_name,
-                        "valid": valid,
-                        "admission": {"evaluated": True, "admitted": admitted},
-                        "active_requirements": ([{"element_id": req_id}] if req_id else []),
-                        "active_verification_cases": [],
-                    },
-                    {
-                        "name": "legacyRefConfig",
-                        "projection_name": "LegacyRefProduct",
-                        "valid": True,
-                        "admission": {"evaluated": True, "admitted": True},
-                        "active_requirements": [],
-                        "active_verification_cases": [],
-                    },
-                ],
-            }
-        ]
+        "schema": "de4sdv.pleml-configuration-receipt/v1",
+        "evaluation": {
+            "feature_models": [
+                {
+                    "feature_model": feature_model,
+                    "integrity_errors": list(integrity_errors or []),
+                    "configurations": [
+                        {
+                            "configuration": "eeReferenceConfig",
+                            "projection_name": proj_name,
+                            "valid": valid,
+                            "admission": {"evaluated": True, "admitted": admitted},
+                            "active_requirements": ([{"element_id": req_id}] if req_id else []),
+                            "active_verification_cases": ([{"element_id": vc_id}] if vc_id else []),
+                        },
+                        {
+                            "configuration": "legacyRefConfig",
+                            "projection_name": "LegacyRefProduct",
+                            "valid": True,
+                            "admission": {"evaluated": True, "admitted": True},
+                            "active_requirements": [],
+                            "active_verification_cases": [],
+                        },
+                    ],
+                }
+            ]
+        },
     }
     (rdir / "sdv_product_line.receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return rdir
@@ -375,7 +405,9 @@ def test_missing_living_domain_reports_explicit_not_declared() -> None:
 def test_pleml_checks_pass_on_clean_fcfgb_and_legacy_models(tmp_path: Path) -> None:
     corpus = _build_living_corpus(include_fcfgb=True, include_legacy_pm=True)
     view = corpus["view"]
-    rdir = _write_synthetic_receipt(tmp_path, valid=True, admitted=False, req_id=corpus["req"]["@id"])
+    rdir = _write_synthetic_receipt(
+        tmp_path, valid=True, admitted=False, req_id=corpus["req"]["@id"], vc_id=corpus["vc"]["@id"]
+    )
 
     products = discover_products(view)
     assert [p.product_id for p in products] == ["ee_reference_product", "legacy_reference_product"]
@@ -488,7 +520,7 @@ def test_method_check_evaluates_living_domains_and_products_continuously(tmp_pat
 # ---------------------------------------------------------------------------
 
 
-def test_semantic_mcp_living_domain_and_product_tools_and_single_eval_reuse() -> None:
+def test_semantic_mcp_living_domain_and_product_tools_and_single_eval_reuse(tmp_path: Path) -> None:
     corpus = _build_living_corpus(include_fcfgb=True)
     b = corpus["builder"]
     digests = element_digests(b.elements)
@@ -510,44 +542,65 @@ def test_semantic_mcp_living_domain_and_product_tools_and_single_eval_reuse() ->
         served_model=served.to_dict(),
         export_documents=doc_record.to_dict(),
     )
+    rdir = _write_synthetic_receipt(
+        tmp_path, valid=True, admitted=False, req_id=corpus["req"]["@id"], vc_id=corpus["vc"]["@id"]
+    )
     service = model_service(rev_binding, _StubRepository(b.elements))
+    service.receipts_dir = rdir
     server = create_mcp_server(service)
 
     def call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
         return json.loads(json.dumps(asyncio.run(server._tool_manager.call_tool(tool, args))))
 
-    # List all living domains.
+    # List all living domains warms the single-evaluation cache for every discovered domain.
     all_doms = call("domain_status", {})
     assert all_doms["count"] == 2
     assert [d["id"] for d in all_doms["domains"]] == ["ee-vehicle-network", "verification"]
+    after_list = service.method_evaluation_count
+    assert after_list == 2
 
-    # Single-domain projections reuse one canonical evaluation.
-    before = service.method_evaluation_count
+    # Single-domain projections reuse the cached canonical evaluation without recomputing.
     dom_status = call("domain_status", {"domain": "ee-vehicle-network"})
     dom_gaps = call("method_gaps", {"domain": "ee-vehicle-network"})
     dom_next = call("next_obligation", {"domain": "ee-vehicle-network"})
-    assert service.method_evaluation_count == before + 1
+    assert service.method_evaluation_count == after_list
     assert dom_status["evaluation_key"] == dom_gaps["evaluation_key"] == dom_next["evaluation_key"]
     assert dom_status["readiness"] == "READY"
     assert dom_gaps["blocking"] == []
     assert dom_next["next"] is None
 
-    # List all product models and query one product model.
+    # List all product models warms the cache; single-product projections reuse it and assert READY.
     all_prods = call("product_status", {})
     assert all_prods["count"] == 1
-    prod_before = service.method_evaluation_count
+    assert all_prods["products"][0]["readiness"] == "READY"
+    prod_after_list = service.method_evaluation_count
     prod_status = call("product_status", {"product": "ee_reference_product"})
     prod_gaps = call("method_gaps", {"product": "ee_reference_product"})
     prod_next = call("next_obligation", {"product": "ee_reference_product"})
-    assert service.method_evaluation_count == prod_before + 1
+    assert service.method_evaluation_count == prod_after_list
     assert prod_status["evaluation_key"] == prod_gaps["evaluation_key"] == prod_next["evaluation_key"]
+    assert prod_status["readiness"] == "READY"
+    assert prod_status["conformance_verdict"] == me.VERDICT_PASS
     assert prod_status["product"]["binding_mode"] == BINDING_MODE_FCFGB
 
-    # Refuses missing or conflicting scope targets on method_gaps / next_obligation.
+    # Without revision-matched receipts_dir, SemanticQueryService fails closed (never leaks local checkout).
+    unbound_service = model_service(rev_binding, _StubRepository(b.elements))
+    assert unbound_service.receipts_dir is None
+    unbound_prod = unbound_service.product_status(product="ee_reference_product")
+    assert unbound_prod["readiness"] == "BLOCKED"
+    assert unbound_prod["evaluation_state"] == me.STATE_INDETERMINATE
+    assert unbound_prod["conformance_verdict"] is None
+    assert len(unbound_prod["method_side_blockers"]) == 1
+
+    # Refuses missing, conflicting, or invalid phase/scope combinations.
     with pytest.raises(ValueError, match="exactly one of increment, domain, or product"):
         service.method_gaps()
     with pytest.raises(ValueError, match="exactly one of increment, domain, or product"):
         service.next_obligation(domain="ee-vehicle-network", product="ee_reference_product")
+    with pytest.raises(ValueError, match="not a living engineering MethodPhase"):
+        service.domain_status(phase="phase99_bogus")
+    with pytest.raises(ValueError, match="phase filtering does not apply"):
+        service.method_gaps(phase="phase5_requirements", product="ee_reference_product")
 
 
 def test_committed_pleml_receipts_index_real_configurations_and_admission() -> None:
@@ -584,3 +637,456 @@ def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> Non
     assert "| Active work-package framing (`INC-*`) | GitHub Issues and Milestones" in phases_section
     assert "| Baseline closure (`BL-*`) | Configuration Management" in phases_section
     assert "| View publication | Which published views frame stakeholder concerns and expose living model content? |" in phases_section
+
+
+# ---------------------------------------------------------------------------
+# 6. Audit regression tests (R1-R11) & permanent guard rails
+# ---------------------------------------------------------------------------
+
+
+def test_r1_verification_case_def_objective_resolves_and_non_requirement_verify_rejected() -> None:
+    """VerificationCaseUsage typed by a VerificationCaseDefinition with objective { verify req; } passes;
+    a VC verifying only a non-Requirement element fails."""
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    verif_pkg = corpus["verif_pkg"]
+    # Real SysIDE pattern: VerificationCaseDefinition owns objective { verify req; }, usage is typed by it.
+    vc_def = b.definition("VerificationCaseDefinition", "BoundedLatencyCheckDef", verif_pkg)
+    b.objective(vc_def, "verifyBoundedLatencyInDef", [corpus["req"]])
+    vc_typed = b.usage("VerificationCaseUsage", "vcTypedByDef", verif_pkg, typed_by=[vc_def])
+    assert vc_typed
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "verification", revision=REVISION)
+    assert ev.status()["readiness"] == "READY"
+    vc_gate = next(g for g in ev.gates if g.gate_id == "verificationCaseVerifiesRequirement")
+    assert vc_gate.verdict == me.VERDICT_PASS
+
+    # Add a VC that verifies a Need (not a Requirement): must fail verificationCaseVerifiesRequirement.
+    vc_bad = b.usage("VerificationCaseUsage", "vcVerifiesNeedOnly", verif_pkg)
+    b.objective(vc_bad, "verifyNeed", [corpus["need"]])
+    view_bad = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev_bad = evaluate_domain(view_bad, "verification", revision=REVISION)
+    assert ev_bad.status()["readiness"] == "BLOCKED"
+    assert any(g["gate"] == "verificationCaseVerifiesRequirement" for g in ev_bad.gaps()["blocking"])
+
+
+def test_r4_evidence_contract_excluded_from_domain_requirements() -> None:
+    """EvidenceContract (RequirementUsage subtype) is separated into domain.evidence_contracts, never requirements."""
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    ec = b.usage(
+        "RequirementUsage",
+        "evContractLatency",
+        corpus["ee_pkg"],
+        typed_by=[b.kernel_definition("EvidenceContract")],
+    )
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    dom = resolve_domain(view, "ee-vehicle-network")
+    assert ec["@id"] in dom.evidence_contracts
+    assert ec["@id"] not in dom.requirements
+    # Domain stays READY: EvidenceContract is not falsely evaluated as a Phase 5 requirement.
+    ev = evaluate_domain(view, "ee-vehicle-network", revision=REVISION)
+    assert ev.status()["readiness"] == "READY"
+    assert ev.status()["verification_coverage"]["requirements_total"] == 1
+
+
+def test_r3_system2_isolation_catches_membership_import_verif_ref_and_composed_eng_env() -> None:
+    """System 2 isolation catches MembershipImport, System 1 -> verification/ refs, and composed EngineeringExecEnv."""
+    # (a) MembershipImport from System 2 FM -> System 1 FM member.
+    c1 = _build_living_corpus()
+    b1 = c1["builder"]
+    b1.relationship(
+        "MembershipImport",
+        c1["fm2_pkg"],
+        importedMembership=dict(c1["tree1"]["owningRelationship"]),
+    )
+    v1 = ModelView(b1.elements, _traversal(b1), sources=b1.sources)
+    out1 = check_system2_isolation(v1)
+    assert out1.status == "violated"
+    assert any("importedMembership" in d for d in out1.diagnostics)
+
+    # (b) System 1 living domain importing from shared-assets/verification/.
+    c2 = _build_living_corpus()
+    b2 = c2["builder"]
+    b2.relationship("NamespaceImport", c2["ee_pkg"], importedNamespace=ref(c2["verif_pkg"]))
+    v2 = ModelView(b2.elements, _traversal(b2), sources=b2.sources)
+    out2 = check_system2_isolation(v2)
+    assert out2.status == "violated"
+    assert any("System 1 domain ee-vehicle-network" in d for d in out2.diagnostics)
+
+    # (c) System 1 #PhysicalSoftwareRealization root composing a System 2 EngineeringExecutionEnvironment.
+    c3 = _build_living_corpus()
+    b3 = c3["builder"]
+    ee_env_pkg = b3.package(
+        "DE4SDV_ExecutionEnvironments",
+        source="textual-notation-of-model/packages/architecture/execution_environments.sysml",
+    )
+    eng_env_def = b3.definition("PartDefinition", "EngineeringExecutionEnvironment", ee_env_pkg)
+    phys_root = b3.definition("PartDefinition", "EESoftwareStack", c3["ee_pkg"])
+    _annotate(b3, phys_root, b3.kernel_definition("PhysicalSoftwareRealization"))
+    b3.usage("PartUsage", "simHost", phys_root, typed_by=[eng_env_def])
+    v3 = ModelView(b3.elements, _traversal(b3), sources=b3.sources)
+    out3 = check_system2_isolation(v3)
+    assert out3.status == "violated"
+    assert any("composes System 2 EngineeringExecutionEnvironment" in d for d in out3.diagnostics)
+
+
+def test_r6_feature_binding_integrity_enforces_feature_metadata_variant_membership_and_arity() -> None:
+    """#FeatureBinding requires #feature supplier; #DerivedVariantBinding requires VariantMembership; arity == 1."""
+    # (a) Non-#feature PartUsage inside #featureTree must fail #FeatureBinding.
+    c1 = _build_living_corpus()
+    b1 = c1["builder"]
+    non_feat = b1.usage("PartUsage", "helperAttrPart", c1["tree1"])  # no #feature metadata
+    other_part = b1.usage("PartUsage", "otherSysPart", c1["ee_pkg"])
+    bad_fb = b1.dependency("bindToNonFeature", c1["fm1_pkg"], other_part, non_feat)
+    _annotate(b1, bad_fb, c1["md_fb"])
+    v1 = ModelView(b1.elements, _traversal(b1), sources=b1.sources)
+    o1 = check_feature_binding_integrity(v1)
+    assert o1.status == "violated"
+    assert any("is not a #feature in a PLEML #featureTree" in d for d in o1.diagnostics)
+
+    # (b) #DerivedVariantBinding pointing to an OwningMembership child (not VariantMembership) must fail.
+    c2 = _build_living_corpus()
+    b2 = c2["builder"]
+    non_variant = b2.usage("PartUsage", "plainOwnedPart", c2["var_part"])
+    extra_req = b2.usage("RequirementUsage", "reqExtra", c2["ee_pkg"], typed_by=[b2.kernel_definition("Requirement")])
+    bad_dvb = b2.dependency("bindToNonVariant", c2["fm1_pkg"], extra_req, non_variant)
+    _annotate(b2, bad_dvb, b2.kernel_definition("DerivedVariantBinding"))
+    v2 = ModelView(b2.elements, _traversal(b2), sources=b2.sources)
+    o2 = check_feature_binding_integrity(v2)
+    assert o2.status == "violated"
+    assert any("is not a derived variant" in d for d in o2.diagnostics)
+
+    # (c) Multi-supplier #FeatureBinding dependency must fail.
+    c3 = _build_living_corpus()
+    b3 = c3["builder"]
+    feat2 = b3.usage("PartUsage", "canBus", c3["tree1"])
+    _annotate(b3, feat2, c3["md_feat"])
+    extra_part = b3.usage("PartUsage", "extraPart", c3["ee_pkg"])
+    multi_dep = b3.new(
+        "Dependency",
+        name="multiSupplierFB",
+        source=FEATURE_MODELS_PREFIX + "sdv_product_line.sysml",
+        client=[ref(extra_part)],
+        supplier=[ref(c3["feat_eth"]), ref(feat2)],
+    )
+    b3.own(c3["fm1_pkg"], multi_dep)
+    _annotate(b3, multi_dep, c3["md_fb"])
+    v3 = ModelView(b3.elements, _traversal(b3), sources=b3.sources)
+    o3 = check_feature_binding_integrity(v3)
+    assert o3.status == "violated"
+    assert any("suppliers=2" in d for d in o3.diagnostics)
+
+
+def test_r7_r8_receipt_integrity_errors_feature_model_mismatch_remedies_and_phase9_contract(tmp_path: Path) -> None:
+    """Product evaluation rejects receipt integrity_errors and featureModel mismatch; domain phase 9 returns
+    CONTRACT_UNAVAILABLE; failing domain gates attach authoring remedies."""
+    # (a) Receipt integrity_errors block product model.
+    c1 = _build_living_corpus(include_fcfgb=True)
+    rdir_err = _write_synthetic_receipt(tmp_path / "err", valid=True, integrity_errors=["dangling constraint"])
+    ev_err = evaluate_product(c1["view"], "ee_reference_product", revision=REVISION, receipts_dir=rdir_err)
+    assert ev_err.status()["readiness"] == "BLOCKED"
+    assert any("integrity errors" in d for g in ev_err.gaps()["blocking"] for d in g["diagnostics"])
+
+    # (b) Receipt feature_model mismatch blocks product model.
+    rdir_fm = _write_synthetic_receipt(tmp_path / "fm", valid=True, feature_model="OtherFeatureModel")
+    ev_fm = evaluate_product(c1["view"], "ee_reference_product", revision=REVISION, receipts_dir=rdir_fm)
+    assert ev_fm.status()["readiness"] == "BLOCKED"
+    assert any("featureModel" in d for g in ev_fm.gaps()["blocking"] for d in g["diagnostics"])
+
+    # (c) Domain phase 9 returns CONTRACT_UNAVAILABLE with verdict None.
+    ev_dom = evaluate_domain(c1["view"], "ee-vehicle-network", revision=REVISION)
+    st_p9 = ev_dom.status("phase9_variabilityConfiguration")
+    assert st_p9["readiness"] == "BLOCKED"
+    assert st_p9["executable_contract_available"] is False
+    assert st_p9["conformance_verdict"] is None
+    assert st_p9["reason_codes"] == [me.CONTRACT_UNAVAILABLE]
+
+    # (d) Failing domain gate attaches remedy (what_to_author + authoring + where).
+    c_fail = _build_living_corpus(drop_derivation=True)
+    ev_fail = evaluate_domain(c_fail["view"], "ee-vehicle-network", revision=REVISION)
+    nxt = ev_fail.next_obligation()["next"]
+    assert nxt is not None
+    assert nxt["gate"] == "requirementDerivesFromNeed"
+    assert nxt.get("what_to_author")
+    assert nxt.get("authoring")
+    assert nxt.get("where", "").endswith("ee_vehicle_network.sysml")
+
+
+def test_real_export_shadow_living_domain_and_real_pleml_snapshot(tmp_path: Path) -> None:
+    """Permanent real-export shadow guard: run living domain evaluation over genuine_export/inc-aebs-010.json.gz
+    remapped into shared-assets/ and verify real pleml-feature-models.elements.json.xz integrity."""
+    # 1. Shadow-remap committed genuine SysIDE export into packages/shared-assets/aebs/.
+    unpacked = tmp_path / "inc-aebs-010.json"
+    unpacked.write_bytes(gzip.decompress(GENUINE_EXPORT.read_bytes()))
+    snap = load_export_snapshot(unpacked)
+    raw_view = export_view(snap)
+    remapped_sources = {
+        eid: (
+            SHARED_ASSETS_PREFIX + src.replace("\\", "/")[len("textual-notation-of-model/packages/features/"):]
+            if src.replace("\\", "/").startswith("textual-notation-of-model/packages/features/")
+            else src
+        )
+        for eid, src in raw_view.sources.items()
+    }
+    shadow_view = ModelView(
+        raw_view.elements,
+        raw_view.traversal,
+        sources=remapped_sources,
+        external_references=raw_view.external_references,
+        library_bindings=raw_view.library_bindings,
+    )
+    domains = discover_domains(shadow_view)
+    assert any(d.domain_id == "aebs" for d in domains)
+    aebs_dom = resolve_domain(shadow_view, "aebs")
+    assert len(aebs_dom.requirements) >= 20
+    # EvidenceContracts (if present in the cut) must never bleed into domain.requirements.
+    assert set(aebs_dom.requirements).isdisjoint(set(aebs_dom.evidence_contracts))
+    ev = evaluate_domain(shadow_view, "aebs", revision=REVISION)
+    st = ev.status()
+    assert st["domain"]["resolved"] is True
+    assert st["method_side_blockers"] == []
+    assert st["conformance_verdict"] in {me.VERDICT_PASS, me.VERDICT_FAIL}
+    assert ev.evaluation_key == ev.gaps()["evaluation_key"] == ev.next_obligation()["evaluation_key"]
+
+    # 2. Real committed PLEML feature-model snapshot must satisfy featureBindingIntegrity & system2Isolation.
+    pleml_xz = RECEIPTS_DIR / "pleml-feature-models.elements.json.xz"
+    assert pleml_xz.is_file()
+    pleml_doc = json.loads(lzma.decompress(pleml_xz.read_bytes()).decode("utf-8"))
+    # Bind real DE4SDV_ProductLineDerivation kernel definitions present in the PLEML snapshot.
+    from de4sdv.semantic.revision_index import RevisionIndex
+    from de4sdv.sysml_api.errors import IdentityNotFoundError
+
+    pleml_idx = RevisionIndex(pleml_doc["elements"])
+    kernel_map: dict[str, str] = {}
+    for elem in pleml_doc["elements"]:
+        eid = str(elem.get("@id") or "")
+        src = str(pleml_doc["element_sources"].get(eid, "")).replace("\\", "/")
+        name = str(elem.get("declaredName") or "")
+        if src.endswith("de4sdv_product_line_derivation.sysml") and name in {
+            "DerivedVariation", "DerivedVariantBinding", "ProductModelProjectionName",
+        }:
+            kernel_map[name] = eid
+
+    class _PlemlSnapshotTraversal:
+        def revision_index(self, elems: list[dict[str, Any]]) -> RevisionIndex:
+            return pleml_idx
+
+        def kernel_element(self, name: str) -> str:
+            if name in kernel_map:
+                return kernel_map[name]
+            raise IdentityNotFoundError(name)
+
+        def grounding(self, element: Mapping[str, Any], ontology_class: str, _elems: Any) -> str | None:
+            target = kernel_map.get(ontology_class)
+            if target is None:
+                raise IdentityNotFoundError(ontology_class)
+            eid = str(element.get("@id") or "")
+            if eid == target or target in pleml_idx.generals(eid):
+                return target
+            for tid in pleml_idx.typed_by(eid):
+                if tid == target or target in pleml_idx.generals(tid):
+                    return target
+            return None
+
+    pleml_view = ModelView(
+        pleml_doc["elements"],
+        _PlemlSnapshotTraversal(),  # type: ignore[arg-type]
+        sources=pleml_doc["element_sources"],
+        external_references=tuple(pleml_doc.get("external_references") or ()),
+    )
+    assert check_feature_binding_integrity(pleml_view).status == "satisfied"
+    assert check_system2_isolation(pleml_view).status == "satisfied"
+
+
+def test_mcp_docs_match_registered_tool_surface_and_signatures() -> None:
+    """Permanent MCP-docs parity guard: keep public MCP & method-tools guides aligned with mcp_server.py."""
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    digests = element_digests(b.elements)
+    served = ServedModel(
+        schema="de4sdv.served-model/v1",
+        source_export_sha256="f" * 64,
+        element_count=len(b.elements),
+        content_sha256=digest_of_element_digests(digests),
+    )
+    rev_binding = binding(
+        git_commit=REVISION.git_commit,
+        kernel_bindings=b.bindings,
+        served_model=served.to_dict(),
+    )
+    server = create_mcp_server(model_service(rev_binding, _StubRepository(b.elements)))
+    registered_tools = {
+        name: list(inspect.signature(tool.fn).parameters.keys())
+        for name, tool in server._tool_manager._tools.items()
+    }
+
+    public_guide = (ROOT / "docs/guides/query-the-public-model-via-mcp.md").read_text(encoding="utf-8")
+    method_guide = (ROOT / "docs/guides/drive-an-increment-with-the-method-tools.md").read_text(encoding="utf-8")
+
+    # Every registered MCP tool must appear in the public MCP guide.
+    for tool_name in registered_tools:
+        assert f"`{tool_name}`" in public_guide, f"{tool_name} missing from query-the-public-model-via-mcp.md"
+
+    # Parameter contract honesty: increment_status and phase_contract do NOT accept domain/product.
+    assert "domain" not in registered_tools["increment_status"]
+    assert "product" not in registered_tools["increment_status"]
+    assert "domain" not in registered_tools["phase_contract"]
+    assert "product" not in registered_tools["phase_contract"]
+    assert "`next_obligation`, `method_gaps`, `increment_status`, `phase_contract`" not in public_guide
+
+    # All six method tools and method-check living outputs must appear in the method-tools guide.
+    for method_tool in ("domain_status", "product_status", "next_obligation", "method_gaps", "increment_status", "phase_contract"):
+        assert f"`{method_tool}(" in method_guide, f"{method_tool} missing from drive-an-increment-with-the-method-tools.md"
+    assert "13\n`MethodPhase` literals" not in method_guide
+    assert "13 `MethodPhase` literals" not in method_guide
+    assert "12\n`MethodPhase` literals" in method_guide or "12 `MethodPhase` literals" in method_guide
+    for block_name in (
+        "`domains`",
+        "`products`",
+        "`pleml_checks`",
+        "`featureBindingsResolve`",
+        "`productModelsMatchFcfgb`",
+        "`system2IsolatedFromSystem1`",
+    ):
+        assert block_name in method_guide, f"{block_name} missing from drive-an-increment-with-the-method-tools.md"
+
+
+def test_a1_a2_a3_a6_a7_a9_a10_a11_fresh_eyes_regressions(tmp_path: Path) -> None:
+    """Targeted regression tests for A1-A3, A6-A7, A9-A11 (empty active VCs, unbound pins, shared-asset
+    bindings, Phase 2 multi-context story consistency, NAMED_CHECKS adapter fail-closed, multi-part resolve)."""
+    from de4sdv.semantic.living_evaluation import method_check_product_model_fcfgb_parity
+
+    # A1: empty active_verification_cases=[] must yield 0 active_requirements_verified (never credit inactive VCs).
+    c1 = _build_living_corpus(include_fcfgb=True)
+    rdir_empty_vc = _write_synthetic_receipt(
+        tmp_path / "a1", valid=True, admitted=False, req_id=c1["req"]["@id"], vc_id=None
+    )
+    ev_a1 = evaluate_product(c1["view"], "ee_reference_product", revision=REVISION, receipts_dir=rdir_empty_vc)
+    assert ev_a1.status()["verification_coverage"] == {
+        "active_requirements_total": 1,
+        "active_requirements_verified": 0,
+        "active_verification_cases_total": 0,
+    }
+
+    # A2: check_system2_isolation fails closed (indeterminate) when System 1 physical root exists and EngExecEnv unbound.
+    c2 = _build_living_corpus()
+    b2 = c2["builder"]
+    phys_root = b2.definition("PartDefinition", "EESoftwareStackNoPin", c2["ee_pkg"])
+    _annotate(b2, phys_root, b2.kernel_definition("PhysicalSoftwareRealization"))
+    v2 = ModelView(b2.elements, _traversal(b2), sources=b2.sources)
+    out_a2 = check_system2_isolation(v2)
+    assert out_a2.status == "indeterminate"
+    assert any("EngineeringExecutionEnvironment is unbound" in d for d in out_a2.diagnostics)
+
+    # A3: #FeatureBinding authored inside shared-assets/ (and crossing into System 2) must fail check_feature_binding_integrity.
+    c3 = _build_living_corpus()
+    b3 = c3["builder"]
+    cross_part = b3.usage("PartUsage", "crossBoundPart", c3["ee_pkg"])
+    bad_sa_fb = b3.dependency("illegalCrossInSharedAssets", c3["ee_pkg"], cross_part, c3["feat_host"])
+    _annotate(b3, bad_sa_fb, c3["md_fb"])
+    v3 = ModelView(b3.elements, _traversal(b3), sources=b3.sources)
+    out_a3 = check_feature_binding_integrity(v3)
+    assert out_a3.status == "violated"
+    assert any("ADR 0027 / Rule 5 requires bindings" in d for d in out_a3.diagnostics)
+    assert any("crosses System 1" in d for d in out_a3.diagnostics)
+
+    # A7: NAMED_CHECKS adapter rejects unknown subject_id and fails closed without revision-matched receipts.
+    out_a7_bad = method_check_product_model_fcfgb_parity(c1["view"], None, "non-existent-id")  # type: ignore[arg-type]
+    assert out_a7_bad.status == "violated"
+    out_a7_indet = method_check_product_model_fcfgb_parity(
+        c1["view"], None, c1["pm_pkg"]["@id"]  # type: ignore[arg-type]
+    )
+    assert out_a7_indet.status == "indeterminate"
+
+    # A6: Phase 6 unbound FunctionalRequirementCandidate fails closed when functions & requirements exist.
+    c6 = _build_living_corpus()
+    b6 = c6["builder"]
+    _annotate(b6, c6["sys_def"], b6.kernel_definition("LogicalArchitecture"))
+    act_fn = b6.usage("ActionUsage", "forwardSignal", c6["sys_def"], membership="FeatureMembership")
+    assert act_fn
+    # Strip the pinned source paths for FunctionalRequirementCandidate & workflow so the pin is unbound.
+    stripped_sources = {
+        eid: src for eid, src in b6.sources.items()
+        if not src.endswith("de4sdv_requirements_kernel.sysml") and not src.endswith("de4sdv_increment_workflow.sysml")
+    }
+    ev_a6_p6 = evaluate_domain(ModelView(b6.elements, _traversal(b6), sources=stripped_sources), "ee-vehicle-network", revision=REVISION)
+    p6_gates = {g.gate_id: g for g in ev_a6_p6.gates if g.phase == "phase6_functionalArchitecture"}
+    assert "functionalRequirementAllocatedToFunction" in p6_gates
+    assert p6_gates["functionalRequirementAllocatedToFunction"].state == me.STATE_INDETERMINATE
+    assert p6_gates["functionalRequirementAllocatedToFunction"].verdict is None
+    assert ev_a6_p6.status("phase6_functionalArchitecture")["readiness"] == "BLOCKED"
+
+    # A9 & A10: Phase 2 operational context & multi-context story binding (same-context PASS, cross-context actor FAIL).
+    from de4sdv.semantic.living_scope import resolve_system_context_def
+
+    c9 = _build_living_corpus()
+    b9 = c9["builder"]
+    sys_ctx_id = resolve_system_context_def(c9["view"])
+    assert sys_ctx_id is not None
+    sys_ctx_def = c9["view"].element(sys_ctx_id)
+    base_soi_id = c9["view"].index.feature(sys_ctx_id, "systemOfInterest")
+    assert base_soi_id is not None
+    base_soi = c9["view"].element(base_soi_id)
+
+    def _redef(feat: dict[str, Any], target: dict[str, Any]) -> None:
+        b9.relationship(
+            "Redefinition", feat,
+            general=ref(target), specific=ref(feat),
+            subsettedFeature=ref(target), subsettingFeature=ref(feat),
+            redefinedFeature=ref(target), redefiningFeature=ref(feat),
+        )
+
+    def _param(owner: dict[str, Any], membership: str, kind: str, name: str, target: dict[str, Any]) -> dict[str, Any]:
+        p = b9.usage(kind, name, owner, membership=membership)
+        b9.own(p, b9.value_expression(p, target), kind="FeatureValue")
+        return p
+
+    # Context A + Context B inside the same living domain (e.g. driving / ee multi-context domains).
+    ctx_a = b9.usage("PartUsage", "ctxA", c9["ee_pkg"], typed_by=[sys_ctx_def])
+    soi_a = b9.usage("PartUsage", "soiA", ctx_a, typed_by=[c9["sys_def"]], membership="FeatureMembership")
+    _redef(soi_a, base_soi)
+    act_a = b9.usage("PartUsage", "actorA", ctx_a, membership="FeatureMembership")
+
+    ctx_b = b9.usage("PartUsage", "ctxB", c9["ee_pkg"], typed_by=[sys_ctx_def])
+    soi_b = b9.usage("PartUsage", "soiB", ctx_b, typed_by=[c9["sys_def"]], membership="FeatureMembership")
+    _redef(soi_b, base_soi)
+    act_b = b9.usage("PartUsage", "actorB", ctx_b, membership="FeatureMembership")
+
+    # Valid UC bound strictly to Context A.
+    uc_ok = b9.usage("UseCaseUsage", "storyA", c9["ee_pkg"])
+    _param(uc_ok, "SubjectMembership", "ReferenceUsage", "subjA", soi_a)
+    _param(uc_ok, "ActorMembership", "PartUsage", "a1", act_a)
+
+    # Valid UC bound strictly to Context B.
+    uc_b_ok = b9.usage("UseCaseUsage", "storyB", c9["ee_pkg"])
+    _param(uc_b_ok, "SubjectMembership", "ReferenceUsage", "subjB", soi_b)
+    _param(uc_b_ok, "ActorMembership", "PartUsage", "b1", act_b)
+
+    v9_ok = ModelView(b9.elements, _traversal(b9), sources=b9.sources)
+    ev9_ok = evaluate_domain(v9_ok, "ee-vehicle-network", revision=REVISION)
+    p2_gates = {g.gate_id: g.verdict for g in ev9_ok.gates if g.phase == "phase2_operationalContext"}
+    assert p2_gates == {
+        "operationalContextHoldsSystemOfInterest": me.VERDICT_PASS,
+        "storyBindsSubjectToSystemOfInterest": me.VERDICT_PASS,
+        "storyBindsActorsToContextParts": me.VERDICT_PASS,
+    }
+    assert ev9_ok.status()["readiness"] == "READY"
+
+    # Cross-context actor mixing: UC subject is soiA, but actor binds to act_b (Context B) -> MUST FAIL!
+    uc_mix = b9.usage("UseCaseUsage", "storyCrossMix", c9["ee_pkg"])
+    _param(uc_mix, "SubjectMembership", "ReferenceUsage", "subjMix", soi_a)
+    _param(uc_mix, "ActorMembership", "PartUsage", "wrongActor", act_b)
+    v9_mix = ModelView(b9.elements, _traversal(b9), sources=b9.sources)
+    ev9_mix = evaluate_domain(v9_mix, "ee-vehicle-network", revision=REVISION)
+    assert ev9_mix.status()["readiness"] == "BLOCKED"
+    assert any(g["gate"] == "storyBindsActorsToContextParts" for g in ev9_mix.gaps()["blocking"])
+
+    # A11: resolve_product matches secondary PartDefinition names in multi-projection @FCFGB files.
+    c11 = _build_living_corpus(include_fcfgb=True)
+    b11 = c11["builder"]
+    b11.definition("PartDefinition", "EEReferenceProductArch", c11["pm_pkg"], specializes=[c11["sys_def"]])
+    v11 = ModelView(b11.elements, _traversal(b11), sources=b11.sources)
+    resolved_secondary = resolve_product(v11, "EEReferenceProductArch")
+    assert resolved_secondary.resolved is True
+    assert resolved_secondary.product_id == "ee_reference_product"

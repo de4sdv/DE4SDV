@@ -1,8 +1,10 @@
 /*
- * DE4SDV method process — iteration sequence of the DE4SDV increment workflow.
+ * DE4SDV method process — phase enumeration and engineering controls.
  *
- * This package models the 12-phase increment workflow from
- * methodologies/sysmod-sysmlv2/increment-workflow.md as a SysML v2 model.
+ * This package models the DE4SDV workflow phases from
+ * methodologies/sysmod-sysmlv2/increment-workflow.md as a SysML v2 model
+ * (living shared-asset Phases 1 to 10 plus View Publication under ADR 0029,
+ * with legacy Phases 0 and 11 kept during Stage 4 transition).
  * The phase sequence and feedback loops are documented in
  * methodologies/sysmod-sysmlv2/process-mapping.md (PR #74) as a mermaid
  * diagram. This SysML model provides the structured data: the phase
@@ -22,10 +24,10 @@ package DE4SDV_MethodProcess {
   /* ─── Method phases ─── */
 
   enum def MethodPhase {
-    doc /* One of the 12 phases of the DE4SDV increment workflow. */
+    doc /* Method phases of the DE4SDV workflow. Living shared-asset domains run Phases 1 to 10 plus View Publication (reusing phase11_baseline); legacy increments also use phase0_incrementFraming and baseline closure during Stage 4 transition. */
 
     phase0_incrementFraming {
-      doc /* What are we changing or learning? Architecture Management domain. */
+      doc /* Legacy Stage 4 transition only: increment framing. Active work packages move to GitHub Issues under ADR 0029. */
     }
     phase1_concernFraming {
       doc /* Who cares and why? Architecture Management/Operational domain. */
@@ -58,7 +60,7 @@ package DE4SDV_MethodProcess {
       doc /* How will satisfaction be checked? Architecture Management/Conceptual domain. */
     }
     phase11_baseline {
-      doc /* What is accepted, deferred, or invalidated, and which published views show it? Architecture Management domain. */
+      doc /* View Publication for living domains (PublishViews) and legacy Stage 4 baseline closure. Living baselines close in configuration-management/baselines/ under ADR 0029. */
     }
   }
 

@@ -48,14 +48,14 @@ During Stage 4 consolidation, unmigrated slices under `textual-notation-of-model
 
 These method rules govern living shared-asset domains (`LivingModelWorkflow`) and product models (`ValidateProductModel`):
 
-1. **Work package and living governance (ADR 0029).** Track active `INC-*` framing in GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), never as SysML charters. Keep living assumptions (`IncrementAssumption`), open gaps (`IncrementGap`), and stakeholder concerns inside their owning `shared-assets/<domain>/` package. Legacy `packages/features/` slices keep their existing Phase 0 charter rules only during Stage 4 dual mode until Stage 5 retires them.
+1. **Work package and living governance (ADR 0029).** Track active `INC-*` framing in GitHub Issues ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), never as SysML charters. Keep `IncrementAssumption`, `IncrementGap`, and stakeholder concerns inside `shared-assets/<domain>/`. Legacy `packages/features/` slices keep Phase 0 charters during Stage 4 only.
 2. **Needs.** Each need owns a `require constraint` statement of its own. A
    constraint inherited from its definition does not count. Each need has at
    least one stakeholder and at least one planned validation scenario. It also
    carries an ODE4HERA source and rationale. A need's stakeholders are the
    parties whose interest it states. A role that only reviews, verifies, or
-   approves the need does not hold it. Its subject is the system of interest
-   the charter declares, never the increment (advisory).
+   approves the need does not hold it. Its subject is the domain or increment
+   system of interest, never an increment usage (advisory).
 3. **Needs and concerns.** Only viewpoints frame concerns. A need does not
    frame the concern it comes from. A requirement that frames a concern is
    satisfied only when the whole concern is addressed. In contrast, a need
@@ -69,8 +69,8 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
 5. **Requirement.** A requirement owns a `require constraint` statement of its
    own. A constraint inherited from its definition does not count. A
    requirement has exactly one native subject and exactly one primary
-   verification method from the standard kinds. Its subject is the system of
-   interest the charter declares, never the increment (advisory). Requirements
+   verification method from the standard kinds. Its subject is the domain or
+   increment system of interest, never an increment usage (advisory). Requirements
    are shared assets. A requirement varies with the features that bring its
    system of interest into a member product.
    - **Bindings.** By the owner's decision of 2026-11-14 (rule-5 option A),
@@ -88,25 +88,25 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
      not earn its place (rule 11).
    - **A pair.** An element that by itself needs an application and a
      middleware follows the adapter that the derivation rules derive for the
-     pair. This is the owner's decision of 2026-11-15. One link of the DE4SDV
-     derivation vocabulary names that derived variant, and the variant names
-     every premise of the rule that derives it. The pair form serves only an
-     element whose subject carries neither premise.
+     pair. This is the owner's decision of 2026-11-15. One `#DerivedVariantBinding`
+     link of `DE4SDV_ProductLineDerivation` names that derived variant, and the
+     variant names every premise of the rule that derives it. The pair form
+     serves only an element whose subject carries neither premise.
    - **One link.** An element carries at most one link, and two links on one
      element are not read as both. A combination that neither form covers
      goes to the owner before it is modeled.
    - **Core.** A requirement whose subject has no link, and that has none of
      its own, is core: common to every member product.
-   - **Reader.** Once its change lands, the
+   - **Reader.** The
      [PLEML configuration evaluator](../../docs/product-line-engineering/pleml-configuration-evaluation.md)
-     reads both forms, and each configuration's receipt lists the
-     requirements of its member product
+     reads both `#FeatureBinding` and `#DerivedVariantBinding`, and each
+     configuration's receipt lists active requirements and verification cases
      ([ADR 0027](../../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
-   - **Until then.** Today the evaluator refuses a binding whose client is no
-     shared-asset variant, and the pair link has no kernel definition. Until
-     both land and the existing links have moved, the dependency form
-     governs, and no slice declares a link the evaluator refuses.
-   - **Dependency form.** A dependency of the requirement or of its system of
+   - **Stage 4 transition.** For unmigrated legacy `packages/features/` slices
+     whose existing links have not moved into `feature-models/` yet, the
+     dependency form governs. New living `shared-assets/` work uses
+     `#FeatureBinding` and `#DerivedVariantBinding` in `feature-models/`.
+   - **Dependency form (legacy slices only).** A dependency of the requirement or of its system of
      interest names a feature. Its target is the feature, a variant bound to
      or derived from that feature, or that variant's definition. Typing the
      system of interest by such a definition also names that feature. A
@@ -116,13 +116,13 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
      interest, outside the feature-model and configuration documents. Several
      of them name all their features. No check reads them.
 6. **Verification.** Each verification case verifies at least one requirement
-   of the increment. Every in-scope requirement is verified by at least one
-   verification case.
+   of the domain or increment. Every in-scope requirement is verified by at
+   least one verification case.
 7. **Advisory, not blocking.** These checks are advisory and never block:
    - a requirement's success criteria;
    - an evidence record or status;
    - needs and requirements taking the system of interest as subject;
-   - expected artifacts naming every package that holds increment content;
+   - legacy charter `expectedArtifacts` naming every package with increment content;
    - the architecture traces that rule 12 marks advisory.
 8. **Principle.** Structural checks block; judgment checks (wording,
    verifiability) are advisory.
@@ -141,17 +141,15 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
    although two of its actors are System 2 roles. INC-MW-011's two-domain
    story (`middleware_score_operational_context.sysml`) binds every use case
    to the parts of its `SystemContext`.
-   - **Checks (blocking).** The increment has exactly one `SystemContext`
-     usage. A part of it redefines its `systemOfInterest`. That part is,
-     narrows or is bound to the system of interest the charter declares, or
-     is typed by its definition. Each use case the increment's packages own
-     at any depth, also one the context or another part owns, binds its
-     subject to that part. Each actor of each use case is bound to a part
-     the context owns at any depth, around that part, not inside it. A part
-     the context's own definition declares counts. The generic slots of the
-     kernel's `SystemContext` (`actors`) do not: they are no part of the
-     context. An `include use case` is no use case of its own. Without a
-     use case at any depth, the story checks are not applicable.
+   - **Checks (blocking).** A domain or increment has a `SystemContext`
+     usage whose part redefines `systemOfInterest`. In living domains, that
+     redefinition establishes the system of interest; in legacy increments, it
+     matches the charter. Each use case owned at any depth binds its subject to
+     that part. Each actor of each use case binds to a context part around that
+     part, not inside it. A part the context's own definition declares counts.
+     The generic slots of the kernel's `SystemContext` (`actors`) do not: they
+     are no part of the context. An `include use case` is no use case of its
+     own. Without a use case at any depth, the story checks are not applicable.
    - **Use case parameters.** A use case has one subject: its own, else its
      definition's. Its actors are its own and those of its definitions
      that no own actor redefines, explicitly or by the language rule (the
@@ -373,13 +371,11 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
       not refused. Framing, overview, and mapping views frame concerns that
       they do not answer. A concern typed by no SAF concern definition is
       outside the rule.
-16. **Variability and legacy baseline decisions (Phase 9; legacy Stage 4 Phase 11).**
-    The kernel types what these steps declare (owner decisions of 2026-10-28 and
-    2026-10-29), and all their checks block. Under ADR 0029, living domains and
-    unified product models follow Rule 17 and close baselines in Configuration
-    Management (`configuration-management/baselines/` + Git tags); the
-    `IncrementBaselineDecision` bullets below apply only to unmigrated Stage 4
-    `packages/features/` slices:
+16. **Variability and legacy baseline decisions.**
+    The kernel types these steps (owner decisions of 2026-10-28 and 2026-10-29).
+    All checks here block. Living domains follow Rule 17 and close baselines in
+    `configuration-management/baselines/` with Git tags. Legacy Phase 11
+    bullets below apply only to unmigrated Stage 4 `packages/features/` slices:
     - **Phase 9.** The increment declares at least one configured product
       (`configuredProducts[1..*]`, typed by `ProductLineConfiguredProduct`),
       and exactly one feature configuration configures each
@@ -424,10 +420,10 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
       `variationPoints[0..*]` and `physicalElements[0..*]` stay untyped and
       unchecked: a native variation point has no selector.
     - **Legacy Phase 11 (`packages/features/` only).** Unmigrated Stage 4 slices
-      have one baseline decision typed by `IncrementBaselineDecision`, stating
-      its `LifecycleDisposition` (`accepted`, `deferred`, `invalidated`), and
-      each open `IncrementGap` in that slice states its disposition
-      (`dispositionStated`). Living `shared-assets/` domains close baselines in
+      declare one `IncrementBaselineDecision` with a `LifecycleDisposition`
+      (`accepted`, `deferred`, `invalidated`). Each open `IncrementGap` in that
+      slice states its disposition (`dispositionStated`). Living
+      `shared-assets/` domains close baselines in
       `configuration-management/baselines/` and Git tags instead.
     - **Legacy Phase 11, resolved gaps (`packages/features/` only).** The record
       of a resolved gap leaves the model, so every `IncrementGap` in scope is
@@ -440,8 +436,13 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
       evidence supports the baseline decision: the step declares no
       relationship to evidence.
 
-17. **PLEML bindings, product models, and System 2 isolation (`ValidateProductModel`).**
-    Every PLEML `#FeatureBinding` and DE4SDV `#DerivedVariantBinding` resolves to valid endpoints with at most one binding per element (`featureBindingIntegrity`). Every product model under `model-based-product-line-engineering/product-models/` binds to one valid `#featureConfiguration` via `@PLEML::FCFGB` (or Stage 4 transitional projection parity) and matches its committed receipt (`productModelFcfgbParity`). System 2 feature models and verification assets stay isolated from System 1 feature trees and shared-asset realization roots (`system2Isolation`).
+17. **PLEML bindings, product models, and System 2 isolation.**
+    Every `#FeatureBinding` and `#DerivedVariantBinding` resolves cleanly with
+    at most one link per element (`featureBindingIntegrity`). Every product
+    model in `product-models/` binds one valid `#featureConfiguration` and
+    matches its committed receipt (`productModelFcfgbParity`). System 2 feature
+    models and verification benches stay isolated from System 1 models
+    (`system2Isolation`).
 
 [`DE4SDV_IncrementWorkflow`](../../textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml)
 models the living workflow (`LivingModelWorkflow`) across engineering Phases 1 to 10, PLEML product-model validation (`ValidateProductModel`), and View Publication (`PublishViews`). Legacy `IncrementWorkflow` remains alongside it during Stage 4 dual mode for unmigrated `packages/features/` slices only. Each step definition states its phase question, its phase, and the artifacts it reads and produces as typed parameters.
@@ -455,7 +456,7 @@ Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-asse
 | Activity | Home (ADR 0029) | Outputs |
 |---|---|---|
 | Active work-package framing (`INC-*`) | GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)) | increment ID, engineering question, scope, out-of-scope, variability impact, target `shared-assets/` paths, exit criteria |
-| Baseline closure (`BL-*`) | Configuration Management ([configuration-management/README.md](../../configuration-management/README.md)) | `configuration-management/baselines/BL-*.md`, immutable Git tag `baseline/BL-*`, external evidence manifest pointers |
+| Baseline closure (`BL-*`) | Configuration Management ([configuration-management/README.md](../../configuration-management/README.md)) | `configuration-management/baselines/bl-*.md`, immutable Git tag `baseline/BL-*`, external evidence manifest pointers |
 
 Living shared-asset domains (`textual-notation-of-model/packages/shared-assets/<domain>/`) and product models follow the continuous engineering layers of `DE4SDV_IncrementWorkflow::LivingModelWorkflow`:
 
@@ -542,9 +543,9 @@ render before it becomes the form of a view. A table or matrix stands in only
 for a relation no proven form shows. A hand-drawn or proprietary-tool diagram
 is not a deliverable: it cannot be regenerated and byte-compared in CI.
 
-- **Phase 1** — one view, a tree: `IncrementFramingViewpoint`
-  (DE4SDV), framing every concern and living assumption of the domain (legacy
-  Stage 4 `packages/features/` slices also hold Phase 0 framing in this view).
+- **Phase 1** — one view, a tree: `IncrementFramingViewpoint` (DE4SDV). It
+  frames every concern and living assumption of the domain. Legacy Stage 4
+  slices also hold Phase 0 framing here.
 - **Phase 2** — two trees, plus one table when the increment defines
   operational states or operating-envelope transitions.
   `OperationalContextDefinitionViewpoint` draws the boundary too, so there is
@@ -582,13 +583,13 @@ is not a deliverable: it cannot be regenerated and byte-compared in CI.
   criteria, and status. `ArgumentationAssuranceViewpoint` is a tree of claims,
   cases, evidence, and counterclaims.
 - **View publication** — no separate view beyond the phase views above.
-  Published views expose living model content (`PublishViews`), while baseline
-  closure lives in `configuration-management/baselines/` and Git tags (legacy
-  Stage 4 Phase 11 baseline decisions have no view).
+  Published views expose living model content (`PublishViews`). Baseline
+  closure lives in `configuration-management/baselines/` and Git tags. Legacy
+  Stage 4 baseline decisions have no view.
 
 About eighteen views cover a domain across all engineering phases, each answering a different question. Phase 6 carries five because functions, exchanges, modes, and interfaces all first appear there. A table split in two for column width (needs and their planned reviews) is not a second question. Views published before this list stay as they are so we do not reopen accepted slices for tidy-up. `tests/test_views_per_phase.py` reads this list and verifies viewpoints against each phase. Review judges view content and completeness.
 
-An active `INC-*` work package closes in Configuration Management (`configuration-management/baselines/BL-*.md`, immutable Git tag `baseline/BL-*`, and closing the GitHub Issue and Milestone). Follow-up increments evolve the same living `shared-assets/<domain>/` in place rather than cloning packages. Historical pre-ADR-0029 baseline identifiers keep their original numbering (`BL-MW-010-P12`, `BL-MW-011-P12`, `BL-EE-001-P11`, `BL-EE-002-P11`, `BL-ODD-001-P11`).
+An active `INC-*` work package closes in Configuration Management (`configuration-management/baselines/bl-*.md`, immutable Git tag `baseline/BL-*`, and closing the GitHub Issue and Milestone). Follow-up increments evolve the same living `shared-assets/<domain>/` in place rather than cloning packages. Historical pre-ADR-0029 baseline identifiers keep their original numbering (`BL-MW-010-P12`, `BL-MW-011-P12`, `BL-DRIVING-001-P11`, `BL-DRIVING-002-P11`, `BL-EE-001-P11`, `BL-EE-002-P11`, `BL-ODD-001-P11`).
 
 `System architecture` is the umbrella for the architecture of the system and
 its coordinated views; it is not the name of Phase 7. Phases 6 through 8
@@ -726,13 +727,13 @@ Consequences:
 
 - A new increment phase adds its `dependency` usages in the corresponding
   `.sysml` file, not a `source_alignment` block in YAML.
-- Renaming or deleting a dependency requires updating the referencing
-  `trace_ids` index — the YAML must never describe a trace the model does not
-  declare.
-- Cross-increment baselines target the prior phase's accepted elements by
-  qualified name, not by copying the prior artifact. For example, write
-  `dependency requirementNeedsTrace from ...reqProvideMiddlewareSignalAccess
-  to ...needMiddlewareIntegration`.
+- When editing an unmigrated legacy pilot YAML file, renaming or deleting a
+  dependency requires updating its `trace_ids` index so YAML never names an
+  absent trace. New living-model work under ADR 0029 creates no pilot YAML.
+- Cross-domain traces target shared-asset elements by qualified name instead of
+  copying them. For requirement-to-need derivation, use `DerivesFromNeed`
+  connections (rule 4):
+  `connection reqNeedsTrace : DerivesFromNeed connect (need => ...needMiddlewareIntegration, derivedRequirement => ...reqProvideMiddlewareSignalAccess);`.
 
 ## Needs, requirements, verification, and validation
 
@@ -860,7 +861,7 @@ Record every closed engineering baseline outside live SysML roots under
 
 1. Cut an immutable annotated Git tag (`baseline/BL-*` or
    `baseline/<milestone>`) on the exact merged commit.
-2. Add a concise Markdown record `configuration-management/baselines/BL-*.md`
+2. Add a concise Markdown record `configuration-management/baselines/bl-*.md`
    naming the tag, commit SHA, scope, retained evidence manifest paths, and open
    gaps.
 3. Keep runtime verification verdicts permanently bound to their executed

@@ -1,8 +1,8 @@
 /*
  * DE4SDV increment governance kernel.
  *
- * Reusable governance, lifecycle, scope, decision, layer-framing, and
- * baseline-reference definitions for bounded DE4SDV engineering increments.
+ * Reusable layer-framing, living-model decision/gap/assumption, and Stage 4
+ * legacy increment-governance definitions (ADR 0029).
  */
 
 package DE4SDV_IncrementGovernance {
@@ -77,7 +77,7 @@ package DE4SDV_IncrementGovernance {
   item def IncrementGap {
     doc /* A known missing trace link, missing evidence item, unresolved uncertainty, or unproven claim that must not be hidden. */
     attribute disposition : LifecycleDisposition[0..1] {
-      doc /* The disposition that the baseline decision of phase 11 gives the gap while it is open. A gap has no disposition before phase 11. */
+      doc /* Legacy Stage 4 Phase 11 disposition while an unmigrated increment gap stays open. Living shared-asset gaps remain open without a model-resident baseline disposition. */
     }
   }
 

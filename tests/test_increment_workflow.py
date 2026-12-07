@@ -250,11 +250,11 @@ ARCHITECTURE_PARAMETERS = {
 #: base, so the check also sees a characteristic that is no feature candidate.
 REMAINING_PARAMETERS = {
     "FrameConcerns": [
-        ("in", "requirement", "problemStatement", "", "ProblemStatement"),
+        ("in", "requirement", "problemStatement", "[0..1]", "ProblemStatement"),
         ("out", "part", "stakeholders", "[1..*]", "Stakeholder"),
         ("out", "concern", "concerns", "[1..*]", "")],
     "SpecifyOperationalContext": [
-        ("in", "requirement", "problemStatement", "", "ProblemStatement"),
+        ("in", "requirement", "problemStatement", "[0..1]", "ProblemStatement"),
         ("out", "part", "operationalContext", "", "SystemContext")],
     "ClassifyCapabilities": [
         ("in", "part", "operationalContext", "", "SystemContext"),
@@ -527,10 +527,11 @@ def test_rule_5_states_the_same_binding_rule_in_both_homes() -> None:
         assert not [phrase for phrase in RULE_5_RETIRED if phrase in home]
 
 
-def test_rule_5_keeps_the_dependency_form_until_the_evaluator_reads_the_links() -> None:
+def test_rule_5_reflects_shipped_evaluator_and_stage4_transition() -> None:
     section, _ = _rule_5_homes()
-    assert ("Until both land and the existing links have moved, the dependency form governs, and no slice "
-            "declares a link the evaluator refuses.") in section
+    assert ("For unmigrated legacy `packages/features/` slices whose existing links have not moved "
+            "into `feature-models/` yet, the dependency form governs.") in section
+    assert "New living `shared-assets/` work uses `#FeatureBinding` and `#DerivedVariantBinding` in `feature-models/`." in section
     assert f"(../../docs/architecture-decisions/{ADR_0027})" in section
 
 
@@ -598,7 +599,7 @@ def test_the_phase_2_home_in_the_kernel_is_the_steps_own_doc() -> None:
     the rule is no longer in the step's home."""
     kernel = WORKFLOW_FILE.read_text(encoding="utf-8")
     assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence not in _phase_2_odd_homes(kernel)[1]]
-    for parameter in ("    in requirement problemStatement : ProblemStatement;",
+    for parameter in ("    in requirement problemStatement[0..1] : ProblemStatement;",
                       "    out part operationalContext : SystemContext;"):
         home = _phase_2_odd_homes(_moved_onto(kernel, STEP_2, parameter))[1]
         assert not [sentence for sentence in PHASE_2_ODD_SHARED if sentence in home], parameter

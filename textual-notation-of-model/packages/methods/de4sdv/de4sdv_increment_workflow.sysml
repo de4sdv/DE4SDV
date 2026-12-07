@@ -2,11 +2,11 @@
  * Source: methodologies/sysmod-sysmlv2/increment-workflow.md, which states the
  * method rules the checks below implement. */
 package DE4SDV_IncrementWorkflow {
-  doc /* The increment workflow: one step per method phase, typed by a step
-       * definition whose parameters are the artifacts it reads and produces. A
-       * MethodCheck usage inside a step definition, about one of its parameters,
-       * states a rule that a deterministic evaluation checks. A check result is
-       * not a conformance, acceptance, compliance or certification claim. */
+  doc /* The DE4SDV living and legacy workflows: method steps typed by step
+       * definitions whose parameters are the artifacts each step reads and
+       * produces. A MethodCheck usage inside a step definition states a rule
+       * that deterministic evaluation checks. A check result is not a
+       * conformance, acceptance, compliance or certification claim. */
 
   doc RequiredTraceChainOntologyDefinition /* The ordered trace chain every substantial increment should establish, even if some
    * links are draft: stakeholder concern, need, requirement, feature (for a varying
@@ -228,21 +228,21 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def FrameConcerns :> IncrementStep {
-    doc /* Who cares and why? Rules: at least one concern of the increment is
-         * not typed by IncrementBoundaryConcern or a specialization of it. A
-         * boundary concern alone is insufficient. Each concern has a native
-         * stakeholder member. A viewpoint of an increment view frames each
-         * concern. That framing uses its own frame or a frame of the viewpoint
-         * definition it is typed by. A concern names as its stakeholders the
-         * parties whose interest it states, not only the reviewers who will
-         * inspect the views that answer it. The views of the increment are the
-         * views its packages own, as in phase 11. The stakeholders are the
-         * native stakeholder members of the concerns, the problem statement and
-         * the needs; no check counts stakeholder parts. These are structural
+    doc /* Who cares and why? Rules: at least one concern of the increment or
+         * living domain is not typed by IncrementBoundaryConcern or a
+         * specialization of it. A boundary concern alone is insufficient. Each
+         * concern has a native stakeholder member. A viewpoint of a domain or
+         * increment view frames each concern. That framing uses its own frame
+         * or a frame of the viewpoint definition it is typed by. A concern
+         * names as its stakeholders the parties whose interest it states, not
+         * only the reviewers who inspect views. The views are the views the
+         * domain or increment packages own. Stakeholders are the native
+         * stakeholder members of concerns, needs, and any legacy problem
+         * statement; no check counts stakeholder parts. These are structural
          * gates, not a completeness or adequacy assessment of stakeholder
          * coverage or viewpoint selection. */
     attribute :>> phase = MethodPhase::phase1_concernFraming;
-    in requirement problemStatement : ProblemStatement;
+    in requirement problemStatement[0..1] : ProblemStatement;
     out part stakeholders[1..*] : Stakeholder;
     out concern concerns[1..*];
 
@@ -267,9 +267,10 @@ package DE4SDV_IncrementWorkflow {
          * context and story hold System 1 roles only; bench, reviewer and
          * evidence roles belong to the engineering and assurance system. Each
          * use case of the story binds its subject to the system of interest
-         * and each actor to a context part around it. The context's own
-         * systemOfInterest is the system of interest the charter declares. The
-         * story is every use case the increment's packages own at any depth.
+         * and each actor to a context part around it. In living domains, the
+         * context's own systemOfInterest establishes the system of interest; in
+         * legacy increments, it matches the charter's systemOfInterest. The
+         * story is every use case the packages own at any depth.
          * The checks read the context and the bindings of those use cases.
          * Review judges the roles: the kernel classifies no role as System 1 or
          * System 2.
@@ -287,7 +288,7 @@ package DE4SDV_IncrementWorkflow {
          * judges applicability and adequacy. Increments that define no
          * operational states keep the two phase 2 views unchanged. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
-    in requirement problemStatement : ProblemStatement;
+    in requirement problemStatement[0..1] : ProblemStatement;
     out part operationalContext : SystemContext;
 
     metadata incrementHasOperationalContext : MethodCheck about operationalContext {
@@ -337,10 +338,10 @@ package DE4SDV_IncrementWorkflow {
          * of interest provides something the role uses in its own work. A need
          * does not frame a concern. If it did, it would be satisfied only when
          * the whole concern is addressed. In contrast, a need usually covers
-         * only part of one. Advisory: a need takes the system of interest the
-         * charter declares as subject, never the increment. */
+         * only part of one. Advisory: a need takes the domain or increment
+         * system of interest as subject, never an increment usage. */
     attribute :>> phase = MethodPhase::phase4_needs;
-    in requirement problemStatement : ProblemStatement;
+    in requirement problemStatement[0..1] : ProblemStatement;
     in concern concerns[0..*];
     out requirement needs[1..*] : StakeholderNeedCandidate;
 
@@ -393,8 +394,9 @@ package DE4SDV_IncrementWorkflow {
          * which names every premise of its rule. An element carries at most one link,
          * and a combination that neither form covers goes to the owner. A requirement
          * whose subject has no link, and that has none of its own, is core. The
-         * configuration evaluator reads both forms. Until the evaluator reads both
-         * forms and the existing links have moved, the dependency form governs. In
+         * configuration evaluator reads both FeatureBinding and DerivedVariantBinding
+         * forms and lists active requirements per configuration. For unmigrated Stage 4
+         * slices whose existing links have not moved yet, the dependency form governs. In
          * that form, a dependency of the requirement or its system of interest names
          * a feature. Its target is the feature, a variant bound to or derived from it,
          * or that variant's definition. Typing the system of interest by such a
@@ -697,27 +699,29 @@ package DE4SDV_IncrementWorkflow {
     doc /* Continuous evaluation scope for one living shared-asset domain. It binds the domain identifier, root package prefix, and system layer without an increment charter. */
     attribute domainId : String;
     attribute rootPackagePrefix : String;
-    attribute systemLayer : String;
+    attribute systemLayer : SystemLayer;
   }
 
   item def ProductEvaluationScope {
-    doc /* Continuous evaluation scope for one configured product model. It binds the feature configuration name, product-model package, and PLEML receipt digest. */
+    doc /* Continuous evaluation scope for one configured product model. It binds the feature configuration name, optional product-model package, and PLEML receipt digest. */
     attribute configurationName : String;
-    attribute productModelPackage : String;
+    attribute productModelPackage[0..1] : String;
     attribute receiptSha256 : String;
   }
 
   action def ValidateProductModel :> IncrementStep {
     doc /* Do feature bindings, product models, and System 2 boundaries stay consistent?
-         * Rules: every PLEML FeatureBinding and DerivedVariantBinding resolves
-         * cleanly without duplicate links on one element. Every product model
-         * under product-models/ matches its feature configuration and committed
+         * This second Phase 9 step validates PLEML bindings, product-model
+         * parity, and System 2 isolation alongside DefineVariabilityAndConfiguration.
+         * Every PLEML FeatureBinding and DerivedVariantBinding resolves cleanly
+         * without duplicate links on one element. Every product model under
+         * product-models/ matches its feature configuration and committed
          * receipt. System 2 feature models and verification assets stay isolated
          * from System 1 product-line models. */
     attribute :>> phase = MethodPhase::phase9_variabilityConfiguration;
-    in part featureBindings[0..*];
-    out part productModels[0..*];
-    in part system2Boundaries[0..*];
+    in ref featureBindings[0..*];
+    out ref productModels[0..*];
+    in ref system2Boundaries[0..*];
 
     metadata featureBindingsResolve : MethodCheck about featureBindings {
       doc /* Each PLEML FeatureBinding and DerivedVariantBinding resolves to valid feature and asset targets with at most one binding per element. */
@@ -735,9 +739,10 @@ package DE4SDV_IncrementWorkflow {
 
   action def PublishViews :> IncrementStep {
     doc /* Which published views frame stakeholder concerns and expose living model content?
-         * Rules: every published view in a living shared-asset domain frames a
-         * stakeholder concern and exposes model content without requiring a
-         * model-resident increment baseline decision. */
+         * PublishViews deliberately reuses MethodPhase::phase11_baseline for
+         * continuous view-publication checks in living domains. Baseline closure
+         * records live in configuration-management/baselines/ and Git tags
+         * without requiring a model-resident IncrementBaselineDecision. */
     attribute :>> phase = MethodPhase::phase11_baseline;
     in concern concerns[0..*];
     out view publishedViews[0..*];
@@ -776,5 +781,10 @@ package DE4SDV_IncrementWorkflow {
     then action planVerificationAndEvidence[0..1] : PlanVerificationAndEvidence;
     then action publishViews[0..1] : PublishViews;
     then done;
+
+    flow from frameConcerns.concerns to elaborateNeeds.concerns;
+    flow from elaborateNeeds.needs to specifyRequirements.needs;
+    flow from specifyRequirements.requirements to planVerificationAndEvidence.requirements;
+    flow from frameConcerns.concerns to publishViews.concerns;
   }
 }

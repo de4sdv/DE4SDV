@@ -11,7 +11,7 @@ implement any external methodology wholesale.
 
 ## Process correspondence
 
-Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md), living shared-asset domains follow engineering Phases 1 to 10 plus View Publication (`DE4SDV_IncrementWorkflow::LivingModelWorkflow`). Active `INC-*` framing lives in GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), and closed baselines live in [configuration-management/baselines/](../../configuration-management/README.md) with annotated Git tags. The legacy 12-phase increment workflow numbered 0 through 11 below remains as Stage 4 transition reference only for unmigrated `packages/features/` slices until Stage 5 retires them.
+Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md), living shared-asset domains follow Phases 1 to 10 plus View Publication (`DE4SDV_IncrementWorkflow::LivingModelWorkflow`). Active `INC-*` framing lives in GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)). Closed baselines live in [configuration-management/baselines/](../../configuration-management/README.md) with annotated Git tags. The legacy 12-phase increment workflow below (Phases 0 to 11) stays for unmigrated `packages/features/` slices.
 
 | Process area | DE4SDV system layer | DE4SDV phases |
 |---|---|---|
@@ -125,6 +125,8 @@ readiness.
 
 Frame the increment scope, owner, engineering question, and
 assumptions. Produce an increment charter YAML + SysML v2 package.
+Under ADR 0029, living-model framing moves to GitHub Issues and
+Milestones. This phase stays for Stage 4 transition slices only.
 
 ### Phase 1 — Concern framing
 
@@ -234,7 +236,9 @@ to System 3.
 
 The increment ends here. Rework iterates the same increment; a new
 increment starts at phase 0 from a new engineering question, never as a
-continuation of this one.
+continuation of this one. Under ADR 0029, living models publish views
+through View Publication. Closed baselines live in
+`configuration-management/baselines/` with annotated Git tags.
 
 ## Views and variability per phase
 
@@ -272,11 +276,12 @@ candidates an increment adds as the feature-model delta, decided before
 requirements and architecture. Core elements are common by default and get no
 record. Phase 9 takes the variation points accumulated through phases 6–8
 (sensor suite options, middleware alternatives, platform stack choices). It
-assembles them into configured product models. Requirements are not variation
-points; a requirement varies with the features that bring its system of
-interest. Phase 9 binds that system of interest (or a requirement needing more)
-with one feature-model link (rule 5 of the
+assembles them into configured product models. Requirements vary through their system of interest or through PLEML
+`#FeatureBinding` and `#DerivedVariantBinding` links in `feature-models/`
+targeting shared assets (rule 5 of the
 [increment workflow](increment-workflow.md#method-rules-and-the-increment-workflow-model)).
+Phase 9 compiles feature configurations into unified `@PLEML::FCFGB`
+product models.
 A feature candidate from Phase 3 becomes a variation point in Phase 9 once
 member-product variability is shown; core elements are shared assets.
 
@@ -310,7 +315,7 @@ views — see the
 | 7 — Logical architecture | `aebs_logical_architecture.sysml` (6 views) | `middleware_logical_architecture.sysml` (2 views) | `aebs-logical-architecture.md`/`.yaml`, `middleware-logical-architecture.yaml` |
 | 8 — Physical/software realization | `aebs_physical_software_realization.sysml` (7 views), `aebs_execution_environment.sysml` (2 views), `aebs_simulation_deployment.sysml` (17 views) | `middleware_physical_software_realization.sysml` (7 views) | `aebs-physical-software-realization.md`/`.yaml`, `aebs-simulation-deployment.md`/`.yaml`, `middleware-physical-software-realization.yaml` |
 | 9 — Variability and configuration | variation-modeling gaps in needs slices; configurations in `model-based-product-line-engineering/` | `middleware_variability_configuration.sysml` (2 views) | `middleware-variability-configuration.yaml`, `model-based-product-line-engineering/feature-configurations/` |
-| 10 — V&V and evidence | `aebs_nominal_evidence.sysml`, `aebs_bicycle_verification.sysml`, `aebs_degraded_input_verification.sysml`, `aebs_non_activation_verification.sysml`, `aebs_partial_intervention_verification.sysml`, `aebs_pedestrian_verification.sysml`, `aebs_regulatory_criterion_verification.sysml` | `middleware_verification_evidence.sysml` (2 views) | `middleware-v-and-v-evidence.yaml`; implementation evidence under `implementation/` |
+| 10 — V&V and evidence | `aebs_evidence.sysml`, `aebs_bicycle_verification.sysml`, `aebs_degraded_input_verification.sysml`, `aebs_non_activation_verification.sysml`, `aebs_partial_intervention_verification.sysml`, `aebs_pedestrian_verification.sysml`, `aebs_regulatory_criterion_verification.sysml` | `middleware_verification_evidence.sysml` (2 views) | `middleware-v-and-v-evidence.yaml`; implementation evidence under `implementation/` |
 | 11 — Baseline | baseline entries and gap docs; generated view index and viewer build | baseline entries and gap docs; `VIEWS.md` (generated) | `configuration-management/baseline-register.md`, increment YAML baselines, PR description with gate evidence |
 
 The AEBS pilot is the richer model, with about 50 declared views across phases.

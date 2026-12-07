@@ -67,11 +67,16 @@ from de4sdv.semantic.increment_discovery import DeclaredIncrement, declared_incr
 from de4sdv.semantic.increment_evaluation import PHASE_NOT_DECLARED  # noqa: E402
 from de4sdv.semantic.living_evaluation import (  # noqa: E402
     RECEIPTS_DIR,
+    build_pleml_corpus_context,
     evaluate_domain,
     evaluate_pleml_integrity,
     evaluate_product,
 )
-from de4sdv.semantic.living_scope import discover_domains, discover_products  # noqa: E402
+from de4sdv.semantic.living_scope import (  # noqa: E402
+    FEATURE_MODELS_PREFIX,
+    discover_domains,
+    discover_products,
+)
 from de4sdv.semantic.relation_checks import MethodSideInput  # noqa: E402
 from de4sdv.semantic.successor_parity import export_parity  # noqa: E402
 from de4sdv.sysml_api.errors import IdentityNotFoundError  # noqa: E402
@@ -181,58 +186,81 @@ def check(
 
     # Continuous ADR 0029 evaluation: living shared-asset domains, product models, and PLEML integrity.
     living_started = time.perf_counter()
-    for dom in discover_domains(view):
-        ev = evaluate_domain(view, dom.domain_id, revision=snapshot.revision)
-        status_doc = ev.status()
-        gaps_doc = ev.gaps()
-        next_doc = ev.next_obligation()
-        report_name = f"domain-{dom.domain_id}.json"
-        (output_dir / report_name).write_text(
-            json.dumps({"status": status_doc, "gaps": gaps_doc, "next": next_doc}, indent=2) + "\n",
-            encoding="utf-8",
+    try:
+        for dom in discover_domains(view):
+            ev = evaluate_domain(view, dom.domain_id, revision=snapshot.revision)
+            status_doc = ev.status()
+            gaps_doc = ev.gaps()
+            next_doc = ev.next_obligation()
+            report_name = f"domain-{dom.domain_id}.json"
+            (output_dir / report_name).write_text(
+                json.dumps({"status": status_doc, "gaps": gaps_doc, "next": next_doc}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            result["domains"].append({
+                "id": dom.domain_id,
+                "system_layer": dom.system_layer,
+                "report": report_name,
+                "readiness": status_doc["readiness"],
+                "conformance_verdict": status_doc["conformance_verdict"],
+                "active_phases": list(ev.active_phases),
+                "counts": status_doc.get("counts") or {},
+                "verification_coverage": status_doc.get("verification_coverage") or {},
+                "next": next_doc.get("next"),
+                "next_reason": str(next_doc.get("reason") or ""),
+                "method_side_blockers": status_doc.get("method_side_blockers") or [],
+                "evaluation_key": ev.evaluation_key,
+            })
+        products = discover_products(view)
+        has_feature_models = any(
+            str(src).replace("\\", "/").lstrip("./").startswith(FEATURE_MODELS_PREFIX)
+            for src in view.sources.values()
         )
-        result["domains"].append({
-            "id": dom.domain_id,
-            "system_layer": dom.system_layer,
-            "report": report_name,
-            "readiness": status_doc["readiness"],
-            "conformance_verdict": status_doc["conformance_verdict"],
-            "active_phases": list(ev.active_phases),
-            "counts": status_doc.get("counts") or {},
-            "verification_coverage": status_doc.get("verification_coverage") or {},
-            "next": next_doc.get("next"),
-            "next_reason": str(next_doc.get("reason") or ""),
-            "evaluation_key": ev.evaluation_key,
-        })
-    for prod in discover_products(view):
-        ev = evaluate_product(view, prod.product_id, revision=snapshot.revision, receipts_dir=receipts_dir)
-        status_doc = ev.status()
-        gaps_doc = ev.gaps()
-        next_doc = ev.next_obligation()
-        report_name = f"product-{prod.product_id}.json"
-        (output_dir / report_name).write_text(
-            json.dumps({"status": status_doc, "gaps": gaps_doc, "next": next_doc}, indent=2) + "\n",
-            encoding="utf-8",
+        pleml_ctx = (
+            build_pleml_corpus_context(view, receipts_dir=receipts_dir)
+            if (result["domains"] or products or has_feature_models)
+            else None
         )
-        pblock = status_doc["product"]
-        result["products"].append({
-            "id": prod.product_id,
-            "report": report_name,
-            "configuration_name": pblock.get("configuration_name"),
-            "feature_model": pblock.get("feature_model"),
-            "binding_mode": pblock.get("binding_mode"),
-            "configuration_valid": pblock.get("configuration_valid"),
-            "portfolio_admitted": pblock.get("portfolio_admitted"),
-            "readiness": status_doc["readiness"],
-            "conformance_verdict": status_doc["conformance_verdict"],
-            "gates": status_doc.get("gates") or {},
-            "counts": status_doc.get("counts") or {},
-            "verification_coverage": status_doc.get("verification_coverage") or {},
-            "next": next_doc.get("next"),
-            "evaluation_key": ev.evaluation_key,
-        })
-    if result["domains"] or result["products"]:
-        result["pleml_checks"] = evaluate_pleml_integrity(view, receipts_dir=receipts_dir)
+        for prod in products:
+            ev = evaluate_product(
+                view,
+                prod.product_id,
+                revision=snapshot.revision,
+                receipts_dir=receipts_dir,
+                corpus_context=pleml_ctx,
+            )
+            status_doc = ev.status()
+            gaps_doc = ev.gaps()
+            next_doc = ev.next_obligation()
+            report_name = f"product-{prod.product_id}.json"
+            (output_dir / report_name).write_text(
+                json.dumps({"status": status_doc, "gaps": gaps_doc, "next": next_doc}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            pblock = status_doc["product"]
+            result["products"].append({
+                "id": prod.product_id,
+                "report": report_name,
+                "configuration_name": pblock.get("configuration_name"),
+                "feature_model": pblock.get("feature_model"),
+                "binding_mode": pblock.get("binding_mode"),
+                "configuration_valid": pblock.get("configuration_valid"),
+                "portfolio_admitted": pblock.get("portfolio_admitted"),
+                "readiness": status_doc["readiness"],
+                "conformance_verdict": status_doc["conformance_verdict"],
+                "gates": status_doc.get("gates") or {},
+                "counts": status_doc.get("counts") or {},
+                "verification_coverage": status_doc.get("verification_coverage") or {},
+                "next": next_doc.get("next"),
+                "method_side_blockers": status_doc.get("method_side_blockers") or [],
+                "evaluation_key": ev.evaluation_key,
+            })
+        if pleml_ctx is not None:
+            result["pleml_checks"] = evaluate_pleml_integrity(
+                view, receipts_dir=receipts_dir, corpus_context=pleml_ctx
+            )
+    except Exception as error:
+        result["errors"].append(f"living-model or PLEML evaluation failed: {error}")
     result["timings"]["living_evaluation_seconds"] = round(time.perf_counter() - living_started, 3)
 
     del snapshot, view  # each entry-point process loads the export itself
@@ -662,6 +690,22 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
                 f"{cnt.get('blocking', 0)} | {cnt.get('advisory', 0)} | {cnt.get('open_gaps', 0)} | {vtext} |"
             )
         lines.append("")
+        for dom in domains:
+            if dom.get("readiness") == "BLOCKED":
+                nxt = dom.get("next") or {}
+                if nxt:
+                    diag = (nxt.get("diagnostics") or [""])[0]
+                    lines.append(
+                        f"- Blocked domain {_code(dom.get('id'))}: next {_code(nxt.get('gate'))} "
+                        f"({nxt.get('stage')}): {_plain(diag)}"
+                    )
+                for blocker in dom.get("method_side_blockers") or ():
+                    diag = (blocker.get("diagnostics") or [""])[0]
+                    lines.append(
+                        f"- Blocked domain {_code(dom.get('id'))} (method-side): {_code(blocker.get('gate'))}: {_plain(diag)}"
+                    )
+        if any(dom.get("readiness") == "BLOCKED" for dom in domains):
+            lines.append("")
 
     if products:
         lines += [
@@ -679,13 +723,35 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
                 f"{_plain(prod.get('readiness'), cell=True)} | {cnt.get('blocking', 0)} |"
             )
         lines.append("")
+        for prod in products:
+            if prod.get("readiness") == "BLOCKED":
+                nxt = prod.get("next") or {}
+                if nxt:
+                    diag = (nxt.get("diagnostics") or [""])[0]
+                    lines.append(
+                        f"- Blocked product {_code(prod.get('id'))}: next {_code(nxt.get('gate'))}: {_plain(diag)}"
+                    )
+                for blocker in prod.get("method_side_blockers") or ():
+                    diag = (blocker.get("diagnostics") or [""])[0]
+                    lines.append(
+                        f"- Blocked product {_code(prod.get('id'))} (method-side): {_code(blocker.get('gate'))}: {_plain(diag)}"
+                    )
+        if any(prod.get("readiness") == "BLOCKED" for prod in products):
+            lines.append("")
 
     if pleml_checks and pleml_checks.get("gates"):
         gates_summary = ", ".join(
-            f"{name}: {g.get('conformance_verdict')}"
+            f"{name}: {g.get('conformance_verdict') or g.get('evaluation_state')}"
             for name, g in (pleml_checks.get("gates") or {}).items()
         )
         lines += [f"**PLEML integrity checks:** {_plain(gates_summary)}.", ""]
+        for name, g in (pleml_checks.get("gates") or {}).items():
+            if g.get("conformance_verdict") != me.VERDICT_PASS:
+                diag = (g.get("diagnostics") or [""])[0]
+                if diag:
+                    lines.append(f"- PLEML check {_code(name)}: {_plain(diag)}")
+        if any(g.get("conformance_verdict") != me.VERDICT_PASS for g in (pleml_checks.get("gates") or {}).values()):
+            lines.append("")
 
     if increments or not_evaluated:
         lines += ["| Increment | Outcome | Next | Blocking | Advisory |", "| --- | --- | --- | ---: | ---: |"]
