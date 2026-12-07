@@ -17,7 +17,7 @@
     "DE4SDV_SDVPlatformStack": "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml",
     "DE4SDV_SDVVehicleRequirements": "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_requirements.sysml",
     "DE4SDV_SDVVehicleSystem": "textual-notation-of-model/packages/shared-assets/vehicle/sdv_vehicle_system.sysml",
-    "DE4SDV_VehicleSensingBoundary": "textual-notation-of-model/packages/shared-assets/sensing/vehicle_sensing_boundary.sysml",
+    "DE4SDV_VehicleSensingBoundary": "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml",
     "DE4SDV_AEBSVisualizationFraming": "textual-notation-of-model/packages/features/aebs/aebs_visualization_framing.sysml",
     "DE4SDV_AEBSVisualizationFunctionalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_visualization_functional_architecture.sysml",
     "DE4SDV_AEBSVisualizationLogicalArchitecture": "textual-notation-of-model/packages/features/aebs/aebs_visualization_logical_architecture.sysml",
@@ -126,7 +126,7 @@
       "value": "",
       "algorithm": "NONE"
     },
-    "textual-notation-of-model/packages/shared-assets/sensing/vehicle_sensing_boundary.sysml": {
+    "textual-notation-of-model/packages/shared-assets/adas-ad/vehicle_sensing_boundary.sysml": {
       "value": "",
       "algorithm": "NONE"
     },

@@ -462,6 +462,8 @@ def collect_views(folder: Path) -> list[tuple[Path, list[ViewSpec]]]:
 
 
 def _folder_title(folder: Path) -> str:
+    if folder.name == "adas-ad":
+        return "ADAS/AD Views"
     if folder.name == "aebs":
         return "AEBS Views"
     if folder.name == "de4sdv":

@@ -255,7 +255,7 @@ def test_authority_bundle_includes_referenced_shared_assets_and_verifiers(monkey
     vehicle_root = f"{runner.SHARED_ASSETS_DIR}/vehicle/sdv_vehicle_system.sysml"
     verifier = f"{runner.SHARED_ASSETS_DIR}/verification/ee_verification.sysml"
     verifier_helper = f"{runner.SHARED_ASSETS_DIR}/verification/ee_testbench.sysml"
-    unrelated = f"{runner.SHARED_ASSETS_DIR}/sensing/vehicle_sensing_boundary.sysml"
+    unrelated = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
 
     documents = _documents()
     # Feature model binds directly to domain_req.
@@ -300,7 +300,7 @@ def test_authority_bundle_resolves_product_model_projection_roots_and_requiremen
     """@ProductModelProjection string literals pull in the named root package and its requirements."""
     vehicle_sys = f"{runner.SHARED_ASSETS_DIR}/vehicle/sdv_vehicle_system.sysml"
     vehicle_req = f"{runner.SHARED_ASSETS_DIR}/vehicle/sdv_vehicle_requirements.sysml"
-    sensing = f"{runner.SHARED_ASSETS_DIR}/sensing/vehicle_sensing_boundary.sysml"
+    sensing = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
     unrelated = f"{runner.SHARED_ASSETS_DIR}/other/unused.sysml"
 
     documents = _documents()
@@ -326,14 +326,14 @@ def test_authority_bundle_resolves_product_model_projection_roots_and_requiremen
         {"@id": "fm#pmp_f2", "@type": "ReferenceUsage", "ownedRelationship": [{"@id": "fm#pmp_r2"}, {"@id": "fm#pmp_v2"}]},
         {"@id": "fm#pmp_r2", "@type": "Redefinition", "redefinedFeature": {"@id": "pmp#attr_owner"}},
         {"@id": "fm#pmp_v2", "@type": "FeatureValue", "memberElement": {"@id": "fm#pmp_lit2"}},
-        {"@id": "fm#pmp_lit2", "@type": "LiteralString", "value": "SDVVehicleSystem"},
+        {"@id": "fm#pmp_lit2", "@type": "LiteralString", "value": "SDVVehiclePhysicalSystem"},
     ])
     # vehicle_sys composes sensing; no @id reference points to vehicle_sys from feature_models.
     documents[vehicle_sys] = [
         {"@id": "veh#pkg", "@type": "Package", "declaredName": "DE4SDV_SDVVehicleSystem",
          "ownedRelationship": [{"@id": "veh#om"}]},
         {"@id": "veh#om", "@type": "OwningMembership", "memberElement": {"@id": "veh#def"}},
-        {"@id": "veh#def", "@type": "PartDefinition", "declaredName": "SDVVehicleSystem",
+        {"@id": "veh#def", "@type": "PartDefinition", "declaredName": "SDVVehiclePhysicalSystem",
          "ownedRelationship": [{"@id": "veh#fm_sens"}]},
         {"@id": "veh#fm_sens", "@type": "FeatureMembership", "memberElement": {"@id": "veh#sens_part"}},
         {"@id": "veh#sens_part", "@type": "PartUsage", "type": [{"@id": "sens#def"}]},
@@ -341,7 +341,7 @@ def test_authority_bundle_resolves_product_model_projection_roots_and_requiremen
     documents[sensing] = [
         {"@id": "sens#def", "@type": "PartDefinition", "declaredName": "VehicleSensingAssembly"},
     ]
-    # vehicle_req targets SDVVehicleSystem via SubjectMembership -> ReferenceUsage -> FeatureTyping.
+    # vehicle_req targets SDVVehiclePhysicalSystem via SubjectMembership -> ReferenceUsage -> FeatureTyping.
     documents[vehicle_req] = [
         {"@id": "vreq#def", "@type": "RequirementDefinition", "declaredName": "SDVVehicleRequirements",
          "ownedRelationship": [{"@id": "vreq#sm"}]},
@@ -364,7 +364,7 @@ def test_authority_bundle_resolves_product_model_projection_roots_and_requiremen
 
 def test_authority_bundle_excludes_unrelated_vc_with_bare_namespace_import(monkeypatch) -> None:
     """A VerificationCase file with only a package NamespaceImport into an included asset stays excluded."""
-    included_asset = f"{runner.SHARED_ASSETS_DIR}/sensing/vehicle_sensing_boundary.sysml"
+    included_asset = f"{runner.SHARED_ASSETS_DIR}/adas-ad/vehicle_sensing_boundary.sysml"
     bare_import_vc = f"{runner.SHARED_ASSETS_DIR}/verification/unrelated_vc.sysml"
 
     documents = _documents()

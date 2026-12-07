@@ -61,7 +61,7 @@ also defines ontology rules, product-line derivation, and trace vocabulary
 (`de4sdv_ontology_validation_rules.sysml`,
 `de4sdv_product_line_derivation.sysml`, `de4sdv_trace_vocabulary.sysml`). Living
 150% shared-asset domain packages live under
-[`packages/shared-assets/`](packages/shared-assets/) (`sensing`, `vehicle`).
+[`packages/shared-assets/`](packages/shared-assets/) (`adas-ad`, `vehicle`).
 Shared platform packages live under
 [`packages/architecture/`](packages/architecture/), and feature increment
 packages live under [`packages/features/`](packages/features/) (`aebs`,

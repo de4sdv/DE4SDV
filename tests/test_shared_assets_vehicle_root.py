@@ -1,4 +1,4 @@
-"""Deterministic verification for living shared-assets vehicle root and sensing domain (ADR 0029)."""
+"""Deterministic verification for living shared-assets vehicle roots and ADAS/AD sensing (ADR 0029, ADR 0030)."""
 
 from __future__ import annotations
 
@@ -26,59 +26,92 @@ from test_revision_index import _traversal
 ROOT = Path(__file__).resolve().parents[1]
 SHARED_ASSETS = MODEL_ROOT / "packages" / "shared-assets"
 VEHICLE_DIR = SHARED_ASSETS / "vehicle"
-SENSING_DIR = SHARED_ASSETS / "sensing"
+ADAS_AD_DIR = SHARED_ASSETS / "adas-ad"
 ARCHITECTURE_DIR = MODEL_ROOT / "packages" / "architecture"
 
 VEHICLE_SYSTEM_FILE = VEHICLE_DIR / "sdv_vehicle_system.sysml"
 VEHICLE_REQ_FILE = VEHICLE_DIR / "sdv_vehicle_requirements.sysml"
-SENSING_FILE = SENSING_DIR / "vehicle_sensing_boundary.sysml"
+SENSING_FILE = ADAS_AD_DIR / "vehicle_sensing_boundary.sysml"
+ADR_0030 = ROOT / "docs" / "architecture-decisions" / "0030-adopt-vehicle-reference-logical-and-physical-decomposition.md"
+ADR_README = ROOT / "docs" / "architecture-decisions" / "README.md"
 REVISION = me.RevisionIdentity("a" * 40, "project-vehicle-root", "commit-vehicle-root", "full-model")
 
 _ROLLOUT_STAGE_RE = re.compile(r"\b(?:Stage\s+[0-5][a-f]?|Bucket\s+[AB])\b", re.IGNORECASE)
 
 
-def test_vehicle_root_model_declares_system1_superset_and_requirements_root() -> None:
-    """SDVVehicleSystem composes System 1 shared assets; SDVVehicleRequirements targets it."""
+def test_adr_0030_is_recorded_and_indexed() -> None:
+    """ADR 0030 exists, is Accepted, and is listed in the ADR index."""
+    assert ADR_0030.is_file()
+    adr_text = ADR_0030.read_text(encoding="utf-8")
+    assert "Accepted" in adr_text
+    assert "SDVVehicleLogicalSystem" in adr_text
+    assert "SDVVehiclePhysicalSystem" in adr_text
+    assert ADR_0030.name in ADR_README.read_text(encoding="utf-8")
+
+
+def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> None:
+    """SDVVehicleLogicalSystem stays platform-agnostic; SDVVehiclePhysicalSystem composes physical realization."""
     sys_code = strip_comments(VEHICLE_SYSTEM_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_SDVVehicleSystem" in sys_code
     assert "private import DE4SDV_SDVPlatformStack::SDVPlatformStack;" in sys_code
     assert "private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;" in sys_code
     assert "private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;" in sys_code
 
-    part_body = braced_body(sys_code, "part def SDVVehicleSystem")
-    assert "part platformStack : SDVPlatformStack;" in part_body
-    assert "part sensingAssembly : VehicleSensingAssembly;" in part_body
-    assert "part vehicleComputeTarget : VehicleTargetExecutionEnvironment;" in part_body
-    assert "part sdvVehicleSystem : SDVVehicleSystem" in sys_code
+    # Level 1 Logical root stays strictly hardware- and platform-agnostic (ADR 0030).
+    logical_body = braced_body(sys_code, "part def SDVVehicleLogicalSystem")
+    assert "SDVPlatformStack" not in logical_body
+    assert "VehicleTargetExecutionEnvironment" not in logical_body
+    assert "VehicleSensingAssembly" not in logical_body
+    assert "part sdvVehicleLogicalSystem : SDVVehicleLogicalSystem" in sys_code
+
+    # Level 1 Physical realization root composes shared physical platform, sensing, and target compute.
+    physical_body = braced_body(sys_code, "part def SDVVehiclePhysicalSystem")
+    assert "part platformStack : SDVPlatformStack;" in physical_body
+    assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
+    assert "part vehicleComputeTarget : VehicleTargetExecutionEnvironment;" in physical_body
+    assert "part sdvVehiclePhysicalSystem : SDVVehiclePhysicalSystem" in sys_code
 
     # Living governance items without per-increment charter boilerplate.
-    assert "item vehicleRootSharedAssetAssumption : IncrementAssumption" in sys_code
-    assert "item vehicleDomainCompositionGap : IncrementGap" in sys_code
+    assert "item vehicleLogicalPhysicalSeparationAssumption : IncrementAssumption" in sys_code
+    assert "item vehicleLogicalDomainsConsolidationGap : IncrementGap" in sys_code
     assert "item vehiclePlatformStackConsolidationGap : IncrementGap" in sys_code
     assert "EngineeringIncrement" not in sys_code
     assert "IncrementCharter" not in sys_code
 
-    # SAF conceptual structure concern + view.
-    concern_body = braced_body(sys_code, "concern vehicleProductLineStructureConcern : ConceptualStructureConcern")
-    assert "stakeholder systemsEngineer : SystemsEngineer;" in concern_body
-    assert "stakeholder reviewer : OpenSourceReviewer;" in concern_body
+    # SAF conceptual and physical structure concerns and views.
+    logical_concern = braced_body(sys_code, "concern vehicleLogicalStructureConcern : ConceptualStructureConcern")
+    assert "stakeholder systemsEngineer : SystemsEngineer;" in logical_concern
+    assert "stakeholder reviewer : OpenSourceReviewer;" in logical_concern
+    logical_view = braced_body(sys_code, "view sdvVehicleLogicalStructureView")
+    assert "viewpoint selectedLogicalStructureViewpoint : SystemStructureDefinitionViewpoint" in logical_view
+    assert "frame vehicleLogicalStructureConcern;" in logical_view
+    assert "expose sdvVehicleLogicalSystem;" in logical_view
+    assert "render asTreeDiagram;" in logical_view
 
-    view_body = braced_body(sys_code, "view sdvVehicleSystemStructureView")
-    assert "viewpoint selectedSystemStructureViewpoint : SystemStructureDefinitionViewpoint" in view_body
-    assert "frame vehicleProductLineStructureConcern;" in view_body
-    assert "expose sdvVehicleSystem;" in view_body
-    assert "render asTreeDiagram;" in view_body
+    physical_concern = braced_body(sys_code, "concern vehiclePhysicalStructureConcern : PhysicalStructureConcern")
+    assert "stakeholder systemsEngineer : SystemsEngineer;" in physical_concern
+    assert "stakeholder reviewer : OpenSourceReviewer;" in physical_concern
+    physical_view = braced_body(sys_code, "view sdvVehiclePhysicalStructureView")
+    assert "viewpoint selectedPhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint" in physical_view
+    assert "frame vehiclePhysicalStructureConcern;" in physical_view
+    assert "expose sdvVehiclePhysicalSystem;" in physical_view
+    assert "expose sdvVehiclePhysicalSystem::platformStack;" in physical_view
+    assert "expose sdvVehiclePhysicalSystem::sensingAssembly;" in physical_view
+    assert "expose sdvVehiclePhysicalSystem::vehicleComputeTarget;" in physical_view
+    assert "render asTreeDiagram;" in physical_view
 
+    # Requirements root targets the Level 1 logical vehicle root.
     req_code = strip_comments(VEHICLE_REQ_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_SDVVehicleRequirements" in req_code
-    assert "private import DE4SDV_SDVVehicleSystem::SDVVehicleSystem;" in req_code
+    assert "private import DE4SDV_SDVVehicleSystem::SDVVehicleLogicalSystem;" in req_code
     req_body = braced_body(req_code, "requirement def SDVVehicleRequirements")
-    assert "subject vehicle : SDVVehicleSystem;" in req_body
+    assert "subject vehicle : SDVVehicleLogicalSystem;" in req_body
 
 
-def test_sensing_boundary_consolidated_into_shared_assets_without_duplication() -> None:
-    """vehicle_sensing_boundary.sysml lives under shared-assets/sensing/ with no duplicate file or expose."""
+def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> None:
+    """vehicle_sensing_boundary.sysml lives under shared-assets/adas-ad/ with no duplicate file or expose."""
     assert SENSING_FILE.is_file()
+    assert not (SHARED_ASSETS / "sensing").exists()
     assert not (ARCHITECTURE_DIR / "vehicle_sensing_boundary.sysml").exists()
     assert not (ARCHITECTURE_DIR / "diagrams" / "diagram-sensingBoundaryView.svg").exists()
 
@@ -103,27 +136,30 @@ def test_shared_assets_system1_isolation_and_no_rollout_jargon() -> None:
 
 
 def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None:
-    """list_view_folders discovers vehicle and sensing; VIEWS.md and SVGs match declared views."""
+    """list_view_folders discovers vehicle and adas-ad; VIEWS.md and SVGs match declared views."""
     folders = list_view_folders.view_folders(repository=ROOT)
     assert "textual-notation-of-model/packages/shared-assets/vehicle" in folders
-    assert "textual-notation-of-model/packages/shared-assets/sensing" in folders
+    assert "textual-notation-of-model/packages/shared-assets/adas-ad" in folders
+    assert "textual-notation-of-model/packages/shared-assets/sensing" not in folders
 
-    for folder, expected_view in (
-        (VEHICLE_DIR, "sdvVehicleSystemStructureView"),
-        (SENSING_DIR, "sensingBoundaryView"),
+    for folder, expected_heading, expected_views in (
+        (VEHICLE_DIR, "# Vehicle Views", ("sdvVehicleLogicalStructureView", "sdvVehiclePhysicalStructureView")),
+        (ADAS_AD_DIR, "# ADAS/AD Views", ("sensingBoundaryView",)),
     ):
         collected = generate_view_index.collect_views(folder)
         view_names = [spec.name for _path, specs in collected for spec in specs]
-        assert expected_view in view_names, folder
-        svg = folder / "diagrams" / f"diagram-{expected_view}.svg"
-        assert svg.is_file(), svg
-        svg_text = svg.read_text(encoding="utf-8")
-        assert "«end»" not in svg_text, svg
         views_md = folder / "VIEWS.md"
         assert views_md.is_file(), views_md
         md_text = views_md.read_text(encoding="utf-8")
-        assert f"### `{expected_view}`" in md_text
-        assert f"![{expected_view}](diagrams/diagram-{expected_view}.svg)" in md_text
+        assert md_text.startswith(expected_heading + "\n"), (folder, md_text.splitlines()[:1])
+        for expected_view in expected_views:
+            assert expected_view in view_names, (folder, expected_view)
+            svg = folder / "diagrams" / f"diagram-{expected_view}.svg"
+            assert svg.is_file(), svg
+            svg_text = svg.read_text(encoding="utf-8")
+            assert "«end»" not in svg_text, svg
+            assert f"### `{expected_view}`" in md_text
+            assert f"![{expected_view}](diagrams/diagram-{expected_view}.svg)" in md_text
 
     arch_views_md = (ARCHITECTURE_DIR / "VIEWS.md").read_text(encoding="utf-8")
     assert "sensingBoundaryView" not in arch_views_md
@@ -131,11 +167,11 @@ def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None
 
 
 def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> ModelView:
-    """Build a ModelView mirroring the authored living vehicle and sensing shared-asset domains."""
+    """Build a ModelView mirroring the authored living vehicle and ADAS/AD shared-asset domains."""
     b = cut_method_builder("vehicle-root")
     veh_sys_src = SHARED_ASSETS_PREFIX + "vehicle/sdv_vehicle_system.sysml"
     veh_req_src = SHARED_ASSETS_PREFIX + "vehicle/sdv_vehicle_requirements.sysml"
-    sensing_src = SHARED_ASSETS_PREFIX + "sensing/vehicle_sensing_boundary.sysml"
+    adas_src = SHARED_ASSETS_PREFIX + "adas-ad/vehicle_sensing_boundary.sysml"
     verif_src = SHARED_ASSETS_PREFIX + "verification/synthetic_verification.sysml"
     stack_src = "textual-notation-of-model/packages/architecture/sdv_platform_stack.sysml"
 
@@ -159,7 +195,10 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     )
 
     # Stakeholders + pinned architecture definitions (System 1 & System 2 execution environments).
-    stk_pkg = b.package("DE4SDV_Stakeholders", source="textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml")
+    stk_pkg = b.package(
+        "DE4SDV_Stakeholders",
+        source="textual-notation-of-model/packages/methods/de4sdv/de4sdv_stakeholders.sysml",
+    )
     se_def = b.definition("PartDefinition", "SystemsEngineer", stk_pkg, [b.kernel_definition("Stakeholder")])
     rev_def = b.definition("PartDefinition", "OpenSourceReviewer", stk_pkg, [b.kernel_definition("Stakeholder")])
 
@@ -176,55 +215,88 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     sys2_fm_pkg = b.package("DE4SDV_EngineeringExecutionEnvironmentsFeatureModel", source=SYSTEM2_FEATURE_MODEL)
     b.definition("PartDefinition", "EngineeringExecutionEnvironmentFeatureTree", sys2_fm_pkg)
 
-    # Living domain 1: sensing
-    sens_pkg = b.package("DE4SDV_VehicleSensingBoundary", source=sensing_src)
-    sens_asm_def = b.definition("PartDefinition", "VehicleSensingAssembly", sens_pkg)
-    sens_concern = b.usage("ConcernUsage", "sensingBoundaryStructureConcern", sens_pkg, [physical_concern_def])
+    # Living domain 1: adas-ad (vehicle sensing boundary)
+    adas_pkg = b.package("DE4SDV_VehicleSensingBoundary", source=adas_src)
+    sens_asm_def = b.definition("PartDefinition", "VehicleSensingAssembly", adas_pkg)
+    sens_concern = b.usage("ConcernUsage", "sensingBoundaryStructureConcern", adas_pkg, [physical_concern_def])
     b.subject(sens_concern, sens_asm_def)
     b.stakeholder(sens_concern, "systemsEngineer", se_def)
     b.stakeholder(sens_concern, "reviewer", rev_def)
-    sens_view = b.usage("ViewUsage", "sensingBoundaryView", sens_pkg)
-    sens_vp = b.usage("ViewpointUsage", "selectedPhysicalStructureViewpoint", sens_view, [physical_vp_def], membership="FeatureMembership")
+    sens_view = b.usage("ViewUsage", "sensingBoundaryView", adas_pkg)
+    sens_vp = b.usage(
+        "ViewpointUsage",
+        "selectedPhysicalStructureViewpoint",
+        sens_view,
+        [physical_vp_def],
+        membership="FeatureMembership",
+    )
     b.frame(sens_vp, sens_concern)
     b.relationship("MembershipExpose", sens_view, importedMembership=dict(sens_asm_def["owningRelationship"]))
 
-    # Living domain 2: vehicle (system root + requirements root)
+    # Living domain 2: vehicle (separate Logical & Physical roots + requirements root)
     veh_pkg = b.package("DE4SDV_SDVVehicleSystem", source=veh_sys_src)
     for imported in (stack_def, sens_asm_def, target_env_def):
         b.relationship("MembershipImport", veh_pkg, importedMembership=dict(imported["owningRelationship"]))
     if leak_system2_import:
         b.relationship("MembershipImport", veh_pkg, importedMembership=dict(verif_bench["owningRelationship"]))
-    veh_def = b.definition("PartDefinition", "SDVVehicleSystem", veh_pkg)
-    b.usage("PartUsage", "platformStack", veh_def, [stack_def])
-    b.usage("PartUsage", "sensingAssembly", veh_def, [sens_asm_def])
-    b.usage("PartUsage", "vehicleComputeTarget", veh_def, [target_env_def])
-    veh_usage = b.usage("PartUsage", "sdvVehicleSystem", veh_pkg, [veh_def])
-    b.usage("ItemUsage", "vehicleRootSharedAssetAssumption", veh_pkg, [b.kernel_definition("Assumption")])
-    b.usage("ItemUsage", "vehicleDomainCompositionGap", veh_pkg, [b.kernel_definition("Gap")])
+
+    logical_def = b.definition("PartDefinition", "SDVVehicleLogicalSystem", veh_pkg)
+    logical_usage = b.usage("PartUsage", "sdvVehicleLogicalSystem", veh_pkg, [logical_def])
+
+    physical_def = b.definition("PartDefinition", "SDVVehiclePhysicalSystem", veh_pkg)
+    b.usage("PartUsage", "platformStack", physical_def, [stack_def])
+    b.usage("PartUsage", "sensingAssembly", physical_def, [sens_asm_def])
+    b.usage("PartUsage", "vehicleComputeTarget", physical_def, [target_env_def])
+    physical_usage = b.usage("PartUsage", "sdvVehiclePhysicalSystem", veh_pkg, [physical_def])
+
+    b.usage("ItemUsage", "vehicleLogicalPhysicalSeparationAssumption", veh_pkg, [b.kernel_definition("Assumption")])
+    b.usage("ItemUsage", "vehicleLogicalDomainsConsolidationGap", veh_pkg, [b.kernel_definition("Gap")])
     b.usage("ItemUsage", "vehiclePlatformStackConsolidationGap", veh_pkg, [b.kernel_definition("Gap")])
-    veh_concern = b.usage("ConcernUsage", "vehicleProductLineStructureConcern", veh_pkg, [conceptual_concern_def])
-    b.subject(veh_concern, veh_def)
-    b.stakeholder(veh_concern, "systemsEngineer", se_def)
-    b.stakeholder(veh_concern, "reviewer", rev_def)
-    veh_view = b.usage("ViewUsage", "sdvVehicleSystemStructureView", veh_pkg)
-    veh_vp = b.usage("ViewpointUsage", "selectedSystemStructureViewpoint", veh_view, [conceptual_vp_def], membership="FeatureMembership")
-    b.frame(veh_vp, veh_concern)
-    b.relationship("MembershipExpose", veh_view, importedMembership=dict(veh_usage["owningRelationship"]))
+
+    logical_concern = b.usage("ConcernUsage", "vehicleLogicalStructureConcern", veh_pkg, [conceptual_concern_def])
+    b.subject(logical_concern, logical_def)
+    b.stakeholder(logical_concern, "systemsEngineer", se_def)
+    b.stakeholder(logical_concern, "reviewer", rev_def)
+    logical_view = b.usage("ViewUsage", "sdvVehicleLogicalStructureView", veh_pkg)
+    logical_vp = b.usage(
+        "ViewpointUsage",
+        "selectedLogicalStructureViewpoint",
+        logical_view,
+        [conceptual_vp_def],
+        membership="FeatureMembership",
+    )
+    b.frame(logical_vp, logical_concern)
+    b.relationship("MembershipExpose", logical_view, importedMembership=dict(logical_usage["owningRelationship"]))
+
+    physical_concern = b.usage("ConcernUsage", "vehiclePhysicalStructureConcern", veh_pkg, [physical_concern_def])
+    b.subject(physical_concern, physical_def)
+    b.stakeholder(physical_concern, "systemsEngineer", se_def)
+    b.stakeholder(physical_concern, "reviewer", rev_def)
+    physical_view = b.usage("ViewUsage", "sdvVehiclePhysicalStructureView", veh_pkg)
+    physical_vp = b.usage(
+        "ViewpointUsage",
+        "selectedPhysicalStructureViewpoint",
+        physical_view,
+        [physical_vp_def],
+        membership="FeatureMembership",
+    )
+    b.frame(physical_vp, physical_concern)
+    b.relationship("MembershipExpose", physical_view, importedMembership=dict(physical_usage["owningRelationship"]))
 
     req_pkg = b.package("DE4SDV_SDVVehicleRequirements", source=veh_req_src)
-    b.relationship("MembershipImport", req_pkg, importedMembership=dict(veh_def["owningRelationship"]))
+    b.relationship("MembershipImport", req_pkg, importedMembership=dict(logical_def["owningRelationship"]))
     req_root = b.definition("RequirementDefinition", "SDVVehicleRequirements", req_pkg)
-    b.subject(req_root, veh_def)
+    b.subject(req_root, logical_def)
 
     return ModelView(b.elements, _traversal(b), sources=b.sources)
 
 
-def test_living_domains_vehicle_and_sensing_evaluate_ready_and_isolated() -> None:
+def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> None:
     """Both living shared-asset domains pass continuous evaluation and System 2 isolation with zero findings."""
     view = _build_vehicle_root_model_view()
     domains = {d.domain_id: d for d in discover_domains(view)}
-    assert sorted(domains) == ["sensing", "vehicle", "verification"]
-    assert domains["sensing"].system_layer == SYSTEM1_LAYER
+    assert sorted(domains) == ["adas-ad", "vehicle", "verification"]
+    assert domains["adas-ad"].system_layer == SYSTEM1_LAYER
     assert domains["vehicle"].system_layer == SYSTEM1_LAYER
     assert domains["verification"].system_layer == SYSTEM2_LAYER
 
@@ -238,13 +310,13 @@ def test_living_domains_vehicle_and_sensing_evaluate_ready_and_isolated() -> Non
     assert veh_status["counts"]["open_gaps"] == 2
     assert set(veh_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
 
-    sens_status = evaluate_domain(view, "sensing", revision=REVISION).status()
-    assert sens_status["readiness"] == "READY"
-    assert sens_status["conformance_verdict"] == "PASS"
-    assert sens_status["counts"]["blocking"] == 0
-    assert sens_status["counts"]["method_side_blockers"] == 0
-    assert sens_status["counts"]["advisory"] == 0
-    assert set(sens_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
+    adas_status = evaluate_domain(view, "adas-ad", revision=REVISION).status()
+    assert adas_status["readiness"] == "READY"
+    assert adas_status["conformance_verdict"] == "PASS"
+    assert adas_status["counts"]["blocking"] == 0
+    assert adas_status["counts"]["method_side_blockers"] == 0
+    assert adas_status["counts"]["advisory"] == 0
+    assert set(adas_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
 
     iso = check_system2_isolation(view)
     assert iso.status == "satisfied", iso.diagnostics
