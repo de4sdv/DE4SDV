@@ -63,7 +63,7 @@ def _synthetic_authorities(monkeypatch):
 
 def test_the_kernel_constants_match_the_model_built_contract():
     contract = KernelContract.from_layers(ROOT)
-    names = [name for _, name, _ in evaluator.KERNEL.definitions().values()]
+    names = [name for _, name, _ in evaluator.KERNEL.all_definitions().values()]
     if not any(name in contract.classes for name in names):
         pytest.skip("the S2k kernel classes are not on this base yet (#402)")
     for name in names:
@@ -685,7 +685,7 @@ def test_the_kernel_classes_bind_on_a_genuine_export_through_the_model_built_con
 
     export = json.loads(gzip.decompress((ROOT / "tests/fixtures/genuine_export/inc-aebs-010.json.gz").read_bytes()))
     contract = KernelContract.from_layers(ROOT)
-    names = [name for _, name, _ in evaluator.KERNEL.definitions().values()]
+    names = [name for _, name, _ in evaluator.KERNEL.all_definitions().values()]
     if not all(name in contract.classes for name in names):
         pytest.skip("the S2k kernel classes are not on this base yet (#402)")
     bindings = evaluator.kernel_bindings(contract, export["elements"], export["element_sources"])

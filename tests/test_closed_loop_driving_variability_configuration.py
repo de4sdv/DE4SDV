@@ -26,6 +26,7 @@ MW_SLICE = ROOT / "textual-notation-of-model" / "packages" / "features" / "middl
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
 PLE = ROOT / "model-based-product-line-engineering"
 FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
+PLATFORM_STACK_TREE = PLE / "feature-models" / "platform_stack.sysml"
 RECEIPT = PLE / "feature-models" / "receipts" / "sdv_product_line.receipt.json"
 CONFIGURATION = PLE / "feature-configurations" / "closed_loop_driving_autoe2e_score_reference.sysml"
 EVIDENCE = PLE / "feature-configurations" / "evidence" / "closed-loop-driving-autoe2e-score-reference.yaml"
@@ -231,17 +232,18 @@ def test_the_configuration_has_no_evidence_record() -> None:
 def test_the_feature_model_states_the_three_owner_decisions() -> None:
     """Exclusions of the three unpaired middlewares plus one derivation rule; Linux required; the camera required."""
     code = _code(FEATURE_MODEL)
-    feature = _body(code, r"#feature occurrence <'F-PLATFORM-VEHICLE-APPLICATION-AUTOE2E'> autoE2E\[0\.\.1\] :> vehicleApplication default null \{")
+    stack_code = _code(PLATFORM_STACK_TREE)
+    feature = _body(stack_code, r"#feature occurrence <'F-PLATFORM-VEHICLE-APPLICATION-AUTOE2E'> autoE2E\[0\.\.1\] :> vehicleApplication default null \{")
     exclusion = _own(_body(feature, r"\bassert constraint autoE2EExcludesUnsupportedMiddleware :> xorFeatures \{"))
     assert "new FeatureOperand(that, (androidSDV, autosarAdaptive, noMiddleware))" in exclusion
     assert "new FeatureOperand(that, linux)" in _own(_body(feature, r"\bassert constraint <'C013'> autoE2ERequiresLinux :> requiresFeatures \{"))
-    assert "new FeatureOperand(that, sensingBoundary::camera)" in _own(_body(feature, r"\bassert constraint <'C012'> autoE2ERequiresCamera :> requiresFeatures \{"))
-    assert not re.search(r"\bautoE2ERequires\w*(SCORE|Middleware)\b", code), "the pairing is exclusions, not a requires constraint"
+    assert "new FeatureOperand(that, VehicleSensingFeatureTree::camera)" in _own(_body(feature, r"\bassert constraint <'C012'> autoE2ERequiresCamera :> requiresFeatures \{"))
+    assert not re.search(r"\bautoE2ERequires\w*(SCORE|Middleware)\b", code + stack_code), "the pairing is exclusions, not a requires constraint"
     rules = re.findall(r"#DerivationRule dependency (\w+)\s+from [\w:]+::applicationMiddlewareAdapter::autoE2EToSCORE\s+to\s+([^;]+);", code)
     assert len(rules) == 1 and rules[0][0] == "autoE2EEclipseSCORERule"
     assert re.findall(r"platformStack::(\w+)", rules[0][1]) == ["autoE2E", "eclipseSCORE"]
     assert re.search(r"dependency autoE2ECorrespondsToDrivingStackVariability\s+from [\w:]+::platformStack::autoE2E\s+to [\w:]+::DeferredVariabilitySet::drivingStackVariability;", code)
-    docs = _docs(FEATURE_MODEL)
+    docs = _docs(PLATFORM_STACK_TREE)
     assert "No derivation rule exists for AutoE2E with Android SDV, AUTOSAR Adaptive or no middleware" in docs
 
 

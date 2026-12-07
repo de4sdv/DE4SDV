@@ -53,12 +53,20 @@ from scripts.run_ple_qualification import PLEML_INPUTS, SERIALIZER_VERSION, dige
 from scripts.run_pleml_configuration_evaluation import write_receipts
 
 PLE = "model-based-product-line-engineering"
-#: The PLEML feature models: one per family (ADR 0022, decision 2).
-FEATURE_MODELS = (
+#: Top-level PLEML feature models (one receipt per connected family component).
+RECEIPT_FEATURE_MODELS = (
     f"{PLE}/feature-models/sdv_product_line.sysml",
     f"{PLE}/feature-models/engineering_execution_environments.sysml",
     f"{PLE}/feature-models/vehicle_execution_environments.sysml",
 )
+#: Connected System 1 PLEML sub-tree definitions composed by sdv_product_line.sysml (ADR 0029).
+SUB_TREE_MODELS = (
+    f"{PLE}/feature-models/platform_stack.sysml",
+    f"{PLE}/feature-models/vehicle_sensing.sysml",
+    f"{PLE}/feature-models/vehicle_capabilities.sysml",
+)
+#: Every PLEML feature-model document in the authority roots.
+FEATURE_MODELS = (*RECEIPT_FEATURE_MODELS, *SUB_TREE_MODELS)
 #: The PLEML feature configurations of the served model, one per committed product-model projection.
 CONFIGURATIONS = (
     f"{PLE}/feature-configurations/aebs_autoware_linux_lidar_camera.sysml",

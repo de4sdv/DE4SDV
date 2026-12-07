@@ -56,8 +56,9 @@ MERGED_ALIASES = {"validatesFitnessForUse"}
 #: five root-only architectural layer anchor metadata definitions so phases 7
 #: and 8 identify System 1 layers without empty marker supertypes or
 #: package-name suffix heuristics.
-DERIVATION_CLASSES = {"DerivationRule", "DerivedVariation", "ProductModelProjection",
-                      "ProductModelProjectionName", "UnassignedBindingTime"}
+DERIVATION_CLASSES = {"DerivationRule", "DerivedVariantBinding", "DerivedVariation",
+                      "ProductModelProjection", "ProductModelProjectionName",
+                      "UnassignedBindingTime"}
 LAYER_ANCHOR_CLASSES = {"ArchitectureLayerAnchor", "LogicalArchitecture",
                         "PhysicalRealization", "PhysicalEERealization",
                         "PhysicalSoftwareRealization"}

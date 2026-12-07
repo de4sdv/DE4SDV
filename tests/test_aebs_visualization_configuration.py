@@ -42,7 +42,10 @@ def test_test_article_specializes_accepted_configured_member() -> None:
 def test_no_new_product_feature_in_the_product_line_feature_model() -> None:
     """The framing's out-of-scope item visualizationAsProductFeatureOutOfScope: the PLEML feature model
     carries no visualization feature."""
-    text = _read(PRODUCT_LINE_FEATURE_MODEL)
+    text = "\n".join(
+        _read(path)
+        for path in sorted(PRODUCT_LINE_FEATURE_MODEL.parent.glob("*.sysml"))
+    )
     assert "AEBS" in text  # existing capability entries remain
     assert "visualization" not in text.lower(), "the visualization must not appear as a product-line feature"
 

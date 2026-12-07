@@ -11,9 +11,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE_MODELS = ROOT / "model-based-product-line-engineering" / "feature-models"
 
-#: one feature declaration of a feature tree: ``;`` ends a feature without a body, ``{`` opens its body
+#: one feature or composed sub-tree usage of a feature tree: ``;`` ends a bodyless feature, ``{`` opens its body
 _FEATURE = re.compile(
-    r"#feature (?:#UnassignedBindingTime )?occurrence <'(?P<id>[^']+)'> (?P<name>\w+)\[[^\]]+\][^;{]*(?P<end>[;{])"
+    r"#feature(?:Tree)? (?:#UnassignedBindingTime )?occurrence <'(?P<id>[^']+)'> (?P<name>\w+)\[[^\]]+\][^;{]*(?P<end>[;{])"
 )
 _DOC = re.compile(r"doc\s*/\*(?P<text>.*?)\*/", re.S)
 
@@ -55,13 +55,16 @@ def features(source: str) -> list[tuple[str, str, str | None]]:
     masked = _masked(source)
     found = [(m["id"], m["name"], _own_doc(source, masked, m.end() - 1) if m["end"] == "{" else None)
              for m in _FEATURE.finditer(masked)]
-    assert masked.count("#feature ") == len(found), "a feature declaration form this reader does not know"
+    expected_count = masked.count("#feature ") + len(re.findall(r"#featureTree occurrence <'F-", masked))
+    assert expected_count == len(found), "a feature declaration form this reader does not know"
     return found
 
 
 def _models() -> list[Path]:
+    from scripts import run_ple_authority as runner
+
     models = sorted(FEATURE_MODELS.glob("*.sysml"))
-    assert len(models) == 3, models
+    assert [path.relative_to(ROOT).as_posix() for path in models] == sorted(runner.FEATURE_MODELS), models
     return models
 
 
@@ -73,8 +76,12 @@ def test_every_feature_of_the_feature_models_owns_a_doc() -> None:
 
 
 def test_each_feature_model_declares_features_for_the_reader() -> None:
+    total = 0
     for path in _models():
-        assert len(features(path.read_text(encoding="utf-8"))) >= 10, path.name
+        count = len(features(path.read_text(encoding="utf-8")))
+        assert count >= 3, path.name
+        total += count
+    assert total >= 50
 
 
 def test_the_reader_finds_a_missing_doc_and_ignores_a_nested_one() -> None:

@@ -31,7 +31,12 @@ ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 FRAMING = ODD_DIR / "odd_monitoring_framing.sysml"
 CONTEXT = ODD_DIR / "odd_monitoring_operational_context.sysml"
 MODEL = ODD_DIR / "odd_monitoring_capability_classification.sysml"
-FEATURES = ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
+FEATURE_MODEL_FILES = (
+    ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
+    ROOT / "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+    ROOT / "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml",
+    ROOT / "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+)
 SCOPE_MODEL = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 GUIDE = ROOT / "docs/guides/odd-monitoring-increment.md"
 
@@ -201,7 +206,7 @@ def _names() -> dict[str, str]:
     context_raw = CONTEXT.read_text(encoding="utf-8")
     context = strip_comments(context_raw)
     framing = strip_comments(FRAMING.read_text(encoding="utf-8"))
-    features = strip_comments(FEATURES.read_text(encoding="utf-8"))
+    features = "\n".join(strip_comments(path.read_text(encoding="utf-8")) for path in FEATURE_MODEL_FILES)
 
     first_sc_body = braced_body(context_raw, "use case driveWithinDeclaredHighwayEnvelope")
     last_sc_body = braced_body(context_raw, "use case recoverEligibilityAfterReturnInsideEnvelope")

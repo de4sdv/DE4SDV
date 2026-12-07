@@ -58,6 +58,17 @@ package DE4SDV_ProductLineDerivation {
     :> annotatedElement : SysML::Dependency;
   }
 
+  metadata def DerivedVariantBinding {
+    doc /* Binds a shared-asset element to one variant of a derived variation (ADR 0027
+         * decision 5). Apply this metadata to a dependency with one shared-asset element
+         * as client and one derived variant as supplier. The element belongs to a member
+         * product when a derivation rule derives that variant for the valid
+         * configuration. Each shared-asset element carries at most one feature binding
+         * or derived variant binding, never both. Feature here means a feature of a
+         * PLEML feature model, not the ontology class Feature. */
+    :> annotatedElement : SysML::Dependency;
+  }
+
   metadata def ProductModelProjection {
     doc /* Feature-model metadata naming the product-model projection that each
          * configuration of the annotated feature model generates. ownerName is the

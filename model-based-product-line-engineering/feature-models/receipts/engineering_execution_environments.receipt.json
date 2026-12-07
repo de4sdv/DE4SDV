@@ -1,8 +1,8 @@
 {
   "elements": {
-    "content_sha256": "ccfdab389f96220dc6984566bea6cad274a6e01384ae934d5ca44d875e024df2",
+    "content_sha256": "7a60e044c455ac8c53a5d544602502f8390c41513ff41dad902b58fc6c614132",
     "path": "pleml-feature-models.elements.json.xz",
-    "sha256": "4415057e248af63693e7c1c59254aecc0fce93f6b4bf9b080ebcb4eb08cfed58"
+    "sha256": "673791e90f6bba05834faf5164d458909bfeadff4555f00e9f774725f381cc02"
   },
   "evaluation": {
     "admission_authority": "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml",
@@ -647,6 +647,7 @@
     ],
     "kernel_bindings": {
       "DerivationRule": "b96ac9b3-70eb-54df-aa05-761bd369e4f2",
+      "DerivedVariantBinding": "8434722e-9196-5bc3-9bbb-c8ad30e97e5f",
       "DerivedVariation": "dcd0afa7-3827-57d4-9974-cf92e7c86eab",
       "ProductModelProjection": "d64e7d12-b679-58b0-bcb6-4cbcccc2ea78",
       "ProductModelProjectionName": "494c25ff-5daf-56c3-8d3f-0abb285028c3",
@@ -665,12 +666,12 @@
   },
   "evaluator": {
     "modules": {
-      "de4sdv/semantic/pleml_configuration.py": "d09ec0d30111720774541fe9c5fc534552256d6f6f59bedd4ff9d9d8cfce44da",
-      "de4sdv/semantic/pleml_package.py": "8d09409d802616780641fcfb8c86b41c21faeedb1a75989c17dfb76ef3cc9dfe",
-      "de4sdv/semantic/pleml_receipts.py": "325bd1f47d9608a223354b7d78708709fb110ba56d50ecea0f7637ee3dfea1d7",
-      "scripts/run_pleml_configuration_evaluation.py": "ade6a0c5077948162d99e975dfd5e115a395ee7ace70e180cb53c7b7fbaae12e"
+      "de4sdv/semantic/pleml_configuration.py": "f8906567a4d51df2ad3f6e7fee4427f0ff9b9bd907f309d9d9bb8105c1e2ffff",
+      "de4sdv/semantic/pleml_package.py": "db293e802099ccdc788be8522fe74e23fa881fc44d896d97d456bd6fc3a170f0",
+      "de4sdv/semantic/pleml_receipts.py": "28d87dee28f937a698038301f034ddba8244c4872bb8a5b7113804fcf7eec0a2",
+      "scripts/run_pleml_configuration_evaluation.py": "354385c88dca920211c2462561e702488923f829704aaff7087dc249d2508e8f"
     },
-    "sha256": "19301cb06126940c3cad88efb67ac463469f8235de2796daa2b2210099918fc8"
+    "sha256": "771b3cb6f8d2a8812bb8f0af53588f0c6e245a80314326797e76ddab673110bf"
   },
   "feature_models": [
     "EngineeringExecutionEnvironmentFeatureModel"
@@ -689,8 +690,8 @@
   ],
   "native_expression_executed": false,
   "provenance": {
-    "bundle_git_commit": "173628069951575b8d38828f8767122d6489abc3",
-    "executor_revision": "173628069951575b8d38828f8767122d6489abc3"
+    "bundle_git_commit": "a29ba20b528e420467cbd6df0cac48e058b0133e",
+    "executor_revision": "a29ba20b528e420467cbd6df0cac48e058b0133e"
   },
   "qualified": false,
   "schema": "de4sdv.pleml-configuration-receipt/v2",
@@ -876,15 +877,33 @@
     },
     {
       "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/platform_stack.sysml",
+      "sha256": "7a3de61f015e05725c99cd4677dc6f686a3897420202844f6fd460cce50707a4",
+      "size": 14861
+    },
+    {
+      "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
-      "sha256": "fba5a3eeb598f1e0764d15fc1256548c48db18e66f0c8e76bffdfa820201429f",
-      "size": 42484
+      "sha256": "6bcc07c0ea71dc0c2f855ec83adf4a702702c7449e3b6998863c73ff8d96d1f7",
+      "size": 25659
+    },
+    {
+      "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
+      "sha256": "f5c966e96f833f9d2e52956f844c4913aa6bf9d02f69ccf1773b4433f2d881e6",
+      "size": 2173
     },
     {
       "authority": "pleml-feature-model",
       "path": "model-based-product-line-engineering/feature-models/vehicle_execution_environments.sysml",
       "sha256": "5eca98314b25467e717b75cba46ec6a374885fc19579a2713ae6512b2d6f0026",
       "size": 8583
+    },
+    {
+      "authority": "pleml-feature-model",
+      "path": "model-based-product-line-engineering/feature-models/vehicle_sensing.sysml",
+      "sha256": "ec0f8524d0b26b2b3b7519c3e98f84ff53c0a7c1c2cd21bfa97fa49c2222761b",
+      "size": 1761
     },
     {
       "authority": "reviewed",
@@ -907,8 +926,8 @@
     {
       "authority": "reviewed",
       "path": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
-      "sha256": "6d7ce30706274624070de793f5174a81d5673ec82900b527a09ade92cc5cc854",
-      "size": 5858
+      "sha256": "393990bccb525e254eacfb802a40cb512f88176e93c4cb228b02414c909e32f7",
+      "size": 6532
     }
   ]
 }
