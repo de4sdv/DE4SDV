@@ -92,27 +92,44 @@ def _connectors(view: ModelView, relation: str) -> dict[str, tuple[tuple[str, ..
 
 
 #: The method workflow's own allocation parameters: ``out allocation signalMappings[0..*]`` and
-#: ``out allocation nodeAssignments[0..*]`` of DefinePhysicalRealization.
+#: ``out allocation nodeAssignments[0..*]`` of DefinePhysicalRealization, plus ``in allocation
+#: architectureAllocations[0..*]`` of phases 6 to 8.
 SIGNAL_MAPPINGS_PARAMETER = "DE4SDV_IncrementWorkflow::DefinePhysicalRealization::signalMappings"
 NODE_ASSIGNMENTS_PARAMETER = "DE4SDV_IncrementWorkflow::DefinePhysicalRealization::nodeAssignments"
-WORKFLOW_ALLOCATION_PARAMETERS = {SIGNAL_MAPPINGS_PARAMETER, NODE_ASSIGNMENTS_PARAMETER}
+FUNCTIONAL_ALLOCATIONS_PARAMETER = "DE4SDV_IncrementWorkflow::DefineFunctionalArchitecture::architectureAllocations"
+LOGICAL_ALLOCATIONS_PARAMETER = "DE4SDV_IncrementWorkflow::DefineLogicalArchitecture::architectureAllocations"
+PHYSICAL_ALLOCATIONS_PARAMETER = "DE4SDV_IncrementWorkflow::DefinePhysicalRealization::architectureAllocations"
+WORKFLOW_ALLOCATION_PARAMETERS = {
+    SIGNAL_MAPPINGS_PARAMETER,
+    NODE_ASSIGNMENTS_PARAMETER,
+    FUNCTIONAL_ALLOCATIONS_PARAMETER,
+    LOGICAL_ALLOCATIONS_PARAMETER,
+    PHYSICAL_ALLOCATIONS_PARAMETER,
+}
+WORKFLOW_ALLOCATION_DIRECTIONS = {
+    SIGNAL_MAPPINGS_PARAMETER: "out",
+    NODE_ASSIGNMENTS_PARAMETER: "out",
+    FUNCTIONAL_ALLOCATIONS_PARAMETER: "in",
+    LOGICAL_ALLOCATIONS_PARAMETER: "in",
+    PHYSICAL_ALLOCATIONS_PARAMETER: "in",
+}
 #: The INC-MW-011 signal mappings: allocations with two ends that ground in no allocatedTo end pair.
 SIGNAL_MAPPINGS = {"DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization::vehicleSpeedSignalMapping",
                    "DE4SDV_MiddlewareSCOREPhysicalSoftwareRealization::aebsSignalFrameSignalMapping"}
 
 
 def test_the_cut_holds_the_native_shapes_the_traversal_must_read(view) -> None:
-    """No exported allocation carries a top-level source or an owner key. Of the 31 allocation usages,
-    29 own two ends (17 have an end written as a feature chain), and two are the method workflow's
-    directed ``out`` parameters, with no ends of their own. The validation planning connections carry no
+    """No exported allocation carries a top-level source or an owner key. Of the 34 allocation usages,
+    29 own two ends (17 have an end written as a feature chain), and five are the method workflow's
+    directed parameters, with no ends of their own. The validation planning connections carry no
     source either."""
     allocations = [view.element(a) for a in rc.allocation_ends(view)]
-    assert len(allocations) == 31
+    assert len(allocations) == 34
     assert not any(a.get(key) for a in allocations for key in ("source", "owningNamespace", "owner"))
     endless = {view.label(a) for a, (ends, problem) in rc.allocation_ends(view).items() if not ends}
     assert endless == WORKFLOW_ALLOCATION_PARAMETERS
-    for param in WORKFLOW_ALLOCATION_PARAMETERS:
-        assert view.element(_resolve(view, param))["direction"] == "out", param
+    for param, expected_direction in WORKFLOW_ALLOCATION_DIRECTIONS.items():
+        assert view.element(_resolve(view, param))["direction"] == expected_direction, param
     assert sum(len(ends) == 2 and not problem for ends, problem in rc.allocation_ends(view).values()) == 29
     chained = [a for a, (ends, _p) in rc.allocation_ends(view).items()
                if any(view.index.owned_relationships(feature, "FeatureChaining")
@@ -127,8 +144,8 @@ def test_the_cut_holds_the_native_shapes_the_traversal_must_read(view) -> None:
 def test_allocated_to_parity_between_the_method_reader_and_the_successor_traversal(view) -> None:
     """Every allocation the method finds is the fact the traversal returns, end pair included: ten
     requirement-to-function, eight function-to-logical and nine logical-to-physical allocations. The
-    other four allocation usages are no fact: the two signal mappings ground in no end pair, and the
-    two workflow parameters have no ends."""
+    other seven allocation usages are no fact: the two signal mappings ground in no end pair, and
+    the five workflow parameters have no ends."""
     method = method_facts(view, ALLOCATED_TO)
     assert sorted(pair for _s, _t, pair, _w in method) == (
         ["Function->LogicalElement"] * 8 + ["LogicalElement->PhysicalElement"] * 9
@@ -286,7 +303,7 @@ def test_the_parity_report_holds_over_a_revision_binding_on_the_genuine_cut(snap
     assert {name: len(record["facts"]) for name, record in report["relations"].items()} == {
         ALLOCATED_TO: 27, VALIDATION: 5}
     closure = report["allocation_end_closure"]
-    assert closure["passed"] and closure["allocations"] == 31
+    assert closure["passed"] and closure["allocations"] == 34
     assert sorted(closure["end_pair_classes"]) == ["Function", "LogicalElement", "PhysicalElement", "Requirement"]
     assert all(record["closed"] for record in closure["end_pair_classes"].values())
 
@@ -468,7 +485,7 @@ def test_the_export_side_closure_holds_on_the_cut_and_refuses_an_allocation_with
     (the privileged closure's rule, so an allocation without its own ends fails on the pull request
     first, not in the privileged run)."""
     closure = sp.export_parity(view)["allocation_end_closure"]
-    assert closure["passed"] and closure["allocations"] == 31  # the directed workflow parameters pass
+    assert closure["passed"] and closure["allocations"] == 34  # the directed workflow parameters pass
     assert sorted(closure["end_pair_classes"]) == ["Function", "LogicalElement", "PhysicalElement", "Requirement"]
 
     def change(export, view_):
