@@ -537,7 +537,7 @@ def test_kernel_identity_is_the_validated_binding_never_a_name():
         line.graph.evaluate(kernel_bindings={})  # unbound, the same-named definitions are not recognised
     bound = line.graph.evaluate()  # bound by validate_ontology_bindings against the synthetic contract
     assert bound["kernel_bindings"] == {name: line.graph.kernel_defs[role]
-                                        for role, (_, name, _) in evaluator.KERNEL.definitions().items()}
+                                        for role, (_, name, _) in evaluator.KERNEL.all_definitions().items()}
     assert derived(configuration(bound, "member"))["applicationMiddlewareAdapter"] == "none"
     elements, sources = line.graph.build()
     elsewhere = synthetic_contract("textual-notation-of-model/packages/methods/de4sdv/elsewhere.sysml")

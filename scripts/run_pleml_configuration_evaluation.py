@@ -43,9 +43,47 @@ from de4sdv.sysml_api.baseline import BaselineExportBundle  # noqa: E402
 # -- the entry point of the licensed authority job ----------------------------------------------
 
 
+def _connected_components(feature_models: Sequence[Mapping[str, Any]]) -> list[list[Mapping[str, Any]]]:
+    """Partition evaluated feature models into connected components across shared models, sub-trees and cross-links."""
+    count = len(feature_models)
+    adjacency: list[set[int]] = [set() for _ in range(count)]
+    for i in range(count):
+        left = feature_models[i]
+        left_docs = {left["tree"]["source"], *(left.get("sub_tree_sources") or ()),
+                     *(left.get("connected_sources") or ())}
+        for j in range(i + 1, count):
+            right = feature_models[j]
+            right_docs = {right["tree"]["source"], *(right.get("sub_tree_sources") or ()),
+                          *(right.get("connected_sources") or ())}
+            same_model = left.get("element_id") is not None and left.get("element_id") == right.get("element_id")
+            linked = (left["tree"]["source"] in right_docs or right["tree"]["source"] in left_docs
+                      or bool(set(left.get("sub_tree_sources") or ()) & set(right.get("sub_tree_sources") or ())))
+            if same_model or linked:
+                adjacency[i].add(j)
+                adjacency[j].add(i)
+    visited: set[int] = set()
+    components: list[list[Mapping[str, Any]]] = []
+    for start in range(count):
+        if start in visited:
+            continue
+        stack = [start]
+        indices = []
+        while stack:
+            node = stack.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            indices.append(node)
+            stack.extend(adjacency[node] - visited)
+        indices.sort()
+        components.append([feature_models[idx] for idx in indices])
+    return components
+
+
 def write_receipts(bundle: BaselineExportBundle | Mapping[str, Any], out: Path, *, serializer: Mapping[str, Any],
-                   name: str = "pleml-feature-models", model_sources: Iterable[str] | None = None) -> dict[str, Any]:
-    """Write the elements file and one receipt per feature model of a licensed bundle into ``out``.
+                   name: str = "pleml-feature-models", model_sources: Iterable[str] | None = None,
+                   source_root: Path | None = None) -> dict[str, Any]:
+    """Write the elements file and one receipt per connected feature-model component of a licensed bundle into ``out``.
 
     ``serializer`` records the serialization: its name, version and options,
     which the elements carry, and the executor revision, which only the
@@ -53,7 +91,9 @@ def write_receipts(bundle: BaselineExportBundle | Mapping[str, Any], out: Path, 
     must not exist. Returns the written paths and the failures (the integrity
     errors the evaluations record), which a licensed job must treat as a
     failed run. A bundle without the governed scope is refused: every receipt
-    records the admission of its configurations.
+    records the admission of its configurations. Connected System 1 feature
+    models (via composed sub-trees, shared ``#featureModel``, cross-tree
+    constraints, or proxy features) evaluate together in one component receipt.
     """
     if not isinstance(bundle, BaselineExportBundle):
         bundle = BaselineExportBundle.from_dict(dict(bundle))
@@ -63,12 +103,21 @@ def write_receipts(bundle: BaselineExportBundle | Mapping[str, Any], out: Path, 
     if combined["admission_authority"] is None:
         raise ValueError("the bundle carries no governed scope; every receipt records the admission of its "
                          "configurations")
-    groups: dict[str, set[str]] = {}
-    for model in combined["feature_models"]:
-        document = model["tree"]["source"]
-        groups.setdefault(document, {document}).update(item["source"] for item in model["configurations"])
+    groups: dict[str, tuple[set[str], list[Mapping[str, Any]]]] = {}
+    for component in _connected_components(combined["feature_models"]):
+        named = sorted({item["tree"]["source"] for item in component if item.get("feature_model")})
+        primary = named[0] if named else sorted(item["tree"]["source"] for item in component)[0]
+        members: set[str] = set()
+        for item in component:
+            members.add(item["tree"]["source"])
+            members.update(item.get("sub_tree_sources") or ())
+            members.update(item.get("connected_sources") or ())
+            members.update(cfg["source"] for cfg in item["configurations"])
+        if primary in groups:
+            raise ValueError(f"multiple feature-model components share primary document {primary}")
+        groups[primary] = (members, component)
     owners: dict[str, list[str]] = {}
-    for document, members in groups.items():
+    for document, (members, _component) in groups.items():
         for member in members:
             owners.setdefault(member, []).append(document)
     shared = sorted(member for member, documents in owners.items() if len(documents) > 1)
@@ -78,13 +127,16 @@ def write_receipts(bundle: BaselineExportBundle | Mapping[str, Any], out: Path, 
     out.mkdir(parents=True)
     elements_file = f"{name}.elements.json.xz"
     digest = receipts.write_elements(out / elements_file, payload)
+    variability_digests = receipts.collect_variability_digests(payload, source_root) if source_root is not None else None
     written, failures = [], []
     for document in sorted(groups):
+        members, expected = groups[document]
         receipt = receipts.build_receipt(payload, elements_file=elements_file, elements_sha256=digest,
-                                         model_sources=sorted(groups[document]), provenance=provenance)
-        expected = [item for item in combined["feature_models"] if item["tree"]["source"] == document]
+                                         model_sources=sorted(members), provenance=provenance,
+                                         variability_digests=variability_digests)
         if receipts.canonical(receipt["evaluation"]["feature_models"]) != receipts.canonical(expected):
-            raise ValueError(f"the feature model of {document} does not evaluate alone; it needs other documents")
+            raise ValueError(f"the feature model component of {document} does not evaluate independently; "
+                             "it depends on other documents")
         path = out / f"{Path(document).stem}.receipt.json"
         path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         written.append(path)
@@ -109,9 +161,12 @@ def run_receipts(args: argparse.Namespace) -> int:
 
 def run_replay(args: argparse.Namespace) -> int:
     failures = receipts.replay_receipts(args.receipt, ROOT)
-    advisories = [] if failures else [
-        f"{path}: {line}" for path in args.receipt
-        for line in receipts.evaluator_advisories(json.loads(path.read_text(encoding="utf-8")))]
+    advisories = []
+    if not failures:
+        for path in args.receipt:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            for line in [*receipts.evaluator_advisories(loaded), *receipts.source_advisories(loaded, ROOT)]:
+                advisories.append(f"{path}: {line}")
     print(json.dumps({"receipts": [str(path) for path in args.receipt], "failures": failures,
                       "advisories": advisories}, indent=2))
     return 1 if failures else 0

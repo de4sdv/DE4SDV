@@ -183,17 +183,22 @@ def check_provision_paths(release: Release = RELEASE, previous: Release = PREVIO
         raise PackageError("the previous and the pinned release name the same provision path")
 
 #: Confinement (ADR 0022, decision 1): only the feature-model packages and
-#: their fixtures import PLEML. These are the roots the feature models, the
-#: configurations and the invalid fixture (``feature-configurations/fixtures/``)
-#: of step S3 are written under.
+#: their fixtures import the full PLEML library and DE4SDV_ProductLineDerivation.
 IMPORT_ROOTS = (
     Path("model-based-product-line-engineering/feature-models"),
     Path("model-based-product-line-engineering/feature-configurations"),
+)
+#: Generated product models (ADR 0029): may import only the PLEML FCFGB binding
+#: annotation, never feature trees, feature definitions, or derivation metadata.
+PRODUCT_MODEL_IMPORT_ROOTS = (
+    Path("model-based-product-line-engineering/product-models"),
 )
 #: The only other files that may import PLEML, each until the step that ends it.
 IMPORT_EXEMPTIONS = {
     "scripts/run_ple_scoped_execution.py":
         "the PLE-Q probe text the scoped execution writes outside the repository",
+    "tools/configure_variant.py":
+        "the product-model generator emitting FCFGB bindings into product-models/",
 }
 #: The workflows that byte-check the installed package before any step reads
 #: it: public CI, the PLE qualification, the authority job and the privileged

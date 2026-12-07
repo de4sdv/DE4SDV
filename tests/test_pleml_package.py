@@ -272,21 +272,41 @@ def _importers() -> set[str]:
 
 
 def test_only_the_feature_model_packages_and_the_named_exemptions_import_pleml() -> None:
-    roots = [root.as_posix().rstrip("/") + "/" for root in package.IMPORT_ROOTS]
+    roots = [
+        root.as_posix().rstrip("/") + "/"
+        for root in (*package.IMPORT_ROOTS, *package.PRODUCT_MODEL_IMPORT_ROOTS)
+    ]
     outside = sorted(path for path in _importers()
                      if path not in package.IMPORT_EXEMPTIONS and not path.startswith(tuple(roots)))
     assert outside == [], f"PLEML is imported outside the feature-model packages: {outside}"
 
 
 def test_every_import_exemption_is_named_with_its_end_and_still_needed() -> None:
-    # Step S3 retired the PLE-S model, and its exemption with it.
-    assert set(package.IMPORT_EXEMPTIONS) == {"scripts/run_ple_scoped_execution.py"}
+    # Step S3 retired the PLE-S model, and its exemption with it; ADR 0029 allows
+    # configure_variant.py to emit FCFGB bindings into product-models/.
+    assert set(package.IMPORT_EXEMPTIONS) == {
+        "scripts/run_ple_scoped_execution.py",
+        "tools/configure_variant.py",
+    }
     importers = _importers()
     for path, reason in package.IMPORT_EXEMPTIONS.items():
         assert reason.strip(), path
         assert path in importers, f"{path} no longer imports PLEML: drop its exemption"
-    for root in package.IMPORT_ROOTS:
+    for root in (*package.IMPORT_ROOTS, *package.PRODUCT_MODEL_IMPORT_ROOTS):
         assert not root.is_absolute() and not root.is_relative_to(package.FENCED_PROJECT), root
+        assert not root.is_relative_to(Path("textual-notation-of-model")), (
+            f"living shared assets must never import PLEML: {root}"
+        )
+
+
+def test_product_models_may_import_only_pleml_fcfgb_never_feature_modeling_constructs() -> None:
+    """ADR 0029 allows generated product models to import PLEML::FCFGB only."""
+    allowed = re.compile(r"^\s*private\s+import\s+(?:PLEML|'PLEML')\s*::\s*(?:FCFGB|FeatureConfigurationBinding)\s*;$")
+    for root in package.PRODUCT_MODEL_IMPORT_ROOTS:
+        for path in sorted((ROOT / root).rglob("*.sysml")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if _PLEML_USE.search(line):
+                    assert allowed.match(line), f"{path.relative_to(ROOT)} uses disallowed PLEML syntax: {line}"
 
 
 def test_the_guard_pattern_finds_imports_and_qualified_names_only() -> None:
