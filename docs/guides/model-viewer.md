@@ -98,6 +98,8 @@ metadata. When the render passed publication QA, it also embeds the committed
 SVG:
 
 - [architecture](../../textual-notation-of-model/packages/architecture/VIEWS.md)
+- [shared assets: sensing](../../textual-notation-of-model/packages/shared-assets/sensing/VIEWS.md)
+- [shared assets: vehicle](../../textual-notation-of-model/packages/shared-assets/vehicle/VIEWS.md)
 - [AEBS](../../textual-notation-of-model/packages/features/aebs/VIEWS.md)
 - [driving](../../textual-notation-of-model/packages/features/driving/VIEWS.md)
 - [E/E](../../textual-notation-of-model/packages/features/ee/VIEWS.md)

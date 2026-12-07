@@ -1,6 +1,11 @@
 /*
  * DE4SDV vehicle sensing boundary architecture model slice.
  *
+ * Consolidation provenance (ADR 0029): moved from
+ * packages/architecture/vehicle_sensing_boundary.sysml relative to
+ * baseline/pre-mbple-consolidation-2026-12 with no semantic changes (duplicate
+ * expose SensorSuite removed).
+ *
  * This package models the platform-level sensing boundary between physical
  * sensors and the ADAS application stack. It defines sensor categories,
  * observation semantics, perception pipeline boundary, and the traceability
@@ -324,7 +329,6 @@ package DE4SDV_VehicleSensingBoundary {
     expose perceptionPipelineProducesPerceivedObjectObservation;
     expose perceptionPipelineProducesPredictedObjectsMessage;
     expose perceptionPipelineRelaysPointCloud2Message;
-    expose SensorSuite;
     expose sensingAssemblyResidesInHardwareLayer;
     render asTreeDiagram;
   }
