@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_STACK = ROOT / "textual-notation-of-model" / "packages" / "architecture" / "sdv_platform_stack.sysml"
 PLE = ROOT / "model-based-product-line-engineering"
 FEATURE_MODEL = PLE / "feature-models" / "sdv_product_line.sysml"
+PLATFORM_STACK_TREE = PLE / "feature-models" / "platform_stack.sysml"
 CONFIGURATION = PLE / "feature-configurations" / "driver_assistance_visionpilot_score_reference.sysml"
 EVIDENCE_DIR = PLE / "feature-configurations" / "evidence"
 RUNNER = ROOT / "scripts" / "run_ple_authority.py"
@@ -96,8 +97,8 @@ def _docs(path: Path) -> str:
 
 
 def _feature() -> str:
-    return _body(_code(FEATURE_MODEL), r"#feature occurrence <'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'> "
-                                       r"visionPilot\[0\.\.1\] :> vehicleApplication default null \{")
+    return _body(_code(PLATFORM_STACK_TREE), r"#feature occurrence <'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'> "
+                                             r"visionPilot\[0\.\.1\] :> vehicleApplication default null \{")
 
 
 # -- the feature model ------------------------------------------------------------------------------------------
@@ -108,7 +109,7 @@ def test_the_feature_model_adds_visionpilot_with_the_camera_and_linux_required()
     and Linux on the main side, the camera source's V4L2 interface (the phase 3 record of 2026-11-14)."""
     feature = _feature()
     camera = _own(_body(feature, r"\bassert constraint <'C014'> visionPilotRequiresCamera :> requiresFeatures \{"))
-    assert "new FeatureOperand(that, sensingBoundary::camera)" in camera
+    assert "new FeatureOperand(that, VehicleSensingFeatureTree::camera)" in camera
     linux = _own(_body(feature, r"\bassert constraint <'C015'> visionPilotRequiresLinux :> requiresFeatures \{"))
     assert "new FeatureOperand(that, linux)" in linux
     assert re.findall(r"\bassert constraint (?:<'(C\d+)'> )?(\w+) :> (\w+)", feature) == [
@@ -116,7 +117,7 @@ def test_the_feature_model_adds_visionpilot_with_the_camera_and_linux_required()
         ("C015", "visionPilotRequiresLinux", "requiresFeatures"),
         ("", "visionPilotExcludesUnsupportedMiddleware", "xorFeatures"),
     ]
-    docs = _docs(FEATURE_MODEL)
+    docs = _docs(PLATFORM_STACK_TREE)
     assert "so it requires the camera feature and leaves LiDAR and radar selectable" in docs
     assert "its live camera source uses V4L2, a Linux interface" in docs
 
@@ -128,7 +129,7 @@ def test_the_middleware_pairing_is_one_rule_and_an_exclusion_not_a_requires_cons
     code = _code(FEATURE_MODEL)
     exclusion = _own(_body(_feature(), r"\bassert constraint visionPilotExcludesUnsupportedMiddleware :> xorFeatures \{"))
     assert "new FeatureOperand(that, (androidSDV, autosarAdaptive, noMiddleware))" in exclusion
-    assert not re.search(r"\bvisionPilotRequires\w*(SCORE|Middleware)\b", code), "the pairing is no requires"
+    assert not re.search(r"\bvisionPilotRequires\w*(SCORE|Middleware)\b", code + _code(PLATFORM_STACK_TREE)), "the pairing is no requires"
     assert "eclipseSCORE" not in _feature()
     rules = re.findall(r"#DerivationRule dependency (\w+)\s+from ([\w:]+)\s+to\s+([^;]+);", code)
     vision = [(name, client, suppliers) for name, client, suppliers in rules if "visionPilot" in client + suppliers]
@@ -137,7 +138,7 @@ def test_the_middleware_pairing_is_one_rule_and_an_exclusion_not_a_requires_cons
     assert (name, client) == ("visionPilotEclipseSCORERule", f"{STACK}::applicationMiddlewareAdapter::visionPilotToSCORE")
     assert re.findall(r"platformStack::(\w+)", suppliers) == ["visionPilot", "eclipseSCORE"]
     assert "No derivation rule exists for VisionPilot with Android SDV, AUTOSAR Adaptive or no middleware" in _docs(
-        FEATURE_MODEL)
+        PLATFORM_STACK_TREE)
 
 
 def test_the_feature_is_bound_once_and_corresponds_to_the_deferred_driving_stack_variability() -> None:

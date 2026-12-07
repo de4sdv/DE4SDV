@@ -22,6 +22,7 @@ OCCURRENCES = ("SysML::OccurrenceDefinition", "SysML::OccurrenceUsage")
 SHAPES = {
     "DerivedVariation": (("SysML::Dependency",), {}),
     "DerivationRule": (("SysML::Dependency",), {}),
+    "DerivedVariantBinding": (("SysML::Dependency",), {}),
     "ProductModelProjection": (OCCURRENCES, {"packageName": "String", "ownerName": "String", "label": "String"}),
     "ProductModelProjectionName": (OCCURRENCES, {"partDefinitionName": "String"}),
     "UnassignedBindingTime": (OCCURRENCES, {}),
@@ -46,7 +47,7 @@ def _first_doc(name: str) -> str:
     return " ".join(match.group(1).replace("*", " ").split())
 
 
-def test_the_package_declares_exactly_the_five_metadata_definitions():
+def test_the_package_declares_exactly_the_six_metadata_definitions():
     active = _active()
     assert re.findall(r"\bpackage\s+(\w+)", active) == ["DE4SDV_ProductLineDerivation"]
     assert sorted(re.findall(r"\bdef\s+(\w+)", active)) == sorted(SHAPES)
@@ -121,6 +122,12 @@ def test_the_definitions_state_the_closed_world_the_evaluator_implements():
         assert clause in rule, clause
     assert "The names identify nothing" in _first_doc("ProductModelProjection")
     assert "is not one of its features" in _first_doc("ProductModelProjectionName")
+    derived_binding = _first_doc("DerivedVariantBinding")
+    for clause in ("Binds a shared-asset element to one variant of a derived variation",
+                   "one shared-asset element as client and one derived variant as supplier",
+                   "at most one feature binding or derived variant binding, never both",
+                   PLEML_FEATURE):
+        assert clause in derived_binding, clause
     unassigned = _first_doc("UnassignedBindingTime")
     for clause in ("the binding time of the annotated feature of the feature model is not yet decided",
                    "no configuration verdict depends on the annotation",
@@ -185,6 +192,7 @@ def test_only_the_pleml_documents_of_the_model_roots_apply_the_derivation_kernel
                 if _APPLIES.search(strip_comments(path.read_text(encoding="utf-8")))}
     assert {path for path in applying if "/feature-models/" in path} == {
         "model-based-product-line-engineering/feature-models/sdv_product_line.sysml",
+        "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml",
         "model-based-product-line-engineering/feature-models/engineering_execution_environments.sysml",
         "model-based-product-line-engineering/feature-models/vehicle_execution_environments.sysml"}
     assert _model_root_files_applying_the_kernel(ROOT) == []
@@ -194,6 +202,7 @@ def test_only_the_pleml_documents_of_the_model_roots_apply_the_derivation_kernel
     "package P { private import DE4SDV_ProductLineDerivation::*; }",
     "package P { #DerivedVariation dependency d from a to b, c; }",
     "package P { #DE4SDV_ProductLineDerivation::DerivationRule dependency r from a to b; }",
+    "package P { #DerivedVariantBinding dependency b from elem to adapter::var; }",
     "package P { occurrence def M { @ProductModelProjection { packageName = \"P\"; } } }",
     "package P { occurrence c { metadata name : ProductModelProjectionName; } }",
     "package P { #UnassignedBindingTime occurrence f; }",

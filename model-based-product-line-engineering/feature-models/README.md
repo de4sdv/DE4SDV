@@ -7,9 +7,15 @@ DE4SDV evaluates their configurations and derives their variants.
 
 | Feature model | Scope | Shared asset |
 |---|---|---|
-| `sdv_product_line.sysml` | SDV member-product platform and capability decisions | `DE4SDV_SDVPlatformStack::SDVPlatformStack` |
-| `engineering_execution_environments.sysml` | System 2 engineering/verification host family | `DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment` |
+| `sdv_product_line.sysml` | Root System 1 SDV feature model, wiring bindings, derivations, and scope links | `DE4SDV_SDVPlatformStack::SDVPlatformStack` |
+| `platform_stack.sysml` | Composed System 1 technical computing platform-stack sub-tree | `DE4SDV_SDVPlatformStack::SDVPlatformStack` |
+| `vehicle_sensing.sysml` | Composed System 1 vehicle perception-sensing sub-tree | Unbound sensing variability |
+| `vehicle_capabilities.sysml` | Composed System 1 stakeholder vehicle-capability sub-tree | Unbound capability variability |
+| `engineering_execution_environments.sysml` | System 2 engineering/verification host family (strictly isolated) | `DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment` |
 | `vehicle_execution_environments.sysml` | System 1 vehicle-target compute family | `DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment` |
+
+`sdv_product_line.sysml` composes `platform_stack.sysml`, `vehicle_sensing.sysml`, and `vehicle_capabilities.sysml` as connected PLEML `#featureTree` definitions under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md).
+Common core domains without member-product variability receive no empty feature tree.
 
 Each feature model restates a YAML catalogue node for node by ID; the
 catalogues retired at step S7 of ADR 0022. Common capabilities have no

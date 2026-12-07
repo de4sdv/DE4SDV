@@ -18,6 +18,8 @@ FRAMING = HMI / "hmi_display_framing.sysml"
 CONTEXT = HMI / "hmi_display_operational_context.sysml"
 MODEL = HMI / "hmi_display_capability_classification.sysml"
 FEATURE_MODEL = ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
+PLATFORM_STACK_TREE = ROOT / "model-based-product-line-engineering/feature-models/platform_stack.sysml"
+CAPABILITIES_TREE = ROOT / "model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml"
 SCOPE = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 MIDDLEWARE = FEATURES / "middleware/middleware_score_feature_classification.sysml"
 AEBS = FEATURES / "aebs/aebs_needs_requirements.sysml"
@@ -184,11 +186,11 @@ def _names() -> dict[str, str]:
         "common": _one(r"\bpart\s+(driverHMIDisplay)\s*:\s*CommonCurrentScopeEngineeringContent\b", SCOPE),
         "stack": _one(r"\bpart\s+(drivingStackVariability)\s*:\s*DeferredCurrentScopeVariability\b", SCOPE),
         "system2": _one(r"\bpart\s+(excludedSystem2ConcernSet)\s*:\s*ExcludedSystem2ConcernSet\b", SCOPE),
-        "display": _one(r"<'F-CAPABILITY-HMI-DISPLAY'>\s+(hmiDisplay)\[0\.\.1\]", FEATURE_MODEL),
-        "visionpilot": _one(r"<'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'>\s+(visionPilot)\[", FEATURE_MODEL),
-        "score": _one(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(eclipseSCORE)\[", FEATURE_MODEL),
-        "acc": _one(r"<'F-CAPABILITY-ADAPTIVE-CRUISE-CONTROL'>\s+(adaptiveCruiseControl)\[", FEATURE_MODEL),
-        "lka": _one(r"<'F-CAPABILITY-LANE-KEEP-ASSIST'>\s+(laneKeepAssist)\[", FEATURE_MODEL),
+        "display": _one(r"<'F-CAPABILITY-HMI-DISPLAY'>\s+(hmiDisplay)\[0\.\.1\]", CAPABILITIES_TREE),
+        "visionpilot": _one(r"<'F-PLATFORM-VEHICLE-APPLICATION-VISIONPILOT'>\s+(visionPilot)\[", PLATFORM_STACK_TREE),
+        "score": _one(r"<'F-PLATFORM-MIDDLEWARE-ECLIPSE-SCORE'>\s+(eclipseSCORE)\[", PLATFORM_STACK_TREE),
+        "acc": _one(r"<'F-CAPABILITY-ADAPTIVE-CRUISE-CONTROL'>\s+(adaptiveCruiseControl)\[", CAPABILITIES_TREE),
+        "lka": _one(r"<'F-CAPABILITY-LANE-KEEP-ASSIST'>\s+(laneKeepAssist)\[", CAPABILITIES_TREE),
         "guest": _one(r"\bpart\s+(hmiGuestExecutionDomain)\s*:\s*ProductLineFeatureCandidate\b", MIDDLEWARE),
         "speed": _one(r"\bcomment\s+(vehicleSpeedSourceComment)\s+about\s+\S+::hmiSpeedInScope\b", CONTEXT),
         "outage": _one(r"\bcomment\s+(guestAcrossBoundaryComment)\s+about\s+\S+::gapHmiMemberGuestLayout\b",

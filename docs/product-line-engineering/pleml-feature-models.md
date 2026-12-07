@@ -19,9 +19,14 @@ switch, and the Git history keeps the versions that S7 deleted.
 
 | Family | Feature model | Configurations |
 |---|---|---|
-| SDV product line | [`sdv_product_line.sysml`](../../model-based-product-line-engineering/feature-models/sdv_product_line.sysml) | the six SDV configurations, plus the invalid fixture and the 17 parity probes under `fixtures/` |
+| SDV product line | [`sdv_product_line.sysml`](../../model-based-product-line-engineering/feature-models/sdv_product_line.sysml) (composing [`platform_stack.sysml`](../../model-based-product-line-engineering/feature-models/platform_stack.sysml), [`vehicle_sensing.sysml`](../../model-based-product-line-engineering/feature-models/vehicle_sensing.sysml), and [`vehicle_capabilities.sysml`](../../model-based-product-line-engineering/feature-models/vehicle_capabilities.sysml)) | the six SDV configurations, plus the invalid fixture and the 17 parity probes under `fixtures/` |
 | Engineering execution environments (System 2) | [`engineering_execution_environments.sysml`](../../model-based-product-line-engineering/feature-models/engineering_execution_environments.sysml) | `inc_aebs_009a_jetson.sysml`, `apple_silicon_macos_candidate.sysml` |
 | Vehicle-target execution environments (System 1) | [`vehicle_execution_environments.sysml`](../../model-based-product-line-engineering/feature-models/vehicle_execution_environments.sysml) | `nxp_zephyr_vehicle_target_candidate.sysml` |
+
+Under [ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md), `SDVProductLineFeatureTree` composes three connected System 1 sub-trees.
+`PlatformStackFeatureTree` holds technical platform choices and links `autoE2E` and `visionPilot` to `VehicleSensingFeatureTree::camera` via cross-tree constraints `C012` and `C014`.
+`VehicleCapabilitiesFeatureTree` separates stakeholder capability options.
+Common-core domains without product variability carry no empty feature tree, and System 2 stays isolated.
 
 Each feature model is a `#featureModel` definition whose feature tree is a
 `#featureTree` definition. Each configuration is a `#featureConfiguration`

@@ -128,6 +128,20 @@
       "configurator_authority": "none (configuration authority follows ADR 0022)"
     },
     {
+      "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#DerivedVariantBinding",
+      "for_concept": "DerivedVariantBinding",
+      "representation_class": "metadata-definition",
+      "binding_contract_echo": {
+        "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+        "owner": "metadata def DerivedVariantBinding",
+        "api_metaclass": "MetadataDefinition"
+      },
+      "witness_forms": [
+        "ownedRelationship -> OwningMembership -> Documentation (anonymous, owner-selected index)"
+      ],
+      "configurator_authority": "none (configuration authority follows ADR 0022)"
+    },
+    {
       "profile_identity": "de4sdv.o4-definition-batch2-profile/v1#DerivedVariation",
       "for_concept": "DerivedVariation",
       "representation_class": "metadata-definition",

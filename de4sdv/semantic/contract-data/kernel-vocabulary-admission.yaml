@@ -18,7 +18,9 @@
 #     reviewed contract. ADR 0022 (step S2k) admitted the five product-line
 #     derivation classes DerivationRule, DerivedVariation,
 #     ProductModelProjection, ProductModelProjectionName and
-#     UnassignedBindingTime. The owner decisions of 2026-10-28 on phases 9
+#     UnassignedBindingTime; ADR 0027 (decision 5) admitted
+#     DerivedVariantBinding for binding shared-asset elements to a derived
+#     variant. The owner decisions of 2026-10-28 on phases 9
 #     and 12 admitted the classes ConfiguredProduct, IncrementBaselineDecision
 #     and LifecycleDisposition and the relationship configuredBy;
 #     tests/test_kernel_vocabulary_projection.py pins these sets. The
@@ -338,6 +340,26 @@ admitted:
     kernel_mapping:
       file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml
       declaration: metadata def DerivationRule
+    sub_class_of: null
+    disjoint_with: []
+  gates: []
+  forward_obligations: []
+- identity: DerivedVariantBinding
+  semantic_kind: class
+  admission_class: definition
+  register:
+    wave: null
+    accounting: method-admitted
+  boundary: ple-no-configurator-authority
+  home:
+    form: owned-doc
+    file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml
+    owner: metadata def DerivedVariantBinding
+    index: 0
+  grounding:
+    kernel_mapping:
+      file: textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml
+      declaration: metadata def DerivedVariantBinding
     sub_class_of: null
     disjoint_with: []
   gates: []

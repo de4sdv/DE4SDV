@@ -33,7 +33,7 @@ FRAMING = EE / "ee_network_timing_framing.sysml"
 EE001_FRAMING = EE / "ee_architecture_framing.sysml"
 CONTEXT = EE / "ee_network_timing_operational_context.sysml"
 MODEL = EE / "ee_network_timing_capability_classification.sysml"
-FEATURES = ROOT / "model-based-product-line-engineering/feature-models/sdv_product_line.sysml"
+FEATURES = ROOT / "model-based-product-line-engineering/feature-models/platform_stack.sysml"
 SCOPE_MODEL = ROOT / "model-based-product-line-engineering/scoping/de4sdv_aebs_product_line_scope.sysml"
 GUIDE = ROOT / "docs/guides/ee-network-timing-increment.md"
 

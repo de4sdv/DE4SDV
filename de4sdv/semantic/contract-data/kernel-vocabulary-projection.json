@@ -14,6 +14,7 @@
       "CommonCapability",
       "ConfiguredProduct",
       "DerivationRule",
+      "DerivedVariantBinding",
       "DerivedVariation",
       "DerivesFromNeed",
       "EvidenceArtifact",
@@ -412,6 +413,39 @@
         "kernel_binding_contract": {
           "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
           "declaration": "metadata def DerivationRule"
+        },
+        "ontology_relations": {
+          "sub_class_of": null,
+          "disjoint_with": []
+        },
+        "contract_source": "kernel mapping kind and ontology relations: reviewed admission-manifest fields (manifest-held: the model does not carry them structurally, so the reviewed manifest is their authority); file mappings are resolved in the model by this generator; admitted by a method pull request after the authored ontology's deletion: no authored-ontology comparison exists"
+      },
+      "support": "vocabulary-only",
+      "traversal": false,
+      "api_identity": "unclaimed"
+    },
+    {
+      "identity": "DerivedVariantBinding",
+      "semantic_kind": "class",
+      "admission_class": "definition",
+      "register_wave": null,
+      "accounting": "method-admitted",
+      "boundary": "ple-no-configurator-authority",
+      "definition": {
+        "documentation": "Binds a shared-asset element to one variant of a derived variation (ADR 0027 decision 5). Apply this metadata to a dependency with one shared-asset element as client and one derived variant as supplier. The element belongs to a member product when a derivation rule derives that variant for the valid configuration. Each shared-asset element carries at most one feature binding or derived variant binding, never both. Feature here means a feature of a PLEML feature model, not the ontology class Feature.",
+        "documentation_witness": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "owner": "metadata def DerivedVariantBinding",
+          "form": "owned-doc",
+          "documentation_name": null,
+          "documentation_index": 0
+        },
+        "documentation_observation": "model-owned-documentation"
+      },
+      "grounding": {
+        "kernel_binding_contract": {
+          "source_file": "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+          "declaration": "metadata def DerivedVariantBinding"
         },
         "ontology_relations": {
           "sub_class_of": null,

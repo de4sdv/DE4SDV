@@ -76,11 +76,36 @@ class Family:
     feature_model: str
     #: The governed element the root feature corresponds to, when the whole family is classified.
     root_correspondence: str | None
+    #: Composed sub-tree definitions: tree def name -> (package name, file path).
+    sub_trees: dict[str, tuple[str, Path]] = field(default_factory=dict)
+
+    @property
+    def all_models(self) -> tuple[Path, ...]:
+        return (self.model, *(path for _pkg, path in self.sub_trees.values()))
 
 
 FAMILIES = {
-    "sdv": Family(FEATURE_MODELS_DIR / "sdv_product_line.sysml", "DE4SDV_SDVProductLineFeatureModel",
-                  "SDVProductLineFeatureTree", "SDVProductLineFeatureModel", None),
+    "sdv": Family(
+        FEATURE_MODELS_DIR / "sdv_product_line.sysml",
+        "DE4SDV_SDVProductLineFeatureModel",
+        "SDVProductLineFeatureTree",
+        "SDVProductLineFeatureModel",
+        None,
+        sub_trees={
+            "PlatformStackFeatureTree": (
+                "DE4SDV_PlatformStackFeatureModel",
+                FEATURE_MODELS_DIR / "platform_stack.sysml",
+            ),
+            "VehicleSensingFeatureTree": (
+                "DE4SDV_VehicleSensingFeatureModel",
+                FEATURE_MODELS_DIR / "vehicle_sensing.sysml",
+            ),
+            "VehicleCapabilitiesFeatureTree": (
+                "DE4SDV_VehicleCapabilitiesFeatureModel",
+                FEATURE_MODELS_DIR / "vehicle_capabilities.sysml",
+            ),
+        },
+    ),
     "engineering": Family(
         FEATURE_MODELS_DIR / "engineering_execution_environments.sysml",
         "DE4SDV_EngineeringExecutionEnvironmentFeatureModel", "EngineeringExecutionEnvironmentFeatureTree",
@@ -210,8 +235,9 @@ def _braced(text: str, opening: int) -> tuple[str, int]:
 
 
 _FEATURE = re.compile(
-    r"#feature (?P<unassigned>#UnassignedBindingTime )?occurrence <'(?P<id>[^']+)'> (?P<name>\w+)\[(?P<mult>[^\]]+)\]"
-    r"(?: :> (?P<parent>\w+))?(?P<default> default null)?\s*(?P<end>[;{])"
+    r"#(?P<kw>featureTree|feature) (?P<unassigned>#UnassignedBindingTime )?occurrence <'(?P<id>[^']+)'> "
+    r"(?P<name>\w+)\[(?P<mult>[^\]]+)\]"
+    r"(?: : (?P<sub_tree>\w+))?(?: :> (?P<parent>\w+))?(?P<default> default null)?\s*(?P<end>[;{])"
 )
 _CONSTRAINT = re.compile(
     r"assert constraint (?:<'(?P<id>[^']+)'> )?(?P<name>\w+) :> (?P<kind>xorFeatures|requiresFeatures|impliesFeatures)"
@@ -233,6 +259,9 @@ class Feature:
     unassigned: bool
     path: tuple[str, ...]
     constraints: list[dict] = field(default_factory=list)
+    tree_def: str = ""
+    source: Path | None = None
+    composed_sub_tree: str | None = None
 
 
 @dataclass(frozen=True)
@@ -263,7 +292,14 @@ def _without_nested_features(text: str) -> str:
     return "".join(parts)
 
 
-def _features(body: str, path: tuple[str, ...] = ()) -> list[Feature]:
+def _features(
+    body: str,
+    path: tuple[str, ...] = (),
+    *,
+    family: Family | None = None,
+    tree_def: str = "",
+    source: Path | None = None,
+) -> list[Feature]:
     found, position = [], 0
     while (match := _FEATURE.search(body, position)) is not None:
         inner, position = ("", match.end()) if match["end"] == ";" else _braced(body, match.end() - 1)
@@ -272,10 +308,27 @@ def _features(body: str, path: tuple[str, ...] = ()) -> list[Feature]:
                         "written": _written_operands(c["operand"])}
                        for c in _CONSTRAINT.finditer(own)]
         assert own.count("assert constraint") == len(constraints), f"an unreviewed constraint form in {match['name']}"
-        feature = Feature(match["id"], match["name"], match["mult"], match["parent"], bool(match["default"]),
-                          bool(match["unassigned"]), (*path, match["name"]), constraints)
+        sub_tree = match["sub_tree"]
+        if match["kw"] == "featureTree":
+            assert sub_tree and family and sub_tree in family.sub_trees, f"unknown composed sub-tree {sub_tree!r}"
+        feature = Feature(
+            match["id"], match["name"], match["mult"], match["parent"], bool(match["default"]),
+            bool(match["unassigned"]), (*path, match["name"]), constraints,
+            tree_def=tree_def, source=source, composed_sub_tree=sub_tree,
+        )
         found.append(feature)
-        found.extend(_features(inner, feature.path))
+        if sub_tree and family:
+            _sub_pkg, sub_path = family.sub_trees[sub_tree]
+            sub_code = _code(sub_path)
+            sub_match = re.search(rf"#featureTree occurrence def <'(?P<id>[^']+)'> {sub_tree}\s*\{{", sub_code)
+            assert sub_match, sub_tree
+            sub_body, _sub_end = _braced(sub_code, sub_match.end() - 1)
+            sub_parsed = _features(sub_body, feature.path, family=family, tree_def=sub_tree, source=sub_path)
+            expected_sub = sub_body.count("#feature ") + len(re.findall(r"#featureTree occurrence <'F-", sub_body))
+            assert expected_sub == len(sub_parsed), f"an unreviewed feature form in {sub_tree}"
+            found.extend(sub_parsed)
+        else:
+            found.extend(_features(inner, feature.path, family=family, tree_def=tree_def, source=source))
     return found
 
 
@@ -284,8 +337,26 @@ def _tree(family: Family) -> tuple[str, list[Feature]]:
     match = re.search(rf"#featureTree occurrence def <'(?P<id>[^']+)'> {family.tree}\s*\{{", code)
     assert match, family.tree
     body, _end = _braced(code, match.end() - 1)
-    assert body.count("#feature ") == len(_features(body)), "an unreviewed feature form"
-    return match["id"], _features(body)
+    parsed = _features(body, family=family, tree_def=family.tree, source=family.model)
+    direct_count = sum(1 for item in parsed if item.source == family.model)
+    expected_direct = body.count("#feature ") + len(re.findall(r"#featureTree occurrence <'F-", body))
+    assert expected_direct == direct_count, "an unreviewed feature form"
+    return match["id"], parsed
+
+
+def _tree_ids(family: Family) -> set[str]:
+    ids: set[str] = set()
+    for path in family.all_models:
+        ids.update(re.findall(r"#featureTree occurrence def <'([^']+)'>", _code(path)))
+    return ids
+
+
+def _family_raw(family: Family) -> str:
+    return "\n".join(_raw(path) for path in family.all_models)
+
+
+def _family_code(family: Family) -> str:
+    return "\n".join(_code(path) for path in family.all_models)
 
 
 def _dependencies(path: Path | str) -> list[Dependency]:
@@ -477,7 +548,8 @@ def test_the_runner_lists_every_pleml_file_and_only_those() -> None:
                for path in (ROOT / directory).rglob("*.sysml")}
     assert present == set(PLEML_FILES)
     assert len(PLEML_FILES) == len(set(PLEML_FILES))
-    assert set(runner.FEATURE_MODELS) == {family.model.as_posix() for family in FAMILIES.values()}
+    assert set(runner.RECEIPT_FEATURE_MODELS) == {family.model.as_posix() for family in FAMILIES.values()}
+    assert set(runner.FEATURE_MODELS) == {path.as_posix() for family in FAMILIES.values() for path in family.all_models}
     assert all("/fixtures/" in path for path in runner.FIXTURES)
     assert not any("/fixtures/" in path for path in runner.AUTHORITY_SOURCES)
 
@@ -539,11 +611,12 @@ def test_the_yaml_product_line_layer_is_retired() -> None:
 
 @pytest.mark.parametrize("name", FAMILIES)
 def test_every_feature_has_one_feature_id_and_common_content_has_no_element(name: str) -> None:
-    """Each feature carries one F- ID and the tree a PL- ID. A C- ID names a constraint only: common
+    """Each feature carries one F- ID and every tree a PL- ID. A C- ID names a constraint only: common
     capabilities have no feature and no element (ADR 0022, decision 2)."""
     family = FAMILIES[name]
     tree_id, features = _tree(family)
-    assert tree_id.startswith("PL-")
+    tree_ids = _tree_ids(family)
+    assert tree_id in tree_ids and all(identifier.startswith("PL-") for identifier in tree_ids)
     _by_name(features)
     index = _by_id(features)
     assert all(identifier.startswith("F-") for identifier in index), sorted(index)
@@ -552,7 +625,7 @@ def test_every_feature_has_one_feature_id_and_common_content_has_no_element(name
     derivations = {dependency.short for dependency in _dependencies(family.model)
                    if dependency.metadata == "DerivedVariation"}
     assert all(identifier.startswith("D-") for identifier in derivations)
-    assert set(re.findall(r"<'([^']+)'>", _code(family.model))) == {tree_id, *index, *constraint_ids, *derivations}
+    assert set(re.findall(r"<'([^']+)'>", _family_code(family))) == {*tree_ids, *index, *constraint_ids, *derivations}
     assert all(identifier.startswith("C") for identifier in constraint_ids)
 
 
@@ -583,7 +656,7 @@ def test_pedestrian_and_bicycle_detection_move_under_capabilities() -> None:
 
 @pytest.mark.parametrize("name", FAMILIES)
 def test_every_feature_keeps_the_development_binding_time_and_no_implies_exists(name: str) -> None:
-    code = _code(FAMILIES[name].model)
+    code = _family_code(FAMILIES[name])
     for forbidden in ("bindingTime", "LifeCycleKind", "impliesFeatures", "ImpliesConstraint", "#featureConfiguration"):
         assert forbidden not in code, forbidden
 
@@ -642,20 +715,75 @@ def test_the_sdv_requires_constraints_are_the_reviewed_constraints() -> None:
 
 
 def test_every_constraint_operand_names_a_feature_its_owner_can_see() -> None:
-    """A name resolves in an enclosing namespace of the constraint, and a qualified name walks down from
-    one. The HMI display owns no constraint since ADR 0026 removed C010, which named
-    platformStack::guestAndroidSDV from under capabilities."""
+    """A same-tree operand resolves in its owner's enclosing namespace, and a cross-tree operand
+    qualifies through an explicitly imported sibling feature tree definition (ADR 0029)."""
     for name, family in FAMILIES.items():
         by_name = _by_name(_tree(family)[1])
         for owner in by_name.values():
             for constraint in owner.constraints:
                 for written, operand in zip(constraint["written"], constraint["operands"]):
-                    path = by_name[operand].path
-                    assert path[-len(written):] == written, (name, constraint["name"], written)
-                    scope = path[:-len(written)]
-                    assert owner.path[:len(scope)] == scope, (name, constraint["name"], written)
+                    target = by_name[operand]
+                    if target.tree_def == owner.tree_def:
+                        path = target.path
+                        assert path[-len(written):] == written, (name, constraint["name"], written)
+                        scope = path[:-len(written)]
+                        assert owner.path[:len(scope)] == scope, (name, constraint["name"], written)
+                    else:
+                        assert target.tree_def in family.sub_trees, (name, constraint["name"], written)
+                        assert written == (target.tree_def, target.name), (name, constraint["name"], written)
+                        target_pkg, _target_path = family.sub_trees[target.tree_def]
+                        assert owner.source is not None
+                        assert f"private import {target_pkg}::{target.tree_def};" in _code(owner.source), (
+                            name, constraint["name"], written
+                        )
     hmi_display = _by_name(_tree(FAMILIES["sdv"])[1])["hmiDisplay"]
     assert hmi_display.constraints == []
+
+
+def test_sdv_product_line_composes_connected_system1_sub_trees_without_empty_trees() -> None:
+    """ADR 0029 decision D5: SDVProductLineFeatureTree composes the platform-stack, sensing, and
+    stakeholder-capability sub-trees, cross-tree constraints link PlatformStackFeatureTree to
+    VehicleSensingFeatureTree, and no empty common-core subsystem tree exists."""
+    family = FAMILIES["sdv"]
+    features = _tree(family)[1]
+    by_name = _by_name(features)
+    composed = {f.name: f.composed_sub_tree for f in features if f.composed_sub_tree}
+    assert composed == {
+        "platformStack": "PlatformStackFeatureTree",
+        "sensingBoundary": "VehicleSensingFeatureTree",
+        "capabilities": "VehicleCapabilitiesFeatureTree",
+    }
+    for sub_def in family.sub_trees:
+        owned = [f for f in features if f.tree_def == sub_def]
+        assert owned, f"empty sub-tree {sub_def}"
+    cross_tree = {
+        constraint["id"]: (owner.tree_def, constraint["written"])
+        for owner in features
+        for constraint in owner.constraints
+        for operand in constraint["operands"]
+        if by_name[operand].tree_def != owner.tree_def
+    }
+    assert cross_tree == {
+        "C012": ("PlatformStackFeatureTree", (("VehicleSensingFeatureTree", "camera"),)),
+        "C014": ("PlatformStackFeatureTree", (("VehicleSensingFeatureTree", "camera"),)),
+    }
+
+
+def test_system2_engineering_tree_stays_strictly_isolated_from_system1() -> None:
+    """ADR 0029 decision D5: System 2 engineering execution environments never link to System 1 trees."""
+    eng = FAMILIES["engineering"]
+    eng_code = _code(eng.model)
+    system1_packages = {
+        FAMILIES["sdv"].package,
+        FAMILIES["vehicle"].package,
+        *(pkg for pkg, _path in FAMILIES["sdv"].sub_trees.values()),
+    }
+    system1_trees = {FAMILIES["sdv"].tree, FAMILIES["vehicle"].tree, *FAMILIES["sdv"].sub_trees}
+    for token in (*system1_packages, *system1_trees):
+        assert token not in eng_code, f"System 2 tree references System 1 {token}"
+    for name in ("sdv", "vehicle"):
+        s1_code = _family_code(FAMILIES[name])
+        assert eng.package not in s1_code and eng.tree not in s1_code, name
 
 
 #: The interface usages of SDVPlatformStack after the W1 re-wiring of INC-MW-011 phase 9: (first end,
@@ -779,7 +907,7 @@ def _complement_inputs():
     records it, and the operating systems the rule's premise excludes. The guest operating systems are
     another group: C007 and C008 state their rules exactly, so they need no allowed list."""
     by_name = _by_name(_tree(FAMILIES["sdv"])[1])
-    raw = _raw(FAMILIES["sdv"].model)
+    raw = _family_raw(FAMILIES["sdv"])
     options = {feature.name for feature in by_name.values() if feature.parent == "operatingSystem"}
     allowed: dict[str, set[str]] = {}
     exclusions: dict[str, set[str]] = {}

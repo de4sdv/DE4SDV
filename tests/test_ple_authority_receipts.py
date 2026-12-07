@@ -25,8 +25,8 @@ from scripts import run_ple_authority as runner
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPTS = ROOT / runner.RECEIPTS_DIR
 ELEMENTS = f"{runner.RECEIPTS_NAME}.elements.json.xz"
-#: One receipt per feature model, named by the feature model's file stem.
-FEATURE_MODELS = {Path(path).stem + ".receipt.json": path for path in runner.FEATURE_MODELS}
+#: One receipt per connected feature-model family, named by its top-level feature model's file stem.
+FEATURE_MODELS = {Path(path).stem + ".receipt.json": path for path in runner.RECEIPT_FEATURE_MODELS}
 DERIVATION = "D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER"
 #: The reviewed outcome, per configuration: valid, admitted alternative (None: not admitted),
 #: derived adapter and violated constraints.
@@ -94,9 +94,12 @@ def test_the_receipts_directory_holds_one_receipt_per_feature_model_and_the_elem
         assert receipt["qualified"] is False and receipt["native_expression_executed"] is False
         assert receipt["elements"]["path"] == ELEMENTS
         assert receipt["elements"]["sha256"] == _sha256(RECEIPTS / ELEMENTS), name
-        # Each receipt covers its own feature model and the configurations of its tree.
+        # Each receipt covers its own feature model, composed sub-trees, and configurations of its tree.
         assert FEATURE_MODELS[name] in receipt["model_sources"], name
         assert set(receipt["model_sources"]) <= set(runner.AUTHORITY_SOURCES) | set(runner.FIXTURES)
+    sdv = _receipts()["sdv_product_line.receipt.json"]
+    assert set(runner.SUB_TREE_MODELS) <= set(sdv["model_sources"])
+    assert sorted(sdv["evaluation"]["feature_models"][0]["sub_tree_sources"]) == sorted(runner.SUB_TREE_MODELS)
 
 
 def test_the_receipts_together_cover_every_pleml_file_once() -> None:
