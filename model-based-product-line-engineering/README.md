@@ -17,7 +17,7 @@ Configured SysML v2 product-model projection (product-models/)
 The SysML v2 packages under `textual-notation-of-model/packages/architecture/`
 hold the current shared-asset supersets (150% models). Under
 [ADR 0029](../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
-Stage 4 consolidates all System 1 living shared assets into
+all System 1 living shared assets consolidate into
 `textual-notation-of-model/packages/shared-assets/`. Native `variation`/`variant`
 constructs hold structural choices. The connected PLEML feature models add the
 hierarchy, compatibility constraints, stable IDs, binding times, and

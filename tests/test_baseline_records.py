@@ -119,3 +119,33 @@ def test_github_issue_templates_have_no_stale_paths_or_sysml_v1_terms() -> None:
                 if pattern.search(line):
                     violations.append(f"{path.relative_to(ROOT)}:{lineno}: {label}")
     assert violations == [], f"Stale paths or SysML v1 terms in issue templates: {violations}"
+
+
+_INTERNAL_STAGE_JARGON_RE = re.compile(r"\bstage\s+[0-9][a-z]?\b", re.IGNORECASE)
+
+
+def test_contributor_docs_contain_no_internal_rollout_stage_jargon() -> None:
+    """Contributor-facing docs and templates must not expose internal migration-plan stage numbers (Stage 0..5)."""
+    targets = [
+        ROOT / "README.md",
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "AGENTS.md",
+        *sorted((ROOT / "docs/getting-started").rglob("*.md")),
+        *sorted((ROOT / "docs/naming").rglob("*.md")),
+        *sorted((ROOT / "docs/product-line-engineering").rglob("*.md")),
+        *sorted((ROOT / "model-based-product-line-engineering").rglob("README.md")),
+        *sorted((ROOT / "configuration-management").rglob("*.md")),
+        *sorted(ISSUE_TEMPLATES.glob("*.yml")),
+    ]
+    violations: list[str] = []
+    for path in targets:
+        if not path.is_file():
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            match = _INTERNAL_STAGE_JARGON_RE.search(line)
+            if match:
+                violations.append(f"{path.relative_to(ROOT)}:{lineno}: {match.group(0)!r}")
+    assert violations == [], (
+        "Internal rollout stage numbers belong in docs/plans/ or ADRs, not contributor docs: "
+        f"{violations}"
+    )

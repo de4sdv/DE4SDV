@@ -606,7 +606,7 @@ def _root_metatypes(model, payload):
 
 
 def _is_extended_product_model(model, configuration):
-    """Whether this evaluated model/configuration uses Stage 2 multi-layer / ADR 0027 features."""
+    """Whether this evaluated model/configuration uses multi-layer / ADR 0027 PLEML features."""
     if len(model.get("projections") or ()) > 1:
         return True
     if model.get("element_bindings") or model.get("derived_variant_bindings"):

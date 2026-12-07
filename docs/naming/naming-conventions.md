@@ -22,7 +22,8 @@ These three concepts are distinct and must not be conflated:
   active increments are tracked as GitHub Issues and Milestones over living
   shared assets (`textual-notation-of-model/packages/shared-assets/`). Legacy
   slices under `packages/features/` keep their historical Phase 0 and Phase 11
-  records until Stage 4 completes. Do not treat phases as separate increments.
+  records until migrated into `packages/shared-assets/`. Do not treat phases as
+  separate increments.
 - **Phase** — one engineering step inside the DE4SDV method. Phases 1 to 5
   cover concern framing, operational context, capability and feature semantics,
   needs, and requirements. Phases 6 to 10 cover functional architecture,

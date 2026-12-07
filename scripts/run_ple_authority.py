@@ -119,7 +119,7 @@ REFERENCED_SOURCES = (
     f"{PLE}/scoping/de4sdv_aebs_product_line_scope.sysml",
     "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
 )
-#: Directory where living shared-asset SysML files reside under ADR 0029 (Stage 4a+).
+#: Directory where living shared-asset SysML files reside under ADR 0029.
 SHARED_ASSETS_DIR = "textual-notation-of-model/packages/shared-assets"
 
 

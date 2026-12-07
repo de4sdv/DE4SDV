@@ -89,8 +89,8 @@ so a new mandatory feature changes the record.
 Only content that varies across member products belongs in the shared
 assets. Under
 [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
-Stage 5 retires the separate Phase 9 configured-product wrappers in
-`packages/features/`. Each `#featureConfiguration` then generates one unified
+separate Phase 9 configured-product wrappers in `packages/features/` retire
+once migration finishes. Each `#featureConfiguration` then generates one unified
 `@PLEML::FCFGB` product model via `tools/configure_variant.py --format pleml`.
 
 ## Validation boundary
