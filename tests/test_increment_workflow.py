@@ -163,13 +163,31 @@ def test_workflow_orders_one_step_per_phase_and_makes_later_steps_optional() -> 
 
 def test_each_step_asks_its_phase_question_and_declares_artifacts() -> None:
     table = WORKFLOW_DOC.read_text(encoding="utf-8")
+    # ADR 0029 living engineering table: Phases 1 to 10 plus View publication
+    # (work-package framing lives in GitHub; baseline closure lives in CM).
     questions = re.findall(r"^\| \d+\. [^|]+\| ([^|]+?) \|", table, re.MULTILINE)
-    assert len(questions) == 12
+    assert len(questions) == 10
     text = WORKFLOW_FILE.read_text(encoding="utf-8")
-    for (_, _, definition), question in zip(_steps(), questions):
+    living_phase_steps = [
+        definition for _, _, definition in _steps()
+        if definition not in {"FrameIncrement", "DecideBaseline"}
+    ]
+    assert len(living_phase_steps) == 10
+    for definition, question in zip(living_phase_steps, questions):
         start = text.index(f"action def {definition} :> IncrementStep")
         doc = re.search(r"doc\s*/\*(.*?)\*/", text[start:], re.DOTALL).group(1)
         assert " ".join(question.split()) in " ".join(doc.replace("*", " ").split()), definition
+        assert re.search(r"\bout\s+\w+\s+\w+", _step_body(definition)), definition
+    view_pub = re.search(r"^\| View publication \| ([^|]+?) \|", table, re.MULTILINE)
+    assert view_pub is not None
+    pub_start = text.index("action def PublishViews :> IncrementStep")
+    pub_doc = re.search(r"doc\s*/\*(.*?)\*/", text[pub_start:], re.DOTALL).group(1)
+    assert " ".join(view_pub.group(1).split()) in " ".join(pub_doc.replace("*", " ").split())
+    # Legacy transition steps still declare a question and out parameter during Stage 4.
+    for definition in ("FrameIncrement", "DecideBaseline"):
+        start = text.index(f"action def {definition} :> IncrementStep")
+        doc = re.search(r"doc\s*/\*(.*?)\*/", text[start:], re.DOTALL).group(1)
+        assert "?" in doc, definition
         assert re.search(r"\bout\s+\w+\s+\w+", _step_body(definition)), definition
 
 

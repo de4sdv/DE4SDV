@@ -570,3 +570,17 @@ def test_committed_pleml_receipts_index_real_configurations_and_admission() -> N
     assert zephyr["feature_model"] == "VehicleTargetExecutionEnvironmentFeatureModel"
     assert zephyr["configuration"]["valid"] is True
     assert zephyr["configuration"]["admission"]["admitted"] is False
+
+
+def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> None:
+    template = (ROOT / ".github/ISSUE_TEMPLATE/engineering-increment.yml").read_text(encoding="utf-8")
+    assert 'placeholder: "INC-<SUBJECT>-<SEQ>"' in template
+    assert "INC-EE-003" not in template
+
+    workflow = (ROOT / "methodologies/sysmod-sysmlv2/increment-workflow.md").read_text(encoding="utf-8")
+    phases_section = workflow.split("## Workflow phases\n", 1)[1].split("### Views per phase\n", 1)[0]
+    assert "| 0. Increment framing |" not in phases_section
+    assert "| 11. Baseline |" not in phases_section
+    assert "| Active work-package framing (`INC-*`) | GitHub Issues and Milestones" in phases_section
+    assert "| Baseline closure (`BL-*`) | Configuration Management" in phases_section
+    assert "| View publication | Which published views frame stakeholder concerns and expose living model content? |" in phases_section

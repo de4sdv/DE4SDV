@@ -11,8 +11,7 @@ implement any external methodology wholesale.
 
 ## Process correspondence
 
-DE4SDV organizes work across three ASELCM system layers plus a
-12-phase increment workflow numbered 0 through 11:
+Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md), living shared-asset domains follow engineering Phases 1 to 10 plus View Publication (`DE4SDV_IncrementWorkflow::LivingModelWorkflow`). Active `INC-*` framing lives in GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)), and closed baselines live in [configuration-management/baselines/](../../configuration-management/README.md) with annotated Git tags. The legacy 12-phase increment workflow numbered 0 through 11 below remains as Stage 4 transition reference only for unmigrated `packages/features/` slices until Stage 5 retires them.
 
 | Process area | DE4SDV system layer | DE4SDV phases |
 |---|---|---|

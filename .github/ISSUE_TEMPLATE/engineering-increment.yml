@@ -1,14 +1,22 @@
 name: Engineering increment (INC-*)
 description: Track an active DE4SDV engineering increment against living shared assets (ADR 0029)
 title: "[INC-<SUBJECT>-<SEQ>] <short engineering title>"
-labels: ["lane:modeling", "size:M"]
+labels: ["lane:modeling"]
 body:
   - type: input
     id: increment_id
     attributes:
       label: Increment ID
       description: Registered identifier matching docs/naming/naming-conventions.md
-      placeholder: "INC-EE-003"
+      placeholder: "INC-<SUBJECT>-<SEQ>"
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Increment size
+      options: [XS, S, M, L]
+      default: 1
     validations:
       required: true
   - type: textarea
