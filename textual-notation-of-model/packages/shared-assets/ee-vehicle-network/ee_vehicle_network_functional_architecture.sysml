@@ -10,21 +10,21 @@
  * pre-refactor commits; no fresh runtime execution is claimed here.
  */
 
-package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
+package DE4SDV_VehicleNetworkFunctionalArchitecture {
   private import DE4SDV_Stakeholders::*;
-  private import DE4SDV_EEVehicleNetworkSystem::EEVehicleNetworkSystem;
-  private import DE4SDV_EEVehicleNetworkSystem::eeCompetingLoadExchangeConcern;
-  private import DE4SDV_EEVehicleNetworkSystem::eeClockBehaviorConcern;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::CompetingBackgroundTraffic;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::NonActuationTrafficDestination;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::VehicleDomainBackgroundTrafficSource;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::eeVehicleNetworkOperationalContext;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::DrivingCommandSource;
+  private import DE4SDV_VehicleNetworkSystem::VehicleNetworkSystem;
+  private import DE4SDV_VehicleNetworkSystem::eeCompetingLoadExchangeConcern;
+  private import DE4SDV_VehicleNetworkSystem::eeClockBehaviorConcern;
+  private import DE4SDV_VehicleNetworkOperationalContext::CompetingBackgroundTraffic;
+  private import DE4SDV_VehicleNetworkOperationalContext::NonActuationTrafficDestination;
+  private import DE4SDV_VehicleNetworkOperationalContext::VehicleDomainBackgroundTrafficSource;
+  private import DE4SDV_VehicleNetworkOperationalContext::eeVehicleNetworkOperationalContext;
+  private import DE4SDV_VehicleNetworkOperationalContext::DrivingCommandSource;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
   private import DE4SDV_OperationalContext::SubjectVehicle;
   private import DE4SDV_DriverAssistanceFunctionalArchitecture::DrivingCommandOutput;
-  private import DE4SDV_EEVehicleNetworkNeedsRequirements::*;
+  private import DE4SDV_VehicleNetworkNeedsRequirements::*;
   private import ScalarValues::Natural;
   private import SAF_Viewpoints::*;
   private import StandardViewDefinitions::*;
@@ -236,7 +236,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
 
   /* The functional breakdown of the timed vehicle network */
 
-  action def EEVehicleNetworkFunctionalFlow {
+  action def VehicleNetworkFunctionalFlow {
     doc /*
      * The timed vehicle network broken into seven functions and their internal
      * items. Driving commands enter from the Eclipse S-CORE path and leave as
@@ -268,7 +268,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     }
 
     action takeDrivingCommand : EETakeDrivingCommand {
-      in drivingCommand = EEVehicleNetworkFunctionalFlow::drivingCommand;
+      in drivingCommand = VehicleNetworkFunctionalFlow::drivingCommand;
       out takenCommand;
     }
     first recordNetworkIdentity then takeDrivingCommand;
@@ -282,8 +282,8 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     flow from carryDrivingCommand.commandCarrierIdentityReport to recordNetworkIdentity.commandCarrierIdentityReport;
 
     action carryCompetingBackgroundTraffic : EECarryCompetingBackgroundTraffic {
-      in competingTraffic = EEVehicleNetworkFunctionalFlow::competingTraffic;
-      out carriedBackgroundTraffic = EEVehicleNetworkFunctionalFlow::carriedBackgroundTraffic;
+      in competingTraffic = VehicleNetworkFunctionalFlow::competingTraffic;
+      out carriedBackgroundTraffic = VehicleNetworkFunctionalFlow::carriedBackgroundTraffic;
       out backgroundCarrierIdentityReport;
     }
     flow from carryCompetingBackgroundTraffic.backgroundCarrierIdentityReport to recordNetworkIdentity.backgroundCarrierIdentityReport;
@@ -301,16 +301,16 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
 
     action applyDrivingCommand : EEApplyDrivingCommand {
       in validCommand;
-      out appliedCommand = EEVehicleNetworkFunctionalFlow::appliedCommand;
+      out appliedCommand = VehicleNetworkFunctionalFlow::appliedCommand;
     }
     flow from checkDrivingCommand.validCommand to applyDrivingCommand.validCommand;
   }
 
-  action eeVehicleNetworkFunctionalFlow : EEVehicleNetworkFunctionalFlow;
+  action vehicleNetworkFunctionalFlow : VehicleNetworkFunctionalFlow;
 
   /* The system process: the timed vehicle network between the context elements */
 
-  action def EEVehicleNetworkSystemProcess {
+  action def VehicleNetworkSystemProcess {
     doc /*
      * One run of the timed vehicle network in operation, as a process. Its six
      * participants bind by reference to the parts of the phase 2 operational
@@ -379,7 +379,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
       perform action offerBackgroundTraffic : EEOfferCompetingBackgroundTraffic;
     }
 
-    ref part vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork {
+    ref part vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork {
       doc /*
        * Phase 2 system of interest: performs its whole functional flow and
        * records timed network identity first. Outside SC-EE-010, link loss,
@@ -398,7 +398,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
        * run start. Holds 4 m/s² deceleration within REQ-DRIVING-020 tolerance
        * and last valid steering angle or 0° until run end.
        */
-      perform eeVehicleNetworkFunctionalFlow;
+      perform vehicleNetworkFunctionalFlow;
     }
 
     ref part vehicle : SubjectVehicle = eeVehicleNetworkOperationalContext::vehicle {
@@ -419,13 +419,13 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     }
 
     flow from commandSource.giveCommands.drivingCommand to scorePath.handOverCommands.drivingCommand;
-    flow from scorePath.handOverCommands.carriedCommand to vehicleNetwork.eeVehicleNetworkFunctionalFlow.drivingCommand;
-    flow from backgroundTrafficSource.offerBackgroundTraffic.backgroundTraffic to vehicleNetwork.eeVehicleNetworkFunctionalFlow.competingTraffic;
-    flow from vehicleNetwork.eeVehicleNetworkFunctionalFlow.appliedCommand to vehicle.moveVehicle.appliedCommand;
-    flow from vehicleNetwork.eeVehicleNetworkFunctionalFlow.carriedBackgroundTraffic to nonActuationDestination.receiveBackgroundTraffic.backgroundTraffic;
+    flow from scorePath.handOverCommands.carriedCommand to vehicleNetwork.vehicleNetworkFunctionalFlow.drivingCommand;
+    flow from backgroundTrafficSource.offerBackgroundTraffic.backgroundTraffic to vehicleNetwork.vehicleNetworkFunctionalFlow.competingTraffic;
+    flow from vehicleNetwork.vehicleNetworkFunctionalFlow.appliedCommand to vehicle.moveVehicle.appliedCommand;
+    flow from vehicleNetwork.vehicleNetworkFunctionalFlow.carriedBackgroundTraffic to nonActuationDestination.receiveBackgroundTraffic.backgroundTraffic;
   }
 
-  action eeVehicleNetworkSystemProcess : EEVehicleNetworkSystemProcess;
+  action vehicleNetworkSystemProcess : VehicleNetworkSystemProcess;
 
   /* States */
 
@@ -483,13 +483,13 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
   /* The function whose behavior differs by state depends on it */
 
   dependency eeApplyDependsOnNoValidCommandYetState
-    from EEVehicleNetworkFunctionalFlow::applyDrivingCommand
+    from VehicleNetworkFunctionalFlow::applyDrivingCommand
     to EEActuationStates::noValidCommandYet;
   dependency eeApplyDependsOnApplyingValidCommandsState
-    from EEVehicleNetworkFunctionalFlow::applyDrivingCommand
+    from VehicleNetworkFunctionalFlow::applyDrivingCommand
     to EEActuationStates::applyingValidCommands;
   dependency eeApplyDependsOnGivingStopResponseState
-    from EEVehicleNetworkFunctionalFlow::applyDrivingCommand
+    from VehicleNetworkFunctionalFlow::applyDrivingCommand
     to EEActuationStates::givingStopResponse;
 
   /* The conceptual interfaces of the timed vehicle network */
@@ -532,7 +532,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     attribute carriedByteCount : Natural;
   }
 
-  port def EEDrivingCommandInbound {
+  port def DrivingCommandInbound {
     doc /*
      * Input port of the driving command at the command boundary interface. The
      * Eclipse S-CORE path gives each driving command there.
@@ -540,7 +540,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     in item drivingCommand : EEDrivingCommandInput;
   }
 
-  port def EECompetingTrafficInbound {
+  port def CompetingTrafficInbound {
     doc /*
      * Input port of competing non-safety background traffic at the
      * competing-load boundary interface. External vehicle-domain applications
@@ -549,7 +549,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     in item competingTraffic : EECompetingBackgroundTrafficInput;
   }
 
-  port def EEActuationOutbound {
+  port def ActuationOutbound {
     doc /*
      * Output port of applied actuation commands and the stop response at the
      * actuation boundary. The subject vehicle takes it and sends nothing back.
@@ -557,7 +557,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     out item appliedCommand : EEActuationOutput;
   }
 
-  port def EEBackgroundTrafficOutbound {
+  port def BackgroundTrafficOutbound {
     doc /*
      * Output port of carried competing non-safety background traffic at the
      * non-actuation boundary interface. The non-actuation destination takes it
@@ -566,7 +566,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     out item carriedBackgroundTraffic : EECompetingBackgroundTrafficOutput;
   }
 
-  part def EEVehicleNetworkFunctionalBoundary :> EEVehicleNetworkSystem {
+  part def VehicleNetworkFunctionalBoundary :> VehicleNetworkSystem {
     doc /*
      * The timed vehicle network as a conceptual functional boundary. Declares
      * two input ports and two output ports matching the four phase 2 boundary
@@ -574,12 +574,12 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * with ISQ quantities or natural counts and no signal catalogue. Performs
      * the one functional flow usage of the timed vehicle network.
      */
-    port drivingCommandIn : EEDrivingCommandInbound;
-    port competingTrafficIn : EECompetingTrafficInbound;
-    port actuationOut : EEActuationOutbound;
-    port backgroundTrafficOut : EEBackgroundTrafficOutbound;
+    port drivingCommandIn : DrivingCommandInbound;
+    port competingTrafficIn : CompetingTrafficInbound;
+    port actuationOut : ActuationOutbound;
+    port backgroundTrafficOut : BackgroundTrafficOutbound;
 
-    perform eeVehicleNetworkFunctionalFlow : EEVehicleNetworkFunctionalFlow {
+    perform vehicleNetworkFunctionalFlow : VehicleNetworkFunctionalFlow {
       in item drivingCommand = drivingCommandIn.drivingCommand;
       in item competingTraffic = competingTrafficIn.competingTraffic;
       out item appliedCommand = actuationOut.appliedCommand;
@@ -595,7 +595,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * recorded before taking the first driving command of each run.
      */
   allocation eeNetworkIdentityResponsibility
-    allocate reqRecordNetworkIdentity to EEVehicleNetworkFunctionalFlow::recordNetworkIdentity;
+    allocate reqRecordNetworkIdentity to VehicleNetworkFunctionalFlow::recordNetworkIdentity;
 
   comment eeClockSyncAllocations
     /*
@@ -603,7 +603,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * holding node clock offset within 5 ms in magnitude of wall-clock time.
      */
   allocation eeNodeClockOffsetResponsibility
-    allocate reqKeepNodeClockOffsetWithin5Ms to EEVehicleNetworkFunctionalFlow::synchronizeNodeClocks;
+    allocate reqKeepNodeClockOffsetWithin5Ms to VehicleNetworkFunctionalFlow::synchronizeNodeClocks;
 
   comment eeInputAllocations
     /*
@@ -614,7 +614,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * REQ-EE-017 and REQ-EE-020.
      */
   allocation eeTakeOnlyFromSCOREPathResponsibility
-    allocate reqTakeCommandsOnlyFromSCOREPath to EEVehicleNetworkFunctionalFlow::takeDrivingCommand;
+    allocate reqTakeCommandsOnlyFromSCOREPath to VehicleNetworkFunctionalFlow::takeDrivingCommand;
 
   comment eeCommandCarriageAllocations
     /*
@@ -625,13 +625,13 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * and commit.
      */
   allocation eeCarryUnaffectedCommandsResponsibility
-    allocate reqCarryUnaffectedCommandsUnchanged to EEVehicleNetworkFunctionalFlow::carryDrivingCommand;
+    allocate reqCarryUnaffectedCommandsUnchanged to VehicleNetworkFunctionalFlow::carryDrivingCommand;
   allocation eeCarryDelayCeilingResponsibility
-    allocate reqCarryCommandWithin20MsUnderShapedLoad to EEVehicleNetworkFunctionalFlow::carryDrivingCommand;
+    allocate reqCarryCommandWithin20MsUnderShapedLoad to VehicleNetworkFunctionalFlow::carryDrivingCommand;
   allocation eeCarryDelaySpreadResponsibility
-    allocate reqBoundDelaySpreadWithin5Ms to EEVehicleNetworkFunctionalFlow::carryDrivingCommand;
+    allocate reqBoundDelaySpreadWithin5Ms to VehicleNetworkFunctionalFlow::carryDrivingCommand;
   allocation eeDetectionPartsResponsibility
-    allocate reqPassDetectionPartsUnchangedUnderLoad to EEVehicleNetworkFunctionalFlow::carryDrivingCommand;
+    allocate reqPassDetectionPartsUnchangedUnderLoad to VehicleNetworkFunctionalFlow::carryDrivingCommand;
 
   comment eeBackgroundCarriageAllocations
     /*
@@ -640,7 +640,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * actuation.
      */
   allocation eeCarryBackgroundTrafficResponsibility
-    allocate reqCarryCompetingBackgroundTrafficAcrossBackbone to EEVehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
+    allocate reqCarryCompetingBackgroundTrafficAcrossBackbone to VehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
 
   comment eeActuationAllocations
     /*
@@ -651,23 +651,23 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
      * monotonic elapsed-absence stop-response onset.
      */
   allocation eeCheckDelayCeilingResponsibility
-    allocate reqCarryCommandWithin20MsUnderShapedLoad to EEVehicleNetworkFunctionalFlow::checkDrivingCommand;
+    allocate reqCarryCommandWithin20MsUnderShapedLoad to VehicleNetworkFunctionalFlow::checkDrivingCommand;
   allocation eeApplyDelayCeilingResponsibility
-    allocate reqCarryCommandWithin20MsUnderShapedLoad to EEVehicleNetworkFunctionalFlow::applyDrivingCommand;
+    allocate reqCarryCommandWithin20MsUnderShapedLoad to VehicleNetworkFunctionalFlow::applyDrivingCommand;
   allocation eeCheckDelaySpreadResponsibility
-    allocate reqBoundDelaySpreadWithin5Ms to EEVehicleNetworkFunctionalFlow::checkDrivingCommand;
+    allocate reqBoundDelaySpreadWithin5Ms to VehicleNetworkFunctionalFlow::checkDrivingCommand;
   allocation eeApplyDelaySpreadResponsibility
-    allocate reqBoundDelaySpreadWithin5Ms to EEVehicleNetworkFunctionalFlow::applyDrivingCommand;
+    allocate reqBoundDelaySpreadWithin5Ms to VehicleNetworkFunctionalFlow::applyDrivingCommand;
   allocation eeCheckValidCommandResponsibility
-    allocate reqApplyValidCommandsUnderClockOffsetAndLoad to EEVehicleNetworkFunctionalFlow::checkDrivingCommand;
+    allocate reqApplyValidCommandsUnderClockOffsetAndLoad to VehicleNetworkFunctionalFlow::checkDrivingCommand;
   allocation eeApplyValidCommandResponsibility
-    allocate reqApplyValidCommandsUnderClockOffsetAndLoad to EEVehicleNetworkFunctionalFlow::applyDrivingCommand;
+    allocate reqApplyValidCommandsUnderClockOffsetAndLoad to VehicleNetworkFunctionalFlow::applyDrivingCommand;
   allocation eeCheckLastValidCommandResponsibility
-    allocate reqGiveOnlyLastValidCommandUnderLoad to EEVehicleNetworkFunctionalFlow::checkDrivingCommand;
+    allocate reqGiveOnlyLastValidCommandUnderLoad to VehicleNetworkFunctionalFlow::checkDrivingCommand;
   allocation eeGiveLastValidCommandResponsibility
-    allocate reqGiveOnlyLastValidCommandUnderLoad to EEVehicleNetworkFunctionalFlow::applyDrivingCommand;
+    allocate reqGiveOnlyLastValidCommandUnderLoad to VehicleNetworkFunctionalFlow::applyDrivingCommand;
   allocation eeStopResponseResponsibility
-    allocate reqStartStopResponseAfter200MsUnderLoad to EEVehicleNetworkFunctionalFlow::applyDrivingCommand;
+    allocate reqStartStopResponseAfter200MsUnderLoad to VehicleNetworkFunctionalFlow::applyDrivingCommand;
 
   /* Views */
 
@@ -687,7 +687,7 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     viewpoint eeFunctionBreakdownViewpoint : SystemFunctionalBreakdownStructureViewpoint {
       frame eeVehicleNetworkFunctionsConcern;
     }
-    expose eeVehicleNetworkFunctionalFlow;
+    expose vehicleNetworkFunctionalFlow;
     render asTreeDiagram;
   }
 
@@ -713,18 +713,18 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose eeVehicleNetworkFunctionalFlow::recordNetworkIdentity;
-      expose eeVehicleNetworkFunctionalFlow::synchronizeNodeClocks;
-      expose eeVehicleNetworkFunctionalFlow::takeDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::carryDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
-      expose eeVehicleNetworkFunctionalFlow::checkDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::applyDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::recordNetworkIdentity;
+      expose vehicleNetworkFunctionalFlow::synchronizeNodeClocks;
+      expose vehicleNetworkFunctionalFlow::takeDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::carryDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
+      expose vehicleNetworkFunctionalFlow::checkDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::applyDrivingCommand;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_EEVehicleNetworkFunctionalArchitecture::*;
+      expose DE4SDV_VehicleNetworkFunctionalArchitecture::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }
@@ -736,13 +736,13 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
       frame eeClockBehaviorConcern;
       frame eeCompetingLoadExchangeConcern;
     }
-    expose EEVehicleNetworkSystemProcess::*;
-    expose EEVehicleNetworkSystemProcess::commandSource::*;
-    expose EEVehicleNetworkSystemProcess::scorePath::*;
-    expose EEVehicleNetworkSystemProcess::backgroundTrafficSource::*;
-    expose EEVehicleNetworkSystemProcess::vehicleNetwork::*;
-    expose EEVehicleNetworkSystemProcess::vehicle::*;
-    expose EEVehicleNetworkSystemProcess::nonActuationDestination::*;
+    expose VehicleNetworkSystemProcess::*;
+    expose VehicleNetworkSystemProcess::commandSource::*;
+    expose VehicleNetworkSystemProcess::scorePath::*;
+    expose VehicleNetworkSystemProcess::backgroundTrafficSource::*;
+    expose VehicleNetworkSystemProcess::vehicleNetwork::*;
+    expose VehicleNetworkSystemProcess::vehicle::*;
+    expose VehicleNetworkSystemProcess::nonActuationDestination::*;
     attribute showAnnotationRows = false;
     attribute maxCompartmentEntries = 0;
   }
@@ -797,10 +797,10 @@ package DE4SDV_EEVehicleNetworkFunctionalArchitecture {
     viewpoint eeFunctionalInterfaceViewpoint : SystemInterfaceDefinitionViewpoint {
       frame eeVehicleNetworkInterfaceConcern;
     }
-    expose EEActuationOutbound;
-    expose EEBackgroundTrafficOutbound;
-    expose EECompetingTrafficInbound;
-    expose EEDrivingCommandInbound;
+    expose ActuationOutbound;
+    expose BackgroundTrafficOutbound;
+    expose CompetingTrafficInbound;
+    expose DrivingCommandInbound;
     attribute showAnnotationRows = false;
     render asTreeDiagram;
   }

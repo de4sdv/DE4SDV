@@ -29,7 +29,7 @@ admission claim.
 
 ## Architecture and SysML projection
 
-`DE4SDV_EEVehicleNetworkVerification::eeBenchRuntimeTopology` is
+`DE4SDV_VehicleNetworkVerification::eeBenchRuntimeTopology` is
 the sole committed source of truth for runtime manifests and the case
 catalogue. Zero generated YAML or JSON files sit under this directory.
 

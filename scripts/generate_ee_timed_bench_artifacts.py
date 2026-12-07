@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Project living E/E vehicle-network virtual bench manifests and case catalogue from SysML v2.
 
-Makes the living E/E SysML v2 model (``DE4SDV_EEVehicleNetworkVerification``,
-``DE4SDV_EEVehicleNetworkPhysicalEERealization``,
-``DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization``,
-``DE4SDV_EEVehicleNetworkNeedsRequirements``, and
-``DE4SDV_EEVehicleNetworkSystem``) the single authoritative source of truth for
+Makes the living E/E SysML v2 model (``DE4SDV_VehicleNetworkVerification``,
+``DE4SDV_VehicleNetworkPhysicalEERealization``,
+``DE4SDV_VehicleNetworkPhysicalSoftwareRealization``,
+``DE4SDV_VehicleNetworkNeedsRequirements``, and
+``DE4SDV_VehicleNetworkSystem``) the single authoritative source of truth for
 runtime configuration — with **zero** generated YAML or JSON copies committed
 under ``implementation/ee-network-timing-bench/``.
 
@@ -24,7 +24,7 @@ files on demand into a session directory via ``--out-dir <dir>``:
 The SysML extraction is lexical and fails closed: comments and ``doc`` bodies
 are stripped while preserving string literals, every referenced System 1 compute
 node and link is verified against
-``DE4SDV_EEVehicleNetworkPhysicalEERealization::EEVehicleNetworkPhysicalSystem``,
+``DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization``,
 every ``hopElements`` entry is verified to be a deployed internal node or link,
 every ``vxedge``, shaping, load, clock-sync, and campaign-schedule attribute is
 extracted from SysML, and ``--verify`` fails closed if any stray ``.yaml``,
@@ -303,12 +303,12 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
 def _extract_physical_system_parts(physical_code: str) -> set[str]:
     sys_body = braced_body(
         physical_code,
-        r"\bpart\s+def\s+EEVehicleNetworkPhysicalSystem\b",
-        label="EEVehicleNetworkPhysicalSystem",
+        r"\bpart\s+def\s+VehicleNetworkEERealization(?:\s*:>\s*[\w:]+)?",
+        label="VehicleNetworkEERealization",
     )
     parts = set(re.findall(r"(?m)^\s*part\s+(\w+)\s*:", sys_body))
     if not parts:
-        raise GenerationError("No parts found inside EEVehicleNetworkPhysicalSystem")
+        raise GenerationError("No parts found inside VehicleNetworkEERealization")
     return parts
 
 
@@ -431,11 +431,11 @@ def _extract_runtime_topology(
     for part_name in NODE_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
         realized = _extract_ref_part_member(
-            pbody, "realizedNode", "eeVehicleNetworkPhysicalSystem", context=part_name
+            pbody, "realizedNode", "vehicleNetworkEERealization", context=part_name
         )
         if realized not in physical_parts:
             raise GenerationError(
-                f"{part_name} references {realized!r}, not found in EEVehicleNetworkPhysicalSystem"
+                f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         node_sysml_names.add(realized)
         nodes.append(
@@ -470,11 +470,11 @@ def _extract_runtime_topology(
     for part_name in LINK_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
         realized = _extract_ref_part_member(
-            pbody, "realizedLink", "eeVehicleNetworkPhysicalSystem", context=part_name
+            pbody, "realizedLink", "vehicleNetworkEERealization", context=part_name
         )
         if realized not in physical_parts:
             raise GenerationError(
-                f"{part_name} references {realized!r}, not found in EEVehicleNetworkPhysicalSystem"
+                f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         endpoints = _extract_string_list_attr(pbody, "endpoints", context=part_name)
         bad_ep = [ep for ep in endpoints if ep not in node_sysml_names]

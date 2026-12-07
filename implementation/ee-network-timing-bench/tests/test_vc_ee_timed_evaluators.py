@@ -51,7 +51,7 @@ SHAPING_PARAMS = load_shaping_parameters(REPO_ROOT)
 
 def _valid_topology_inspection() -> dict[str, Any]:
     return {
-        "inspectedRealization": "DE4SDV_EEVehicleNetworkPhysicalEERealization + PhysicalSoftwareRealization",
+        "inspectedRealization": "DE4SDV_VehicleNetworkPhysicalEERealization + PhysicalSoftwareRealization",
         "inspectorIdentity": "independent-vv-auditor",
         "phase8TopologyVerified": True,
         "bothRoutesPresent": True,

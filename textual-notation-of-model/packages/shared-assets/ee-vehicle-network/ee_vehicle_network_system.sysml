@@ -13,7 +13,7 @@
  * isolated in textual-notation-of-model/packages/shared-assets/verification/.
  */
 
-package DE4SDV_EEVehicleNetworkSystem {
+package DE4SDV_VehicleNetworkSystem {
   private import DE4SDV_IncrementGovernance::IncrementAssumption;
   private import DE4SDV_IncrementGovernance::IncrementGap;
   private import DE4SDV_IncrementGovernance::LifecycleDisposition;
@@ -30,7 +30,7 @@ package DE4SDV_EEVehicleNetworkSystem {
   private import SAF_Viewpoints::SystemContextExchangeConcern;
   private import SAF_Viewpoints::SystemProcessConcern;
 
-  part def EEVehicleNetworkSystem {
+  part def VehicleNetworkSystem {
     doc /*
      * Living 150% System 1 four-node zonal vehicle network with Ethernet
      * traffic shaping and node clock synchronization. Carries driving commands
@@ -39,7 +39,7 @@ package DE4SDV_EEVehicleNetworkSystem {
      */
   }
 
-  part eeVehicleNetworkSystem : EEVehicleNetworkSystem {
+  part vehicleNetworkSystem : VehicleNetworkSystem {
     doc /*
      * Concrete System 1 vehicle-network root usage for operational context and
      * structural traceability.

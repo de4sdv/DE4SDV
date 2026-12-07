@@ -12,11 +12,11 @@
  * isolated in shared-assets/verification/.
  */
 
-package DE4SDV_EEVehicleNetworkOperationalContext {
+package DE4SDV_VehicleNetworkOperationalContext {
   private import DE4SDV_OperationalContext::*;
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_SYSMODAdapter::*;
-  private import DE4SDV_EEVehicleNetworkSystem::*;
+  private import DE4SDV_VehicleNetworkSystem::*;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
   private import DE4SDV_DriverAssistanceOperationalContext::SCORECommandAndWarningPath;
   private import SAF_Viewpoints::*;
@@ -90,7 +90,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
      * records and evaluators) stay in System 2 verification environment.
      * This is the operational environment, not a deployment decomposition.
      */
-    part vehicleNetwork : EEVehicleNetworkSystem :>> systemOfInterest;
+    part vehicleNetwork : VehicleNetworkSystem :>> systemOfInterest;
     part commandSource : DrivingCommandSource {
       doc /*
        * The source of the driving command on the central computer, building
@@ -243,7 +243,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case vehicleNetworkStory : CarryTimedDrivingCommandUnderLoad {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -270,7 +270,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case carryCommandOnZoneRouteUnderShapedLoad {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -297,7 +297,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case carryCommandOnDirectLinkUnderBackboneLoad {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -324,7 +324,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case carryCommandUnderUnshapedCompetingLoad {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -352,7 +352,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case carryCommandUnderNodeClockOffset {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -378,7 +378,7 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   }
 
   use case respondToFaultOrUntimelyCommandUnderLoad {
-    subject vehicleNetwork : EEVehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
+    subject vehicleNetwork : VehicleNetworkSystem = eeVehicleNetworkOperationalContext::vehicleNetwork;
     actor commandSource : DrivingCommandSource = eeVehicleNetworkOperationalContext::commandSource;
     actor scorePath : SCORECommandAndWarningPath = eeVehicleNetworkOperationalContext::scorePath;
     actor backgroundTrafficSource : VehicleDomainBackgroundTrafficSource = eeVehicleNetworkOperationalContext::backgroundTrafficSource;
@@ -407,10 +407,10 @@ package DE4SDV_EEVehicleNetworkOperationalContext {
   /* Traces to the Phase 0 records this context implements. */
   dependency commandSourceOnDrivingBaseline
     from eeVehicleNetworkOperationalContext::commandSource
-    to DE4SDV_EEVehicleNetworkSystem::asmEECommandFromDrivingBaseline;
+    to DE4SDV_VehicleNetworkSystem::asmEECommandFromDrivingBaseline;
   dependency scorePathOnScoreAssumption
     from eeVehicleNetworkOperationalContext::scorePath
-    to DE4SDV_EEVehicleNetworkSystem::asmEEScoreCommandSource;
+    to DE4SDV_VehicleNetworkSystem::asmEEScoreCommandSource;
 
   comment boundaryNoFeedbackComment
   /*

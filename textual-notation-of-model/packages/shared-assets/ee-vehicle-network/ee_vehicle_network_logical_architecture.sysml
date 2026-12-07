@@ -1,5 +1,5 @@
 /*
- * Living 150% E/E vehicle-network logical architecture (SAF Conceptual Domain,
+ * Living 150% vehicle-network logical architecture (SAF Conceptual Domain,
  * ADR 0030): five hardware-agnostic logical elements allocating all seven
  * system functions.
  *
@@ -11,18 +11,18 @@
  * pre-refactor commits; no fresh runtime execution is claimed here.
  */
 
-package DE4SDV_EEVehicleNetworkLogicalArchitecture {
+package DE4SDV_VehicleNetworkLogicalArchitecture {
   private import DE4SDV_Stakeholders::*;
   private import DE4SDV_TraceVocabulary::LogicalArchitecture;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEVehicleNetworkFunctionalBoundary;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEVehicleNetworkFunctionalFlow;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::eeVehicleNetworkFunctionalFlow;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEDrivingCommandInbound;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EECompetingTrafficInbound;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEActuationOutbound;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEBackgroundTrafficOutbound;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEElementIdentityReport;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EELocalClockReading;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::VehicleNetworkFunctionalBoundary;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::VehicleNetworkFunctionalFlow;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::vehicleNetworkFunctionalFlow;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::DrivingCommandInbound;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::CompetingTrafficInbound;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::ActuationOutbound;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::BackgroundTrafficOutbound;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EEElementIdentityReport;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EELocalClockReading;
   private import DE4SDV_DriverAssistanceOperationalContext::DrivingCommand;
   private import SAF_Viewpoints::*;
   private import SysideViews::**;
@@ -30,58 +30,58 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
 
   /* ─── The ports of the exchanges inside the timed vehicle network ─── */
 
-  port def EECarriedCommandOutbound {
+  port def CarriedCommandOutbound {
     doc /*
      * Output port for carried driving commands. The timed command carrier gives
      * the timed actuation end each driving command that it carries. Each part
      * stays as the path that carries it there gives it.
      */
-    out item eeCarriedCommand : DrivingCommand;
+    out item carriedCommand : DrivingCommand;
   }
-  port def EECarriedCommandInbound {
+  port def CarriedCommandInbound {
     doc /*
      * Input port for carried driving commands. The timed actuation end takes
      * each driving command that reaches it. It judges each command there by the
      * phase 5 term valid driving command.
      */
-    in item eeCarriedCommand : DrivingCommand;
+    in item carriedCommand : DrivingCommand;
   }
-  port def EELocalClockReadingOutbound {
+  port def LocalClockReadingOutbound {
     doc /*
      * Output port for local node clock readings. The node clock synchronizer
      * gives the timed actuation end the current local node clock reading on the
      * simulation-time epoch.
      */
-    out item eeLocalClockReading : EELocalClockReading;
+    out item localClockReading : EELocalClockReading;
   }
-  port def EELocalClockReadingInbound {
+  port def LocalClockReadingInbound {
     doc /*
      * Input port for local node clock readings. The timed actuation end takes
      * the current local node clock reading for command-age validity checking
      * across [-5 ms, +100 ms] of simulation time.
      */
-    in item eeLocalClockReading : EELocalClockReading;
+    in item localClockReading : EELocalClockReading;
   }
-  port def EEElementIdentityReportOutbound {
+  port def ElementIdentityReportOutbound {
     doc /*
      * Output port for a startup identity report. A logical element gives its
      * startup identity report to the timed identity recorder before the first
      * driving command of each run is taken.
      */
-    out item eeElementIdentityReport : EEElementIdentityReport;
+    out item elementIdentityReport : EEElementIdentityReport;
   }
-  port def EEElementIdentityReportInbound {
+  port def ElementIdentityReportInbound {
     doc /*
      * Input port for a startup identity report. The timed identity recorder
      * takes the startup identity report of another logical element before the
      * first driving command of each run is taken.
      */
-    in item eeElementIdentityReport : EEElementIdentityReport;
+    in item elementIdentityReport : EEElementIdentityReport;
   }
 
   /* ─── The five logical elements of the timed vehicle network ─── */
 
-  part def EEIdentityRecorder {
+  part def IdentityRecorder {
     doc /*
      * Carries the recording of the timed network identity (REQ-EE-023). Before
      * the first driving command of each run is taken, this element records the
@@ -95,13 +95,13 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * 8 realizes this element and its startup order in the software of the
      * timed vehicle network.
      */
-    port eeCarrierIdentityIn : EEElementIdentityReportInbound;
-    port eeBackgroundIdentityIn : EEElementIdentityReportInbound;
-    port eeClockSyncIdentityIn : EEElementIdentityReportInbound;
-    port eeActuationIdentityIn : EEElementIdentityReportInbound;
+    port carrierIdentityIn : ElementIdentityReportInbound;
+    port backgroundIdentityIn : ElementIdentityReportInbound;
+    port clockSyncIdentityIn : ElementIdentityReportInbound;
+    port actuationIdentityIn : ElementIdentityReportInbound;
   }
 
-  part def EEClockSynchronizer {
+  part def ClockSynchronizer {
     doc /*
      * Carries node clock synchronization across the four nodes of the topology
      * (REQ-EE-018). Outside unshaped control runs (SC-EE-010), it holds clock
@@ -117,11 +117,11 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * element across the four nodes separately from System 2 controls and
      * selects the clock-synchronization mechanism.
      */
-    port eeLocalClockOut : EELocalClockReadingOutbound;
-    port eeClockSyncIdentityOut : EEElementIdentityReportOutbound;
+    port localClockOut : LocalClockReadingOutbound;
+    port clockSyncIdentityOut : ElementIdentityReportOutbound;
   }
 
-  part def EECommandCarrier {
+  part def CommandCarrier {
     doc /*
      * Carries the taking and the carriage of driving commands (REQ-EE-012,
      * REQ-EE-014, REQ-EE-016, REQ-EE-017 and REQ-EE-020). At the command
@@ -141,12 +141,12 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * constrained by REQ-EE-011 and REQ-EE-013, and selects the traffic-shaping
      * discipline.
      */
-    port eeCommandIn : EEDrivingCommandInbound;
-    port eeCarriedCommandOut : EECarriedCommandOutbound;
-    port eeCarrierIdentityOut : EEElementIdentityReportOutbound;
+    port commandIn : DrivingCommandInbound;
+    port carriedCommandOut : CarriedCommandOutbound;
+    port carrierIdentityOut : ElementIdentityReportOutbound;
   }
 
-  part def EEBackgroundCarrier {
+  part def BackgroundCarrier {
     doc /*
      * Carries competing non-safety background traffic across the background
      * path (REQ-EE-015). Without path link loss, it carries at least 80% of
@@ -161,12 +161,12 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * command. Phase 8 realizes it on the elements of the background path and
      * selects the traffic-shaping discipline and traffic classes.
      */
-    port eeCompetingTrafficIn : EECompetingTrafficInbound;
-    port eeBackgroundTrafficOut : EEBackgroundTrafficOutbound;
-    port eeBackgroundIdentityOut : EEElementIdentityReportOutbound;
+    port competingTrafficIn : CompetingTrafficInbound;
+    port backgroundTrafficOut : BackgroundTrafficOutbound;
+    port backgroundIdentityOut : ElementIdentityReportOutbound;
   }
 
-  part def EEActuationEnd {
+  part def ActuationEnd {
     doc /*
      * Carries command checking and actuation output to the subject vehicle
      * (REQ-EE-016, REQ-EE-017, REQ-EE-019, REQ-EE-021 and REQ-EE-022). By the
@@ -194,15 +194,15 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * command and gives nothing else to another logical element. Phase 8
      * realizes it on the last element that a driving command reaches.
      */
-    port eeCarriedCommandIn : EECarriedCommandInbound;
-    port eeLocalClockIn : EELocalClockReadingInbound;
-    port eeActuationOut : EEActuationOutbound;
-    port eeActuationIdentityOut : EEElementIdentityReportOutbound;
+    port carriedCommandIn : CarriedCommandInbound;
+    port localClockIn : LocalClockReadingInbound;
+    port actuationOut : ActuationOutbound;
+    port actuationIdentityOut : ElementIdentityReportOutbound;
   }
 
   /* ─── The timed vehicle network one level inside its boundary ─── */
 
-  #LogicalArchitecture part def EEVehicleNetworkLogicalSystem :> EEVehicleNetworkFunctionalBoundary {
+  #LogicalArchitecture part def VehicleNetworkLogicalSystem :> VehicleNetworkFunctionalBoundary {
     doc /*
      * The timed vehicle network of phase 2, one level inside the phase 6
      * functional boundary, with five logical elements and ten connections. The
@@ -219,43 +219,43 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
      * timed identity recorder gives nothing to another logical element, and no
      * driving command runs back from the timed actuation end. This definition
      * names no platform, process, transport, shaping discipline, clock protocol
-     * or signal catalogue. eeVehicleNetworkLogicalSystem is its usage for
+     * or signal catalogue. vehicleNetworkLogicalSystem is its usage for
      * the views, which draw usages. It depicts the context's
-     * vehicleNetwork, whose definition EEVehicleNetworkLogicalSystem
+     * vehicleNetwork, whose definition VehicleNetworkLogicalSystem
      * specializes, and is bound to nothing.
      */
-    part eeIdentityRecorder : EEIdentityRecorder;
-    part eeClockSynchronizer : EEClockSynchronizer;
-    part eeCommandCarrier : EECommandCarrier;
-    part eeBackgroundCarrier : EEBackgroundCarrier;
-    part eeActuationEnd : EEActuationEnd;
+    part identityRecorder : IdentityRecorder;
+    part clockSynchronizer : ClockSynchronizer;
+    part commandCarrier : CommandCarrier;
+    part backgroundCarrier : BackgroundCarrier;
+    part actuationEnd : ActuationEnd;
 
     // The boundary items, delegated from the inherited ports of phase 6.
-    connection eeCommandToCarrierDelegation
-      connect drivingCommandIn to eeCommandCarrier.eeCommandIn;
-    connection eeCompetingToBackgroundDelegation
-      connect competingTrafficIn to eeBackgroundCarrier.eeCompetingTrafficIn;
-    connection eeActuationFromEndDelegation
-      connect eeActuationEnd.eeActuationOut to actuationOut;
-    connection eeBackgroundFromCarrierDelegation
-      connect eeBackgroundCarrier.eeBackgroundTrafficOut to backgroundTrafficOut;
+    connection commandToCarrierDelegation
+      connect drivingCommandIn to commandCarrier.commandIn;
+    connection competingToBackgroundDelegation
+      connect competingTrafficIn to backgroundCarrier.competingTrafficIn;
+    connection actuationFromEndDelegation
+      connect actuationEnd.actuationOut to actuationOut;
+    connection backgroundFromCarrierDelegation
+      connect backgroundCarrier.backgroundTrafficOut to backgroundTrafficOut;
 
     // The exchanges between the logical elements.
-    connection eeCarriedCommandExchange
-      connect eeCommandCarrier.eeCarriedCommandOut to eeActuationEnd.eeCarriedCommandIn;
-    connection eeLocalClockExchange
-      connect eeClockSynchronizer.eeLocalClockOut to eeActuationEnd.eeLocalClockIn;
-    connection eeCarrierIdentityExchange
-      connect eeCommandCarrier.eeCarrierIdentityOut to eeIdentityRecorder.eeCarrierIdentityIn;
-    connection eeBackgroundIdentityExchange
-      connect eeBackgroundCarrier.eeBackgroundIdentityOut to eeIdentityRecorder.eeBackgroundIdentityIn;
-    connection eeClockSyncIdentityExchange
-      connect eeClockSynchronizer.eeClockSyncIdentityOut to eeIdentityRecorder.eeClockSyncIdentityIn;
-    connection eeActuationIdentityExchange
-      connect eeActuationEnd.eeActuationIdentityOut to eeIdentityRecorder.eeActuationIdentityIn;
+    connection carriedCommandExchange
+      connect commandCarrier.carriedCommandOut to actuationEnd.carriedCommandIn;
+    connection localClockExchange
+      connect clockSynchronizer.localClockOut to actuationEnd.localClockIn;
+    connection carrierIdentityExchange
+      connect commandCarrier.carrierIdentityOut to identityRecorder.carrierIdentityIn;
+    connection backgroundIdentityExchange
+      connect backgroundCarrier.backgroundIdentityOut to identityRecorder.backgroundIdentityIn;
+    connection clockSyncIdentityExchange
+      connect clockSynchronizer.clockSyncIdentityOut to identityRecorder.clockSyncIdentityIn;
+    connection actuationIdentityExchange
+      connect actuationEnd.actuationIdentityOut to identityRecorder.actuationIdentityIn;
   }
 
-  part eeVehicleNetworkLogicalSystem : EEVehicleNetworkLogicalSystem {
+  part vehicleNetworkLogicalSystem : VehicleNetworkLogicalSystem {
     doc /*
      * The timed vehicle network as the views draw it: the one usage of the
      * logical definition. It depicts the context's vehicleNetwork and is
@@ -265,27 +265,27 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
 
   /* ─── Function-to-logical-element allocations (allocatedTo) ─── */
 
-  allocation eeRecordNetworkIdentityAllocation
-    allocate EEVehicleNetworkFunctionalFlow::recordNetworkIdentity
-    to EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
-  allocation eeSynchronizeNodeClocksAllocation
-    allocate EEVehicleNetworkFunctionalFlow::synchronizeNodeClocks
-    to EEVehicleNetworkLogicalSystem::eeClockSynchronizer;
-  allocation eeTakeDrivingCommandAllocation
-    allocate EEVehicleNetworkFunctionalFlow::takeDrivingCommand
-    to EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-  allocation eeCarryDrivingCommandAllocation
-    allocate EEVehicleNetworkFunctionalFlow::carryDrivingCommand
-    to EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-  allocation eeCarryCompetingBackgroundTrafficAllocation
-    allocate EEVehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic
-    to EEVehicleNetworkLogicalSystem::eeBackgroundCarrier;
-  allocation eeCheckDrivingCommandAllocation
-    allocate EEVehicleNetworkFunctionalFlow::checkDrivingCommand
-    to EEVehicleNetworkLogicalSystem::eeActuationEnd;
-  allocation eeApplyDrivingCommandAllocation
-    allocate EEVehicleNetworkFunctionalFlow::applyDrivingCommand
-    to EEVehicleNetworkLogicalSystem::eeActuationEnd;
+  allocation recordNetworkIdentityAllocation
+    allocate VehicleNetworkFunctionalFlow::recordNetworkIdentity
+    to VehicleNetworkLogicalSystem::identityRecorder;
+  allocation synchronizeNodeClocksAllocation
+    allocate VehicleNetworkFunctionalFlow::synchronizeNodeClocks
+    to VehicleNetworkLogicalSystem::clockSynchronizer;
+  allocation takeDrivingCommandAllocation
+    allocate VehicleNetworkFunctionalFlow::takeDrivingCommand
+    to VehicleNetworkLogicalSystem::commandCarrier;
+  allocation carryDrivingCommandAllocation
+    allocate VehicleNetworkFunctionalFlow::carryDrivingCommand
+    to VehicleNetworkLogicalSystem::commandCarrier;
+  allocation carryCompetingBackgroundTrafficAllocation
+    allocate VehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic
+    to VehicleNetworkLogicalSystem::backgroundCarrier;
+  allocation checkDrivingCommandAllocation
+    allocate VehicleNetworkFunctionalFlow::checkDrivingCommand
+    to VehicleNetworkLogicalSystem::actuationEnd;
+  allocation applyDrivingCommandAllocation
+    allocate VehicleNetworkFunctionalFlow::applyDrivingCommand
+    to VehicleNetworkLogicalSystem::actuationEnd;
 
   /* ─── Views ─── */
 
@@ -306,12 +306,12 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
     viewpoint eeLogicalStructureViewpoint : SystemStructureDefinitionViewpoint {
       frame eeVehicleNetworkLogicalStructureConcern;
     }
-    expose eeVehicleNetworkLogicalSystem;
-    expose eeVehicleNetworkLogicalSystem::eeIdentityRecorder;
-    expose eeVehicleNetworkLogicalSystem::eeClockSynchronizer;
-    expose eeVehicleNetworkLogicalSystem::eeCommandCarrier;
-    expose eeVehicleNetworkLogicalSystem::eeBackgroundCarrier;
-    expose eeVehicleNetworkLogicalSystem::eeActuationEnd;
+    expose vehicleNetworkLogicalSystem;
+    expose vehicleNetworkLogicalSystem::identityRecorder;
+    expose vehicleNetworkLogicalSystem::clockSynchronizer;
+    expose vehicleNetworkLogicalSystem::commandCarrier;
+    expose vehicleNetworkLogicalSystem::backgroundCarrier;
+    expose vehicleNetworkLogicalSystem::actuationEnd;
     filter not (@ SysML::AllocationUsage);
     render asTreeDiagram;
   }
@@ -333,27 +333,27 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
       frame eeVehicleNetworkFunctionMappingConcern;
     }
     view :>> rowView {
-      expose eeVehicleNetworkFunctionalFlow::recordNetworkIdentity;
-      expose eeVehicleNetworkFunctionalFlow::synchronizeNodeClocks;
-      expose eeVehicleNetworkFunctionalFlow::takeDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::carryDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
-      expose eeVehicleNetworkFunctionalFlow::checkDrivingCommand;
-      expose eeVehicleNetworkFunctionalFlow::applyDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::recordNetworkIdentity;
+      expose vehicleNetworkFunctionalFlow::synchronizeNodeClocks;
+      expose vehicleNetworkFunctionalFlow::takeDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::carryDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::carryCompetingBackgroundTraffic;
+      expose vehicleNetworkFunctionalFlow::checkDrivingCommand;
+      expose vehicleNetworkFunctionalFlow::applyDrivingCommand;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
-      expose EEVehicleNetworkLogicalSystem::eeClockSynchronizer;
-      expose EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeBackgroundCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeActuationEnd;
+      expose VehicleNetworkLogicalSystem::identityRecorder;
+      expose VehicleNetworkLogicalSystem::clockSynchronizer;
+      expose VehicleNetworkLogicalSystem::commandCarrier;
+      expose VehicleNetworkLogicalSystem::backgroundCarrier;
+      expose VehicleNetworkLogicalSystem::actuationEnd;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_EEVehicleNetworkLogicalArchitecture::*;
+      expose DE4SDV_VehicleNetworkLogicalArchitecture::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }
@@ -383,8 +383,8 @@ package DE4SDV_EEVehicleNetworkLogicalArchitecture {
     viewpoint eeInternalExchangeViewpoint : SystemInternalExchangeViewpoint {
       frame eeVehicleNetworkInternalExchangeConcern;
     }
-    expose eeVehicleNetworkLogicalSystem;
-    expose eeVehicleNetworkLogicalSystem::**;
+    expose vehicleNetworkLogicalSystem;
+    expose vehicleNetworkLogicalSystem::**;
     filter not (@ SysML::AllocationUsage);
     attribute depth = -1;
     attribute showAnnotationRows = false;

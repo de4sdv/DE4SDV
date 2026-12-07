@@ -77,7 +77,7 @@ def test_system1_ee_files_clean_of_clone_prefixes_charters_invalidated_gaps_and_
         assert "OutOfScopeItem" not in code, path
         assert "LifecycleDisposition::invalidated" not in code, path
         assert "DE4SDV_SDVProductLineFeatureModel" not in code, path
-        assert "DE4SDV_EEVehicleNetworkVerification" not in code, path
+        assert "DE4SDV_VehicleNetworkVerification" not in code, path
         assert "System2EngineeringAndAssuranceSystem" not in code, path
         assert "EngineeringExecutionEnvironment" not in code, path
         assert "baseline/pre-mbple-consolidation-2026-12" in raw, path
@@ -86,6 +86,9 @@ def test_system1_ee_files_clean_of_clone_prefixes_charters_invalidated_gaps_and_
 def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers() -> None:
     """All 6 active System 1 gaps, 4 needs, 13 requirements, and 13 System 2 verification cases align 1:1."""
     sys_code = strip_comments(SYSTEM_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkSystem" in sys_code
+    assert "part def VehicleNetworkSystem" in sys_code
+    assert "part vehicleNetworkSystem : VehicleNetworkSystem" in sys_code
     for gap in (
         "gapEEZoneRouteInVehicles",
         "gapEESafetyPathArchitecture",
@@ -94,20 +97,49 @@ def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers(
     ):
         assert f"item {gap} : IncrementGap" in sys_code, gap
 
+    fn_code = strip_comments(FUNC_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkFunctionalArchitecture" in fn_code
+    assert "part def VehicleNetworkFunctionalBoundary :> VehicleNetworkSystem" in fn_code
+    assert "action def VehicleNetworkFunctionalFlow" in fn_code
+    assert "action def VehicleNetworkSystemProcess" in fn_code
+
+    log_code = strip_comments(LOGICAL_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkLogicalArchitecture" in log_code
+    assert "#LogicalArchitecture part def VehicleNetworkLogicalSystem :> VehicleNetworkFunctionalBoundary" in log_code
+    assert "part vehicleNetworkLogicalSystem : VehicleNetworkLogicalSystem" in log_code
+    log_root_body = braced_body(log_code, "part def VehicleNetworkLogicalSystem :> VehicleNetworkFunctionalBoundary")
+    for part_name, part_type in (
+        ("identityRecorder", "IdentityRecorder"),
+        ("clockSynchronizer", "ClockSynchronizer"),
+        ("commandCarrier", "CommandCarrier"),
+        ("backgroundCarrier", "BackgroundCarrier"),
+        ("actuationEnd", "ActuationEnd"),
+    ):
+        assert f"part {part_name} : {part_type};" in log_root_body
+    assert "EE" not in log_root_body
+
     phys_ee_code = strip_comments(PHYS_EE_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkPhysicalEERealization" in phys_ee_code
+    assert "#PhysicalEERealization part def VehicleNetworkEERealization :> VehicleNetworkSystem" in phys_ee_code
+    assert "part vehicleNetworkEERealization : VehicleNetworkEERealization" in phys_ee_code
     assert "item gapEECentralComputerHandover : IncrementGap" in phys_ee_code
 
     phys_sw_code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkPhysicalSoftwareRealization" in phys_sw_code
+    assert "#PhysicalSoftwareRealization part def VehicleNetworkSoftwareRealization :> VehicleNetworkSystem" in phys_sw_code
+    assert "part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization" in phys_sw_code
     assert "item gapEESwRuntimeNotSelected : IncrementGap" in phys_sw_code
 
     req_code = strip_comments(NEEDS_REQ_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkNeedsRequirements" in req_code
     need_ids = re.findall(r"requirement\s+<'(NEED-EE-\d+)'>", req_code)
     req_ids = re.findall(r"requirement\s+<'(REQ-EE-\d+)'>", req_code)
     assert need_ids == [f"NEED-EE-{i:03d}" for i in range(4, 8)]
     assert req_ids == [f"REQ-EE-{i:03d}" for i in range(11, 24)]
-    assert "requirement def EEVehicleNetworkRequirements" in req_code
+    assert "requirement def VehicleNetworkRequirements" in req_code
 
     verif_code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
+    assert "package DE4SDV_VehicleNetworkVerification" in verif_code
     vc_ids = re.findall(r"verification\s+<'(VC-EE-\d+)'>", verif_code)
     assert vc_ids == [f"VC-EE-{i:03d}" for i in range(11, 24)]
     assert "part eeVerificationEnvironment : System2EngineeringAndAssuranceSystem" in verif_code
@@ -264,14 +296,22 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
         if e.get("declaredName") == "successCriteria" and e.get("@type") == "AttributeUsage"
     )
 
-    sys_pkg = b.package("DE4SDV_EEVehicleNetworkSystem", source=ee_sys_src)
-    soi_def = b.definition("PartDefinition", "EEVehicleNetworkSystem", sys_pkg)
+    sys_pkg = b.package("DE4SDV_VehicleNetworkSystem", source=ee_sys_src)
+    soi_def = b.definition("PartDefinition", "VehicleNetworkSystem", sys_pkg)
     b.usage("ItemUsage", "asmEECommandFromDrivingBaseline", sys_pkg, [b.kernel_definition("Assumption")])
-    b.usage("ItemUsage", "gapEEReferenceAdmissionOpen", sys_pkg, [b.kernel_definition("Gap")])
+    enum_def = b.kernel_definition("LifecycleDisposition")
+    gap_def = b.kernel_definition("Gap")
+    try:
+        gap_disp_feat = b.feature_of(gap_def, "disposition")
+    except KeyError:
+        gap_disp_feat = b.usage("AttributeUsage", "disposition", gap_def, [enum_def], membership="FeatureMembership")
+    deferred_lit = b.members(enum_def)["deferred"]
+    gap_open = b.usage("ItemUsage", "gapEEReferenceAdmissionOpen", sys_pkg, [gap_def])
+    b.attribute(gap_open, "disposition", deferred_lit, redefines=gap_disp_feat)
 
-    op_pkg = b.package("DE4SDV_EEVehicleNetworkOperationalContext", source=ee_op_src)
+    op_pkg = b.package("DE4SDV_VehicleNetworkOperationalContext", source=ee_op_src)
     op_ctx = b.usage("PartUsage", "eeVehicleNetworkOperationalContext", op_pkg, [sys_ctx_def])
-    op_soi = b.usage("PartUsage", "eeSoi", op_ctx, [soi_def], membership="FeatureMembership")
+    op_soi = b.usage("PartUsage", "vehicleNetwork", op_ctx, [soi_def], membership="FeatureMembership")
     b.relationship(
         "Redefinition",
         op_soi,
@@ -283,7 +323,7 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
         redefiningFeature=ref(op_soi),
     )
 
-    req_pkg = b.package("DE4SDV_EEVehicleNetworkNeedsRequirements", source=ee_req_src)
+    req_pkg = b.package("DE4SDV_VehicleNetworkNeedsRequirements", source=ee_req_src)
     need = b.usage("RequirementUsage", "needBoundedCommandCarriage", req_pkg, typed_by=[b.kernel_definition("Need")])
     b.subject(need, soi_def)
     b.stakeholder(need, "systemsEngineer", se_def)
@@ -320,30 +360,30 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     b.frame(req_vp, req_concern)
     b.relationship("MembershipExpose", req_view, importedMembership=dict(req["owningRelationship"]))
 
-    fn_pkg = b.package("DE4SDV_EEVehicleNetworkFunctionalArchitecture", source=ee_fn_src)
+    fn_pkg = b.package("DE4SDV_VehicleNetworkFunctionalArchitecture", source=ee_fn_src)
     fn_def = b.definition("ActionDefinition", "EECarryDrivingCommand", fn_pkg)
-    flow_def = b.definition("ActionDefinition", "EEVehicleNetworkFunctionalFlow", fn_pkg)
+    flow_def = b.definition("ActionDefinition", "VehicleNetworkFunctionalFlow", fn_pkg)
     fn_carry = b.usage("ActionUsage", "carryDrivingCommand", flow_def, [fn_def], membership="FeatureMembership")
-    flow = b.usage("ActionUsage", "eeVehicleNetworkFunctionalFlow", fn_pkg, [flow_def])
+    flow = b.usage("ActionUsage", "vehicleNetworkFunctionalFlow", fn_pkg, [flow_def])
     b.perform(soi_def, flow)
     b.allocation("allocReqToCarry", fn_pkg, req, fn_carry)
 
-    log_pkg = b.package("DE4SDV_EEVehicleNetworkLogicalArchitecture", source=ee_log_src)
-    log_root = b.definition("PartDefinition", "EEVehicleNetworkLogicalSystem", log_pkg, [soi_def])
+    log_pkg = b.package("DE4SDV_VehicleNetworkLogicalArchitecture", source=ee_log_src)
+    log_root = b.definition("PartDefinition", "VehicleNetworkLogicalSystem", log_pkg, [soi_def])
     b.annotate(log_root, b.kernel_definition("LogicalArchitecture"))
-    cmd_carrier_def = b.definition("PartDefinition", "EECommandCarrier", log_pkg)
-    cmd_carrier = b.usage("PartUsage", "eeCommandCarrier", log_root, [cmd_carrier_def], membership="FeatureMembership", isComposite=True)
+    cmd_carrier_def = b.definition("PartDefinition", "CommandCarrier", log_pkg)
+    cmd_carrier = b.usage("PartUsage", "commandCarrier", log_root, [cmd_carrier_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarryToCarrier", log_pkg, fn_carry, cmd_carrier)
 
-    phy_pkg = b.package("DE4SDV_EEVehicleNetworkPhysicalEERealization", source=ee_phy_src)
-    phy_root = b.definition("PartDefinition", "EEVehicleNetworkPhysicalSystem", phy_pkg)
+    phy_pkg = b.package("DE4SDV_VehicleNetworkPhysicalEERealization", source=ee_phy_src)
+    phy_root = b.definition("PartDefinition", "VehicleNetworkEERealization", phy_pkg, [soi_def])
     b.annotate(phy_root, b.kernel_definition("PhysicalEERealization"))
     central_def = b.definition("PartDefinition", "EECentralComputer", phy_pkg, [compute_node_def])
     central_node = b.usage("PartUsage", "eeCentralComputer", phy_root, [central_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarrierToCentral", phy_pkg, cmd_carrier, central_node)
 
-    sw_pkg = b.package("DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
-    sw_root = b.definition("PartDefinition", "EEVehicleNetworkSoftwareSystem", sw_pkg, [soi_def])
+    sw_pkg = b.package("DE4SDV_VehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
+    sw_root = b.definition("PartDefinition", "VehicleNetworkSoftwareRealization", sw_pkg, [soi_def])
     b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
     gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
     gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
@@ -351,7 +391,7 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     b.allocation("assignGwToCentral", sw_pkg, gw_sw, central_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     # System 2 verification domain (one-way import into System 1)
-    verif_pkg = b.package("DE4SDV_EEVehicleNetworkVerification", source=verif_src)
+    verif_pkg = b.package("DE4SDV_VehicleNetworkVerification", source=verif_src)
     b.relationship("MembershipImport", verif_pkg, importedMembership=dict(req["owningRelationship"]))
     vc = b.usage("VerificationCaseUsage", "vcCarryCommandWithin20Ms", verif_pkg)
     b.objective(vc, "verifyCarryCommandWithin20Ms", [req])

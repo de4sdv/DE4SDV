@@ -1,6 +1,6 @@
 """Verification outcome vocabulary and verdict mapping for the E/E vehicle-network bench.
 
-Projected directly in memory from ``DE4SDV_EEVehicleNetworkVerification``
+Projected directly in memory from ``DE4SDV_VehicleNetworkVerification``
 and its linked living ``shared-assets/ee-vehicle-network/`` SysML v2 packages via
 ``scripts/generate_ee_timed_bench_artifacts.py`` — zero committed JSON copies
 exist under ``implementation/ee-network-timing-bench/``.

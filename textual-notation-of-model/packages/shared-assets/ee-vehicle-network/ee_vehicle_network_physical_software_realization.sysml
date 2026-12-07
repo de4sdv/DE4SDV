@@ -11,7 +11,7 @@
  * pre-refactor commits; no fresh runtime execution is claimed here.
  */
 
-package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
+package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
@@ -23,26 +23,26 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   private import DE4SDV_SDVPlatformStack::EclipseSCORE;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventOut;
-  private import DE4SDV_EEVehicleNetworkSystem::EEVehicleNetworkSystem;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEActuationOutput;
-  private import DE4SDV_EEVehicleNetworkLogicalArchitecture::EEVehicleNetworkLogicalSystem;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::eeVehicleNetworkPhysicalSystem;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEBoundaryCommandIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEBoundaryCompetingTrafficIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECommandPacketOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECommandPacketIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECommandFrameOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECommandFrameIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEBackgroundFrameOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEBackgroundFrameIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEEthernetClockSyncOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EEEthernetClockSyncIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECanClockSyncOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EECanClockSyncIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EENodeIdentityPacketOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EENodeIdentityPacketIn;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EENodeIdentityFrameOut;
-  private import DE4SDV_EEVehicleNetworkPhysicalEERealization::EENodeIdentityFrameIn;
+  private import DE4SDV_VehicleNetworkSystem::VehicleNetworkSystem;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EEActuationOutput;
+  private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::vehicleNetworkEERealization;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEBoundaryCommandIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEBoundaryCompetingTrafficIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECommandPacketOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECommandPacketIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECommandFrameOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECommandFrameIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEBackgroundFrameOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEBackgroundFrameIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEEthernetClockSyncOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EEEthernetClockSyncIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECanClockSyncOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EECanClockSyncIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EENodeIdentityPacketOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EENodeIdentityPacketIn;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EENodeIdentityFrameOut;
+  private import DE4SDV_VehicleNetworkPhysicalEERealization::EENodeIdentityFrameIn;
   private import DE4SDV_VSS_Extensions::Vehicle_ADAS_Driving_Command_Acceleration;
   private import DE4SDV_VSS_Extensions::Vehicle_ADAS_Driving_Command_SteeringAngle;
   private import DE4SDV_Stakeholders::*;
@@ -693,10 +693,10 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
 
   /* ─── The timed vehicle network physical software system ─── */
 
-  #PhysicalSoftwareRealization part def EEVehicleNetworkSoftwareSystem :> EEVehicleNetworkSystem {
+  #PhysicalSoftwareRealization part def VehicleNetworkSoftwareRealization :> VehicleNetworkSystem {
     doc /*
      * Physical software realization of the timed zonal vehicle network,
-     * specializing EEVehicleNetworkSystem. It contains four node software
+     * specializing VehicleNetworkSystem. It contains four node software
      * stacks covering all four active compute nodes: central computer network
      * side, actuation zone controller, other zone controller and actuation
      * ECU. Each stack holds execution layers, local node-level HALs and
@@ -704,7 +704,7 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
      * external contexts sit outside the boundary: S-CORE command source,
      * background-traffic source, smart low-level actuators and non-actuation
      * sink. The four compute nodes stay declared once in
-     * DE4SDV_EEVehicleNetworkPhysicalEERealization and bind to their software
+     * DE4SDV_VehicleNetworkPhysicalEERealization and bind to their software
      * elements via SoftwareToNodeAssignment allocations. No part here stands
      * for an element of the bench.
      */
@@ -762,10 +762,10 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
       connect eeActuationSoftware.eeSwActSetpointOut to eeSmartVehicleActuatorsContext.eeSwActuatorTargetIn;
   }
 
-  part eeVehicleNetworkSoftwareSystem : EEVehicleNetworkSoftwareSystem {
+  part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization {
     doc /*
      * Software realization of the timed vehicle network as the Phase 8 views
-     * draw it: the single usage of EEVehicleNetworkSoftwareSystem. It
+     * draw it: the single usage of VehicleNetworkSoftwareRealization. It
      * depicts the software realization of vehicleNetwork and binds to
      * nothing.
      */
@@ -774,74 +774,74 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   /* ─── Logical-to-software allocations (allocatedTo) ─── */
 
   allocation eeSwRecorderToIdentityService
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService;
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService;
   allocation eeSwCmdCarrierToGatewayService
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService;
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService;
   allocation eeSwBgCarrierToBackgroundService
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService;
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService;
   allocation eeSwClockSyncToCentralService
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService;
   allocation eeSwCmdCarrierToActZoneFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
   allocation eeSwClockSyncToActZoneFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
   allocation eeSwBgCarrierToOtherZoneFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
   allocation eeSwClockSyncToOtherZoneFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
   allocation eeSwActuationEndToControlFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware;
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware;
   allocation eeSwClockSyncToActClockFirmware
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware;
 
   /* ─── Software-to-compute-node assignments across all four compute nodes ─── */
 
   allocation eeAssignIdentityServiceToCentral : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer;
+    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService
+    to vehicleNetworkEERealization::eeCentralComputer;
   allocation eeAssignGatewayServiceToCentral : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer;
+    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService
+    to vehicleNetworkEERealization::eeCentralComputer;
   allocation eeAssignBackgroundServiceToCentral : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer;
+    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService
+    to vehicleNetworkEERealization::eeCentralComputer;
   allocation eeAssignClockSyncServiceToCentral : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer;
+    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService
+    to vehicleNetworkEERealization::eeCentralComputer;
   allocation eeAssignActZoneGatewayToActZone : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware
-    to eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
+    allocate vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware
+    to vehicleNetworkEERealization::eeActuationZoneController;
   allocation eeAssignActZoneClockSyncToActZone : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware
-    to eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
+    allocate vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware
+    to vehicleNetworkEERealization::eeActuationZoneController;
   allocation eeAssignOtherZoneBgToOtherZone : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware
-    to eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
+    allocate vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware
+    to vehicleNetworkEERealization::eeOtherZoneController;
   allocation eeAssignOtherZoneClockSyncToOtherZone : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware
-    to eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
+    allocate vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware
+    to vehicleNetworkEERealization::eeOtherZoneController;
   allocation eeAssignActControlToActECU : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU;
+    allocate vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware
+    to vehicleNetworkEERealization::eeActuationECU;
   allocation eeAssignActClockSyncToActECU : SoftwareToNodeAssignment
-    allocate eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU;
+    allocate vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware
+    to vehicleNetworkEERealization::eeActuationECU;
 
   /* ─── System-to-software signal mappings covering all ten software elements ─── */
 
   allocation eeSwScoreBoundaryMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkSoftwareSystem.eeCentralSoftware.eeNetworkGatewayService.eeSwGwScoreCmdIn {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkSoftwareRealization.eeCentralSoftware.eeNetworkGatewayService.eeSwGwScoreCmdIn {
     item <'MAP-EE-SW-SCORE-BOUNDARY'> eeSwScoreBoundaryMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Driving-command mw::com event entering EENetworkGatewayService
@@ -863,8 +863,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwCentralHalTxMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkSoftwareSystem.eeCentralSoftware.eeNetworkGatewayService {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkSoftwareRealization.eeCentralSoftware.eeNetworkGatewayService {
     item <'MAP-EE-SW-CENTRAL-HAL-TX'> eeSwCentralHalTxMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Outbound command hand-off from EENetworkGatewayService across
@@ -886,8 +886,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwCentralBgHalMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkSoftwareSystem.eeCentralSoftware.eeBackgroundTrafficService {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkSoftwareRealization.eeCentralSoftware.eeBackgroundTrafficService {
     item <'MAP-EE-SW-CENTRAL-BG-HAL'> eeSwCentralBgHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Competing background Ethernet frames handed from
@@ -909,8 +909,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwCentralClockMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem.eeCentralSoftware.eeCentralClockSyncService {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization.eeCentralSoftware.eeCentralClockSyncService {
     item <'MAP-EE-SW-CENTRAL-CLOCK'> eeSwCentralClockMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Central clock-synchronization master transmissions and local clock
@@ -931,8 +931,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwIdentityReadbackMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkSoftwareSystem.eeCentralSoftware.eeNetworkIdentityRecorderService.eeSwRecReadyOut {
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkSoftwareRealization.eeCentralSoftware.eeNetworkIdentityRecorderService.eeSwRecReadyOut {
     item <'MAP-EE-SW-IDENTITY-READBACK'> eeSwIdentityReadbackMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Pre-run startup identity collection across all three remote compute
@@ -954,8 +954,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwActZoneGatewayHalMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkSoftwareSystem.eeActuationZoneSoftware.eeActuationZoneGatewayFirmware.eeSwActZoneFwFrameOut {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkSoftwareRealization.eeActuationZoneSoftware.eeActuationZoneGatewayFirmware.eeSwActZoneFwFrameOut {
     item <'MAP-EE-SW-ACT-ZONE-GATEWAY-HAL'> eeSwActZoneGatewayHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * EEActuationZoneGatewayFirmware unpacks each command packet onto
@@ -978,8 +978,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwActZoneClockMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem.eeActuationZoneSoftware.eeActuationZoneClockSyncFirmware {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization.eeActuationZoneSoftware.eeActuationZoneClockSyncFirmware {
     item <'MAP-EE-SW-ACT-ZONE-CLOCK'> eeSwActZoneClockMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * IEEE 802.1AS follower and zone CAN FD CanTSyn Time Master contract on
@@ -1000,8 +1000,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwOtherZoneBgHalMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkSoftwareSystem.eeOtherZoneSoftware.eeOtherZoneBackgroundFirmware.eeSwOtherZoneFwBgOut {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkSoftwareRealization.eeOtherZoneSoftware.eeOtherZoneBackgroundFirmware.eeSwOtherZoneFwBgOut {
     item <'MAP-EE-SW-OTHER-ZONE-BG-HAL'> eeSwOtherZoneBgHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Competing background Ethernet egress to the non-actuation sink and
@@ -1024,8 +1024,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwOtherZoneClockMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem.eeOtherZoneSoftware.eeOtherZoneClockSyncFirmware.eeSwOtherZoneFwClockIn {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization.eeOtherZoneSoftware.eeOtherZoneClockSyncFirmware.eeSwOtherZoneFwClockIn {
     item <'MAP-EE-SW-OTHER-ZONE-CLOCK'> eeSwOtherZoneClockMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * IEEE 802.1AS follower contract on EEOtherZoneClockSyncFirmware
@@ -1046,8 +1046,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwActuationInputHalMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkSoftwareSystem.eeActuationSoftware.eeActuationControlFirmware {
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkSoftwareRealization.eeActuationSoftware.eeActuationControlFirmware {
     item <'MAP-EE-SW-ACTUATION-INPUT-HAL'> eeSwActuationInputHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Incoming CAN FD command frames, local synchronized clock check,
@@ -1069,8 +1069,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwActuationOutputHalMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkSoftwareSystem.eeActuationSoftware.eeActuationControlFirmware.eeSwActFwAppliedOut {
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkSoftwareRealization.eeActuationSoftware.eeActuationControlFirmware.eeSwActFwAppliedOut {
     item <'MAP-EE-SW-ACTUATION-OUTPUT-HAL'> eeSwActuationOutputHalMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Applied motion set-points handed from EEActuationControlFirmware
@@ -1092,8 +1092,8 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   }
 
   allocation eeSwActuationClockMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkSoftwareSystem.eeActuationSoftware.eeActuationClockSyncFirmware.eeSwActClockReadingOut {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkSoftwareRealization.eeActuationSoftware.eeActuationClockSyncFirmware.eeSwActClockReadingOut {
     item <'MAP-EE-SW-ACTUATION-CLOCK'> eeSwActuationClockMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * CanTSyn follower and local synchronized clock supply on
@@ -1179,35 +1179,35 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
     viewpoint eeSwStructureViewpoint : PhysicalStructureDefinitionViewpoint {
       frame eeSoftwareStructureConcern;
     }
-    expose eeVehicleNetworkSoftwareSystem;
-    expose eeVehicleNetworkSoftwareSystem::eeScoreCommandContext;
-    expose eeVehicleNetworkSoftwareSystem::eeBackgroundSourceContext;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralOS;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralSCORE;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneRuntime;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneRuntime;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActRuntime;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationOutputHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeSmartVehicleActuatorsContext;
-    expose eeVehicleNetworkSoftwareSystem::eeNonActuationSinkContext;
+    expose vehicleNetworkSoftwareRealization;
+    expose vehicleNetworkSoftwareRealization::eeScoreCommandContext;
+    expose vehicleNetworkSoftwareRealization::eeBackgroundSourceContext;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralOS;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralSCORE;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneRuntime;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneRuntime;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActRuntime;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationOutputHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeSmartVehicleActuatorsContext;
+    expose vehicleNetworkSoftwareRealization::eeNonActuationSinkContext;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::BindingConnectorAsUsage);
     render asTreeDiagram;
@@ -1231,30 +1231,30 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
       frame eeSoftwareLogicalMappingConcern;
     }
     view :>> rowView {
-      expose EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
-      expose EEVehicleNetworkLogicalSystem::eeClockSynchronizer;
-      expose EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeBackgroundCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeActuationEnd;
+      expose VehicleNetworkLogicalSystem::identityRecorder;
+      expose VehicleNetworkLogicalSystem::clockSynchronizer;
+      expose VehicleNetworkLogicalSystem::commandCarrier;
+      expose VehicleNetworkLogicalSystem::backgroundCarrier;
+      expose VehicleNetworkLogicalSystem::actuationEnd;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService;
-      expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService;
-      expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService;
-      expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService;
-      expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
-      expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
-      expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
-      expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
-      expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware;
-      expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware;
+      expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService;
+      expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService;
+      expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService;
+      expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService;
+      expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
+      expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
+      expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
+      expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
+      expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware;
+      expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization::*;
+      expose DE4SDV_VehicleNetworkPhysicalSoftwareRealization::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }
@@ -1277,7 +1277,7 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
   view eeVehicleNetworkSoftwareExchangeView {
     doc /*
      * Software and local node-level HAL exchange paths inside
-     * eeVehicleNetworkSoftwareSystem (eeSoftwareExchangeConcern).
+     * vehicleNetworkSoftwareRealization (eeSoftwareExchangeConcern).
      * They cover S-CORE command ingress, startup identity readiness gating,
      * both driving-command routes and isolated competing background traffic.
      * They also cover IEEE 802.1AS and CanTSyn clock synchronization, local
@@ -1288,183 +1288,183 @@ package DE4SDV_EEVehicleNetworkPhysicalSoftwareRealization {
     viewpoint eeSwExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame eeSoftwareExchangeConcern;
     }
-    expose eeVehicleNetworkSoftwareSystem;
-    expose eeVehicleNetworkSoftwareSystem::eeScoreCommandContext;
-    expose eeVehicleNetworkSoftwareSystem::eeScoreCommandContext::eeSwScoreSourceOut;
-    expose eeVehicleNetworkSoftwareSystem::eeBackgroundSourceContext;
-    expose eeVehicleNetworkSoftwareSystem::eeBackgroundSourceContext::eeSwBgSourceOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralBgIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralBackboneCmdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralBackboneBgOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralBackboneClkOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralDirectCmdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralDirectClkOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralBackboneIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralDirectIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneCmdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneCmdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneBgTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneBgTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneClkTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneClkTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectCmdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectCmdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectClkTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectClkTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneIdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneIdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectIdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectIdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecBackboneIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecDirectIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecReadyOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService::eeSwGwReadyIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService::eeSwGwScoreCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService::eeSwGwLocalClockIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService::eeSwGwBackboneCmdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeNetworkGatewayService::eeSwGwDirectCmdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService::eeSwBgBoundaryIn;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeBackgroundTrafficService::eeSwBgBackboneOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkBackboneOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkDirectOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkLocalOut;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwIdentityReadyGate;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwCentralLocalClockToGateway;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwGwToBackboneHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwGwToDirectHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwBgToBackboneHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwClkToBackboneHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwClkToDirectHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwBackboneIdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeCentralSoftware::eeSwDirectIdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBackboneCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBusCmdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBackboneClkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBusClkOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBusIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBackboneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneCmdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneCmdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusCmdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusCmdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneClkRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneClkRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusClkTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusClkTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusIdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusIdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneIdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneIdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwFrameOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwBusIdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwBackboneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware::eeSwActZoneFwClkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware::eeSwActZoneFwCanClkOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneCmdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneFrameToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneClkFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneCanClkToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBusIdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationZoneSoftware::eeSwActZoneBackboneIdToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneBackboneBgIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneSinkBgOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneBackboneClkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneBackboneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneBgRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneBgRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalSinkBgTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalSinkBgTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneClkRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneClkRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneIdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneIdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBgIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBgOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBackboneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware::eeSwOtherZoneFwClockIn;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneBgFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneBgToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneClkFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeOtherZoneSoftware::eeSwOtherZoneIdToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneClkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectClkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActSetpointOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneCmdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneCmdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectCmdRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectCmdRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneClkRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneClkRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectClkRxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectClkRxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneIdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneIdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectIdTxIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectIdTxOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationOutputHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationOutputHAL::eeSwActOutHalIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationOutputHAL::eeSwActOutHalOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwZoneCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwDirectCmdIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwLocalClockIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwZoneIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwDirectIdOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwAppliedOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClkZoneIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClkDirectIn;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClockReadingOut;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneCmdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectCmdFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneClkFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectClkFromHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActLocalClockToControl;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActAppliedToOutputHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActZoneIdToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeActuationSoftware::eeSwActDirectIdToHAL;
-    expose eeVehicleNetworkSoftwareSystem::eeSmartVehicleActuatorsContext;
-    expose eeVehicleNetworkSoftwareSystem::eeSmartVehicleActuatorsContext::eeSwActuatorTargetIn;
-    expose eeVehicleNetworkSoftwareSystem::eeNonActuationSinkContext;
-    expose eeVehicleNetworkSoftwareSystem::eeNonActuationSinkContext::eeSwNonActuationSinkIn;
-    expose eeVehicleNetworkSoftwareSystem::eeSwScoreEventToCentral;
-    expose eeVehicleNetworkSoftwareSystem::eeSwCompetingBgToCentral;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneCmdExchange;
-    expose eeVehicleNetworkSoftwareSystem::eeSwZoneBusCmdExchange;
-    expose eeVehicleNetworkSoftwareSystem::eeSwDirectLinkCmdExchange;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneBgExchange;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBgToNonActuationSink;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneClkToActZone;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneClkToOtherZone;
-    expose eeVehicleNetworkSoftwareSystem::eeSwZoneBusClkToActECU;
-    expose eeVehicleNetworkSoftwareSystem::eeSwDirectLinkClkToActECU;
-    expose eeVehicleNetworkSoftwareSystem::eeSwZoneBusIdReadback;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneActZoneIdReadback;
-    expose eeVehicleNetworkSoftwareSystem::eeSwBackboneOtherZoneIdReadback;
-    expose eeVehicleNetworkSoftwareSystem::eeSwDirectLinkIdReadback;
-    expose eeVehicleNetworkSoftwareSystem::eeSwActuatorSetpointToVehicle;
+    expose vehicleNetworkSoftwareRealization;
+    expose vehicleNetworkSoftwareRealization::eeScoreCommandContext;
+    expose vehicleNetworkSoftwareRealization::eeScoreCommandContext::eeSwScoreSourceOut;
+    expose vehicleNetworkSoftwareRealization::eeBackgroundSourceContext;
+    expose vehicleNetworkSoftwareRealization::eeBackgroundSourceContext::eeSwBgSourceOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralBgIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralBackboneCmdOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralBackboneBgOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralBackboneClkOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralDirectCmdOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralDirectClkOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralBackboneIdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralDirectIdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneCmdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneCmdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneBgTxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneBgTxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneClkTxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneClkTxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectCmdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectCmdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectClkTxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectClkTxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneIdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalBackboneIdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectIdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralNetworkHAL::eeSwCentralHalDirectIdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecBackboneIdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecDirectIdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService::eeSwRecReadyOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService::eeSwGwReadyIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService::eeSwGwScoreCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService::eeSwGwLocalClockIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService::eeSwGwBackboneCmdOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService::eeSwGwDirectCmdOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService::eeSwBgBoundaryIn;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService::eeSwBgBackboneOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkBackboneOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkDirectOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService::eeSwCentralClkLocalOut;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwIdentityReadyGate;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwCentralLocalClockToGateway;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwGwToBackboneHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwGwToDirectHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwBgToBackboneHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwClkToBackboneHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwClkToDirectHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwBackboneIdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeCentralSoftware::eeSwDirectIdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBackboneCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBusCmdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBackboneClkIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBusClkOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBusIdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBackboneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneCmdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneCmdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusCmdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusCmdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneClkRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneClkRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusClkTxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusClkTxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusIdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBusIdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneIdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActZoneNetworkHAL::eeSwActZoneHalBackboneIdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwFrameOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwBusIdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware::eeSwActZoneFwBackboneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware::eeSwActZoneFwClkIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneClockSyncFirmware::eeSwActZoneFwCanClkOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneCmdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneFrameToHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneClkFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneCanClkToHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBusIdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeSwActZoneBackboneIdToHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneBackboneBgIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneSinkBgOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneBackboneClkIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneBackboneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneBgRxIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneBgRxOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalSinkBgTxIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalSinkBgTxOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneClkRxIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneClkRxOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneIdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneNetworkHAL::eeSwOtherZoneHalBackboneIdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBgIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBgOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneBackgroundFirmware::eeSwOtherZoneFwBackboneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeOtherZoneClockSyncFirmware::eeSwOtherZoneFwClockIn;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneBgFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneBgToHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneClkFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeOtherZoneSoftware::eeSwOtherZoneIdToHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneClkIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectClkIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActSetpointOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneCmdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneCmdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectCmdRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectCmdRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneClkRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneClkRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectClkRxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectClkRxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneIdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalZoneIdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectIdTxIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationNetworkHAL::eeSwActHalDirectIdTxOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationOutputHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationOutputHAL::eeSwActOutHalIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationOutputHAL::eeSwActOutHalOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwZoneCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwDirectCmdIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwLocalClockIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwZoneIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwDirectIdOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationControlFirmware::eeSwActFwAppliedOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClkZoneIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClkDirectIn;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware::eeSwActClockReadingOut;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneCmdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectCmdFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneClkFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectClkFromHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActLocalClockToControl;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActAppliedToOutputHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActZoneIdToHAL;
+    expose vehicleNetworkSoftwareRealization::eeActuationSoftware::eeSwActDirectIdToHAL;
+    expose vehicleNetworkSoftwareRealization::eeSmartVehicleActuatorsContext;
+    expose vehicleNetworkSoftwareRealization::eeSmartVehicleActuatorsContext::eeSwActuatorTargetIn;
+    expose vehicleNetworkSoftwareRealization::eeNonActuationSinkContext;
+    expose vehicleNetworkSoftwareRealization::eeNonActuationSinkContext::eeSwNonActuationSinkIn;
+    expose vehicleNetworkSoftwareRealization::eeSwScoreEventToCentral;
+    expose vehicleNetworkSoftwareRealization::eeSwCompetingBgToCentral;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneCmdExchange;
+    expose vehicleNetworkSoftwareRealization::eeSwZoneBusCmdExchange;
+    expose vehicleNetworkSoftwareRealization::eeSwDirectLinkCmdExchange;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneBgExchange;
+    expose vehicleNetworkSoftwareRealization::eeSwBgToNonActuationSink;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneClkToActZone;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneClkToOtherZone;
+    expose vehicleNetworkSoftwareRealization::eeSwZoneBusClkToActECU;
+    expose vehicleNetworkSoftwareRealization::eeSwDirectLinkClkToActECU;
+    expose vehicleNetworkSoftwareRealization::eeSwZoneBusIdReadback;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneActZoneIdReadback;
+    expose vehicleNetworkSoftwareRealization::eeSwBackboneOtherZoneIdReadback;
+    expose vehicleNetworkSoftwareRealization::eeSwDirectLinkIdReadback;
+    expose vehicleNetworkSoftwareRealization::eeSwActuatorSetpointToVehicle;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::InterfaceUsage);
     attribute depth = -1;

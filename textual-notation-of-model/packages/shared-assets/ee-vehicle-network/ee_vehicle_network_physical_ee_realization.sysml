@@ -11,7 +11,7 @@
  * pre-refactor commits; no fresh runtime execution is claimed here.
  */
 
-package DE4SDV_EEVehicleNetworkPhysicalEERealization {
+package DE4SDV_VehicleNetworkPhysicalEERealization {
   private import DE4SDV_IncrementGovernance::*;
   private import DE4SDV_MethodProcess::SystemToSoftwareSignalMappingCandidate;
   private import DE4SDV_MethodProcess::LogicalToSoftwareSignalMappingRecord;
@@ -19,16 +19,17 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_DriverAssistancePhysicalSoftwareRealization::DrivingCommandEventPayload;
-  private import DE4SDV_EEVehicleNetworkSystem::eeTopologyStructureConcern;
-  private import DE4SDV_EEVehicleNetworkSystem::eeClockSyncAllocationConcern;
-  private import DE4SDV_EEVehicleNetworkSystem::eeTrafficShapingPathConcern;
-  private import DE4SDV_EEVehicleNetworkOperationalContext::CompetingBackgroundTraffic;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEDrivingCommandInput;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEActuationOutput;
-  private import DE4SDV_EEVehicleNetworkFunctionalArchitecture::EEElementIdentityReport;
-  private import DE4SDV_EEVehicleNetworkLogicalArchitecture::EEVehicleNetworkLogicalSystem;
-  private import DE4SDV_EEVehicleNetworkNeedsRequirements::reqTopologyExtendsZonalRoutes;
-  private import DE4SDV_EEVehicleNetworkNeedsRequirements::reqIsolateActiveRouteAndBackgroundPath;
+  private import DE4SDV_VehicleNetworkSystem::VehicleNetworkSystem;
+  private import DE4SDV_VehicleNetworkSystem::eeTopologyStructureConcern;
+  private import DE4SDV_VehicleNetworkSystem::eeClockSyncAllocationConcern;
+  private import DE4SDV_VehicleNetworkSystem::eeTrafficShapingPathConcern;
+  private import DE4SDV_VehicleNetworkOperationalContext::CompetingBackgroundTraffic;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EEDrivingCommandInput;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EEActuationOutput;
+  private import DE4SDV_VehicleNetworkFunctionalArchitecture::EEElementIdentityReport;
+  private import DE4SDV_VehicleNetworkLogicalArchitecture::VehicleNetworkLogicalSystem;
+  private import DE4SDV_VehicleNetworkNeedsRequirements::reqTopologyExtendsZonalRoutes;
+  private import DE4SDV_VehicleNetworkNeedsRequirements::reqIsolateActiveRouteAndBackgroundPath;
   private import DE4SDV_VSS_Extensions::Vehicle_ADAS_Driving_Command_Acceleration;
   private import DE4SDV_VSS_Extensions::Vehicle_ADAS_Driving_Command_SteeringAngle;
   private import SAF_Viewpoints::*;
@@ -565,7 +566,7 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
 
   /* ─── The timed vehicle network physical E/E system ─── */
 
-  #PhysicalEERealization part def EEVehicleNetworkPhysicalSystem {
+  #PhysicalEERealization part def VehicleNetworkEERealization :> VehicleNetworkSystem {
     doc /*
      * Physical E/E realization of the timed zonal vehicle network in the
      * four-node zonal topology (REQ-EE-011), with two external System 1
@@ -662,10 +663,10 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
       connect eeOtherZoneController.eeZoneBusAttachment to eeOtherZoneCANFDBus.eeZoneControllerAttachment;
   }
 
-  part eeVehicleNetworkPhysicalSystem : EEVehicleNetworkPhysicalSystem {
+  part vehicleNetworkEERealization : VehicleNetworkEERealization {
     doc /*
      * Timed vehicle network as the Phase 8 views draw it: the single usage of
-     * EEVehicleNetworkPhysicalSystem. Depicts the physical realization of
+     * VehicleNetworkEERealization. Depicts the physical realization of
      * the operational context's vehicleNetwork and binds to nothing.
      */
   }
@@ -673,48 +674,48 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   /* ─── Logical-to-physical allocations (allocatedTo) ─── */
 
   allocation eeRecorderToNetworkSide
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
   allocation eeCommandCarrierToNetworkSide
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
   allocation eeCommandCarrierToActuationZone
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization::eeActuationZoneController;
   allocation eeBackgroundCarrierToNetworkSide
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
   allocation eeBackgroundCarrierToOtherZone
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization::eeOtherZoneController;
   allocation eeClockSyncToNetworkSide
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
   allocation eeClockSyncToActuationZone
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization::eeActuationZoneController;
   allocation eeClockSyncToOtherZone
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization::eeOtherZoneController;
   allocation eeClockSyncToActuationECU
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU;
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization::eeActuationECU;
   allocation eeActuationEndToActuationECU
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU;
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkEERealization::eeActuationECU;
 
   /* ─── Structural requirements and baseline lineage carried by dependency ─── */
 
   dependency eePhysicalSystemCarriesTopologyAndTimingElements
-    from EEVehicleNetworkPhysicalSystem to reqTopologyExtendsZonalRoutes;
+    from VehicleNetworkEERealization to reqTopologyExtendsZonalRoutes;
   dependency eePhysicalSystemCarriesPathIsolation
-    from EEVehicleNetworkPhysicalSystem to reqIsolateActiveRouteAndBackgroundPath;
+    from VehicleNetworkEERealization to reqIsolateActiveRouteAndBackgroundPath;
 
   /* ─── Signal mappings: complete coverage of all ten logical-to-physical pairs ─── */
 
   allocation eeScoreCommandMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDrivingCommandIn {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeDrivingCommandIn {
     item <'MAP-EE-SCORE-COMMAND'> eeScoreCommandMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Driving command entering the central computer network side from the
@@ -736,8 +737,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeZoneRoutePacketMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackbonePacketOut {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeBackbonePacketOut {
     item <'MAP-EE-ZONE-ROUTE-PACKET'> eeZoneRoutePacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * High-priority IEEE 1722 command packet leaving the central computer
@@ -759,8 +760,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeDirectLinkFrameMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkFrameOut {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeDirectLinkFrameOut {
     item <'MAP-EE-DIRECT-LINK-FRAME'> eeDirectLinkFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Driving-command CAN FD frame leaving the central computer network side
@@ -782,8 +783,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeZoneBusFrameMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeFrameOut {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization.eeActuationZoneController.eeFrameOut {
     item <'MAP-EE-ZONE-BUS-FRAME'> eeZoneBusFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Driving-command CAN FD frame unpacked verbatim from IEEE 1722 onto the
@@ -805,8 +806,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeActuationZoneIdentityPacketMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeCommandCarrier
-    to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeBackboneIdentityOut {
+    allocate VehicleNetworkLogicalSystem::commandCarrier
+    to vehicleNetworkEERealization.eeActuationZoneController.eeBackboneIdentityOut {
     item <'MAP-EE-ACTUATION-ZONE-IDENTITY'> eeActuationZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Startup identity IEEE 1722 packet sent by the actuation zone controller
@@ -828,8 +829,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeCompetingTrafficBoundaryMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeCompetingBoundaryIn {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeCompetingBoundaryIn {
     item <'MAP-EE-COMPETING-BOUNDARY'> eeCompetingTrafficBoundaryMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Competing non-safety background Ethernet frames entering the central
@@ -851,8 +852,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeBackboneBackgroundMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackboneBackgroundOut {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeBackboneBackgroundOut {
     item <'MAP-EE-BACKBONE-BACKGROUND'> eeBackboneBackgroundMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Lower-priority competing background Ethernet frames leaving the central
@@ -874,8 +875,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeOtherZoneBackgroundOutMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem.eeOtherZoneController.eeBackgroundOut {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization.eeOtherZoneController.eeBackgroundOut {
     item <'MAP-EE-NON-ACTUATION-OUT'> eeOtherZoneBackgroundOutMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Carried competing background Ethernet frames leaving the other zone
@@ -897,8 +898,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeOtherZoneIdentityPacketMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeBackgroundCarrier
-    to eeVehicleNetworkPhysicalSystem.eeOtherZoneController.eeBackboneIdentityOut {
+    allocate VehicleNetworkLogicalSystem::backgroundCarrier
+    to vehicleNetworkEERealization.eeOtherZoneController.eeBackboneIdentityOut {
     item <'MAP-EE-OTHER-ZONE-IDENTITY'> eeOtherZoneIdentityPacketMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Startup identity IEEE 1722 packet sent by the other zone controller
@@ -920,8 +921,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeBackboneClockSyncMasterMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackboneClockSyncOut {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeBackboneClockSyncOut {
     item <'MAP-EE-GPTP-MASTER'> eeBackboneClockSyncMasterMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * IEEE 802.1AS (gPTP) Sync and Follow-Up packets sent from the central
@@ -943,8 +944,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeDirectCanClockSyncMasterMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkClockSyncOut {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeDirectLinkClockSyncOut {
     item <'MAP-EE-DIRECT-CANTSYN'> eeDirectCanClockSyncMasterMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * CanTSyn Sync and Follow-Up CAN FD frames sent from the central
@@ -966,8 +967,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeActuationZoneClockSyncFollowerMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeClockSyncIn {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization.eeActuationZoneController.eeClockSyncIn {
     item <'MAP-EE-ACTUATION-ZONE-GPTP'> eeActuationZoneClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the
@@ -989,8 +990,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeZoneBusCanClockSyncMasterMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem.eeActuationZoneController.eeCanClockSyncOut {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization.eeActuationZoneController.eeCanClockSyncOut {
     item <'MAP-EE-ZONE-CANTSYN'> eeZoneBusCanClockSyncMasterMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * CanTSyn Sync and Follow-Up CAN FD frames sent from the actuation zone
@@ -1011,8 +1012,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeOtherZoneClockSyncFollowerMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem.eeOtherZoneController.eeClockSyncIn {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization.eeOtherZoneController.eeClockSyncIn {
     item <'MAP-EE-OTHER-ZONE-GPTP'> eeOtherZoneClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the other
@@ -1033,8 +1034,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeActuationECUClockSyncFollowerMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeClockSynchronizer
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU {
+    allocate VehicleNetworkLogicalSystem::clockSynchronizer
+    to vehicleNetworkEERealization::eeActuationECU {
     item <'MAP-EE-ACTUATION-CANTSYN'> eeActuationECUClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * CanTSyn Sync and Follow-Up frames received by the actuation ECU on its
@@ -1056,8 +1057,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeActuationFrameMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU {
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkEERealization::eeActuationECU {
     item <'MAP-EE-ACTUATION-FRAME'> eeActuationFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Driving-command CAN FD frame entering the actuation ECU from its zone
@@ -1079,8 +1080,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeAppliedCommandMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkPhysicalSystem.eeActuationECU.eeAppliedCommandOut {
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkEERealization.eeActuationECU.eeAppliedCommandOut {
     item <'MAP-EE-APPLIED-COMMAND'> eeAppliedCommandMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Applied command leaving the actuation ECU for the subject vehicle
@@ -1102,8 +1103,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeActuationIdentityFrameMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeActuationEnd
-    to eeVehicleNetworkPhysicalSystem::eeActuationECU {
+    allocate VehicleNetworkLogicalSystem::actuationEnd
+    to vehicleNetworkEERealization::eeActuationECU {
     item <'MAP-EE-ACTUATION-IDENTITY'> eeActuationIdentityFrameMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Startup identity CAN FD frame sent once by the actuation ECU before
@@ -1125,8 +1126,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeIdentityRecordMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide {
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide {
     item <'MAP-EE-IDENTITY-RECORD'> eeIdentityRecordMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Timed network identity record written by the central computer network
@@ -1148,8 +1149,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeRecorderBackboneIdentityMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeBackboneIdentityIn {
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeBackboneIdentityIn {
     item <'MAP-EE-RECORDER-BACKBONE-IDENTITY'> eeRecorderBackboneIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Startup identity IEEE 1722 packets taken by the central computer
@@ -1171,8 +1172,8 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
   }
 
   allocation eeRecorderDirectIdentityMapping : SystemToSoftwareSignalMappingCandidate
-    allocate EEVehicleNetworkLogicalSystem::eeIdentityRecorder
-    to eeVehicleNetworkPhysicalSystem.eeCentralComputer.eeNetworkSide.eeDirectLinkIdentityIn {
+    allocate VehicleNetworkLogicalSystem::identityRecorder
+    to vehicleNetworkEERealization.eeCentralComputer.eeNetworkSide.eeDirectLinkIdentityIn {
     item <'MAP-EE-RECORDER-DIRECT-IDENTITY'> eeRecorderDirectIdentityMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
        * Startup identity CAN FD frame taken by the central computer network
@@ -1242,18 +1243,18 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
     viewpoint eePhysicalStructureViewpoint : PhysicalStructureDefinitionViewpoint {
       frame eeTopologyStructureConcern;
     }
-    expose eeVehicleNetworkPhysicalSystem;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeActuatedVehicle;
-    expose eeVehicleNetworkPhysicalSystem::eeNonActuationDestination;
+    expose vehicleNetworkEERealization;
+    expose vehicleNetworkEERealization::eeCentralComputer;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
+    expose vehicleNetworkEERealization::eeEthernetBackbone;
+    expose vehicleNetworkEERealization::eeActuationZoneController;
+    expose vehicleNetworkEERealization::eeOtherZoneController;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink;
+    expose vehicleNetworkEERealization::eeActuationECU;
+    expose vehicleNetworkEERealization::eeActuatedVehicle;
+    expose vehicleNetworkEERealization::eeNonActuationDestination;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::BindingConnectorAsUsage);
     render asTreeDiagram;
@@ -1264,24 +1265,24 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
       frame eeClockSyncAllocationConcern;
     }
     view :>> rowView {
-      expose EEVehicleNetworkLogicalSystem::eeIdentityRecorder;
-      expose EEVehicleNetworkLogicalSystem::eeClockSynchronizer;
-      expose EEVehicleNetworkLogicalSystem::eeCommandCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeBackgroundCarrier;
-      expose EEVehicleNetworkLogicalSystem::eeActuationEnd;
+      expose VehicleNetworkLogicalSystem::identityRecorder;
+      expose VehicleNetworkLogicalSystem::clockSynchronizer;
+      expose VehicleNetworkLogicalSystem::commandCarrier;
+      expose VehicleNetworkLogicalSystem::backgroundCarrier;
+      expose VehicleNetworkLogicalSystem::actuationEnd;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> columnView {
-      expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
-      expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
-      expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
-      expose eeVehicleNetworkPhysicalSystem::eeActuationECU;
+      expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
+      expose vehicleNetworkEERealization::eeActuationZoneController;
+      expose vehicleNetworkEERealization::eeOtherZoneController;
+      expose vehicleNetworkEERealization::eeActuationECU;
       attribute :>> includeReferenceElements = true;
       attribute :>> representation = Rep::name;
     }
     view :>> cellView {
-      expose DE4SDV_EEVehicleNetworkPhysicalEERealization::*;
+      expose DE4SDV_VehicleNetworkPhysicalEERealization::*;
       attribute :>> direction = SysideViews::MatrixTraceabilityDirection::row2col;
     }
   }
@@ -1303,102 +1304,102 @@ package DE4SDV_EEVehicleNetworkPhysicalEERealization {
     viewpoint eeTrafficShapingExchangeViewpoint : PhysicalInternalExchangeViewpoint {
       frame eeTrafficShapingPathConcern;
     }
-    expose eeVehicleNetworkPhysicalSystem;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackbonePacketOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackboneBackgroundOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackboneClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeBackboneIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeDirectLinkIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDrivingCommandIn;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeCompetingBoundaryIn;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackbonePacketOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackboneBackgroundOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackboneClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeBackboneIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeCentralComputer::eeNetworkSide::eeDirectLinkIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eePacketOut;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeBackgroundIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeBackgroundOut;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeActuationZoneClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeOtherZoneClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeActuationZoneIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeOtherZoneIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeEthernetBackbone::eeIdentityPacketOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eePacketIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeCanClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeZoneBusIdentityIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneController::eeBackboneIdentityOut;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeBackgroundIn;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeBackgroundOut;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeBackboneIdentityOut;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneController::eeZoneBusAttachment;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationZoneCANFDBus::eeIdentityFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneCANFDBus::eeZoneControllerAttachment;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeClockSyncOut;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectCANFDLink::eeIdentityFrameOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkFrameIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkClockSyncIn;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeAppliedCommandOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeZoneBusIdentityOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuationECU::eeDirectLinkIdentityOut;
-    expose eeVehicleNetworkPhysicalSystem::eeActuatedVehicle;
-    expose eeVehicleNetworkPhysicalSystem::eeActuatedVehicle::eeAppliedCommandIn;
-    expose eeVehicleNetworkPhysicalSystem::eeNonActuationDestination;
-    expose eeVehicleNetworkPhysicalSystem::eeNonActuationDestination::eeBackgroundIn;
-    expose eeVehicleNetworkPhysicalSystem::eeBackbonePacketFromCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeBackbonePacketToActuationZone;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusFrameFromZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusFrameToActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameFromCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkFrameToActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneBackgroundFromCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneBackgroundToOtherZone;
-    expose eeVehicleNetworkPhysicalSystem::eeBackgroundToNonActuationDestination;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneClockSyncFromCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneClockSyncToActuationZone;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneClockSyncToOtherZone;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusClockSyncFromZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusClockSyncToActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkClockSyncFromCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkClockSyncToActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityFromActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeZoneBusIdentityToZoneController;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneIdentityFromActuationZone;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneIdentityFromOtherZone;
-    expose eeVehicleNetworkPhysicalSystem::eeBackboneIdentityToCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityFromActuationECU;
-    expose eeVehicleNetworkPhysicalSystem::eeDirectLinkIdentityToCentralComputer;
-    expose eeVehicleNetworkPhysicalSystem::eeAppliedCommandToVehicle;
-    expose eeVehicleNetworkPhysicalSystem::eeOtherZoneBusOnZoneController;
+    expose vehicleNetworkEERealization;
+    expose vehicleNetworkEERealization::eeCentralComputer;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeBackbonePacketOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeBackboneBackgroundOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeBackboneClockSyncOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeDirectLinkFrameOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeDirectLinkClockSyncOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeBackboneIdentityIn;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeDirectLinkIdentityIn;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeDrivingCommandIn;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeCompetingBoundaryIn;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeBackbonePacketOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeBackboneBackgroundOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeBackboneClockSyncOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeDirectLinkFrameOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeDirectLinkClockSyncOut;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeBackboneIdentityIn;
+    expose vehicleNetworkEERealization::eeCentralComputer::eeNetworkSide::eeDirectLinkIdentityIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eePacketIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eePacketOut;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeBackgroundIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeBackgroundOut;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeActuationZoneClockSyncOut;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeOtherZoneClockSyncOut;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeActuationZoneIdentityIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeOtherZoneIdentityIn;
+    expose vehicleNetworkEERealization::eeEthernetBackbone::eeIdentityPacketOut;
+    expose vehicleNetworkEERealization::eeActuationZoneController;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eePacketIn;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eeFrameOut;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eeCanClockSyncOut;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eeZoneBusIdentityIn;
+    expose vehicleNetworkEERealization::eeActuationZoneController::eeBackboneIdentityOut;
+    expose vehicleNetworkEERealization::eeOtherZoneController;
+    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackgroundIn;
+    expose vehicleNetworkEERealization::eeOtherZoneController::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackgroundOut;
+    expose vehicleNetworkEERealization::eeOtherZoneController::eeBackboneIdentityOut;
+    expose vehicleNetworkEERealization::eeOtherZoneController::eeZoneBusAttachment;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeFrameIn;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeFrameOut;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeClockSyncOut;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeIdentityFrameIn;
+    expose vehicleNetworkEERealization::eeActuationZoneCANFDBus::eeIdentityFrameOut;
+    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus;
+    expose vehicleNetworkEERealization::eeOtherZoneCANFDBus::eeZoneControllerAttachment;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeFrameIn;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeFrameOut;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeClockSyncIn;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeClockSyncOut;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeIdentityFrameIn;
+    expose vehicleNetworkEERealization::eeDirectCANFDLink::eeIdentityFrameOut;
+    expose vehicleNetworkEERealization::eeActuationECU;
+    expose vehicleNetworkEERealization::eeActuationECU::eeZoneBusFrameIn;
+    expose vehicleNetworkEERealization::eeActuationECU::eeDirectLinkFrameIn;
+    expose vehicleNetworkEERealization::eeActuationECU::eeZoneBusClockSyncIn;
+    expose vehicleNetworkEERealization::eeActuationECU::eeDirectLinkClockSyncIn;
+    expose vehicleNetworkEERealization::eeActuationECU::eeAppliedCommandOut;
+    expose vehicleNetworkEERealization::eeActuationECU::eeZoneBusIdentityOut;
+    expose vehicleNetworkEERealization::eeActuationECU::eeDirectLinkIdentityOut;
+    expose vehicleNetworkEERealization::eeActuatedVehicle;
+    expose vehicleNetworkEERealization::eeActuatedVehicle::eeAppliedCommandIn;
+    expose vehicleNetworkEERealization::eeNonActuationDestination;
+    expose vehicleNetworkEERealization::eeNonActuationDestination::eeBackgroundIn;
+    expose vehicleNetworkEERealization::eeBackbonePacketFromCentralComputer;
+    expose vehicleNetworkEERealization::eeBackbonePacketToActuationZone;
+    expose vehicleNetworkEERealization::eeZoneBusFrameFromZoneController;
+    expose vehicleNetworkEERealization::eeZoneBusFrameToActuationECU;
+    expose vehicleNetworkEERealization::eeDirectLinkFrameFromCentralComputer;
+    expose vehicleNetworkEERealization::eeDirectLinkFrameToActuationECU;
+    expose vehicleNetworkEERealization::eeBackboneBackgroundFromCentralComputer;
+    expose vehicleNetworkEERealization::eeBackboneBackgroundToOtherZone;
+    expose vehicleNetworkEERealization::eeBackgroundToNonActuationDestination;
+    expose vehicleNetworkEERealization::eeBackboneClockSyncFromCentralComputer;
+    expose vehicleNetworkEERealization::eeBackboneClockSyncToActuationZone;
+    expose vehicleNetworkEERealization::eeBackboneClockSyncToOtherZone;
+    expose vehicleNetworkEERealization::eeZoneBusClockSyncFromZoneController;
+    expose vehicleNetworkEERealization::eeZoneBusClockSyncToActuationECU;
+    expose vehicleNetworkEERealization::eeDirectLinkClockSyncFromCentralComputer;
+    expose vehicleNetworkEERealization::eeDirectLinkClockSyncToActuationECU;
+    expose vehicleNetworkEERealization::eeZoneBusIdentityFromActuationECU;
+    expose vehicleNetworkEERealization::eeZoneBusIdentityToZoneController;
+    expose vehicleNetworkEERealization::eeBackboneIdentityFromActuationZone;
+    expose vehicleNetworkEERealization::eeBackboneIdentityFromOtherZone;
+    expose vehicleNetworkEERealization::eeBackboneIdentityToCentralComputer;
+    expose vehicleNetworkEERealization::eeDirectLinkIdentityFromActuationECU;
+    expose vehicleNetworkEERealization::eeDirectLinkIdentityToCentralComputer;
+    expose vehicleNetworkEERealization::eeAppliedCommandToVehicle;
+    expose vehicleNetworkEERealization::eeOtherZoneBusOnZoneController;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::InterfaceUsage);
     attribute depth = -1;

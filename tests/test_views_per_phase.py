@@ -223,7 +223,7 @@ def test_phase_8_has_a_software_and_an_ee_realization():
     has them inside its boundary (owner decision of 2026-11-19)."""
     assert {suffix for suffix, phases in PACKAGE_PHASES.items() if 8 in phases} == {
         "PhysicalSoftwareRealization", "PhysicalEERealization"}
-    assert _phases_of("DE4SDV_EEVehicleNetworkPhysicalEERealization") == (8,)
+    assert _phases_of("DE4SDV_VehicleNetworkPhysicalEERealization") == (8,)
     assert _phases_of("DE4SDV_AEBSPhysicalSoftwareRealization") == (8,)
 
 

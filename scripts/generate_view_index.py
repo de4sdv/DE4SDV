@@ -190,8 +190,8 @@ KNOWN_PRESENTATION_NOTES = {
     ),
     "eeVehicleNetworkFunctionBreakdownView": (
         "SysIDE lists the items and the seven functions of "
-        "`eeVehicleNetworkFunctionalFlow` without drawing internal flows. "
-        "The flows live in `EEVehicleNetworkFunctionalFlow`, and the "
+        "`vehicleNetworkFunctionalFlow` without drawing internal flows. "
+        "The flows live in `VehicleNetworkFunctionalFlow`, and the "
         "requirement allocations live in "
         "`eeVehicleNetworkRequirementFunctionMatrixView`."
     ),
@@ -200,7 +200,7 @@ KNOWN_PRESENTATION_NOTES = {
         "five boundary flows between them. It frames both "
         "`eeClockBehaviorConcern` and `eeCompetingLoadExchangeConcern` "
         "(this index prints the first). The timing, clock-offset, and "
-        "stop-response sequence lives in `EEVehicleNetworkSystemProcess` "
+        "stop-response sequence lives in `VehicleNetworkSystemProcess` "
         "documentation, whose rows the diagram hides."
     ),
     "hmiDisplayFunctionBreakdownView": (
