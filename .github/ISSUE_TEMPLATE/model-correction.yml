@@ -12,7 +12,7 @@ body:
     attributes:
       label: Model element location
       description: File/path and element identifier(s)
-      placeholder: "model/example-system-model.sysml :: package::block::attribute"
+      placeholder: "textual-notation-of-model/packages/.../example.sysml :: DE4SDV_Package::PartDef::attribute"
     validations:
       required: true
   - type: textarea
@@ -33,8 +33,8 @@ body:
     id: impact
     attributes:
       label: Impacted artifacts
-      description: Docs/specs/simulation/compliance artifacts likely impacted
-      placeholder: docs/terminology/glossary.md, specs/repository-spec.md
+      description: Docs, simulation, or compliance artifacts likely impacted
+      placeholder: docs/terminology/glossary.md, docs/naming/naming-conventions.md
   - type: dropdown
     id: size
     attributes:

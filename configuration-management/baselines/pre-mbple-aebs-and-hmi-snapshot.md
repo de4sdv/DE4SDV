@@ -29,5 +29,13 @@ in SysML at `1ff71fdc`.
   `SC-HMI-001` to `SC-HMI-007`; validation `SC-HMI-008` to `SC-HMI-013`
   planned).
 - **Evidence boundary:** At `1ff71fdc`, no verification case has executed, no
-  runtime evidence record exists, every requirement retains status
-  `NotStarted`, and `GAP-HMI-003` and `GAP-HMI-005` remain open.
+  runtime evidence record exists, and every requirement retains status
+  `NotStarted`.
+- **Open HMI gaps:** realization and verification gaps `GAP-HMI-001`,
+  `GAP-HMI-002`, `GAP-HMI-003`, `GAP-HMI-005`, and `GAP-HMI-006` stay open.
+  Framing gaps `gapHmiSceneOutput`, `gapHmiSceneContent`,
+  `gapHmiRendererCollisionWarning`, `gapHmiRendererIntegration`,
+  `gapHmiWarningPresentation`, `gapHmiWarningAvailability`,
+  `gapHmiMemberGuestLayout`, `gapHmiStandaloneLinuxDisplay`,
+  `gapHmiAAOSIntegratedGuestDisplay`, `gapHmiDisplayInProductLine`, and
+  `gapHmiUpstreamContact` also stay open.

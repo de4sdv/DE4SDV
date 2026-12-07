@@ -20,6 +20,7 @@ Covers:
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 import importlib.util
 import json
@@ -36,12 +37,14 @@ from de4sdv.semantic import pleml_receipts as receipts
 from de4sdv.sysml_api.baseline import build_export_bundle
 from scripts import run_pleml_configuration_evaluation as cli
 from tests.pleml_graph_fixtures import (
+    ASSETS,
     CONFIGURATIONS,
     GOVERNED_SETS,
     MODEL,
     SCOPE,
     PlatformLine,
     PlemlGraph,
+    ref,
     synthetic_contract,
 )
 
@@ -240,7 +243,7 @@ def _build_multi_layer_mbple_graph(*, library: str = evaluator.LIBRARY_SOURCE) -
 
     return {
         "graph": graph, "scope": scope, "model": model, "root_tree": root_tree, "sub_tree": sub_tree,
-        "req_pkg": req_pkg, "veh_pkg": veh_pkg,
+        "req_pkg": req_pkg, "veh_pkg": veh_pkg, "verif_pkg": verif_pkg, "veh_root": veh_root,
         "sub_doc": sub_doc, "root_doc": root_doc, "req_asset_doc": req_asset_doc, "arch_asset_doc": arch_asset_doc,
         "verif_asset_doc": verif_asset_doc, "ped": ped, "score": score, "no_mw": no_mw, "autoware": autoware,
         "ped_sub_def": ped_sub_def, "subject_bound_req": subject_bound_req, "pair_req": pair_req,
@@ -646,3 +649,515 @@ def test_real_committed_receipt_renders_valid_pleml_fcfgb_product_model(tmp_path
             capture_output=True, text=True, cwd=ROOT, check=False, timeout=90,
         )
         assert check.returncode == 0, f"syside check failed:\n{check.stdout}\n{check.stderr}"
+
+
+# -- Bucket B audit regression & real-export shadow guards (R12-R17, R19) -------------------------
+
+
+def test_r12_cli_receipts_writes_variability_digests_and_compare_handles_prose_only(tmp_path, monkeypatch):
+    """CLI `receipts` defaults --source-root to ROOT so variability_digests is live; compare_with_committed
+    accepts prose-only shared-asset changes when variability_digests and evaluation stay identical."""
+    monkeypatch.setattr(receipts, "model_contract", lambda root=ROOT: synthetic_contract())
+    monkeypatch.setattr(receipts, "SCOPE_SOURCE", SCOPE)
+    monkeypatch.setattr(receipts, "validate_scope_elements", _synthetic_scope_validator)
+    monkeypatch.setattr(receipts, "pinned_library", lambda: dict(SYNTHETIC_LIBRARY))
+
+    root = tmp_path / "tree"
+    ctx = _build_multi_layer_mbple_graph()
+    ctx["configure"]("scoreCfg", mw_feature=ctx["score"], ped_on=True, projection_name="ScoreCfg")
+    bundle = _make_bundle(ctx["graph"], root)
+    bundle_file = tmp_path / "bundle.json"
+    bundle.write(bundle_file)
+
+    monkeypatch.setattr(cli, "ROOT", root)
+    out1 = tmp_path / "out1"
+    rc = cli.main([
+        "receipts", "--bundle", str(bundle_file), "--serializer-version", "0.10.3",
+        "--executor-revision", "e" * 40, "--out", str(out1),
+    ])
+    assert rc == 0
+    receipt_path = out1 / "z_vehicle_root.receipt.json"
+    loaded1 = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert ctx["arch_asset_doc"] in loaded1.get("variability_digests", {})
+    assert len(loaded1["variability_digests"]) >= 1
+
+    # Simulate prose-only edit to shared asset and fresh serialization with updated Documentation element.
+    asset_file = root / ctx["arch_asset_doc"]
+    asset_file.write_text(asset_file.read_text(encoding="utf-8") + "\n/* prose-only edit */\n", encoding="utf-8")
+    ctx2 = _build_multi_layer_mbple_graph()
+    ctx2["configure"]("scoreCfg", mw_feature=ctx2["score"], ped_on=True, projection_name="ScoreCfg")
+    ctx2["graph"].documentation(ctx2["veh_root"], "Updated doc comment only.")
+    bundle2 = _make_bundle(ctx2["graph"], root)
+    out2 = tmp_path / "out2"
+    res2 = cli.write_receipts(bundle2, out2, serializer=SERIALIZER, source_root=root)
+    assert res2["failures"] == []
+    # Elements differ in Documentation body, yet compare_with_committed accepts prose-only shared-asset delta.
+    assert receipts._elements_identity(receipt_path) != receipts._elements_identity(res2["receipts"][0])
+    assert receipts.compare_with_committed(res2["receipts"], out1) == []
+
+    # Mutating a feature-model element still fails compare_with_committed strictly.
+    ctx3 = _build_multi_layer_mbple_graph()
+    ctx3["configure"]("scoreCfg", mw_feature=ctx3["score"], ped_on=True, projection_name="ScoreCfg")
+    ctx3["graph"].documentation(ctx3["root_tree"], "Feature-model doc change must fail compare.")
+    out3 = tmp_path / "out3"
+    res3 = cli.write_receipts(_make_bundle(ctx3["graph"], root), out3, serializer=SERIALIZER, source_root=root)
+    assert receipts.compare_with_committed(res3["receipts"], out1) != []
+
+
+def test_r13_real_syside_vc_usage_typing_and_requirement_subject_shapes():
+    """VerificationCaseUsage : VerificationCaseDefinition, RequirementUsage : RequirementDefinition,
+    Subsetting subjects, FeatureValue subjects, and truthful verified-requirement mode."""
+    ctx = _build_multi_layer_mbple_graph()
+    graph = ctx["graph"]
+
+    # 1. Real DE4SDV VC pattern: VerificationCaseDefinition owns objective { verify req; },
+    #    VerificationCaseUsage is typed by VerificationCaseDefinition via FeatureTyping.
+    vc_def = graph.verification_case(ctx["verif_pkg"], "PedLatencyVCDef", [ctx["subject_bound_req"]],
+                                     short="VC-PED-DEF")
+    vc_usage = graph.own(ctx["verif_pkg"], "OwningMembership", "VerificationCaseUsage",
+                         member_name="vcPedLatency", declaredName="vcPedLatency",
+                         declaredShortName="VC-PED-USE")
+    graph.typed(vc_usage, vc_def)
+
+    # 2. Real DE4SDV RequirementUsage with subject via Subsetting (subject s :> pedestrianDetector)
+    #    and another RequirementUsage with subject via FeatureValue (subject s = pedestrianDetector).
+    req_sub = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
+                        member_name="reqPedSubsetting", declaredName="reqPedSubsetting",
+                        declaredShortName="REQ-PED-SUBSET", isVariation=False)
+    subj_sub = graph.own(req_sub, "SubjectMembership", "ReferenceUsage",
+                         member_name="s", declaredName="s")
+    graph.subsets(subj_sub, ctx["ped_detector"])
+
+    req_val = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
+                        member_name="reqPedFeatureVal", declaredName="reqPedFeatureVal",
+                        declaredShortName="REQ-PED-FVAL", isVariation=False)
+    subj_val = graph.own(req_val, "SubjectMembership", "ReferenceUsage",
+                         member_name="s", declaredName="s")
+    graph.reference_value(subj_val, [ctx["ped_detector"]])
+
+    # 3. RequirementUsage typed by a bound RequirementDefinition (inherits definition binding).
+    req_use_typed = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
+                              member_name="reqPairUsage", declaredName="reqPairUsage",
+                              declaredShortName="REQ-PAIR-USE", isVariation=False)
+    graph.typed(req_use_typed, ctx["pair_req"])
+
+    ctx["configure"]("allOn", mw_feature=ctx["score"], ped_on=True)
+    ctx["configure"]("allOff", mw_feature=ctx["no_mw"], ped_on=False)
+
+    fm = graph.evaluate()["feature_models"][0]
+    assert fm["integrity_errors"] == []
+    by_cfg = {c["configuration"]: c for c in fm["configurations"]}
+
+    on_reqs = {r["short_name"]: r["binding_mode"] for r in by_cfg["allOn"]["active_requirements"] if r["short_name"]}
+    off_reqs = {r["short_name"] for r in by_cfg["allOff"]["active_requirements"] if r["short_name"]}
+    assert on_reqs["REQ-PED-SUBSET"] == "subject"
+    assert on_reqs["REQ-PED-FVAL"] == "subject"
+    assert on_reqs["REQ-PAIR-USE"] == "definition"
+    assert "REQ-PED-SUBSET" not in off_reqs
+    assert "REQ-PED-FVAL" not in off_reqs
+    assert "REQ-PAIR-USE" not in off_reqs
+
+    on_vcs = {v["short_name"]: v["binding_mode"] for v in by_cfg["allOn"]["active_verification_cases"] if v["short_name"]}
+    off_vcs = {v["short_name"] for v in by_cfg["allOff"]["active_verification_cases"] if v["short_name"]}
+    assert on_vcs["VC-PED-USE"] == "verified-requirement"
+    assert on_vcs["VC-PAIR-001"] == "verified-requirement"
+    assert "VC-PED-USE" not in off_vcs
+    assert "VC-PAIR-001" not in off_vcs
+
+
+def test_r13_real_genuine_export_resolves_verification_cases_and_requirement_subjects():
+    """Real-export shadow guard: pleml_configuration resolves Requirement subject targets on the genuine
+    SysIDE 0.10.3 inc-aebs-010 export and evaluates all 3 real committed receipts cleanly."""
+    import gzip
+
+    export_path = ROOT / "tests" / "fixtures" / "genuine_export" / "inc-aebs-010.json.gz"
+    bundle = json.loads(gzip.decompress(export_path.read_bytes()).decode("utf-8"))
+    elements = bundle["elements"]
+    element_sources = bundle["element_sources"]
+    # Exercise _Graph structural traversal directly on real SysIDE 0.10.3 export JSON.
+    graph = evaluator._Graph(elements, element_sources)
+    reqs = [eid for eid, elem in graph.by_id.items() if elem.get("@type") in ("RequirementUsage", "RequirementDefinition")]
+    req_with_subjects = [eid for eid in reqs if graph.subject_targets(eid)]
+    assert len(reqs) >= 50 and len(req_with_subjects) >= 20, (
+        f"expected real Requirement subjects to resolve on genuine export (got {len(req_with_subjects)}/{len(reqs)})"
+    )
+    # Also verify real committed PLEML elements replay cleanly through the updated evaluator.
+    committed = ROOT / "model-based-product-line-engineering" / "feature-models" / "receipts"
+    assert receipts.replay_committed(committed, ROOT) == []
+
+
+def test_r14_uncomposed_separate_tree_cross_tree_constraint_refused():
+    """Cross-tree xor/requires targeting an uncomposed separate #featureTree must fail closed (PlemlShapeError)."""
+    graph = PlemlGraph(model=MODEL)
+    graph.shared_assets("SyntheticSharedAssets", "SyntheticStack")
+    t1 = graph.tree_definition("TreeOneDef", short="PL-ONE")
+    f1 = graph.feature(t1, "featA", (0, 1))
+    graph.feature_model("ModelOne", projection={"package": "SyntheticSharedAssets", "owner": "SyntheticStack", "label": "s"},
+                        tree_definition=t1)
+
+    doc2 = "model-based-product-line-engineering/feature-models/separate_tree.sysml"
+    graph.model_document(doc2, "TreeTwo")
+    t2 = graph.tree_definition("TreeTwoDef", short="PL-TWO")
+    f2 = graph.feature(t2, "featB", (0, 1))
+    graph.feature_model("ModelTwo", projection={"package": "SyntheticSharedAssets", "owner": "SyntheticStack", "label": "s"},
+                        tree_definition=t2)
+    # Cross-tree xor to uncomposed separate tree t2 (t1 does NOT compose t2).
+    graph.xor(f1, [f2], short="C-UNCOMPOSED-XOR")
+
+    with pytest.raises(evaluator.PlemlShapeError, match="separate uncomposed tree"):
+        graph.evaluate(model_sources=[MODEL, doc2])
+
+
+def test_r15_optional_container_with_nested_variation_renders_valid_sysml(tmp_path, monkeypatch):
+    """An optional [0..1] container owning a nested variation emits `part :>> subsystem[1] { ... }`
+    when selected and `part :>> subsystem[0];` without nested block when deselected (verified with syside)."""
+    monkeypatch.setattr(receipts, "model_contract", lambda root=ROOT: synthetic_contract())
+    monkeypatch.setattr(receipts, "SCOPE_SOURCE", SCOPE)
+    monkeypatch.setattr(receipts, "validate_scope_elements", _synthetic_scope_validator)
+    monkeypatch.setattr(receipts, "pinned_library", lambda: dict(SYNTHETIC_LIBRARY))
+
+    graph = PlemlGraph(model=MODEL, library=evaluator.LIBRARY_SOURCE)
+    graph.governed_scope(GOVERNED_SETS)
+    root_def = graph.shared_assets("OptContainerPkg", "OptVehicleRoot", document=ASSETS)
+    arch_pkg = graph.asset_package
+    sub_def = graph.own(arch_pkg, "OwningMembership", "PartDefinition",
+                        member_name="OptSubsystem", declaredName="OptSubsystem")
+    mode_variants = graph.variation("mode", ("fast", "safe"), owner=sub_def)
+    sub_usage = graph.optional_element(root_def, "subsystem", kind="PartUsage")
+    graph.typed(sub_usage, sub_def)
+
+    tree = graph.tree_definition("OptFeatureTree", short="PL-OPT")
+    # Optional [0..1] parent feature holding a mode group (also tests P9!).
+    sub_feat = graph.feature(tree, "subsystemOpt", (0, 1), short="F-SUB-OPT")
+    mode_grp = graph.feature(sub_feat, "modeGroup", (1, 1), short="F-MODE")
+    fast_f = graph.feature(sub_feat, "fastMode", (0, 1), subsets=mode_grp, short="F-FAST")
+    safe_f = graph.feature(sub_feat, "safeMode", (0, 1), subsets=mode_grp, short="F-SAFE")
+    fm = graph.feature_model("OptFeatureModel",
+                             projection={"package": "OptContainerPkg", "owner": "OptVehicleRoot", "label": "opt"},
+                             tree_definition=tree)
+
+    graph.binding(sub_usage, sub_feat, name="subsystemOptBinding")
+    graph.binding(mode_variants["fast"], fast_f, name="modeFastBinding")
+    graph.binding(mode_variants["safe"], safe_f, name="modeSafeBinding")
+
+    # Config 1: subsystem enabled with fastMode.
+    c1 = graph.configuration(fm, "optOn", tree, projection_name="OptOn")
+    s1 = graph.setting(c1, sub_feat, (1, 1))
+    graph.setting(s1, mode_grp, (1, 1), [fast_f])
+    graph.setting(s1, fast_f, (1, 1))
+    graph.setting(s1, safe_f, (0, 0))
+
+    # Config 2: subsystem deselected.
+    c2 = graph.configuration(fm, "optOff", tree, projection_name="OptOff")
+    graph.setting(c2, sub_feat, (0, 0))
+
+    root = tmp_path / "tree"
+    result = cli.write_receipts(_make_bundle(graph, root), tmp_path / "receipts",
+                                serializer=SERIALIZER, source_root=root)
+    assert result["failures"] == []
+    (receipt_path,) = result["receipts"]
+
+    r1, m1, cfg1, w1, a1 = configurator.load_receipt_configuration(receipt_path, "optOn", root=root)
+    out_on = configurator.receipt_projection(receipt_path, r1, m1, cfg1, w1, a1, root=root, output_format="pleml")
+    assert "part :>> subsystem[1] {" in out_on
+    assert "part :>> mode = mode::fast;" in out_on
+    assert "part :>> subsystem[1];" not in out_on
+
+    r2, m2, cfg2, w2, a2 = configurator.load_receipt_configuration(receipt_path, "optOff", root=root)
+    out_off = configurator.receipt_projection(receipt_path, r2, m2, cfg2, w2, a2, root=root, output_format="pleml")
+    assert "part :>> subsystem[0];" in out_off
+    assert "part :>> subsystem {" not in out_off
+
+    syside_bin = shutil.which("syside") or (
+        str(Path.home() / ".local/bin/syside") if (Path.home() / ".local/bin/syside").is_file() else None
+    )
+    pleml_lib = ROOT / pleml_package.LIBRARY_PATH
+    if syside_bin and pleml_lib.is_file():
+        shared = tmp_path / "opt_shared.sysml"
+        shared.write_text(
+            "package OptContainerPkg {\n"
+            "  part def OptSubsystem {\n"
+            "    variation part mode {\n"
+            "      variant part fast;\n"
+            "      variant part safe;\n"
+            "    }\n"
+            "  }\n"
+            "  part def OptVehicleRoot {\n"
+            "    part subsystem[0..1] : OptSubsystem;\n"
+            "  }\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        p_on = tmp_path / "opt_on.sysml"
+        p_off = tmp_path / "opt_off.sysml"
+        p_on.write_text(out_on + "\n", encoding="utf-8")
+        p_off.write_text(out_off + "\n", encoding="utf-8")
+        check = subprocess.run(
+            [syside_bin, "check", str(pleml_lib), str(shared), str(p_on), str(p_off)],
+            capture_output=True, text=True, check=False, timeout=60,
+        )
+        assert check.returncode == 0, f"syside check failed:\n{check.stdout}\n{check.stderr}"
+
+
+def test_r16_composed_subtree_usage_body_overrides_and_illegal_members_detected():
+    """Overrides (:>> bindingTime via ReferenceUsage) and illegal members on composed sub-tree usages are inspected."""
+    sub_doc = "model-based-product-line-engineering/feature-models/sub_tree.sysml"
+    graph = PlemlGraph(model=sub_doc)
+    graph.shared_assets("SyntheticSharedAssets", "SyntheticStack")
+    sub_def = graph.tree_definition("SubTreeDef", short="PL-SUB")
+    graph.feature(sub_def, "subFeat", (0, 1))
+
+    graph.model_document(MODEL, "RootTreePkg")
+    root_tree = graph.tree_definition("RootTreeDef", short="PL-ROOT")
+    comp = graph.composed_subtree(root_tree, "sub", sub_def)
+    graph.feature_model("RootFM",
+                        projection={"package": "SyntheticSharedAssets", "owner": "SyntheticStack", "label": "root"},
+                        tree_definition=root_tree)
+    # Add an illegal PartUsage directly inside the composed sub-tree usage!
+    graph.own(comp, "FeatureMembership", "PartUsage", member_name="illegalPart", declaredName="illegalPart")
+
+    with pytest.raises(evaluator.PlemlShapeError, match="illegalPart"):
+        graph.evaluate(model_sources=[MODEL, sub_doc])
+
+
+def test_r17_projection_reachability_follows_subclassification_and_collects_leaf_files():
+    """walk_root follows :> (Subclassification) to inherited variations and includes typing PartDefinition files."""
+    graph = PlemlGraph(model=MODEL)
+    base_doc = "textual-notation-of-model/packages/shared-assets/base_stack.sysml"
+    leaf_doc = "textual-notation-of-model/packages/shared-assets/leaf_unit.sysml"
+
+    base_def = graph.shared_assets("BaseStackPkg", "BaseStack", document=base_doc)
+    variants = graph.variation("baseChoice", ("optA", "optB"), owner=base_def)
+
+    leaf_def = graph.shared_assets("LeafUnitPkg", "LeafUnit", document=leaf_doc)
+    leaf_pkg = graph.asset_package
+    # Requirement on leaf_def in leaf_doc (must be picked up via projection_reachable_defs!).
+    leaf_req = graph.own(leaf_pkg, "OwningMembership", "RequirementDefinition",
+                         member_name="LeafReq", declaredName="LeafReq", declaredShortName="REQ-LEAF-001",
+                         isVariation=False)
+    graph.subject(leaf_req, "unit", leaf_def)
+
+    # Concrete stack in ASSETS specializes BaseStack and composes a part typed by LeafUnit.
+    concrete_def = graph.shared_assets("ConcreteStackPkg", "ConcreteStack", document=ASSETS)
+    graph.relate(concrete_def, "Subclassification", subclassifier=ref(concrete_def), superclassifier=ref(base_def))
+    unit_part = graph.own(concrete_def, "FeatureMembership", "PartUsage", member_name="unit", declaredName="unit")
+    graph.typed(unit_part, leaf_def)
+
+    tree = graph.tree_definition("SubclsTree", short="PL-SUBCLS")
+    grp = graph.feature(tree, "choice", (1, 1))
+    fa = graph.feature(tree, "optA", (0, 1), subsets=grp)
+    fb = graph.feature(tree, "optB", (0, 1), subsets=grp)
+    fm = graph.feature_model("SubclsFM",
+                             projection={"package": "ConcreteStackPkg", "owner": "ConcreteStack", "label": "subcls"},
+                             tree_definition=tree)
+    graph.binding(variants["optA"], fa, name="optABinding")
+    graph.binding(variants["optB"], fb, name="optBBinding")
+    graph.binding(leaf_def, fa, name="leafOptABinding")
+
+    cfg = graph.configuration(fm, "subclsA", tree, projection_name="SubclsA")
+    graph.setting(cfg, grp, (1, 1), [fa])
+    graph.setting(cfg, fa, (1, 1))
+    graph.setting(cfg, fb, (0, 0))
+
+    res = graph.evaluate()["feature_models"][0]
+    assert res["integrity_errors"] == []
+    reqs = {r["short_name"]: r["binding_mode"] for r in res["configurations"][0]["active_requirements"]}
+    assert reqs.get("REQ-LEAF-001") == "subject"
+
+
+def test_p10_p15_verdict_changes_uses_qualified_variant_keys_and_safe_relative_blocks_traversal(tmp_path):
+    """verdict_changes distinguishes duplicate leaf variation names across owners; _safe_relative blocks traversal."""
+    base = {
+        "evaluation": {
+            "feature_models": [{
+                "feature_model": "M",
+                "configurations": [{
+                    "configuration": "c1",
+                    "valid": True,
+                    "reasons": [],
+                    "admission": {"admitted": False, "alternative": None},
+                    "derived_variants": [
+                        {"projection_owner": "OwnerA", "variation": "mode", "variation_path": ["a", "mode"],
+                         "variant": "v1"},
+                        {"projection_owner": "OwnerB", "variation": "mode", "variation_path": ["b", "mode"],
+                         "variant": "v1"},
+                    ],
+                }],
+            }],
+        },
+    }
+    flipped = copy.deepcopy(base)
+    flipped["evaluation"]["feature_models"][0]["configurations"][0]["derived_variants"][0]["variant"] = "v2"
+    changes = receipts.verdict_changes(base, flipped)
+    assert any("OwnerA::a.mode" in line for line in changes)
+
+    with pytest.raises(receipts.StaleReceipt, match="escapes"):
+        receipts._safe_relative(tmp_path, "../outside.json", "elements path")
+    with pytest.raises(receipts.StaleReceipt, match="relative path"):
+        receipts._safe_relative(tmp_path, "/etc/passwd", "source path")
+
+
+def test_b1_verdict_changes_handles_asymmetric_extended_keys():
+    """verdict_changes detects added/removed optional_resolutions and active_requirements in both directions."""
+    old = {
+        "evaluation": {
+            "feature_models": [{
+                "feature_model": "M",
+                "configurations": [{
+                    "configuration": "c1",
+                    "valid": True,
+                    "reasons": [],
+                    "admission": {"admitted": False, "alternative": None},
+                    "derived_variants": [],
+                }],
+            }],
+        },
+    }
+    extended = copy.deepcopy(old)
+    extended["evaluation"]["feature_models"][0]["configurations"][0]["optional_resolutions"] = [
+        {"projection_owner": "Pkg::Root", "path": ["opt"], "multiplicity": 1}
+    ]
+    assert receipts.verdict_changes(old, extended), "must detect newly added optional_resolutions"
+    assert receipts.verdict_changes(extended, old), "must handle removed optional_resolutions without KeyError"
+
+
+def test_b2_b3_b6_unbound_shared_optional_allowed_ambiguous_bound_and_variation_def_refused_and_subcls_subject():
+    """Unbound shared-def [0..1] used twice stays valid; bound cross-projection ambiguity and variation * def
+    fail closed; PerformActionUsage and Subclassification subjects propagate cleanly."""
+    # 1. Valid unbound [0..1] in a shared PartDefinition instantiated twice must NOT raise.
+    g1 = PlemlGraph(model=MODEL)
+    root_def = g1.shared_assets("SharedOptPkg", "Vehicle3")
+    sensor_def = g1.own(g1.asset_package, "OwningMembership", "PartDefinition",
+                        member_name="SensorUnit", declaredName="SensorUnit")
+    g1.optional_element(sensor_def, "heater", kind="PartUsage")  # completely unbound!
+    front = g1.own(root_def, "FeatureMembership", "PartUsage", member_name="frontSensor", declaredName="frontSensor")
+    rear = g1.own(root_def, "FeatureMembership", "PartUsage", member_name="rearSensor", declaredName="rearSensor")
+    g1.typed(front, sensor_def)
+    g1.typed(rear, sensor_def)
+    tree1 = g1.tree_definition("OptTree1", short="PL-OPT1")
+    f1 = g1.feature(tree1, "featA", (0, 1))
+    fm1 = g1.feature_model("OptFM1", projection={"package": "SharedOptPkg", "owner": "Vehicle3", "label": "v"},
+                           tree_definition=tree1)
+    c1 = g1.configuration(fm1, "cfg1", tree1, projection_name="Cfg1")
+    g1.setting(c1, f1, (1, 1))
+    assert g1.evaluate()["feature_models"][0]["integrity_errors"] == []
+
+    # 2. Bound variation inside a PartDefinition shared across two projections fails closed.
+    g2 = PlemlGraph(model=MODEL)
+    root_a = g2.shared_assets("DualPkg", "RootA")
+    root_b = g2.own(g2.asset_package, "OwningMembership", "PartDefinition", member_name="RootB", declaredName="RootB")
+    sub_def = g2.own(g2.asset_package, "OwningMembership", "PartDefinition", member_name="SharedSub", declaredName="SharedSub")
+    mode_vars = g2.variation("mode", ("fast", "safe"), owner=sub_def)
+    sa = g2.own(root_a, "FeatureMembership", "PartUsage", member_name="subA", declaredName="subA")
+    sb = g2.own(root_b, "FeatureMembership", "PartUsage", member_name="subB", declaredName="subB")
+    g2.typed(sa, sub_def)
+    g2.typed(sb, sub_def)
+    tree2 = g2.tree_definition("DualTree", short="PL-DUAL")
+    grp = g2.feature(tree2, "modeGrp", (1, 1))
+    ff = g2.feature(tree2, "fast", (0, 1), subsets=grp)
+    fs = g2.feature(tree2, "safe", (0, 1), subsets=grp)
+    fm2 = g2.feature_model("DualFM", tree_definition=tree2)
+    g2.kernel_record(fm2, "projection", {"packageName": "DualPkg", "ownerName": "RootA", "label": "a"})
+    g2.kernel_record(fm2, "projection", {"packageName": "DualPkg", "ownerName": "RootB", "label": "b"})
+    g2.binding(mode_vars["fast"], ff, name="fastBind")
+    g2.binding(mode_vars["safe"], fs, name="safeBind")
+    with pytest.raises(evaluator.PlemlShapeError, match="ambiguously reachable"):
+        g2.evaluate()
+
+    # 3. variation * def fails closed with PlemlShapeError.
+    g3 = PlemlGraph(model=MODEL)
+    r3 = g3.shared_assets("VarDefPkg", "Root3")
+    vdef = g3.own(g3.asset_package, "OwningMembership", "PartDefinition",
+                  member_name="ModeChoiceDef", declaredName="ModeChoiceDef", isVariation=True)
+    vvar = g3.own(vdef, "VariantMembership", "PartUsage", member_name="v1", declaredName="v1")
+    u3 = g3.own(r3, "FeatureMembership", "PartUsage", member_name="slot", declaredName="slot")
+    g3.typed(u3, vdef)
+    tree3 = g3.tree_definition("VarDefTree", short="PL-VDEF")
+    grp3 = g3.feature(tree3, "g", (1, 1))
+    fv = g3.feature(tree3, "v1f", (0, 1), subsets=grp3)
+    g3.feature_model("VarDefFM", projection={"package": "VarDefPkg", "owner": "Root3", "label": "r"},
+                     tree_definition=tree3)
+    g3.binding(vvar, fv, name="v1Bind")
+    with pytest.raises(evaluator.PlemlShapeError, match="variation definitions are not supported"):
+        g3.evaluate()
+
+    # 4. B6: RequirementUsage : SubReq :> BaseReq (with inactive subject) + PerformActionUsage typed by inactive ActionDef.
+    ctx = _build_multi_layer_mbple_graph()
+    graph = ctx["graph"]
+    sub_req_def = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementDefinition",
+                            member_name="SubPedReqDef", declaredName="SubPedReqDef", isVariation=False)
+    graph.relate(sub_req_def, "Subclassification", subclassifier=ref(sub_req_def), superclassifier=ref(ctx["subject_bound_req"]))
+    sub_req_use = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
+                            member_name="reqSubPed", declaredName="reqSubPed",
+                            declaredShortName="REQ-SUBCLS-SUBJ", isVariation=False)
+    graph.typed(sub_req_use, sub_req_def)
+
+    act_def = graph.own(ctx["veh_pkg"], "OwningMembership", "ActionDefinition",
+                        member_name="PedActionDef", declaredName="PedActionDef")
+    graph.binding(act_def, ctx["ped"], name="pedActDefBinding")
+    perf = graph.own(ctx["veh_root"], "FeatureMembership", "PerformActionUsage",
+                     member_name="doPedAction", declaredName="doPedAction")
+    graph.typed(perf, act_def)
+    perf_req = graph.own(perf, "OwningMembership", "RequirementUsage",
+                         member_name="reqPerfNested", declaredName="reqPerfNested",
+                         declaredShortName="REQ-PERF-NESTED", isVariation=False)
+    assert perf_req
+    ctx["configure"]("allOn", mw_feature=ctx["score"], ped_on=True)
+    ctx["configure"]("allOff", mw_feature=ctx["no_mw"], ped_on=False)
+    res = graph.evaluate()["feature_models"][0]
+    by_cfg = {c["configuration"]: c for c in res["configurations"]}
+    on_reqs = {r["short_name"] for r in by_cfg["allOn"]["active_requirements"] if r["short_name"]}
+    off_reqs = {r["short_name"] for r in by_cfg["allOff"]["active_requirements"] if r["short_name"]}
+    assert "REQ-SUBCLS-SUBJ" in on_reqs and "REQ-SUBCLS-SUBJ" not in off_reqs
+    assert "REQ-PERF-NESTED" in on_reqs and "REQ-PERF-NESTED" not in off_reqs
+
+
+def test_b4_colliding_projection_owner_names_use_package_imports_and_pass_syside(tmp_path):
+    """Colliding owner names across packages (PkgA::Root, PkgB::Root) emit `private import PkgA;` + `PkgB;`
+    and validate cleanly under live syside check without namespace-distinguishability errors."""
+    rendered = configurator.render_pleml_product_model(
+        name="CollideProd",
+        configuration_name="collideCfg",
+        feature_model_name="CollideFM",
+        description="Colliding owner test.",
+        source="model-based-product-line-engineering/feature-configurations/collide.sysml",
+        projections=[
+            {"package": "PkgA", "owner": "Root", "label": "reqs"},
+            {"package": "PkgB", "owner": "Root", "label": "arch"},
+        ],
+        root_kinds={"PkgA::Root": "RequirementDefinition", "PkgB::Root": "PartDefinition"},
+        variant_entries_by_owner={},
+        optional_entries_by_owner={},
+        derived_ids_by_variation={},
+        active_requirements=[],
+        active_verification_cases=[],
+        capability_annotations=[],
+        provenance=["synthetic provenance"],
+        admission={"evaluated": True, "admitted": False, "alternative": None},
+    )
+    assert "  private import PkgA;" in rendered
+    assert "  private import PkgB;" in rendered
+    assert "private import PkgA::Root;" not in rendered
+    assert "requirement def CollideProdRequirements :> PkgA::Root {" in rendered
+    assert "part def CollideProd :> PkgB::Root {" in rendered
+
+    syside_bin = shutil.which("syside") or (
+        str(Path.home() / ".local/bin/syside") if (Path.home() / ".local/bin/syside").is_file() else None
+    )
+    pleml_lib = ROOT / pleml_package.LIBRARY_PATH
+    if syside_bin and pleml_lib.is_file():
+        shared = tmp_path / "collide_shared.sysml"
+        shared.write_text(
+            "package PkgA { requirement def Root {} }\n"
+            "package PkgB { part def Root {} }\n",
+            encoding="utf-8",
+        )
+        prod = tmp_path / "collide_prod.sysml"
+        prod.write_text(rendered + "\n", encoding="utf-8")
+        check = subprocess.run(
+            [syside_bin, "check", str(pleml_lib), str(shared), str(prod)],
+            capture_output=True, text=True, check=False, timeout=60,
+        )
+        assert check.returncode == 0, f"syside check failed:\n{check.stdout}\n{check.stderr}"
+
+

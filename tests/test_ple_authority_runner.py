@@ -336,8 +336,8 @@ def _stub_run(monkeypatch, tmp_path, executor: str = "b" * 40) -> tuple[dict, ob
 
 
 def _stub_evaluator(monkeypatch, calls: dict, failures: list[str], comparison: list[str], replay: list[str]) -> None:
-    def write_receipts(bundle, out, *, serializer, name):
-        calls["write"] = {"serializer": serializer, "name": name, "out": out}
+    def write_receipts(bundle, out, *, serializer, name, source_root=None):
+        calls["write"] = {"serializer": serializer, "name": name, "out": out, "source_root": source_root}
         out.mkdir(parents=True)
         (out / f"{name}.elements.json.xz").write_bytes(b"elements")
         (out / "sdv_product_line.receipt.json").write_text("{}")
@@ -369,7 +369,8 @@ def test_a_run_writes_the_receipts_and_runs_both_checks_of_the_committed_ones(
     assert code == expected_code
     assert calls["write"] == {"serializer": {"name": "syside", "version": runner.SERIALIZER_VERSION,
                                              "options": "production export", "executor_revision": "b" * 40},
-                              "name": runner.RECEIPTS_NAME, "out": tmp_path / "out/receipts"}
+                              "name": runner.RECEIPTS_NAME, "out": tmp_path / "out/receipts",
+                              "source_root": runner.ROOT}
     committed = ROOT / runner.RECEIPTS_DIR
     assert calls["compare"] == ([tmp_path / "out/receipts/sdv_product_line.receipt.json"], committed)
     assert calls["replay"] == (committed, ROOT)

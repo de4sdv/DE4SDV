@@ -22,7 +22,7 @@ body:
     attributes:
       label: Planned model changes
       description: Target files/packages/elements
-      placeholder: "model/... and/or model-based-product-line-engineering/..."
+      placeholder: "textual-notation-of-model/packages/shared-assets/... and/or model-based-product-line-engineering/..."
     validations:
       required: true
   - type: textarea
@@ -43,7 +43,7 @@ body:
     attributes:
       label: Definition of done check
       options:
-        - label: Updated relevant docs/specs for changed assumptions or terminology
+        - label: Updated relevant docs for changed assumptions or terminology
           required: true
         - label: Included verification approach (how this increment will be validated)
           required: true

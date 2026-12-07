@@ -28,10 +28,12 @@ only (ADR 0011). For each feature tree it decides:
   library documents, read from the `FeatureOperand` operands. They apply
   wherever their owner and operands sit in the tree (see
   [Nested features](#nested-features)).
-- **feature bindings.** Each binding names one variant and one feature, and each
-  variant is bound once. A bound variation has every variant bound, to the
-  members of one exactly-one group. Bound features bind at Development, the
-  projection owner owns the variation, and a derived variant is never bound.
+- **feature bindings.** Each `#FeatureBinding` names one shared-asset target
+  and one feature. Variation targets bind every variant once to the members of
+  one exactly-one group. Bound features bind at Development, the projection
+  owner owns bound variations, and no `#FeatureBinding` targets a derived
+  variant. `#DerivedVariantBinding` links pair-specific shared-asset elements
+  to one derived variant ([ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
 - **derivation.** A `DerivedVariation` dependency names a shared-asset variation
   and its source groups, and each `DerivationRule` dependency names one variant
   and its premises. The agreement check is total over every source pair:
@@ -128,9 +130,11 @@ Identity follows ADR 0011:
 - A library definition is recognised by its metatype, its declared name and the
   library's source document.
 - A kernel definition is recognised only by the validated binding of its
-  ontology class. `validate_ontology_bindings` binds the five classes of
-  `de4sdv_product_line_derivation.sysml` by metatype, declared name and that
-  file, as ingestion does.
+  ontology class. `validate_ontology_bindings` binds the six classes of
+  `de4sdv_product_line_derivation.sysml` (`DerivedVariation`, `DerivationRule`,
+  `DerivedVariantBinding`, `ProductModelProjection`,
+  `ProductModelProjectionName`, and `UnassignedBindingTime`) by metatype,
+  declared name, and source file, as ingestion does.
 - A same-named definition in another document is refused, not ignored.
 
 ## Accepted model shapes
@@ -171,10 +175,11 @@ The evaluator refuses anything outside these shapes:
   feature, and supplier order carries no meaning. A rule whose variant no single
   derived variation names is refused;
 - **dependencies.** Every dependency of the model documents is read by exactly
-  one feature tree, and none is skipped. A binding, derived variation, rule or
-  correspondence with an empty endpoint list is refused. So is one that names
-  no feature of a tree. Examples are a premise or source that is no feature, a
-  binding of a derived variant, and a correspondence from a non-feature element. A
+  one feature tree, and none is skipped. A binding, derived variation, rule,
+  derived-variant binding, or correspondence with an empty endpoint list is
+  refused. So is one that names no valid tree feature or derived variant.
+  Examples include a non-feature premise or source, a `#FeatureBinding` on a
+  derived variant, and a correspondence from a non-feature element. A
   correspondence needs the governed scope among the evaluated elements;
 - **exports.** The production export's options are the accepted ones. Implied
   relationships carry nothing authored, so they are neither refused nor read.

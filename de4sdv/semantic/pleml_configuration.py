@@ -147,6 +147,7 @@ USAGE_KEYWORDS: dict[str, str] = {
     "PartUsage": "part",
     "RequirementUsage": "requirement",
     "ActionUsage": "action",
+    "PerformActionUsage": "action",
     "OccurrenceUsage": "occurrence",
     "PortUsage": "port",
     "ItemUsage": "item",
@@ -168,8 +169,9 @@ SCOPE_CLASSES = (("common_core", "common"), ("reference_only", "reference-only")
                  ("excluded_system2", "excluded"))
 ADMISSIBLE = frozenset({"admitted-alternative", "common"})
 
-_SPECIALIZATIONS = {"Subsetting", "Redefinition", "ReferenceSubsetting", "FeatureTyping"}
-_SKIPPED = _SPECIALIZATIONS | {"Subclassification", "Import", "NamespaceImport", "MembershipImport"}
+_SPECIALIZATIONS = {"Subsetting", "Redefinition", "ReferenceSubsetting", "FeatureTyping",
+                    "Subclassification", "Specialization"}
+_SKIPPED = _SPECIALIZATIONS | {"Import", "NamespaceImport", "MembershipImport"}
 _LITERALS = {"LiteralString": str, "LiteralBoolean": bool, "LiteralInteger": int}
 _STRUCTURE = {"MultiplicityRange", "Documentation", "Comment"}
 
@@ -271,7 +273,7 @@ class _Graph:
             if owner is not None:
                 self.owned.setdefault(owner, []).append(identifier)
             if element["@type"] in _SPECIALIZATIONS:
-                specific = self.target(element, "specific") or owner
+                specific = self.target(element, "specific") or self.target(element, "subclassifier") or owner
                 if specific is not None:
                     self.specializations.setdefault(specific, []).append(identifier)
         for index in (self.owned, self.specializations):
@@ -406,7 +408,7 @@ class _Graph:
             element = self.by_id[relationship]
             if kinds and element["@type"] not in kinds:
                 continue
-            general = self.target(element, "general")
+            general = self.target(element, "general") or self.target(element, "superclassifier")
             if general is None:
                 raise PlemlShapeError(f"{element['@type']} {relationship} of {self.label(specific)} has no general")
             result.append(general)
@@ -480,12 +482,54 @@ class _Graph:
         return None
 
     def subject_targets(self, element: str) -> list[str]:
-        """Subject element identities of a requirement or verification case (own or inherited via owning requirement).
+        """Subject element identities of a requirement or verification case (own or inherited).
 
-        Reads ``SubjectMembership`` members and resolves their typed definition
-        and subsetted/reference-subsetted targets inside the element set.
+        Reads ``SubjectMembership`` members on ``element``, its owning requirement
+        chain, or its ``FeatureTyping`` definition, and resolves typed definitions,
+        subsetted usages (plus their typed definitions), and ``FeatureValue``
+        referents (plus their typed definitions) inside the element set.
         """
         found: list[str] = []
+
+        def _expression_chain_referents(expression: str) -> list[str]:
+            """Collect all in-set referents of a FeatureValue expression, including FeatureChainExpression prefixes."""
+            refs: list[str] = []
+            try:
+                for item in self.referents(expression):
+                    if isinstance(item, str) and item in self.by_id:
+                        refs.append(item)
+            except PlemlShapeError:
+                pass
+            if self.kind(expression) == "FeatureChainExpression":
+                for parameter in self.members(expression, "ParameterMembership"):
+                    val = self.value_expression(parameter)
+                    if val is not None:
+                        refs.extend(_expression_chain_referents(val[0]))
+            return refs
+
+        def _collect_from_subject_member(member: str) -> None:
+            if member not in self.by_id:
+                return
+            found.append(member)
+            candidates: list[str] = []
+            for general in self.generals(member, "FeatureTyping", "Subsetting", "ReferenceSubsetting"):
+                if general in self.by_id:
+                    candidates.append(general)
+            try:
+                val = self.value_expression(member)
+                if val is not None:
+                    candidates.extend(_expression_chain_referents(val[0]))
+            except PlemlShapeError:
+                pass
+            for target in candidates:
+                found.append(target)
+                # When a subject subsets or references a usage (e.g. ``subject s :> subUsage`` or
+                # ``subject s = a.b``), also include that usage's typed definition so bindings on
+                # the definition propagate cleanly to the requirement/verification case.
+                for typing in self.generals(target, "FeatureTyping"):
+                    if typing in self.by_id:
+                        found.append(typing)
+
         current: str | None = element
         seen: set[str] = set()
         while current is not None and current not in seen:
@@ -493,11 +537,31 @@ class _Graph:
             members = self.members(current, "SubjectMembership")
             if members:
                 for member in members:
-                    if member in self.by_id:
-                        found.append(member)
-                        for general in self.generals(member, "FeatureTyping", "Subsetting", "ReferenceSubsetting"):
-                            if general in self.by_id:
-                                found.append(general)
+                    _collect_from_subject_member(member)
+                break
+            # Inherit SubjectMembership transitively via FeatureTyping and Subclassification
+            # (e.g. RequirementUsage : SubReqDef :> BaseReqDef).
+            inherited_found = False
+            lineage_queue = [
+                g for g in self.generals(current, "FeatureTyping", "Subclassification")
+                if g in self.by_id and g not in seen
+            ]
+            seen_lineage: set[str] = set()
+            while lineage_queue:
+                node = lineage_queue.pop(0)
+                if node in seen_lineage or node not in self.by_id:
+                    continue
+                seen_lineage.add(node)
+                t_members = self.members(node, "SubjectMembership")
+                if t_members:
+                    for member in t_members:
+                        _collect_from_subject_member(member)
+                    inherited_found = True
+                    continue
+                for sup in self.generals(node, "FeatureTyping", "Subclassification"):
+                    if sup in self.by_id and sup not in seen_lineage:
+                        lineage_queue.append(sup)
+            if inherited_found:
                 break
             parent = self.owner(current)
             if parent is None or self.by_id.get(parent, {}).get("@type") not in _REQUIREMENT_KINDS:
@@ -506,10 +570,24 @@ class _Graph:
         return list(dict.fromkeys(found))
 
     def verified_requirements(self, verification_case: str) -> list[str]:
-        """Requirements verified by ``verification_case`` through ObjectiveMembership / RequirementVerificationMembership."""
+        """Requirements verified by ``verification_case`` (own or inherited via ``FeatureTyping``/``Subclassification``)."""
         targets: list[str] = []
-        objectives = self.members(verification_case, "ObjectiveMembership")
-        containers = [verification_case, *objectives]
+        case_nodes: list[str] = []
+        queue: list[str] = [verification_case]
+        seen_cases: set[str] = set()
+        while queue:
+            node = queue.pop(0)
+            if node in seen_cases or node not in self.by_id:
+                continue
+            seen_cases.add(node)
+            case_nodes.append(node)
+            for general in self.generals(node, "FeatureTyping", "Subclassification"):
+                if general in self.by_id and general not in seen_cases:
+                    queue.append(general)
+        containers: list[str] = []
+        for node in case_nodes:
+            containers.append(node)
+            containers.extend(self.members(node, "ObjectiveMembership"))
         for container in containers:
             for relationship in self.relationships(container, "RequirementVerificationMembership"):
                 rel = self.by_id[relationship]
@@ -822,6 +900,8 @@ class _FeatureModel:
         self.projection = self.projections[0] if self.projections else None
         if len(self.projections) > 1:
             self.has_extended_features = True
+        self.projection_reachable_defs: set[str] = set()
+        self.ambiguous_projection_paths: dict[str, list[str]] = {}
         self.projection_reachability = self._build_projection_reachability()
         dependencies = self._dependencies()
         self.bindings, self.element_bindings = self._bindings(dependencies["binding"])
@@ -886,13 +966,14 @@ class _FeatureModel:
                 constraint_owner = None if effective_owner == self.tree else effective_owner
                 self.constraints.append(self._constraint(member, constraint_owner))
                 continue
-            if member_kind == "AttributeUsage" and identity.binding_time in graph.generals(member, "Redefinition"):
+            if (member_kind in {"AttributeUsage", "ReferenceUsage"}
+                    and identity.binding_time in graph.generals(member, "Redefinition")):
                 if is_root:
                     raise PlemlShapeError("the feature tree redefines its binding time")
                 self.features[effective_owner].binding_time = self._life_cycle(member)
                 self.features[effective_owner].binding_time_redefined = True
                 continue
-            if (member_kind == "AttributeUsage" and identity.external_representation is not None
+            if (member_kind in {"AttributeUsage", "ReferenceUsage"} and identity.external_representation is not None
                     and identity.external_representation in graph.generals(member, "Redefinition")):
                 if is_root:
                     raise PlemlShapeError("the feature tree redefines externalRepresentation")
@@ -938,6 +1019,9 @@ class _FeatureModel:
                 self.has_extended_features = True
                 self.features[member] = _Feature(member, name, graph.short_name(member), effective_owner, path,
                                                  multiplicity, member_order, sub_tree_definition=sub_def)
+                # Inspect relationships owned directly on the composed sub-tree usage (bindingTime,
+                # constraints, unsupported members) before walking its typed definition body.
+                self._walk(member, path, effective_owner=member, order_prefix=member_order, active_defs=active_defs)
                 self._walk(sub_def, path, effective_owner=member, order_prefix=member_order,
                            active_defs=active_defs | {sub_def})
                 continue
@@ -1036,23 +1120,43 @@ class _FeatureModel:
         return _Constraint(usage, kind, graph.short_name(usage), owner, operands["operandA"], operands["operandB"])
 
     def resolve_cross_tree(self, all_models: Sequence["_FeatureModel"]) -> None:
-        """Resolve cross-tree constraint operands and proxy features, enforcing System 1 / System 2 isolation."""
+        """Resolve cross-tree constraint operands and proxy features, enforcing isolation and co-evaluation."""
         graph = self.graph
         feature_owner: dict[str, tuple[_FeatureModel, _Feature]] = {}
-        authoritative_index: dict[str, tuple[_FeatureModel, _Feature]] = {}
+        authoritative_index: dict[str, tuple[_FeatureModel, _Feature] | None] = {}
+
+        def _index_key(key: str, entry: tuple[_FeatureModel, _Feature]) -> None:
+            if key not in authoritative_index:
+                authoritative_index[key] = entry
+            elif authoritative_index[key] != entry:
+                authoritative_index[key] = None  # ambiguous duplicate lookup key
+
         for other in all_models:
             tree_name = graph.name(other.tree)
             tree_short = graph.short_name(other.tree)
+            sub_tree_prefixes = [
+                (feat.path, graph.name(feat.sub_tree_definition), graph.short_name(feat.sub_tree_definition))
+                for feat in other.features.values()
+                if feat.sub_tree_definition is not None
+            ]
             for fid, feat in other.features.items():
                 feature_owner.setdefault(fid, (other, feat))
                 if not feat.is_authoritative:
                     continue
                 if feat.short_name:
-                    authoritative_index.setdefault(feat.short_name, (other, feat))
+                    _index_key(feat.short_name, (other, feat))
                 if tree_short:
-                    authoritative_index.setdefault(f"{tree_short}::{feat.path}", (other, feat))
+                    _index_key(f"{tree_short}::{feat.path}", (other, feat))
                 if tree_name:
-                    authoritative_index.setdefault(f"{tree_name}::{feat.path}", (other, feat))
+                    _index_key(f"{tree_name}::{feat.path}", (other, feat))
+                for sub_path, sub_name, sub_short in sub_tree_prefixes:
+                    if feat.path.startswith(f"{sub_path}."):
+                        rel = feat.path[len(sub_path) + 1:]
+                        if sub_short:
+                            _index_key(f"{sub_short}::{rel}", (other, feat))
+                        if sub_name:
+                            _index_key(f"{sub_name}::{rel}", (other, feat))
+
         for constraint in self.constraints:
             for fid in (*constraint.operand_a, *constraint.operand_b):
                 if fid in self.features:
@@ -1065,25 +1169,35 @@ class _FeatureModel:
                 if self.scope is not None and self.is_system2 != other_model.is_system2:
                     raise PlemlShapeError(f"cross-tree constraint {self.constraint_label(constraint)} crosses the "
                                           "System 1 / System 2 boundary")
-                self.cross_tree_targets.add(other_model.tree)
-                self.connected_sources.add(graph.sources[other_model.tree])
-                other_model.connected_sources.add(graph.sources[self.tree])
-                prefix = graph.short_name(other_model.tree) or graph.name(other_model.tree) or other_model.tree
-                self.external_feature_paths[fid] = f"{prefix}::{other_feat.path}"
-                self.has_extended_features = True
+                # Uncomposed separate trees cannot co-evaluate inside one #featureConfiguration;
+                # compose participating System 1 sub-trees under one root #featureTree instead.
+                raise PlemlShapeError(
+                    f"cross-tree constraint {self.constraint_label(constraint)} targets feature "
+                    f"{other_feat.path} in separate uncomposed tree {graph.label(other_model.tree)}; "
+                    "compose System 1 sub-trees under one root #featureTree to co-evaluate constraints"
+                )
+
         for feat in self.features.values():
             if feat.is_authoritative or not feat.external_representation:
                 continue
-            target = authoritative_index.get(feat.external_representation)
-            if target is None:
+            if feat.external_representation not in authoritative_index:
                 continue
+            target = authoritative_index[feat.external_representation]
+            if target is None:
+                raise PlemlShapeError(
+                    f"proxy feature {feat.path} externalRepresentation {feat.external_representation!r} "
+                    "is ambiguous across multiple authoritative features"
+                )
             other_model, other_feat = target
             if self.scope is not None and self.is_system2 != other_model.is_system2:
                 raise PlemlShapeError(f"proxy feature {feat.path} crosses the System 1 / System 2 boundary")
-            self.proxy_links[feat.identifier] = (other_model.tree, other_feat.identifier)
             if other_model is not self:
-                self.connected_sources.add(graph.sources[other_model.tree])
-                other_model.connected_sources.add(graph.sources[self.tree])
+                raise PlemlShapeError(
+                    f"proxy feature {feat.path} references authoritative feature {other_feat.path} in "
+                    f"separate uncomposed tree {graph.label(other_model.tree)}; compose System 1 sub-trees "
+                    "under one root #featureTree to enforce proxy consistency"
+                )
+            self.proxy_links[feat.identifier] = (other_model.tree, other_feat.identifier)
 
     # -- metadata, bindings, rules ---------------------------------------------------------
 
@@ -1123,16 +1237,26 @@ class _FeatureModel:
         }
         roots: list[tuple[str, dict[str, Any]]] = []
         for eid, elem in graph.by_id.items():
-            if graph.sources[eid] in self.model_sources:
+            if graph.sources[eid] in self.model_sources or graph.kind(eid) not in _CONTAINER_DEF_KINDS:
                 continue
             name = graph.name(eid)
             pkg = graph.owner(eid)
-            pkg_name = graph.name(pkg) if pkg is not None else None
+            if pkg is None or graph.kind(pkg) not in {"Package", "LibraryPackage"}:
+                continue
+            pkg_name = graph.name(pkg)
             if name is not None and pkg_name is not None and (pkg_name, name) in root_lookup:
                 roots.append((eid, root_lookup[(pkg_name, name)]))
 
         def walk_root(container: str, proj: dict[str, Any], path: tuple[str, ...], path_kinds: tuple[str, ...],
                       visited: frozenset[str]) -> None:
+            if graph.kind(container) in _CONTAINER_DEF_KINDS:
+                self.projection_reachable_defs.add(container)
+                # Follow inherited variations/optionals via Subclassification / Specialization on container defs.
+                for super_def in graph.generals(container, "Subclassification", "Specialization"):
+                    if (super_def in graph.by_id and super_def not in visited
+                            and graph.sources[super_def] not in self.model_sources
+                            and graph.kind(super_def) in _CONTAINER_DEF_KINDS):
+                        walk_root(super_def, proj, path, path_kinds, visited | {super_def})
             for relationship in graph.relationships(container):
                 rel_kind = graph.kind(relationship)
                 if rel_kind not in {"FeatureMembership", "OwningMembership", "RequirementConstraintMembership"}:
@@ -1148,7 +1272,16 @@ class _FeatureModel:
                     continue
                 member_path = (*path, member_name)
                 member_kinds = (*path_kinds, member_kind)
-                reachable.setdefault(member, (proj, member_path, member_kind, member_kinds))
+                if member in reachable:
+                    prev_proj, prev_path, _prev_kind, _prev_kinds = reachable[member]
+                    if prev_proj != proj or prev_path != member_path:
+                        first_label = f"{prev_proj['package']}::{prev_proj['owner']}::{'.'.join(prev_path)}"
+                        next_label = f"{proj['package']}::{proj['owner']}::{'.'.join(member_path)}"
+                        bucket = self.ambiguous_projection_paths.setdefault(member, [first_label])
+                        if next_label not in bucket:
+                            bucket.append(next_label)
+                else:
+                    reachable[member] = (proj, member_path, member_kind, member_kinds)
                 if graph.by_id[member].get("isVariation") is True:
                     continue
                 walk_root(member, proj, member_path, member_kinds, visited | {member})
@@ -1156,6 +1289,7 @@ class _FeatureModel:
                     if (typing in graph.by_id and typing not in visited
                             and graph.sources[typing] not in self.model_sources
                             and graph.kind(typing) in _CONTAINER_DEF_KINDS):
+                        self.projection_reachable_defs.add(typing)
                         walk_root(typing, proj, member_path, member_kinds, visited | {member, typing})
 
         for root_id, proj in sorted(roots, key=lambda pair: graph.order[pair[0]]):
@@ -1230,6 +1364,19 @@ class _FeatureModel:
             self.consumed.add(dependency)
             variation = self.variation_of(client)
             if variation is not None:
+                variation_kind = graph.kind(variation)
+                if variation_kind.endswith("Definition"):
+                    raise PlemlShapeError(
+                        f"binding {graph.label(dependency)} targets variant {graph.label(client)} of variation "
+                        f"definition {graph.label(variation)} ({variation_kind}); variation definitions are not "
+                        "supported—declare a variation usage instead"
+                    )
+                if variation in self.ambiguous_projection_paths:
+                    paths = ", ".join(self.ambiguous_projection_paths[variation])
+                    raise PlemlShapeError(
+                        f"bound variation {graph.label(variation)} is ambiguously reachable via multiple "
+                        f"projection paths: {paths}"
+                    )
                 entry: dict[str, Any] = {
                     "binding": graph.name(dependency), "element_id": dependency,
                     "variation": graph.name(variation), "variation_id": variation,
@@ -1237,7 +1384,6 @@ class _FeatureModel:
                     "feature": self.features[supplier].path, "feature_id": supplier,
                     "feature_short_name": self.features[supplier].short_name,
                 }
-                variation_kind = graph.kind(variation)
                 reach = self.projection_reachability.get(variation)
                 if variation_kind != "PartUsage" or (reach is not None and len(reach[1]) > 1):
                     self.has_extended_features = True
@@ -1246,12 +1392,24 @@ class _FeatureModel:
             # ADR 0027 Decision 3: element-level #FeatureBinding for non-variant shared-asset elements
             if client not in graph.by_id:
                 raise PlemlShapeError(f"binding {graph.label(dependency)} targets an element outside the set")
-            if graph.sources[client] in self.model_sources:
-                raise PlemlShapeError(f"binding {graph.label(dependency)} binds {graph.label(client)}, which is in "
-                                      "the feature-model documents, not a shared asset")
+            forbidden_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
+            if self.scope is not None:
+                forbidden_sources.add(self.scope.source)
+            if graph.sources[client] in forbidden_sources:
+                raise PlemlShapeError(f"binding {graph.label(dependency)} binds {graph.label(client)}, which is not "
+                                      "a living shared asset")
+            if graph.kind(client) in {"Package", "LibraryPackage", "Documentation", "Comment"}:
+                raise PlemlShapeError(f"binding {graph.label(dependency)} may not bind {graph.kind(client)} "
+                                      f"{graph.label(client)}")
             if graph.by_id[client].get("isVariation") is True:
                 raise PlemlShapeError(f"binding {graph.label(dependency)} binds variation {graph.label(client)} "
                                       "directly; bind its variants instead")
+            if client in self.ambiguous_projection_paths:
+                paths = ", ".join(self.ambiguous_projection_paths[client])
+                raise PlemlShapeError(
+                    f"bound element {graph.label(client)} is ambiguously reachable via multiple "
+                    f"projection paths: {paths}"
+                )
             self.has_extended_features = True
             reach = self.projection_reachability.get(client)
             multiplicity = graph.multiplicity(client) if graph.kind(client) in USAGE_KEYWORDS else None
@@ -1290,6 +1448,17 @@ class _FeatureModel:
                                       f"not {len(clients)}")
             if graph.by_id.get(clients[0], {}).get("isVariation") is not True:
                 raise PlemlShapeError(f"derived variation {graph.label(dependency)} names no variation")
+            if graph.kind(clients[0]).endswith("Definition"):
+                raise PlemlShapeError(
+                    f"derived variation {graph.label(dependency)} targets variation definition "
+                    f"{graph.label(clients[0])}; variation definitions are not supported—declare a variation usage"
+                )
+            if clients[0] in self.ambiguous_projection_paths:
+                paths = ", ".join(self.ambiguous_projection_paths[clients[0]])
+                raise PlemlShapeError(
+                    f"derived variation {graph.label(clients[0])} is ambiguously reachable via multiple "
+                    f"projection paths: {paths}"
+                )
             if clients[0] in derivations:
                 raise PlemlShapeError(f"variation {graph.label(clients[0])} is declared derived more than once")
             derivations[clients[0]] = _Derivation(
@@ -1345,13 +1514,24 @@ class _FeatureModel:
             if client not in graph.by_id:
                 raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} targets an element outside "
                                       "the set")
-            if graph.sources[client] in self.model_sources:
+            forbidden_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
+            if self.scope is not None:
+                forbidden_sources.add(self.scope.source)
+            if graph.sources[client] in forbidden_sources:
                 raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} binds "
-                                      f"{graph.label(client)}, which is in the feature-model documents, not a shared "
-                                      "asset")
+                                      f"{graph.label(client)}, which is not a living shared asset")
+            if graph.kind(client) in {"Package", "LibraryPackage", "Documentation", "Comment"}:
+                raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} may not bind "
+                                      f"{graph.kind(client)} {graph.label(client)}")
             if self.variation_of(client) is not None or graph.by_id[client].get("isVariation") is True:
                 raise PlemlShapeError(f"derived variant binding {graph.label(dependency)} may not bind a variation "
                                       f"or variant ({graph.label(client)})")
+            if client in self.ambiguous_projection_paths:
+                paths = ", ".join(self.ambiguous_projection_paths[client])
+                raise PlemlShapeError(
+                    f"derived-variant bound element {graph.label(client)} is ambiguously reachable via multiple "
+                    f"projection paths: {paths}"
+                )
             self.has_extended_features = True
             reach = self.projection_reachability.get(client)
             multiplicity = graph.multiplicity(client) if graph.kind(client) in USAGE_KEYWORDS else None
@@ -1486,10 +1666,18 @@ class _FeatureModel:
                     self.errors.append(f"{derivation.label} names {feature.path}, which must stay at the "
                                        "Development binding time")
         # ADR 0027 Decisions 3, 4, 5 & 6: element-level & derived-variant binding integrity
+        for binding in self.bindings:
+            feature = self.features[binding["feature_id"]]
+            if not feature.is_authoritative:
+                self.errors.append(f"binding {binding['binding']} targets non-authoritative proxy feature "
+                                   f"{feature.path}; bind to the authoritative feature")
         element_binding_index: dict[str, tuple[str, str]] = {}  # target_id -> (kind: feature|derived-variant, key)
         seen_element_targets: dict[str, str] = {}
         for binding in self.element_bindings:
             feature = self.features[binding["feature_id"]]
+            if not feature.is_authoritative:
+                self.errors.append(f"element binding {binding['binding']} targets non-authoritative proxy feature "
+                                   f"{feature.path}; bind to the authoritative feature")
             role = self.role(feature)
             if role in {"grouping", "group"}:
                 self.errors.append(f"element binding {binding['binding']} targets {role} feature {feature.path}; "
@@ -1514,11 +1702,18 @@ class _FeatureModel:
                 seen_element_targets[target_id] = str(binding["binding"] or binding["element_id"])
                 element_binding_index[target_id] = ("derived-variant", binding["derived_variant_id"])
         # ADR 0027 Decision 4: flag a requirement whose direct binding duplicates its subject's binding
+        # (including variant bindings, derived variants, and element bindings on the subject or its typed definition).
+        subject_binding_index: dict[str, tuple[str, str]] = dict(element_binding_index)
+        for binding in self.bindings:
+            subject_binding_index.setdefault(binding["variant_id"], ("feature", binding["feature_id"]))
+        for derivation in self.derivations:
+            for rule in derivation.rules:
+                subject_binding_index.setdefault(rule["result"], ("derived-variant", rule["result"]))
         for target_id, binding_spec in element_binding_index.items():
             if graph.kind(target_id) not in _REQUIREMENT_KINDS:
                 continue
             for subject in graph.subject_targets(target_id):
-                if element_binding_index.get(subject) == binding_spec:
+                if subject_binding_index.get(subject) == binding_spec:
                     target_desc = (self.path(binding_spec[1]) if binding_spec[0] == "feature"
                                    else graph.label(binding_spec[1]))
                     self.errors.append(f"requirement {graph.label(target_id)} repeats its subject's binding to "
@@ -1545,12 +1740,13 @@ class _FeatureModel:
     # -- admission (ADR 0014: the governed scope stays the admission authority) ---------------
 
     def role(self, feature: _Feature) -> str:
-        """``group`` (a variation point), ``choice`` (a group member), ``grouping`` or ``leaf``."""
+        """``group`` (a variation point), ``choice`` (a group member), ``grouping`` (mandatory parent) or ``leaf``."""
         if feature.is_group:
             return "group"
         if feature.group is not None:
             return "choice"
-        if any(item.owner == feature.identifier for item in self.features.values()):
+        if (feature.multiplicity.lower >= 1
+                and any(item.owner == feature.identifier for item in self.features.values())):
             return "grouping"
         return "leaf"
 
@@ -1745,6 +1941,8 @@ class _FeatureModel:
             sources.add(binding["target_source"])
         for eid in self.projection_reachability:
             sources.add(graph.sources[eid])
+        for def_id in self.projection_reachable_defs:
+            sources.add(graph.sources[def_id])
         sources -= excluded
         # Transitive closure: requirements targeting subjects in ``sources``, and verification cases
         # verifying requirements or subjects in ``sources``.
@@ -1822,6 +2020,34 @@ class _FeatureModel:
                     active = False
 
             elem_kind = graph.kind(eid)
+            # Propagate activity from FeatureTyping / Subsetting / Subclassification for usages and definitions
+            # (e.g. VerificationCaseUsage : VerificationCaseDefinition, RequirementUsage : SubReq :> BaseReq,
+            # PerformActionUsage : BoundActionDef, PartUsage : BoundPartDefinition).
+            typed_constrained = False
+            if elem_kind in {
+                "RequirementUsage", "VerificationCaseUsage", "PartUsage", "ReferenceUsage",
+                "ActionUsage", "PerformActionUsage",
+            }:
+                for general in graph.generals(eid, "FeatureTyping", "Subsetting", "ReferenceSubsetting"):
+                    if general in graph.by_id and graph.sources[general] not in self.model_sources:
+                        gen_active, _gen_mode, gen_constrained = evaluate_element(general, next_stack)
+                        if gen_constrained:
+                            typed_constrained = True
+                            constrained = True
+                        if not gen_active:
+                            active = False
+            elif elem_kind in {
+                "RequirementDefinition", "VerificationCaseDefinition", "PartDefinition", "ActionDefinition",
+            }:
+                for general in graph.generals(eid, "Subclassification", "Specialization"):
+                    if general in graph.by_id and graph.sources[general] not in self.model_sources:
+                        gen_active, _gen_mode, gen_constrained = evaluate_element(general, next_stack)
+                        if gen_constrained:
+                            typed_constrained = True
+                            constrained = True
+                        if not gen_active:
+                            active = False
+
             subject_constrained = False
             if elem_kind in _REQUIREMENT_KINDS or elem_kind in _VERIFICATION_KINDS:
                 for subject in graph.subject_targets(eid):
@@ -1832,20 +2058,30 @@ class _FeatureModel:
                     if not subj_active:
                         active = False
 
+            verified_constrained = False
             if elem_kind in _VERIFICATION_KINDS:
                 for verified in graph.verified_requirements(eid):
                     req_active, _req_mode, req_constrained = evaluate_element(verified, next_stack)
                     if req_constrained:
+                        verified_constrained = True
                         constrained = True
                     if not req_active:
                         active = False
 
             if direct_mode == "direct" and subject_constrained:
                 mode = "direct+subject"
+            elif direct_mode == "direct" and verified_constrained:
+                mode = "direct+verified-requirement"
             elif direct_mode is not None:
                 mode = direct_mode
+            elif subject_constrained and verified_constrained:
+                mode = "subject+verified-requirement"
             elif subject_constrained:
                 mode = "subject"
+            elif verified_constrained:
+                mode = "verified-requirement"
+            elif typed_constrained:
+                mode = "definition"
             else:
                 mode = "core"
             result = (active, mode, constrained)
@@ -2060,7 +2296,7 @@ class _Configuration:
             if member_kind == "MetadataUsage":
                 self._metadata(member, top)
                 continue
-            if member_kind == "AttributeUsage" and identity.binding_time in graph.generals(member, "Redefinition"):
+            if member_kind in {"AttributeUsage", "ReferenceUsage"} and identity.binding_time in graph.generals(member, "Redefinition"):
                 if not top:
                     raise PlemlShapeError("a feature setting redefines the binding time")
                 if model._life_cycle(member) != "Development":
@@ -2343,14 +2579,14 @@ def _refuse_unread_dependencies(graph: _Graph, identity: _Identity, model_source
         kinds = [roles[kind] for kind in identity.metadata_kinds(dependency) if kind in roles]
         what = kinds[0] if kinds else "correspondence"
         if count > 1:
-            # Permitted only when one tree composes another's sub-tree definition.
-            composed_pair = any(
+            # Permitted only when every pair of reading trees participates in one composition hierarchy.
+            composed_all = all(
                 other.tree in model.composed_tree_defs or model.tree in other.composed_tree_defs
                 or bool(model.composed_tree_defs & other.composed_tree_defs)
                 for idx, model in enumerate(reading_models)
                 for other in reading_models[idx + 1:]
             )
-            if composed_pair:
+            if composed_all:
                 continue
             raise PlemlShapeError(f"{what} {label} is read by {count} feature trees")
         if what == "correspondence" and scope is None:

@@ -5,7 +5,8 @@
 - **Configuration:** `DRIVING-CONFIG-002` (`DriverAssistanceVisionPilotSCOREConfiguredProduct`)
 - **Decision date:** 2026-11-21
 - **Disposition:** Accepted as built (bounded simulation session S1)
-- **Executed bench:** commit `508649ba`, session S1 (`20261121T014447Z`), VisionPilot `014e0e7a`
+- **Executed bench:** merged commit `3f9f4f30` (PR #549; Phase 11 commit `0466e920`, PR #558; pre-squash commit `508649ba`), session S1 (`20261121T014447Z`), upstream VisionPilot `014e0e7a`
+- **Retained evidence manifest:** `implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/SHA256SUMS` (`implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/verdicts.json`, `implementation/driver-assistance-bench/evidence/s1-20261121T014447Z/records.json`)
 - **Pre-refactor anchor:** commit `1ff71fdc` (tag `baseline/pre-mbple-consolidation-2026-12`)
 - **Original SysML record:** `textual-notation-of-model/packages/features/driving/driver_assistance_framing.sysml` (`driverAssistanceBaselineDecision`)
 
