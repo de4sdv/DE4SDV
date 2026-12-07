@@ -113,6 +113,8 @@ Each record's own Status section is authoritative.
   models](0027-bind-varying-elements-in-the-feature-models.md)
 - [ADR 0028: Slim the method kernel to normative structural
   discovery](0028-slim-method-kernel-to-normative-structural-discovery.md)
+- [ADR 0029: Adopt living 150% shared assets and full PLEML-based
+  MBPLE](0029-adopt-living-shared-assets-and-full-pleml-mbple.md)
 
 ## Template
 
