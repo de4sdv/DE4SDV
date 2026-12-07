@@ -16,16 +16,21 @@ default with documented exceptions; **may** = contributor choice.
 
 These three concepts are distinct and must not be conflated:
 
-- **Engineering increment** — one bounded engineering question/change with its
-  own identity (`INC-<SUBJECT>-<SEQ>`). A DE4SDV increment traverses the
-  12-phase workflow (phases 0–11). Do not treat phases as separate increments.
-- **Phase** — one step of the DE4SDV method executed inside an increment.
-  Phases 0–5 are 0 Increment framing, 1 Concern framing, 2 Operational context,
-  3 Capability/feature semantics, 4 Needs, and 5 Requirements. Phases 6–11 are
-  6 Functional architecture, 7 Logical architecture, 8 Physical/software
-  realization, 9 Variability and configuration, 10 V&V and evidence, and 11
-  Baseline. Phases are workflow steps; they never receive identifiers of their
-  own and never appear as the naming basis of enduring model partitions.
+- **Engineering increment** — one bounded engineering question or change
+  (`INC-<SUBJECT>-<SEQ>`). Under
+  [ADR 0029](../architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+  active increments are tracked as GitHub Issues and Milestones over living
+  shared assets (`textual-notation-of-model/packages/shared-assets/`). Legacy
+  slices under `packages/features/` keep their historical Phase 0 and Phase 11
+  records until Stage 4 completes. Do not treat phases as separate increments.
+- **Phase** — one engineering step inside the DE4SDV method. Phases 1 to 5
+  cover concern framing, operational context, capability and feature semantics,
+  needs, and requirements. Phases 6 to 10 cover functional architecture,
+  logical architecture, physical and software realization, variability and
+  configuration, and V&V and evidence. Legacy increments also carried Phase 0
+  (increment framing) and Phase 11 (baseline). Under ADR 0029, those move to
+  GitHub Issues and `configuration-management/baselines/`. Phases never receive
+  their own identifiers and never name enduring model partitions.
 - **Record** — an identity-bearing artifact tied to a specific increment,
   verification activity, runtime, configuration, or decision: evidence
   records, acceptance criteria, baselines, configured product projections,
@@ -347,8 +352,14 @@ configuration identities — do not renumber:
 
 - `MW-CONFIG-001` is the accepted middleware reference-member configuration
   (bound as `configurationIdentity` in the INC-MW-010 evidence record).
+- `MW-CONFIG-002` is the S-CORE-integrated middleware reference-member
+  configuration (`INC-MW-011`).
 - `AEBS-CONFIG-010-001` is the INC-AEBS-010 test-article configuration
   decision.
+- `DRIVING-CONFIG-001` is the AutoE2E closed-loop driving candidate
+  configuration (`INC-DRIVING-001`).
+- `DRIVING-CONFIG-002` is the VisionPilot driver-assistance candidate
+  configuration (`INC-DRIVING-002`).
 - `HMI-CONFIG-001` is the configured product of the HMI display
   (INC-HMI-001 phase 9).
 - `EE-CONFIG-001` is the configured product of the vehicle network
@@ -367,7 +378,7 @@ exempt list deliberately, never silently.
 
 Unregistered prefixes or subjects fail `scripts/check_naming.py`.
 
-# Subject-namespace registry
+## 6. Subject-namespace registry
 
 | Code | Meaning | Scope notes |
 |---|---|---|

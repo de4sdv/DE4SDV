@@ -196,10 +196,20 @@ SYSML_USAGE_KEYWORDS = {
     "PartUsage": "part",
     "RequirementUsage": "requirement",
     "ActionUsage": "action",
+    "PerformActionUsage": "action",
     "OccurrenceUsage": "occurrence",
     "PortUsage": "port",
     "ItemUsage": "item",
     "AttributeUsage": "attribute",
+}
+#: SysML v2 definition keyword by serialized container metatype.
+SYSML_DEF_KEYWORDS = {
+    "PartDefinition": "part def",
+    "RequirementDefinition": "requirement def",
+    "ActionDefinition": "action def",
+    "OccurrenceDefinition": "occurrence def",
+    "ItemDefinition": "item def",
+    "PortDefinition": "port def",
 }
 _IDENTIFIER_RE = re.compile(r"^[A-Za-z_]\w*$")
 
@@ -219,15 +229,23 @@ def _validate_identifier(value, what):
 def _render_redefinition_tree(entries, indent="    "):
     """Render flat and nested variant/optional redefinitions as valid SysML v2 lines.
 
-    Each entry is ``(path_tuple, kind_keyword, leaf_statement)`` where
-    ``path_tuple`` names the member chain from the root (e.g. ``("subsystem",
-    "impl")``), ``kind_keyword`` is the SysML keyword for the leaf, and
-    ``leaf_statement`` is either ``"= <var>::<variant>;"`` or ``"[1];"`` / ``"[0];"``.
-    Sibling entries sharing a parent path are grouped inside one nested block.
+    Each entry is ``(path_tuple, kind_keyword, leaf_statement, ancestor_kinds)``
+    where ``path_tuple`` names the member chain from the root (e.g.
+    ``("subsystem", "impl")``), ``kind_keyword`` is the SysML keyword for the
+    leaf, and ``leaf_statement`` is either ``" = <var>::<variant>;"`` or
+    ``"[1];"`` / ``"[0];"``.
+
+    When a path has BOTH an optional multiplicity resolution (``[1];`` / ``[0];``)
+    and nested child redefinitions:
+    - ``[1];`` merges into the enclosing block (``part :>> subsystem[1] { ... }``)
+      to avoid duplicate SysML member shadowing;
+    - ``[0];`` emits only ``part :>> subsystem[0];`` and suppresses nested child
+      redefinitions inside the deselected container.
     """
-    node_children = {}  # tuple prefix -> ordered dict of child_name -> subtree / leaf list
-    leaves = {}  # tuple prefix -> list of (keyword, name, suffix)
+    node_children = {}  # tuple prefix -> ordered list of child path tuples
+    leaves = {}  # tuple prefix -> list of (path_tuple, keyword, name, suffix)
     container_kind = {}  # tuple prefix -> keyword for enclosing usage
+    container_mult = {}  # tuple prefix -> "[1]" or "[0]" when an optional container also has children
 
     def ensure(prefix):
         node_children.setdefault(prefix, [])
@@ -245,20 +263,35 @@ def _render_redefinition_tree(entries, indent="    "):
             container_kind.setdefault(child, ancestor_kinds[depth] if depth < len(ancestor_kinds) else "part")
         parent = path_tuple[:-1]
         ensure(parent)
-        leaves[parent].append((leaf_kw, path_tuple[-1], suffix))
+        leaves[parent].append((path_tuple, leaf_kw, path_tuple[-1], suffix))
+
+    # Merge any optional [1]/[0] leaf whose exact path also owns nested child redefinitions.
+    merged_paths = set()
+    for parent, leaf_list in leaves.items():
+        for path_tuple, leaf_kw, _leaf_name, suffix in leaf_list:
+            if path_tuple in node_children and suffix in {"[1];", "[0];"}:
+                container_mult[path_tuple] = suffix[:-1]  # "[1]" or "[0]"
+                container_kind[path_tuple] = leaf_kw
+                merged_paths.add(path_tuple)
 
     lines = []
 
     def emit(prefix, depth):
         pad = indent + ("  " * depth)
-        for leaf_kw, leaf_name, suffix in leaves.get(prefix, ()):
+        for path_tuple, leaf_kw, leaf_name, suffix in leaves.get(prefix, ()):
+            if path_tuple in merged_paths:
+                continue
             _validate_identifier(leaf_name, "redefined member name")
             lines.append(f"{pad}{leaf_kw} :>> {leaf_name}{suffix}")
         for child in node_children.get(prefix, ()):
             child_name = child[-1]
             _validate_identifier(child_name, "nested member name")
             child_kw = container_kind.get(child, "part")
-            lines.append(f"{pad}{child_kw} :>> {child_name} {{")
+            mult = container_mult.get(child, "")
+            if mult == "[0]":
+                lines.append(f"{pad}{child_kw} :>> {child_name}[0];")
+                continue
+            lines.append(f"{pad}{child_kw} :>> {child_name}{mult} {{")
             emit(child, depth + 1)
             lines.append(f"{pad}}}")
 
@@ -306,9 +339,15 @@ def render_pleml_product_model(
         f"package {pkg_name} {{",
         "  private import PLEML::FCFGB;",
     ]
+    owner_name_counts = {}
+    for proj in projections:
+        owner_name_counts[proj["owner"]] = owner_name_counts.get(proj["owner"], 0) + 1
+
     seen_imports = set()
     for proj in projections:
-        imp = f"{_validate_identifier(proj['package'], 'projection package')}::{_validate_identifier(proj['owner'], 'projection owner')}"
+        pkg_ident = _validate_identifier(proj["package"], "projection package")
+        owner_ident = _validate_identifier(proj["owner"], "projection owner")
+        imp = pkg_ident if owner_name_counts.get(proj["owner"], 0) > 1 else f"{pkg_ident}::{owner_ident}"
         if imp not in seen_imports:
             lines.append(f"  private import {imp};")
             seen_imports.add(imp)
@@ -327,26 +366,43 @@ def render_pleml_product_model(
         enumerate(projections),
         key=lambda pair: (0 if root_kinds.get(f"{pair[1]['package']}::{pair[1]['owner']}") == "RequirementDefinition" else 1, pair[0]),
     )
-    has_req_and_arch = (
-        any(root_kinds.get(f"{p['package']}::{p['owner']}") == "RequirementDefinition" for _, p in ordered_projections)
-        and any(root_kinds.get(f"{p['package']}::{p['owner']}") != "RequirementDefinition" for _, p in ordered_projections)
+    req_count = sum(
+        1 for _, p in ordered_projections
+        if root_kinds.get(f"{p['package']}::{p['owner']}") == "RequirementDefinition"
     )
+    non_req_count = len(ordered_projections) - req_count
+    has_req_and_arch = req_count > 0 and non_req_count > 0
+
+    # Fail closed if any variant or optional entry targets an undeclared projection owner.
+    declared_owners = {f"{p['package']}::{p['owner']}" for _, p in ordered_projections}
+    extra_owners = sorted((set(variant_entries_by_owner) | set(optional_entries_by_owner)) - declared_owners)
+    if extra_owners:
+        raise ValueError(f"projection entries target undeclared owners: {extra_owners}")
+
+    req_doc_emitted = False
+    vc_doc_emitted = False
 
     for index, (_orig_idx, proj) in enumerate(ordered_projections):
         owner_key = f"{proj['package']}::{proj['owner']}"
         root_kind = root_kinds.get(owner_key, "PartDefinition")
         is_req_root = root_kind == "RequirementDefinition"
-        def_kw = "requirement def" if is_req_root else "part def"
-        def_name = f"{name}Requirements" if (is_req_root and has_req_and_arch) else name
-        if len(ordered_projections) > 1 and not is_req_root and sum(
-            1 for _, p in ordered_projections
-            if root_kinds.get(f"{p['package']}::{p['owner']}") != "RequirementDefinition"
-        ) > 1:
-            def_name = f"{name}_{proj['owner']}"
+        def_kw = SYSML_DEF_KEYWORDS.get(root_kind, "part def")
+        owner_collides = owner_name_counts.get(proj["owner"], 0) > 1
+        super_ref = owner_key if owner_collides else proj["owner"]
+        disambig = f"{proj['package']}_{proj['owner']}" if owner_collides else proj["owner"]
+        if is_req_root:
+            if req_count > 1:
+                def_name = f"{name}_{disambig}"
+            elif has_req_and_arch:
+                def_name = f"{name}Requirements"
+            else:
+                def_name = name
+        else:
+            def_name = f"{name}_{disambig}" if non_req_count > 1 else name
 
         variant_entries = variant_entries_by_owner.get(owner_key, [])
         optional_entries = optional_entries_by_owner.get(owner_key, [])
-        lines.extend(["", f"  {def_kw} {def_name} :> {proj['owner']} {{"])
+        lines.extend(["", f"  {def_kw} {def_name} :> {super_ref} {{"])
         lines.append("    doc /*")
         lines.append(
             f"     * Derived {sysml_comment_text(proj['label'])} product model from "
@@ -374,7 +430,9 @@ def render_pleml_product_model(
             lines.append("     * Optional element resolutions:")
             for path_tuple, _kw, mult, _anc in optional_entries:
                 lines.append(f"     *   {sysml_comment_text('.'.join(path_tuple))} = [{mult}]")
-        if is_req_root and active_requirements:
+        is_last = index == len(ordered_projections) - 1
+        if active_requirements and not req_doc_emitted and (is_req_root or (req_count == 0 and is_last)):
+            req_doc_emitted = True
             lines.append("     *")
             lines.append(f"     * Active requirements ({len(active_requirements)}):")
             for req in active_requirements:
@@ -382,13 +440,14 @@ def render_pleml_product_model(
                 lines.append(
                     f"     *   {sysml_comment_text(label)} ({sysml_comment_text(req.get('binding_mode', 'core'))})"
                 )
-        if not is_req_root and active_verification_cases:
+        if active_verification_cases and not vc_doc_emitted and ((not is_req_root) or (non_req_count == 0 and is_last)):
+            vc_doc_emitted = True
             lines.append("     *")
             lines.append(f"     * Active verification cases ({len(active_verification_cases)}):")
             for vc in active_verification_cases:
                 label = vc.get("short_name") or vc.get("name") or vc.get("element_id")
                 lines.append(f"     *   {sysml_comment_text(label)}")
-        if index == len(ordered_projections) - 1 and capability_annotations:
+        if is_last and capability_annotations:
             lines.append("     *")
             lines.append("     * Feature selections outside this projection (not resolved in SysML):")
             for path, status in capability_annotations:
@@ -498,13 +557,37 @@ def receipt_shared_assets(model, element_sources):
     return documents[0]
 
 
+def _binding_lookup(model):
+    """Build collision-safe lookup maps for ``model['bindings']`` keyed by (binding, variant_id) and element_id."""
+    by_pair = {}
+    by_name = {}
+    for item in model.get("bindings") or ():
+        by_pair[(item.get("binding"), item.get("variant_id"))] = item
+        if item.get("element_id"):
+            by_pair[(item.get("element_id"), item.get("variant_id"))] = item
+        if item.get("binding"):
+            by_name.setdefault(item["binding"], item)
+    return by_pair, by_name
+
+
+def _resolve_binding_item(derived_item, by_pair, by_name):
+    return by_pair.get((derived_item.get("binding"), derived_item.get("variant_id"))) or by_name[derived_item["binding"]]
+
+
 def _root_metatypes(model, payload):
     """Identify the serialized metatype (e.g. PartDefinition vs RequirementDefinition) of each projection root."""
     projections = model.get("projections") or ([model["projection"]] if model.get("projection") else [])
     wanted = {(proj["package"], proj["owner"]) for proj in projections if proj}
     by_id = {elem["@id"]: elem for elem in payload.get("elements") or ()}
+    element_sources = payload.get("element_sources") or {}
+    model_sources = set(payload.get("model_sources") or ())
     kinds = {}
     for elem in by_id.values():
+        elem_type = elem.get("@type")
+        if elem_type not in SYSML_DEF_KEYWORDS:
+            continue
+        if element_sources.get(elem["@id"]) in model_sources:
+            continue
         name = elem.get("declaredName") or elem.get("name")
         if not name:
             continue
@@ -514,9 +597,11 @@ def _root_metatypes(model, payload):
         owner_ref = rel.get("owningRelatedElement") if isinstance(rel, dict) else None
         owner_id = owner_ref.get("@id") if isinstance(owner_ref, dict) else None
         owner = by_id.get(owner_id) if owner_id else None
-        pkg_name = (owner.get("declaredName") or owner.get("name")) if isinstance(owner, dict) else None
+        if not isinstance(owner, dict) or owner.get("@type") not in {"Package", "LibraryPackage"}:
+            continue
+        pkg_name = owner.get("declaredName") or owner.get("name")
         if (pkg_name, name) in wanted:
-            kinds[f"{pkg_name}::{name}"] = elem.get("@type", "PartDefinition")
+            kinds[f"{pkg_name}::{name}"] = elem_type
     return kinds
 
 
@@ -566,7 +651,10 @@ def load_receipt_configuration(receipt_path, name, root=REPO_ROOT):
         raise ValueError(f"the receipt holds {len(found)} configurations named '{name}'")
     model, configuration = found[0]
     writer = pleml_receipts.writer_inputs(configuration, model["features"])
-    payload = pleml_receipts.read_elements(receipt_path.parent / receipt["elements"]["path"])
+    elements_path = pleml_receipts._safe_relative(
+        receipt_path.parent, (receipt.get("elements") or {}).get("path"), "elements path"
+    )
+    payload = pleml_receipts.read_elements(elements_path)
     writer["root_kinds"] = _root_metatypes(model, payload)
     documents = receipt_shared_assets_documents(model, payload["element_sources"])
     writer["shared_asset_documents"] = documents
@@ -651,7 +739,7 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
     features = model["features"]
     order = {feature["path"]: index for index, feature in enumerate(features)}
     by_path = {feature["path"]: feature for feature in features}
-    bindings = {item["binding"]: item for item in model["bindings"]}
+    by_pair, by_name = _binding_lookup(model)
     bound_features = {item["feature"] for item in model["bindings"]}
     bound_features |= {item["feature"] for item in model.get("element_bindings") or ()}
     derivation_order = {
@@ -662,7 +750,7 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
     bound_items, derived_items = [], []
     for item in configuration["derived_variants"]:
         if "binding" in item:
-            feature = by_path[bindings[item["binding"]]["feature"]]
+            feature = by_path[_resolve_binding_item(item, by_pair, by_name)["feature"]]
             bound_items.append(((order[feature["group"] or feature["path"]], order[feature["path"]],
                                  item.get("projection_owner") or default_owner,
                                  tuple(item.get("variation_path") or (item["variation"],))), item))
@@ -703,11 +791,10 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
     capability_annotations = []
     for feature in features:
         members = feature["members"]
-        if (not members or set(members) & bound_features
-                or states.get(feature["path"]) not in RECEIPT_SELECTED_STATES):
+        if not members or states.get(feature["path"]) not in RECEIPT_SELECTED_STATES:
             continue
         chosen = [by_path[member]["name"] for member in members
-                  if states.get(member) in RECEIPT_SELECTED_STATES]
+                  if member not in bound_features and states.get(member) in RECEIPT_SELECTED_STATES]
         if chosen:
             capability_annotations.append((feature["path"], ", ".join(chosen)))
     explicit = writer["explicit_optional_states"]
@@ -717,17 +804,21 @@ def receipt_projection(receipt_path, receipt, model, configuration, writer,
             capability_annotations.append((feature["path"], explicit[feature["path"]]))
 
     admission = configuration.get("admission") or {}
+    var_digests = receipt.get("variability_digests") or {}
     provenance = [
         "Generated by configure_variant.py from a PLEML configuration receipt.",
         f"Governed scope admitted: {'true' if admission.get('admitted') is True else 'false'}.",
     ]
     for doc_path in shared_docs:
-        provenance.append(
-            f"Shared-assets source baseline: {sysml_comment_text(shared_asset_baseline(Path(root) / doc_path))}"
-        )
         provenance.append(f"Shared-assets model: {sysml_comment_text(doc_path)}")
         if doc_path in digests:
-            provenance.append(f"Shared-assets model SHA-256: {digests[doc_path]}")
+            provenance.append(f"Shared-assets model SHA-256 (serialized): {digests[doc_path]}")
+        if doc_path in var_digests:
+            provenance.append(f"Shared-assets model variability SHA-256: {var_digests[doc_path]}")
+        else:
+            provenance.append(
+                f"Shared-assets source baseline: {sysml_comment_text(shared_asset_baseline(Path(root) / doc_path))}"
+            )
     provenance.extend([
         f"Receipt: {sysml_comment_text(provenance_path(receipt_path))}",
         f"Receipt SHA-256: {file_sha256(receipt_path)}",

@@ -150,7 +150,8 @@ def run_receipts(args: argparse.Namespace) -> int:
         raise ValueError("--out must be a new directory outside the repository")
     serializer = {"name": "syside", "version": args.serializer_version, "options": "production export",
                   "executor_revision": args.executor_revision}
-    result = write_receipts(BaselineExportBundle.load(args.bundle), out, serializer=serializer, name=args.name)
+    result = write_receipts(BaselineExportBundle.load(args.bundle), out, serializer=serializer, name=args.name,
+                            source_root=args.source_root)
     failures = list(result["failures"])
     if args.compare is not None:
         failures += receipts.compare_with_committed(result["receipts"], args.compare)
@@ -201,6 +202,8 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--serializer-version", required=True, help="the serializer version of the bundle")
     command.add_argument("--executor-revision", required=True, help="the exact executor revision of the job")
     command.add_argument("--name", default="pleml-feature-models", help="file stem of the elements file")
+    command.add_argument("--source-root", type=Path, default=ROOT,
+                         help="repository root for variability-bearing digests of living shared assets")
     command.add_argument("--compare", type=Path, help="a directory of committed receipts the fresh elements must equal")
     command.add_argument("--out", type=Path, required=True, help="new output directory outside the repository")
     for name, help_text in (("replay", "re-run the evaluator on committed elements (unlicensed)"),

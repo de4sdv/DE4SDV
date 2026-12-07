@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from de4sdv.semantic import pleml_receipts
 from scripts import run_ple_authority as runner
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,14 +117,25 @@ def test_the_receipts_bind_the_documents_of_this_tree_by_digest() -> None:
     for name, receipt in _receipts().items():
         paths = [source["path"] for source in receipt["sources"]]
         assert sorted(paths) == sorted([runner.LIBRARY["label"], *runner.AUTHORITY_SOURCES, *runner.FIXTURES,
-                                        *runner.REFERENCED_SOURCES]), name
+                                        *runner.REFERENCED_SOURCES, *runner.shared_asset_sources()]), name
+        var_digests = receipt.get("variability_digests") or {}
+        scope_path = (receipt.get("evaluation") or {}).get("admission_authority")
         for source in receipt["sources"]:
             path = ROOT / source["path"]
             if source["path"] == runner.LIBRARY["label"]:
                 assert source["sha256"] == runner.LIBRARY["sha256"], name
                 if not path.is_file():
                     continue
-            assert _sha256(path) == source["sha256"], f"{source['path']} changed after the receipt {name}"
+            if source["path"] in var_digests and pleml_receipts.is_variability_digested_source(
+                source, library_source=runner.LIBRARY["label"],
+                kernel_source="textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml",
+                scope_source=scope_path,
+            ):
+                assert pleml_receipts.variability_sha256(path.read_bytes()) == var_digests[source["path"]], (
+                    f"{source['path']} variability structure changed after the receipt {name}"
+                )
+            else:
+                assert _sha256(path) == source["sha256"], f"{source['path']} changed after the receipt {name}"
 
 
 def test_the_receipts_record_one_licensed_serialization_and_its_provenance_apart() -> None:

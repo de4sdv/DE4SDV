@@ -145,6 +145,26 @@ def is_variability_digested_source(
     return path not in {library_source, kernel_source, scope_source}
 
 
+def _safe_relative(base: Path, rel: Any, what: str) -> Path:
+    """Resolve ``rel`` strictly inside ``base`` without absolute paths, ``..``, or symlink escapes."""
+    if not isinstance(rel, str) or not rel or rel.startswith("/"):
+        raise StaleReceipt(f"{what} must be a relative path inside {base.name}, got {rel!r}")
+    candidate = Path(rel)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        raise StaleReceipt(f"{what} escapes {base.name}: {rel!r}")
+    joined = base / candidate
+    if joined.is_symlink():
+        raise StaleReceipt(f"{what} must not be a symlink: {rel!r}")
+    base_resolved = base.resolve()
+    try:
+        resolved = joined.resolve()
+    except OSError as exc:
+        raise StaleReceipt(f"{what} could not be resolved: {exc}") from exc
+    if not resolved.is_relative_to(base_resolved):
+        raise StaleReceipt(f"{what} resolves outside {base.name}: {rel!r}")
+    return joined
+
+
 def collect_variability_digests(payload: Mapping[str, Any], root: Path = ROOT) -> dict[str, str]:
     """Compute variability-bearing digests for every living shared-asset source present under ``root``."""
     scope_path = SCOPE_SOURCE if SCOPE_SOURCE in set(payload["element_sources"].values()) else None
@@ -155,7 +175,7 @@ def collect_variability_digests(payload: Mapping[str, Any], root: Path = ROOT) -
             scope_source=scope_path,
         ):
             continue
-        path = root / source["path"]
+        path = _safe_relative(root, source["path"], "source path")
         if path.is_file():
             digests[source["path"]] = variability_sha256(path.read_bytes())
     return digests
@@ -359,7 +379,10 @@ def stale_reasons(receipt: Mapping[str, Any], receipt_path: Path, root: Path = R
         if receipt.get(key) is not False:
             reasons.append(f"the receipt must say {key}: false")
     elements = receipt.get("elements") or {}
-    elements_path = receipt_path.parent / str(elements.get("path"))
+    try:
+        elements_path = _safe_relative(receipt_path.parent, elements.get("path"), "elements path")
+    except StaleReceipt as exc:
+        return [*reasons, str(exc)]
     if not elements_path.is_file() or sha256(elements_path.read_bytes()) != elements.get("sha256"):
         reasons.append(f"the committed elements {elements.get('path')} differ from the receipt's digest")
         return reasons
@@ -380,7 +403,11 @@ def stale_reasons(receipt: Mapping[str, Any], receipt_path: Path, root: Path = R
     var_digests = receipt.get("variability_digests") or {}
     scope_path = (receipt.get("evaluation") or {}).get("admission_authority")
     for source in receipt.get("sources") or []:
-        path = root / source["path"]
+        try:
+            path = _safe_relative(root, source.get("path"), "source path")
+        except StaleReceipt as exc:
+            reasons.append(str(exc))
+            continue
         if path.is_file():
             raw = path.read_bytes()
             if source["path"] in var_digests:
@@ -412,7 +439,10 @@ def source_advisories(receipt: Mapping[str, Any], root: Path = ROOT) -> list[str
         rel = source.get("path")
         if rel not in var_digests:
             continue
-        path = root / rel
+        try:
+            path = _safe_relative(root, rel, "source path")
+        except StaleReceipt:
+            continue
         if not path.is_file():
             continue
         raw = path.read_bytes()
@@ -441,7 +471,7 @@ def replay(receipt_path: Path, root: Path = ROOT, *, contract: Any = None) -> di
     reasons = stale_reasons(receipt, receipt_path, root)
     if reasons:
         raise StaleReceipt("; ".join(reasons))
-    payload = read_elements(receipt_path.parent / receipt["elements"]["path"])
+    payload = read_elements(_safe_relative(receipt_path.parent, receipt["elements"]["path"], "elements path"))
     evaluation = evaluate_payload(payload, model_sources=receipt.get("model_sources"), contract=contract)
     if canonical(evaluation) != canonical(receipt["evaluation"]):
         raise StaleReceipt("the committed evaluation does not reproduce from the committed elements")
@@ -454,43 +484,74 @@ def refreshed(receipt_path: Path, root: Path = ROOT, *, contract: Any = None) ->
     reasons = stale_reasons(receipt, receipt_path, root)
     if reasons:
         raise StaleReceipt("; ".join(reasons))
-    payload = read_elements(receipt_path.parent / receipt["elements"]["path"])
+    payload = read_elements(_safe_relative(receipt_path.parent, receipt["elements"]["path"], "elements path"))
+    var_digests = receipt.get("variability_digests") or collect_variability_digests(payload, root)
     fresh = build_receipt(payload, elements_file=receipt["elements"]["path"],
                           elements_sha256=receipt["elements"]["sha256"], model_sources=receipt.get("model_sources"),
                           provenance=receipt.get("provenance"), contract=contract,
-                          variability_digests=receipt.get("variability_digests"))
+                          variability_digests=var_digests or None)
     previous = (receipt.get("evaluator") or {}).get("sha256")
     if previous != fresh["evaluator"]["sha256"]:
         fresh["evaluator"]["refreshed_from"] = previous
     return fresh
 
 
+def _variant_decision_key(variant: Mapping[str, Any]) -> str:
+    owner = variant.get("projection_owner")
+    path = variant.get("variation_path")
+    if path:
+        joined = ".".join(str(seg) for seg in path)
+        return f"{owner}::{joined}" if owner else joined
+    return f"{owner}::{variant['variation']}" if owner else str(variant["variation"])
+
+
 def _decisions(receipt: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
-    """Each configuration's decision: validity, reason classes, derived variants and admission."""
+    """Each configuration's decision: validity, reason classes, derived variants, optionals, active sets, admission."""
     decisions = {}
     for model in (receipt.get("evaluation") or {}).get("feature_models") or []:
         for item in model["configurations"]:
             admission = item.get("admission") or {}
-            decisions[f"{model['feature_model']}/{item['configuration']}"] = {
+            entry: dict[str, Any] = {
                 "valid": item["valid"],
                 "reasons": sorted(f"{reason['class']} {reason['constraint']}" if reason.get("constraint")
                                   else reason["class"] for reason in item["reasons"]),
-                "derived variants": {variant["variation"]: variant["variant"] for variant in item["derived_variants"]},
+                "derived variants": {
+                    _variant_decision_key(variant): variant["variant"] for variant in item["derived_variants"]
+                },
                 "admitted": admission.get("admitted"),
                 "admitted alternative": admission.get("alternative"),
             }
+            if "optional_resolutions" in item:
+                entry["optional resolutions"] = {
+                    f"{opt.get('projection_owner') or ''}::{'.'.join(opt.get('path') or (opt.get('name') or '',))}":
+                    opt.get("multiplicity")
+                    for opt in item.get("optional_resolutions") or ()
+                }
+            if "active_requirements" in item:
+                entry["active requirements"] = sorted(
+                    f"{req.get('element_id')}:{req.get('binding_mode')}"
+                    for req in item.get("active_requirements") or ()
+                )
+            if "active_verification_cases" in item:
+                entry["active verification cases"] = sorted(
+                    f"{vc.get('element_id')}:{vc.get('binding_mode')}"
+                    for vc in item.get("active_verification_cases") or ()
+                )
+            decisions[f"{model['feature_model']}/{item['configuration']}"] = entry
     return decisions
 
 
 def verdict_changes(committed: Mapping[str, Any], fresh: Mapping[str, Any]) -> list[str]:
-    """Every change of a configuration's validity, reasons, derived variants or admission, one line each."""
+    """Every change of a configuration's validity, reasons, derived variants, optionals, active sets or admission."""
     before, after = _decisions(committed), _decisions(fresh)
     changes = [f"{name}: {'only in the refreshed receipt' if name in after else 'only in the committed receipt'}"
                for name in sorted(set(before) ^ set(after))]
     for name in sorted(set(before) & set(after)):
-        for key, value in before[name].items():
-            if after[name][key] != value:
-                changes.append(f"{name}: {key} {value} -> {after[name][key]}")
+        for key in dict.fromkeys((*before[name], *after[name])):
+            prev = before[name].get(key)
+            curr = after[name].get(key)
+            if prev != curr:
+                changes.append(f"{name}: {key} {prev} -> {curr}")
     return changes
 
 
@@ -556,17 +617,68 @@ def replay_committed(committed: Path, root: Path = ROOT, *, contract: Any = None
 
 def _elements_identity(receipt_path: Path) -> str:
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-    return sha256(canonical(read_elements(receipt_path.parent / str(receipt["elements"]["path"]))))
+    return sha256(canonical(read_elements(_safe_relative(
+        receipt_path.parent, (receipt.get("elements") or {}).get("path"), "elements path"
+    ))))
+
+
+def _prose_only_shared_asset_delta(committed_path: Path, fresh_path: Path) -> bool:
+    """Whether two receipts differ solely in prose/comments of variability-digested shared-asset files."""
+    committed_receipt = json.loads(committed_path.read_text(encoding="utf-8"))
+    fresh_receipt = json.loads(fresh_path.read_text(encoding="utf-8"))
+    committed_var = committed_receipt.get("variability_digests") or {}
+    fresh_var = fresh_receipt.get("variability_digests") or {}
+    if not committed_var or committed_var != fresh_var:
+        return False
+    if canonical(committed_receipt.get("evaluation")) != canonical(fresh_receipt.get("evaluation")):
+        return False
+    committed_payload = read_elements(_safe_relative(
+        committed_path.parent, (committed_receipt.get("elements") or {}).get("path"), "elements path"
+    ))
+    fresh_payload = read_elements(_safe_relative(
+        fresh_path.parent, (fresh_receipt.get("elements") or {}).get("path"), "elements path"
+    ))
+    for key in ("schema", "serializer", "model_sources", "library_source", "kernel_source", "external_references"):
+        if committed_payload.get(key) != fresh_payload.get(key):
+            return False
+    committed_manifest = {item["path"]: item for item in committed_payload.get("source_manifest") or ()}
+    fresh_manifest = {item["path"]: item for item in fresh_payload.get("source_manifest") or ()}
+    if set(committed_manifest) != set(fresh_manifest):
+        return False
+    scope_path = (committed_receipt.get("evaluation") or {}).get("admission_authority")
+    allowed_var_paths = {
+        path for path, source in committed_manifest.items()
+        if path in committed_var and is_variability_digested_source(
+            source, library_source=committed_payload["library_source"],
+            kernel_source=committed_payload["kernel_source"], scope_source=scope_path,
+        )
+    }
+    if allowed_var_paths != set(committed_var):
+        return False
+    for path, source in committed_manifest.items():
+        if path not in allowed_var_paths and source != fresh_manifest[path]:
+            return False
+    committed_non_var = [
+        elem for elem in committed_payload.get("elements") or ()
+        if committed_payload["element_sources"].get(elem.get("@id")) not in allowed_var_paths
+    ]
+    fresh_non_var = [
+        elem for elem in fresh_payload.get("elements") or ()
+        if fresh_payload["element_sources"].get(elem.get("@id")) not in allowed_var_paths
+    ]
+    return canonical(committed_non_var) == canonical(fresh_non_var)
 
 
 def compare_with_committed(fresh: Iterable[Path], committed: Path) -> list[str]:
     """Why the committed receipts are not those of a fresh licensed run (empty when they are).
 
     Their elements must be identical; the run provenance may differ. A receipt
-    that only one side has fails too. This is the authenticity check of the
-    committed elements: offline replay cannot tell a consistent edit of an
-    elements file and its receipts, so a licensed run compares every head that
-    carries receipts.
+    that only one side has fails too. Prose-only edits in variability-digested
+    living shared-asset files hold when every non-shared-asset source, every
+    recorded variability digest and the complete evaluation remain identical.
+    This is the authenticity check of the committed elements: offline replay
+    cannot tell a consistent edit of an elements file and its receipts, so a
+    licensed run compares every head that carries receipts.
     """
     fresh_by_name = {path.name: path for path in fresh}
     present = {path.name: path for path in committed.glob("*.receipt.json")} if committed.is_dir() else {}
@@ -578,6 +690,8 @@ def compare_with_committed(fresh: Iterable[Path], committed: Path) -> list[str]:
             continue
         try:
             same = _elements_identity(present[name]) == _elements_identity(fresh_by_name[name])
+            if not same:
+                same = _prose_only_shared_asset_delta(present[name], fresh_by_name[name])
         except (StaleReceipt, OSError, ValueError, KeyError) as exc:
             failures.append(f"{name}: {exc}")
             continue

@@ -31,9 +31,12 @@ DE4SDV-specific guidance for:
 ## Current maturity
 
 This repository develops the method through small, reviewable increments.
-Package reuse does not replace existing operational, requirements, functional,
-system, physical/software, product-line, or evidence artifacts and does not
-create compliance claims.
+Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+engineering Phases 1 to 10 evolve living shared assets under
+`textual-notation-of-model/packages/shared-assets/`. Active `INC-*` work
+packages move to GitHub Issues and Milestones, and closed baselines move to
+`configuration-management/baselines/`. Package reuse does not replace existing
+model artifacts and creates no compliance claims.
 
 ## Files
 

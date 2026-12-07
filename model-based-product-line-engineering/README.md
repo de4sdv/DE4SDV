@@ -15,13 +15,17 @@ Configured SysML v2 product-model projection (product-models/)
 ```
 
 The SysML v2 packages under `textual-notation-of-model/packages/architecture/`
-are the shared asset supersets (150% models). Native `variation`/`variant`
-constructs hold structural choices. The feature models add the hierarchy,
-compatibility constraints, stable IDs, binding times and feature-to-asset
-bindings that native variability does not provide by itself. DE4SDV evaluates
-their configurations and derives the variants that no configuration selects.
-PLEML is the configuration-validity authority; nothing executes a PLEML
-constraint body natively.
+hold the current shared-asset supersets (150% models). Under
+[ADR 0029](../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+Stage 4 consolidates all System 1 living shared assets into
+`textual-notation-of-model/packages/shared-assets/`. Native `variation`/`variant`
+constructs hold structural choices. The connected PLEML feature models add the
+hierarchy, compatibility constraints, stable IDs, binding times, and
+feature-to-asset bindings (`#FeatureBinding` and `#DerivedVariantBinding` of
+[ADR 0027](../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
+DE4SDV evaluates their configurations and derives the variants that no
+configuration selects. PLEML is the configuration-validity authority; nothing
+executes a PLEML constraint body natively.
 
 The PLEML models restate the YAML catalogues and Bills-of-Features of the
 YAML authority. Those files retired at step S7 of ADR 0022. That step also
@@ -44,8 +48,9 @@ status.
 ## PLEML feature models and configurations
 
 The `.sysml` files of [`feature-models/`](feature-models/) and
-[`feature-configurations/`](feature-configurations/) are the three PLEML
-feature models and their configurations. They restate the three YAML
+[`feature-configurations/`](feature-configurations/) hold the three root PLEML
+feature models (with three composed System 1 sub-trees under
+`sdv_product_line.sysml`) and their configurations. They restate the three YAML
 catalogues and every Bill-of-Features, which retired at step S7. They are
 model roots of the export, the API baseline and the served model, like the
 product models. The fixtures under

@@ -304,7 +304,9 @@ def test_product_models_may_import_only_pleml_fcfgb_never_feature_modeling_const
     allowed = re.compile(r"^\s*private\s+import\s+(?:PLEML|'PLEML')\s*::\s*(?:FCFGB|FeatureConfigurationBinding)\s*;$")
     for root in package.PRODUCT_MODEL_IMPORT_ROOTS:
         for path in sorted((ROOT / root).rglob("*.sysml")):
-            for line in path.read_text(encoding="utf-8").splitlines():
+            raw = path.read_text(encoding="utf-8")
+            code = re.sub(r"/\*.*?\*/|//[^\n]*", "", raw, flags=re.DOTALL)
+            for line in code.splitlines():
                 if _PLEML_USE.search(line):
                     assert allowed.match(line), f"{path.relative_to(ROOT)} uses disallowed PLEML syntax: {line}"
 

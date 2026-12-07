@@ -5,26 +5,34 @@ configuration-validity authority since the switch of
 [ADR 0022](../../docs/architecture-decisions/0022-adopt-pleml-as-product-line-authority.md).
 DE4SDV evaluates their configurations and derives their variants.
 
+### Root feature models (with receipts)
+
 | Feature model | Scope | Shared asset |
 |---|---|---|
 | `sdv_product_line.sysml` | Root System 1 SDV feature model, wiring bindings, derivations, and scope links | `DE4SDV_SDVPlatformStack::SDVPlatformStack` |
+| `engineering_execution_environments.sysml` | System 2 engineering/verification host family (strictly isolated) | `DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment` |
+| `vehicle_execution_environments.sysml` | System 1 vehicle-target compute family | `DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment` |
+
+### Composed System 1 sub-trees (evaluated under `sdv_product_line.receipt.json`)
+
+| Sub-tree file | Scope | Shared asset |
+|---|---|---|
 | `platform_stack.sysml` | Composed System 1 technical computing platform-stack sub-tree | `DE4SDV_SDVPlatformStack::SDVPlatformStack` |
 | `vehicle_sensing.sysml` | Composed System 1 vehicle perception-sensing sub-tree | Unbound sensing variability |
 | `vehicle_capabilities.sysml` | Composed System 1 stakeholder vehicle-capability sub-tree | Unbound capability variability |
-| `engineering_execution_environments.sysml` | System 2 engineering/verification host family (strictly isolated) | `DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment` |
-| `vehicle_execution_environments.sysml` | System 1 vehicle-target compute family | `DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment` |
 
 `sdv_product_line.sysml` composes `platform_stack.sysml`, `vehicle_sensing.sysml`, and `vehicle_capabilities.sysml` as connected PLEML `#featureTree` definitions under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md).
 Common core domains without member-product variability receive no empty feature tree.
 
 Each feature model restates a YAML catalogue node for node by ID; the
 catalogues retired at step S7 of ADR 0022. Common capabilities have no
-feature. Each feature model carries its projection block: the SysML v2
+feature. Each root feature model carries its projection block: the SysML v2
 package and owner that its bound variation groups resolve. See
 [`docs/product-line-engineering/pleml-feature-models.md`](../../docs/product-line-engineering/pleml-feature-models.md).
 
-`receipts/` holds their receipts: one per feature model, with the
+`receipts/` holds three receipts: one per root feature model, with the
 compressed serialized elements of the licensed run they were evaluated from.
+The composed System 1 sub-trees evaluate inside `sdv_product_line.receipt.json`.
 The evaluator of ADR 0022 step S2 writes them and replays them offline, and
 the configurator generates the product-model projections from them.
 
@@ -45,8 +53,9 @@ The feature model adds:
 - mandatory, optional, XOR, and OR hierarchy;
 - binding-time metadata;
 - cross-tree `requires`/`excludes` compatibility rules;
-- one feature binding per shared-asset variant, and derivation rules for the
-  variations that no configuration selects.
+- feature bindings (`#FeatureBinding`) to shared-asset elements, derivation
+  rules for derived variations, and `#DerivedVariantBinding` links
+  ([ADR 0027](../../docs/architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)).
 
 Bound variation groups use design-time XOR resolution and bind every child.
 Zero-multiplicity SysML variants represent an explicit unresolved/absent

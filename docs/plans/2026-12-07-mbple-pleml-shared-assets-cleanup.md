@@ -28,7 +28,7 @@ Nothing in this plan is evidence, qualification, or a compliance claim.
 | **Living 150% shared assets** | `textual-notation-of-model/packages/shared-assets/` holds one living model per domain plus reusable `verification/` cases and benches. |
 | **Method in the model** | `textual-notation-of-model/packages/methods/de4sdv/` holds Phases 1 to 10 rules and `#MethodCheck` metadata over domains and product models. |
 | **Active increments (`INC-*`)** | GitHub Issues, Milestones, and project board fields (`Increment`, `Gate`, `Start date`, `Target date`) track active work packages. |
-| **Closed baselines (`BL-*`)** | `configuration-management/baselines/BL-*.md`, external evidence manifests, and immutable Git tags (`baseline/BL-*`) hold frozen historical records. |
+| **Closed baselines (`BL-*`)** | `configuration-management/baselines/bl-*.md`, external evidence manifests, and immutable Git tags (`baseline/BL-*`) hold frozen historical records. |
 
 ### Target `shared-assets/` layout
 
@@ -159,7 +159,7 @@ shared assets must never force unnecessary privileged receipt cuts.
 - Unit tests cover multi-tree constraints, one-to-many bindings, requirement and
   action variations, `[0..1]` resolutions, ADR 0027 pair bindings, and
   `@PLEML::FCFGB` generation.
-- Existing 25 parity probes and invalid fixtures retain exact verdicts.
+- Existing 17 parity probes and the invalid fixture retain exact verdicts.
 
 ---
 
@@ -172,10 +172,9 @@ living `shared-assets/` domains and unified product models.
 
 - `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_process.sysml`
 - `textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml`
-- `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_conformance.sysml`
 - `textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_governance.sysml`
 - `methodologies/sysmod-sysmlv2/increment-workflow.md`
-- `de4sdv/semantic/increment_scope.py`, `method_checks.py`, `method_evaluator.py`, `mcp_server.py`
+- `de4sdv/semantic/living_scope.py`, `living_evaluation.py`, `method_checks.py`, `query.py`, `remedies.py`, `mcp_server.py`
 - `scripts/method_check.py`
 
 ### Deliverables
@@ -186,7 +185,7 @@ living `shared-assets/` domains and unified product models.
 4. Add model-resident `#MethodCheck` rules for `#FeatureBinding` integrity, `@PLEML::FCFGB` parity, and System 2 isolation.
 5. Update `scripts/method_check.py` to evaluate every `shared-assets/` domain and every product model continuously on CI.
 6. Keep eight Semantic MCP graph tools intact (`model_status`, `resolve_element`, `inspect_element`, `semantic_neighbors`, `impact`, `trace`, `verification_coverage`, `phase_contract`).
-7. Upgrade `increment_status` to `domain_status` and `product_status`, and re-scope `method_gaps` and `next_obligation`.
+7. Add `domain_status` and `product_status` (keeping `increment_status` during Stage 4 transition), and extend `method_gaps` and `next_obligation` to living scopes.
 8. Document the GitHub `INC-*` work-package template, `configuration-management/baselines/` closure format, and product-centric SE→PM readiness contract.
 
 ### Transition support
@@ -214,7 +213,7 @@ separate reviewable PRs. Keep every PR focused on one domain.
 
 1. **Stage 4a (Vehicle root & shared infrastructure):** Create `shared-assets/vehicle/` (`SDVVehicleSystem` and shared requirements root) and wire `platform-stack/` and `sensing/`.
 2. **Stage 4b (Pilot — E/E vehicle network):** Collapse `INC-EE-001` and `INC-EE-002` into one living `shared-assets/ee-vehicle-network/` plus `shared-assets/verification/ee_verification.sysml`.
-3. **Stage 4c (Middleware):** Merge `INC-MW-005` and `INC-MW-011` into one `shared-assets/middleware/` with native `variation`/`variant` (`androidSDV`, `eclipseSCORE`, `none`) plus living verification cases.
+3. **Stage 4c (Middleware):** Consolidate `INC-MW-001`–`011` (`middleware_*`) into `shared-assets/middleware/` with native `variation`/`variant` (`androidSDV`, `eclipseSCORE`, `none`) and living verification cases.
 4. **Stage 4d (Driving/AEBS):** Consolidate AEBS and driving into `shared-assets/driving/` with stack variants; move visualization bench to `verification/`.
 5. **Stage 4e (HMI):** Move `hmi_display_*` into `shared-assets/hmi/` plus living `verification/hmi_verification.sysml`.
 6. **Stage 4f (ODD):** Move `odd_monitoring_*` into `shared-assets/odd/` plus living `verification/odd_verification.sysml`.
@@ -227,7 +226,7 @@ separate reviewable PRs. Keep every PR focused on one domain.
   `IncrementBaselineDecision` blocks (already anchored in `configuration-management/baselines/` and
   the Stage 0 Git tag).
 - Record an explicit refactor-equivalence provenance comment pointing to the
-  prior baseline tag and `configuration-management/baselines/BL-*.md` record.
+  prior baseline tag and `configuration-management/baselines/bl-*.md` record.
 - Never claim fresh runtime test execution on a refactored model until a real
   bench campaign runs on it.
 - Update or replace old path-pinned unit tests cleanly within the same domain

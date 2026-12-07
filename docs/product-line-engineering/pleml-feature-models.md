@@ -84,7 +84,11 @@ How the catalogue was restated:
   `D-ASSET-APPLICATION-MIDDLEWARE-ADAPTER`, with the eight rules of the
   catalogue as derivation rules. INC-DRIVING-001 and INC-DRIVING-002 each
   added the rule of their application with Eclipse S-CORE. A derived variant
-  is never a feature, and no binding or configuration entry targets one.
+  is never a feature, and no `#FeatureBinding` or configuration entry targets
+  one. Under
+  [ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md),
+  `#DerivedVariantBinding` links a derived variant to pair-specific
+  shared-asset elements.
 - **Correspondences.** Each SDV feature that restates a governed-scope element
   has a dependency to it; the governed scope classifies it. A derived
   realization of an admitted alternative corresponds to that alternative.
@@ -296,12 +300,12 @@ The library document of the bundle is labelled by its repository path,
 
 ## Receipts
 
-The receipts and their compressed elements, in the evaluator's format and
-layout, are committed in
-[`feature-models/receipts/`](../../model-based-product-line-engineering/feature-models/receipts/):
-`pleml-feature-models.elements.json.xz` and one `<feature-model file
-stem>.receipt.json` per feature model. The owner said yes to committing them
-on 2026-10-19. Unlicensed CI re-runs the evaluator on the committed elements
+The receipts and their compressed elements sit in
+[`feature-models/receipts/`](../../model-based-product-line-engineering/feature-models/receipts/)
+in the evaluator's format: `pleml-feature-models.elements.json.xz` and one
+`<feature-model file stem>.receipt.json` per root feature model. Committing
+receipts was approved on 2026-10-19. Unlicensed CI re-runs the evaluator on the
+committed elements
 and refuses a receipt that is stale by digest or does not reproduce. Each
 receipt binds every bundle document by digest. A change to a feature model,
 configuration, superset, governed scope, kernel, or library therefore makes the

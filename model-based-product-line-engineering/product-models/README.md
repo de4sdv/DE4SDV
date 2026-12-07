@@ -87,8 +87,11 @@ description, and element id. An omitted mandatory feature counts as selected
 so a new mandatory feature changes the record.
 
 Only content that varies across member products belongs in the shared
-assets. Content that one product needs stays in the slice of its increment
-and enters through the configured product.
+assets. Under
+[ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+Stage 5 retires the separate Phase 9 configured-product wrappers in
+`packages/features/`. Each `#featureConfiguration` then generates one unified
+`@PLEML::FCFGB` product model via `tools/configure_variant.py --format pleml`.
 
 ## Validation boundary
 

@@ -22,7 +22,7 @@ body:
     id: assets
     attributes:
       label: Affected assets
-      description: Files under simulation/, model/, docs/, specs/
+      description: Files under simulation/, textual-notation-of-model/, docs/
     validations:
       required: true
   - type: textarea
