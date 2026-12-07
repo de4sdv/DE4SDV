@@ -4,7 +4,22 @@ Status: controlled
 
 | Baseline ID | ASELCM system | Scope | Version/tag | Date | Change reference | Evidence |
 |---|---|---|---|---|---|---|
-| BL-MW-010-P12 | System 1 + System 2 | INC-MW-010 bounded middleware V&V evidence | INC-MW-010@Phase12 | 2026-08-27 | boundedBaselineDecision010 | E-MW-011; E-MW-012; E-MW-013; E-MW-014 |
+| BL-MW-010-P12 | System 1 + System 2 | INC-MW-010 bounded middleware V&V evidence ([record](baselines/bl-mw-010-p12.md)) | INC-MW-010@Phase12 | 2026-08-27 | boundedBaselineDecision010 | E-MW-011; E-MW-012; E-MW-013; E-MW-014 |
+| BL-MW-011-P12 | System 1 + System 2 | INC-MW-011 Eclipse S-CORE middleware realization ([record](baselines/bl-mw-011-p12.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-01 | scoreMiddlewareBaselineDecision011 | Retained S-CORE windows (`MW-CONFIG-002`) |
+| BL-DRIVING-001-P11 | System 1 + System 2 | INC-DRIVING-001 AutoE2E closed-loop driving as built ([record](baselines/bl-driving-001-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-11 | closedLoopDrivingBaselineDecision | None accepted (`DRIVING-CONFIG-001`) |
+| BL-DRIVING-002-P11 | System 1 + System 2 | INC-DRIVING-002 VisionPilot driver assistance ([record](baselines/bl-driving-002-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-21 | driverAssistanceBaselineDecision | Session S1 `20261121T014447Z` (bench `508649ba`) |
+| BL-EE-001-P11 | System 1 + System 2 | INC-EE-001 zonal E/E vehicle network ([record](baselines/bl-ee-001-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-11-30 | eeArchitectureBaselineDecision | Campaign `ee-s2-20261129` (`EVID-EE-001` to `EVID-EE-019`) |
+| BL-EE-002-P11 | System 1 + System 2 | INC-EE-002 timed zonal E/E vehicle network ([record](baselines/bl-ee-002-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-12-06 | eeNetworkTimingBaselineDecision | Campaign `ee-timed-c2-20261206` (`EVID-EE-020` to `EVID-EE-045`) |
+| BL-ODD-001-P11 | System 1 + System 2 | INC-ODD-001 highway ODD monitoring ([record](baselines/bl-odd-001-p11.md)) | `baseline/pre-mbple-consolidation-2026-12` (`1ff71fdc`) | 2026-12-06 | oddMonitoringBaselineDecision | Campaign `odd-live-20261206` (`EVID-ODD-001` to `EVID-ODD-022`) |
+
+Individual baseline records live under `configuration-management/baselines/`.
+Pre-refactor AEBS (`INC-AEBS-001` to `INC-AEBS-010`) and HMI (`INC-HMI-001`)
+carry no formal `BL-*` ID at `1ff71fdc`; see
+[pre-mbple-aebs-and-hmi-snapshot.md](baselines/pre-mbple-aebs-and-hmi-snapshot.md).
+Under
+[ADR 0029](../docs/architecture-decisions/0029-adopt-living-shared-assets-and-full-pleml-mbple.md),
+consolidated shared assets never inherit fresh runtime verdicts from these
+records until a new campaign runs.
 
 ## Production releases
 
