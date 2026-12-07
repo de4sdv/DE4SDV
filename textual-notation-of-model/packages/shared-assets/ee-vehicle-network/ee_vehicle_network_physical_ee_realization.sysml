@@ -302,8 +302,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   part def EECentralComputerNetworkSide {
     doc /*
-     * Carries eeIdentityRecorder, eeCommandCarrier,
-     * eeBackgroundCarrier and eeClockSynchronizer on the central
+     * Carries identityRecorder, commandCarrier,
+     * backgroundCarrier and clockSynchronizer on the central
      * computer. Takes each driving command at eeDrivingCommandIn solely
      * from the Eclipse S-CORE path as a DrivingCommandEventPayload
      * (REQ-EE-012). Builds one EECommandFrame unchanged without computing
@@ -336,7 +336,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   part def EEActuationZoneController :> ComputeNode {
     doc /*
-     * Carries eeCommandCarrier and eeClockSynchronizer on the
+     * Carries commandCarrier and clockSynchronizer on the
      * actuation-zone gateway between the Ethernet backbone and its zone CAN FD
      * bus (REQ-EE-011). Takes each high-priority EECommandPacket from the
      * backbone, unpacks the carried EECommandFrame onto its zone CAN FD
@@ -364,7 +364,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   part def EEOtherZoneController :> ComputeNode {
     doc /*
-     * Carries eeBackgroundCarrier and eeClockSynchronizer on the
+     * Carries backgroundCarrier and clockSynchronizer on the
      * non-actuation zone gateway (REQ-EE-011). Receives lower-priority
      * competing background Ethernet frames from the Ethernet backbone and
      * gives them to the non-actuation destination across the non-actuation
@@ -389,7 +389,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   part def EEActuationECU :> ComputeNode {
     doc /*
-     * Carries eeActuationEnd and eeClockSynchronizer at the end of
+     * Carries actuationEnd and clockSynchronizer at the end of
      * both driving-command routes (REQ-EE-011). Takes each EECommandFrame
      * from its zone CAN FD bus or the direct CAN FD link with identical bytes
      * on both routes (REQ-EE-014, REQ-EE-020). Receives zero competing

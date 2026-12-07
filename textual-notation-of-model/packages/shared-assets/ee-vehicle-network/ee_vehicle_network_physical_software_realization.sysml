@@ -263,7 +263,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EENetworkIdentityRecorderService {
     doc /*
-     * Carries eeIdentityRecorder on the central computer as a standalone
+     * Carries identityRecorder on the central computer as a standalone
      * Eclipse S-CORE service on the main-side OS (REQ-EE-023). It starts
      * before EENetworkGatewayService takes any driving command. It
      * collects pre-run startup identity reports from all three remote compute
@@ -283,7 +283,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EENetworkGatewayService {
     doc /*
-     * Carries eeCommandCarrier on the central computer as an Eclipse
+     * Carries commandCarrier on the central computer as an Eclipse
      * S-CORE mw::com gateway service on the main-side OS. After receiving
      * EESwIdentityReady, it takes each DrivingCommandEventPayload solely
      * from the Eclipse S-CORE path (REQ-EE-012). It reads synchronized take
@@ -306,7 +306,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEBackgroundTrafficService {
     doc /*
-     * Carries eeBackgroundCarrier on the central computer as a separate
+     * Carries backgroundCarrier on the central computer as a separate
      * non-safety service on the main-side OS (REQ-EE-013, REQ-EE-015). It
      * takes competing bulk-burst and steady Ethernet frames from external
      * vehicle-domain applications at eeSwBgBoundaryIn. It tags each frame
@@ -322,7 +322,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EECentralClockSyncService {
     doc /*
-     * Carries eeClockSynchronizer on the central computer on the
+     * Carries clockSynchronizer on the central computer on the
      * main-side OS (REQ-EE-011, REQ-EE-018). It acts as IEEE 802.1AS (gPTP)
      * Ethernet Grandmaster and direct CAN FD CanTSyn Time Master. It sends
      * high-priority VLAN PCP EEEthernetClockSyncPacket messages over the
@@ -340,7 +340,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEActuationZoneGatewayFirmware {
     doc /*
-     * Carries eeCommandCarrier on the actuation zone controller above
+     * Carries commandCarrier on the actuation zone controller above
      * EEEmbeddedRuntimeLayer and EEActuationZoneNetworkHAL. It takes
      * each high-priority EECommandPacket from the Ethernet backbone and
      * unpacks the carried EECommandFrame onto the zone CAN FD bus
@@ -363,7 +363,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEActuationZoneClockSyncFirmware {
     doc /*
-     * Carries eeClockSynchronizer on the actuation zone controller above
+     * Carries clockSynchronizer on the actuation zone controller above
      * EEEmbeddedRuntimeLayer and EEActuationZoneNetworkHAL
      * (REQ-EE-011, REQ-EE-018). In shaped or direct-route runs without link
      * loss, a 300 ms delay fault or clock-offset injection, it follows
@@ -382,7 +382,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEOtherZoneBackgroundFirmware {
     doc /*
-     * Carries eeBackgroundCarrier on the other zone controller above
+     * Carries backgroundCarrier on the other zone controller above
      * EEEmbeddedRuntimeLayer and EEOtherZoneNetworkHAL (REQ-EE-013,
      * REQ-EE-015). It takes lower-priority competing background Ethernet
      * frames from the backbone and hands them across the non-actuation
@@ -402,7 +402,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEOtherZoneClockSyncFirmware {
     doc /*
-     * Carries eeClockSynchronizer on the other zone controller above
+     * Carries clockSynchronizer on the other zone controller above
      * EEEmbeddedRuntimeLayer and EEOtherZoneNetworkHAL (REQ-EE-011,
      * REQ-EE-018). In shaped or direct-route runs without link loss, a 300 ms
      * delay fault or clock-offset injection, it follows IEEE 802.1AS from the
@@ -418,7 +418,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEActuationControlFirmware {
     doc /*
-     * Carries eeActuationEnd on the actuation ECU above
+     * Carries actuationEnd on the actuation ECU above
      * EEEmbeddedRuntimeLayer, EEActuationNetworkHAL and
      * EEActuationOutputHAL. At startup before the first command, it sends
      * this node's combined EENodeIdentityFrame on the active CAN FD route
@@ -448,7 +448,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EEActuationClockSyncFirmware {
     doc /*
-     * Carries eeClockSynchronizer on the actuation ECU above
+     * Carries clockSynchronizer on the actuation ECU above
      * EEEmbeddedRuntimeLayer and EEActuationNetworkHAL (REQ-EE-011,
      * REQ-EE-018). It follows CanTSyn Sync and Follow-Up frames on the active
      * CAN FD link. Local clock offset stays within 5 ms in magnitude of
