@@ -391,6 +391,9 @@ Unregistered prefixes or subjects fail `scripts/check_naming.py`.
 | `MW` | Middleware | Registered compact trace namespace: `MW = Middleware` inside identifiers (`INC-MW-010`, `REQ-MW-*`, `AC-MW-010-02`, `MW-CONFIG-001`). Canonical semantic names never use it: filenames use `middleware_*`, SysML packages use `Middleware` (batch 1 migrated these). New trace-ID families SHOULD pick a readable subject code; `MW` is retained because existing AC/VC/EVID/E/GAP/BL/CLM/AGT/CCM/REQ/N families for the middleware subject are stable, provenance-bearing identities. |
 | `EE` | E/E architecture | The computers, ECUs, sensors and actuators of a vehicle, the networks that join them and the power distribution that supplies them. It is distinct from AEBS, driving and middleware integration. Registration allocates identities, not product-line admission or production readiness. |
 | `ODD` | Operational Design Domain | Operating conditions, spatial zones, formal ODD specifications, runtime compliance monitoring and exit handling for automated-driving and driver-assistance capabilities. It is distinct from AEBS, driving, HMI, middleware and E/E architecture. Registration allocates identities, not product-line admission, safety approval or compliance. |
+| `VEHICLE` | Whole-vehicle system root | Level 1 whole-vehicle system context, cross-domain requirements, and vehicle integration roots. Registration allocates identities, not product-line admission or certification. |
+| `ADAS` | ADAS and automated driving | Level 2 ADAS/AD subsystem grouping sensing, driving/AEBS, and ODD monitoring. Registration allocates identities, not product-line admission or safety approval. |
+| `PLATFORM` | Shared platform software | Level 2 shared platform software covering operating systems, hypervisors, middleware, execution runtimes, and adapters. Registration allocates identities, not product-line admission or production readiness. |
 | `UNECE` | UNECE regulation anchor | Subject of the `SRC-UNECE-R152` form (`TYPE=SRC`, `SUBJECT=UNECE`, remainder `R152` is the free-form rest segment, not a subject) |
 | `EXAMPLE` | Method tests (reserved) | Reserved for method tests and throwaway increments (for example `INC-EXAMPLE-001`), so they never edit this registry; real engineering content never uses it. |
 
@@ -481,15 +484,16 @@ exempt until consolidated):
   Neither its name nor its direct specialization base may carry `EE`,
   `Physical`, `Software`, `Hardware`, `OS`, `Middleware`, `SCORE`, or `AAOS`
   tokens.
-- **`VehicleLogicalSystem` composition:** Composed part names and types inside
-  `part def VehicleLogicalSystem` must stay technology-neutral. They must not
-  contain `EE`, `Physical`, `Software`, `Hardware`, `OS`, `Middleware`,
-  `SCORE`, `AAOS`, `PlatformStack`, or `ExecutionEnvironment` tokens.
-- **`VehiclePhysicalSystem` composition:** Composed part names and types inside
-  `part def VehiclePhysicalSystem` must not end with bare `Physical` or
-  `PhysicalSystem`. Anchored discipline parts use explicit `*EERealization` and
-  `*SoftwareRealization` names. Transitional mixed-layer assets
-  (`SDVPlatformStack`, `VehicleSensingAssembly`,
+- **Logical root composition:** Composed part names and types inside
+  `#LogicalArchitecture` roots and logical integration roots (such as
+  `VehicleLogicalSystem`) must stay technology-neutral. They must not contain
+  `EE`, `Physical`, `Software`, `Hardware`, `OS`, `Middleware`, `SCORE`,
+  `AAOS`, `PlatformStack`, or `ExecutionEnvironment` tokens.
+- **Physical integration root composition:** Composed part names and types
+  inside physical integration roots (such as `VehiclePhysicalSystem`) must not
+  end with bare `Physical` or `PhysicalSystem`. Anchored discipline parts use
+  explicit `*EERealization` and `*SoftwareRealization` names. Transitional
+  mixed-layer assets (`SDVPlatformStack`, `VehicleSensingAssembly`,
   `VehicleTargetExecutionEnvironment`) remain valid until split.
 
 ## 9. Canonical engineering-concern vocabulary

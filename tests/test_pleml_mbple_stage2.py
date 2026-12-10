@@ -151,20 +151,20 @@ def _build_multi_layer_mbple_graph(*, library: str = evaluator.LIBRARY_SOURCE) -
     core_sub_def = graph.own(veh_pkg, "OwningMembership", "PartDefinition",
                              member_name="CoreBrakingSubsystem", declaredName="CoreBrakingSubsystem",
                              isVariation=False)
-    core_req = graph.own(req_pkg, "OwningMembership", "RequirementDefinition",
-                         member_name="CoreBrakingRequirement", declaredName="CoreBrakingRequirement",
+    core_req = graph.own(req_pkg, "OwningMembership", "RequirementUsage",
+                         member_name="reqCoreBraking", declaredName="reqCoreBraking",
                          declaredShortName="REQ-CORE-001", isVariation=False)
     graph.subject(core_req, "braking", core_sub_def)
 
-    subject_bound_req = graph.own(req_pkg, "OwningMembership", "RequirementDefinition",
-                                  member_name="PedestrianLatencyRequirement",
-                                  declaredName="PedestrianLatencyRequirement",
+    subject_bound_req = graph.own(req_pkg, "OwningMembership", "RequirementUsage",
+                                  member_name="reqPedestrianLatency",
+                                  declaredName="reqPedestrianLatency",
                                   declaredShortName="REQ-PED-LAT-001", isVariation=False)
     graph.subject(subject_bound_req, "detector", ped_sub_def)
 
-    pair_req = graph.own(req_pkg, "OwningMembership", "RequirementDefinition",
-                         member_name="AutowareSCORELinkRequirement",
-                         declaredName="AutowareSCORELinkRequirement",
+    pair_req = graph.own(req_pkg, "OwningMembership", "RequirementUsage",
+                         member_name="reqAutowareSCORELink",
+                         declaredName="reqAutowareSCORELink",
                          declaredShortName="REQ-PAIR-SCORE-001", isVariation=False)
 
     verif_pkg = graph.element("Package", verif_asset_doc, declaredName="SyntheticVerification")
@@ -596,9 +596,9 @@ def test_adr0027_decision4_direct_plus_subject_requirement_needs_both_features()
     ctx = _build_multi_layer_mbple_graph()
     graph = ctx["graph"]
     # Requirement with subject ped_sub_def (bound to ped) AND its own direct binding to score (different feature!).
-    combo_req = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementDefinition",
-                          member_name="PedestrianOnSCORERequirement",
-                          declaredName="PedestrianOnSCORERequirement",
+    combo_req = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
+                          member_name="reqPedestrianOnSCORE",
+                          declaredName="reqPedestrianOnSCORE",
                           declaredShortName="REQ-PED-SCORE-COMBO", isVariation=False)
     graph.subject(combo_req, "detector", ctx["ped_sub_def"])
     graph.binding(combo_req, ctx["score"], name="comboReqSCOREBinding")
@@ -736,10 +736,14 @@ def test_r13_real_syside_vc_usage_typing_and_requirement_subject_shapes():
     graph.reference_value(subj_val, [ctx["ped_detector"]])
 
     # 3. RequirementUsage typed by a bound RequirementDefinition (inherits definition binding).
+    pair_req_def = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementDefinition",
+                             member_name="PairReqDef", declaredName="PairReqDef", isVariation=False)
+    graph.derived_variant_binding(pair_req_def, ctx["adapter_var"]["autowareToSCORE"],
+                                  name="pairReqDefFollowsSCORERule")
     req_use_typed = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
                               member_name="reqPairUsage", declaredName="reqPairUsage",
                               declaredShortName="REQ-PAIR-USE", isVariation=False)
-    graph.typed(req_use_typed, ctx["pair_req"])
+    graph.typed(req_use_typed, pair_req_def)
 
     ctx["configure"]("allOn", mw_feature=ctx["score"], ped_on=True)
     ctx["configure"]("allOff", mw_feature=ctx["no_mw"], ped_on=False)
@@ -932,8 +936,8 @@ def test_r17_projection_reachability_follows_subclassification_and_collects_leaf
     leaf_def = graph.shared_assets("LeafUnitPkg", "LeafUnit", document=leaf_doc)
     leaf_pkg = graph.asset_package
     # Requirement on leaf_def in leaf_doc (must be picked up via projection_reachable_defs!).
-    leaf_req = graph.own(leaf_pkg, "OwningMembership", "RequirementDefinition",
-                         member_name="LeafReq", declaredName="LeafReq", declaredShortName="REQ-LEAF-001",
+    leaf_req = graph.own(leaf_pkg, "OwningMembership", "RequirementUsage",
+                         member_name="reqLeaf", declaredName="reqLeaf", declaredShortName="REQ-LEAF-001",
                          isVariation=False)
     graph.subject(leaf_req, "unit", leaf_def)
 
@@ -1084,9 +1088,12 @@ def test_b2_b3_b6_unbound_shared_optional_allowed_ambiguous_bound_and_variation_
     # 4. B6: RequirementUsage : SubReq :> BaseReq (with inactive subject) + PerformActionUsage typed by inactive ActionDef.
     ctx = _build_multi_layer_mbple_graph()
     graph = ctx["graph"]
+    base_req_def = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementDefinition",
+                             member_name="BasePedReqDef", declaredName="BasePedReqDef", isVariation=False)
+    graph.subject(base_req_def, "detector", ctx["ped_sub_def"])
     sub_req_def = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementDefinition",
                             member_name="SubPedReqDef", declaredName="SubPedReqDef", isVariation=False)
-    graph.relate(sub_req_def, "Subclassification", subclassifier=ref(sub_req_def), superclassifier=ref(ctx["subject_bound_req"]))
+    graph.relate(sub_req_def, "Subclassification", subclassifier=ref(sub_req_def), superclassifier=ref(base_req_def))
     sub_req_use = graph.own(ctx["req_pkg"], "OwningMembership", "RequirementUsage",
                             member_name="reqSubPed", declaredName="reqSubPed",
                             declaredShortName="REQ-SUBCLS-SUBJ", isVariation=False)

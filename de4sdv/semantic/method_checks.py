@@ -77,7 +77,9 @@ from .increment_scope import (
     scope_closure,
 )
 from .relation_checks import (
+    COMPUTE_NODE,
     EVALUATION_INPUT_PREFIX,
+    EXECUTION_ENVIRONMENT,
     LOGICAL_ARCHITECTURE_ANCHOR,
     MODEL_WITNESS_PREFIX,
     PHYSICAL_EE_REALIZATION_ANCHOR,
@@ -87,7 +89,6 @@ from .relation_checks import (
     SIGNAL_MAPPING_DISPOSITION,
     SIGNAL_MAPPING_RECORD,
     SOFTWARE_TO_NODE_ASSIGNMENT,
-    COMPUTE_NODE,
     MethodSideInput,
     allocation_classes,
     allocation_end_chains,
@@ -118,6 +119,7 @@ from .relation_checks import (
     is_physical_ee_element,
     is_physical_element,
     is_physical_sw_element,
+    is_variant_member,
     kernel_lineage,
     mapping_records,
     member_features,
@@ -127,11 +129,13 @@ from .relation_checks import (
     physical_anchor_root_ids,
     port_reading,
     relation_checks,
+    resolve_library_pin_lineage,
     saf_domains,
     signal_mappings,
     software_infrastructure_lineages,
     software_to_node_assignments,
     stated_texts,
+    structural_physical_integration_roots,
     sw_anchor_root_ids,
     type_lineage,
     ungrounded_allocations,
@@ -913,6 +917,7 @@ def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
     (excluding parameters, ends, ReferenceSubsetting references, and hosts owned inside an
     ``ExecutionEnvironment``), once per corpus."""
     lineage = compute_node_lineage(view)
+    env_lineage = resolve_library_pin_lineage(view, EXECUTION_ENVIRONMENT)
 
     def build() -> tuple[str, ...]:
         return tuple(sorted(
@@ -922,7 +927,7 @@ def _all_compute_node_usages(view: ModelView) -> tuple[str, ...]:
             and not inside_execution_environment(view, usage)
         ))
 
-    return view.index.memo(("all-compute-node-usages", lineage), build)
+    return view.index.memo(("all-compute-node-usages", lineage, env_lineage), build)
 
 
 def _same_ee_redefinition(view: ModelView, first: str, second: str) -> bool:
@@ -1131,6 +1136,18 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
     software assignment; an import alone shows "can refer to" only."""
     name = _name(view, subject_id)
     assigned, problems = compute_node_assignments(view, subject_id)
+    if not assigned and view.element(subject_id).get("isVariation") is True:
+        for child in view.index.owned_members(subject_id, "PartUsage"):
+            if is_variant_member(view, child):
+                child_assigned, child_problems = compute_node_assignments(view, child)
+                assigned.extend(child_assigned)
+                problems.extend(child_problems)
+    if not assigned and is_variant_member(view, subject_id):
+        owner = view.index.owner_of(subject_id)
+        if owner is not None and view.element(owner).get("isVariation") is True:
+            owner_assigned, owner_problems = compute_node_assignments(view, owner)
+            assigned.extend(owner_assigned)
+            problems.extend(owner_problems)
     if assigned:
         return satisfied([source for source, _alloc in assigned], [alloc for _source, alloc in assigned])
     if problems:
@@ -1164,6 +1181,207 @@ def _compute_node_software_assignment(view: ModelView, increment: IncrementScope
     )
 
 
+def _feature_connected_targets(
+    view: ModelView, element_id: str, peers: Mapping[str, tuple[str, ...]]
+) -> list[str]:
+    features = [
+        element_id,
+        *(
+            f for f in member_features(view, element_id)
+            if str(view.element(f).get("@type") or "") == "PortUsage"
+        ),
+    ]
+    connected_targets: list[str] = []
+    for feat in features:
+        for narrowed in narrowed_features(view, feat):
+            for peer in peers.get(narrowed, ()):
+                if peer not in connected_targets:
+                    connected_targets.append(peer)
+    return connected_targets
+
+
+def _feature_requirement_dependency(view: ModelView, element_id: str) -> tuple[list[str], str] | None:
+    for dep in view.index.elements_of_type("Dependency"):
+        element = view.index.by_id[dep]
+        sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
+        targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
+        if element_id in sources:
+            reqs = [t for t in targets if in_class(view, t, "Requirement")]
+            if reqs:
+                return reqs, dep
+        if element_id in targets:
+            reqs = [s for s in sources if in_class(view, s, "Requirement")]
+            if reqs:
+                return reqs, dep
+    return None
+
+
+def _direct_non_orphan_justification(
+    view: ModelView,
+    increment: IncrementScope,
+    element_id: str,
+    relation: str,
+    infra: frozenset[str],
+    assignments: Mapping[str, tuple[tuple[str, ...], str]],
+    peers: Mapping[str, tuple[str, ...]],
+) -> tuple[me.PredicateOutcome | None, list[str]]:
+    """Evaluate direct non-orphan justifications (items 1–5) on ``element_id`` without variant
+    owner recursion."""
+    name = _name(view, element_id)
+    hops, problems = allocation_hops(view, relation, element_id, incoming=True, increment=increment)
+    if hops:
+        return satisfied([src for src, _w in hops], [w for _src, w in hops]), problems
+
+    if infra and (set(type_lineage(view, element_id)) & infra):
+        return satisfied([element_id], diagnostics=(f"{name} specializes execution infrastructure",)), problems
+
+    for child in composite_descendant_parts(view, element_id):
+        child_hops, child_problems = allocation_hops(view, relation, child, incoming=True, increment=increment)
+        problems.extend(child_problems)
+        if child_hops:
+            return (
+                satisfied(
+                    [child],
+                    [w for _src, w in child_hops],
+                    diagnostics=(f"{name} composes allocated element {_name(view, child)}",),
+                ),
+                problems,
+            )
+        if infra and (set(type_lineage(view, child)) & infra):
+            return (
+                satisfied(
+                    [child],
+                    diagnostics=(f"{name} composes execution infrastructure {_name(view, child)}",),
+                ),
+                problems,
+            )
+
+    for alloc_id, (ends, problem) in assignments.items():
+        if not problem and len(ends) == 2 and element_id in ends:
+            other = ends[1] if ends[0] == element_id else ends[0]
+            return satisfied([other], [alloc_id]), problems
+
+    connected_targets = _feature_connected_targets(view, element_id, peers)
+    if connected_targets:
+        return satisfied(connected_targets, witnesses=[element_id]), problems
+
+    req_dep = _feature_requirement_dependency(view, element_id)
+    if req_dep is not None:
+        reqs, dep_id = req_dep
+        return satisfied(reqs, [dep_id]), problems
+
+    return None, problems
+
+
+def _is_composed_ee_subassembly_slot(
+    view: ModelView, slot: str, phys_int_roots: frozenset[str]
+) -> bool:
+    """True when ``slot`` is a composite ``PartUsage`` inside an ``#PhysicalEERealization`` root
+    or a structural physical integration root (such as ``VehiclePhysicalSystem``)."""
+    elem = view.element(slot)
+    if str(elem.get("@type") or "") != "PartUsage":
+        return False
+    if declares_no_element(view, slot) or elem.get("isReference") is True or elem.get("isComposite") is False:
+        return False
+    if is_physical_ee_element(view, slot):
+        return True
+    owner = view.index.owner_of(slot)
+    if owner is None:
+        return False
+    return owner in phys_int_roots or bool(set(type_lineage(view, owner)) & phys_int_roots)
+
+
+def _ee_subassembly_slot_justification(
+    view: ModelView,
+    increment: IncrementScope,
+    subject_id: str,
+    relation: str,
+    assignments: Mapping[str, tuple[tuple[str, ...], str]],
+    peers: Mapping[str, tuple[str, ...]],
+) -> tuple[me.PredicateOutcome | None, list[str]]:
+    """For leaves inside a composed ``#PhysicalEERealization`` central/zonal E/E sub-assembly,
+    inherit earned-place justification when any enclosing ``#PhysicalEERealization`` sub-assembly
+    slot (at any nesting depth, inside another ``#PhysicalEERealization`` root or a structural
+    physical integration root) is allocated, assigned, connected, or requirement-linked."""
+    if not is_physical_ee_element(view, subject_id):
+        return None, []
+    ee_roots = ee_anchor_root_ids(view)
+    phys_int_roots = frozenset(structural_physical_integration_roots(view))
+    extra_problems: list[str] = []
+    name = _name(view, subject_id)
+
+    frontier: list[str] = [subject_id]
+    seen_subjects: set[str] = {subject_id}
+    seen_slots: set[str] = set()
+
+    while frontier:
+        current = frontier.pop(0)
+        owner_defs: list[str] = []
+        cur = view.index.owner_of(current)
+        seen_up: set[str] = {current}
+        while cur is not None and cur not in seen_up:
+            seen_up.add(cur)
+            if cur in ee_roots and str(view.element(cur).get("@type") or "") == "PartDefinition":
+                owner_defs.append(cur)
+            cur = view.index.owner_of(cur)
+
+        for owner_def in owner_defs:
+            candidate_defs = sorted(view.index.specializations(owner_def))
+            for cand_def in candidate_defs:
+                for slot in sorted(view.index.typed_usages(cand_def)):
+                    if slot == current or slot in seen_slots:
+                        continue
+                    if not _is_composed_ee_subassembly_slot(view, slot, phys_int_roots):
+                        continue
+                    seen_slots.add(slot)
+                    slot_hops, slot_problems = allocation_hops(view, relation, slot, incoming=True, increment=increment)
+                    extra_problems.extend(slot_problems)
+                    if slot_hops:
+                        return (
+                            satisfied(
+                                [slot],
+                                [w for _src, w in slot_hops],
+                                diagnostics=(f"{name} belongs to allocated E/E sub-assembly {_name(view, slot)}",),
+                            ),
+                            extra_problems,
+                        )
+                    for alloc_id, (ends, problem) in assignments.items():
+                        if not problem and len(ends) == 2 and slot in ends:
+                            return (
+                                satisfied(
+                                    [slot],
+                                    [alloc_id],
+                                    diagnostics=(f"{name} belongs to assigned E/E sub-assembly {_name(view, slot)}",),
+                                ),
+                                extra_problems,
+                            )
+                    slot_connected = _feature_connected_targets(view, slot, peers)
+                    if slot_connected:
+                        return (
+                            satisfied(
+                                slot_connected,
+                                witnesses=[slot],
+                                diagnostics=(f"{name} belongs to connected E/E sub-assembly {_name(view, slot)}",),
+                            ),
+                            extra_problems,
+                        )
+                    slot_dep = _feature_requirement_dependency(view, slot)
+                    if slot_dep is not None:
+                        reqs, dep_id = slot_dep
+                        return (
+                            satisfied(
+                                reqs,
+                                [dep_id],
+                                diagnostics=(f"{name} belongs to requirement-linked E/E sub-assembly {_name(view, slot)}",),
+                            ),
+                            extra_problems,
+                        )
+                    if is_physical_ee_element(view, slot) and slot not in seen_subjects:
+                        seen_subjects.add(slot)
+                        frontier.append(slot)
+    return None, extra_problems
+
+
 def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subject_id: str) -> me.PredicateOutcome:
     """Advisory (ADR 0021): every physical part of the increment's system of interest earns its place through at least one explicit
     structural or semantic relation (no sibling-in-composite escape hatch):
@@ -1174,64 +1392,65 @@ def _physical_part_non_orphan(view: ModelView, increment: IncrementScope, subjec
     3. participates in a ``SoftwareToNodeAssignment`` (as source or target);
     4. connects via a native connector (connection, interface, flow, binding) through itself or any
        of its ports to another feature;
-    5. has a ``Dependency`` to or from a ``Requirement``.
+    5. has a ``Dependency`` to or from a ``Requirement``;
+    6. for ``VariantMembership`` children, defers to the enclosing ``variation part`` (and a
+       ``variation part`` aggregates direct justification across its ``VariantMembership``
+       children); for leaves inside a composed ``#PhysicalEERealization`` sub-assembly, inherits
+       justification when any enclosing sub-assembly slot itself is allocated, assigned,
+       connected, or requirement-linked.
     """
     name = _name(view, subject_id)
+    if is_variant_member(view, subject_id):
+        owner = view.index.owner_of(subject_id)
+        if owner is not None and view.element(owner).get("isVariation") is True:
+            owner_outcome = _physical_part_non_orphan(view, increment, owner)
+            if owner_outcome.status == "satisfied":
+                return satisfied(
+                    [owner],
+                    owner_outcome.witnesses,
+                    diagnostics=(f"{name} is a variant of justified variation {_name(view, owner)}",),
+                )
+            return owner_outcome
+
     relation = allocation_relation(view)
     if relation is None:
         return indeterminate("governed-relation:native-allocation",
                              "method side: the served contract has not exactly one relation carried by native "
                              "allocations")
-    hops, problems = allocation_hops(view, relation, subject_id, incoming=True, increment=increment)
-    if hops:
-        return satisfied([src for src, _w in hops], [w for _src, w in hops])
-
     infra = execution_infrastructure_lineage(view)
-    if infra and (set(type_lineage(view, subject_id)) & infra):
-        return satisfied([subject_id], diagnostics=(f"{name} specializes execution infrastructure",))
-
-    for child in composite_descendant_parts(view, subject_id):
-        child_hops, child_problems = allocation_hops(view, relation, child, incoming=True, increment=increment)
-        problems.extend(child_problems)
-        if child_hops:
-            return satisfied([child], [w for _src, w in child_hops],
-                             diagnostics=(f"{name} composes allocated element {_name(view, child)}",))
-        if infra and (set(type_lineage(view, child)) & infra):
-            return satisfied([child], diagnostics=(f"{name} composes execution infrastructure {_name(view, child)}",))
-
     try:
         assignments = software_to_node_assignments(view)
     except MethodSideInput:
         assignments = {}
-    for alloc_id, (ends, problem) in assignments.items():
-        if not problem and len(ends) == 2 and subject_id in ends:
-            other = ends[1] if ends[0] == subject_id else ends[0]
-            return satisfied([other], [alloc_id])
-
     peers, conn_problems = connected_peers(view)
-    features = [subject_id, *(f for f in member_features(view, subject_id)
-                              if str(view.element(f).get("@type") or "") == "PortUsage")]
-    connected_targets: list[str] = []
-    for feat in features:
-        for narrowed in narrowed_features(view, feat):
-            for peer in peers.get(narrowed, ()):
-                if peer not in connected_targets:
-                    connected_targets.append(peer)
-    if connected_targets:
-        return satisfied(connected_targets, witnesses=[subject_id])
 
-    for dep in view.index.elements_of_type("Dependency"):
-        element = view.index.by_id[dep]
-        sources = reference_ids(element.get("client")) or reference_ids(element.get("source"))
-        targets = reference_ids(element.get("supplier")) or reference_ids(element.get("target"))
-        if subject_id in sources:
-            reqs = [t for t in targets if in_class(view, t, "Requirement")]
-            if reqs:
-                return satisfied(reqs, [dep])
-        if subject_id in targets:
-            reqs = [s for s in sources if in_class(view, s, "Requirement")]
-            if reqs:
-                return satisfied(reqs, [dep])
+    direct_outcome, problems = _direct_non_orphan_justification(
+        view, increment, subject_id, relation, infra, assignments, peers
+    )
+    if direct_outcome is not None:
+        return direct_outcome
+
+    if view.element(subject_id).get("isVariation") is True:
+        for child in view.index.owned_members(subject_id, "PartUsage"):
+            if not is_variant_member(view, child):
+                continue
+            child_outcome, child_problems = _direct_non_orphan_justification(
+                view, increment, child, relation, infra, assignments, peers
+            )
+            problems.extend(child_problems)
+            if child_outcome is not None:
+                return satisfied(
+                    child_outcome.targets,
+                    child_outcome.witnesses,
+                    diagnostics=(f"{name} is justified via variant {_name(view, child)}",),
+                )
+
+    sub_outcome, sub_problems = _ee_subassembly_slot_justification(
+        view, increment, subject_id, relation, assignments, peers
+    )
+    problems.extend(sub_problems)
+    if sub_outcome is not None:
+        return sub_outcome
 
     if problems:
         return indeterminate(MODEL_WITNESS_PREFIX + relation, unreadable_allocations(problems))
@@ -2162,7 +2381,7 @@ def _living_open_gap_states_disposition(
 def _logical_architecture_purity(
     view: ModelView, increment: IncrementScope, subject_id: str
 ) -> me.PredicateOutcome:
-    """M1: No ``#LogicalArchitecture`` root (nor ``VehicleLogicalSystem``) may compose
+    """M1: No ``#LogicalArchitecture`` root or logical integration root may compose
     ``ComputeNode``, ``OperatingSystem``, ``ExecutionRuntime``, ``ExecutionEnvironment``,
     or any part typed by a ``#PhysicalEERealization`` / ``#PhysicalSoftwareRealization`` root.
     Respects ADR 0028 Decision 1 (package-local ``same_package_only=True`` traversal)."""
@@ -2203,7 +2422,7 @@ def _logical_architecture_purity(
             if infra_lin and (lineage & infra_lin):
                 problems.append(
                     f"{subject_name} composes {part_name} typed by {infra_name}; "
-                    f"#{LOGICAL_ARCHITECTURE_ANCHOR} and VehicleLogicalSystem must not compose "
+                    f"#{LOGICAL_ARCHITECTURE_ANCHOR} roots and logical integration roots must not compose "
                     "ComputeNode, OperatingSystem, ExecutionRuntime, or ExecutionEnvironment"
                 )
                 witnesses.append(part)

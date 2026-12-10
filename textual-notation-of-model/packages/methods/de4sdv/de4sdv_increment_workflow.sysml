@@ -495,7 +495,7 @@ package DE4SDV_IncrementWorkflow {
       :>> check = "architectureAllocationValid";
     }
     metadata logicalArchitecturePurity : MethodCheck about logicalElements {
-      doc /* No `#LogicalArchitecture` root or `VehicleLogicalSystem` composes execution infrastructure or physical realization parts. Layer purity only; no realization claim. */
+      doc /* No `#LogicalArchitecture` root or logical integration root composes execution infrastructure or physical realization parts. Layer purity only; no realization claim. */
       :>> check = "logicalArchitecturePurity";
     }
     metadata logicalElementCarriesFunction : MethodCheck about logicalElements {
