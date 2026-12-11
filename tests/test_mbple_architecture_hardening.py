@@ -2249,4 +2249,151 @@ def test_cross_package_part_usage_logical_root_with_leaked_ee_child_fails_logica
     assert ev_adas.status()["readiness"] == "BLOCKED"
 
 
+def test_syside_automator_constraint_usage_require_shadows_in_projected_and_unprojected_containers():
+    """Live SysIDE 0.10.3 Automator JSON emits `require reqFoo;` as an anonymous ConstraintUsage
+    (declaredName absent, effective name/shortName set) inside a RequirementConstraintMembership
+    referencing the package-level RequirementUsage via ReferenceSubsetting.
+
+    Both projected (`walk_root`), unprojected (`record_unprojected_require_containers`), and
+    container-exclusion (`_owns_child_requirement`) paths must traverse those ConstraintUsage
+    shadows while keeping plain `require constraint { ... }` statement blocks excluded.
+    """
+    veh_req_doc = f"{ls.SHARED_ASSETS_PREFIX}vehicle/cs_vehicle_requirements.sysml"
+    dom_doc = f"{ls.SHARED_ASSETS_PREFIX}ee-vehicle-network/cs_ee_reqs.sysml"
+    unproj_doc = f"{ls.SHARED_ASSETS_PREFIX}hmi/cs_hmi_reqs.sysml"
+    fm_doc = "model-based-product-line-engineering/feature-models/cs_root_fm.sysml"
+
+    g = PlemlGraph(model=fm_doc, library=pleml_eval.LIBRARY_SOURCE, assets=veh_req_doc)
+
+    def _set_rel_kind(member_id: str, rel_kind_val: str) -> None:
+        rel_id = g.by_id[member_id]["owningRelationship"]["@id"]
+        for el in g.elements:
+            if el.get("@id") == rel_id:
+                el["kind"] = rel_kind_val
+
+    # Projected domain requirements composed via SysIDE-shape ConstraintUsage require shadows.
+    dom_pkg = g.element("Package", dom_doc, declaredName="DE4SDV_CSProjectedReqs")
+    req_core = g.own(
+        dom_pkg, "OwningMembership", "RequirementUsage",
+        member_name="reqCoreCarry", declaredName="reqCoreCarry", declaredShortName="REQ-CS-001", isVariation=False,
+    )
+    # Regular `require constraint { doc /* ... */ }` statement block (no ReferenceSubsetting) — must stay ignored.
+    stmt_blk = g.own(req_core, "RequirementConstraintMembership", "ConstraintUsage", isVariation=False)
+    _set_rel_kind(stmt_blk, "requirement")
+
+    req_opt = g.optional_element(dom_pkg, "reqOptionalShaping", kind="RequirementUsage")
+    g.by_id[req_opt]["declaredShortName"] = "REQ-CS-002"
+
+    dom_reqs_def = g.own(
+        dom_pkg, "OwningMembership", "RequirementDefinition",
+        member_name="NetworkRequirements", declaredName="NetworkRequirements", isVariation=False,
+    )
+    # Plain `require constraint` inside the container definition (no ReferenceSubsetting) — must NOT count as child req.
+    plain_c = g.own(dom_reqs_def, "RequirementConstraintMembership", "ConstraintUsage", isVariation=False)
+    _set_rel_kind(plain_c, "requirement")
+    for target, target_name, target_short in (
+        (req_core, "reqCoreCarry", "REQ-CS-001"),
+        (req_opt, "reqOptionalShaping", "REQ-CS-002"),
+    ):
+        shadow = g.own(
+            dom_reqs_def, "RequirementConstraintMembership", "ConstraintUsage",
+            name=target_name, shortName=target_short, isVariation=False,
+        )
+        _set_rel_kind(shadow, "requirement")
+        g.relate(
+            shadow, "ReferenceSubsetting",
+            referencedFeature=pleml_ref(target), subsettedFeature=pleml_ref(target),
+            general=pleml_ref(target), specific=pleml_ref(shadow), subsettingFeature=pleml_ref(shadow),
+        )
+
+    veh_req_root = g.shared_assets(
+        "DE4SDV_CSVehicleReqs", "VehicleRequirements", document=veh_req_doc, owner_kind="RequirementDefinition"
+    )
+    veh_slot = g.own(
+        veh_req_root, "FeatureMembership", "RequirementUsage",
+        member_name="networkRequirements", declaredName="networkRequirements", isVariation=False,
+    )
+    g.typed(veh_slot, dom_reqs_def)
+
+    # Unprojected optional container using a SysIDE-shape ConstraintUsage require shadow.
+    unproj_pkg = g.element("Package", unproj_doc, declaredName="DE4SDV_CSUnprojReqs")
+    req_unproj = g.own(
+        unproj_pkg, "OwningMembership", "RequirementUsage",
+        member_name="reqUnprojectedAlert", declaredName="reqUnprojectedAlert", declaredShortName="REQ-CS-003",
+        isVariation=False,
+    )
+    unproj_def = g.own(
+        unproj_pkg, "OwningMembership", "RequirementDefinition",
+        member_name="AlertRequirements", declaredName="AlertRequirements", isVariation=False,
+    )
+    unproj_shadow = g.own(
+        unproj_def, "RequirementConstraintMembership", "ConstraintUsage",
+        name="reqUnprojectedAlert", shortName="REQ-CS-003", isVariation=False,
+    )
+    _set_rel_kind(unproj_shadow, "requirement")
+    g.relate(
+        unproj_shadow, "ReferenceSubsetting",
+        referencedFeature=pleml_ref(req_unproj), subsettedFeature=pleml_ref(req_unproj),
+        general=pleml_ref(req_unproj), specific=pleml_ref(unproj_shadow), subsettingFeature=pleml_ref(unproj_shadow),
+    )
+    unproj_slot = g.optional_element(unproj_pkg, "alertRequirements", kind="RequirementUsage")
+    g.typed(unproj_slot, unproj_def)
+
+    # Feature model with optional shaping and optional alert features.
+    tree = g.tree_definition("ConstraintShadowTree", short="PL-CS")
+    f_core = g.feature(tree, "coreNet", (1, 1), short="F-CS-CORE")
+    f_shape = g.feature(tree, "shaping", (0, 1), short="F-CS-SHAPE")
+    f_alert = g.feature(tree, "alerts", (0, 1), short="F-CS-ALERT")
+    fm = g.feature_model("ConstraintShadowFM", tree_definition=tree)
+    g.kernel_record(
+        fm, "projection",
+        {"packageName": "DE4SDV_CSVehicleReqs", "ownerName": "VehicleRequirements", "label": "vehicle-requirements"},
+    )
+    g.binding(req_opt, f_shape, name="bindShapingReq")
+    g.binding(unproj_slot, f_alert, name="bindAlertContainer")
+
+    def add_cfg(name: str, *, shape_on: bool, alert_on: bool) -> None:
+        cfg = g.configuration(fm, name, tree, description=f"Config {name}.")
+        g.setting(cfg, f_core, (1, 1))
+        g.setting(cfg, f_shape, (1, 1) if shape_on else (0, 0))
+        g.setting(cfg, f_alert, (1, 1) if alert_on else (0, 0))
+
+    add_cfg("cfgOff", shape_on=False, alert_on=False)
+    add_cfg("cfgOn", shape_on=True, alert_on=True)
+
+    report = g.evaluate()
+    fm_rep = report["feature_models"][0]
+    assert fm_rep["integrity_errors"] == [], fm_rep["integrity_errors"]
+    by_cfg = {c["configuration"]: c for c in fm_rep["configurations"]}
+
+    c_off = by_cfg["cfgOff"]
+    c_on = by_cfg["cfgOn"]
+    assert c_off["valid"] is True and c_on["valid"] is True
+
+    # Concrete leaf requirements exclude container slots (`networkRequirements`, `alertRequirements`)
+    # and anonymous ConstraintUsage shadows; both projected and unprojected require targets toggle cleanly.
+    assert [r["short_name"] for r in c_off["active_requirements"]] == ["REQ-CS-001"], c_off["active_requirements"]
+    assert [r["short_name"] for r in c_on["active_requirements"]] == [
+        "REQ-CS-001", "REQ-CS-002", "REQ-CS-003"
+    ], c_on["active_requirements"]
+
+    # Projected optional resolution emits the nested path across the ConstraintUsage require shadow!
+    assert c_off["optional_resolutions"] == [
+        {
+            "element_id": req_opt,
+            "name": "reqOptionalShaping",
+            "kind": "RequirementUsage",
+            "path": ["networkRequirements", "reqOptionalShaping"],
+            "path_kinds": ["RequirementUsage", "RequirementUsage"],
+            "projection_owner": "DE4SDV_CSVehicleReqs::VehicleRequirements",
+            "multiplicity": 0,
+            "active": False,
+            "binding": "bindShapingReq",
+        }
+    ]
+    assert c_on["optional_resolutions"][0]["multiplicity"] == 1
+    assert c_on["optional_resolutions"][0]["active"] is True
+
+
+
 

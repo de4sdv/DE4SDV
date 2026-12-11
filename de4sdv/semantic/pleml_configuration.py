@@ -172,6 +172,7 @@ USAGE_KEYWORDS: dict[str, str] = {
     "AttributeUsage": "attribute",
 }
 _REQUIREMENT_KINDS = frozenset({"RequirementDefinition", "RequirementUsage"})
+_REQUIREMENT_SHADOW_KINDS = frozenset({"RequirementUsage", "ConstraintUsage"})
 _VERIFICATION_KINDS = frozenset({"VerificationCaseDefinition", "VerificationCaseUsage"})
 _CONTAINER_DEF_KINDS = frozenset({"PartDefinition", "RequirementDefinition", "ActionDefinition",
                                   "OccurrenceDefinition", "ItemDefinition", "PortDefinition"})
@@ -1368,10 +1369,12 @@ class _FeatureModel:
                     if rel_kind == "RequirementConstraintMembership" and graph.by_id[relationship].get("kind") == "assumption":
                         continue
                     member = graph.member_of(relationship)
-                    if member is None or member not in graph.by_id or graph.kind(member) != "RequirementUsage":
+                    if member is None or member not in graph.by_id:
                         continue
+                    member_kind = graph.kind(member)
                     if (
                         rel_kind == "RequirementConstraintMembership"
+                        and member_kind in _REQUIREMENT_SHADOW_KINDS
                         and not graph.by_id[member].get("declaredName")
                         and graph.generals(member, "ReferenceSubsetting")
                     ):
@@ -1381,13 +1384,14 @@ class _FeatureModel:
                                 ref_target in projected_targets
                                 or ref_target not in graph.by_id
                                 or graph.sources[ref_target] in excluded_sources
-                                or graph.kind(ref_target) not in USAGE_KEYWORDS
+                                or graph.kind(ref_target) != "RequirementUsage"
                             ):
                                 continue
                             for chain in expand_unprojected_chains(container):
                                 record_container_chain(ref_target, chain)
                     elif (
-                        member not in projected_targets
+                        member_kind == "RequirementUsage"
+                        and member not in projected_targets
                         and graph.kind(container) == "RequirementDefinition"
                         and container not in self.projection_reachable_defs
                         and typing_usages.get(container)
@@ -1479,16 +1483,15 @@ class _FeatureModel:
                 if member is None or member not in graph.by_id or member in visited:
                     continue
                 member_kind = graph.kind(member)
-                if member_kind not in USAGE_KEYWORDS:
-                    continue
                 # Cross-package require composition (`require reqFoo;` or `require reqFoo[0..1];`):
-                # an anonymous RequirementUsage in a RequirementConstraintMembership references the
-                # package-level RequirementUsage via ReferenceSubsetting. Record the projection path
-                # and enclosing container chain against the concrete referenced usage rather than
-                # the anonymous shadow, preserving [0..1] optionality whether authored on the
-                # package-level usage or on the require shadow.
+                # SysIDE emits an anonymous ConstraintUsage (or RequirementUsage) in a
+                # RequirementConstraintMembership referencing the package-level RequirementUsage
+                # via ReferenceSubsetting. Handle it before the USAGE_KEYWORDS filter so bare
+                # ConstraintUsage shadows are traversed while regular `require constraint { ... }`
+                # blocks stay excluded, preserving [0..1] optionality on either side.
                 if (
-                    member_kind == "RequirementUsage"
+                    rel_kind == "RequirementConstraintMembership"
+                    and member_kind in _REQUIREMENT_SHADOW_KINDS
                     and not graph.by_id[member].get("declaredName")
                     and graph.generals(member, "ReferenceSubsetting")
                 ):
@@ -1532,6 +1535,8 @@ class _FeatureModel:
                                     visited | {member, ref_target, typing},
                                     (*next_chain, typing),
                                 )
+                    continue
+                if member_kind not in USAGE_KEYWORDS:
                     continue
                 member_name = graph.name(member)
                 if not member_name:
@@ -2439,12 +2444,26 @@ class _FeatureModel:
             for rel_id in graph.relationships(
                 container_id, "RequirementConstraintMembership", "OwningMembership", "FeatureMembership"
             ):
-                if graph.kind(rel_id) == "RequirementConstraintMembership" and graph.by_id[rel_id].get("kind") == "assumption":
+                rel_kind = graph.kind(rel_id)
+                if rel_kind == "RequirementConstraintMembership" and graph.by_id[rel_id].get("kind") == "assumption":
                     continue
                 child = graph.member_of(rel_id)
-                if child is not None and child in graph.by_id and graph.kind(child) == "RequirementUsage":
+                if child is None or child not in graph.by_id:
+                    continue
+                child_kind = graph.kind(child)
+                if child_kind == "RequirementUsage":
                     child_req_cache[container_id] = True
                     return True
+                if (
+                    rel_kind == "RequirementConstraintMembership"
+                    and child_kind == "ConstraintUsage"
+                    and not graph.by_id[child].get("declaredName")
+                ):
+                    for general in graph.generals(child, "ReferenceSubsetting"):
+                        ref_target = graph._unwrap_feature_chain(general)
+                        if ref_target in graph.by_id and graph.kind(ref_target) == "RequirementUsage":
+                            child_req_cache[container_id] = True
+                            return True
             child_req_cache[container_id] = False
             return False
 

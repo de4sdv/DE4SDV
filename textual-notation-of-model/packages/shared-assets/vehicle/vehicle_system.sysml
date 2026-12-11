@@ -38,9 +38,9 @@ package DE4SDV_VehicleSystem {
 
   item vehicleLogicalDomainsConsolidationGap : IncrementGap {
     doc /*
-     * ADAS/AD and HMI/Cockpit logical domain subsystems are still migrating
-     * from legacy feature slices into VehicleLogicalSystem alongside the
-     * vehicle network.
+     * ADAS/AD and HMI/Cockpit logical subsystems are still migrating from
+     * legacy feature slices into VehicleLogicalSystem alongside the vehicle
+     * network.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
