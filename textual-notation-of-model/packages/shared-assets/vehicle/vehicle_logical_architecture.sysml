@@ -14,7 +14,7 @@ package DE4SDV_VehicleLogicalArchitecture {
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
   private import SAF_Viewpoints::ConceptualStructureConcern;
   private import SAF_Viewpoints::SystemStructureDefinitionViewpoint;
-  private import DefaultViewDefinitions::asTreeDiagram;
+  private import Views::asTreeDiagram;
 
   part def VehicleLogicalSystem :> VehicleSystem {
     doc /*

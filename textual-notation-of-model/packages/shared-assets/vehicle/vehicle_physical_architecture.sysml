@@ -18,7 +18,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
   private import SAF_Viewpoints::PhysicalStructureConcern;
   private import SAF_Viewpoints::PhysicalStructureDefinitionViewpoint;
-  private import DefaultViewDefinitions::asTreeDiagram;
+  private import Views::asTreeDiagram;
 
   part def VehiclePhysicalSystem :> VehicleSystem {
     doc /*
