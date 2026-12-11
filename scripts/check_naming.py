@@ -376,19 +376,22 @@ _EXTERNAL_ID_NAMES = {
 # naming-conventions.md section 5. `<SUBJECT>-` here is a registered subject
 # namespace, so the generic strict-prefix scan would misread them.
 _CONFIG_IDENTITY = re.compile(
-    r"(?<![A-Za-z0-9-])(AEBS|MW|HMI|EE|ODD)-CONFIG-[0-9]+(?:-[0-9]+)?\b"
+    r"(?<![A-Za-z0-9-])(AEBS|MW|HMI|EE|ODD|DRIVING|VEHICLE|ADAS|PLATFORM)-CONFIG-[0-9]+(?:-[0-9]+)?\b"
 )
 
 # Subject-namespace registry (docs/naming/naming-conventions.md section 6).
 # `UNECE` is the subject of SRC-UNECE-R152 (TYPE=SRC, SUBJECT=UNECE, REST=R152).
 REGISTERED_SUBJECTS = {
+    "ADAS",  # ADAS/AD Level 2 subsystem (sensing, driving/AEBS, and ODD monitoring)
     "AEBS",
     "DRIVING",  # automated-driving planning and control, distinct from AEBS
     "HMI",  # the HMI display: what it shows the driver and how it is drawn
     "MW",  # legacy registered code; canonical spelling is `middleware`
     "EE",  # the E/E architecture: computers, ECUs, sensors, actuators, networks, power distribution
     "ODD",  # operational design domain: operating conditions, spatial zones, compliance monitoring and exit handling
+    "PLATFORM",  # shared vehicle platform software (OS, hypervisor, middleware, runtime, adapters)
     "UNECE",
+    "VEHICLE",  # Level 1 whole-vehicle system root and cross-domain vehicle requirements
     "EXAMPLE",  # reserved for method tests and throwaway increments (decision D12)
 }
 
@@ -795,11 +798,26 @@ _ANCHORED_PART_DEF = re.compile(
     r"\s*(?=[{;])"
 )
 _ANCHOR_TAG = re.compile(r"#(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)")
-_VEHICLE_LOGICAL_HEADER = re.compile(
-    r"\bpart\s+def\s+(?:<[^>]+>\s+)?VehicleLogicalSystem\b[^{;]*\{"
+_PART_DEF_BRACED_HEADER = re.compile(
+    r"(?P<prefix>(?:(?:#(?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*|abstract)\s+)*)"
+    r"\bpart\s+def\s+(?:<[^>]+>\s+)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:\s*(?::>|specializes)\s*(?P<bases>[A-Za-z_][A-Za-z0-9_:\s,]*?))?"
+    r"\s*\{"
 )
-_VEHICLE_PHYSICAL_HEADER = re.compile(
-    r"\bpart\s+def\s+(?:<[^>]+>\s+)?VehiclePhysicalSystem\b[^{;]*\{"
+_LOGICAL_ROOT_SUFFIXES = ("LogicalSystem", "LogicalArchitecture")
+_PHYSICAL_DISCIPLINE_SUFFIXES = ("EERealization", "SoftwareRealization")
+_NON_INTEGRATION_PART_DEF_BASES = frozenset({
+    "SystemContext",
+    "OperationalContext",
+    "OperationalDomain",
+    "ExecutionEnvironment",
+    "EngineeringExecutionEnvironment",
+    "VehicleTargetExecutionEnvironment",
+})
+_NON_INTEGRATION_PART_DEF_SUFFIXES = (
+    "SystemContext",
+    "OperationalContext",
+    "ExecutionEnvironment",
 )
 _COMPOSED_PART_USAGE = re.compile(
     r"(?P<ref>\bref\s+)?\bpart\s+(?!def\b)(?:<[^>]+>\s+)?"
@@ -843,9 +861,37 @@ def _ends_with_bare_physical(name: str) -> bool:
     return tokens[-1] == "physical" or tuple(tokens[-2:]) == ("physical", "system")
 
 
-def _extract_braced_bodies(code: str, header: re.Pattern[str]) -> list[str]:
-    bodies: list[str] = []
-    for match in header.finditer(code):
+def _strip_nested_part_defs(body: str) -> str:
+    """Remove nested braced ``part def ... { ... }`` blocks from ``body`` so direct composed-part
+    checks inspect only the enclosing ``part def``."""
+    out: list[str] = []
+    cursor = 0
+    while True:
+        match = _PART_DEF_BRACED_HEADER.search(body, cursor)
+        if match is None:
+            out.append(body[cursor:])
+            break
+        out.append(body[cursor : match.start()])
+        open_idx = match.end() - 1
+        depth = 0
+        end_idx = len(body)
+        for idx in range(open_idx, len(body)):
+            ch = body[idx]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end_idx = idx + 1
+                    break
+        cursor = end_idx
+    return "".join(out)
+
+
+def _extract_part_def_bodies(code: str) -> list[tuple[set[str], str, set[str], str]]:
+    """Extract ``(anchors, part_def_name, bases, direct_body)`` for every braced ``part def``."""
+    found: list[tuple[set[str], str, set[str], str]] = []
+    for match in _PART_DEF_BRACED_HEADER.finditer(code):
         open_idx = match.end() - 1
         if open_idx < 0 or code[open_idx] != "{":
             continue
@@ -861,8 +907,16 @@ def _extract_braced_bodies(code: str, header: re.Pattern[str]) -> list[str]:
                     end_idx = idx
                     break
         if end_idx is not None:
-            bodies.append(code[open_idx + 1 : end_idx])
-    return bodies
+            anchors = set(_ANCHOR_TAG.findall(match.group("prefix") or ""))
+            raw_bases = match.group("bases") or ""
+            bases = {
+                _last_segment(raw_base)
+                for raw_base in raw_bases.split(",")
+                if _last_segment(raw_base)
+            }
+            direct_body = _strip_nested_part_defs(code[open_idx + 1 : end_idx])
+            found.append((anchors, match.group("name"), bases, direct_body))
+    return found
 
 
 def check_shared_assets_architecture_names_in_text(
@@ -876,10 +930,14 @@ def check_shared_assets_architecture_names_in_text(
     3. #LogicalArchitecture part def names must end with 'LogicalSystem' or
        'LogicalArchitecture' and avoid physical/platform tokens in both their
        own name and any direct specialization base.
-    4. Composed parts inside part def VehicleLogicalSystem must avoid physical,
-       E/E, software, hardware, platform-stack, and execution-environment tokens
-       in both part names and declared types.
-    5. Composed parts inside part def VehiclePhysicalSystem must not use bare
+    4. Composed parts inside logical roots and structural logical integration
+       roots (any #LogicalArchitecture root, '*LogicalSystem'/'*LogicalArchitecture'
+       part def, or part def composing '*LogicalSystem'/'*LogicalArchitecture'
+       parts) must avoid physical, E/E, software, hardware, platform-stack, and
+       execution-environment tokens in both part names and declared types.
+    5. Composed parts inside unanchored physical integration roots (any
+       '*PhysicalSystem' part def or unanchored part def composing
+       '*EERealization'/'*SoftwareRealization' parts) must not use bare
        '*Physical' or '*PhysicalSystem' part names or declared types.
     """
     code = _NAMING_PROSE.sub(lambda m: "\n" * m.group().count("\n"), text)
@@ -901,7 +959,7 @@ def check_shared_assets_architecture_names_in_text(
                 f"'SoftwareRealization' (naming-conventions.md section 8) in {display_path}"
             )
         if "LogicalArchitecture" in anchors:
-            if not (name.endswith("LogicalSystem") or name.endswith("LogicalArchitecture")):
+            if not name.endswith(_LOGICAL_ROOT_SUFFIXES):
                 errors.append(
                     f"#LogicalArchitecture part def '{name}' must end with "
                     f"'LogicalSystem' or 'LogicalArchitecture' "
@@ -927,54 +985,83 @@ def check_shared_assets_architecture_names_in_text(
                         f"(naming-conventions.md section 8) in {display_path}"
                     )
 
-    for body in _extract_braced_bodies(code, _VEHICLE_LOGICAL_HEADER):
-        for match in _COMPOSED_PART_USAGE.finditer(body):
-            if match.group("ref"):
-                continue
-            part_name = match.group("name")
-            part_hits = _forbidden_logical_hits(part_name, include_pairs=True)
-            if part_hits:
-                errors.append(
-                    f"VehicleLogicalSystem composed part '{part_name}' contains forbidden "
-                    f"realization token(s) {', '.join(part_hits)} "
-                    f"(naming-conventions.md section 8) in {display_path}"
-                )
-            raw_types = match.group("types") or ""
-            for raw_type in raw_types.split(","):
-                type_name = _last_segment(raw_type)
-                if not type_name:
-                    continue
-                type_hits = _forbidden_logical_hits(type_name, include_pairs=True)
-                if type_hits:
-                    errors.append(
-                        f"VehicleLogicalSystem composed part '{part_name}' type '{type_name}' "
-                        f"contains forbidden realization token(s) {', '.join(type_hits)} "
-                        f"(naming-conventions.md section 8) in {display_path}"
-                    )
+    norm_display = "/" + display_path.replace("\\", "/").lstrip("/")
+    is_verification_path = "/verification/" in norm_display
 
-    for body in _extract_braced_bodies(code, _VEHICLE_PHYSICAL_HEADER):
+    for anchors, def_name, bases, body in _extract_part_def_bodies(code):
+        composed: list[tuple[str, list[str]]] = []
         for match in _COMPOSED_PART_USAGE.finditer(body):
             if match.group("ref"):
                 continue
             part_name = match.group("name")
-            if _ends_with_bare_physical(part_name):
-                errors.append(
-                    f"VehiclePhysicalSystem composed part '{part_name}' uses bare "
-                    f"'*Physical'/'*PhysicalSystem' naming; use explicit discipline naming "
-                    f"(naming-conventions.md section 8) in {display_path}"
-                )
             raw_types = match.group("types") or ""
-            for raw_type in raw_types.split(","):
-                type_name = _last_segment(raw_type)
-                if not type_name:
-                    continue
-                if _ends_with_bare_physical(type_name):
+            type_names = [
+                _last_segment(raw_type)
+                for raw_type in raw_types.split(",")
+                if _last_segment(raw_type)
+            ]
+            composed.append((part_name, type_names))
+
+        has_physical_anchor = bool(
+            anchors & {"PhysicalEERealization", "PhysicalSoftwareRealization", "PhysicalRealization"}
+        )
+        is_non_integration_context = (
+            bool(bases & _NON_INTEGRATION_PART_DEF_BASES)
+            or def_name.endswith(_NON_INTEGRATION_PART_DEF_SUFFIXES)
+        )
+        is_logical_root = ("LogicalArchitecture" in anchors) or (
+            not has_physical_anchor
+            and not is_non_integration_context
+            and not is_verification_path
+            and (
+                def_name.endswith(_LOGICAL_ROOT_SUFFIXES)
+                or any(t.endswith(_LOGICAL_ROOT_SUFFIXES) for _pn, types in composed for t in types)
+            )
+        )
+        if is_logical_root:
+            for part_name, type_names in composed:
+                part_hits = _forbidden_logical_hits(part_name, include_pairs=True)
+                if part_hits:
                     errors.append(
-                        f"VehiclePhysicalSystem composed part '{part_name}' type '{type_name}' "
-                        f"uses bare '*Physical'/'*PhysicalSystem' naming; use explicit "
-                        f"'*EERealization'/'*SoftwareRealization' discipline naming "
+                        f"Logical root '{def_name}' composed part '{part_name}' contains forbidden "
+                        f"realization token(s) {', '.join(part_hits)} "
                         f"(naming-conventions.md section 8) in {display_path}"
                     )
+                for type_name in type_names:
+                    type_hits = _forbidden_logical_hits(type_name, include_pairs=True)
+                    if type_hits:
+                        errors.append(
+                            f"Logical root '{def_name}' composed part '{part_name}' type '{type_name}' "
+                            f"contains forbidden realization token(s) {', '.join(type_hits)} "
+                            f"(naming-conventions.md section 8) in {display_path}"
+                        )
+            continue
+
+        is_physical_integration_root = (
+            not anchors
+            and not is_non_integration_context
+            and not is_verification_path
+            and (
+                def_name.endswith("PhysicalSystem")
+                or any(t.endswith(_PHYSICAL_DISCIPLINE_SUFFIXES) for _pn, types in composed for t in types)
+            )
+        )
+        if is_physical_integration_root:
+            for part_name, type_names in composed:
+                if _ends_with_bare_physical(part_name):
+                    errors.append(
+                        f"Physical root '{def_name}' composed part '{part_name}' uses bare "
+                        f"'*Physical'/'*PhysicalSystem' naming; use explicit discipline naming "
+                        f"(naming-conventions.md section 8) in {display_path}"
+                    )
+                for type_name in type_names:
+                    if _ends_with_bare_physical(type_name):
+                        errors.append(
+                            f"Physical root '{def_name}' composed part '{part_name}' type '{type_name}' "
+                            f"uses bare '*Physical'/'*PhysicalSystem' naming; use explicit "
+                            f"'*EERealization'/'*SoftwareRealization' discipline naming "
+                            f"(naming-conventions.md section 8) in {display_path}"
+                        )
 
     return errors
 

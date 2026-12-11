@@ -67,6 +67,24 @@ SCHEMA = "de4sdv.pleml-configuration-evaluation/v1"
 LIBRARY_SOURCE = pleml_package.LIBRARY_PATH.as_posix()
 #: The reviewed kernel document declaring the derivation and projection metadata.
 KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_product_line_derivation.sysml"
+#: The reviewed kernel document declaring non-requirement RequirementDefinition classifiers (ADR 0011).
+REQUIREMENTS_KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
+#: Kernel RequirementDefinition classifiers excluded from concrete leaf ``active_requirements``.
+_EXCLUDED_REQUIREMENT_KERNEL_DEFS = frozenset({
+    "StakeholderNeedCandidate",
+    "ProblemStatement",
+    "EvidenceContract",
+    "AcceptanceCriterion",
+})
+#: Kernel ontology class aliases excluded from concrete leaf ``active_requirements``.
+_EXCLUDED_REQUIREMENT_BINDING_KEYS = frozenset({
+    "Need",
+    "StakeholderNeedCandidate",
+    "ProblemStatement",
+    "EvidenceContract",
+    "AcceptanceCriterion",
+})
+_NON_REQUIREMENT_SHORT_PREFIXES = ("NEED-", "N-")
 
 
 @dataclass(frozen=True)
@@ -569,6 +587,20 @@ class _Graph:
             current = parent
         return list(dict.fromkeys(found))
 
+    def _unwrap_feature_chain(self, feature_id: str) -> str:
+        """Follow KerML ``FeatureChaining`` relationships to the last chaining feature, else ``feature_id``."""
+        if feature_id not in self.by_id:
+            return feature_id
+        chainings = self.relationships(feature_id, "FeatureChaining")
+        if not chainings:
+            return feature_id
+        chained: list[str] = []
+        for rel_id in chainings:
+            target = self.target(self.by_id[rel_id], "chainingFeature")
+            if target is not None:
+                chained.append(target)
+        return chained[-1] if chained else feature_id
+
     def verified_requirements(self, verification_case: str) -> list[str]:
         """Requirements verified by ``verification_case`` (own or inherited via ``FeatureTyping``/``Subclassification``)."""
         targets: list[str] = []
@@ -594,10 +626,11 @@ class _Graph:
                 candidate = self.target(rel, "verifiedRequirement") or self.member_of(relationship)
                 if candidate is None or candidate not in self.by_id:
                     continue
-                resolved = [
-                    general for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting", "FeatureTyping")
-                    if general in self.by_id and self.by_id[general].get("@type") in _REQUIREMENT_KINDS
-                ]
+                resolved: list[str] = []
+                for general in self.generals(candidate, "ReferenceSubsetting", "Subsetting", "FeatureTyping"):
+                    target = self._unwrap_feature_chain(general)
+                    if target in self.by_id and self.by_id[target].get("@type") in _REQUIREMENT_KINDS:
+                        resolved.append(target)
                 if resolved:
                     targets.extend(resolved)
                 elif self.by_id[candidate].get("@type") in _REQUIREMENT_KINDS:
@@ -728,6 +761,41 @@ class _Identity:
                 if len(owned) != 1:
                     raise PlemlShapeError(f"kernel definition {name} has {len(owned)} features named {field_name}")
                 self.kernel_fields[role][field_name] = owned[0]
+        self.excluded_requirement_defs: frozenset[str] = self._resolve_excluded_requirement_defs(kernel_bindings)
+
+    def _resolve_excluded_requirement_defs(self, kernel_bindings: Mapping[str, str] | None) -> frozenset[str]:
+        """RequirementDefinition specialization closure for Need, ProblemStatement, EvidenceContract,
+        and AcceptanceCriterion via validated kernel bindings or pinned kernel source (ADR 0011)."""
+        graph = self.graph
+        roots: set[str] = set()
+        if kernel_bindings:
+            for key in _EXCLUDED_REQUIREMENT_BINDING_KEYS:
+                bound_id = kernel_bindings.get(key)
+                if bound_id and bound_id in graph.by_id and graph.kind(bound_id) == "RequirementDefinition":
+                    roots.add(bound_id)
+        for eid, elem in graph.by_id.items():
+            if elem.get("@type") != "RequirementDefinition":
+                continue
+            src = graph.sources[eid].replace("\\", "/").lstrip("./")
+            decl_name = elem.get("declaredName") or elem.get("name")
+            if src == REQUIREMENTS_KERNEL_SOURCE and decl_name in _EXCLUDED_REQUIREMENT_KERNEL_DEFS:
+                roots.add(eid)
+            elif src.endswith("/SYSMOD.sysml") and decl_name == "ProblemStatement":
+                roots.add(eid)
+        if not roots:
+            return frozenset()
+        # Expand transitive specialization closure (subtypes of Need, ProblemStatement, EvidenceContract).
+        closure: set[str] = set(roots)
+        changed = True
+        while changed:
+            changed = False
+            for eid, elem in graph.by_id.items():
+                if eid in closure or elem.get("@type") != "RequirementDefinition":
+                    continue
+                if any(sup in closure for sup in graph.generals(eid, "Subclassification", "Specialization")):
+                    closure.add(eid)
+                    changed = True
+        return frozenset(closure)
 
     def refuse_homonyms(self, model_sources: Sequence[str]) -> None:
         """A model usage typed by a same-named definition of another document is refused, never ignored."""
@@ -900,8 +968,11 @@ class _FeatureModel:
         self.projection = self.projections[0] if self.projections else None
         if len(self.projections) > 1:
             self.has_extended_features = True
+        self.projection_root_ids: set[str] = set()
+        self.projection_shadow_optional: set[str] = set()
         self.projection_reachable_defs: set[str] = set()
         self.ambiguous_projection_paths: dict[str, list[str]] = {}
+        self.require_containers: dict[str, list[tuple[str, ...]]] = {}
         self.projection_reachability = self._build_projection_reachability()
         dependencies = self._dependencies()
         self.bindings, self.element_bindings = self._bindings(dependencies["binding"])
@@ -1228,7 +1299,121 @@ class _FeatureModel:
         """Map shared-asset element IDs reachable under declared projection roots to (projection, path, kind, kinds)."""
         graph = self.graph
         reachable: dict[str, tuple[dict[str, Any], tuple[str, ...], str, tuple[str, ...]]] = {}
+        def record_container_chain(target: str, chain: tuple[str, ...]) -> None:
+            if not chain:
+                return
+            chains = self.require_containers.setdefault(target, [])
+            if chain not in chains:
+                chains.append(chain)
+
+        def record_unprojected_require_containers(projected_targets: set[str]) -> None:
+            # Record enclosing container chains (including typing slot usages) for requirements
+            # not reached via any declared projection root, and preserve direct non-Package owner
+            # chains when a projected `require` target is also directly owned outside projections.
+            excluded_sources = set(self.model_sources) | {self.identity.library_source, self.identity.kernel_source}
+            if self.scope is not None:
+                excluded_sources.add(self.scope.source)
+
+            typing_usages: dict[str, list[str]] = {}
+            for uid in sorted(graph.by_id, key=graph.order.__getitem__):
+                if graph.sources[uid] in excluded_sources or graph.kind(uid) != "RequirementUsage":
+                    continue
+                for defn in graph.generals(uid, "FeatureTyping"):
+                    if (
+                        defn in graph.by_id
+                        and graph.sources[defn] not in excluded_sources
+                        and graph.kind(defn) == "RequirementDefinition"
+                    ):
+                        typing_usages.setdefault(defn, []).append(uid)
+
+            def expand_unprojected_chains(
+                container: str, seen: frozenset[str] = frozenset()
+            ) -> list[tuple[str, ...]]:
+                if container in seen or container not in graph.by_id:
+                    return []
+                next_seen = seen | {container}
+                if graph.kind(container) == "RequirementDefinition" and typing_usages.get(container):
+                    expanded: list[tuple[str, ...]] = []
+                    for usage in typing_usages[container]:
+                        for prefix in expand_unprojected_chains(usage, next_seen):
+                            chain = (*prefix, container)
+                            if chain not in expanded:
+                                expanded.append(chain)
+                    if expanded:
+                        return expanded
+                owner = graph.owner(container)
+                if (
+                    owner is not None
+                    and owner in graph.by_id
+                    and graph.kind(owner) not in {"Package", "LibraryPackage"}
+                    and graph.sources[owner] not in excluded_sources
+                ):
+                    expanded = [
+                        (*prefix, container)
+                        for prefix in expand_unprojected_chains(owner, next_seen)
+                    ]
+                    if expanded:
+                        return expanded
+                return [(container,)]
+
+            for container in sorted(graph.by_id, key=graph.order.__getitem__):
+                if graph.sources[container] in excluded_sources:
+                    continue
+                if graph.kind(container) not in _REQUIREMENT_KINDS:
+                    continue
+                for relationship in graph.relationships(
+                    container, "RequirementConstraintMembership", "OwningMembership", "FeatureMembership"
+                ):
+                    rel_kind = graph.kind(relationship)
+                    if rel_kind == "RequirementConstraintMembership" and graph.by_id[relationship].get("kind") == "assumption":
+                        continue
+                    member = graph.member_of(relationship)
+                    if member is None or member not in graph.by_id or graph.kind(member) != "RequirementUsage":
+                        continue
+                    if (
+                        rel_kind == "RequirementConstraintMembership"
+                        and not graph.by_id[member].get("declaredName")
+                        and graph.generals(member, "ReferenceSubsetting")
+                    ):
+                        for general in graph.generals(member, "ReferenceSubsetting"):
+                            ref_target = graph._unwrap_feature_chain(general)
+                            if (
+                                ref_target in projected_targets
+                                or ref_target not in graph.by_id
+                                or graph.sources[ref_target] in excluded_sources
+                                or graph.kind(ref_target) not in USAGE_KEYWORDS
+                            ):
+                                continue
+                            for chain in expand_unprojected_chains(container):
+                                record_container_chain(ref_target, chain)
+                    elif (
+                        member not in projected_targets
+                        and graph.kind(container) == "RequirementDefinition"
+                        and container not in self.projection_reachable_defs
+                        and typing_usages.get(container)
+                        and (graph.by_id[member].get("declaredName") or graph.by_id[member].get("declaredShortName"))
+                    ):
+                        for chain in expand_unprojected_chains(container):
+                            record_container_chain(member, chain)
+
+            # If a requirement was recorded via an anonymous `require` inside a projection, yet is
+            # ALSO directly owned by an unprojected non-Package container, preserve that direct
+            # owning chain so an inactive `require` reference cannot falsely deactivate it.
+            for target in list(self.require_containers):
+                owner = graph.owner(target)
+                if (
+                    owner is not None
+                    and owner in graph.by_id
+                    and graph.kind(owner) not in {"Package", "LibraryPackage"}
+                    and graph.sources[owner] not in excluded_sources
+                    and owner not in self.projection_reachable_defs
+                    and owner not in reachable
+                ):
+                    for chain in expand_unprojected_chains(owner):
+                        record_container_chain(target, chain)
+
         if not self.projections:
+            record_unprojected_require_containers(set())
             return reachable
         root_lookup: dict[tuple[str, str], dict[str, Any]] = {
             (proj["package"], proj["owner"]): proj
@@ -1246,9 +1431,34 @@ class _FeatureModel:
             pkg_name = graph.name(pkg)
             if name is not None and pkg_name is not None and (pkg_name, name) in root_lookup:
                 roots.append((eid, root_lookup[(pkg_name, name)]))
+                self.projection_root_ids.add(eid)
 
-        def walk_root(container: str, proj: dict[str, Any], path: tuple[str, ...], path_kinds: tuple[str, ...],
-                      visited: frozenset[str]) -> None:
+        def record_reachable(
+            target: str,
+            proj: dict[str, Any],
+            target_path: tuple[str, ...],
+            target_kind: str,
+            target_kinds: tuple[str, ...],
+        ) -> None:
+            if target in reachable:
+                prev_proj, prev_path, _prev_kind, _prev_kinds = reachable[target]
+                if prev_proj != proj or prev_path != target_path:
+                    first_label = f"{prev_proj['package']}::{prev_proj['owner']}::{'.'.join(prev_path)}"
+                    next_label = f"{proj['package']}::{proj['owner']}::{'.'.join(target_path)}"
+                    bucket = self.ambiguous_projection_paths.setdefault(target, [first_label])
+                    if next_label not in bucket:
+                        bucket.append(next_label)
+            else:
+                reachable[target] = (proj, target_path, target_kind, target_kinds)
+
+        def walk_root(
+            container: str,
+            proj: dict[str, Any],
+            path: tuple[str, ...],
+            path_kinds: tuple[str, ...],
+            visited: frozenset[str],
+            container_chain: tuple[str, ...],
+        ) -> None:
             if graph.kind(container) in _CONTAINER_DEF_KINDS:
                 self.projection_reachable_defs.add(container)
                 # Follow inherited variations/optionals via Subclassification / Specialization on container defs.
@@ -1256,10 +1466,14 @@ class _FeatureModel:
                     if (super_def in graph.by_id and super_def not in visited
                             and graph.sources[super_def] not in self.model_sources
                             and graph.kind(super_def) in _CONTAINER_DEF_KINDS):
-                        walk_root(super_def, proj, path, path_kinds, visited | {super_def})
+                        walk_root(
+                            super_def, proj, path, path_kinds, visited | {super_def}, (*container_chain, super_def)
+                        )
             for relationship in graph.relationships(container):
                 rel_kind = graph.kind(relationship)
                 if rel_kind not in {"FeatureMembership", "OwningMembership", "RequirementConstraintMembership"}:
+                    continue
+                if rel_kind == "RequirementConstraintMembership" and graph.by_id[relationship].get("kind") == "assumption":
                     continue
                 member = graph.member_of(relationship)
                 if member is None or member not in graph.by_id or member in visited:
@@ -1267,33 +1481,87 @@ class _FeatureModel:
                 member_kind = graph.kind(member)
                 if member_kind not in USAGE_KEYWORDS:
                     continue
+                # Cross-package require composition (`require reqFoo;` or `require reqFoo[0..1];`):
+                # an anonymous RequirementUsage in a RequirementConstraintMembership references the
+                # package-level RequirementUsage via ReferenceSubsetting. Record the projection path
+                # and enclosing container chain against the concrete referenced usage rather than
+                # the anonymous shadow, preserving [0..1] optionality whether authored on the
+                # package-level usage or on the require shadow.
+                if (
+                    member_kind == "RequirementUsage"
+                    and not graph.by_id[member].get("declaredName")
+                    and graph.generals(member, "ReferenceSubsetting")
+                ):
+                    shadow_optional = graph.multiplicity(member) == OPTIONAL
+                    for general in graph.generals(member, "ReferenceSubsetting"):
+                        ref_target = graph._unwrap_feature_chain(general)
+                        if (
+                            ref_target not in graph.by_id
+                            or ref_target in visited
+                            or graph.sources[ref_target] in self.model_sources
+                        ):
+                            continue
+                        target_kind = graph.kind(ref_target)
+                        if target_kind not in USAGE_KEYWORDS:
+                            continue
+                        target_name = graph.name(ref_target)
+                        if not target_name:
+                            continue
+                        target_path = (*path, target_name)
+                        target_kinds = (*path_kinds, target_kind)
+                        record_reachable(ref_target, proj, target_path, target_kind, target_kinds)
+                        record_container_chain(ref_target, container_chain)
+                        if shadow_optional:
+                            self.projection_shadow_optional.add(ref_target)
+                        if graph.by_id[ref_target].get("isVariation") is True:
+                            continue
+                        next_chain = (*container_chain, ref_target)
+                        walk_root(
+                            ref_target, proj, target_path, target_kinds, visited | {member, ref_target}, next_chain
+                        )
+                        for typing in graph.generals(ref_target, "FeatureTyping"):
+                            if (typing in graph.by_id and typing not in visited
+                                    and graph.sources[typing] not in self.model_sources
+                                    and graph.kind(typing) in _CONTAINER_DEF_KINDS):
+                                self.projection_reachable_defs.add(typing)
+                                walk_root(
+                                    typing,
+                                    proj,
+                                    target_path,
+                                    target_kinds,
+                                    visited | {member, ref_target, typing},
+                                    (*next_chain, typing),
+                                )
+                    continue
                 member_name = graph.name(member)
                 if not member_name:
                     continue
                 member_path = (*path, member_name)
                 member_kinds = (*path_kinds, member_kind)
-                if member in reachable:
-                    prev_proj, prev_path, _prev_kind, _prev_kinds = reachable[member]
-                    if prev_proj != proj or prev_path != member_path:
-                        first_label = f"{prev_proj['package']}::{prev_proj['owner']}::{'.'.join(prev_path)}"
-                        next_label = f"{proj['package']}::{proj['owner']}::{'.'.join(member_path)}"
-                        bucket = self.ambiguous_projection_paths.setdefault(member, [first_label])
-                        if next_label not in bucket:
-                            bucket.append(next_label)
-                else:
-                    reachable[member] = (proj, member_path, member_kind, member_kinds)
+                record_reachable(member, proj, member_path, member_kind, member_kinds)
+                if member_kind in _REQUIREMENT_KINDS:
+                    record_container_chain(member, container_chain)
                 if graph.by_id[member].get("isVariation") is True:
                     continue
-                walk_root(member, proj, member_path, member_kinds, visited | {member})
+                next_chain = (*container_chain, member)
+                walk_root(member, proj, member_path, member_kinds, visited | {member}, next_chain)
                 for typing in graph.generals(member, "FeatureTyping"):
                     if (typing in graph.by_id and typing not in visited
                             and graph.sources[typing] not in self.model_sources
                             and graph.kind(typing) in _CONTAINER_DEF_KINDS):
                         self.projection_reachable_defs.add(typing)
-                        walk_root(typing, proj, member_path, member_kinds, visited | {member, typing})
+                        walk_root(
+                            typing,
+                            proj,
+                            member_path,
+                            member_kinds,
+                            visited | {member, typing},
+                            (*next_chain, typing),
+                        )
 
         for root_id, proj in sorted(roots, key=lambda pair: graph.order[pair[0]]):
-            walk_root(root_id, proj, (), (), frozenset({root_id}))
+            walk_root(root_id, proj, (), (), frozenset({root_id}), (root_id,))
+        record_unprojected_require_containers(set(self.require_containers))
         return reachable
 
     def variation_of(self, element: str) -> str | None:
@@ -1424,7 +1692,7 @@ class _FeatureModel:
                 "feature": self.features[supplier].path,
                 "feature_id": supplier,
                 "feature_short_name": self.features[supplier].short_name,
-                "is_optional": multiplicity == OPTIONAL,
+                "is_optional": multiplicity == OPTIONAL or client in self.projection_shadow_optional,
                 "projection_owner": f"{reach[0]['package']}::{reach[0]['owner']}" if reach else None,
                 "relative_path": list(reach[1]) if reach else None,
                 "relative_path_kinds": list(reach[3]) if reach else None,
@@ -1547,7 +1815,7 @@ class _FeatureModel:
                 "derived_variation_id": variation,
                 "derived_variant": graph.name(supplier),
                 "derived_variant_id": supplier,
-                "is_optional": multiplicity == OPTIONAL,
+                "is_optional": multiplicity == OPTIONAL or client in self.projection_shadow_optional,
                 "projection_owner": f"{reach[0]['package']}::{reach[0]['owner']}" if reach else None,
                 "relative_path": list(reach[1]) if reach else None,
                 "relative_path_kinds": list(reach[3]) if reach else None,
@@ -1834,6 +2102,8 @@ class _FeatureModel:
         for feature in sorted(self.features.values(), key=lambda item: item.order):
             if feature.identifier not in selected or self.role(feature) == "grouping":
                 continue
+            if feature.identifier in self.proxy_links:
+                continue
             items = self.correspondences.get(feature.identifier, [])
             if self.role(feature) == "group":
                 if items:
@@ -2019,6 +2289,37 @@ class _FeatureModel:
                 if not owner_active:
                     active = False
 
+            # Propagate container deactivation for package-level elements composed via `require`
+            # ReferenceSubsetting inside projection containers (e.g., `adasRequirements[0]` or a
+            # deactivated `ADASRequirements` definition). When multiple containers reference the
+            # same requirement, it remains active if at least one enclosing container chain stays
+            # fully active.
+            container_constrained = False
+            require_chains = self.require_containers.get(eid)
+            if require_chains:
+                any_chain_active = False
+                all_chains_constrained = True
+                for chain in require_chains:
+                    chain_active = True
+                    chain_constrained = False
+                    for cid in chain:
+                        c_active, _c_mode, c_constrained = evaluate_element(cid, next_stack)
+                        if c_constrained:
+                            chain_constrained = True
+                        if not c_active:
+                            chain_active = False
+                    if chain_active:
+                        any_chain_active = True
+                    if not chain_constrained:
+                        all_chains_constrained = False
+                if all_chains_constrained:
+                    container_constrained = True
+                    constrained = True
+                if not any_chain_active:
+                    active = False
+                    container_constrained = True
+                    constrained = True
+
             elem_kind = graph.kind(eid)
             # Propagate activity from FeatureTyping / Subsetting / Subclassification for usages and definitions
             # (e.g. VerificationCaseUsage : VerificationCaseDefinition, RequirementUsage : SubReq :> BaseReq,
@@ -2072,6 +2373,8 @@ class _FeatureModel:
                 mode = "direct+subject"
             elif direct_mode == "direct" and verified_constrained:
                 mode = "direct+verified-requirement"
+            elif direct_mode == "direct" and container_constrained:
+                mode = "direct+container"
             elif direct_mode is not None:
                 mode = direct_mode
             elif subject_constrained and verified_constrained:
@@ -2082,6 +2385,8 @@ class _FeatureModel:
                 mode = "verified-requirement"
             elif typed_constrained:
                 mode = "definition"
+            elif container_constrained:
+                mode = "container"
             else:
                 mode = "core"
             result = (active, mode, constrained)
@@ -2125,6 +2430,78 @@ class _FeatureModel:
                 })
 
         asset_sources = self._shared_asset_sources()
+        excluded_req_defs = self.identity.excluded_requirement_defs
+        child_req_cache: dict[str, bool] = {}
+
+        def _owns_child_requirement(container_id: str) -> bool:
+            if container_id in child_req_cache:
+                return child_req_cache[container_id]
+            for rel_id in graph.relationships(
+                container_id, "RequirementConstraintMembership", "OwningMembership", "FeatureMembership"
+            ):
+                if graph.kind(rel_id) == "RequirementConstraintMembership" and graph.by_id[rel_id].get("kind") == "assumption":
+                    continue
+                child = graph.member_of(rel_id)
+                if child is not None and child in graph.by_id and graph.kind(child) == "RequirementUsage":
+                    child_req_cache[container_id] = True
+                    return True
+            child_req_cache[container_id] = False
+            return False
+
+        def _is_concrete_leaf_requirement(eid: str) -> bool:
+            if graph.kind(eid) != "RequirementUsage":
+                return False
+            elem = graph.by_id[eid]
+            cur: str | None = eid
+            seen_up: set[str] = set()
+            while cur is not None and cur not in seen_up and cur in graph.by_id:
+                seen_up.add(cur)
+                if graph.kind(cur) in {"Package", "LibraryPackage"}:
+                    break
+                own_rel = element_id(graph.by_id[cur].get("owningRelationship"))
+                if own_rel in graph.by_id:
+                    own_rel_kind = graph.kind(own_rel)
+                    if own_rel_kind in {"ObjectiveMembership", "RequirementVerificationMembership"}:
+                        return False
+                    if (
+                        own_rel_kind == "RequirementConstraintMembership"
+                        and graph.by_id[own_rel].get("kind") == "assumption"
+                    ):
+                        return False
+                cur = graph.owner(cur)
+            if elem.get("isVariation") is True:
+                return False
+            has_own_name = bool(elem.get("declaredName") or elem.get("declaredShortName"))
+            if not has_own_name:
+                # Exclude anonymous `require reqFoo;` ReferenceSubsetting shadows and unnamed usages.
+                if not elem.get("name") or graph.generals(eid, "ReferenceSubsetting"):
+                    return False
+            if _owns_child_requirement(eid):
+                return False
+            # Walk typing RequirementDefinition lineage to exclude container/slot usages (such as
+            # `adasRequirements : ADASRequirements`) and non-requirement kernel classifiers
+            # (`StakeholderNeedCandidate` / `Need`, `ProblemStatement`, `EvidenceContract`).
+            direct_types = graph.generals(eid, "FeatureTyping")
+            seen_defs: set[str] = set()
+            queue = list(direct_types)
+            while queue:
+                defn = queue.pop(0)
+                if defn in seen_defs or defn not in graph.by_id:
+                    continue
+                seen_defs.add(defn)
+                if defn in excluded_req_defs or defn in self.projection_root_ids:
+                    return False
+                if _owns_child_requirement(defn):
+                    return False
+                for sup in graph.generals(defn, "Subclassification", "Specialization"):
+                    if sup not in seen_defs:
+                        queue.append(sup)
+            if not direct_types:
+                short_name = graph.short_name(eid) or ""
+                if short_name.startswith(_NON_REQUIREMENT_SHORT_PREFIXES):
+                    return False
+            return True
+
         active_requirements: list[dict[str, Any]] = []
         active_verification_cases: list[dict[str, Any]] = []
         for eid in sorted(graph.by_id, key=graph.order.__getitem__):
@@ -2132,9 +2509,7 @@ class _FeatureModel:
                 continue
             elem_kind = graph.kind(eid)
             if elem_kind in _REQUIREMENT_KINDS:
-                if graph.owning_relationship_kind(eid) in {"ObjectiveMembership", "RequirementVerificationMembership"}:
-                    continue
-                if graph.by_id[eid].get("isVariation") is True:
+                if not _is_concrete_leaf_requirement(eid):
                     continue
                 is_on, mode, _ = evaluate_element(eid)
                 if is_on:

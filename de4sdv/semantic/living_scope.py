@@ -46,6 +46,9 @@ from .relation_checks import (
     PHYSICAL_SOFTWARE_REALIZATION_ANCHOR,
     MethodSideInput,
     anchor_roots,
+    is_non_integration_root,
+    structural_logical_integration_roots,
+    structural_physical_integration_roots,
 )
 
 #: Living shared-assets root under the textual model tree.
@@ -67,6 +70,7 @@ SYSTEM_CONTEXT_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sd
 REQUIREMENTS_KERNEL_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_requirements_kernel.sysml"
 EXECUTION_ENVIRONMENTS_SOURCE = "textual-notation-of-model/packages/architecture/execution_environments.sysml"
 WORKFLOW_SOURCE = "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
+#: Compatibility path constant for tests; integration roots are detected structurally (not by path or name).
 VEHICLE_SYSTEM_SOURCE = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_system.sysml"
 
 SYSTEM1_LAYER = "system1SDVProductLine"
@@ -351,9 +355,14 @@ def _context_system_of_interest(
                 for target in targets:
                     record_usage(target)
 
-    # 2. Fallback: layer-anchored roots (#LogicalArchitecture / #Physical*Realization) via anchor_roots
-    #    over the full scope closure (handles both PartDefinition and PartUsage roots and Annotation anchors).
+    # 2. Fallback when SystemContext is omitted lazily (ADR 0021): layer-anchored roots, structural
+    #    logical/physical integration roots, and their in-domain specialized black-box <SoI>System
+    #    supertypes (never external library bases or external actors). Only when no anchored or
+    #    integration roots exist yet (functional-only domain) fall back to functional boundaries
+    #    performing actions.
     if not usages and not types:
+        closure_set = set(closure)
+        fallback_roots: list[str] = []
         anchor_classes = (
             LOGICAL_ARCHITECTURE_ANCHOR,
             PHYSICAL_EE_REALIZATION_ANCHOR,
@@ -361,15 +370,50 @@ def _context_system_of_interest(
         )
         for anchor in anchor_classes:
             try:
-                roots = anchor_roots(view, anchor, scope=closure)
+                fallback_roots.extend(anchor_roots(view, anchor, scope=closure))
             except (IdentityNotFoundError, MethodSideInput):
                 continue
-            for root_id in roots:
-                kind = str(view.element(root_id).get("@type") or "")
-                if kind == "PartDefinition":
-                    record_type(root_id)
-                elif kind == "PartUsage":
-                    record_usage(root_id)
+        fallback_roots.extend(structural_logical_integration_roots(view, scope=closure))
+        fallback_roots.extend(structural_physical_integration_roots(view, scope=closure))
+        if not fallback_roots:
+            perf_defs = [
+                elem for elem in closure
+                if str(view.element(elem).get("@type") or "") == "PartDefinition"
+                and view.index.owned_members(elem, "PerformActionUsage")
+                and not is_non_integration_root(view, elem)
+                and not _safe_in_lineage(view, elem, "Stakeholder")
+            ]
+            specialized_perf_defs = [
+                elem for elem in perf_defs
+                if any(
+                    sup != elem
+                    and sup in closure_set
+                    and str(view.element(sup).get("@type") or "") == "PartDefinition"
+                    and not is_non_integration_root(view, sup)
+                    and not _safe_in_lineage(view, sup, "Stakeholder")
+                    for sup in definition_supertype_closure(view, elem)
+                )
+            ]
+            fallback_roots.extend(specialized_perf_defs or perf_defs)
+
+        def record_in_domain_supertypes(def_id: str) -> None:
+            for sup_id in sorted(definition_supertype_closure(view, def_id)):
+                if (
+                    sup_id in closure_set
+                    and str(view.element(sup_id).get("@type") or "") == "PartDefinition"
+                    and not is_non_integration_root(view, sup_id)
+                ):
+                    record_type(sup_id)
+
+        for root_id in ordered(view, fallback_roots):
+            kind = str(view.element(root_id).get("@type") or "")
+            if kind == "PartDefinition":
+                record_type(root_id)
+                record_in_domain_supertypes(root_id)
+            elif kind == "PartUsage":
+                record_usage(root_id)
+                for tid in sorted(view.index.typed_by(root_id)):
+                    record_in_domain_supertypes(tid)
 
     return tuple(usages), tuple(types)
 
@@ -656,6 +700,7 @@ class ProductScope:
     configuration_name: str | None = None
     configuration_id: str | None = None
     feature_model_name: str | None = None
+    projection_name: str | None = None
     product_package_id: str | None = None
     product_package_name: str | None = None
     product_part_def_id: str | None = None
@@ -789,6 +834,14 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
 
         cfg_name = fcfgb_cfg_name or (matched_cfg["name"] if matched_cfg else None)
         cfg_id = matched_cfg["element_id"] if matched_cfg else None
+        proj_name = matched_cfg["projection_name"] if matched_cfg and matched_cfg.get("projection_name") else None
+        if proj_name is None and binding_mode == BINDING_MODE_FCFGB and pkg_name:
+            if pkg_name.startswith("DE4SDV_") and pkg_name.endswith("ProductModel"):
+                candidate = pkg_name[len("DE4SDV_") : -len("ProductModel")]
+                if candidate and _PRODUCT_ID.fullmatch(candidate):
+                    proj_name = candidate
+        if proj_name is None and len(all_pd_names) == 1:
+            proj_name = all_pd_names[0]
 
         products.append(
             ProductScope(
@@ -797,6 +850,7 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
                 configuration_name=cfg_name,
                 configuration_id=cfg_id,
                 feature_model_name=fcfgb_fm_name,
+                projection_name=proj_name,
                 product_package_id=pkg,
                 product_package_name=pkg_name,
                 product_part_def_id=primary_pd,
@@ -813,7 +867,7 @@ def discover_products(view: ModelView) -> tuple[ProductScope, ...]:
 
 
 def resolve_product(view: ModelView, product_id: str) -> ProductScope:
-    """Resolve one product model by file stem, configuration name, part definition name, or package name."""
+    """Resolve one product model by file stem, configuration name, projection name, part definition name, or package name."""
     identifier = parse_product_id(product_id)
     if not view.sources:
         detail = (
@@ -832,6 +886,7 @@ def resolve_product(view: ModelView, product_id: str) -> ProductScope:
         if identifier in {
             item.product_id,
             item.configuration_name or "",
+            item.projection_name or "",
             item.product_part_def_name or "",
             item.product_package_name or "",
             *item.part_definition_names,

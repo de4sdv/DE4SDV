@@ -36,11 +36,11 @@ Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-l
 
 ```text
 textual-notation-of-model/packages/shared-assets/
-  vehicle/             # Level 1 VehicleLogicalSystem, VehiclePhysicalSystem, VehicleRequirements
+  vehicle/             # Level 1 VehicleSystem, VehicleLogicalSystem, VehiclePhysicalSystem, VehicleEERealization, VehicleRequirements
   adas-ad/             # Level 2 ADAS/AD subsystem (Level 3 sensing, driving/AEBS, and ODD monitoring)
   hmi/                 # Level 2 HMI/Cockpit subsystem
-  ee-vehicle-network/  # Consolidated zonal E/E vehicle network (INC-EE-001 + INC-EE-002) and logical transport
-  platform-stack/      # SDVPlatformStack, middleware variants (AAOS SDV, Eclipse S-CORE, none), target compute
+  ee-vehicle-network/  # Consolidated zonal E/E vehicle network topology, zonal ComputeNodes, and logical transport
+  platform-software/   # Shared Physical Software platform (OS, hypervisor, middleware, runtime, adapters) and logical base services
   verification/        # Living Verification Cases (VC-*) and System 2 bench architectures
 ```
 
@@ -58,7 +58,7 @@ wiring layer.
 | **Stage 2** | Upgrade PLEML evaluator, receipts, and `@PLEML::FCFGB` generator ([ADR 0027](../architecture-decisions/0027-bind-varying-elements-in-the-feature-models.md)) | Full unit and parity test suite green offline |
 | **Stage 3** | Re-scope method-in-the-model, deterministic checks, and Semantic MCP | Continuous domain/product checks pass alongside legacy transition tests |
 | **Stage 4** | Consolidate all six domains forward into `shared-assets/` (E/E pilot first) | Each domain PR passes SysIDE, Method Check, and unit tests |
-| **Stage 5** | Retire `packages/features/`, generate unified product models, cut receipts once, redeploy API/viewer | Zero legacy wrappers remain; privileged receipts, API, and viewer green |
+| **Stage 5** | Generate unified product models, cut receipts once, retire legacy conformance code, redeploy API/viewer | Zero legacy files or wrappers remain; privileged receipts, API, and viewer green |
 
 ---
 
@@ -210,13 +210,15 @@ separate reviewable PRs. Keep every PR focused on one domain.
 
 ### Consolidation order
 
-Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md) (separate logical and physical vehicle roots; `ADAS/AD` groups sensing, driving, and ODD at Level 3):
+Aligned with the amended [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md):
 
-1. **Stage 4a (Vehicle root and ADAS sensing):** Create `shared-assets/vehicle/` (`VehicleLogicalSystem`, `VehiclePhysicalSystem`, `VehicleRequirements`) and move sensing into `shared-assets/adas-ad/`.
-2. **Stage 4b (Pilot — E/E vehicle network):** Collapse `INC-EE-001` and `INC-EE-002` into `shared-assets/ee-vehicle-network/` and `shared-assets/verification/ee_verification.sysml`.
-3. **Stage 4c (Platform stack and middleware):** Consolidate `middleware_*` (`androidSDV`, `eclipseSCORE`, `none`) into `shared-assets/platform-stack/` and living verification cases.
-4. **Stage 4d (ADAS/AD):** Consolidate AEBS, driving, and ODD under `shared-assets/adas-ad/`; move the visualization bench to `verification/`.
-5. **Stage 4e (HMI/Cockpit):** Consolidate `hmi_display_*` into `shared-assets/hmi/` and `shared-assets/verification/hmi_verification.sysml`.
+- **Stage 4a (completed):** Created `shared-assets/vehicle/` roots and moved vehicle sensing into `shared-assets/adas-ad/`.
+- **Stage 4b (pilot — E/E vehicle network):** Consolidates `INC-EE-001` and `INC-EE-002` into `shared-assets/ee-vehicle-network/` and `shared-assets/verification/ee_verification.sysml`, retiring `EE-CONFIG-001` and `EE-CONFIG-002`.
+- **Step 1A (architecture and evaluator hardening):** Adds structural integration-root detection, un-gates Phase 8 checks, and fixes PLEML `1.1.1` package-level `require` composition and proxy rules. Registers `VEHICLE`/`ADAS`/`PLATFORM` and amends ADR 0030.
+- **Step 1B (vehicle layer split and E/E alignment):** Splits `shared-assets/vehicle/` by layer and aligns `ee-vehicle-network/` to package-level `require` composition and `SystemContext`. Verifies exact Automator JSON on CI.
+- **Stage 4c (platform software and shared E/E compute):** Splits `SDVPlatformStack` and `VehicleTargetExecutionEnvironment` into `shared-assets/platform-software/` (`#PhysicalSoftwareRealization`) and Level 1 `VehicleEERealization` compute nodes. Adds separate `centralCompute` and `zonalCompute` feature groups and retires middleware Phase 9 wrappers.
+- **Stage 4d (ADAS/AD and Level 1 O/F):** Consolidates AEBS, driving, and ODD under `shared-assets/adas-ad/` and composes optional physical sensors under `VehicleEERealization`. Moves the visualization bench to `verification/`, adds Level 1 operational and functional layers, and retires driving and ODD Phase 9 wrappers.
+- **Stage 4e (HMI/Cockpit and legacy retirement):** Consolidates `hmi_display_*` into `shared-assets/hmi/` and `shared-assets/verification/hmi_verification.sysml`, retires `HMI-CONFIG-001`, and deletes the empty `packages/features/` tree.
 
 ### Rules for every Stage 4 PR
 
@@ -249,14 +251,20 @@ Aligned with [ADR 0030](../architecture-decisions/0030-adopt-vehicle-reference-l
 
 ### Deliverables
 
-1. Wire all `#FeatureBinding` and ADR 0027 pair bindings in `model-based-product-line-engineering/feature-models/` to the consolidated `shared-assets/`.
-2. Delete the remaining `textual-notation-of-model/packages/features/` tree and legacy increment-charter conformance code.
-3. Retire all five parallel Phase 9 wrappers (`DRIVING-CONFIG-002`, `HMI-CONFIG-001`, `EE-CONFIG-001`, `EE-CONFIG-002`, `ODD-CONFIG-001`).
-4. Run the privileged PLE authority workflow once on exact head to cut fresh receipts.
-5. Regenerate every unified `@PLEML::FCFGB` product model in `model-based-product-line-engineering/product-models/` with `tools/configure_variant.py`.
-6. Update `tools/sysml_html_viewer/feature_configurator_data.py` and viewer views to reflect the unified product models and domain/product readiness.
-7. Run exact-head Semantic API ingestion and owner-approved production viewer deployment.
-8. Cut Git tag `baseline/mbple-pleml-consolidation-complete` and record `configuration-management/baselines/mbple-pleml-consolidation-complete.md`.
+1. Wire all `#FeatureBinding` and ADR 0027 pair bindings in `feature-models/` to the consolidated `shared-assets/`.
+2. Remove legacy increment-charter conformance code and verify zero `packages/features/` files or Phase 9 wrappers remain.
+3. Retire legacy `packages/architecture/` files and superseded single-product projections once unified `shared-assets/` bindings take over.
+4. Update `ProductModelProjection` documentation in `de4sdv_product_line_derivation.sysml` for multi-root `@PLEML::FCFGB` projections alongside the single receipt cut.
+5. Run the privileged PLE authority workflow once on exact head to cut fresh receipts.
+6. Regenerate every unified `@PLEML::FCFGB` product model in `product-models/` with `tools/configure_variant.py`.
+7. Add the `OnlyRedefinedFeatures` purity check over generated `@PLEML::FCFGB` product models.
+8. Update `feature_configurator_data.py` and viewer views to reflect unified product models and domain readiness.
+9. Run exact-head Semantic API ingestion and owner-approved production viewer deployment.
+10. Cut Git tag `baseline/mbple-pleml-consolidation-complete` and record `configuration-management/baselines/mbple-pleml-consolidation-complete.md`.
+
+### Post-Stage-5 milestone: Kernel `1.0.0` and Sysand release
+
+After Stage 5 closes cleanly, package and release `de4sdv-method-kernel` `1.0.0` via Sysand. Keep the kernel slim and domain-agnostic using structural integration-root detection rather than domain-specific anchors.
 
 ### Exit check
 

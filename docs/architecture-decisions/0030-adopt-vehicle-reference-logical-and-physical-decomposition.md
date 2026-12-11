@@ -7,6 +7,11 @@ Accepted
 Proposed and ratified on 2026-12-07 with PR #669, refining the living
 `shared-assets/` folder and vehicle-root structure established by
 [ADR 0029](0029-adopt-living-shared-assets-and-full-pleml-mbple.md).
+Amended on 2026-12-09 to codify the orthogonal `Layers × Levels` matrix,
+central/zonal single-E/E-topology physical architecture, structural
+integration-root detection, connected multi-tree PLEML `1.1.1` compute
+grouping, package-level `require` composition, and the `platform-software/`
+folder boundary.
 
 ## Context
 
@@ -65,7 +70,7 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      assets because each still combines hardware/ECU/sensor boundaries with
      OS/middleware/perception-software layers. Each stays explicitly tracked as
      transitional until split into pure `#PhysicalEERealization` and
-     `#PhysicalSoftwareRealization` assets during `platform-stack` and
+     `#PhysicalSoftwareRealization` assets during `platform-software` and
      `adas-ad` consolidation; they must not be falsely nested inside an E/E
      wrapper while they still carry software concerns.
    - Logical elements in `VehicleLogicalSystem` map to physical discipline
@@ -74,59 +79,140 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      vehicle compute nodes uses `SoftwareToNodeAssignment` from
      `#PhysicalSoftwareRealization` parts to `ComputeNode` usages inside
      `#PhysicalEERealization`.
-   - `VehicleRequirements` targets `VehicleLogicalSystem` as its subject.
-     It holds whole-vehicle cross-domain requirements and composes Level 2
-     subsystem requirement specifications while each domain keeps owning its own
-     needs and requirements in its own folder.
+   - `VehicleRequirements` targets the black-box vehicle system of interest
+     (`VehicleSystem` once `vehicle_system.sysml` splits by layer, or
+     `VehicleLogicalSystem` prior to that split). It holds whole-vehicle
+     cross-domain requirements and composes Level 2 subsystem requirement
+     specifications while each domain keeps owning its own needs and
+     requirements in its own folder.
 
-2. **Adopt L1 → L2 → L3 as the Logical Reference Architecture hierarchy before the Physical handoff:**
-   - **Level 1 — Logical Vehicle Root:** `VehicleLogicalSystem` (SAF Conceptual
-     Domain), paired across the logical-to-physical `allocate` boundary with the
-     SAF Physical Domain vehicle root `VehiclePhysicalSystem`.
-   - **Level 2 — Logical Vehicle Domains (Subsystems):** coarse,
-     generation-stable functional domains:
-     - **Active today:**
-       - `ADAS/AD` (`packages/shared-assets/adas-ad/`): automated driving, active
-         safety, sensing/perception, and operational design domain supervision.
-       - `HMI / Cockpit` (`packages/shared-assets/hmi/`): occupant display and
-         human-machine interaction.
-       - `Vehicle Base Services` (technology-neutral logical communication,
-         signal translation, time synchronization, diagnostics, and lifecycle
-         coordination — owned alongside E/E and platform domains, realized in
-         Physical by `#PhysicalEERealization` network hardware and
-         `#PhysicalSoftwareRealization` middleware/HAL stacks).
-     - **Reference domains deferred until modeled:**
-       - `Drive / Vehicle Motion` (propulsion, braking, steering motion control
-         beyond the current E/E actuation boundary);
-       - `Energy / Power` (high-voltage energy storage, charging, thermal);
-       - `Body / Comfort` (doors, lighting, cabin climate, access);
-       - `Connectivity / V2X` (off-board telematics, V2X, cloud pipelines).
-   - **Level 3 — Logical Components / Function Groups:** white-box decomposition
-     inside each Level 2 domain. Under `ADAS/AD`, Level 3 components include
-     **Vehicle Sensing**, **Driving Functions** (AEBS, Closed-Loop Driving,
-     Driver Assistance), and **ODD Monitoring**.
-   - **Level 4 — Leaf Logical Elements (optional, inside Level 3):** fine-grained
-     logical responsibilities that allocate directly to Physical E/E or
-     Software realization elements. No deeper logical tier is added.
+2. **Adopt an orthogonal 2D Engineering Matrix (`Layers × Levels`, L1–L3/L4) with layer-by-file symmetry:**
+   - **Vertical hierarchy (Levels):**
+     - **Level 1 — Vehicle System:** black-box `VehicleSystem`, operational and
+       conceptual contexts, `VehicleRequirements`, whole-vehicle functional
+       architecture, Logical Reference Architecture root `VehicleLogicalSystem`
+       (SAF Conceptual Domain), and SAF Physical Domain root
+       `VehiclePhysicalSystem`.
+     - **Level 2 — Vehicle Domains (Subsystems):** coarse, generation-stable
+       functional domains:
+       - **Active today:**
+         - `ADAS/AD` (`packages/shared-assets/adas-ad/`): automated driving,
+           active safety, sensing/perception, and operational design domain
+           supervision.
+         - `HMI / Cockpit` (`packages/shared-assets/hmi/`): occupant display and
+           human-machine interaction.
+         - `Vehicle Base Services` (technology-neutral logical communication,
+           signal translation, time synchronization, diagnostics, and lifecycle
+           coordination — logical vehicle-network transport and time-sync
+           services live in `ee-vehicle-network/`, logical cross-cutting base
+           services live in `platform-software/`, and both are realized in the
+           SAF Physical Domain by `#PhysicalEERealization` network hardware and
+           `#PhysicalSoftwareRealization` middleware/HAL stacks).
+       - **Reference domains deferred until modeled:**
+         - `Drive / Vehicle Motion` (propulsion, braking, steering motion control
+           beyond the current E/E actuation boundary);
+         - `Energy / Power` (high-voltage energy storage, charging, thermal);
+         - `Body / Comfort` (doors, lighting, cabin climate, access);
+         - `Connectivity / V2X` (off-board telematics, V2X, cloud pipelines).
+     - **Level 3 — Logical Components / Function Groups:** white-box
+       decomposition inside each Level 2 domain. Under `ADAS/AD`, Level 3
+       components include **Vehicle Sensing**, **Driving Functions** (AEBS,
+       Closed-Loop Driving, Driver Assistance), and **ODD Monitoring**.
+     - **Level 4 — Leaf Logical Elements (optional, inside Level 3):**
+       fine-grained logical responsibilities that allocate directly to Physical
+       E/E or Software realization elements. No deeper logical tier is added.
+   - **Horizontal abstraction layers (repeated consistently per active level):**
+     - **Black-box boundary:** `<SoI>System` definition, operational or
+       conceptual `SystemContext`, and `<Domain>Requirements` targeting
+       `<SoI>System`.
+     - **Context scope rule:** Level 1 operational context (SAF Operational
+       Domain, `OperationalContextDefinitionViewpoint`) acts as an unfiltered
+       whole-vehicle superset by default. Level 1 and Level 2 conceptual
+       `SystemContext` (SAF Conceptual Domain,
+       `SystemContextDefinitionViewpoint`) narrow the system-of-interest
+       boundary and external actors when modeled.
+     - **White-box architecture:** Functional (`F`, specializing `<SoI>System`
+       via `<SoI>FunctionalBoundary`), Logical (`L`, `#LogicalArchitecture`
+       roots or structural logical integration roots), and Physical (`P`,
+       `#PhysicalEERealization` and `#PhysicalSoftwareRealization` roots or
+       structural physical integration roots).
+   - **Layer-by-file symmetry in `packages/shared-assets/vehicle/`:** Level 1
+     follows the same concern-per-file layout as Level 2 domains:
+     `vehicle_system.sysml`, `vehicle_operational_context.sysml`,
+     `vehicle_requirements.sysml`, `vehicle_functional_architecture.sysml`,
+     `vehicle_logical_architecture.sysml`, and
+     `vehicle_physical_architecture.sysml`. Each file is created lazily per
+     [ADR 0021](0021-make-model-elements-earn-their-place.md) only when real
+     content earns it.
+   - **Structural integration-root detection (zero new kernel anchors):**
+     `de4sdv-method-kernel` remains slim and domain-agnostic without new
+     integration-root metadata anchors. Method evaluators detect logical and
+     physical integration roots structurally from their composed
+     `#LogicalArchitecture` and `#Physical*Realization` parts.
 
-3. **Keep repository folders aligned with engineering ownership without empty stubs (ADR 0021):**
+3. **Adopt Central/Zonal Physical Architecture:**
+   - `VehiclePhysicalSystem` composes one Level 1 `#PhysicalEERealization` root
+     (`VehicleEERealization`, owned in
+     `packages/shared-assets/vehicle/vehicle_physical_architecture.sysml`)
+     alongside peer `#PhysicalSoftwareRealization` suites (`platform-software`,
+     `adas-ad`, `hmi`, `ee-vehicle-network`).
+   - `VehicleEERealization` declares shared vehicle-level `ComputeNode` usages
+     once (such as the `centralComputer` variation) and composes Level 2
+     `#PhysicalEERealization` sub-assemblies top-down — `ee-vehicle-network/`'s
+     zonal network and controller topology alongside `adas-ad/`'s `[0..1]`
+     physical sensor sub-assembly
+     (`perceptionSensors : PerceptionSensorsEERealization`) — so Level 2
+     domains never cross-import each other.
+   - Cross-domain `SoftwareToNodeAssignment` allocations are authored at
+     **package level** (never inside `part def VehiclePhysicalSystem`),
+     assigning `#PhysicalSoftwareRealization` parts to E/E `ComputeNode`s.
+
+4. **Adopt connected multi-tree PLEML `1.1.1` variability and package-level `require` composition:**
+   - Connected System 1 PLEML `1.1.1` feature models separate problem-space
+     vehicle capabilities from solution-space sensing and platform/compute
+     trees.
+   - Compute variability separates `centralCompute` (HPC compute and Linux/AAOS
+     host stack) from `zonalCompute` (MCU/NXP/Zephyr zonal stack) so HPC and
+     zonal platforms co-exist in one product configuration without creating dead
+     features.
+   - Cross-tree compatibility uses `requiresFeatures`, `xorFeatures`,
+     `impliesFeatures`, and non-authoritative proxy features (`#feature` usages
+     redefining `externalRepresentation` so `isAuthoritative` is false).
+     Shared-asset variability keeps
+     [ADR 0027](0027-bind-varying-elements-in-the-feature-models.md) one-way
+     `#FeatureBinding` dependencies owned in `feature-models/`.
+   - `<Domain>Requirements` specifications compose concrete package-level
+     `requirement <'REQ-...'>` usages through cross-package `require`
+     composition (`require reqFoo;`). Package-level requirements keep direct
+     `verify reqFoo;` links without `FeatureChaining` churn, while `@PLEML::FCFGB`
+     product models emit nested `:>>` multiplicity overrides (`requirement :>> domainReqs { requirement :>> reqOpt[0/1]; }`).
+
+5. **Keep repository folders aligned with engineering ownership without empty stubs (ADR 0021):**
    - `packages/shared-assets/` contains folders only for active domains with
-     real modeled assets:
-     - `vehicle/` — Level 1 `VehicleLogicalSystem`, SAF Physical Domain root
-       `VehiclePhysicalSystem`, and `VehicleRequirements`.
+     real modeled assets, resolving the earlier `ee-vehicle-network/` vs
+     `platform-stack/` overlap cleanly:
+     - `vehicle/` — Level 1 `VehicleSystem`, `VehicleLogicalSystem`, SAF
+       Physical Domain root `VehiclePhysicalSystem`, top-level
+       `#PhysicalEERealization` root `VehicleEERealization` (declaring shared
+       vehicle-level `ComputeNode`s and composing Level 2 E/E sub-assemblies
+       top-down), `VehicleRequirements`, and lazy operational/functional files.
+     - `ee-vehicle-network/` — technology-neutral logical vehicle-network
+       transport/time-sync services (`#LogicalArchitecture`), zonal E/E network
+       topology and zonal controller/actuation `ComputeNode` sub-assemblies
+       (`#PhysicalEERealization`), and embedded HAL/gateway software
+       (`#PhysicalSoftwareRealization`).
+     - `platform-software/` — shared vehicle software platform realizations in
+       the SAF Physical Domain (`#PhysicalSoftwareRealization`: operating
+       systems, hypervisors, middleware stacks, execution runtimes, and derived
+       application-middleware adapters) plus logical cross-cutting base
+       services, replacing the transitional `platform-stack/` overlap once
+       `SDVPlatformStack` and `VehicleTargetExecutionEnvironment` split cleanly
+       into pure E/E compute hardware vs platform software.
      - `adas-ad/` — Level 2 ADAS/AD logical domain (including Level 3 sensing,
        driving/AEBS, and ODD monitoring), its discipline realizations, and
-       transitional `VehicleSensingAssembly` until split into pure E/E sensors
-       vs perception software.
+       transitional `VehicleSensingAssembly` until split into pure E/E sensor
+       sub-assemblies vs perception software.
      - `hmi/` — Level 2 HMI/Cockpit logical domain and its realizations.
-     - `ee-vehicle-network/` — technology-neutral logical vehicle-network
-       transport/time-sync services (`#LogicalArchitecture`), E/E topology and
-       compute nodes (`#PhysicalEERealization`), and embedded HAL/gateway
-       software (`#PhysicalSoftwareRealization`).
-     - `platform-stack/` — transitional `SDVPlatformStack` and
-       `VehicleTargetExecutionEnvironment` (to split into pure E/E compute
-       hardware vs OS/hypervisor/middleware software realizations) and logical
-       cross-cutting base services.
      - `verification/` — System 2 reusable verification cases (`VC-*`),
        simulation deployments, and engineering visualization benches (strictly
        isolated from System 1).
@@ -142,15 +228,24 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
 - Preserves clean SAF Conceptual (Logical) vs Physical separation at the top of
   the vehicle model, preventing OS/hypervisor/ECU concepts from leaking into
   logical vehicle architecture.
+- Establishes an orthogonal `Layers × Levels` matrix where every active level
+  uses the same black-box `<SoI>System` and white-box `F`/`L`/`P` structure.
+- Keeps `de4sdv-method-kernel` slim and domain-agnostic through structural
+  integration-root detection rather than domain-specific kernel anchors.
+- Resolves hardware-vs-software ownership cleanly across `vehicle/` (Level 1
+  `VehicleEERealization` and shared central compute), `ee-vehicle-network/`
+  (zonal E/E network topology and logical transport), and `platform-software/`
+  (OS, hypervisor, middleware, runtime, and adapters), with strictly top-down
+  Level 1 to Level 2 imports.
+- Prevents dead-feature conflicts between HPC (`centralCompute`) and zonal MCU
+  (`zonalCompute`) configurations while preserving direct `verify` traceability
+  through package-level `require` composition.
 - Groups `sensing`, `driving`/AEBS, and `odd` at their true Level 3 granularity
   under one Level 2 `ADAS/AD` subsystem instead of flattening them into peer
   vehicle domains.
 - Aligns DE4SDV's logical domain boundaries with COVESA VSS branches and
-  standard automotive OEM reference architectures while keeping repository
-  folders free of speculative empty stubs.
-- Reduces forward consolidation from five fragmented feature PRs to four
-  coherent domain PRs (`ee-vehicle-network`, `platform-stack`, `adas-ad`,
-  `hmi`).
+  automotive reference architectures while keeping repository folders free of
+  speculative empty stubs.
 
 ### Negative and tradeoffs
 
@@ -158,15 +253,39 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
   `CommandCarrier`, `ClockSynchronizer`) distinct from their physical E/E and
   middleware realizations (`Ethernet`, `CAN FD`, `AAOS SDV`, `Eclipse S-CORE`)
   and link them with `allocate`.
+- Cross-domain `SoftwareToNodeAssignment` allocations must live at package
+  level alongside `VehiclePhysicalSystem`, not nested inside its `part def`
+  body.
 - Existing `packages/architecture/sdv_platform_stack.sysml` and
   `execution_environments.sysml` remain in place until the unified PLEML receipt
-  cut moves them into `packages/shared-assets/platform-stack/`.
+  cut moves software layers into `packages/shared-assets/platform-software/`
+  and hardware compute nodes into E/E realization.
+
+## Alternatives not chosen
+
+- **Per-domain duplicate compute nodes instead of one Level 1 `VehicleEERealization`:**
+  Declaring shared vehicle computers independently inside `adas-ad/`, `hmi/`,
+  and `ee-vehicle-network/` splits hardware ownership, violates single-home
+  compute-node rules, and forces Level 2 domains to cross-import each other to
+  reference shared ECUs.
+- **Domain-specific integration-root anchors in `de4sdv-method-kernel`:**
+  Adding vehicle-specific anchor metadata ties the reusable method kernel to
+  automotive vocabulary ahead of its domain-agnostic Sysand release.
+- **One exclusive compute-node feature group for HPC and zonal MCUs:** Combining
+  central HPC (Linux/AAOS) and zonal MCU (NXP/Zephyr) choices in one exclusive
+  group blocks valid central/zonal vehicles that combine both tiers and creates
+  dead features.
+- **Duplicating requirement definitions inside `<Domain>Requirements` containers:**
+  Copying requirements inside container definitions breaks direct `verify`
+  links or forces fragile `FeatureChaining` rewrites across verification
+  packages.
 
 ## Non-decisions
 
 - Does not invent requirements, interfaces, or empty SysML packages for deferred
   domains (`Drive / Vehicle Motion`, `Energy / Power`, `Body / Comfort`,
   `Connectivity / V2X`).
+- Does not add new integration-root metadata anchors to `de4sdv-method-kernel`.
 - Does not change PLEML feature-model syntax, ADR 0027 binding placement, or
   System 1 / System 2 isolation rules.
 
