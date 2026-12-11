@@ -570,6 +570,19 @@ package DE4SDV_VehicleNetworkNeedsRequirements {
      * while individual needs and requirements remain owned in this package.
      */
     subject vehicleNetwork : VehicleNetworkSystem;
+    require reqTopologyExtendsZonalRoutes;
+    require reqTakeCommandsOnlyFromSCOREPath;
+    require reqIsolateActiveRouteAndBackgroundPath;
+    require reqCarryUnaffectedCommandsUnchanged;
+    require reqCarryCompetingBackgroundTrafficAcrossBackbone;
+    require reqCarryCommandWithin20MsUnderShapedLoad;
+    require reqBoundDelaySpreadWithin5Ms;
+    require reqKeepNodeClockOffsetWithin5Ms;
+    require reqApplyValidCommandsUnderClockOffsetAndLoad;
+    require reqPassDetectionPartsUnchangedUnderLoad;
+    require reqGiveOnlyLastValidCommandUnderLoad;
+    require reqStartStopResponseAfter200MsUnderLoad;
+    require reqRecordNetworkIdentity;
   }
 
   /* ─────────────────────────────── Views ─────────────────────────────── */

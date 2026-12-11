@@ -137,6 +137,18 @@ def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers(
     assert need_ids == [f"NEED-EE-{i:03d}" for i in range(4, 8)]
     assert req_ids == [f"REQ-EE-{i:03d}" for i in range(11, 24)]
     assert "requirement def VehicleNetworkRequirements" in req_code
+    req_container_body = braced_body(req_code, "requirement def VehicleNetworkRequirements")
+    assert "subject vehicleNetwork : VehicleNetworkSystem;" in req_container_body
+    expected_req_names = re.findall(r"requirement\s+<'REQ-EE-\d+'>\s+([A-Za-z_][A-Za-z0-9_]*)\s*:", req_code)
+    assert len(expected_req_names) == 13
+    for req_name in expected_req_names:
+        assert f"require {req_name};" in req_container_body, req_name
+
+    op_code = strip_comments(OP_CONTEXT_FILE.read_text(encoding="utf-8"))
+    assert "concern eeVehicleNetworkContextConcern : SystemContextConcern" in op_code
+    assert "viewpoint eeVehicleNetworkContextViewpoint : SystemContextDefinitionViewpoint" in op_code
+    assert "OperationalContextConcern" not in op_code
+    assert "OperationalContextDefinitionViewpoint" not in op_code
 
     verif_code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleNetworkVerification" in verif_code

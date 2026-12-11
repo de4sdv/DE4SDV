@@ -430,7 +430,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
    * allocation.
    */
 
-  concern eeVehicleNetworkContextConcern : OperationalContextConcern {
+  concern eeVehicleNetworkContextConcern : SystemContextConcern {
     doc /*
      * System architects, systems engineers and open-source reviewers need to
      * see what sits inside the timed zonal vehicle network and what sits
@@ -447,7 +447,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
   }
 
   view eeVehicleNetworkOperationalContextView {
-    viewpoint eeVehicleNetworkContextViewpoint : OperationalContextDefinitionViewpoint {
+    viewpoint eeVehicleNetworkContextViewpoint : SystemContextDefinitionViewpoint {
       frame eeVehicleNetworkContextConcern;
     }
 

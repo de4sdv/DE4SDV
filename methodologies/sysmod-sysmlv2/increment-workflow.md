@@ -548,9 +548,10 @@ is not a deliverable: it cannot be regenerated and byte-compared in CI.
   slices also hold Phase 0 framing here.
 - **Phase 2** — two trees, plus one table when the increment defines
   operational states or operating-envelope transitions.
-  `OperationalContextDefinitionViewpoint` draws the boundary too, so there is
-  no System Context Definition view. `OperationalStoryViewpoint` is the second
-  tree. `OperationalStateViewpoint` is a table of operational states,
+  `OperationalContextDefinitionViewpoint` defines the Level 1 whole-vehicle
+  operational context, and `SystemContextDefinitionViewpoint` defines Level 1
+  or Level 2 conceptual system contexts. `OperationalStoryViewpoint` is the
+  second tree. `OperationalStateViewpoint` is a table of operational states,
   permitted operational processes, and resulting states.
 - **Phase 3** — one table, or none when the feature-model delta is empty:
   `ProductLineClassificationViewpoint` (DE4SDV).

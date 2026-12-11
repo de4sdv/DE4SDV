@@ -192,15 +192,17 @@ def test_the_list_lives_in_the_workflow_only():
 
 def test_phase_6_names_the_five_views_and_phase_11_none():
     assert CANONICAL[2] == {
-        "OperationalContextDefinitionViewpoint", "OperationalStoryViewpoint", "OperationalStateViewpoint"}
+        "OperationalContextDefinitionViewpoint",
+        "SystemContextDefinitionViewpoint",
+        "OperationalStoryViewpoint",
+        "OperationalStateViewpoint",
+    }
     assert CANONICAL[6] == {
         "SystemFunctionalBreakdownStructureViewpoint", "SystemProcessViewpoint", "SystemStateViewpoint",
         "SystemInterfaceDefinitionViewpoint", "SystemRequirementTraceabilityViewpoint"}
     assert CANONICAL[10] == {
         "VerificationCaseDefinitionViewpoint", "ArgumentationAssuranceViewpoint"}
     assert CANONICAL[11] == set()
-    assert "SystemContextDefinitionViewpoint" not in set().union(*CANONICAL.values()), \
-        "the context is defined once, in phase 2, by the operational context view"
 
 
 def test_phase_10_verification_case_table_concern_names_engineers():

@@ -180,7 +180,7 @@ Verification engineers and open-source reviewers need each requirement of the ti
 System architects, systems engineers and open-source reviewers need to see what sits inside the timed zonal vehicle network and what sits around it.
 
 - **Source:** `ee_vehicle_network_operational_context.sysml`
-- **Viewpoint:** `eeVehicleNetworkContextViewpoint` (`OperationalContextDefinitionViewpoint`)
+- **Viewpoint:** `eeVehicleNetworkContextViewpoint` (`SystemContextDefinitionViewpoint`)
 - **Concern:** `eeVehicleNetworkContextConcern`
 - **Exposes:** `eeVehicleNetworkOperationalContext`, `eeVehicleNetworkOperationalContext::*`, `vehicleNetworkOperation`
 - **Depth:** `2`
