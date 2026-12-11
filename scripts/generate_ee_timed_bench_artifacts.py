@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Project INC-EE-002 timed virtual E/E bench manifests and case catalogue from SysML v2.
+"""Project living E/E vehicle-network virtual bench manifests and case catalogue from SysML v2.
 
-Makes the INC-EE-002 SysML v2 model (``DE4SDV_EENetworkTimingVerificationEvidence``,
-``DE4SDV_EENetworkTimingPhysicalEERealization``,
-``DE4SDV_EENetworkTimingPhysicalSoftwareRealization``,
-``DE4SDV_EENetworkTimingVariabilityConfiguration``,
-``DE4SDV_EENetworkTimingNeedsRequirements``, and
-``DE4SDV_EENetworkTimingFraming``) the single authoritative source of truth for
+Makes the living E/E SysML v2 model (``DE4SDV_VehicleNetworkVerification``,
+``DE4SDV_VehicleNetworkPhysicalEERealization``,
+``DE4SDV_VehicleNetworkPhysicalSoftwareRealization``,
+``DE4SDV_VehicleNetworkNeedsRequirements``, and
+``DE4SDV_VehicleNetworkSystem``) the single authoritative source of truth for
 runtime configuration — with **zero** generated YAML or JSON copies committed
 under ``implementation/ee-network-timing-bench/``.
 
@@ -25,7 +24,7 @@ files on demand into a session directory via ``--out-dir <dir>``:
 The SysML extraction is lexical and fails closed: comments and ``doc`` bodies
 are stripped while preserving string literals, every referenced System 1 compute
 node and link is verified against
-``DE4SDV_EENetworkTimingPhysicalEERealization::EETimedVehicleNetworkPhysicalSystem``,
+``DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization``,
 every ``hopElements`` entry is verified to be a deployed internal node or link,
 every ``vxedge``, shaping, load, clock-sync, and campaign-schedule attribute is
 extracted from SysML, and ``--verify`` fails closed if any stray ``.yaml``,
@@ -51,15 +50,15 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-EE_MODEL_DIR = "textual-notation-of-model/packages/features/ee"
+EE_MODEL_DIR = "textual-notation-of-model/packages/shared-assets/ee-vehicle-network"
+VERIF_MODEL_DIR = "textual-notation-of-model/packages/shared-assets/verification"
 BENCH_DIR = "implementation/ee-network-timing-bench"
 
-FRAMING_PATH = f"{EE_MODEL_DIR}/ee_network_timing_framing.sysml"
-NEEDS_PATH = f"{EE_MODEL_DIR}/ee_network_timing_needs_requirements.sysml"
-PHYSICAL_EE_PATH = f"{EE_MODEL_DIR}/ee_network_timing_physical_ee_realization.sysml"
-PHYSICAL_SW_PATH = f"{EE_MODEL_DIR}/ee_network_timing_physical_software_realization.sysml"
-CONFIG_PATH = f"{EE_MODEL_DIR}/ee_network_timing_variability_configuration.sysml"
-EVIDENCE_PATH = f"{EE_MODEL_DIR}/ee_network_timing_verification_evidence.sysml"
+SYSTEM_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_system.sysml"
+NEEDS_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_needs_requirements.sysml"
+PHYSICAL_EE_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_ee_realization.sysml"
+PHYSICAL_SW_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_software_realization.sysml"
+EVIDENCE_PATH = f"{VERIF_MODEL_DIR}/ee_verification.sysml"
 
 VERDICT_KINDS = ("pass", "fail", "inconclusive", "error")
 
@@ -96,9 +95,8 @@ CONFIG_ROLE_ORDER = (
     "deploymentModelConfigRole",
     "physicalEERealizationConfigRole",
     "physicalSoftwareRealizationConfigRole",
-    "variabilityConfigRole",
     "requirementsModelConfigRole",
-    "framingModelConfigRole",
+    "systemModelConfigRole",
     "projectionSerializerConfigRole",
 )
 
@@ -275,12 +273,12 @@ def _extract_enum_literals(code: str, enum_name: str) -> list[str]:
 def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     calc = braced_body(
         code,
-        r"\bcalc\s+def\s+MapEETimedVehicleNetworkEvidenceOutcomeToVerdict\b",
-        label="MapEETimedVehicleNetworkEvidenceOutcomeToVerdict",
+        r"\bcalc\s+def\s+MapEEVehicleNetworkEvidenceOutcomeToVerdict\b",
+        label="MapEEVehicleNetworkEvidenceOutcomeToVerdict",
     )
     explicit: dict[str, str] = {}
     for outcome, verdict in re.findall(
-        r"outcome\s*==\s*EETimedVehicleNetworkEvidenceOutcome::(\w+)\s*\?\s*VerdictKind::(\w+)",
+        r"outcome\s*==\s*EEVehicleNetworkEvidenceOutcome::(\w+)\s*\?\s*VerdictKind::(\w+)",
         calc,
     ):
         if outcome not in outcomes:
@@ -302,25 +300,15 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     return verdict_map
 
 
-def _extract_increment_and_config(framing_code: str, config_code: str) -> tuple[str, str]:
-    inc_matches = re.findall(r"\boccurrence\s+<'([^']+)'>\s+eeNetworkTimingIncrement\b", framing_code)
-    if len(inc_matches) != 1:
-        raise GenerationError(f"Expected 1 INC-EE short name in framing, found {inc_matches}")
-    cfg_matches = re.findall(r"\bpart\s+<'([^']+)'>\s+configuredProduct\b", config_code)
-    if len(cfg_matches) != 1:
-        raise GenerationError(f"Expected 1 EE-CONFIG short name in variability config, found {cfg_matches}")
-    return inc_matches[0], cfg_matches[0]
-
-
 def _extract_physical_system_parts(physical_code: str) -> set[str]:
     sys_body = braced_body(
         physical_code,
-        r"\bpart\s+def\s+EETimedVehicleNetworkPhysicalSystem\b",
-        label="EETimedVehicleNetworkPhysicalSystem",
+        r"\bpart\s+def\s+VehicleNetworkEERealization(?:\s*:>\s*[\w:]+)?",
+        label="VehicleNetworkEERealization",
     )
     parts = set(re.findall(r"(?m)^\s*part\s+(\w+)\s*:", sys_body))
     if not parts:
-        raise GenerationError("No parts found inside EETimedVehicleNetworkPhysicalSystem")
+        raise GenerationError("No parts found inside VehicleNetworkEERealization")
     return parts
 
 
@@ -404,7 +392,7 @@ def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dic
             }
         )
     if len(cases) != 13:
-        raise GenerationError(f"Expected 13 INC-EE-002 verification cases, found {len(cases)}")
+        raise GenerationError(f"Expected 13 ee-vehicle-network verification cases, found {len(cases)}")
     return cases
 
 
@@ -415,9 +403,12 @@ def _extract_runtime_topology(
 ) -> dict[str, Any]:
     topo_body = braced_body(
         evidence_code,
-        r"\bpart\s+eeTimedBenchRuntimeTopology\s*:\s*EETimedBenchRuntimeTopology",
-        label="eeTimedBenchRuntimeTopology",
+        r"\bpart\s+eeBenchRuntimeTopology\s*:\s*EEBenchRuntimeTopology",
+        label="eeBenchRuntimeTopology",
     )
+
+    domain_identity = _extract_string_attr(topo_body, "domainIdentity", context="topology")
+    configuration_identity = _extract_string_attr(topo_body, "configurationIdentity", context="topology")
 
     vehicle_meta = {
         "vxedgeApiVersion": _extract_string_attr(topo_body, "vxedgeApiVersion", context="topology"),
@@ -440,11 +431,11 @@ def _extract_runtime_topology(
     for part_name in NODE_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
         realized = _extract_ref_part_member(
-            pbody, "realizedNode", "eeTimedVehicleNetworkPhysicalSystem", context=part_name
+            pbody, "realizedNode", "vehicleNetworkEERealization", context=part_name
         )
         if realized not in physical_parts:
             raise GenerationError(
-                f"{part_name} references {realized!r}, not found in EETimedVehicleNetworkPhysicalSystem"
+                f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         node_sysml_names.add(realized)
         nodes.append(
@@ -479,11 +470,11 @@ def _extract_runtime_topology(
     for part_name in LINK_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
         realized = _extract_ref_part_member(
-            pbody, "realizedLink", "eeTimedVehicleNetworkPhysicalSystem", context=part_name
+            pbody, "realizedLink", "vehicleNetworkEERealization", context=part_name
         )
         if realized not in physical_parts:
             raise GenerationError(
-                f"{part_name} references {realized!r}, not found in EETimedVehicleNetworkPhysicalSystem"
+                f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
         endpoints = _extract_string_list_attr(pbody, "endpoints", context=part_name)
         bad_ep = [ep for ep in endpoints if ep not in node_sysml_names]
@@ -514,7 +505,7 @@ def _extract_runtime_topology(
         if bad_hops:
             raise GenerationError(f"{part_name} references undeployed hop element(s): {bad_hops}")
         route_lit = _extract_optional_enum_attr(
-            pbody, "route", "EETimedVehicleNetworkRouteIdentity", context=part_name
+            pbody, "route", "EEVehicleNetworkRouteIdentity", context=part_name
         )
         if path_kind == "command_route":
             if route_lit not in valid_routes:
@@ -665,6 +656,8 @@ def _extract_runtime_topology(
         )
 
     return {
+        "domainIdentity": domain_identity,
+        "configurationIdentity": configuration_identity,
         "vehicle": vehicle_meta,
         "nodes": nodes,
         "links": links,
@@ -681,16 +674,16 @@ def _extract_runtime_topology(
 
 
 REQUIRED_PHASE8_SW_ELEMENTS: tuple[str, ...] = (
-    "EETimedNetworkIdentityRecorderService",
-    "EETimedNetworkGatewayService",
-    "EETimedBackgroundTrafficService",
-    "EETimedCentralClockSyncService",
-    "EETimedActuationZoneGatewayFirmware",
-    "EETimedActuationZoneClockSyncFirmware",
-    "EETimedOtherZoneBackgroundFirmware",
-    "EETimedOtherZoneClockSyncFirmware",
-    "EETimedActuationControlFirmware",
-    "EETimedActuationClockSyncFirmware",
+    "EENetworkIdentityRecorderService",
+    "EENetworkGatewayService",
+    "EEBackgroundTrafficService",
+    "EECentralClockSyncService",
+    "EEActuationZoneGatewayFirmware",
+    "EEActuationZoneClockSyncFirmware",
+    "EEOtherZoneBackgroundFirmware",
+    "EEOtherZoneClockSyncFirmware",
+    "EEActuationControlFirmware",
+    "EEActuationClockSyncFirmware",
 )
 
 
@@ -707,42 +700,38 @@ def _verify_physical_software_elements(physical_sw_code: str) -> None:
 
 
 def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
-    """Read and parse all authoritative INC-EE-002 SysML v2 packages into one snapshot."""
+    """Read and parse all authoritative E/E vehicle-network SysML v2 packages into one snapshot."""
     paths = {
-        "framing": repo_root / FRAMING_PATH,
+        "system": repo_root / SYSTEM_PATH,
         "needs": repo_root / NEEDS_PATH,
         "physical_ee": repo_root / PHYSICAL_EE_PATH,
         "physical_sw": repo_root / PHYSICAL_SW_PATH,
-        "config": repo_root / CONFIG_PATH,
         "evidence": repo_root / EVIDENCE_PATH,
     }
     for key, path in paths.items():
         if not path.is_file():
             raise GenerationError(f"Missing authoritative SysML model file ({key}): {path}")
 
-    framing_code = strip_comments_and_docs(paths["framing"].read_text(encoding="utf-8"))
     needs_code = strip_comments_and_docs(paths["needs"].read_text(encoding="utf-8"))
     physical_ee_code = strip_comments_and_docs(paths["physical_ee"].read_text(encoding="utf-8"))
     physical_sw_code = strip_comments_and_docs(paths["physical_sw"].read_text(encoding="utf-8"))
-    config_code = strip_comments_and_docs(paths["config"].read_text(encoding="utf-8"))
     evidence_code = strip_comments_and_docs(paths["evidence"].read_text(encoding="utf-8"))
 
     _verify_physical_software_elements(physical_sw_code)
-    increment_id, config_id = _extract_increment_and_config(framing_code, config_code)
     physical_parts = _extract_physical_system_parts(physical_ee_code)
 
-    scenarios = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkScenarioIdentity")
-    routes = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkRouteIdentity")
-    shaping_modes = _extract_enum_literals(evidence_code, "EETimedTrafficShapingMode")
-    clock_conditions = _extract_enum_literals(evidence_code, "EETimedClockTestCondition")
-    outcomes = _extract_enum_literals(evidence_code, "EETimedVehicleNetworkEvidenceOutcome")
+    scenarios = _extract_enum_literals(evidence_code, "EEVehicleNetworkScenarioIdentity")
+    routes = _extract_enum_literals(evidence_code, "EEVehicleNetworkRouteIdentity")
+    shaping_modes = _extract_enum_literals(evidence_code, "EETrafficShapingMode")
+    clock_conditions = _extract_enum_literals(evidence_code, "EEClockTestCondition")
+    outcomes = _extract_enum_literals(evidence_code, "EEVehicleNetworkEvidenceOutcome")
     verdict_map = _extract_verdict_map(evidence_code, outcomes)
     cases = _extract_verification_cases(evidence_code, needs_code)
     topology = _extract_runtime_topology(evidence_code, physical_parts, routes)
 
     return {
-        "increment": increment_id,
-        "configurationIdentity": config_id,
+        "increment": topology["domainIdentity"],
+        "configurationIdentity": topology["configurationIdentity"],
         "scenarios": scenarios,
         "routeLiterals": routes,
         "shapingModes": shaping_modes,
@@ -847,7 +836,7 @@ def _render_vxedge_vehicle_yaml(snap: dict[str, Any]) -> str:
     }
     header = (
         "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
-        f"# Source: {EVIDENCE_PATH} (eeTimedBenchRuntimeTopology)\n"
+        f"# Source: {EVIDENCE_PATH} (eeBenchRuntimeTopology)\n"
         "# Materialize: python3 scripts/generate_ee_timed_bench_artifacts.py --out-dir <dir>\n"
     )
     return header + yaml.safe_dump(payload, sort_keys=False, width=100)
@@ -883,7 +872,7 @@ def _render_vxedge_parts_yaml(snap: dict[str, Any]) -> str:
     }
     header = (
         "# EPHEMERAL RUNTIME PROJECTION - DO NOT COMMIT TO REPOSITORY.\n"
-        f"# Source: {EVIDENCE_PATH} (eeTimedBenchRuntimeTopology)\n"
+        f"# Source: {EVIDENCE_PATH} (eeBenchRuntimeTopology)\n"
         "# Materialize: python3 scripts/generate_ee_timed_bench_artifacts.py --out-dir <dir>\n"
     )
     return header + yaml.safe_dump(payload, sort_keys=False, width=100)
@@ -1075,12 +1064,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.verify:
             digests = verify_sysml_projection(args.repo_root)
-            print("INC-EE-002 SysML projection verified (zero committed YAML/JSON copies):")
+            print("ee-vehicle-network SysML projection verified (zero committed YAML/JSON copies):")
             for rel, digest in digests.items():
                 print(f"  {rel}: {digest}")
             return 0
         digests = write_runtime_artifacts(args.out_dir, args.repo_root)
-        print(f"Materialized {len(digests)} ephemeral INC-EE-002 runtime artifacts into {args.out_dir}:")
+        print(f"Materialized {len(digests)} ephemeral ee-vehicle-network runtime artifacts into {args.out_dir}:")
         for rel, digest in digests.items():
             print(f"  {rel}: {digest}")
         return 0

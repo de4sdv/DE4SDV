@@ -40,10 +40,6 @@ CHARTERS = {
                      "visualizationTraceObligations", "AEBS010", 7),
     "INC-MW-011": ("features/middleware/middleware_score_framing.sysml",
                    "scoreMiddlewareCharter", "MW011", 17),
-    "INC-EE-001": ("features/ee/ee_architecture_framing.sysml",
-                   "eeArchitectureCharter", "EE001", 10),
-    "INC-EE-002": ("features/ee/ee_network_timing_framing.sysml",
-                   "eeNetworkTimingCharter", "EE002", 23),
     "INC-ODD-001": ("features/odd/odd_monitoring_framing.sysml",
                     "oddMonitoringCharter", "ODD001", 22),
 }

@@ -19,7 +19,7 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 - **Source:** `vehicle_system.sysml`
 - **Viewpoint:** `selectedLogicalStructureViewpoint` (`SystemStructureDefinitionViewpoint`)
 - **Concern:** `vehicleLogicalStructureConcern`
-- **Exposes:** `vehicleLogicalSystem`
+- **Exposes:** `vehicleLogicalSystem`, `vehicleLogicalSystem::vehicleNetwork`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
@@ -28,12 +28,12 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 
 ### `vehiclePhysicalStructureView`
 
-Reviewers need to inspect how VehiclePhysicalSystem composes the shared platform stack, vehicle sensing assembly, and target compute environment.
+Reviewers need to inspect how VehiclePhysicalSystem composes discipline-specific physical E/E and software realizations alongside transitional shared platform, sensing, and target-compute assets.
 
 - **Source:** `vehicle_system.sysml`
 - **Viewpoint:** `selectedPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
 - **Concern:** `vehiclePhysicalStructureConcern`
-- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformStack`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleComputeTarget`
+- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformStack`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleComputeTarget`, `vehiclePhysicalSystem::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

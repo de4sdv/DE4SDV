@@ -16,6 +16,7 @@ from sysml_shapes import strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ROOT / "textual-notation-of-model/packages/features"
+SHARED_ASSETS = ROOT / "textual-notation-of-model/packages/shared-assets"
 KERNEL = ROOT / "textual-notation-of-model/packages/methods/de4sdv"
 TRACE_VOCABULARY = KERNEL / "de4sdv_trace_vocabulary.sysml"
 TRACE_CONTRACT_DATA = KERNEL / "de4sdv_trace_contract_data.sysml"
@@ -53,16 +54,11 @@ HMI_N = FEATURES / "hmi/hmi_display_needs_requirements.sysml"
 HMI_F = FEATURES / "hmi/hmi_display_functional_architecture.sysml"
 HMI_L = FEATURES / "hmi/hmi_display_logical_architecture.sysml"
 HMI_P = FEATURES / "hmi/hmi_display_physical_software_realization.sysml"
-EE_N = FEATURES / "ee/ee_architecture_needs_requirements.sysml"
-EE_F = FEATURES / "ee/ee_architecture_functional_architecture.sysml"
-EE_L = FEATURES / "ee/ee_architecture_logical_architecture.sysml"
-EE_P = FEATURES / "ee/ee_architecture_physical_ee_realization.sysml"
-EE_SW = FEATURES / "ee/ee_architecture_physical_software_realization.sysml"
-EE_TIMING_N = FEATURES / "ee/ee_network_timing_needs_requirements.sysml"
-EE_TIMING_F = FEATURES / "ee/ee_network_timing_functional_architecture.sysml"
-EE_TIMING_L = FEATURES / "ee/ee_network_timing_logical_architecture.sysml"
-EE_TIMING_P = FEATURES / "ee/ee_network_timing_physical_ee_realization.sysml"
-EE_TIMING_SW = FEATURES / "ee/ee_network_timing_physical_software_realization.sysml"
+EE_N = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml"
+EE_F = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_functional_architecture.sysml"
+EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml"
+EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
+EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
 ODD_N = FEATURES / "odd/odd_monitoring_needs_requirements.sysml"
 ODD_F = FEATURES / "odd/odd_monitoring_functional_architecture.sysml"
 ODD_L = FEATURES / "odd/odd_monitoring_logical_architecture.sysml"
@@ -99,12 +95,9 @@ LAYER_ANCHORS = {
     ASSIST_P: ("PhysicalSoftwareRealization", {"DriverAssistanceSoftwareRealization"}),
     HMI_L: ("LogicalArchitecture", {"HmiDisplayLogicalSystem"}),
     HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
-    EE_L: ("LogicalArchitecture", {"EEVehicleNetworkLogicalSystem"}),
-    EE_P: ("PhysicalEERealization", {"EEVehicleNetworkPhysicalSystem"}),
-    EE_SW: ("PhysicalSoftwareRealization", {"EEVehicleNetworkSoftwareSystem"}),
-    EE_TIMING_L: ("LogicalArchitecture", {"EETimedVehicleNetworkLogicalSystem"}),
-    EE_TIMING_P: ("PhysicalEERealization", {"EETimedVehicleNetworkPhysicalSystem"}),
-    EE_TIMING_SW: ("PhysicalSoftwareRealization", {"EETimedVehicleNetworkSoftwareSystem"}),
+    EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
+    EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization"}),
+    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
 }
@@ -145,26 +138,20 @@ GOVERNED = {
     HMI_L: {"DisplayIdentityRecorder", "SceneDrawer", "DisplayPresenter"},
     HMI_P: {"DisplayIdentityRecordingService", "SceneDrawingApplication",
             "HighAvailabilityRenderer", "DisplayPlaneComposition"},
-    EE_F: {"EERecordNetworkIdentity", "EETakeDrivingCommand", "EECarryDrivingCommand",
-           "EECheckDrivingCommand", "EEApplyDrivingCommand"},
-    EE_L: {"EEIdentityRecorder", "EECommandCarrier", "EEActuationEnd"},
-    EE_P: {"EECentralComputerNetworkSide", "EEActuationZoneController", "EEActuationECU"},
+    EE_F: {"EERecordNetworkIdentity", "EESynchronizeNodeClocks",
+           "EETakeDrivingCommand", "EECarryDrivingCommand",
+           "EECarryCompetingBackgroundTraffic", "EECheckDrivingCommand",
+           "EEApplyDrivingCommand"},
+    EE_L: {"IdentityRecorder", "ClockSynchronizer",
+           "CommandCarrier", "BackgroundCarrier",
+           "ActuationEnd"},
+    EE_P: {"EECentralComputerNetworkSide", "EEActuationZoneController",
+           "EEOtherZoneController", "EEActuationECU"},
     EE_SW: {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
-            "EEZoneGatewayFirmware", "EEActuationControlFirmware"},
-    EE_TIMING_F: {"EETimedRecordNetworkIdentity", "EETimedSynchronizeNodeClocks",
-                  "EETimedTakeDrivingCommand", "EETimedCarryDrivingCommand",
-                  "EETimedCarryCompetingBackgroundTraffic", "EETimedCheckDrivingCommand",
-                  "EETimedApplyDrivingCommand"},
-    EE_TIMING_L: {"EETimedIdentityRecorder", "EETimedClockSynchronizer",
-                  "EETimedCommandCarrier", "EETimedBackgroundCarrier",
-                  "EETimedActuationEnd"},
-    EE_TIMING_P: {"EETimedCentralComputerNetworkSide", "EETimedActuationZoneController",
-                  "EETimedOtherZoneController", "EETimedActuationECU"},
-    EE_TIMING_SW: {"EETimedNetworkIdentityRecorderService", "EETimedNetworkGatewayService",
-                   "EETimedBackgroundTrafficService", "EETimedCentralClockSyncService",
-                   "EETimedActuationZoneGatewayFirmware", "EETimedActuationZoneClockSyncFirmware",
-                   "EETimedOtherZoneBackgroundFirmware", "EETimedOtherZoneClockSyncFirmware",
-                   "EETimedActuationControlFirmware", "EETimedActuationClockSyncFirmware"},
+            "EEBackgroundTrafficService", "EECentralClockSyncService",
+            "EEActuationZoneGatewayFirmware", "EEActuationZoneClockSyncFirmware",
+            "EEOtherZoneBackgroundFirmware", "EEOtherZoneClockSyncFirmware",
+            "EEActuationControlFirmware", "EEActuationClockSyncFirmware"},
     ODD_F: {"ODDLoadProjectedODDRuleset", "ODDRecordMonitorRunIdentity",
             "ODDSuperviseCODObservations", "ODDEvaluateCODCompliance",
             "ODDTriggerControlledDisengagement", "ODDGateHighwayEngagement",
@@ -179,7 +166,6 @@ GOVERNED = {
 # Domain bases allowed on plain SysML v2 definitions (non-marker domain specialization).
 ALLOWED_DOMAIN_BASES = {
     EE_P: {"ComputeNode"},
-    EE_TIMING_P: {"ComputeNode"},
 }
 # Allocation definition -> governed end pair. Excluded mappings stay outside.
 PAIRS = {
@@ -228,20 +214,13 @@ ALLOCATION_FILES = {
     HMI_L: ((HMI_L, HMI_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
     HMI_P: ((HMI_P, HMI_L), {(LOGICAL, PHYSICAL): 4}, {"SystemToSoftwareSignalMappingCandidate": 8},
             (LOGICAL, PHYSICAL)),
-    EE_F: ((EE_F, EE_N), {(REQUIREMENT, FUNCTION): 10}, {}, (REQUIREMENT, FUNCTION)),
-    EE_L: ((EE_L, EE_F), {(FUNCTION, LOGICAL): 5}, {}, (FUNCTION, LOGICAL)),
-    EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 4}, {"SystemToSoftwareSignalMappingCandidate": 11},
-           (LOGICAL, PHYSICAL)),
-    EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 4},
-            {"SystemToSoftwareSignalMappingCandidate": 6, "SoftwareToNodeAssignment": 4},
+    EE_F: ((EE_F, EE_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
+    EE_L: ((EE_L, EE_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
+    EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 10},
+           {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
+    EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
+            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 10},
             (LOGICAL, PHYSICAL)),
-    EE_TIMING_F: ((EE_TIMING_F, EE_TIMING_N), {(REQUIREMENT, FUNCTION): 17}, {}, (REQUIREMENT, FUNCTION)),
-    EE_TIMING_L: ((EE_TIMING_L, EE_TIMING_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
-    EE_TIMING_P: ((EE_TIMING_P, EE_TIMING_L), {(LOGICAL, PHYSICAL): 10},
-                  {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
-    EE_TIMING_SW: ((EE_TIMING_SW, EE_TIMING_L, EE_TIMING_P), {(LOGICAL, PHYSICAL): 10},
-                   {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 10},
-                   (LOGICAL, PHYSICAL)),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -249,7 +228,7 @@ ALLOCATION_FILES = {
 }
 LINEAGE_FILES = (VIS_F, VIS_L, VIS_P, VIS_N, MW_F, MW_L, MW_P, AEBS_P, AEBS_F, AEBS_L, AEBS_SIM, AEBS_NEEDS,
                  DRIVING_F, DRIVING_L, DRIVING_P, ASSIST_F, ASSIST_L, ASSIST_P, HMI_F, HMI_L, HMI_P, EE_F,
-                 EE_L, EE_P, EE_SW, EE_TIMING_F, EE_TIMING_L, EE_TIMING_P, EE_TIMING_SW, ODD_F, ODD_L, ODD_P,
+                 EE_L, EE_P, EE_SW, ODD_F, ODD_L, ODD_P,
                  KERNEL / "de4sdv_requirements_kernel.sysml")
 AEBS_CORE_COMPOSITE_DEVIATIONS = {"VehicleTargetAEBSFunctionalFlow", "VehicleTargetAEBSSystem"}
 

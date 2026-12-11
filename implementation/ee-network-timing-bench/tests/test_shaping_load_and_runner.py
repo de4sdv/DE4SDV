@@ -412,7 +412,7 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
     assert res.returncode == 0, res.stderr
     plan = json.loads(plan_out.read_text(encoding="utf-8"))
     assert plan["runCount"] == 24
-    assert len(plan["configDigests"]) == 11
+    assert len(plan["configDigests"]) == 10
     assert len(plan["generatedRuntimeDigests"]) == 6
     assert plan["s1StreamMatchesPinnedModel"] is True
 
@@ -555,8 +555,8 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
     )
     assert rec["judged"] is True
     assert len(rec["observations"]["scoreIngress"]) == 200
-    assert len(rec["observations"]["nodeClockOffsetsMs"]["eeTimedActuationZoneController"]) == 1
-    assert abs(rec["observations"]["nodeClockOffsetsMs"]["eeTimedActuationECU"][0]) < 1.0
+    assert len(rec["observations"]["nodeClockOffsetsMs"]["eeActuationZoneController"]) == 1
+    assert abs(rec["observations"]["nodeClockOffsetsMs"]["eeActuationECU"][0]) < 1.0
     assert rec["observations"]["actuationIngress"][0]["carriageDelayMs"] == pytest.approx(2.2)
     assert rec["observations"]["isolationMonitors"]["inactiveCanMonitorActive"] is True
     assert len(rec["observations"]["transitDetectionParts"]) == 200

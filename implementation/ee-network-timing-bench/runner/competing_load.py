@@ -1,7 +1,7 @@
 """Deterministic competing background load profile and accounting (REQ-EE-015).
 
 Reads the steady and bulk-burst load parameters directly from SysML v2
-(``eeTimedBenchRuntimeTopology.competingLoadProfile``):
+(``eeBenchRuntimeTopology.competingLoadProfile``):
   - ``backgroundPacketBytes = 1400``
   - ``steadyIntervalUs = 2500`` (400 packets/s steady background flow)
   - ``burstPeriodMs = 250``

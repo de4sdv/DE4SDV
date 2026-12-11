@@ -1,6 +1,6 @@
 """Authoritative 24-run Phase 5 paired campaign schedule for INC-EE-002.
 
-Fulfills ``routingConfigRole`` declared in ``eeTimedBenchRuntimeTopology``.
+Fulfills ``routingConfigRole`` declared in ``eeBenchRuntimeTopology``.
 Projects route topology, shaping mode, clock test conditions, competing load
 bounds, and exact run cardinality directly from SysML v2:
 
@@ -42,9 +42,9 @@ FAULT_KINDS: tuple[str, ...] = (
 )
 
 ACTIVE_FAULT_LINKS: tuple[tuple[str, str], ...] = (
-    (ZONE_ROUTE, "eeTimedEthernetBackbone"),
-    (ZONE_ROUTE, "eeTimedActuationZoneCANFDBus"),
-    (DIRECT_ROUTE, "eeTimedDirectCANFDLink"),
+    (ZONE_ROUTE, "eeEthernetBackbone"),
+    (ZONE_ROUTE, "eeActuationZoneCANFDBus"),
+    (DIRECT_ROUTE, "eeDirectCANFDLink"),
 )
 
 
@@ -103,7 +103,7 @@ class TimedCampaignRunSpec:
 
     @property
     def backbone_link_down(self) -> bool:
-        return self.fault_kind == "link_down" and self.target_link == "eeTimedEthernetBackbone"
+        return self.fault_kind == "link_down" and self.target_link == "eeEthernetBackbone"
 
 
 def build_canonical_timed_campaign(
@@ -224,9 +224,9 @@ def build_canonical_timed_campaign(
 
     # 10..24. SC-EE-012: 3 active links x 5 fault kinds = 15 runs
     link_tags = {
-        "eeTimedEthernetBackbone": "backbone",
-        "eeTimedActuationZoneCANFDBus": "zone_can",
-        "eeTimedDirectCANFDLink": "direct_can",
+        "eeEthernetBackbone": "backbone",
+        "eeActuationZoneCANFDBus": "zone_can",
+        "eeDirectCANFDLink": "direct_can",
     }
     for route, target_link in ACTIVE_FAULT_LINKS:
         route_tag = "zone" if route == ZONE_ROUTE else "direct"

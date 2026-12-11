@@ -8,8 +8,8 @@ x86_64 host using:
     ``1:20`` prio 1) in ``shapedStrictPriority`` vs ``tc tbf`` 10 Mbps FIFO in
     ``unshapedBaseline`` (from ``runner/shaping_control.py``).
   - Real Linux SocketCAN FD ``vxcan`` wire-tap relays (mtu 72) for
-    ``eeTimedActuationZoneCANFDBus`` and ``eeTimedDirectCANFDLink``, plus
-    ``runner/backbone_fault_relay.py`` on ``eeTimedEthernetBackbone`` fault runs,
+    ``eeActuationZoneCANFDBus`` and ``eeDirectCANFDLink``, plus
+    ``runner/backbone_fault_relay.py`` on ``eeEthernetBackbone`` fault runs,
     covering ALL 5 single-link faults triggered strictly on wire sequence.
   - Real Eclipse S-CORE ``mw::com`` LoLa SHM binaries built from the exact
     execution commit.
@@ -666,11 +666,11 @@ def assemble_run_record_from_logs(
     startup_nodes: list[str] = []
     if id_ready is not None:
         if id_ready.get("actuation_zone_build"):
-            startup_nodes.append("eeTimedActuationZoneController")
+            startup_nodes.append("eeActuationZoneController")
         if id_ready.get("other_zone_build"):
-            startup_nodes.append("eeTimedOtherZoneController")
+            startup_nodes.append("eeOtherZoneController")
         if id_ready.get("actuation_build"):
-            startup_nodes.append("eeTimedActuationECU")
+            startup_nodes.append("eeActuationECU")
 
     def _decode_zone_event(ev: dict[str, Any]) -> dict[str, Any]:
         if "payload_hex" in ev and isinstance(ev["payload_hex"], str):
@@ -686,13 +686,13 @@ def assemble_run_record_from_logs(
     element_forwards: list[dict[str, Any]] = []
     for c in score_ingress:
         element_forwards.append(
-            {"element": "eeTimedCentralComputer", "seq": c["seq"], "checkValue": c["checkValue"]}
+            {"element": "eeCentralComputer", "seq": c["seq"], "checkValue": c["checkValue"]}
         )
     decoded_zone_in = [_decode_zone_event(ev) for ev in act_zone_in]
     decoded_zone_out = [_decode_zone_event(ev) for ev in act_zone_out]
     for zdec in decoded_zone_in:
         rec_f: dict[str, Any] = {
-            "element": "eeTimedActuationZoneController",
+            "element": "eeActuationZoneController",
             "seq": int(zdec["seq"]),
             "checkValue": int(zdec["checkValue"]),
         }
@@ -701,14 +701,14 @@ def assemble_run_record_from_logs(
         element_forwards.append(rec_f)
     for ev in wire_evs:
         if ev.get("event") in ("bb.out", "can.out"):
-            el = "eeTimedEthernetBackbone" if ev["event"] == "bb.out" else str(ev["link"])
+            el = "eeEthernetBackbone" if ev["event"] == "bb.out" else str(ev["link"])
             rec_w: dict[str, Any] = {"element": el, "seq": int(ev["seq"]), "checkValue": int(ev["checkValue"])}
             if spec.fault_kind == "corruption" and int(ev["seq"]) in affected_set and ev.get("crcOk") is False:
                 rec_w["corruptedFromScore"] = True
             element_forwards.append(rec_w)
     for c in actuation_ingress:
         rec_a: dict[str, Any] = {
-            "element": "eeTimedActuationECU",
+            "element": "eeActuationECU",
             "seq": c["seq"],
             "checkValue": c["checkValue"],
         }
@@ -720,10 +720,10 @@ def assemble_run_record_from_logs(
     bg_offered_bytes = int(central_done.get("bg_offered_bytes", 0))
     background_forwards: list[dict[str, Any]] = []
     if bg_offered_bytes > 0:
-        background_forwards.append({"element": "eeTimedCentralComputer", "entryBoundary": "competing_load_boundary"})
+        background_forwards.append({"element": "eeCentralComputer", "entryBoundary": "competing_load_boundary"})
     if bg_received_bytes > 0:
-        background_forwards.append({"element": "eeTimedEthernetBackbone", "entryBoundary": "competing_load_boundary"})
-        background_forwards.append({"element": "eeTimedOtherZoneController", "entryBoundary": "competing_load_boundary"})
+        background_forwards.append({"element": "eeEthernetBackbone", "entryBoundary": "competing_load_boundary"})
+        background_forwards.append({"element": "eeOtherZoneController", "entryBoundary": "competing_load_boundary"})
 
     # Filter clock_sync samples strictly to the active run window [epoch_mono_s, last_cmd_mono_s + 0.1] (R1).
     epoch_mono_s = (int(central_cmds[0]["take_mono_ns"]) * 1e-9) if central_cmds else None
@@ -760,7 +760,7 @@ def assemble_run_record_from_logs(
         for zin, zout in zip(decoded_zone_in, decoded_zone_out):
             transit_traces.append(
                 {
-                    "element": "eeTimedActuationZoneController",
+                    "element": "eeActuationZoneController",
                     "seq": int(zin["seq"]),
                     "inDetectionParts": {
                         "issueSimS": float(zin["issueSimS"]),
@@ -777,7 +777,7 @@ def assemble_run_record_from_logs(
                 }
             )
     elif spec.route == "directLinkRoute":
-        direct_in = [e for e in wire_evs if e.get("event") == "can.in" and e.get("link") == "eeTimedDirectCANFDLink"]
+        direct_in = [e for e in wire_evs if e.get("event") == "can.in" and e.get("link") == "eeDirectCANFDLink"]
         score_by_seq = {int(c["seq"]): c for c in score_ingress}
         for din in direct_in:
             src = score_by_seq.get(int(din["seq"]))
@@ -785,7 +785,7 @@ def assemble_run_record_from_logs(
                 continue
             transit_traces.append(
                 {
-                    "element": "eeTimedCentralComputer",
+                    "element": "eeCentralComputer",
                     "seq": int(din["seq"]),
                     "inDetectionParts": {
                         "issueSimS": float(src["issueSimS"]),
@@ -864,13 +864,13 @@ def assemble_run_record_from_logs(
                 "receivedAtNonActuationBoundaryBytes": bg_received_bytes,
             },
             "nodeClockOffsetsMs": {
-                "eeTimedActuationZoneController": _extract_clock_offsets(
+                "eeActuationZoneController": _extract_clock_offsets(
                     act_zone_events, "actuation_zone.clock_sync"
                 ),
-                "eeTimedOtherZoneController": _extract_clock_offsets(
+                "eeOtherZoneController": _extract_clock_offsets(
                     other_zone_events, "other_zone.clock_sync"
                 ),
-                "eeTimedActuationECU": _extract_clock_offsets(
+                "eeActuationECU": _extract_clock_offsets(
                     act_ecu_events, "actuation.clock_sync"
                 ),
             },
@@ -964,7 +964,7 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
         _reset_score_lola_shm()
 
         action = fault_action_for_run(spec)
-        bb_tap = action is not None and action.target_link == "eeTimedEthernetBackbone"
+        bb_tap = action is not None and action.target_link == "eeEthernetBackbone"
         procs: dict[str, subprocess.Popen[str]] = {}
         proc_fhs: list[Any] = []
         exit_codes: dict[str, int | None] = {}
@@ -981,10 +981,10 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
                 _run_cmd(scmd, check=True)
 
             # Start real CAN FD wire-tap + sequence-triggered fault relays on both CAN links.
-            zone_fault = action.kind if (action and action.target_link == "eeTimedActuationZoneCANFDBus") else "none"
-            direct_fault = action.kind if (action and action.target_link == "eeTimedDirectCANFDLink") else "none"
+            zone_fault = action.kind if (action and action.target_link == "eeActuationZoneCANFDBus") else "none"
+            direct_fault = action.kind if (action and action.target_link == "eeDirectCANFDLink") else "none"
             zone_relay = CanFdTimedLinkRelay(
-                link_name="eeTimedActuationZoneCANFDBus",
+                link_name="eeActuationZoneCANFDBus",
                 in_iface=f"{prefix}_tzi",
                 out_iface=f"{prefix}_tzo",
                 fault_kind=zone_fault,
@@ -992,7 +992,7 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
                 delay_ms=spec.delay_fault_ms or 300,
             )
             direct_relay = CanFdTimedLinkRelay(
-                link_name="eeTimedDirectCANFDLink",
+                link_name="eeDirectCANFDLink",
                 in_iface=f"{prefix}_tdi",
                 out_iface=f"{prefix}_tdo",
                 fault_kind=direct_fault,
@@ -1078,9 +1078,9 @@ def run_live_timed_campaign(cfg: LiveTimedSessionConfig) -> dict[str, Any]:
             wire_events.extend(direct_relay.events)
         affected_seqs: list[int] | None = None
         if action is not None:
-            if action.target_link == "eeTimedActuationZoneCANFDBus" and zone_relay is not None:
+            if action.target_link == "eeActuationZoneCANFDBus" and zone_relay is not None:
                 affected_seqs = list(zone_relay.injector.affected_seqs)
-            elif action.target_link == "eeTimedDirectCANFDLink" and direct_relay is not None:
+            elif action.target_link == "eeDirectCANFDLink" and direct_relay is not None:
                 affected_seqs = list(direct_relay.injector.affected_seqs)
 
         rec = assemble_run_record_from_logs(

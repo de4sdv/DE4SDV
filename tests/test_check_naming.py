@@ -343,15 +343,14 @@ def test_a_release_designation_that_an_upstream_record_cites_is_non_governed():
 
 
 def test_a_release_designation_occurs_only_in_an_upstream_record_and_the_tests_that_pin_it():
-    """The release designation that the scan strips is met only in an upstream record, the framing test's whole-record
-    pin of it and this file's synthetic example."""
+    """The release designation that the scan strips is met only in an upstream record and this file's synthetic example."""
     import subprocess as sp
 
     pattern = r"(^|[^A-Za-z0-9-])R[0-9]{2}-[0-9]{2}([^A-Za-z0-9-]|$)"
     listed = sp.run(["git", "grep", "-lE", pattern], cwd=check_naming.ROOT, capture_output=True,
                     text=True).stdout.split()
     assert [path for path in listed if not path.endswith("/upstream.md")] == [
-        "tests/test_check_naming.py", "tests/test_ee_architecture_framing.py"], listed
+        "tests/test_check_naming.py"], listed
 
 
 def _ignored_runtime_fixture(tmp_path: Path):

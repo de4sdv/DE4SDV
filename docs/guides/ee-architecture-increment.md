@@ -1,5 +1,13 @@
 # E/E architecture increment
 
+> **Historical baseline record (`BL-EE-001-P11`).** Living E/E vehicle-network
+> engineering now consolidates `INC-EE-001` and `INC-EE-002` under
+> `textual-notation-of-model/packages/shared-assets/ee-vehicle-network/` and
+> `textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml`
+> (ADR 0029, ADR 0030). The original `INC-EE-001` Phase 0 to 11 SysML model and
+> projector stay preserved at tag `baseline/pre-mbple-consolidation-2026-12`
+> (commit `1ff71fdc`) and commit `95d63671`.
+
 The model of the product line describes one SoC as the compute of a member
 product. The platform stack describes that SoC with a main side and an
 optional guest side. The model names the vehicle network only as a boundary.
@@ -27,23 +35,22 @@ timing, safety, compliance or product-line admission is claimed.
 
 ## Authoritative frame
 
-- [SysML framing model](../../textual-notation-of-model/packages/features/ee/ee_architecture_framing.sysml):
-  `INC-EE-001`, its engineering question, charter, scope, assumptions,
-  open gaps, Phase 1 concerns and the baseline decision of Phase 11.
-- [SysML operational context](../../textual-notation-of-model/packages/features/ee/ee_architecture_operational_context.sysml):
-  the Phase 2 context of the vehicle network and its story of four scenarios.
-- [SysML variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml):
-  the Phase 9 configured product `EE-CONFIG-001` of the vehicle network.
-- [SysML verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml):
-  the Phase 10 verification cases (`VC-EE-001` to `VC-EE-010`), System 2
-  bench deployment (`eeBenchRuntimeTopology`), and bounded assurance
-  structure. It also holds 19 retained evidence records (`EVID-EE-001` to
-  `EVID-EE-019`) from `ee-s2-20261129`.
-- [Syside framing review view](../../textual-notation-of-model/packages/features/ee/VIEWS.md):
-  the generated model review artifact, not a runtime architecture claim.
-- [Upstream provenance](../../textual-notation-of-model/packages/features/ee/upstream.md):
+- [Baseline record (`BL-EE-001-P11`)](../../configuration-management/baselines/bl-ee-001-p11.md):
+  accepted `INC-EE-001` scope, `EE-CONFIG-001` configuration, and retained
+  `ee-s2-20261129` evidence (`VC-EE-001` to `VC-EE-010`, `EVID-EE-001` to
+  `EVID-EE-019`). Points to the archived SysML model at commit `1ff71fdc`.
+- [Living E/E vehicle-network model](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_system.sysml):
+  consolidated System 1 framing, active gaps, assumptions, and concerns.
+- [Living E/E operational context](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_operational_context.sysml):
+  consolidated operational context and scenarios of the vehicle network.
+- [Living E/E verification model](../../textual-notation-of-model/packages/shared-assets/verification/ee_verification.sysml):
+  consolidated System 2 verification cases (`VC-EE-011` to `VC-EE-023`),
+  `eeBenchRuntimeTopology`, and retained `BL-EE-002-P11` evidence.
+- [Living E/E views](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/VIEWS.md):
+  generated model review views, not a runtime architecture claim.
+- [Upstream provenance](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/upstream.md):
   the public sources read for the
-  [route through a zone controller](../../textual-notation-of-model/packages/features/ee/upstream.md#zone-controller-route),
+  [route through a zone controller](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/upstream.md#zone-controller-route),
   and what each of them supports.
 
 Orkun Yilmaz owns the increment. One identity covers phases 0 to 11.
@@ -204,7 +211,7 @@ The context view frames `eeArchitectureContextConcern`. The story view frames
 ## Capability classification (Phase 3)
 
 The increment adds no characteristic that distinguishes member products. Its
-[capability classification](../../textual-notation-of-model/packages/features/ee/ee_architecture_capability_classification.sysml)
+[capability classification](../../configuration-management/baselines/bl-ee-001-p11.md)
 records no feature candidate and no deferred scope. Core elements are common
 by default and get no record.
 
@@ -243,7 +250,7 @@ nothing to evaluate. Review judges the classification.
 ## Stakeholder needs (Phase 4)
 
 The [stakeholder
-needs](../../textual-notation-of-model/packages/features/ee/ee_architecture_needs_requirements.sysml)
+needs](../../configuration-management/baselines/bl-ee-001-p11.md)
 say what the parties of the Phase 1 concerns expect of the vehicle network.
 Each need is held by the parties it serves and leads its source with the
 concern it comes from. Each has one planned stakeholder review on the Phase 2
@@ -285,7 +292,7 @@ the needs are the right ones.
 ## Requirements (Phase 5)
 
 The
-[requirements](../../textual-notation-of-model/packages/features/ee/ee_architecture_needs_requirements.sysml)
+[requirements](../../configuration-management/baselines/bl-ee-001-p11.md)
 state what the vehicle network shall do and how each is verified. Each has one
 subject, the vehicle network, derives from one need, and has one verification
 method and its success criteria. They derive from the Phase 4 needs and from
@@ -471,7 +478,7 @@ matrix and the internal exchange.
 ## E/E realization (Phase 8)
 
 Phase 8 realizes the vehicle network in two packages. The first is the
-[E/E realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_ee_realization.sysml),
+[E/E realization](../../configuration-management/baselines/bl-ee-001-p11.md),
 DE4SDV_EEArchitecturePhysicalEERealization: the nodes, the links and the
 frame on them. The software realization, with the software of each node,
 follows a change to the method that relates software to a node. On
@@ -534,7 +541,7 @@ section.
 ## Software realization (Phase 8)
 
 The second Phase 8 package is the
-[software realization](../../textual-notation-of-model/packages/features/ee/ee_architecture_physical_software_realization.sysml),
+[software realization](../../configuration-management/baselines/bl-ee-001-p11.md),
 DE4SDV_EEArchitecturePhysicalSoftwareRealization. It defines the software
 elements, execution layers and local node-level HAL boundaries placed on the
 compute nodes declared by the E/E realization. It imports the compute nodes of
@@ -594,7 +601,7 @@ assignments, signal mappings, views and this section.
 ## Variability and configuration (Phase 9)
 
 Phase 9 defines the configured product `EE-CONFIG-001` in
-[variability and configuration](../../textual-notation-of-model/packages/features/ee/ee_architecture_variability_configuration.sysml),
+[variability and configuration](../../configuration-management/baselines/bl-ee-001-p11.md),
 `DE4SDV_EEArchitectureVariabilityConfiguration`. Because Phase 3 adds no
 feature-model delta and no feature expresses the vehicle network, Phase 9
 reuses the existing VisionPilot S-CORE reference configuration
@@ -638,7 +645,7 @@ this section.
 
 The first slice of Phase 10 defines the verification cases and planned
 assurance structure in
-[verification and evidence](../../textual-notation-of-model/packages/features/ee/ee_architecture_verification_evidence.sysml),
+[verification and evidence](../../configuration-management/baselines/bl-ee-001-p11.md),
 `DE4SDV_EEArchitectureVerificationEvidence`. Ten cases (`VC-EE-001` to
 `VC-EE-010`), one per requirement of `INC-EE-001`, check the pre-agreed
 success criteria of Phase 5 without adding criteria of their own. They bind
@@ -837,7 +844,7 @@ Each point is a gap of the model, in the model's own words.
 
 The sources read for the route through a zone controller, and what each of
 them supports, are in the
-[upstream record](../../textual-notation-of-model/packages/features/ee/upstream.md#zone-controller-route).
+[upstream record](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/upstream.md#zone-controller-route).
 
 ## Boundaries
 
