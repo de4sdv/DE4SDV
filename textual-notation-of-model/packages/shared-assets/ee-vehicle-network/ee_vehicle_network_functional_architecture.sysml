@@ -313,8 +313,8 @@ package DE4SDV_VehicleNetworkFunctionalArchitecture {
   action def VehicleNetworkSystemProcess {
     doc /*
      * One run of the timed vehicle network in operation, as a process. Its six
-     * participants bind by reference to the parts of the phase 2 operational
-     * context, so the increment keeps one context. Each participant owns and
+     * participants bind by reference to the parts of the vehicle-network
+     * context, so the domain keeps one context. Each participant owns and
      * performs its own functions as a swim lane. The command source gives each
      * driving command, and the Eclipse S-CORE path hands it to the timed
      * vehicle network. External vehicle-domain applications offer competing

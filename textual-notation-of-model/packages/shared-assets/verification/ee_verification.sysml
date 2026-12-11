@@ -257,25 +257,23 @@ package DE4SDV_VehicleNetworkVerification {
     doc /*
      * Bounded residual limits recorded after judged campaign
      * ee-timed-c2-20261206 at commit eb23f669 (EVID-EE-020 to
-     * EVID-EE-045, 13/13 pass). It continues framing gaps
-     * gapEETimingTestbedOrchestrationOpen and
-     * gapEEHostJitterAndPreemptRt, assumptions
-     * asmEESoftwareTestbedBounds and
-     * asmEEControlledLoadComparison, and phase 8 gaps
-     * gapEEConfigurationNamedByRole, gapEESwRuntimeNotSelected and
-     * gapEESwImplementationOpen. Three residual System 2 limits remain
-     * for phase 11 disposition. First, vxedge 0.35.1 validated the projected
-     * manifests offline while execution used isolated Linux ip netns
-     * namespaces rather than vxedge vehicle up containers. Second, the host
-     * ran non-PREEMPT_RT kernel 7.0.0-1017-gcp with software clock servos and
-     * a CLI-gated SC-EE-011 offset-injection hook. Third, replay covered the
-     * first 200 commands open-loop, and phase 4 stakeholder validation
-     * (SC-EE-013 to SC-EE-016) stays open.
+     * EVID-EE-045, 13/13 pass). It continues living testbed limits
+     * gapEEHostJitterAndPreemptRt, assumptions asmEESoftwareTestbedBounds and
+     * asmEEControlledLoadComparison, and open realization gaps
+     * gapEESwRuntimeNotSelected and gapEEReferenceAdmissionOpen. Three
+     * residual System 2 limits remain deferred in the living verification
+     * baseline. First, vxedge 0.35.1 validated the projected manifests offline
+     * while execution used isolated Linux ip netns namespaces rather than
+     * vxedge vehicle up containers. Second, the host ran non-PREEMPT_RT kernel
+     * 7.0.0-1017-gcp with software clock servos and a CLI-gated SC-EE-011
+     * offset-injection hook. Third, replay covered the first 200 commands
+     * open-loop, and stakeholder validation (SC-EE-013 to SC-EE-016) stays
+     * open.
      *
-     * At the baseline decision: deferred to a later increment. Residual
+     * Disposition: deferred in the living verification baseline. Residual
      * System 2 bench limits cover vxedge vehicle up containers, CLI-gated
      * SC-EE-011 offset injection and open-loop 200-command replay. They also
-     * include planned phase 4 stakeholder validation (SC-EE-013 to SC-EE-016).
+     * include planned stakeholder validation (SC-EE-013 to SC-EE-016).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
@@ -1859,7 +1857,8 @@ package DE4SDV_VehicleNetworkVerification {
      * System 2 Eclipse S-CORE mw::com application binding on the central
      * computer for the INC-DRIVING-002 driving-command service interface.
      * libraryAsilLiteral carries only the token required by the Eclipse
-     * S-CORE LoLa schema and makes no safety claim (eeTimingSafetyFFIOutOfScope).
+     * S-CORE LoLa schema and makes no safety claim
+     * (gapEESafetyPathArchitecture).
      */
     attribute configRole : ScalarValues::String;
     attribute outputFilename : ScalarValues::String;
@@ -1900,9 +1899,9 @@ package DE4SDV_VehicleNetworkVerification {
   part def EEBenchConfigurationRoleBinding {
     doc /*
      * Concrete repository path fulfilling one REQ-EE-023 timed network
-     * configuration file role inside the virtual E/E timed bench. It links
-     * gapEEConfigurationNamedByRole to authoritative SysML, contract and
-     * projection inputs.
+     * configuration file role inside the virtual E/E timed bench. It maps each
+     * named configuration role to its authoritative SysML, contract, or
+     * projection input.
      */
     attribute roleName : ScalarValues::String;
     attribute repoPath : ScalarValues::String;
@@ -2509,8 +2508,8 @@ package DE4SDV_VehicleNetworkVerification {
   item eeCounterClaimNoMemberProductOrAdmission : EEVehicleNetworkCounterClaim {
     doc /*
      * EE-CONFIG-002 is no member product. Passing software-testbed verdicts
-     * grant no product-line scope admission without an owner decision beyond
-     * this increment (gapEEReferenceAdmissionOpen).
+     * grant no product-line scope admission without an explicit owner decision
+     * closing gapEEReferenceAdmissionOpen.
      */
     ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }
@@ -2519,11 +2518,10 @@ package DE4SDV_VehicleNetworkVerification {
     doc /*
      * Campaign ee-timed-c2-20261206 at commit eb23f669 produced
      * bounded pass verdicts for VC-EE-011 to VC-EE-023 (EVID-EE-020 to
-     * EVID-EE-045). Residual testbed limits stay in
+     * EVID-EE-045). Residual testbed limits stay deferred in
      * gapEEVerificationEnvironmentOpen. Those limits cover isolated
      * ip netns execution, the non-PREEMPT_RT kernel, the CLI-gated SC-EE-011
-     * offset hook and open phase 4 validation. Formal gap disposition stays
-     * in phase 11.
+     * offset hook and open stakeholder validation (SC-EE-013 to SC-EE-016).
      */
     ref part :>> claimSubject : EEVehicleNetworkVerificationBench;
   }

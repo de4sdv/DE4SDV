@@ -49,9 +49,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * signals. eeSteeringAngleSignal holds steeringAngle in degrees,
      * positive to the left. eeAccelerationSignal holds acceleration in
      * m/s², negative to decelerate. The issue time, sequence count and CRC-32
-     * check value are protocol fields, no vehicle signal. The frame layout
-     * configuration sets the CAN FD identifier and byte layout
-     * (gapEEConfigurationNamedByRole).
+     * check value are protocol fields, no vehicle signal. The timed network
+     * frame-layout configuration role fixes its CAN FD identifier and byte
+     * layout.
      */
     attribute eeSteeringAngleSignal : Vehicle_ADAS_Driving_Command_SteeringAngle;
     attribute eeAccelerationSignal : Vehicle_ADAS_Driving_Command_Acceleration;
@@ -64,10 +64,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * actuation zone controller. Tagged in the high-priority IEEE 802.1Q VLAN
      * PCP class so strict-priority queuing protects command carriage under
      * competing load (REQ-EE-016, REQ-EE-017). Nothing in the packet changes
-     * any part of the carried frame (REQ-EE-020). Frame layout and shaping
-     * configurations fix its stream, address and PCP value
-     * (gapEEConfigurationNamedByRole). A vehicle-network packet, no
-     * vehicle signal (MAP-EE-ZONE-ROUTE-PACKET).
+     * any part of the carried frame (REQ-EE-020). Frame-layout and shaping
+     * configuration roles fix its stream, address and PCP value. A
+     * vehicle-network packet, no vehicle signal (MAP-EE-ZONE-ROUTE-PACKET).
      */
     item eeCarriedFrame : EECommandFrame;
   }
@@ -80,8 +79,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * Ethernet backbone. Travels solely from the central computer network side
      * through the Ethernet backbone and the other zone controller to the
      * non-actuation destination. Carries no driving command and no vehicle
-     * signal. Shaping and traffic-class configurations fix its PCP value and
-     * destination address (gapEEConfigurationNamedByRole).
+     * signal. Shaping and traffic-class configuration roles fix its PCP value
+     * and destination address.
      */
   }
 
@@ -93,8 +92,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * the high-priority IEEE 802.1Q VLAN PCP class so competing background
      * bursts do not starve Ethernet clock synchronization. Protocol
      * time-synchronization packet, no vehicle signal. Clock-synchronization
-     * configuration sets its sync interval and domain parameters
-     * (gapEEConfigurationNamedByRole).
+     * configuration roles fix its sync interval and domain parameters.
      */
   }
 
@@ -106,8 +104,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * zone controller sends it over its zone CAN FD bus. On the direct route,
      * the central computer network side sends it over the direct CAN FD link.
      * Protocol time-synchronization frame, no vehicle signal.
-     * Clock-synchronization configuration sets its CAN FD identifier and sync
-     * interval (gapEEConfigurationNamedByRole).
+     * Clock-synchronization configuration roles fix its CAN FD identifier and
+     * sync interval.
      */
   }
 
@@ -117,10 +115,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * the central computer network side takes the first driving command
      * (REQ-EE-023). Carries that node's build commit, source diff digest,
      * configuration file SHA-256 digests and external runtime settings
-     * verbatim. Frame layout configuration sets its identifier and layout
-     * (gapEEConfigurationNamedByRole). Startup configuration metadata, no
-     * vehicle signal, no sensor data (eeTimingSensorFeedbackOutOfScope) and no
-     * runtime diagnostics (eeTimingDiagnosticsOtaOutOfScope).
+     * verbatim. Frame-layout configuration roles fix its identifier and
+     * layout. Startup configuration metadata, no vehicle signal, no upstream
+     * vehicle sensor data and no runtime diagnostics or OTA update path.
      */
   }
 
@@ -318,10 +315,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * anchoring the timed vehicle network clock (REQ-EE-018). Before taking a
      * run's first driving command, collects startup identity reports from all
      * three remote compute nodes (REQ-EE-023). It writes the timed network
-     * identity as a System 1 self-report that System 2 only reads. Its
-     * software comes with the software realization
-     * (gapEENodeSoftwareOpen). On the bench, a node of the software
-     * testbed stands in for it.
+     * identity as a System 1 self-report that System 2 only reads. Its node
+     * software sits in DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On
+     * the bench, a node of the software testbed stands in for it.
      */
     port eeDrivingCommandIn : EEBoundaryCommandIn;
     port eeCompetingBoundaryIn : EEBoundaryCompetingTrafficIn;
@@ -350,8 +346,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * (REQ-EE-023). On the zone route, it also sends the actuation ECU's
      * startup identity frame over the Ethernet backbone. Its typing as a
      * vehicle compute node of the execution environments claims no board, no
-     * operating system and no qualification. Its software comes with the
-     * software realization (gapEENodeSoftwareOpen). On the bench, a node
+     * operating system and no qualification. Its node software sits in
+     * DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On the bench, a node
      * of the software testbed stands in for it.
      */
     port eePacketIn : EECommandPacketIn;
@@ -376,9 +372,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * high-priority startup identity packet over the Ethernet backbone to the
      * central computer network side (REQ-EE-023). Its typing as a vehicle
      * compute node of the execution environments claims no board, no operating
-     * system and no qualification. Its software comes with the software
-     * realization (gapEENodeSoftwareOpen). On the bench, a node of the
-     * software testbed stands in for it.
+     * system and no qualification. Its node software sits in
+     * DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On the bench, a node
+     * of the software testbed stands in for it.
      */
     port eeBackgroundIn : EEBackgroundFrameIn;
     port eeClockSyncIn : EEEthernetClockSyncIn;
@@ -409,9 +405,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * command, sends its startup identity frame on the active route
      * (REQ-EE-023). Its typing as a vehicle compute node of the execution
      * environments claims no board, no operating system and no qualification.
-     * Its software and actuator set-point conversion come with the software
-     * realization (gapEENodeSoftwareOpen). On the bench, a node of the
-     * software testbed stands in for it.
+     * Its node software and actuator set-point conversion sit in
+     * DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On the bench, a node
+     * of the software testbed stands in for it.
      */
     port eeZoneBusFrameIn : EECommandFrameIn;
     port eeDirectLinkFrameIn : EECommandFrameIn;
@@ -434,10 +430,10 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * external central-computer parts stay outside this boundary: the command
      * source, Eclipse S-CORE path and background-traffic applications. Those
      * external software contexts enter in the software realization. All seven
-     * network-facing ports bind directly to eeNetworkSide. Its software
-     * and runtime layers come with the software realization
-     * (gapEENodeSoftwareOpen). On the bench, a host of the software
-     * testbed stands in for it.
+     * network-facing ports bind directly to eeNetworkSide. Its node software
+     * and runtime layers sit in
+     * DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On the bench, a host
+     * of the software testbed stands in for it.
      */
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeBackboneBackgroundOut : EEBackgroundFrameOut;
@@ -544,10 +540,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     doc /*
      * Subject vehicle driven by the actuation ECU, modeled as System 1
      * context. Its steering, drive and brakes take only the applied command or
-     * stop response and send zero sensor feedback back
-     * (eeTimingSensorFeedbackOutOfScope). Carries no logical element of the
-     * timed vehicle network. On the bench, the virtual vehicle of the software
-     * testbed stands in for it.
+     * stop response and send zero upstream sensor feedback back. Carries no
+     * logical element of the timed vehicle network. On the bench, the virtual
+     * vehicle of the software testbed stands in for it.
      */
     port eeAppliedCommandIn : EEAppliedCommandIn;
   }
@@ -731,8 +726,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "none: network side packs all five parts unchanged into EECommandFrame without recomputing any detection part (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize mw::com command intake in the software realization and bring REQ-EE-012 and REQ-EE-016 verification cases to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen and framing assumption asmEECommandFromDrivingBaseline";
+      attribute :>> nextAction = "bind System 1 target OS/hardware Eclipse S-CORE mw::com intake once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-012 and REQ-EE-016 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); framing assumption asmEECommandFromDrivingBaseline; System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -754,8 +749,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "encapsulates EECommandFrame into IEEE 1722 with high-priority VLAN PCP tag; backbone computes nothing and alters no detection part (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind frame layout and IEEE 802.1Q PCP configuration in implementation and bring REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 cases to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target frame-layout and IEEE 802.1Q VLAN PCP hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -777,8 +772,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "maps steeringAngle and acceleration directly to VSS attributes and sends all five parts unchanged; direct link computes nothing (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind direct-link frame layout in implementation and bring REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 cases to evidence of record; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target direct-link CAN FD hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -800,8 +795,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "zone controller unpacks eeCarriedFrame onto actuation-zone CAN FD bus without repacking or recomputing any detection part (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind zone routing entry and realize zone unpack handling in the software of the actuation zone controller, then verify REQ-EE-014 and REQ-EE-020; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target zone-controller CAN FD routing and unpack firmware once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-014 and REQ-EE-020 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -823,8 +818,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "encapsulates own and zone-route actuation ECU startup identity frames into IEEE 1722 packets unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize startup identity reporting in the software of the actuation zone controller and verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target startup identity reporting on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -846,8 +841,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "tags offered background frames in lower-priority IEEE 802.1Q VLAN PCP class and directs them solely onto the background path (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize competing-load ingress handling in software realization and verify REQ-EE-013 and REQ-EE-015; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target competing-load ingress configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -869,8 +864,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "backbone sends lower-priority frames strictly to the other zone controller with zero path to actuation elements (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind IEEE 802.1Q traffic-class configuration and verify REQ-EE-013 and REQ-EE-015; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target IEEE 802.1Q lower-priority traffic-class hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -892,8 +887,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "hands received background Ethernet frames straight to non-actuation destination without entering the other zone CAN FD bus or actuation path (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize other-zone background sink egress in software realization and verify REQ-EE-013 and REQ-EE-015; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target other-zone background sink egress once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -915,8 +910,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "encapsulates the other zone controller's local build and configuration identity unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize startup identity reporting in the software of the other zone controller and verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target startup identity reporting on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -938,8 +933,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer Grandmaster emits local node clock origin timestamps unchanged; backbone sends copies to both zone controllers";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind IEEE 802.1AS configuration and realize Ethernet Grandmaster handling in the software of the central computer network side, then verify REQ-EE-018; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS Grandmaster hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -961,8 +956,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "central computer emits local node clock Sync and Follow-Up frames unchanged; direct link computes nothing";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind direct CanTSyn configuration and realize direct Time Master in software realization, then verify REQ-EE-018; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target direct-link CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -984,8 +979,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "actuation zone controller updates its local clock discipline from received gPTP timestamps and never alters driving-command issueTime (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize IEEE 802.1AS follower discipline in the software of the actuation zone controller and verify REQ-EE-018; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1006,8 +1001,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "zone controller translates its gPTP-disciplined local time into CanTSyn Sync and Follow-Up frames independently of driving commands";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind zone CanTSyn configuration and realize zone CAN Time Master in software realization, then verify REQ-EE-018; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target zone-bus CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1028,8 +1023,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "other zone controller updates its local clock discipline from received gPTP timestamps; touches zero driving commands (REQ-EE-013)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize IEEE 802.1AS follower discipline in the software of the other zone controller and verify REQ-EE-018; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1051,8 +1046,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "disciplines actuation ECU local node clock used for [-5 ms, +100 ms] command-age checks while leaving the > 200 ms absence timer on monotonic elapsed local time (REQ-EE-022)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize CanTSyn follower discipline in the software of the actuation ECU and verify REQ-EE-018 and REQ-EE-019; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target CanTSyn follower hardware configuration on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 and REQ-EE-019 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1074,8 +1069,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "checks the received CRC-32 check value over the other arriving parts, sequence count equal to reference count plus one, and issue time inside [-5 ms, +100 ms] of local node clock, computing no detection part anew (REQ-EE-020)";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize validity check and monotonic absence timer in the software of the actuation ECU and verify REQ-EE-016 to REQ-EE-022; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target actuation-ECU validity check and monotonic absence timer drivers once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-016 to REQ-EE-022 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1097,8 +1092,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "outputs last valid steeringAngle and acceleration; in stop response outputs 4 m/s² deceleration and last valid steeringAngle or 0° when none was applied";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize actuator output interfaces in the software of the actuation ECU and verify REQ-EE-019, REQ-EE-021 and REQ-EE-022; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gap gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target actuator output hardware interfaces on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-019, REQ-EE-021 and REQ-EE-022 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1120,8 +1115,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "none: actuation ECU reports its local build, CanTSyn and software configuration identity unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize startup identity frame transmission in the software of the actuation ECU and verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target startup identity frame transmission on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1143,8 +1138,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "none: merges local and remote node identity values as read or hashed";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "bind configuration file paths in implementation and realize identity recording in the software of the central computer network side, then verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target configuration file paths and identity recording on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1166,8 +1161,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "unpacks eeCarriedIdentityFrame and merges each remote node identity into the run's timed network identity record unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize backbone startup identity collection in the software of the central computer network side and verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target backbone startup identity collection on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1189,8 +1184,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> transformationRule = "merges the actuation ECU's reported node identity into the run's timed network identity record unchanged";
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
-      attribute :>> nextAction = "realize direct-link startup identity collection in the software of the central computer network side and verify REQ-EE-023; none is started";
-      attribute :>> evidenceOrGap = "no runtime evidence of record; gaps gapEEConfigurationNamedByRole and gapEENodeSoftwareOpen";
+      attribute :>> nextAction = "bind System 1 target direct-link startup identity collection on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1230,9 +1225,12 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
   item gapEECentralComputerHandover : IncrementGap {
     doc /*
      * DE4SDV_HmiDisplayPhysicalSoftwareRealization currently declares its own
-     * HmiDisplayCentralComputer node. Re-pointing the HMI display realization
-     * to import EECentralComputer stays deferred until HMI consolidates into
-     * shared-assets/hmi/.
+     * HmiDisplayCentralComputer node, and this package still declares
+     * EECentralComputer and the other shared compute nodes locally during
+     * transition. Platform-software consolidation lifts the shared compute
+     * nodes once into Level 1 VehicleEERealization. HMI consolidation then
+     * assigns HMI software onto that central computer via package-level
+     * SoftwareToNodeAssignment (ADR 0030).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

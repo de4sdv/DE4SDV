@@ -434,3 +434,37 @@ def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_ver
 
     iso = check_system2_isolation(view)
     assert iso.status == "satisfied", iso.diagnostics
+
+
+def test_living_ee_and_verification_models_drop_retired_increment_symbols_and_align_adr0030() -> None:
+    """Living E/E and verification models carry zero retired increment symbols or L2-to-L2 handover drift."""
+    retired_tokens = (
+        "eeTimingTopologyReuseInScope",
+        "eeTimingCompetingLoadInScope",
+        "eeTimingTrafficShapingInScope",
+        "eeTimingClockSyncInScope",
+        "eeTimingVerdictEvidenceInScope",
+        "eeTimingSensorFeedbackOutOfScope",
+        "eeTimingDiagnosticsOtaOutOfScope",
+        "eeTimingSafetyFFIOutOfScope",
+        "asmEETimingBuildsOnINC001Baseline",
+        "gapEETimingBudgetsNotSet",
+        "gapEETimingShapingMechanismOpen",
+        "gapEETimingClockSyncModelOpen",
+        "gapEETimingTestbedOrchestrationOpen",
+        "gapEEConfigurationNamedByRole",
+        "gapEENodeSoftwareOpen",
+        "gapEESwImplementationOpen",
+        "none is started",
+        "no runtime evidence of record",
+    )
+    for path in (*ALL_EE_SYSTEM1_FILES, VERIF_FILE):
+        raw = path.read_text(encoding="utf-8")
+        for token in retired_tokens:
+            assert token not in raw, (path.name, token)
+        assert not re.search(r"\b(?:phase 0|phase 11|this increment|the increment)\b", raw, re.IGNORECASE), path.name
+
+    phys_ee_raw = PHYS_EE_FILE.read_text(encoding="utf-8")
+    assert "to import EECentralComputer" not in phys_ee_raw
+    assert "Level 1\n     * VehicleEERealization" in phys_ee_raw or "Level 1 VehicleEERealization" in phys_ee_raw
+

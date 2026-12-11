@@ -70,10 +70,10 @@ package DE4SDV_VehicleNetworkOperationalContext {
 
   part eeVehicleNetworkOperationalContext : SystemContext {
     doc /*
-     * The operational context of the timed zonal vehicle network. As phase 0
-     * draws it, the system of interest stays a black box until the
-     * architecture phases. Inside it sits the reused INC-EE-001 zonal vehicle
-     * network. That network includes the central computer network side,
+     * The operational context of the timed zonal vehicle network. The system
+     * of interest stays a black box at context level before functional,
+     * logical, and physical decomposition. Inside it sits the four-node zonal
+     * vehicle network. That network includes the central computer network side,
      * Ethernet backbone, two zone controllers, zone CAN FD buses, direct CAN
      * FD link and actuation ECU. Ethernet traffic shaping, priority queuing
      * and node clock synchronization extend that topology across the four
@@ -101,7 +101,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
       doc /*
        * The Eclipse S-CORE path on the central computer. It hands the driving
        * command to the network side of the central computer and carries no
-       * warning request in this increment.
+       * warning request inside the vehicle-network boundary.
        */
     }
     part backgroundTrafficSource : VehicleDomainBackgroundTrafficSource {
@@ -286,9 +286,10 @@ package DE4SDV_VehicleNetworkOperationalContext {
        * The actuation ECU receives the timely valid command and applies it to
        * the vehicle. Meanwhile, competing background traffic leaves toward
        * its non-actuation destination separately from the actuation output.
-       * Shaping discipline and concrete budgets wait for phases 5 to 8. No
-       * hardware timing, safety, freedom-from-interference, compliance or
-       * product-line admission claim is made.
+       * Derived requirements and physical realizations fix the shaping
+       * discipline and concrete timing budgets. No hardware timing, safety,
+       * freedom-from-interference, compliance or product-line admission claim
+       * is made.
        */
     }
 
@@ -313,9 +314,9 @@ package DE4SDV_VehicleNetworkOperationalContext {
        * backbone and non-actuation zone. The actuation ECU receives the
        * timely valid command and applies it to the vehicle. Meanwhile,
        * competing background traffic leaves toward its non-actuation
-       * destination. Concrete budgets wait for phase 5. No hardware timing,
-       * safety, freedom-from-interference, compliance or product-line
-       * admission claim is made.
+       * destination. Derived requirements fix the concrete timing budgets. No
+       * hardware timing, safety, freedom-from-interference, compliance or
+       * product-line admission claim is made.
        */
     }
 
@@ -341,9 +342,9 @@ package DE4SDV_VehicleNetworkOperationalContext {
        * toward its non-actuation destination. The actuation ECU applies
        * timely valid commands to the vehicle and applies no untimely command.
        * When no valid command reaches actuation in time, it gives the vehicle
-       * the stop response. Concrete budgets wait for phase 5. No hardware
-       * timing, safety, freedom-from-interference, compliance or product-line
-       * admission claim is made.
+       * the stop response. Derived requirements fix the concrete timing
+       * budgets. No hardware timing, safety, freedom-from-interference,
+       * compliance or product-line admission claim is made.
        */
     }
 
@@ -367,9 +368,10 @@ package DE4SDV_VehicleNetworkOperationalContext {
        * compute nodes alongside competing background traffic. Within bounded
        * clock-offset tolerance the actuation ECU accepts and applies valid
        * timely commands; beyond tolerance an untimely command is not applied.
-       * Clock-synchronization mechanism and concrete offset limits wait for
-       * phases 5 to 8. No hardware timing, safety, freedom-from-interference,
-       * compliance or product-line admission claim is made.
+       * Derived requirements and physical realizations fix the concrete offset
+       * limits and synchronization mechanism. No hardware timing, safety,
+       * freedom-from-interference, compliance or product-line admission claim
+       * is made.
        */
     }
 
@@ -393,8 +395,8 @@ package DE4SDV_VehicleNetworkOperationalContext {
        * untimely command or link loss under competing background traffic on
        * either route. The actuation ECU detects and rejects any invalid or
        * untimely command so it is not applied. When no valid command reaches
-       * actuation in time, the vehicle receives the stop response. Exact
-       * limits wait for phase 5. No hardware timing, safety,
+       * actuation in time, the vehicle receives the stop response. Derived
+       * requirements fix the exact timing limits. No hardware timing, safety,
        * freedom-from-interference, compliance or product-line admission claim
        * is made.
        */
@@ -404,7 +406,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
     then done;
   }
 
-  /* Traces to the Phase 0 records this context implements. */
+  /* Traces to the living System 1 assumptions this context relies on. */
   dependency commandSourceOnDrivingBaseline
     from eeVehicleNetworkOperationalContext::commandSource
     to DE4SDV_VehicleNetworkSystem::asmEECommandFromDrivingBaseline;
