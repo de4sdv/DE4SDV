@@ -99,8 +99,8 @@
   <text x="432" y="260" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="432" y="276" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">eeVehicleNetworkOperationalContext : SystemContext</tspan></text>
   <text x="837.5" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#F9A825" fill-opacity="1.000" font-style="italic">«doc»</tspan></text>
-  <text x="661" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The operational context of the timed zonal vehicle network. The system</tspan></text>
-  <text x="661" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">of interest stays a black box at context level before functional,</tspan></text>
+  <text x="661" y="120" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">The conceptual system context of the timed zonal vehicle network. The</tspan></text>
+  <text x="661" y="136" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">system of interest stays a black box at context level before functional,</tspan></text>
   <text x="661" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">logical, and physical decomposition. Inside it sits the four-node zonal</tspan></text>
   <text x="661" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">vehicle network. That network includes the central computer network side,</tspan></text>
   <text x="661" y="184" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">Ethernet backbone, two zone controllers, zone CAN FD buses, direct CAN</tspan></text>
@@ -117,7 +117,7 @@
   <text x="661" y="360" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">the boundary. System 2 enablers (testbed, host, traffic generators,</tspan></text>
   <text x="661" y="376" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">timestamp probes, clock-offset controls, replay, fault injection,</tspan></text>
   <text x="661" y="392" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">records and evaluators) stay in System 2 verification environment.</tspan></text>
-  <text x="661" y="408" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This is the operational environment, not a deployment decomposition.</tspan></text>
+  <text x="661" y="408" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">This is the conceptual system context, not a deployment decomposition.</tspan></text>
   <text x="837.5" y="448" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="837.5" y="464" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">vehicleNetwork : VehicleNetworkSystem :&gt;&gt; systemOfInterest</tspan></text>
   <text x="758" y="504" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
