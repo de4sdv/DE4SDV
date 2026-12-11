@@ -1505,7 +1505,7 @@ class _FeatureModel:
                         ):
                             continue
                         target_kind = graph.kind(ref_target)
-                        if target_kind not in USAGE_KEYWORDS:
+                        if target_kind != "RequirementUsage":
                             continue
                         target_name = graph.name(ref_target)
                         if not target_name:

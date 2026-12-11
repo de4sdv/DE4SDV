@@ -57,7 +57,7 @@ Use when the increment changes an SDV product-line capability or feature.
 
 | SAF viewpoint | DE4SDV purpose | Output |
 |---|---|---|
-| Operational Context Definition Viewpoint | Describe the operational situation: performers and what passes between them, without singling out a system of interest. In DE4SDV, the phase 2 context also draws the boundary, making it an increment's single context view. | operational context model/doc |
+| Operational Context Definition Viewpoint | Describe the Level 1 whole-vehicle operational situation: performers and exchanges without singling out a subsystem boundary. Legacy single-increment slices also used it for their context view. | Level 1 operational context model/doc |
 | Operational Story Viewpoint | tell the scenario in stakeholder language | scenario narrative |
 | Operational Capability Definition Viewpoint | describe operational capability expected from the product line | capability description |
 | Operational Process Viewpoint | describe operational flow or lifecycle process | process/behavior sketch |
@@ -70,7 +70,7 @@ Use when deriving system behavior, requirements, or interfaces.
 
 | SAF viewpoint | DE4SDV purpose | Output |
 |---|---|---|
-| System Context Definition Viewpoint | Show the system of interest as a black box and its exchange elements. Answered by the single phase 2 context, so there is no separate view. | the phase 2 context package |
+| System Context Definition Viewpoint | Show a Level 1 or Level 2 system of interest as a black box with its external conceptual interface partners (ADR 0030). | phase 2 system context view |
 | System Context Exchange Viewpoint | Show exchanges and boundary-crossing items between the system and each context element. Answered by the phase 6 process, which draws context parts as function lanes with flows, so there is no separate view. | the phase 6 process view |
 | System Use Case Viewpoint | capture system use cases | use case model/doc |
 | System Capability Definition Viewpoint | define system capabilities | capability model |
@@ -158,6 +158,7 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 | SysML package | Viewpoint def | Source | AEBS SysML slice with concrete view |
 |---|---|---|---|
 | `SAF_Viewpoints` | `OperationalContextDefinitionViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalContextView` |
+| `SAF_Viewpoints` | `SystemContextDefinitionViewpoint` | SAF Conceptual Domain | `ee_vehicle_network_operational_context.sysml` → `eeVehicleNetworkOperationalContextView` |
 | `SAF_Viewpoints` | `StakeholderRequirementDefinitionViewpoint` | SAF Operational Domain | `aebs_needs_requirements.sysml` → `aebsStakeholderNeedsView` |
 | `SAF_Viewpoints` | `SystemRequirementDefinitionViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |
 | `SAF_Viewpoints` | `SystemRequirementTraceabilityViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |

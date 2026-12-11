@@ -1,5 +1,5 @@
 /*
- * Living 150% E/E vehicle-network operational context and stories.
+ * Living 150% E/E vehicle-network conceptual system context and operational stories.
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
@@ -8,7 +8,7 @@
  * and bl-ee-002-p11.md. Retained verdicts stay bound to their executed
  * pre-refactor commits; no fresh runtime execution is claimed here.
  *
- * System 1 operational environment only: System 2 verification testbeds stay
+ * System 1 conceptual context only: System 2 verification testbeds stay
  * isolated in shared-assets/verification/.
  */
 
@@ -70,8 +70,8 @@ package DE4SDV_VehicleNetworkOperationalContext {
 
   part eeVehicleNetworkOperationalContext : SystemContext {
     doc /*
-     * The operational context of the timed zonal vehicle network. The system
-     * of interest stays a black box at context level before functional,
+     * The conceptual system context of the timed zonal vehicle network. The
+     * system of interest stays a black box at context level before functional,
      * logical, and physical decomposition. Inside it sits the four-node zonal
      * vehicle network. That network includes the central computer network side,
      * Ethernet backbone, two zone controllers, zone CAN FD buses, direct CAN
@@ -88,7 +88,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
      * the boundary. System 2 enablers (testbed, host, traffic generators,
      * timestamp probes, clock-offset controls, replay, fault injection,
      * records and evaluators) stay in System 2 verification environment.
-     * This is the operational environment, not a deployment decomposition.
+     * This is the conceptual system context, not a deployment decomposition.
      */
     part vehicleNetwork : VehicleNetworkSystem :>> systemOfInterest;
     part commandSource : DrivingCommandSource {
@@ -416,10 +416,10 @@ package DE4SDV_VehicleNetworkOperationalContext {
 
   comment boundaryNoFeedbackComment
   /*
-   * This operational context draws no upstream flow from the subject vehicle
-   * or the non-actuation destination back into the vehicle network. Adding
-   * sensor feedback or closed-loop driving from the vehicle reopens this
-   * operational context.
+   * This conceptual system context draws no upstream flow from the subject
+   * vehicle or the non-actuation destination back into the vehicle network.
+   * Adding sensor feedback or closed-loop driving from the vehicle reopens
+   * this system context.
    */
 
   comment backgroundPlatformComment
