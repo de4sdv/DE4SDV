@@ -103,10 +103,11 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
            human-machine interaction.
          - `Vehicle Base Services` (technology-neutral logical communication,
            signal translation, time synchronization, diagnostics, and lifecycle
-           coordination — owned alongside `ee-vehicle-network/` and
-           `platform-software/`, realized in Physical by `#PhysicalEERealization`
-           network hardware and `#PhysicalSoftwareRealization` middleware/HAL
-           stacks).
+           coordination — logical vehicle-network transport and time-sync
+           services live in `ee-vehicle-network/`, logical cross-cutting base
+           services live in `platform-software/`, and both are realized in the
+           SAF Physical Domain by `#PhysicalEERealization` network hardware and
+           `#PhysicalSoftwareRealization` middleware/HAL stacks).
        - **Reference domains deferred until modeled:**
          - `Drive / Vehicle Motion` (propulsion, braking, steering motion control
            beyond the current E/E actuation boundary);
@@ -121,12 +122,15 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
        fine-grained logical responsibilities that allocate directly to Physical
        E/E or Software realization elements. No deeper logical tier is added.
    - **Horizontal abstraction layers (repeated consistently per active level):**
-     - **Black-box boundary:** `<SoI>System` definition, `OperationalContext` /
-       `SystemContext`, and `<Domain>Requirements` targeting `<SoI>System`.
-     - **Context scope rule:** Level 1 `OperationalContext` acts as an
-       unfiltered whole-vehicle superset by default. Level 1 and Level 2
-       Conceptual `SystemContext` narrow the system-of-interest boundary and
-       external actors when modeled.
+     - **Black-box boundary:** `<SoI>System` definition, operational or
+       conceptual `SystemContext`, and `<Domain>Requirements` targeting
+       `<SoI>System`.
+     - **Context scope rule:** Level 1 operational context (SAF Operational
+       Domain, `OperationalContextDefinitionViewpoint`) acts as an unfiltered
+       whole-vehicle superset by default. Level 1 and Level 2 conceptual
+       `SystemContext` (SAF Conceptual Domain,
+       `SystemContextDefinitionViewpoint`) narrow the system-of-interest
+       boundary and external actors when modeled.
      - **White-box architecture:** Functional (`F`, specializing `<SoI>System`
        via `<SoI>FunctionalBoundary`), Logical (`L`, `#LogicalArchitecture`
        roots or structural logical integration roots), and Physical (`P`,
@@ -147,13 +151,18 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      `#LogicalArchitecture` and `#Physical*Realization` parts.
 
 3. **Adopt Central/Zonal Physical Architecture:**
-   - `VehiclePhysicalSystem` composes one vehicle-level `#PhysicalEERealization`
-     (`VehicleEERealization`) alongside flatter peer
-     `#PhysicalSoftwareRealization` suites (`platform-software`, `adas-ad`,
-     `hmi`, `ee-vehicle-network`).
-   - `VehicleEERealization` declares shared vehicle `ComputeNode` usages once,
-     owns vehicle network topology, and composes domain-owned `[0..1]` physical
-     sensor sub-assemblies (such as `perceptionSensors : PerceptionSensorsEERealization`).
+   - `VehiclePhysicalSystem` composes one Level 1 `#PhysicalEERealization` root
+     (`VehicleEERealization`, owned in
+     `packages/shared-assets/vehicle/vehicle_physical_architecture.sysml`)
+     alongside peer `#PhysicalSoftwareRealization` suites (`platform-software`,
+     `adas-ad`, `hmi`, `ee-vehicle-network`).
+   - `VehicleEERealization` declares shared vehicle-level `ComputeNode` usages
+     once (such as the `centralComputer` variation) and composes Level 2
+     `#PhysicalEERealization` sub-assemblies top-down — `ee-vehicle-network/`'s
+     zonal network and controller topology alongside `adas-ad/`'s `[0..1]`
+     physical sensor sub-assembly
+     (`perceptionSensors : PerceptionSensorsEERealization`) — so Level 2
+     domains never cross-import each other.
    - Cross-domain `SoftwareToNodeAssignment` allocations are authored at
      **package level** (never inside `part def VehiclePhysicalSystem`),
      assigning `#PhysicalSoftwareRealization` parts to E/E `ComputeNode`s.
@@ -167,8 +176,9 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      zonal platforms co-exist in one product configuration without creating dead
      features.
    - Cross-tree compatibility uses `requiresFeatures`, `xorFeatures`,
-     `impliesFeatures`, and non-authoritative `proxyFeature`
-     (`externalRepresentation`) nodes. Shared-asset variability keeps
+     `impliesFeatures`, and non-authoritative proxy features (`#feature` usages
+     redefining `externalRepresentation` so `isAuthoritative` is false).
+     Shared-asset variability keeps
      [ADR 0027](0027-bind-varying-elements-in-the-feature-models.md) one-way
      `#FeatureBinding` dependencies owned in `feature-models/`.
    - `<Domain>Requirements` specifications compose concrete package-level
@@ -182,19 +192,22 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      real modeled assets, resolving the earlier `ee-vehicle-network/` vs
      `platform-stack/` overlap cleanly:
      - `vehicle/` — Level 1 `VehicleSystem`, `VehicleLogicalSystem`, SAF
-       Physical Domain root `VehiclePhysicalSystem`, `VehicleRequirements`, and
-       lazy operational/functional files.
+       Physical Domain root `VehiclePhysicalSystem`, top-level
+       `#PhysicalEERealization` root `VehicleEERealization` (declaring shared
+       vehicle-level `ComputeNode`s and composing Level 2 E/E sub-assemblies
+       top-down), `VehicleRequirements`, and lazy operational/functional files.
      - `ee-vehicle-network/` — technology-neutral logical vehicle-network
-       transport/time-sync services (`#LogicalArchitecture`), E/E topology,
-       shared vehicle `ComputeNode` declarations (`#PhysicalEERealization`),
-       and embedded HAL/gateway software (`#PhysicalSoftwareRealization`).
-     - `platform-software/` — shared vehicle software platform realizations
-       (`#PhysicalSoftwareRealization`: operating systems, hypervisors,
-       middleware stacks, execution runtimes, and derived application-middleware
-       adapters) and logical cross-cutting base services, replacing the
-       transitional `platform-stack/` overlap once `SDVPlatformStack` and
-       `VehicleTargetExecutionEnvironment` split cleanly into pure E/E compute
-       hardware vs platform software.
+       transport/time-sync services (`#LogicalArchitecture`), zonal E/E network
+       topology and zonal controller/actuation `ComputeNode` sub-assemblies
+       (`#PhysicalEERealization`), and embedded HAL/gateway software
+       (`#PhysicalSoftwareRealization`).
+     - `platform-software/` — shared vehicle software platform realizations in
+       the SAF Physical Domain (`#PhysicalSoftwareRealization`: operating
+       systems, hypervisors, middleware stacks, execution runtimes, and derived
+       application-middleware adapters) plus logical cross-cutting base
+       services, replacing the transitional `platform-stack/` overlap once
+       `SDVPlatformStack` and `VehicleTargetExecutionEnvironment` split cleanly
+       into pure E/E compute hardware vs platform software.
      - `adas-ad/` — Level 2 ADAS/AD logical domain (including Level 3 sensing,
        driving/AEBS, and ODD monitoring), its discipline realizations, and
        transitional `VehicleSensingAssembly` until split into pure E/E sensor
@@ -219,9 +232,11 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
   uses the same black-box `<SoI>System` and white-box `F`/`L`/`P` structure.
 - Keeps `de4sdv-method-kernel` slim and domain-agnostic through structural
   integration-root detection rather than domain-specific kernel anchors.
-- Resolves hardware-vs-software ownership cleanly between `ee-vehicle-network/`
-  (shared `ComputeNode`s and networks) and `platform-software/` (OS, hypervisor,
-  middleware, runtime, and adapters).
+- Resolves hardware-vs-software ownership cleanly across `vehicle/` (Level 1
+  `VehicleEERealization` and shared central compute), `ee-vehicle-network/`
+  (zonal E/E network topology and logical transport), and `platform-software/`
+  (OS, hypervisor, middleware, runtime, and adapters), with strictly top-down
+  Level 1 to Level 2 imports.
 - Prevents dead-feature conflicts between HPC (`centralCompute`) and zonal MCU
   (`zonalCompute`) configurations while preserving direct `verify` traceability
   through package-level `require` composition.
@@ -245,6 +260,25 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
   `execution_environments.sysml` remain in place until the unified PLEML receipt
   cut moves software layers into `packages/shared-assets/platform-software/`
   and hardware compute nodes into E/E realization.
+
+## Alternatives not chosen
+
+- **Per-domain duplicate compute nodes instead of one Level 1 `VehicleEERealization`:**
+  Declaring shared vehicle computers independently inside `adas-ad/`, `hmi/`,
+  and `ee-vehicle-network/` splits hardware ownership, violates single-home
+  compute-node rules, and forces Level 2 domains to cross-import each other to
+  reference shared ECUs.
+- **Domain-specific integration-root anchors in `de4sdv-method-kernel`:**
+  Adding vehicle-specific anchor metadata ties the reusable method kernel to
+  automotive vocabulary ahead of its domain-agnostic Sysand release.
+- **One exclusive compute-node feature group for HPC and zonal MCUs:** Combining
+  central HPC (Linux/AAOS) and zonal MCU (NXP/Zephyr) choices in one exclusive
+  group blocks valid central/zonal vehicles that combine both tiers and creates
+  dead features.
+- **Duplicating requirement definitions inside `<Domain>Requirements` containers:**
+  Copying requirements inside container definitions breaks direct `verify`
+  links or forces fragile `FeatureChaining` rewrites across verification
+  packages.
 
 ## Non-decisions
 
