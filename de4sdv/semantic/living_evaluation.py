@@ -48,6 +48,7 @@ from .increment_scope import (
     SCOPE_PROBLEM,
     IncrementScope,
     ModelView,
+    declares_no_element,
     ordered,
 )
 from .living_scope import (
@@ -62,10 +63,10 @@ from .living_scope import (
     SYSTEM1_LAYER,
     SYSTEM2_FEATURE_MODEL,
     SYSTEM2_LAYER,
-    VEHICLE_SYSTEM_SOURCE,
     VERIFICATION_DOMAIN_ID,
     DomainScope,
     ProductScope,
+    definition_supertype_closure,
     discover_domains,
     discover_products,
     domain_id_from_source,
@@ -81,7 +82,6 @@ from .living_scope import (
     resolve_domain,
     resolve_engineering_exec_env_def,
     resolve_functional_requirement_def,
-    resolve_pinned_definition,
     resolve_product,
     resolve_system_context_def,
 )
@@ -109,10 +109,17 @@ from .relation_checks import (
     check_relation,
     compute_node_lineage,
     conflicting_layer_anchor_reason,
+    inside_execution_environment,
+    is_non_integration_root,
+    is_variant_member,
+    logical_integration_slots,
     package_import_records,
     performed_system_functions,
+    physical_anchor_root_ids,
     software_to_node_assignments,
     structural_layer_parts,
+    structural_logical_integration_roots,
+    structural_physical_integration_roots,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -493,6 +500,7 @@ def check_product_model_fcfgb_parity(
 
         receipt_entry = (
             receipts_index.get(item.configuration_name or "")
+            or receipts_index.get(item.projection_name or "")
             or receipts_index.get(item.product_part_def_name or "")
         )
         if receipt_entry is None:
@@ -637,54 +645,80 @@ def check_system2_isolation(view: ModelView) -> me.PredicateOutcome:
                         f"System 1 domain {domain.domain_id} element {view.label(eid)} references System 2 "
                         f"element {view.label(target)} ({_norm(view.source_of(target))}) via {key}"
                     )
-        # 3. Walk ancestors and composed descendants/types of System 1 physical roots for EngineeringExecutionEnvironment.
+        # 3. Walk ancestors and composed descendants/types of System 1 physical roots, structural
+        #    physical integration roots, and all System 1 domain roots for EngineeringExecutionEnvironment.
+        anchored_phys_roots: list[str] = []
         for anchor_class in (PHYSICAL_EE_REALIZATION_ANCHOR, PHYSICAL_SOFTWARE_REALIZATION_ANCHOR):
             try:
                 roots = anchor_roots(view, anchor_class, scope=domain.scope_closure)
             except (IdentityNotFoundError, MethodSideInput) as exc:
                 indeterminate_reasons.append(f"{domain.domain_id}/{anchor_class}: {exc}")
                 continue
-            if roots and eng_env_def is None:
-                indeterminate_reasons.append(
-                    f"{domain.domain_id}/{anchor_class}: "
-                    "DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment is unbound"
-                )
-                continue
-            for root_id in roots:
-                witnesses.append(root_id)
-                assert eng_env_def is not None
-                # Walk ancestors.
-                cur = root_id
-                seen_up: set[str] = set()
-                while cur and cur not in seen_up:
-                    seen_up.add(cur)
-                    if in_definition_lineage(view, cur, eng_env_def):
+            anchored_phys_roots.extend(roots)
+        phys_int_roots = list(structural_physical_integration_roots(view, scope=domain.scope_closure))
+        if (anchored_phys_roots or phys_int_roots) and eng_env_def is None:
+            indeterminate_reasons.append(
+                f"{domain.domain_id}: "
+                "DE4SDV_ExecutionEnvironments::EngineeringExecutionEnvironment is unbound"
+            )
+            continue
+        if eng_env_def is None:
+            continue
+
+        domain_part_roots = [
+            elem for elem in domain.scope_closure
+            if str(view.element(elem).get("@type") or "") in {"PartDefinition", "PartUsage"}
+            and (
+                view.index.owner_of(elem) is None
+                or str(view.element(view.index.owner_of(elem)).get("@type") or "") in {"Package", "LibraryPackage"}
+            )
+        ]
+        scan_roots = ordered(view, [*anchored_phys_roots, *phys_int_roots, *domain_part_roots])
+        seen_s2_leaks: set[tuple[str, str]] = set()
+        for root_id in scan_roots:
+            witnesses.append(root_id)
+            # Walk ancestors.
+            cur = root_id
+            seen_up: set[str] = set()
+            while cur and cur not in seen_up:
+                seen_up.add(cur)
+                if in_definition_lineage(view, cur, eng_env_def):
+                    key = (root_id, cur)
+                    if key not in seen_s2_leaks:
+                        seen_s2_leaks.add(key)
                         problems.append(
-                            f"System 1 domain {domain.domain_id} physical root {view.label(root_id)} "
+                            f"System 1 domain {domain.domain_id} root {view.label(root_id)} "
                             "is inside a System 2 EngineeringExecutionEnvironment"
                         )
-                        break
-                    cur = view.index.owner_of(cur)
-                # Walk composed descendants and their typing definitions.
-                pending_down = [root_id]
-                seen_down: set[str] = set()
-                while pending_down:
-                    node = pending_down.pop()
-                    if node in seen_down or node not in view.index.by_id:
-                        continue
-                    seen_down.add(node)
-                    if in_definition_lineage(view, node, eng_env_def):
+                    break
+                cur = view.index.owner_of(cur)
+            # Walk composed descendants and their typing definitions.
+            pending_down = [root_id]
+            seen_down: set[str] = set()
+            while pending_down:
+                node = pending_down.pop()
+                if node in seen_down or node not in view.index.by_id:
+                    continue
+                seen_down.add(node)
+                if in_definition_lineage(view, node, eng_env_def):
+                    key = (root_id, node)
+                    if key not in seen_s2_leaks:
+                        seen_s2_leaks.add(key)
                         problems.append(
-                            f"System 1 domain {domain.domain_id} physical root {view.label(root_id)} "
+                            f"System 1 domain {domain.domain_id} root {view.label(root_id)} "
                             f"composes System 2 EngineeringExecutionEnvironment ({view.label(node)})"
                         )
-                        break
-                    for child in view.index.owned_members(node):
-                        if child not in seen_down:
-                            pending_down.append(child)
-                    for tid in view.index.typed_by(node):
-                        if tid not in seen_down and tid in view.index.by_id:
-                            pending_down.append(tid)
+                    break
+                for child in view.index.owned_members(node):
+                    if child not in seen_down:
+                        pending_down.append(child)
+                for tid in view.index.typed_by(node):
+                    if tid not in seen_down and tid in view.index.by_id:
+                        pending_down.append(tid)
+                if str(view.element(node).get("@type") or "") == "PartDefinition":
+                    for sup in definition_supertype_closure(view, node):
+                        if sup not in seen_down and sup in view.index.by_id:
+                            pending_down.append(sup)
 
     if problems:
         return violated(problems[0], diagnostics=problems[1:], witnesses=witnesses[:10])
@@ -2044,36 +2078,57 @@ def evaluate_domain(
                 subjects=functions, required=False, domain_scope=domain,
             ))
 
-    # Phase 7: Logical architecture (uses scope_closure + VehicleLogicalSystem root purity)
+    # Phase 7: Logical architecture (uses scope_closure + structural logical integration-root purity)
     logical_parts: list[str] = []
     logical_anchor_roots: list[str] = []
+    logical_int_roots: list[str] = []
+    logical_int_slots: list[str] = []
     logical_error: str | None = None
     try:
         logical_parts = list(
             structural_layer_parts(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure, leaves_only=True)
         )
         logical_anchor_roots = list(anchor_roots(view, LOGICAL_ARCHITECTURE_ANCHOR, scope=domain.scope_closure))
+        logical_int_roots = list(structural_logical_integration_roots(view, scope=domain.scope_closure))
+        logical_int_slots = list(logical_integration_slots(view, scope=domain.scope_closure))
     except (IdentityNotFoundError, MethodSideInput) as exc:
         logical_error = str(exc)
 
-    vehicle_logical_roots: list[str] = []
-    if domain.domain_id == "vehicle":
-        vls_def = resolve_pinned_definition(
-            view,
-            source_path=VEHICLE_SYSTEM_SOURCE,
-            metatype="PartDefinition",
-            declared_name="VehicleLogicalSystem",
+    phys_anchor_set = physical_anchor_root_ids(view)
+    logical_anchor_set = set(logical_anchor_roots)
+    logical_int_set = set(logical_int_roots)
+    unpopulated_logical_defs = [
+        elem for elem in domain.scope_closure
+        if str(view.element(elem).get("@type") or "") == "PartDefinition"
+        and elem not in phys_anchor_set
+        and elem not in logical_anchor_set
+        and elem not in logical_int_set
+        and not is_non_integration_root(view, elem)
+        and str(view.element(elem).get("declaredName") or "").endswith(("LogicalSystem", "LogicalArchitecture"))
+    ]
+    covered_logical_defs: set[str] = logical_anchor_set | logical_int_set | set(unpopulated_logical_defs)
+    unpopulated_logical_usages = [
+        elem for elem in domain.scope_closure
+        if str(view.element(elem).get("@type") or "") == "PartUsage"
+        and elem not in phys_anchor_set
+        and elem not in logical_anchor_set
+        and elem not in logical_int_set
+        and not declares_no_element(view, elem)
+        and not is_non_integration_root(view, elem)
+        and not any(
+            defn in covered_logical_defs and view.top_package(defn) == view.top_package(elem)
+            for defn in view.index.typed_by(elem)
         )
-        if vls_def is not None and vls_def in closure_set:
-            vehicle_logical_roots.append(vls_def)
-        else:
-            for elem in domain.scope_closure:
-                if (
-                    str(view.element(elem).get("@type") or "") == "PartDefinition"
-                    and str(view.element(elem).get("declaredName") or "") == "VehicleLogicalSystem"
-                ):
-                    vehicle_logical_roots.append(elem)
-    logical_purity_subjects = list(ordered(view, [*logical_anchor_roots, *vehicle_logical_roots]))
+        and (
+            (owner := view.index.owner_of(elem)) is None
+            or str(view.element(owner).get("@type") or "") in {"Package", "LibraryPackage"}
+        )
+        and str(view.element(elem).get("declaredName") or "").endswith(("LogicalSystem", "LogicalArchitecture"))
+    ]
+    unpopulated_logical_roots = [*unpopulated_logical_defs, *unpopulated_logical_usages]
+    logical_purity_subjects = list(
+        ordered(view, [*logical_anchor_roots, *logical_int_roots, *unpopulated_logical_roots])
+    )
 
     if logical_parts or logical_purity_subjects or logical_error is not None:
         active_phases.append("phase7_logicalArchitecture")
@@ -2091,13 +2146,13 @@ def evaluate_domain(
                 detail=logical_error,
             ))
         else:
-            if functions and logical_parts:
+            if functions and (logical_parts or logical_int_slots):
                 gates.append(_run_subject_check(
                     view, adapter, gate_id="functionAllocatedToLogicalElement",
                     phase="phase7_logicalArchitecture", check_id="allocatedTo",
                     subjects=functions, required=True, domain_scope=domain,
                 ))
-            if logical_parts and not arch_alloc_emitted:
+            if (logical_parts or logical_int_roots) and not arch_alloc_emitted:
                 if arch_allocs_error is not None:
                     gates.append(_indeterminate_gate(
                         gate_id="logicalArchitectureAllocationValid",
@@ -2126,7 +2181,8 @@ def evaluate_domain(
                     subjects=logical_parts, required=False, domain_scope=domain,
                 ))
 
-    # Phase 8: Physical realization (uses scope_closure for anchors, discipline purity, compute nodes, and assignments)
+    # Phase 8: Physical realization (un-gated across anchored roots, structural physical integration
+    # roots, conflicting anchors, ComputeNode declarations, and SoftwareToNodeAssignment allocations)
     physical_parts: list[str] = []
     physical_anchor_roots: list[str] = []
     physical_errors: list[str] = []
@@ -2141,14 +2197,39 @@ def evaluate_domain(
         except (IdentityNotFoundError, MethodSideInput) as exc:
             if str(exc) not in physical_errors:
                 physical_errors.append(str(exc))
+    physical_int_roots = list(structural_physical_integration_roots(view, scope=domain.scope_closure))
     conflicting_anchor_elems = [
         elem for elem in domain.scope_closure
         if str(view.element(elem).get("@type") or "") in {"PartDefinition", "PartUsage"}
         and conflicting_layer_anchor_reason(view, elem) is not None
     ]
+    c_nodes: list[str] = []
+    c_nodes_error: str | None = None
+    try:
+        cn_lineage = compute_node_lineage(view)
+        c_nodes = list(ordered(view, [
+            p for p in domain.scope_closure
+            if str(view.element(p).get("@type") or "") == "PartUsage"
+            and not declares_no_element(view, p)
+            and view.element(p).get("isReference") is not True
+            and view.element(p).get("isComposite") is not False
+            and (view.index.typed_by(p) & cn_lineage)
+            and not inside_execution_environment(view, p)
+        ]))
+    except (IdentityNotFoundError, MethodSideInput) as exc:
+        c_nodes_error = str(exc)
+    assignments: list[str] = []
+    assignments_error: str | None = None
+    try:
+        assignments = [a for a in software_to_node_assignments(view) if a in closure_set]
+    except (IdentityNotFoundError, MethodSideInput) as exc:
+        assignments_error = str(exc)
+
     physical_parts = list(ordered(view, physical_parts))
-    physical_purity_subjects = list(ordered(view, [*physical_anchor_roots, *conflicting_anchor_elems]))
-    if physical_parts or physical_purity_subjects or physical_errors:
+    physical_purity_subjects = list(
+        ordered(view, [*physical_anchor_roots, *physical_int_roots, *conflicting_anchor_elems])
+    )
+    if physical_parts or physical_purity_subjects or c_nodes or assignments or physical_errors:
         active_phases.append("phase8_physicalRealization")
         if physical_errors:
             gates.append(_indeterminate_gate(
@@ -2164,7 +2245,7 @@ def evaluate_domain(
                 detail="; ".join(physical_errors),
             ))
         else:
-            if physical_parts and logical_parts:
+            if (physical_parts or physical_int_roots) and logical_parts:
                 gates.append(_run_subject_check(
                     view, adapter, gate_id="logicalElementAllocatedToPhysicalElement",
                     phase="phase8_physicalRealization", check_id="allocatedTo",
@@ -2176,68 +2257,76 @@ def evaluate_domain(
                     phase="phase8_physicalRealization", check_id="physicalDisciplinePurity",
                     subjects=physical_purity_subjects, required=True, domain_scope=domain,
                 ))
+        if not arch_alloc_emitted:
+            if arch_allocs_error is not None:
+                gates.append(_indeterminate_gate(
+                    gate_id="physicalArchitectureAllocationValid",
+                    phase="phase8_physicalRealization",
+                    predicate="architectureAllocationValid",
+                    detail=arch_allocs_error,
+                ))
+                arch_alloc_emitted = True
+            elif arch_allocs:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="physicalArchitectureAllocationValid",
+                    phase="phase8_physicalRealization", check_id="architectureAllocationValid",
+                    subjects=arch_allocs, required=True, domain_scope=domain,
+                ))
+                arch_alloc_emitted = True
         if physical_parts:
-            if not arch_alloc_emitted:
-                if arch_allocs_error is not None:
-                    gates.append(_indeterminate_gate(
-                        gate_id="physicalArchitectureAllocationValid",
-                        phase="phase8_physicalRealization",
-                        predicate="architectureAllocationValid",
-                        detail=arch_allocs_error,
-                    ))
-                elif arch_allocs:
-                    gates.append(_run_subject_check(
-                        view, adapter, gate_id="physicalArchitectureAllocationValid",
-                        phase="phase8_physicalRealization", check_id="architectureAllocationValid",
-                        subjects=arch_allocs, required=True, domain_scope=domain,
-                    ))
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="physicalPartEarnsItsPlace",
-                phase="phase8_physicalRealization", check_id="physicalPartNonOrphan",
-                subjects=physical_parts, required=False, domain_scope=domain,
+            physical_parts_set = set(physical_parts)
+            non_orphan_subjects = [
+                p for p in physical_parts
+                if not (is_variant_member(view, p) and view.index.owner_of(p) in physical_parts_set)
+            ]
+            if non_orphan_subjects:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="physicalPartEarnsItsPlace",
+                    phase="phase8_physicalRealization", check_id="physicalPartNonOrphan",
+                    subjects=non_orphan_subjects, required=False, domain_scope=domain,
+                ))
+        if c_nodes_error is not None:
+            gates.append(_indeterminate_gate(
+                gate_id="computeNodeDeclaredInEERealization",
+                phase="phase8_physicalRealization",
+                predicate="computeNodeDeclaredInEERealization",
+                detail=c_nodes_error,
             ))
-            try:
-                cn_lineage = compute_node_lineage(view)
-                c_nodes = [
-                    p for p in domain.scope_closure
-                    if str(view.element(p).get("@type") or "") == "PartUsage"
-                    and (view.index.typed_by(p) & cn_lineage)
-                ]
-            except (IdentityNotFoundError, MethodSideInput) as exc:
-                c_nodes = []
-                gates.append(_indeterminate_gate(
-                    gate_id="computeNodeDeclaredInEERealization",
-                    phase="phase8_physicalRealization",
-                    predicate="computeNodeDeclaredInEERealization",
-                    detail=str(exc),
-                ))
-            if c_nodes:
+        elif c_nodes:
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="computeNodeDeclaredInEERealization",
+                phase="phase8_physicalRealization", check_id="computeNodeDeclaredInEERealization",
+                subjects=c_nodes, required=True, domain_scope=domain,
+            ))
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="computeNodeDeclaredOnce",
+                phase="phase8_physicalRealization", check_id="computeNodeDeclaredOnce",
+                subjects=c_nodes, required=True, domain_scope=domain,
+            ))
+            c_nodes_set = set(c_nodes)
+            assignable_c_nodes = [
+                n for n in c_nodes
+                if not (is_variant_member(view, n) and view.index.owner_of(n) in c_nodes_set)
+            ]
+            if assignable_c_nodes:
                 gates.append(_run_subject_check(
-                    view, adapter, gate_id="computeNodeDeclaredInEERealization",
-                    phase="phase8_physicalRealization", check_id="computeNodeDeclaredInEERealization",
-                    subjects=c_nodes, required=True, domain_scope=domain,
+                    view, adapter, gate_id="computeNodeHasSoftwareAssignment",
+                    phase="phase8_physicalRealization", check_id="computeNodeSoftwareAssignment",
+                    subjects=assignable_c_nodes, required=False, domain_scope=domain,
                 ))
-                gates.append(_run_subject_check(
-                    view, adapter, gate_id="computeNodeDeclaredOnce",
-                    phase="phase8_physicalRealization", check_id="computeNodeDeclaredOnce",
-                    subjects=c_nodes, required=True, domain_scope=domain,
-                ))
-            try:
-                assignments = [a for a in software_to_node_assignments(view) if a in closure_set]
-            except (IdentityNotFoundError, MethodSideInput) as exc:
-                assignments = []
-                gates.append(_indeterminate_gate(
-                    gate_id="softwareToNodeAssignmentValid",
-                    phase="phase8_physicalRealization",
-                    predicate="softwareToNodeAssignmentValid",
-                    detail=str(exc),
-                ))
-            if assignments:
-                gates.append(_run_subject_check(
-                    view, adapter, gate_id="softwareToNodeAssignmentValid",
-                    phase="phase8_physicalRealization", check_id="softwareToNodeAssignmentValid",
-                    subjects=assignments, required=True, domain_scope=domain,
-                ))
+        if assignments_error is not None:
+            gates.append(_indeterminate_gate(
+                gate_id="softwareToNodeAssignmentValid",
+                phase="phase8_physicalRealization",
+                predicate="softwareToNodeAssignmentValid",
+                detail=assignments_error,
+            ))
+        elif assignments:
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="softwareToNodeAssignmentValid",
+                phase="phase8_physicalRealization", check_id="softwareToNodeAssignmentValid",
+                subjects=assignments, required=True, domain_scope=domain,
+            ))
 
     # Phase 10: Verification & Evidence
     if domain.requirements or domain.verification_cases:

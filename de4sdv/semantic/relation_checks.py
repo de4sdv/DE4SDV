@@ -64,7 +64,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping, TypeVar
+
+_T = TypeVar("_T")
 
 from de4sdv.sysml_api.errors import IdentityNotFoundError
 from de4sdv.sysml_api.repository import reference_ids
@@ -642,14 +644,6 @@ def _optional_kernel_lineage(view: ModelView, ontology_class: str) -> frozenset[
         return frozenset()
 
 
-def _optional_library_lineage(view: ModelView, pin: str) -> frozenset[str]:
-    """Library lineage when ``pin`` is bound in ``view``, else empty."""
-    try:
-        return view.index.specializations(view.library_element(pin))
-    except IdentityNotFoundError:
-        return frozenset()
-
-
 def _norm_source(path: str) -> str:
     return path.replace("\\", "/").lstrip("./")
 
@@ -685,7 +679,7 @@ def resolve_library_pin_lineage(view: ModelView, pin: str) -> frozenset[str]:
 
 
 def forbidden_logical_infrastructure_lineages(view: ModelView) -> dict[str, frozenset[str]]:
-    """Named lineages forbidden inside ``#LogicalArchitecture`` roots and ``VehicleLogicalSystem``."""
+    """Named lineages forbidden inside ``#LogicalArchitecture`` roots and logical integration roots."""
     return {
         "ComputeNode": resolve_library_pin_lineage(view, COMPUTE_NODE),
         "OperatingSystem": resolve_library_pin_lineage(view, OPERATING_SYSTEM),
@@ -714,14 +708,14 @@ def execution_infrastructure_lineage(view: ModelView) -> frozenset[str]:
     ``OperatingSystem``, ``ExecutionRuntime``)."""
     found: set[str] = set()
     for pin in EXECUTION_INFRASTRUCTURE_PINS:
-        found |= set(_optional_library_lineage(view, pin))
+        found |= set(resolve_library_pin_lineage(view, pin))
     return frozenset(found)
 
 
 def inside_execution_environment(view: ModelView, element_id: str) -> bool:
     """True when ``element_id`` is owned inside an ``ExecutionEnvironment`` definition or usage
     (for example ``EngineeringExecutionEnvironment`` System 2 hosts or PLE variation templates)."""
-    env_lineage = _optional_library_lineage(view, EXECUTION_ENVIRONMENT)
+    env_lineage = resolve_library_pin_lineage(view, EXECUTION_ENVIRONMENT)
     if not env_lineage:
         return False
     cur = view.index.owner_of(element_id)
@@ -792,6 +786,18 @@ def _anchor_roots_for_lineage(
             if _annotated_with_lineage(view, candidate, lineage):
                 found.append(candidate)
     return tuple(ordered(view, found))
+
+
+def is_variant_member(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` is owned through a SysML ``VariantMembership`` relationship."""
+    element = view.index.by_id.get(element_id)
+    if not element:
+        return False
+    for rel_id in reference_ids(element.get("owningRelationship")):
+        rel = view.index.by_id.get(rel_id)
+        if rel and str(rel.get("@type") or "") == "VariantMembership":
+            return True
+    return False
 
 
 def _is_composite_part_usage(view: ModelView, element_id: str) -> bool:
@@ -918,11 +924,269 @@ def _anchored_layer_members(view: ModelView, root: str) -> tuple[str, ...]:
     return ()
 
 
+_LOGICAL_ROOT_NAME_SUFFIXES = ("LogicalSystem", "LogicalArchitecture")
+_OPERATIONAL_CONTEXT_SOURCE = (
+    "textual-notation-of-model/packages/methods/de4sdv/de4sdv_operational_context.sysml"
+)
+_CONTEXT_CONTAINER_NAMES = frozenset({"SystemContext", "OperationalContext", "OperationalDomain"})
+_PRODUCT_MODELS_PREFIX = "model-based-product-line-engineering/product-models/"
+
+
+def _memo_view_context(view: ModelView, name: str, factory: Callable[[], _T]) -> _T:
+    """Memoize a view-context-dependent value on ``view.index`` without cross-view poisoning.
+
+    Views with empty ``sources`` (such as bare traversal views) use a plain memo slot, while
+    views carrying ``sources`` bind to the exact ``sources`` and ``kernel_bindings`` objects
+    via :meth:`RevisionIndex.memo_bound` so ephemeral-dict ``id()`` reuse cannot collide and
+    bare/full view alternations never evict each other.
+    """
+    sources = view.sources
+    lb = tuple(sorted(view.library_bindings.items()))
+    if not sources:
+        return view.index.memo((name, False, 0, lb), factory)
+    return view.index.memo_bound(
+        (name, True, len(sources), lb),
+        (sources, view.traversal.kernel_bindings),
+        factory,
+    )
+
+
+def _non_integration_root_lineages(view: ModelView) -> frozenset[str]:
+    """Lineages of context containers (``SystemContext``, ``OperationalContext``,
+    ``OperationalDomain``) and ``ExecutionEnvironment`` (including System 2
+    ``EngineeringExecutionEnvironment`` benches), which compose domain parts without being
+    System 1 architectural integration roots."""
+
+    def build() -> frozenset[str]:
+        found: set[str] = set(resolve_library_pin_lineage(view, EXECUTION_ENVIRONMENT))
+        for eid in view.index.elements_of_type("PartDefinition"):
+            src = view.source_of(eid).replace("\\", "/").lstrip("./")
+            decl_name = str(view.element(eid).get("declaredName") or view.element(eid).get("name") or "")
+            if src == _OPERATIONAL_CONTEXT_SOURCE and decl_name in _CONTEXT_CONTAINER_NAMES:
+                found |= set(view.index.specializations(eid))
+        return frozenset(found)
+
+    return _memo_view_context(view, "non-integration-root-lineages", build)
+
+
+def is_non_integration_root(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` is a context container, ``ExecutionEnvironment`` (System 1 target
+    or System 2 bench), or generated product-model projection rather than a living System 1
+    architectural integration root."""
+    src = view.source_of(element_id).replace("\\", "/").lstrip("./")
+    if src.startswith(_PRODUCT_MODELS_PREFIX):
+        return True
+    non_int = _non_integration_root_lineages(view)
+    if not non_int:
+        return False
+    kind = str(view.element(element_id).get("@type") or "")
+    if kind.endswith("Definition"):
+        return bool(set(view.index.generals(element_id)) & non_int)
+    return bool(set(type_lineage(view, element_id)) & non_int)
+
+
+def _all_structural_logical_integration_roots(view: ModelView) -> tuple[str, ...]:
+    """Corpus-wide unanchored ``PartDefinition`` and package-level ``PartUsage`` roots composing at
+    least one composite part whose type lineage intersects a ``#LogicalArchitecture`` root (or is
+    directly annotated with ``#LogicalArchitecture``). Zero new kernel anchors required."""
+
+    def build() -> tuple[str, ...]:
+        logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+        if not logical_lin:
+            return ()
+        log_roots = set(_anchor_roots_for_lineage(view, logical_lin))
+        if not log_roots:
+            return ()
+        phys_roots = physical_anchor_root_ids(view)
+        found_defs: set[str] = set()
+        found: list[str] = []
+
+        for elem in view.index.elements_of_type("PartDefinition"):
+            if elem in log_roots or elem in phys_roots or is_non_integration_root(view, elem):
+                continue
+            children = _anchored_layer_members(view, elem)
+            if any(child in log_roots or (set(type_lineage(view, child)) & log_roots) for child in children):
+                found_defs.add(elem)
+                found.append(elem)
+
+        for elem in view.index.elements_of_type("PartUsage"):
+            if (
+                elem in log_roots
+                or elem in phys_roots
+                or declares_no_element(view, elem)
+                or is_non_integration_root(view, elem)
+            ):
+                continue
+            owner = view.index.owner_of(elem)
+            if owner is not None and str(view.element(owner).get("@type") or "") not in {"Package", "LibraryPackage"}:
+                continue
+            elem_pkg = view.top_package(elem)
+            if any(
+                defn in (log_roots | found_defs) and view.top_package(defn) == elem_pkg
+                for defn in view.index.typed_by(elem)
+            ):
+                continue
+            children = composite_descendant_parts(view, elem, same_package_only=True)
+            if any(child in log_roots or (set(type_lineage(view, child)) & log_roots) for child in children):
+                found.append(elem)
+
+        return tuple(ordered(view, found))
+
+    return _memo_view_context(view, "structural-logical-integration-roots", build)
+
+
+def structural_logical_integration_roots(
+    view: ModelView, *, scope: Iterable[str] | None = None
+) -> tuple[str, ...]:
+    """Unanchored ``PartDefinition`` / ``PartUsage`` roots that structurally compose
+    ``#LogicalArchitecture`` parts, optionally filtered to ``scope``."""
+    roots = _all_structural_logical_integration_roots(view)
+    if scope is None:
+        return roots
+    scope_set = set(scope)
+    return tuple(root for root in roots if root in scope_set)
+
+
+def _all_structural_physical_integration_roots(view: ModelView) -> tuple[str, ...]:
+    """Corpus-wide unanchored ``PartDefinition`` and package-level ``PartUsage`` roots composing at
+    least one composite part whose type lineage intersects ``#PhysicalEERealization`` or
+    ``#PhysicalSoftwareRealization`` (excluding logical roots and logical integration roots)."""
+
+    def build() -> tuple[str, ...]:
+        concrete_phys_roots = ee_anchor_root_ids(view) | sw_anchor_root_ids(view)
+        if not concrete_phys_roots:
+            return ()
+        all_phys_roots = physical_anchor_root_ids(view)
+        log_roots = set(_anchor_roots_for_lineage(view, _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)))
+        log_int_roots = set(_all_structural_logical_integration_roots(view))
+        excluded = all_phys_roots | log_roots | log_int_roots
+        found_defs: set[str] = set()
+        found: list[str] = []
+
+        for elem in view.index.elements_of_type("PartDefinition"):
+            if elem in excluded or is_non_integration_root(view, elem):
+                continue
+            decl_name = str(view.element(elem).get("declaredName") or "")
+            if decl_name.endswith(_LOGICAL_ROOT_NAME_SUFFIXES):
+                continue
+            children = _anchored_layer_members(view, elem)
+            if any(
+                child in concrete_phys_roots or (set(type_lineage(view, child)) & concrete_phys_roots)
+                for child in children
+            ):
+                found_defs.add(elem)
+                found.append(elem)
+
+        for elem in view.index.elements_of_type("PartUsage"):
+            if (
+                elem in excluded
+                or declares_no_element(view, elem)
+                or is_non_integration_root(view, elem)
+            ):
+                continue
+            decl_name = str(view.element(elem).get("declaredName") or "")
+            if decl_name.endswith(_LOGICAL_ROOT_NAME_SUFFIXES):
+                continue
+            owner = view.index.owner_of(elem)
+            if owner is not None and str(view.element(owner).get("@type") or "") not in {"Package", "LibraryPackage"}:
+                continue
+            if view.index.typed_by(elem) & (excluded | found_defs):
+                continue
+            children = composite_descendant_parts(view, elem, same_package_only=True)
+            if any(
+                child in concrete_phys_roots or (set(type_lineage(view, child)) & concrete_phys_roots)
+                for child in children
+            ):
+                found.append(elem)
+
+        return tuple(ordered(view, found))
+
+    return _memo_view_context(view, "structural-physical-integration-roots", build)
+
+
+def structural_physical_integration_roots(
+    view: ModelView, *, scope: Iterable[str] | None = None
+) -> tuple[str, ...]:
+    """Unanchored ``PartDefinition`` / ``PartUsage`` roots that structurally compose
+    ``#PhysicalEERealization`` or ``#PhysicalSoftwareRealization`` parts, optionally filtered to
+    ``scope``."""
+    roots = _all_structural_physical_integration_roots(view)
+    if scope is None:
+        return roots
+    scope_set = set(scope)
+    return tuple(root for root in roots if root in scope_set)
+
+
+def logical_integration_slots(
+    view: ModelView, *, scope: Iterable[str] | None = None
+) -> tuple[str, ...]:
+    """Composed ``#LogicalArchitecture`` domain slots inside structural logical integration roots
+    (for example ``vehicleLogicalSystem::adas`` typed by ``ADASLogicalSystem``)."""
+    logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+    if not logical_lin:
+        return ()
+    log_roots = set(_anchor_roots_for_lineage(view, logical_lin))
+    if not log_roots:
+        return ()
+    found: list[str] = []
+    for root in structural_logical_integration_roots(view, scope=scope):
+        for part in _anchored_layer_members(view, root):
+            if (part in log_roots or (set(type_lineage(view, part)) & log_roots)) and part not in found:
+                found.append(part)
+    return tuple(ordered(view, found))
+
+
+def physical_integration_slots(
+    view: ModelView, *, scope: Iterable[str] | None = None
+) -> tuple[tuple[str, str], ...]:
+    """``(slot_id, layer_label)`` for composed ``#PhysicalEERealization`` and
+    ``#PhysicalSoftwareRealization`` domain slots inside structural physical integration roots
+    (for example ``vehiclePhysicalSystem::directSensors`` or ``vehiclePhysicalSystem::adasSoftware``)."""
+    ee_roots = ee_anchor_root_ids(view)
+    sw_roots = sw_anchor_root_ids(view)
+    if not ee_roots and not sw_roots:
+        return ()
+    found: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for root in structural_physical_integration_roots(view, scope=scope):
+        for part in _anchored_layer_members(view, root):
+            lineage = set(type_lineage(view, part))
+            if part in ee_roots or (lineage & ee_roots):
+                pair = (part, _LAYER_PHYSICAL_EE)
+                if pair not in seen:
+                    seen.add(pair)
+                    found.append(pair)
+            if part in sw_roots or (lineage & sw_roots):
+                pair = (part, _LAYER_PHYSICAL_SW)
+                if pair not in seen:
+                    seen.add(pair)
+                    found.append(pair)
+    return tuple(found)
+
+
+def is_logical_domain_composition_slot(view: ModelView, element_id: str) -> bool:
+    """True when ``element_id`` is a composite ``PartUsage`` typed by a ``#LogicalArchitecture``
+    root that decomposes into its own composite logical parts (an intermediate domain slot rather
+    than a leaf logical element)."""
+    if str(view.element(element_id).get("@type") or "") != "PartUsage":
+        return False
+    logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
+    if not logical_lin:
+        return False
+    log_roots = set(_anchor_roots_for_lineage(view, logical_lin))
+    for typed_root in set(type_lineage(view, element_id)) & log_roots:
+        if composite_descendant_parts(view, typed_root, same_package_only=True):
+            return True
+    return False
+
+
 def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
     """``PartUsage`` -> frozenset of structural layer labels (``logical``, ``physical-ee``,
     ``physical-sw``), walked top-down from concrete root-only architectural layer anchors once per
     corpus. Container roots are excluded; an anchored leaf ``PartUsage`` with no composite descendants
-    maps to itself."""
+    maps to itself. Composed ``#LogicalArchitecture`` domain slots inside structural logical
+    integration roots also carry ``logical`` so upper-level functional allocations target them
+    cleanly without promoting them into unallocated leaf checks."""
 
     def build() -> Mapping[str, frozenset[str]]:
         logical_lin = _optional_kernel_lineage(view, LOGICAL_ARCHITECTURE_ANCHOR)
@@ -938,9 +1202,13 @@ def structural_layer_map(view: ModelView) -> Mapping[str, frozenset[str]]:
             for root in _anchor_roots_for_lineage(view, lineage):
                 for part in _anchored_layer_members(view, root):
                     layers.setdefault(part, set()).add(label)
+        for slot in logical_integration_slots(view):
+            layers.setdefault(slot, set()).add(_LAYER_LOGICAL)
+        for slot, label in physical_integration_slots(view):
+            layers.setdefault(slot, set()).add(label)
         return MappingProxyType({part: frozenset(tags) for part, tags in layers.items()})
 
-    return view.index.memo("structural-layer-map", build)
+    return _memo_view_context(view, "structural-layer-map", build)
 
 
 def unrecognized_physical_anchor_roots(
@@ -1134,7 +1402,13 @@ def structural_layer_parts(
     found: list[str] = []
     for root in roots:
         for part in _anchored_layer_members(view, root):
-            if leaves_only and _direct_composite_child_parts(view, part, same_package_only=True):
+            if leaves_only and (
+                _direct_composite_child_parts(view, part, same_package_only=True)
+                or (
+                    anchor_class == LOGICAL_ARCHITECTURE_ANCHOR
+                    and is_logical_domain_composition_slot(view, part)
+                )
+            ):
                 continue
             if part not in found:
                 found.append(part)

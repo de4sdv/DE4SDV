@@ -2059,7 +2059,7 @@ def _system2_isolation_remedy(request: _Request) -> Remedy:
 def _logical_architecture_purity_remedy(request: _Request) -> Remedy:
     lines = _lines(request)
     lines.notes.append(
-        f"Keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and VehicleLogicalSystem hardware- and platform-agnostic: "
+        f"Keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and logical integration roots hardware- and platform-agnostic: "
         "move ComputeNode, OperatingSystem, ExecutionRuntime, ExecutionEnvironment, and physical realization parts "
         f"into #{PHYSICAL_EE_REALIZATION_ANCHOR} or #{PHYSICAL_SOFTWARE_REALIZATION_ANCHOR} roots and link logical "
         "elements to physical realizations with allocate."
@@ -2067,7 +2067,7 @@ def _logical_architecture_purity_remedy(request: _Request) -> Remedy:
     if request.subject is None:
         lines.declarations.append("allocation <name> allocate <logicalElement> to <physicalElement>;")
         return lines.remedy(
-            f"keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and VehicleLogicalSystem free of execution infrastructure and "
+            f"keep #{LOGICAL_ARCHITECTURE_ANCHOR} roots and logical integration roots free of execution infrastructure and "
             "physical realization composition, linking logical to physical elements with allocate"
         )
     target = request.view.label(request.subject)
