@@ -1,7 +1,6 @@
 /*
- * Living 150% vehicle-network logical architecture (SAF Conceptual Domain,
- * ADR 0030): five hardware-agnostic logical elements allocating all seven
- * system functions.
+ * Vehicle-network logical architecture (SAF Conceptual Domain, ADR 0030): five
+ * hardware-agnostic logical elements allocating all seven system functions.
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,

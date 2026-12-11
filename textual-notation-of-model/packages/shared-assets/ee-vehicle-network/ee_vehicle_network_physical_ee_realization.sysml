@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network physical E/E realization (SAF Physical
- * Domain, ADR 0030): four compute nodes, four physical links, IEEE 802.1Q
+ * E/E vehicle-network physical E/E realization (SAF Physical Domain,
+ * ADR 0030): four compute nodes, four physical links, IEEE 802.1Q
  * strict-priority shaping, and IEEE 802.1AS plus CanTSyn clock synchronization.
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from

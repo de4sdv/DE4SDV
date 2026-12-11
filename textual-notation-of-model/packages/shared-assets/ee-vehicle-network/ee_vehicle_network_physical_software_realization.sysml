@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network physical software realization (SAF Physical
- * Domain, ADR 0030): four node software stacks, five local HALs, ten software
+ * E/E vehicle-network physical software realization (SAF Physical Domain,
+ * ADR 0030): four node software stacks, five local HALs, ten software
  * elements, and SoftwareToNodeAssignment allocations.
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from

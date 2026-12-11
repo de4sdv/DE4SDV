@@ -1,5 +1,5 @@
 /*
- * Living 150% E/E vehicle-network conceptual system context and operational stories.
+ * E/E vehicle-network conceptual system context and operational stories.
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,

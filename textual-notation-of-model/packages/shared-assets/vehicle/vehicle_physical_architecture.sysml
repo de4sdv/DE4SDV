@@ -1,5 +1,5 @@
 /*
- * Living 150% Level 1 SAF Physical Domain vehicle root (ADR 0029, ADR 0030).
+ * Level 1 SAF Physical Domain vehicle root (ADR 0029, ADR 0030).
  *
  * Assembles anchored #PhysicalEERealization and #PhysicalSoftwareRealization
  * discipline realizations alongside transitional mixed-layer assets until
@@ -22,7 +22,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
 
   part def VehiclePhysicalSystem :> VehicleSystem {
     doc /*
-     * Living 150% SAF Physical Domain vehicle root (ADR 0030). Composes
+     * Level 1 SAF Physical Domain vehicle root (ADR 0030). Composes
      * discipline-specific physical realizations (#PhysicalEERealization and
      * #PhysicalSoftwareRealization) alongside transitional mixed-layer
      * platform, sensing, and target-compute assets. Those transitional assets
@@ -38,7 +38,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
 
   part vehiclePhysicalSystem : VehiclePhysicalSystem {
     doc /*
-     * Canonical living 150% physical vehicle realization instance.
+     * Reference usage of VehiclePhysicalSystem for structural view exposure.
      */
   }
 

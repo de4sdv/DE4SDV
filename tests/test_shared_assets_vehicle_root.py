@@ -167,10 +167,12 @@ def test_shared_assets_system1_isolation_and_no_rollout_jargon() -> None:
             assert "shared-assets/verification" not in code, sysml_file
             assert "DE4SDV_VehicleNetworkVerification" not in code, sysml_file
         assert not _ROLLOUT_STAGE_RE.search(raw), f"rollout stage jargon found in {sysml_file}"
+        assert "150%" not in raw, f"colloquial '150%' label belongs to product-line supersets, not individual elements: {sysml_file}"
 
     for svg_file in sorted(SHARED_ASSETS.rglob("*.svg")):
         raw = svg_file.read_text(encoding="utf-8")
         assert not _ROLLOUT_STAGE_RE.search(raw), f"rollout stage jargon found in {svg_file}"
+        assert "150%" not in raw, f"colloquial '150%' label found in {svg_file}"
 
 
 def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None:

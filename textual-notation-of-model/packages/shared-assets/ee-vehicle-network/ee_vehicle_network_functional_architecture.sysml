@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network functional architecture (seven system
- * functions, actuation state machine, and requirement-to-function allocations).
+ * E/E vehicle-network functional architecture (seven system functions,
+ * actuation state machine, and requirement-to-function allocations).
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,

@@ -1,5 +1,5 @@
 /*
- * Living 150% Level 1 Logical Reference Architecture root (ADR 0029, ADR 0030).
+ * Level 1 Logical Reference Architecture root (ADR 0029, ADR 0030).
  *
  * Composes only Level 2 hardware- and platform-agnostic logical vehicle
  * domains. Operating systems, hypervisors, middleware implementations, compute
@@ -18,17 +18,17 @@ package DE4SDV_VehicleLogicalArchitecture {
 
   part def VehicleLogicalSystem :> VehicleSystem {
     doc /*
-     * Living 150% Level 1 Logical Reference Architecture root (SAF Conceptual
-     * Domain). Composes Level 2 hardware- and platform-agnostic logical
-     * vehicle domains only. Additional Level 2 domains join as they
-     * consolidate into shared-assets/.
+     * Level 1 Logical Reference Architecture root (SAF Conceptual Domain).
+     * Composes Level 2 hardware- and platform-agnostic logical vehicle domains
+     * only. Additional Level 2 domains join as they consolidate into
+     * shared-assets/.
      */
     part vehicleNetwork : VehicleNetworkLogicalSystem;
   }
 
   part vehicleLogicalSystem : VehicleLogicalSystem {
     doc /*
-     * Canonical living 150% logical vehicle reference instance.
+     * Reference usage of VehicleLogicalSystem for structural view exposure.
      */
   }
 

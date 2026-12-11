@@ -1,10 +1,10 @@
 /*
- * Living 150% Level 1 black-box vehicle system-of-interest root (ADR 0029, ADR 0030).
+ * Level 1 black-box vehicle system-of-interest root (ADR 0029, ADR 0030).
  *
  * Declares the whole-vehicle black-box system boundary (VehicleSystem) plus
- * living whole-vehicle assumptions and open gaps. White-box Level 1 logical
- * and physical decompositions specialize VehicleSystem in their own layer
- * files (vehicle_logical_architecture.sysml and vehicle_physical_architecture.sysml).
+ * whole-vehicle assumptions and open gaps. White-box Level 1 logical and
+ * physical decompositions specialize VehicleSystem in their own layer files
+ * (vehicle_logical_architecture.sysml and vehicle_physical_architecture.sysml).
  */
 
 package DE4SDV_VehicleSystem {
@@ -14,7 +14,7 @@ package DE4SDV_VehicleSystem {
 
   part def VehicleSystem {
     doc /*
-     * Living 150% Level 1 black-box vehicle system-of-interest root (ADR 0030).
+     * Level 1 black-box vehicle system-of-interest root (ADR 0030).
      * Whole-vehicle requirements target this boundary while white-box Level 1
      * logical and physical vehicle architectures specialize it in their
      * dedicated layer packages.
@@ -23,7 +23,7 @@ package DE4SDV_VehicleSystem {
 
   part vehicleSystem : VehicleSystem {
     doc /*
-     * Canonical living 150% black-box vehicle instance.
+     * Reference usage of VehicleSystem for whole-vehicle traceability.
      */
   }
 

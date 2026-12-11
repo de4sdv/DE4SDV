@@ -1,5 +1,5 @@
 /*
- * Living 150% Level 1 vehicle requirements root (ADR 0029, ADR 0030).
+ * Level 1 vehicle requirements root (ADR 0029, ADR 0030).
  *
  * Holds whole-vehicle cross-domain requirements targeting black-box
  * VehicleSystem and composes Level 2 subsystem requirement specifications
@@ -12,9 +12,9 @@ package DE4SDV_VehicleRequirements {
 
   requirement def VehicleRequirements {
     doc /*
-     * Living 150% Level 1 whole-vehicle requirement specification root.
-     * Composes Level 2 subsystem requirement specifications as domains
-     * consolidate into shared-assets/.
+     * Level 1 whole-vehicle requirement specification root. Composes Level 2
+     * subsystem requirement specifications as domains consolidate into
+     * shared-assets/.
      */
     subject vehicle : VehicleSystem;
     requirement vehicleNetworkRequirements : VehicleNetworkRequirements;

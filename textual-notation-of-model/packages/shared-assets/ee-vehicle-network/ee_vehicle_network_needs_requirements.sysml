@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network stakeholder needs and design-input
- * requirements (NEED-EE-004 to NEED-EE-007, REQ-EE-011 to REQ-EE-023).
+ * E/E vehicle-network stakeholder needs and design-input requirements
+ * (NEED-EE-004 to NEED-EE-007, REQ-EE-011 to REQ-EE-023).
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
@@ -565,9 +565,9 @@ package DE4SDV_VehicleNetworkNeedsRequirements {
 
   requirement def VehicleNetworkRequirements {
     doc /*
-     * Living 150% Level 2 requirement specification container for the vehicle
-     * network. Composed by DE4SDV_VehicleRequirements::VehicleRequirements
-     * while individual needs and requirements remain owned in this package.
+     * Level 2 requirement specification container for the vehicle network.
+     * Composed by DE4SDV_VehicleRequirements::VehicleRequirements while
+     * individual needs and requirements remain owned in this package.
      */
     subject vehicleNetwork : VehicleNetworkSystem;
     require reqTopologyExtendsZonalRoutes;

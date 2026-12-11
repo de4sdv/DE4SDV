@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network system root, assumptions, open gaps, and
- * shared stakeholder concerns (ADR 0029, ADR 0030).
+ * E/E vehicle-network system root, assumptions, open gaps, and shared
+ * stakeholder concerns (ADR 0029, ADR 0030).
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
@@ -32,10 +32,10 @@ package DE4SDV_VehicleNetworkSystem {
 
   part def VehicleNetworkSystem {
     doc /*
-     * Living 150% System 1 four-node zonal vehicle network with Ethernet
-     * traffic shaping and node clock synchronization. Carries driving commands
-     * across both the zone-controller route and the direct CAN FD link while
-     * isolating competing background traffic.
+     * System 1 four-node zonal vehicle network with Ethernet traffic shaping
+     * and node clock synchronization. Carries driving commands across both the
+     * zone-controller route and the direct CAN FD link while isolating
+     * competing background traffic.
      */
   }
 
