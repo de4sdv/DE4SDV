@@ -727,7 +727,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target OS/hardware Eclipse S-CORE mw::com intake once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-012 and REQ-EE-016 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); framing assumption asmEECommandFromDrivingBaseline; System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); framing assumption asmEECommandFromDrivingBaseline; System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -750,7 +750,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target frame-layout and IEEE 802.1Q VLAN PCP hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -773,7 +773,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target direct-link CAN FD hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013, REQ-EE-014, REQ-EE-016 and REQ-EE-017 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -796,7 +796,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target zone-controller CAN FD routing and unpack firmware once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-014 and REQ-EE-020 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -819,7 +819,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target startup identity reporting on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -842,7 +842,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target competing-load ingress configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -865,7 +865,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target IEEE 802.1Q lower-priority traffic-class hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -888,7 +888,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target other-zone background sink egress once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-013 and REQ-EE-015 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -911,7 +911,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target startup identity reporting on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -934,7 +934,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target IEEE 802.1AS Grandmaster hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -957,7 +957,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target direct-link CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -980,7 +980,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the actuation zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1002,7 +1002,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target zone-bus CanTSyn Time Master hardware configuration once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1024,7 +1024,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target IEEE 802.1AS follower hardware configuration on the other zone controller once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1047,7 +1047,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target CanTSyn follower hardware configuration on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-018 and REQ-EE-019 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1070,7 +1070,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target actuation-ECU validity check and monotonic absence timer drivers once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-016 to REQ-EE-022 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1093,7 +1093,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target actuator output hardware interfaces on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-019, REQ-EE-021 and REQ-EE-022 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1116,7 +1116,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target startup identity frame transmission on the actuation ECU once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target MCU RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1139,7 +1139,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target configuration file paths and identity recording on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1162,7 +1162,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target backbone startup identity collection on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 
@@ -1185,7 +1185,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "bind System 1 target direct-link startup identity collection on the central computer once target platform selection closes gapEESwRuntimeNotSelected; bounded Linux testbed verification of REQ-EE-023 is retained in BL-EE-002-P11";
-      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669, DE4SDV_VehicleNetworkVerification); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
+      attribute :>> evidenceOrGap = "bounded Linux testbed verification retained in BL-EE-002-P11 (ee-timed-c2-20261206, commit eb23f669); System 1 target OS/RTOS and hardware board bindings stay open (gapEESwRuntimeNotSelected, gapEEReferenceAdmissionOpen)";
     }
   }
 

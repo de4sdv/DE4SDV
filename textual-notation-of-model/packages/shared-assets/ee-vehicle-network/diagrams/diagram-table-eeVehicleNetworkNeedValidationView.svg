@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="2794" viewBox="0 0 680 2794" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="2754" viewBox="0 0 680 2754" role="img" aria-labelledby="title description">
   <title id="title">E/E vehicle network need validation plans</title>
   <desc id="description">Lists the planned stakeholder validation scenarios (SC-EE-013 to SC-EE-016) covering NEED-EE-004 to NEED-EE-007.</desc>
   <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
@@ -14,11 +14,11 @@
   <text x="332" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="332" dy="0">Review</tspan>
   </text>
-  <rect x="0" y="94" width="320" height="1180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="0" y="94" width="320" height="1160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">boundedCommandCarriageValidationPlan</tspan>
   </text>
-  <rect x="320" y="94" width="360" height="1180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <rect x="320" y="94" width="360" height="1160" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
   <text x="332" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="332" dy="0">For NEED-EE-004, a planned stakeholder</tspan>
     <tspan x="332" dy="20">review. This review runs across SC-EE-008,</tspan>
@@ -76,15 +76,14 @@
     <tspan x="332" dy="20">tell in which internal role each element</tspan>
     <tspan x="332" dy="20">is used? Can they also tell whether</tspan>
     <tspan x="332" dy="20">reference vehicle-network admission stays</tspan>
-    <tspan x="332" dy="20">open beyond this increment</tspan>
-    <tspan x="332" dy="20">(gapEEReferenceAdmissionOpen)?</tspan>
+    <tspan x="332" dy="20">open in gapEEReferenceAdmissionOpen?</tspan>
   </text>
-  <rect x="0" y="1274" width="320" height="540" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1254" width="320" height="520" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">nodeClockOffsetValidationPlan</tspan>
   </text>
-  <rect x="320" y="1274" width="360" height="540" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="332" y="1298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="320" y="1254" width="360" height="520" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="1278" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="332" dy="0">For NEED-EE-005, a planned stakeholder</tspan>
     <tspan x="332" dy="20">review. This review runs during node clock</tspan>
     <tspan x="332" dy="20">synchronization, clock offset and drift</tspan>
@@ -102,9 +101,8 @@
     <tspan x="332" dy="20">nodes realize the conceptual roles? Those</tspan>
     <tspan x="332" dy="20">conceptual roles are node clock-</tspan>
     <tspan x="332" dy="20">synchronization and clock-offset-handling</tspan>
-    <tspan x="332" dy="20">roles (gapEETimingClockSyncModelOpen).</tspan>
-    <tspan x="332" dy="20">Those four compute nodes are the central</tspan>
-    <tspan x="332" dy="20">computer network side, two zone</tspan>
+    <tspan x="332" dy="20">roles. Those four compute nodes are the</tspan>
+    <tspan x="332" dy="20">central computer network side, two zone</tspan>
     <tspan x="332" dy="20">controllers on the Ethernet backbone, and</tspan>
     <tspan x="332" dy="20">the actuation ECU on CAN FD. Can they also</tspan>
     <tspan x="332" dy="20">tell whether System 1 synchronization</tspan>
@@ -112,12 +110,12 @@
     <tspan x="332" dy="20">testbed clock controls (software-testbed</tspan>
     <tspan x="332" dy="20">boundary assumption)?</tspan>
   </text>
-  <rect x="0" y="1814" width="320" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="1774" width="320" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">faultAndUntimelyCommandValidationPlan</tspan>
   </text>
-  <rect x="320" y="1814" width="360" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="332" y="1838" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="320" y="1774" width="360" height="580" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="1798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="332" dy="0">For NEED-EE-006, a planned stakeholder</tspan>
     <tspan x="332" dy="20">review. This review runs across SC-EE-010,</tspan>
     <tspan x="332" dy="20">SC-EE-011 and SC-EE-012. Those cover</tspan>
@@ -147,12 +145,12 @@
     <tspan x="332" dy="20">detection and stop-response behavior of</tspan>
     <tspan x="332" dy="20">INC-EE-001.</tspan>
   </text>
-  <rect x="0" y="2394" width="320" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="12" y="2418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+  <rect x="0" y="2354" width="320" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
     <tspan x="12" dy="0">runIdentityValidationPlan</tspan>
   </text>
-  <rect x="320" y="2394" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
-  <text x="332" y="2418" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+  <rect x="320" y="2354" width="360" height="400" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="332" y="2378" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
     <tspan x="332" dy="0">For NEED-EE-007, a planned stakeholder</tspan>
     <tspan x="332" dy="20">review. This review runs across SC-EE-008</tspan>
     <tspan x="332" dy="20">to SC-EE-012. Those cover shaped competing</tspan>
