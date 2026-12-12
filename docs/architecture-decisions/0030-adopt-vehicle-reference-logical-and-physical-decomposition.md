@@ -79,12 +79,12 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      vehicle compute nodes uses `SoftwareToNodeAssignment` from
      `#PhysicalSoftwareRealization` parts to `ComputeNode` usages inside
      `#PhysicalEERealization`.
-   - `VehicleRequirements` targets the black-box vehicle system of interest
-     (`VehicleSystem` once `vehicle_system.sysml` splits by layer, or
-     `VehicleLogicalSystem` prior to that split). It holds whole-vehicle
-     cross-domain requirements and composes Level 2 subsystem requirement
-     specifications while each domain keeps owning its own needs and
-     requirements in its own folder.
+   - `VehicleRequirements` targets the black-box `VehicleSystem` and holds
+     whole-vehicle cross-domain requirements without prescribing a decomposition.
+     `VehicleIntegrationRequirements :> VehicleRequirements` specializes
+     `subject vehicle : VehicleLogicalSystem` to compose Level 2 subsystem
+     requirement groups bound to the matching parts of that vehicle. Each
+     domain keeps owning its own needs and requirements in its own folder.
 
 2. **Adopt an orthogonal 2D Engineering Matrix (`Layers × Levels`, L1–L3/L4) with layer-by-file symmetry:**
    - **Vertical hierarchy (Levels):**

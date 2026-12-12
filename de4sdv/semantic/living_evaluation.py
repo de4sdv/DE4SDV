@@ -1744,7 +1744,10 @@ class DomainEvaluation:
         any_pass = False
 
         for ph in phases_to_report:
-            ph_gates = [g for g in selected if g.phase == ph]
+            ph_gates = [
+                g for g in selected
+                if g.phase == ph or (phase is not None and g.gate_id == "livingWorkflowContract")
+            ]
             req_gates = [g for g in ph_gates if g.required]
             req_indet = [g for g in req_gates if g.is_method_side_blocker]
             req_fails = [g for g in req_gates if g.is_blocking_violation]
@@ -1923,7 +1926,7 @@ def _reconcile_workflow(
 
     method = view.index.memo(("living-workflow", revision.git_commit), load)
     if method is None and not any(
-        view.source_of(e) == WORKFLOW_SOURCE and view.index.name_of(e) in {
+        _norm(view.source_of(e)) == WORKFLOW_SOURCE and view.index.name_of(e) in {
             "LivingModelWorkflow", "ValidateProductModel", "PublishViews",
         } for e in view.index.elements_of_type("ActionDefinition")
     ):
@@ -1965,7 +1968,9 @@ def _reconcile_workflow(
     resolved = list(gates)
     if problems:
         resolved.append(_indeterminate_gate(
-            gate_id="livingWorkflowContract", phase=phases[0], predicate="LivingModelWorkflow",
+            gate_id="livingWorkflowContract",
+            phase=phases[0] if phases else LIVING_DOMAIN_EXECUTABLE_PHASES[0],
+            predicate="LivingModelWorkflow",
             detail="; ".join(problems), claim_boundary=PRODUCT_CLAIM_BOUNDARY if product else LIVING_CLAIM_BOUNDARY,
         ))
     return tuple(resolved), {"state": "INVALID" if problems else "RECONCILED", "checks": checks}
@@ -2159,7 +2164,8 @@ def evaluate_domain(
             view, adapter, gate_id="requirementCarriedByArchitecture", phase="phase6_functionalArchitecture",
             check_id="carriedByArchitecture", subjects=domain.requirements, required=False, domain_scope=domain,
         ))
-    if functions or functions_error is not None or func_reqs:
+    func_req_unbound = bool(domain.requirements and func_req_def is None)
+    if functions or functions_error is not None or func_reqs or func_req_unbound:
         if functions_error is not None:
             gates.append(_indeterminate_gate(
                 gate_id="incrementHasFunction", phase="phase6_functionalArchitecture",
@@ -2177,7 +2183,13 @@ def evaluate_domain(
                     view, adapter, gate_id="incrementHasFunction", phase="phase6_functionalArchitecture",
                     check_id="populationMember", subjects=functions, domain_scope=domain,
                 ))
-            if domain.requirements and func_req_def is None:
+            elif func_req_unbound:
+                gates.append(_indeterminate_gate(
+                    gate_id="incrementHasFunction", phase="phase6_functionalArchitecture",
+                    predicate="populationMember",
+                    detail="DE4SDV_RequirementsKernel::FunctionalRequirementCandidate is unbound in this view",
+                ))
+            if func_req_unbound:
                 gates.append(_indeterminate_gate(
                     gate_id="functionalRequirementAllocatedToFunction",
                     phase="phase6_functionalArchitecture",
@@ -2190,11 +2202,12 @@ def evaluate_domain(
                     phase="phase6_functionalArchitecture", check_id="allocatedTo",
                     subjects=func_reqs, required=True, domain_scope=domain,
                 ))
-            gates.append(_run_subject_check(
-                view, adapter, gate_id="functionCarriesRequirement",
-                phase="phase6_functionalArchitecture", check_id="receivesAllocation",
-                subjects=functions, required=False, domain_scope=domain,
-            ))
+            if functions:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="functionCarriesRequirement",
+                    phase="phase6_functionalArchitecture", check_id="receivesAllocation",
+                    subjects=functions, required=False, domain_scope=domain,
+                ))
 
     # Phase 7: Logical architecture (uses scope_closure + structural logical integration-root purity)
     logical_parts: list[str] = []
@@ -2498,8 +2511,8 @@ def evaluate_domain(
         "storyBindsActorsToContextParts": not contexts,
         "needSubjectIsSystemOfInterest": not has_soi,
         "requirementSubjectIsSystemOfInterest": not has_soi,
-        "incrementHasFunction": not (functions or func_reqs or functions_error),
-        "functionalRequirementAllocatedToFunction": not func_reqs,
+        "incrementHasFunction": not (functions or func_reqs or functions_error or func_req_unbound),
+        "functionalRequirementAllocatedToFunction": not (func_reqs or functions_error or func_req_unbound),
         "functionCarriesRequirement": not functions,
         "functionAllocatedToLogicalElement": not (functions and (logical_parts or logical_int_slots)),
         "logicalElementCarriesFunction": not logical_parts,
@@ -2520,7 +2533,7 @@ def evaluate_domain(
         "livingOpenGapStatesDisposition": not domain.open_gaps,
     }
     reconciled, workflow = _reconcile_workflow(
-        view, revision, gates, active_phases or [LIVING_DOMAIN_EXECUTABLE_PHASES[0]],
+        view, revision, gates, active_phases,
         {name: me.NO_ELIGIBLE_SUBJECTS for name, empty in absent.items() if empty},
     )
     return DomainEvaluation(

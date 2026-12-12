@@ -685,7 +685,8 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
         for dom in domains:
             cnt = dom.get("counts") or {}
             vc = dom.get("verification_coverage") or {}
-            vtext = f"{vc.get('requirements_verified', 0)}/{vc.get('requirements_total', 0)}"
+            linked = vc.get("requirements_linked_to_cases", vc.get("requirements_verified", 0))
+            vtext = f"{linked}/{vc.get('requirements_total', 0)}"
             lines.append(
                 f"| {_code(dom.get('id'), cell=True)} | {_plain(dom.get('system_layer'), cell=True)} | "
                 f"{_plain(dom.get('readiness'), cell=True)} | {len(dom.get('active_phases') or ())} | "

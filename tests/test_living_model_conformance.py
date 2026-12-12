@@ -405,6 +405,60 @@ def test_a_functional_requirement_activates_the_function_population_even_without
     assert "functionalRequirementAllocatedToFunction" in failures
 
 
+def test_empty_living_domain_reconciles_against_valid_living_workflow() -> None:
+    from increment_model_fixtures import INFINITY, WorkflowCheck, WorkflowParameter, WorkflowStep, increment_workflow
+
+    b = cut_method_builder()
+    pkg = b.package("DE4SDV_CommonTypes", source="textual-notation-of-model/packages/shared-assets/common-types/types.sysml")
+    b.definition("AttributeDefinition", "CustomTimestamp", pkg)
+    wf = increment_workflow(b, [
+        WorkflowStep(
+            "frameConcerns",
+            "phase1_concernFraming",
+            (WorkflowParameter("concerns", None, kind="ConcernUsage", direction="out", bounds=(1, INFINITY)),),
+            (WorkflowCheck("incrementHasNonBoundaryConcern", "nonBoundaryConcernPresent", "concerns"),),
+        ),
+    ], package_name="DE4SDV_LivingWorkflowFixture")
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+    wf_def = wf["workflow"]
+    wf_def["declaredName"] = wf_def["name"] = "LivingModelWorkflow"
+    b.sources[wf_def["@id"]] = WORKFLOW_SOURCE
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "common-types", revision=REVISION)
+    status = ev.status()
+    assert status["readiness"] == "READY"
+    assert status["workflow"]["state"] == "RECONCILED"
+    assert status["method_side_blockers"] == []
+
+
+def test_unbound_functional_requirement_candidate_blocks_phase6_even_without_functions() -> None:
+    from de4sdv.semantic.living_scope import REQUIREMENTS_KERNEL_SOURCE
+
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    filtered = [
+        e for e in b.elements
+        if not (b.sources.get(e["@id"]) == REQUIREMENTS_KERNEL_SOURCE and e.get("declaredName") == "FunctionalRequirementCandidate")
+    ]
+    kept = {e["@id"] for e in filtered}
+    sources = {k: v for k, v in b.sources.items() if k in kept}
+    b_unb = type(b).__new__(type(b))
+    b_unb.__dict__.update(b.__dict__)
+    b_unb.elements = filtered
+    b_unb.sources = sources
+    from de4sdv.semantic.living_scope import resolve_functional_requirement_def
+
+    view = ModelView(filtered, _traversal(b_unb), sources=sources)
+    assert resolve_functional_requirement_def(view) is None
+    ev = evaluate_domain(view, "ee-vehicle-network", revision=REVISION)
+    status = ev.status("phase6_functionalArchitecture")
+    assert status["readiness"] == "BLOCKED"
+    assert status["evaluation_state"] == me.STATE_INDETERMINATE
+    blockers = {g["gate"] for g in ev.gaps("phase6_functionalArchitecture")["method_side_blockers"]}
+    assert "functionalRequirementAllocatedToFunction" in blockers
+    assert "incrementHasFunction" in blockers
+
+
 def test_invalid_workflow_blocks_even_empty_domain_and_filtered_phase() -> None:
     from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
 
@@ -415,8 +469,26 @@ def test_invalid_workflow_blocks_even_empty_domain_and_filtered_phase() -> None:
     view = ModelView(b.elements, _traversal(b), sources=b.sources)
     ev = evaluate_domain(view, "empty-dom", revision=REVISION)
     assert ev.status()["readiness"] == "BLOCKED"
-    assert ev.status("phase6_functionalArchitecture")["readiness"] == "BLOCKED"
+    ph_status = ev.status("phase6_functionalArchitecture")
+    assert ph_status["readiness"] == "BLOCKED"
+    assert ph_status["phases"][0]["phase_exit"] == "BLOCKED"
+    assert ph_status["phases"][0]["method_side_blockers"] == 1
     assert any(g["gate"] == "livingWorkflowContract" for g in ev.gaps("phase6_functionalArchitecture")["method_side_blockers"])
+
+
+def test_workflow_presence_detection_normalizes_source_paths() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
+    b = cut_method_builder()
+    b.package("DE4SDV_EmptyDomain", source="textual-notation-of-model/packages/shared-assets/empty-dom/empty.sysml")
+    pkg = b.package("BrokenWorkflow", source="./" + WORKFLOW_SOURCE)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "empty-dom", revision=REVISION)
+    status = ev.status()
+    assert status["readiness"] == "BLOCKED"
+    assert status["workflow"]["state"] == "INVALID"
 
 
 def test_invalid_bound_workflow_cannot_report_complete_assessment() -> None:

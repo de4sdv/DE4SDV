@@ -515,6 +515,21 @@ def test_the_summary_bounds_subjects_and_escapes_table_cells() -> None:
     assert "- What to author: `add 'x'`" in text
 
 
+def test_living_domain_summary_prefers_requirements_linked_to_cases_field() -> None:
+    result = {
+        "revision": "a" * 40, "export": {}, "increments": [], "notes": [], "errors": [],
+        "domains": [{
+            "id": "ee-vehicle-network", "system_layer": "system1SDVProductLine",
+            "readiness": "READY", "active_phases": ["phase5_requirements"],
+            "counts": {"blocking": 0, "advisory": 0, "open_gaps": 0},
+            "verification_coverage": {"requirements_linked_to_cases": 5, "requirements_total": 7},
+            "open_gaps": [], "advisory": [],
+        }],
+    }
+    text = method_check.render_summary(result)
+    assert "| `ee-vehicle-network` | system1SDVProductLine | READY | 1 | 0 | 0 | 0 | 5/7 |" in text
+
+
 def test_the_summary_reports_a_model_without_increments() -> None:
     result = {"revision": "a" * 40, "export": {}, "increments": [], "notes": [], "errors": []}
     text = method_check.render_summary(result)

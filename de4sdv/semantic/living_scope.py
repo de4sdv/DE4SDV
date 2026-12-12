@@ -239,7 +239,7 @@ def resolve_system_context_def(view: ModelView) -> str | None:
         param = view.index.feature(step, "operationalContext")
         if param is not None:
             typed = sorted(view.index.typed_by(param))
-            if len(typed) == 1:
+            if len(typed) == 1 and typed[0] in view.index.by_id:
                 return typed[0]
     return None
 
@@ -265,7 +265,7 @@ def resolve_functional_requirement_def(view: ModelView) -> str | None:
         param = view.index.feature(step, "functionalRequirements")
         if param is not None:
             typed = sorted(view.index.typed_by(param))
-            if len(typed) == 1:
+            if len(typed) == 1 and typed[0] in view.index.by_id:
                 return typed[0]
     return None
 

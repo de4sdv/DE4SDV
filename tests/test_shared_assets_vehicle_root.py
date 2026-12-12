@@ -133,7 +133,7 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;" in physical_view
     assert "render asTreeDiagram;" in physical_view
 
-    # Requirements root targets black-box VehicleSystem and composes vehicle-network requirements.
+    # Requirements root targets black-box VehicleSystem; VehicleIntegrationRequirements binds subsystem groups.
     req_code = strip_comments(VEHICLE_REQ_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleRequirements" in req_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in req_code
