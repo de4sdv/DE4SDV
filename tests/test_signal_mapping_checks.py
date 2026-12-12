@@ -266,6 +266,33 @@ def test_each_crossing_is_covered_by_a_mapping_of_the_logical_element_it_realize
     assert _note(evaluation, CROSSING) is None
 
 
+def test_living_mapping_checks_report_both_defects_and_ignore_non_crossings() -> None:
+    from de4sdv.semantic.living_evaluation import evaluate_domain
+    from de4sdv.semantic.living_scope import SHARED_ASSETS_PREFIX
+
+    for broken in (False, True):
+        r = _realization(workflow=False)
+        b = r.builder
+        b.kernel_definition("PhysicalEERealization")
+        source = b.sources[r.package["@id"]]
+        if broken:
+            b.remove(r.speed_mapping)
+            b.remove(b.feature_of(r.frame_record, "semanticSource"))
+        for eid, path in list(b.sources.items()):
+            if path == source:
+                b.sources[eid] = SHARED_ASSETS_PREFIX + "relay/relay.sysml"
+        ev = evaluate_domain(_view(r), "relay", revision=REVISION)
+        checks = {g.gate_id: g for g in ev.gates}
+        assert {"crossingHasSignalMapping", "signalMappingNamesSemanticSource"} <= checks.keys()
+        for name, subject in (("crossingHasSignalMapping", r.speed),
+                              ("signalMappingNamesSemanticSource", r.frame_mapping)):
+            gate = checks[name]
+            assert not gate.required
+            assert gate.verdict == (me.VERDICT_FAIL if broken else me.VERDICT_PASS), gate.diagnostics
+            if broken:
+                assert [s["element_id"] for s in gate.subjects] == [subject["@id"]]
+
+
 def test_a_crossing_without_a_mapping_is_an_advisory_note_with_the_mapping_to_author() -> None:
     r = _realization()
     r.builder.remove(r.speed_mapping)

@@ -58,7 +58,7 @@ package DE4SDV_VehicleNetworkSystem {
 
   item asmEEScoreCommandSource : IncrementAssumption {
     doc /*
-     * Driving commands enter the vehicle network from the Eclipse S-CORE path
+     * In this candidate, driving commands enter from the Eclipse S-CORE path
      * on the central computer. Upstream middleware transport stays outside the
      * vehicle-network boundary.
      */
@@ -92,6 +92,19 @@ package DE4SDV_VehicleNetworkSystem {
      * This vehicle network carries driver-assistance motion commands rather
      * than AEBS emergency-intervention commands, so AEBS brake hand-off stays
      * deferred.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
+  item gapEECommandSourceApplicability : IncrementGap {
+    doc /*
+     * The product-line engineer must bind REQ-EE-012 and the S-CORE ingress
+     * to platformStack.eclipseSCORE in the feature model at consolidation.
+     * For an included network, show that the receipt and generated product
+     * select the ingress, obligation and VC-EE-012 together for S-CORE and
+     * omit them for AAOS. Keep REQ-EE-013 in both. Omit the network checks
+     * when the network is outside the product scope. No alternative ingress
+     * or product evidence is established by the current candidate.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

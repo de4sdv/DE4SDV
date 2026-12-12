@@ -12,7 +12,7 @@ requiring per-increment charters or ``expectedArtifacts`` declarations:
   checks (Phase 0 framing and model-resident ``IncrementBaselineDecision``)
   never run on living domains.
 - **Configured product models** (``evaluate_product`` -> ``ProductEvaluation``):
-  evaluates the three model-resident PLEML checks declared in
+  evaluates the four model-resident PLEML checks declared in
   ``DE4SDV_IncrementWorkflow::ValidateProductModel``:
   1. ``featureBindingIntegrity`` (valid ``#FeatureBinding`` and
      ``#DerivedVariantBinding`` targets, ADR 0027 one-link rule, no cross-system
@@ -20,7 +20,8 @@ requiring per-increment charters or ``expectedArtifacts`` declarations:
   2. ``productModelFcfgbParity`` (PLEML ``FCFGB`` or transitional projection
      parity with one valid ``#featureConfiguration`` and committed receipts);
   3. ``system2Isolation`` (System 2 feature models and verification benches
-     isolated from System 1 feature trees and shared-asset realization roots).
+     isolated from System 1 feature trees and shared-asset realization roots);
+  4. ``sharedAssetsFreeOfFeatureModelImports`` (one-way feature bindings).
 
 All projections (``status``, ``gaps``, ``next_obligation``) share one
 deterministic ``evaluation_key``, attach remedies from
@@ -32,7 +33,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -64,6 +65,7 @@ from .living_scope import (
     SYSTEM2_FEATURE_MODEL,
     SYSTEM2_LAYER,
     VERIFICATION_DOMAIN_ID,
+    WORKFLOW_SOURCE,
     DomainScope,
     ProductScope,
     definition_supertype_closure,
@@ -82,6 +84,7 @@ from .living_scope import (
     resolve_domain,
     resolve_engineering_exec_env_def,
     resolve_functional_requirement_def,
+    resolve_pinned_definition,
     resolve_product,
     resolve_system_context_def,
 )
@@ -116,6 +119,7 @@ from .relation_checks import (
     package_import_records,
     performed_system_functions,
     physical_anchor_root_ids,
+    signal_mappings,
     software_to_node_assignments,
     structural_layer_parts,
     structural_logical_integration_roots,
@@ -229,7 +233,7 @@ def _load_receipts_index(receipts_dir: Path | None) -> dict[str, dict[str, Any]]
 
 
 # ---------------------------------------------------------------------------
-# Three model-resident PLEML #MethodCheck rules (ADR 0029)
+# Four model-resident PLEML #MethodCheck rules (ADR 0029)
 # ---------------------------------------------------------------------------
 
 
@@ -913,8 +917,14 @@ class LivingGateResult:
         return self.required and self.state == me.STATE_INDETERMINATE
 
     @property
+    def advisory_indeterminate(self) -> bool:
+        return not self.required and (
+            self.state == me.STATE_INDETERMINATE or any(s.get("status") == "indeterminate" for s in self.subjects)
+        )
+
+    @property
     def is_advisory_finding(self) -> bool:
-        return not self.required and self.verdict == me.VERDICT_FAIL
+        return not self.required and (self.verdict == me.VERDICT_FAIL or self.advisory_indeterminate)
 
     def as_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -973,6 +983,13 @@ def _run_subject_check(
     required: bool = True,
     domain_scope: DomainScope | None = None,
 ) -> LivingGateResult:
+    if not subjects and check_id == "populationMember":
+        return LivingGateResult(
+            gate_id=gate_id, phase=phase, predicate=check_id, required=required,
+            verdict=me.VERDICT_FAIL, coverage=me.COVERAGE_ASSESSED, state=me.STATE_COMPLETE,
+            reason_codes=(me.REQUIRED_RELATION_MISSING,),
+            diagnostics=(f"{gate_id} needs at least one local subject",),
+        )
     if not subjects:
         return LivingGateResult(
             gate_id=gate_id,
@@ -993,6 +1010,7 @@ def _run_subject_check(
     open_subjects: list[dict[str, Any]] = []
     all_diagnostics: list[str] = []
     any_indeterminate = False
+    applicable = 0
     first_subject_id: str | None = None
 
     for sid in subjects:
@@ -1012,6 +1030,9 @@ def _run_subject_check(
             all_diagnostics.append(detail)
             continue
 
+        if res.status == "not-applicable":
+            continue
+        applicable += 1
         if res.status == "satisfied":
             continue
         if res.status == "indeterminate":
@@ -1032,10 +1053,10 @@ def _run_subject_check(
             phase=phase,
             predicate=check_id,
             required=required,
-            verdict=me.VERDICT_PASS,
+            verdict=me.VERDICT_PASS if applicable else me.VERDICT_NOT_APPLICABLE,
             coverage=me.COVERAGE_ASSESSED,
             state=me.STATE_COMPLETE,
-            reason_codes=(),
+            reason_codes=() if applicable else (me.NOT_APPLICABLE_REASON,),
         )
 
     rem = _build_remedy(view, check_id, subject=first_subject_id, scope=scope)
@@ -1479,7 +1500,7 @@ def _check_verification_case_verifies_any_requirement(
         return LivingGateResult(
             gate_id="verificationCaseVerifiesRequirement",
             phase=phase,
-            predicate="verify",
+            predicate="verifiesIncrementRequirement",
             required=True,
             verdict=me.VERDICT_NOT_APPLICABLE,
             coverage=me.COVERAGE_ASSESSED,
@@ -1493,7 +1514,7 @@ def _check_verification_case_verifies_any_requirement(
         return _indeterminate_gate(
             gate_id="verificationCaseVerifiesRequirement",
             phase=phase,
-            predicate="verify",
+            predicate="verifiesIncrementRequirement",
             detail=f"Requirement kernel class is unbound: {exc}",
         )
 
@@ -1516,7 +1537,7 @@ def _check_verification_case_verifies_any_requirement(
         return LivingGateResult(
             gate_id="verificationCaseVerifiesRequirement",
             phase=phase,
-            predicate="verify",
+            predicate="verifiesIncrementRequirement",
             required=True,
             verdict=me.VERDICT_PASS,
             coverage=me.COVERAGE_ASSESSED,
@@ -1531,7 +1552,7 @@ def _check_verification_case_verifies_any_requirement(
     return LivingGateResult(
         gate_id="verificationCaseVerifiesRequirement",
         phase=phase,
-        predicate="verify",
+        predicate="verifiesIncrementRequirement",
         required=True,
         verdict=me.VERDICT_FAIL,
         coverage=me.COVERAGE_ASSESSED,
@@ -1558,7 +1579,14 @@ def _domain_verification_summary(view: ModelView, domain: DomainScope) -> dict[s
             unverified.append(view.describe(req_id))
     return {
         "requirements_total": len(domain.requirements),
+        # Keep the existing counters for API clients; these count links only.
         "requirements_verified": len(verified),
+        "requirements_linked_to_cases": len(verified),
+        "evidence_availability": "EXTERNAL_NOT_ASSESSED",
+        "claim_boundary": "verifiedBy links only; execution, verdict and acceptance are external",
+        "execution_revision": None,
+        "execution_verdict": None,
+        "acceptance": None,
         "requirements_unverified": len(unverified),
         "verification_cases_in_domain": len(domain.verification_cases),
         "unverified_requirements": unverified,
@@ -1581,6 +1609,7 @@ class DomainEvaluation:
     gates: tuple[LivingGateResult, ...]
     active_phases: tuple[str, ...]
     verification_summary: Mapping[str, Any]
+    workflow: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def evaluation_key(self) -> str:
@@ -1662,7 +1691,7 @@ class DomainEvaluation:
             return list(self.gates)
         if phase not in LIVING_PHASES:
             raise ValueError(f"{phase!r} is not a living engineering MethodPhase literal")
-        return [g for g in self.gates if g.phase == phase]
+        return [g for g in self.gates if g.phase == phase or g.gate_id == "livingWorkflowContract"]
 
     def status(self, phase: str | None = None) -> dict[str, Any]:
         response = self._header("domain_status")
@@ -1738,14 +1767,15 @@ class DomainEvaluation:
                 "phase": ph,
                 "conformance_verdict": ph_verdict,
                 "phase_exit": ph_exit,
-                "gates": {g.gate_id: g.verdict for g in ph_gates},
+                "gates": {g.gate_id: g.verdict or g.state for g in ph_gates},
                 "blocking_failures": len(req_fails),
                 "method_side_blockers": len(req_indet),
-                "advisory_findings": sum(1 for g in ph_gates if g.is_advisory_finding),
+                "advisory_findings": sum(g.is_advisory_finding for g in ph_gates),
+                "advisory_indeterminate": sum(g.advisory_indeterminate for g in ph_gates),
             })
 
         method_side_blockers = [g.as_dict() for g in selected if g.is_method_side_blocker]
-        if any_indeterminate:
+        if any_indeterminate or method_side_blockers:
             readiness = "BLOCKED"
             eval_state = me.STATE_INDETERMINATE
             verdict: str | None = None
@@ -1778,11 +1808,13 @@ class DomainEvaluation:
             counts={
                 "blocking": sum(1 for g in selected if g.is_blocking_violation),
                 "method_side_blockers": len(method_side_blockers),
-                "advisory": sum(1 for g in selected if g.is_advisory_finding),
+                "advisory": sum(g.is_advisory_finding for g in selected),
+                "advisory_indeterminate": sum(g.advisory_indeterminate for g in selected),
                 "assumptions": len(self.scope.assumptions),
                 "open_gaps": len(self.scope.open_gaps),
             },
             verification_coverage=dict(self.verification_summary),
+            workflow=dict(self.workflow),
         )
         return response
 
@@ -1808,7 +1840,7 @@ class DomainEvaluation:
             method_side_blockers=method_side,
             counts={
                 "violation": len(blocking),
-                "input-problem": len(method_side),
+                "input-problem": len(method_side) + sum(g.advisory_indeterminate for g in selected),
             },
         )
         return response
@@ -1869,6 +1901,76 @@ class DomainEvaluation:
         return response
 
 
+def _reconcile_workflow(
+    view: ModelView,
+    revision: me.RevisionIdentity,
+    gates: Sequence[LivingGateResult],
+    phases: Sequence[str],
+    exclusions: Mapping[str, str],
+    *,
+    product: bool = False,
+) -> tuple[tuple[LivingGateResult, ...], dict[str, Any]]:
+    """Account for each check in the revision, not just those the adapters happened to run."""
+    from .increment_workflow import read_workflow
+
+    def load():
+        root = resolve_pinned_definition(
+            view, source_path=WORKFLOW_SOURCE, metatype="ActionDefinition", declared_name="LivingModelWorkflow",
+        )
+        if root is None:
+            return None
+        return read_workflow(view, root, revision_label=revision.git_commit)
+
+    method = view.index.memo(("living-workflow", revision.git_commit), load)
+    if method is None and not any(
+        view.source_of(e) == WORKFLOW_SOURCE and view.index.name_of(e) in {
+            "LivingModelWorkflow", "ValidateProductModel", "PublishViews",
+        } for e in view.index.elements_of_type("ActionDefinition")
+    ):
+        # Older snapshots predate the living steps. Keep the adapters usable
+        # for replay, but never attest workflow parity on such a snapshot.
+        return tuple(gates), {"state": "NO_LIVING_CONTRACT", "checks": {}}
+    problems: list[str] = []
+    checks: dict[str, Any] = {}
+    dispatched = {g.gate_id: g for g in gates}
+    if len(dispatched) != len(gates):
+        problems.append("duplicate dispatch")
+    if method is None:
+        problems.append("missing or ambiguous LivingModelWorkflow")
+    elif method.contract is None:
+        problems.extend((method.reason, *method.problems))
+    else:
+        for spec in method.contract.obligations:
+            if (spec.phase == "phase9_variabilityConfiguration") != product:
+                continue
+            name = spec.obligation_id
+            row = checks[name] = {
+                "phase": spec.phase, "predicate": spec.predicate, "required": spec.required,
+                "parameter": method.labels[name]["parameter"],
+                "population": [spec.minimum_population, spec.maximum_population],
+            }
+            gate = dispatched.pop(name, None)
+            if gate is not None:
+                if (gate.phase, gate.predicate, gate.required) != (spec.phase, spec.predicate, spec.required):
+                    problems.append(f"{name}: phase, predicate or severity differs from the workflow")
+                row["result"] = gate.verdict or gate.state
+            elif spec.phase not in phases and spec.phase in LIVING_PHASES:
+                row["excluded"] = "no domain content activates this optional step"
+            elif name in exclusions and exclusions[name]:
+                row["excluded"] = exclusions[name]
+            else:
+                row["result"] = me.STATE_INDETERMINATE
+                problems.append(f"{name}: no dispatch or justified exclusion in {spec.phase}")
+        problems.extend(f"{name}: not declared by LivingModelWorkflow" for name in sorted(dispatched))
+    resolved = list(gates)
+    if problems:
+        resolved.append(_indeterminate_gate(
+            gate_id="livingWorkflowContract", phase=phases[0], predicate="LivingModelWorkflow",
+            detail="; ".join(problems), claim_boundary=PRODUCT_CLAIM_BOUNDARY if product else LIVING_CLAIM_BOUNDARY,
+        ))
+    return tuple(resolved), {"state": "INVALID" if problems else "RECONCILED", "checks": checks}
+
+
 def evaluate_domain(
     view: ModelView,
     domain_id: str,
@@ -1897,6 +1999,11 @@ def evaluate_domain(
     # Phase 1: Concern framing
     if domain.concerns:
         active_phases.append("phase1_concernFraming")
+        # Presence is a domain-wide question; one witness suffices for diagnostics.
+        gates.append(_run_subject_check(
+            view, adapter, gate_id="incrementHasNonBoundaryConcern", phase="phase1_concernFraming",
+            check_id="nonBoundaryConcernPresent", subjects=domain.concerns[:1], domain_scope=domain,
+        ))
         gates.append(_run_subject_check(
             view, adapter, gate_id="concernHasStakeholder", phase="phase1_concernFraming",
             check_id="stakeholderMember", subjects=domain.concerns, required=True, domain_scope=domain,
@@ -1963,6 +2070,18 @@ def evaluate_domain(
                 where=_where_for_domain(view, domain, dangling_use_cases[0]),
             ))
 
+    if "phase2_operationalContext" in active_phases:
+        if sys_ctx_def is None:
+            gates.append(_indeterminate_gate(
+                gate_id="incrementHasOperationalContext", phase="phase2_operationalContext",
+                predicate="populationMember", detail="SystemContext definition unavailable",
+            ))
+        else:
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="incrementHasOperationalContext", phase="phase2_operationalContext",
+                check_id="populationMember", subjects=contexts, domain_scope=domain,
+            ))
+
     # Phase 3: Capability classification
     characteristics = [
         elem for elem in domain.elements
@@ -2012,21 +2131,21 @@ def evaluate_domain(
                 subjects=domain.requirements, required=req, domain_scope=domain,
             ))
 
-    # Architecture allocations (evaluated once in the earliest active architecture phase).
+    # All three architecture checks use one revision-bound domain population.
     arch_allocs: list[str] = []
     arch_allocs_error: str | None = None
     try:
         arch_allocs = list(architecture_allocations_in_scope(view, adapter))
     except (IdentityNotFoundError, MethodSideInput) as exc:
         arch_allocs_error = str(exc)
-    arch_alloc_emitted = False
 
     # Phase 6: Functional architecture (uses pinned FunctionalRequirementCandidate and has_soi)
     functions: list[str] = []
     functions_error: str | None = None
     if has_soi:
         try:
-            functions = list(performed_system_functions(view, adapter))
+            # Integrated subsystems retain ownership of their own functions.
+            functions = [f for f in performed_system_functions(view, adapter) if f in closure_set]
         except (IdentityNotFoundError, MethodSideInput) as exc:
             functions_error = str(exc)
     func_req_def = resolve_functional_requirement_def(view)
@@ -2034,9 +2153,18 @@ def evaluate_domain(
         r for r in domain.requirements
         if func_req_def is not None and in_definition_lineage(view, r, func_req_def)
     ]
-    if functions or functions_error is not None:
+    if functions or functions_error is not None or domain.requirements:
         active_phases.append("phase6_functionalArchitecture")
+        gates.append(_run_subject_check(
+            view, adapter, gate_id="requirementCarriedByArchitecture", phase="phase6_functionalArchitecture",
+            check_id="carriedByArchitecture", subjects=domain.requirements, required=False, domain_scope=domain,
+        ))
+    if functions or functions_error is not None or func_reqs:
         if functions_error is not None:
+            gates.append(_indeterminate_gate(
+                gate_id="incrementHasFunction", phase="phase6_functionalArchitecture",
+                predicate="populationMember", detail=functions_error,
+            ))
             gates.append(_indeterminate_gate(
                 gate_id="functionalRequirementAllocatedToFunction",
                 phase="phase6_functionalArchitecture",
@@ -2044,6 +2172,11 @@ def evaluate_domain(
                 detail=functions_error,
             ))
         else:
+            if functions or func_reqs:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id="incrementHasFunction", phase="phase6_functionalArchitecture",
+                    check_id="populationMember", subjects=functions, domain_scope=domain,
+                ))
             if domain.requirements and func_req_def is None:
                 gates.append(_indeterminate_gate(
                     gate_id="functionalRequirementAllocatedToFunction",
@@ -2057,21 +2190,6 @@ def evaluate_domain(
                     phase="phase6_functionalArchitecture", check_id="allocatedTo",
                     subjects=func_reqs, required=True, domain_scope=domain,
                 ))
-            if arch_allocs_error is not None:
-                gates.append(_indeterminate_gate(
-                    gate_id="functionalArchitectureAllocationValid",
-                    phase="phase6_functionalArchitecture",
-                    predicate="architectureAllocationValid",
-                    detail=arch_allocs_error,
-                ))
-                arch_alloc_emitted = True
-            elif arch_allocs:
-                gates.append(_run_subject_check(
-                    view, adapter, gate_id="functionalArchitectureAllocationValid",
-                    phase="phase6_functionalArchitecture", check_id="architectureAllocationValid",
-                    subjects=arch_allocs, required=True, domain_scope=domain,
-                ))
-                arch_alloc_emitted = True
             gates.append(_run_subject_check(
                 view, adapter, gate_id="functionCarriesRequirement",
                 phase="phase6_functionalArchitecture", check_id="receivesAllocation",
@@ -2152,22 +2270,6 @@ def evaluate_domain(
                     phase="phase7_logicalArchitecture", check_id="allocatedTo",
                     subjects=functions, required=True, domain_scope=domain,
                 ))
-            if (logical_parts or logical_int_roots) and not arch_alloc_emitted:
-                if arch_allocs_error is not None:
-                    gates.append(_indeterminate_gate(
-                        gate_id="logicalArchitectureAllocationValid",
-                        phase="phase7_logicalArchitecture",
-                        predicate="architectureAllocationValid",
-                        detail=arch_allocs_error,
-                    ))
-                    arch_alloc_emitted = True
-                elif arch_allocs:
-                    gates.append(_run_subject_check(
-                        view, adapter, gate_id="logicalArchitectureAllocationValid",
-                        phase="phase7_logicalArchitecture", check_id="architectureAllocationValid",
-                        subjects=arch_allocs, required=True, domain_scope=domain,
-                    ))
-                    arch_alloc_emitted = True
             if logical_purity_subjects:
                 gates.append(_run_subject_check(
                     view, adapter, gate_id="logicalArchitecturePurity",
@@ -2225,12 +2327,33 @@ def evaluate_domain(
     except (IdentityNotFoundError, MethodSideInput) as exc:
         assignments_error = str(exc)
 
+    mappings: list[str] = []
+    mapping_error = None
+    try:
+        mappings = [a for a in signal_mappings(view) if a in closure_set]
+    except (IdentityNotFoundError, MethodSideInput) as exc:
+        mapping_error = str(exc)
     physical_parts = list(ordered(view, physical_parts))
     physical_purity_subjects = list(
         ordered(view, [*physical_anchor_roots, *physical_int_roots, *conflicting_anchor_elems])
     )
-    if physical_parts or physical_purity_subjects or c_nodes or assignments or physical_errors:
+    non_orphan_subjects: list[str] = []
+    assignable_c_nodes: list[str] = []
+    if physical_parts or physical_purity_subjects or c_nodes or assignments or mappings or physical_errors or mapping_error is not None:
         active_phases.append("phase8_physicalRealization")
+        for gate, check, subjects, problem in (
+            ("crossingHasSignalMapping", "signalMappingRecorded", physical_parts, "; ".join(physical_errors)),
+            ("signalMappingNamesSemanticSource", "semanticSourceNamed", mappings, mapping_error),
+        ):
+            if problem:
+                gates.append(_indeterminate_gate(
+                    gate_id=gate, phase="phase8_physicalRealization", predicate=check, detail=problem, required=False,
+                ))
+            else:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id=gate, phase="phase8_physicalRealization", check_id=check,
+                    subjects=subjects, required=False, domain_scope=domain,
+                ))
         if physical_errors:
             gates.append(_indeterminate_gate(
                 gate_id="logicalElementAllocatedToPhysicalElement",
@@ -2257,22 +2380,6 @@ def evaluate_domain(
                     phase="phase8_physicalRealization", check_id="physicalDisciplinePurity",
                     subjects=physical_purity_subjects, required=True, domain_scope=domain,
                 ))
-        if not arch_alloc_emitted:
-            if arch_allocs_error is not None:
-                gates.append(_indeterminate_gate(
-                    gate_id="physicalArchitectureAllocationValid",
-                    phase="phase8_physicalRealization",
-                    predicate="architectureAllocationValid",
-                    detail=arch_allocs_error,
-                ))
-                arch_alloc_emitted = True
-            elif arch_allocs:
-                gates.append(_run_subject_check(
-                    view, adapter, gate_id="physicalArchitectureAllocationValid",
-                    phase="phase8_physicalRealization", check_id="architectureAllocationValid",
-                    subjects=arch_allocs, required=True, domain_scope=domain,
-                ))
-                arch_alloc_emitted = True
         if physical_parts:
             physical_parts_set = set(physical_parts)
             non_orphan_subjects = [
@@ -2328,6 +2435,22 @@ def evaluate_domain(
                 subjects=assignments, required=True, domain_scope=domain,
             ))
 
+    for phase, name in (
+        ("phase6_functionalArchitecture", "functionalArchitectureAllocationValid"),
+        ("phase7_logicalArchitecture", "logicalArchitectureAllocationValid"),
+        ("phase8_physicalRealization", "physicalArchitectureAllocationValid"),
+    ):
+        if phase in active_phases:
+            if arch_allocs_error is not None:
+                gates.append(_indeterminate_gate(
+                    gate_id=name, phase=phase, predicate="architectureAllocationValid", detail=arch_allocs_error,
+                ))
+            else:
+                gates.append(_run_subject_check(
+                    view, adapter, gate_id=name, phase=phase, check_id="architectureAllocationValid",
+                    subjects=arch_allocs, domain_scope=domain,
+                ))
+
     # Phase 10: Verification & Evidence
     if domain.requirements or domain.verification_cases:
         active_phases.append("phase10_vvEvidence")
@@ -2346,7 +2469,7 @@ def evaluate_domain(
             ))
 
     # View Publication & living gap governance (PublishViews: no IncrementBaselineDecision!)
-    if domain.views or domain.open_gaps:
+    if domain.views or domain.open_gaps or domain.concerns:
         active_phases.append("phase11_baseline")
         if domain.views:
             gates.append(_run_subject_check(
@@ -2357,23 +2480,56 @@ def evaluate_domain(
                 view, adapter, gate_id="livingViewExposesContent", phase="phase11_baseline",
                 check_id="exposesModelContent", subjects=domain.views, required=True, domain_scope=domain,
             ))
-            if domain.concerns:
-                gates.append(_run_subject_check(
-                    view, adapter, gate_id="livingConcernAnsweredInDomain", phase="phase11_baseline",
-                    check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False, domain_scope=domain,
-                ))
+        if domain.concerns:
+            gates.append(_run_subject_check(
+                view, adapter, gate_id="livingConcernAnsweredInDomain", phase="phase11_baseline",
+                check_id="concernAnsweredInDomain", subjects=domain.concerns, required=False, domain_scope=domain,
+            ))
         if domain.open_gaps:
             gates.append(_run_subject_check(
                 view, adapter, gate_id="livingOpenGapStatesDisposition", phase="phase11_baseline",
                 check_id="livingOpenGapStatesDisposition", subjects=domain.open_gaps, required=True, domain_scope=domain,
             ))
 
+    # An exclusion is only valid while its own population is absent. A lost
+    # dispatcher with eligible subjects must never be treated as an empty check.
+    absent = {
+        "storyBindsSubjectToSystemOfInterest": not contexts,
+        "storyBindsActorsToContextParts": not contexts,
+        "needSubjectIsSystemOfInterest": not has_soi,
+        "requirementSubjectIsSystemOfInterest": not has_soi,
+        "incrementHasFunction": not (functions or func_reqs or functions_error),
+        "functionalRequirementAllocatedToFunction": not func_reqs,
+        "functionCarriesRequirement": not functions,
+        "functionAllocatedToLogicalElement": not (functions and (logical_parts or logical_int_slots)),
+        "logicalElementCarriesFunction": not logical_parts,
+        "logicalArchitecturePurity": not logical_purity_subjects,
+        "logicalElementAllocatedToPhysicalElement": not (logical_parts and (physical_parts or physical_int_roots)),
+        "physicalDisciplinePurity": not physical_purity_subjects,
+        "physicalPartEarnsItsPlace": not non_orphan_subjects,
+        "computeNodeDeclaredInEERealization": not c_nodes,
+        "computeNodeDeclaredOnce": not c_nodes,
+        "computeNodeHasSoftwareAssignment": not assignable_c_nodes,
+        "softwareToNodeAssignmentValid": not assignments,
+        "verificationCaseVerifiesRequirement": not domain.verification_cases,
+        "verificationCaseHasEvidenceRecordOrStatus": not domain.verification_cases,
+        "requirementVerifiedByVerificationCase": not domain.requirements,
+        "livingViewFramesConcern": not domain.views,
+        "livingViewExposesContent": not domain.views,
+        "livingConcernAnsweredInDomain": not domain.concerns,
+        "livingOpenGapStatesDisposition": not domain.open_gaps,
+    }
+    reconciled, workflow = _reconcile_workflow(
+        view, revision, gates, active_phases or [LIVING_DOMAIN_EXECUTABLE_PHASES[0]],
+        {name: me.NO_ELIGIBLE_SUBJECTS for name, empty in absent.items() if empty},
+    )
     return DomainEvaluation(
+        workflow=workflow,
         domain_id=domain.domain_id,
         revision=revision,
         scope=domain,
         view=view,
-        gates=tuple(gates),
+        gates=reconciled,
         active_phases=tuple(active_phases),
         verification_summary=_domain_verification_summary(view, domain),
     )
@@ -2475,6 +2631,7 @@ class ProductEvaluation:
     gates: tuple[LivingGateResult, ...]
     receipt_entry: Mapping[str, Any] | None
     verification_summary: Mapping[str, Any]
+    workflow: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def evaluation_key(self) -> str:
@@ -2594,14 +2751,16 @@ class ProductEvaluation:
             evaluation_state=eval_state,
             conformance_verdict=verdict,
             reason_codes=reasons,
-            gates={g.gate_id: g.verdict for g in self.gates},
+            gates={g.gate_id: g.verdict or g.state for g in self.gates},
             method_side_blockers=[g.as_dict() for g in req_indet],
             counts={
                 "blocking": len(req_fails),
                 "method_side_blockers": len(req_indet),
-                "advisory": sum(1 for g in self.gates if g.is_advisory_finding),
+                "advisory": sum(g.is_advisory_finding for g in self.gates),
+                "advisory_indeterminate": sum(g.advisory_indeterminate for g in self.gates),
             },
             verification_coverage=dict(self.verification_summary),
+            workflow=dict(self.workflow),
         )
         return response
 
@@ -2624,7 +2783,7 @@ class ProductEvaluation:
             method_side_blockers=method_side,
             counts={
                 "violation": len(blocking),
-                "input-problem": len(method_side),
+                "input-problem": len(method_side) + sum(g.advisory_indeterminate for g in self.gates),
             },
         )
         return response
@@ -2699,7 +2858,9 @@ def _product_verification_summary(
     return {
         "active_requirements_total": len(active_reqs),
         "active_requirements_verified": verified,
+        "active_requirements_linked_to_cases": verified,
         "active_verification_cases_total": len(active_vcs),
+        "claim_boundary": "receipt inventory and case links only; not execution or acceptance",
     }
 
 
@@ -2711,7 +2872,7 @@ def evaluate_product(
     receipts_dir: Path | None = RECEIPTS_DIR,
     corpus_context: PlemlCorpusContext | None = None,
 ) -> ProductEvaluation:
-    """Evaluate one configured product model against the three PLEML #MethodCheck rules and receipts."""
+    """Evaluate one configured product model against the four PLEML #MethodCheck rules and receipts."""
     product = resolve_product(view, product_id)
     ctx = corpus_context or build_pleml_corpus_context(view, receipts_dir=receipts_dir)
     receipts_index = ctx.receipts_index
@@ -2762,12 +2923,19 @@ def evaluate_product(
             where=SHARED_ASSETS_PREFIX,
         ),
     )
+    reconciled, workflow = _reconcile_workflow(
+        view, revision, gates, ["phase9_variabilityConfiguration"], {
+            "incrementHasConfiguredProduct": "product scope is one discovered product, not an increment",
+            "configuredProductConfiguredByOneConfiguration": "replaced by productModelsMatchFcfgb and receipt parity",
+        }, product=True,
+    )
     return ProductEvaluation(
+        workflow=workflow,
         product_id=product.product_id,
         revision=revision,
         scope=product,
         view=view,
-        gates=gates,
+        gates=reconciled,
         receipt_entry=receipt_entry,
         verification_summary=_product_verification_summary(view, receipt_entry),
     )

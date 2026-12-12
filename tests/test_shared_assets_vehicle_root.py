@@ -18,7 +18,7 @@ from de4sdv.semantic.living_scope import (
     discover_domains,
 )
 from de4sdv.semantic.relation_checks import SAF_CATALOGUE, SAF_DOMAINS
-from increment_model_fixtures import cut_method_builder
+from increment_model_fixtures import cut_method_builder, ref
 from scripts import generate_view_index, list_view_folders
 from sysml_shapes import MODEL_ROOT, braced_body, strip_comments
 from test_revision_index import _traversal
@@ -140,7 +140,75 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "private import DE4SDV_VehicleNetworkNeedsRequirements::VehicleNetworkRequirements;" in req_code
     req_body = braced_body(req_code, "requirement def VehicleRequirements")
     assert "subject vehicle : VehicleSystem;" in req_body
-    assert "requirement vehicleNetworkRequirements : VehicleNetworkRequirements;" in req_body
+    assert "vehicleNetworkRequirements" not in req_body
+    integration = braced_body(req_code, "requirement def VehicleIntegrationRequirements :> VehicleRequirements")
+    assert "subject vehicle : VehicleLogicalSystem;" in integration
+    network = braced_body(integration, "requirement vehicleNetworkRequirements : VehicleNetworkRequirements")
+    assert "subject vehicleNetwork = vehicle.vehicleNetwork;" in network
+
+
+def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:
+    """Verify the exported FeatureChainExpression shape for subject vehicleNetwork = vehicle.vehicleNetwork."""
+    from de4sdv.semantic.pleml_configuration import _Graph
+    from de4sdv.semantic.revision_index import RevisionIndex, reference_ids
+
+    def _check_binding(elements: list[dict[str, Any]], sources: dict[str, str], req_id: str,
+                       expected_root: str, expected_part: str) -> None:
+        graph = _Graph(elements, sources)
+        idx = RevisionIndex(elements)
+        members = [m for rel in idx.owned_relationships(req_id, "SubjectMembership") for m in reference_ids(rel.get("memberElement"))]
+        assert len(members) == 1, f"expected one explicit local SubjectMembership on {req_id}"
+        val = graph.value_expression(members[0])
+        assert val is not None, "nested requirement subject lacks a FeatureValue binding"
+        expr = val[0]
+        assert graph.kind(expr) == "FeatureChainExpression"
+        params = graph.members(expr, "ParameterMembership")
+        assert len(params) == 1
+        root_val = graph.value_expression(params[0])
+        assert root_val is not None and graph.referents(root_val[0]) == [expected_root]
+        assert graph.referents(expr) == [expected_part]
+        targets = graph.subject_targets(req_id)
+        assert expected_root in targets and expected_part in targets
+
+    # Build the exact SysIDE Automator export shape for both valid and defective bindings.
+    def _build(mode: str):
+        b = cut_method_builder()
+        vpkg = b.package("DE4SDV_VehicleRequirements", source="textual-notation-of-model/packages/shared-assets/vehicle/vehicle_requirements.sysml")
+        lpkg = b.package("DE4SDV_VehicleLogicalArchitecture", source="textual-notation-of-model/packages/shared-assets/vehicle/vehicle_logical_architecture.sysml")
+        epkg = b.package("DE4SDV_VehicleNetworkNeedsRequirements", source="textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml")
+        log_sys = b.definition("PartDefinition", "VehicleLogicalSystem", lpkg)
+        net_def = b.definition("PartDefinition", "VehicleNetworkLogicalSystem", lpkg)
+        net_part = b.usage("PartUsage", "vehicleNetwork", log_sys, [net_def])
+        wrong_part = b.usage("PartUsage", "otherSubsystem", log_sys)
+        net_req_def = b.definition("RequirementDefinition", "VehicleNetworkRequirements", epkg)
+        integ = b.definition("RequirementDefinition", "VehicleIntegrationRequirements", vpkg)
+        veh_subj = b.new("ReferenceUsage", name="vehicle", source=b.sources[vpkg["@id"]])
+        b.own(integ, veh_subj, kind="SubjectMembership", member_name="vehicle")
+        b.typed(veh_subj, log_sys)
+        nested = b.usage("RequirementUsage", "vehicleNetworkRequirements", integ, [net_req_def])
+        if mode != "omitted":
+            nsub = b.new("ReferenceUsage", name="vehicleNetwork", source=b.sources[vpkg["@id"]])
+            b.own(nested, nsub, kind="SubjectMembership", member_name="vehicleNetwork")
+            chain = b.new("FeatureChainExpression", source=b.sources[vpkg["@id"]])
+            b.own(nsub, chain, kind="FeatureValue")
+            param = b.new("Feature", source=b.sources[vpkg["@id"]], direction="in")
+            b.own(chain, param, kind="ParameterMembership")
+            fref = b.new("FeatureReferenceExpression", source=b.sources[vpkg["@id"]])
+            b.own(param, fref, kind="FeatureValue")
+            b.relationship("Membership", fref, memberElement=ref(veh_subj))
+            b.relationship("Membership", chain, memberElement=ref(net_part if mode == "valid" else wrong_part))
+        return b, nested["@id"], veh_subj["@id"], net_part["@id"]
+
+    b, nid, vid, pid = _build("valid")
+    _check_binding(b.elements, b.sources, nid, vid, pid)
+    for defect in ("omitted", "wrong"):
+        b_bad, nid_bad, vid_bad, pid_bad = _build(defect)
+        try:
+            _check_binding(b_bad.elements, b_bad.sources, nid_bad, vid_bad, pid_bad)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"defect {defect!r} was not detected")
 
 
 def test_sensing_boundary_consolidated_under_adas_ad_without_duplication() -> None:
@@ -351,7 +419,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
 
 
 def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> None:
-    """Both living shared-asset domains pass continuous evaluation and System 2 isolation with zero findings."""
+    """Both living shared-asset domains pass continuous evaluation and System 2 isolation without blocking findings."""
     view = _build_vehicle_root_model_view()
     domains = {d.domain_id: d for d in discover_domains(view)}
     assert sorted(domains) == ["adas-ad", "vehicle", "verification"]
@@ -364,7 +432,10 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert veh_status["conformance_verdict"] == "PASS"
     assert veh_status["counts"]["blocking"] == 0
     assert veh_status["counts"]["method_side_blockers"] == 0
-    assert veh_status["counts"]["advisory"] == 0
+    # This fixture has no SAF library pins or external evidence source.
+    notes = evaluate_domain(view, "vehicle", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain"}
+    assert veh_status["counts"]["advisory"] == veh_status["counts"]["advisory_indeterminate"] == 1
     assert veh_status["counts"]["assumptions"] == 1
     assert veh_status["counts"]["open_gaps"] == 3
     assert set(veh_status["domain"]["active_phases"]) == {
@@ -378,7 +449,10 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert adas_status["conformance_verdict"] == "PASS"
     assert adas_status["counts"]["blocking"] == 0
     assert adas_status["counts"]["method_side_blockers"] == 0
-    assert adas_status["counts"]["advisory"] == 0
+    # This fixture has no SAF library pins or external evidence source.
+    notes = evaluate_domain(view, "adas-ad", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain"}
+    assert adas_status["counts"]["advisory"] == adas_status["counts"]["advisory_indeterminate"] == 1
     assert set(adas_status["domain"]["active_phases"]) == {"phase1_concernFraming", "phase11_baseline"}
 
     iso = check_system2_isolation(view)

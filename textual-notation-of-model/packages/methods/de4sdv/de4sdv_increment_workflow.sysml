@@ -263,7 +263,8 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def SpecifyOperationalContext :> IncrementStep {
-    doc /* What happens in the world? Rules: a member product's operational
+    doc /* What happens in the world and where is the system boundary?
+         * Rules: a member product's operational
          * context and story hold System 1 roles only; bench, reviewer and
          * evidence roles belong to the engineering and assurance system. Each
          * use case of the story binds its subject to the system of interest
@@ -285,8 +286,12 @@ package DE4SDV_IncrementWorkflow {
          * fail-closed monitor state machines belong to SystemStateViewpoint in
          * phase 6. The existing phase 2 checks do not evaluate
          * operational-state completeness or ODD attribute coverage; review
-         * judges applicability and adequacy. Increments that define no
-         * operational states keep the two phase 2 views unchanged. */
+         * judges applicability and adequacy. Use the operational context
+         * viewpoint for whole-vehicle participants and the conceptual system
+         * context viewpoint for a vehicle or subsystem boundary. When both
+         * apply, relate their roles by shared parts or explicit bindings.
+         * Add the story only when applicable.
+         * Omit the state table when there are no operational states. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
     in requirement problemStatement[0..1] : ProblemStatement;
     out part operationalContext : SystemContext;
@@ -784,7 +789,16 @@ package DE4SDV_IncrementWorkflow {
     doc /* Continuous engineering workflow for living shared-asset domains and
          * product models (ADR 0029). It runs engineering Phases 1 to 10, PLEML
          * product-model validation, and View Publication without per-increment
-         * framing charters or model-resident baseline decisions. */
+         * framing charters or model-resident baseline decisions.
+         * Living views frame stakeholder concerns and may expose assumptions
+         * as items. They need no separate increment framing tree.
+         * Evaluate each context separately. A story needs a context but a
+         * domain can have several. A functional requirement needs a function
+         * in the domain. Do not count functions of an integrated subsystem.
+         * Each active architecture step checks the same domain allocations.
+         * A verification case can verify a requirement in another domain.
+         * Product discovery and receipt parity replace the two legacy
+         * configured-product population and configuration checks. */
     first start;
     then action frameConcerns[0..1] : FrameConcerns;
     then action specifyOperationalContext[0..1] : SpecifyOperationalContext;

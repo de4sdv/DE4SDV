@@ -204,6 +204,8 @@ def check(
                 "readiness": status_doc["readiness"],
                 "conformance_verdict": status_doc["conformance_verdict"],
                 "active_phases": list(ev.active_phases),
+                "advisory": gaps_doc["advisory"],
+                "open_gaps": status_doc["domain"].get("open_gaps") or [],
                 "counts": status_doc.get("counts") or {},
                 "verification_coverage": status_doc.get("verification_coverage") or {},
                 "next": next_doc.get("next"),
@@ -677,7 +679,7 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
     if domains:
         lines += [
             "### Living shared-asset domains", "",
-            "| Domain | Layer | Readiness | Phases | Blocking | Advisory | Open gaps | Verified reqs |",
+            "| Domain | Layer | Readiness | Phases | Blocking | Advisory | Open gaps | Requirements linked to cases |",
             "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |",
         ]
         for dom in domains:
@@ -690,7 +692,20 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
                 f"{cnt.get('blocking', 0)} | {cnt.get('advisory', 0)} | {cnt.get('open_gaps', 0)} | {vtext} |"
             )
         lines.append("")
+        lines += ["Case links do not establish execution, a passing result or acceptance. "
+                  "Readiness covers required checks only. Advisory counts include unavailable inputs.", ""]
         for dom in domains:
+            gaps = [g.get("name") or g.get("element_id") for g in dom.get("open_gaps") or ()]
+            if gaps:
+                lines.append(f"- {_code(dom['id'])}: open gaps ({len(gaps)}): {', '.join(_code(g) for g in gaps)}")
+            for note in dom.get("advisory", ()):
+                state = note.get("conformance_verdict") or note["evaluation_state"]
+                unknown = sum(s.get("status") == "indeterminate" for s in note["subjects"])
+                lines.append(
+                    f"- {_code(dom['id'])}: {_code(note['gate'])} {_plain(state)} "
+                    f"({len(note['subjects'])} open subjects, {unknown} indeterminate). "
+                    f"{_plain((note['diagnostics'] or [''])[0])}"
+                )
             if dom.get("readiness") == "BLOCKED":
                 nxt = dom.get("next") or {}
                 if nxt:
@@ -704,22 +719,26 @@ def render_summary(result: Mapping[str, Any], *, artifact: str | None = None, ru
                     lines.append(
                         f"- Blocked domain {_code(dom.get('id'))} (method-side): {_code(blocker.get('gate'))}: {_plain(diag)}"
                     )
-        if any(dom.get("readiness") == "BLOCKED" for dom in domains):
+        if any(dom.get("readiness") == "BLOCKED" or dom.get("advisory") or dom.get("open_gaps") for dom in domains):
             lines.append("")
 
     if products:
         lines += [
             "### Product models", "",
-            "| Product | Configuration | Binding | Valid | Admitted | Readiness | Blocking |",
-            "| --- | --- | --- | --- | --- | --- | ---: |",
+            "Phase 9 checks configuration bindings and receipt parity. Legacy projections and composites "
+            "do not establish living requirement or case applicability. Admission is separate.", "",
+            "| Product | Configuration | Binding | Valid | Admitted | Receipt reqs / cases | Readiness | Blocking |",
+            "| --- | --- | --- | --- | --- | ---: | --- | ---: |",
         ]
         for prod in products:
             cnt = prod.get("counts") or {}
+            inventory = prod.get("verification_coverage") or {}
             lines.append(
                 f"| {_code(prod.get('id'), cell=True)} | {_code(prod.get('configuration_name') or '-', cell=True)} | "
                 f"{_plain(prod.get('binding_mode') or '-', cell=True)} | "
                 f"{_plain(prod.get('configuration_valid') if prod.get('configuration_valid') is not None else '-', cell=True)} | "
                 f"{_plain(prod.get('portfolio_admitted') if prod.get('portfolio_admitted') is not None else '-', cell=True)} | "
+                f"{inventory.get('active_requirements_total', '-')} / {inventory.get('active_verification_cases_total', '-')} | "
                 f"{_plain(prod.get('readiness'), cell=True)} | {cnt.get('blocking', 0)} |"
             )
         lines.append("")

@@ -669,8 +669,15 @@ reports continuous per-phase readiness for every discovered `shared-assets/`
 domain. `products` reports configuration validity, admission, binding parity,
 and System 2 isolation for every configured product model. `pleml_checks`
 reports PLEML structural checks (`featureBindingsResolve`,
-`productModelsMatchFcfgb`, and `system2IsolatedFromSystem1`) whenever
-feature models exist. The export stays available for three days as
+`productModelsMatchFcfgb`, `system2IsolatedFromSystem1`, and
+`sharedAssetsFreeOfFeatureModelImports`) whenever feature models exist.
+A `READY` domain meets its applicable blocking model checks. Inspect the
+advisories too. `INDETERMINATE` means the evaluator could not decide, for
+example because `hasEvidence` needs an external source. A case link proves
+neither a passing run nor acceptance. Product readiness concerns Phase 9
+only. Compare the receipt inventory and portfolio admission separately.
+An empty inventory does not establish that no requirement applies.
+The export stays available for three days as
 `method-check-export-<sha>`, so you can repeat the evaluation locally with
 `--phase` or another `--query`.
 

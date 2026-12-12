@@ -33,7 +33,7 @@ package DE4SDV_MethodProcess {
       doc /* Who cares and why? Architecture Management/Operational domain. */
     }
     phase2_operationalContext {
-      doc /* What happens in the world? Operational domain. */
+      doc /* What happens in the world and where is the system boundary? Operational/Conceptual domain. */
     }
     phase3_capabilityClassification {
       doc /* Which characteristics distinguish member products? DE4SDV ontology. */

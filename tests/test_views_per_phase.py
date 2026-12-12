@@ -63,6 +63,8 @@ PACKAGE_PHASES = {
     "PhysicalEERealization": (8,),
     "VariabilityConfiguration": (9,),
     "VerificationEvidence": (10,),
+    "Verification": (10,),
+
 }
 
 #: (increment, view) -> (phases, viewpoint): views published before the decision
@@ -165,6 +167,28 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str | None]]:
             for match in VIEW.finditer(text):
                 viewpoints = [name.split("::")[-1] for name in VIEWPOINT.findall(_body(text, match.end() - 1))]
                 found.append((increment, package, phases, match.group(1), viewpoints[0] if viewpoints else None))
+    # Living domains have no charter. Enumerate source files independently of
+    # the package suffix map so that a new, unclassified view cannot vanish.
+    root = PACKAGES / "shared-assets"
+    for path in sorted(root.rglob("*.sysml")):
+        text = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', "", path.read_text(encoding="utf-8"), flags=re.S)
+        domain = path.relative_to(root).parts[0]
+        for match in VIEW.finditer(text):
+            packages = re.findall(r"\bpackage\s+(\w+)\s*\{", text[:match.start()])
+            assert packages, path
+            package = packages[-1]
+            # Integration roots and the transitional sensing asset are not
+            # additional physical realization disciplines.
+            if package in {"DE4SDV_VehiclePhysicalArchitecture", "DE4SDV_VehicleSensingBoundary"}:
+                phases = (8,)
+            else:
+                phases = _phases_of(package)
+            names = VIEWPOINT.findall(_body(text, match.end() - 1))
+            assert len(names) == 1, (path, match.group(1), names)
+            viewpoint = names[0].split("::")[-1]
+            if viewpoint == "OperationalContextDefinitionViewpoint":
+                assert domain == "vehicle", f"{path}: use a conceptual boundary for a subsystem"
+            found.append((f"shared-assets/{domain}", package, phases, match.group(1), viewpoint))
     return found
 
 
@@ -251,6 +275,14 @@ def test_the_workflow_and_the_naming_conventions_state_both_realizations():
             "holds.") in vocabulary
     acronyms = " ".join(naming.split("\n## 3. Abbreviation policy\n", 1)[1].split("\n### Project-local", 1)[0].split())
     assert "E/E (identifier syntax: `EE`)" in acronyms
+
+
+def test_living_views_are_covered_without_a_charter():
+    live = {name: viewpoint for scope, _, _, name, viewpoint in VIEWS if scope.startswith("shared-assets/")}
+    assert "eeVehicleNetworkOperationalContextView" in live
+    assert live["eeVehicleNetworkOperationalContextView"] == "SystemContextDefinitionViewpoint"
+    assert {"sensingBoundaryView", "vehicleLogicalStructureView", "vehiclePhysicalStructureView"} <= live.keys()
+    assert len(live) >= 24
 
 
 def test_every_live_view_has_a_viewpoint():

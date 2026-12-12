@@ -2249,6 +2249,75 @@ def test_cross_package_part_usage_logical_root_with_leaked_ee_child_fails_logica
     assert ev_adas.status()["readiness"] == "BLOCKED"
 
 
+def test_network_command_source_projection_contract_with_real_middleware_selections():
+    """Exercise the proposed binding, not a production receipt or a new portfolio decision."""
+    import json
+
+    from sysml_shapes import braced_body, strip_comments
+
+    feature_root = ROOT / "model-based-product-line-engineering/feature-models"
+    data = json.loads((feature_root / "receipts/sdv_product_line.receipt.json").read_text(encoding="utf-8"))
+    configs = {c["configuration"]: c for model in data["evaluation"]["feature_models"] for c in model["configurations"]}
+    score = "middlewareAutowareSCOREReference"
+    aaos = "middlewareAutowareAAOSSDVReference"
+    key = "platformStack.eclipseSCORE"
+    assert [configs[n]["states"][key] for n in (score, aaos)] == ["enabled", "omitted"]
+    assets = ROOT / ls.SHARED_ASSETS_PREFIX
+    network = assets / "ee-vehicle-network/ee_vehicle_network_needs_requirements.sysml"
+    group = braced_body(strip_comments(network.read_text(encoding="utf-8")), "requirement def VehicleNetworkRequirements")
+    specific = "reqTakeCommandsOnlyFromSCOREPath"
+    common = "reqIsolateActiveRouteAndBackgroundPath"
+    assert f"require {specific}[0..1];" in group and f"require {common};" in group
+    verification = strip_comments((assets / "verification/ee_verification.sysml").read_text(encoding="utf-8"))
+    for leaf in (specific, common):
+        assert f"verify {leaf} " in verification
+
+    # Synthetic scope switch: neither legacy receipt includes a vehicle-network root.
+    vehicle = f"{ls.SHARED_ASSETS_PREFIX}vehicle/pilot.sysml"
+    g = PlemlGraph(model=f"{ls.FEATURE_MODELS_PREFIX}pilot.sysml", library=pleml_eval.LIBRARY_SOURCE, assets=vehicle)
+    tree = g.tree_definition("PilotTree", short="PL-PILOT")
+    included = g.feature(tree, "network", (0, 1), short="F-PILOT-NET")
+    ingress = g.feature(tree, "eclipseSCORE", (0, 1), short="F-PILOT-SCORE")
+    fm = g.feature_model("PilotFM", tree_definition=tree)
+    root = g.shared_assets("PilotVehicle", "Integration", document=vehicle, owner_kind="RequirementDefinition")
+    g.kernel_record(fm, "projection", {"packageName": "PilotVehicle", "ownerName": "Integration", "label": "network"})
+    package = g.element("Package", f"{ls.SHARED_ASSETS_PREFIX}ee-vehicle-network/pilot.sysml", declaredName="PilotNetwork")
+    cases = g.element("Package", f"{ls.SHARED_ASSETS_PREFIX}verification/pilot.sysml", declaredName="PilotCases")
+    definition = g.own(package, "OwningMembership", "RequirementDefinition", declaredName="NetworkRequirements")
+    slot = g.optional_element(root, "vehicleNetworkRequirements", kind="RequirementUsage", typed_by=definition)
+    g.binding(slot, included)
+    for suffix, name in (("012", specific), ("013", common)):
+        req = g.own(package, "OwningMembership", "RequirementUsage", member_name=name, declaredName=name,
+                    declaredShortName=f"REQ-EE-{suffix}", isVariation=False)
+        shadow = g.own(definition, "RequirementConstraintMembership", "ConstraintUsage", name=name, isVariation=False)
+        g.relate(shadow, "ReferenceSubsetting", referencedFeature=pleml_ref(req), general=pleml_ref(req),
+                 subsettedFeature=pleml_ref(req), specific=pleml_ref(shadow), subsettingFeature=pleml_ref(shadow))
+        if name == specific:
+            g.multiplicity(shadow, 0, 1)
+            g.binding(req, ingress)
+        g.verification_case(cases, f"case{suffix}", [req], short=f"VC-EE-{suffix}")
+    for name, reference, in_scope in ((score, score, True), (aaos, aaos, True), ("noNetwork", score, False)):
+        cfg = g.configuration(fm, name, tree)
+        g.setting(cfg, included, (1, 1) if in_scope else (0, 0))
+        g.setting(cfg, ingress, (1, 1) if key in configs[reference]["selected"] else (0, 0))
+    result = g.evaluate()["feature_models"][0]
+    assert not result["integrity_errors"]
+    rows = {c["configuration"]: c for c in result["configurations"]}
+    for name, active in ((score, {"012", "013"}), (aaos, {"013"}), ("noNetwork", set())):
+        row = rows[name]
+        assert row["valid"], row["reasons"]
+        assert {r["short_name"] for r in row["active_requirements"]} == {f"REQ-EE-{s}" for s in active}
+        assert {c["short_name"] for c in row["active_verification_cases"]} == {f"VC-EE-{s}" for s in active}
+        overrides = [(tuple(o["path"]), "requirement", f"[{o['multiplicity']}];", ("requirement",) * (len(o["path"]) - 1))
+                     for o in row["optional_resolutions"]]
+        emitted = "\n".join(configurator._render_redefinition_tree(overrides))
+        if name == "noNetwork":
+            assert "vehicleNetworkRequirements[0];" in emitted and specific not in emitted
+        else:
+            assert "vehicleNetworkRequirements[1] {" in emitted
+            assert f"requirement :>> {specific}[{int(name == score)}];" in emitted
+
+
 def test_syside_automator_constraint_usage_require_shadows_in_projected_and_unprojected_containers():
     """Live SysIDE 0.10.3 Automator JSON emits `require reqFoo;` as an anonymous ConstraintUsage
     (declaredName absent, effective name/shortName set) inside a RequirementConstraintMembership

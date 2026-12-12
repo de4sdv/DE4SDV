@@ -443,7 +443,7 @@ new work must never follow it.
   `VehicleSDV*`). Use `Vehicle*` for whole-vehicle and domain-level assets
   (`DE4SDV_VehicleSystem`, `VehicleSystem`, `DE4SDV_VehicleLogicalArchitecture`,
   `VehicleLogicalSystem`, `DE4SDV_VehiclePhysicalArchitecture`,
-  `VehiclePhysicalSystem`, `VehicleRequirements`). This keeps logical roots realization-neutral and
+  `VehiclePhysicalSystem`, `VehicleRequirements`, `VehicleIntegrationRequirements`). This keeps logical roots realization-neutral and
   avoids `DE4SDV_SDV*` repetition. Reserve `SDV*` for the product-line
   identity (`SDVProductLine`) and concrete SDV platform or middleware
   realization components (`SDVPlatformStack`, `SDVCoreBoundary`,
