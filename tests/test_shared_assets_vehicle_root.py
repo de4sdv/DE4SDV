@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from de4sdv.semantic import method_evaluator as me
+from de4sdv.semantic import relation_checks as rc
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.living_evaluation import check_system2_isolation, evaluate_domain
 from de4sdv.semantic.living_scope import (
@@ -381,13 +382,17 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
 
     exec_pkg = b.package("DE4SDV_ExecutionEnvironments", source=EXECUTION_ENVIRONMENTS_SOURCE)
     b.definition("PartDefinition", "EngineeringExecutionEnvironment", exec_pkg)
+    compute = b.definition("PartDefinition", "ComputeNode", exec_pkg)
     runtime = b.definition("PartDefinition", "ExecutionRuntime", exec_pkg)
+    os_def = b.definition("PartDefinition", "OperatingSystem", exec_pkg)
+    env_def = b.definition("PartDefinition", "ExecutionEnvironment", exec_pkg)
 
     platform_pkg = b.package("DE4SDV_PlatformPhysicalSoftwareRealization", source=platform_src)
     platform_def = b.definition("PartDefinition", "PlatformSoftwareRealization", platform_pkg)
     b.annotate(platform_def, b.kernel_definition("PhysicalSoftwareRealization"))
     b.relationship("MembershipImport", platform_pkg, importedMembership=dict(runtime["owningRelationship"]))
-    b.usage("PartUsage", "actuationRuntime", platform_def, [runtime])
+    os_layer = b.definition("PartDefinition", "SyntheticOSLayer", platform_pkg, [os_def])
+    central_os = b.usage("PartUsage", "centralOS", platform_def, [os_layer], membership="FeatureMembership", isComposite=True)
 
     # Isolated System 2 populations (verification domain + engineering feature model) so isolation checks are non-vacuous.
     verif_pkg = b.package("DE4SDV_SyntheticVerification", source=verif_src)
@@ -460,6 +465,12 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     if leak_system2_import:
         b.relationship("MembershipImport", veh_phys_pkg, importedMembership=dict(verif_bench["owningRelationship"]))
     physical_def = b.definition("PartDefinition", "VehiclePhysicalSystem", veh_phys_pkg, specializes=[veh_sys_def])
+    ee_def = b.definition("PartDefinition", "VehicleEERealization", veh_phys_pkg)
+    b.annotate(ee_def, b.kernel_definition("PhysicalEERealization"))
+    central = b.usage("PartUsage", "centralComputer", ee_def, [compute], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "vehicleEERealization", physical_def, [ee_def])
+    b.allocation("assignCentralOSToCentralComputer", veh_phys_pkg, central_os, central,
+                 typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
     b.usage("PartUsage", "platformSoftware", physical_def, [platform_def])
     b.usage("PartUsage", "sensingAssembly", physical_def, [sens_asm_def])
     physical_usage = b.usage("PartUsage", "vehiclePhysicalSystem", veh_phys_pkg, [physical_def])
@@ -484,7 +495,12 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     req_root = b.definition("RequirementDefinition", "VehicleRequirements", req_pkg)
     b.subject(req_root, veh_sys_def)
 
-    return ModelView(b.elements, _traversal(b), sources=b.sources)
+    return ModelView(b.elements, _traversal(b), sources=b.sources, library_bindings={
+        rc.COMPUTE_NODE: compute["@id"],
+        rc.EXECUTION_RUNTIME: runtime["@id"],
+        rc.OPERATING_SYSTEM: os_def["@id"],
+        rc.EXECUTION_ENVIRONMENT: env_def["@id"],
+    })
 
 
 def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> None:
@@ -498,7 +514,7 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert domains["verification"].system_layer == SYSTEM2_LAYER
 
     veh_status = evaluate_domain(view, "vehicle", revision=REVISION).status()
-    assert veh_status["readiness"] == "READY"
+    assert veh_status["readiness"] == "READY", veh_status
     assert veh_status["conformance_verdict"] == "PASS"
     assert veh_status["counts"]["blocking"] == 0
     assert veh_status["counts"]["method_side_blockers"] == 0
@@ -511,8 +527,14 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
     assert set(veh_status["domain"]["active_phases"]) == {
         "phase1_concernFraming",
         "phase7_logicalArchitecture",
+        "phase8_physicalRealization",
         "phase11_baseline",
     }
+
+    platform_status = evaluate_domain(view, "platform-software", revision=REVISION).status()
+    assert platform_status["readiness"] == "READY", platform_status
+    assert platform_status["counts"]["blocking"] == 0
+    assert platform_status["domain"]["active_phases"] == ["phase8_physicalRealization"]
 
     adas_status = evaluate_domain(view, "adas-ad", revision=REVISION).status()
     assert adas_status["readiness"] == "READY"

@@ -94,9 +94,9 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
    - **Transitional mixed-layer assets:** Do not put an asset that still
      combines hardware and software inside an E/E wrapper. The first vehicle
      root composed `SDVPlatformStack`, `VehicleTargetExecutionEnvironment`
-     and `VehicleSensingAssembly` directly. Only sensing still needs this
-     exception. `PlatformSoftwareRealization` now owns the central OS role
-     and three embedded runtime roles. The vehicle binds the network's
+     and `VehicleSensingAssembly` directly. Only sensing remains a
+     transitional mixed-layer asset. `PlatformSoftwareRealization` now owns
+     the central OS role and three embedded runtime roles. The vehicle binds the network's
      references to those roles and assigns them to existing E/E nodes.
      The original stack and target definitions still serve their existing
      consumers. Their product configurations do not configure this assembly.
