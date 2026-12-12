@@ -418,22 +418,14 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     port eeDirectLinkIdentityOut : EENodeIdentityFrameOut;
   }
 
-  /* ─── The central computer hosting the network side ─── */
+  /* ─── Network role of the vehicle's central computer ─── */
 
-  part def EECentralComputer :> ComputeNode {
+  #PhysicalEERealization part def CentralComputerNetworkEERealization {
     doc /*
-     * Central computer of the timed zonal vehicle network, declared once in
-     * this E/E realization for INC-EE-002. Its typing as a vehicle compute
-     * node of the execution environments claims no board, no operating system
-     * and no qualification. No platform layer is claimed either. Only its
-     * network side belongs inside the timed vehicle network boundary. Three
-     * external central-computer parts stay outside this boundary: the command
-     * source, Eclipse S-CORE path and background-traffic applications. Those
-     * external software contexts enter in the software realization. All seven
-     * network-facing ports bind directly to eeNetworkSide. Its node software
-     * and runtime layers sit in
-     * DE4SDV_VehicleNetworkPhysicalSoftwareRealization. On the bench, a host
-     * of the software testbed stands in for it.
+     * The network requires seven ports on the vehicle's central computer.
+     * Each binds to a port on its network side. The vehicle supplies the
+     * computer. The command source, Eclipse S-CORE path and background
+     * applications remain outside the network boundary.
      */
     port eeBackbonePacketOut : EECommandPacketOut;
     port eeBackboneBackgroundOut : EEBackgroundFrameOut;
@@ -565,9 +557,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     doc /*
      * Physical E/E realization of the timed zonal vehicle network in the
      * four-node zonal topology (REQ-EE-011), with two external System 1
-     * context sinks. Four active compute nodes sit inside: the central
-     * computer with its network side, both zone controllers and the actuation
-     * ECU. Four links join them: the Ethernet backbone, two zone CAN FD buses
+     * context sinks. The network owns both zone controllers and the actuation
+     * ECU. It references the network role of the vehicle's central computer.
+     * Four links join them: the Ethernet backbone, two zone CAN FD buses
      * and the direct CAN FD link. IEEE 802.1Q strict-priority VLAN PCP queuing
      * governs backbone and node egress interfaces. High-priority classes carry
      * command and clock-sync packets ahead of lower-priority competing
@@ -582,7 +574,7 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
      * REQ-EE-011 and REQ-EE-013 by explicit dependencies. No part here stands
      * for an element of the bench.
      */
-    part eeCentralComputer : EECentralComputer;
+    ref part eeCentralComputer : CentralComputerNetworkEERealization;
     part eeEthernetBackbone : EEEthernetBackbone;
     part eeActuationZoneController : EEActuationZoneController;
     part eeOtherZoneController : EEOtherZoneController;
@@ -660,9 +652,8 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   part vehicleNetworkEERealization : VehicleNetworkEERealization {
     doc /*
-     * Timed vehicle network as the Phase 8 views draw it: the single usage of
-     * VehicleNetworkEERealization. Depicts the physical realization of
-     * the operational context's vehicleNetwork and binds to nothing.
+     * Standalone network for subsystem views and allocations. The vehicle
+     * binds the central role in its own network usage.
      */
   }
 
@@ -1224,13 +1215,10 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
 
   item gapEECentralComputerHandover : IncrementGap {
     doc /*
-     * DE4SDV_HmiDisplayPhysicalSoftwareRealization currently declares its own
-     * HmiDisplayCentralComputer node, and this package still declares
-     * EECentralComputer and the other shared compute nodes locally during
-     * transition. Platform-software consolidation lifts the shared compute
-     * nodes once into Level 1 VehicleEERealization. HMI consolidation then
-     * assigns HMI software onto that central computer via package-level
-     * SoftwareToNodeAssignment (ADR 0030).
+     * Level 1 VehicleEERealization supplies the central computer. The HMI
+     * still models HmiDisplayCentralComputer separately. During HMI consolidation,
+     * assign its software to the shared computer at vehicle package level
+     * and retire the separate HMI representation (ADR 0030).
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

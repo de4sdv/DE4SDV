@@ -30,12 +30,12 @@ Reviewers need to inspect the hardware-agnostic Level 1 logical vehicle root and
 
 ### `vehiclePhysicalStructureView`
 
-Reviewers need to inspect how VehiclePhysicalSystem composes discipline-specific physical E/E and software realizations alongside transitional shared platform, sensing, and target-compute assets.
+Which assembly owns the central computer and the network, and where does network software sit relative to that assembly?
 
 - **Source:** `vehicle_physical_architecture.sysml`
 - **Viewpoint:** `selectedPhysicalStructureViewpoint` (`PhysicalStructureDefinitionViewpoint`)
 - **Concern:** `vehiclePhysicalStructureConcern`
-- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformStack`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleComputeTarget`, `vehiclePhysicalSystem::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
+- **Exposes:** `vehiclePhysicalSystem`, `vehiclePhysicalSystem::platformStack`, `vehiclePhysicalSystem::sensingAssembly`, `vehiclePhysicalSystem::vehicleComputeTarget`, `vehiclePhysicalSystem::vehicleEERealization`, `vehiclePhysicalSystem::vehicleEERealization::centralComputer`, `vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization`, `vehiclePhysicalSystem::vehicleNetworkSoftwareRealization`
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.

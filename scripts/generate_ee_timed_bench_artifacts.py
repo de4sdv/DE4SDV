@@ -2,6 +2,7 @@
 """Project living E/E vehicle-network virtual bench manifests and case catalogue from SysML v2.
 
 Makes the living E/E SysML v2 model (``DE4SDV_VehicleNetworkVerification``,
+``DE4SDV_VehiclePhysicalArchitecture``,
 ``DE4SDV_VehicleNetworkPhysicalEERealization``,
 ``DE4SDV_VehicleNetworkPhysicalSoftwareRealization``,
 ``DE4SDV_VehicleNetworkNeedsRequirements``, and
@@ -22,9 +23,9 @@ files on demand into a session directory via ``--out-dir <dir>``:
 - ``<dir>/evaluators/ee_timed_case_catalogue.json``
 
 The SysML extraction is lexical and fails closed: comments and ``doc`` bodies
-are stripped while preserving string literals, every referenced System 1 compute
-node and link is verified against
-``DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization``,
+are stripped while preserving string literals. Deployments reference the
+composed network. Its central role must bind to the vehicle computer, and
+the other nodes and links must be owned network parts. In addition,
 every ``hopElements`` entry is verified to be a deployed internal node or link,
 every ``vxedge``, shaping, load, clock-sync, and campaign-schedule attribute is
 extracted from SysML, and ``--verify`` fails closed if any stray ``.yaml``,
@@ -58,6 +59,8 @@ SYSTEM_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_system.sysml"
 NEEDS_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_needs_requirements.sysml"
 PHYSICAL_EE_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_ee_realization.sysml"
 PHYSICAL_SW_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_software_realization.sysml"
+VEHICLE_PATH = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
+NETWORK_USAGE = "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization"
 EVIDENCE_PATH = f"{VERIF_MODEL_DIR}/ee_verification.sysml"
 
 VERDICT_KINDS = ("pass", "fail", "inconclusive", "error")
@@ -94,6 +97,7 @@ CONFIG_ROLE_ORDER = (
     "routingConfigRole",
     "deploymentModelConfigRole",
     "physicalEERealizationConfigRole",
+    "vehiclePhysicalArchitectureConfigRole",
     "physicalSoftwareRealizationConfigRole",
     "requirementsModelConfigRole",
     "systemModelConfigRole",
@@ -247,17 +251,32 @@ def _extract_optional_enum_attr(
     return matches[0]
 
 
-def _extract_ref_part_member(body: str, ref_name: str, owner_usage: str, *, context: str) -> str:
-    pattern = (
-        rf"\bref\s+part\s+{re.escape(ref_name)}\s+references\s+"
-        rf"{re.escape(owner_usage)}\.(\w+)\s*;"
-    )
-    matches = re.findall(pattern, body)
-    if len(matches) != 1:
-        raise GenerationError(
-            f"Expected exactly 1 ref part {ref_name!r} references {owner_usage}.<member> in {context}, found {len(matches)}"
-        )
-    return matches[0]
+def _structural_code(code: str) -> str:
+    """Hide quoted data and the doc keyword left by strip_comments_and_docs."""
+    code = re.sub(r'''"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*' ''', '""', code, flags=re.X)
+    return re.sub(r"\bdoc\b", " ", code)
+
+
+def _direct_headers(body: str) -> list[str]:
+    """Only direct declarations/statements; never accept a binding in a nested body."""
+    headers = []
+    start = depth = 0
+    for token in re.finditer(r"[{};]", body):
+        if depth == 0:
+            headers.append(" ".join(body[start:token.end()].split()))
+        depth += (token[0] == "{") - (token[0] == "}")
+        if depth == 0:
+            start = token.end()
+    return headers
+
+
+def _extract_ref_part_member(body: str, ref_name: str, *, context: str) -> str:
+    refs = [h for h in _direct_headers(_structural_code(body)) if re.search(rf"\bpart {ref_name}\b", h)]
+    pattern = rf"ref part {ref_name} references {re.escape(NETWORK_USAGE)}\.(\w+)\s*;"
+    match = re.fullmatch(pattern, refs[0]) if len(refs) == 1 else None
+    if not match:
+        raise GenerationError(f"Expected one {ref_name} referencing {NETWORK_USAGE}.<member> in {context}")
+    return match[1]
 
 
 def _extract_enum_literals(code: str, enum_name: str) -> list[str]:
@@ -300,16 +319,35 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     return verdict_map
 
 
-def _extract_physical_system_parts(physical_code: str) -> set[str]:
-    sys_body = braced_body(
-        physical_code,
-        r"\bpart\s+def\s+VehicleNetworkEERealization(?:\s*:>\s*[\w:]+)?",
-        label="VehicleNetworkEERealization",
-    )
-    parts = set(re.findall(r"(?m)^\s*part\s+(\w+)\s*:", sys_body))
-    if not parts:
-        raise GenerationError("No parts found inside VehicleNetworkEERealization")
-    return parts
+def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set[str]:
+    """Follow the supported vehicle assembly form, retaining the network's endpoint names."""
+    vehicle = braced_body(_structural_code(vehicle_code), r"\bpackage\s+DE4SDV_VehiclePhysicalArchitecture",
+                          label="vehicle physical architecture")
+    network = braced_body(_structural_code(physical_code), r"\bpackage\s+DE4SDV_VehicleNetworkPhysicalEERealization",
+                          label="network E/E realization")
+    package = _direct_headers(vehicle)
+    if package.count("part vehiclePhysicalSystem : VehiclePhysicalSystem {") != 1:
+        raise GenerationError("Expected the vehiclePhysicalSystem usage")
+    if package.count("part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;") != 1:
+        raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
+    root = braced_body(vehicle, r"\bpart\s+def\s+VehiclePhysicalSystem\s*:>\s*VehicleSystem", label="VehiclePhysicalSystem")
+    assembly = braced_body(vehicle, r"#PhysicalEERealization\s+part\s+def\s+VehicleEERealization", label="VehicleEERealization")
+    system = braced_body(network, r"#PhysicalEERealization\s+part\s+def\s+VehicleNetworkEERealization\s*:>\s*VehicleNetworkSystem",
+                         label="VehicleNetworkEERealization")
+    ee = _direct_headers(assembly)
+    members = _direct_headers(system)
+    for headers, name, declaration in (
+        (_direct_headers(root), "vehicleEERealization", "part vehicleEERealization : VehicleEERealization;"),
+        (ee, "centralComputer", "part centralComputer : VehicleCentralComputer;"),
+        (ee, "vehicleNetworkEERealization", "part vehicleNetworkEERealization : VehicleNetworkEERealization;"),
+        (members, "eeCentralComputer", "ref part eeCentralComputer : CentralComputerNetworkEERealization;"),
+    ):
+        if [h for h in headers if re.search(rf"\bpart {name}\b", h)] != [declaration]:
+            raise GenerationError(f"Expected exactly one direct {declaration}")
+    bindings = [h for h in ee if h.startswith("bind ") and "eeCentralComputer" in h]
+    if bindings != ["bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"]:
+        raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
+    return {m[1] for h in members if (m := re.fullmatch(r"part (\w+)\s*:\s*\w+\s*;", h))}
 
 
 def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dict[str, Any]]:
@@ -430,10 +468,11 @@ def _extract_runtime_topology(
     node_sysml_names: set[str] = set()
     for part_name in NODE_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
-        realized = _extract_ref_part_member(
-            pbody, "realizedNode", "vehicleNetworkEERealization", context=part_name
-        )
-        if realized not in physical_parts:
+        realized = _extract_ref_part_member(pbody, "realizedNode", context=part_name)
+        if part_name == "centralNodeDeployment":
+            if realized != "eeCentralComputer":
+                raise GenerationError(f"{part_name} must reference the bound eeCentralComputer role")
+        elif realized not in physical_parts:
             raise GenerationError(
                 f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
@@ -469,9 +508,7 @@ def _extract_runtime_topology(
     link_sysml_names: set[str] = set()
     for part_name in LINK_DEPLOYMENT_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
-        realized = _extract_ref_part_member(
-            pbody, "realizedLink", "vehicleNetworkEERealization", context=part_name
-        )
+        realized = _extract_ref_part_member(pbody, "realizedLink", context=part_name)
         if realized not in physical_parts:
             raise GenerationError(
                 f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
@@ -705,6 +742,7 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
         "system": repo_root / SYSTEM_PATH,
         "needs": repo_root / NEEDS_PATH,
         "physical_ee": repo_root / PHYSICAL_EE_PATH,
+        "vehicle": repo_root / VEHICLE_PATH,
         "physical_sw": repo_root / PHYSICAL_SW_PATH,
         "evidence": repo_root / EVIDENCE_PATH,
     }
@@ -718,7 +756,8 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
     evidence_code = strip_comments_and_docs(paths["evidence"].read_text(encoding="utf-8"))
 
     _verify_physical_software_elements(physical_sw_code)
-    physical_parts = _extract_physical_system_parts(physical_ee_code)
+    vehicle_code = strip_comments_and_docs(paths["vehicle"].read_text(encoding="utf-8"))
+    physical_parts = _extract_physical_system_parts(physical_ee_code, vehicle_code)
 
     scenarios = _extract_enum_literals(evidence_code, "EEVehicleNetworkScenarioIdentity")
     routes = _extract_enum_literals(evidence_code, "EEVehicleNetworkRouteIdentity")

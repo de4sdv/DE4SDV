@@ -412,7 +412,11 @@ def test_dry_run_cli_and_live_helpers_and_jsonl_assembler(tmp_path: Path) -> Non
     assert res.returncode == 0, res.stderr
     plan = json.loads(plan_out.read_text(encoding="utf-8"))
     assert plan["runCount"] == 24
-    assert len(plan["configDigests"]) == 10
+    assert len(plan["configDigests"]) == 11
+    assert (
+        "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
+        in plan["configDigests"]
+    )
     assert len(plan["generatedRuntimeDigests"]) == 6
     assert plan["s1StreamMatchesPinnedModel"] is True
 

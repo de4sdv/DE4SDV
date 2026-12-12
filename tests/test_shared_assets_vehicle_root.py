@@ -113,7 +113,8 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "part platformStack : SDVPlatformStack;" in physical_body
     assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
     assert "part vehicleComputeTarget : VehicleTargetExecutionEnvironment;" in physical_body
-    assert "part vehicleNetworkEERealization : VehicleNetworkEERealization;" in physical_body
+    assert "part vehicleEERealization : VehicleEERealization;" in physical_body
+    assert "VehicleNetworkEERealization" not in physical_body
     assert "part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;" in physical_body
     assert "PhysicalSystem" not in physical_body
     assert "vehicleNetworkPhysical" not in physical_body
@@ -129,7 +130,9 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "expose vehiclePhysicalSystem::platformStack;" in physical_view
     assert "expose vehiclePhysicalSystem::sensingAssembly;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleComputeTarget;" in physical_view
-    assert "expose vehiclePhysicalSystem::vehicleNetworkEERealization;" in physical_view
+    assert "expose vehiclePhysicalSystem::vehicleEERealization;" in physical_view
+    assert "expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;" in physical_view
+    assert "expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;" in physical_view
     assert "render asTreeDiagram;" in physical_view
 
@@ -145,6 +148,22 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "subject vehicle : VehicleLogicalSystem;" in integration
     network = braced_body(integration, "requirement vehicleNetworkRequirements : VehicleNetworkRequirements")
     assert "subject vehicleNetwork = vehicle.vehicleNetwork;" in network
+
+
+def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
+    code = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    assert "#PhysicalEERealization part def VehicleEERealization" in code
+    assert "private import DE4SDV_ExecutionEnvironments::ComputeNode;" in code
+    assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;" in code
+    assert re.search(r"part def VehicleCentralComputer\s*:>\s*ComputeNode,\s*CentralComputerNetworkEERealization;", code)
+    ee = braced_body(code, "part def VehicleEERealization")
+    assert " ".join(ee.split()) == (
+        "part centralComputer : VehicleCentralComputer; "
+        "part vehicleNetworkEERealization : VehicleNetworkEERealization; "
+        "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
+    )
+    assert len(re.findall(r"\bpart\s+\w+\s*:\s*VehicleCentralComputer\b", code)) == 1
+    assert "SoftwareToNodeAssignment" not in braced_body(code, "part def VehiclePhysicalSystem")
 
 
 def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:
