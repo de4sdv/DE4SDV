@@ -46,10 +46,10 @@ decision. The vehicle breakdown and asset ownership do not change.
 `SDVPlatformStack` or `VehicleTargetExecutionEnvironment` directly.
 `DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization`
 owns the central OS role and three `EmbeddedExecutionRuntime` roles.
-`VehiclePlatformSoftwareRealization` refines those embedded roles to
-`VehicleEmbeddedRuntime` (joining `EmbeddedExecutionRuntime` with
-`EEEmbeddedRuntimeLayer`), binds the network references, and assigns each
-role to its existing E/E compute node. Only `VehicleSensingAssembly` remains
+`VehiclePhysicalSystem` composes `platformSoftware : PlatformSoftwareRealization`,
+binds the network's `OSPlatformLayer` and `ExecutionRuntime` references to
+those platform roles, and assigns each role to its existing E/E compute node
+via `SoftwareToNodeAssignment`. Only `VehicleSensingAssembly` remains
 a transitional mixed-layer asset on `VehiclePhysicalSystem`. The original
 `SDVPlatformStack` and `VehicleTargetExecutionEnvironment` definitions stay
 in place for their current product consumers until the unified PLEML cut.

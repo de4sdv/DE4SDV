@@ -99,10 +99,7 @@ LAYER_ANCHORS = {
     HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
-    VEHICLE_P: {
-        ("PhysicalEERealization", "VehicleEERealization"),
-        ("PhysicalSoftwareRealization", "VehiclePlatformSoftwareRealization"),
-    },
+    VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
     PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
     EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
@@ -457,9 +454,9 @@ def test_central_services_target_the_one_vehicle_computer():
     }
     platform = {
         "centralOS": ("OSPlatformLayer", "centralComputer", "VehicleCentralComputer"),
-        "actuationZoneRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
-        "otherZoneRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
-        "actuationRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
+        "actuationZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
+        "otherZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
+        "actuationRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
     }
     assert len(rows) == len(expected) + len(platform)
     files = ALLOCATION_FILES[VEHICLE_P][0]

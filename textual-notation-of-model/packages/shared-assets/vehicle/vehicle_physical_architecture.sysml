@@ -7,16 +7,13 @@
 
 package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
-  private import DE4SDV_PlatformPhysicalSoftwareRealization::EmbeddedExecutionRuntime;
   private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
-  private import DE4SDV_TraceVocabulary::PhysicalSoftwareRealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;
   private import DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization;
-  private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::EEEmbeddedRuntimeLayer;
   private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::VehicleNetworkSoftwareRealization;
   private import DE4SDV_Stakeholders::SystemsEngineer;
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
@@ -33,24 +30,6 @@ package DE4SDV_VehiclePhysicalArchitecture {
     bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;
   }
 
-  part def VehicleEmbeddedRuntime :> EmbeddedExecutionRuntime, EEEmbeddedRuntimeLayer {
-    doc /*
-     * Joins the platform's embedded runtime role with the network's
-     * EEEmbeddedRuntimeLayer contract. Selects no RTOS or hardware board.
-     */
-  }
-
-  #PhysicalSoftwareRealization part def VehiclePlatformSoftwareRealization :> PlatformSoftwareRealization {
-    doc /*
-     * Refines the platform's three embedded runtime roles so they satisfy
-     * EEEmbeddedRuntimeLayer at vehicle integration level. Keeps centralOS
-     * inherited from PlatformSoftwareRealization.
-     */
-    part :>> actuationZoneRuntime : VehicleEmbeddedRuntime;
-    part :>> otherZoneRuntime : VehicleEmbeddedRuntime;
-    part :>> actuationRuntime : VehicleEmbeddedRuntime;
-  }
-
   part def VehiclePhysicalSystem :> VehicleSystem {
     doc /*
      * The Level 1 E/E assembly owns the shared central computer and the
@@ -58,7 +37,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
      * the network software references. The S-CORE ingress remains specific
      * to the network candidate, not a platform choice for every vehicle.
      */
-    part platformSoftware : VehiclePlatformSoftwareRealization;
+    part platformSoftware : PlatformSoftwareRealization;
     part sensingAssembly : VehicleSensingAssembly;
     part vehicleEERealization : VehicleEERealization;
     part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;

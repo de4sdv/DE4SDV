@@ -142,17 +142,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     in item eeSwActuatorSetpoint : EESwActuatorMotionSetpoint;
   }
 
-  /* ─── Execution runtime and local node-level HAL layers (no allocation) ─── */
-
-  part def EEEmbeddedRuntimeLayer :> ExecutionRuntime {
-    doc /*
-     * Abstract microcontroller embedded runtime and basic software layer for
-     * both zone controllers and the actuation ECU. It covers task scheduling,
-     * timer services and interrupt handling without selecting a concrete RTOS
-     * or target hardware board (gapEESwRuntimeNotSelected). Carries no
-     * logical element and receives no logical allocation.
-     */
-  }
+  /* ─── Local node-level HAL layers (no allocation) ─── */
 
   part def EECentralNetworkHAL {
     doc /*
@@ -340,7 +330,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEActuationZoneGatewayFirmware {
     doc /*
      * Carries commandCarrier on the actuation zone controller above
-     * EEEmbeddedRuntimeLayer and EEActuationZoneNetworkHAL. It takes
+     * its referenced ExecutionRuntime and EEActuationZoneNetworkHAL. It takes
      * each high-priority EECommandPacket from the Ethernet backbone and
      * unpacks the carried EECommandFrame onto the zone CAN FD bus
      * unchanged (REQ-EE-014, REQ-EE-020). It repacks nothing, computes no
@@ -363,7 +353,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEActuationZoneClockSyncFirmware {
     doc /*
      * Carries clockSynchronizer on the actuation zone controller above
-     * EEEmbeddedRuntimeLayer and EEActuationZoneNetworkHAL
+     * its referenced ExecutionRuntime and EEActuationZoneNetworkHAL
      * (REQ-EE-011, REQ-EE-018). In shaped or direct-route runs without link
      * loss, a 300 ms delay fault or clock-offset injection, it follows
      * IEEE 802.1AS from the Ethernet backbone. That holds local clock offset
@@ -382,7 +372,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEOtherZoneBackgroundFirmware {
     doc /*
      * Carries backgroundCarrier on the other zone controller above
-     * EEEmbeddedRuntimeLayer and EEOtherZoneNetworkHAL (REQ-EE-013,
+     * its referenced ExecutionRuntime and EEOtherZoneNetworkHAL (REQ-EE-013,
      * REQ-EE-015). It takes lower-priority competing background Ethernet
      * frames from the backbone and hands them across the non-actuation
      * boundary to the non-actuation sink. It receives zero driving commands
@@ -402,7 +392,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEOtherZoneClockSyncFirmware {
     doc /*
      * Carries clockSynchronizer on the other zone controller above
-     * EEEmbeddedRuntimeLayer and EEOtherZoneNetworkHAL (REQ-EE-011,
+     * its referenced ExecutionRuntime and EEOtherZoneNetworkHAL (REQ-EE-011,
      * REQ-EE-018). In shaped or direct-route runs without link loss, a 300 ms
      * delay fault or clock-offset injection, it follows IEEE 802.1AS from the
      * Ethernet backbone. That holds local clock offset within 5 ms in
@@ -418,7 +408,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEActuationControlFirmware {
     doc /*
      * Carries actuationEnd on the actuation ECU above
-     * EEEmbeddedRuntimeLayer, EEActuationNetworkHAL and
+     * its referenced ExecutionRuntime, EEActuationNetworkHAL and
      * EEActuationOutputHAL. At startup before the first command, it sends
      * this node's combined EENodeIdentityFrame on the active CAN FD route
      * (REQ-EE-023). That identity covers both actuation control and co-located
@@ -448,7 +438,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EEActuationClockSyncFirmware {
     doc /*
      * Carries clockSynchronizer on the actuation ECU above
-     * EEEmbeddedRuntimeLayer and EEActuationNetworkHAL (REQ-EE-011,
+     * its referenced ExecutionRuntime and EEActuationNetworkHAL (REQ-EE-011,
      * REQ-EE-018). It follows CanTSyn Sync and Follow-Up frames on the active
      * CAN FD link. Local clock offset stays within 5 ms in magnitude of
      * wall-clock time. That holds in shaped or direct-route runs without link
@@ -527,7 +517,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     doc /*
      * Software and execution layers on the actuation zone controller (imported
      * compute node eeActuationZoneController, never redeclared here).
-     * Runs gateway and clock-sync firmware on EEEmbeddedRuntimeLayer
+     * Runs gateway and clock-sync firmware on its referenced ExecutionRuntime
      * above EEActuationZoneNetworkHAL. Carries no logical element itself.
      */
     port eeSwActZoneBackboneCmdIn : EECommandPacketIn;
@@ -536,7 +526,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     port eeSwActZoneBusClkOut : EECanClockSyncOut;
     port eeSwActZoneBusIdIn : EENodeIdentityFrameIn;
     port eeSwActZoneBackboneIdOut : EENodeIdentityPacketOut;
-    ref part eeSwActZoneRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwActZoneRuntime : ExecutionRuntime;
     part eeActZoneNetworkHAL : EEActuationZoneNetworkHAL;
     part eeActuationZoneGatewayFirmware : EEActuationZoneGatewayFirmware;
     part eeActuationZoneClockSyncFirmware : EEActuationZoneClockSyncFirmware;
@@ -567,14 +557,14 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * Software and execution layers on the other zone controller (imported
      * compute node eeOtherZoneController, never redeclared here). Runs
      * background-traffic and clock-sync firmware on
-     * EEEmbeddedRuntimeLayer above EEOtherZoneNetworkHAL. Carries
+     * its referenced ExecutionRuntime above EEOtherZoneNetworkHAL. Carries
      * no logical element itself.
      */
     port eeSwOtherZoneBackboneBgIn : EEBackgroundFrameIn;
     port eeSwOtherZoneSinkBgOut : EEBackgroundFrameOut;
     port eeSwOtherZoneBackboneClkIn : EEEthernetClockSyncIn;
     port eeSwOtherZoneBackboneIdOut : EENodeIdentityPacketOut;
-    ref part eeSwOtherZoneRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwOtherZoneRuntime : ExecutionRuntime;
     part eeOtherZoneNetworkHAL : EEOtherZoneNetworkHAL;
     part eeOtherZoneBackgroundFirmware : EEOtherZoneBackgroundFirmware;
     part eeOtherZoneClockSyncFirmware : EEOtherZoneClockSyncFirmware;
@@ -598,7 +588,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     doc /*
      * Software and execution layers on the actuation ECU (imported compute
      * node eeActuationECU, never redeclared here). Runs actuation control
-     * and clock-sync firmware on EEEmbeddedRuntimeLayer above
+     * and clock-sync firmware on its referenced ExecutionRuntime above
      * EEActuationNetworkHAL and EEActuationOutputHAL. Carries no
      * logical element itself.
      */
@@ -609,7 +599,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     port eeSwActZoneIdOut : EENodeIdentityFrameOut;
     port eeSwActDirectIdOut : EENodeIdentityFrameOut;
     port eeSwActSetpointOut : EESwActuatorSetpointOut;
-    ref part eeSwActRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwActRuntime : ExecutionRuntime;
     part eeActuationNetworkHAL : EEActuationNetworkHAL;
     part eeActuationOutputHAL : EEActuationOutputHAL;
     part eeActuationControlFirmware : EEActuationControlFirmware;
@@ -1101,11 +1091,11 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   comment eePhase8SwNodeSoftwareDefined
     /*
      * This package defines ten single-responsibility software elements across
-     * all four active compute nodes, EEEmbeddedRuntimeLayer, five local HALs,
+     * all four active compute nodes, five local HALs,
      * VSS port typing, startup identity gating, motion set-point output, and
      * six local SoftwareToNodeAssignment allocations. Each node stack
-     * references its platform execution layer. Concrete runtime selection stays
-     * open in gapEESwRuntimeNotSelected.
+     * references its platform OSPlatformLayer or ExecutionRuntime. Concrete
+     * runtime selection stays open in gapEESwRuntimeNotSelected.
      */
 
   comment eePhase8SwBaselinePreserved
@@ -1129,8 +1119,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   item gapEESwRuntimeNotSelected : IncrementGap {
     doc /*
      * The vehicle binds the central OS and three embedded runtime references
-     * to platform roles refined to EEEmbeddedRuntimeLayer. These bindings
-     * select no OS distribution, MCU RTOS or vehicle board.
+     * to platform OSPlatformLayer and EmbeddedExecutionRuntime roles. These
+     * bindings select no OS distribution, MCU RTOS or vehicle board.
      *
      * At the baseline decision: deferred to a later increment. Phase 10 uses
      * a Linux System 2 software-testbed runtime only. Concrete System 1 OS
