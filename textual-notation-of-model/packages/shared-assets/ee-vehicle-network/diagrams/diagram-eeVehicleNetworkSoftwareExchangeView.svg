@@ -648,7 +648,7 @@
   <text x="6663.5" y="735" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="6663.5" y="751" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeActuationZoneSoftware : EEActuationZoneSoftwareStack</tspan></text>
   <text x="6663.5" y="769.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
-  <text x="5580" y="785" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneRuntime : EEEmbeddedRuntimeLayer</tspan></text>
+  <text x="5580" y="785" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneRuntime : ExecutionRuntime</tspan></text>
   <text x="7770" y="816.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBackboneCmdIn</tspan></text>
   <text x="7770" y="848.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBusCmdOut</tspan></text>
   <text x="7770" y="900.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBackboneClkIn</tspan></text>
@@ -682,7 +682,7 @@
   <text x="6528.5" y="268" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="6528.5" y="284" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeOtherZoneSoftware : EEOtherZoneSoftwareStack</tspan></text>
   <text x="6528.5" y="302.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
-  <text x="5119" y="318" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneRuntime : EEEmbeddedRuntimeLayer</tspan></text>
+  <text x="5119" y="318" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneRuntime : ExecutionRuntime</tspan></text>
   <text x="7961" y="349.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneBackboneBgIn</tspan></text>
   <text x="7961" y="381.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneSinkBgOut</tspan></text>
   <text x="7961" y="407.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneBackboneClkIn</tspan></text>
@@ -708,7 +708,7 @@
   <text x="10097" y="724" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="10097" y="740" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeActuationSoftware : EEActuationSoftwareStack</tspan></text>
   <text x="10097" y="758.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">parts</tspan></text>
-  <text x="8450" y="774" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActRuntime : EEEmbeddedRuntimeLayer</tspan></text>
+  <text x="8450" y="774" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActRuntime : ExecutionRuntime</tspan></text>
   <text x="11767" y="805.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneCmdIn</tspan></text>
   <text x="11767" y="837.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActDirectCmdIn</tspan></text>
   <text x="11767" y="869.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneClkIn</tspan></text>
