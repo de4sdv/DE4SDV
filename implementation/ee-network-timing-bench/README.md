@@ -35,8 +35,11 @@ catalogue. Zero generated YAML or JSON files sit under this directory.
 
 The pure-SysML projector
 [`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
-verifies all eleven `REQ-EE-023` configuration roles and materializes six
-ephemeral runtime files on demand outside this directory:
+verifies twelve `REQ-EE-023` configuration roles. The campaign now hashes
+the [platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml)
+that owns the central OS and three embedded runtime roles. The retained
+campaign keeps its original inputs. The projector materializes six ephemeral
+runtime files on demand outside this directory:
 
 - `config/topology.json`
 - `config/vxedge/vehicle.yaml`

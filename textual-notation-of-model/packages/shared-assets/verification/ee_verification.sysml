@@ -1956,6 +1956,7 @@ package DE4SDV_VehicleNetworkVerification {
     part deploymentModelConfigRole : EEBenchConfigurationRoleBinding;
     part physicalEERealizationConfigRole : EEBenchConfigurationRoleBinding;
     part vehiclePhysicalArchitectureConfigRole : EEBenchConfigurationRoleBinding;
+    part platformSoftwareConfigRole : EEBenchConfigurationRoleBinding;
     part physicalSoftwareRealizationConfigRole : EEBenchConfigurationRoleBinding;
     part requirementsModelConfigRole : EEBenchConfigurationRoleBinding;
     part systemModelConfigRole : EEBenchConfigurationRoleBinding;
@@ -1971,8 +1972,8 @@ package DE4SDV_VehicleNetworkVerification {
      * schema validation. CAN-only actuation-ECU links, tc htb shaping and
      * software clock servos belong to DE4SDV's isolated container harness.
      * Runtime manifests project on demand from this element with zero
-     * committed YAML or JSON copies. Executed at merged commit eb23f669 in
-     * campaign ee-timed-c2-20261206 (EVID-EE-020 to EVID-EE-045).
+     * committed YAML or JSON copies. Campaign ee-timed-c2-20261206 ran the
+     * earlier model at eb23f669 (EVID-EE-020 to EVID-EE-045), not this composition.
      */
     attribute :>> domainIdentity = "ee-vehicle-network";
     attribute :>> configurationIdentity = "EE-CONFIG-002";
@@ -2270,6 +2271,11 @@ package DE4SDV_VehicleNetworkVerification {
     part :>> vehiclePhysicalArchitectureConfigRole {
       attribute :>> roleName = "sysml_vehicle_physical_architecture";
       attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";
+    }
+
+    part :>> platformSoftwareConfigRole {
+      attribute :>> roleName = "sysml_platform_software";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml";
     }
 
     part :>> physicalSoftwareRealizationConfigRole {

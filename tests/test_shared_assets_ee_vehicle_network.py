@@ -385,10 +385,14 @@ def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, orig
     }
 
 
-def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch) -> None:
+@pytest.mark.parametrize("relative", [
+    "vehicle/vehicle_physical_architecture.sysml",
+    "platform-software/platform_physical_software_realization.sysml",
+])
+def test_projection_rejects_redirected_sysml_config_role(monkeypatch, relative) -> None:
     read = Path.read_text
     text = read(VERIF_FILE, encoding="utf-8")
-    target = 'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";'
+    target = f'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/{relative}";'
     assert text.count(target) == 1
 
     def swap(path, *args, **kwargs):
@@ -397,8 +401,30 @@ def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch)
         return read(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", swap)
-    with pytest.raises(ee_projector.GenerationError, match="vehicle_physical_architecture.sysml"):
+    with pytest.raises(ee_projector.GenerationError, match=re.escape(relative)):
+        ee_projector.build_topology_dict(ROOT)
+    with pytest.raises(ee_projector.GenerationError, match=re.escape(relative)):
         ee_projector.verify_sysml_projection(ROOT)
+
+
+@pytest.mark.parametrize("original, replacement, diagnostic", [
+    ("sysml_platform_software", "sysml_physical_software_realization", "roleName"),
+    ("scripts/generate_ee_timed_bench_artifacts.py", "implementation/ee-network-timing-bench/runner/shaping_control.py", "repoPath"),
+])
+def test_projection_rejects_duplicate_configuration_keys(monkeypatch, original, replacement, diagnostic) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    target = f'"{original}"'
+    assert text.count(target) == 1 and f'"{replacement}"' in text
+
+    def duplicate(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(target, f'"{replacement}"')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", duplicate)
+    with pytest.raises(ee_projector.GenerationError, match=diagnostic):
+        ee_projector.build_topology_dict(ROOT)
 
 
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
@@ -408,7 +434,8 @@ def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> Non
     topo = ee_projector.build_topology_dict(ROOT)
     assert topo["increment"] == "ee-vehicle-network"
     assert topo["configurationIdentity"] == "EE-CONFIG-002"
-    assert len(topo["configurationRoles"]) == 11
+    assert len(topo["configurationRoles"]) == 12
+    assert len({r["repoPath"] for r in topo["configurationRoles"]}) == 12
     assert any(
         r["repoPath"] == "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
         for r in topo["configurationRoles"]

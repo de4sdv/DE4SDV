@@ -47,20 +47,19 @@ package DE4SDV_VehicleSystem {
 
   item vehiclePlatformStackConsolidationGap : IncrementGap {
     doc /*
-     * Software-platform middleware, OS, hypervisor, and adapter stacks are
-     * still migrating into shared-assets/platform-software/ and will link to
-     * vehicle compute nodes through explicit SoftwareToNodeAssignment.
+     * The vehicle assigns the main OS and three embedded runtime roles to
+     * compute nodes. The platform team still needs to integrate middleware,
+     * hypervisor, guest OS and adapter choices with these roles. The legacy
+     * product projections do not configure this composition.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }
 
   item vehicleTransitionalMixedAssetsSplitGap : IncrementGap {
     doc /*
-     * SDVPlatformStack, VehicleSensingAssembly, and
-     * VehicleTargetExecutionEnvironment still combine hardware and software
-     * concerns. They remain transitional mixed-layer assets composed directly
-     * inside VehiclePhysicalSystem until split into pure
-     * #PhysicalEERealization and #PhysicalSoftwareRealization assets.
+     * VehicleSensingAssembly still combines sensors and perception software.
+     * Separate these in the ADAS/AD decomposition. The vehicle no longer
+     * composes the mixed SDVPlatformStack or VehicleTargetExecutionEnvironment.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

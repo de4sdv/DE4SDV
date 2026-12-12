@@ -60,15 +60,23 @@ claimed.
   It binds the network role `eeCentralComputer` to that computer. The vehicle
   assigns the identity recorder, gateway, background traffic and clock
   services to it. This placement selects no board or runtime.
+- [Platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml):
+  The platform owns the central OS role and three separate embedded runtime
+  roles. The vehicle binds the network stacks to those roles and assigns
+  each role to its node. The actuation zone controller and the actuation ECU
+  have different runtimes. The network keeps its local HALs and firmware.
+  The timed bench records the platform file digest under `REQ-EE-023`.
+  This does not select S-CORE for all products or rerun the retained campaign.
 - [SysML physical E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml):
   The network owns two zone controllers, the actuation ECU and four links.
   It defines the central computer's network ports and references that role.
   The timed bench follows the composed network, not the standalone view usage.
   Its manifests keep the network name `eeCentralComputer`.
 - [SysML physical software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml):
-  Phase 8 software realization of ten software elements, execution layers and
-  five local node HALs. Six `SoftwareToNodeAssignment` allocations stay here
-  for the two controllers and the ECU. The other four are at vehicle level.
+  The network references the execution layers and owns ten software elements
+  and five local HALs. Six `SoftwareToNodeAssignment` allocations stay here
+  for the two controllers and the ECU. The vehicle assigns four network
+  services and four platform roles separately.
   The historical placements below describe the executed baseline only.
 - [SysML variability and configuration](../../configuration-management/baselines/bl-ee-002-p11.md):
   Phase 9 configured product (`EE-CONFIG-002`), reusing

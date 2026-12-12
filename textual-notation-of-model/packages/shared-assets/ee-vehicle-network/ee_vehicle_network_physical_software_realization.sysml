@@ -471,10 +471,10 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   part def EECentralSoftwareStack {
     doc /*
      * Software and execution layers on the shared computer's network side.
-     * Runs on main-side OSPlatformLayer and EclipseSCORE of
-     * DE4SDV_SDVPlatformStack above EECentralNetworkHAL without touching
-     * the guest or hypervisor side. Carries no logical element itself; its
-     * four services carry the central logical roles.
+     * The vehicle binds the main OS reference to the platform's central OS.
+     * The S-CORE reference describes the candidate ingress above
+     * EECentralNetworkHAL. Its applicability remains open. The four
+     * services carry the central logical roles.
      */
     port eeSwCentralCmdIn : EEBoundaryCommandIn;
     port eeSwCentralBgIn : EEBoundaryCompetingTrafficIn;
@@ -536,7 +536,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     port eeSwActZoneBusClkOut : EECanClockSyncOut;
     port eeSwActZoneBusIdIn : EENodeIdentityFrameIn;
     port eeSwActZoneBackboneIdOut : EENodeIdentityPacketOut;
-    part eeSwActZoneRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwActZoneRuntime : EEEmbeddedRuntimeLayer;
     part eeActZoneNetworkHAL : EEActuationZoneNetworkHAL;
     part eeActuationZoneGatewayFirmware : EEActuationZoneGatewayFirmware;
     part eeActuationZoneClockSyncFirmware : EEActuationZoneClockSyncFirmware;
@@ -574,7 +574,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     port eeSwOtherZoneSinkBgOut : EEBackgroundFrameOut;
     port eeSwOtherZoneBackboneClkIn : EEEthernetClockSyncIn;
     port eeSwOtherZoneBackboneIdOut : EENodeIdentityPacketOut;
-    part eeSwOtherZoneRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwOtherZoneRuntime : EEEmbeddedRuntimeLayer;
     part eeOtherZoneNetworkHAL : EEOtherZoneNetworkHAL;
     part eeOtherZoneBackgroundFirmware : EEOtherZoneBackgroundFirmware;
     part eeOtherZoneClockSyncFirmware : EEOtherZoneClockSyncFirmware;
@@ -609,7 +609,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     port eeSwActZoneIdOut : EENodeIdentityFrameOut;
     port eeSwActDirectIdOut : EENodeIdentityFrameOut;
     port eeSwActSetpointOut : EESwActuatorSetpointOut;
-    part eeSwActRuntime : EEEmbeddedRuntimeLayer;
+    ref part eeSwActRuntime : EEEmbeddedRuntimeLayer;
     part eeActuationNetworkHAL : EEActuationNetworkHAL;
     part eeActuationOutputHAL : EEActuationOutputHAL;
     part eeActuationControlFirmware : EEActuationControlFirmware;
@@ -697,8 +697,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * specializing VehicleNetworkSystem. It contains four node software
      * stacks covering all four active compute nodes: central computer network
      * side, actuation zone controller, other zone controller and actuation
-     * ECU. Each stack holds execution layers, local node-level HALs and
-     * software elements, totaling ten software elements. Four System 1
+     * ECU. Each stack references its platform execution layer and owns
+     * local HALs and services or firmware. Four System 1
      * external contexts sit outside the boundary: S-CORE command source,
      * background-traffic source, smart low-level actuators and non-actuation
      * sink. The vehicle assigns four services to the shared central computer.
@@ -1127,12 +1127,9 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   item gapEESwRuntimeNotSelected : IncrementGap {
     doc /*
-     * EECentralSoftwareStack references generic main-side OSPlatformLayer
-     * and EclipseSCORE layers. Both zone software stacks and
-     * EEActuationSoftwareStack use abstract EEEmbeddedRuntimeLayer.
-     * Phase 8 selects no concrete OS distribution, MCU RTOS or vehicle-target
-     * hardware board. Runtime selection belongs to Phase 9 configuration and
-     * Phase 10 software testbed realization.
+     * The vehicle binds the central OS and three embedded runtime references
+     * to platform roles. Each embedded role must support EEEmbeddedRuntimeLayer.
+     * These bindings select no OS distribution, MCU RTOS or vehicle board.
      *
      * At the baseline decision: deferred to a later increment. Phase 10 uses
      * a Linux System 2 software-testbed runtime only. Concrete System 1 OS

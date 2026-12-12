@@ -1,17 +1,14 @@
 /*
  * Level 1 SAF Physical Domain vehicle root (ADR 0029, ADR 0030).
  *
- * Assembles anchored #PhysicalEERealization and #PhysicalSoftwareRealization
- * discipline realizations alongside transitional mixed-layer assets until
- * platform-software and adas-ad consolidation split them into pure E/E and
- * software layers.
+ * Integrates E/E hardware, platform software and network software.
+ * The sensing assembly still combines sensing hardware and software.
  */
 
 package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_VehicleSystem::VehicleSystem;
-  private import DE4SDV_SDVPlatformStack::SDVPlatformStack;
+  private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;
   private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;
-  private import DE4SDV_ExecutionEnvironments::VehicleTargetExecutionEnvironment;
   private import DE4SDV_ExecutionEnvironments::ComputeNode;
   private import DE4SDV_TraceVocabulary::PhysicalEERealization;
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
@@ -36,15 +33,23 @@ package DE4SDV_VehiclePhysicalArchitecture {
   part def VehiclePhysicalSystem :> VehicleSystem {
     doc /*
      * The Level 1 E/E assembly owns the shared central computer and the
-     * vehicle network. Network software sits alongside that assembly.
-     * The platform, sensing and target environment remain transitional.
-     * The target environment does not select hardware for the central computer.
+     * vehicle network. Platform software supplies the execution layers that
+     * the network software references. The S-CORE ingress remains specific
+     * to the network candidate, not a platform choice for every vehicle.
      */
-    part platformStack : SDVPlatformStack;
+    part platformSoftware : PlatformSoftwareRealization;
     part sensingAssembly : VehicleSensingAssembly;
-    part vehicleComputeTarget : VehicleTargetExecutionEnvironment;
     part vehicleEERealization : VehicleEERealization;
     part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;
+
+    bind vehicleNetworkSoftwareRealization.eeCentralSoftware.eeSwCentralOS
+      = platformSoftware.centralOS;
+    bind vehicleNetworkSoftwareRealization.eeActuationZoneSoftware.eeSwActZoneRuntime
+      = platformSoftware.actuationZoneRuntime;
+    bind vehicleNetworkSoftwareRealization.eeOtherZoneSoftware.eeSwOtherZoneRuntime
+      = platformSoftware.otherZoneRuntime;
+    bind vehicleNetworkSoftwareRealization.eeActuationSoftware.eeSwActRuntime
+      = platformSoftware.actuationRuntime;
   }
 
   part vehiclePhysicalSystem : VehiclePhysicalSystem {
@@ -54,6 +59,19 @@ package DE4SDV_VehiclePhysicalArchitecture {
   }
 
   // Cross-domain placement belongs to the vehicle, not to the network or the bench.
+  allocation assignCentralOSToCentralComputer : SoftwareToNodeAssignment
+    allocate vehiclePhysicalSystem.platformSoftware.centralOS
+    to vehiclePhysicalSystem.vehicleEERealization.centralComputer;
+  allocation assignActuationZoneRuntimeToController : SoftwareToNodeAssignment
+    allocate vehiclePhysicalSystem.platformSoftware.actuationZoneRuntime
+    to vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneController;
+  allocation assignOtherZoneRuntimeToController : SoftwareToNodeAssignment
+    allocate vehiclePhysicalSystem.platformSoftware.otherZoneRuntime
+    to vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeOtherZoneController;
+  allocation assignActuationRuntimeToECU : SoftwareToNodeAssignment
+    allocate vehiclePhysicalSystem.platformSoftware.actuationRuntime
+    to vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;
+
   allocation eeAssignIdentityServiceToCentral : SoftwareToNodeAssignment
     allocate vehiclePhysicalSystem.vehicleNetworkSoftwareRealization.eeCentralSoftware.eeNetworkIdentityRecorderService
     to vehiclePhysicalSystem.vehicleEERealization.centralComputer;
@@ -70,7 +88,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
   concern vehiclePhysicalStructureConcern : PhysicalStructureConcern {
     doc /*
      * Which assembly owns the central computer and the network, and where
-     * does network software sit relative to that assembly?
+     * do platform and network software sit relative to that assembly?
      */
     subject vehicle : VehiclePhysicalSystem;
     stakeholder systemsEngineer : SystemsEngineer;
@@ -83,9 +101,8 @@ package DE4SDV_VehiclePhysicalArchitecture {
     }
 
     expose vehiclePhysicalSystem;
-    expose vehiclePhysicalSystem::platformStack;
+    expose vehiclePhysicalSystem::platformSoftware;
     expose vehiclePhysicalSystem::sensingAssembly;
-    expose vehiclePhysicalSystem::vehicleComputeTarget;
     expose vehiclePhysicalSystem::vehicleEERealization;
     expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;
     expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;

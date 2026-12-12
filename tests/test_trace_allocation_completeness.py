@@ -60,6 +60,7 @@ EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architectu
 EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
 EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
 VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
+PLATFORM_SW = SHARED_ASSETS / "platform-software/platform_physical_software_realization.sysml"
 ODD_N = FEATURES / "odd/odd_monitoring_needs_requirements.sysml"
 ODD_F = FEATURES / "odd/odd_monitoring_functional_architecture.sysml"
 ODD_L = FEATURES / "odd/odd_monitoring_logical_architecture.sysml"
@@ -99,6 +100,7 @@ LAYER_ANCHORS = {
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
     VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
+    PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
     EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
@@ -223,7 +225,7 @@ ALLOCATION_FILES = {
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
             {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 6},
             (LOGICAL, PHYSICAL)),
-    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P), {}, {"SoftwareToNodeAssignment": 4}, None),
+    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 8}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -382,6 +384,7 @@ def test_retired_markers_and_phantom_carriers_have_no_model_usage():
 
 @pytest.mark.parametrize("path", sorted(LAYER_ANCHORS, key=str), ids=lambda p: p.stem)
 def test_every_architecture_slice_anchors_its_system1_root(path):
+    assert path.is_file(), f"missing architecture slice: {path.name}"
     code = code_of(path)
     expected_anchor, expected_roots = LAYER_ANCHORS[path]
     found = _anchors_in(code)
@@ -440,16 +443,31 @@ def test_central_services_target_the_one_vehicle_computer():
         "eeBackgroundTrafficService": "EEBackgroundTrafficService",
         "eeCentralClockSyncService": "EECentralClockSyncService",
     }
-    assert len(rows) == len(expected)
+    platform = {
+        "centralOS": ("OSPlatformLayer", "centralComputer", "VehicleCentralComputer"),
+        "actuationZoneRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
+        "otherZoneRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
+        "actuationRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
+    }
+    assert len(rows) == len(expected) + len(platform)
     files = ALLOCATION_FILES[VEHICLE_P][0]
     for _, kind, source, target in rows:
         assert kind == "SoftwareToNodeAssignment"
+        if source.startswith("vehiclePhysicalSystem.platformSoftware."):
+            role = source.removeprefix("vehiclePhysicalSystem.platformSoftware.")
+            assert role in platform
+            sw_type, node, node_type = platform.pop(role)
+            assert target == f"vehiclePhysicalSystem.vehicleEERealization.{node}"
+            assert resolve(source, files) == sw_type
+            assert resolve(target, files) == node_type
+            continue
         assert target == "vehiclePhysicalSystem.vehicleEERealization.centralComputer"
         assert resolve(target, files) == "VehicleCentralComputer"
         service = source.removeprefix("vehiclePhysicalSystem.vehicleNetworkSoftwareRealization.eeCentralSoftware.")
         assert service != source and service in expected
         assert resolve(source, files) == expected.pop(service)
     assert not expected
+    assert not platform
 
 
 def test_every_model_allocation_file_is_governed():

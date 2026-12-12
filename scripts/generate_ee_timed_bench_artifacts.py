@@ -25,7 +25,8 @@ files on demand into a session directory via ``--out-dir <dir>``:
 The SysML extraction is lexical and fails closed: comments and ``doc`` bodies
 are stripped while preserving string literals. Deployments reference the
 composed network. Its central role must bind to the vehicle computer, and
-the other nodes and links must be owned network parts. In addition,
+the other nodes and links must be owned network parts. The platform software
+file is a digest input, not a selection of a concrete OS or runtime. In addition,
 every ``hopElements`` entry is verified to be a deployed internal node or link,
 every ``vxedge``, shaping, load, clock-sync, and campaign-schedule attribute is
 extracted from SysML, and ``--verify`` fails closed if any stray ``.yaml``,
@@ -60,6 +61,7 @@ NEEDS_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_needs_requirements.sysml"
 PHYSICAL_EE_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_ee_realization.sysml"
 PHYSICAL_SW_PATH = f"{EE_MODEL_DIR}/ee_vehicle_network_physical_software_realization.sysml"
 VEHICLE_PATH = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
+PLATFORM_PATH = "textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml"
 NETWORK_USAGE = "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization"
 EVIDENCE_PATH = f"{VERIF_MODEL_DIR}/ee_verification.sysml"
 
@@ -90,17 +92,24 @@ SCORE_BINDING_ORDER = (
     "scoreCentralNetBinding",
 )
 
+# The campaign hashes all model inputs, including the software definitions
+# that it does not parse. A role cannot substitute another existing file.
+MODEL_ROLE_PATHS = {
+    "deploymentModelConfigRole": EVIDENCE_PATH,
+    "physicalEERealizationConfigRole": PHYSICAL_EE_PATH,
+    "vehiclePhysicalArchitectureConfigRole": VEHICLE_PATH,
+    "platformSoftwareConfigRole": PLATFORM_PATH,
+    "physicalSoftwareRealizationConfigRole": PHYSICAL_SW_PATH,
+    "requirementsModelConfigRole": NEEDS_PATH,
+    "systemModelConfigRole": SYSTEM_PATH,
+}
+
 CONFIG_ROLE_ORDER = (
     "payloadLayoutConfigRole",
     "shapingProfileConfigRole",
     "clockSyncConfigRole",
     "routingConfigRole",
-    "deploymentModelConfigRole",
-    "physicalEERealizationConfigRole",
-    "vehiclePhysicalArchitectureConfigRole",
-    "physicalSoftwareRealizationConfigRole",
-    "requirementsModelConfigRole",
-    "systemModelConfigRole",
+    *MODEL_ROLE_PATHS,
     "projectionSerializerConfigRole",
 )
 
@@ -767,16 +776,24 @@ def _extract_runtime_topology(
         "checkAlgorithm": _extract_string_attr(stream_body, "checkAlgorithm", context="stream"),
     }
 
+    # Enforce role identity here so the campaign runner and --verify agree.
     config_roles: list[dict[str, str]] = []
     for part_name in CONFIG_ROLE_ORDER:
         pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        repo_path = _extract_string_attr(pbody, "repoPath", context=part_name)
+        if part_name in MODEL_ROLE_PATHS and repo_path != MODEL_ROLE_PATHS[part_name]:
+            raise GenerationError(f"{part_name} must name {MODEL_ROLE_PATHS[part_name]}, got {repo_path}")
         config_roles.append(
             {
                 "partName": part_name,
                 "roleName": _extract_string_attr(pbody, "roleName", context=part_name),
-                "repoPath": _extract_string_attr(pbody, "repoPath", context=part_name),
+                "repoPath": repo_path,
             }
         )
+
+    for key in ("roleName", "repoPath"):
+        if len({role[key] for role in config_roles}) != len(config_roles):
+            raise GenerationError(f"Duplicate configurationRole {key}")
 
     return {
         "domainIdentity": domain_identity,
@@ -1125,12 +1142,9 @@ def verify_sysml_projection(repo_root: Path = ROOT) -> dict[str, str]:
     if missing_roles:
         raise GenerationError(f"Missing authoritative configurationRole file(s): {missing_roles}")
     role_paths = {role["repoPath"] for role in snap["configurationRoles"]}
-    expected_sysml_paths = {
-        SYSTEM_PATH, NEEDS_PATH, PHYSICAL_EE_PATH, VEHICLE_PATH, PHYSICAL_SW_PATH, EVIDENCE_PATH,
-    }
-    missing_sysml_roles = sorted(expected_sysml_paths - role_paths)
+    missing_sysml_roles = sorted(set(MODEL_ROLE_PATHS.values()) - role_paths)
     if missing_sysml_roles:
-        raise GenerationError(f"configurationRoles omits parsed SysML input(s): {missing_sysml_roles}")
+        raise GenerationError(f"configurationRoles omits authoritative SysML input(s): {missing_sysml_roles}")
 
     outputs = render_runtime_artifacts(repo_root)
     vehicle = yaml.safe_load(outputs["config/vxedge/vehicle.yaml"])
