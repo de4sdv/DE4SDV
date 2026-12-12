@@ -99,7 +99,10 @@ LAYER_ANCHORS = {
     HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
-    VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
+    VEHICLE_P: {
+        ("PhysicalEERealization", "VehicleEERealization"),
+        ("PhysicalSoftwareRealization", "VehiclePlatformSoftwareRealization"),
+    },
     PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
     EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
@@ -301,7 +304,7 @@ def lineage(codes, name, seen=None):
 # may precede the declared name, and a usage may have more than one type (``part adapter : A, B``).
 USAGE = (
     r"\b(?:ref\s+)?(?:#(?:LogicalArchitecture|PhysicalEERealization|PhysicalSoftwareRealization)\s+)?"
-    r"(?:part|action|requirement)\s+(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
+    r"(?:part|action|requirement)\s+(?:(?::>>|redefines)\s+)?(?:<'[^']*'>\s*)?{name}(?:\s*:\s*(\w+(?:\s*,\s*\w+)*))?\s*([{{;])"
 )
 
 
@@ -335,10 +338,19 @@ def resolve(path: str, files) -> str:
     for segment in rest:
         found = member(inline, segment) if inline else None
         for typed in types_of(current) if found is None else ():
-            try:
-                found = member(definition(codes, typed)[1], segment)
-            except AssertionError:
-                found = None  # a type that the searched files do not define, such as a kernel class
+            queue, seen = [typed], set()
+            while queue and found is None:
+                candidate = queue.pop(0)
+                if candidate in seen:
+                    continue
+                seen.add(candidate)
+                try:
+                    header, body = definition(codes, candidate)
+                except AssertionError:
+                    continue  # a type that the searched files do not define, such as a kernel class
+                found = member(body, segment)
+                if found is None:
+                    queue.extend(re.findall(r"[A-Za-z_]\w*", header.replace(":>", " ")))
             if found is not None:
                 break
         assert found is not None, (path, segment)
@@ -386,11 +398,11 @@ def test_retired_markers_and_phantom_carriers_have_no_model_usage():
 def test_every_architecture_slice_anchors_its_system1_root(path):
     assert path.is_file(), f"missing architecture slice: {path.name}"
     code = code_of(path)
-    expected_anchor, expected_roots = LAYER_ANCHORS[path]
+    spec = LAYER_ANCHORS[path]
+    expected_pairs = spec if isinstance(spec, set) else {(spec[0], root) for root in spec[1]}
     found = _anchors_in(code)
     assert found, f"no layer anchor in {path.relative_to(ROOT)}"
-    assert {anchor for anchor, _ in found} == {expected_anchor}, (path.stem, found)
-    assert {name for _, name in found} == expected_roots, (path.stem, found)
+    assert set(found) == expected_pairs, (path.stem, found)
 
 
 @pytest.mark.parametrize("path", sorted(GOVERNED, key=str), ids=lambda p: p.stem)
@@ -445,9 +457,9 @@ def test_central_services_target_the_one_vehicle_computer():
     }
     platform = {
         "centralOS": ("OSPlatformLayer", "centralComputer", "VehicleCentralComputer"),
-        "actuationZoneRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
-        "otherZoneRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
-        "actuationRuntime": ("ExecutionRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
+        "actuationZoneRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
+        "otherZoneRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
+        "actuationRuntime": ("VehicleEmbeddedRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
     }
     assert len(rows) == len(expected) + len(platform)
     files = ALLOCATION_FILES[VEHICLE_P][0]

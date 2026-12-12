@@ -337,6 +337,32 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
     (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
      "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization {\n    ref part :>> eeNetworkSide : EECentralComputerNetworkSide;\n  }",
      "VehicleCentralComputer"),
+    # Nested package or usage blocks and verification-file bindings cannot silently rebind deployed nodes.
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "package Override { part spare : VehicleCentralComputer; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; } "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "DE4SDV_VehiclePhysicalArchitecture"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {\n    occurrence rebind { "
+     "bind vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; }",
+     "vehiclePhysicalSystem"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + "\n    part spareZone : EEActuationZoneController; "
+     "bind vehicleNetworkEERealization.eeActuationZoneController = spareZone;",
+     "VehicleEERealization"),
+    (PHYS_EE_FILE, "ref part eeCentralComputer :",
+     "part spareZone : EEActuationZoneController; bind eeActuationZoneController = spareZone; "
+     "ref part eeCentralComputer :",
+     "VehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "bind OtherDef::centralComputer = vehicleNetworkEERealization.eeCentralComputer;",
+     "eeCentralComputer"),
 ])
 def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
     read = Path.read_text
@@ -367,6 +393,21 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "part vehiclePhysicalSystem : VehiclePhysicalSystem {"),
     (VEHICLE_PHYSICAL, "part centralComputer : VehicleCentralComputer;",
      "part centralComputer : VehicleCentralComputer { doc /* owned */ }"),
+    # Colliding leaf names on unrelated parts, single-quoted/short-named bindings, and qualified ends stay valid.
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; "
+     "bind sensingAssembly.centralComputer = platformSoftware.centralOS;"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part otherVehicle : OtherVehicle; bind otherVehicle.vehicleEERealization = otherEE; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part aux : AuxSubsystem; bind aux.centralComputer = auxHost;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding 'bindCentral' bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding <'B1'> bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "bind VehicleEERealization::centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text
@@ -424,6 +465,20 @@ def test_projection_rejects_duplicate_configuration_keys(monkeypatch, original, 
 
     monkeypatch.setattr(Path, "read_text", duplicate)
     with pytest.raises(ee_projector.GenerationError, match=diagnostic):
+        ee_projector.build_topology_dict(ROOT)
+
+
+def test_projection_rejects_missing_platform_software_file(monkeypatch) -> None:
+    real_is_file = Path.is_file
+    platform_path = ROOT / ee_projector.PLATFORM_PATH
+
+    def hide_platform(path: Path) -> bool:
+        if path == platform_path:
+            return False
+        return real_is_file(path)
+
+    monkeypatch.setattr(Path, "is_file", hide_platform)
+    with pytest.raises(ee_projector.GenerationError, match=r"platform_sw|platform_physical_software_realization"):
         ee_projector.build_topology_dict(ROOT)
 
 

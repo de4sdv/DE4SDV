@@ -40,6 +40,20 @@ decision. The vehicle breakdown and asset ownership do not change.
   relate the participants by shared parts or explicit bindings. See the
   [context choices](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md#choosing-a-context-view).
 
+### Platform execution-role ownership
+
+**Update on 2026-12-12.** `VehiclePhysicalSystem` no longer composes
+`SDVPlatformStack` or `VehicleTargetExecutionEnvironment` directly.
+`DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization`
+owns the central OS role and three `EmbeddedExecutionRuntime` roles.
+`VehiclePlatformSoftwareRealization` refines those embedded roles to
+`VehicleEmbeddedRuntime` (joining `EmbeddedExecutionRuntime` with
+`EEEmbeddedRuntimeLayer`), binds the network references, and assigns each
+role to its existing E/E compute node. Only `VehicleSensingAssembly` remains
+a transitional mixed-layer asset on `VehiclePhysicalSystem`. The original
+`SDVPlatformStack` and `VehicleTargetExecutionEnvironment` definitions stay
+in place for their current product consumers until the unified PLEML cut.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the
@@ -91,15 +105,15 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      Both E/E and Software are peer engineering disciplines inside the SAF
      Physical Domain; bare `*Physical` or `*PhysicalSystem` suffixes must not be
      used as a synonym for E/E hardware next to Software.
-   - **Transitional mixed-layer assets:** Do not put an asset that still
-     combines hardware and software inside an E/E wrapper. The first vehicle
-     root composed `SDVPlatformStack`, `VehicleTargetExecutionEnvironment`
-     and `VehicleSensingAssembly` directly. Only sensing remains a
-     transitional mixed-layer asset. `PlatformSoftwareRealization` now owns
-     the central OS role and three embedded runtime roles. The vehicle binds the network's
-     references to those roles and assigns them to existing E/E nodes.
-     The original stack and target definitions still serve their existing
-     consumers. Their product configurations do not configure this assembly.
+   - **Transitional mixed-layer assets:** `SDVPlatformStack`,
+     `VehicleSensingAssembly`, and `VehicleTargetExecutionEnvironment` remain
+     composed directly on `VehiclePhysicalSystem` as transitional mixed-layer
+     assets because each still combines hardware/ECU/sensor boundaries with
+     OS/middleware/perception-software layers. Each stays explicitly tracked as
+     transitional until split into pure `#PhysicalEERealization` and
+     `#PhysicalSoftwareRealization` assets during `platform-software` and
+     `adas-ad` consolidation; they must not be falsely nested inside an E/E
+     wrapper while they still carry software concerns.
    - Logical elements in `VehicleLogicalSystem` map to physical discipline
      realizations in `VehiclePhysicalSystem` through SysML `allocate`
      relationships rather than mixed composition. Software placement onto

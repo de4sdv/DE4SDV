@@ -1101,10 +1101,11 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   comment eePhase8SwNodeSoftwareDefined
     /*
      * This package defines ten single-responsibility software elements across
-     * all four active compute nodes, execution runtime layers, five local HALs,
+     * all four active compute nodes, EEEmbeddedRuntimeLayer, five local HALs,
      * VSS port typing, startup identity gating, motion set-point output, and
-     * six local SoftwareToNodeAssignment allocations. Concrete runtime selection
-     * stays open in gapEESwRuntimeNotSelected.
+     * six local SoftwareToNodeAssignment allocations. Each node stack
+     * references its platform execution layer. Concrete runtime selection stays
+     * open in gapEESwRuntimeNotSelected.
      */
 
   comment eePhase8SwBaselinePreserved
@@ -1128,8 +1129,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
   item gapEESwRuntimeNotSelected : IncrementGap {
     doc /*
      * The vehicle binds the central OS and three embedded runtime references
-     * to platform roles. Each embedded role must support EEEmbeddedRuntimeLayer.
-     * These bindings select no OS distribution, MCU RTOS or vehicle board.
+     * to platform roles refined to EEEmbeddedRuntimeLayer. These bindings
+     * select no OS distribution, MCU RTOS or vehicle board.
      *
      * At the baseline decision: deferred to a later increment. Phase 10 uses
      * a Linux System 2 software-testbed runtime only. Concrete System 1 OS

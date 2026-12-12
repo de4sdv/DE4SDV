@@ -52,6 +52,9 @@ def test_adr_0030_is_recorded_and_indexed() -> None:
     assert "VehicleLogicalSystem" in adr_text
     assert "VehiclePhysicalSystem" in adr_text
     assert ADR_0030.name in ADR_README.read_text(encoding="utf-8")
+    # Accepted Decision 1 preserves its original transitional-assets record; platform ownership lives in a dated note.
+    assert "### Platform execution-role ownership" in adr_text
+    assert "SDVPlatformStack`,\n     `VehicleSensingAssembly`, and `VehicleTargetExecutionEnvironment` remain" in adr_text
 
 
 def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> None:
@@ -107,13 +110,20 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     # Sensing remains transitional. Neither mixed platform catalogue belongs to the vehicle.
     assert "package DE4SDV_VehiclePhysicalArchitecture" in phys_code
     assert "private import DE4SDV_VehicleSystem::VehicleSystem;" in phys_code
+    assert "private import DE4SDV_PlatformPhysicalSoftwareRealization::EmbeddedExecutionRuntime;" in phys_code
     assert "private import DE4SDV_PlatformPhysicalSoftwareRealization::PlatformSoftwareRealization;" in phys_code
     assert "private import DE4SDV_VehicleSensingBoundary::VehicleSensingAssembly;" in phys_code
     assert not re.search(r"\b(?:SDVPlatformStack|VehicleTargetExecutionEnvironment|platformStack|vehicleComputeTarget)\b", phys_code)
     assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization;" in phys_code
+    assert "private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::EEEmbeddedRuntimeLayer;" in phys_code
     assert "private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::VehicleNetworkSoftwareRealization;" in phys_code
+    assert re.search(r"part def VehicleEmbeddedRuntime\s*:>\s*EmbeddedExecutionRuntime,\s*EEEmbeddedRuntimeLayer\b", phys_code)
+    veh_plat = braced_body(phys_code, "#PhysicalSoftwareRealization part def VehiclePlatformSoftwareRealization :> PlatformSoftwareRealization")
+    for role in ("actuationZoneRuntime", "otherZoneRuntime", "actuationRuntime"):
+        assert f"part :>> {role} : VehicleEmbeddedRuntime;" in veh_plat
+    assert "centralOS" not in veh_plat
     physical_body = braced_body(phys_code, "part def VehiclePhysicalSystem :> VehicleSystem")
-    assert "part platformSoftware : PlatformSoftwareRealization;" in physical_body
+    assert "part platformSoftware : VehiclePlatformSoftwareRealization;" in physical_body
     assert "part sensingAssembly : VehicleSensingAssembly;" in physical_body
     assert "part vehicleEERealization : VehicleEERealization;" in physical_body
     assert "VehicleNetworkEERealization" not in physical_body
@@ -177,9 +187,10 @@ def test_platform_owns_only_execution_software_and_exposes_each_role() -> None:
     assert "private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;" in code
     assert not re.search(r"\b(?:ComputeNode|HardwareLayer|VehicleTargetExecutionEnvironment|SDVPlatformStack|FeatureBinding)\b", code)
     assert not re.search(r"\bDE4SDV_Vehicle(?:Network|PhysicalArchitecture)", code)
+    assert re.search(r"part def EmbeddedExecutionRuntime\s*:>\s*ExecutionRuntime\b", code)
     body = braced_body(code, "#PhysicalSoftwareRealization part def PlatformSoftwareRealization")
-    expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "ExecutionRuntime",
-                "otherZoneRuntime": "ExecutionRuntime", "actuationRuntime": "ExecutionRuntime"}
+    expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "EmbeddedExecutionRuntime",
+                "otherZoneRuntime": "EmbeddedExecutionRuntime", "actuationRuntime": "EmbeddedExecutionRuntime"}
     assert sorted(re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)\s*;", body)) == sorted(expected.items())
     assert len(re.findall(r"\bpart\b", body)) == len(expected)
     assert not re.search(r"\b(?:ref|variation|variant)\b", body)
@@ -198,7 +209,7 @@ def test_network_stacks_reference_the_vehicle_platform_roles() -> None:
     assembly = braced_body(network, "part def VehicleNetworkSoftwareRealization")
     vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
     root = braced_body(vehicle, "part def VehiclePhysicalSystem")
-    expected = []
+    expected: set[frozenset[str]] = set()
     for stack, definition, role, owner in (
         ("eeCentralSoftware", "EECentralSoftwareStack", "eeSwCentralOS", "centralOS"),
         ("eeActuationZoneSoftware", "EEActuationZoneSoftwareStack", "eeSwActZoneRuntime", "actuationZoneRuntime"),
@@ -208,9 +219,15 @@ def test_network_stacks_reference_the_vehicle_platform_roles() -> None:
         assert f"part {stack} : {definition};" in assembly
         role_type = "OSPlatformLayer" if owner == "centralOS" else "EEEmbeddedRuntimeLayer"
         assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
-        expected.append((f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"))
+        expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
     assert "part def EEEmbeddedRuntimeLayer :> ExecutionRuntime" in network
-    assert sorted(re.findall(r"\bbind\s+([\w.]+)\s*=\s*([\w.]+)\s*;", root)) == sorted(expected)
+    actual = {
+        frozenset({lhs, rhs})
+        for lhs, rhs in re.findall(
+            r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.]+)\s*=\s*([\w.]+)\s*;", root
+        )
+    }
+    assert expected <= actual
 
 
 def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:

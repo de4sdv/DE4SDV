@@ -3,6 +3,7 @@
 
 Makes the living E/E SysML v2 model (``DE4SDV_VehicleNetworkVerification``,
 ``DE4SDV_VehiclePhysicalArchitecture``,
+``DE4SDV_PlatformPhysicalSoftwareRealization``,
 ``DE4SDV_VehicleNetworkPhysicalEERealization``,
 ``DE4SDV_VehicleNetworkPhysicalSoftwareRealization``,
 ``DE4SDV_VehicleNetworkNeedsRequirements``, and
@@ -47,6 +48,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from collections.abc import Set as AbstractSet
 from typing import Any
 
 import yaml
@@ -260,22 +262,87 @@ def _extract_optional_enum_attr(
     return matches[0]
 
 
-_ASSEMBLY_ROLE = r"(?:vehiclePhysicalSystem|vehicleEERealization|vehicleNetworkEERealization|centralComputer|eeCentralComputer)"
+_BIND_STMT_RE = re.compile(
+    r"^(?:(?:public|private|protected)\s+)?"
+    r"(?:binding(?:\s*<\s*\w+\s*>)?(?:\s+\w+)?\s+)?"
+    r"bind\s+(?P<lhs>.+?)\s*=\s*(?P<rhs>.+?)\s*[{;]$"
+)
+_ENDPOINT_RE = re.compile(
+    r"^(?P<qual>(?:\w+\s*::\s*)*)(?P<chain>\w+(?:\s*\.\s*\w+)*)$"
+)
 
 
 def _structural_code(code: str) -> str:
-    """Mask data, but retain single-quoted identifiers for assembly roles."""
-    code = re.sub(
-        rf'''"(?:[^"\\]|\\.)*"|'({_ASSEMBLY_ROLE})'|'(?:[^'\\]|\\.)*' ''',
-        lambda match: match[1] or '""', code, flags=re.X,
-    )
+    """Mask string literals; unquote simple unrestricted names and normalize complex ones."""
+    def _replace(match: re.Match[str]) -> str:
+        if match.group(1) is not None:
+            inner = match.group(1)
+            return inner if re.fullmatch(r"[A-Za-z_]\w*", inner) else "__quoted_name__"
+        return '""'
+
+    code = re.sub(r""""(?:[^"\\]|\\.)*"|'((?:[^'\\]|\\.)*)'""", _replace, code)
     return re.sub(r"\bdoc\b", " ", code)
 
 
-def _binds_assembly_role(header: str) -> bool:
-    """Check either end, not the binding name or a port reached through a role."""
-    ends = re.search(r"\bbind\b(.*)", header)
-    return bool(ends and re.search(rf"\b{_ASSEMBLY_ROLE}\b(?!\s*(?:\.|::))", ends[1]))
+def _parse_endpoint(raw: str) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
+    match = _ENDPOINT_RE.fullmatch(raw.strip())
+    if not match:
+        return None
+    qual = tuple(part.strip() for part in match.group("qual").split("::") if part.strip())
+    chain = tuple(part.strip() for part in match.group("chain").split("."))
+    return qual, chain
+
+
+def _parse_binding_ends(
+    header: str,
+) -> tuple[tuple[tuple[str, ...], tuple[str, ...]], tuple[tuple[str, ...], tuple[str, ...]]] | None:
+    match = _BIND_STMT_RE.fullmatch(header)
+    if not match:
+        return None
+    lhs = _parse_endpoint(match.group("lhs"))
+    rhs = _parse_endpoint(match.group("rhs"))
+    if lhs is None or rhs is None:
+        return None
+    return lhs, rhs
+
+
+def _iter_scoped_statements(
+    statements: list[tuple[str, str | None]], *, recurse_into_defs: bool = False
+) -> list[tuple[str, str | None]]:
+    """Collect statements in this scope plus nested blocks that can reference it."""
+    out: list[tuple[str, str | None]] = []
+    for header, body in statements:
+        out.append((header, body))
+        if body is None:
+            continue
+        if re.search(r"\bdef\b", header) and not recurse_into_defs:
+            continue
+        out.extend(_iter_scoped_statements(_direct_statements(body), recurse_into_defs=recurse_into_defs))
+    return out
+
+
+def _matching_protected_ends(
+    header: str,
+    protected_paths: AbstractSet[tuple[str, ...]],
+    allowed_quals: AbstractSet[tuple[str, ...]],
+) -> tuple[tuple[tuple[str, ...], tuple[str, ...]], tuple[tuple[str, ...], tuple[str, ...]]] | None:
+    """Return ``((l_qual, l_chain), (r_qual, r_chain))`` when a bind touches a protected path."""
+    if not re.search(r"\bbind\b", header):
+        return None
+    parsed = _parse_binding_ends(header)
+    if parsed is None:
+        # Fail closed if an unsupported bind expression names any protected leaf.
+        tails = {path[-1] for path in protected_paths}
+        bind_clause = re.search(r"\bbind\b(.*)", header)
+        if bind_clause and any(re.search(rf"\b{re.escape(t)}\b", bind_clause[1]) for t in tails):
+            raise GenerationError(f"Unsupported binding form touching protected assembly role: {header}")
+        return None
+    (l_qual, l_chain), (r_qual, r_chain) = parsed
+    l_hit = l_qual in allowed_quals and l_chain in protected_paths
+    r_hit = r_qual in allowed_quals and r_chain in protected_paths
+    if l_hit or r_hit:
+        return (l_qual, l_chain), (r_qual, r_chain)
+    return None
 
 
 def _direct_statements(body: str) -> list[tuple[str, str | None]]:
@@ -363,7 +430,9 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     return verdict_map
 
 
-def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set[str]:
+def _extract_physical_system_parts(
+    physical_code: str, vehicle_code: str, evidence_code: str = ""
+) -> set[str]:
     """Follow the supported vehicle assembly form, retaining the network's endpoint names."""
     vehicle = braced_body(_structural_code(vehicle_code), r"\bpackage\s+DE4SDV_VehiclePhysicalArchitecture",
                           label="vehicle physical architecture")
@@ -376,11 +445,6 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
         usage_stmts[0][0],
     ):
         raise GenerationError("Expected exactly one vehiclePhysicalSystem : VehiclePhysicalSystem usage")
-    if usage_stmts[0][1] is not None and any(
-        re.search(r"\b(?:part|bind|binding|redefines)\b|:>>|\bvehicleEERealization\b|\bcentralComputer\b", h)
-        for h in _direct_headers(usage_stmts[0][1])
-    ):
-        raise GenerationError("vehiclePhysicalSystem must not redefine vehicleEERealization or centralComputer")
     central_defs = [(h, b) for h, b in package if re.search(r"\bpart\s+def\s+VehicleCentralComputer\b", h)]
     if len(central_defs) != 1:
         raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
@@ -400,14 +464,82 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
     ee = _direct_statements(assembly)
     members = _direct_statements(system)
     root_members = _direct_statements(root)
-    for scope, statements in (
-        ("DE4SDV_VehiclePhysicalArchitecture", package),
-        ("VehiclePhysicalSystem", root_members),
-        ("VehicleNetworkEERealization", members),
+    part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
+    owned_network_parts = {m[1] for h, _ in members if (m := part_pat.fullmatch(h))}
+    deployed_network_members = owned_network_parts | {"eeCentralComputer"}
+
+    pkg_quals = {(), ("DE4SDV_VehiclePhysicalArchitecture",)}
+    pkg_protected = {
+        ("vehiclePhysicalSystem",),
+        ("vehiclePhysicalSystem", "vehicleEERealization"),
+        ("vehiclePhysicalSystem", "vehicleEERealization", "centralComputer"),
+        ("vehiclePhysicalSystem", "vehicleEERealization", "vehicleNetworkEERealization"),
+        *(
+            ("vehiclePhysicalSystem", "vehicleEERealization", "vehicleNetworkEERealization", member)
+            for member in deployed_network_members
+        ),
+    }
+    root_quals = {
+        (),
+        ("VehiclePhysicalSystem",),
+        ("DE4SDV_VehiclePhysicalArchitecture", "VehiclePhysicalSystem"),
+    }
+    root_protected = {
+        ("vehicleEERealization",),
+        ("vehicleEERealization", "centralComputer"),
+        ("vehicleEERealization", "vehicleNetworkEERealization"),
+        *(("vehicleEERealization", "vehicleNetworkEERealization", member) for member in deployed_network_members),
+    }
+    ee_quals = {
+        (),
+        ("VehicleEERealization",),
+        ("DE4SDV_VehiclePhysicalArchitecture", "VehicleEERealization"),
+    }
+    ee_protected = {
+        ("centralComputer",),
+        ("vehicleNetworkEERealization",),
+        *(("vehicleNetworkEERealization", member) for member in deployed_network_members),
+    }
+    net_quals = {
+        (),
+        ("VehicleNetworkEERealization",),
+        ("DE4SDV_VehicleNetworkPhysicalEERealization", "VehicleNetworkEERealization"),
+    }
+    net_protected = {(member,) for member in deployed_network_members}
+
+    if usage_stmts[0][1] is not None:
+        usage_direct = _direct_statements(usage_stmts[0][1])
+        if any(
+            re.search(r"\b(?:part|bind|binding|redefines)\b|:>>|\bvehicleEERealization\b|\bcentralComputer\b", h)
+            for h, _ in usage_direct
+        ):
+            raise GenerationError("vehiclePhysicalSystem must not redefine vehicleEERealization or centralComputer")
+        for header, _ in _iter_scoped_statements(usage_direct, recurse_into_defs=False):
+            if (
+                _matching_protected_ends(header, root_protected, root_quals)
+                or _matching_protected_ends(header, pkg_protected, pkg_quals)
+            ):
+                raise GenerationError(
+                    f"vehiclePhysicalSystem must not redefine or rebind vehicleEERealization or centralComputer: {header}"
+                )
+
+    for scope, statements, protected, quals, recurse_defs in (
+        ("DE4SDV_VehiclePhysicalArchitecture", package, pkg_protected, pkg_quals, True),
+        ("VehiclePhysicalSystem", root_members, root_protected, root_quals, False),
+        ("VehicleNetworkEERealization", members, net_protected, net_quals, False),
     ):
-        for header, _ in statements:
-            if _binds_assembly_role(header):
+        for header, _ in _iter_scoped_statements(statements, recurse_into_defs=recurse_defs):
+            if _matching_protected_ends(header, protected, quals):
                 raise GenerationError(f"Unexpected assembly binding in {scope}: {header}")
+
+    if evidence_code:
+        evidence_stmts = _direct_statements(_structural_code(evidence_code))
+        for header, _ in _iter_scoped_statements(evidence_stmts, recurse_into_defs=True):
+            if _matching_protected_ends(header, pkg_protected, pkg_quals):
+                raise GenerationError(
+                    f"Unexpected assembly binding in DE4SDV_VehicleNetworkVerification: {header}"
+                )
+
     for stmts, name, is_ref, expected_type in (
         (root_members, "vehicleEERealization", False, "VehicleEERealization"),
         (ee, "centralComputer", False, "VehicleCentralComputer"),
@@ -427,22 +559,32 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
             raise GenerationError(f"Expected exactly one direct {kind} {name} : {expected_type}")
         if hits[0][1] is not None and _direct_headers(hits[0][1]):
             raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
-    bindings = [(h, b) for h, b in ee if _binds_assembly_role(h)]
-    if len(bindings) != 1:
-        raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
-    m_bind = re.fullmatch(
-        r"(?:(?:public|private|protected)\s+)?(?:binding\s+(?:\w+\s+)?)?bind\s+([\w.]+)\s*=\s*([\w.]+)\s*[{;]",
-        bindings[0][0],
-    )
-    if not m_bind or {m_bind.group(1), m_bind.group(2)} != {
-        "vehicleNetworkEERealization.eeCentralComputer",
-        "centralComputer",
+    direct_ee_bindings: list[
+        tuple[str, str | None, tuple[tuple[str, ...], tuple[str, ...]], tuple[tuple[str, ...], tuple[str, ...]]]
+    ] = []
+    for header, body in ee:
+        matched = _matching_protected_ends(header, ee_protected, ee_quals)
+        if matched is not None:
+            direct_ee_bindings.append((header, body, matched[0], matched[1]))
+        if body is not None and not re.search(r"\bdef\b", header):
+            for nested_header, _ in _iter_scoped_statements(_direct_statements(body), recurse_into_defs=False):
+                if _matching_protected_ends(nested_header, ee_protected, ee_quals):
+                    raise GenerationError(
+                        f"Unexpected nested assembly binding in VehicleEERealization (expected only eeCentralComputer = centralComputer): {nested_header}"
+                    )
+    if len(direct_ee_bindings) != 1:
+        raise GenerationError(
+            "Expected one binding of eeCentralComputer to the vehicle's centralComputer in VehicleEERealization"
+        )
+    bind_header, bind_body, (l_qual, lhs_chain), (r_qual, rhs_chain) = direct_ee_bindings[0]
+    if l_qual not in ee_quals or r_qual not in ee_quals or {lhs_chain, rhs_chain} != {
+        ("vehicleNetworkEERealization", "eeCentralComputer"),
+        ("centralComputer",),
     }:
         raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
-    if bindings[0][1] is not None and _direct_headers(bindings[0][1]):
+    if bind_body is not None and _direct_headers(bind_body):
         raise GenerationError("Expected eeCentralComputer binding not to contain nested statements")
-    part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
-    return {m[1] for h, _ in members if (m := part_pat.fullmatch(h))}
+    return owned_network_parts
 
 
 def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dict[str, Any]]:
@@ -846,6 +988,7 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
         "needs": repo_root / NEEDS_PATH,
         "physical_ee": repo_root / PHYSICAL_EE_PATH,
         "vehicle": repo_root / VEHICLE_PATH,
+        "platform_sw": repo_root / PLATFORM_PATH,
         "physical_sw": repo_root / PHYSICAL_SW_PATH,
         "evidence": repo_root / EVIDENCE_PATH,
     }
@@ -860,7 +1003,7 @@ def extract_model_snapshot(repo_root: Path = ROOT) -> dict[str, Any]:
 
     _verify_physical_software_elements(physical_sw_code)
     vehicle_code = strip_comments_and_docs(paths["vehicle"].read_text(encoding="utf-8"))
-    physical_parts = _extract_physical_system_parts(physical_ee_code, vehicle_code)
+    physical_parts = _extract_physical_system_parts(physical_ee_code, vehicle_code, evidence_code)
 
     scenarios = _extract_enum_literals(evidence_code, "EEVehicleNetworkScenarioIdentity")
     routes = _extract_enum_literals(evidence_code, "EEVehicleNetworkRouteIdentity")

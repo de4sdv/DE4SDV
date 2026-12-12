@@ -19,6 +19,14 @@ package DE4SDV_PlatformPhysicalSoftwareRealization {
   private import SAF_Viewpoints::PhysicalStructureDefinitionViewpoint;
   private import Views::asTreeDiagram;
 
+  part def EmbeddedExecutionRuntime :> ExecutionRuntime {
+    doc /*
+     * Abstract microcontroller embedded runtime role owned by the platform
+     * for a zone controller or actuation ECU. It is distinct from host or
+     * virtualized runtimes and selects no RTOS or hardware board.
+     */
+  }
+
   #PhysicalSoftwareRealization part def PlatformSoftwareRealization {
     doc /*
      * The central computer has one main operating system role. Each zone
@@ -27,9 +35,9 @@ package DE4SDV_PlatformPhysicalSoftwareRealization {
      * does not make the controllers share an executing runtime.
      */
     part centralOS : OSPlatformLayer;
-    part actuationZoneRuntime : ExecutionRuntime;
-    part otherZoneRuntime : ExecutionRuntime;
-    part actuationRuntime : ExecutionRuntime;
+    part actuationZoneRuntime : EmbeddedExecutionRuntime;
+    part otherZoneRuntime : EmbeddedExecutionRuntime;
+    part actuationRuntime : EmbeddedExecutionRuntime;
   }
 
   part platformSoftware : PlatformSoftwareRealization;
