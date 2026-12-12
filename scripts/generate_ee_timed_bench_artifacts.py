@@ -321,6 +321,20 @@ def _iter_scoped_statements(
     return out
 
 
+def _endpoint_hits(
+    qual: tuple[str, ...],
+    chain: tuple[str, ...],
+    protected_paths: AbstractSet[tuple[str, ...]],
+    allowed_quals: AbstractSet[tuple[str, ...]],
+) -> bool:
+    """Match both dot-chained and ``::``-separated/mixed usage paths under allowed qualifiers."""
+    full = qual + chain
+    return any(
+        full[: len(q)] == q and full[len(q) :] in protected_paths
+        for q in allowed_quals
+    )
+
+
 def _matching_protected_ends(
     header: str,
     protected_paths: AbstractSet[tuple[str, ...]],
@@ -338,8 +352,8 @@ def _matching_protected_ends(
             raise GenerationError(f"Unsupported binding form touching protected assembly role: {header}")
         return None
     (l_qual, l_chain), (r_qual, r_chain) = parsed
-    l_hit = l_qual in allowed_quals and l_chain in protected_paths
-    r_hit = r_qual in allowed_quals and r_chain in protected_paths
+    l_hit = _endpoint_hits(l_qual, l_chain, protected_paths, allowed_quals)
+    r_hit = _endpoint_hits(r_qual, r_chain, protected_paths, allowed_quals)
     if l_hit or r_hit:
         return (l_qual, l_chain), (r_qual, r_chain)
     return None
@@ -534,8 +548,14 @@ def _extract_physical_system_parts(
 
     if evidence_code:
         evidence_stmts = _direct_statements(_structural_code(evidence_code))
+        evidence_protected = pkg_protected | {
+            ("eeBenchRuntimeTopology",),
+            *((("eeBenchRuntimeTopology", part_name, "realizedNode")) for part_name in NODE_DEPLOYMENT_ORDER),
+            *((("eeBenchRuntimeTopology", part_name, "realizedLink")) for part_name in LINK_DEPLOYMENT_ORDER),
+        }
+        evidence_quals = pkg_quals | {("DE4SDV_VehicleNetworkVerification",)}
         for header, _ in _iter_scoped_statements(evidence_stmts, recurse_into_defs=True):
-            if _matching_protected_ends(header, pkg_protected, pkg_quals):
+            if _matching_protected_ends(header, evidence_protected, evidence_quals):
                 raise GenerationError(
                     f"Unexpected assembly binding in DE4SDV_VehicleNetworkVerification: {header}"
                 )
@@ -681,6 +701,16 @@ def _extract_runtime_topology(
         r"\bpart\s+eeBenchRuntimeTopology\s*:\s*EEBenchRuntimeTopology",
         label="eeBenchRuntimeTopology",
     )
+    for label, pattern in (
+        ("eeBenchRuntimeTopology", r"\bpart\s+eeBenchRuntimeTopology\s*:\s*EEBenchRuntimeTopology"),
+        ("EEBenchRuntimeTopology", r"\bpart\s+def\s+EEBenchRuntimeTopology\b"),
+        ("EEBenchNodeDeployment", r"\bpart\s+def\s+EEBenchNodeDeployment\b"),
+        ("EEBenchLinkDeployment", r"\bpart\s+def\s+EEBenchLinkDeployment\b"),
+    ):
+        body_to_check = topo_body if label == "eeBenchRuntimeTopology" else braced_body(evidence_code, pattern, label=label)
+        for header, _ in _iter_scoped_statements(_direct_statements(_structural_code(body_to_check)), recurse_into_defs=True):
+            if re.search(r"\b(?:bind|binding)\b", header):
+                raise GenerationError(f"Unexpected binding inside {label}: {header}")
 
     domain_identity = _extract_string_attr(topo_body, "domainIdentity", context="topology")
     configuration_identity = _extract_string_attr(topo_body, "configurationIdentity", context="topology")

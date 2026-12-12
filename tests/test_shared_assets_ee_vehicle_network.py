@@ -363,6 +363,47 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      "bind OtherDef::centralComputer = vehicleNetworkEERealization.eeCentralComputer;",
      "eeCentralComputer"),
+    # ::-separated and mixed ::/. usage paths cannot bypass scope guards (R1).
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + "\n    part spare : CentralComputerNetworkEERealization; "
+     "bind vehicleNetworkEERealization::eeCentralComputer = spare;",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : VehicleCentralComputer; "
+     "bind vehicleEERealization::centralComputer = spare;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : CentralComputerNetworkEERealization; "
+     "bind vehicleEERealization::vehicleNetworkEERealization.eeCentralComputer = spare;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization::eeCentralComputer = spare; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "DE4SDV_VehiclePhysicalArchitecture"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind vehiclePhysicalSystem::vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
+    # Bindings inside eeBenchRuntimeTopology or node/link deployment blocks fail closed (R2).
+    (VERIF_FILE, "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; "
+     "part spare : CentralComputerNetworkEERealization; bind realizedNode = spare;",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part spare : CentralComputerNetworkEERealization; bind centralNodeDeployment.realizedNode = spare; "
+     "part :>> centralNodeDeployment {",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone;",
+     "ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone; "
+     "bind realizedLink = spare;",
+     "eeBenchRuntimeTopology"),
+    (VERIF_FILE, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "part spare : CentralComputerNetworkEERealization; "
+     "bind eeBenchRuntimeTopology.centralNodeDeployment.realizedNode = spare; "
+     "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
+     "DE4SDV_VehicleNetworkVerification"),
 ])
 def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
     read = Path.read_text

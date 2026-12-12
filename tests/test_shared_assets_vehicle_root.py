@@ -180,7 +180,7 @@ def test_platform_owns_only_execution_software_and_exposes_each_role() -> None:
     assert "private import DE4SDV_SDVPlatformStack::OSPlatformLayer;" in code
     assert "private import DE4SDV_ExecutionEnvironments::ExecutionRuntime;" in code
     assert not re.search(r"\b(?:ComputeNode|HardwareLayer|VehicleTargetExecutionEnvironment|SDVPlatformStack|FeatureBinding)\b", code)
-    assert not re.search(r"\bDE4SDV_Vehicle(?:Network|PhysicalArchitecture)", code)
+    assert not re.search(r"\bDE4SDV_(?:Vehicle|ADAS|DriverAssistance|HMI|ODD)\w*", code)
     assert re.search(r"part def EmbeddedExecutionRuntime\s*:>\s*ExecutionRuntime\b", code)
     body = braced_body(code, "#PhysicalSoftwareRealization part def PlatformSoftwareRealization")
     expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "EmbeddedExecutionRuntime",
@@ -215,13 +215,11 @@ def test_network_stacks_reference_the_vehicle_platform_roles() -> None:
         assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
         expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
     assert "EEEmbeddedRuntimeLayer" not in network
-    actual = {
-        frozenset({lhs, rhs})
-        for lhs, rhs in re.findall(
-            r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.]+)\s*=\s*([\w.]+)\s*;", root
-        )
-    }
-    assert expected <= actual
+    raw_binds = re.findall(
+        r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.:]+)\s*=\s*([\w.:]+)\s*[{;]", root
+    )
+    assert len(raw_binds) == len(expected), raw_binds
+    assert {frozenset({lhs, rhs}) for lhs, rhs in raw_binds} == expected
 
 
 def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:
@@ -402,7 +400,7 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     platform_def = b.definition("PartDefinition", "PlatformSoftwareRealization", platform_pkg)
     b.annotate(platform_def, b.kernel_definition("PhysicalSoftwareRealization"))
     b.relationship("MembershipImport", platform_pkg, importedMembership=dict(runtime["owningRelationship"]))
-    os_layer = b.definition("PartDefinition", "SyntheticOSLayer", platform_pkg, [os_def])
+    os_layer = b.definition("PartDefinition", "OSPlatformLayer", platform_pkg)
     emb_rt = b.definition("PartDefinition", "EmbeddedExecutionRuntime", platform_pkg, [runtime])
     central_os = b.usage("PartUsage", "centralOS", platform_def, [os_layer], membership="FeatureMembership", isComposite=True)
     b.usage("PartUsage", "actuationZoneRuntime", platform_def, [emb_rt], membership="FeatureMembership", isComposite=True)
@@ -559,16 +557,42 @@ def test_living_domains_vehicle_and_adas_ad_evaluate_ready_and_isolated() -> Non
         "phase8_physicalRealization",
         "phase11_baseline",
     }
+    veh_p8 = next(ph for ph in veh_status["phases"] if ph["phase"] == "phase8_physicalRealization")
+    assert {
+        gate: veh_p8["gates"][gate] for gate in (
+            "physicalDisciplinePurity",
+            "computeNodeDeclaredInEERealization",
+            "computeNodeDeclaredOnce",
+            "computeNodeHasSoftwareAssignment",
+            "softwareToNodeAssignmentValid",
+        )
+    } == {
+        "physicalDisciplinePurity": "PASS",
+        "computeNodeDeclaredInEERealization": "PASS",
+        "computeNodeDeclaredOnce": "PASS",
+        "computeNodeHasSoftwareAssignment": "PASS",
+        "softwareToNodeAssignmentValid": "PASS",
+    }
 
     platform_status = evaluate_domain(view, "platform-software", revision=REVISION).status()
     assert platform_status["readiness"] == "READY", platform_status
     assert platform_status["conformance_verdict"] == "PASS"
     assert platform_status["counts"]["blocking"] == 0
     assert platform_status["counts"]["method_side_blockers"] == 0
+    platform_notes = evaluate_domain(view, "platform-software", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in platform_notes} == {"livingConcernAnsweredInDomain"}
+    assert platform_status["counts"]["advisory"] == platform_status["counts"]["advisory_indeterminate"] == 1
     assert set(platform_status["domain"]["active_phases"]) == {
         "phase1_concernFraming",
         "phase8_physicalRealization",
         "phase11_baseline",
+    }
+    plat_p8 = next(ph for ph in platform_status["phases"] if ph["phase"] == "phase8_physicalRealization")
+    assert {
+        gate: plat_p8["gates"][gate] for gate in ("physicalDisciplinePurity", "physicalPartEarnsItsPlace")
+    } == {
+        "physicalDisciplinePurity": "PASS",
+        "physicalPartEarnsItsPlace": "PASS",
     }
 
     adas_status = evaluate_domain(view, "adas-ad", revision=REVISION).status()
