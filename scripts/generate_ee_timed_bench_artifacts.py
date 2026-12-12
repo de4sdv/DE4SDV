@@ -257,17 +257,40 @@ def _structural_code(code: str) -> str:
     return re.sub(r"\bdoc\b", " ", code)
 
 
+def _direct_statements(body: str) -> list[tuple[str, str | None]]:
+    """Return direct (header, block_body_or_None) pairs at nesting depth 0."""
+    statements: list[tuple[str, str | None]] = []
+    start = depth = 0
+    open_header: str | None = None
+    block_start = 0
+    for token in re.finditer(r"[{};]", body):
+        ch = token[0]
+        if depth == 0:
+            header = " ".join(body[start:token.end()].split())
+            if ch == "{":
+                open_header = header
+                block_start = token.end()
+                depth = 1
+            elif ch == ";":
+                statements.append((header, None))
+                start = token.end()
+            else:
+                raise GenerationError("Unexpected closing brace in structural body")
+        else:
+            depth += (ch == "{") - (ch == "}")
+            if depth == 0:
+                assert open_header is not None
+                statements.append((open_header, body[block_start:token.start()]))
+                open_header = None
+                start = token.end()
+    if depth != 0:
+        raise GenerationError("Unbalanced braces in structural body")
+    return statements
+
+
 def _direct_headers(body: str) -> list[str]:
     """Only direct declarations/statements; never accept a binding in a nested body."""
-    headers = []
-    start = depth = 0
-    for token in re.finditer(r"[{};]", body):
-        if depth == 0:
-            headers.append(" ".join(body[start:token.end()].split()))
-        depth += (token[0] == "{") - (token[0] == "}")
-        if depth == 0:
-            start = token.end()
-    return headers
+    return [header for header, _ in _direct_statements(body)]
 
 
 def _extract_ref_part_member(body: str, ref_name: str, *, context: str) -> str:
@@ -325,60 +348,71 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
                           label="vehicle physical architecture")
     network = braced_body(_structural_code(physical_code), r"\bpackage\s+DE4SDV_VehicleNetworkPhysicalEERealization",
                           label="network E/E realization")
-    package = _direct_headers(vehicle)
-    usage_headers = [h for h in package if re.search(r"\bpart\s+vehiclePhysicalSystem\b", h)]
-    if len(usage_headers) != 1 or not re.fullmatch(
+    package = _direct_statements(vehicle)
+    usage_stmts = [(h, b) for h, b in package if re.search(r"\bpart\s+vehiclePhysicalSystem\b", h)]
+    if len(usage_stmts) != 1 or not re.fullmatch(
         r"(?:(?:public|private|protected)\s+)?part\s+vehiclePhysicalSystem\s*:\s*(?:[\w:]+::)?VehiclePhysicalSystem\s*[{;]",
-        usage_headers[0],
+        usage_stmts[0][0],
     ):
         raise GenerationError("Expected exactly one vehiclePhysicalSystem : VehiclePhysicalSystem usage")
-    if usage_headers[0].endswith("{"):
-        usage_body = braced_body(vehicle, r"\bpart\s+vehiclePhysicalSystem\s*:\s*(?:[\w:]+::)?VehiclePhysicalSystem",
-                                 label="vehiclePhysicalSystem")
-        if any(re.search(r"\bpart\b.*:>>|\bvehicleEERealization\b|\bcentralComputer\b", h) for h in _direct_headers(usage_body)):
-            raise GenerationError("vehiclePhysicalSystem must not redefine vehicleEERealization or centralComputer")
-    central_defs = [h for h in package if re.search(r"\bpart\s+def\s+VehicleCentralComputer\b", h)]
+    if usage_stmts[0][1] is not None and any(
+        re.search(r"\b(?:part|bind|binding|redefines)\b|:>>|\bvehicleEERealization\b|\bcentralComputer\b", h)
+        for h in _direct_headers(usage_stmts[0][1])
+    ):
+        raise GenerationError("vehiclePhysicalSystem must not redefine vehicleEERealization or centralComputer")
+    central_defs = [(h, b) for h, b in package if re.search(r"\bpart\s+def\s+VehicleCentralComputer\b", h)]
     if len(central_defs) != 1:
         raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
     m_spec = re.fullmatch(
         r"(?:(?:public|private|protected)\s+)?(?:#\w+\s+)*part\s+def\s+VehicleCentralComputer\s*:>\s*([^{;]+)[{;]",
-        central_defs[0],
+        central_defs[0][0],
     )
     supers = {s.strip().split("::")[-1] for s in m_spec.group(1).split(",")} if m_spec else set()
     if not {"ComputeNode", "CentralComputerNetworkEERealization"}.issubset(supers):
         raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
+    if central_defs[0][1] is not None and _direct_headers(central_defs[0][1]):
+        raise GenerationError("VehicleCentralComputer must not contain nested redefinitions or bindings")
     root = braced_body(vehicle, r"\bpart\s+def\s+VehiclePhysicalSystem\s*:>\s*VehicleSystem", label="VehiclePhysicalSystem")
     assembly = braced_body(vehicle, r"#PhysicalEERealization\s+part\s+def\s+VehicleEERealization", label="VehicleEERealization")
     system = braced_body(network, r"#PhysicalEERealization\s+part\s+def\s+VehicleNetworkEERealization\s*:>\s*VehicleNetworkSystem",
                          label="VehicleNetworkEERealization")
-    ee = _direct_headers(assembly)
-    members = _direct_headers(system)
-    for headers, name, is_ref, expected_type in (
-        (_direct_headers(root), "vehicleEERealization", False, "VehicleEERealization"),
+    ee = _direct_statements(assembly)
+    members = _direct_statements(system)
+    for stmts, name, is_ref, expected_type in (
+        (_direct_statements(root), "vehicleEERealization", False, "VehicleEERealization"),
         (ee, "centralComputer", False, "VehicleCentralComputer"),
         (ee, "vehicleNetworkEERealization", False, "VehicleNetworkEERealization"),
         (members, "eeCentralComputer", True, "CentralComputerNetworkEERealization"),
     ):
-        hits = [h for h in headers if re.search(rf"\bpart\s+(?::>>\s+)?{re.escape(name)}\b", h)]
+        hits = [
+            (h, b)
+            for h, b in stmts
+            if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
+            or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
+        ]
         prefix = r"ref\s+part" if is_ref else r"part"
         pat = rf"(?:(?:public|private|protected)\s+)?{prefix}\s+{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(expected_type)}\s*[{{;]"
-        if len(hits) != 1 or not re.fullmatch(pat, hits[0]):
+        if len(hits) != 1 or not re.fullmatch(pat, hits[0][0]):
             kind = "ref part" if is_ref else "part"
             raise GenerationError(f"Expected exactly one direct {kind} {name} : {expected_type}")
-    bindings = [h for h in ee if re.search(r"\bbind\b", h) and "eeCentralComputer" in h]
+        if hits[0][1] is not None and _direct_headers(hits[0][1]):
+            raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
+    bindings = [(h, b) for h, b in ee if re.search(r"\bbind\b", h) and re.search(r"\b(?:eeCentralComputer|centralComputer)\b", h)]
     if len(bindings) != 1:
         raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
     m_bind = re.fullmatch(
         r"(?:(?:public|private|protected)\s+)?(?:binding\s+(?:\w+\s+)?)?bind\s+([\w.]+)\s*=\s*([\w.]+)\s*[{;]",
-        bindings[0],
+        bindings[0][0],
     )
     if not m_bind or {m_bind.group(1), m_bind.group(2)} != {
         "vehicleNetworkEERealization.eeCentralComputer",
         "centralComputer",
     }:
         raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
+    if bindings[0][1] is not None and _direct_headers(bindings[0][1]):
+        raise GenerationError("Expected eeCentralComputer binding not to contain nested statements")
     part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
-    return {m[1] for h in members if (m := part_pat.fullmatch(h))}
+    return {m[1] for h, _ in members if (m := part_pat.fullmatch(h))}
 
 
 def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dict[str, Any]]:
