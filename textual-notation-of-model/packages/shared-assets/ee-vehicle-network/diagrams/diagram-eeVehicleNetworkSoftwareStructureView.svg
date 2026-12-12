@@ -189,7 +189,7 @@
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(749,1161) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
+    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(749,1169) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
@@ -204,7 +204,7 @@
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(742,1639) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
+    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(742,1647) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
@@ -219,7 +219,7 @@
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(743,2243) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
-    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
+    <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="none" stroke="black" stroke-width="1.5" data-render="filled"/>
   </g>
   <g transform="translate(743,2251) rotate(0) scale(0.75) translate(-4,-0)" fill="#1A1A1A" fill-opacity="1.000">
     <path d="M 5.75,0 L 13.75,4 L 21.75,0 L 13.75,-4 Z" fill="black" stroke="black" stroke-width="1.5" data-render="filled"/>
@@ -359,7 +359,7 @@
   <text x="467" y="1206" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBusClkOut</tspan></text>
   <text x="467" y="1218" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBusIdIn</tspan></text>
   <text x="467" y="1230" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneBackboneIdOut</tspan></text>
-  <text x="922" y="1015" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="922" y="1015" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="922" y="1031" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeSwActZoneRuntime : EEEmbeddedRuntimeLayer</tspan></text>
   <text x="931.5" y="1071" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="931.5" y="1087" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeActZoneNetworkHAL : EEActuationZoneNetworkHAL</tspan></text>
@@ -395,7 +395,7 @@
   <text x="497" y="1672" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneSinkBgOut</tspan></text>
   <text x="497" y="1684" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneBackboneClkIn</tspan></text>
   <text x="497" y="1696" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwOtherZoneBackboneIdOut</tspan></text>
-  <text x="927" y="1519" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="927" y="1519" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="927" y="1535" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeSwOtherZoneRuntime : EEEmbeddedRuntimeLayer</tspan></text>
   <text x="927" y="1575" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="927" y="1591" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeOtherZoneNetworkHAL : EEOtherZoneNetworkHAL</tspan></text>
@@ -428,7 +428,7 @@
   <text x="507" y="2298" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActZoneIdOut</tspan></text>
   <text x="507" y="2310" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActDirectIdOut</tspan></text>
   <text x="507" y="2322" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeSwActSetpointOut</tspan></text>
-  <text x="910.5" y="1952" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
+  <text x="910.5" y="1952" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
   <text x="910.5" y="1968" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeSwActRuntime : EEEmbeddedRuntimeLayer</tspan></text>
   <text x="923" y="2008" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="923" y="2024" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeActuationNetworkHAL : EEActuationNetworkHAL</tspan></text>
