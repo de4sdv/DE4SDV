@@ -83,6 +83,11 @@ LINK_DEPLOYMENT_ORDER = (
     "directCanDeployment",
 )
 
+DEPLOYMENT_TYPES = {
+    "EEBenchNodeDeployment": NODE_DEPLOYMENT_ORDER,
+    "EEBenchLinkDeployment": LINK_DEPLOYMENT_ORDER,
+}
+
 PATH_SPEC_ORDER = (
     "zoneRouteSpec",
     "directRouteSpec",
@@ -326,19 +331,26 @@ def _endpoint_hits(
     chain: tuple[str, ...],
     protected_paths: AbstractSet[tuple[str, ...]],
     allowed_quals: AbstractSet[tuple[str, ...]],
+    *,
+    subtree_roots: AbstractSet[str] = frozenset(),
 ) -> bool:
     """Match both dot-chained and ``::``-separated/mixed usage paths under allowed qualifiers."""
     full = qual + chain
-    return any(
-        full[: len(q)] == q and full[len(q) :] in protected_paths
-        for q in allowed_quals
-    )
+    for q in allowed_quals:
+        if full[: len(q)] != q:
+            continue
+        path = full[len(q) :]
+        if path in protected_paths or (path and path[0] in subtree_roots):
+            return True
+    return False
 
 
 def _matching_protected_ends(
     header: str,
     protected_paths: AbstractSet[tuple[str, ...]],
     allowed_quals: AbstractSet[tuple[str, ...]],
+    *,
+    subtree_roots: AbstractSet[str] = frozenset(),
 ) -> tuple[tuple[tuple[str, ...], tuple[str, ...]], tuple[tuple[str, ...], tuple[str, ...]]] | None:
     """Return ``((l_qual, l_chain), (r_qual, r_chain))`` when a bind touches a protected path."""
     if not re.search(r"\bbind\b", header):
@@ -346,14 +358,14 @@ def _matching_protected_ends(
     parsed = _parse_binding_ends(header)
     if parsed is None:
         # Fail closed if an unsupported bind expression names any protected leaf.
-        tails = {path[-1] for path in protected_paths}
+        tails = {path[-1] for path in protected_paths} | subtree_roots
         bind_clause = re.search(r"\bbind\b(.*)", header)
         if bind_clause and any(re.search(rf"\b{re.escape(t)}\b", bind_clause[1]) for t in tails):
             raise GenerationError(f"Unsupported binding form touching protected assembly role: {header}")
         return None
     (l_qual, l_chain), (r_qual, r_chain) = parsed
-    l_hit = _endpoint_hits(l_qual, l_chain, protected_paths, allowed_quals)
-    r_hit = _endpoint_hits(r_qual, r_chain, protected_paths, allowed_quals)
+    l_hit = _endpoint_hits(l_qual, l_chain, protected_paths, allowed_quals, subtree_roots=subtree_roots)
+    r_hit = _endpoint_hits(r_qual, r_chain, protected_paths, allowed_quals, subtree_roots=subtree_roots)
     if l_hit or r_hit:
         return (l_qual, l_chain), (r_qual, r_chain)
     return None
@@ -537,8 +549,21 @@ def _extract_physical_system_parts(
                     f"vehiclePhysicalSystem must not redefine or rebind vehicleEERealization or centralComputer: {header}"
                 )
 
+    # Outside a definition its members need the definition qualifier. Only
+    # VehicleEERealization itself may supply the direct binding checked below.
+    assembly_paths: set[tuple[str, ...]] = {q + path for q in pkg_quals for path in pkg_protected}
+    assembly_paths.update(q + path for q in root_quals if q for path in root_protected)
+    assembly_paths.update(q + path for q in net_quals if q for path in net_protected)
+    external_paths = assembly_paths | {q + path for q in ee_quals if q for path in ee_protected}
+    for entry in package:
+        in_assembly = re.search(r"\bpart def VehicleEERealization\b", entry[0])
+        paths = assembly_paths if in_assembly else external_paths
+        for header, _ in _iter_scoped_statements([entry], recurse_into_defs=True):
+            if _matching_protected_ends(header, paths, {()}):
+                raise GenerationError(f"Unexpected assembly binding in DE4SDV_VehiclePhysicalArchitecture: {header}")
+
     for scope, statements, protected, quals, recurse_defs in (
-        ("DE4SDV_VehiclePhysicalArchitecture", package, pkg_protected, pkg_quals, True),
+        ("DE4SDV_VehicleNetworkPhysicalEERealization", _direct_statements(network), net_protected, net_quals - {()}, True),
         ("VehiclePhysicalSystem", root_members, root_protected, root_quals, False),
         ("VehicleNetworkEERealization", members, net_protected, net_quals, False),
     ):
@@ -548,14 +573,12 @@ def _extract_physical_system_parts(
 
     if evidence_code:
         evidence_stmts = _direct_statements(_structural_code(evidence_code))
-        evidence_protected = pkg_protected | {
-            ("eeBenchRuntimeTopology",),
-            *((("eeBenchRuntimeTopology", part_name, "realizedNode")) for part_name in NODE_DEPLOYMENT_ORDER),
-            *((("eeBenchRuntimeTopology", part_name, "realizedLink")) for part_name in LINK_DEPLOYMENT_ORDER),
-        }
-        evidence_quals = pkg_quals | {("DE4SDV_VehicleNetworkVerification",)}
+        # Every part of the projected topology is authoritative, including the
+        # intermediate deployments, not just their realizedNode/realizedLink ends.
+        topology_roots = {"eeBenchRuntimeTopology", "EEBenchRuntimeTopology", *DEPLOYMENT_TYPES}
+        evidence_quals = {(), ("DE4SDV_VehicleNetworkVerification",)}
         for header, _ in _iter_scoped_statements(evidence_stmts, recurse_into_defs=True):
-            if _matching_protected_ends(header, evidence_protected, evidence_quals):
+            if _matching_protected_ends(header, external_paths, evidence_quals, subtree_roots=topology_roots):
                 raise GenerationError(
                     f"Unexpected assembly binding in DE4SDV_VehicleNetworkVerification: {header}"
                 )
@@ -701,16 +724,26 @@ def _extract_runtime_topology(
         r"\bpart\s+eeBenchRuntimeTopology\s*:\s*EEBenchRuntimeTopology",
         label="eeBenchRuntimeTopology",
     )
-    for label, pattern in (
-        ("eeBenchRuntimeTopology", r"\bpart\s+eeBenchRuntimeTopology\s*:\s*EEBenchRuntimeTopology"),
-        ("EEBenchRuntimeTopology", r"\bpart\s+def\s+EEBenchRuntimeTopology\b"),
-        ("EEBenchNodeDeployment", r"\bpart\s+def\s+EEBenchNodeDeployment\b"),
-        ("EEBenchLinkDeployment", r"\bpart\s+def\s+EEBenchLinkDeployment\b"),
-    ):
-        body_to_check = topo_body if label == "eeBenchRuntimeTopology" else braced_body(evidence_code, pattern, label=label)
-        for header, _ in _iter_scoped_statements(_direct_statements(_structural_code(body_to_check)), recurse_into_defs=True):
+    bodies = {"eeBenchRuntimeTopology": topo_body}
+    for label in ("EEBenchRuntimeTopology", *DEPLOYMENT_TYPES):
+        bodies[label] = braced_body(evidence_code, rf"\bpart\s+def\s+{label}\b", label=label)
+    for label, body in bodies.items():
+        statements = _direct_statements(_structural_code(body))
+        for header, _ in _iter_scoped_statements(statements, recurse_into_defs=True):
             if re.search(r"\b(?:bind|binding)\b", header):
                 raise GenerationError(f"Unexpected binding inside {label}: {header}")
+
+    # Only the definitions inspected above may supply the deployment slots.
+    headers = _direct_headers(_structural_code(bodies["EEBenchRuntimeTopology"]))
+    for kind, names in DEPLOYMENT_TYPES.items():
+        for name in names:
+            hits = [h for h in headers if re.search(rf"\bpart (?:redefines |:>> )?{name}\b", h)]
+            pattern = (
+                rf"(?:public |private |protected )?part {name}\s*:\s*"
+                rf"(?:DE4SDV_VehicleNetworkVerification\s*::\s*)?{kind}\s*[;{{]"
+            )
+            if len(hits) != 1 or not re.fullmatch(pattern, hits[0]):
+                raise GenerationError(f"Expected one direct part {name} : {kind} in EEBenchRuntimeTopology")
 
     domain_identity = _extract_string_attr(topo_body, "domainIdentity", context="topology")
     configuration_identity = _extract_string_attr(topo_body, "configurationIdentity", context="topology")

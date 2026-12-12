@@ -275,6 +275,7 @@ def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
 
 VEHICLE_PHYSICAL = SHARED_ASSETS / "vehicle" / "vehicle_physical_architecture.sysml"
 BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
+TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
 
 
 @pytest.mark.parametrize("file, original, replacement, diagnostic", [
@@ -404,6 +405,43 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
      "bind eeBenchRuntimeTopology.centralNodeDeployment.realizedNode = spare; "
      "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {",
      "DE4SDV_VehicleNetworkVerification"),
+    # A binding can replace a whole deployment without naming its realized endpoint.
+    *((VERIF_FILE, TOPOLOGY_USAGE, statement + " " + TOPOLOGY_USAGE, "DE4SDV_VehicleNetworkVerification")
+      for statement in (
+          "part spare : EEBenchNodeDeployment; bind eeBenchRuntimeTopology.centralNodeDeployment = spare;",
+          "bind spare = eeBenchRuntimeTopology::otherZoneNodeDeployment;",
+          "bind eeBenchRuntimeTopology.ethernetBackboneDeployment = spare;",
+          "bind DE4SDV_VehicleNetworkVerification::eeBenchRuntimeTopology::directCanDeployment = spare;",
+          "bind eeBenchRuntimeTopology.zoneRouteSpec = spare;",
+          "bind eeBenchRuntimeTopology.platformSoftwareConfigRole.repoPath = spare;",
+          "bind EEBenchRuntimeTopology::centralNodeDeployment = spare;",
+          "bind DE4SDV_VehicleNetworkVerification::EEBenchRuntimeTopology::directCanDeployment = spare;",
+          "bind EEBenchLinkDeployment::protocol = spare;",
+      )),
+    (VERIF_FILE, "part def EEVehicleNetworkVerificationBench {",
+     "part def EEVehicleNetworkVerificationBench { bind eeBenchRuntimeTopology.actuationZoneNodeDeployment = spare;",
+     "DE4SDV_VehicleNetworkVerification"),
+    *((VERIF_FILE, f"part def {definition} {{", f"part def {definition} {{ bind a = b;", definition)
+      for definition in ("EEBenchRuntimeTopology", "EEBenchNodeDeployment", "EEBenchLinkDeployment")),
+    *((VERIF_FILE, f"part {name} : {kind};", replacement, name)
+      for name, kind, replacement in (
+          ("centralNodeDeployment", "EEBenchNodeDeployment", "part centralNodeDeployment : SpoofNodeDeployment;"),
+          ("directCanDeployment", "EEBenchLinkDeployment", "part directCanDeployment : Other::EEBenchLinkDeployment;"),
+          ("otherZoneNodeDeployment", "EEBenchNodeDeployment",
+           "part decoy { part otherZoneNodeDeployment : EEBenchNodeDeployment; }"),
+          ("otherZoneCanDeployment", "EEBenchLinkDeployment",
+           "part otherZoneCanDeployment : EEBenchLinkDeployment; part otherZoneCanDeployment : Spoof;"),
+      )),
+    *((VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+       f"bind {endpoint} = spare; part vehiclePhysicalSystem : VehiclePhysicalSystem {{",
+       "DE4SDV_VehiclePhysicalArchitecture") for endpoint in (
+           "VehicleEERealization::centralComputer",
+           "DE4SDV_VehiclePhysicalArchitecture::VehiclePhysicalSystem::vehicleEERealization",
+           "VehicleNetworkEERealization::eeCentralComputer",
+       )),
+    (PHYS_EE_FILE, "package DE4SDV_VehicleNetworkPhysicalEERealization {",
+     "package DE4SDV_VehicleNetworkPhysicalEERealization { bind VehicleNetworkEERealization::eeCentralComputer = spare;",
+     "DE4SDV_VehicleNetworkPhysicalEERealization"),
 ])
 def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
     read = Path.read_text
@@ -449,6 +487,11 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "binding <'B1'> bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      "bind VehicleEERealization::centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VERIF_FILE, TOPOLOGY_USAGE,
+     "bind otherTopology.centralNodeDeployment = aux; "
+     "bind Unrelated::eeBenchRuntimeTopology.centralNodeDeployment = aux; " + TOPOLOGY_USAGE),
+    (VERIF_FILE, "part centralNodeDeployment : EEBenchNodeDeployment;",
+     "part centralNodeDeployment : DE4SDV_VehicleNetworkVerification::EEBenchNodeDeployment;"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text
