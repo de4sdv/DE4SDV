@@ -238,6 +238,7 @@ def _build_living_corpus(*, drop_derivation: bool = False, include_fcfgb: bool =
         "builder": b,
         "view": view,
         "ee_pkg": ee_pkg,
+        "concern": concern,
         "verif_pkg": verif_pkg,
         "sys_usage": sys_usage,
         "assumption": assumption,
@@ -390,6 +391,169 @@ def test_living_domains_evaluate_without_charters_and_report_cross_domain_verifi
     assert len({status["evaluation_key"], ev.gaps()["evaluation_key"], ev.next_obligation()["evaluation_key"]}) == 1
 
 
+def test_a_functional_requirement_activates_the_function_population_even_without_functions() -> None:
+    from de4sdv.semantic.living_scope import resolve_functional_requirement_def
+
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    candidate = resolve_functional_requirement_def(corpus["view"])
+    assert candidate is not None
+    b.typed(corpus["req"], corpus["view"].element(candidate))
+    ev = evaluate_domain(ModelView(b.elements, _traversal(b), sources=b.sources), "ee-vehicle-network", revision=REVISION)
+    failures = {g["gate"] for g in ev.gaps()["blocking"]}
+    assert "incrementHasFunction" in failures
+    assert "functionalRequirementAllocatedToFunction" in failures
+
+
+def test_empty_living_domain_reconciles_against_valid_living_workflow() -> None:
+    from increment_model_fixtures import INFINITY, WorkflowCheck, WorkflowParameter, WorkflowStep, increment_workflow
+
+    b = cut_method_builder()
+    pkg = b.package("DE4SDV_CommonTypes", source="textual-notation-of-model/packages/shared-assets/common-types/types.sysml")
+    b.definition("AttributeDefinition", "CustomTimestamp", pkg)
+    wf = increment_workflow(b, [
+        WorkflowStep(
+            "frameConcerns",
+            "phase1_concernFraming",
+            (WorkflowParameter("concerns", None, kind="ConcernUsage", direction="out", bounds=(1, INFINITY)),),
+            (WorkflowCheck("incrementHasNonBoundaryConcern", "nonBoundaryConcernPresent", "concerns"),),
+        ),
+    ], package_name="DE4SDV_LivingWorkflowFixture")
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+    wf_def = wf["workflow"]
+    wf_def["declaredName"] = wf_def["name"] = "LivingModelWorkflow"
+    b.sources[wf_def["@id"]] = WORKFLOW_SOURCE
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "common-types", revision=REVISION)
+    status = ev.status()
+    assert status["readiness"] == "READY"
+    assert status["workflow"]["state"] == "RECONCILED"
+    assert status["method_side_blockers"] == []
+
+
+def test_unbound_functional_requirement_candidate_blocks_phase6_even_without_functions() -> None:
+    from de4sdv.semantic.living_scope import REQUIREMENTS_KERNEL_SOURCE
+
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    filtered = [
+        e for e in b.elements
+        if not (b.sources.get(e["@id"]) == REQUIREMENTS_KERNEL_SOURCE and e.get("declaredName") == "FunctionalRequirementCandidate")
+    ]
+    kept = {e["@id"] for e in filtered}
+    sources = {k: v for k, v in b.sources.items() if k in kept}
+    b_unb = type(b).__new__(type(b))
+    b_unb.__dict__.update(b.__dict__)
+    b_unb.elements = filtered
+    b_unb.sources = sources
+    from de4sdv.semantic.living_scope import resolve_functional_requirement_def
+
+    view = ModelView(filtered, _traversal(b_unb), sources=sources)
+    assert resolve_functional_requirement_def(view) is None
+    ev = evaluate_domain(view, "ee-vehicle-network", revision=REVISION)
+    status = ev.status("phase6_functionalArchitecture")
+    assert status["readiness"] == "BLOCKED"
+    assert status["evaluation_state"] == me.STATE_INDETERMINATE
+    blockers = {g["gate"] for g in ev.gaps("phase6_functionalArchitecture")["method_side_blockers"]}
+    assert "functionalRequirementAllocatedToFunction" in blockers
+    assert "incrementHasFunction" in blockers
+
+
+def test_invalid_workflow_blocks_even_empty_domain_and_filtered_phase() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
+    b = cut_method_builder()
+    b.package("DE4SDV_EmptyDomain", source="textual-notation-of-model/packages/shared-assets/empty-dom/empty.sysml")
+    pkg = b.package("BrokenWorkflow", source=WORKFLOW_SOURCE)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "empty-dom", revision=REVISION)
+    assert ev.status()["readiness"] == "BLOCKED"
+    ph_status = ev.status("phase6_functionalArchitecture")
+    assert ph_status["readiness"] == "BLOCKED"
+    assert ph_status["phases"][0]["phase_exit"] == "BLOCKED"
+    assert ph_status["phases"][0]["method_side_blockers"] == 1
+    assert any(g["gate"] == "livingWorkflowContract" for g in ev.gaps("phase6_functionalArchitecture")["method_side_blockers"])
+
+
+def test_workflow_presence_detection_normalizes_source_paths() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
+    b = cut_method_builder()
+    b.package("DE4SDV_EmptyDomain", source="textual-notation-of-model/packages/shared-assets/empty-dom/empty.sysml")
+    pkg = b.package("BrokenWorkflow", source="./" + WORKFLOW_SOURCE)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "empty-dom", revision=REVISION)
+    status = ev.status()
+    assert status["readiness"] == "BLOCKED"
+    assert status["workflow"]["state"] == "INVALID"
+
+
+def test_invalid_bound_workflow_cannot_report_complete_assessment() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    pkg = b.package("BrokenWorkflow", source=WORKFLOW_SOURCE)
+    b.definition("ActionDefinition", "LivingModelWorkflow", pkg)
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "ee-vehicle-network", revision=REVISION)
+    assert ev.status()["readiness"] == "BLOCKED"
+    assert any(g["gate"] == "livingWorkflowContract" for g in ev.gaps()["method_side_blockers"])
+
+
+def test_boundary_alone_does_not_frame_a_living_domain() -> None:
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    b.typed(corpus["concern"], b.kernel_definition("IncrementBoundaryConcern"))
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    ev = evaluate_domain(view, "ee-vehicle-network", revision=REVISION)
+    assert [g["gate"] for g in ev.gaps()["blocking"]] == ["incrementHasNonBoundaryConcern"]
+    assert ev.status()["readiness"] == "BLOCKED"
+
+
+def test_living_requirement_with_only_a_case_has_no_architectural_carrier() -> None:
+    corpus = _build_living_corpus()
+    ev = evaluate_domain(corpus["view"], "ee-vehicle-network", revision=REVISION)
+    notes = {g["gate"]: g for g in ev.gaps()["advisory"]}
+    assert "requirementCarriedByArchitecture" in notes
+    assert notes["requirementCarriedByArchitecture"]["subjects"][0]["element_id"] == corpus["req"]["@id"]
+    assert ev.status()["readiness"] == "READY"
+
+
+def test_failed_case_status_is_not_a_successful_execution_or_an_acceptance() -> None:
+    corpus = _build_living_corpus()
+    b = corpus["builder"]
+    b.attribute(corpus["vc"], "verificationStatus", "Fail")
+    view = ModelView(b.elements, _traversal(b), sources=b.sources)
+    status = evaluate_domain(view, "ee-vehicle-network", revision=REVISION).status()
+    coverage = status["verification_coverage"]
+    assert coverage["requirements_linked_to_cases"] == 1
+    assert coverage["evidence_availability"] == "EXTERNAL_NOT_ASSESSED"
+    assert coverage["execution_revision"] is coverage["execution_verdict"] is coverage["acceptance"] is None
+    assert "links only" in coverage["claim_boundary"]
+
+
+def test_unknown_case_evidence_is_visible_but_not_blocking() -> None:
+    corpus = _build_living_corpus()
+    ev = evaluate_domain(corpus["view"], "verification", revision=REVISION)
+    key = "verificationCaseHasEvidenceRecordOrStatus"
+    phase = "phase10_vvEvidence"
+    gaps = ev.gaps(phase)
+    assert gaps["counts"]["input-problem"] == 1
+    assert not gaps["method_side_blockers"]
+    assert [x["gate"] for x in gaps["advisory"]] == [key]
+    assert gaps["advisory"][0]["subjects"][0]["element_id"] == corpus["vc"]["@id"]
+    assert gaps["advisory"][0]["reason_codes"] == [me.INPUT_UNAVAILABLE]
+    status = ev.status(phase)
+    assert status["phases"][0]["gates"][key] == me.STATE_INDETERMINATE
+    assert status["counts"]["advisory_indeterminate"] == 1
+    assert status["readiness"] == "READY"
+    assert ev.next_obligation(phase)["next"] is None
+
+
 def test_living_domain_surfaces_blocking_gap_and_next_obligation() -> None:
     corpus = _build_living_corpus(drop_derivation=True)
     ev = evaluate_domain(corpus["view"], "ee-vehicle-network", revision=REVISION)
@@ -525,6 +689,11 @@ def test_method_check_evaluates_living_domains_and_products_continuously(tmp_pat
 
     summary = method_check.render_summary(result)
     assert "### Living shared-asset domains" in summary
+    assert "eeHardwareDelayGap" in summary
+    assert "Receipt reqs / cases" in summary
+    assert "Requirements linked to cases" in summary
+    assert "verificationCaseHasEvidenceRecordOrStatus" in summary
+    assert "INDETERMINATE" in summary
     assert "`ee-vehicle-network`" in summary
     assert "### Product models" in summary
     assert "`ee_reference_product`" in summary
@@ -642,6 +811,8 @@ def test_committed_pleml_receipts_index_real_configurations_and_admission() -> N
 
 
 def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
     template = (ROOT / ".github/ISSUE_TEMPLATE/engineering-increment.yml").read_text(encoding="utf-8")
     assert 'placeholder: "INC-<SUBJECT>-<SEQ>"' in template
     assert "INC-EE-003" not in template
@@ -652,7 +823,10 @@ def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> Non
     assert "| 11. Baseline |" not in phases_section
     assert "| Active work-package framing (`INC-*`) | GitHub Issues and Milestones" in phases_section
     assert "| Baseline closure (`BL-*`) | Configuration Management" in phases_section
-    assert "| View publication | Which published views frame stakeholder concerns and expose living model content? |" in phases_section
+    question = "Which views expose living model content to address the concerns their viewpoints frame?"
+    assert f"| View publication | {question} |" in phases_section
+    step = (ROOT / WORKFLOW_SOURCE).read_text(encoding="utf-8").split("action def PublishViews :>", 1)[1]
+    assert question in step.split("*/", 1)[0]
 
 
 # ---------------------------------------------------------------------------
@@ -676,6 +850,7 @@ def test_r1_verification_case_def_objective_resolves_and_non_requirement_verify_
     assert ev.status()["readiness"] == "READY"
     vc_gate = next(g for g in ev.gates if g.gate_id == "verificationCaseVerifiesRequirement")
     assert vc_gate.verdict == me.VERDICT_PASS
+    assert vc_gate.predicate == "verifiesIncrementRequirement"
 
     # Add a VC that verifies a Need (not a Requirement): must fail verificationCaseVerifiesRequirement.
     vc_bad = b.usage("VerificationCaseUsage", "vcVerifiesNeedOnly", verif_pkg)
@@ -964,6 +1139,7 @@ def test_mcp_docs_match_registered_tool_surface_and_signatures() -> None:
         "`featureBindingsResolve`",
         "`productModelsMatchFcfgb`",
         "`system2IsolatedFromSystem1`",
+        "`sharedAssetsFreeOfFeatureModelImports`",
     ):
         assert block_name in method_guide, f"{block_name} missing from drive-an-increment-with-the-method-tools.md"
 
@@ -982,7 +1158,9 @@ def test_a1_a2_a3_a6_a7_a9_a10_a11_fresh_eyes_regressions(tmp_path: Path) -> Non
     assert ev_a1.status()["verification_coverage"] == {
         "active_requirements_total": 1,
         "active_requirements_verified": 0,
+        "active_requirements_linked_to_cases": 0,
         "active_verification_cases_total": 0,
+        "claim_boundary": "receipt inventory and case links only; not execution or acceptance",
     }
 
     # A2: check_system2_isolation fails closed (indeterminate) when System 1 physical root exists and EngExecEnv unbound.
@@ -1083,6 +1261,7 @@ def test_a1_a2_a3_a6_a7_a9_a10_a11_fresh_eyes_regressions(tmp_path: Path) -> Non
     ev9_ok = evaluate_domain(v9_ok, "ee-vehicle-network", revision=REVISION)
     p2_gates = {g.gate_id: g.verdict for g in ev9_ok.gates if g.phase == "phase2_operationalContext"}
     assert p2_gates == {
+        "incrementHasOperationalContext": me.VERDICT_PASS,
         "operationalContextHoldsSystemOfInterest": me.VERDICT_PASS,
         "storyBindsSubjectToSystemOfInterest": me.VERDICT_PASS,
         "storyBindsActorsToContextParts": me.VERDICT_PASS,

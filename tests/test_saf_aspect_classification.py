@@ -8,8 +8,13 @@ from test_saf_domains import DOMAIN_VIEWPOINT_ROOTS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SAF_FILE = ROOT / "textual-notation-of-model/packages/methods/saf/SAF_Viewpoints.sysml"
+DE4SDV_VIEWPOINTS_FILE = (
+    ROOT / "textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml"
+)
 AEBS_DIR = ROOT / "textual-notation-of-model/packages/features/aebs"
+ODD_DIR = ROOT / "textual-notation-of-model/packages/features/odd"
 ARCH_DIR = ROOT / "textual-notation-of-model/packages/architecture"
+SHARED_ASSETS_DIR = ROOT / "textual-notation-of-model/packages/shared-assets"
 
 #: The aspect columns of the SAF grid. A domain label is not an aspect: the SAF
 #: Development Domain's viewpoints sit in the aspect columns like every other
@@ -177,12 +182,15 @@ def _allowed_aspects_for_file(path: Path) -> set[str]:
 
 def _aspect_exempt_viewpoints(path: Path) -> set[str]:
     """Viewpoints whose SAF aspect lies outside the aspects a file's name suggests, where
-    the file legitimately uses them: the argumentation structure of a verification or
+    the file legitimately uses them: an operational state table alongside the context,
+    the argumentation structure of a verification or
     evidence record (Argumentation Assurance) and the concrete interfaces of a physical or
     deployment file (Physical Interface Definition). Named one by one, so the exemption
     cannot cover a different viewpoint."""
     name = path.name.lower()
     exempt: set[str] = set()
+    if name.endswith("_operational_context.sysml"):
+        exempt.add("OperationalStateViewpoint")
     if any(token in name for token in ("verification", "evidence")):
         exempt.add("ArgumentationAssuranceViewpoint")
     if any(token in name for token in ("physical", "structure", "stack", "deployment")):
@@ -200,21 +208,62 @@ def test_both_kinds_of_phase_8_realization_admit_the_same_viewpoints() -> None:
     assert EXPECTED_ASPECTS["PhysicalLogicalMappingViewpoint"] in _allowed_aspects_for_file(ee)
 
 
+def test_context_files_admit_the_operational_state_question_but_not_internal_modes() -> None:
+    path = Path("x_operational_context.sysml")
+    assert EXPECTED_ASPECTS["OperationalStateViewpoint"] == EXPECTED_ASPECTS["SystemStateViewpoint"]
+    assert "OperationalStateViewpoint" in _aspect_exempt_viewpoints(path)
+    assert "SystemStateViewpoint" not in _aspect_exempt_viewpoints(path)
+    assert EXPECTED_ASPECTS["SystemStateViewpoint"] not in _allowed_aspects_for_file(path)
+
+
+def _viewpoint_usages(text: str) -> list[str]:
+    code = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', " ", text, flags=re.S)
+    return [
+        match.group(1) + "Viewpoint"
+        for match in re.finditer(
+            r"\bviewpoint\s+(?:<'[^']+'>\s+)?\w+\s*:\s*(?:[\w:]+::)?([A-Za-z0-9_]+)Viewpoint\b",
+            code,
+        )
+    ]
+
+
+def test_viewpoint_usage_scanner_handles_comments_and_qualified_names() -> None:
+    sample = """
+    /* viewpoint ignored : SystemStateViewpoint */
+    // viewpoint alsoIgnored : SystemStateViewpoint
+    viewpoint vp1 : SAF_Viewpoints::SystemStateViewpoint {}
+    viewpoint <'VP-2'> vp2 : OperationalStateViewpoint {}
+    """
+    assert _viewpoint_usages(sample) == ["SystemStateViewpoint", "OperationalStateViewpoint"]
+
+
 def test_viewpoint_usages_match_file_domain_aspect() -> None:
-    files = list(AEBS_DIR.glob("*.sysml")) + list(ARCH_DIR.glob("*.sysml"))
+    de4sdv_viewpoints = set(
+        re.findall(r"\bviewpoint\s+def\s+(\w+Viewpoint)\b", DE4SDV_VIEWPOINTS_FILE.read_text(encoding="utf-8"))
+    )
+    files = (
+        sorted(AEBS_DIR.glob("*.sysml"))
+        + sorted(ODD_DIR.glob("*.sysml"))
+        + sorted(ARCH_DIR.glob("*.sysml"))
+        + sorted(SHARED_ASSETS_DIR.rglob("*.sysml"))
+    )
+    exercised_operational_state = False
     for path in files:
         allowed = _allowed_aspects_for_file(path)
         if not allowed:
             continue
 
         exempt = _aspect_exempt_viewpoints(path)
-        text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"viewpoint\s+\w+\s*:\s*([A-Za-z0-9_]+)Viewpoint\b", text):
-            viewpoint_name = match.group(1) + "Viewpoint"
+        for viewpoint_name in _viewpoint_usages(path.read_text(encoding="utf-8")):
+            if viewpoint_name in de4sdv_viewpoints:
+                continue
             assert viewpoint_name in EXPECTED_ASPECTS, f"Unknown viewpoint {viewpoint_name} in {path.name}"
             if viewpoint_name in exempt:
+                if viewpoint_name == "OperationalStateViewpoint":
+                    exercised_operational_state = True
                 continue
             aspect = EXPECTED_ASPECTS[viewpoint_name]
             assert (
                 aspect in allowed
             ), f"{path.name} uses {viewpoint_name} classified as {aspect}, expected one of {sorted(allowed)}"
+    assert exercised_operational_state, "Expected OperationalStateViewpoint exemption to be exercised on a real model file"

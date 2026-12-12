@@ -1,23 +1,27 @@
 /*
- * Living 150% top-level vehicle requirements root (ADR 0029, ADR 0030).
+ * Level 1 vehicle requirements root (ADR 0029, ADR 0030).
  *
- * Holds whole-vehicle cross-domain requirements typed to
- * VehicleLogicalSystem and composes Level 2 subsystem requirement
- * specifications as domains consolidate. Each domain keeps owning its own
- * needs and requirements in its own shared-assets folder.
+ * Holds whole-vehicle cross-domain requirements targeting black-box
+ * VehicleSystem. The integration specialization composes subsystem groups
+ * where it can identify the corresponding parts of that same vehicle.
  */
 
 package DE4SDV_VehicleRequirements {
-  private import DE4SDV_VehicleSystem::VehicleLogicalSystem;
+  private import DE4SDV_VehicleSystem::VehicleSystem;
+  private import DE4SDV_VehicleLogicalArchitecture::VehicleLogicalSystem;
   private import DE4SDV_VehicleNetworkNeedsRequirements::VehicleNetworkRequirements;
 
   requirement def VehicleRequirements {
-    doc /*
-     * Living 150% Level 1 requirement root for the SDV product line.
-     * Holds whole-vehicle requirements and composes Level 2 subsystem
-     * requirement specifications as domains consolidate.
-     */
+    doc /* Whole-vehicle obligations do not prescribe a decomposition. */
+    subject vehicle : VehicleSystem;
+  }
+
+  requirement def VehicleIntegrationRequirements :> VehicleRequirements {
+    doc /* Apply the inherited obligations and each subsystem group to one
+         * logical vehicle. The network is a part of that vehicle. */
     subject vehicle : VehicleLogicalSystem;
-    requirement vehicleNetworkRequirements : VehicleNetworkRequirements;
+    requirement vehicleNetworkRequirements : VehicleNetworkRequirements {
+      subject vehicleNetwork = vehicle.vehicleNetwork;
+    }
   }
 }

@@ -573,7 +573,7 @@ PHASE_2_ODD_SHARED = (
     "Internal system modes and fail-closed monitor state machines belong to SystemStateViewpoint in phase 6.",
     "The existing phase 2 checks do not evaluate operational-state completeness or ODD attribute coverage; review "
     "judges applicability and adequacy.",
-    "Increments that define no operational states keep the two phase 2 views unchanged.",
+    "Omit the state table when there are no operational states.",
 )
 
 

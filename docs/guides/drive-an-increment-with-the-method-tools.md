@@ -401,7 +401,12 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   }
   ```
 
-- **Operational context and story (phase 2).** The increment has exactly
+- **Operational context and story (phase 2).** Choose the viewpoint by the
+  concern, not the decomposition level. A `SystemContext` usage identifies
+  participants. It does not select the SAF domain. One package can show both
+  an operational story and a conceptual boundary. Check the
+  [viewpoint and concern pairs](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md#choosing-a-context-view)
+  before adding a view. The increment has exactly
   one `SystemContext` usage (`incrementHasOperationalContext`). A part of it
   redefines its `systemOfInterest` and is the system of interest the charter
   declares (`contextSystemOfInterest`). That part is the declared usage, a
@@ -669,8 +674,15 @@ reports continuous per-phase readiness for every discovered `shared-assets/`
 domain. `products` reports configuration validity, admission, binding parity,
 and System 2 isolation for every configured product model. `pleml_checks`
 reports PLEML structural checks (`featureBindingsResolve`,
-`productModelsMatchFcfgb`, and `system2IsolatedFromSystem1`) whenever
-feature models exist. The export stays available for three days as
+`productModelsMatchFcfgb`, `system2IsolatedFromSystem1`, and
+`sharedAssetsFreeOfFeatureModelImports`) whenever feature models exist.
+A `READY` domain meets its applicable blocking model checks. Inspect the
+advisories too. `INDETERMINATE` means the evaluator could not decide, for
+example because `hasEvidence` needs an external source. A case link proves
+neither a passing run nor acceptance. Product readiness concerns Phase 9
+only. Compare the receipt inventory and portfolio admission separately.
+An empty inventory does not establish that no requirement applies.
+The export stays available for three days as
 `method-check-export-<sha>`, so you can repeat the evaluation locally with
 `--phase` or another `--query`.
 

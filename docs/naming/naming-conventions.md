@@ -441,8 +441,9 @@ new work must never follow it.
 - **`Vehicle` vs `SDV` naming:** Never combine `SDV` and `Vehicle` in
   filenames, packages, or declarations (`sdv_vehicle_*`, `SDVVehicle*`,
   `VehicleSDV*`). Use `Vehicle*` for whole-vehicle and domain-level assets
-  (`DE4SDV_VehicleSystem`, `VehicleLogicalSystem`, `VehiclePhysicalSystem`,
-  `VehicleRequirements`). This keeps logical roots realization-neutral and
+  (`DE4SDV_VehicleSystem`, `VehicleSystem`, `DE4SDV_VehicleLogicalArchitecture`,
+  `VehicleLogicalSystem`, `DE4SDV_VehiclePhysicalArchitecture`,
+  `VehiclePhysicalSystem`, `VehicleRequirements`, `VehicleIntegrationRequirements`). This keeps logical roots realization-neutral and
   avoids `DE4SDV_SDV*` repetition. Reserve `SDV*` for the product-line
   identity (`SDVProductLine`) and concrete SDV platform or middleware
   realization components (`SDVPlatformStack`, `SDVCoreBoundary`,

@@ -13,15 +13,13 @@ increment — see
 
 - **Concern** — any topic of interest for one or more stakeholders:
   functionality, variability, safety, security, compliance, cost,
-  evolvability. Concerns are not risks; they are the questions a view must
-  answer.
-- **Viewpoint** — a convention that frames one or more concerns: who the
-  stakeholders are, what the viewpoint addresses, and how views are
-  expressed. In SysML v2, a `viewpoint def` frames `concern usage` elements.
-- **View** — the result of applying a viewpoint to the model: a scoped
-  selection of model elements that answers the framed concerns. In SysML v2,
-  a `view` selects a `viewpoint` and exposes the elements needed to answer
-  it.
+  evolvability. A concern can be about a risk, but it need not be.
+- **Viewpoint** — conventions for constructing and interpreting a view.
+  The viewpoint frames stakeholder concerns. In DE4SDV, a `viewpoint def`
+  supplies reusable conventions. A nested `viewpoint` usage frames the
+  concrete concerns.
+- **View** — the part of the architecture description that addresses those
+  concerns. A `view` exposes the relevant model elements and relationships.
 
 A viewpoint is not a diagram type and not a folder. It is a contract that
 says *what question is answered*, *for whom*, and *with what kind of
@@ -31,16 +29,17 @@ renders from them.
 
 ## How DE4SDV uses viewpoints
 
-DE4SDV uses the GfSE System Architecture Framework (SAF) as the viewpoint
-layer around its SYSMOD-style method flow. It also defines a small set of
-DE4SDV-owned governance viewpoints that have no SAF equivalent.
+DE4SDV uses the GfSE System Architecture Framework (SAF) as an architecture
+description framework. Its grid classifies viewpoints by domain and aspect.
+Neither a workflow phase nor the system's decomposition level selects a
+grid cell. DE4SDV also defines its own governance viewpoints.
 
 | Source | Package | Viewpoints |
 |---|---|---|
-| GfSE SAF | `textual-notation-of-model/packages/methods/saf/SAF_Viewpoints.sysml` | Operational, Conceptual (System*), and Physical-domain viewpoints actually used by DE4SDV increments; names match the published SAF documentation |
+| GfSE SAF | `textual-notation-of-model/packages/methods/saf/SAF_Viewpoints.sysml` | Reference catalogue from the [pinned specification](../../../methodologies/sysmod-sysmlv2/upstream.md#saf-reference-catalogue-lineage) |
 | DE4SDV method | `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml` | Increment framing, product-line classification, and regulatory scope (without compliance claim) |
 
-Concrete views live in the feature packages next to the elements they expose
+Concrete views live in shared assets and legacy feature packages near the elements they expose
 (for example `aebs_operational_context.sysml` contains `aebsOperationalContextView`).
 Each view selects a viewpoint with `frame` bindings to concerns, and its
 exposures are scoped to the elements needed to answer those concerns.
@@ -48,23 +47,20 @@ exposures are scoped to the elements needed to answer those concerns.
 ## Selecting viewpoints for an increment
 
 1. State the engineering question the increment answers.
-2. Select the smallest useful set of viewpoints — those that answer
+2. Select the smallest useful set of viewpoints — those that frame
    stakeholder concerns, not every viewpoint that is available.
 3. Produce the matching DE4SDV artifacts.
 4. Record omitted viewpoints as out of scope.
 5. Add trace links where relevant.
 
 The [`saf-viewpoint-map.md`](../../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md)
-file groups viewpoints into practical subsets and shows the AEBS pilot
-selection. Those subsets cover increment framing, operational feature, system
-behavior and requirements, safety/security, logical realization, and
-physical/software realization. The
-[`process-mapping.md`](../../../methodologies/sysmod-sysmlv2/process-mapping.md#viewpoint-flow-per-phase)
-table shows which viewpoints each of the 12 phases typically produces.
+file groups viewpoints by purpose. The
+[workflow](../../../methodologies/sysmod-sysmlv2/increment-workflow.md#views-per-phase)
+lists the ones selected for each phase.
 
-## Stakeholders and concerns by system layer
+## Stakeholders and concerns by system
 
-The stakeholder groups below frame the concerns DE4SDV addresses. They are
+The stakeholder groups below hold the concerns DE4SDV addresses. They are
 not viewpoints themselves — they are the audiences whose concerns the SAF and
 DE4SDV method viewpoints frame.
 
@@ -167,9 +163,9 @@ SAF user documentation page.
 
 ## Guardrails
 
-- SAF selects views; it does not replace the method flow.
-- Viewpoints are chosen because they answer stakeholder concerns, not because
-  they are available.
+- SAF supplies viewpoints. The DE4SDV method guides their selection.
+- Choose viewpoints for the concerns they frame. Review whether the views
+  actually address those concerns.
 - A missing viewpoint is acceptable when explicitly out of scope.
 - Compliance-oriented viewpoints may register constraints and evidence gaps,
   but must not imply regulatory approval.

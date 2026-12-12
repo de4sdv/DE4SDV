@@ -116,7 +116,7 @@ def test_glossary_naming_and_saf_docs_align_on_od_odd_cod_and_saf_operational_do
     assert "| `ODD` | Operational Design Domain |" in naming
 
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    assert "| 2. Operational context | What happens in the world? | Operational | context, actors, scenarios, operational processes, operational states (when applicable) |" in workflow
+    assert "| 2. Operational context | What happens in the world and where is the system boundary? | Operational / Conceptual | context, actors, scenarios, operational processes, operational states (when applicable) |" in workflow
 
     saf_map = " ".join(SAF_MAP.read_text(encoding="utf-8").split())
     assert "| Operational State Viewpoint |" in saf_map

@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network stakeholder needs and design-input
- * requirements (NEED-EE-004 to NEED-EE-007, REQ-EE-011 to REQ-EE-023).
+ * E/E vehicle-network stakeholder needs and design-input requirements
+ * (NEED-EE-004 to NEED-EE-007, REQ-EE-011 to REQ-EE-023).
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
@@ -392,7 +392,7 @@ package DE4SDV_VehicleNetworkNeedsRequirements {
     subject vehicleNetwork :> DE4SDV_VehicleNetworkSystem::vehicleNetworkSystem;
     require constraint statement { language "English" /* The timed vehicle network shall take driving commands only from the Eclipse S-CORE path. */ }
     attribute :>> source = "NEED-EE-004; eeTrafficShapingPathConcern; REQ-EE-002; scenarios SC-EE-008 to SC-EE-012";
-    attribute :>> rationale = "This is a design constraint on the driving-command input boundary of the timed vehicle network, preserving INC-EE-001 REQ-EE-002. A command injected onto an internal link or CAN FD bus outside the command boundary interface would bypass the active route and traffic-shaping discipline. Keeping Eclipse S-CORE ingress in its own requirement isolates the product-line link so the PLEML feature-model layer binds only REQ-EE-012 to the feature eclipseSCORE while path isolation (REQ-EE-013) remains source-neutral. No freedom-from-interference claim follows from ingress confinement.";
+    attribute :>> rationale = "This is a design constraint on the driving-command input boundary of the timed vehicle network, preserving INC-EE-001 REQ-EE-002. A command injected onto an internal link or CAN FD bus outside the command boundary interface would bypass the active route and traffic-shaping discipline. Keeping Eclipse S-CORE ingress in its own requirement isolates the product-line link so the PLEML feature-model layer can bind REQ-EE-012 to eclipseSCORE at consolidation (gapEECommandSourceApplicability) while path isolation (REQ-EE-013) stays source-neutral. No freedom-from-interference claim follows from ingress confinement.";
     attribute :>> verificationMethod = "test";
     attribute :>> successCriteria = "Met when the run set is judged and, in each of its runs, every driving command observed on any element of the timed vehicle network was taken from the Eclipse S-CORE path at the command boundary interface.";
     attribute :>> verificationStatus = VVStatus::Completed;
@@ -565,11 +565,25 @@ package DE4SDV_VehicleNetworkNeedsRequirements {
 
   requirement def VehicleNetworkRequirements {
     doc /*
-     * Living 150% Level 2 requirement specification container for the vehicle
-     * network. Composed by DE4SDV_VehicleRequirements::VehicleRequirements
-     * while individual needs and requirements remain owned in this package.
+     * Level 2 requirement specification container for the vehicle network.
+     * Composed by DE4SDV_VehicleRequirements::VehicleIntegrationRequirements while
+     * individual needs and requirements remain owned in this package.
      */
     subject vehicleNetwork : VehicleNetworkSystem;
+    require reqTopologyExtendsZonalRoutes;
+    // Only the S-CORE ingress varies here. See gapEECommandSourceApplicability.
+    require reqTakeCommandsOnlyFromSCOREPath[0..1];
+    require reqIsolateActiveRouteAndBackgroundPath;
+    require reqCarryUnaffectedCommandsUnchanged;
+    require reqCarryCompetingBackgroundTrafficAcrossBackbone;
+    require reqCarryCommandWithin20MsUnderShapedLoad;
+    require reqBoundDelaySpreadWithin5Ms;
+    require reqKeepNodeClockOffsetWithin5Ms;
+    require reqApplyValidCommandsUnderClockOffsetAndLoad;
+    require reqPassDetectionPartsUnchangedUnderLoad;
+    require reqGiveOnlyLastValidCommandUnderLoad;
+    require reqStartStopResponseAfter200MsUnderLoad;
+    require reqRecordNetworkIdentity;
   }
 
   /* ─────────────────────────────── Views ─────────────────────────────── */

@@ -3,7 +3,7 @@
 The domain is a native fact: each concern and viewpoint definition specializes
 the abstract definition of its domain, and the method check that answers
 concerns in their own domain (``concernAnsweredInDomain``) reads it by identity.
-These pins hold the catalogue to the current SAF grid, whose viewpoint
+These pins hold the catalogue to the selected SAF revision, whose viewpoint
 identifiers name their row (A Architecture Management, O Operational,
 C Conceptual, P Physical, D SAF Development). They read the catalogue text and
 are not semantic validation.

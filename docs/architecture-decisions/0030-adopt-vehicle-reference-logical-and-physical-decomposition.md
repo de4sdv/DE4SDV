@@ -13,6 +13,33 @@ integration-root detection, connected multi-tree PLEML `1.1.1` compute
 grouping, package-level `require` composition, and the `platform-software/`
 folder boundary.
 
+### Viewpoint selection and decomposition
+
+**Clarification proposed on 2026-12-12.** Use the following interpretation of
+decision 2 for new work. The original wording below records the earlier
+decision. The vehicle breakdown and asset ownership do not change.
+
+- **Engineering questions × decomposition levels** is the DE4SDV checklist.
+  For each system of interest, consider operation, requirements, functions,
+  logical structure and physical realization (O/R/F/L/P). This applies at
+  vehicle, subsystem and component level. Create only the views and files
+  needed to answer a question. The structures need not be identical trees.
+  Use allocations to relate them. This breakdown is our design choice, not
+  a prescription of ISO, SAF or the vehicle signal catalogue.
+- **SAF domains × aspects** classifies viewpoints. A vehicle domain is a
+  subsystem, not a row of that grid. Functional and logical questions can
+  both be Conceptual. Functional behavior can describe the black box.
+  Physical views can show either an external interface or internal structure.
+  A file split does not determine the abstraction or the boundary.
+- **Choose the viewpoint by the concern, not the decomposition level.**
+  Start with the unfiltered whole-vehicle operating context at Level 1.
+  Reuse it rather than copying the road environment. If a distinct local
+  situation matters, identify its performers and relate it to the parent
+  scenario or responsibility. A separate question may concern the selected
+  system boundary and its external partners at any level. When both apply,
+  relate the participants by shared parts or explicit bindings. See the
+  [context choices](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md#choosing-a-context-view).
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the
@@ -79,12 +106,12 @@ strict separation from the **SAF Physical Domain** discipline-realization root:
      vehicle compute nodes uses `SoftwareToNodeAssignment` from
      `#PhysicalSoftwareRealization` parts to `ComputeNode` usages inside
      `#PhysicalEERealization`.
-   - `VehicleRequirements` targets the black-box vehicle system of interest
-     (`VehicleSystem` once `vehicle_system.sysml` splits by layer, or
-     `VehicleLogicalSystem` prior to that split). It holds whole-vehicle
-     cross-domain requirements and composes Level 2 subsystem requirement
-     specifications while each domain keeps owning its own needs and
-     requirements in its own folder.
+   - `VehicleRequirements` targets the black-box `VehicleSystem` and holds
+     whole-vehicle cross-domain requirements without prescribing a decomposition.
+     `VehicleIntegrationRequirements :> VehicleRequirements` specializes
+     `subject vehicle : VehicleLogicalSystem` to compose Level 2 subsystem
+     requirement groups bound to the matching parts of that vehicle. Each
+     domain keeps owning its own needs and requirements in its own folder.
 
 2. **Adopt an orthogonal 2D Engineering Matrix (`Layers × Levels`, L1–L3/L4) with layer-by-file symmetry:**
    - **Vertical hierarchy (Levels):**

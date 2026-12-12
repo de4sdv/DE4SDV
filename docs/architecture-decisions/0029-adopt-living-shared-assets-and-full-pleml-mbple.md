@@ -11,6 +11,11 @@ product models, and continuous method conformance. It takes effect progressively
 through the
 [MBPLE and PLEML migration plan](../plans/2026-12-07-mbple-pleml-shared-assets-cleanup.md).
 
+**Terminology note proposed on 2026-12-12.** The RFLP wording in decision 2
+describes the scope of one variability graph. It does not name SAF domains
+or aspects. For new work, see
+[viewpoint selection and decomposition](0030-adopt-vehicle-reference-logical-and-physical-decomposition.md#viewpoint-selection-and-decomposition).
+
 ## Context
 
 By baseline `1ff71fdc` (after `BL-EE-002-P11` and `BL-ODD-001-P11`), six

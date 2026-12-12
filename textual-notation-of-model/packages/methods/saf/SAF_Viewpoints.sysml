@@ -48,9 +48,9 @@ package SAF_Viewpoints {
      * A concern of the SAF Conceptual Domain covering the functional and
      * logical architecture of the system. It addresses system-boundary
      * behavior, functions, logical elements, exchanges, interfaces,
-     * requirements, and security analysis. A question about a concrete
-     * platform, product or component that realizes the system is a Physical
-     * Domain concern.
+     * requirements, and security analysis. The same component can be a
+     * system of interest. Questions about its realized interfaces and
+     * implementation belong to the Physical Domain.
      */
   }
 
@@ -190,8 +190,12 @@ package SAF_Viewpoints {
   concern def OperationalContextConcern :> OperationalDomainConcern {
     require constraint {
       doc /*
-       * Reviewers need to see the operational actors, context boundary,
-       * and operational story for the feature increment.
+       * Reviewers need these questions answered for the increment: Which is
+       * the operational context to achieve an operational story? What is the
+       * operational environment that an intended solution will need to
+       * support? Which performers or resources are necessary to operate the
+       * intended solution? Who are the (Major) Stakeholders involved in the
+       * intended solution?
        */
     }
   }
@@ -204,9 +208,8 @@ package SAF_Viewpoints {
      */
     require constraint {
       doc /*
-       * An operational context view shall show external actors, context
-       * boundary, use case/actor framing, and operational behavior
-       * (actions, items, flows, sequencing) for the increment.
+       * An operational context view shall identify the operating situations
+       * and the performers that support the capabilities in those situations.
        */
     }
   }

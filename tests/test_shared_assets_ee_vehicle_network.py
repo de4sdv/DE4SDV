@@ -83,8 +83,64 @@ def test_system1_ee_files_clean_of_clone_prefixes_charters_invalidated_gaps_and_
         assert "baseline/pre-mbple-consolidation-2026-12" in raw, path
 
 
+def test_score_ingress_applicability_remains_open_until_the_product_projection() -> None:
+    body = strip_comments(SYSTEM_FILE.read_text(encoding="utf-8"))
+    assert "item gapEECommandSourceApplicability : IncrementGap" in body
+    text = NEEDS_REQ_FILE.read_text(encoding="utf-8")
+    rationale = braced_body(text, "requirement <'REQ-EE-012'>").split("attribute :>> rationale = ", 1)[1].split('";', 1)[0]
+    assert "gapEECommandSourceApplicability" in rationale
+    assert "binds only REQ-EE-012" not in rationale
+    gap = braced_body(body, "item gapEECommandSourceApplicability : IncrementGap")
+    assert "disposition = LifecycleDisposition::deferred;" in gap
+
+
+def test_system_use_case_keeps_the_three_inherited_story_attributes() -> None:
+    text = strip_comments(OP_CONTEXT_FILE.read_text(encoding="utf-8"))
+    story = braced_body(text, "use case def CarryTimedDrivingCommandUnderLoad :> SYSMODSystemUseCaseBase")
+    for key in ("ucMotivation", "ucTrigger", "ucResult"):
+        assert re.search(rf'attribute\s+(?:redefines\s+|:>>\s*){key}\s*=\s*"[^"\s]', story)
+
+
+def test_boundary_and_story_share_the_system_and_its_external_roles() -> None:
+    code = strip_comments(OP_CONTEXT_FILE.read_text(encoding="utf-8"))
+    for kind, question, target in (
+        ("Context", "SystemContextDefinition", "eeVehicleNetworkOperationalContext"),
+        ("Story", "OperationalStory", "vehicleNetworkStory"),
+    ):
+        view = braced_body(code, f"view eeVehicleNetworkOperational{kind}View")
+        vp = braced_body(view, f"viewpoint eeVehicleNetwork{kind}Viewpoint : {question}Viewpoint")
+        assert f"frame eeVehicleNetwork{kind}Concern;" in vp
+        assert f"expose {target};" in view and f"expose {target}::*;" in view
+
+    context = braced_body(code, "part eeVehicleNetworkOperationalContext : SystemContext")
+    story = braced_body(code, "use case vehicleNetworkStory : CarryTimedDrivingCommandUnderLoad")
+    assert "part vehicleNetwork : VehicleNetworkSystem :>> systemOfInterest;" in context
+    roles = re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)", context)
+    assert {name for name, _ in roles} == {
+        "vehicleNetwork", "commandSource", "scorePath", "backgroundTrafficSource", "vehicle", "nonActuationDestination"}
+    for name, role in roles:
+        keyword = "subject" if name == "vehicleNetwork" else "actor"
+        assert f"{keyword} {name} : {role} = eeVehicleNetworkOperationalContext::{name};" in story
+
+
+def test_network_black_box_does_not_describe_the_internal_topology() -> None:
+    forbidden = r"four-node|Ethernet|CAN FD|zone controllers?|central computer|actuation ECU"
+    for path, declaration in (
+        (SYSTEM_FILE, "part def VehicleNetworkSystem"),
+        (OP_CONTEXT_FILE, "part def DrivingCommandSource"),
+        (OP_CONTEXT_FILE, "part eeVehicleNetworkOperationalContext : SystemContext"),
+        (OP_CONTEXT_FILE, "concern eeVehicleNetworkContextConcern : SystemContextConcern"),
+    ):
+        body = braced_body(path.read_text(encoding="utf-8"), declaration)
+        docs = re.findall(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
+        assert docs, declaration
+        for doc in docs:
+            prose = " ".join(doc.replace("*", " ").split())
+            assert not re.search(forbidden, prose, re.I), (declaration, prose)
+
+
 def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers() -> None:
-    """All 6 active System 1 gaps, 4 needs, 13 requirements, and 13 System 2 verification cases align 1:1."""
+    """All 7 active System 1 gaps, 4 needs, 13 requirements, and 13 System 2 verification cases align 1:1."""
     sys_code = strip_comments(SYSTEM_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleNetworkSystem" in sys_code
     assert "part def VehicleNetworkSystem" in sys_code
@@ -137,6 +193,13 @@ def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers(
     assert need_ids == [f"NEED-EE-{i:03d}" for i in range(4, 8)]
     assert req_ids == [f"REQ-EE-{i:03d}" for i in range(11, 24)]
     assert "requirement def VehicleNetworkRequirements" in req_code
+    req_container_body = braced_body(req_code, "requirement def VehicleNetworkRequirements")
+    assert "subject vehicleNetwork : VehicleNetworkSystem;" in req_container_body
+    expected_req_names = re.findall(r"requirement\s+<'REQ-EE-\d+'>\s+([A-Za-z_][A-Za-z0-9_]*)\s*:", req_code)
+    assert len(expected_req_names) == 13
+    for req_name in expected_req_names:
+        bounds = "[0..1]" if req_name == "reqTakeCommandsOnlyFromSCOREPath" else ""
+        assert req_container_body.count(f"require {req_name}{bounds};") == 1, req_name
 
     verif_code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleNetworkVerification" in verif_code
@@ -412,7 +475,7 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
 
 
 def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_verification() -> None:
-    """Living ee-vehicle-network and verification domains evaluate READY with 0 blocking, 0 advisory, and isolation PASS."""
+    """Living ee-vehicle-network and verification domains evaluate READY without blockers, including where advisory inputs are unavailable."""
     view = _build_living_ee_and_verification_model_view()
     domains = {d.domain_id: d for d in discover_domains(view)}
     assert sorted(domains) == ["ee-vehicle-network", "verification"]
@@ -423,14 +486,20 @@ def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_ver
     assert ee_status["readiness"] == "READY", ee_status
     assert ee_status["conformance_verdict"] == "PASS", ee_status
     assert ee_status["counts"]["blocking"] == 0, ee_status
-    assert ee_status["counts"]["advisory"] == 0, ee_status
+    # This fixture has no SAF library pins or external evidence source.
+    notes = evaluate_domain(view, "ee-vehicle-network", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain"}
+    assert ee_status["counts"]["advisory"] == ee_status["counts"]["advisory_indeterminate"] == 1
     assert ee_status["verification_coverage"]["requirements_verified"] == 1
 
     verif_status = evaluate_domain(view, "verification", revision=REVISION).status()
     assert verif_status["readiness"] == "READY", verif_status
     assert verif_status["conformance_verdict"] == "PASS", verif_status
     assert verif_status["counts"]["blocking"] == 0, verif_status
-    assert verif_status["counts"]["advisory"] == 0, verif_status
+    # This fixture has no SAF library pins or external evidence source.
+    notes = evaluate_domain(view, "verification", revision=REVISION).gaps()["advisory"]
+    assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain", "verificationCaseHasEvidenceRecordOrStatus"}
+    assert verif_status["counts"]["advisory"] == verif_status["counts"]["advisory_indeterminate"] == 2
 
     iso = check_system2_isolation(view)
     assert iso.status == "satisfied", iso.diagnostics

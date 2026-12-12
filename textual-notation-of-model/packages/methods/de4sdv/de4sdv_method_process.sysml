@@ -33,7 +33,7 @@ package DE4SDV_MethodProcess {
       doc /* Who cares and why? Architecture Management/Operational domain. */
     }
     phase2_operationalContext {
-      doc /* What happens in the world? Operational domain. */
+      doc /* What happens in the world and where is the system boundary? Operational and Conceptual are separate SAF domains. Select viewpoints by concern. */
     }
     phase3_capabilityClassification {
       doc /* Which characteristics distinguish member products? DE4SDV ontology. */
@@ -54,7 +54,7 @@ package DE4SDV_MethodProcess {
       doc /* What software/hardware realizes the logical design, and which applicable logical or semantic signals cross into typed software contracts? Physical domain. */
     }
     phase9_variabilityConfiguration {
-      doc /* How does this vary across member products? DE4SDV product-line layer. */
+      doc /* How does this vary across member products? DE4SDV product-line engineering. */
     }
     phase10_vvEvidence {
       doc /* How will satisfaction be checked? Architecture Management/Conceptual domain. */

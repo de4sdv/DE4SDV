@@ -276,6 +276,7 @@ def test_an_unanswered_concern_is_advised_never_blocking_and_never_next():
     # The SAF viewpoint definitions of the concern's domain are named, read by identity from the catalogue.
     assert "may instead be an SAF viewpoint definition of the Physical Domain: PhysicalInternalExchangeViewpoint;" in (
         entry["what_to_author"])
+    assert "A component name or decomposition level does not select a domain." in entry["what_to_author"]
     assert evaluation.next_obligation()["next"]["gate"] != GATE
 
 
@@ -289,4 +290,7 @@ def test_without_a_subject_the_remedy_says_how_without_a_type_placeholder():
         remedy.instruction)
     assert "or retype the concern by the SAF concern definition of the domain its question belongs to" in (
         remedy.instruction)
-    assert "concrete platform, product or component is a Physical Domain question" in " ".join(remedy.notes)
+    notes = " ".join(remedy.notes)
+    assert "A component name or decomposition level does not select a domain." in notes
+    assert "realized interfaces" in notes and "Physical Domain" in notes
+    assert "concrete platform, product or component is a Physical Domain question" not in notes

@@ -1,8 +1,13 @@
 # SAF Viewpoint Map for DE4SDV Increments
 
-DE4SDV uses the GfSE System Architecture Framework (SAF) as the viewpoint layer around SYSMOD-style method work. SAF helps contributors decide which views are needed for an increment and prevents every contribution from becoming a full-system model.
+DE4SDV uses the GfSE System Architecture Framework (SAF) as an architecture
+description framework. Start with the stakeholder's question about the entity
+of interest. Select a viewpoint that frames the question. Build a view that
+addresses it. A folder, a diagram type or a decomposition level cannot make
+that choice.
 
-Source reference: <https://saf.gfse.org/userdoc/viewpoints.html>
+See [source and version boundaries](upstream.md#saf-reference-catalogue-lineage)
+and the [glossary](../../docs/terminology/glossary.md).
 
 ## How to use this map
 
@@ -21,6 +26,18 @@ catalogue by DE4SDV purpose; the per-phase list is the selection.
 
 ## Domain mapping
 
+In the SAF grid, **domains** are rows. SAF uses them to implement the
+stakeholder perspectives of ISO/IEC/IEEE 42010. **Aspects** are columns.
+They group related information needs across domains. A cell can contain
+several viewpoints. For example, an operational story and an operational
+context share a cell but answer different questions.
+
+The [vehicle decomposition](../../docs/architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md)
+locates the system of interest. The O/R/F/L/P questions guide work at that
+level. Neither axis is the SAF grid. For example, the Requirement aspect
+includes stakeholder requirements in Operational and system requirements in
+Conceptual. Functional and logical work both use Conceptual viewpoints.
+
 | SAF domain | Role in DE4SDV | Typical DE4SDV artifacts |
 |---|---|---|
 | Architecture Management Domain | shared terms, standards, argumentation, traceability | glossary, standards register, evidence register, traceability reports |
@@ -34,9 +51,39 @@ viewpoint definition of `SAF_Viewpoints` specializes its domain's abstract
 definition (`ArchitectureManagementDomainConcern`, `OperationalDomainViewpoint`,
 …), following the SAF grid rows. Safety and Security is an aspect (a column) of
 the grid, not a domain: its viewpoints are in the Conceptual Domain. A concern
-definition is in the domain of the viewpoint definition that answers it. The
+definition is in the domain of the viewpoint definition that frames it. The
 baseline phase advises when no viewpoint of a concern's own domain frames it
 (`concernAnsweredInDomain`).
+
+## Choosing a context view
+
+| Viewpoint | Primary concern in DE4SDV | SAF domain | SAF aspect |
+|---|---|---|---|
+| `OperationalContextDefinitionViewpoint` | `OperationalContextConcern` | Operational | Context & Exchange |
+| `OperationalStoryViewpoint` | `OperationalStoryConcern` | Operational | Context & Exchange |
+| `OperationalStateViewpoint` | `OperationalStateConcern` | Operational | Process & Behavior |
+| `SystemContextDefinitionViewpoint` | `SystemContextConcern` | Conceptual | Context & Exchange |
+| `PhysicalContextDefinitionViewpoint` | `PhysicalContextConcern` | Physical | Context & Exchange |
+
+Ask who operates in the situation, what happens, or which operational states
+permit it. Those are three distinct Operational questions. Ask which partners
+interact with a specified black box and the question is Conceptual. Ask which
+physical entities share realized interfaces and the question is Physical.
+The last row distinguishes realization from specification. It does not add a
+Phase 2 view or change the [phase list](increment-workflow.md#views-per-phase).
+
+For example, the vehicle network receives a command and passes an actuation
+result to the vehicle. The boundary view identifies the command source and
+the recipient. The story view explains what happens when the command is late.
+The first is Conceptual and the second Operational, even in the same package.
+
+For the listed viewpoints, the DE4SDV authoring pattern is a nested viewpoint
+that directly frames a matching concern in the same package. It can also
+frame other concerns. `tests/test_views_per_phase.py` checks this pattern in
+living assets and live charter packages. The export check for a matching SAF
+domain remains advisory. Neither check proves that the content answers the
+question. Review the exposed elements, their correspondence across views and
+the rationale for any separate local operating situation.
 
 ## Recommended viewpoint subsets
 
@@ -57,7 +104,7 @@ Use when the increment changes an SDV product-line capability or feature.
 
 | SAF viewpoint | DE4SDV purpose | Output |
 |---|---|---|
-| Operational Context Definition Viewpoint | Describe the operational situation: performers and what passes between them, without singling out a system of interest. In DE4SDV, the phase 2 context also draws the boundary, making it an increment's single context view. | operational context model/doc |
+| Operational Context Definition Viewpoint | Describe the operating situation and performers. Start with the vehicle and reuse that context unless a distinct local situation matters. | operational context view |
 | Operational Story Viewpoint | tell the scenario in stakeholder language | scenario narrative |
 | Operational Capability Definition Viewpoint | describe operational capability expected from the product line | capability description |
 | Operational Process Viewpoint | describe operational flow or lifecycle process | process/behavior sketch |
@@ -70,7 +117,7 @@ Use when deriving system behavior, requirements, or interfaces.
 
 | SAF viewpoint | DE4SDV purpose | Output |
 |---|---|---|
-| System Context Definition Viewpoint | Show the system of interest as a black box and its exchange elements. Answered by the single phase 2 context, so there is no separate view. | the phase 2 context package |
+| System Context Definition Viewpoint | Show the selected system of interest as a black box with its external conceptual interface partners at any decomposition level (ADR 0030). | phase 2 system context view |
 | System Context Exchange Viewpoint | Show exchanges and boundary-crossing items between the system and each context element. Answered by the phase 6 process, which draws context parts as function lanes with flows, so there is no separate view. | the phase 6 process view |
 | System Use Case Viewpoint | capture system use cases | use case model/doc |
 | System Capability Definition Viewpoint | define system capabilities | capability model |
@@ -158,6 +205,7 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 | SysML package | Viewpoint def | Source | AEBS SysML slice with concrete view |
 |---|---|---|---|
 | `SAF_Viewpoints` | `OperationalContextDefinitionViewpoint` | SAF Operational Domain | `aebs_operational_context.sysml` → `aebsOperationalContextView` |
+| `SAF_Viewpoints` | `SystemContextDefinitionViewpoint` | SAF Conceptual Domain | `ee_vehicle_network_operational_context.sysml` → `eeVehicleNetworkOperationalContextView` |
 | `SAF_Viewpoints` | `StakeholderRequirementDefinitionViewpoint` | SAF Operational Domain | `aebs_needs_requirements.sysml` → `aebsStakeholderNeedsView` |
 | `SAF_Viewpoints` | `SystemRequirementDefinitionViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |
 | `SAF_Viewpoints` | `SystemRequirementTraceabilityViewpoint` | SAF Conceptual Domain | `aebs_needs_requirements.sysml` → `aebsRequirementTraceView` |
@@ -181,16 +229,16 @@ Each engineering-domain viewpoint def carries a `doc` comment naming its SAF sou
 SAF viewpoints are in `textual-notation-of-model/packages/methods/saf/SAF_Viewpoints.sysml`.
 DE4SDV method-governance viewpoints are in `textual-notation-of-model/packages/methods/de4sdv/de4sdv_method_concerns_and_viewpoints.sysml`.
 
-`SAF_Viewpoints` now carries all 58 viewpoints of the current SAF grid, so every
+`SAF_Viewpoints` carries the 58 viewpoints of the pinned SAF catalogue, so every
 viewpoint this map selects has a definition to frame a view with. The catch-up
 that completed it added eight viewpoints already used by the recommended
 subsets. Four are EA Traceability, System Context Definition, System Context
 Exchange, and System Capability Mapping. Four are Operational State, Physical
 Exchange Type Definition, Physical Context Interaction, and Physical Internal
-Interaction. It also renamed three to SAF's current names without changing
+Interaction. It also renamed three to the pinned names without changing
 their questions: System Exchange Type Definition, Operational Exchange Type
 Definition, and Operational Performer Definition. Physical Context Interaction
-and Physical Internal Interaction are under construction in SAF. The catalogue
+and Physical Internal Interaction are under construction at that pin. The catalogue
 states what a conforming view shows, and DE4SDV decides the SysML v2 rendering
 when an increment selects one.
 
@@ -239,8 +287,8 @@ semantics exist and exact-head rendering visibly materializes them.
 
 ## Guardrails
 
-- SAF selects views; it does not replace SYSMOD method flow.
-- Viewpoints should be chosen because they answer stakeholder concerns, not because they are available.
+- SAF supplies viewpoints; it does not replace SYSMOD method flow.
+- Choose viewpoints for the stakeholder concerns they frame. Review whether the views actually address those concerns.
 - A missing viewpoint is acceptable when explicitly out of scope.
 - Compliance-oriented viewpoints may register constraints and evidence gaps, but must not imply regulatory approval.
 - Verification viewpoints check requirement satisfaction; validation viewpoints check stakeholder fitness-for-use in context. Keep both visible.

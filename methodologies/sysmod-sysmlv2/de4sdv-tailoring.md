@@ -67,7 +67,9 @@ A new external method concept may enter DE4SDV only when the PR states:
 
 ## Relationship to SAF
 
-The GfSE System Architecture Framework can be used as the viewpoint and architecture-description layer around this method:
+DE4SDV uses the GfSE System Architecture Framework as an architecture
+description framework. Its [viewpoint grid](saf-viewpoint-map.md#domain-mapping)
+classifies viewpoints, not steps in this method:
 
 ```text
 SAF viewpoint / concern framing

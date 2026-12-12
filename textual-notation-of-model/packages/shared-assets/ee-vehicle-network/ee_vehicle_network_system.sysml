@@ -1,6 +1,6 @@
 /*
- * Living 150% E/E vehicle-network system root, assumptions, open gaps, and
- * shared stakeholder concerns (ADR 0029, ADR 0030).
+ * E/E vehicle-network system root, assumptions, open gaps, and shared
+ * stakeholder concerns (ADR 0029, ADR 0030).
  *
  * Refactor-equivalence provenance (ADR 0029): consolidated by inspection from
  * INC-EE-001 (BL-EE-001-P11, commit 95d63671) and INC-EE-002 (BL-EE-002-P11,
@@ -32,10 +32,9 @@ package DE4SDV_VehicleNetworkSystem {
 
   part def VehicleNetworkSystem {
     doc /*
-     * Living 150% System 1 four-node zonal vehicle network with Ethernet
-     * traffic shaping and node clock synchronization. Carries driving commands
-     * across both the zone-controller route and the direct CAN FD link while
-     * isolating competing background traffic.
+     * The System 1 vehicle network carries driving commands to actuation
+     * under competing load. It keeps background traffic separate from the
+     * actuation output. The physical realization defines the routes and nodes.
      */
   }
 
@@ -58,7 +57,7 @@ package DE4SDV_VehicleNetworkSystem {
 
   item asmEEScoreCommandSource : IncrementAssumption {
     doc /*
-     * Driving commands enter the vehicle network from the Eclipse S-CORE path
+     * In this candidate, driving commands enter from the Eclipse S-CORE path
      * on the central computer. Upstream middleware transport stays outside the
      * vehicle-network boundary.
      */
@@ -92,6 +91,19 @@ package DE4SDV_VehicleNetworkSystem {
      * This vehicle network carries driver-assistance motion commands rather
      * than AEBS emergency-intervention commands, so AEBS brake hand-off stays
      * deferred.
+     */
+    attribute :>> disposition = LifecycleDisposition::deferred;
+  }
+
+  item gapEECommandSourceApplicability : IncrementGap {
+    doc /*
+     * The product-line engineer must bind REQ-EE-012 and the S-CORE ingress
+     * to platformStack.eclipseSCORE in the feature model at consolidation.
+     * For an included network, show that the receipt and generated product
+     * select the ingress, obligation and VC-EE-012 together for S-CORE and
+     * omit them for AAOS. Keep REQ-EE-013 in both. Omit the network checks
+     * when the network is outside the product scope. No alternative ingress
+     * or product evidence is established by the current candidate.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

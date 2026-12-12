@@ -96,7 +96,11 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
      element are not read as both. A combination that neither form covers
      goes to the owner before it is modeled.
    - **Core.** A requirement whose subject has no link, and that has none of
-     its own, is core: common to every member product.
+     its own, is core: common to every member product. Until product-line
+     bindings and receipts exist for a living domain, record deferred variant
+     applicability as a deferred `IncrementGap`. Keep the `require` reference
+     optional (`[0..1]`). This keeps the pending obligation visible without
+     creating a second variability authority.
    - **Reader.** The
      [PLEML configuration evaluator](../../docs/product-line-engineering/pleml-configuration-evaluation.md)
      reads both `#FeatureBinding` and `#DerivedVariantBinding`, and each
@@ -315,11 +319,12 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     relationships of declared concerns. They do not establish complete
     stakeholder or risk coverage, adequate viewpoint selection, or review
     acceptance. Shared artifacts may satisfy multiple phases; no separate
-    Phase 1 package or completion flag is required. Type a concern by its SAF
-    domain first, then by the question its SAF concern definition states. A
-    question about a concrete platform, product, or component is a Physical
-    Domain question. Words in a definition's name ("interface", "path") do not
-    decide the domain. Rule 15's advisory domain check reads the result. The
+    Phase 1 package or completion flag is required. Start with the stakeholder's
+    question. Select the SAF concern definition that expresses it. Its
+    specialization identifies the domain. A component can have a specified
+    boundary (Conceptual) and realized interfaces (Physical). Neither its name
+    nor its position in a parts tree determines the domain. Rule 15's advisory
+    domain check reads the result. The
     concerns are the concern usages the increment's packages own. The views of
     the increment are the view usages its packages own, nested packages
     included. These are the views of rule 15. A view that a part or another
@@ -337,7 +342,10 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     views. Both checks block and judge the model only. The pull request, its review,
     and the rendered diagrams are judged outside the model. CI checks the diagrams
     and each folder's `VIEWS.md`. CI also checks that each view uses a viewpoint
-    from the [views-per-phase list](#views-per-phase) for its phase. Legacy
+    from the [views-per-phase list](#views-per-phase) for its phase. For the
+    [context, story and state conventions](saf-viewpoint-map.md#choosing-a-context-view),
+    CI checks the primary concern that the nested viewpoint frames directly.
+    A domain match alone cannot distinguish a story from its context. Legacy
     `packages/features/` increments declaring Phase 11 still require
     `publishedViews[1..*]`. Review judges the rest.
     - **Visibility (advisory).** Each applicable phase with content has at
@@ -368,8 +376,8 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
       viewpoints of other domains. In that case, either no view answers it
       yet, or it asks another domain's question under the wrong definition. A
       frame by a viewpoint of another domain beside an answering viewpoint is
-      not refused. Framing, overview, and mapping views frame concerns that
-      they do not answer. A concern typed by no SAF concern definition is
+      not refused. A framing, overview or mapping viewpoint can also frame
+      a concern that another view answers. A concern typed by no SAF concern definition is
       outside the rule.
 16. **Variability and legacy baseline decisions.**
     The kernel types these steps (owner decisions of 2026-10-28 and 2026-10-29).
@@ -442,7 +450,8 @@ These method rules govern living shared-asset domains (`LivingModelWorkflow`) an
     model in `product-models/` binds one valid `#featureConfiguration` and
     matches its committed receipt (`productModelFcfgbParity`). System 2 feature
     models and verification benches stay isolated from System 1 models
-    (`system2Isolation`).
+    (`system2Isolation`). Shared assets do not import feature models
+    (`sharedAssetsFreeOfFeatureModelImports`).
 
 [`DE4SDV_IncrementWorkflow`](../../textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml)
 models the living workflow (`LivingModelWorkflow`) across engineering Phases 1 to 10, PLEML product-model validation (`ValidateProductModel`), and View Publication (`PublishViews`). Legacy `IncrementWorkflow` remains alongside it in dual mode for unmigrated `packages/features/` slices only. Each step definition states its phase question, its phase, and the artifacts it reads and produces as typed parameters.
@@ -458,21 +467,24 @@ Under [ADR 0029](../../docs/architecture-decisions/0029-adopt-living-shared-asse
 | Active work-package framing (`INC-*`) | GitHub Issues and Milestones ([engineering-increment.yml](../../.github/ISSUE_TEMPLATE/engineering-increment.yml)) | increment ID, engineering question, scope, out-of-scope, variability impact, target `shared-assets/` paths, exit criteria |
 | Baseline closure (`BL-*`) | Configuration Management ([configuration-management/README.md](../../configuration-management/README.md)) | `configuration-management/baselines/bl-*.md`, immutable Git tag `baseline/BL-*`, external evidence manifest pointers |
 
-Living shared-asset domains (`textual-notation-of-model/packages/shared-assets/<domain>/`) and product models follow the continuous engineering layers of `DE4SDV_IncrementWorkflow::LivingModelWorkflow`:
+Living shared assets and product models follow the phases of
+`DE4SDV_IncrementWorkflow::LivingModelWorkflow`. The third column names the
+relevant SAF domains or a DE4SDV activity outside the SAF grid. A phase is
+not a decomposition level or a viewpoint.
 
-| Phase | Question | SAF domain / DE4SDV layer | Main outputs |
+| Phase | Question | SAF domain or DE4SDV activity | Main outputs |
 |---|---|---|---|
 | 1. Concern framing | Who cares and why? | Architecture Management / Operational | stakeholders, concerns, living assumptions, viewpoint selection |
-| 2. Operational context | What happens in the world? | Operational | context, actors, scenarios, operational processes, operational states (when applicable) |
+| 2. Operational context | What happens in the world and where is the system boundary? | Operational / Conceptual | context, actors, scenarios, operational processes, operational states (when applicable) |
 | 3. Capability / feature semantics | Which characteristics distinguish member products? | DE4SDV ontology | feature candidates: the feature-model delta |
 | 4. Needs | What stakeholder needs exist and how will the needs be validated? | Operational | needs, sources, rationale, validation intent |
 | 5. Requirements | What shall the system or product line do and how will those requirements be verified? | Conceptual | design input requirements, constraints, verification methods, success criteria, trace links |
 | 6. Functional architecture | What functions, flows, states, and interfaces are needed? | Conceptual | functional breakdown, interfaces, behavior slices |
 | 7. Logical architecture | What technology-independent logical elements realize the functions? | Conceptual | logical structure, exchanges, allocation/mapping |
 | 8. Physical / software realization | What software, hardware, deployment, or tool elements realize the system design? | Physical | physical/software structure, interfaces, mappings, readiness probes when required |
-| 9. Variability and configuration | How does this vary across member products or configurations? | DE4SDV product-line layer | variation points, PLEML feature models and bindings, feature configurations, unified product models |
+| 9. Variability and configuration | How does this vary across member products or configurations? | DE4SDV product-line engineering | variation points, PLEML feature models and bindings, feature configurations, unified product models |
 | 10. V&V and evidence | How will requirement satisfaction and stakeholder fitness-for-use be checked? | Architecture Management / Conceptual | verification cases, validation scenarios, evidence records, living open gaps |
-| View publication | Which published views frame stakeholder concerns and expose living model content? | Architecture Management | published views, rendered SysIDE diagrams, `VIEWS.md` index |
+| View publication | Which views expose living model content to address the concerns their viewpoints frame? | DE4SDV publication across SAF domains | published views, rendered SysIDE diagrams, `VIEWS.md` index |
 
 Until migration completes, unmigrated `packages/features/` slices keep their legacy Phase 0 charters and Phase 11 `IncrementBaselineDecision` records.
 
@@ -496,8 +508,7 @@ table alongside the context and story views. Internal system modes and
 fail-closed monitor state machines belong to `SystemStateViewpoint` in phase
 6. The existing phase 2 checks do not evaluate operational-state completeness
 or ODD attribute coverage; review judges applicability and adequacy.
-Increments that define no operational states keep the two phase 2 views
-unchanged. The kernel's `SpecifyOperationalContext` states the same rule.
+Omit the state table when there are no operational states. The kernel's `SpecifyOperationalContext` states the same rule.
 
 Phase 8 has two kinds of realization package.
 Software realizations anchor roots of the increment's system of interest with `#PhysicalSoftwareRealization`.
@@ -535,23 +546,30 @@ same rule.
 
 Each phase publishes one view per SAF question it answers, never two forms of
 the same elements (owner decision of 2026-11-04). The views of an increment
-are the ones this list names. Framing and the concerns live in one view. The
-context, the boundary, and the story are drawn once, in phase 2, and
+are the ones this list names. Draw each applicable context, boundary and
+story once in phase 2. Show their correspondence through shared roles, and
 traceability is a matrix. The forms are the ones the licensed renderer has
 drawn for a merged or validated view. Prove any new kind of diagram with one
 render before it becomes the form of a view. A table or matrix stands in only
 for a relation no proven form shows. A hand-drawn or proprietary-tool diagram
 is not a deliverable: it cannot be regenerated and byte-compared in CI.
 
-- **Phase 1** — one view, a tree: `IncrementFramingViewpoint` (DE4SDV). It
-  frames every concern and living assumption of the domain. Unmigrated legacy
-  slices also hold Phase 0 framing here.
-- **Phase 2** — two trees, plus one table when the increment defines
-  operational states or operating-envelope transitions.
-  `OperationalContextDefinitionViewpoint` draws the boundary too, so there is
-  no System Context Definition view. `OperationalStoryViewpoint` is the second
-  tree. `OperationalStateViewpoint` is a table of operational states,
-  permitted operational processes, and resulting states.
+- **Phase 1** — `IncrementFramingViewpoint` (DE4SDV) is the framing tree
+  for legacy slices, including their Phase 0 scope. In a living domain,
+  use the viewpoint of each view to frame the concerns it addresses. Expose relevant
+  assumptions as items, not as framed concerns. Do not copy the work package
+  into a separate framing tree.
+- **Phase 2** — Choose the viewpoint by the
+  concern, not the decomposition level. Use
+  `OperationalContextDefinitionViewpoint` for the operating situation and
+  its performers. Start with the vehicle. Reuse its context unless a distinct
+  local situation matters. Link that situation to the parent scenario or
+  responsibility. Use `SystemContextDefinitionViewpoint` for the selected
+  system boundary and external partners. If both apply, show which context
+  roles represent each operational participant through shared parts or
+  explicit bindings. Add `OperationalStoryViewpoint` for a story and an
+  `OperationalStateViewpoint` table for operational states and transitions.
+  A domain with no context question need not publish these views.
 - **Phase 3** — one table, or none when the feature-model delta is empty:
   `ProductLineClassificationViewpoint` (DE4SDV).
 - **Phase 4** — one table: `StakeholderRequirementDefinitionViewpoint`, the
@@ -821,7 +839,7 @@ framing checks and model-resident baseline decisions for living domains. Living
 assumptions (`IncrementAssumption`), open gaps (`IncrementGap`), and stakeholder
 concerns stay inside their owning `shared-assets/<domain>/` package.
 
-`DE4SDV_IncrementWorkflow::ValidateProductModel` adds three model-resident
+`DE4SDV_IncrementWorkflow::ValidateProductModel` adds four model-resident
 `#MethodCheck` rules:
 
 - `featureBindingIntegrity`: every PLEML `#FeatureBinding` and DE4SDV
@@ -834,6 +852,8 @@ concerns stay inside their owning `shared-assets/<domain>/` package.
 - `system2Isolation`: System 2 feature models
   (`engineering_execution_environments.sysml`) and verification assets stay
   isolated from System 1 feature trees and shared-asset realization roots.
+- `sharedAssetsFreeOfFeatureModelImports`: feature models own the bindings.
+  A shared asset must not import a feature model.
 
 ### GitHub `INC-*` work-package template
 

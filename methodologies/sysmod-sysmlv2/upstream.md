@@ -111,8 +111,21 @@ repositories are involved, and only one of them is the content source.
   their name, grid identifier, domain, aspect, purpose, maturity, required and
   recommended viewpoints, and concern identifiers.
 - Concern data: `src/_data/concerns.json` at the same pin — 146 concerns whose
-  `Name` is the question text. The catalogue states the questions of each
-  viewpoint it defines verbatim, after its own lead-in.
+  `Name` is the question text. The reference catalogue uses these questions
+  and DE4SDV summaries. System Capability Mapping has no source concern at
+  this pin. A matching domain and aspect do not imply identical questions.
+- The [SAF FAQ at the content pin](https://github.com/GfSE/SAF-Specification/blob/bc6bd5ce2bf27f3b18b084377198c6de85fe94a3/src/userdoc/faq.md)
+  maps domains to stakeholder perspectives and separates decomposition from
+  abstraction. The [structure page at the pin](https://github.com/GfSE/SAF-Specification/blob/bc6bd5ce2bf27f3b18b084377198c6de85fe94a3/src/userdoc/structure.md)
+  still uses older domain names for recursion. The [later guidance](https://github.com/GfSE/SAF-Specification/blob/febbac65645eb1bd78709e8f60233f7c10ae3c7b/src/userdoc/structure.md)
+  describes recursion for Conceptual and Physical and the usual top-level
+  scope of mission and stakeholder work. It informs interpretation only.
+  It does not update the catalogue pin or prohibit local Operational views.
+- [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html) distinguishes
+  the architecture description from the framework. The DE4SDV phase list,
+  view selection rules and engineering matrix are project conventions.
+  The checks do not establish conformance of either the description or the
+  framework.
 - Rename evidence: every renamed viewpoint keeps its stable SAF element
   identifier across the `PreRefactor2026` (`6b09c2f7`) and `TdSE2025`
   (`2cda0814`) branches of the same repository.
