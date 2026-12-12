@@ -326,9 +326,26 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
     network = braced_body(_structural_code(physical_code), r"\bpackage\s+DE4SDV_VehicleNetworkPhysicalEERealization",
                           label="network E/E realization")
     package = _direct_headers(vehicle)
-    if package.count("part vehiclePhysicalSystem : VehiclePhysicalSystem {") != 1:
-        raise GenerationError("Expected the vehiclePhysicalSystem usage")
-    if package.count("part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;") != 1:
+    usage_headers = [h for h in package if re.search(r"\bpart\s+vehiclePhysicalSystem\b", h)]
+    if len(usage_headers) != 1 or not re.fullmatch(
+        r"(?:(?:public|private|protected)\s+)?part\s+vehiclePhysicalSystem\s*:\s*(?:[\w:]+::)?VehiclePhysicalSystem\s*[{;]",
+        usage_headers[0],
+    ):
+        raise GenerationError("Expected exactly one vehiclePhysicalSystem : VehiclePhysicalSystem usage")
+    if usage_headers[0].endswith("{"):
+        usage_body = braced_body(vehicle, r"\bpart\s+vehiclePhysicalSystem\s*:\s*(?:[\w:]+::)?VehiclePhysicalSystem",
+                                 label="vehiclePhysicalSystem")
+        if any(re.search(r"\bpart\b.*:>>|\bvehicleEERealization\b|\bcentralComputer\b", h) for h in _direct_headers(usage_body)):
+            raise GenerationError("vehiclePhysicalSystem must not redefine vehicleEERealization or centralComputer")
+    central_defs = [h for h in package if re.search(r"\bpart\s+def\s+VehicleCentralComputer\b", h)]
+    if len(central_defs) != 1:
+        raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
+    m_spec = re.fullmatch(
+        r"(?:(?:public|private|protected)\s+)?(?:#\w+\s+)*part\s+def\s+VehicleCentralComputer\s*:>\s*([^{;]+)[{;]",
+        central_defs[0],
+    )
+    supers = {s.strip().split("::")[-1] for s in m_spec.group(1).split(",")} if m_spec else set()
+    if not {"ComputeNode", "CentralComputerNetworkEERealization"}.issubset(supers):
         raise GenerationError("VehicleCentralComputer must supply the central network role as a ComputeNode")
     root = braced_body(vehicle, r"\bpart\s+def\s+VehiclePhysicalSystem\s*:>\s*VehicleSystem", label="VehiclePhysicalSystem")
     assembly = braced_body(vehicle, r"#PhysicalEERealization\s+part\s+def\s+VehicleEERealization", label="VehicleEERealization")
@@ -336,18 +353,32 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
                          label="VehicleNetworkEERealization")
     ee = _direct_headers(assembly)
     members = _direct_headers(system)
-    for headers, name, declaration in (
-        (_direct_headers(root), "vehicleEERealization", "part vehicleEERealization : VehicleEERealization;"),
-        (ee, "centralComputer", "part centralComputer : VehicleCentralComputer;"),
-        (ee, "vehicleNetworkEERealization", "part vehicleNetworkEERealization : VehicleNetworkEERealization;"),
-        (members, "eeCentralComputer", "ref part eeCentralComputer : CentralComputerNetworkEERealization;"),
+    for headers, name, is_ref, expected_type in (
+        (_direct_headers(root), "vehicleEERealization", False, "VehicleEERealization"),
+        (ee, "centralComputer", False, "VehicleCentralComputer"),
+        (ee, "vehicleNetworkEERealization", False, "VehicleNetworkEERealization"),
+        (members, "eeCentralComputer", True, "CentralComputerNetworkEERealization"),
     ):
-        if [h for h in headers if re.search(rf"\bpart {name}\b", h)] != [declaration]:
-            raise GenerationError(f"Expected exactly one direct {declaration}")
-    bindings = [h for h in ee if h.startswith("bind ") and "eeCentralComputer" in h]
-    if bindings != ["bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"]:
+        hits = [h for h in headers if re.search(rf"\bpart\s+(?::>>\s+)?{re.escape(name)}\b", h)]
+        prefix = r"ref\s+part" if is_ref else r"part"
+        pat = rf"(?:(?:public|private|protected)\s+)?{prefix}\s+{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(expected_type)}\s*[{{;]"
+        if len(hits) != 1 or not re.fullmatch(pat, hits[0]):
+            kind = "ref part" if is_ref else "part"
+            raise GenerationError(f"Expected exactly one direct {kind} {name} : {expected_type}")
+    bindings = [h for h in ee if re.search(r"\bbind\b", h) and "eeCentralComputer" in h]
+    if len(bindings) != 1:
         raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
-    return {m[1] for h in members if (m := re.fullmatch(r"part (\w+)\s*:\s*\w+\s*;", h))}
+    m_bind = re.fullmatch(
+        r"(?:(?:public|private|protected)\s+)?(?:binding\s+(?:\w+\s+)?)?bind\s+([\w.]+)\s*=\s*([\w.]+)\s*[{;]",
+        bindings[0],
+    )
+    if not m_bind or {m_bind.group(1), m_bind.group(2)} != {
+        "vehicleNetworkEERealization.eeCentralComputer",
+        "centralComputer",
+    }:
+        raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
+    part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
+    return {m[1] for h in members if (m := part_pat.fullmatch(h))}
 
 
 def _extract_verification_cases(evidence_code: str, needs_code: str) -> list[dict[str, Any]]:
@@ -1038,6 +1069,13 @@ def verify_sysml_projection(repo_root: Path = ROOT) -> dict[str, str]:
     ]
     if missing_roles:
         raise GenerationError(f"Missing authoritative configurationRole file(s): {missing_roles}")
+    role_paths = {role["repoPath"] for role in snap["configurationRoles"]}
+    expected_sysml_paths = {
+        SYSTEM_PATH, NEEDS_PATH, PHYSICAL_EE_PATH, VEHICLE_PATH, PHYSICAL_SW_PATH, EVIDENCE_PATH,
+    }
+    missing_sysml_roles = sorted(expected_sysml_paths - role_paths)
+    if missing_sysml_roles:
+        raise GenerationError(f"configurationRoles omits parsed SysML input(s): {missing_sysml_roles}")
 
     outputs = render_runtime_artifacts(repo_root)
     vehicle = yaml.safe_load(outputs["config/vxedge/vehicle.yaml"])

@@ -288,8 +288,15 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
      "vehicleNetworkEERealization.eeOtherZoneController;", "centralNodeDeployment"),
     *((VEHICLE_PHYSICAL, BIND_CENTRAL, replacement, "eeCentralComputer") for replacement in (
         "", BIND_CENTRAL.replace("= centralComputer", "= spare"), BIND_CENTRAL * 2,
+        BIND_CENTRAL + "\n    binding b2 bind vehicleNetworkEERealization.eeCentralComputer = spare;",
         f"part decoy {{ {BIND_CENTRAL} }}", f"// {BIND_CENTRAL}", f'attribute note = "{BIND_CENTRAL}";',
     )),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {\n    ref part :>> vehicleEERealization : VehicleEERealization;",
+     "vehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
+     "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;\n  part def VehicleCentralComputer :> ComputeNode;",
+     "VehicleCentralComputer"),
 ])
 def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
     read = Path.read_text
@@ -304,6 +311,47 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
     monkeypatch.setattr(Path, "read_text", misbind)
     with pytest.raises(ee_projector.GenerationError, match=diagnostic):
         ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("file, original, replacement", [
+    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
+     "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, "part centralComputer : VehicleCentralComputer;",
+     "part centralComputer : VehicleCentralComputer { doc /* owned */ }"),
+])
+def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
+    read = Path.read_text
+    text = read(file, encoding="utf-8")
+    assert text.count(original) == 1
+
+    def rewrite(path, *args, **kwargs):
+        if path == file:
+            return text.replace(original, replacement)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", rewrite)
+    topo = ee_projector.build_topology_dict(ROOT)
+    assert {n["sysmlElement"] for n in topo["nodes"]} == {
+        "eeCentralComputer", "eeActuationZoneController", "eeOtherZoneController", "eeActuationECU",
+    }
+
+
+def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    target = 'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";'
+    assert text.count(target) == 1
+
+    def swap(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(target, 'attribute :>> repoPath = "README.md";')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", swap)
+    with pytest.raises(ee_projector.GenerationError, match="vehicle_physical_architecture.sysml"):
+        ee_projector.verify_sysml_projection(ROOT)
 
 
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:

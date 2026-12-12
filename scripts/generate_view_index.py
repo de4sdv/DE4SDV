@@ -332,6 +332,11 @@ KNOWN_PRESENTATION_NOTES = {
         "signals across the domain boundary to the HMI, and the emergency "
         "command to the command gate on the host."
     ),
+    "vehiclePhysicalStructureView": (
+        "SysIDE lists `^eeCentralComputer` under `^vehicleNetworkEERealization` "
+        "without the `ref` keyword. In the source it is a `ref part` bound to "
+        "`centralComputer`, which `VehicleEERealization` owns once."
+    ),
 }
 
 

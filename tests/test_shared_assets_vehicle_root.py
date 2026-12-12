@@ -157,11 +157,13 @@ def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
     assert "private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;" in code
     assert re.search(r"part def VehicleCentralComputer\s*:>\s*ComputeNode,\s*CentralComputerNetworkEERealization;", code)
     ee = braced_body(code, "part def VehicleEERealization")
-    assert " ".join(ee.split()) == (
-        "part centralComputer : VehicleCentralComputer; "
-        "part vehicleNetworkEERealization : VehicleNetworkEERealization; "
-        "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
-    )
+    ee_norm = " ".join(ee.split())
+    for required in (
+        "part centralComputer : VehicleCentralComputer;",
+        "part vehicleNetworkEERealization : VehicleNetworkEERealization;",
+        "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;",
+    ):
+        assert required in ee_norm, required
     assert len(re.findall(r"\bpart\s+\w+\s*:\s*VehicleCentralComputer\b", code)) == 1
     assert "SoftwareToNodeAssignment" not in braced_body(code, "part def VehiclePhysicalSystem")
 
@@ -294,7 +296,7 @@ def test_shared_assets_view_folders_and_committed_indexes_are_complete() -> None
 
 
 def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> ModelView:
-    """Build a ModelView mirroring the authored living vehicle and ADAS/AD shared-asset domains."""
+    """Build a minimal synthetic ModelView covering transitional vehicle and ADAS/AD roots and System 2 isolation."""
     b = cut_method_builder("vehicle-root")
     veh_sys_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_system.sysml"
     veh_log_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_logical_architecture.sysml"

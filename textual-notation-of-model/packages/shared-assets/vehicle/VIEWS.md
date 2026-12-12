@@ -39,5 +39,6 @@ Which assembly owns the central computer and the network, and where does network
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
+- **Presentation note:** SysIDE lists `^eeCentralComputer` under `^vehicleNetworkEERealization` without the `ref` keyword. In the source it is a `ref part` bound to `centralComputer`, which `VehicleEERealization` owns once.
 
 ![vehiclePhysicalStructureView](diagrams/diagram-vehiclePhysicalStructureView.svg)
