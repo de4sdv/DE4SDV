@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from de4sdv.semantic import method_evaluator as me
 from de4sdv.semantic.increment_scope import ModelView
 from de4sdv.semantic.living_evaluation import check_system2_isolation, evaluate_domain
@@ -242,6 +244,137 @@ def test_ee_and_verification_view_folders_indexes_and_svgs_are_complete() -> Non
             assert f"![{spec.name}](diagrams/{fname})" in md_text
 
 
+def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> None:
+    code = strip_comments(PHYS_EE_FILE.read_text(encoding="utf-8"))
+    body = braced_body(code, "part def VehicleNetworkEERealization")
+    assert "ref part eeCentralComputer : CentralComputerNetworkEERealization;" in body
+    assert "DE4SDV_VehiclePhysicalArchitecture" not in code
+    assert set(re.findall(r"\bpart def (\w+)\s*:>\s*ComputeNode\b", code)) == {
+        "EEActuationZoneController", "EEOtherZoneController", "EEActuationECU",
+    }
+    role = braced_body(code, "part def CentralComputerNetworkEERealization")
+    assert "part eeNetworkSide : EECentralComputerNetworkSide;" in role
+    ports = re.findall(r"\bport (\w+)\s*:", role)
+    assert len(set(ports)) == len(ports) == 7
+    for port in ports:
+        assert f"bind {port} = eeNetworkSide.{port};" in role
+
+
+def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
+    code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
+    assert "private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;" in code
+    bench = braced_body(code, "part def EEVehicleNetworkVerificationBench")
+    assert "eeVerifiedNetwork :> vehicleNetworkSystem = vehiclePhysicalSystem.vehicleNetworkSoftwareRealization;" in bench
+    topology = braced_body(code, "part eeBenchRuntimeTopology : EEBenchRuntimeTopology")
+    deployed = re.findall(r"ref part realized(Node|Link) references ([\w.]+);", topology)
+    owner = "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization."
+    assert len(deployed) == 8
+    assert all(path.startswith(owner) for _, path in deployed)
+    assert ("Node", owner + "eeCentralComputer") in deployed
+
+
+VEHICLE_PHYSICAL = SHARED_ASSETS / "vehicle" / "vehicle_physical_architecture.sysml"
+BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer;"
+
+
+@pytest.mark.parametrize("file, original, replacement, diagnostic", [
+    (PHYS_EE_FILE, "ref part eeCentralComputer :", "part eeCentralComputer :", "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part centralComputer :", "ref part centralComputer :", "centralComputer"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization :", "ref part vehicleEERealization :", "vehicleEERealization"),
+    (VEHICLE_PHYSICAL, "ComputeNode, CentralComputerNetworkEERealization", "ComputeNode", "VehicleCentralComputer"),
+    (VERIF_FILE, "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "vehicleNetworkEERealization.eeCentralComputer;", "centralNodeDeployment"),
+    (VERIF_FILE, "vehicleNetworkEERealization.eeCentralComputer;",
+     "vehicleNetworkEERealization.eeOtherZoneController;", "centralNodeDeployment"),
+    *((VEHICLE_PHYSICAL, BIND_CENTRAL, replacement, "eeCentralComputer") for replacement in (
+        "", BIND_CENTRAL.replace("= centralComputer", "= spare"), BIND_CENTRAL * 2,
+        BIND_CENTRAL + "\n    binding b2 bind vehicleNetworkEERealization.eeCentralComputer = spare;",
+        f"part decoy {{ {BIND_CENTRAL} }}", f"// {BIND_CENTRAL}", f'attribute note = "{BIND_CENTRAL}";',
+    )),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {\n    ref part :>> vehicleEERealization : VehicleEERealization;",
+     "vehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {\n    bind vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare;",
+     "vehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehicleNetworkEERealization : VehicleNetworkEERealization;",
+     "part vehicleNetworkEERealization : VehicleNetworkEERealization {\n      part :>> eeCentralComputer : CentralComputerNetworkEERealization;\n    }",
+     "vehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, "part vehicleNetworkEERealization : VehicleNetworkEERealization;",
+     "part vehicleNetworkEERealization : VehicleNetworkEERealization {\n      ref part :>> eeCentralComputer = spare;\n    }",
+     "vehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization {\n      bind vehicleNetworkEERealization.eeCentralComputer = spare;\n    }",
+     "vehicleEERealization"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "bind vehicleNetworkEERealization.eeCentralComputer = centralComputer {\n      bind vehicleNetworkEERealization.eeCentralComputer = spare;\n    }",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + "\n    bind centralComputer = spare;",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
+     "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;\n  part def VehicleCentralComputer :> ComputeNode;",
+     "VehicleCentralComputer"),
+    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
+     "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization {\n    ref part :>> eeNetworkSide : EECentralComputerNetworkSide;\n  }",
+     "VehicleCentralComputer"),
+])
+def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, original, replacement, diagnostic) -> None:
+    read = Path.read_text
+    text = read(file, encoding="utf-8")
+    assert text.count(original) == 1
+
+    def misbind(path, *args, **kwargs):
+        if path == file:
+            return text.replace(original, replacement)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", misbind)
+    with pytest.raises(ee_projector.GenerationError, match=diagnostic):
+        ee_projector.build_topology_dict(ROOT)
+
+
+@pytest.mark.parametrize("file, original, replacement", [
+    (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
+     "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     "binding bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, "part centralComputer : VehicleCentralComputer;",
+     "part centralComputer : VehicleCentralComputer { doc /* owned */ }"),
+])
+def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
+    read = Path.read_text
+    text = read(file, encoding="utf-8")
+    assert text.count(original) == 1
+
+    def rewrite(path, *args, **kwargs):
+        if path == file:
+            return text.replace(original, replacement)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", rewrite)
+    topo = ee_projector.build_topology_dict(ROOT)
+    assert {n["sysmlElement"] for n in topo["nodes"]} == {
+        "eeCentralComputer", "eeActuationZoneController", "eeOtherZoneController", "eeActuationECU",
+    }
+
+
+def test_projection_verify_rejects_missing_parsed_sysml_config_role(monkeypatch) -> None:
+    read = Path.read_text
+    text = read(VERIF_FILE, encoding="utf-8")
+    target = 'attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";'
+    assert text.count(target) == 1
+
+    def swap(path, *args, **kwargs):
+        if path == VERIF_FILE:
+            return text.replace(target, 'attribute :>> repoPath = "README.md";')
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", swap)
+    with pytest.raises(ee_projector.GenerationError, match="vehicle_physical_architecture.sysml"):
+        ee_projector.verify_sysml_projection(ROOT)
+
+
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
     """scripts/generate_ee_timed_bench_artifacts.py projects 6 ephemeral artifacts cleanly from shared-assets/."""
     digests = ee_projector.verify_sysml_projection(ROOT)
@@ -249,7 +382,11 @@ def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> Non
     topo = ee_projector.build_topology_dict(ROOT)
     assert topo["increment"] == "ee-vehicle-network"
     assert topo["configurationIdentity"] == "EE-CONFIG-002"
-    assert len(topo["configurationRoles"]) == 10
+    assert len(topo["configurationRoles"]) == 11
+    assert any(
+        r["repoPath"] == "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
+        for r in topo["configurationRoles"]
+    )
     assert {n["sysmlElement"] for n in topo["nodes"]} == {
         "eeCentralComputer",
         "eeActuationZoneController",
@@ -441,17 +578,35 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     phy_pkg = b.package("DE4SDV_VehicleNetworkPhysicalEERealization", source=ee_phy_src)
     phy_root = b.definition("PartDefinition", "VehicleNetworkEERealization", phy_pkg, [soi_def])
     b.annotate(phy_root, b.kernel_definition("PhysicalEERealization"))
-    central_def = b.definition("PartDefinition", "EECentralComputer", phy_pkg, [compute_node_def])
-    central_node = b.usage("PartUsage", "eeCentralComputer", phy_root, [central_def], membership="FeatureMembership", isComposite=True)
-    b.allocation("allocCarrierToCentral", phy_pkg, cmd_carrier, central_node)
+    central_role_def = b.definition("PartDefinition", "CentralComputerNetworkEERealization", phy_pkg)
+    b.annotate(central_role_def, b.kernel_definition("PhysicalEERealization"))
+    net_side_def = b.definition("PartDefinition", "EECentralComputerNetworkSide", phy_pkg)
+    net_side = b.usage("PartUsage", "eeNetworkSide", central_role_def, [net_side_def], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "eeCentralComputer", phy_root, [central_role_def], membership="FeatureMembership", isComposite=False, isReference=True)
+    zone_def = b.definition("PartDefinition", "EEActuationZoneController", phy_pkg, [compute_node_def])
+    zone_node = b.usage("PartUsage", "eeActuationZoneController", phy_root, [zone_def], membership="FeatureMembership", isComposite=True)
+    b.allocation("allocCarrierToNetSide", phy_pkg, cmd_carrier, net_side)
+    b.allocation("allocCarrierToZone", phy_pkg, cmd_carrier, zone_node)
 
     sw_pkg = b.package("DE4SDV_VehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
     sw_root = b.definition("PartDefinition", "VehicleNetworkSoftwareRealization", sw_pkg, [soi_def])
     b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
     gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
     gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
+    zone_fw_def = b.definition("PartDefinition", "EEActuationZoneGatewayFirmware", sw_pkg)
+    zone_fw = b.usage("PartUsage", "eeActuationZoneGatewayFirmware", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarrierToGw", sw_pkg, cmd_carrier, gw_sw)
-    b.allocation("assignGwToCentral", sw_pkg, gw_sw, central_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.allocation("allocCarrierToZoneFw", sw_pkg, cmd_carrier, zone_fw)
+    b.allocation("assignZoneFwToZone", sw_pkg, zone_fw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+
+    veh_phys_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_physical_architecture.sysml"
+    veh_pkg = b.package("DE4SDV_VehiclePhysicalArchitecture", source=veh_phys_src)
+    veh_central_def = b.definition("PartDefinition", "VehicleCentralComputer", veh_pkg, [compute_node_def, central_role_def])
+    veh_ee_root = b.definition("PartDefinition", "VehicleEERealization", veh_pkg)
+    b.annotate(veh_ee_root, b.kernel_definition("PhysicalEERealization"))
+    veh_central = b.usage("PartUsage", "centralComputer", veh_ee_root, [veh_central_def], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "vehicleNetworkEERealization", veh_ee_root, [phy_root], membership="FeatureMembership", isComposite=True)
+    b.allocation("assignGwToCentral", veh_pkg, gw_sw, veh_central, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     # System 2 verification domain (one-way import into System 1)
     verif_pkg = b.package("DE4SDV_VehicleNetworkVerification", source=verif_src)
@@ -478,7 +633,7 @@ def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_ver
     """Living ee-vehicle-network and verification domains evaluate READY without blockers, including where advisory inputs are unavailable."""
     view = _build_living_ee_and_verification_model_view()
     domains = {d.domain_id: d for d in discover_domains(view)}
-    assert sorted(domains) == ["ee-vehicle-network", "verification"]
+    assert sorted(domains) == ["ee-vehicle-network", "vehicle", "verification"]
     assert domains["ee-vehicle-network"].system_layer == SYSTEM1_LAYER
     assert domains["verification"].system_layer == SYSTEM2_LAYER
 
@@ -491,6 +646,12 @@ def test_living_ee_and_verification_domains_evaluate_ready_with_cross_domain_ver
     assert {note["gate"] for note in notes} == {"livingConcernAnsweredInDomain"}
     assert ee_status["counts"]["advisory"] == ee_status["counts"]["advisory_indeterminate"] == 1
     assert ee_status["verification_coverage"]["requirements_verified"] == 1
+
+    veh_status = evaluate_domain(view, "vehicle", revision=REVISION).status()
+    assert veh_status["readiness"] == "READY", veh_status
+    assert veh_status["conformance_verdict"] == "PASS", veh_status
+    assert veh_status["counts"]["blocking"] == 0, veh_status
+    assert evaluate_domain(view, "vehicle", revision=REVISION).gaps()["advisory"] == []
 
     verif_status = evaluate_domain(view, "verification", revision=REVISION).status()
     assert verif_status["readiness"] == "READY", verif_status

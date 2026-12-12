@@ -35,7 +35,7 @@ catalogue. Zero generated YAML or JSON files sit under this directory.
 
 The pure-SysML projector
 [`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
-verifies all ten `REQ-EE-023` configuration roles and materializes six
+verifies all eleven `REQ-EE-023` configuration roles and materializes six
 ephemeral runtime files on demand outside this directory:
 
 - `config/topology.json`

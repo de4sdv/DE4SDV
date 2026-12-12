@@ -55,14 +55,21 @@ claimed.
 - [SysML logical architecture](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml):
   Phase 7 logical decomposition into five elements, ten connections, seven
   function allocations and three review views.
+- [Vehicle physical architecture](../../textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml):
+  `VehicleEERealization` owns `centralComputer` and the network assembly.
+  It binds the network role `eeCentralComputer` to that computer. The vehicle
+  assigns the identity recorder, gateway, background traffic and clock
+  services to it. This placement selects no board or runtime.
 - [SysML physical E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml):
-  Phase 8 E/E realization of four active compute nodes, four links and wire
-  items. It adds IEEE 802.1Q shaping, IEEE 802.1AS and CanTSyn synchronization,
-  and three review views.
+  The network owns two zone controllers, the actuation ECU and four links.
+  It defines the central computer's network ports and references that role.
+  The timed bench follows the composed network, not the standalone view usage.
+  Its manifests keep the network name `eeCentralComputer`.
 - [SysML physical software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml):
   Phase 8 software realization of ten software elements, execution layers and
-  five local node HALs. It adds `SoftwareToNodeAssignment` placements across
-  all four compute nodes and three review views.
+  five local node HALs. Six `SoftwareToNodeAssignment` allocations stay here
+  for the two controllers and the ECU. The other four are at vehicle level.
+  The historical placements below describe the executed baseline only.
 - [SysML variability and configuration](../../configuration-management/baselines/bl-ee-002-p11.md):
   Phase 9 configured product (`EE-CONFIG-002`), reusing
   `DriverAssistanceVisionPilotSCOREReference`, central-layer bindings,
