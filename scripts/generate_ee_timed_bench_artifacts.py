@@ -251,10 +251,22 @@ def _extract_optional_enum_attr(
     return matches[0]
 
 
+_ASSEMBLY_ROLE = r"(?:vehiclePhysicalSystem|vehicleEERealization|vehicleNetworkEERealization|centralComputer|eeCentralComputer)"
+
+
 def _structural_code(code: str) -> str:
-    """Hide quoted data and the doc keyword left by strip_comments_and_docs."""
-    code = re.sub(r'''"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*' ''', '""', code, flags=re.X)
+    """Mask data, but retain single-quoted identifiers for assembly roles."""
+    code = re.sub(
+        rf'''"(?:[^"\\]|\\.)*"|'({_ASSEMBLY_ROLE})'|'(?:[^'\\]|\\.)*' ''',
+        lambda match: match[1] or '""', code, flags=re.X,
+    )
     return re.sub(r"\bdoc\b", " ", code)
+
+
+def _binds_assembly_role(header: str) -> bool:
+    """Check either end, not the binding name or a port reached through a role."""
+    ends = re.search(r"\bbind\b(.*)", header)
+    return bool(ends and re.search(rf"\b{_ASSEMBLY_ROLE}\b(?!\s*(?:\.|::))", ends[1]))
 
 
 def _direct_statements(body: str) -> list[tuple[str, str | None]]:
@@ -378,8 +390,17 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
                          label="VehicleNetworkEERealization")
     ee = _direct_statements(assembly)
     members = _direct_statements(system)
+    root_members = _direct_statements(root)
+    for scope, statements in (
+        ("DE4SDV_VehiclePhysicalArchitecture", package),
+        ("VehiclePhysicalSystem", root_members),
+        ("VehicleNetworkEERealization", members),
+    ):
+        for header, _ in statements:
+            if _binds_assembly_role(header):
+                raise GenerationError(f"Unexpected assembly binding in {scope}: {header}")
     for stmts, name, is_ref, expected_type in (
-        (_direct_statements(root), "vehicleEERealization", False, "VehicleEERealization"),
+        (root_members, "vehicleEERealization", False, "VehicleEERealization"),
         (ee, "centralComputer", False, "VehicleCentralComputer"),
         (ee, "vehicleNetworkEERealization", False, "VehicleNetworkEERealization"),
         (members, "eeCentralComputer", True, "CentralComputerNetworkEERealization"),
@@ -397,7 +418,7 @@ def _extract_physical_system_parts(physical_code: str, vehicle_code: str) -> set
             raise GenerationError(f"Expected exactly one direct {kind} {name} : {expected_type}")
         if hits[0][1] is not None and _direct_headers(hits[0][1]):
             raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
-    bindings = [(h, b) for h, b in ee if re.search(r"\bbind\b", h) and re.search(r"\b(?:eeCentralComputer|centralComputer)\b", h)]
+    bindings = [(h, b) for h, b in ee if _binds_assembly_role(h)]
     if len(bindings) != 1:
         raise GenerationError("Expected one binding of eeCentralComputer to the vehicle's centralComputer")
     m_bind = re.fullmatch(

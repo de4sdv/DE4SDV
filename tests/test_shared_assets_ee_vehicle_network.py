@@ -312,6 +312,25 @@ BIND_CENTRAL = "bind vehicleNetworkEERealization.eeCentralComputer = centralComp
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      BIND_CENTRAL + "\n    bind centralComputer = spare;",
      "eeCentralComputer"),
+    (PHYS_EE_FILE, "ref part eeCentralComputer :",
+     "part spare : CentralComputerNetworkEERealization; bind eeCentralComputer = spare; ref part eeCentralComputer :",
+     "VehicleNetworkEERealization"),
+    (VEHICLE_PHYSICAL, "part vehicleEERealization : VehicleEERealization;",
+     "part vehicleEERealization : VehicleEERealization; part spare : VehicleCentralComputer; "
+     "private binding conflict bind spare = vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "VehiclePhysicalSystem"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : VehicleCentralComputer; "
+     "bind vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer = spare; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {", "DE4SDV_VehiclePhysicalArchitecture"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part spareNet : VehicleNetworkEERealization; bind vehicleNetworkEERealization = spareNet;",
+     "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " part spare : VehicleCentralComputer; bind spare = 'centralComputer';", "eeCentralComputer"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part spare : VehiclePhysicalSystem; bind spare = vehiclePhysicalSystem; "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {", "DE4SDV_VehiclePhysicalArchitecture"),
     (VEHICLE_PHYSICAL, "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;",
      "part def VehicleCentralComputer :> ComputeNode, CentralComputerNetworkEERealization;\n  part def VehicleCentralComputer :> ComputeNode;",
      "VehicleCentralComputer"),
@@ -339,6 +358,13 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "part def VehicleCentralComputer :> CentralComputerNetworkEERealization, DE4SDV_ExecutionEnvironments::ComputeNode { doc /* central */ }"),
     (VEHICLE_PHYSICAL, BIND_CENTRAL,
      "binding bindCentral bind centralComputer = vehicleNetworkEERealization.eeCentralComputer;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " ref part a; ref part b; binding centralComputerBackup bind a = b;"),
+    (VEHICLE_PHYSICAL, BIND_CENTRAL,
+     BIND_CENTRAL + " ref part side; bind side = centralComputer.eeNetworkSide;"),
+    (VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
+     "part other { ref part centralComputer; ref part spare; bind centralComputer = spare; } "
+     "part vehiclePhysicalSystem : VehiclePhysicalSystem {"),
     (VEHICLE_PHYSICAL, "part centralComputer : VehicleCentralComputer;",
      "part centralComputer : VehicleCentralComputer { doc /* owned */ }"),
 ])
