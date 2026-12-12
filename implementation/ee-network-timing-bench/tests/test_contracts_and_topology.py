@@ -75,7 +75,11 @@ def test_cli_verify_and_ephemeral_out_dir_materialization(tmp_path: Path) -> Non
     assert topo["clockSyncProfile"]["canSyncFrameId"] == 128      # 0x080u
     assert topo["clockSyncProfile"]["canFollowUpFrameId"] == 129  # 0x081u
     assert topo["campaignSchedule"]["totalJudgedRuns"] == 24
-    assert len(topo["configurationRoles"]) == 10
+    assert len(topo["configurationRoles"]) == 11
+    assert any(
+        r["repoPath"] == "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml"
+        for r in topo["configurationRoles"]
+    )
     assert len(cat["cases"]) == 13
 
 

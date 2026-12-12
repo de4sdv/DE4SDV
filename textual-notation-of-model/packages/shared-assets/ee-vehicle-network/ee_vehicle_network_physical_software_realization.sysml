@@ -271,7 +271,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * SHA-256 digests and external runtime settings. It writes the timed
      * network identity record file as a System 1 self-report that System 2
      * only reads. Once flushed, it releases EESwIdentityReady to
-     * EENetworkGatewayService. Assigned to eeCentralComputer via
+     * EENetworkGatewayService. The vehicle assigns it to centralComputer via
      * SoftwareToNodeAssignment. On the bench, a testbed process stands in for
      * it.
      */
@@ -292,7 +292,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * By route configuration, it sends either a high-priority VLAN PCP
      * EECommandPacket onto the Ethernet backbone or an
      * EECommandFrame onto the direct link (REQ-EE-014, REQ-EE-016,
-     * REQ-EE-017). Assigned to eeCentralComputer via
+     * REQ-EE-017). The vehicle assigns it to centralComputer via
      * SoftwareToNodeAssignment. On the bench, a testbed process stands in for
      * it.
      */
@@ -311,8 +311,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * vehicle-domain applications at eeSwBgBoundaryIn. It tags each frame
      * in the lower-priority IEEE 802.1Q VLAN PCP best-effort class and hands
      * it to EECentralNetworkHAL for the Ethernet backbone. It connects to
-     * neither driving-command carriage nor clock synchronization. Assigned to
-     * eeCentralComputer via SoftwareToNodeAssignment. On the bench, a
+     * neither driving-command carriage nor clock synchronization. The vehicle
+     * assigns it to centralComputer via SoftwareToNodeAssignment. On the bench, a
      * testbed process stands in for it.
      */
     port eeSwBgBoundaryIn : EEBoundaryCompetingTrafficIn;
@@ -328,7 +328,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * Ethernet backbone and EECanClockSyncFrame messages over the direct
      * CAN FD link through EECentralNetworkHAL. It also supplies local
      * synchronized EESwLocalClockReading values to
-     * EENetworkGatewayService. Assigned to eeCentralComputer via
+     * EENetworkGatewayService. The vehicle assigns it to centralComputer via
      * SoftwareToNodeAssignment. On the bench, a testbed process stands in for
      * it.
      */
@@ -470,8 +470,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part def EECentralSoftwareStack {
     doc /*
-     * Software and execution layers on the central computer's network side
-     * (imported compute node eeCentralComputer, never redeclared here).
+     * Software and execution layers on the shared computer's network side.
      * Runs on main-side OSPlatformLayer and EclipseSCORE of
      * DE4SDV_SDVPlatformStack above EECentralNetworkHAL without touching
      * the guest or hypervisor side. Carries no logical element itself; its
@@ -702,10 +701,9 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * software elements, totaling ten software elements. Four System 1
      * external contexts sit outside the boundary: S-CORE command source,
      * background-traffic source, smart low-level actuators and non-actuation
-     * sink. The four compute nodes stay declared once in
-     * DE4SDV_VehicleNetworkPhysicalEERealization and bind to their software
-     * elements via SoftwareToNodeAssignment allocations. No part here stands
-     * for an element of the bench.
+     * sink. The vehicle assigns four services to the shared central computer.
+     * This package assigns the other six elements to the zone controllers
+     * and the actuation ECU. No part here stands for a bench element.
      */
     ref part eeScoreCommandContext : EEScoreCommandContext;
     ref part eeBackgroundSourceContext : EEBackgroundSourceContext;
@@ -763,10 +761,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
 
   part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization {
     doc /*
-     * Software realization of the timed vehicle network as the Phase 8 views
-     * draw it: the single usage of VehicleNetworkSoftwareRealization. It
-     * depicts the software realization of vehicleNetwork and binds to
-     * nothing.
+     * Standalone software usage for subsystem views and allocations.
+     * The vehicle assigns central services through its composed software usage.
      */
   }
 
@@ -803,20 +799,8 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     allocate VehicleNetworkLogicalSystem::clockSynchronizer
     to vehicleNetworkSoftwareRealization::eeActuationSoftware::eeActuationClockSyncFirmware;
 
-  /* ─── Software-to-compute-node assignments across all four compute nodes ─── */
+  /* ─── Assignments to the two zone controllers and the actuation ECU ─── */
 
-  allocation eeAssignIdentityServiceToCentral : SoftwareToNodeAssignment
-    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkIdentityRecorderService
-    to vehicleNetworkEERealization::eeCentralComputer;
-  allocation eeAssignGatewayServiceToCentral : SoftwareToNodeAssignment
-    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeNetworkGatewayService
-    to vehicleNetworkEERealization::eeCentralComputer;
-  allocation eeAssignBackgroundServiceToCentral : SoftwareToNodeAssignment
-    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeBackgroundTrafficService
-    to vehicleNetworkEERealization::eeCentralComputer;
-  allocation eeAssignClockSyncServiceToCentral : SoftwareToNodeAssignment
-    allocate vehicleNetworkSoftwareRealization::eeCentralSoftware::eeCentralClockSyncService
-    to vehicleNetworkEERealization::eeCentralComputer;
   allocation eeAssignActZoneGatewayToActZone : SoftwareToNodeAssignment
     allocate vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::eeActuationZoneGatewayFirmware
     to vehicleNetworkEERealization::eeActuationZoneController;
@@ -1119,7 +1103,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
      * This package defines ten single-responsibility software elements across
      * all four active compute nodes, execution runtime layers, five local HALs,
      * VSS port typing, startup identity gating, motion set-point output, and
-     * ten SoftwareToNodeAssignment allocations. Concrete runtime selection
+     * six local SoftwareToNodeAssignment allocations. Concrete runtime selection
      * stays open in gapEESwRuntimeNotSelected.
      */
 

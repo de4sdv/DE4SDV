@@ -319,8 +319,8 @@
   <text x="4954" y="1892" font-family="Roboto, sans-serif" font-size="10" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">filter not (@ SysML::InterfaceUsage)</tspan></text>
   <text x="2715" y="100" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
   <text x="2715" y="116" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">vehicleNetworkEERealization : VehicleNetworkEERealization</tspan></text>
-  <text x="522.5" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«part»</tspan></text>
-  <text x="522.5" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeCentralComputer : EECentralComputer</tspan></text>
+  <text x="522.5" y="152" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#336680" fill-opacity="1.000" font-style="italic">«ref part»</tspan></text>
+  <text x="522.5" y="168" font-family="Roboto, sans-serif" font-size="10" text-anchor="middle"><tspan fill="#1A1A1A" fill-opacity="1.000" font-weight="700">^eeCentralComputer : CentralComputerNetworkEERealization</tspan></text>
   <text x="988" y="200.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeBackbonePacketOut</tspan></text>
   <text x="988" y="226.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeDirectLinkFrameOut</tspan></text>
   <text x="988" y="252.4" font-family="Roboto, sans-serif" font-size="8" text-anchor="start"><tspan fill="#1A1A1A" fill-opacity="1.000">^eeBackboneBackgroundOut</tspan></text>

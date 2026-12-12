@@ -3,7 +3,7 @@
 
 Supports:
 - ``--dry-run``: offline 24-run Phase 5 paired campaign plan generation,
-  all 10 authoritative REQ-EE-023 configuration file SHA-256 digests, all 6
+  all 11 authoritative REQ-EE-023 configuration file SHA-256 digests, all 6
   in-memory SysML runtime projection digests, and zero cloud/container execution.
 - ``--live``: live execution entrypoint for all 24 runs on an authorized Linux
   x86_64 host with compiled C++20 node binaries and verified S1 command stream.
@@ -59,7 +59,7 @@ def sha256_file(path: Path) -> str:
 
 
 def collect_config_digests(repo_root: Path = REPO_ROOT) -> dict[str, str]:
-    """Compute SHA-256 digests for all 10 authoritative REQ-EE-023 configuration roles."""
+    """Compute SHA-256 digests for all 11 authoritative REQ-EE-023 configuration roles."""
     projector = load_sysml_projector(repo_root)
     topology = projector.build_topology_dict(repo_root)
     digests: dict[str, str] = {}

@@ -11,7 +11,7 @@
  * pre-refactor commits; no fresh runtime execution is claimed here.
  *
  * Strictly isolated in shared-assets/verification/ (System 2): imports System 1
- * shared-assets/ee-vehicle-network/ one-way only.
+ * vehicle and network assets one-way only.
  */
 
 package DE4SDV_VehicleNetworkVerification {
@@ -27,8 +27,7 @@ package DE4SDV_VehicleNetworkVerification {
   private import DE4SDV_VehicleNetworkSystem::vehicleNetworkSystem;
   private import DE4SDV_VehicleNetworkSystem::gapEEReferenceAdmissionOpen;
   private import DE4SDV_VehicleNetworkSystem::gapEESafetyPathArchitecture;
-  private import DE4SDV_VehicleNetworkPhysicalEERealization::vehicleNetworkEERealization;
-  private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::vehicleNetworkSoftwareRealization;
+  private import DE4SDV_VehiclePhysicalArchitecture::vehiclePhysicalSystem;
   private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::gapEESwRuntimeNotSelected;
   private import DE4SDV_DriverAssistanceVerificationEvidence::slowerAt30FirstRunEvidence;
   private import VerificationCases::*;
@@ -243,12 +242,13 @@ package DE4SDV_VehicleNetworkVerification {
     doc /*
      * Verification bench context for the living E/E vehicle network.
      * eeVerifiedNetwork binds the subject of REQ-EE-011 to REQ-EE-023 to the
-     * System 1 software realization, paired with vehicleNetworkEERealization.
+     * vehicle's network software. The topology references the same vehicle's
+     * E/E assembly, where the network role binds to the shared computer.
      * The System 2 test environment is eeVerificationEnvironment, realized by
      * eeBenchRuntimeTopology. Retained BL-EE-002-P11 verdicts remain bound to
      * commit eb23f669 (EE-CONFIG-002). The bench makes no product-line selection.
      */
-    ref part eeVerifiedNetwork :> vehicleNetworkSystem = vehicleNetworkSoftwareRealization;
+    ref part eeVerifiedNetwork :> vehicleNetworkSystem = vehiclePhysicalSystem.vehicleNetworkSoftwareRealization;
   }
 
   part eeVehicleNetworkVerificationBench : EEVehicleNetworkVerificationBench;
@@ -1955,6 +1955,7 @@ package DE4SDV_VehicleNetworkVerification {
     part routingConfigRole : EEBenchConfigurationRoleBinding;
     part deploymentModelConfigRole : EEBenchConfigurationRoleBinding;
     part physicalEERealizationConfigRole : EEBenchConfigurationRoleBinding;
+    part vehiclePhysicalArchitectureConfigRole : EEBenchConfigurationRoleBinding;
     part physicalSoftwareRealizationConfigRole : EEBenchConfigurationRoleBinding;
     part requirementsModelConfigRole : EEBenchConfigurationRoleBinding;
     part systemModelConfigRole : EEBenchConfigurationRoleBinding;
@@ -1964,9 +1965,9 @@ package DE4SDV_VehicleNetworkVerification {
   part eeBenchRuntimeTopology : EEBenchRuntimeTopology {
     doc /*
      * Concrete System 2 deployment model of the INC-EE-002 virtual E/E timed
-     * bench for EE-CONFIG-002. Every System 1 compute node and link is
-     * referenced from DE4SDV_VehicleNetworkPhysicalEERealization via
-     * ReferenceSubsetting. Projected vehicle manifests target vxedge 0.35.1
+     * bench for EE-CONFIG-002. Each deployment references a member of the
+     * composed vehicle network. The central role retains its network name
+     * in the manifests. Projected vehicle manifests target vxedge 0.35.1
      * schema validation. CAN-only actuation-ECU links, tc htb shaping and
      * software clock servos belong to DE4SDV's isolated container harness.
      * Runtime manifests project on demand from this element with zero
@@ -1988,7 +1989,7 @@ package DE4SDV_VehicleNetworkVerification {
     attribute :>> ethernetSliceDescription = "Shared 10 Mbps Ethernet backbone slice carrying high-priority IEEE 1722 commands, IEEE 802.1AS clock sync and lower-priority competing background load.";
 
     part :>> centralNodeDeployment {
-      ref part realizedNode references vehicleNetworkEERealization.eeCentralComputer;
+      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;
       attribute :>> deviceId = "central-hpc";
       attribute :>> nodeRole = "central_computer";
       attribute :>> vxedgeRole = "hpc";
@@ -2010,7 +2011,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> actuationZoneNodeDeployment {
-      ref part realizedNode references vehicleNetworkEERealization.eeActuationZoneController;
+      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneController;
       attribute :>> deviceId = "zone-actuation";
       attribute :>> nodeRole = "actuation_zone_controller";
       attribute :>> vxedgeRole = "zone-controller";
@@ -2032,7 +2033,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> otherZoneNodeDeployment {
-      ref part realizedNode references vehicleNetworkEERealization.eeOtherZoneController;
+      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeOtherZoneController;
       attribute :>> deviceId = "zone-other";
       attribute :>> nodeRole = "other_zone_controller";
       attribute :>> vxedgeRole = "zone-controller";
@@ -2054,7 +2055,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> actuationEcuNodeDeployment {
-      ref part realizedNode references vehicleNetworkEERealization.eeActuationECU;
+      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;
       attribute :>> deviceId = "actuation-ecu";
       attribute :>> nodeRole = "actuation_ecu";
       attribute :>> vxedgeRole = "ecu";
@@ -2076,7 +2077,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> ethernetBackboneDeployment {
-      ref part realizedLink references vehicleNetworkEERealization.eeEthernetBackbone;
+      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone;
       attribute :>> linkKind = "ethernet_bridge_vlan_htb";
       attribute :>> protocol = "ieee1722_ntscf_acf_can_ieee8021q_ieee8021as";
       attribute :>> mtu = 1500;
@@ -2086,7 +2087,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> actuationZoneCanDeployment {
-      ref part realizedLink references vehicleNetworkEERealization.eeActuationZoneCANFDBus;
+      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneCANFDBus;
       attribute :>> linkKind = "vxcan_fd";
       attribute :>> protocol = "can_fd_and_cantsyn";
       attribute :>> mtu = 72;
@@ -2096,7 +2097,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> otherZoneCanDeployment {
-      ref part realizedLink references vehicleNetworkEERealization.eeOtherZoneCANFDBus;
+      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeOtherZoneCANFDBus;
       attribute :>> linkKind = "vcan_fd";
       attribute :>> protocol = "can_fd";
       attribute :>> mtu = 72;
@@ -2106,7 +2107,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> directCanDeployment {
-      ref part realizedLink references vehicleNetworkEERealization.eeDirectCANFDLink;
+      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeDirectCANFDLink;
       attribute :>> linkKind = "vxcan_fd";
       attribute :>> protocol = "can_fd_and_cantsyn";
       attribute :>> mtu = 72;
@@ -2264,6 +2265,11 @@ package DE4SDV_VehicleNetworkVerification {
     part :>> physicalEERealizationConfigRole {
       attribute :>> roleName = "sysml_physical_ee_realization";
       attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml";
+    }
+
+    part :>> vehiclePhysicalArchitectureConfigRole {
+      attribute :>> roleName = "sysml_vehicle_physical_architecture";
+      attribute :>> repoPath = "textual-notation-of-model/packages/shared-assets/vehicle/vehicle_physical_architecture.sysml";
     }
 
     part :>> physicalSoftwareRealizationConfigRole {

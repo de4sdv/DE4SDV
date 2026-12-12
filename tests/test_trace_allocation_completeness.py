@@ -59,6 +59,7 @@ EE_F = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_functional_archite
 EE_L = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_logical_architecture.sysml"
 EE_P = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml"
 EE_SW = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
+VEHICLE_P = SHARED_ASSETS / "vehicle/vehicle_physical_architecture.sysml"
 ODD_N = FEATURES / "odd/odd_monitoring_needs_requirements.sysml"
 ODD_F = FEATURES / "odd/odd_monitoring_functional_architecture.sysml"
 ODD_L = FEATURES / "odd/odd_monitoring_logical_architecture.sysml"
@@ -96,7 +97,8 @@ LAYER_ANCHORS = {
     HMI_L: ("LogicalArchitecture", {"HmiDisplayLogicalSystem"}),
     HMI_P: ("PhysicalSoftwareRealization", {"HmiDisplayPhysicalSystem"}),
     EE_L: ("LogicalArchitecture", {"VehicleNetworkLogicalSystem"}),
-    EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization"}),
+    EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
+    VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
     EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
@@ -219,8 +221,9 @@ ALLOCATION_FILES = {
     EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 10},
            {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
-            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 10},
+            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 6},
             (LOGICAL, PHYSICAL)),
+    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P), {}, {"SoftwareToNodeAssignment": 4}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -425,6 +428,28 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
         counts[pair] = counts.get(pair, 0) + 1
     assert counts == expected
     assert excluded == expected_excluded
+
+
+def test_central_services_target_the_one_vehicle_computer():
+    """Resolve both ends, including the complete path through the composed vehicle."""
+    package = block(code_of(VEHICLE_P), code_of(VEHICLE_P).index("{"))
+    rows = allocations(direct(package))
+    expected = {
+        "eeNetworkIdentityRecorderService": "EENetworkIdentityRecorderService",
+        "eeNetworkGatewayService": "EENetworkGatewayService",
+        "eeBackgroundTrafficService": "EEBackgroundTrafficService",
+        "eeCentralClockSyncService": "EECentralClockSyncService",
+    }
+    assert len(rows) == len(expected)
+    files = ALLOCATION_FILES[VEHICLE_P][0]
+    for _, kind, source, target in rows:
+        assert kind == "SoftwareToNodeAssignment"
+        assert target == "vehiclePhysicalSystem.vehicleEERealization.centralComputer"
+        assert resolve(target, files) == "VehicleCentralComputer"
+        service = source.removeprefix("vehiclePhysicalSystem.vehicleNetworkSoftwareRealization.eeCentralSoftware.")
+        assert service != source and service in expected
+        assert resolve(source, files) == expected.pop(service)
+    assert not expected
 
 
 def test_every_model_allocation_file_is_governed():
