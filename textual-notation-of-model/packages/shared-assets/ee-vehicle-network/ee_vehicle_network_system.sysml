@@ -32,10 +32,9 @@ package DE4SDV_VehicleNetworkSystem {
 
   part def VehicleNetworkSystem {
     doc /*
-     * System 1 four-node zonal vehicle network with Ethernet traffic shaping
-     * and node clock synchronization. Carries driving commands across both the
-     * zone-controller route and the direct CAN FD link while isolating
-     * competing background traffic.
+     * The System 1 vehicle network carries driving commands to actuation
+     * under competing load. It keeps background traffic separate from the
+     * actuation output. The physical realization defines the routes and nodes.
      */
   }
 

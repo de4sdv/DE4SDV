@@ -101,6 +101,44 @@ def test_system_use_case_keeps_the_three_inherited_story_attributes() -> None:
         assert re.search(rf'attribute\s+(?:redefines\s+|:>>\s*){key}\s*=\s*"[^"\s]', story)
 
 
+def test_boundary_and_story_share_the_system_and_its_external_roles() -> None:
+    code = strip_comments(OP_CONTEXT_FILE.read_text(encoding="utf-8"))
+    for kind, question, target in (
+        ("Context", "SystemContextDefinition", "eeVehicleNetworkOperationalContext"),
+        ("Story", "OperationalStory", "vehicleNetworkStory"),
+    ):
+        view = braced_body(code, f"view eeVehicleNetworkOperational{kind}View")
+        vp = braced_body(view, f"viewpoint eeVehicleNetwork{kind}Viewpoint : {question}Viewpoint")
+        assert f"frame eeVehicleNetwork{kind}Concern;" in vp
+        assert f"expose {target};" in view and f"expose {target}::*;" in view
+
+    context = braced_body(code, "part eeVehicleNetworkOperationalContext : SystemContext")
+    story = braced_body(code, "use case vehicleNetworkStory : CarryTimedDrivingCommandUnderLoad")
+    assert "part vehicleNetwork : VehicleNetworkSystem :>> systemOfInterest;" in context
+    roles = re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)", context)
+    assert {name for name, _ in roles} == {
+        "vehicleNetwork", "commandSource", "scorePath", "backgroundTrafficSource", "vehicle", "nonActuationDestination"}
+    for name, role in roles:
+        keyword = "subject" if name == "vehicleNetwork" else "actor"
+        assert f"{keyword} {name} : {role} = eeVehicleNetworkOperationalContext::{name};" in story
+
+
+def test_network_black_box_does_not_describe_the_internal_topology() -> None:
+    forbidden = r"four-node|Ethernet|CAN FD|zone controllers?|central computer|actuation ECU"
+    for path, declaration in (
+        (SYSTEM_FILE, "part def VehicleNetworkSystem"),
+        (OP_CONTEXT_FILE, "part def DrivingCommandSource"),
+        (OP_CONTEXT_FILE, "part eeVehicleNetworkOperationalContext : SystemContext"),
+        (OP_CONTEXT_FILE, "concern eeVehicleNetworkContextConcern : SystemContextConcern"),
+    ):
+        body = braced_body(path.read_text(encoding="utf-8"), declaration)
+        docs = re.findall(r"\bdoc\s*/\*(.*?)\*/", body, re.S)
+        assert docs, declaration
+        for doc in docs:
+            prose = " ".join(doc.replace("*", " ").split())
+            assert not re.search(forbidden, prose, re.I), (declaration, prose)
+
+
 def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers() -> None:
     """All 7 active System 1 gaps, 4 needs, 13 requirements, and 13 System 2 verification cases align 1:1."""
     sys_code = strip_comments(SYSTEM_FILE.read_text(encoding="utf-8"))
@@ -162,12 +200,6 @@ def test_consolidated_living_gaps_needs_requirements_and_cross_domain_verifiers(
     for req_name in expected_req_names:
         bounds = "[0..1]" if req_name == "reqTakeCommandsOnlyFromSCOREPath" else ""
         assert req_container_body.count(f"require {req_name}{bounds};") == 1, req_name
-
-    op_code = strip_comments(OP_CONTEXT_FILE.read_text(encoding="utf-8"))
-    assert "concern eeVehicleNetworkContextConcern : SystemContextConcern" in op_code
-    assert "viewpoint eeVehicleNetworkContextViewpoint : SystemContextDefinitionViewpoint" in op_code
-    assert "OperationalContextConcern" not in op_code
-    assert "OperationalContextDefinitionViewpoint" not in op_code
 
     verif_code = strip_comments(VERIF_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_VehicleNetworkVerification" in verif_code

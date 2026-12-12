@@ -1546,9 +1546,10 @@ def _concern_answered_in_domain(request: _Request) -> Remedy:
     from .method_checks import SAF_DOMAIN_LABELS, concern_saf_domains
 
     view, lines = request.view, _lines(request)
-    retype = ("When the concern asks a question of another domain, retype it by that domain's SAF concern "
-              "definition instead; read the definition's question first. A question about a concrete platform, "
-              "product or component is a Physical Domain question.")
+    retype = ("Read the stakeholder's question before retyping the concern. A component name or decomposition "
+              "level does not select a domain. For context views, distinguish operating situations and performers "
+              "(Operational Domain), the specified boundary and partners (Conceptual Domain), and realized "
+              "interfaces (Physical Domain). A matching domain alone does not identify the right viewpoint.")
     try:
         domains = concern_saf_domains(view, request.subject)[0] if request.subject else []
         root = view.library_element(saf_domain_pin(domains[0], "viewpoint")) if domains else None

@@ -14,14 +14,14 @@ suffix fails here so the mapping is extended deliberately. A package that
 holds needs and requirements belongs to phases 4 and 5 and may use the
 viewpoints of both.
 
-The scope is the live increments, read from the packages their charters list
-in ``expectedArtifacts``. The views the merged increments published before the
+The scope is living shared assets and the packages that live increment charters
+list in ``expectedArtifacts``. The views the merged increments published before the
 decision are pinned as the known deviations and left alone: retyping them would
 reopen accepted phases for a method tidy-up. A new deviation fails; a pinned
-one that disappears fails too, so the list stays honest. The check reads the
-viewpoint only: a view typed by a canonical viewpoint can still show the wrong
-content, and a phase can still miss a view the table names. Both stay with
-review.
+one that disappears fails too, so the list stays honest. For the context and
+storytelling conventions, also check the directly framed primary concern.
+This checks the local authoring shape, not semantic resolution or whether
+the view answers the question. Adequacy and omissions stay with review.
 """
 
 from __future__ import annotations
@@ -86,10 +86,20 @@ KNOWN_DEVIATIONS = {
 
 SECTION = "### Views per phase\n"
 ENTRY = re.compile(r"^- \*\*(Phases? [\d and]+|View publication)\*\*", re.MULTILINE)
-VIEW = re.compile(r"^\s*view\s+(\w+)\s*(?::\s*[\w:]+)?\s*\{", re.MULTILINE)
-VIEWPOINT = re.compile(r"\bviewpoint\s+\w+\s*:\s*([\w:]+)")
+PACKAGE = re.compile(r"\bpackage\s+(?:<'[^']+'>\s+)?(\w+)\s*\{")
+VIEW = re.compile(r"\bview\s+(?!def\b)(?:<'[^']+'>\s+)?(\w+)\b[^;{}]*\{")
+VIEWPOINT = re.compile(r"\bviewpoint\s+(?:<'[^']+'>\s+)?\w+\s*:\s*([\w:]+)")
 VIEWPOINT_NAME = re.compile(r"`(\w+Viewpoint)`")
 DEFINITION = re.compile(r"\bviewpoint def (\w+)\b")
+
+# DE4SDV authoring convention, not a general one-to-one rule for SAF.
+CONTEXT_QUESTIONS = {
+    "OperationalContextDefinitionViewpoint": "OperationalContextConcern",
+    "SystemContextDefinitionViewpoint": "SystemContextConcern",
+    "OperationalStoryViewpoint": "OperationalStoryConcern",
+    "OperationalStateViewpoint": "OperationalStateConcern",
+    "PhysicalContextDefinitionViewpoint": "PhysicalContextConcern",
+}
 
 
 def _body(text: str, open_brace: int) -> str:
@@ -104,8 +114,7 @@ def _body(text: str, open_brace: int) -> str:
 def _package_files() -> dict[str, list[Path]]:
     files: dict[str, list[Path]] = {}
     for path in PACKAGES.rglob("*.sysml"):
-        for name in re.findall(r"^\s*(?:public\s+|private\s+)?package\s+(\w+)\s*\{", path.read_text(encoding="utf-8"),
-                               re.MULTILINE):
+        for name in PACKAGE.findall(_code(path)):
             files.setdefault(name, []).append(path)
     return files
 
@@ -155,7 +164,68 @@ def _canonical_list() -> dict[int, set[str]]:
     return canonical
 
 
-def _views() -> list[tuple[str, str, tuple[int, ...], str, str | None]]:
+def _code(path: Path) -> str:
+    return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', " ", path.read_text(encoding="utf-8"), flags=re.S)
+
+
+def _direct(text: str) -> str:
+    """Keep member headers but not declarations or frames nested in other members."""
+    while "{" in text:
+        text, count = re.subn(r"\{[^{}]*\}", ";", text)
+        assert count, "unbalanced braces"
+    return text
+
+
+def _top_level_mask(text: str) -> str:
+    """Blank brace bodies while keeping offsets aligned so regexes see direct members only."""
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch == "{":
+            out.append("{" if depth == 0 else " ")
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            assert depth >= 0, "unbalanced braces"
+            out.append("}" if depth == 0 else " ")
+        else:
+            out.append(ch if depth == 0 else " ")
+    assert depth == 0, "unbalanced braces"
+    return "".join(out)
+
+
+def _check_question(package: str, members: str, view: str, body: str, qualified: str) -> None:
+    """The selected viewpoint itself must frame a matching local concern; extra frames are fine."""
+    name = qualified.split("::")[-1]
+    if name not in CONTEXT_QUESTIONS:
+        return
+    expected = CONTEXT_QUESTIONS[name]
+    assert qualified in {name, f"SAF_Viewpoints::{name}"}, (view, qualified)
+    vp = re.search(rf"\bviewpoint\s+(?:<'[^']+'>\s+)?\w+\s*:\s*{re.escape(qualified)}\s*\{{", _top_level_mask(body))
+    assert vp and VIEWPOINT.findall(_direct(body)) == [qualified], (view, qualified)
+    frames = set(re.findall(r"\bframe\s+([\w:]+)\s*;", _direct(_body(body, vp.end() - 1))))
+
+    local = re.findall(rf"\bconcern\s+(?:<'[^']+'>\s+)?(\w+)\s*:\s*(?:SAF_Viewpoints::)?{expected}\b(?!:)", members)
+    assert any({key, f"{package}::{key}"} & frames for key in local), (
+        f"{package}::{view}: {name} must frame a local {expected}; found frames {sorted(frames)}")
+
+
+def _file_views(path: Path):
+    """Use the enclosing package, not the last package header before a view."""
+    text = _code(path)
+    for owner in PACKAGE.finditer(text):
+        content = _body(text, owner.end() - 1)
+        masked = _top_level_mask(content)
+        members = _direct(content)
+        for match in VIEW.finditer(masked):
+            body = _body(content, match.end() - 1)
+            names = VIEWPOINT.findall(_direct(body))
+            assert len(names) == 1, (path, match[1], names)
+            _check_question(owner[1], members, match[1], body, names[0])
+            yield owner[1], match[1], names[0].split("::")[-1]
+
+
+def _views() -> list[tuple[str, str, tuple[int, ...], str, str]]:
     package_files = _package_files()
     found = []
     for increment, (charter_file, charter) in CHARTERS.items():
@@ -163,37 +233,134 @@ def _views() -> list[tuple[str, str, tuple[int, ...], str, str | None]]:
             phases = _phases_of(package)
             paths = package_files.get(package, [])
             assert len(paths) == 1, f"{package} is declared in {len(paths)} files"
-            text = paths[0].read_text(encoding="utf-8")
-            for match in VIEW.finditer(text):
-                viewpoints = [name.split("::")[-1] for name in VIEWPOINT.findall(_body(text, match.end() - 1))]
-                found.append((increment, package, phases, match.group(1), viewpoints[0] if viewpoints else None))
+            for owner, view, viewpoint in _file_views(paths[0]):
+                assert owner == package, (paths[0], view, owner, package)
+                found.append((increment, package, phases, view, viewpoint))
     # Living domains have no charter. Enumerate source files independently of
     # the package suffix map so that a new, unclassified view cannot vanish.
     root = PACKAGES / "shared-assets"
     for path in sorted(root.rglob("*.sysml")):
-        text = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', "", path.read_text(encoding="utf-8"), flags=re.S)
         domain = path.relative_to(root).parts[0]
-        for match in VIEW.finditer(text):
-            packages = re.findall(r"\bpackage\s+(\w+)\s*\{", text[:match.start()])
-            assert packages, path
-            package = packages[-1]
+        for package, view, viewpoint in _file_views(path):
             # Integration roots and the transitional sensing asset are not
             # additional physical realization disciplines.
             if package in {"DE4SDV_VehiclePhysicalArchitecture", "DE4SDV_VehicleSensingBoundary"}:
                 phases = (8,)
             else:
                 phases = _phases_of(package)
-            names = VIEWPOINT.findall(_body(text, match.end() - 1))
-            assert len(names) == 1, (path, match.group(1), names)
-            viewpoint = names[0].split("::")[-1]
-            if viewpoint == "OperationalContextDefinitionViewpoint":
-                assert domain == "vehicle", f"{path}: use a conceptual boundary for a subsystem"
-            found.append((f"shared-assets/{domain}", package, phases, match.group(1), viewpoint))
+            found.append((f"shared-assets/{domain}", package, phases, view, viewpoint))
     return found
 
 
 CANONICAL = _canonical_list()
-VIEWS = _views()
+
+
+@pytest.fixture(scope="module")
+def live_views():
+    return _views()
+
+
+def _trial_views(tmp_path, monkeypatch, folder, text):
+    """Use the real living-view discovery path with no charter or repository fixtures."""
+    target = tmp_path / "shared-assets" / folder / "trial.sysml"
+    target.parent.mkdir(parents=True)
+    target.write_text(f"package TrialOperationalContext {{\n{text}\n}}", encoding="utf-8")
+    monkeypatch.setitem(globals(), "PACKAGES", tmp_path)
+    monkeypatch.setitem(globals(), "CHARTERS", {})
+    return [(name, viewpoint) for _, _, _, name, viewpoint in _views()]
+
+
+@pytest.mark.parametrize("folder", ["vehicle", "subsystem", "component"])
+def test_context_questions_can_coexist_at_any_depth(tmp_path, monkeypatch, folder):
+    text = """
+    concern situation : OperationalContextConcern { subject; }
+    concern boundary : SAF_Viewpoints::SystemContextConcern { subject; }
+    view situationView {
+      viewpoint vp : SAF_Viewpoints::OperationalContextDefinitionViewpoint { frame situation; }
+    }
+    view boundaryView {
+      viewpoint vp : SystemContextDefinitionViewpoint { frame TrialOperationalContext::boundary; }
+    }
+    """
+    assert _trial_views(tmp_path, monkeypatch, folder, text) == [
+        ("situationView", "OperationalContextDefinitionViewpoint"),
+        ("boundaryView", "SystemContextDefinitionViewpoint"),
+    ]
+
+
+@pytest.mark.parametrize("bad_frame", [
+    "frame boundary;",                         # different SAF domain
+    "frame story;",                            # same domain and aspect, different question
+    "frame Elsewhere::situation;",             # a homonym is not the local concern
+    "/* frame situation; */ frame unknown;",   # documentation is not a frame
+    "part decoy { frame situation; }",         # not owned by this viewpoint
+])
+def test_wrong_question_cannot_borrow_a_matching_frame(tmp_path, monkeypatch, bad_frame):
+    text = """
+    concern situation : OperationalContextConcern { subject; }
+    concern boundary : SystemContextConcern { subject; }
+    concern story : OperationalStoryConcern { subject; }
+    view wrong {
+      viewpoint vp : OperationalContextDefinitionViewpoint { BAD_FRAME }
+    }
+    view other {
+      viewpoint vp : OperationalContextDefinitionViewpoint { frame situation; }
+    }
+    """
+    with pytest.raises(AssertionError, match=r"wrong.*OperationalContextConcern"):
+        _trial_views(tmp_path, monkeypatch, "vehicle", text.replace("BAD_FRAME", bad_frame))
+
+
+def test_context_policy_is_shared_by_the_method_and_the_authoring_guide():
+    kernel = (PACKAGES / "methods/de4sdv/de4sdv_increment_workflow.sysml").read_text(encoding="utf-8")
+    step = kernel.split("action def SpecifyOperationalContext :>", 1)[1].split("*/", 1)[0]
+    for source in (step.replace("*", " "), _section(),
+                   (ROOT / "docs/guides/drive-an-increment-with-the-method-tools.md").read_text(encoding="utf-8")):
+        assert "Choose the viewpoint by the concern, not the decomposition level." in " ".join(source.split())
+
+
+def test_context_guard_rejects_a_frame_borrowed_from_a_closed_package(tmp_path, monkeypatch):
+    text = """
+    package DecoyOperationalContext { concern sameName : OperationalContextConcern { subject; } }
+    concern sameName : OperationalStoryConcern { subject; }
+    view wrong {
+      viewpoint vp : OperationalContextDefinitionViewpoint { frame sameName; }
+    }
+    """
+    with pytest.raises(AssertionError, match=r"wrong.*OperationalContextConcern"):
+        _trial_views(tmp_path, monkeypatch, "vehicle", text)
+
+
+def test_context_guard_handles_short_names_and_nested_sub_views(tmp_path, monkeypatch):
+    text = """
+    concern <'C-1'> situation : OperationalContextConcern { subject; }
+    view <'V-1'> outer : TVD::TableView {
+      viewpoint <'VP-1'> vp : OperationalContextDefinitionViewpoint { frame situation; }
+      view col : TVD::ColumnView {}
+    }
+    view specialized :> BaseView {
+      viewpoint vp : OperationalContextDefinitionViewpoint { frame situation; }
+    }
+    """
+    assert _trial_views(tmp_path, monkeypatch, "vehicle", text) == [
+        ("outer", "OperationalContextDefinitionViewpoint"),
+        ("specialized", "OperationalContextDefinitionViewpoint"),
+    ]
+
+
+@pytest.mark.parametrize("header", [
+    "view <'V-2'> badView",
+    "view badView :> BaseView",
+])
+def test_context_guard_checks_short_named_and_specializing_views(tmp_path, monkeypatch, header):
+    text = f"""
+    concern boundary : SystemContextConcern {{ subject; }}
+    {header} {{
+      viewpoint vp : OperationalContextDefinitionViewpoint {{ frame boundary; }}
+    }}
+    """
+    with pytest.raises(AssertionError, match=r"badView.*OperationalContextConcern"):
+        _trial_views(tmp_path, monkeypatch, "vehicle", text)
 
 
 def test_the_list_names_only_defined_viewpoints_and_marks_the_de4sdv_ones():
@@ -212,6 +379,21 @@ def test_the_list_lives_in_the_workflow_only():
             assert SECTION not in path.read_text(encoding="utf-8"), f"{path.name} repeats the section"
     assert "## Viewpoint flow per phase" not in (METHOD_DOCS / "process-mapping.md").read_text(encoding="utf-8")
     assert "## AEBS pilot viewpoint selection" not in (METHOD_DOCS / "saf-viewpoint-map.md").read_text(encoding="utf-8")
+
+
+def test_context_crosswalk_matches_the_catalogue_and_phase_choices():
+    text = (METHOD_DOCS / "saf-viewpoint-map.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(\w+Viewpoint)` \| `(\w+Concern)` \| (\w+) \| (.*?) \|$", text, re.M)
+    assert len(rows) == 5
+    assert {row[0] for row in rows} == CANONICAL[2] | {"PhysicalContextDefinitionViewpoint"}
+    assert {row[0]: row[1] for row in rows} == CONTEXT_QUESTIONS
+    catalogue = SAF_CATALOGUE.read_text(encoding="utf-8")
+    for viewpoint, concern, domain, aspect in rows:
+        assert f"concern def {concern} :> {domain}DomainConcern" in catalogue
+        declaration = f"viewpoint def {viewpoint} :> {domain}DomainViewpoint {{"
+        assert declaration in catalogue
+        body = _body(catalogue, catalogue.index(declaration) + len(declaration) - 1)
+        assert re.findall(r"\* Aspect: (.+)", body) == [aspect]
 
 
 def test_phase_6_names_the_five_views_and_phase_11_none():
@@ -277,22 +459,22 @@ def test_the_workflow_and_the_naming_conventions_state_both_realizations():
     assert "E/E (identifier syntax: `EE`)" in acronyms
 
 
-def test_living_views_are_covered_without_a_charter():
-    live = {name: viewpoint for scope, _, _, name, viewpoint in VIEWS if scope.startswith("shared-assets/")}
+def test_living_views_are_covered_without_a_charter(live_views):
+    live = {name: viewpoint for scope, _, _, name, viewpoint in live_views if scope.startswith("shared-assets/")}
     assert "eeVehicleNetworkOperationalContextView" in live
     assert live["eeVehicleNetworkOperationalContextView"] == "SystemContextDefinitionViewpoint"
     assert {"sensingBoundaryView", "vehicleLogicalStructureView", "vehiclePhysicalStructureView"} <= live.keys()
     assert len(live) >= 24
 
 
-def test_every_live_view_has_a_viewpoint():
-    assert [view for view in VIEWS if view[4] is None] == []
-    assert len(VIEWS) >= 37
+def test_every_live_view_has_a_viewpoint(live_views):
+    assert [view for view in live_views if view[4] is None] == []
+    assert len(live_views) >= 37
 
 
-def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones():
+def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones(live_views):
     deviations = {}
-    for increment, _package, phases, view, viewpoint in VIEWS:
+    for increment, _package, phases, view, viewpoint in live_views:
         allowed = set().union(*(CANONICAL[phase] for phase in phases))
         if viewpoint not in allowed:
             deviations[(increment, view)] = (phases, viewpoint)
@@ -307,5 +489,5 @@ def test_views_use_the_viewpoints_of_their_phase_except_the_pinned_ones():
 
 
 @pytest.mark.parametrize("increment", sorted(CHARTERS))
-def test_each_live_increment_is_in_scope(increment):
-    assert any(view[0] == increment for view in VIEWS)
+def test_each_live_increment_is_in_scope(increment, live_views):
+    assert any(view[0] == increment for view in live_views)

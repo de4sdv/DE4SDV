@@ -8,8 +8,8 @@
  * and bl-ee-002-p11.md. Retained verdicts stay bound to their executed
  * pre-refactor commits; no fresh runtime execution is claimed here.
  *
- * System 1 conceptual context only: System 2 verification testbeds stay
- * isolated in shared-assets/verification/.
+ * Both the conceptual boundary and the operational story describe System 1.
+ * System 2 verification testbeds stay in shared-assets/verification/.
  */
 
 package DE4SDV_VehicleNetworkOperationalContext {
@@ -26,7 +26,7 @@ package DE4SDV_VehicleNetworkOperationalContext {
 
   part def DrivingCommandSource {
     doc /*
-     * Source of driving commands on the central computer. Its command layout
+     * Source of driving commands. Its command layout
      * follows the driver-assistance baseline (asmEECommandFromDrivingBaseline).
      * It is a System 1 role outside the vehicle-network boundary.
      */
@@ -70,38 +70,27 @@ package DE4SDV_VehicleNetworkOperationalContext {
 
   part eeVehicleNetworkOperationalContext : SystemContext {
     doc /*
-     * The conceptual system context of the timed zonal vehicle network. The
-     * system of interest stays a black box at context level before functional,
-     * logical, and physical decomposition. Inside it sits the four-node zonal
-     * vehicle network. That network includes the central computer network side,
-     * Ethernet backbone, two zone controllers, zone CAN FD buses, direct CAN
-     * FD link and actuation ECU. Ethernet traffic shaping, priority queuing
-     * and node clock synchronization extend that topology across the four
-     * compute nodes.
-     * Outside the system of interest sit System 1 roles only. Upstream roles
-     * are the central-computer driving-command source, the Eclipse S-CORE
-     * path, and external vehicle-domain applications offering competing
-     * background traffic. Downstream are the subject vehicle, which receives
-     * only the applied command or stop response, and the non-actuation
-     * destination, which receives only carried background traffic. Neither
-     * downstream role sends anything back. The central computer lies across
-     * the boundary. System 2 enablers (testbed, host, traffic generators,
-     * timestamp probes, clock-offset controls, replay, fault injection,
-     * records and evaluators) stay in System 2 verification environment.
-     * This is the conceptual system context, not a deployment decomposition.
+     * This conceptual system context treats the timed vehicle network as a
+     * black box. The command source hands a driving command to the network
+     * through the Eclipse S-CORE path in the scenario shown. Other vehicle
+     * applications supply competing background traffic.
+     * The vehicle receives the applied command or a stop response. A separate
+     * destination receives the background traffic. Neither sends feedback.
+     * The boundary separates responsibilities, not computers. The source
+     * and the network can share a host without sharing a role. Test equipment
+     * belongs to the System 2 verification environment.
      */
     part vehicleNetwork : VehicleNetworkSystem :>> systemOfInterest;
     part commandSource : DrivingCommandSource {
       doc /*
-       * The source of the driving command on the central computer, building
-       * on the INC-EE-001 baseline (asmEECommandFromDrivingBaseline).
+       * The command source supplies the driving command described by
+       * asmEECommandFromDrivingBaseline.
        */
     }
     part scorePath : SCORECommandAndWarningPath {
       doc /*
-       * The Eclipse S-CORE path on the central computer. It hands the driving
-       * command to the network side of the central computer and carries no
-       * warning request inside the vehicle-network boundary.
+       * The Eclipse S-CORE path hands the driving command to the network
+       * in this scenario. No warning request crosses this boundary.
        */
     }
     part backgroundTrafficSource : VehicleDomainBackgroundTrafficSource {
@@ -113,9 +102,8 @@ package DE4SDV_VehicleNetworkOperationalContext {
     }
     part vehicle : SubjectVehicle {
       doc /*
-       * The vehicle whose steering, acceleration and brakes move it. It
-       * receives only the driving command or stop response that the actuation
-       * ECU applies and sends no sensor feedback back.
+       * The vehicle receives the applied command or stop response and
+       * sends no sensor feedback across this boundary.
        */
     }
     part nonActuationDestination : NonActuationTrafficDestination {
@@ -433,12 +421,9 @@ package DE4SDV_VehicleNetworkOperationalContext {
   concern eeVehicleNetworkContextConcern : SystemContextConcern {
     doc /*
      * System architects, systems engineers and open-source reviewers need to
-     * see what sits inside the timed zonal vehicle network and what sits
-     * around it. Around it sit the driving-command source, the Eclipse S-CORE
-     * path and the external vehicle-domain applications offering competing
-     * background traffic. Also around it sit the subject vehicle and the
-     * non-actuation destination. They need to see which item crosses the
-     * boundary in which direction, with no upstream feedback.
+     * identify the external partners of the timed vehicle network. Who
+     * supplies the command and competing traffic? Who receives the actuation
+     * output and the background traffic? Does any feedback cross the boundary?
      */
     subject;
     stakeholder systemArchitect : SystemArchitect;

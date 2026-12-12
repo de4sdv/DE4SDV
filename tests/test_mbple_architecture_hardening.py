@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import dataclasses
 import importlib.util
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -1106,13 +1107,11 @@ def test_registered_subjects_and_generalized_integration_root_naming_lint():
 
 
 def test_adr0030_amendment_and_kernel_workflow_doc_hygiene():
-    """ADR 0030 codifies all 2026-12-09 amendments using self-contained terminology;
-    workflow kernel uses neutral wording."""
+    """Keep the project matrix distinct from SAF's viewpoint grid."""
     adr = (
         ROOT / "docs/architecture-decisions/0030-adopt-vehicle-reference-logical-and-physical-decomposition.md"
     ).read_text(encoding="utf-8")
     for required in (
-        "Layers × Levels",
         "Central/Zonal Physical Architecture",
         "centralCompute",
         "zonalCompute",
@@ -1122,6 +1121,11 @@ def test_adr0030_amendment_and_kernel_workflow_doc_hygiene():
         "VehicleEERealization",
     ):
         assert required in adr, f"ADR 0030 missing expected amendment wording: {required!r}"
+    # Accepted decisions keep their original wording. Check the dated clarification, not the historical record.
+    clarification = adr.partition("### Viewpoint selection and decomposition")[2].split("\n## ", 1)[0]
+    assert "Engineering questions × decomposition levels" in clarification
+    assert "SAF domains × aspects" in clarification
+    assert not re.search(r"layers\s*×\s*levels|horizontal abstraction layers", clarification, re.I)
 
     wf = (
         ROOT / "textual-notation-of-model/packages/methods/de4sdv/de4sdv_increment_workflow.sysml"
@@ -2462,7 +2466,3 @@ def test_syside_automator_constraint_usage_require_shadows_in_projected_and_unpr
     ]
     assert c_on["optional_resolutions"][0]["multiplicity"] == 1
     assert c_on["optional_resolutions"][0]["active"] is True
-
-
-
-

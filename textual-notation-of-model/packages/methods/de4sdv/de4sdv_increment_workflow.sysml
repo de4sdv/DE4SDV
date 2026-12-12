@@ -286,10 +286,12 @@ package DE4SDV_IncrementWorkflow {
          * fail-closed monitor state machines belong to SystemStateViewpoint in
          * phase 6. The existing phase 2 checks do not evaluate
          * operational-state completeness or ODD attribute coverage; review
-         * judges applicability and adequacy. Use the operational context
-         * viewpoint for whole-vehicle participants and the conceptual system
-         * context viewpoint for a vehicle or subsystem boundary. When both
-         * apply, relate their roles by shared parts or explicit bindings.
+         * judges applicability and adequacy. Choose the viewpoint by the
+         * concern, not the decomposition level. Use Operational Context
+         * Definition for the situation and its performers. Reuse the parent
+         * context unless a distinct local situation matters. Use System
+         * Context Definition for the selected black box and its partners.
+         * When both apply, relate roles by shared parts or explicit bindings.
          * Add the story only when applicable.
          * Omit the state table when there are no operational states. */
     attribute :>> phase = MethodPhase::phase2_operationalContext;
@@ -756,7 +758,7 @@ package DE4SDV_IncrementWorkflow {
   }
 
   action def PublishViews :> IncrementStep {
-    doc /* Which published views frame stakeholder concerns and expose living model content?
+    doc /* Which views expose living model content to address the concerns their viewpoints frame?
          * PublishViews deliberately reuses MethodPhase::phase11_baseline for
          * continuous view-publication checks in living domains. Baseline closure
          * records live in configuration-management/baselines/ and Git tags
@@ -790,8 +792,9 @@ package DE4SDV_IncrementWorkflow {
          * product models (ADR 0029). It runs engineering Phases 1 to 10, PLEML
          * product-model validation, and View Publication without per-increment
          * framing charters or model-resident baseline decisions.
-         * Living views frame stakeholder concerns and may expose assumptions
-         * as items. They need no separate increment framing tree.
+         * Viewpoints frame stakeholder concerns. Living views address those
+         * concerns and may expose assumptions as items. They need no separate
+         * increment framing tree.
          * Evaluate each context separately. A story needs a context but a
          * domain can have several. A functional requirement needs a function
          * in the domain. Do not count functions of an integrated subsystem.

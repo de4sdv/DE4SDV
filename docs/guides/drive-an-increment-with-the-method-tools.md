@@ -401,7 +401,12 @@ of an untyped parameter, not a model element (`subject_type_kind` is
   }
   ```
 
-- **Operational context and story (phase 2).** The increment has exactly
+- **Operational context and story (phase 2).** Choose the viewpoint by the
+  concern, not the decomposition level. A `SystemContext` usage identifies
+  participants. It does not select the SAF domain. One package can show both
+  an operational story and a conceptual boundary. Check the
+  [viewpoint and concern pairs](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md#choosing-a-context-view)
+  before adding a view. The increment has exactly
   one `SystemContext` usage (`incrementHasOperationalContext`). A part of it
   redefines its `systemOfInterest` and is the system of interest the charter
   declares (`contextSystemOfInterest`). That part is the declared usage, a

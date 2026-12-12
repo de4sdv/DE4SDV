@@ -14,7 +14,11 @@ Use this checklist for future contributions that adopt or extend the SYSMOD SysM
 - [ ] The contribution states which SYSMOD concept is being used or specialized.
 - [ ] The contribution avoids redefining upstream concepts unnecessarily.
 - [ ] DE4SDV-specific concepts are placed in a tailoring layer or project-specific artifact.
-- [ ] The relationship to SAF viewpoints is identified when architecture views are added.
+- [ ] Each view identifies the stakeholder, concern and entity of interest. Its viewpoint frames the concern.
+- [ ] Check the [SAF domain and aspect](saf-viewpoint-map.md#domain-mapping) against the question, not the folder or decomposition level.
+- [ ] Review each view component against its model kind or legend. Can a reviewer answer the question from what the view shows?
+- [ ] Check correspondences between views, including shared roles and allocations. Record inconsistencies, decisions and their rationale.
+- [ ] For a new local operating situation, explain why the parent scenario does not suffice and how the two relate.
 
 ## SysML v2 modeling quality
 

@@ -3,7 +3,7 @@
  *
  * Declares the whole-vehicle black-box system boundary (VehicleSystem) plus
  * whole-vehicle assumptions and open gaps. White-box Level 1 logical and
- * physical decompositions specialize VehicleSystem in their own layer files
+ * physical decompositions specialize VehicleSystem in separate files
  * (vehicle_logical_architecture.sysml and vehicle_physical_architecture.sysml).
  */
 
@@ -17,9 +17,9 @@ package DE4SDV_VehicleSystem {
      * Level 1 black-box vehicle system-of-interest root (ADR 0030).
      * Whole-vehicle requirements target this boundary while white-box Level 1
      * logical and physical vehicle architectures specialize it in their
-     * dedicated layer packages.
+     * separate packages.
      */
-  }
+     }
 
   part vehicleSystem : VehicleSystem {
     doc /*

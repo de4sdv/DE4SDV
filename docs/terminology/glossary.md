@@ -16,9 +16,21 @@
 | High availability renderer (HAR) | The renderer of the display safety of AAOS SDV: a process in the SDV Media VM. It draws display elements that have to be present quickly after a cold boot, and placeholders while Android is unavailable. Drawing an element with it is no safety approval of that element. See the [upstream record](../../textual-notation-of-model/packages/features/hmi/upstream.md#high-availability-renderer). |
 | MBSE | Model-Based Systems Engineering. |
 | SysML v2 | Next-generation Systems Modeling Language and related API concepts. |
+| Architecture | Fundamental concepts or properties of an entity in its environment, including principles that guide its design and evolution. |
+| Architecture description (AD) | The work product that expresses an architecture. It can span model elements, views, relationships and decision records. |
+| Architecture description framework (ADF) | Conventions, principles and practices for describing architectures for a community. DE4SDV uses the GfSE System Architecture Framework (SAF) for this purpose. |
+| Entity of interest | What the architecture description is about. For a vehicle or subsystem, this is the selected system of interest. |
+| Stakeholder | A person, group or organization with an interest in the entity. Identify who needs the information and why. |
+| Stakeholder perspective | A way of thinking about the entity of interest and its concerns. SAF represents perspectives as domains (grid rows). A SAF domain is not a vehicle subsystem or a shared-asset folder. |
+| Aspect | A characteristic of the entity, such as its structure or behavior. SAF uses aspects as grid columns to group viewpoints by information need. |
 | Concern | Any topic of interest for one or more stakeholders, such as functionality, variability, safety, security, compliance, cost, or evolvability; the questions a view must answer. |
-| Viewpoint | A convention that frames one or more concerns: the stakeholders it serves and the way views are expressed. In SysML v2, a `viewpoint def` frames `concern usage` elements. |
-| View | The result of applying a viewpoint to the model: a scoped selection of model elements that answers the framed concerns. In SysML v2, a `view` selects a `viewpoint` and exposes the elements needed to answer it. |
+| Viewpoint | Conventions for creating, interpreting and using a view to frame stakeholder concerns. In DE4SDV, a nested `viewpoint` usage normally frames concrete `concern` usages. |
+| View | The portion of an architecture description that addresses the framed concerns. A SysML v2 `view` exposes the elements needed to answer them. |
+| View component | A separable part of one or more views, governed by a model kind or a legend. A legend explains how to read the component. |
+| Model kind | Conventions for a type of model, such as the allowed rows, columns and cell meanings of a function allocation matrix. |
+| Correspondence | A relationship between architecture description elements, such as the link from an operational performer to a system context role. |
+| Decomposition level | Where an element sits in a particular whole-to-part hierarchy. A change from specification to realization changes abstraction, not necessarily decomposition level. |
+| O/R/F/L/P (ORFLP) | DE4SDV shorthand for questions about operation, requirements, functions, logical structure and physical realization. See the [SAF viewpoint map](../../methodologies/sysmod-sysmlv2/saf-viewpoint-map.md). |
 | Increment | A bounded, reviewable unit of DE4SDV work that answers one engineering question and leaves behind reviewable artifacts. Work follows the 12-phase increment workflow, ending at a baseline decision. |
 | Phase | One step of the 12-phase increment workflow executed inside an increment (0 framing … 11 baseline). Phases are workflow steps; they never receive identifiers and never name enduring model partitions. See [naming conventions](../naming/naming-conventions.md). |
 | Record | An identity-bearing artifact tied to a specific increment, verification activity, runtime, configuration, or decision (evidence record, acceptance criterion, baseline, configured projection). Records keep stable lifecycle identities; see [identifier registry](../naming/naming-conventions.md). |

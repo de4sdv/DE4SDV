@@ -177,7 +177,7 @@ Verification engineers and open-source reviewers need each requirement of the ti
 
 ### `eeVehicleNetworkOperationalContextView`
 
-System architects, systems engineers and open-source reviewers need to see what sits inside the timed zonal vehicle network and what sits around it.
+System architects, systems engineers and open-source reviewers need to identify the external partners of the timed vehicle network.
 
 - **Source:** `ee_vehicle_network_operational_context.sysml`
 - **Viewpoint:** `eeVehicleNetworkContextViewpoint` (`SystemContextDefinitionViewpoint`)

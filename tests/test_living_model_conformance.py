@@ -811,6 +811,8 @@ def test_committed_pleml_receipts_index_real_configurations_and_admission() -> N
 
 
 def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> None:
+    from de4sdv.semantic.living_scope import WORKFLOW_SOURCE
+
     template = (ROOT / ".github/ISSUE_TEMPLATE/engineering-increment.yml").read_text(encoding="utf-8")
     assert 'placeholder: "INC-<SUBJECT>-<SEQ>"' in template
     assert "INC-EE-003" not in template
@@ -821,7 +823,10 @@ def test_adr_0029_governance_template_and_workflow_table_are_consistent() -> Non
     assert "| 11. Baseline |" not in phases_section
     assert "| Active work-package framing (`INC-*`) | GitHub Issues and Milestones" in phases_section
     assert "| Baseline closure (`BL-*`) | Configuration Management" in phases_section
-    assert "| View publication | Which published views frame stakeholder concerns and expose living model content? |" in phases_section
+    question = "Which views expose living model content to address the concerns their viewpoints frame?"
+    assert f"| View publication | {question} |" in phases_section
+    step = (ROOT / WORKFLOW_SOURCE).read_text(encoding="utf-8").split("action def PublishViews :>", 1)[1]
+    assert question in step.split("*/", 1)[0]
 
 
 # ---------------------------------------------------------------------------
