@@ -182,6 +182,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
     expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;
     filter not (@ SysML::AllocationUsage);
     filter not (@ SysML::BindingConnectorAsUsage);
+    attribute maxCompartmentEntries = 0;
     render asTreeDiagram;
   }
 }

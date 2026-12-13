@@ -134,11 +134,14 @@ def test_vehicle_root_model_separates_logical_and_physical_system1_roots() -> No
     assert "frame vehiclePhysicalStructureConcern;" in physical_view
     assert "expose vehiclePhysicalSystem;" in physical_view
     assert "expose vehiclePhysicalSystem::platformSoftware;" in physical_view
+    assert "expose vehiclePhysicalSystem::actuationSoftware;" in physical_view
     assert "expose vehiclePhysicalSystem::sensingAssembly;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::centralComputer;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleEERealization::vehicleNetworkEERealization;" in physical_view
     assert "expose vehiclePhysicalSystem::vehicleNetworkSoftwareRealization;" in physical_view
+    # Compartment rows show bound references as if they were additional owned parts.
+    assert "attribute maxCompartmentEntries = 0;" in physical_view
     assert "render asTreeDiagram;" in physical_view
 
     # Requirements root targets black-box VehicleSystem; VehicleIntegrationRequirements binds subsystem groups.

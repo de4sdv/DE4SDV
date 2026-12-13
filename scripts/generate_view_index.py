@@ -333,9 +333,10 @@ KNOWN_PRESENTATION_NOTES = {
         "command to the command gate on the host."
     ),
     "vehiclePhysicalStructureView": (
-        "SysIDE lists `^eeCentralComputer` under `^vehicleNetworkEERealization` "
-        "without the `ref` keyword. In the source it is a `ref part` bound to "
-        "`centralComputer`, which `VehicleEERealization` owns once."
+        "Feature compartments are suppressed (`maxCompartmentEntries = 0`) "
+        "because SysIDE lists bound `ref part` slots without the `ref` keyword "
+        "and repeats shared targets. Ownership and bindings stay authoritative "
+        "in the source."
     ),
 }
 

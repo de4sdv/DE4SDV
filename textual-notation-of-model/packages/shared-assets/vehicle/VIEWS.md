@@ -39,6 +39,6 @@ Which assembly owns the central computer and the network, and where do platform,
 - **Render:** `asTreeDiagram`
 
 - **Diagram status:** Published from the committed SysIDE SVG.
-- **Presentation note:** SysIDE lists `^eeCentralComputer` under `^vehicleNetworkEERealization` without the `ref` keyword. In the source it is a `ref part` bound to `centralComputer`, which `VehicleEERealization` owns once.
+- **Presentation note:** Feature compartments are suppressed (`maxCompartmentEntries = 0`) because SysIDE lists bound `ref part` slots without the `ref` keyword and repeats shared targets. Ownership and bindings stay authoritative in the source.
 
 ![vehiclePhysicalStructureView](diagrams/diagram-vehiclePhysicalStructureView.svg)
