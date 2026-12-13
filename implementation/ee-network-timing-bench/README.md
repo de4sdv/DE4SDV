@@ -37,8 +37,14 @@ The pure-SysML projector
 [`scripts/generate_ee_timed_bench_artifacts.py`](../../scripts/generate_ee_timed_bench_artifacts.py)
 verifies twelve `REQ-EE-023` configuration roles. The campaign now hashes
 the [platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml)
-that owns the central OS and three embedded runtime roles. The retained
-campaign keeps its original inputs. The projector materializes six ephemeral
+that owns the execution roles, clocks, timer and device access. The bench's
+Linux HAL classes implement test interfaces. They do not require a separate
+vehicle HAL. The non-actuation controller and bus keep their SysML short
+names `eeOtherZoneController` and `eeOtherZoneCANFDBus` in the manifests.
+The projector checks these against the owned parts before emitting either
+key. The retained campaign keeps its original inputs.
+
+The projector materializes six ephemeral
 runtime files on demand outside this directory:
 
 - `config/topology.json`

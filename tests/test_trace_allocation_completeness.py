@@ -101,7 +101,7 @@ LAYER_ANCHORS = {
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
     VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
     PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
-    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization"}),
+    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization", "ActuationECUSoftware"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
 }
@@ -150,12 +150,12 @@ GOVERNED = {
            "CommandCarrier", "BackgroundCarrier",
            "ActuationEnd"},
     EE_P: {"EECentralComputerNetworkSide", "EEActuationZoneController",
-           "EEOtherZoneController", "EEActuationECU"},
+           "EENonActuationZoneController", "EEActuationECU"},
     EE_SW: {"EENetworkIdentityRecorderService", "EENetworkGatewayService",
             "EEBackgroundTrafficService", "EECentralClockSyncService",
-            "EEActuationZoneGatewayFirmware", "EEActuationZoneClockSyncFirmware",
-            "EEOtherZoneBackgroundFirmware", "EEOtherZoneClockSyncFirmware",
-            "EEActuationControlFirmware", "EEActuationClockSyncFirmware"},
+            "ZoneCommandGateway", "EthernetToCanTimeSynchronizationGateway",
+            "NonActuationTrafficForwarder", "EthernetTimeSynchronizationClient",
+            "ActuationCommandSupervisor", "CanTimeSynchronizationClient"},
     ODD_F: {"ODDLoadProjectedODDRuleset", "ODDRecordMonitorRunIdentity",
             "ODDSuperviseCODObservations", "ODDEvaluateCODCompliance",
             "ODDTriggerControlledDisengagement", "ODDGateHighwayEngagement",
@@ -223,9 +223,9 @@ ALLOCATION_FILES = {
     EE_P: ((EE_P, EE_L), {(LOGICAL, PHYSICAL): 10},
            {"SystemToSoftwareSignalMappingCandidate": 21}, (LOGICAL, PHYSICAL)),
     EE_SW: ((EE_SW, EE_L, EE_P), {(LOGICAL, PHYSICAL): 10},
-            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 6},
+            {"SystemToSoftwareSignalMappingCandidate": 12, "SoftwareToNodeAssignment": 5},
             (LOGICAL, PHYSICAL)),
-    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 8}, None),
+    VEHICLE_P: ((VEHICLE_P, EE_SW, EE_P, PLATFORM_SW), {}, {"SoftwareToNodeAssignment": 19}, None),
     ODD_F: ((ODD_F, ODD_N), {(REQUIREMENT, FUNCTION): 18}, {}, (REQUIREMENT, FUNCTION)),
     ODD_L: ((ODD_L, ODD_F), {(FUNCTION, LOGICAL): 7}, {}, (FUNCTION, LOGICAL)),
     ODD_P: ((ODD_P, ODD_L), {(LOGICAL, PHYSICAL): 5}, {"SystemToSoftwareSignalMappingCandidate": 7},
@@ -442,7 +442,7 @@ def test_every_native_allocation_grounds_one_governed_end_pair(path):
     assert excluded == expected_excluded
 
 
-def test_central_services_target_the_one_vehicle_computer():
+def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
     """Resolve both ends, including the complete path through the composed vehicle."""
     package = block(code_of(VEHICLE_P), code_of(VEHICLE_P).index("{"))
     rows = allocations(direct(package))
@@ -455,13 +455,31 @@ def test_central_services_target_the_one_vehicle_computer():
     platform = {
         "centralOS": ("OSPlatformLayer", "centralComputer", "VehicleCentralComputer"),
         "actuationZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationZoneController", "EEActuationZoneController"),
-        "otherZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeOtherZoneController", "EEOtherZoneController"),
+        "nonActuationZoneRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeNonActuationZoneController", "EENonActuationZoneController"),
         "actuationRuntime": ("EmbeddedExecutionRuntime", "vehicleNetworkEERealization.eeActuationECU", "EEActuationECU"),
     }
-    assert len(rows) == len(expected) + len(platform)
+    # Each capability must sit on its consumer's node, not merely on any valid node.
+    for runtime, services in {
+        "centralOS": {"centralClock": "NodeClock", "centralNetworkAccess": "EthernetAndCanAccess"},
+        "actuationZoneRuntime": {"actuationZoneClock": "NodeClock", "actuationZoneNetworkAccess": "EthernetAndCanAccess"},
+        "nonActuationZoneRuntime": {"nonActuationZoneClock": "NodeClock", "nonActuationZoneNetworkAccess": "EthernetAccess"},
+        "actuationRuntime": {"actuationClock": "NodeClock", "actuationNetworkAccess": "CanAccess",
+                             "actuationAbsenceTimer": "MonotonicTimer", "actuatorOutputAccess": "ActuatorDeviceAccess"},
+    }.items():
+        _, node, node_type = platform[runtime]
+        for name, kind in services.items():
+            platform[name] = (kind, node, node_type)
+    application = {"vehiclePhysicalSystem.actuationSoftware.actuationCommandSupervisor"}
+    assert len(rows) == len(expected) + len(platform) + len(application)
     files = ALLOCATION_FILES[VEHICLE_P][0]
     for _, kind, source, target in rows:
         assert kind == "SoftwareToNodeAssignment"
+        if source in application:
+            application.remove(source)
+            assert resolve(source, files) == "ActuationCommandSupervisor"
+            assert target == "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU"
+            assert resolve(target, files) == "EEActuationECU"
+            continue
         if source.startswith("vehiclePhysicalSystem.platformSoftware."):
             role = source.removeprefix("vehiclePhysicalSystem.platformSoftware.")
             assert role in platform
@@ -477,6 +495,7 @@ def test_central_services_target_the_one_vehicle_computer():
         assert resolve(source, files) == expected.pop(service)
     assert not expected
     assert not platform
+    assert not application
 
 
 def test_every_model_allocation_file_is_governed():

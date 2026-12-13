@@ -61,22 +61,34 @@ claimed.
   assigns the identity recorder, gateway, background traffic and clock
   services to it. This placement selects no board or runtime.
 - [Platform software](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_physical_software_realization.sysml):
-  The platform owns the central OS role and three separate embedded runtime
-  roles. The vehicle binds the network stacks to those roles and assigns
-  each role to its node. The actuation zone controller and the actuation ECU
-  have different runtimes. The network keeps its local HALs and firmware.
-  The timed bench records the platform file digest under `REQ-EE-023`.
-  This does not select S-CORE for all products or rerun the retained campaign.
+  The platform owns the central OS, three embedded runtimes, local clocks,
+  a monotonic timer and device access. The vehicle assigns each role to
+  its node. A dependency identifies the client of each platform service.
+  The bench hashes the platform source under `REQ-EE-023`.
 - [SysML physical E/E realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_ee_realization.sysml):
   The network owns two zone controllers, the actuation ECU and four links.
   It defines the central computer's network ports and references that role.
   The timed bench follows the composed network, not the standalone view usage.
-  Its manifests keep the network name `eeCentralComputer`.
+  Its manifests keep `eeCentralComputer` and the short names
+  `eeOtherZoneController` and `eeOtherZoneCANFDBus`. The non-actuation
+  controller carries competing traffic, not commands. Its CAN FD bus is idle.
+  The two zone names describe roles, not physical locations.
 - [SysML physical software realization](../../textual-notation-of-model/packages/shared-assets/ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml):
-  The network references the execution layers and owns ten software elements
-  and five local HALs. Six `SoftwareToNodeAssignment` allocations stay here
-  for the two controllers and the ECU. The vehicle assigns four network
-  services and four platform roles separately.
+  `CentralComputerNetworkSoftware` covers only the network services and
+  adapter on the central computer. The actuation zone gateway follows
+  Ethernet time and sends CanTSyn on the zone bus. The non-actuation
+  controller follows Ethernet time only. The actuation ECU follows CanTSyn
+  on the selected zone or direct link.
+
+  `VehiclePhysicalSystem` owns `actuationSoftware`. The network references
+  that application. Both use the same ECU runtime. The application checks
+  command age against synchronized time and detects absence with a separate
+  monotonic timer. Only the application supplies actuator set-points.
+  The application definition stays with the network interface contracts.
+  It has its own software realization root. The vehicle assigns its command
+  supervisor to the actuation ECU. The network assigns the CanTSyn client
+  to that ECU.
+  The reference topology does not prescribe a product layout or custom HAL.
   The historical placements below describe the executed baseline only.
 - [SysML variability and configuration](../../configuration-management/baselines/bl-ee-002-p11.md):
   Phase 9 configured product (`EE-CONFIG-002`), reusing

@@ -54,6 +54,19 @@ a transitional mixed-layer asset on `VehiclePhysicalSystem`. The original
 `SDVPlatformStack` and `VehicleTargetExecutionEnvironment` definitions stay
 in place for their current product consumers until the unified PLEML cut.
 
+**Update on 2026-12-13.** `VehiclePhysicalSystem` owns the actuation
+application. The network references it and supplies commands and synchronized
+time. The application checks commands, monitors their absence and supplies
+set-points. Both use the same runtime on the actuation ECU. Neither owns that
+runtime. The actuation zone gateway runs on a separate controller.
+
+The platform supplies node clocks, a monotonic timer and device access.
+Vehicle-level dependencies identify clients. `SoftwareToNodeAssignment`
+places each capability. Neither relationship prescribes a driver API or a
+custom hardware abstraction layer. Protocols and routing stay in the network.
+The four nodes, competing traffic and idle CAN FD attachment describe the
+reference topology, not a mandatory layout for all products.
+
 ## Context
 
 ADR 0029 established `textual-notation-of-model/packages/shared-assets/` as the

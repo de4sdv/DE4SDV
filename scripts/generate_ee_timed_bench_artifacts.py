@@ -456,6 +456,23 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     return verdict_map
 
 
+# Existing manifests, route endpoints and evidence use these two short names.
+# Only emit them for the corresponding, directly owned model members.
+_NETWORK_SHORT_NAMES = {
+    "otherZoneNodeDeployment": ("eeNonActuationZoneController", "eeOtherZoneController", "EENonActuationZoneController"),
+    "otherZoneCanDeployment": ("eeNonActuationZoneCANFDBus", "eeOtherZoneCANFDBus", "EENonActuationZoneCANFDBus"),
+}
+
+
+def _network_key(deployment: str, member: str) -> str:
+    for slot, (name, short, _) in _NETWORK_SHORT_NAMES.items():
+        if deployment == slot or member in (name, short):
+            if deployment != slot or member != name:
+                raise GenerationError(f"{slot} must reference {name} exclusively; got {deployment} -> {member}")
+            return short
+    return member
+
+
 def _extract_physical_system_parts(
     physical_code: str, vehicle_code: str, evidence_code: str = ""
 ) -> set[str]:
@@ -493,6 +510,16 @@ def _extract_physical_system_parts(
     part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
     owned_network_parts = {m[1] for h, _ in members if (m := part_pat.fullmatch(h))}
     deployed_network_members = owned_network_parts | {"eeCentralComputer"}
+    for name, short, kind in _NETWORK_SHORT_NAMES.values():
+        # _structural_code unquotes simple identifiers. Guard either spelling
+        # in bindings, but require the full name on the deployment reference.
+        names = rf"\b(?:{name}|{short})\b"
+        hits = [h for h, _ in members if re.search(rf"\bpart\b.*{names}", h)]
+        declaration = rf"part\s*<\s*{short}\s*>\s*{name}\s*:\s*{kind}\s*;"
+        if len(hits) != 1 or not re.fullmatch(declaration, hits[0]):
+            raise GenerationError(f"Expected one direct part <{short}> {name} : {kind}")
+        owned_network_parts.add(name)
+        deployed_network_members.update((name, short))
 
     pkg_quals = {(), ("DE4SDV_VehiclePhysicalArchitecture",)}
     pkg_protected = {
@@ -776,6 +803,7 @@ def _extract_runtime_topology(
             raise GenerationError(
                 f"{part_name} references {realized!r}, not found in VehicleNetworkEERealization"
             )
+        realized = _network_key(part_name, realized)
         node_sysml_names.add(realized)
         nodes.append(
             {
@@ -817,6 +845,7 @@ def _extract_runtime_topology(
         bad_ep = [ep for ep in endpoints if ep not in node_sysml_names]
         if bad_ep:
             raise GenerationError(f"{part_name} references unknown endpoint node(s): {bad_ep}")
+        realized = _network_key(part_name, realized)
         link_sysml_names.add(realized)
         links.append(
             {
@@ -1023,12 +1052,12 @@ REQUIRED_PHASE8_SW_ELEMENTS: tuple[str, ...] = (
     "EENetworkGatewayService",
     "EEBackgroundTrafficService",
     "EECentralClockSyncService",
-    "EEActuationZoneGatewayFirmware",
-    "EEActuationZoneClockSyncFirmware",
-    "EEOtherZoneBackgroundFirmware",
-    "EEOtherZoneClockSyncFirmware",
-    "EEActuationControlFirmware",
-    "EEActuationClockSyncFirmware",
+    "ZoneCommandGateway",
+    "EthernetToCanTimeSynchronizationGateway",
+    "NonActuationTrafficForwarder",
+    "EthernetTimeSynchronizationClient",
+    "ActuationCommandSupervisor",
+    "CanTimeSynchronizationClient",
 )
 
 

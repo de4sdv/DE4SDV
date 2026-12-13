@@ -250,7 +250,7 @@ def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> 
     assert "ref part eeCentralComputer : CentralComputerNetworkEERealization;" in body
     assert "DE4SDV_VehiclePhysicalArchitecture" not in code
     assert set(re.findall(r"\bpart def (\w+)\s*:>\s*ComputeNode\b", code)) == {
-        "EEActuationZoneController", "EEOtherZoneController", "EEActuationECU",
+        "EEActuationZoneController", "EENonActuationZoneController", "EEActuationECU",
     }
     role = braced_body(code, "part def CentralComputerNetworkEERealization")
     assert "part eeNetworkSide : EECentralComputerNetworkSide;" in role
@@ -258,6 +258,54 @@ def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> 
     assert len(set(ports)) == len(ports) == 7
     for port in ports:
         assert f"bind {port} = eeNetworkSide.{port};" in role
+
+
+def test_network_and_actuation_have_separate_responsibilities() -> None:
+    code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    root = braced_body(code, "part def VehicleNetworkSoftwareRealization")
+    assert "ref part eeActuationSoftware : ActuationECUSoftware;" in root
+    assert "part eeActuationNetworkSoftware : ActuationECUNetworkSoftware;" in root
+    app = braced_body(code, "part def ActuationECUSoftware")
+    transport = braced_body(code, "part def ActuationECUNetworkSoftware")
+    assert re.findall(r"(?m)^\s*part (\w+) : (\w+);", app) == [
+        ("actuationCommandSupervisor", "ActuationCommandSupervisor"),
+        ("actuatorOutputAdapter", "ActuatorOutputAdapter"),
+    ]
+    assert "part actuationNetworkAdapter : ActuationNetworkAdapter;" in transport
+    assert "part canTimeClient : CanTimeSynchronizationClient;" in transport
+    assert "ActuationCommandSupervisor" not in transport
+    assert "ActuatorOutputAdapter" not in transport
+    assert not re.search(r"\bpart def \w*(?:HAL|Firmware|SoftwareStack)\b", code)
+    assert not re.search(r"\b\w*OtherZone\w*\b", code)
+    for src, dst in (
+        ("eeSwActZoneCmdOut", "eeSwActZoneCmdIn"),
+        ("eeSwActDirectCmdOut", "eeSwActDirectCmdIn"),
+        ("eeSwActLocalClockOut", "eeSwActLocalClockIn"),
+    ):
+        assert f"connect eeActuationNetworkSoftware.{src} to eeActuationSoftware.{dst};" in root
+    for channel in ("Zone", "Direct"):
+        assert (f"connect eeActuationSoftware.eeSwAct{channel}IdOut "
+                f"to eeActuationNetworkSoftware.eeSwAct{channel}IdIn;") in root
+
+
+def test_time_gateway_and_followers_use_their_own_protocols() -> None:
+    code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
+    ports = {
+        "EthernetToCanTimeSynchronizationGateway": ["EEEthernetClockSyncIn", "EECanClockSyncOut"],
+        "EthernetTimeSynchronizationClient": ["EEEthernetClockSyncIn"],
+        "CanTimeSynchronizationClient": ["EECanClockSyncIn", "EECanClockSyncIn", "EESwLocalClockReadingOut"],
+    }
+    for name, types in ports.items():
+        body = braced_body(code, f"part def {name}")
+        assert sorted(re.findall(r"\bport \w+ : (\w+);", body)) == sorted(types)
+    assert "bind eeSwActLocalClockOut = canTimeClient.eeSwActClockReadingOut;" in code
+    assert "bind eeSwActLocalClockIn = actuationCommandSupervisor.eeSwActControlLocalClockIn;" in code
+
+
+@pytest.mark.parametrize("path", [PHYS_SW_FILE, PHYS_EE_FILE])
+def test_physical_models_do_not_export_section_banners_or_increment_summaries(path) -> None:
+    raw = path.read_text(encoding="utf-8")
+    assert not re.search(r"/\*\s*──|\bcomment\s+eePhase8", raw)
 
 
 def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
@@ -271,6 +319,8 @@ def test_bench_uses_the_composed_network_not_the_standalone_views() -> None:
     assert len(deployed) == 8
     assert all(path.startswith(owner) for _, path in deployed)
     assert ("Node", owner + "eeCentralComputer") in deployed
+    assert ("Node", owner + "eeNonActuationZoneController") in deployed
+    assert ("Link", owner + "eeNonActuationZoneCANFDBus") in deployed
 
 
 VEHICLE_PHYSICAL = SHARED_ASSETS / "vehicle" / "vehicle_physical_architecture.sysml"
@@ -279,6 +329,14 @@ TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
 
 
 @pytest.mark.parametrize("file, original, replacement, diagnostic", [
+    *((VEHICLE_PHYSICAL, BIND_CENTRAL,
+       BIND_CENTRAL + f" bind vehicleNetworkEERealization::{member} = spare;", "eeCentralComputer")
+      for member in ("eeOtherZoneController", "eeOtherZoneCANFDBus",
+                     "eeNonActuationZoneController", "eeNonActuationZoneCANFDBus")),
+    (VERIF_FILE, "vehicleNetworkEERealization.eeNonActuationZoneController;",
+     "vehicleNetworkEERealization.eeActuationZoneController;", "otherZoneNodeDeployment"),
+    (VERIF_FILE, "vehicleNetworkEERealization.eeNonActuationZoneCANFDBus;",
+     "vehicleNetworkEERealization.eeActuationZoneCANFDBus;", "otherZoneCanDeployment"),
     (PHYS_EE_FILE, "ref part eeCentralComputer :", "part eeCentralComputer :", "eeCentralComputer"),
     (VEHICLE_PHYSICAL, "part centralComputer :", "ref part centralComputer :", "centralComputer"),
     (VEHICLE_PHYSICAL, "part vehicleEERealization :", "ref part vehicleEERealization :", "vehicleEERealization"),
@@ -286,7 +344,7 @@ TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
     (VERIF_FILE, "vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
      "vehicleNetworkEERealization.eeCentralComputer;", "centralNodeDeployment"),
     (VERIF_FILE, "vehicleNetworkEERealization.eeCentralComputer;",
-     "vehicleNetworkEERealization.eeOtherZoneController;", "centralNodeDeployment"),
+     "vehicleNetworkEERealization.eeNonActuationZoneController;", "centralNodeDeployment"),
     *((VEHICLE_PHYSICAL, BIND_CENTRAL, replacement, "eeCentralComputer") for replacement in (
         "", BIND_CENTRAL.replace("= centralComputer", "= spare"), BIND_CENTRAL * 2,
         BIND_CENTRAL + "\n    binding b2 bind vehicleNetworkEERealization.eeCentralComputer = spare;",
@@ -566,6 +624,32 @@ def test_projection_rejects_missing_platform_software_file(monkeypatch) -> None:
         ee_projector.build_topology_dict(ROOT)
 
 
+@pytest.mark.parametrize("kind", ["Controller", "CANFDBus"])
+def test_non_actuation_bench_keys_are_short_names_of_the_deployed_parts(kind, monkeypatch) -> None:
+    read = Path.read_text
+    raw = read(PHYS_EE_FILE, encoding="utf-8")
+    short = f"eeOtherZone{kind}"
+    member = f"eeNonActuationZone{kind}"
+    declaration = f"part <'{short}'> {member} : EENonActuationZone{kind};"
+    assert raw.count(declaration) == 1
+    rows = ee_projector.build_topology_dict(ROOT)["nodes" if kind == "Controller" else "links"]
+    assert [row["sysmlElement"] for row in rows].count(short) == 1
+    for mutation in (
+        declaration.replace(short, "unrelated"),
+        declaration.replace("part <", "ref part <"),
+        declaration.replace(f"EENonActuationZone{kind}", "WrongType"),
+        declaration + f" part {short} : EENonActuationZone{kind};",
+    ):
+        def replace(path, *args, **kwargs):
+            if path == PHYS_EE_FILE:
+                return raw.replace(declaration, mutation)
+            return read(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "read_text", replace)
+        with pytest.raises(ee_projector.GenerationError, match=member):
+            ee_projector.build_topology_dict(ROOT)
+
+
 def test_ee_timed_bench_projector_verifies_against_living_shared_assets() -> None:
     """scripts/generate_ee_timed_bench_artifacts.py projects 6 ephemeral artifacts cleanly from shared-assets/."""
     digests = ee_projector.verify_sysml_projection(ROOT)
@@ -785,8 +869,8 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
     gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
     gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
-    zone_fw_def = b.definition("PartDefinition", "EEActuationZoneGatewayFirmware", sw_pkg)
-    zone_fw = b.usage("PartUsage", "eeActuationZoneGatewayFirmware", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
+    zone_fw_def = b.definition("PartDefinition", "ZoneCommandGateway", sw_pkg)
+    zone_fw = b.usage("PartUsage", "zoneCommandGateway", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarrierToGw", sw_pkg, cmd_carrier, gw_sw)
     b.allocation("allocCarrierToZoneFw", sw_pkg, cmd_carrier, zone_fw)
     b.allocation("assignZoneFwToZone", sw_pkg, zone_fw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))

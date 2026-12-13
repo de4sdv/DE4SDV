@@ -1967,8 +1967,9 @@ package DE4SDV_VehicleNetworkVerification {
     doc /*
      * Concrete System 2 deployment model of the INC-EE-002 virtual E/E timed
      * bench for EE-CONFIG-002. Each deployment references a member of the
-     * composed vehicle network. The central role retains its network name
-     * in the manifests. Projected vehicle manifests target vxedge 0.35.1
+     * composed vehicle network. Manifests use the central network role and
+     * the short names of the non-actuation controller and bus. Their keys
+     * are not additional parts. Projected manifests target vxedge 0.35.1
      * schema validation. CAN-only actuation-ECU links, tc htb shaping and
      * software clock servos belong to DE4SDV's isolated container harness.
      * Runtime manifests project on demand from this element with zero
@@ -2034,7 +2035,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> otherZoneNodeDeployment {
-      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeOtherZoneController;
+      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeNonActuationZoneController;
       attribute :>> deviceId = "zone-other";
       attribute :>> nodeRole = "other_zone_controller";
       attribute :>> vxedgeRole = "zone-controller";
@@ -2098,7 +2099,7 @@ package DE4SDV_VehicleNetworkVerification {
     }
 
     part :>> otherZoneCanDeployment {
-      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeOtherZoneCANFDBus;
+      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeNonActuationZoneCANFDBus;
       attribute :>> linkKind = "vcan_fd";
       attribute :>> protocol = "can_fd";
       attribute :>> mtu = 72;

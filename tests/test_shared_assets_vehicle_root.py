@@ -173,7 +173,7 @@ def test_vehicle_owns_the_central_computer_and_binds_the_network_role() -> None:
     assert "SoftwareToNodeAssignment" not in braced_body(code, "part def VehiclePhysicalSystem")
 
 
-def test_platform_owns_only_execution_software_and_exposes_each_role() -> None:
+def test_platform_owns_node_services_and_exposes_each_role() -> None:
     assert PLATFORM_FILE.is_file(), "missing platform software realization"
     code = strip_comments(PLATFORM_FILE.read_text(encoding="utf-8"))
     assert "package DE4SDV_PlatformPhysicalSoftwareRealization" in code
@@ -184,7 +184,19 @@ def test_platform_owns_only_execution_software_and_exposes_each_role() -> None:
     assert re.search(r"part def EmbeddedExecutionRuntime\s*:>\s*ExecutionRuntime\b", code)
     body = braced_body(code, "#PhysicalSoftwareRealization part def PlatformSoftwareRealization")
     expected = {"centralOS": "OSPlatformLayer", "actuationZoneRuntime": "EmbeddedExecutionRuntime",
-                "otherZoneRuntime": "EmbeddedExecutionRuntime", "actuationRuntime": "EmbeddedExecutionRuntime"}
+                "nonActuationZoneRuntime": "EmbeddedExecutionRuntime", "actuationRuntime": "EmbeddedExecutionRuntime"}
+    expected.update({
+        "centralNetworkAccess": "EthernetAndCanAccess",
+        "actuationZoneNetworkAccess": "EthernetAndCanAccess",
+        "nonActuationZoneNetworkAccess": "EthernetAccess",
+        "actuationNetworkAccess": "CanAccess",
+        "centralClock": "NodeClock",
+        "actuationZoneClock": "NodeClock",
+        "nonActuationZoneClock": "NodeClock",
+        "actuationClock": "NodeClock",
+        "actuationAbsenceTimer": "MonotonicTimer",
+        "actuatorOutputAccess": "ActuatorDeviceAccess",
+    })
     assert sorted(re.findall(r"\bpart\s+(\w+)\s*:\s*(\w+)\s*;", body)) == sorted(expected.items())
     assert len(re.findall(r"\bpart\b", body)) == len(expected)
     assert not re.search(r"\b(?:ref|variation|variant)\b", body)
@@ -196,7 +208,7 @@ def test_platform_owns_only_execution_software_and_exposes_each_role() -> None:
     assert sorted(re.findall(r"expose platformSoftware::(\w+);", view)) == sorted(expected)
 
 
-def test_network_stacks_reference_the_vehicle_platform_roles() -> None:
+def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> None:
     path = SHARED_ASSETS / "ee-vehicle-network/ee_vehicle_network_physical_software_realization.sysml"
     network = strip_comments(path.read_text(encoding="utf-8"))
     assert "DE4SDV_PlatformPhysicalSoftwareRealization" not in network
@@ -205,21 +217,55 @@ def test_network_stacks_reference_the_vehicle_platform_roles() -> None:
     root = braced_body(vehicle, "part def VehiclePhysicalSystem")
     expected: set[frozenset[str]] = set()
     for stack, definition, role, owner in (
-        ("eeCentralSoftware", "EECentralSoftwareStack", "eeSwCentralOS", "centralOS"),
-        ("eeActuationZoneSoftware", "EEActuationZoneSoftwareStack", "eeSwActZoneRuntime", "actuationZoneRuntime"),
-        ("eeOtherZoneSoftware", "EEOtherZoneSoftwareStack", "eeSwOtherZoneRuntime", "otherZoneRuntime"),
-        ("eeActuationSoftware", "EEActuationSoftwareStack", "eeSwActRuntime", "actuationRuntime"),
+        ("eeCentralSoftware", "CentralComputerNetworkSoftware", "eeSwCentralOS", "centralOS"),
+        ("eeActuationZoneSoftware", "ActuationZoneNetworkSoftware", "eeSwActZoneRuntime", "actuationZoneRuntime"),
+        ("eeNonActuationZoneSoftware", "NonActuationZoneNetworkSoftware", "eeSwNonActuationZoneRuntime", "nonActuationZoneRuntime"),
+        ("eeActuationNetworkSoftware", "ActuationECUNetworkSoftware", "eeSwActRuntime", "actuationRuntime"),
     ):
-        assert f"part {stack} : {definition};" in assembly
+        assert re.search(rf"(?m)^\s*part {stack} : {definition};", assembly)
         role_type = "OSPlatformLayer" if owner == "centralOS" else "ExecutionRuntime"
         assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
         expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
+    assert "ref part eeActuationSoftware : ActuationECUSoftware;" in assembly
+    assert re.search(r"(?m)^\s*part actuationSoftware : ActuationECUSoftware;", root)
+    assert "expose vehiclePhysicalSystem::actuationSoftware;" in vehicle
+    application = braced_body(network, "part def ActuationECUSoftware")
+    assert "ref part applicationRuntime : ExecutionRuntime;" in application
+    expected.add(frozenset({"vehicleNetworkSoftwareRealization.eeActuationSoftware", "actuationSoftware"}))
+    expected.add(frozenset({"actuationSoftware.applicationRuntime", "platformSoftware.actuationRuntime"}))
     assert "EEEmbeddedRuntimeLayer" not in network
     raw_binds = re.findall(
         r"\b(?:binding(?:\s*<[^>]+>)?(?:\s+\w+)?\s+)?bind\s+([\w.:]+)\s*=\s*([\w.:]+)\s*[{;]", root
     )
     assert len(raw_binds) == len(expected), raw_binds
     assert {frozenset({lhs, rhs}) for lhs, rhs in raw_binds} == expected
+
+
+def test_only_the_expected_software_clients_depend_on_each_platform_service() -> None:
+    vehicle = strip_comments(VEHICLE_PHYSICAL_FILE.read_text(encoding="utf-8"))
+    clients = {
+        "centralNetworkAccess": "eeCentralSoftware::centralNetworkAdapter",
+        "actuationZoneNetworkAccess": "eeActuationZoneSoftware::actuationZoneNetworkAdapter",
+        "nonActuationZoneNetworkAccess": "eeNonActuationZoneSoftware::nonActuationZoneNetworkAdapter",
+        "actuationNetworkAccess": "eeActuationNetworkSoftware::actuationNetworkAdapter",
+        "centralClock": "eeCentralSoftware::eeCentralClockSyncService",
+        "actuationZoneClock": "eeActuationZoneSoftware::ethernetToCanTimeGateway",
+        "nonActuationZoneClock": "eeNonActuationZoneSoftware::ethernetTimeClient",
+        "actuationClock": "eeActuationNetworkSoftware::canTimeClient",
+        "actuationAbsenceTimer": "actuationSoftware::actuationCommandSupervisor",
+        "actuatorOutputAccess": "actuationSoftware::actuatorOutputAdapter",
+    }
+    rows = re.findall(
+        r"\bdependency\s+\w+\s+from\s+vehiclePhysicalSystem::([\w:]+)\s+"
+        r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", vehicle,
+    )
+    assert len(rows) == len(clients)
+    for client, role in rows:
+        expected = clients.pop(role)
+        if not expected.startswith("actuationSoftware::"):
+            expected = "vehicleNetworkSoftwareRealization::" + expected
+        assert client == expected
+    assert not clients
 
 
 def test_exported_vehicle_integration_binds_network_requirement_subject_to_vehicle_network() -> None:
