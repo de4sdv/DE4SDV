@@ -500,6 +500,50 @@ TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
      "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; "
      "ref part alias :>> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
      "realizedNode"),
+    # Qualified, comma-listed, shorthand, and short-named duplicate/redefinition forms must fail closed.
+    *((VERIF_FILE, "part centralNodeDeployment : EEBenchNodeDeployment;", replacement, "centralNodeDeployment")
+      for replacement in (
+          "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> EEBenchRuntimeTopology::centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> other, centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; :>> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; ref :>> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part <'alt'> centralNodeDeployment : Spoof;",
+          "part centralNodeDeployment : EEBenchNodeDeployment; part <'centralNodeDeployment'> alias : Spoof;",
+      )),
+    *((VERIF_FILE,
+       "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+       "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; " + extra,
+       "realizedNode")
+      for extra in (
+          "ref part alias :>> centralNodeDeployment::realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          ":>> realizedNode = vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          "ref :>> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+          "ref part <'alt'> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+      )),
+    *((PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;", replacement, "eeActuationZoneController")
+      for replacement in (
+          "part eeActuationZoneController : Other::EEActuationZoneController;",
+          "part eeActuationZoneController : EEActuationZoneController; part alias :>> VehicleNetworkEERealization::eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; :>> eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; part <'alt'> eeActuationZoneController : WrongType;",
+          "part eeActuationZoneController : EEActuationZoneController; part <'eeActuationZoneController'> alias : WrongType;",
+      )),
+    *((PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+       replacement, "eeNonActuationZoneController")
+      for replacement in (
+          "part <'eeOtherZoneController'> eeNonActuationZoneController : Other::EENonActuationZoneController;",
+          "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController; :>> eeNonActuationZoneController : WrongType;",
+      )),
+    # Duplicate or nested-decoy deployment blocks in eeBenchRuntimeTopology must fail closed.
+    *((VERIF_FILE, "part :>> centralNodeDeployment {", extra + " part :>> centralNodeDeployment {", "centralNodeDeployment")
+      for extra in (
+          "part alias :>> centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+          "part redefines centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+          "part :>> EEBenchRuntimeTopology::centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU; }",
+      )),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part decoy { part :>> centralNodeDeployment { ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; } } part :>> otherUnused {",
+     "centralNodeDeployment"),
     # Swapping non-otherZone node or link deployments or retyping owned network parts must fail closed.
     (VERIF_FILE,
      "part :>> actuationZoneNodeDeployment {\n      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneController;",
@@ -580,8 +624,12 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "part centralNodeDeployment : DE4SDV_VehicleNetworkVerification::EEBenchNodeDeployment;"),
     (PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
      "public part <'eeOtherZoneController'> eeNonActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EENonActuationZoneController { doc /* owned */ }"),
+    (PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+     "part <'eeOtherZoneController'> eeNonActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization :: EENonActuationZoneController;"),
     (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
      "public part eeActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EEActuationZoneController { doc /* owned */ }"),
+    (VERIF_FILE, "part :>> centralNodeDeployment {",
+     "part redefines DE4SDV_VehicleNetworkVerification :: EEBenchRuntimeTopology :: centralNodeDeployment {"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text

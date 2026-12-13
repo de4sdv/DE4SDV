@@ -258,11 +258,11 @@ def test_only_the_expected_software_clients_depend_on_each_platform_service() ->
         "actuationAbsenceTimer": "actuationSoftware::actuationCommandSupervisor",
         "actuatorOutputAccess": "actuationSoftware::actuatorOutputAdapter",
     }
+    no_strings = re.sub(r'"(?:[^"\\]|\\.)*"', '""', vehicle)
     rows = re.findall(
         r"\bdependency\s+\w+\s+from\s+vehiclePhysicalSystem::([\w:]+)\s+"
-        r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", vehicle,
+        r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", no_strings,
     )
-    no_strings = re.sub(r'"(?:[^"\\]|\\.)*"', '""', vehicle)
     total_deps = len(re.findall(r"\bdependency\b(?!\s+def\b)", no_strings))
     assert len(rows) == total_deps == len(clients), (len(rows), total_deps)
     for client, role in rows:

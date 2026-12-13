@@ -48,7 +48,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from collections.abc import Set as AbstractSet
+from collections.abc import Sequence, Set as AbstractSet
 from typing import Any
 
 import yaml
@@ -407,12 +407,64 @@ def _direct_headers(body: str) -> list[str]:
     return [header for header, _ in _direct_statements(body)]
 
 
+def _direct_raw_statements(body: str) -> list[tuple[str, str | None]]:
+    """Return direct (normalized_structural_header, raw_block_body_or_None) at depth 0."""
+    statements: list[tuple[str, str | None]] = []
+    start = depth = 0
+    open_header: str | None = None
+    block_start = 0
+    in_quote: str | None = None
+    escaped = False
+    for idx, ch in enumerate(body):
+        if in_quote is not None:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+            continue
+        if ch not in "{};":
+            continue
+        if depth == 0:
+            header = " ".join(_structural_code(body[start:idx + 1]).split())
+            if ch == "{":
+                open_header = header
+                block_start = idx + 1
+                depth = 1
+            elif ch == ";":
+                statements.append((header, None))
+                start = idx + 1
+            else:
+                raise GenerationError("Unexpected closing brace in structural body")
+        else:
+            depth += (ch == "{") - (ch == "}")
+            if depth == 0:
+                assert open_header is not None
+                statements.append((open_header, body[block_start:idx]))
+                open_header = None
+                start = idx + 1
+    if in_quote is not None or depth != 0:
+        raise GenerationError("Unbalanced quotes or braces in structural body")
+    return statements
+
+
+def _member_hits(
+    stmts: list[tuple[str, str | None]],
+    names: Sequence[str],
+) -> list[tuple[str, str | None]]:
+    """Find every direct statement declaring or redefining any member in ``names``."""
+    alts = "|".join(re.escape(n) for n in names)
+    decl_re = re.compile(rf"\bpart\s+(?:<\s*\w+\s*>\s*)?(?:{alts})\b|\bpart\s*<\s*(?:{alts})\s*>")
+    redef_re = re.compile(rf"(?::>>|\bredefines\b)(?:(?![;{{=]|\breferences\b).)*\b(?:{alts})\b")
+    return [(h, b) for h, b in stmts if decl_re.search(h) or redef_re.search(h)]
+
+
 def _extract_ref_part_member(body: str, ref_name: str, *, context: str) -> str:
-    refs = [
-        h for h in _direct_headers(_structural_code(body))
-        if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(ref_name)}\b", h)
-        or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(ref_name)}\b", h)
-    ]
+    refs = [h for h, _ in _member_hits(_direct_statements(_structural_code(body)), (ref_name,))]
     pattern = rf"ref part {ref_name} references {re.escape(NETWORK_USAGE)}\.(\w+)\s*;"
     match = re.fullmatch(pattern, refs[0]) if len(refs) == 1 else None
     if not match:
@@ -496,9 +548,10 @@ def _extract_physical_system_parts(
     network = braced_body(_structural_code(physical_code), r"\bpackage\s+DE4SDV_VehicleNetworkPhysicalEERealization",
                           label="network E/E realization")
     package = _direct_statements(vehicle)
-    usage_stmts = [(h, b) for h, b in package if re.search(r"\bpart\s+vehiclePhysicalSystem\b", h)]
+    usage_stmts = _member_hits(package, ("vehiclePhysicalSystem",))
     if len(usage_stmts) != 1 or not re.fullmatch(
-        r"(?:(?:public|private|protected)\s+)?part\s+vehiclePhysicalSystem\s*:\s*(?:[\w:]+::)?VehiclePhysicalSystem\s*[{;]",
+        r"(?:(?:public|private|protected)\s+)?part\s+vehiclePhysicalSystem\s*:\s*"
+        r"(?:DE4SDV_VehiclePhysicalArchitecture\s*::\s*)?VehiclePhysicalSystem\s*[{;]",
         usage_stmts[0][0],
     ):
         raise GenerationError("Expected exactly one vehiclePhysicalSystem : VehiclePhysicalSystem usage")
@@ -529,24 +582,19 @@ def _extract_physical_system_parts(
         # _structural_code unquotes simple identifiers. Guard both long and
         # short spellings in bindings, and require the exact typed declaration
         # with an empty or doc-only body.
+        pkg_qual = r"(?:DE4SDV_VehicleNetworkPhysicalEERealization\s*::\s*)?"
         if short:
-            names = rf"\b(?:{re.escape(name)}|{re.escape(short)})\b"
-            hits = [(h, b) for h, b in members if re.search(rf"\bpart\b.*{names}", h)]
+            hits = _member_hits(members, (name, short))
             declaration = (
                 rf"(?:(?:public|private|protected)\s+)?part\s*<\s*{re.escape(short)}\s*>\s*"
-                rf"{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(kind)}\s*[{{;]"
+                rf"{re.escape(name)}\s*:\s*{pkg_qual}{re.escape(kind)}\s*[{{;]"
             )
             desc = f"part <{short}> {name} : {kind}"
         else:
-            hits = [
-                (h, b)
-                for h, b in members
-                if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
-                or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
-            ]
+            hits = _member_hits(members, (name,))
             declaration = (
                 rf"(?:(?:public|private|protected)\s+)?part\s+"
-                rf"{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(kind)}\s*[{{;]"
+                rf"{re.escape(name)}\s*:\s*{pkg_qual}{re.escape(kind)}\s*[{{;]"
             )
             desc = f"part {name} : {kind}"
         if len(hits) != 1 or not re.fullmatch(declaration, hits[0][0]):
@@ -647,20 +695,18 @@ def _extract_physical_system_parts(
                     f"Unexpected assembly binding in DE4SDV_VehicleNetworkVerification: {header}"
                 )
 
-    for stmts, name, is_ref, expected_type in (
-        (root_members, "vehicleEERealization", False, "VehicleEERealization"),
-        (ee, "centralComputer", False, "VehicleCentralComputer"),
-        (ee, "vehicleNetworkEERealization", False, "VehicleNetworkEERealization"),
-        (members, "eeCentralComputer", True, "CentralComputerNetworkEERealization"),
+    for stmts, name, is_ref, owner_pkg, expected_type in (
+        (root_members, "vehicleEERealization", False, "DE4SDV_VehiclePhysicalArchitecture", "VehicleEERealization"),
+        (ee, "centralComputer", False, "DE4SDV_VehiclePhysicalArchitecture", "VehicleCentralComputer"),
+        (ee, "vehicleNetworkEERealization", False, "DE4SDV_VehicleNetworkPhysicalEERealization", "VehicleNetworkEERealization"),
+        (members, "eeCentralComputer", True, "DE4SDV_VehicleNetworkPhysicalEERealization", "CentralComputerNetworkEERealization"),
     ):
-        hits = [
-            (h, b)
-            for h, b in stmts
-            if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
-            or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
-        ]
+        hits = _member_hits(stmts, (name,))
         prefix = r"ref\s+part" if is_ref else r"part"
-        pat = rf"(?:(?:public|private|protected)\s+)?{prefix}\s+{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(expected_type)}\s*[{{;]"
+        pat = (
+            rf"(?:(?:public|private|protected)\s+)?{prefix}\s+{re.escape(name)}\s*:\s*"
+            rf"(?:{re.escape(owner_pkg)}\s*::\s*)?{re.escape(expected_type)}\s*[{{;]"
+        )
         if len(hits) != 1 or not re.fullmatch(pat, hits[0][0]):
             kind = "ref part" if is_ref else "part"
             raise GenerationError(f"Expected exactly one direct {kind} {name} : {expected_type}")
@@ -801,12 +847,7 @@ def _extract_runtime_topology(
     slot_stmts = _direct_statements(_structural_code(bodies["EEBenchRuntimeTopology"]))
     for kind, names in DEPLOYMENT_TYPES.items():
         for name in names:
-            hits = [
-                (h, b)
-                for h, b in slot_stmts
-                if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
-                or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
-            ]
+            hits = _member_hits(slot_stmts, (name,))
             pattern = (
                 rf"(?:public |private |protected )?part {name}\s*:\s*"
                 rf"(?:DE4SDV_VehicleNetworkVerification\s*::\s*)?{kind}\s*[;{{]"
@@ -815,6 +856,21 @@ def _extract_runtime_topology(
                 raise GenerationError(f"Expected one direct part {name} : {kind} in EEBenchRuntimeTopology")
             if hits[0][1] is not None and _direct_headers(hits[0][1]):
                 raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
+
+    topo_direct_stmts = _direct_raw_statements(topo_body)
+
+    def _direct_topology_block(part_name: str) -> str:
+        hits = _member_hits(topo_direct_stmts, (part_name,))
+        pat = (
+            rf"(?:(?:public|private|protected)\s+)?part\s+(?::>>|redefines)\s+"
+            rf"(?:(?:DE4SDV_VehicleNetworkVerification\s*::\s*)?EEBenchRuntimeTopology\s*::\s*)?"
+            rf"{re.escape(part_name)}\s*\{{"
+        )
+        if len(hits) != 1 or not re.fullmatch(pat, hits[0][0]) or hits[0][1] is None:
+            raise GenerationError(
+                f"Expected one direct part :>> {part_name} block in eeBenchRuntimeTopology"
+            )
+        return hits[0][1]
 
     domain_identity = _extract_string_attr(topo_body, "domainIdentity", context="topology")
     configuration_identity = _extract_string_attr(topo_body, "configurationIdentity", context="topology")
@@ -838,7 +894,7 @@ def _extract_runtime_topology(
     nodes: list[dict[str, Any]] = []
     node_sysml_names: set[str] = set()
     for part_name in NODE_DEPLOYMENT_ORDER:
-        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        pbody = _direct_topology_block(part_name)
         realized = _extract_ref_part_member(pbody, "realizedNode", context=part_name)
         if part_name == "centralNodeDeployment":
             if realized != "eeCentralComputer":
@@ -879,7 +935,7 @@ def _extract_runtime_topology(
     links: list[dict[str, Any]] = []
     link_sysml_names: set[str] = set()
     for part_name in LINK_DEPLOYMENT_ORDER:
-        pbody = braced_body(topo_body, rf"\bpart\s+:>>\s+{re.escape(part_name)}", label=part_name)
+        pbody = _direct_topology_block(part_name)
         realized = _extract_ref_part_member(pbody, "realizedLink", context=part_name)
         if realized not in physical_parts:
             raise GenerationError(
