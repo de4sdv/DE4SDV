@@ -263,9 +263,9 @@ def test_network_references_only_the_central_role_and_owns_the_zonal_nodes() -> 
 def test_network_and_actuation_have_separate_responsibilities() -> None:
     code = strip_comments(PHYS_SW_FILE.read_text(encoding="utf-8"))
     root = braced_body(code, "part def VehicleNetworkSoftwareRealization")
-    assert "ref part eeActuationSoftware : ActuationECUSoftware;" in root
+    assert "ref part eeActuationSoftware : ActuationECUSoftwareRealization;" in root
     assert "part eeActuationNetworkSoftware : ActuationECUNetworkSoftware;" in root
-    app = braced_body(code, "part def ActuationECUSoftware")
+    app = braced_body(code, "part def ActuationECUSoftwareRealization")
     transport = braced_body(code, "part def ActuationECUNetworkSoftware")
     assert re.findall(r"(?m)^\s*part (\w+) : (\w+);", app) == [
         ("actuationCommandSupervisor", "ActuationCommandSupervisor"),

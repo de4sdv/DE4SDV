@@ -101,7 +101,7 @@ LAYER_ANCHORS = {
     EE_P: ("PhysicalEERealization", {"VehicleNetworkEERealization", "CentralComputerNetworkEERealization"}),
     VEHICLE_P: ("PhysicalEERealization", {"VehicleEERealization"}),
     PLATFORM_SW: ("PhysicalSoftwareRealization", {"PlatformSoftwareRealization"}),
-    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization", "ActuationECUSoftware"}),
+    EE_SW: ("PhysicalSoftwareRealization", {"VehicleNetworkSoftwareRealization", "ActuationECUSoftwareRealization"}),
     ODD_L: ("LogicalArchitecture", {"ODDComplianceMonitorLogicalSystem"}),
     ODD_P: ("PhysicalSoftwareRealization", {"ODDComplianceMonitorSoftwareRealization"}),
 }

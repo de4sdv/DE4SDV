@@ -14,7 +14,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
   private import DE4SDV_TraceVocabulary::SoftwareToNodeAssignment;
   private import DE4SDV_VehicleNetworkPhysicalEERealization::CentralComputerNetworkEERealization;
   private import DE4SDV_VehicleNetworkPhysicalEERealization::VehicleNetworkEERealization;
-  private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::ActuationECUSoftware;
+  private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::ActuationECUSoftwareRealization;
   private import DE4SDV_VehicleNetworkPhysicalSoftwareRealization::VehicleNetworkSoftwareRealization;
   private import DE4SDV_Stakeholders::SystemsEngineer;
   private import DE4SDV_Stakeholders::OpenSourceReviewer;
@@ -42,7 +42,7 @@ package DE4SDV_VehiclePhysicalArchitecture {
     part sensingAssembly : VehicleSensingAssembly;
     part vehicleEERealization : VehicleEERealization;
     part vehicleNetworkSoftwareRealization : VehicleNetworkSoftwareRealization;
-    part actuationSoftware : ActuationECUSoftware;
+    part actuationSoftware : ActuationECUSoftwareRealization;
 
     bind vehicleNetworkSoftwareRealization.eeActuationSoftware = actuationSoftware;
     bind actuationSoftware.applicationRuntime = platformSoftware.actuationRuntime;

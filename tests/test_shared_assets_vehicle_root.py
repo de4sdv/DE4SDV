@@ -226,10 +226,10 @@ def test_network_and_actuation_reference_the_same_vehicle_platform_roles() -> No
         role_type = "OSPlatformLayer" if owner == "centralOS" else "ExecutionRuntime"
         assert f"ref part {role} : {role_type};" in braced_body(network, f"part def {definition}")
         expected.add(frozenset({f"vehicleNetworkSoftwareRealization.{stack}.{role}", f"platformSoftware.{owner}"}))
-    assert "ref part eeActuationSoftware : ActuationECUSoftware;" in assembly
-    assert re.search(r"(?m)^\s*part actuationSoftware : ActuationECUSoftware;", root)
+    assert "ref part eeActuationSoftware : ActuationECUSoftwareRealization;" in assembly
+    assert re.search(r"(?m)^\s*part actuationSoftware : ActuationECUSoftwareRealization;", root)
     assert "expose vehiclePhysicalSystem::actuationSoftware;" in vehicle
-    application = braced_body(network, "part def ActuationECUSoftware")
+    application = braced_body(network, "part def ActuationECUSoftwareRealization")
     assert "ref part applicationRuntime : ExecutionRuntime;" in application
     expected.add(frozenset({"vehicleNetworkSoftwareRealization.eeActuationSoftware", "actuationSoftware"}))
     expected.add(frozenset({"actuationSoftware.applicationRuntime", "platformSoftware.actuationRuntime"}))

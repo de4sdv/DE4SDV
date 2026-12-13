@@ -589,7 +589,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
       connect actuationNetworkAdapter.eeSwActAdapterDirectClkRxOut to canTimeClient.eeSwActClkDirectIn;
   }
 
-  #PhysicalSoftwareRealization part def ActuationECUSoftware {
+  #PhysicalSoftwareRealization part def ActuationECUSoftwareRealization {
     doc /*
      * The vehicle owns this application. It supervises commands, reports
      * startup identity and supplies actuator set-points. Network software
@@ -681,7 +681,7 @@ package DE4SDV_VehicleNetworkPhysicalSoftwareRealization {
     part eeActuationZoneSoftware : ActuationZoneNetworkSoftware;
     part eeNonActuationZoneSoftware : NonActuationZoneNetworkSoftware;
     part eeActuationNetworkSoftware : ActuationECUNetworkSoftware;
-    ref part eeActuationSoftware : ActuationECUSoftware;
+    ref part eeActuationSoftware : ActuationECUSoftwareRealization;
     ref part eeSmartVehicleActuatorsContext : EESmartVehicleActuatorsContext;
     ref part eeNonActuationSinkContext : EENonActuationSinkContext;
 
