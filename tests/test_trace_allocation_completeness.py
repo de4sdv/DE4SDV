@@ -498,6 +498,51 @@ def test_vehicle_assigns_platform_services_and_application_to_their_own_nodes():
     assert not application
 
 
+def test_network_software_assigns_each_zonal_and_ecu_protocol_component_to_its_own_node():
+    """Every SoftwareToNodeAssignment in the network software package must resolve to the exact node."""
+    package = block(code_of(EE_SW), code_of(EE_SW).index("{"))
+    rows = [
+        row for row in allocations(direct(package))
+        if row[1] == "SoftwareToNodeAssignment"
+    ]
+    expected = {
+        "vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::zoneCommandGateway": (
+            "ZoneCommandGateway",
+            "vehicleNetworkEERealization::eeActuationZoneController",
+            "EEActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeActuationZoneSoftware::ethernetToCanTimeGateway": (
+            "EthernetToCanTimeSynchronizationGateway",
+            "vehicleNetworkEERealization::eeActuationZoneController",
+            "EEActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeNonActuationZoneSoftware::nonActuationTrafficForwarder": (
+            "NonActuationTrafficForwarder",
+            "vehicleNetworkEERealization::eeNonActuationZoneController",
+            "EENonActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeNonActuationZoneSoftware::ethernetTimeClient": (
+            "EthernetTimeSynchronizationClient",
+            "vehicleNetworkEERealization::eeNonActuationZoneController",
+            "EENonActuationZoneController",
+        ),
+        "vehicleNetworkSoftwareRealization::eeActuationNetworkSoftware::canTimeClient": (
+            "CanTimeSynchronizationClient",
+            "vehicleNetworkEERealization::eeActuationECU",
+            "EEActuationECU",
+        ),
+    }
+    files = ALLOCATION_FILES[EE_SW][0]
+    assert len(rows) == len(expected)
+    for _, _, source, target in rows:
+        assert source in expected, source
+        sw_type, exp_target, node_type = expected.pop(source)
+        assert target == exp_target, (source, target, exp_target)
+        assert resolve(source, files) == sw_type
+        assert resolve(target, files) == node_type
+    assert not expected
+
+
 def test_every_model_allocation_file_is_governed():
     """Derive the allocation file set from every model root; a new native
     allocation in an unlisted file (or a listed file losing all) fails. A step

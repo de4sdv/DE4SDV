@@ -1004,8 +1004,9 @@ package DE4SDV_VehicleNetworkPhysicalEERealization {
     to vehicleNetworkEERealization.eeNonActuationZoneController.eeClockSyncIn {
     item <'MAP-EE-OTHER-ZONE-GPTP'> eeNonActuationZoneClockSyncFollowerMappingRecord : LogicalToSoftwareSignalMappingRecord {
       doc /*
-       * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the other
-       * zone controller from the Ethernet backbone (REQ-EE-011, REQ-EE-018).
+       * IEEE 802.1AS (gPTP) Sync and Follow-Up packets received by the
+       * non-actuation zone controller from the Ethernet backbone (REQ-EE-011,
+       * REQ-EE-018).
        */
       attribute :>> semanticSource = "IEEE 802.1AS gPTP packet entering the non-actuation zone controller typed by EEEthernetClockSyncPacket: protocol clock metadata, no vehicle signal";
       attribute :>> softwareContractArtifact = "timed network clock-synchronization configuration by role: IEEE 802.1AS follower profile on non-actuation zone controller, candidate";

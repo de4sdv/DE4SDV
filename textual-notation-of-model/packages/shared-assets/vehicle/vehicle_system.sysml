@@ -47,10 +47,12 @@ package DE4SDV_VehicleSystem {
 
   item vehiclePlatformStackConsolidationGap : IncrementGap {
     doc /*
-     * The vehicle assigns the main OS and three embedded runtime roles to
-     * compute nodes. The platform team still needs to integrate middleware,
-     * hypervisor, guest OS and adapter choices with these roles. The legacy
-     * product projections do not configure this composition.
+     * The vehicle assigns the main OS, three embedded runtime roles and ten
+     * node platform services to compute nodes. Those services cover network
+     * access, clocks, the monotonic timer and actuator device access. The
+     * platform team still needs to integrate middleware, hypervisor, guest OS
+     * and driver choices with these roles. The legacy product projections do
+     * not configure this composition.
      */
     attribute :>> disposition = LifecycleDisposition::deferred;
   }

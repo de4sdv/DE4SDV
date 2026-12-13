@@ -489,7 +489,35 @@ TOPOLOGY_USAGE = "part eeBenchRuntimeTopology : EEBenchRuntimeTopology {"
            "part decoy { part otherZoneNodeDeployment : EEBenchNodeDeployment; }"),
           ("otherZoneCanDeployment", "EEBenchLinkDeployment",
            "part otherZoneCanDeployment : EEBenchLinkDeployment; part otherZoneCanDeployment : Spoof;"),
+          ("centralNodeDeployment", "EEBenchNodeDeployment",
+           "part centralNodeDeployment : EEBenchNodeDeployment { ref part decoy references spare; }"),
+          ("centralNodeDeployment", "EEBenchNodeDeployment",
+           "part centralNodeDeployment : EEBenchNodeDeployment; part alias :>> centralNodeDeployment : EEBenchNodeDeployment;"),
       )),
+    # Redefining realizedNode/realizedLink inside a deployment block must fail closed.
+    (VERIF_FILE,
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer;",
+     "ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeCentralComputer; "
+     "ref part alias :>> realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+     "realizedNode"),
+    # Swapping non-otherZone node or link deployments or retyping owned network parts must fail closed.
+    (VERIF_FILE,
+     "part :>> actuationZoneNodeDeployment {\n      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationZoneController;",
+     "part :>> actuationZoneNodeDeployment {\n      ref part realizedNode references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeActuationECU;",
+     "actuationZoneNodeDeployment"),
+    (VERIF_FILE,
+     "part :>> directCanDeployment {\n      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeDirectCANFDLink;",
+     "part :>> directCanDeployment {\n      ref part realizedLink references vehiclePhysicalSystem.vehicleEERealization.vehicleNetworkEERealization.eeEthernetBackbone;",
+     "directCanDeployment"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "part eeActuationZoneController : WrongType;", "eeActuationZoneController"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "part eeActuationZoneController : EEActuationZoneController { ref part decoy references spare; }",
+     "eeActuationZoneController"),
+    # String literals must not satisfy the physical software part-def presence check.
+    (PHYS_SW_FILE, "part def ActuationCommandSupervisor {",
+     'part def RenamedSupervisor { attribute note = "part def ActuationCommandSupervisor";',
+     "ActuationCommandSupervisor"),
     *((VEHICLE_PHYSICAL, "part vehiclePhysicalSystem : VehiclePhysicalSystem {",
        f"bind {endpoint} = spare; part vehiclePhysicalSystem : VehiclePhysicalSystem {{",
        "DE4SDV_VehiclePhysicalArchitecture") for endpoint in (
@@ -550,6 +578,10 @@ def test_projection_requires_a_direct_vehicle_binding(monkeypatch, file, origina
      "bind Unrelated::eeBenchRuntimeTopology.centralNodeDeployment = aux; " + TOPOLOGY_USAGE),
     (VERIF_FILE, "part centralNodeDeployment : EEBenchNodeDeployment;",
      "part centralNodeDeployment : DE4SDV_VehicleNetworkVerification::EEBenchNodeDeployment;"),
+    (PHYS_EE_FILE, "part <'eeOtherZoneController'> eeNonActuationZoneController : EENonActuationZoneController;",
+     "public part <'eeOtherZoneController'> eeNonActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EENonActuationZoneController { doc /* owned */ }"),
+    (PHYS_EE_FILE, "part eeActuationZoneController : EEActuationZoneController;",
+     "public part eeActuationZoneController : DE4SDV_VehicleNetworkPhysicalEERealization::EEActuationZoneController { doc /* owned */ }"),
 ])
 def test_projection_accepts_equivalent_valid_sysml_forms(monkeypatch, file, original, replacement) -> None:
     read = Path.read_text
@@ -867,12 +899,18 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     sw_pkg = b.package("DE4SDV_VehicleNetworkPhysicalSoftwareRealization", source=ee_sw_src)
     sw_root = b.definition("PartDefinition", "VehicleNetworkSoftwareRealization", sw_pkg, [soi_def])
     b.annotate(sw_root, b.kernel_definition("PhysicalSoftwareRealization"))
+    act_root = b.definition("PartDefinition", "ActuationECUSoftwareRealization", sw_pkg)
+    b.annotate(act_root, b.kernel_definition("PhysicalSoftwareRealization"))
+    sup_def = b.definition("PartDefinition", "ActuationCommandSupervisor", sw_pkg)
+    sup_sw = b.usage("PartUsage", "actuationCommandSupervisor", act_root, [sup_def], membership="FeatureMembership", isComposite=True)
+    b.usage("PartUsage", "eeActuationSoftware", sw_root, [act_root], membership="FeatureMembership", isComposite=False, isReference=True)
     gw_def = b.definition("PartDefinition", "EENetworkGatewayService", sw_pkg)
     gw_sw = b.usage("PartUsage", "eeNetworkGatewayService", sw_root, [gw_def], membership="FeatureMembership", isComposite=True)
     zone_fw_def = b.definition("PartDefinition", "ZoneCommandGateway", sw_pkg)
     zone_fw = b.usage("PartUsage", "zoneCommandGateway", sw_root, [zone_fw_def], membership="FeatureMembership", isComposite=True)
     b.allocation("allocCarrierToGw", sw_pkg, cmd_carrier, gw_sw)
     b.allocation("allocCarrierToZoneFw", sw_pkg, cmd_carrier, zone_fw)
+    b.allocation("allocCarrierToSup", sw_pkg, cmd_carrier, sup_sw)
     b.allocation("assignZoneFwToZone", sw_pkg, zone_fw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     veh_phys_src = SHARED_ASSETS_PREFIX + "vehicle/vehicle_physical_architecture.sysml"
@@ -882,7 +920,10 @@ def _build_living_ee_and_verification_model_view() -> ModelView:
     b.annotate(veh_ee_root, b.kernel_definition("PhysicalEERealization"))
     veh_central = b.usage("PartUsage", "centralComputer", veh_ee_root, [veh_central_def], membership="FeatureMembership", isComposite=True)
     b.usage("PartUsage", "vehicleNetworkEERealization", veh_ee_root, [phy_root], membership="FeatureMembership", isComposite=True)
+    veh_phys_def = b.definition("PartDefinition", "VehiclePhysicalSystem", veh_pkg)
+    b.usage("PartUsage", "actuationSoftware", veh_phys_def, [act_root], membership="FeatureMembership", isComposite=True)
     b.allocation("assignGwToCentral", veh_pkg, gw_sw, veh_central, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.allocation("assignSupToZone", veh_pkg, sup_sw, zone_node, typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
 
     # System 2 verification domain (one-way import into System 1)
     verif_pkg = b.package("DE4SDV_VehicleNetworkVerification", source=verif_src)

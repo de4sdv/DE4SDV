@@ -408,7 +408,11 @@ def _direct_headers(body: str) -> list[str]:
 
 
 def _extract_ref_part_member(body: str, ref_name: str, *, context: str) -> str:
-    refs = [h for h in _direct_headers(_structural_code(body)) if re.search(rf"\bpart {ref_name}\b", h)]
+    refs = [
+        h for h in _direct_headers(_structural_code(body))
+        if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(ref_name)}\b", h)
+        or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(ref_name)}\b", h)
+    ]
     pattern = rf"ref part {ref_name} references {re.escape(NETWORK_USAGE)}\.(\w+)\s*;"
     match = re.fullmatch(pattern, refs[0]) if len(refs) == 1 else None
     if not match:
@@ -456,21 +460,31 @@ def _extract_verdict_map(code: str, outcomes: list[str]) -> dict[str, str]:
     return verdict_map
 
 
-# Existing manifests, route endpoints and evidence use these two short names.
-# Only emit them for the corresponding, directly owned model members.
-_NETWORK_SHORT_NAMES = {
-    "otherZoneNodeDeployment": ("eeNonActuationZoneController", "eeOtherZoneController", "EENonActuationZoneController"),
-    "otherZoneCanDeployment": ("eeNonActuationZoneCANFDBus", "eeOtherZoneCANFDBus", "EENonActuationZoneCANFDBus"),
+# Authoritative mapping from each bench deployment slot to its expected
+# VehicleNetworkEERealization member, emitted bench key (short name where
+# existing manifests/routes/evidence preserve legacy keys), and exact type.
+_DEPLOYMENT_NETWORK_MEMBERS: dict[str, tuple[str, str | None, str, bool]] = {
+    # slot -> (member_name, short_name_or_None, expected_type, is_ref)
+    "centralNodeDeployment": ("eeCentralComputer", None, "CentralComputerNetworkEERealization", True),
+    "actuationZoneNodeDeployment": ("eeActuationZoneController", None, "EEActuationZoneController", False),
+    "otherZoneNodeDeployment": ("eeNonActuationZoneController", "eeOtherZoneController", "EENonActuationZoneController", False),
+    "actuationEcuNodeDeployment": ("eeActuationECU", None, "EEActuationECU", False),
+    "ethernetBackboneDeployment": ("eeEthernetBackbone", None, "EEEthernetBackbone", False),
+    "actuationZoneCanDeployment": ("eeActuationZoneCANFDBus", None, "EEActuationZoneCANFDBus", False),
+    "otherZoneCanDeployment": ("eeNonActuationZoneCANFDBus", "eeOtherZoneCANFDBus", "EENonActuationZoneCANFDBus", False),
+    "directCanDeployment": ("eeDirectCANFDLink", None, "EEDirectCANFDLink", False),
 }
 
 
 def _network_key(deployment: str, member: str) -> str:
-    for slot, (name, short, _) in _NETWORK_SHORT_NAMES.items():
-        if deployment == slot or member in (name, short):
-            if deployment != slot or member != name:
-                raise GenerationError(f"{slot} must reference {name} exclusively; got {deployment} -> {member}")
-            return short
-    return member
+    if deployment not in _DEPLOYMENT_NETWORK_MEMBERS:
+        raise GenerationError(f"Unknown deployment slot {deployment!r}")
+    expected_member, short, _, _ = _DEPLOYMENT_NETWORK_MEMBERS[deployment]
+    if member != expected_member:
+        raise GenerationError(
+            f"{deployment} must reference {expected_member} exclusively; got {deployment} -> {member}"
+        )
+    return short or expected_member
 
 
 def _extract_physical_system_parts(
@@ -507,19 +521,42 @@ def _extract_physical_system_parts(
     ee = _direct_statements(assembly)
     members = _direct_statements(system)
     root_members = _direct_statements(root)
-    part_pat = re.compile(r"(?:(?:public|private|protected)\s+)?part\s+(\w+)\s*:\s*(?:[\w:]+::)?\w+\s*[{;]")
-    owned_network_parts = {m[1] for h, _ in members if (m := part_pat.fullmatch(h))}
-    deployed_network_members = owned_network_parts | {"eeCentralComputer"}
-    for name, short, kind in _NETWORK_SHORT_NAMES.values():
-        # _structural_code unquotes simple identifiers. Guard either spelling
-        # in bindings, but require the full name on the deployment reference.
-        names = rf"\b(?:{name}|{short})\b"
-        hits = [h for h, _ in members if re.search(rf"\bpart\b.*{names}", h)]
-        declaration = rf"part\s*<\s*{short}\s*>\s*{name}\s*:\s*{kind}\s*;"
-        if len(hits) != 1 or not re.fullmatch(declaration, hits[0]):
-            raise GenerationError(f"Expected one direct part <{short}> {name} : {kind}")
+    owned_network_parts: set[str] = set()
+    deployed_network_members: set[str] = {"eeCentralComputer"}
+    for name, short, kind, is_ref in _DEPLOYMENT_NETWORK_MEMBERS.values():
+        if is_ref:
+            continue
+        # _structural_code unquotes simple identifiers. Guard both long and
+        # short spellings in bindings, and require the exact typed declaration
+        # with an empty or doc-only body.
+        if short:
+            names = rf"\b(?:{re.escape(name)}|{re.escape(short)})\b"
+            hits = [(h, b) for h, b in members if re.search(rf"\bpart\b.*{names}", h)]
+            declaration = (
+                rf"(?:(?:public|private|protected)\s+)?part\s*<\s*{re.escape(short)}\s*>\s*"
+                rf"{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(kind)}\s*[{{;]"
+            )
+            desc = f"part <{short}> {name} : {kind}"
+        else:
+            hits = [
+                (h, b)
+                for h, b in members
+                if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
+                or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
+            ]
+            declaration = (
+                rf"(?:(?:public|private|protected)\s+)?part\s+"
+                rf"{re.escape(name)}\s*:\s*(?:[\w:]+::)?{re.escape(kind)}\s*[{{;]"
+            )
+            desc = f"part {name} : {kind}"
+        if len(hits) != 1 or not re.fullmatch(declaration, hits[0][0]):
+            raise GenerationError(f"Expected one direct {desc}")
+        if hits[0][1] is not None and _direct_headers(hits[0][1]):
+            raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
         owned_network_parts.add(name)
-        deployed_network_members.update((name, short))
+        deployed_network_members.add(name)
+        if short:
+            deployed_network_members.add(short)
 
     pkg_quals = {(), ("DE4SDV_VehiclePhysicalArchitecture",)}
     pkg_protected = {
@@ -761,16 +798,23 @@ def _extract_runtime_topology(
                 raise GenerationError(f"Unexpected binding inside {label}: {header}")
 
     # Only the definitions inspected above may supply the deployment slots.
-    headers = _direct_headers(_structural_code(bodies["EEBenchRuntimeTopology"]))
+    slot_stmts = _direct_statements(_structural_code(bodies["EEBenchRuntimeTopology"]))
     for kind, names in DEPLOYMENT_TYPES.items():
         for name in names:
-            hits = [h for h in headers if re.search(rf"\bpart (?:redefines |:>> )?{name}\b", h)]
+            hits = [
+                (h, b)
+                for h, b in slot_stmts
+                if re.search(rf"\bpart\s+(?:(?::>>|redefines)\s+)?{re.escape(name)}\b", h)
+                or re.search(rf"\bpart\b.*(?::>>|\bredefines\b)\s*{re.escape(name)}\b", h)
+            ]
             pattern = (
                 rf"(?:public |private |protected )?part {name}\s*:\s*"
                 rf"(?:DE4SDV_VehicleNetworkVerification\s*::\s*)?{kind}\s*[;{{]"
             )
-            if len(hits) != 1 or not re.fullmatch(pattern, hits[0]):
+            if len(hits) != 1 or not re.fullmatch(pattern, hits[0][0]):
                 raise GenerationError(f"Expected one direct part {name} : {kind} in EEBenchRuntimeTopology")
+            if hits[0][1] is not None and _direct_headers(hits[0][1]):
+                raise GenerationError(f"Expected {name} not to redefine or bind members inside its body")
 
     domain_identity = _extract_string_attr(topo_body, "domainIdentity", context="topology")
     configuration_identity = _extract_string_attr(topo_body, "configurationIdentity", context="topology")
@@ -1062,10 +1106,11 @@ REQUIRED_PHASE8_SW_ELEMENTS: tuple[str, ...] = (
 
 
 def _verify_physical_software_elements(physical_sw_code: str) -> None:
+    structural = _structural_code(physical_sw_code)
     missing = [
         name
         for name in REQUIRED_PHASE8_SW_ELEMENTS
-        if not re.search(rf"\bpart\s+def\s+{re.escape(name)}\b", physical_sw_code)
+        if not re.search(rf"\bpart\s+def\s+{re.escape(name)}\b", structural)
     ]
     if missing:
         raise GenerationError(

@@ -262,7 +262,9 @@ def test_only_the_expected_software_clients_depend_on_each_platform_service() ->
         r"\bdependency\s+\w+\s+from\s+vehiclePhysicalSystem::([\w:]+)\s+"
         r"to\s+vehiclePhysicalSystem::platformSoftware::(\w+)\s*;", vehicle,
     )
-    assert len(rows) == len(clients)
+    no_strings = re.sub(r'"(?:[^"\\]|\\.)*"', '""', vehicle)
+    total_deps = len(re.findall(r"\bdependency\b(?!\s+def\b)", no_strings))
+    assert len(rows) == total_deps == len(clients), (len(rows), total_deps)
     for client, role in rows:
         expected = clients.pop(role)
         if not expected.startswith("actuationSoftware::"):
@@ -451,8 +453,10 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     b.relationship("MembershipImport", platform_pkg, importedMembership=dict(runtime["owningRelationship"]))
     os_layer = b.definition("PartDefinition", "OSPlatformLayer", platform_pkg)
     emb_rt = b.definition("PartDefinition", "EmbeddedExecutionRuntime", platform_pkg, [runtime])
+    node_clock_def = b.definition("PartDefinition", "NodeClock", platform_pkg)
     central_os = b.usage("PartUsage", "centralOS", platform_def, [os_layer], membership="FeatureMembership", isComposite=True)
     b.usage("PartUsage", "actuationZoneRuntime", platform_def, [emb_rt], membership="FeatureMembership", isComposite=True)
+    central_clock = b.usage("PartUsage", "centralClock", platform_def, [node_clock_def], membership="FeatureMembership", isComposite=True)
     platform_usage = b.usage("PartUsage", "platformSoftware", platform_pkg, [platform_def])
     platform_concern = b.usage("ConcernUsage", "platformSoftwareStructureConcern", platform_pkg, [physical_concern_def])
     b.subject(platform_concern, platform_def)
@@ -546,6 +550,8 @@ def _build_vehicle_root_model_view(*, leak_system2_import: bool = False) -> Mode
     central = b.usage("PartUsage", "centralComputer", ee_def, [veh_central_def], membership="FeatureMembership", isComposite=True)
     b.usage("PartUsage", "vehicleEERealization", physical_def, [ee_def])
     b.allocation("assignCentralOSToCentralComputer", veh_phys_pkg, central_os, central,
+                 typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
+    b.allocation("assignCentralClockToCentralComputer", veh_phys_pkg, central_clock, central,
                  typed_by=b.kernel_definition("SoftwareToNodeAssignment"))
     b.usage("PartUsage", "platformSoftware", physical_def, [platform_def])
     b.usage("PartUsage", "sensingAssembly", physical_def, [sens_asm_def])
