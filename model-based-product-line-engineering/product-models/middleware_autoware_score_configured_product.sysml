@@ -35,7 +35,7 @@ package DE4SDV_MiddlewareAutowareSCOREConfiguredProduct {
      * projection MiddlewareAutowareSCOREReference and receipt SHA-256 below.
      * Configuration evidence only; no runtime or compliance claim.
      */
-    attribute receiptSha256 : ScalarValues::String = "e7119e916bd223d25f5c11bc9e870b0bd391f8990abbe43b12796d776dea6a7c";
+    attribute receiptSha256 : ScalarValues::String = "ae41e1bdbac549b59603b9595f21d24a92f8dc850a629166ca6b89a6a9d0acfc";
   }
 
   dependency configuredIntegrationLayerTrace
