@@ -62,9 +62,16 @@ package DE4SDV_VehicleBaseServicesSystem {
 
   item asmSCOREBaselinePinned : IncrementAssumption {
     doc /*
-     * ASM-MW-021: Eclipse S-CORE v0.9.0 is the pinned baseline commit
+     * ASM-MW-021: Eclipse S-CORE v0.9.0 is the pinned baseline:
+     * eclipse-score/reference_integration tag v0.9.0, commit
      * 71b00dda29e73433064f0b2536e916099ffe75a9. It is pre-1.0 software, not
-     * a series-ready product.
+     * a series-ready product. One bounded deviation applies (owner decision
+     * 2026-10-22). The AEBS HMI frame path uses eclipse-score/inc_someip_gateway
+     * at commit d9eac670b7534352749da3d30f52aebf5129f168 (no tag). That gateway
+     * pairs communication 0.5.0 (two gateway patches), baselibs 0.2.16 (one
+     * patch), and patched vsomeip 3.6.1. Everything else stays bound to v0.9.0,
+     * including lifecycle v0.6.1 (commit 432c85d91db8bd72a39a61f245eaf119a570b88d).
+     * GAP-MW-036 tracks this deviation and its revisit trigger.
      */
   }
 
@@ -106,8 +113,11 @@ package DE4SDV_VehicleBaseServicesSystem {
 
   item <'ASM-MW-030'> asmHostAndGuestClocksAgree : IncrementAssumption {
     doc /*
-     * Host and IVI guest clocks stay within a measured bound during replay
-     * runs. Subscription-start discard rules rely on that measured bound.
+     * While the layer runs, the Linux host and AAOS SDV IVI VM system clocks
+     * differ by less than 20 ms, and neither clock is stepped. The IVI frame
+     * relay discard rule relies on this 20 ms bound. Any run whose measured
+     * offset plus uncertainty exceeds 20 ms, or in which either clock steps,
+     * is void. Such a run renders REQ-MW-019 verification inconclusive.
      */
   }
 

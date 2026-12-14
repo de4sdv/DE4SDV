@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.request
 from pathlib import Path
 
@@ -193,8 +194,8 @@ def build_method_context(ref, files) -> dict:
     for r in records:
         if not r.subject:
             continue
-        subj_name = r.subject.split(" : ")[0].strip()
-        subj_type = r.subject.split(" : ")[-1].strip()
+        subj_name = re.split(r"\s+:>?\s+", r.subject, maxsplit=1)[0].strip()
+        subj_type = r.subject_type or re.split(r"\s+:>?\s+", r.subject, maxsplit=1)[-1].strip().split("::")[-1]
         if subj_name == ref.name or (
             ref.type_name and subj_type == ref.type_name
         ):

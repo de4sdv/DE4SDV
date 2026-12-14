@@ -35,7 +35,7 @@ contract.
 ## Local rehearsal
 
 The rehearsal mirrors the modeled adapter chain in
-`middleware_physical_software_realization.sysml` (`MiddlewarePhysicalSoftwareBoundary`):
+`platform_aaos_sdv_software_realization.sysml` (`AAOSSDVIntegrationSoftwareRealization`):
 
 ```text
 aaosSdvBoundary (VSIDL service access stand-in)
@@ -93,9 +93,11 @@ full_autoware_application_runtime: not_proven
 
 ## SysML campaign communication view
 
-The physical realization model records the bounded campaign separately from the
-candidate System 1 middleware boundary:
-[`platform_aaos_sdv_software_realization.sysml`](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml).
+The living System 1 software boundary lives in
+[`platform_aaos_sdv_software_realization.sysml`](../../textual-notation-of-model/packages/shared-assets/platform-software/platform_aaos_sdv_software_realization.sysml),
+while the bounded System 2 campaign deployment (`VehicleSpeedCampaignCommunicationDeployment`)
+lives separately in
+[`platform_software_verification.sysml`](../../textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml).
 
 The campaign structure is explicitly:
 

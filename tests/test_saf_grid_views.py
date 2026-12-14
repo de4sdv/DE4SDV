@@ -117,11 +117,7 @@ def test_saf_requirement_definition_views_are_native_tables() -> None:
         for view_name in view_names:
             block = _block(text, f"view {view_name}")
             assert f"view {view_name} : TVD::TableView" in block
-            expected_filter = (
-                "filter @ SysML::PartUsage;"
-                if view_name == "middlewareProductLineClassificationView"
-                else "filter @ SysML::RequirementUsage;"
-            )
+            expected_filter = "filter @ SysML::RequirementUsage;"
             assert expected_filter in block
             assert "view ID :> columnViews" in block
             assert any(col in block for col in ("view Name :> columnViews", "view Need :> columnViews", "view Requirement :> columnViews")), view_name

@@ -469,7 +469,7 @@ _REQUIREMENT_SLICES = (
 # captured including qualification, and a visibility modifier never removes
 # a requirement from the governed population.
 _REQUIREMENT_USAGE_RE = re.compile(
-    r"^\s*(?:(?:public|private|protected)\s+)?requirement ([a-z][A-Za-z0-9]*)\s*:\s*"
+    r"^\s*(?:(?:public|private|protected)\s+)?requirement\s+(?:<[^>]+>\s*)?([a-z][A-Za-z0-9]*)\s*:\s*"
     r"([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)*)"
     r"\s*(?:\{|;)",
     re.MULTILINE,
@@ -526,7 +526,7 @@ _R003_DECLARATION_RE = re.compile(
 _R003_USAGE_RE = re.compile(
     r"(?m)^[ \t]*"
     r"(requirement|part|item|occurrence|action)(?:[ \t]+(?:public|private|protected))?[ \t]+"
-    r"([a-z][A-Za-z0-9_]*)[ \t]*:[ \t]*"
+    r"(?:<[^>]+>[ \t]*)?([a-z][A-Za-z0-9_]*)[ \t]*:[ \t]*"
     r"([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)*)"
 )
 
@@ -756,7 +756,7 @@ def _r003_name_declared_in_block(code: str, prefix: str, name: str) -> bool:
         re.MULTILINE,
     )
     declaration_pattern = re.compile(
-        r"^[ \t]*(?:requirement|part|action)[ \t]+(?:def[ \t]+)?"
+        r"^[ \t]*(?:requirement|part|action)[ \t]+(?:def[ \t]+)?(?:<[^>]+>[ \t]*)?"
         + re.escape(name)
         + r"(?:::)?[ \t]*[:{;]",
         re.MULTILINE,

@@ -258,7 +258,7 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
     doc /* Reference usage of SCORETwoDomainPhysicalSystem for views and traces. */
   }
 
-  // Logical-to-physical allocations from PlatformSoftwareLogicalSystem.
+  // Logical-to-physical allocations from VehicleBaseServicesLogicalSystem.
 
   allocation signalTranslatorToAdapter
     allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::signalTranslator
@@ -302,7 +302,7 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "re-verify REQ-MW-010, REQ-MW-011, and REQ-MW-013 on target ROS 2 host environment";
-      attribute :>> evidenceOrGap = "retained bounded baseline BL-MW-011-P12 (PR #462); open GAP-MW-033, GAP-MW-039, GAP-MW-043";
+      attribute :>> evidenceOrGap = "no runtime evidence of record yet; open GAP-MW-033, GAP-MW-039, GAP-MW-043, GAP-MW-044";
     }
   }
 
@@ -324,7 +324,7 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
       attribute :>> disposition = SignalMappingDisposition::candidate;
       attribute :>> owner = "DE4SDV maintainers";
       attribute :>> nextAction = "pin status name and hardware_id and re-verify REQ-MW-012";
-      attribute :>> evidenceOrGap = "retained bounded baseline BL-MW-011-P12 (PR #462); open GAP-MW-034";
+      attribute :>> evidenceOrGap = "no runtime evidence of record yet; open GAP-MW-034, GAP-MW-044";
     }
   }
 
@@ -354,6 +354,38 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
     from scoreTwoDomainPhysicalSystem::integrationLayer::adapter
     to DE4SDV_PlatformSoftwareNeedsRequirements::reqTerminateAdapterOnException;
 
+  dependency frameAssemblerReusedOnLinuxHost
+    from DE4SDV_VehicleBaseServicesSystem::asmFrameAssemblerAndIngressReusedUnchanged
+    to scoreTwoDomainPhysicalSystem::linuxHost::aebsSignalFrameAssembler;
+
+  dependency ros2EnvironmentAssumedForAEBSStack
+    from DE4SDV_VehicleBaseServicesSystem::asmOneROS2EnvironmentOnHost
+    to scoreTwoDomainPhysicalSystem::linuxHost::aebsStack;
+
+  dependency ros2EnvironmentAssumedForVelocityConverter
+    from DE4SDV_VehicleBaseServicesSystem::asmOneROS2EnvironmentOnHost
+    to scoreTwoDomainPhysicalSystem::linuxHost::velocityConverter;
+
+  dependency ros2EnvironmentAssumedForFrameAssembler
+    from DE4SDV_VehicleBaseServicesSystem::asmOneROS2EnvironmentOnHost
+    to scoreTwoDomainPhysicalSystem::linuxHost::aebsSignalFrameAssembler;
+
+  dependency aaosSdvPathAssumedForSDVCore
+    from DE4SDV_VehicleBaseServicesSystem::asmAAOSSDVPathKeepsOrderAndBytes
+    to scoreTwoDomainPhysicalSystem::integrationLayer::sdvCore;
+
+  dependency aaosSdvPathAssumedForSDVGateway
+    from DE4SDV_VehicleBaseServicesSystem::asmAAOSSDVPathKeepsOrderAndBytes
+    to scoreTwoDomainPhysicalSystem::integrationLayer::sdvGateway;
+
+  dependency hostPortIsolationGapOnLinuxHost
+    from DE4SDV_VehicleBaseServicesSystem::gapHostPortIsolationNotAuthored
+    to scoreTwoDomainPhysicalSystem::linuxHost;
+
+  dependency referenceStackSkewGapOnSDVCoreVM
+    from DE4SDV_VehicleBaseServicesSystem::gapReferenceStackVsomeipSkewUntested
+    to scoreTwoDomainPhysicalSystem::sdvCoreGuest;
+
   dependency brokerRestartGapOnSDVCoreVM
     from DE4SDV_VehicleBaseServicesSystem::gapSOMEIPBrokerAndStackNotRestarted
     to scoreTwoDomainPhysicalSystem::sdvCoreGuest;
@@ -368,6 +400,18 @@ package DE4SDV_PlatformSCOREPhysicalSoftwareRealization {
   /*
    * Start gatewayd and someipd together before offering host frames; a
    * gateway failure stops the adapter without autonomous restart.
+   */
+
+  comment guestStaleFrameDropGuardRail
+    about scoreTwoDomainPhysicalSystem::integrationLayer::iviFrameRelay,
+      DE4SDV_VehicleBaseServicesSystem::asmFrameAssemblerAndIngressReusedUnchanged,
+      DE4SDV_PlatformSoftwareNeedsRequirements::reqDiscardFramesWhileHMIUnsubscribed,
+      DE4SDV_VehicleBaseServicesSystem::gapLoLaReturnsStoredSamplesOnSubscription,
+      DE4SDV_VehicleBaseServicesSystem::asmHostAndGuestClocksAgree
+  /*
+   * Guest-side drop guard rail: the IVI relay drops pre-subscription frames
+   * using the 20 ms ASM-MW-030 margin and duplicates of served frames, while
+   * the reused HMI ingress drops out-of-order frames and frames older than 1 s.
    */
 
   comment gatewayPairRestartGuardRail

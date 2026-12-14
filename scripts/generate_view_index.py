@@ -12,7 +12,7 @@ any branch.
 
 Usage:
     python scripts/generate_view_index.py \
-        textual-notation-of-model/packages/features/middleware
+        textual-notation-of-model/packages/shared-assets/platform-software
 """
 from __future__ import annotations
 

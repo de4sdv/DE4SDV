@@ -311,6 +311,25 @@ package DE4SDV_PlatformAAOSSDVPhysicalSoftwareRealization {
     }
   }
 
+  #AdapterExchangeExcluded allocation healthSystemToSoftwareSignalCandidate : SystemToSoftwareSignalMappingCandidate
+    allocate DE4SDV_PlatformSoftwareLogicalArchitecture::vehicleBaseServicesLogicalSystem::healthProxy
+    to aaosSdvIntegrationSoftware::healthClient.health {
+    item <'MAP-MW-AAOS-HEALTH'> aaosHealthMappingRecord : LogicalToSoftwareSignalMappingRecord {
+      doc /* Candidate AAOS SDV speed-path freshness and health mapping (E-MW-014). */
+      attribute :>> semanticSource = "forwarded speed-path health disposition (DiagnosticArray OK or STALE); diagnostic status, not a VSS vehicle signal";
+      attribute :>> softwareContractArtifact = "ROS 2 topic /vehicle/status/velocity_status_health (BL-MW-010-P12 E-MW-014)";
+      attribute :>> softwareContractMessage = "diagnostic_msgs/msg/DiagnosticArray";
+      attribute :>> softwareContractField = "status[].level (OK or STALE)";
+      attribute :>> dataTypeAndUnit = "discrete diagnostic status level; no unit";
+      attribute :>> timingQualityAndState = "bounded bench freshness watchdog; production AAOS health service open";
+      attribute :>> transformationRule = "stale speed source emits STALE; resumed finite source emits OK";
+      attribute :>> disposition = SignalMappingDisposition::candidate;
+      attribute :>> owner = "DE4SDV maintainers";
+      attribute :>> nextAction = "bind production AAOS SDV health service and re-verify (GAP-MW-025)";
+      attribute :>> evidenceOrGap = "retained bounded baseline BL-MW-010-P12 (E-MW-014); open GAP-MW-025";
+    }
+  }
+
   // Candidate boundary and semantic traces.
 
   dependency aaosBoundaryCandidateForSignalAccess

@@ -139,15 +139,15 @@ cross-domain transport remains unresolved. Its
 [evidence record](../../model-based-product-line-engineering/feature-configurations/evidence/middleware-autoware-aaos-sdv-reference.yaml)
 states the evidence status `planned`.
 
-This is what the AAOS-integrated column looks like in the model itself:
+This is what the AAOS SDV realization boundary looks like in the model itself:
 
-![SysIDE render of the model view platformSoftwareStructureView showing the vehicle platform-software execution, clock, and device-access roles.](../../textual-notation-of-model/packages/shared-assets/platform-software/diagrams/diagram-platformSoftwareStructureView.svg)
+![SysIDE render of the model view platformAAOSSDVStructureView showing the Autoware-to-AAOS-SDV adapter, client ports, and guest boundary.](../../textual-notation-of-model/packages/shared-assets/platform-software/diagrams/diagram-platformAAOSSDVStructureView.svg)
 
-*SysIDE render of the model view `middlewareProductLineConfigurationView`.*
-It shows the platform-stack product model that the configurator generated for
-the AAOS-integrated member. The view records one selection per layer and the
-adapter `autowareToAAOSSDV`, derived from the application and middleware
-choices. It records a configuration; it does not show a built or running
+*SysIDE render of the model view `platformAAOSSDVStructureView`.*
+It shows the AAOS SDV integration boundary and the derived
+`autowareToAAOSSDV` adapter structure. Its client roles translate reference
+speed and platform services between Autoware and the AAOS SDV guest.
+It records candidate model structure; it does not show a built or running
 stack.
 
 Two lessons sit in this table. First, the adapter is **derived** from the

@@ -212,3 +212,75 @@ def test_synthetic_platform_software_domain_evaluates_ready_and_isolated() -> No
     assert status["conformance_verdict"] == "PASS", status
     assert status["counts"]["blocking"] == 0, status
     assert status["counts"]["method_side_blockers"] == 0, status
+
+
+def test_platform_software_pins_clock_bound_gateway_commit_and_honest_score_statuses() -> None:
+    system_text = (PLATFORM_DIR / "platform_software_system.sysml").read_text(encoding="utf-8")
+    reqs_text = (PLATFORM_DIR / "platform_software_needs_requirements.sysml").read_text(encoding="utf-8")
+    score_text = (PLATFORM_DIR / "platform_score_software_realization.sysml").read_text(encoding="utf-8")
+    ver_text = (ROOT / "textual-notation-of-model/packages/shared-assets/verification/platform_software_verification.sysml").read_text(encoding="utf-8")
+
+    # Quantitative ASM-MW-030 20 ms clock bound and ASM-MW-021 gateway commit pin stay intact.
+    assert "less than 20 ms" in system_text
+    assert "neither clock is stepped" in system_text
+    assert "d9eac670b7534352749da3d30f52aebf5129f168" in system_text
+    assert "communication 0.5.0" in system_text
+    assert "baselibs 0.2.16" in system_text
+    assert "lifecycle v0.6.1" in system_text
+    assert "vsomeip 3.6.1" in system_text
+
+    # REQ-MW-016 and REQ-MW-019 preserve inconclusive rules; dangling retired framing token scrubbed.
+    assert "outcome is inconclusive" in reqs_text
+    assert "20 ms" in reqs_text
+    assert "hmiPathInScope" not in reqs_text
+
+    # S-CORE speed and health signal mappings make no fresh runtime evidence claim.
+    assert score_text.count('evidenceOrGap = "no runtime evidence of record yet;') == 2
+
+    # Only VC-MW-015 and VC-MW-016 carry bounded BL-MW-011-P12 HMI retention; all other S-CORE cases stay Not started.
+    for vc in ("VC-MW-011", "VC-MW-012", "VC-MW-013", "VC-MW-014", "VC-MW-017", "VC-MW-018", "VC-MW-019", "VC-MW-020", "VC-MW-021"):
+        idx = ver_text.index(f"<'{vc}'>")
+        snippet = ver_text[idx : idx + 280]
+        assert "Not started" in snippet, f"{vc} must remain Not started: {snippet}"
+    for vc in ("VC-MW-015", "VC-MW-016"):
+        idx = ver_text.index(f"<'{vc}'>")
+        snippet = ver_text[idx : idx + 280]
+        assert "BL-MW-011-P12" in snippet and "GAP-MW-038" in snippet, snippet
+
+    # Campaign deployment keeps all five connections and five typed flows.
+    for name in (
+        "guestToHostForwarder",
+        "hostForwarderToPrivateTcp",
+        "privateTcpToRos2Ingress",
+        "ros2IngressToObserver",
+        "ros2IngressToAutowareConsumer",
+        "guestToHostForwarderPayload",
+        "hostForwarderToPrivateTcpPayload",
+        "privateTcpToRos2IngressPayload",
+        "ros2IngressToObserverPayload",
+        "ros2IngressToAutowareConsumerPayload",
+    ):
+        assert name in ver_text, f"missing {name} in platform_software_verification.sysml"
+
+
+def test_sdv_core_boundary_usages_stay_references_across_model_roots() -> None:
+    """Repository-wide single-owner guest-layer guard: SDVCoreBoundary part usages stay ref."""
+    import re
+
+    roots = (
+        ROOT / "textual-notation-of-model",
+        ROOT / "model-based-product-line-engineering/product-models",
+        ROOT / "model-based-product-line-engineering/scoping",
+        ROOT / "model-based-product-line-engineering/feature-models",
+        ROOT / "model-based-product-line-engineering/feature-configurations",
+    )
+    pattern = re.compile(r"^\s*(?!ref\b)(?:#[A-Za-z0-9_]+\s+)*part\s+\w+\s*:\s*(?:[\w:]+::)?SDVCoreBoundary\b", re.M)
+    offenders: list[str] = []
+    for base in roots:
+        for path in sorted(base.rglob("*.sysml")):
+            if "fixtures" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for m in pattern.finditer(text):
+                offenders.append(f"{path.relative_to(ROOT)}: {m.group(0).strip()}")
+    assert offenders == [], f"Non-ref SDVCoreBoundary usages found: {offenders}"

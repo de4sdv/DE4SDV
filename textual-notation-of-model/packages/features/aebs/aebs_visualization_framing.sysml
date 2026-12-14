@@ -8,7 +8,7 @@
  * and not an INC-MW-010 add-on.
  *
  * Predecessor relationship: this increment is the separate capability
- * increment mandated by DE4SDV_MiddlewareVerificationEvidence::
+ * increment mandated by DE4SDV_PlatformSoftwareVerification::
  * successorIncrementDecision010. It does not reopen, extend, or retroactively
  * satisfy INC-MW-010 gate 8 or its retained evidence set E-MW-011..E-MW-014.
  */

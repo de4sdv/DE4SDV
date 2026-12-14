@@ -90,7 +90,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
   requirement <'NEED-MW-009'> needSecurityTrustBoundary : StakeholderNeedCandidate {
     subject platformSoftware :> DE4SDV_VehicleBaseServicesSystem::vehicleBaseServicesSystem;
     stakeholder securityExpert : SecurityExpert;
-    require constraint statement { language "English" /* Security experts need the DE4SDV middleware increment to define the trust boundary that middleware service bindings must authenticate across before the ADAS application accepts service data or commands. */ }
+    require constraint statement { language "English" /* Security experts need the DE4SDV platform-software subsystem to define the trust boundary that middleware service bindings must authenticate across before the ADAS application accepts service data or commands. */ }
     attribute :>> source = "BL-MW-010-P12 (N-MW-009); SC-MW-005 and GAP-MW-012";
     attribute :>> rationale = "Service-binding authentication needs a defined trust boundary to authenticate across; details deferred per GAP-MW-012.";
   }
@@ -327,7 +327,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
 
   requirement <'REQ-MW-015'> reqPreserveAEBSSignalProvenance : FunctionalRequirementCandidate {
     subject platformSoftware :> DE4SDV_VehicleBaseServicesSystem::vehicleBaseServicesSystem;
-    require constraint statement { language "English" /* The middleware integration layer shall keep each AEBS signal frame delivered to the AAOS SDV guest unchanged, field by field, including the source kind each field carries (native Autoware AEB output, DE4SDV coordinator output or display-derived; hmiPathInScope). */ }
+    require constraint statement { language "English" /* The middleware integration layer shall keep each AEBS signal frame delivered to the AAOS SDV guest unchanged, field by field, including the source kind each field carries (native Autoware AEB output, DE4SDV coordinator output or display-derived). */ }
     attribute :>> source = "NEED-MW-002; SC-MW-002; per-field provenance contract";
     attribute :>> rationale = "Coordinator output and display-derived values must never reach the HMI relabeled as native Autoware output, and no carried value may change on the way.";
     attribute :>> verificationMethod = "test";
@@ -341,7 +341,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
     attribute :>> source = "NEED-MW-002; SC-MW-004; ASM-MW-031; GAP-MW-046";
     attribute :>> rationale = "With no application data flowing back, a running, stalled, or failed guest cannot influence the host AEBS stack or middleware; host DDS ports must remain unreachable from the guest.";
     attribute :>> verificationMethod = "inspect";
-    attribute :>> successCriteria = "Met when interface and element configurations declare no host endpoint for guest application data and no host DDS port of the layer (or other host ROS 2 process while ASM-MW-031 holds) is reachable from any guest domain.";
+    attribute :>> successCriteria = "Met when two findings hold. First, the interface definition of the HMI path and the configuration of each element of the layer declare no endpoint on the Linux host for application data from any guest domain of the layer. Second, no DDS port on the Linux host of an element of the layer, nor, while ASM-MW-031 holds, of any other ROS 2 process on the Linux host, is reachable from any guest domain of the layer. A reachable port of an element of the layer fails the criteria. A verification that finds ASM-MW-031 not holding shows nothing about the other processes, and for them its outcome is inconclusive.";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 
@@ -371,7 +371,7 @@ package DE4SDV_PlatformSoftwareNeedsRequirements {
     attribute :>> source = "NEED-MW-002; SC-MW-004; ASM-MW-030; GAP-MW-045";
     attribute :>> rationale = "An absent or stalled guest must not create a host frame backlog or display stale frames upon resubscription, within the measured clock bound of ASM-MW-030.";
     attribute :>> verificationMethod = "test";
-    attribute :>> successCriteria = "Met when, while ASM-MW-030 holds, the HMI application receives no frame produced more than the ASM-MW-030 clock-offset margin before the start of its current subscription.";
+    attribute :>> successCriteria = "Met when, while ASM-MW-030 holds, the HMI application receives no frame that the AEBS stack produced more than the ASM-MW-030 clock-offset margin (20 ms) before the start of its current subscription. A run in which ASM-MW-030 does not hold does not show the criteria met, and its outcome is inconclusive.";
     attribute :>> verificationStatus = VVStatus::NotStarted;
   }
 

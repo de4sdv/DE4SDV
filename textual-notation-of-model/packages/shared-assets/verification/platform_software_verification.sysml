@@ -210,6 +210,36 @@ package DE4SDV_PlatformSoftwareVerification {
     part vmA : AAOSVehicleSpeedCampaignHostVm;
     part vmB : ROS2VehicleSpeedCampaignHostVm;
     part privateTcpBoundary : VehicleSpeedPrivateTcpTransport;
+
+    connection guestToHostForwarder
+      connect vmA.cuttlefishGuest.structuredLogcatOut
+      to vmA.hostForwarder.structuredLogcatIn;
+    connection hostForwarderToPrivateTcp
+      connect vmA.hostForwarder.privateTcpOut to privateTcpBoundary.vmAIn;
+    connection privateTcpToRos2Ingress
+      connect privateTcpBoundary.vmBOut to vmB.ros2Ingress.privateTcpIn;
+    connection ros2IngressToObserver
+      connect vmB.ros2Ingress.velocityReportOut
+      to vmB.independentObserver.velocityReportIn;
+    connection ros2IngressToAutowareConsumer
+      connect vmB.ros2Ingress.velocityReportOut
+      to vmB.autowareConsumer.velocityReportIn;
+
+    flow guestToHostForwarderPayload
+      from vmA.cuttlefishGuest.structuredLogcatOut.envelope
+      to vmA.hostForwarder.structuredLogcatIn.envelope;
+    flow hostForwarderToPrivateTcpPayload
+      from vmA.hostForwarder.privateTcpOut.envelope
+      to privateTcpBoundary.vmAIn.envelope;
+    flow privateTcpToRos2IngressPayload
+      from privateTcpBoundary.vmBOut.envelope
+      to vmB.ros2Ingress.privateTcpIn.envelope;
+    flow ros2IngressToObserverPayload
+      from vmB.ros2Ingress.velocityReportOut.velocityReport
+      to vmB.independentObserver.velocityReportIn.velocityReport;
+    flow ros2IngressToAutowareConsumerPayload
+      from vmB.ros2Ingress.velocityReportOut.velocityReport
+      to vmB.autowareConsumer.velocityReportIn.velocityReport;
   }
 
   part vehicleSpeedCampaignDeployment : VehicleSpeedCampaignCommunicationDeployment {
@@ -542,7 +572,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-001";
     attribute verificationCriteria : String = "Independent observer records 10 and 20 m/s for 36 and 72 km/h S-CORE samples.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective referenceVehicleSpeedDeliveryObjective {
       verify reqDeliverReferenceVehicleSpeed { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -570,7 +600,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-001";
     attribute verificationCriteria : String = "NaN and +/-Inf samples emit no VelocityReport while neighboring finite samples arrive.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective nonFiniteSpeedSampleWithholdingObjective {
       verify reqWithholdNonFiniteSpeedSample { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -598,7 +628,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-003";
     attribute verificationCriteria : String = "STALE appears within 6 s of provider stop and OK within 2 s of resume.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective staleReferenceVehicleSpeedIndicationObjective {
       verify reqIndicateStaleReferenceVehicleSpeed { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -626,7 +656,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-003";
     attribute verificationCriteria : String = "No repeated sample arrives after provider stop or adapter restart.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (GAP-MW-039, GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective atMostOnceSpeedSampleDeliveryObjective {
       verify reqDeliverSpeedSampleAtMostOnce { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -654,7 +684,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "Subscribed HMI receives every AEBS frame in order with gaps under 500 ms.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12; GAP-MW-038)";
+    attribute verificationStatus : String = "Bounded HMI frame-path retained (BL-MW-011-P12; GAP-MW-038)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective aebsSignalSourceOrderObjective {
       verify reqDeliverAEBSSignalsInSourceOrder { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -682,7 +712,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "Guest HMI receives each frame field-by-field identical with source kinds intact.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12; GAP-MW-038)";
+    attribute verificationStatus : String = "Bounded HMI frame-path retained (BL-MW-011-P12; GAP-MW-038)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective aebsSignalProvenanceObjective {
       verify reqPreserveAEBSSignalProvenance { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -710,7 +740,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "inspect";
     attribute verificationScenarios : String = "SC-MW-004";
     attribute verificationCriteria : String = "No inbound guest endpoint exists and host DDS ports stay unreachable from guests.";
-    attribute verificationStatus : String = "Deferred firewall probe (GAP-MW-046)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044, GAP-MW-046)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective noApplicationDataFromHMIGuestObjective {
       verify reqNoApplicationDataFromHMIGuest { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -738,7 +768,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "inspect";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "Inspection confirms no S-CORE, gateway, or guest interface carries brake commands.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective noEmergencyCommandOnMiddlewareObjective {
       verify reqNoEmergencyCommandOnMiddleware { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -766,7 +796,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-005";
     attribute verificationCriteria : String = "Exceptions thrown in adapter, rclcpp, or libstdc++ abort the adapter process.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12)";
+    attribute verificationStatus : String = "Not started (bench rehearsal only; GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective adapterAbortOnExceptionObjective {
       verify reqTerminateAdapterOnException { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -794,7 +824,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "test";
     attribute verificationScenarios : String = "SC-MW-004";
     attribute verificationCriteria : String = "HMI receives no frame stamped before subscription start minus ASM-MW-030 margin.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12; GAP-MW-045)";
+    attribute verificationStatus : String = "Not started (GAP-MW-044, GAP-MW-045)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective unsubscribedFrameDiscardObjective {
       verify reqDiscardFramesWhileHMIUnsubscribed { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -822,7 +852,7 @@ package DE4SDV_PlatformSoftwareVerification {
     attribute verificationMethod : String = "inspect";
     attribute verificationScenarios : String = "SC-MW-002";
     attribute verificationCriteria : String = "No element of the middleware integration layer publishes the AEB velocity input.";
-    attribute verificationStatus : String = "Retained bounded (BL-MW-011-P12; GAP-MW-033)";
+    attribute verificationStatus : String = "Not started (GAP-MW-033, GAP-MW-044)";
     subject verifiedBench : SCOREMiddlewareVerificationBench;
     objective noSpeedSampleToAEBVelocityInputObjective {
       verify reqNoSpeedSampleToAEBVelocityInput { subject platformSoftware = verifiedBench.integrationLayer; }
@@ -895,67 +925,67 @@ package DE4SDV_PlatformSoftwareVerification {
   }
 
   verification <'VC-MW-011'> referenceVehicleSpeedDeliveryVerification : ReferenceVehicleSpeedDeliveryVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-012'> nonFiniteSpeedSampleWithholdingVerification : NonFiniteSpeedSampleWithholdingVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-013'> staleReferenceVehicleSpeedIndicationVerification : StaleReferenceVehicleSpeedIndicationVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; host bench identity tracked in GAP-MW-044. */
+    doc /* Not started; no runtime evidence of record yet; host bench identity tracked in GAP-MW-044. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-014'> atMostOnceSpeedSampleDeliveryVerification : AtMostOnceSpeedSampleDeliveryVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; includes adapter restart and GAP-MW-039 check. */
+    doc /* Not started; no runtime evidence of record yet; includes adapter restart and GAP-MW-039 check (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-015'> aebsSignalSourceOrderVerification : AEBSSignalSourceOrderVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
+    doc /* Bounded HMI frame-path demonstration retained in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-016'> aebsSignalProvenanceVerification : AEBSSignalProvenanceVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
+    doc /* Bounded HMI frame-path demonstration retained in BL-MW-011-P12; formal SOME/IP guest proof open in GAP-MW-038. */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-017'> noApplicationDataFromHMIGuestVerification : NoApplicationDataFromHMIGuestVerification {
-    doc /* Requires host firewall and two-VM reachability probes tracked in GAP-MW-046. */
+    doc /* Not started; requires host firewall and two-VM reachability probes tracked in GAP-MW-046 and GAP-MW-044. */
     @VerificationMethod{ kind = (inspect, test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-018'> noEmergencyCommandOnMiddlewareVerification : NoEmergencyCommandOnMiddlewareVerification {
-    doc /* Retained inspection in BL-MW-011-P12 over S-CORE, gateway, relay, and AEBS wiring. */
+    doc /* Not started; inspection over S-CORE, gateway, relay, and AEBS wiring stays open in GAP-MW-044. */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-019'> adapterAbortOnExceptionVerification : AdapterAbortOnExceptionVerification {
-    doc /* Retained bounded test in BL-MW-011-P12 for adapter, rclcpp, and libstdc++ exceptions. */
+    doc /* Not started; abort matrix is a bench rehearsal only, not evidence of record (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-020'> unsubscribedFrameDiscardVerification : UnsubscribedFrameDiscardVerification {
-    doc /* Retained bounded evidence in BL-MW-011-P12; subscription-start band open in GAP-MW-045. */
+    doc /* Not started; no runtime evidence of record yet; subscription-start band open in GAP-MW-045 (GAP-MW-044). */
     @VerificationMethod{ kind = (test, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
 
   verification <'VC-MW-021'> noSpeedSampleToAEBVelocityInputVerification : NoSpeedSampleToAEBVelocityInputVerification {
-    doc /* Retained inspection in BL-MW-011-P12; member publisher of AEB velocity stays open in GAP-MW-033. */
+    doc /* Not started; member publisher of AEB velocity stays open in GAP-MW-033 (GAP-MW-044). */
     @VerificationMethod{ kind = (inspect, analyze); }
     subject verifiedBench :> scoreMiddlewareVerificationBench;
   }
@@ -1006,7 +1036,7 @@ package DE4SDV_PlatformSoftwareVerification {
      * Which System 2 verification cases, methods, criteria, and retained
      * baseline statuses cover the nineteen platform-software requirements?
      */
-    subject verifiedBench : SCOREMiddlewareVerificationBench;
+    subject verifiedSystem : VehicleBaseServicesSystem;
     stakeholder verificationEngineer : VerificationEngineer;
     stakeholder systemsEngineer : SystemsEngineer;
     stakeholder reviewer : OpenSourceReviewer;

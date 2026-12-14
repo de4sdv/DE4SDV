@@ -20,7 +20,7 @@ from .model_parse import ModelFile
 
 # A requirement usage declaration: `requirement [<'ID'>] <name> : <DefName> {`
 _REQ_USAGE_RE = re.compile(
-    r"^(\s*)requirement\s+(?:<([^>]+)>\s+)?(\w+)(?:\s*:\s*([\w:]+))?\s*\{"
+    r"^(\s*)requirement\s+(?:<([^>]+)>\s*)?(\w+)(?:\s*:\s*([\w:]+))?\s*\{"
 )
 
 # ID carried in the record's doc: `doc /* N-MW-001 ... */`
@@ -157,7 +157,7 @@ def extract_requirements(mf: ModelFile) -> list[RequirementRecord]:
         rationale = attr_rationale.group(1) if attr_rationale else ""
         source = attr_source.group(1) if attr_source else ""
         status = ""
-        if idm:
+        if not short_rid and idm:
             tail = doc[idm.end():].strip()
             # "draft design-input requirement." / "candidate." -> first sentence
             status = tail.split(".")[0].strip(" ;,") if tail else ""
