@@ -1,0 +1,804 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="2894" viewBox="0 0 1980 2894" role="img" aria-labelledby="title description">
+  <title id="title">Platform software system requirements</title>
+  <desc id="description">Lists all nineteen living platform-software requirements (REQ-MW-001 to REQ-MW-008 and REQ-MW-010 to REQ-MW-020) with methods and criteria.</desc>
+  <!-- Generated from SysIDE grid CSV; SysML remains authoritative. -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="0" y="0" width="1980" height="54" fill="#172033"/>
+  <text x="12" y="34" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Platform software system requirements</text>
+  <rect x="0" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">ID</tspan>
+  </text>
+  <rect x="110" y="54" width="320" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">Requirement</tspan>
+  </text>
+  <rect x="430" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Statement</tspan>
+  </text>
+  <rect x="790" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">Source</tspan>
+  </text>
+  <rect x="1150" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Rationale</tspan>
+  </text>
+  <rect x="1510" y="54" width="110" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">Method</tspan>
+  </text>
+  <rect x="1620" y="54" width="360" height="40" fill="#e8eef8" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="78" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Criteria</tspan>
+  </text>
+  <rect x="0" y="94" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-001</tspan>
+  </text>
+  <rect x="110" y="94" width="320" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqProvideMiddlewareSignalAccess</tspan>
+  </text>
+  <rect x="430" y="94" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">provide the ADAS application access to the</tspan>
+    <tspan x="442" dy="20">vehicle signals required by its selected</tspan>
+    <tspan x="442" dy="20">operational use cases through the selected</tspan>
+    <tspan x="442" dy="20">middleware integration boundary.</tspan>
+  </text>
+  <rect x="790" y="94" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-005 (N-MW-001); SC-MW-001; BL-</tspan>
+    <tspan x="802" dy="20">MW-010-P12</tspan>
+  </text>
+  <rect x="1150" y="94" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Signal access is the core middleware</tspan>
+    <tspan x="1162" dy="20">integration service for the ADAS</tspan>
+    <tspan x="1162" dy="20">application.</tspan>
+  </text>
+  <rect x="1510" y="94" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="94" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when an independent observer confirms</tspan>
+    <tspan x="1632" dy="20">required vehicle signal values reach the</tspan>
+    <tspan x="1632" dy="20">ADAS application across the selected</tspan>
+    <tspan x="1632" dy="20">middleware boundary with semantics intact.</tspan>
+  </text>
+  <rect x="0" y="214" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-002</tspan>
+  </text>
+  <rect x="110" y="214" width="320" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqProvideMiddlewareDiagnosticAccess</tspan>
+  </text>
+  <rect x="430" y="214" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">provide the ADAS application access to</tspan>
+    <tspan x="442" dy="20">middleware and vehicle diagnostic status</tspan>
+    <tspan x="442" dy="20">from which the health of the selected</tspan>
+    <tspan x="442" dy="20">integration boundary can be determined.</tspan>
+  </text>
+  <rect x="790" y="214" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-005 (N-MW-001); SC-MW-005</tspan>
+  </text>
+  <rect x="1150" y="214" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Boundary health determinations require</tspan>
+    <tspan x="1162" dy="20">diagnostic visibility.</tspan>
+  </text>
+  <rect x="1510" y="214" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="214" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="238" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when diagnostic status interfaces and</tspan>
+    <tspan x="1632" dy="20">observable health reports expose the state</tspan>
+    <tspan x="1632" dy="20">of the selected middleware boundary.</tspan>
+  </text>
+  <rect x="0" y="334" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-003</tspan>
+  </text>
+  <rect x="110" y="334" width="320" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqCoordinateMiddlewareLifecycle</tspan>
+  </text>
+  <rect x="430" y="334" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">coordinate middleware integration</tspan>
+    <tspan x="442" dy="20">lifecycle state with the ADAS application</tspan>
+    <tspan x="442" dy="20">so that startup, readiness, degraded</tspan>
+    <tspan x="442" dy="20">operation, and shutdown transitions are</tspan>
+    <tspan x="442" dy="20">observable at the integration boundary.</tspan>
+  </text>
+  <rect x="790" y="334" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-005 (N-MW-001); SC-MW-005; GAP-</tspan>
+    <tspan x="802" dy="20">MW-028</tspan>
+  </text>
+  <rect x="1150" y="334" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Lifecycle transitions must be observable</tspan>
+    <tspan x="1162" dy="20">at the integration boundary.</tspan>
+  </text>
+  <rect x="1510" y="334" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="334" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="358" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when startup, readiness, degradation,</tspan>
+    <tspan x="1632" dy="20">and shutdown transitions produce</tspan>
+    <tspan x="1632" dy="20">observable lifecycle states at the</tspan>
+    <tspan x="1632" dy="20">integration boundary.</tspan>
+  </text>
+  <rect x="0" y="474" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-004</tspan>
+  </text>
+  <rect x="110" y="474" width="320" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqMonitorMiddlewareHealth</tspan>
+  </text>
+  <rect x="430" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">monitor the health of the selected</tspan>
+    <tspan x="442" dy="20">middleware integration boundary and</tspan>
+    <tspan x="442" dy="20">provide an observable indication when a</tspan>
+    <tspan x="442" dy="20">required integration service is stale,</tspan>
+    <tspan x="442" dy="20">missing, inconsistent, or unavailable.</tspan>
+  </text>
+  <rect x="790" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-005 (N-MW-001); SC-MW-003; BL-</tspan>
+    <tspan x="802" dy="20">MW-010-P12</tspan>
+  </text>
+  <rect x="1150" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Degraded integration services must be</tspan>
+    <tspan x="1162" dy="20">detected and indicated.</tspan>
+  </text>
+  <rect x="1510" y="474" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="474" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="498" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when stopping or degrading a required</tspan>
+    <tspan x="1632" dy="20">provider produces an observable stale or</tspan>
+    <tspan x="1632" dy="20">unavailable health indication within the</tspan>
+    <tspan x="1632" dy="20">stated window.</tspan>
+  </text>
+  <rect x="0" y="614" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-005</tspan>
+  </text>
+  <rect x="110" y="614" width="320" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqCoordinateMiddlewareUpdates</tspan>
+  </text>
+  <rect x="430" y="614" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">coordinate middleware integration updates</tspan>
+    <tspan x="442" dy="20">with the ADAS application lifecycle so</tspan>
+    <tspan x="442" dy="20">that an update does not silently</tspan>
+    <tspan x="442" dy="20">invalidate required signal, diagnostic,</tspan>
+    <tspan x="442" dy="20">lifecycle, or health interfaces.</tspan>
+  </text>
+  <rect x="790" y="614" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-005 (N-MW-001); SC-MW-005; GAP-</tspan>
+    <tspan x="802" dy="20">MW-028</tspan>
+  </text>
+  <rect x="1150" y="614" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Updates must not silently invalidate</tspan>
+    <tspan x="1162" dy="20">required interfaces.</tspan>
+  </text>
+  <rect x="1510" y="614" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="614" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="638" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when update coordination contracts</tspan>
+    <tspan x="1632" dy="20">preserve or visibly gate signal,</tspan>
+    <tspan x="1632" dy="20">diagnostic, lifecycle, and health</tspan>
+    <tspan x="1632" dy="20">interfaces during updates.</tspan>
+  </text>
+  <rect x="0" y="754" width="110" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-006</tspan>
+  </text>
+  <rect x="110" y="754" width="320" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqIsolateSafetyPath</tspan>
+  </text>
+  <rect x="430" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">prevent a failure of the non-safety</tspan>
+    <tspan x="442" dy="20">middleware integration path from causing</tspan>
+    <tspan x="442" dy="20">an uncontrolled emergency intervention</tspan>
+    <tspan x="442" dy="20">command, whether the selected realization</tspan>
+    <tspan x="442" dy="20">uses a safety-certified middleware</tspan>
+    <tspan x="442" dy="20">partition or a direct vehicle-command</tspan>
+    <tspan x="442" dy="20">path.</tspan>
+  </text>
+  <rect x="790" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-008 (N-MW-004); SC-MW-002; GAP-</tspan>
+    <tspan x="802" dy="20">MW-029</tspan>
+  </text>
+  <rect x="1150" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Middleware failure must not cause</tspan>
+    <tspan x="1162" dy="20">uncontrolled emergency intervention;</tspan>
+    <tspan x="1162" dy="20">containment criteria open per GAP-MW-029.</tspan>
+  </text>
+  <rect x="1510" y="754" width="110" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="754" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when architecture inspection and</tspan>
+    <tspan x="1632" dy="20">safety-path criteria confirm non-safety</tspan>
+    <tspan x="1632" dy="20">middleware failures cannot trigger</tspan>
+    <tspan x="1632" dy="20">uncontrolled emergency commands.</tspan>
+  </text>
+  <rect x="0" y="934" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-007</tspan>
+  </text>
+  <rect x="110" y="934" width="320" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqProvideServiceDiscovery</tspan>
+  </text>
+  <rect x="430" y="934" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">discover and bind the middleware services</tspan>
+    <tspan x="442" dy="20">required by the selected ADAS application</tspan>
+    <tspan x="442" dy="20">integration configuration before those</tspan>
+    <tspan x="442" dy="20">services are used.</tspan>
+  </text>
+  <rect x="790" y="934" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-006 (N-MW-002); SC-MW-005</tspan>
+  </text>
+  <rect x="1150" y="934" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Services must be bound before use for</tspan>
+    <tspan x="1162" dy="20">decoupled integration.</tspan>
+  </text>
+  <rect x="1510" y="934" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="934" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="958" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when required middleware services</tspan>
+    <tspan x="1632" dy="20">complete discovery and binding before</tspan>
+    <tspan x="1632" dy="20">application data exchange begins.</tspan>
+  </text>
+  <rect x="0" y="1054" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-008</tspan>
+  </text>
+  <rect x="110" y="1054" width="320" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqAuthenticateServiceBinding</tspan>
+  </text>
+  <rect x="430" y="1054" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">Each SDV product-line member product shall</tspan>
+    <tspan x="442" dy="20">authenticate a middleware service binding</tspan>
+    <tspan x="442" dy="20">before accepting service data or commands</tspan>
+    <tspan x="442" dy="20">across a trust boundary defined for the</tspan>
+    <tspan x="442" dy="20">selected integration configuration.</tspan>
+  </text>
+  <rect x="790" y="1054" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-009 (N-MW-009); SC-MW-005; GAP-</tspan>
+    <tspan x="802" dy="20">MW-012</tspan>
+  </text>
+  <rect x="1150" y="1054" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Service data and commands across a trust</tspan>
+    <tspan x="1162" dy="20">boundary must be authenticated; boundary</tspan>
+    <tspan x="1162" dy="20">details deferred per GAP-MW-012.</tspan>
+  </text>
+  <rect x="1510" y="1054" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="1054" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1078" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when trust-boundary authentication</tspan>
+    <tspan x="1632" dy="20">checks verify peer identity before</tspan>
+    <tspan x="1632" dy="20">accepting cross-boundary service data or</tspan>
+    <tspan x="1632" dy="20">commands.</tspan>
+  </text>
+  <rect x="0" y="1174" width="110" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-010</tspan>
+  </text>
+  <rect x="110" y="1174" width="320" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqDeliverReferenceVehicleSpeed</tspan>
+  </text>
+  <rect x="430" y="1174" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">deliver each finite reference vehicle</tspan>
+    <tspan x="442" dy="20">speed sample (VSS Vehicle.Speed, in km/h)</tspan>
+    <tspan x="442" dy="20">from the vehicle-speed provider over</tspan>
+    <tspan x="442" dy="20">Eclipse S-CORE communication to the</tspan>
+    <tspan x="442" dy="20">velocity input of the Autoware vehicle</tspan>
+    <tspan x="442" dy="20">velocity converter, as a longitudinal</tspan>
+    <tspan x="442" dy="20">velocity in m/s equal to the sample</tspan>
+    <tspan x="442" dy="20">divided by 3.6.</tspan>
+  </text>
+  <rect x="790" y="1174" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-001; SC-MW-001; like for like with</tspan>
+    <tspan x="802" dy="20">E-MW-013 of BL-MW-010-P12</tspan>
+  </text>
+  <rect x="1150" y="1174" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">The same reference signal, conversion and</tspan>
+    <tspan x="1162" dy="20">consumer as in the AAOS SDV realization</tspan>
+    <tspan x="1162" dy="20">make the S-CORE realization comparable</tspan>
+    <tspan x="1162" dy="20">with it. Speed does not travel on</tspan>
+    <tspan x="1162" dy="20">/vehicle/status/velocity_status, keeping</tspan>
+    <tspan x="1162" dy="20">the AEB velocity input separate (GAP-</tspan>
+    <tspan x="1162" dy="20">MW-033).</tspan>
+  </text>
+  <rect x="1510" y="1174" width="110" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="1174" width="360" height="200" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1198" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when an observer independent of the</tspan>
+    <tspan x="1632" dy="20">middleware integration layer sees provider</tspan>
+    <tspan x="1632" dy="20">samples of 36 km/h and 72 km/h, carried</tspan>
+    <tspan x="1632" dy="20">over Eclipse S-CORE communication, arrive</tspan>
+    <tspan x="1632" dy="20">at the velocity input of the Autoware</tspan>
+    <tspan x="1632" dy="20">vehicle velocity converter as longitudinal</tspan>
+    <tspan x="1632" dy="20">velocities of 10 m/s and 20 m/s.</tspan>
+  </text>
+  <rect x="0" y="1374" width="110" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-011</tspan>
+  </text>
+  <rect x="110" y="1374" width="320" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqWithholdNonFiniteSpeedSample</tspan>
+  </text>
+  <rect x="430" y="1374" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">If a reference vehicle speed sample is not</tspan>
+    <tspan x="442" dy="20">a finite number, then the middleware</tspan>
+    <tspan x="442" dy="20">integration layer shall withhold it from</tspan>
+    <tspan x="442" dy="20">Autoware.</tspan>
+  </text>
+  <rect x="790" y="1374" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-001; SC-MW-001; like for like with</tspan>
+    <tspan x="802" dy="20">BL-MW-010-P12 non-finite handling</tspan>
+  </text>
+  <rect x="1150" y="1374" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">A non-finite value would otherwise reach</tspan>
+    <tspan x="1162" dy="20">the velocity consumers of Autoware as if</tspan>
+    <tspan x="1162" dy="20">it were a measured speed.</tspan>
+  </text>
+  <rect x="1510" y="1374" width="110" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="1374" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1398" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when NaN, positive-infinity and</tspan>
+    <tspan x="1632" dy="20">negative-infinity samples published by the</tspan>
+    <tspan x="1632" dy="20">vehicle-speed provider produce no message</tspan>
+    <tspan x="1632" dy="20">at the velocity input of the Autoware</tspan>
+    <tspan x="1632" dy="20">vehicle velocity converter, while the</tspan>
+    <tspan x="1632" dy="20">finite samples published before and after</tspan>
+    <tspan x="1632" dy="20">them arrive.</tspan>
+  </text>
+  <rect x="0" y="1534" width="110" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-012</tspan>
+  </text>
+  <rect x="110" y="1534" width="320" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqIndicateStaleReferenceVehicleSpeed</tspan>
+  </text>
+  <rect x="430" y="1534" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">If the last finite reference vehicle speed</tspan>
+    <tspan x="442" dy="20">sample from the vehicle-speed provider is</tspan>
+    <tspan x="442" dy="20">older than 5 s, then the middleware</tspan>
+    <tspan x="442" dy="20">integration layer shall publish a stale</tspan>
+    <tspan x="442" dy="20">indication of the reference vehicle speed</tspan>
+    <tspan x="442" dy="20">on the health topic that accompanies the</tspan>
+    <tspan x="442" dy="20">speed topic of REQ-MW-010 no later than 6</tspan>
+    <tspan x="442" dy="20">s after that sample, and a restored</tspan>
+    <tspan x="442" dy="20">indication on the same topic no later than</tspan>
+    <tspan x="442" dy="20">2 s after the next finite sample.</tspan>
+  </text>
+  <rect x="790" y="1534" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-001; SC-MW-003; like for like with</tspan>
+    <tspan x="802" dy="20">E-MW-014 of BL-MW-010-P12</tspan>
+  </text>
+  <rect x="1150" y="1534" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">The Autoware side must tell when the</tspan>
+    <tspan x="1162" dy="20">reference vehicle speed is stale or</tspan>
+    <tspan x="1162" dy="20">current again. The 5 s bound, 1 s</tspan>
+    <tspan x="1162" dy="20">tolerance, and 2 s restoration bound match</tspan>
+    <tspan x="1162" dy="20">the AAOS SDV comparison baseline.</tspan>
+  </text>
+  <rect x="1510" y="1534" width="110" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="1534" width="360" height="220" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when, after the vehicle-speed provider</tspan>
+    <tspan x="1632" dy="20">stops publishing, a stale indication of</tspan>
+    <tspan x="1632" dy="20">the reference vehicle speed appears on the</tspan>
+    <tspan x="1632" dy="20">health topic that accompanies the speed</tspan>
+    <tspan x="1632" dy="20">topic of REQ-MW-010 no later than 6 s</tspan>
+    <tspan x="1632" dy="20">after the last finite sample, and, after</tspan>
+    <tspan x="1632" dy="20">the provider resumes publishing, a</tspan>
+    <tspan x="1632" dy="20">restored indication appears on the same</tspan>
+    <tspan x="1632" dy="20">topic no later than 2 s after the next</tspan>
+    <tspan x="1632" dy="20">finite sample.</tspan>
+  </text>
+  <rect x="0" y="1754" width="110" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-013</tspan>
+  </text>
+  <rect x="110" y="1754" width="320" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqDeliverSpeedSampleAtMostOnce</tspan>
+  </text>
+  <rect x="430" y="1754" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">deliver each reference vehicle speed</tspan>
+    <tspan x="442" dy="20">sample to the velocity input of the</tspan>
+    <tspan x="442" dy="20">Autoware vehicle velocity converter at</tspan>
+    <tspan x="442" dy="20">most once.</tspan>
+  </text>
+  <rect x="790" y="1754" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-001; SC-MW-003</tspan>
+  </text>
+  <rect x="1150" y="1754" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">A last sample repeated after the provider</tspan>
+    <tspan x="1162" dy="20">stopped would reach Autoware as a frozen</tspan>
+    <tspan x="1162" dy="20">current speed.</tspan>
+  </text>
+  <rect x="1510" y="1754" width="110" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="1754" width="360" height="160" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1778" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when, after the vehicle-speed provider</tspan>
+    <tspan x="1632" dy="20">stops publishing, no further message</tspan>
+    <tspan x="1632" dy="20">appears at the velocity input of the</tspan>
+    <tspan x="1632" dy="20">Autoware vehicle velocity converter until</tspan>
+    <tspan x="1632" dy="20">the provider publishes again, and each</tspan>
+    <tspan x="1632" dy="20">delivered message corresponds to one</tspan>
+    <tspan x="1632" dy="20">distinct provider sample.</tspan>
+  </text>
+  <rect x="0" y="1914" width="110" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-014</tspan>
+  </text>
+  <rect x="110" y="1914" width="320" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqDeliverAEBSSignalsInSourceOrder</tspan>
+  </text>
+  <rect x="430" y="1914" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">While the HMI application in the AAOS SDV</tspan>
+    <tspan x="442" dy="20">guest is subscribed, the middleware</tspan>
+    <tspan x="442" dy="20">integration layer shall deliver each AEBS</tspan>
+    <tspan x="442" dy="20">signal frame of the Autoware-based AEBS</tspan>
+    <tspan x="442" dy="20">stack to the HMI application, in the order</tspan>
+    <tspan x="442" dy="20">in which the AEBS stack produced the</tspan>
+    <tspan x="442" dy="20">frames and with inter-arrival gaps below</tspan>
+    <tspan x="442" dy="20">500 ms.</tspan>
+  </text>
+  <rect x="790" y="1914" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-002; SC-MW-002; HMI display common</tspan>
+    <tspan x="802" dy="20">in ADR 0026</tspan>
+  </text>
+  <rect x="1150" y="1914" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">The HMI presents AEBS state in source</tspan>
+    <tspan x="1162" dy="20">order only when frames arrive in producer</tspan>
+    <tspan x="1162" dy="20">order with gaps below half the 1 s</tspan>
+    <tspan x="1162" dy="20">staleness threshold.</tspan>
+  </text>
+  <rect x="1510" y="1914" width="110" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="1914" width="360" height="180" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="1938" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when, over an AEBS event that runs</tspan>
+    <tspan x="1632" dy="20">MONITORING, WARNING, INTERVENTION and</tspan>
+    <tspan x="1632" dy="20">RELEASED with the HMI application</tspan>
+    <tspan x="1632" dy="20">subscribed, the HMI application receives</tspan>
+    <tspan x="1632" dy="20">every frame the AEBS stack produced on the</tspan>
+    <tspan x="1632" dy="20">Linux host, in the same order, without a</tspan>
+    <tspan x="1632" dy="20">sequence gap, and with inter-arrival gaps</tspan>
+    <tspan x="1632" dy="20">below 500 ms.</tspan>
+  </text>
+  <rect x="0" y="2094" width="110" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-015</tspan>
+  </text>
+  <rect x="110" y="2094" width="320" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqPreserveAEBSSignalProvenance</tspan>
+  </text>
+  <rect x="430" y="2094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">keep each AEBS signal frame delivered to</tspan>
+    <tspan x="442" dy="20">the AAOS SDV guest unchanged, field by</tspan>
+    <tspan x="442" dy="20">field, including the source kind each</tspan>
+    <tspan x="442" dy="20">field carries (native Autoware AEB output,</tspan>
+    <tspan x="442" dy="20">DE4SDV coordinator output or display-</tspan>
+    <tspan x="442" dy="20">derived; hmiPathInScope).</tspan>
+  </text>
+  <rect x="790" y="2094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-002; SC-MW-002; per-field</tspan>
+    <tspan x="802" dy="20">provenance contract</tspan>
+  </text>
+  <rect x="1150" y="2094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Coordinator output and display-derived</tspan>
+    <tspan x="1162" dy="20">values must never reach the HMI relabeled</tspan>
+    <tspan x="1162" dy="20">as native Autoware output, and no carried</tspan>
+    <tspan x="1162" dy="20">value may change on the way.</tspan>
+  </text>
+  <rect x="1510" y="2094" width="110" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="2094" width="360" height="180" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2118" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when every frame received in the AAOS</tspan>
+    <tspan x="1632" dy="20">SDV guest over an AEBS event equals, field</tspan>
+    <tspan x="1632" dy="20">by field and with the source kind each</tspan>
+    <tspan x="1632" dy="20">field carries, the frame the AEBS stack</tspan>
+    <tspan x="1632" dy="20">produced on the Linux host, so that no</tspan>
+    <tspan x="1632" dy="20">field that carries DE4SDV coordinator</tspan>
+    <tspan x="1632" dy="20">output or a display-derived value arrives</tspan>
+    <tspan x="1632" dy="20">marked as native Autoware AEB output.</tspan>
+  </text>
+  <rect x="0" y="2274" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-016</tspan>
+  </text>
+  <rect x="110" y="2274" width="320" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqNoApplicationDataFromHMIGuest</tspan>
+  </text>
+  <rect x="430" y="2274" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">carry no application data from the AAOS</tspan>
+    <tspan x="442" dy="20">SDV guest to the Linux host.</tspan>
+  </text>
+  <rect x="790" y="2274" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-002; SC-MW-004; ASM-MW-031; GAP-</tspan>
+    <tspan x="802" dy="20">MW-046</tspan>
+  </text>
+  <rect x="1150" y="2274" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">With no application data flowing back, a</tspan>
+    <tspan x="1162" dy="20">running, stalled, or failed guest cannot</tspan>
+    <tspan x="1162" dy="20">influence the host AEBS stack or</tspan>
+    <tspan x="1162" dy="20">middleware; host DDS ports must remain</tspan>
+    <tspan x="1162" dy="20">unreachable from the guest.</tspan>
+  </text>
+  <rect x="1510" y="2274" width="110" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="2274" width="360" height="140" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2298" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when interface and element</tspan>
+    <tspan x="1632" dy="20">configurations declare no host endpoint</tspan>
+    <tspan x="1632" dy="20">for guest application data and no host DDS</tspan>
+    <tspan x="1632" dy="20">port of the layer (or other host ROS 2</tspan>
+    <tspan x="1632" dy="20">process while ASM-MW-031 holds) is</tspan>
+    <tspan x="1632" dy="20">reachable from any guest domain.</tspan>
+  </text>
+  <rect x="0" y="2414" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-017</tspan>
+  </text>
+  <rect x="110" y="2414" width="320" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqNoEmergencyCommandOnMiddleware</tspan>
+  </text>
+  <rect x="430" y="2414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">carry no AEBS emergency intervention</tspan>
+    <tspan x="442" dy="20">command.</tspan>
+  </text>
+  <rect x="790" y="2414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-003; ASM-MW-028; refines REQ-</tspan>
+    <tspan x="802" dy="20">MW-006 direct path</tspan>
+  </text>
+  <rect x="1150" y="2414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">The emergency command keeps its direct</tspan>
+    <tspan x="1162" dy="20">path from the AEB node to the vehicle</tspan>
+    <tspan x="1162" dy="20">command gate on the Linux host; GAP-MW-029</tspan>
+    <tspan x="1162" dy="20">remains open.</tspan>
+  </text>
+  <rect x="1510" y="2414" width="110" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="2414" width="360" height="120" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2438" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when inspection finds no element in</tspan>
+    <tspan x="1632" dy="20">the S-CORE configuration, adapter,</tspan>
+    <tspan x="1632" dy="20">gatewayd, someipd, guest elements, or HMI</tspan>
+    <tspan x="1632" dy="20">interface carrying the AEBS emergency</tspan>
+    <tspan x="1632" dy="20">intervention command.</tspan>
+  </text>
+  <rect x="0" y="2534" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-018</tspan>
+  </text>
+  <rect x="110" y="2534" width="320" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqTerminateAdapterOnException</tspan>
+  </text>
+  <rect x="430" y="2534" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">abort the adapter process on every</tspan>
+    <tspan x="442" dy="20">exception thrown in the adapter process.</tspan>
+  </text>
+  <rect x="790" y="2534" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-004; S-CORE</tspan>
+    <tspan x="802" dy="20">aou_req__platform__no_exceptions (v0.7.2);</tspan>
+    <tspan x="802" dy="20">ASM-MW-022</tspan>
+  </text>
+  <rect x="1150" y="2534" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">Eclipse S-CORE assumes applications using</tspan>
+    <tspan x="1162" dy="20">it do not handle exceptions and abort on</tspan>
+    <tspan x="1162" dy="20">any thrown exception; open risks stay in</tspan>
+    <tspan x="1162" dy="20">GAP-MW-034.</tspan>
+  </text>
+  <rect x="1510" y="2534" width="110" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="2534" width="360" height="100" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2558" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when an exception thrown in the</tspan>
+    <tspan x="1632" dy="20">adapter process, including one thrown</tspan>
+    <tspan x="1632" dy="20">inside a library the adapter links, aborts</tspan>
+    <tspan x="1632" dy="20">that process.</tspan>
+  </text>
+  <rect x="0" y="2634" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-019</tspan>
+  </text>
+  <rect x="110" y="2634" width="320" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqDiscardFramesWhileHMIUnsubscribed</tspan>
+  </text>
+  <rect x="430" y="2634" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">While the HMI application in the AAOS SDV</tspan>
+    <tspan x="442" dy="20">guest is not subscribed, the middleware</tspan>
+    <tspan x="442" dy="20">integration layer shall discard the AEBS</tspan>
+    <tspan x="442" dy="20">signal frames of the Autoware-based AEBS</tspan>
+    <tspan x="442" dy="20">stack instead of holding them for later</tspan>
+    <tspan x="442" dy="20">delivery.</tspan>
+  </text>
+  <rect x="790" y="2634" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-002; SC-MW-004; ASM-MW-030; GAP-</tspan>
+    <tspan x="802" dy="20">MW-045</tspan>
+  </text>
+  <rect x="1150" y="2634" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">An absent or stalled guest must not create</tspan>
+    <tspan x="1162" dy="20">a host frame backlog or display stale</tspan>
+    <tspan x="1162" dy="20">frames upon resubscription, within the</tspan>
+    <tspan x="1162" dy="20">measured clock bound of ASM-MW-030.</tspan>
+  </text>
+  <rect x="1510" y="2634" width="110" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">test</tspan>
+  </text>
+  <rect x="1620" y="2634" width="360" height="140" fill="#f6f8fb" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2658" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when, while ASM-MW-030 holds, the HMI</tspan>
+    <tspan x="1632" dy="20">application receives no frame produced</tspan>
+    <tspan x="1632" dy="20">more than the ASM-MW-030 clock-offset</tspan>
+    <tspan x="1632" dy="20">margin before the start of its current</tspan>
+    <tspan x="1632" dy="20">subscription.</tspan>
+  </text>
+  <rect x="0" y="2774" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="12" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#172033" text-anchor="start">
+    <tspan x="12" dy="0">REQ-MW-020</tspan>
+  </text>
+  <rect x="110" y="2774" width="320" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="122" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="122" dy="0">reqNoSpeedSampleToAEBVelocityInput</tspan>
+  </text>
+  <rect x="430" y="2774" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="442" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="442" dy="0">The middleware integration layer shall</tspan>
+    <tspan x="442" dy="20">deliver no reference vehicle speed sample</tspan>
+    <tspan x="442" dy="20">to the velocity input of the Autoware AEB</tspan>
+    <tspan x="442" dy="20">node.</tspan>
+  </text>
+  <rect x="790" y="2774" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="802" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="802" dy="0">NEED-MW-003; GAP-MW-033</tspan>
+  </text>
+  <rect x="1150" y="2774" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1162" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1162" dy="0">The braking velocity input stays isolated</tspan>
+    <tspan x="1162" dy="20">from the middleware integration layer; its</tspan>
+    <tspan x="1162" dy="20">member-product publisher remains open</tspan>
+    <tspan x="1162" dy="20">under GAP-MW-033.</tspan>
+  </text>
+  <rect x="1510" y="2774" width="110" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1522" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1522" dy="0">inspect</tspan>
+  </text>
+  <rect x="1620" y="2774" width="360" height="120" fill="#ffffff" stroke="#9aa7b8" stroke-width="1"/>
+  <text x="1632" y="2798" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#172033" text-anchor="start">
+    <tspan x="1632" dy="0">Met when inspection of the topic wiring of</tspan>
+    <tspan x="1632" dy="20">the member shows that no publisher of the</tspan>
+    <tspan x="1632" dy="20">velocity input of the Autoware AEB node</tspan>
+    <tspan x="1632" dy="20">belongs to the middleware integration</tspan>
+    <tspan x="1632" dy="20">layer.</tspan>
+  </text>
+</svg>
